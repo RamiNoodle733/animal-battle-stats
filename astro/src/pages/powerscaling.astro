@@ -42,12 +42,12 @@ const faq = [
     { q: 'What is the strongest animal in the world?', a: `By overall fighting power, the ${top[0].name} is #1 on Animal Battle Stats with a power index of ${fmtScore(top[0].powerIndex)}, ahead of the ${top[1].name} (${fmtScore(top[1].powerIndex)}) and the ${top[2].name} (${fmtScore(top[2].powerIndex)}).${strongest ? ` By raw attack alone, the ${strongest.name} leads with ${fmtScore(strongest.attack)}.` : ''}${extinct ? ' The Megalodon is extinct and is rated from fossil evidence.' : ''}` },
     ...(landAnimal ? [{ q: 'What is the strongest land animal?', a: `The ${landAnimal.name}, #${landAnimal.rank} overall with a power index of ${fmtScore(landAnimal.powerIndex)} (${landAnimal.tier} tier). Sea creatures take the very top spots because of their size.` }] : []),
     { q: 'Is the ranking pound for pound?', a: 'No. Ratings are absolute: a bigger, heavier animal scores higher for its size, the way it would in a real fight. They describe a healthy adult of the larger or fighting sex.' },
-    { q: 'How does Animal Battle Stats decide who would win?', a: `Each matchup compares the two animals' six weighted battle stats and adds a body-size term (8 × log10 of the weight ratio), on a logistic curve that keeps one-on-one odds between 5% and 95%. A 50-50 matchup is a draw. Group fights (100 men vs a gorilla) are supported too.` },
+    { q: 'How does Animal Battle Stats decide who would win?', a: `Each matchup compares the two animals' six weighted battle stats and adds a body-size term (8 × log10 of the weight ratio), on a logistic curve that keeps one-on-one win chances between 5% and 95%. A 50-50 matchup is a draw. Group fights (100 men vs a gorilla) are supported too.` },
     ...(lionTiger ? [{ q: 'Who would win, a lion or a tiger?', a: `The ${lionTiger.result.winner.name}, ${lionTiger.result.odds}% of the time in the Animal Battle Stats model (${lionTiger.result.strength.toLowerCase()}). See the full breakdown at ${absoluteUrl(`/compare/${lionTiger.slug}`)}.` }] : []),
     { q: 'Can fans disagree with the rankings?', a: 'Yes. Every animal can be voted underrated or overrated, and every matchup can be called. The fan votes are shown next to the stats, and corrections with sources are welcome.' }
 ];
 const title = `Animal Powerscaling: The Strongest Animals Ranked S to F | ${SITE.name}`;
-const description = `What animal powerscaling is and how it works: ${n} real animals rated on six battle stats on one 0-100 scale, the S to F power scale, the strongest animals, and the classic "who would win" debates settled with odds.`;
+const description = `What animal powerscaling is and how it works: ${n} real animals rated on six battle stats on one 0-100 scale, the S to F power scale, the strongest animals, and the classic "who would win" debates settled with win chances.`;
 const jsonLd = [
     {
         '@type': 'Article',

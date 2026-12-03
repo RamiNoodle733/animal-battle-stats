@@ -251,8 +251,8 @@ function paintFight() {
     }
     const p = odds(a, b);
     const oddsA = Math.round(p * 100);
-    const oa = $('[data-odds-a]');
-    const ob = $('[data-odds-b]');
+    const oa = $('[data-chance-a]');
+    const ob = $('[data-chance-b]');
     oa.style.setProperty('--p', `${Math.min(88, Math.max(12, oddsA))}%`);
     ob.style.setProperty('--p', `${Math.min(88, Math.max(12, 100 - oddsA))}%`);
     oa.textContent = `${oddsA}%`;
@@ -633,7 +633,7 @@ async function finish() {
     ].map(([value, label]) => `<div><b>${value}</b><span>${label}</span></div>`).join('');
     const biggest = [...upsets].sort((x, y) => x.p - y.p)[0];
     $('[data-upset]').textContent = biggest
-        ? `Biggest upset: ${biggest.winner} beat ${biggest.loser} with ${Math.round(biggest.p * 100)}% stats odds.`
+        ? `Biggest upset: ${biggest.winner} beat ${biggest.loser} with ${Math.round(biggest.p * 100)}% win chance on the stats.`
         : 'No upsets: every pick went with the stats favorite.';
     const crowdSum = $('[data-crowd-sum]');
     if (state.guessMode && state.guesses.total) {
@@ -650,7 +650,7 @@ async function finish() {
     $('[data-road]').innerHTML = state.history.filter((match) => match.winner === champion.n).map((match) => {
         const foe = state.byName.get(match.loser);
         const pct = Math.round(match.p * 100);
-        return `<li><span class="rnd">${roundShort(match.round, state.rounds)}</span>${foe ? `<img src="${foe.i}" alt="" width="30" height="24" loading="lazy">` : '<span></span>'}<span>beat ${escapeHtml(match.loser)}</span><span class="pct${pct < 50 ? ' upset' : ''}" title="Stats odds">${pct}%</span></li>`;
+        return `<li><span class="rnd">${roundShort(match.round, state.rounds)}</span>${foe ? `<img src="${foe.i}" alt="" width="30" height="24" loading="lazy">` : '<span></span>'}<span>beat ${escapeHtml(match.loser)}</span><span class="pct${pct < 50 ? ' upset' : ''}" title="Win chance by the stats">${pct}%</span></li>`;
     }).join('');
     $('[data-champ-link]').href = `/stats/${champion.s}`;
     $('[data-reward]').hidden = true;

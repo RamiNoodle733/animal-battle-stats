@@ -106,7 +106,7 @@ function reveal() {
     }
 }
 root.querySelector('[data-reveal-btn]').addEventListener('click', () => { sfx.flip(); reveal(); });
-root.querySelector('[data-hide-odds]').addEventListener('click', () => { sfx.flip(); root.classList.add('is-sealed'); });
+root.querySelector('[data-hide-chance]').addEventListener('click', () => { sfx.flip(); root.classList.add('is-sealed'); });
 
 // ---------------------------------------------------------------- render
 
@@ -208,8 +208,8 @@ function paintMatchup() {
     const strength = draw ? 'dead even' : edge >= 85 ? 'decisive' : edge >= 70 ? 'clear edge' : edge >= 58 ? 'slight edge' : 'toss-up';
     root.querySelector('[data-t-a]').textContent = label(a, state.na);
     root.querySelector('[data-t-b]').textContent = label(b, state.nb);
-    const oa = root.querySelector('[data-odds-a]');
-    const ob = root.querySelector('[data-odds-b]');
+    const oa = root.querySelector('[data-chance-a]');
+    const ob = root.querySelector('[data-chance-b]');
     oa.style.setProperty('--p', `${Math.max(8, oddsA)}%`);
     ob.style.setProperty('--p', `${Math.max(8, oddsB)}%`);
     oa.textContent = `${oddsA}%`;

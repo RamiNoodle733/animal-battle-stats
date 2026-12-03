@@ -278,10 +278,10 @@ export function shareAnimal(card, { url }) {
 // data: { a, b (cards), na, nb, labels, odds (left side, 0..100, or null while hidden), result ('a'|'b'|'draw'|null), url, text, name }
 export function shareMatchup(data) {
     const note = data.result === 'draw'
-        ? 'The card shows the draw and the odds. The link opens this fight.'
+        ? 'The card shows the draw and the win chance. The link opens this fight.'
         : data.result
-            ? 'The card shows who won and the odds. The link opens this fight.'
-            : 'The odds stay hidden, so your friends have to make their call first.';
+            ? 'The card shows who won and the win chance. The link opens this fight.'
+            : 'The win chance stays hidden, so your friends have to make their call first.';
     const formats = [
         { id: 'face-off', label: 'Face-off', icon: 'versus', kind: 'image', note, make: () => faceoffPicture(data) }
     ];

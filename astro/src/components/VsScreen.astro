@@ -161,12 +161,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         </div>
         {analysis && (
             <div class="c-pane scroll prose verdict-pane" data-cpane="verdict" hidden>
-                <p class="sealed-note">The verdict names the winner. Fight or show the odds first, then read why.</p>
+                <p class="sealed-note">The verdict names the winner. Fight or show the win chance first, then read why.</p>
                 <div class="verdict-body" data-verdict-body>
                     <div data-verdict-text>{result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
                     <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
-                    <p class="small muted">Odds come from the Animal Battle Stats model: six researched ratings, weighted and compared head to head, plus body size. <a class="link" href="/about#model">How it works</a></p>
+                    <p class="small muted">Win chances come from the Animal Battle Stats model: six researched ratings, weighted and compared head to head, plus body size. <a class="link" href="/about#model">How it works</a></p>
                 </div>
                 {/* Not part of the sealed verdict: how each animal fights names no winner, and the links work before the fight. */}
                 {fighters.some((item) => item.weapons) && (
@@ -201,13 +201,13 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 
         <div class="c-foot">
         <div class="reveal" data-reveal>
-            <div class="odds" aria-label="Win odds">
-                <span class="o-a" style={`--p:${oddsA}%`} data-odds-a>{oddsA}%</span>
-                <span class="o-b" style={`--p:${oddsB}%`} data-odds-b>{oddsB}%</span>
+            <div class="win-chance" aria-label="Win chance">
+                <span class="o-a" style={`--p:${oddsA}%`} data-chance-a>{oddsA}%</span>
+                <span class="o-b" style={`--p:${oddsB}%`} data-chance-b>{oddsB}%</span>
             </div>
             <p class="verdict-line"><UiIcon name="crown" size={18} /><strong data-winner>{result.draw ? 'Draw' : result.winner.name}</strong> <span data-strength>{result.strength.toLowerCase()}</span></p>
-            <button class="reveal-btn" type="button" data-reveal-btn><span>Odds hidden until the fight</span><b>Show</b></button>
-            <button class="rehide-btn" type="button" data-hide-odds>Hide</button>
+            <button class="reveal-btn" type="button" data-reveal-btn><span>Win chance hidden until the fight</span><b>Show</b></button>
+            <button class="rehide-btn" type="button" data-hide-chance>Hide</button>
         </div>
 
         <div class="c-actions">
@@ -407,10 +407,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .vs.is-sealed .verdict-body { filter: blur(6px); user-select: none; pointer-events: none; }
 
     .reveal { position: relative; padding: 4px 14px 2px; }
-    .odds { display: flex; height: 26px; border-radius: 8px; overflow: hidden; }
-    .odds span { display: flex; align-items: center; padding: 0 10px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); transition: flex-basis 0.6s var(--ease); }
-    .odds .o-a { flex: 0 0 var(--p); color: #1d1400; text-shadow: none; background: linear-gradient(180deg, #ffd54a, #eaa400); }
-    .odds .o-b { flex: 0 0 var(--p); justify-content: flex-end; color: #111216; text-shadow: none; background: linear-gradient(180deg, #f1f2f5, #b9bec8); }
+    .win-chance { display: flex; height: 26px; border-radius: 8px; overflow: hidden; }
+    .win-chance span { display: flex; align-items: center; padding: 0 10px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); transition: flex-basis 0.6s var(--ease); }
+    .win-chance .o-a { flex: 0 0 var(--p); color: #1d1400; text-shadow: none; background: linear-gradient(180deg, #ffd54a, #eaa400); }
+    .win-chance .o-b { flex: 0 0 var(--p); justify-content: flex-end; color: #111216; text-shadow: none; background: linear-gradient(180deg, #f1f2f5, #b9bec8); }
     .verdict-line { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; margin: 4px 0 0; font-size: 0.86rem; color: var(--text-2); }
     .verdict-line :global(.ui-icon) { color: var(--gold); }
     .verdict-line strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; text-transform: uppercase; color: var(--gold-2); }
@@ -418,7 +418,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .rehide-btn { position: absolute; right: 14px; bottom: 2px; height: 24px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
     .rehide-btn:hover { color: #fff; border-color: var(--text-2); }
     .vs.is-sealed .rehide-btn { display: none; }
-    .vs.is-sealed .odds span { flex-basis: 50%; color: transparent; user-select: none; }
+    .vs.is-sealed .win-chance span { flex-basis: 50%; color: transparent; user-select: none; }
     .vs.is-sealed .o-a { background: color-mix(in srgb, var(--fa) 18%, #17181c); }
     .vs.is-sealed .o-b { background: color-mix(in srgb, var(--fb) 14%, #17181c); }
     .vs.is-sealed .verdict-line { visibility: hidden; }
@@ -615,11 +615,11 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .t-row.fact .sbar { height: 7px; }
         .t-sep { margin: 2px 0; }
         .reveal { padding: 2px 10px 0; }
-        .odds { height: 22px; }
-        .odds span { font-size: 0.95rem; }
+        .win-chance { height: 22px; }
+        .win-chance span { font-size: 0.95rem; }
         .verdict-line { min-height: 22px; margin-top: 2px; font-size: 0.8rem; }
         .vs.is-sealed .verdict-line { display: none; }
-        .vs.is-sealed .odds { height: 32px; }
+        .vs.is-sealed .win-chance { height: 32px; }
         .vs.is-sealed .reveal-btn { flex-direction: row; justify-content: center; align-items: center; inset: 0 10px; height: 32px; }
         .vs.is-sealed .reveal-btn span { height: 32px; }
         .vs.is-sealed .reveal-btn b { padding: 5px 12px; }

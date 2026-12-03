@@ -66,7 +66,7 @@ for (const target of paths) {
             if (r.bottom > dockTop + 2) issues.push(`scroller ends ${Math.round(r.bottom - dockTop)}px under the dock/screen: ${describe(el)}`);
         }
         // clipped content with no scroll: overflow hidden and taller content (skip art boxes)
-        const artish = /card|art|podium|stage|f-art|tart|thumb|pk-art|carousel|ring|slot|hp|odds|sbar|bar|meter|marquee|tk-|ticker|glance|chips|tabs|seg|name|plate|title|meta|clip|visually-hidden|cm-|ss-preview|player|poster|logo/i;
+        const artish = /card|art|podium|stage|f-art|tart|thumb|pk-art|carousel|ring|slot|hp|odds|chance|sbar|bar|meter|marquee|tk-|ticker|glance|chips|tabs|seg|name|plate|title|meta|clip|visually-hidden|cm-|ss-preview|player|poster|logo/i;
         for (const el of document.querySelectorAll('body *')) {
             if (!visible(el)) continue;
             const s = getComputedStyle(el);

@@ -23,10 +23,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 const title = `Animal Tournament Bracket: Pick Who Wins | ${SITE.name}`;
 const description = `Run an 8 to 64 animal tournament bracket from ${animals.length} real animals. Pick the winner of every fight, crown a champion and see how your picks compare with the stats and the community battle ratings.`;
 const faq = [
-    { q: 'How does the animal tournament work?', a: 'Choose a bracket size (8, 16, 32 or 64 animals) and a division. Animals are drawn at random and paired up, and you pick the winner of every fight until one champion is left. Stats odds are shown as a hint, and the fan vote is revealed after each pick. Turn on Guess the crowd to score a streak for matching the fan majority.' },
+    { q: 'How does the animal tournament work?', a: 'Choose a bracket size (8, 16, 32 or 64 animals) and a division. Animals are drawn at random and paired up, and you pick the winner of every fight until one champion is left. The win chance by the stats is shown as a hint, and the fan vote is revealed after each pick. Turn on Guess the crowd to score a streak for matching the fan majority.' },
     { q: 'What is a battle rating?', a: 'Every ranked tournament updates an Elo-style battle rating for each animal that fought, starting at 1000. Beating a higher-rated animal moves the rating more than beating a lower-rated one, so the ratings show which animals players keep picking to win.' },
     { q: 'What is the difference between ranked and casual?', a: 'Signed-in players play ranked: the server draws the bracket, records every pick and updates the battle ratings, and the first finished ranked bracket each day earns XP and BattlePoints. Casual brackets run in your browser and are not recorded.' },
-    { q: 'Are the stats odds the real answer?', a: 'They come from the Animal Battle Stats model, which weighs attack, defense, agility, stamina, intelligence and special abilities. Real fights depend on size, setting and motivation, so upsets happen and you can always pick against the numbers.' }
+    { q: 'Is the win chance by the stats the real answer?', a: 'It comes from the Animal Battle Stats model, which weighs attack, defense, agility, stamina, intelligence and special abilities. Real fights depend on size, setting and motivation, so upsets happen and you can always pick against the numbers.' }
 ];
 const jsonLd = [
     { '@type': 'WebPage', url: absoluteUrl('/tournament'), name: 'Animal tournament bracket', description, isPartOf: { '@id': `${SITE.url}/#website` } },
@@ -83,7 +83,7 @@ const jsonLd = [
                 <div class="panel-body scroll">
                     <ol class="t-steps">
                         <li><Icon name="cards" size={30} lazy /><span><b>Draw a bracket</b>8 to 64 random animals, from every class or a single division.</span></li>
-                        <li><Icon name="vs" size={30} lazy /><span><b>Pick every winner</b>Tap the animal you think wins. Stats odds are your hint; the fan vote is revealed after you pick.</span></li>
+                        <li><Icon name="vs" size={30} lazy /><span><b>Pick every winner</b>Tap the animal you think wins. The win chance by the stats is your hint; the fan vote is revealed after you pick.</span></li>
                         <li><Icon name="crown" size={30} lazy /><span><b>Crown a champion</b>Ranked brackets update the battle ratings and pay XP and BattlePoints once a day.</span></li>
                     </ol>
                     <div class="faq">{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
@@ -105,11 +105,11 @@ const jsonLd = [
                 <section class="panel t-console" aria-label="Fight details">
                     <img class="t-vs" src="/images/ui/vs.svg" alt="" width="88" height="66" decoding="async">
                     <p class="t-q">Who wins?</p>
-                    <div class="t-odds" aria-label="Stats odds">
-                        <span class="o-a" data-odds-a>50%</span>
-                        <span class="o-b" data-odds-b>50%</span>
+                    <div class="t-chance" aria-label="Win chance by the stats">
+                        <span class="o-a" data-chance-a>50%</span>
+                        <span class="o-b" data-chance-b>50%</span>
                     </div>
-                    <p class="t-cap"><span>Stats odds</span><span>By the numbers</span></p>
+                    <p class="t-cap"><span>Win chance</span><span>By the numbers</span></p>
                     <div class="t-crowd" data-crowd>
                         <p class="t-cap"><span data-crowd-label>Fan vote</span><span data-crowd-total>Loading…</span></p>
                         <div class="t-crowd-bar">
@@ -274,8 +274,8 @@ const jsonLd = [
     .t-vs { width: 88px; height: 88px; align-self: center; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); animation: vs-pulse 1.8s ease-in-out infinite; }
     @keyframes vs-pulse { 50% { transform: scale(1.08) rotate(-3deg); } }
     .t-q { margin: -4px 0 0; text-align: center; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-    .t-odds { display: flex; height: 30px; overflow: hidden; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-    .t-odds span { display: flex; align-items: center; padding: 0 12px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; color: #06101c; transition: flex-basis 0.5s var(--ease); }
+    .t-chance { display: flex; height: 30px; overflow: hidden; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+    .t-chance span { display: flex; align-items: center; padding: 0 12px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; color: #06101c; transition: flex-basis 0.5s var(--ease); }
     .o-a { flex: 0 0 var(--p, 50%); background: linear-gradient(180deg, #7eeaff, var(--cyan)); }
     .o-b { flex: 0 0 var(--p, 50%); justify-content: flex-end; background: linear-gradient(180deg, #f1f2f5, #b9bec8); color: #111216; }
     .t-cap { display: flex; justify-content: space-between; gap: 8px; margin: -2px 0 2px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }

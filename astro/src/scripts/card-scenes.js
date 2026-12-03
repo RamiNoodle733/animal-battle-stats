@@ -252,7 +252,7 @@ export function goldTag(ctx, S, text, x, y, size, { rotate = 0, alpha = 1, metal
 }
 
 // The odds bar: gold for the left fighter, silver for the right.
-export function oddsBar(ctx, x, y, w, h, odds, fill = 1, label = 'ODDS ON THE STATS') {
+export function oddsBar(ctx, x, y, w, h, odds, fill = 1, label = 'WIN CHANCE BY THE STATS') {
     const shown = 50 + (odds - 50) * fill;
     const split = x + (w * shown) / 100;
     ctx.save();
@@ -532,7 +532,7 @@ export function drawMatchupPreview(ctx, a, b, faces, S, { odds = null, draw = fa
         title(bg, 'WHO WOULD WIN?', W / 2, 100, 66, W - 360);
     }), 0, 0);
     faceoffCards(ctx, S, { a, b, faces, na: 1, nb: 1, labels: [], result: null }, { W, y: 330, cardW: 288, gap: 560, vs: 200 });
-    if (odds != null) oddsBar(ctx, 60, 566, W - 120, 40, odds, 1, draw ? 'DEAD EVEN · A DRAW' : 'ODDS ON THE STATS');
+    if (odds != null) oddsBar(ctx, 60, 566, W - 120, 40, odds, 1, draw ? 'DEAD EVEN · A DRAW' : 'WIN CHANCE BY THE STATS');
 }
 
 // ---------------------------------------------------------------- section pages

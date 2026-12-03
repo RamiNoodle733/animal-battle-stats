@@ -64,6 +64,11 @@
       "source": "/app",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/images/favicon-32.png",
+      "permanent": false
     }
   ],
   "headers": [

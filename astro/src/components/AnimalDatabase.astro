@@ -7,6 +7,7 @@
 // and AI assistants read every rating without running scripts.
 import UiIcon from './UiIcon.astro';
 import { animals, GROUPS, TIERS, STATS, researchedCount, fmtScore, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/catalog.js';
+import { CATEGORIES } from '../lib/categories.js';
 
 const { sort = 'rank', heading = 'Animal Database', list = animals, about = null } = Astro.props;
 // Every ranking is one sort of this table: [key, chip label, heading].
@@ -35,8 +36,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                 <input type="search" placeholder="Search by name or species" data-q autocomplete="off" spellcheck="false" />
             </label>
             <div class="seg db-view" role="group" aria-label="View">
-                <button type="button" aria-pressed="true" data-view-btn="table"><UiIcon name="rows" size={16} /><span>Table</span></button>
-                <button type="button" aria-pressed="false" data-view-btn="cards"><UiIcon name="grid" size={16} /><span>Cards</span></button>
+                <button type="button" aria-pressed="true" data-view-btn="table" aria-label="Table view"><UiIcon name="rows" size={16} /><span>Table</span></button>
+                <button type="button" aria-pressed="false" data-view-btn="cards" aria-label="Cards view"><UiIcon name="grid" size={16} /><span>Cards</span></button>
             </div>
         </header>
         <div class="db-filters">
@@ -113,7 +114,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             <td class="c-num x-col" data-col="length">{short(fmtLength(animal.length_cm))}</td>
                             <td class="c-num x-col" data-col="bite">{short(fmtBite(animal.bite_force_psi))}</td>
                             <td class="c-votes" data-col="votes"><span class="vt"><button type="button" class="vt-b up" data-vote="up" aria-label={`Upvote ${animal.name}: stronger than its rank`}><span data-total="up">·</span></button><button type="button" class="vt-b down" data-vote="down" aria-label={`Downvote ${animal.name}: weaker than its rank`}><span data-total="down">·</span></button><b data-net>Net ·</b></span></td>
-                            <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`Pick ${animal.name} to fight`}>VS</button></td>
+                            <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`VS: pick ${animal.name} to fight`}>VS</button></td>
                         </tr>
                     ))}
                 </tbody>
@@ -127,6 +128,13 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                     {about.faq.map((item) => <p><strong>{item.q}</strong> {item.a}</p>)}
                 </details>
             )}
+            {/* Every ranking has its own page: plain links, so people and search engines reach them all from here. */}
+            <nav class="db-more" aria-label="All rankings">
+                <b>All rankings</b>
+                <a href="/rankings">Power rankings</a>
+                {CATEGORIES.map((category) => <a href={`/rankings/${category.slug}`}>{category.label}</a>)}
+                <a href="/tier-list">Tier list</a>
+            </nav>
         </div>
 
         <div class="tray" data-tray hidden>
@@ -429,6 +437,10 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-rank-rail button[aria-pressed="true"] { color: #1d1400; border-color: transparent; background: none; border-image: var(--plate-gold) 24 fill / 8px / 0 stretch; }
     .db-about { margin: 8px 16px 20px; padding: 0 4px; font-size: 0.86rem; }
     .db-about p { color: var(--text-2); }
+    .db-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 16px 20px; padding: 0 4px; font-size: 0.86rem; }
+    .db-more b { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); }
+    .db-more a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .db-more a:hover { color: #fff; }
     .c-tier { width: 50px; }
     .c-tier .tier-badge { vertical-align: middle; }
     .db-table td.c-pwr { width: 64px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: #fff; }

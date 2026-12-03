@@ -18,7 +18,7 @@ const title = group
 const top = list.slice(0, 5);
 const sTier = list.filter((animal) => animal.tier === 'S');
 const description = group
-    ? `Every ${group.label.toLowerCase()} on Animal Battle Stats ranked from S tier to F tier by research-backed fighting power. Top ${group.label.toLowerCase()}: ${top.map((animal) => animal.name).join(', ')}.`
+    ? `All ${group.label.toLowerCase()} on Animal Battle Stats ranked from S tier to F tier by research-backed fighting power. Top ${group.label.toLowerCase()}: ${top.map((animal) => animal.name).join(', ')}.`
     : `${animals.length} real animals ranked from S tier to F tier by research-backed fighting power. S tier: ${sTier.slice(0, 6).map((animal) => animal.name).join(', ')} and more.`;
 const counts = Object.fromEntries(TIERS.map((tier) => [tier.id, list.filter((animal) => animal.tier === tier.id).length]));
 const pct = (value) => `${Math.round(value * 100)}%`;

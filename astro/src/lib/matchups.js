@@ -91,6 +91,29 @@ export function pairsFor(animal) {
     return PAIRS.filter((pair) => pair.a.slug === animal.slug || pair.b.slug === animal.slug);
 }
 
+// Other matchup pages for one fighter of a matchup: the classic debates first, then its
+// nearest rivals. Links between these pages are how people (and search engines) get from
+// one fight to the next.
+export function otherPairs(animal, exceptSlug, count = 6) {
+    return pairsFor(animal)
+        .filter((pair) => pair.slug !== exceptSlug)
+        .map((pair) => ({ pair, rival: pair.a.slug === animal.slug ? pair.b : pair.a }))
+        .sort((x, y) => Number(y.pair.classic) - Number(x.pair.classic) || Math.abs(x.rival.rank - animal.rank) - Math.abs(y.rival.rank - animal.rank))
+        .slice(0, count)
+        .map(({ pair }) => ({ href: `/compare/${pair.slug}`, label: `${pair.a.name} vs ${pair.b.name}` }));
+}
+
+// The first sentences of a research paragraph, kept under a length that reads as a summary.
+export function lead(text, max = 260) {
+    const sentences = String(text || '').split('\n')[0].split(/(?<=[.!?])\s+(?=[A-Z0-9])/);
+    let out = '';
+    for (const sentence of sentences) {
+        if (out && `${out} ${sentence}`.length > max) break;
+        out = out ? `${out} ${sentence}` : sentence;
+    }
+    return out.trim();
+}
+
 const AQUATIC_TYPES = new Set(['Fish', 'Cephalopod', 'Cnidarian', 'Crustacean']);
 const MARINE = new Set(['orca', 'bottlenose-dolphin', 'blue-whale', 'beluga-whale', 'narwhal', 'manatee', 'megalodon']);
 

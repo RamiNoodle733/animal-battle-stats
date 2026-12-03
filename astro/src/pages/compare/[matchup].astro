@@ -4,6 +4,7 @@ import VsScreen from '../../components/VsScreen.astro';
 import { PAIRS, verdict, notesFor } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview, PREVIEW_FILE } from '../../lib/card.js';
+import { matchupSeo } from '../../lib/seo.js';
 
 export function getStaticPaths() {
     return PAIRS.map((pair) => ({ params: { matchup: pair.slug }, props: { pair } }));
@@ -18,10 +19,8 @@ const preview = matchupPreview(`vs/${pair.slug}`, a, b);
 const previewAlt = `${a.name} vs ${b.name} battle cards: who would win?${result.draw ? ' Dead even, a draw.' : ` ${result.winner.name}, ${result.odds}%.`}`;
 const notes = notesFor(a, b);
 const extraFaq = notes?.faq || [];
-const title = `${notes?.title || `${a.name} vs ${b.name}`}: Who Would Win? | ${SITE.name}`;
-const description = result.draw
-    ? `${a.name} vs ${b.name} is dead even in our model (50-50): the fight ends in a draw. Stat duel, size comparison, speed, bite force and an animated fight.`
-    : `${result.winner.name} beats the ${result.loser.name} ${result.odds}% of the time in our model (${result.strength.toLowerCase()}). Stat duel, size comparison, speed, bite force and an animated fight.`;
+// What shows in search results: the question as people type it, who wins, and both animals' numbers.
+const { title, description } = matchupSeo(a, b, result, notes?.title);
 const jsonLd = [
     {
         '@type': 'WebPage',

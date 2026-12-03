@@ -10,7 +10,10 @@ import {
     animals, gameAnimals, STATS, SUBSTATS, GROUPS, BIOMES, groupRank, statRank, rivals, tierInfo,
     fmtWeight, fmtLength, fmtSpeed, fmtYears, fmtBite, fmtScore, ordinal, article
 } from '../../lib/catalog.js';
-import { verdict, matchupHref } from '../../lib/matchups.js';
+import { verdict, matchupHref, pairsFor } from '../../lib/matchups.js';
+import { animalSeo } from '../../lib/seo.js';
+import { ranksOf } from '../../lib/categories.js';
+import { HUMAN_OPPONENTS, humanPairSlug, humansWin } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
 import { SITE, ROBLOX, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
@@ -35,7 +38,8 @@ const cardFile = cardFiles(animal);
 // Size & speed: the measurements next to everyday things, and a to-scale drawing.
 const bodyTiles = vitals(animal);
 const drawing = scale(animal);
-const scaleArt = animal.img.variants?.[1]?.src || animal.img.thumb || animal.img.src;
+const scaleVariant = animal.img.variants?.[1] || null;
+const scaleArt = scaleVariant?.src || animal.img.src;
 // The animal in the Roblox game: whether the live game has it (its newest export: catalog.js gameAnimals) and, from
 // the game's own data (data/roblox-game-data.json), how rare it is in the wild there, its home island, whether it is an
 // island's guardian or a starter, and its ultimate, which the game names after the animal's first ability (the game
@@ -74,6 +78,17 @@ const rivalList = rivals(animal, 8).map((rival) => ({ rival, result: verdict(ani
 const beats = rivalList.filter(({ result }) => !result.draw && result.winner.slug === animal.slug);
 const loses = rivalList.filter(({ result }) => !result.draw && result.winner.slug !== animal.slug);
 const draws = rivalList.filter(({ result }) => result.draw);
+// Every other matchup of this animal that has a page of its own (the classic debates and its
+// nearest rivals from both sides), and the Human's, so each of those pages is linked from here.
+const rivalSlugs = new Set(rivalList.map(({ rival }) => rival.slug));
+const morePairs = pairsFor(animal)
+    .map((pair) => ({ pair, rival: pair.a.slug === animal.slug ? pair.b : pair.a }))
+    .filter(({ rival }) => !rivalSlugs.has(rival.slug))
+    .map(({ pair, rival }) => ({ rival, result: verdict(animal, rival), href: `/compare/${pair.slug}`, classic: pair.classic }))
+    .sort((x, y) => Number(y.classic) - Number(x.classic) || x.rival.rank - y.rival.rank);
+const humanPage = HUMAN_OPPONENTS.some((item) => item.slug === animal.slug)
+    ? { href: `/compare/${humanPairSlug(animal)}`, odds: Math.round(humansWin(animal, 1) * 100) }
+    : null;
 
 // Reports sometimes merge headings ("Diet and social system"): show each text once.
 const sections = {};
@@ -88,17 +103,20 @@ const combat = profile.combat || {};
 const weaponLines = String(combat.weapons || '').split('\n').filter(Boolean);
 const sources = profile.sources || [];
 
-const w = fmtWeight(animal.weight_kg);
-const s = fmtSpeed(animal.speed_mps);
-const bite = fmtBite(animal.bite_force_psi);
-const title = `${animal.name} Stats: Strength, Speed, Size & Power Ranking | ${SITE.name}`;
-const description = `${animal.name} ranks #${animal.rank} of ${animals.length} (${animal.tier}-tier, power ${fmtScore(animal.powerIndex)}). Attack ${fmtScore(animal.attack)}, defense ${fmtScore(animal.defense)}, agility ${fmtScore(animal.agility)}${w ? `, weighs ${w.metric}` : ''}${s ? `, runs ${s.metric}` : ''}. Sources included.`;
+// The title and description name what people search for ("<animal> speed", "bite force", "weight")
+// and answer it; measurements a report could not verify are left out, as on the page.
+const seo = animalSeo(animal, animals.length);
+const { title, description, size } = seo;
+const w = seo.weight;
+const s = seo.speed;
+const bite = seo.bite;
 
 const faq = [];
 faq.push({ q: `How strong is ${article(animal.name)} ${animal.name}?`, a: `On the Animal Battle Stats scale, the ${animal.name} has an attack rating of ${fmtScore(animal.attack)} and a power index of ${fmtScore(animal.powerIndex)} out of 100, which ranks it #${animal.rank} of ${animals.length} animals and puts it in ${animal.tier} tier (${tier.name}). Its strongest stat is ${best.label.toLowerCase()} (${fmtScore(animal[best.key])}).` });
 if (w) faq.push({ q: `How much does ${article(animal.name)} ${animal.name} weigh?`, a: `This ${animal.name} profile uses a reference weight of about ${w.metric} (${w.imperial}).${specimen ? ` Rated specimen: ${specimenRaw}` : ''}` });
 faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The ${animal.name}'s top speed is about ${s.metric} (${s.imperial}). Its agility rating is ${fmtScore(animal.agility)} out of 100.` : `There is no reliable measured top speed for the ${animal.name}, so we do not publish one. Its agility rating, which covers acceleration, reflexes and evasion, is ${fmtScore(animal.agility)} out of 100.` });
 if (bite) faq.push({ q: `What is the ${animal.name}'s bite force?`, a: `The ${animal.name}'s bite force is about ${bite.metric}.` });
+if (size) faq.push({ q: `How big is ${article(animal.name)} ${animal.name}?`, a: `The ${animal.name} on this profile is about ${size.metric} (${size.imperial}) ${size.word}${w ? ` and weighs about ${w.metric} (${w.imperial})` : ''}. It ranks ${ordinal(inGroup.rank)} of ${inGroup.total} ${group?.label.toLowerCase()} for power.` });
 if (sections.diet) faq.push({ q: `What does ${article(animal.name)} ${animal.name} eat?`, a: sections.diet });
 if (profile.conservationStatus) faq.push({ q: `Is the ${animal.name} endangered?`, a: `${profile.conservationStatus === 'Least Concern' ? `No. The ${animal.name} is listed as Least Concern.` : `The ${animal.name}'s conservation status is ${profile.conservationStatus}.`} ${(sections.conservation || '').slice(0, 400)}`.trim() });
 const drawLine = draws.length ? ` It is dead even with ${draws.map(({ rival }) => `the ${rival.name}`).join(', ')}: a draw.` : '';
@@ -256,23 +274,23 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                                         {drawing.ref.kind === 'person' && <img src="/images/human/human.svg" alt="" width="200" height="480" loading="lazy" decoding="async" />}
                                     </span>
                                     <span class="scale-animal" style={`left:${drawing.animal.left};width:${drawing.animal.width};height:${drawing.animal.height}`}>
-                                        <img src={scaleArt} alt="" loading="lazy" decoding="async" />
+                                        <img src={scaleArt} width={scaleVariant?.width || animal.img.width} height={scaleVariant?.height || animal.img.height} alt="" loading="lazy" decoding="async" />
                                     </span>
                                 </div>
                                 <figcaption>{drawing.caption}</figcaption>
                             </figure>
                         )}
-                        <dl class="vitals">
+                        <div class="vitals">
                             {bodyTiles.map((tile) => (
                                 <div class={`vital v-${tile.key}`}>
-                                    <dt>{tile.label}</dt>
-                                    <dd><b>{tile.value.metric}</b>{tile.value.imperial && <small>{tile.value.imperial}</small>}</dd>
+                                    <span class="v-k">{tile.label}</span>
+                                    <div class="v-v"><b>{tile.value.metric}</b>{tile.value.imperial && <small>{tile.value.imperial}</small>}</div>
                                     <p class="v-line">{tile.line}</p>
                                     <span class="v-bar" style={`--p:${tile.beats}%`}><i></i></span>
                                     <small class="v-rank">{tile.rank}</small>
                                 </div>
                             ))}
-                        </dl>
+                        </div>
                     </section>
                 )}
                 {game && (
@@ -295,6 +313,11 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     })}
                 </div>
                 <p class="note">{researched ? `Research-backed ratings on one 0–100 scale for all ${animals.length} animals (updated ${profile.researchedAt}).` : 'Research for this animal is in progress; these are earlier ratings.'} <a class="link" href="/about#ratings">How ratings work</a></p>
+                <h2 class="pane-h">Where the {animal.name} ranks</h2>
+                <ul class="vs-more">
+                    <li><a href="/rankings">Power rankings</a><small>#{animal.rank} of {animals.length}</small></li>
+                    {ranksOf(animal).map((entry) => <li><a href={`/rankings/${entry.category.slug}`}>{entry.category.label}</a><small>#{entry.position} of {entry.of}</small></li>)}
+                </ul>
             </div>
 
             <div class="pane scroll" id="pane-battle-card" role="tabpanel" aria-labelledby="tab-battle-card" hidden>
@@ -374,6 +397,17 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         );
                     })}
                 </div>
+                {(morePairs.length > 0 || humanPage) && (
+                    <>
+                        <h2 class="pane-h">More {animal.name} matchups</h2>
+                        <ul class="vs-more">
+                            {humanPage && <li><a href={humanPage.href}>Human vs {animal.name}</a><small>A man wins {humanPage.odds}%</small></li>}
+                            {morePairs.map(({ rival, result, href }) => (
+                                <li><a href={href}>{animal.name} vs {rival.name}</a><small>{result.draw ? 'Draw' : `${result.winner.name} ${result.odds}%`}</small></li>
+                            ))}
+                        </ul>
+                    </>
+                )}
                 <a class="btn btn-cyan" href={`/compare?a=${animal.slug}`} style="margin-top:12px"><UiIcon name="vs" />Pick any opponent</a>
             </div>
 
@@ -719,10 +753,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .scale figcaption { margin-top: 5px; font-size: 0.72rem; color: var(--muted); }
     .vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
     .vital { display: grid; align-content: start; gap: 2px; padding: 9px 11px 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line-2); border-radius: 10px; }
-    .vital dt { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    .vital dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; margin: 0; }
-    .vital dd b { font-family: var(--font-display); font-size: 1.55rem; font-weight: 900; line-height: 1.05; color: #fff; }
-    .vital dd small { font-size: 0.74rem; color: var(--muted); }
+    .vital .v-k { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .vital .v-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 7px; margin: 0; }
+    .vital .v-v b { font-family: var(--font-display); font-size: 1.55rem; font-weight: 900; line-height: 1.05; color: #fff; }
+    .vital .v-v small { font-size: 0.74rem; color: var(--muted); }
     .v-line { margin: 1px 0 4px; font-size: 0.84rem; font-weight: 700; line-height: 1.25; color: var(--gold-2); }
     .v-bar { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .v-bar i { display: block; width: var(--p); height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan-2)); }
@@ -763,6 +797,11 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .vs-row.win { box-shadow: inset 3px 0 0 var(--green); }
     .vs-row.loss { box-shadow: inset 3px 0 0 var(--red); }
     .vs-row.draw { box-shadow: inset 3px 0 0 var(--muted); }
+    .vs-more { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .vs-more li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
+    .vs-more a { font-weight: 700; color: var(--text); text-decoration: none; }
+    .vs-more a:hover { color: var(--gold-2); }
+    .vs-more small { flex: none; color: var(--muted); font-size: 0.8rem; }
     .vs-row :global(img) { width: 58px; height: 44px; object-fit: contain; }
     .vs-row .flip :global(img) { transform: scaleX(-1); }
     .vs-mid b { display: block; font-size: 0.92rem; }
@@ -822,7 +861,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .vb { font-size: 1rem; min-height: 46px; }
         .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .vital { padding: 8px 9px; }
-        .vital dd b { font-size: 1.35rem; }
+        .vital .v-v b { font-size: 1.35rem; }
         .v-line { font-size: 0.78rem; }
     }
 </style>

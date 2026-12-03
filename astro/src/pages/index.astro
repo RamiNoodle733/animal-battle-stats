@@ -94,7 +94,7 @@ const jsonLd = [
             <div class="carousel enter-2" data-carousel aria-label="Top tier animals">
                 <div class="ring" data-ring style={`--n:${ring.length}`}>
                     {ring.map((animal, index) => (
-                        <div class="slot" style={`--i:${index}`}><HoloCard animal={animal} rank priority={index < 4} sizes="200px" /></div>
+                        <div class="slot" style={`--i:${index}`}><HoloCard animal={animal} rank priority={index < 2} sizes="(max-width: 760px) 110px, 128px" /></div>
                     ))}
                 </div>
                 <p class="ring-hint">Drag to spin · top {ring.length} fighters</p>
@@ -105,9 +105,9 @@ const jsonLd = [
                     <a class="daily-go" href={today.href} data-daily-link>
                         <span class="tile-k"><Icon name="swords" size={22} />Today's matchup<span class="tile-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />Call it +10</span></span>
                         <span class="daily-row">
-                            <span class="dart"><AnimalImage animal={today.a} sizes="110px" alt="" class="d-a animal-art" /></span>
+                            <span class="dart"><AnimalImage animal={today.a} sizes="64px" alt="" class="d-a animal-art" /></span>
                             <em>VS</em>
-                            <span class="dart"><AnimalImage animal={today.b} sizes="110px" alt="" class="d-b animal-art" /></span>
+                            <span class="dart"><AnimalImage animal={today.b} sizes="64px" alt="" class="d-b animal-art" /></span>
                         </span>
                         <strong data-daily-title>{today.a.name} vs {today.b.name}</strong>
                     </a>
@@ -116,7 +116,7 @@ const jsonLd = [
                 <a class="tile panel gold aotd" href="/collection" data-aotd>
                     <span class="tile-k"><Icon name="star" size={22} />Animal of the day<span class="tile-pay"><Icon name="cards" size={14} />Free card</span></span>
                     <span class="aotd-row">
-                        <span class="aart"><AnimalImage animal={featured} sizes="120px" alt="" class="aotd-img animal-art" /></span>
+                        <span class="aart"><AnimalImage animal={featured} sizes="96px" alt="" class="aotd-img animal-art" /></span>
                         <span><strong data-aotd-name>{featured.name}</strong><small data-aotd-meta>#{featured.rank} · {featured.tier} tier · PWR {fmtScore(featured.powerIndex)}</small></span>
                     </span>
                 </a>

@@ -2,7 +2,8 @@
 // Responsive transparent cutout. Variants are WebP at 256/512/960 px wide.
 const { animal, sizes = '(max-width: 640px) 45vw, 220px', priority = false, alt, class: className } = Astro.props;
 const img = animal.img;
-const srcset = img.variants.map((variant) => `${variant.src} ${variant.width}w`).join(', ');
+// The 128 px thumbnail joins the choices, so a small slot (a tier chip, a carousel card on a phone) stops downloading 256 or 512 px.
+const srcset = [...(img.tiny && img.variants.length ? [img.tiny] : []), ...img.variants].map((variant) => `${variant.src} ${variant.width}w`).join(', ');
 const mid = img.variants[1] || img.variants[0];
 const src = mid ? mid.src : img.src;
 const ratio = img.width && img.height ? img.height / img.width : 1;

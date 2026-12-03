@@ -18,7 +18,7 @@ const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => a
                     {tier.animals.map((animal) => (
                         <li>
                             <a class={`tchip bio-${animal.biome}`} href={`/stats/${animal.slug}`} title={`${animal.name}: power ${fmtScore(animal.powerIndex)} (#${animal.rank})`} data-sfx>
-                                <span class="tart"><AnimalImage animal={animal} sizes="96px" alt="" class="animal-art" /></span>
+                                <span class="tart"><AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" /></span>
                                 <span class="tl-name">{animal.name}</span>
                                 <span class="tl-score">{fmtScore(animal.powerIndex)}</span>
                             </a>

@@ -22,12 +22,12 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
             <button type="button" class="hv" data-view-tab="stats" aria-pressed="false"><Icon name="map" size={26} /><b>World stats</b><small>Visits, places, activity</small></button>
             <span class="online-pill" data-online-pill hidden><i></i><b data-online-count>0</b> online now</span>
         </nav>
-        <nav class="hub-tabs tabs" aria-label="Community sections">
-            <button type="button" aria-selected="true" data-hub-tab="talk"><Icon name="friends" size={22} />Talk</button>
-            <button type="button" aria-selected="false" data-hub-tab="trending"><Icon name="fire" size={22} />Trending</button>
-            <button type="button" aria-selected="false" data-hub-tab="players"><Icon name="medal" size={22} />Players</button>
-            <button type="button" aria-selected="false" data-hub-tab="stats"><Icon name="map" size={22} />Stats</button>
-            <button type="button" aria-selected="false" data-hub-tab="roblox"><RobloxMark size={18} />Roblox</button>
+        <nav class="hub-tabs tabs" role="tablist" aria-label="Community sections">
+            <button type="button" role="tab" aria-selected="true" data-hub-tab="talk"><Icon name="friends" size={22} />Talk</button>
+            <button type="button" role="tab" aria-selected="false" data-hub-tab="trending"><Icon name="fire" size={22} />Trending</button>
+            <button type="button" role="tab" aria-selected="false" data-hub-tab="players"><Icon name="medal" size={22} />Players</button>
+            <button type="button" role="tab" aria-selected="false" data-hub-tab="stats"><Icon name="map" size={22} />Stats</button>
+            <button type="button" role="tab" aria-selected="false" data-hub-tab="roblox"><RobloxMark size={18} />Roblox</button>
         </nav>
 
         <div class="hub-arena" data-view-pane="arena">
@@ -111,10 +111,10 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         </div>
 
         <div class="stats-view" data-view-pane="stats" data-stats-show="live" hidden>
-            <nav class="stats-tabs tabs" aria-label="Stats sections">
-                <button type="button" aria-selected="true" data-stats-tab="live"><Icon name="bolt" size={20} />Live</button>
-                <button type="button" aria-selected="false" data-stats-tab="world"><Icon name="map" size={20} />World</button>
-                <button type="button" aria-selected="false" data-stats-tab="intel"><Icon name="scroll" size={20} />Details</button>
+            <nav class="stats-tabs tabs" role="tablist" aria-label="Stats sections">
+                <button type="button" role="tab" aria-selected="true" data-stats-tab="live"><Icon name="bolt" size={20} />Live</button>
+                <button type="button" role="tab" aria-selected="false" data-stats-tab="world"><Icon name="map" size={20} />World</button>
+                <button type="button" role="tab" aria-selected="false" data-stats-tab="intel"><Icon name="scroll" size={20} />Details</button>
             </nav>
 
             <section class="panel gold st-live" data-st-panel="live" aria-labelledby="st-live-title">

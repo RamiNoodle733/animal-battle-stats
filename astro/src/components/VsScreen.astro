@@ -8,7 +8,8 @@ import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
-import { verdict, PAIRS } from '../lib/matchups.js';
+import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
+import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null } = Astro.props;
@@ -46,8 +47,38 @@ const faq = [
     })() },
     ...extraFaq
 ];
+// The written breakdown under the verdict (matchup pages only): how each one fights and where it
+// lives, from its research report, the bite force question, and the other fights each one has a
+// page for. All of it is this pair's own text, so no two matchup pages read the same.
+const thisSlug = a.human ? humanPairSlug(b) : pairSlug(a, b);
+const fighters = analysis ? [a, b].filter((animal) => !animal.human).map((animal) => ({
+    animal,
+    weapons: lead(animal.profile?.combat?.weapons),
+    weak: (animal.profile?.combat?.weaknesses || []).slice(0, 2).map((line) => String(line).replace(/\.$/, '')),
+    home: lead(animal.profile?.sections?.habitat, 200) || (animal.habitat ? `${animal.habitat}.` : '')
+})) : [];
+const biteA = fmtBite(a.bite_force_psi);
+const biteB = fmtBite(b.bite_force_psi);
+if (analysis && biteA && biteB) {
+    const strong = Number(a.bite_force_psi) >= Number(b.bite_force_psi) ? a : b;
+    const other = strong === a ? b : a;
+    faq.splice(3, 0, { q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_psi) === Number(b.bite_force_psi) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_psi).metric} against ${fmtBite(other.bite_force_psi).metric} for the ${other.name}.` });
+}
+const homes = fighters.filter((item) => item.home);
+if (homes.length === 2 || (homes.length === 1 && fighters.length === 1)) {
+    faq.push({ q: fighters.length === 2 ? `Where do the ${a.name} and the ${b.name} live?` : `Where does the ${homes[0].animal.name} live?`, a: homes.map((item) => `${item.animal.name}: ${item.home}`).join(' ') });
+}
+const humanLink = (animal) => (HUMAN_OPPONENTS.some((item) => item.slug === animal.slug) ? [{ href: `/compare/${humanPairSlug(animal)}`, label: `Human vs ${animal.name}` }] : []);
+const more = analysis ? [a, b].filter((animal) => !animal.human).map((animal) => ({
+    animal,
+    links: [...(a.human ? [] : humanLink(animal)), ...otherPairs(animal, thisSlug, a.human ? 8 : 6)]
+})).filter((group) => group.links.length) : [];
+// On the Human's pages: the other animals a man is matched against.
+const humanMore = analysis && a.human
+    ? HUMAN_OPPONENTS.filter((animal) => animal.slug !== b.slug).map((animal) => ({ href: `/compare/${humanPairSlug(animal)}`, label: `Human vs ${animal.name}` }))
+    : [];
 const metaLine = (animal) => (animal.human ? 'Human · not ranked with animals' : `${animal.class} · ${BIOMES[animal.biome]?.label} · #${animal.rank}`);
-const classics = PAIRS.filter((pair) => pair.classic).slice(0, 14);
+const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
@@ -86,10 +117,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <Heading class="vs-title"><span data-t-a>{a.name}</span> <em>vs</em> <span data-t-b>{b.name}</span></Heading>
         </div>
 
-        <div class="tabs c-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected="true" data-ctab="tape">Stats</button>
-            {analysis && <button type="button" role="tab" aria-selected="false" data-ctab="verdict">Verdict</button>}
-            <button type="button" role="tab" aria-selected="false" data-ctab="talk">Talk</button>
+        <div class="tabs c-tabs">
+            <div class="c-tablist" role="tablist">
+                <button type="button" role="tab" aria-selected="true" data-ctab="tape">Stats</button>
+                {analysis && <button type="button" role="tab" aria-selected="false" data-ctab="verdict">Verdict</button>}
+                <button type="button" role="tab" aria-selected="false" data-ctab="talk">Talk</button>
+            </div>
             <button type="button" class="c-share" data-share-open aria-label="Share this matchup" title="Share this matchup as a picture"><UiIcon name="share" size={16} /><span>Share</span></button>
             <button type="button" class="c-random" data-random aria-label="Random matchup" title="A random matchup"><UiIcon name="random" size={17} /><span>Random</span></button>
         </div>
@@ -128,7 +161,33 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <p class="sealed-note">The verdict names the winner. Fight or show the odds first, then read why.</p>
                 <div class="verdict-body" data-verdict-body>
                     <div data-verdict-text>{result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+                    {fighters.some((item) => item.weapons) && (
+                        <div class="breakdown" data-pair-extra>
+                            {fighters.filter((item) => item.weapons).map((item) => (
+                                <>
+                                    <h3>How the {item.animal.name} fights</h3>
+                                    <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
+                                </>
+                            ))}
+                        </div>
+                    )}
                     <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+                    {(more.length > 0 || humanMore.length > 0) && (
+                        <nav class="more-fights" aria-label="More matchups" data-pair-extra>
+                            {more.map((group) => (
+                                <>
+                                    <h3>More {group.animal.name} matchups</h3>
+                                    <ul>{group.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                                </>
+                            ))}
+                            {humanMore.length > 0 && (
+                                <>
+                                    <h3>More Human matchups</h3>
+                                    <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                                </>
+                            )}
+                        </nav>
+                    )}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Odds come from the Animal Battle Stats model: six researched ratings, weighted and compared head to head, plus body size. <a class="link" href="/about#model">How it works</a></p>
                 </div>
@@ -180,6 +239,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         </div>
         <div class="pk-classics" aria-label="Popular matchups">
             {classics.map((pair) => <a class="chip" href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a>)}
+            <a class="chip" href="/compare/human-vs-gorilla">Human vs Gorilla</a>
         </div>
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
@@ -298,6 +358,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .vs-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; line-height: 1.05; }
     .vs-title em { display: inline-block; width: 1.8em; height: 1.3em; margin: 0 2px; vertical-align: -0.28em; font-size: 1em; color: transparent; background: url("/images/ui/vs.svg") center / contain no-repeat; overflow: hidden; }
     .c-tabs { justify-content: center; padding-top: 4px; }
+    /* The tabs sit in their own tab list (Share and Random are plain buttons beside it), laid out as before. */
+    .c-tablist { display: contents; }
     .c-share { margin-left: auto; color: var(--gold-2) !important; }
     .c-share.ready { animation: share-ready 1.6s ease-in-out 3; }
     @keyframes share-ready { 50% { color: #fff; text-shadow: 0 0 12px rgba(246, 180, 0, 0.9); } }
@@ -334,6 +396,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 
     .verdict-pane .sealed-note { display: none; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--text-2); font-size: 0.86rem; }
     .vs.is-sealed .verdict-pane .sealed-note { display: block; }
+    .more-fights ul { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .more-fights a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 0.84rem; font-weight: 700; text-decoration: none; }
+    .more-fights a:hover { border-color: var(--gold); color: var(--gold-2); }
     .verdict-cards { width: 100%; height: auto; margin: 12px 0 4px; border: 1px solid var(--line-2); border-radius: 10px; }
     .vs.is-sealed .verdict-body { filter: blur(6px); user-select: none; pointer-events: none; }
 

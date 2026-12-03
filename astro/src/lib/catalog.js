@@ -88,7 +88,9 @@ function imageFor(slug, fallbackSrc) {
         width: entry.width,
         height: entry.height,
         variants: entry.variants,
-        thumb: entry.variants[0]?.src || src,
+        // 128 px wide, for rows, chips and search results (scripts/images/build-variants.js)
+        tiny: entry.tiny || null,
+        thumb: entry.tiny?.src || entry.variants[0]?.src || src,
         ar,
         k: sizeFactor(ar, entry.fill)
     };

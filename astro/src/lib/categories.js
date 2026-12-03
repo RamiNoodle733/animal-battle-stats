@@ -40,6 +40,16 @@ const ALL_CATEGORIES = [
 // from newtons, so that board stays hidden until PSI measurements exist.
 export const CATEGORIES = Object.freeze(ALL_CATEGORIES.filter((category) => leaderboard(category).length >= 3));
 
+// Where an animal sits on every ranking it is part of: [{ category, position, of }].
+let boards = null;
+export function ranksOf(animal) {
+    boards ||= CATEGORIES.map((category) => {
+        const board = leaderboard(category);
+        return { category, of: board.length, at: new Map(board.map((entry, index) => [entry.slug, index + 1])) };
+    });
+    return boards.filter((board) => board.at.has(animal.slug)).map((board) => ({ category: board.category, position: board.at.get(animal.slug), of: board.of }));
+}
+
 export function leaderboard(category) {
     return animals
         .filter((animal) => category.value(animal) > 0 && (!category.measurement || !(animal.profile.unverifiedFacts || []).includes(category.key)))

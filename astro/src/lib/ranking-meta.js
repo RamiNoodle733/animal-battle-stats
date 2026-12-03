@@ -4,6 +4,10 @@
 import { animals, fmtScore, POWER_WEIGHTS } from './catalog.js';
 import { leaderboard } from './categories.js';
 import { SITE, absoluteUrl } from './site.js';
+import { fitTitle } from './seo.js';
+
+// "Strongest animals" -> "Strongest Animals"; the small words stay small.
+const titleCase = (text) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()).replace(/(?<= )(With|The|In|Of|And)(?= )/g, (word) => word.toLowerCase());
 
 // Category key -> the Animal Database sort key.
 export const DB_SORT = Object.freeze({
@@ -17,9 +21,12 @@ export function rankingPage(category = null) {
     const show = category ? category.show : (animal) => fmtScore(animal.powerIndex);
     const path = category ? `/rankings/${category.slug}` : '/rankings';
     const heading = category ? category.label : 'Power rankings';
+    // A title that fits a search result: the long labels drop "in the World", and every one drops the site name before it is cut off.
+    const label = category ? titleCase(category.label) : '';
+    const worldwide = `${label} in the World (${year}): Top ${ranked.length} Ranked`;
     const title = category
-        ? `${category.label} in the World (${year}): Top ${ranked.length} Ranked | ${SITE.name}`
-        : `Strongest Animals in the World ${year}: Animal Power Rankings of ${animals.length} Animals | ${SITE.name}`;
+        ? fitTitle(worldwide.length <= 60 ? worldwide : `${label} (${year}): Top ${ranked.length} Ranked`)
+        : fitTitle(`Animal Power Rankings (${year}): All ${animals.length} Animals Ranked`);
     const description = category
         ? `${category.intro} #1: ${ranked[0].name} (${show(ranked[0])}), #2: ${ranked[1].name}, #3: ${ranked[2].name}. Research-backed rankings with sources.`
         : `Who is the strongest animal? ${animals[0].name}, ${animals[1].name} and ${animals[2].name} top our research-backed power rankings of ${animals.length} real animals. Sort by any stat, vote, and compare.`;

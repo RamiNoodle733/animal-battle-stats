@@ -1789,8 +1789,10 @@ async function handleUnsubscribe(req, res) {
 // ==================== ME ====================
 async function handleMe(req, res) {
     const token = getRequestToken(req);
+    // Every page asks "who am I?" on load. A visitor with no session is a normal answer, not an
+    // error: 200 with no user, so guests' browsers do not log a failed request on every page.
     if (!token) {
-        return res.status(401).json({ success: false, error: 'No token provided' });
+        return res.status(200).json({ success: true, data: { user: null } });
     }
 
     const decoded = verifyToken(token);

@@ -151,7 +151,8 @@ function showFight(item) {
         const animal = bySlug.get(slug);
         const card = $(`[data-side="${side}"]`);
         card.classList.remove('is-picked');
-        card.setAttribute('aria-label', `${animal.n} wins`);
+        // The card's own text (tier, name, class) is its name once the fighter is in it.
+        card.removeAttribute('aria-label');
         const art = card.querySelector('[data-art]');
         art.src = animal.m;
         art.alt = animal.n;

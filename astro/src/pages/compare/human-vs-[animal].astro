@@ -9,6 +9,7 @@ import { fmtWeight } from '../../lib/catalog.js';
 import { HUMAN_FIGHTER, HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin, animalsNeeded } from '../../lib/human.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview } from '../../lib/card.js';
+import { fitTitle } from '../../lib/seo.js';
 
 export function getStaticPaths() {
     return HUMAN_OPPONENTS.map((animal) => ({ params: { animal: animal.slug }, props: { animal } }));
@@ -42,7 +43,8 @@ const extraFaq = [
     { q: `How many humans would it take to beat ${an} ${lower}?`, a: howMany },
     { q: 'Who is the Human in these matchups?', a: `An average adult man, about 80 kg and 1.75 m, unarmed and untrained, rated on the same 0 to 100 scale as the animals: attack ${human.attack}, defense ${human.defense}, agility ${human.agility}, stamina ${human.stamina}, intelligence ${human.intelligence}, special ${human.special}. Humans are not ranked or listed with the animals.` }
 ];
-const title = `Human vs ${aName}: Who Would Win? ${humanWins ? 'Can a Man Win?' : `How Many Humans to Beat ${an === 'an' ? 'an' : 'a'} ${aName}?`} | ${SITE.name}`;
+// Short enough to show whole in search results; "how many humans" is answered in the description.
+const title = fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
 const description = humanWins
     ? `Could an unarmed man beat ${an} ${lower}? Yes, about ${humanOdds}% of the time in our model. Stats, size, speed and an animated fight: human vs ${lower}.`
     : `Could an unarmed man beat ${an} ${lower}? Only about ${humanOdds}% of the time.${favoured ? ` It takes about ${num(favoured)} men to be favoured and ${num(sure)} to be near certain.` : ''} Stats, size and an animated fight.`;

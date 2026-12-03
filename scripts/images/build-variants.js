@@ -19,6 +19,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.join(ROOT, '.cache', 'image-variants');
 const PUBLIC_PREFIX = '/images/animals/v/';
 const WIDTHS = [256, 512, 960];
+// A thumbnail for table rows, tier chips and search results, which show an animal 40 to 100 px
+// wide: the 256 px variant is three to four times the bytes they need. Kept apart from
+// `variants` (as `tiny`), so everything that picks a variant by position is unchanged.
+const TINY = 128;
 
 function slugify(value) {
     return String(value || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
@@ -88,7 +92,8 @@ async function main() {
         }
         const hash = crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 10);
         const cached = previous[slug];
-        if (cached && cached.hash === hash && typeof cached.fill === 'number' && cached.variants.every((variant) => fs.existsSync(path.join(OUT, path.basename(variant.src))))) {
+        if (cached && cached.hash === hash && typeof cached.fill === 'number' && cached.tiny && fs.existsSync(path.join(OUT, path.basename(cached.tiny.src))) && cached.variants.every((variant) => fs.existsSync(path.join(OUT, path.basename(variant.src))))) {
+            keep.add(path.basename(cached.tiny.src));
             manifest[slug] = cached;
             cached.variants.forEach((variant) => keep.add(path.basename(variant.src)));
             continue;
@@ -107,7 +112,13 @@ async function main() {
             variants.push({ src: `${PUBLIC_PREFIX}${name}`, width: info.width, height: info.height });
             keep.add(name);
         }
-        manifest[slug] = { hash, width, height, transparent, fill, variants };
+        const tinyName = `${slug}-${hash}-${TINY}.webp`;
+        const tinyInfo = await sharp(master)
+            .resize({ width: Math.min(TINY, width), withoutEnlargement: true })
+            .webp({ quality: 80, alphaQuality: 90, effort: 5 })
+            .toFile(path.join(OUT, tinyName));
+        keep.add(tinyName);
+        manifest[slug] = { hash, width, height, transparent, fill, variants, tiny: { src: `${PUBLIC_PREFIX}${tinyName}`, width: tinyInfo.width, height: tinyInfo.height } };
         encoded += 1;
     }
 

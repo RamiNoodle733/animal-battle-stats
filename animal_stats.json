@@ -215,7 +215,8 @@
     "weight_kg": 25,
     "special": 54,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 428
   },
   {
     "_id": "692f75eb274f411ced1e1287",
@@ -620,7 +621,7 @@
       "Claw Embrace",
       "Scent Mapper"
     ],
-    "speed_mps": 0,
+    "speed_mps": 13.3,
     "stamina": 45,
     "substats": {
       "raw_power": 40,
@@ -717,7 +718,8 @@
     "weight_kg": 4,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 178
   },
   {
     "_id": "692f75ec274f411ced1e128e",
@@ -1188,7 +1190,7 @@
       "Sett Fortress",
       "Crushing Clamp"
     ],
-    "speed_mps": 0,
+    "speed_mps": 8.3,
     "stamina": 59,
     "substats": {
       "raw_power": 30,
@@ -1213,7 +1215,8 @@
     "weight_kg": 13,
     "special": 46,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 244
   },
   {
     "_id": "692f75ec274f411ced1e1295",
@@ -1261,7 +1264,7 @@
       "Skyhook Strike",
       "River Snatch"
     ],
-    "speed_mps": 0,
+    "speed_mps": 44.7,
     "stamina": 75,
     "substats": {
       "raw_power": 18,
@@ -1424,7 +1427,8 @@
     "weight_kg": 17,
     "special": 52,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 258
   },
   {
     "_id": "692f75ec274f411ced1e1298",
@@ -4173,7 +4177,8 @@
     "weight_kg": 18,
     "special": 70,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 314
   },
   {
     "_id": "692f75ee274f411ced1e12bb",
@@ -7502,7 +7507,8 @@
     "weight_kg": 8.1,
     "special": 53,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 165
   },
   {
     "_id": "692f75f0274f411ced1e12e6",
@@ -9241,7 +9247,7 @@
       "Threat-Code Sentinel",
       "Dangerous-Prey School"
     ],
-    "speed_mps": 0,
+    "speed_mps": 5.6,
     "stamina": 65,
     "substats": {
       "raw_power": 8,
@@ -14157,7 +14163,8 @@
     "weight_kg": 7.5,
     "special": 75,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 79
   },
   {
     "_id": "692f75f3274f411ced1e133c",
@@ -15709,7 +15716,8 @@
     "weight_kg": 16,
     "special": 74,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 254
   },
   {
     "_id": "692f75f4274f411ced1e1350",
@@ -19560,7 +19568,8 @@
     "weight_kg": 35,
     "special": 52,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 360
   },
   {
     "name": "Gharial",
@@ -20344,7 +20353,8 @@
     "weight_kg": 1,
     "special": 36,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 19
   },
   {
     "name": "Gyrfalcon",

@@ -23,6 +23,26 @@
         }
       }
     },
+    "african-wild-dog": {
+      "bite": {
+        "newtons": 428,
+        "value": 428,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 18.9 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 428 (estimated body mass 18.9 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
     "alligator": {
       "bite": {
         "newtons": 5117,
@@ -59,6 +79,43 @@
         }
       }
     },
+    "anteater": {
+      "speed": {
+        "mps": 13.3,
+        "value": 48,
+        "unit": "km/h",
+        "kind": "running (gallop)",
+        "basis": "reported",
+        "quote": "They walk in a slow, shuffling gait but when necessary can gallop at over 30 miles per hour (48 kilometers per hour).",
+        "source": {
+          "title": "Giant anteater",
+          "authors": "Smithsonian's National Zoo and Conservation Biology Institute",
+          "organisation": "Smithsonian's National Zoo and Conservation Biology Institute",
+          "year": null,
+          "url": "https://nationalzoo.si.edu/animals/giant-anteater"
+        }
+      }
+    },
+    "arctic-fox": {
+      "bite": {
+        "newtons": 178,
+        "value": 178,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 8.2 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 178 (estimated body mass 8.2 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
     "arctic-wolf": {
       "speed": {
         "mps": 15.6,
@@ -75,6 +132,81 @@
           "year": 2014,
           "url": "https://ielc.libguides.com/sdzg/factsheets/graywolf/summary-page"
         }
+      }
+    },
+    "badger": {
+      "bite": {
+        "newtons": 244,
+        "value": 244,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 11.4 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 244 (estimated body mass 11.4 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      },
+      "speed": {
+        "mps": 8.33,
+        "value": 30,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Table I, Carnivora: \"Meles meles | 11 | 30 | Neal, 1977, U\" (columns: Species | Body mass (kg) | Maximal running speed (km/h) | Reference, method); key: \"U, unknown\"; reference: \"Neal, E. G. (1977). Badgers. London: Butler and Tanner.\"",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "authorsFull": "Garland T Jr",
+          "organisation": "Journal of Zoology 199:157-170 (author's UC Riverside PDF)",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
+          "doi": "10.1111/j.1469-7998.1983.tb02087.x"
+        }
+      }
+    },
+    "bald-eagle": {
+      "speed": {
+        "mps": 44.7,
+        "value": 100,
+        "unit": "mph",
+        "kind": "dive (state wildlife agency figure)",
+        "basis": "reported",
+        "quote": "It can dive at speeds reaching 100 mph.",
+        "source": {
+          "title": "Cool Things You Should Know About Bald Eagles",
+          "authors": "Iowa Department of Natural Resources",
+          "organisation": "Iowa Department of Natural Resources (state wildlife agency news release)",
+          "year": 2015,
+          "url": "https://www.iowadnr.gov/news-release/2015-01-28/cool-things-you-should-know-about-bald-eagles"
+        }
+      }
+    },
+    "barracuda": {
+      "bite": {
+        "newtons": 258,
+        "value": 258,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from a 3D model of the dissected jaw muscles",
+        "position": "back of the jaw",
+        "specimen": "largest of 27 great barracuda measured (130 cm long)",
+        "quote": "Values of posterior bite force in S. barracuda varied from 3 - 258 N for an ontogenetic series of 27 individuals (23 - 130",
+        "source": {
+          "title": "Bite Force in Two Top Predators, the Great Barracuda, Sphyraena barracuda and Bull Shark Carcharhinus leucas, During Ontogeny (M.S. thesis)",
+          "authors": "Habegger",
+          "authorsFull": "Maria Laura Habegger",
+          "organisation": "University of South Florida (Digital Commons, Graduate Theses and Dissertations)",
+          "year": 2009,
+          "url": "https://digitalcommons.usf.edu/etd/1996"
+        },
+        "alternatives": "Front of the jaw in the same series: up to 93 N (Habegger et al. 2011, J. Zool.). Grubich, Rice & Westneat 2008: 58 N dynamic force output."
       }
     },
     "beaver": {
@@ -318,6 +450,48 @@
         }
       }
     },
+    "dhole": {
+      "bite": {
+        "newtons": 314,
+        "value": 314,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 16.5 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 314 (estimated body mass 16.5 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "german-shepherd": {
+      "bite": {
+        "newtons": 360,
+        "value": 360.4,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured with force sensors in a padded police training sleeve during an attack run (median, not a maximum)",
+        "position": "not stated",
+        "specimen": "7 male police German Shepherd Dogs, median body mass 35.2 kg",
+        "quote": "The GSDs' median bite force was 360.4 N (interquartile range (IQR) 628.6 N) and BSDMs' 247.0 N (IQR 289.8 N).",
+        "source": {
+          "title": "Reliability of a New Bite Force Measure and Biomechanics of Modified Long Attack in Police Dogs",
+          "authors": "Hyytiäinen et al.",
+          "authorsFull": "Hyytiäinen HK, Blomvall L, Hautala M, Lappalainen AK",
+          "organisation": "Animals (Basel) 11(3):874",
+          "year": 2021,
+          "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8003291/fullTextXML",
+          "doi": "10.3390/ani11030874"
+        },
+        "alternatives": "Interquartile range 628.6 N, so single bites were far harder than the median. Belgian Malinois in the same study: 247.0 N."
+      }
+    },
     "gharial": {
       "bite": {
         "newtons": 1895,
@@ -440,6 +614,28 @@
         }
       }
     },
+    "guinea-pig": {
+      "bite": {
+        "newtons": 19,
+        "value": 19.45,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter (best of 10 bites per animal)",
+        "position": "front teeth (incisors)",
+        "specimen": "2 adult guinea pigs, mean 355 g",
+        "quote": "correspond well with our in vivo measurements of 19.45±2.53 N for the guinea pig",
+        "source": {
+          "title": "Functional Evolution of the Feeding System in Rodents",
+          "authors": "Cox et al.",
+          "authorsFull": "Cox PG, Rayfield EJ, Fagan MJ, Herrel A, Pataky TC, Jeffery N",
+          "organisation": "PLoS ONE 7(4): e36299",
+          "year": 2012,
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0036299",
+          "doi": "10.1371/journal.pone.0036299"
+        },
+        "alternatives": "Same paper, computer model: 18.48 N."
+      }
+    },
     "hornet": {
       "speedRemoved": "No readable source for 1.9 m/s; the cited study measured tethered hornets, not free flight."
     },
@@ -495,6 +691,26 @@
         "position": "canine teeth",
         "specimen": "skull sample with an estimated body mass of 69.1 kg",
         "quote": "Table 1, canine bite force (CBS, N): 773 (estimated body mass 69.1 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "jackal": {
+      "bite": {
+        "newtons": 165,
+        "value": 165,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 7.7 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 165 (estimated body mass 7.7 kg)",
         "source": {
           "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
           "authors": "Wroe, McHenry & Thomason",
@@ -618,6 +834,23 @@
           "year": 2007,
           "url": "https://zenodo.org/records/5428043",
           "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "meerkat": {
+      "speed": {
+        "mps": 5.56,
+        "value": 20,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "TOP SPEED 20km/h",
+        "source": {
+          "title": "Meerkat (animal page)",
+          "authors": "Sydney Zoo",
+          "organisation": "Sydney Zoo",
+          "year": null,
+          "url": "https://sydneyzoo.com/animals/meerkat"
         }
       }
     },
@@ -874,6 +1107,28 @@
         }
       }
     },
+    "spider-monkey": {
+      "bite": {
+        "newtons": 79,
+        "value": 78.68,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from jaw-muscle size and skull levers (one skull)",
+        "position": "back teeth (last molar)",
+        "specimen": "Geoffroy's spider monkey, one adult skull; species mean body mass 7.54 kg",
+        "quote": "Ateles geoffroyi Fruit 7.54 24.52 44.49 90 176.29 78.68",
+        "source": {
+          "title": "The Jaw Adductor Resultant and Estimated Bite Force in Primates",
+          "authors": "Perry et al.",
+          "authorsFull": "Jonathan M. G. Perry, Adam Hartstone-Rose, Rachel L. Logan",
+          "organisation": "Anatomy Research International (Hindawi/Wiley), open access",
+          "year": 2011,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3349241/ (read via Europe PMC full-text XML: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3349241/fullTextXML)",
+          "doi": "10.1155/2011/929848"
+        },
+        "alternatives": "Same paper, second skull method: 76.62 N."
+      }
+    },
     "tasmanian-devil": {
       "bite": {
         "newtons": 418,
@@ -943,6 +1198,27 @@
           "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
           "doi": "10.1111/j.1469-7998.1983.tb02087.x"
         }
+      }
+    },
+    "wolverine": {
+      "bite": {
+        "newtons": 254,
+        "value": 254.3,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (dry skull)",
+        "position": "canine teeth",
+        "specimen": "species estimate from museum skulls",
+        "quote": "However, both Nasua nasua and Gulo gulo display significantly greater estimates of bite force within our own study at both the carnassial and canine (134.59 N and 88.11 N vs. 87.1 N and 53.2 N for Nasua nasua, and 1,091.37 N and 640.16 N vs. 408.3 N and 254.3 N for Gulo gulo).",
+        "source": {
+          "title": "Bite Force and Masticatory Muscle Architecture Adaptations in the Dietarily Diverse Musteloidea (Carnivora)",
+          "authors": "Christiansen & Adolfssen 2005, reported in Hartstone-Rose et al.",
+          "organisation": "The Anatomical Record 302:2287-2299",
+          "year": 2019,
+          "url": "https://par.nsf.gov/servlets/purl/10671965",
+          "doi": "10.1002/ar.24233"
+        },
+        "alternatives": "Same page: 408.3 N at the carnassial (same dry-skull study). Hartstone-Rose et al. 2019 own estimate from dissected jaw muscles of one large 18.1 kg wolverine: 640.16 N canine, 1,091.37 N carnassial."
       }
     }
   }

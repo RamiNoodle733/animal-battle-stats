@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.24.2 — 2026-12-03
+
+- **The peregrine note says only what its source says.** The 389 km/h note on the peregrine page and the Fastest ranking no longer says the figure was "not published as a study" (Guinness World Records, the cited page, does not say that). It now gives the reason ornithologists doubted the 1999 dives: they started higher than peregrines normally dive from.
+- **Fixed a doubled full stop** in the peregrine's "How fast" answer.
+
 ## 4.24.1 — 2026-12-03
 
 - **The Fastest ranking says what it ranks.** It used to say every speed was measured. It now says speeds are timed or tracked in a study where one exists, otherwise as reported by a study, zoo or wildlife agency, and that each animal page names its source.

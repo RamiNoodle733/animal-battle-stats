@@ -25,3 +25,29 @@ if (['login', 'sign_up'].includes(params.get('auth_event')) && ['google', 'githu
     params.delete('auth_event'); params.delete('auth_method');
     history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash);
 }
+
+// Slow taps on real devices. Search Console reports that phones wait too long after a tap
+// (Interaction to Next Paint over 500 ms) but not which tap, so each page view reports its
+// slowest one when it took 200 ms or more: the kind of page, the kind of element (tag and first
+// class, never its text), and where the time went. Nothing about the person.
+if (live && window.PerformanceObserver?.supportedEntryTypes?.includes('event')) {
+    let worst = null;
+    new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+            if (!entry.interactionId || (worst && entry.duration <= worst.duration)) continue;
+            const element = entry.target?.closest?.('a, button, input, [role], [data-pick]') || entry.target;
+            worst = {
+                duration: entry.duration,
+                wait: Math.round(entry.processingStart - entry.startTime),
+                work: Math.round(entry.processingEnd - entry.processingStart),
+                what: element ? `${element.tagName.toLowerCase()}${element.classList?.[0] ? `.${element.classList[0]}` : ''}` : 'unknown'
+            };
+        }
+    }).observe({ type: 'event', durationThreshold: 200, buffered: true });
+    const kind = pagePath.replace(/^\/(stats|compare|rankings|tier-list|shows|profile)\/.+$/, '/$1/*');
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'hidden' || !worst) return;
+        measure('slow_tap', { page_kind: kind, tapped: worst.what, tap_ms: worst.duration, wait_ms: worst.wait, work_ms: worst.work });
+        worst = null;
+    });
+}

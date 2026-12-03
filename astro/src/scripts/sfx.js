@@ -12,18 +12,30 @@ try { enabled = localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { enabled =
 
 function audio() {
     if (!enabled || !unlocked) return null;
-    if (!context) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return null;
+    // The engine is built by warm(), after the first tap has been drawn: until then there is no sound.
+    if (!context) { warm(); return null; }
+    if (context.state === 'suspended') context.resume();
+    return context;
+}
+
+// Starting the audio engine takes long enough on a phone to make a tap feel late, so it never
+// happens inside one: the first tap asks for it, and it is built once that tap is on screen.
+// The price is that the very first tap of a page is silent.
+let warming = false;
+function warm() {
+    if (warming || context || !enabled) return;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    warming = true;
+    requestAnimationFrame(() => setTimeout(() => {
         context = new AudioContextClass();
         master = context.createGain();
         master.gain.value = 0.32;
         const compressor = context.createDynamicsCompressor();
         master.connect(compressor);
         compressor.connect(context.destination);
-    }
-    if (context.state === 'suspended') context.resume();
-    return context;
+        warming = false;
+    }, 0));
 }
 
 // A falling sine over a fraction of a second: the body of a knock, punch or footstep, never a held note.
@@ -163,7 +175,7 @@ export function setSound(on) {
 function unlock() {
     if (unlocked) return;
     unlocked = true;
-    audio();
+    warm();
 }
 window.addEventListener('pointerdown', unlock, { once: true, capture: true });
 window.addEventListener('keydown', unlock, { once: true, capture: true });

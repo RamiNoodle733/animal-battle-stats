@@ -161,36 +161,37 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <p class="sealed-note">The verdict names the winner. Fight or show the odds first, then read why.</p>
                 <div class="verdict-body" data-verdict-body>
                     <div data-verdict-text>{result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
-                    {fighters.some((item) => item.weapons) && (
-                        <div class="breakdown" data-pair-extra>
-                            {fighters.filter((item) => item.weapons).map((item) => (
-                                <>
-                                    <h3>How the {item.animal.name} fights</h3>
-                                    <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
-                                </>
-                            ))}
-                        </div>
-                    )}
                     <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
-                    {(more.length > 0 || humanMore.length > 0) && (
-                        <nav class="more-fights" aria-label="More matchups" data-pair-extra>
-                            {more.map((group) => (
-                                <>
-                                    <h3>More {group.animal.name} matchups</h3>
-                                    <ul>{group.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
-                                </>
-                            ))}
-                            {humanMore.length > 0 && (
-                                <>
-                                    <h3>More Human matchups</h3>
-                                    <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
-                                </>
-                            )}
-                        </nav>
-                    )}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Odds come from the Animal Battle Stats model: six researched ratings, weighted and compared head to head, plus body size. <a class="link" href="/about#model">How it works</a></p>
                 </div>
+                {/* Not part of the sealed verdict: how each animal fights names no winner, and the links work before the fight. */}
+                {fighters.some((item) => item.weapons) && (
+                    <div class="breakdown" data-pair-extra>
+                        {fighters.filter((item) => item.weapons).map((item) => (
+                            <>
+                                <h3>How the {item.animal.name} fights</h3>
+                                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
+                            </>
+                        ))}
+                    </div>
+                )}
+                {(more.length > 0 || humanMore.length > 0) && (
+                    <nav class="more-fights" aria-label="More matchups" data-pair-extra>
+                        {more.map((group) => (
+                            <>
+                                <h3>More {group.animal.name} matchups</h3>
+                                <ul>{group.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                            </>
+                        ))}
+                        {humanMore.length > 0 && (
+                            <>
+                                <h3>More Human matchups</h3>
+                                <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                            </>
+                        )}
+                    </nav>
+                )}
             </div>
         )}
         <div class="c-pane scroll" data-cpane="talk" hidden></div>

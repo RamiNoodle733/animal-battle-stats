@@ -25,6 +25,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
 <div class="db screen-grid">
     <section class="panel dbp" aria-labelledby="db-title" data-db data-sort={sort} data-default-sort={sort} data-heading={heading} data-headings={JSON.stringify(headings)} data-view="table">
+        {/* Before the table is drawn: lay out only the first rows (the style rule on data-win). Without scripts every row shows; if the page script never arrives, every row shows after ten seconds. */}
+        <script is:inline>(function (db) { db.dataset.win = ''; setTimeout(function () { delete db.dataset.win; }, 10000); })(document.currentScript.parentElement);</script>
         <header class="db-head">
             <div class="db-title">
                 <h1 id="db-title" class="panel-title" data-db-heading>{heading}</h1>
@@ -121,6 +123,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
             </table>
             <div class="db-cards" data-cards hidden></div>
             <p class="empty-state" hidden data-empty>No animals match. <button type="button" class="link" data-reset>Clear filters</button></p>
+            <div class="db-more-rows" data-more aria-hidden="true"></div>
             {about && (
                 <details class="db-about faq">
                     <summary>About this ranking</summary>
@@ -180,6 +183,26 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     function direction() { return state.dir || (ASC.has(state.sort) ? 'asc' : 'desc'); }
 
+    // ---- only the first screens of rows are laid out; the rest arrive as the list is scrolled.
+    // Laying out every row on every tap made sorting and filtering slow on phones.
+    const WINDOW = 60;
+    const more = db.querySelector('[data-more]');
+    let matched = rows;
+    let limit = WINDOW;
+    const setHidden = (row, hidden) => {
+        row.hidden = hidden;
+        const card = cards.get(row.dataset.slug);
+        if (card) card.hidden = hidden;
+    };
+    const watcher = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || limit >= matched.length) return;
+        for (const row of matched.slice(limit, limit + WINDOW)) setHidden(row, false);
+        limit += WINDOW;
+        // still at the end of the list on a tall screen: look again
+        watcher.unobserve(more);
+        watcher.observe(more);
+    });
+
     function apply({ scrollTop = false } = {}) {
         const needle = state.q.trim().toLowerCase();
         const dir = direction() === 'asc' ? 1 : -1;
@@ -191,23 +214,26 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         });
         let shown = 0;
         let position = 0;
+        matched = [];
+        limit = WINDOW;
         const fragment = document.createDocumentFragment();
         const cardFragment = document.createDocumentFragment();
         for (const row of sorted) {
             const match = (!needle || row.dataset.name.includes(needle) || row.dataset.sci.includes(needle))
                 && (state.group === 'all' || row.dataset.group === state.group)
                 && (!state.tier || row.dataset.tier === state.tier);
-            row.hidden = !match;
             if (match) {
                 shown += 1;
                 position += 1;
+                matched.push(row);
                 // # is the place in this ranking (and in the current filter)
                 row.querySelector('.c-rank').textContent = String(position);
                 if (position <= 3) row.dataset.pos = String(position); else delete row.dataset.pos;
             }
+            row.hidden = !match || position > WINDOW;
             fragment.appendChild(row);
             const card = cards.get(row.dataset.slug);
-            if (card) { card.hidden = !match; cardFragment.appendChild(card); }
+            if (card) { card.hidden = row.hidden; cardFragment.appendChild(card); }
         }
         tbody.appendChild(fragment);
         if (cards.size) cardsBox.appendChild(cardFragment);
@@ -230,6 +256,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         if (state.view === 'cards') next.set('view', 'cards');
         history.replaceState(null, '', next.toString() ? `?${next}` : location.pathname);
         if (scrollTop) scroller.scrollTop = 0;
+        watcher.unobserve(more);
+        watcher.observe(more);
     }
 
     // ---- views: the table is in the page; cards are built once from the roster file
@@ -359,6 +387,13 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     if (state.view === 'cards') setView('cards');
     else if (state.q || state.group !== 'all' || state.tier || state.sort !== defaultSort || state.dir) apply();
+    else {
+        // the page as it was built: keep its order, lay out the first rows
+        rows.forEach((row, index) => { row.hidden = index >= WINDOW; });
+        watcher.observe(more);
+    }
+    // from here the rows are shown and hidden one by one, not by the opening style rule
+    delete db.dataset.win;
     // Open with the chosen ranking chip in view.
     db.querySelector('[data-rank-by][aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 </script>
@@ -408,6 +443,10 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-table thead .c-name button { justify-content: flex-start; padding-left: 8px; }
 
     .db-table tbody tr { cursor: pointer; }
+    /* Until the script takes over (data-win is set by the inline script in the section), only the first rows are laid out. */
+    .dbp[data-win] .db-table tbody tr:nth-child(n+61) { display: none; }
+    /* The marker that asks for more rows: it overlaps the last 900px of the list, so the next rows are in place before the end is reached, whichever box does the scrolling (the list on a computer, the page on a phone). */
+    .db-more-rows { height: 900px; margin-top: -900px; pointer-events: none; visibility: hidden; }
     .db-table tbody td, .db-table tbody th { height: 50px; padding: 0 6px; text-align: center; border-bottom: 1px solid var(--line); font-weight: 600; }
     .db-table tbody tr:hover td, .db-table tbody tr:hover th { background: rgba(255, 255, 255, 0.035); }
     .db-table tbody tr.picked td, .db-table tbody tr.picked th { background: rgba(246, 180, 0, 0.08); }

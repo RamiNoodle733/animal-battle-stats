@@ -2,7 +2,7 @@
 
 ## 4.24.0 — 2026-12-03
 
-- **24 more bite forces, with sources.** Among them the giant panda, red fox, striped hyena, giant otter, serval, piranha, African grey parrot, naked mole-rat, rabbit, Belgian Malinois and stag beetle. Every animal page names the study, the method and the teeth.
+- **25 more bite forces, with sources.** Among them the giant panda, red fox, striped hyena, giant otter, serval, piranha, African grey parrot, naked mole-rat, rabbit, Belgian Malinois and stag beetle. Every animal page names the study, the method and the teeth.
 - **More top speeds.** Zebra, reindeer, tapir, mountain goat, musk ox, gyrfalcon (a 209 km/h dive, tracked), northern goshawk, sperm whale (tagged bursts), humpback whale and porcupine.
 - **The bite and speed research pass is complete.** 82 animals now have a sourced bite force and every speed added today names its source. Animals with no real measurement stay blank rather than show a copied number.
 

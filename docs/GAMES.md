@@ -25,7 +25,7 @@ All of it is built from `astro/src/lib/games.js`.
 
 ### The quiz goes live
 
-Change line 4 of `data/games/who-would-win-animal-quiz.json` from `"status": "coming-soon",` to `"status": "live",`. That is the whole change: its `placeId` is already there, so Play on Roblox points at the right place, and the page title, description, buttons, structured data and `llms.txt` follow the status. A question in `faq` with a `"status"` shows only in that status, so "When does it come out?" gives way to "Where do I play it?" by itself.
+Change line 4 of `data/games/who-would-win-animal-quiz.json` from `"status": "coming-soon",` to `"status": "live",`. That is the whole change: its `placeId` is already there, so Play on Roblox points at the right place, and the page title, description, buttons, structured data and `llms.txt` follow the status. A question in `faq` or a fact in `facts` with a `"status"` shows only in that status, so "When does it come out?" gives way to "Where do I play it?", and "Will it be free?" (it will be free to play when it opens) to "Is it free?", by themselves. Until then nothing on the site says it can be played now.
 
 The Animal Battle Stats game has one more check: the build asks Roblox whether the place is public (`ROBLOX_GAME_PUBLIC`, `scripts/roblox/game-public.js`), so a private place never gets a Play button.
 

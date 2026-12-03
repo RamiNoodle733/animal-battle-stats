@@ -76,14 +76,16 @@ function normalize(raw, { live, playUrl, robloxUrl } = {}) {
         description: (Array.isArray(raw.description) ? raw.description : [raw.description || raw.pitch]).filter(Boolean),
         features: (raw.features || []).filter((feature) => feature?.title),
         featuresIntro: raw.featuresIntro || 'Features',
-        facts: raw.facts || [],
         genre: raw.genre || [],
         devices: raw.devices || [],
         playMode: raw.playMode || ['MultiPlayer'],
         updated: isoDate(raw.updated)
     };
-    // A question with a "status" shows only while the game has it (the release date while it is coming soon).
-    game.faq = (raw.faq || []).filter((item) => item?.q && item?.a && (!item.status || item.status === game.status));
+    // A fact or question with a "status" shows only while the game has it: while it is coming soon, the release
+    // question and "will be free to play"; once it is live, where to play and "free to play".
+    const now = (item) => !item.status || item.status === game.status;
+    game.facts = (raw.facts || []).map((fact) => (typeof fact === 'string' ? { text: fact } : fact)).filter((fact) => fact?.text && now(fact)).map((fact) => fact.text);
+    game.faq = (raw.faq || []).filter((item) => item?.q && item?.a && now(item));
     game.icon = image(raw.icon, `${game.name} icon`);
     game.keyArt = image(raw.keyArt, game.name);
     game.preview = localUrl(raw.preview?.src) ? raw.preview.src : game.keyArt?.src;
@@ -154,7 +156,8 @@ export function videoGame(game, { description } = {}) {
         playMode: game.playMode,
         ...(game.studio ? { author: { '@type': 'Organization', name: game.studio } } : { author: { '@id': `${SITE.url}/#organization` } }),
         ...(game.trailer ? { trailer: { '@id': trailerId(game) } } : {}),
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: game.live ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder', url: game.url }
+        // Free to play once it is live; before that there is nothing to offer (a coming-soon game cannot be pre-ordered).
+        ...(game.live ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: game.url } } : {})
     };
 }
 

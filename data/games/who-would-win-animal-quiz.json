@@ -6,7 +6,7 @@
   "universeId": 10779517928,
   "placeId": 113904062957932,
   "studio": "A2-OZOLL",
-  "kind": "An Animal Battle Stats spinoff on Roblox",
+  "kind": "An Animal Battle Stats spinoff for Roblox",
   "tagline": "Who would win? Settle it at a table against one other player, with real numbers behind every answer.",
   "description": [
     "A match is seven rounds. The closer you are, the more you score. If no one else is free, a bot takes the other seat.",
@@ -22,7 +22,7 @@
     { "title": "Weigh It", "text": "Set the weight on the scale." },
     { "title": "The final round", "text": "For double points." }
   ],
-  "facts": ["Free to play", "1 vs 1 at a table", "300+ real animals", "Computer, phone and tablet"],
+  "facts": [{ "status": "coming-soon", "text": "Will be free to play" }, { "status": "live", "text": "Free to play" }, "1 vs 1 at a table", "300+ real animals", "Computer, phone and tablet"],
   "genre": ["Party & Casual", "Quiz"],
   "devices": ["PC", "Mac", "iOS", "Android"],
   "playMode": ["MultiPlayer"],
@@ -44,11 +44,13 @@
   "faq": [
     { "status": "coming-soon", "q": "When does Who Would Win? Animal Quiz come out?", "a": "It is built and coming soon to Roblox. Follow Animal Battle Stats on social media to hear when it opens." },
     { "status": "live", "q": "Where do I play Who Would Win? Animal Quiz?", "a": "On Roblox. Press Play on Roblox on this page to open it." },
-    { "q": "Is it free?", "a": "Yes, it is free to play on Roblox." },
+    { "status": "coming-soon", "q": "Will it be free?", "a": "Yes. It will be free to play on Roblox when it opens." },
+    { "status": "live", "q": "Is it free?", "a": "Yes, it is free to play on Roblox." },
     { "q": "How does a match work?", "a": "You sit at a table against one other player. A match is seven rounds, including Who Wins?, Size It, How Many?, Make It Close, Weigh It and a final round for double points. The closer you are, the more you score. If no one else is free, a bot takes the other seat." },
     { "q": "What is Who Would Win? Live?", "a": "Every five minutes the hall runs Who Would Win? Live. Stand on the side you think wins. The other side drops into the pit." },
     { "q": "Where do the animals and stats come from?", "a": "From Animal Battle Stats, this site: more than 300 animals, each with real photos and six stats. Collect them in the Index, earn their patterns, and raise your Animal IQ." },
-    { "q": "What can I play it on?", "a": "A computer, a phone or a tablet." }
+    { "status": "coming-soon", "q": "What will I be able to play it on?", "a": "A computer, a phone or a tablet." },
+    { "status": "live", "q": "What can I play it on?", "a": "A computer, a phone or a tablet." }
   ],
   "updated": "2026-12-03"
 }

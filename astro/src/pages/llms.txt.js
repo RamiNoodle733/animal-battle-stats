@@ -33,7 +33,7 @@ export function GET() {
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);
     lines.push(`- [Vote](${SITE.url}/vote): fans vote who would win each matchup and whether each animal is underrated or overrated at its rank; the fan rankings sit beside the stats on every animal page`);
     lines.push(`- [How ratings work](${SITE.url}/about): methodology, sources, FAQ`);
-    lines.push(`- [Our Roblox games](${SITE.url}/games): free games built on these animals and their stats`, ...GAMES.map((game) => `  - [${game.name}](${game.url}): ${game.tagline} ${STATUS_LABEL[game.status]}.`));
+    lines.push(`- [Our Roblox games](${SITE.url}/games): games built on these animals and their stats`, ...GAMES.map((game) => `  - [${game.name}](${game.url}): ${game.tagline} ${STATUS_LABEL[game.status]}.`));
     lines.push(`- [Social media & community](${SITE.url}/social): official Animal Battle Stats accounts, game updates and animal matchups`);
     lines.push('');
     lines.push('## Official social accounts');

@@ -57,6 +57,8 @@ test('every game has one complete data file', () => {
         if (uploadDate !== null) assert.match(uploadDate, /^\d{4}-\d{2}-\d{2}$/, `${game.file}: trailer.uploadDate`);
         if (duration !== null) assert.match(duration, /^PT(\d+H)?(\d+M)?(\d+S)?$/, `${game.file}: trailer.duration`);
         for (const item of game.faq || []) assert.ok(!item.status || ['live', 'coming-soon'].includes(item.status), `${game.file}: faq status`);
+        // a fact is its text, or { status, text } to show only in that status
+        for (const fact of game.facts || []) assert.ok(typeof fact === 'string' || (fact?.text && ['live', 'coming-soon'].includes(fact.status)), `${game.file}: fact`);
     }
     assert.ok(visible.length >= 2, 'both games are on the site');
 });
@@ -82,7 +84,7 @@ test('game copy keeps to the house rules', () => {
     // no gambling or luck words, no hype absolutes, no em dashes
     const BANNED = /\b(odds|bets?|betting|gambl\w*|luck|lucky|of all time|best ever|greatest|unbeatable|most dangerous)\b|—/i;
     for (const game of visible) {
-        const copy = [game.name, game.tagline, game.kind, ...[].concat(game.description || []), ...(game.features || []).flatMap((feature) => [feature.title, feature.text]), ...(game.faq || []).flatMap((item) => [item.q, item.a]), ...(game.facts || [])].join('\n');
+        const copy = [game.name, game.tagline, game.kind, ...[].concat(game.description || []), ...(game.features || []).flatMap((feature) => [feature.title, feature.text]), ...(game.faq || []).flatMap((item) => [item.q, item.a]), ...(game.facts || []).map((fact) => fact.text || fact)].join('\n');
         assert.doesNotMatch(copy, BANNED, `${game.file}: copy`);
         assert.doesNotMatch(copy, /\bAI\b/, `${game.file}: copy`);
     }
@@ -123,6 +125,11 @@ test('each game page has its trailer slot, status and VideoGame data', { skip: !
             // (the header's Play button is the live game's, on every page)
             assert.ok(!html.includes(`placeId=${game.placeId}`) && !html.includes(`roblox.com/games/${game.placeId}`), `${game.slug}: no Roblox link while it is coming soon`);
             assert.match(html, /Coming soon/);
+            // Nothing says it can be played yet, on the page or in its structured data: it "will be" free to play.
+            assert.doesNotMatch(html, /\bit is free to play\b|>Free to play<|What can I play it on\?|independent game on Roblox/i, `${game.slug}: says it can be played now`);
+            assert.ok(!data.offers, `${game.slug}: no offer before it opens`);
+            const hub = read('games.html');
+            assert.ok(!hub.includes(`${game.name} is free to play`) && !hub.includes(`${game.name} are free to play`), `${game.slug}: the hub calls it free to play now`);
         }
     }
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.21.0 — 2026-12-03
+
+- **10 more bite forces, with sources.** Wolverine, jackal, dhole, African wild dog, Arctic fox, badger, spider monkey, German shepherd, guinea pig and barracuda. Dogs and badgers use the same skull study as the wolf and hyena; the German shepherd and guinea pig were measured on live animals.
+- **4 more top speeds.** Badger, meerkat, giant anteater and bald eagle (a dive), each with its source and kind.
+
 ## 4.20.1 — 2026-12-03
 
 - **The Strongest bite ranking is open.** `/rankings/strongest-bite` lists every animal with a published bite force, in newtons. It used to send visitors to the Strongest ranking because no animal had a bite force yet.

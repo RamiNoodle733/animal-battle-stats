@@ -88,7 +88,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <header class="f-head">
                 <span class={`tier-badge tier-${animal.tier.toLowerCase()}`} data-f-tier>{animal.tier}</span>
                 <div class="f-title">
-                    <a class="f-name" href={animal.human ? undefined : `/stats/${animal.slug}`} data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></a>
+                    {/* The name links to the animal's page; the Human has no page, so its name is plain text. */}
+                    {animal.human
+                        ? <span class="f-name" data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></span>
+                        : <a class="f-name" href={`/stats/${animal.slug}`} data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></a>}
                     <small data-f-meta>{metaLine(animal)}</small>
                 </div>
             </header>
@@ -291,7 +294,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .side-b .f-head { flex-direction: row-reverse; text-align: right; }
     .f-title { display: grid; min-width: 0; }
     .f-name { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-display); font-size: clamp(1.4rem, 2.4vw, 2.2rem); font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; color: #fff; text-decoration: none; }
-    .f-name:hover { color: var(--cyan-2); }
+    a.f-name:hover { color: var(--cyan-2); }
     .f-name [data-f-count-label]:not(:empty) { margin-right: 6px; color: var(--gold-2); }
     .f-title small { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tier-badge.tier-h { --tier: #aab4d6; }

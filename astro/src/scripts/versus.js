@@ -134,6 +134,23 @@ function paintCrowd(side, animal) {
     input.setAttribute('aria-label', `How many ${animal ? plural(animal.n).toLowerCase() : 'fighters'}`);
 }
 
+// The fighter's name links to its animal page. The Human has no page, so its name is
+// plain text: the element is swapped between a link and a span as fighters change.
+function nameLink(node, href) {
+    const current = node.querySelector('[data-f-link]');
+    const tag = href ? 'A' : 'SPAN';
+    let name = current;
+    if (current.tagName !== tag) {
+        name = document.createElement(tag);
+        for (const attribute of current.attributes) {
+            if (attribute.name !== 'href') name.setAttribute(attribute.name, attribute.value);
+        }
+        name.append(...current.childNodes);
+        current.replaceWith(name);
+    }
+    if (href) name.href = href;
+}
+
 function paintFighter(side, animal) {
     const node = sides[side];
     const tierClass = animal.h ? 'h' : animal.tier.toLowerCase();
@@ -145,9 +162,7 @@ function paintFighter(side, animal) {
     tier.textContent = animal.h ? 'H' : animal.tier;
     tier.title = animal.h ? 'Human: not ranked with animals' : `${animal.tier} tier`;
     node.querySelector('[data-f-meta]').textContent = animal.h ? 'Human · not ranked with animals' : `${animal.cls} · ${BIOME[animal.b] || ''} · #${animal.r}`;
-    const link = node.querySelector('[data-f-link]');
-    if (animal.h) link.removeAttribute('href');
-    else link.href = `/stats/${animal.s}`;
+    nameLink(node, animal.h ? null : `/stats/${animal.s}`);
     const img = node.querySelector('[data-f-art] img:not(.ghost)');
     img.removeAttribute('srcset');
     img.removeAttribute('sizes');

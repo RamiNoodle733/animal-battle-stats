@@ -37,6 +37,10 @@
     {
       "source": "/community/:tab",
       "destination": "/community"
+    },
+    {
+      "source": "/compare/:matchup",
+      "destination": "/api/search?matchup=:matchup"
     }
   ],
   "redirects": [

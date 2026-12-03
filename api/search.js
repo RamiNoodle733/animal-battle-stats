@@ -8,8 +8,13 @@ const { filterAnimals, sortAnimals } = require('../lib/canonical-animals');
 const { setCorsHeaders } = require('../lib/cors');
 const { InputError, searchParams } = require('../lib/api-input');
 const { enforceRequestSecurity } = require('../lib/request-security');
+const { handleMatchupRedirect } = require('../lib/matchup-redirect');
 
 module.exports = async function handler(req, res) {
+    // /compare/<a>-vs-<b> links with no page of their own (vercel.json rewrites them here):
+    // answered with a redirect to the right matchup, before any API headers.
+    if (req.query?.matchup !== undefined) return handleMatchupRedirect(req, res);
+
     // Public animal search is read-only and returns no auth/user data, so it intentionally stays open.
     setCorsHeaders(req, res, {
         methods: 'GET, POST, OPTIONS',

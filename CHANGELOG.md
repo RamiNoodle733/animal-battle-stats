@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.24.1 — 2026-12-03
+
+- **The Fastest ranking says what it ranks.** It used to say every speed was measured. It now says speeds are timed or tracked in a study where one exists, otherwise as reported by a study, zoo or wildlife agency, and that each animal page names its source.
+- **Why the peregrine falcon is not at 389 km/h.** The peregrine page and the Fastest ranking explain that the famous 389 km/h (242 mph) comes from 1999 experimental dives shown in a National Geographic documentary, not from a published study, and that the site lists dives tracked by radar or optical instruments (peregrine 184 km/h, gyrfalcon 209 km/h).
+
 ## 4.24.0 — 2026-12-03
 
 - **25 more bite forces, with sources.** Among them the giant panda, red fox, striped hyena, giant otter, serval, piranha, African grey parrot, naked mole-rat, rabbit, Belgian Malinois and stag beetle. Every animal page names the study, the method and the teeth.

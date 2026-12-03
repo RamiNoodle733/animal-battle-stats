@@ -3,13 +3,32 @@
   "placeId": 118592355937726,
   "universeId": 10767969314,
   "status": "live",
+  "slug": "animal-battle-stats",
+  "path": "/roblox",
+  "order": 1,
+  "kind": "The Animal Battle Stats game on Roblox",
+  "tagline": "Who would win? Fight it out with real animals.",
+  "facts": ["Free to play", "No loot boxes", "Real photo cards", "Multiplayer"],
+  "genre": ["Collectible card game", "Fighting", "Adventure"],
+  "devices": ["PC", "Mac", "iOS", "Android", "Xbox"],
+  "playMode": ["SinglePlayer", "MultiPlayer"],
+  "icon": { "src": "/images/games/animal-battle-stats/icon-512.webp", "widths": [256, 512], "width": 512, "height": 512, "alt": "Animal Battle Stats on Roblox icon: a gorilla and a tiger face off", "credit": "Icon photos: Markus Trienke (CC BY-SA 2.0), Dody.bukittinggi (CC BY-SA 4.0), via Wikimedia Commons" },
+  "keyArt": { "src": "/images/games/animal-battle-stats/key-art-1080.webp", "widths": [640, 1080], "width": 1080, "height": 608, "alt": "Animal Battle Stats on Roblox: an African lion card faces a Bengal tiger card in the arena" },
   "pitch": "Who would win? Fight it out with real animals. Every animal is a real photo card that rides into each duel on your Ranger's craft: strike, block, parry on the glint, break its guard and finish it with your animal's own ultimate.",
   "trailer": {
     "youtubeId": null,
     "src": null,
-    "poster": null
+    "poster": null,
+    "uploadDate": null,
+    "duration": null
   },
-  "screenshots": [],
+  "screenshots": [
+    { "src": "/images/games/animal-battle-stats/duels-won-by-skill-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Duels won by skill: strike, block, parry, break its guard" },
+    { "src": "/images/games/animal-battle-stats/real-photo-cards-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Every animal is a real photo card: over three hundred to collect and level" },
+    { "src": "/images/games/animal-battle-stats/nine-islands-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Nine islands to ride: wild animals, gate champions, a guardian on every summit" },
+    { "src": "/images/games/animal-battle-stats/fight-beside-friends-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Fight beside your friends, or duel each other live" },
+    { "src": "/images/games/animal-battle-stats/guardians-last-stand-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "A guardian's last stand: every summit's guardian has one more turn" }
+  ],
   "robloxThumbnails": false,
   "videos": [
     {

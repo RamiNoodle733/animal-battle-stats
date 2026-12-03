@@ -1,13 +1,12 @@
-// The Roblox game screen: the stage tabs (trailer and screenshots, gameplay clips,
-// codes while the game has any, questions), live game numbers (from
-// /api/community?action=roblox), and the Roblox account row, shown once Roblox
-// sign-in is configured.
+// The Roblox game screen: the stage tabs (the trailer slot and the game's pictures, GameMedia.astro; gameplay
+// clips, codes while the game has any, questions), live game numbers (from /api/community?action=roblox), and the
+// Roblox account row, shown once Roblox sign-in is configured.
 import { escapeHtml, toast } from './site.js';
 import { trainerLine } from './roblox-trainer.js';
+import { stopTrailers } from './trailer.js';
 
 const root = document.querySelector('[data-rbx]');
-const stage = root.querySelector('[data-stage]');
-const thumbs = root.querySelector('[data-thumbs]');
+const thumbs = root.querySelector('[data-gm-thumbs]');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const compact = (value) => Number(value || 0).toLocaleString('en-US', { notation: value >= 100000 ? 'compact' : 'standard', maximumFractionDigits: 1 });
 
@@ -24,38 +23,6 @@ function posterFallback(img) {
 }
 root.querySelectorAll('[data-poster]').forEach(posterFallback);
 
-// ---------------------------------------------------------------- trailer stage
-
-const trailer = { youtube: stage.dataset.youtube || null, src: stage.dataset.src || null };
-const trailerPoster = stage.querySelector('.stage-video')?.outerHTML || '';
-
-function playTrailer() {
-    if (trailer.youtube) stage.innerHTML = youtubeFrame(trailer.youtube, 'Animal Battle Stats official trailer');
-    else if (trailer.src) {
-        stage.innerHTML = `<video src="${escapeHtml(trailer.src)}" controls autoplay playsinline></video>`;
-    }
-}
-
-function showImage(src, alt) {
-    stage.innerHTML = `<img class="stage-img" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="1280" height="720">`;
-}
-
-function select(thumb) {
-    thumbs.querySelectorAll('button.thumb').forEach((node) => node.setAttribute('aria-pressed', String(node === thumb)));
-    if (thumb.dataset.kind === 'video') {
-        stage.innerHTML = trailerPoster;
-        stage.querySelectorAll('img').forEach(posterFallback);
-    } else showImage(thumb.dataset.src, thumb.dataset.alt || '');
-}
-
-stage.addEventListener('click', (event) => {
-    if (event.target.closest('[data-play]')) playTrailer();
-});
-thumbs.addEventListener('click', (event) => {
-    const thumb = event.target.closest('button.thumb');
-    if (thumb && thumb.getAttribute('aria-pressed') !== 'true') select(thumb);
-});
-
 // ---------------------------------------------------------------- stage tabs
 
 const tabs = [...root.querySelectorAll('[data-tab]')];
@@ -70,10 +37,7 @@ function stopPane(pane) {
         node.outerHTML = html;
         started.delete(node);
     }
-    if (pane.contains(stage) && stage.querySelector('iframe, video[controls]')) {
-        stage.innerHTML = trailerPoster;
-        stage.querySelectorAll('img').forEach(posterFallback);
-    }
+    stopTrailers(pane);
 }
 
 function showTab(id, { remember = true } = {}) {
@@ -155,14 +119,12 @@ function goLive(game) {
 // data/roblox-game.json turns them off (robloxThumbnails: false, while the Roblox
 // page still shows the old game's pictures).
 function paintRobloxShots(urls) {
-    if (Number(root.dataset.shots) > 0 || root.dataset.robloxShots === '0' || !urls.length) return;
-    const hasTrailer = Boolean(trailer.youtube || trailer.src);
-    const tiles = urls.slice(0, hasTrailer ? 3 : 4).map((url, index) => `
-        <button class="thumb" type="button" data-kind="image" data-src="${escapeHtml(url)}" data-alt="Animal Battle Stats on Roblox" aria-pressed="false" aria-label="Screenshot ${index + 1}">
+    if (Number(root.dataset.shots) > 0 || root.dataset.robloxShots === '0' || !urls.length || !thumbs) return;
+    const tiles = urls.slice(0, 4).map((url, index) => `
+        <button class="gm-thumb" type="button" data-kind="image" data-src="${escapeHtml(url)}" data-alt="Animal Battle Stats on Roblox" aria-pressed="false" aria-label="Picture ${index + 1}">
             <img src="${escapeHtml(url)}" alt="" loading="lazy" width="320" height="180"></button>`);
     thumbs.insertAdjacentHTML('beforeend', tiles.join(''));
-    thumbs.hidden = thumbs.querySelectorAll('button.thumb').length < 2;
-    if (!hasTrailer) select(thumbs.querySelector('button.thumb'));
+    thumbs.hidden = false;
 }
 
 // (The old game's leaderboards are not shown here: they stopped with it, and the new game's boards are not read

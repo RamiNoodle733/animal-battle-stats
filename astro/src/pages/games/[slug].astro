@@ -1,0 +1,198 @@
+---
+// A game's own page, for every game whose page lives under /games (the live Animal Battle Stats game has /roblox).
+// Like /roblox: the game card on the left (status, Play on Roblox once live), and a tabbed stage on the right
+// (trailer and pictures, how to play, questions). Everything comes from the game's data file (astro/src/lib/games.js).
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import RobloxMark from '../../components/RobloxMark.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import GameMedia from '../../components/GameMedia.astro';
+import { GAME_PAGES, STATUS_LABEL, videoGame } from '../../lib/games.js';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+
+export function getStaticPaths() {
+    return GAME_PAGES.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+}
+
+const { game } = Astro.props;
+const title = `${game.name}${game.live ? ': Play Free on Roblox' : ' on Roblox: Coming Soon'} | ${SITE.name}`;
+const description = `${game.tagline} ${game.description[0] || ''}${game.live ? ' Free to play on Roblox.' : ' Coming soon to Roblox.'}`.trim();
+const TABS = [['trailer', 'tv', 'Trailer'], ['play', 'swords', 'How to play'], ['faq', 'book', 'Questions']]
+    .filter(([id]) => (id !== 'play' || game.features.length || game.description.length) && (id !== 'faq' || game.faq.length));
+const jsonLd = [
+    videoGame(game),
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: game.name, item: game.url }
+        ]
+    },
+    ...(game.faq.length ? [{ '@type': 'FAQPage', mainEntity: game.faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }] : [])
+];
+---
+
+<Base title={title} description={description} path={game.path} image={game.preview} imageAlt={game.keyArt.alt} jsonLd={jsonLd} active="games" biome="savanna" seed={17}>
+    <div class="gp screen-grid" data-game-page>
+        <aside class="panel gp-card enter">
+            <a class="gp-back" href="/games"><Icon name="chevronLeft" size={18} />All games</a>
+            <div class="gp-id">
+                {game.icon && <span class="gp-icon"><img src={game.icon.small} srcset={game.icon.srcset} sizes="84px" alt="" width="84" height="84" /></span>}
+                <div class="gp-id-text">
+                    <span class:list={['gp-status', `is-${game.status}`]}><i></i>{STATUS_LABEL[game.status]}</span>
+                    <h1 class="gp-title">{game.name}</h1>
+                    <p class="gp-by"><RobloxMark size={14} /><span>Roblox experience</span>{game.studio && <span>· By {game.studio}</span>}</p>
+                </div>
+            </div>
+            <p class="gp-tag">{game.tagline}</p>
+            <div class="gp-cta">
+                {game.live
+                    ? <a class="btn btn-play btn-lg" href={game.playUrl} rel="noopener" target="_blank"><RobloxMark size={26} />Play on Roblox</a>
+                    : <span class="btn btn-play btn-lg" aria-disabled="true"><RobloxMark size={26} />Coming soon</span>}
+                <a class="btn" href="/social"><Icon name="friends" size={24} />{game.live ? 'Follow for game updates' : 'Follow for launch news'}</a>
+            </div>
+            <SocialLinks />
+            {game.facts.length > 0 && (
+                <ul class="gp-facts" aria-label="At a glance">
+                    {game.facts.map((fact) => <li><Icon name="check" size={20} />{fact}</li>)}
+                </ul>
+            )}
+            <p class="gp-stats"><Icon name="paw" size={20} /><span>Every animal and stat comes from Animal Battle Stats. <a href="/stats">See all the animals</a></span></p>
+            <p class="gp-legal"><RobloxMark size={11} />Roblox and the Roblox logo are trademarks of Roblox Corporation. {game.name} is an independent game on Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.</p>
+        </aside>
+
+        <section class="panel gp-stage enter-2">
+            <div class="tabs gp-tabs" role="tablist" aria-label={game.name}>
+                {TABS.map(([id, icon, label], index) => (
+                    <button type="button" role="tab" id={`tab-${id}`} aria-controls={`pane-${id}`} data-tab={id} aria-selected={index === 0 ? 'true' : 'false'}><Icon name={icon} size={22} />{label}</button>
+                ))}
+            </div>
+
+            <div class="pane" id="pane-trailer" role="tabpanel" aria-labelledby="tab-trailer" data-pane="trailer">
+                <GameMedia game={game} />
+            </div>
+
+            {TABS.some(([id]) => id === 'play') && (
+                <div class="pane pane-play" id="pane-play" role="tabpanel" aria-labelledby="tab-play" data-pane="play" hidden>
+                    {game.description[0] && <p class="gp-lead">{game.description[0]}</p>}
+                    {game.features.length > 0 && (
+                        <section class="gp-block" aria-labelledby="gp-rounds">
+                            <h2 class="gp-h" id="gp-rounds">{game.featuresIntro}</h2>
+                            <ul class="gp-rounds">
+                                {game.features.map((feature) => (
+                                    <li><b>{feature.title}</b><span>{feature.text}</span></li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+                    {game.description.length > 1 && (
+                        <div class="gp-about">
+                            {game.description.slice(1).map((text) => <p>{text}</p>)}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {game.faq.length > 0 && (
+                <div class="pane pane-faq" id="pane-faq" role="tabpanel" aria-labelledby="tab-faq" data-pane="faq" hidden>
+                    <div class="faq">{game.faq.map((item, index) => <details name="game-faq" open={index === 0}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+                </div>
+            )}
+        </section>
+    </div>
+</Base>
+
+<script>
+    import '../../scripts/game-page.js';
+</script>
+
+<style>
+    .gp { grid-template-columns: minmax(290px, 380px) minmax(0, 1fr); max-width: 1500px; margin: 0 auto; }
+
+    /* ---- the game card (left) */
+    .gp-card { padding: clamp(12px, 2vh, 20px) 16px; gap: clamp(10px, 1.6vh, 14px); overflow: hidden auto; }
+    .gp-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .gp-back:hover { color: var(--gold-2); }
+    .gp-back :global(img) { opacity: 0.8; }
+    .gp-id { display: flex; align-items: center; gap: 14px; }
+    .gp-icon { flex: none; width: 84px; height: 84px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+    .gp-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .gp-id-text { display: grid; gap: 5px; min-width: 0; }
+    .gp-status { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 3px 10px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; color: var(--gold-2); background: rgba(255, 215, 0, 0.08); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 999px; }
+    .gp-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .gp-status.is-live { color: #7cf5b4; background: rgba(53, 220, 143, 0.1); border-color: rgba(53, 220, 143, 0.45); }
+    .gp-title { margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 2.2vw, 2.1rem); font-weight: 900; line-height: 0.92; letter-spacing: 0.02em; text-transform: uppercase; transform: skewX(-6deg); transform-origin: left bottom; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+    .gp-by { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .gp-by span { white-space: nowrap; }
+    .gp-by :global(.rbx-mark) { color: var(--text-2); }
+    .gp-tag { margin: 0; font-size: 0.92rem; color: var(--text-2); }
+    .gp-cta { display: grid; gap: 8px; }
+    .gp-cta .btn-lg { min-height: clamp(54px, 8vh, 68px); font-size: clamp(1.3rem, 2.4vh, 1.6rem); }
+    .gp-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+    .gp-facts li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
+    .gp-facts :global(img) { flex: none; }
+    .gp-stats { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; font-size: 0.82rem; color: var(--text-2); background: rgba(9, 10, 12, 0.55); border: 1px solid var(--line); border-radius: 10px; }
+    .gp-stats :global(img) { flex: none; }
+    .gp-stats a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+    .gp-legal { display: flex; align-items: flex-start; gap: 5px; margin: auto 0 0; font-size: 0.64rem; line-height: 1.35; color: var(--dim); }
+    .gp-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
+    .gp-legal a { color: var(--text-2); text-decoration: underline; }
+
+    /* ---- the stage (right) */
+    .gp-stage { min-height: 0; }
+    .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: clamp(10px, 1.8vh, 18px) clamp(10px, 1.4vw, 18px); }
+    .pane[hidden] { display: none; }
+    .pane-play, .pane-faq { overflow-y: auto; overscroll-behavior: contain; }
+    .gp-lead { margin: 0; max-width: 72ch; font-size: 1.02rem; color: var(--text); }
+    .gp-block { display: grid; gap: 8px; }
+    .gp-h { margin: 0; font-family: var(--font-display); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-2); }
+    .gp-about { display: grid; gap: 8px; max-width: 78ch; }
+    .gp-about p { margin: 0; font-size: 0.95rem; color: var(--text-2); }
+    .gp-rounds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .gp-rounds li { display: grid; align-content: start; gap: 4px; padding: 12px 14px; background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #222429, #16171b); border: 1px solid var(--frame); border-radius: 12px; }
+    .gp-rounds b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; }
+    .gp-rounds span { font-size: 0.88rem; color: var(--text-2); }
+    .pane-faq { justify-content: flex-start; }
+    .faq { display: grid; gap: 8px; }
+    .faq details { background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 12px; }
+    .faq details[open] { border-color: var(--line-2); background: linear-gradient(180deg, rgba(44, 46, 52, 0.6), rgba(14, 15, 18, 0.8)); }
+    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 3px solid var(--gold); border-bottom: 3px solid var(--gold); transform: rotate(45deg); transition: transform 0.2s; }
+    .faq details[open] summary::after { transform: rotate(-135deg); }
+    .faq p { margin: 0; padding: 0 16px 14px; font-size: 0.92rem; color: var(--text-2); max-width: 80ch; }
+
+    @media (max-height: 800px) and (min-width: 901px) {
+        .gp-icon { width: 64px; height: 64px; border-radius: 16px; }
+        .gp-facts { display: none; }
+    }
+    /* phones and tablets: the game card on top, then the tabs and one pane */
+    @media (max-width: 900px) {
+        .gp { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+        .gp-card { padding: 10px 12px; gap: 10px; overflow: visible; }
+        .gp-icon { width: 60px; height: 60px; border-radius: 15px; }
+        .gp-title { font-size: 1.35rem; }
+        .gp-status { padding: 2px 8px; font-size: 0.56rem; letter-spacing: 0.1em; }
+        .gp-tag { font-size: 0.86rem; }
+        .gp-cta { grid-template-columns: 1fr 1fr; }
+        .gp-cta .btn-lg { min-height: 48px; padding: 0 12px; font-size: 1.05rem; }
+        .gp-cta .btn { white-space: normal; text-align: center; line-height: 1.05; }
+        .gp :global(.social-links), .gp-legal { display: none; }
+        .gp-tabs button { padding: 8px 9px 9px; font-size: 0.86rem; }
+        .gp-tabs :global(img) { width: 18px; height: 18px; }
+        .pane-play, .pane-faq { overflow: visible; }
+    }
+    /* Phones: the page scrolls (abs.css). */
+    @media (max-width: 760px) {
+        .gp { grid-template-rows: auto auto; }
+        .pane { overflow: visible; }
+        .gp-facts li { font-size: 0.76rem; }
+        .faq summary { font-size: 0.95rem; padding: 10px 12px; }
+        .faq p { font-size: 0.84rem; padding: 0 12px 12px; }
+    }
+    @media (max-width: 480px) {
+        .gp-tabs :global(img) { display: none; }
+        .gp-cta { grid-template-columns: 1fr; }
+    }
+</style>

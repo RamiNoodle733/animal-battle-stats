@@ -1,0 +1,60 @@
+---
+// The home page's place for our games: the featured game's trailer slot (the first game with a trailer, else the
+// first game; astro/src/lib/games.js) and every game with its status, linking to the games hub.
+import Icon from './Icon.astro';
+import RobloxMark from './RobloxMark.astro';
+import TrailerSlot from './TrailerSlot.astro';
+import { GAMES, STATUS_LABEL, featuredGame } from '../lib/games.js';
+
+const featured = featuredGame();
+---
+
+{featured && (
+    <section class="panel home-games enter-3" aria-labelledby="home-games-title">
+        <div class="hg-media"><TrailerSlot game={featured} sizes="(max-width: 900px) 100vw, 220px" /></div>
+        <div class="hg-body">
+            <div class="hg-head">
+                <h2 class="hg-title" id="home-games-title"><RobloxMark size={16} />Our Roblox games</h2>
+                <a class="hg-all" href="/games">All games<Icon name="chevronRight" size={16} lazy /></a>
+            </div>
+            <ul class="hg-list">
+                {GAMES.map((game) => (
+                    <li>
+                        <a href={game.path}>
+                            {game.icon && <img src={game.icon.small} alt="" width="44" height="44" loading="lazy" decoding="async" />}
+                            <span><b>{game.name}</b><small class:list={[`is-${game.status}`]}>{STATUS_LABEL[game.status]}</small></span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+)}
+
+<style>
+    .home-games { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: center; gap: 14px; padding: 10px; }
+    .hg-media { min-width: 0; }
+    .hg-media :global(.trailer-slot) { border-radius: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+    .hg-body { display: grid; gap: 8px; min-width: 0; }
+    .hg-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hg-title { display: flex; align-items: center; gap: 7px; margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+    .hg-title :global(.rbx-mark) { flex: none; color: var(--gold); }
+    .hg-all { display: inline-flex; align-items: center; gap: 2px; flex: none; min-height: 32px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
+    .hg-all:hover { color: #fff; }
+    .hg-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .hg-list a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px 6px 6px; background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line); border-radius: 10px; transition: border-color 0.15s, transform 0.15s var(--ease); }
+    .hg-list a:hover { border-color: var(--frame-2); transform: translateY(-2px); }
+    .hg-list img { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-2); }
+    .hg-list span { display: grid; gap: 2px; min-width: 0; }
+    .hg-list b { overflow: hidden; font-family: var(--font-display); font-size: 1.02rem; font-weight: 900; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
+    .hg-list small { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
+    .hg-list small.is-live { color: #7cf5b4; }
+    @media (max-height: 800px) and (min-width: 901px) {
+        .home-games { grid-template-columns: 168px minmax(0, 1fr); padding: 8px; gap: 12px; }
+        .hg-list a { min-height: 48px; }
+        .hg-list img { width: 36px; height: 36px; }
+    }
+    @media (max-width: 900px) {
+        .home-games { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    }
+</style>

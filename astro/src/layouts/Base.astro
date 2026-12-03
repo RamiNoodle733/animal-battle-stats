@@ -42,7 +42,7 @@ const MENU = [
     { key: 'animals', href: '/stats', label: 'Animals', icon: 'paw' },
     { key: 'compare', href: '/compare', label: 'Versus', icon: 'vs' },
     { key: 'vote', href: '/vote', label: 'Vote', icon: 'vote' },
-    { key: 'roblox', href: '/roblox', label: 'Roblox', icon: 'cards' },
+    { key: 'games', href: '/games', label: 'Games', icon: 'roblox' },
     { key: 'tiers', href: '/tier-list', label: 'Tiers', icon: 'crown' },
     { key: 'tournament', href: '/tournament', label: 'Tournament', icon: 'trophy' },
     { key: 'community', href: '/community', label: 'Community', icon: 'users' }
@@ -171,7 +171,7 @@ const year = new Date().getFullYear();
             <nav class="menu" aria-label="Main">
                 {MENU.map((item) => (
                     <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
-                        {item.key === 'roblox' ? <RobloxMark size={20} /> : <UiIcon name={item.icon} />}
+                        {item.icon === 'roblox' ? <RobloxMark size={20} /> : <UiIcon name={item.icon} />}
                         <span>{item.label}</span>
                     </a>
                 ))}
@@ -229,6 +229,7 @@ const year = new Date().getFullYear();
             </nav>
             <div class="sheet-row">
                 <button class="sheet-sound" type="button" data-sound-toggle aria-pressed="true"><UiIcon name="sound" /><span data-sound-text>Sound effects: on</span></button>
+                <a class="sheet-link" href="/games">Our Roblox games</a>
                 <a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a>
                 <a class="sheet-link" href="/credits">Sources &amp; photo credits</a>
                 <a class="sheet-link" href="/llms.txt">Data for AI assistants</a>

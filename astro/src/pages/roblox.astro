@@ -1,29 +1,27 @@
 ---
 import SocialLinks from '../components/SocialLinks.astro';
-// The game's official page, as one game screen: the game card on the left (Play
-// on Roblox, live numbers, Discord, Roblox account linking) and a tabbed stage on
-// the right (trailer and screenshots, gameplay videos, codes while the game has
-// any, questions). Everything game-specific comes from data/roblox-game.json (see
-// astro/src/lib/site.js); its words follow the live game (the game repo's
-// docs/STORE_PAGE.md) and the animal count is the game's own export.
+// The Animal Battle Stats game's official page (one of the games at /games), as one game screen: the game card on
+// the left (Play on Roblox, live numbers, Discord, Roblox account linking) and a tabbed stage on the right (the
+// trailer slot and the game's pictures, gameplay videos, codes while the game has any, questions). Everything
+// game-specific comes from data/roblox-game.json (astro/src/lib/site.js and games.js); its words follow the live
+// game (the game repo's docs/STORE_PAGE.md) and the animal count is the game's own export.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import HoloCard from '../components/HoloCard.astro';
 import AnimalImage from '../components/AnimalImage.astro';
 import RobloxMark from '../components/RobloxMark.astro';
+import GameMedia from '../components/GameMedia.astro';
 import { getAnimal, animals, gameAnimals } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
+import { getGame, videoGame } from '../lib/games.js';
 import { robloxPreview } from '../lib/previews.js';
 
-const fan = ['honey-badger', 'megalodon', 'army-ant'].map(getAnimal).filter(Boolean);
+const game = getGame('animal-battle-stats');
 const n = gameAnimals.length;
 const title = `Animal Battle Stats on Roblox: Duel with ${n} Real Animals | ${SITE.name}`;
 const description = `Who would win? Duel with ${n} real animals on Roblox: real photo cards, strike, block, parry and each animal's own ultimate, across nine islands and a voiced story. Free to play.${ROBLOX.live ? '' : ' Coming soon.'}`;
 const preview = robloxPreview();
 
-const { trailer, screenshots } = ROBLOX;
 const clips = ROBLOX.videos.map((clip) => ({ ...clip, art: clip.animal ? getAnimal(clip.animal) : null }));
-const thumbCount = screenshots.length + (trailer ? 1 : 0);
 // (The old game's This week tab and leaderboards are gone with it: the new game's day and week are the league's,
 // which the site does not read yet.)
 const TABS = [['trailer', 'tv', 'Trailer'], ['gameplay', 'swords', 'Gameplay'], ['codes', 'gift', 'Codes'], ['faq', 'book', 'Questions']]
@@ -39,29 +37,25 @@ const faq = [
     { q: 'Is the game the same every day for everyone?', a: 'Yes. The day\'s hunt on each island and the week\'s trial change at the same moment on every server (the day at 00:00 UTC, the week on Thursday at 00:00 UTC), and the league\'s boards rank every Ranger together.' }
 ];
 const jsonLd = [
+    { ...videoGame(game, { description }), image: [absoluteUrl(preview), absoluteUrl(game.keyArt.src), absoluteUrl(game.icon.src)] },
     {
-        '@type': 'VideoGame',
-        name: 'Animal Battle Stats',
-        description,
-        url: ROBLOX.gameUrl || absoluteUrl('/roblox'),
-        image: absoluteUrl(preview),
-        genre: ['Collectible card game', 'Fighting', 'Adventure'],
-        gamePlatform: ['Roblox', 'PC', 'Mac', 'iOS', 'Android', 'Xbox'],
-        applicationCategory: 'Game',
-        operatingSystem: 'Windows, macOS, iOS, Android, Xbox',
-        playMode: ['SinglePlayer', 'MultiPlayer'],
-        author: { '@id': `${SITE.url}/#organization` },
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: ROBLOX.live ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder' }
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Animal Battle Stats on Roblox', item: absoluteUrl('/roblox') }
+        ]
     },
     { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
 ];
 ---
 
-<Base title={title} description={description} path="/roblox" image={preview} imageAlt="Animal Battle Stats on Roblox: real animal photo cards" jsonLd={jsonLd} active="roblox" biome="ocean" seed={11}>
-    <div class="rbx screen-grid" data-rbx data-shots={screenshots.length} data-roblox-shots={ROBLOX.robloxThumbnails ? '1' : '0'}>
+<Base title={title} description={description} path="/roblox" image={preview} imageAlt="Animal Battle Stats on Roblox: real animal photo cards" jsonLd={jsonLd} active="games" biome="ocean" seed={11}>
+    <div class="rbx screen-grid" data-rbx data-shots={game.screenshots.length} data-roblox-shots={ROBLOX.robloxThumbnails ? '1' : '0'}>
         <aside class="panel rbx-card enter">
+            <a class="rbx-back" href="/games"><Icon name="chevronLeft" size={18} />All games</a>
             <div class="rbx-id">
-                <span class="rbx-icon"><img src={SITE.logoHero} alt="" width="84" height="84" /></span>
+                <span class="rbx-icon"><img class="is-roblox" src={game.icon.small} srcset={game.icon.srcset} sizes="84px" alt="" width="84" height="84" /></span>
                 <div class="rbx-id-text">
                     <span class={`rbx-status ${ROBLOX.live ? 'is-live' : ''}`}><i></i>{ROBLOX.live ? 'Live on Roblox' : 'Coming soon'}</span>
                     <h1 class="rbx-title">Animal Battle Stats</h1>
@@ -93,7 +87,7 @@ const jsonLd = [
                 {/* No static href: crawlers must never start a sign-in. roblox.js sets it. */}
                 <a class="btn btn-roblox btn-sm" aria-disabled="true" data-cn-btn><span data-cn-label>Connect</span></a>
             </div>
-            <p class="rbx-legal"><RobloxMark size={11} />Roblox and the Roblox logo are trademarks of Roblox Corporation. Animal Battle Stats is an independent game on Roblox, not made, sponsored or endorsed by Roblox Corporation.</p>
+            <p class="rbx-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. Animal Battle Stats is an independent game on Roblox, not made, sponsored or endorsed by Roblox Corporation. {game.icon.credit}.</span></p>
         </aside>
 
         <section class="panel rbx-stage-panel enter-2">
@@ -104,42 +98,7 @@ const jsonLd = [
             </div>
 
             <div class="pane pane-trailer" data-pane="trailer">
-                <div class="stage-box">
-                    <div class="rbx-stage" data-stage data-youtube={trailer?.youtubeId || undefined} data-src={trailer?.src || undefined}>
-                        {trailer ? (
-                            <button class="stage-video" type="button" data-play aria-label="Play the official trailer">
-                                {trailer.poster
-                                    ? <img src={trailer.poster} alt="" width="1280" height="720" data-poster />
-                                    : <video src={trailer.src} muted playsinline preload="metadata"></video>}
-                                <span class="play-disc" set:html={PLAY_SVG} />
-                                <span class="stage-label"><b>Official trailer</b></span>
-                            </button>
-                        ) : screenshots.length ? (
-                            <img class="stage-img" src={screenshots[0].src} alt={screenshots[0].alt} width="1280" height="720" />
-                        ) : (
-                            <div class="stage-soon bio-ocean">
-                                <div class="soon-cards" aria-hidden="true">
-                                    {fan.map((animal, index) => <HoloCard animal={animal} tag="span" sizes="220px" priority={index === 1} />)}
-                                </div>
-                                <span class="play-disc is-off" aria-hidden="true" set:html={PLAY_SVG} />
-                                <span class="stage-label"><b>Official trailer</b><span>Video pending</span></span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-                <div class="rbx-thumbs" data-thumbs hidden={thumbCount < 2}>
-                    {trailer && (
-                        <button class="thumb" type="button" data-kind="video" aria-pressed="true" aria-label="Trailer">
-                            {trailer.poster ? <img src={trailer.poster} alt="" loading="lazy" width="320" height="180" data-poster /> : <video src={trailer.src} muted playsinline preload="metadata"></video>}
-                            <span class="thumb-play" aria-hidden="true" set:html={PLAY_SVG} />
-                        </button>
-                    )}
-                    {screenshots.map((shot, index) => (
-                        <button class="thumb" type="button" data-kind="image" data-src={shot.src} data-alt={shot.alt} aria-pressed={!trailer && index === 0 ? 'true' : 'false'} aria-label={`Screenshot ${index + 1}`}>
-                            <img src={shot.src} alt="" loading="lazy" width="320" height="180" />
-                        </button>
-                    ))}
-                </div>
+                <GameMedia game={game} />
             </div>
 
             {clips.length > 0 && (
@@ -201,10 +160,14 @@ const jsonLd = [
 
     /* ---- the game card (left) */
     .rbx-card { --trim: #3be58f; padding: clamp(12px, 2vh, 20px) 16px; gap: clamp(10px, 1.8vh, 16px); overflow: hidden; }
+    .rbx-back { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .rbx-back:hover { color: var(--gold-2); }
+    .rbx-back :global(img) { opacity: 0.8; }
     .rbx-id { display: flex; align-items: center; gap: 14px; }
     .rbx-icon { flex: none; display: grid; place-items: center; width: 84px; height: 84px; overflow: hidden; background: linear-gradient(160deg, #2e3137, #101114); border: 1px solid var(--line-2); border-radius: 20px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
     .rbx-icon :global(img) { width: 72px; height: 72px; object-fit: cover; }
     .rbx-icon :global(img).is-roblox { width: 100%; height: 100%; }
+    .rbx-icon:has(.is-roblox) { background: #101114; }
     .rbx-id-text { display: grid; gap: 5px; min-width: 0; }
     .rbx-status { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 3px 10px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-2); background: rgba(255, 215, 0, 0.08); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 999px; }
     .rbx-status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-out infinite; }
@@ -249,33 +212,6 @@ const jsonLd = [
     .rbx :global(.play-disc svg) { width: 44%; margin-left: 6%; }
     .rbx :global(button:hover > .play-disc) { transform: scale(1.08); background: #10a95c; border-color: #fff; }
     .rbx :global(.play-disc.is-off) { z-index: 3; opacity: 0.9; }
-
-    /* trailer: the 16:9 stage as big as the pane allows */
-    .stage-box { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
-    .rbx-stage { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; background: #0a0b0d; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.5); }
-    .rbx-stage :global(.stage-img), .rbx-stage :global(iframe), .rbx-stage :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; background: #000; }
-    .rbx-stage :global(.stage-video) { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; }
-    .rbx-stage :global(.stage-video img), .rbx-stage :global(.stage-video video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease), filter 0.3s; }
-    .rbx-stage :global(.stage-video:hover img) { transform: scale(1.02); filter: brightness(0.85); }
-    .rbx-stage :global(.stage-label) { position: absolute; left: 16px; bottom: 14px; z-index: 2; display: grid; gap: 1px; text-align: left; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
-    .rbx-stage :global(.stage-label b) { font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
-    .rbx-stage :global(.stage-label span) { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-2); }
-    .stage-soon { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(70% 80% at 50% 45%, color-mix(in srgb, var(--bio-glow) 34%, transparent), transparent 70%), linear-gradient(180deg, var(--bio-sky), #0a0b0d 88%); }
-    .stage-soon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 11, 0.15), rgba(8, 9, 11, 0.35) 55%, rgba(8, 9, 11, 0.85)); pointer-events: none; }
-    /* The bottom fifth stays clear for the label. */
-    .soon-cards { position: absolute; inset: 6% 0 21%; display: flex; justify-content: center; align-items: center; }
-    .soon-cards :global(.card) { height: 100%; width: auto; margin: 0 -3%; pointer-events: none; }
-    .soon-cards :global(.card:nth-child(1)) { transform: rotate(-10deg) translateY(6%) scale(0.86); }
-    .soon-cards :global(.card:nth-child(2)) { z-index: 2; }
-    .soon-cards :global(.card:nth-child(3)) { transform: rotate(10deg) translateY(6%) scale(0.86); }
-    .rbx-thumbs { flex: none; display: flex; justify-content: center; gap: 10px; }
-    .rbx-thumbs[hidden] { display: none; }
-    .rbx-thumbs :global(.thumb) { position: relative; flex: 0 1 150px; display: block; aspect-ratio: 16 / 9; overflow: hidden; padding: 0; background: #101114; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; transition: transform 0.15s var(--ease), border-color 0.15s, box-shadow 0.15s; }
-    .rbx-thumbs :global(.thumb img), .rbx-thumbs :global(.thumb video) { width: 100%; height: 100%; object-fit: cover; }
-    .rbx-thumbs :global(.thumb:hover) { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.5); }
-    .rbx-thumbs :global(.thumb[aria-pressed="true"]) { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
-    .rbx-thumbs :global(.thumb-play) { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.25); }
-    .rbx-thumbs :global(.thumb-play svg) { width: 30%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
 
     /* gameplay: a fitted 3x3 wall, the first clip big */
     .clips { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -333,6 +269,7 @@ const jsonLd = [
         .rbx-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 10px 12px; }
         .rbx-icon { width: 52px; height: 52px; border-radius: 13px; }
         .rbx-icon :global(img) { width: 44px; height: 44px; }
+        .rbx-back { grid-column: 1 / -1; }
         .rbx-id { gap: 10px; min-width: 0; }
         .rbx-title { font-size: 1.2rem; }
         .rbx-status { padding: 2px 8px; font-size: 0.56rem; letter-spacing: 0.1em; white-space: nowrap; }
@@ -368,12 +305,11 @@ const jsonLd = [
         .faq summary { font-size: 0.95rem; padding: 10px 12px; }
         .faq p { font-size: 0.84rem; padding: 0 12px 12px; }
     }
-    /* Phones: the page scrolls (abs.css), so the stage takes its own 16:9 height. */
+    /* Phones: the page scrolls (abs.css), so the stage takes its own 16:9 height (GameMedia.astro). */
     @media (max-width: 760px) {
         .rbx { grid-template-rows: auto auto; }
         .pane { overflow: visible; }
-        .stage-box { flex: none; container-type: inline-size; }
-        .rbx-stage { width: 100%; }
+        .rbx-back { grid-column: 1 / -1; }
     }
     @media (max-width: 480px) {
         .rbx-tabs :global(img) { display: none; }

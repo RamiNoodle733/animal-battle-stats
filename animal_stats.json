@@ -9759,7 +9759,7 @@
       "Cliff Lock",
       "Escape-Terrain Mastery"
     ],
-    "speed_mps": 0,
+    "speed_mps": 9.2,
     "stamina": 70,
     "substats": {
       "raw_power": 44,
@@ -9831,7 +9831,7 @@
       "Boss-Plate Ram",
       "Arctic Heat Lock"
     ],
-    "speed_mps": 0,
+    "speed_mps": 11.2,
     "stamina": 72,
     "substats": {
       "raw_power": 63,
@@ -9925,7 +9925,8 @@
     "weight_kg": 0.057,
     "special": 96,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 21
   },
   {
     "_id": "692f75f1274f411ced1e1306",
@@ -10781,7 +10782,8 @@
     "weight_kg": 12,
     "special": 77,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 90
   },
   {
     "_id": "692f75f1274f411ced1e130e",
@@ -11135,7 +11137,8 @@
     "weight_kg": 1.2,
     "special": 67,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 84
   },
   {
     "_id": "692f75f2274f411ced1e1313",
@@ -11398,7 +11401,7 @@
       "Microbarb Lock",
       "Quill-Tail Counterstrike"
     ],
-    "speed_mps": 0,
+    "speed_mps": 0.9,
     "stamina": 64,
     "substats": {
       "raw_power": 24,
@@ -11492,7 +11495,8 @@
     "weight_kg": 0.006,
     "special": 84,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1
   },
   {
     "_id": "692f75f2274f411ced1e1318",
@@ -11981,7 +11985,8 @@
     "weight_kg": 3.5,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 153
   },
   {
     "_id": "692f75f2274f411ced1e131f",
@@ -12265,7 +12270,8 @@
     "weight_kg": 7.2,
     "special": 78,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 164
   },
   {
     "_id": "692f75f2274f411ced1e1323",
@@ -12523,7 +12529,7 @@
       "Tundra Traction System",
       "Polar Spectrum Vision"
     ],
-    "speed_mps": 0,
+    "speed_mps": 22.2,
     "stamina": 93,
     "substats": {
       "raw_power": 57,
@@ -13464,7 +13470,8 @@
     "weight_kg": 14,
     "special": 70,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 172
   },
   {
     "_id": "692f75f3274f411ced1e1332",
@@ -13682,7 +13689,8 @@
     "weight_kg": 4.5,
     "special": 93,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 73
   },
   {
     "_id": "692f75f3274f411ced1e1335",
@@ -14249,7 +14257,8 @@
     "weight_kg": 0.0025,
     "special": 50,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 5.6
   },
   {
     "_id": "692f75f3274f411ced1e133d",
@@ -14387,7 +14396,8 @@
     "weight_kg": 0.26,
     "special": 62,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 8
   },
   {
     "_id": "692f75f4274f411ced1e133f",
@@ -14785,7 +14795,7 @@
       "Snorkel Escape",
       "Cornered Bite"
     ],
-    "speed_mps": 0,
+    "speed_mps": 11.1,
     "stamina": 60,
     "substats": {
       "raw_power": 50,
@@ -15423,7 +15433,7 @@
       "Burrow Ambush Exit",
       "Lower-Tusk Slash"
     ],
-    "speed_mps": 13.3,
+    "speed_mps": 15.3,
     "stamina": 52,
     "substats": {
       "raw_power": 42,
@@ -15520,7 +15530,8 @@
     "weight_kg": 100,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 754
   },
   {
     "_id": "692f75f4274f411ced1e134d",
@@ -15919,7 +15930,7 @@
       "Harem Mob Defense",
       "Playing-Dead Counterstrike"
     ],
-    "speed_mps": 0,
+    "speed_mps": 19.4,
     "stamina": 79,
     "substats": {
       "raw_power": 56,
@@ -16086,7 +16097,8 @@
     "weight_kg": 10,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 151
   },
   {
     "name": "African Grey Parrot",
@@ -16158,7 +16170,8 @@
     "weight_kg": 0.4,
     "special": 70,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 84
   },
   {
     "name": "Africanized Honey Bee",
@@ -16871,7 +16884,8 @@
     "weight_kg": 30,
     "special": 54,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 247
   },
   {
     "name": "Bengal Tiger",
@@ -17873,7 +17887,8 @@
     "weight_kg": 0.03,
     "special": 56,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 12
   },
   {
     "name": "Bushmaster",
@@ -18157,7 +18172,8 @@
     "weight_kg": 0.6,
     "special": 64,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 24
   },
   {
     "name": "Cockatiel",
@@ -19083,7 +19099,8 @@
     "weight_kg": 0.5,
     "special": 56,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 31
   },
   {
     "name": "Fighting Bull",
@@ -19799,7 +19816,8 @@
     "weight_kg": 30,
     "special": 75,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 532
   },
   {
     "name": "Giant Panda",
@@ -19870,7 +19888,8 @@
     "weight_kg": 115,
     "special": 57,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 668
   },
   {
     "name": "Goblin Shark",
@@ -20418,7 +20437,7 @@
       "Tundra Tail-Chase",
       "Neck-Breaking Bite"
     ],
-    "speed_mps": 0,
+    "speed_mps": 58,
     "stamina": 84,
     "substats": {
       "raw_power": 17.5,
@@ -20632,7 +20651,7 @@
       "Big-Wing Flipper Strike",
       "Orca-Mobbing Charge"
     ],
-    "speed_mps": 0,
+    "speed_mps": 5.1,
     "stamina": 89,
     "substats": {
       "raw_power": 94.5,
@@ -21015,7 +21034,8 @@
     "weight_kg": 7,
     "special": 55,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 127
   },
   {
     "name": "Japanese Spider Crab",
@@ -21993,7 +22013,7 @@
       "Interception Pursuit",
       "Crush-and-Knead Grip"
     ],
-    "speed_mps": 0,
+    "speed_mps": 30,
     "stamina": 70,
     "substats": {
       "raw_power": 17,
@@ -22517,7 +22537,8 @@
     "weight_kg": 2,
     "special": 50,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 53
   },
   {
     "name": "Red Deer",
@@ -22731,7 +22752,8 @@
     "weight_kg": 0.055,
     "special": 57,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 18
   },
   {
     "name": "Rottweiler",
@@ -23162,7 +23184,8 @@
     "weight_kg": 5.5,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 53
   },
   {
     "name": "Southern Ground Hornbill",
@@ -23281,7 +23304,7 @@
       "Abyssal Sonar Click",
       "Battering-Ram Forehead"
     ],
-    "speed_mps": 0,
+    "speed_mps": 8,
     "stamina": 94,
     "substats": {
       "raw_power": 95,
@@ -23520,7 +23543,8 @@
     "weight_kg": 38,
     "special": 66,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 545
   },
   {
     "name": "Sun Conure",
@@ -24586,6 +24610,7 @@
     "weight_kg": 0.5,
     "special": 56,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 94
   }
 ]

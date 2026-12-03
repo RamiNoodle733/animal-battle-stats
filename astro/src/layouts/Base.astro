@@ -29,8 +29,12 @@ const {
     biome = 'arena',
     seed = 7,
     noindex = false,
-    bodyClass = ''
+    bodyClass = '',
+    // A page about another of our games (/games/<slug>): the header's Play button and the Menu name the game
+    // they open, so they are not read as that page's game.
+    otherGame = false
 } = Astro.props;
+const robloxTile = ROBLOX.live ? (otherGame ? `Play ${ROBLOX.name}` : 'Play on Roblox') : otherGame ? `${ROBLOX.name} game` : 'Roblox game';
 
 const canonical = absoluteUrl(path);
 const socialImageUrl = new URL(absoluteUrl(image));
@@ -185,8 +189,8 @@ const year = new Date().getFullYear();
                     <UiIcon name="sound" />
                 </button>
                 {ROBLOX.live
-                    ? <a class="btn btn-play btn-sm play-btn" href={ROBLOX.playUrl} rel="noopener" target="_blank"><RobloxMark size={20} /><span>Play<span class="long"> on Roblox</span></span></a>
-                    : <a class="btn btn-white btn-sm play-btn" href="/roblox" aria-current={active === 'roblox' ? 'page' : undefined}><RobloxMark size={20} /><span>Roblox<span class="long"> game</span></span></a>}
+                    ? <a class="btn btn-play btn-sm play-btn" href={ROBLOX.playUrl} rel="noopener" target="_blank" title={otherGame ? `Play ${ROBLOX.name} on Roblox` : undefined}><RobloxMark size={20} /><span>Play{otherGame && ' ABS'}<span class="long"> on Roblox</span></span></a>
+                    : <a class="btn btn-white btn-sm play-btn" href="/roblox" title={otherGame ? `The ${ROBLOX.name} game` : undefined} aria-current={active === 'roblox' ? 'page' : undefined}><RobloxMark size={20} /><span>{otherGame ? 'ABS' : 'Roblox'}<span class="long"> game</span></span></a>}
                 <a class="hud-btn rewards-btn" href="/rewards" data-rewards-btn aria-label="Rewards" title="Rewards: daily reward, quests, Season Pass and shop" aria-current={active === 'rewards' ? 'page' : undefined}>
                     <UiIcon name="gift" /><span class="rw-badge" data-rewards-badge hidden>0</span>
                 </a>
@@ -223,7 +227,7 @@ const year = new Date().getFullYear();
                 {PAGES.map((item) => (
                     <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
                         {item.icon === 'roblox' ? <span class="sheet-mark"><RobloxMark size={26} /></span> : <Icon name={item.icon} size={30} defer />}
-                        <span>{item.label === 'Roblox game' && ROBLOX.live ? 'Play on Roblox' : item.label}</span>
+                        <span>{item.key === 'roblox' ? robloxTile : item.label}</span>
                     </a>
                 ))}
             </nav>

@@ -131,6 +131,12 @@ test('each game page has its trailer slot, status and VideoGame data', { skip: !
             const hub = read('games.html');
             assert.ok(!hub.includes(`${game.name} is free to play`) && !hub.includes(`${game.name} are free to play`), `${game.slug}: the hub calls it free to play now`);
         }
+        if (!game.path) {
+            // The header's Play button and the Menu open the live game on every page: on another game's page they name it.
+            const button = (html.match(/<a class="btn btn-(?:play|white) btn-sm play-btn"[\s\S]*?<\/a>/) || [''])[0].replace(/<[^>]+>/g, '');
+            assert.match(button, /\bABS\b/, `${game.slug}: the header's Play button says it opens Animal Battle Stats`);
+            assert.match(html, /<span>(Play Animal Battle Stats|Animal Battle Stats game)<\/span>/, `${game.slug}: the Menu says it opens Animal Battle Stats`);
+        }
     }
 });
 

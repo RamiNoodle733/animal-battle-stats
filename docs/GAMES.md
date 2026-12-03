@@ -4,7 +4,7 @@ Where the games show:
 
 - `/games`: the hub, one card per game (`astro/src/pages/games.astro`).
 - `/roblox`: the Animal Battle Stats game page (`astro/src/pages/roblox.astro`). It keeps its old address, so its search history and every link to it stay.
-- `/games/<slug>`: the page of every other game (`astro/src/pages/games/[slug].astro`), today `/games/who-would-win-animal-quiz`.
+- `/games/<slug>`: the page of every other game (`astro/src/pages/games/[slug].astro`), today `/games/who-would-win-animal-quiz`. It passes `otherGame` to the layout, so the header's Play button, which opens Animal Battle Stats on every page, reads "Play ABS on Roblox" there (and the Menu "Play Animal Battle Stats"), not a plain "Play" next to a game that is not out.
 - The home page: the Our Roblox games panel (`astro/src/components/HomeGames.astro`).
 - The Games item in the top menu and the menu sheet (`astro/src/layouts/Base.astro`), `llms.txt`, and the sitemap (built from the pages, nothing to add).
 

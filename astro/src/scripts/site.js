@@ -133,11 +133,21 @@ if (canHover) {
 // ---------------------------------------------------------------- more sheet
 
 const sheet = document.getElementById('more-sheet');
-document.querySelectorAll('[data-sheet-toggle]').forEach((button) => button.addEventListener('click', () => {
-    const open = sheet.classList.toggle('open');
-    button.setAttribute('aria-expanded', String(open));
-    if (open) sfx.whoosh();
-}));
+// The Menu's page icons load when the Menu is first wanted (pointer, focus or tap), not with every page. The closed
+// sheet sits just off screen, so loading="lazy" alone still fetched them.
+const sheetIcons = () => sheet?.querySelectorAll('img[data-src]').forEach((img) => {
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+});
+document.querySelectorAll('[data-sheet-toggle]').forEach((button) => {
+    ['pointerenter', 'focus'].forEach((type) => button.addEventListener(type, sheetIcons, { once: true }));
+    button.addEventListener('click', () => {
+        sheetIcons();
+        const open = sheet.classList.toggle('open');
+        button.setAttribute('aria-expanded', String(open));
+        if (open) sfx.whoosh();
+    });
+});
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && sheet?.classList.contains('open')) sheet.classList.remove('open');
 });

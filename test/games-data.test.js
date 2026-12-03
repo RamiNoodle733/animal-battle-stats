@@ -127,6 +127,18 @@ test('each game page has its trailer slot, status and VideoGame data', { skip: !
     }
 });
 
+test('the games pages fit their titles and descriptions in a search result', { skip: !built && 'dist/ not built' }, () => {
+    // (astro/src/lib/seo.js: 60 characters of title, 158 of description)
+    const text = (value) => value.replace(/&#39;/g, '\'').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    for (const file of ['games.html', ...visible.map((game) => fileOf(pageOf(game)))]) {
+        const html = read(file);
+        const title = text(html.match(/<title>([^<]*)<\/title>/)[1]);
+        const description = text(html.match(/<meta name="description" content="([^"]*)"/)[1]);
+        assert.ok(title.length <= 60, `${file}: title is ${title.length} characters: ${title}`);
+        assert.ok(description.length <= 158, `${file}: description is ${description.length} characters`);
+    }
+});
+
 test('the home page, the menu, the sitemap and llms.txt point at the games', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
     assert.match(home, /class="panel home-games/);

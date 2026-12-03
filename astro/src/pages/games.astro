@@ -6,17 +6,35 @@ import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import TrailerSlot from '../components/TrailerSlot.astro';
 import { GAMES, STATUS_LABEL, videoGame } from '../lib/games.js';
+import { animals } from '../lib/catalog.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { fitTitle, fitDescription } from '../lib/seo.js';
 
 const live = GAMES.filter((game) => game.live);
 const soon = GAMES.filter((game) => !game.live);
 const names = (list) => list.map((game) => game.name).join(' and ');
-const title = `Our Roblox Games: Real Animals, Real Stats | ${SITE.name}`;
-const description = [
-    `${GAMES.length === 2 ? 'Two' : GAMES.length} free Roblox games built on the Animal Battle Stats animals and their research-backed stats.`,
+const andList = (items) => (items.length > 1 ? `${items.slice(0, -1).join('; ')}; and ${items.at(-1)}` : items[0] || '');
+const count = ['No', 'One', 'Two', 'Three', 'Four'][GAMES.length] || String(GAMES.length);
+const free = GAMES.filter((game) => game.facts.includes('Free to play'));
+const title = fitTitle('Our Roblox Animal Games');
+const description = fitDescription([
+    `${count} free Roblox animal games built on real animals and their research-backed stats.`,
     live.length ? `Play ${names(live)} now.` : '',
     soon.length ? `${names(soon)}: coming soon.` : ''
-].filter(Boolean).join(' ');
+]);
+// What people ask about Roblox animal games, answered only with what is true of ours.
+const faq = [
+    {
+        q: 'What Roblox games does Animal Battle Stats make?',
+        a: `${count}: ${andList(GAMES.map((game) => `${game.name}, ${game.live ? 'live on Roblox now' : 'coming soon to Roblox'}`))}. ${GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both' : 'All of them'} take their` : 'It takes its'} animals and stats from this site.`
+    },
+    free.length && { q: 'Are the games free?', a: `Yes. ${names(free)} ${free.length > 1 ? 'are' : 'is'} free to play.` },
+    {
+        q: 'Is there a tier list of the animals?',
+        a: `Yes. The tier list on this site ranks all ${animals.length} animals from S to F by their research-backed stats, and every animal has its own page with its numbers and sources.`,
+        links: [['/tier-list', 'Animal tier list'], ['/stats', 'All the animals']]
+    }
+].filter(Boolean);
 const preview = '/images/games/preview.jpg';
 const jsonLd = [
     {
@@ -38,7 +56,8 @@ const jsonLd = [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
             { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') }
         ]
-    }
+    },
+    { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
 ];
 ---
 
@@ -46,7 +65,7 @@ const jsonLd = [
     <div class="gh">
         <header class="gh-head enter">
             <span class="eyebrow"><RobloxMark size={14} />Free on Roblox</span>
-            <h1 class="screen-title">Our games</h1>
+            <h1 class="screen-title">Our Roblox games</h1>
             <p class="screen-sub">Real animals and their research-backed stats from this site, in games you play on Roblox.</p>
         </header>
 
@@ -79,6 +98,19 @@ const jsonLd = [
                 </article>
             ))}
         </div>
+
+        <section class="panel gh-faq" aria-labelledby="games-faq">
+            <h2 class="gh-h" id="games-faq">Questions</h2>
+            <div class="faq">
+                {faq.map((item, index) => (
+                    <details name="games-faq" open={index === 0}>
+                        <summary>{item.q}</summary>
+                        <p>{item.a}</p>
+                        {item.links && <p class="gh-links">{item.links.map(([href, label]) => <a href={href}>{label}<Icon name="chevronRight" size={16} lazy /></a>)}</p>}
+                    </details>
+                ))}
+            </div>
+        </section>
 
         <p class="gh-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games on Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.{GAMES.filter((game) => game.icon?.credit).map((game) => ` ${game.name} ${game.icon.credit.replace(/^Icon/, 'icon')}.`)}</span></p>
     </div>
@@ -113,6 +145,19 @@ const jsonLd = [
     .gh-facts :global(img) { flex: none; }
     .gh-cta { display: flex; flex-wrap: wrap; gap: 8px; }
     .gh-cta .btn { flex: 1 1 180px; min-height: 48px; font-size: 1.15rem; }
+    .gh-faq { display: grid; gap: 10px; padding: clamp(12px, 1.6vw, 20px); }
+    .gh-h { margin: 0; font-family: var(--font-display); font-size: 0.86rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-2); }
+    .faq { display: grid; gap: 8px; }
+    .faq details { background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 12px; }
+    .faq details[open] { border-color: var(--line-2); background: linear-gradient(180deg, rgba(44, 46, 52, 0.6), rgba(14, 15, 18, 0.8)); }
+    .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 10px 16px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; list-style: none; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 3px solid var(--gold); border-bottom: 3px solid var(--gold); transform: rotate(45deg); transition: transform 0.2s; }
+    .faq details[open] summary::after { transform: rotate(-135deg); }
+    .faq p { margin: 0; padding: 0 16px 14px; font-size: 0.92rem; color: var(--text-2); max-width: 80ch; }
+    .faq .gh-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: -6px; }
+    .gh-links a { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
+    .gh-links a:hover { color: #fff; }
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
@@ -122,5 +167,7 @@ const jsonLd = [
         .gh-name { font-size: 1.45rem; }
         .gh-tag { font-size: 0.88rem; }
         .gh-facts li { font-size: 0.78rem; }
+        .faq summary { font-size: 0.95rem; padding: 10px 12px; }
+        .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
     }
 </style>

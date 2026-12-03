@@ -13,12 +13,19 @@ import GameMedia from '../components/GameMedia.astro';
 import { getAnimal, animals, gameAnimals } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { getGame, videoGame } from '../lib/games.js';
+import { fitTitle, fitDescription } from '../lib/seo.js';
 import { robloxPreview } from '../lib/previews.js';
 
 const game = getGame('animal-battle-stats');
 const n = gameAnimals.length;
-const title = `Animal Battle Stats on Roblox: Duel with ${n} Real Animals | ${SITE.name}`;
-const description = `Who would win? Duel with ${n} real animals on Roblox: real photo cards, strike, block, parry and each animal's own ultimate, across nine islands and a voiced story. Free to play.${ROBLOX.live ? '' : ' Coming soon.'}`;
+// (search results show 60 characters of a title and about 158 of a description: astro/src/lib/seo.js)
+const title = fitTitle(`Animal Battle Stats on Roblox: Duel with ${n} Real Animals`);
+const description = fitDescription([
+    `Who would win? Duel with ${n} real animals on Roblox.`,
+    'Real photo cards: strike, block, parry and each animal\'s own ultimate.',
+    ROBLOX.live ? 'Free to play.' : 'Coming soon.',
+    'Nine islands and a voiced story.'
+]);
 const preview = robloxPreview();
 
 const clips = ROBLOX.videos.map((clip) => ({ ...clip, art: clip.animal ? getAnimal(clip.animal) : null }));

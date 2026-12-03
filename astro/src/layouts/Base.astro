@@ -222,7 +222,7 @@ const year = new Date().getFullYear();
             <nav class="sheet-grid" aria-label="All pages">
                 {PAGES.map((item) => (
                     <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
-                        {item.icon === 'roblox' ? <span class="sheet-mark"><RobloxMark size={26} /></span> : <Icon name={item.icon} size={30} />}
+                        {item.icon === 'roblox' ? <span class="sheet-mark"><RobloxMark size={26} /></span> : <Icon name={item.icon} size={30} defer />}
                         <span>{item.label === 'Roblox game' && ROBLOX.live ? 'Play on Roblox' : item.label}</span>
                     </a>
                 ))}

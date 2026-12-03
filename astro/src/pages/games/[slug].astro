@@ -9,14 +9,20 @@ import SocialLinks from '../../components/SocialLinks.astro';
 import GameMedia from '../../components/GameMedia.astro';
 import { GAME_PAGES, STATUS_LABEL, videoGame } from '../../lib/games.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
+import { fitTitle, fitDescription } from '../../lib/seo.js';
 
 export function getStaticPaths() {
     return GAME_PAGES.map((game) => ({ params: { slug: game.slug }, props: { game } }));
 }
 
 const { game } = Astro.props;
-const title = `${game.name}${game.live ? ': Play Free on Roblox' : ' on Roblox: Coming Soon'} | ${SITE.name}`;
-const description = `${game.tagline} ${game.description[0] || ''}${game.live ? ' Free to play on Roblox.' : ' Coming soon to Roblox.'}`.trim();
+// (search results show 60 characters of a title and about 158 of a description: astro/src/lib/seo.js)
+const title = fitTitle(`${game.name}${game.live ? ': Play Free on Roblox' : ' on Roblox: Coming Soon'}`);
+const description = fitDescription([
+    game.tagline,
+    game.live ? 'Free to play on Roblox.' : 'Coming soon to Roblox.',
+    ...game.description.flatMap((text) => text.split(/(?<=\.)\s+/))
+]);
 const TABS = [['trailer', 'tv', 'Trailer'], ['play', 'swords', 'How to play'], ['faq', 'book', 'Questions']]
     .filter(([id]) => (id !== 'play' || game.features.length || game.description.length) && (id !== 'faq' || game.faq.length));
 const jsonLd = [

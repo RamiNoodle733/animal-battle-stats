@@ -5,6 +5,7 @@ import HoloCard from '../components/HoloCard.astro';
 import AnimalImage from '../components/AnimalImage.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import RobloxMatchup from '../components/RobloxMatchup.astro';
+import HomeGames from '../components/HomeGames.astro';
 import { animals, gameAnimals, researchedCount, sourceCount, fmtScore } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
@@ -136,6 +137,7 @@ const jsonLd = [
                     </div>
                 </div>
             </div>
+            <HomeGames />
         </section>
     </div>
     <script type="application/json" id="home-data" set:html={JSON.stringify({ today: TODAY })}></script>

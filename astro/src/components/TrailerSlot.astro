@@ -1,0 +1,76 @@
+---
+// A game's trailer, in a 16:9 box that keeps its size whatever it shows.
+// No trailer yet: the game's own key art with "Official trailer · Coming soon".
+// A trailer (the game's data file, docs/GAMES.md): our own poster (or the key art) with a play button. The YouTube
+// player or the video file loads only when pressed (scripts/trailer.js), and the slot writes the trailer's
+// VideoObject structured data, so every page that shows a trailer describes it.
+import { videoObject } from '../lib/games.js';
+
+const { game, sizes = '(max-width: 760px) 100vw, 60vw', priority = false, ld = true, class: className } = Astro.props;
+const { trailer, keyArt } = game;
+const custom = trailer?.poster && trailer.poster !== keyArt.src;
+const art = custom ? { src: trailer.poster, srcset: undefined, width: 1280, height: 720 } : keyArt;
+const loading = priority ? 'eager' : 'lazy';
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>';
+const ldJson = trailer && ld ? JSON.stringify({ '@context': 'https://schema.org', ...videoObject(game) }).replace(/</g, '\\u003c') : null;
+---
+
+<div
+    class:list={['trailer-slot', trailer ? 'is-set' : 'is-empty', className]}
+    id={`trailer-${game.slug}`}
+    data-trailer-slot
+    data-game={game.slug}
+    data-youtube={trailer?.youtubeId || undefined}
+    data-src={trailer?.src || undefined}
+    data-title={trailer?.title || undefined}
+>
+    {trailer ? (
+        <button class="ts-face" type="button" data-trailer-play aria-label={`Play the ${game.name} trailer`}>
+            <img class="ts-art" src={art.src} srcset={art.srcset} sizes={sizes} width={art.width} height={art.height} alt="" loading={loading} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+            <span class="ts-disc ts-big" set:html={PLAY} />
+            <span class="ts-label"><span><span class="ts-kicker">{game.name}</span><b>Watch the trailer</b></span></span>
+        </button>
+    ) : (
+        <div class="ts-face">
+            <img class="ts-art" src={art.src} srcset={art.srcset} sizes={sizes} width={art.width} height={art.height} alt={keyArt.alt} loading={loading} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+            <span class="ts-label"><span class="ts-disc is-off" aria-hidden="true" set:html={PLAY} /><span><span class="ts-kicker">Official trailer</span><b>Coming soon</b></span></span>
+        </div>
+    )}
+</div>
+{ldJson && <script type="application/ld+json" set:html={ldJson} />}
+
+<script>
+    import '../scripts/trailer.js';
+</script>
+
+<style>
+    .trailer-slot {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        isolation: isolate;
+        container-type: inline-size;
+        background: #0a0b0d;
+        border: 1px solid var(--line-2);
+        border-radius: 14px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.5);
+    }
+    .trailer-slot[hidden] { display: none; }
+    .ts-face { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 0; color: inherit; font: inherit; background: none; border: 0; }
+    button.ts-face { cursor: pointer; }
+    .ts-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s var(--ease), filter 0.3s; }
+    button.ts-face:hover .ts-art { transform: scale(1.02); filter: brightness(0.85); }
+    /* the words sit on a dark fade, so they read over any picture */
+    .ts-face::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(8, 9, 11, 0.9) 0%, rgba(8, 9, 11, 0.45) 26%, transparent 52%); pointer-events: none; }
+    .ts-label { position: absolute; left: 4cqi; right: 4cqi; bottom: 3.4cqi; z-index: 2; display: flex; align-items: center; gap: max(8px, 2cqi); text-align: left; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85); }
+    .ts-label > span:last-child { display: grid; gap: 2px; min-width: 0; }
+    .ts-kicker { overflow: hidden; font-size: max(0.6rem, 1.45cqi); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; color: var(--gold-2); }
+    .ts-label b { font-family: var(--font-display); font-size: clamp(1.05rem, 4.8cqi, 2.7rem); font-weight: 900; line-height: 0.95; letter-spacing: 0.03em; text-transform: uppercase; color: #fff; }
+    .ts-disc { position: relative; z-index: 2; flex: none; display: grid; place-items: center; width: clamp(30px, 6.4cqi, 58px); aspect-ratio: 1; color: #fff; background: rgba(16, 17, 20, 0.55); border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 50%; backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); transition: transform 0.2s var(--spring), background 0.2s, color 0.2s; }
+    .ts-disc :global(svg) { width: 44%; margin-left: 6%; }
+    .ts-disc.is-off { opacity: 0.7; border-color: rgba(255, 255, 255, 0.55); }
+    .ts-big { width: clamp(52px, 12cqi, 96px); }
+    button.ts-face:hover .ts-big, button.ts-face:focus-visible .ts-big { transform: scale(1.08); color: #1d1400; background: var(--gold); border-color: #fff; }
+    .trailer-slot :global(.ts-player) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+</style>

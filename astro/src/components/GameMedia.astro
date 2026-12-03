@@ -1,0 +1,60 @@
+---
+// A game page's stage: the trailer slot as big as the space allows, and a row under it (the trailer first, then the
+// game's pictures) that puts any of them on the stage. scripts/game-media.js switches them; /roblox may add the
+// game's own Roblox pictures to the row (scripts/roblox.js) while the site has none.
+import TrailerSlot from './TrailerSlot.astro';
+
+const { game } = Astro.props;
+const shots = game.screenshots;
+const SIZES = '(max-width: 900px) 100vw, 66vw';
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>';
+---
+
+<div class="gm" data-game-media data-sizes={SIZES}>
+    <div class="gm-box">
+        <div class="gm-stage">
+            <TrailerSlot game={game} sizes={SIZES} priority />
+            <img class="gm-shot" data-gm-shot src={shots[0]?.small || game.keyArt.small} alt="" width="1280" height="720" loading="lazy" decoding="async" hidden />
+        </div>
+    </div>
+    <div class="gm-thumbs" data-gm-thumbs role="group" aria-label={`${game.name}: trailer and pictures`} hidden={shots.length === 0}>
+        <button class="gm-thumb" type="button" data-kind="trailer" aria-pressed="true" aria-label={game.trailer ? 'Trailer' : 'Trailer (coming soon)'}>
+            <img src={game.keyArt.small} alt="" loading="lazy" width="320" height="180" />
+            <span class="gm-play" set:html={PLAY} />
+        </button>
+        {shots.map((shot, index) => (
+            <button class="gm-thumb" type="button" data-kind="image" data-src={shot.src} data-srcset={shot.srcset} data-alt={shot.alt} aria-pressed="false" aria-label={`Picture ${index + 1}: ${shot.alt}`}>
+                <img src={shot.small} alt="" loading="lazy" width="320" height="180" />
+            </button>
+        ))}
+    </div>
+</div>
+
+<script>
+    import '../scripts/game-media.js';
+</script>
+
+<style>
+    .gm { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    /* the 16:9 stage as big as the pane allows */
+    .gm-box { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+    .gm-stage { position: relative; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; }
+    .gm-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0a0b0d; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5); }
+    .gm-shot[hidden] { display: none; }
+    .gm-thumbs { flex: none; display: flex; justify-content: center; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+    .gm-thumbs::-webkit-scrollbar { display: none; }
+    .gm-thumbs[hidden] { display: none; }
+    .gm-thumbs :global(.gm-thumb) { position: relative; flex: 0 1 150px; min-width: 96px; display: block; aspect-ratio: 16 / 9; overflow: hidden; padding: 0; background: #101114; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; transition: transform 0.15s var(--ease), border-color 0.15s, box-shadow 0.15s; }
+    .gm-thumbs :global(.gm-thumb img) { width: 100%; height: 100%; object-fit: cover; }
+    .gm-thumbs :global(.gm-thumb:hover) { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.5); }
+    .gm-thumbs :global(.gm-thumb[aria-pressed="true"]) { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+    .gm-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgba(0, 0, 0, 0.3); }
+    .gm-play :global(svg) { width: 28%; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+    /* Phones: the page scrolls, so the stage takes its own 16:9 height and the row scrolls sideways. */
+    @media (max-width: 760px) {
+        .gm-box { flex: none; container-type: inline-size; }
+        .gm-stage { width: 100%; }
+        .gm-thumbs { justify-content: flex-start; gap: 8px; }
+        .gm-thumbs :global(.gm-thumb) { flex: 0 0 31%; }
+    }
+</style>

@@ -1,0 +1,54 @@
+{
+  "slug": "who-would-win-animal-quiz",
+  "name": "Who Would Win? Animal Quiz",
+  "status": "coming-soon",
+  "order": 2,
+  "universeId": 10779517928,
+  "placeId": 113904062957932,
+  "studio": "A2-OZOLL",
+  "kind": "An Animal Battle Stats spinoff on Roblox",
+  "tagline": "Who would win? Settle it at a table against one other player, with real numbers behind every answer.",
+  "description": [
+    "A match is seven rounds. The closer you are, the more you score. If no one else is free, a bot takes the other seat.",
+    "Every five minutes the hall runs Who Would Win? Live. Stand on the side you think wins. The other side drops into the pit.",
+    "More than 300 animals, each with real photos and six stats. Collect them in the Index, earn their patterns, and raise your Animal IQ. Stats by Animal Battle Stats."
+  ],
+  "featuresIntro": "Rounds include",
+  "features": [
+    { "title": "Who Wins?", "text": "Pick the winner, then say how close the fight is." },
+    { "title": "Size It", "text": "Stretch the animal to its real length." },
+    { "title": "How Many?", "text": "How many house cats does it take to beat a lion?" },
+    { "title": "Make It Close", "text": "Name an animal that wins by as little as possible." },
+    { "title": "Weigh It", "text": "Set the weight on the scale." },
+    { "title": "The final round", "text": "For double points." }
+  ],
+  "facts": ["Free to play", "1 vs 1 at a table", "300+ real animals", "Computer, phone and tablet"],
+  "genre": ["Party & Casual", "Quiz"],
+  "devices": ["PC", "Mac", "iOS", "Android"],
+  "playMode": ["MultiPlayer"],
+  "icon": { "src": "/images/games/who-would-win-animal-quiz/icon-512.webp", "widths": [256, 512], "width": 512, "height": 512, "alt": "Who Would Win? Animal Quiz icon: a polar bear and a lion on a golden scale" },
+  "keyArt": { "src": "/images/games/who-would-win-animal-quiz/key-art-1920.webp", "widths": [640, 1280, 1920], "width": 1920, "height": 1080, "alt": "Who Would Win? Animal Quiz: a polar bear and a lion on a golden scale" },
+  "preview": { "src": "/images/games/who-would-win-animal-quiz/preview.jpg", "width": 1200, "height": 630 },
+  "screenshots": [
+    { "src": "/images/games/who-would-win-animal-quiz/how-many-cats-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "How Many? House cats against a lion on the scale" },
+    { "src": "/images/games/who-would-win-animal-quiz/orca-vs-shark-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Who would win? An orca against a great white shark" },
+    { "src": "/images/games/who-would-win-animal-quiz/gorilla-vs-grizzly-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Who would win? A gorilla against a grizzly bear" }
+  ],
+  "trailer": {
+    "youtubeId": null,
+    "src": null,
+    "poster": null,
+    "uploadDate": null,
+    "duration": null
+  },
+  "faq": [
+    { "status": "coming-soon", "q": "When does Who Would Win? Animal Quiz come out?", "a": "It is built and coming soon to Roblox. Follow Animal Battle Stats on social media to hear when it opens." },
+    { "status": "live", "q": "Where do I play Who Would Win? Animal Quiz?", "a": "On Roblox. Press Play on Roblox on this page to open it." },
+    { "q": "Is it free?", "a": "Yes, it is free to play on Roblox." },
+    { "q": "How does a match work?", "a": "You sit at a table against one other player. A match is seven rounds, including Who Wins?, Size It, How Many?, Make It Close, Weigh It and a final round for double points. The closer you are, the more you score. If no one else is free, a bot takes the other seat." },
+    { "q": "What is Who Would Win? Live?", "a": "Every five minutes the hall runs Who Would Win? Live. Stand on the side you think wins. The other side drops into the pit." },
+    { "q": "Where do the animals and stats come from?", "a": "From Animal Battle Stats, this site: more than 300 animals, each with real photos and six stats. Collect them in the Index, earn their patterns, and raise your Animal IQ." },
+    { "q": "What can I play it on?", "a": "A computer, a phone or a tablet." }
+  ],
+  "updated": "2026-12-03"
+}

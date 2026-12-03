@@ -233,10 +233,12 @@ export function fmtYears(years) {
     return { metric: `${nf(value, 1)} years`, imperial: null };
 }
 
-export function fmtBite(psi) {
-    const value = Number(psi);
+// Bite force is a force: newtons, with pounds-force (lbf) beside it. Many "PSI" figures online
+// are pounds-force under the wrong unit, so the site does not show PSI.
+export function fmtBite(newtons) {
+    const value = Number(newtons);
     if (!(value > 0)) return null;
-    return { metric: `${nf(value, 0)} PSI`, imperial: null };
+    return { metric: `${nf(value, 0)} N`, imperial: `${nf(value / 4.44822, 0)} lbf` };
 }
 
 export function fmtScore(value) {

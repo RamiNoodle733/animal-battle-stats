@@ -67,10 +67,18 @@ test('animal profiles are complete static character screens', { skip: !built && 
 });
 
 test('profiles never show research zeros as real measurements', { skip: !built && 'dist/ not built' }, () => {
-    const html = read('stats/snow-leopard.html');
+    // The leopard seal has neither a sourced top speed nor a bite force.
+    const html = read('stats/leopard-seal.html');
     assert.match(html, /No reliable measurement/);
     assert.doesNotMatch(html, />0 km\/h</);
-    assert.doesNotMatch(html, />0 PSI</);
+    assert.doesNotMatch(html, />0 N</);
+});
+
+test('sourced bite forces show in newtons with their source, never as PSI', { skip: !built && 'dist/ not built' }, () => {
+    const html = read('stats/snow-leopard.html');
+    assert.match(html, /363 N/);
+    assert.match(html, /Christiansen/);
+    assert.doesNotMatch(html, /\d PSI/);
 });
 
 test('about page explains ratings, matchups and sources with an FAQ', { skip: !built && 'dist/ not built' }, () => {

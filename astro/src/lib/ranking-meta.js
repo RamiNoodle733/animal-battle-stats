@@ -12,7 +12,7 @@ const titleCase = (text) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperC
 // Category key -> the Animal Database sort key.
 export const DB_SORT = Object.freeze({
     attack: 'attack', defense: 'defense', agility: 'agility', stamina: 'stamina', intelligence: 'intelligence', special: 'special',
-    weight_kg: 'weight', speed_mps: 'speed', bite_force_psi: 'bite', length_cm: 'length'
+    weight_kg: 'weight', speed_mps: 'speed', bite_force_n: 'bite', length_cm: 'length'
 });
 
 export function rankingPage(category = null) {

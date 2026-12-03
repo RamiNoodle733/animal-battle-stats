@@ -27,9 +27,9 @@ const ALL_CATEGORIES = [
     { slug: 'fastest', key: 'speed_mps', label: 'Fastest animals', stat: 'Top speed', cls: 'stat-agi', measurement: true,
       intro: 'Ranked by measured top speed. Animals without a reliable speed measurement are left out rather than guessed.',
       value: (a) => Number(a.speed_mps) || 0, show: (a) => fmtSpeed(a.speed_mps)?.metric },
-    { slug: 'strongest-bite', key: 'bite_force_psi', label: 'Strongest bite force', stat: 'Bite force', cls: 'stat-atk', measurement: true,
-      intro: 'Ranked by bite force in PSI where a credible measurement or estimate exists.',
-      value: (a) => Number(a.bite_force_psi) || 0, show: (a) => fmtBite(a.bite_force_psi)?.metric },
+    { slug: 'strongest-bite', key: 'bite_force_n', label: 'Strongest bite force', stat: 'Bite force', cls: 'stat-atk', measurement: true,
+      intro: 'Ranked by bite force in newtons, from a published measurement or a published estimate from skull mechanics. Methods and teeth differ between studies, so close values are about even. Animals without a published figure are left out.',
+      value: (a) => Number(a.bite_force_n) || 0, show: (a) => fmtBite(a.bite_force_n)?.metric },
     { slug: 'longest', key: 'length_cm', label: 'Longest animals', stat: 'Length', cls: 'stat-sta', measurement: true,
       intro: 'Ranked by total body length of the rated adult specimen.',
       value: (a) => Number(a.length_cm) || 0, show: (a) => fmtLength(a.length_cm)?.metric }

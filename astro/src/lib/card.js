@@ -24,7 +24,7 @@ export function cardData(animal) {
     const extra = [...abilities.slice(2).map(move('ability')), ...traits.slice(2).map(move('trait'))];
     const moves = [...pool, ...extra].slice(0, 4);
     const lead = abilities[0];
-    const bite = fact('bite_force_psi', fmtBite);
+    const bite = fact('bite_force_n', fmtBite);
     return {
         slug: animal.slug,
         name: animal.name,

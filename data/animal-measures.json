@@ -1,0 +1,949 @@
+{
+  "schemaVersion": 1,
+  "about": "Sourced bite forces (newtons) and top speeds, merged into animal_stats.json by scripts/research/import-research.js. Display facts only: no rating or fight chance reads them. Every value names the source it was read from; see docs in the research log for animals left blank.",
+  "animals": {
+    "african-lion": {
+      "bite": {
+        "newtons": 1199,
+        "value": 1198.6,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 10 museum skulls, average estimated body mass 170.5 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 10 170.5 310.1 1198.6 1833.1 85.5 86.7 13.8086 19.9539 3 Lion (Panthera leo)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "alligator": {
+      "bite": {
+        "newtons": 5117,
+        "value": 5117,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter",
+        "position": "back teeth",
+        "specimen": "15 animals with a mean mass of 142 kg (range of measured bites 2,442-9,452 N)",
+        "quote": "Table 1, taxon representative molariform bite force (MBF, N): 5117; n = 15; mean body mass 142 kg; range 2,442-9,452 N",
+        "source": {
+          "title": "Insights into the ecology and evolutionary success of crocodilians revealed through bite-force and tooth-pressure experimentation",
+          "authors": "Erickson et al.",
+          "organisation": "PLoS ONE 7(3): e31781",
+          "year": 2012,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3303775/",
+          "doi": "10.1371/journal.pone.0031781"
+        }
+      },
+      "speed": {
+        "mps": 4,
+        "value": 9,
+        "unit": "mph",
+        "kind": "running on land, short distances",
+        "basis": "reported",
+        "quote": "When alligators walk on land, they can move very quickly and are capable of running at speeds of 7.5 to 9 mph for short distances.",
+        "source": {
+          "title": "Living with Alligators: A Florida Reality (WEC203/UW230)",
+          "authors": "University of Florida IFAS Extension",
+          "authorsFull": "Elizabeth Swiman, Mark Hostetler, Sarah Webb Miller, Martin Main",
+          "organisation": "University of Florida IFAS Extension (EDIS)",
+          "year": null,
+          "url": "https://ask.ifas.ufl.edu/publication/UW230"
+        }
+      }
+    },
+    "arctic-wolf": {
+      "speed": {
+        "mps": 15.6,
+        "value": 56,
+        "unit": "km/h",
+        "kind": "running (figure for gray wolves, which include the Arctic wolf)",
+        "basis": "reported",
+        "quote": "Capable of reaching speeds of 56-64 km/hr (35-40 mi/hr).",
+        "source": {
+          "title": "Gray Wolf (Canis lupus) Fact Sheet: Summary",
+          "authors": "San Diego Zoo Wildlife Alliance",
+          "authorsFull": "San Diego Zoo Wildlife Alliance Library",
+          "organisation": "San Diego Zoo Wildlife Alliance",
+          "year": 2014,
+          "url": "https://ielc.libguides.com/sdzg/factsheets/graywolf/summary-page"
+        }
+      }
+    },
+    "beaver": {
+      "bite": {
+        "newtons": 714,
+        "value": 714,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from a dissected head (jaw muscles and levers), with the jaws 30 degrees open",
+        "position": "front teeth (incisors)",
+        "specimen": "one dissected head of an American beaver; large individual (total length 940 mm), healthy body mass estimated at 25 kg",
+        "quote": "The total incisor bite force calculated for C. canadensis is 556 N at incisor occlusion and 714 N at 30° gape.",
+        "source": {
+          "title": "Masticatory muscle anatomy and feeding efficiency of the American beaver, Castor canadensis (Rodentia, Castoridae)",
+          "authors": "Cox & Baverstock",
+          "authorsFull": "Cox PG, Baverstock H",
+          "organisation": "Journal of Mammalian Evolution 23:191-200 (University of York / White Rose accepted manuscript)",
+          "year": 2016,
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/88830/",
+          "doi": "10.1007/s10914-015-9306-9"
+        },
+        "alternatives": "556 N at incisor occlusion (jaws closed), same paper."
+      },
+      "speed": {
+        "mps": 2.68,
+        "value": 6,
+        "unit": "mph",
+        "kind": "swimming",
+        "basis": "reported",
+        "quote": "In water, however, beavers can swim up to 6 mph (10 kilometers per hour).",
+        "source": {
+          "title": "Beaver",
+          "authors": "Smithsonian's National Zoo and Conservation Biology Institute",
+          "organisation": "Smithsonian's National Zoo and Conservation Biology Institute",
+          "year": null,
+          "url": "https://www.nationalzoo.si.edu/node/6828"
+        }
+      }
+    },
+    "bengal-tiger": {
+      "bite": {
+        "newtons": 1234,
+        "value": 1234.3,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 14 tiger skulls (all subspecies), average estimated body mass 146.7 kg",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 14 146.7 289.3 1234.3 1839.0 98.3 97.1 16.4140 22.3086 3 Tiger (Panthera tigris)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "black-mamba": {
+      "speed": {
+        "mps": 5.6,
+        "value": 20,
+        "unit": "km/h",
+        "kind": "slithering",
+        "basis": "reported",
+        "quote": "Black mambas are capable of relatively high speeds, up to 20 km/h (about 12.5mph),",
+        "source": {
+          "title": "Dendroaspis polylepis (black mamba)",
+          "authors": "Animal Diversity Web",
+          "authorsFull": "Randy Schott",
+          "organisation": "Animal Diversity Web, University of Michigan Museum of Zoology",
+          "year": 2005,
+          "url": "https://animaldiversity.org/accounts/Dendroaspis_polylepis/"
+        }
+      }
+    },
+    "black-panther": {
+      "bite": {
+        "newtons": 559,
+        "value": 558.6,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 8 leopard skulls (a black panther is a dark leopard), average estimated body mass 51.0 kg",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 8 51.0 194.5 558.6 851.1 98.8 98.4 6.1286 7.7371 3 Leopard (Panthera pardus)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      },
+      "speed": {
+        "mps": 16.1,
+        "value": 58,
+        "unit": "km/h",
+        "kind": "running, in bursts (leopard figure)",
+        "basis": "reported",
+        "quote": "They are great athletes, able to run in bursts up to 36 miles an hour (58 kilometers per hour), leap 20 feet (6 meters) forward in a single bound",
+        "source": {
+          "title": "Leopard",
+          "authors": "San Diego Zoo Wildlife Alliance",
+          "organisation": "San Diego Zoo Wildlife Alliance",
+          "year": null,
+          "url": "https://animals.sandiegozoo.org/animals/leopard"
+        }
+      }
+    },
+    "budgerigar": {
+      "speed": {
+        "mps": 13,
+        "value": 13,
+        "unit": "m/s",
+        "kind": "flight, fastest speed tested in a wind tunnel",
+        "basis": "measured",
+        "quote": "decreasing from 17.3±0.4 Hz at 3 m s–1 to 16.2±0.2 Hz at 13 m s–1",
+        "source": {
+          "title": "Does the metabolic rate-flight speed relationship vary among geometrically similar birds of different mass?",
+          "authors": "Bundle, Hansen & Dial",
+          "organisation": "Journal of Experimental Biology 210(6):1075-1083",
+          "year": 2007,
+          "url": "https://journals.biologists.com/jeb/article/210/6/1075/17330/Does-the-metabolic-rate-flight-speed-relationship"
+        }
+      }
+    },
+    "cape-buffalo": {
+      "speed": {
+        "mps": 15.83,
+        "value": 57,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Table I, 'Maximal running speeds (MRS) of mammals' (columns: species, body mass kg, maximal running speed km/h, reference, method): \"Syncerus caffer 750 57 Bourliere, 1964, U\". Table I footnote: \"*S, Speedometer reading; T, timed over measured distance; F, film; E, subjective estimate; U, unknown; many large mammals probably from speedometer reading.\" (method U = unknown)",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "authorsFull": "Garland, T., Jr.",
+          "organisation": "Journal of Zoology, London 199:157-170",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
+          "doi": "10.1111/j.1469-7998.1983.tb02087.x"
+        }
+      }
+    },
+    "cheetah": {
+      "bite": {
+        "newtons": 326,
+        "value": 325.6,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 9 museum skulls, average estimated body mass 25.2 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 9 25.2 149.7 325.6 475.1 101.9 96.4 2.7625 3.6442 2 Cheetah (Acinonyx jubatus)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "chimpanzee": {
+      "bite": {
+        "newtons": 1086,
+        "value": 1086,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from tooth enamel strength (chip-fracture equation)",
+        "position": "back teeth (molars)",
+        "specimen": "Pan troglodytes, species average",
+        "quote": "Table 1, maximum bite force (N), equation (2.1): Pan troglodytes 1086 (equation (3.1), from molar size: 1766)",
+        "source": {
+          "title": "Tooth chipping can reveal the diet and bite forces of fossil hominins",
+          "authors": "Constantino et al.",
+          "organisation": "Biology Letters 6(6):826-829",
+          "year": 2010,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3001363/",
+          "doi": "10.1098/rsbl.2010.0304"
+        },
+        "alternatives": "Same paper, molar-size equation (3.1): 1766 N. Human in the same table: 970 N (2.1) / 1470 N (3.1)."
+      },
+      "speed": {
+        "mps": 11.11,
+        "value": 40,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Species page for PAN TROGLODYTES lists \"TOP SPEED 40km/h\"",
+        "source": {
+          "title": "Chimpanzee",
+          "authors": "Sydney Zoo",
+          "organisation": "Sydney Zoo",
+          "year": null,
+          "url": "https://sydneyzoo.com/animals/chimpanzee"
+        }
+      }
+    },
+    "cougar": {
+      "bite": {
+        "newtons": 500,
+        "value": 499.6,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 10 museum skulls, average estimated body mass 39.2 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 10 39.2 176.1 499.6 775.4 108.8 110.2 5.0322 6.3736 3 Puma (Puma concolor)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      },
+      "speed": {
+        "mps": 19.2,
+        "value": 43,
+        "unit": "mph",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Pumas can run up to 43 mph, jump more than 20 feet from standing, and leap up to 16 feet straight up.",
+        "source": {
+          "title": "Puma",
+          "authors": "Minnesota Zoo",
+          "organisation": "Minnesota Zoo",
+          "year": null,
+          "url": "https://mnzoo.org/blog/animals/puma/"
+        }
+      }
+    },
+    "gharial": {
+      "bite": {
+        "newtons": 1895,
+        "value": 1895,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter",
+        "position": "back teeth",
+        "specimen": "2 animals with a mean mass of 112 kg (range of measured bites 1,784-2,006 N)",
+        "quote": "Table 1, taxon representative molariform bite force (MBF, N): 1895; n = 2; mean body mass 112 kg; range 1,784-2,006 N",
+        "source": {
+          "title": "Insights into the ecology and evolutionary success of crocodilians revealed through bite-force and tooth-pressure experimentation",
+          "authors": "Erickson et al.",
+          "organisation": "PLoS ONE 7(3): e31781",
+          "year": 2012,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3303775/",
+          "doi": "10.1371/journal.pone.0031781"
+        }
+      }
+    },
+    "gila-monster": {
+      "bite": {
+        "newtons": 104,
+        "value": 104,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live adults with a bite-force meter (mean of 4)",
+        "position": "back teeth",
+        "specimen": "mean of 4 adults (2 males, 2 females, SVL 294-336 mm, mass 423-659 g), captive colony",
+        "quote": "bite force—posterior (N) | 55.0 | 92.1 | 123.9 | 145.1 | 104.0 ± 19.6",
+        "source": {
+          "title": "Female-female aggression in the Gila monster (Heloderma suspectum)",
+          "authors": "Schuett et al.",
+          "authorsFull": "Schuett GW, Peterson KH, Powell AR, Taylor JD, Alexander JR, Lappin AK",
+          "organisation": "Royal Society Open Science 10(5): 221466",
+          "year": 2023,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10170349/",
+          "doi": "10.1098/rsos.221466"
+        }
+      }
+    },
+    "gorilla": {
+      "bite": {
+        "newtons": 1693,
+        "value": 1693,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from tooth enamel strength (chip-fracture equation)",
+        "position": "back teeth (molars)",
+        "specimen": "Gorilla spp., species average",
+        "quote": "Table 1, maximum bite force (N), equation (2.1): Gorilla spp. 1693 (equation (3.1), from molar size: 2865)",
+        "source": {
+          "title": "Tooth chipping can reveal the diet and bite forces of fossil hominins",
+          "authors": "Constantino et al.",
+          "organisation": "Biology Letters 6(6):826-829",
+          "year": 2010,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3001363/",
+          "doi": "10.1098/rsbl.2010.0304"
+        },
+        "alternatives": "Same paper, molar-size equation (3.1): 2865 N. Human in the same table: 970 N (2.1) / 1470 N (3.1)."
+      }
+    },
+    "gray-wolf": {
+      "bite": {
+        "newtons": 593,
+        "value": 593,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 34.7 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 593 (estimated body mass 34.7 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "great-white-shark": {
+      "bite": {
+        "newtons": 18216,
+        "value": 18216,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated with a computer model of the jaws, for the largest white sharks",
+        "position": "not stated",
+        "specimen": "large white shark (model)",
+        "quote": "great white sharks have been predicted to be able to bite down with a force of 18,216N.",
+        "source": {
+          "title": "Megalodon: the truth about the largest shark that ever lived",
+          "authors": "Natural History Museum, London",
+          "authorsFull": "Josh Davis",
+          "organisation": "Natural History Museum, London",
+          "year": null,
+          "url": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html"
+        }
+      }
+    },
+    "grizzly-bear": {
+      "bite": {
+        "newtons": 751,
+        "value": 751,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "brown bear skull sample (species level) with an estimated body mass of 128.8 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 751 (estimated body mass 128.8 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "hornet": {
+      "speedRemoved": "No readable source for 1.9 m/s; the cited study measured tethered hornets, not free flight."
+    },
+    "house-cat": {
+      "bite": {
+        "newtons": 206,
+        "value": 206.2,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull size (mean of 168 adult male feral and stray cats)",
+        "position": "canine teeth",
+        "specimen": "168 adult male feral and stray domestic cats, Western Australia",
+        "quote": "Males had 20.0% greater estimated bite force (206.2 ± 44.7 N, n = 168) than females (171.9 ± 29.3 N, n = 120)",
+        "source": {
+          "title": "Body Size and Bite Force of Stray and Feral Cats-Are Bigger or Older Cats Taking the Largest or More Difficult-to-Handle Prey?",
+          "authors": "Fleming et al.",
+          "authorsFull": "Patricia A. Fleming, Heather M. Crawford, Clare H. Auckland, Michael C. Calver",
+          "organisation": "Animals (MDPI) 10(4):707",
+          "year": 2020,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7222765/",
+          "doi": "10.3390/ani10040707"
+        }
+      }
+    },
+    "hyacinth-macaw": {
+      "bite": {
+        "newtons": 539,
+        "value": 538.86,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live birds with a bite-force meter",
+        "position": "beak",
+        "specimen": "7 live adult birds, body mass 1253.7 +/- 34.5 g (exact point on the bill not stated)",
+        "quote": "| _Anodorhynchus hyacinthinus_ (_N =_ 7) | 1253.7 ± 34.5 | 538.86 | 0.4298 | 466.81 | 0.3723 |",
+        "source": {
+          "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
+          "authors": "Harrison et al.",
+          "authorsFull": "Harrison SL, Sutton GP, Herrel A, Deeming DC",
+          "organisation": "Journal of Anatomy 246(2): 299-315",
+          "year": 2024,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
+          "doi": "10.1111/joa.14144"
+        }
+      }
+    },
+    "hyena": {
+      "bite": {
+        "newtons": 773,
+        "value": 773,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 69.1 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 773 (estimated body mass 69.1 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "jaguar": {
+      "bite": {
+        "newtons": 880,
+        "value": 879.5,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 9 museum skulls, average estimated body mass 73.3 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 9 73.3 230.4 879.5 1348.0 120.4 121.5 10.6667 13.4188 3 Jaguar (Panthera onca)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "kodiak-bear": {
+      "speed": {
+        "mps": 13.33,
+        "value": 48,
+        "unit": "km/h",
+        "kind": "running (brown bear, timed by speedometer)",
+        "basis": "measured",
+        "quote": "Table I: Ursus horribilis 300 kg, 48 km/h, Breland 1963, S (speedometer reading)",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "organisation": "Journal of Zoology 199:157-170",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf"
+        }
+      }
+    },
+    "komodo-dragon": {
+      "bite": {
+        "newtons": 149,
+        "value": 148.56,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live zoo animals with a bite-force meter (highest of 10 adults)",
+        "position": "front teeth",
+        "specimen": "Highest single value from 10 captive adults (25.45-74.77 kg, 1.73-2.44 m TL); 'heavier monitors produced greater maximum forces'",
+        "quote": "heavier monitors produced greater maximum forces with the highest at 148.56 N",
+        "source": {
+          "title": "The Effects of Biting and Pulling on the Forces Generated during Feeding in the Komodo Dragon (Varanus komodoensis)",
+          "authors": "D'Amore et al.",
+          "authorsFull": "D'Amore DC, Moreno K, McHenry CR, Wroe S",
+          "organisation": "PLoS ONE 6(10): e26226",
+          "year": 2011,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3197624",
+          "doi": "10.1371/journal.pone.0026226"
+        }
+      }
+    },
+    "leopard": {
+      "bite": {
+        "newtons": 559,
+        "value": 558.6,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 8 museum skulls, average estimated body mass 51.0 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 8 51.0 194.5 558.6 851.1 98.8 98.4 6.1286 7.7371 3 Leopard (Panthera pardus)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      },
+      "speed": {
+        "mps": 16.1,
+        "value": 58,
+        "unit": "km/h",
+        "kind": "running, in bursts",
+        "basis": "reported",
+        "quote": "They are great athletes, able to run in bursts up to 36 miles an hour (58 kilometers per hour), leap 20 feet (6 meters) forward in a single bound",
+        "source": {
+          "title": "Leopard",
+          "authors": "San Diego Zoo Wildlife Alliance",
+          "organisation": "San Diego Zoo Wildlife Alliance",
+          "year": null,
+          "url": "https://animals.sandiegozoo.org/animals/leopard"
+        }
+      }
+    },
+    "lynx": {
+      "bite": {
+        "newtons": 213,
+        "value": 213,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 12 museum skulls, average estimated body mass 14.8 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 12 14.8 125.1 213.0 329.7 96.6 96.6 2.0317 2.6263 3 European lynx (Lynx lynx)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "megalodon": {
+      "bite": {
+        "newtons": 108514,
+        "value": 108514,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated by scaling a computer model of great white shark jaws (lower end of 108,514-182,201 N)",
+        "position": "not stated",
+        "specimen": "adult megalodon (extinct; model estimate)",
+        "quote": "Researchers have estimated that megalodon had a bite of between 108,514 and 182,201N.",
+        "source": {
+          "title": "Megalodon: the truth about the largest shark that ever lived",
+          "authors": "Natural History Museum, London",
+          "authorsFull": "Josh Davis",
+          "organisation": "Natural History Museum, London",
+          "year": null,
+          "url": "https://www.nhm.ac.uk/discover/megalodon--the-truth-about-the-largest-shark-that-ever-lived.html"
+        }
+      },
+      "speed": {
+        "mps": 10.3,
+        "value": 10.3,
+        "unit": "m/s",
+        "kind": "burst swimming, published model estimate",
+        "basis": "estimated",
+        "quote": "an adult O. megalodon could reach cruising speeds of 1.3 to 1.4 m/s ... and burst speeds of 10.3 m/s",
+        "source": {
+          "title": "The extinct shark Otodus megalodon was a transoceanic superpredator: Inferences from 3D modeling",
+          "authors": "Cooper et al. (model by Ferrón 2017)",
+          "organisation": "Science Advances 8(33): eabm9424",
+          "year": 2022,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9385135/",
+          "doi": "10.1126/sciadv.abm9424"
+        }
+      }
+    },
+    "ocelot": {
+      "bite": {
+        "newtons": 196,
+        "value": 195.5,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 13 museum skulls, average estimated body mass 14.0 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 13 14.0 124.0 195.5 301.2 93.3 92.7 1.7220 2.3350 1 Ocelot (Leopardus pardalis)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "orangutan": {
+      "bite": {
+        "newtons": 2036,
+        "value": 2036,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from tooth enamel strength (chip-fracture equation)",
+        "position": "back teeth (molars)",
+        "specimen": "Pongo spp., species average",
+        "quote": "Table 1, maximum bite force (N), equation (2.1): Pongo spp. 2036 (equation (3.1), from molar size: 2460)",
+        "source": {
+          "title": "Tooth chipping can reveal the diet and bite forces of fossil hominins",
+          "authors": "Constantino et al.",
+          "organisation": "Biology Letters 6(6):826-829",
+          "year": 2010,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3001363/",
+          "doi": "10.1098/rsbl.2010.0304"
+        },
+        "alternatives": "Same paper, molar-size equation (3.1): 2460 N. Human in the same table: 970 N (2.1) / 1470 N (3.1)."
+      }
+    },
+    "peregrine-falcon": {
+      "speed": {
+        "mps": 51,
+        "value": 51,
+        "unit": "m/s",
+        "kind": "dive (stoop), measured by tracking radar",
+        "basis": "measured",
+        "quote": "Maximal air speeds of 36 and 51 m/s (130 and 184 km/h) were recorded.",
+        "source": {
+          "title": "Sturzflüge von Wanderfalke Falco peregrinus und Wüstenfalke F. pelegrinoides",
+          "authors": "Peter & Kestenholz",
+          "organisation": "Der Ornithologische Beobachter 95:107-112",
+          "year": 1998,
+          "url": "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+        }
+      }
+    },
+    "raccoon": {
+      "bite": {
+        "newtons": 103,
+        "value": 102.98,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from dissected jaw muscles and skull levers (one adult female)",
+        "position": "canine teeth",
+        "specimen": "one dissected female; literature body mass 5,940 g used",
+        "quote": "TABLE 4. Combined biomechanical and myological estimates of total bite force (Newton) across Musteloidea, measured at three bite points along the dental row ... Procyon lotor: bite force at carnassial notch (N) 149.23; bite force at P3 (N) 135.64; bite force at canine (N) 102.98 [row read from the PDF table]",
+        "source": {
+          "title": "Bite Force and Masticatory Muscle Architecture Adaptations in the Dietarily Diverse Musteloidea (Carnivora)",
+          "authors": "Hartstone-Rose et al.",
+          "authorsFull": "Hartstone-Rose A, Hertzig I, Dickinson E",
+          "organisation": "The Anatomical Record 302:2287-2299 (NSF Public Access Repository copy)",
+          "year": 2019,
+          "url": "https://par.nsf.gov/servlets/purl/10671965",
+          "doi": "10.1002/ar.24233"
+        }
+      }
+    },
+    "red-panda": {
+      "bite": {
+        "newtons": 183,
+        "value": 182.81,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from dissected jaw muscles and skull levers (one adult female)",
+        "position": "canine teeth",
+        "specimen": "one dissected adult female, body mass 4,900 g",
+        "quote": "TABLE 4. Combined biomechanical and myological estimates of total bite force (Newton) across Musteloidea, measured at three bite points along the dental row ... Ailurus fulgens: bite force at carnassial notch (N) 274.02; bite force at P3 (N) 228.75; bite force at canine (N) 182.81 [row read from the PDF table; values confirmed in species order against figures the text quotes for other rows]",
+        "source": {
+          "title": "Bite Force and Masticatory Muscle Architecture Adaptations in the Dietarily Diverse Musteloidea (Carnivora)",
+          "authors": "Hartstone-Rose et al.",
+          "authorsFull": "Hartstone-Rose A, Hertzig I, Dickinson E",
+          "organisation": "The Anatomical Record 302:2287-2299 (NSF Public Access Repository copy)",
+          "year": 2019,
+          "url": "https://par.nsf.gov/servlets/purl/10671965",
+          "doi": "10.1002/ar.24233"
+        }
+      }
+    },
+    "ring-tailed-lemur": {
+      "bite": {
+        "newtons": 57,
+        "value": 56.51,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from dissected jaw muscles and skull landmarks",
+        "position": "last molar",
+        "specimen": "species body mass 2.21 kg used",
+        "quote": "Table 1. Primary data in this study. ... columns: Species | Diet | Body mass (kg) | Greaves ratio (%) | Location of last molar (%) | Resultant orientation (degrees) | Muscle resultant force (N) | Posterior bite force (N) ... row: Lemur catta | Fruit | 2.21 | 19.10 | 41.37 | 92 | 126.84 | 56.51",
+        "source": {
+          "title": "The Jaw Adductor Resultant and Estimated Bite Force in Primates",
+          "authors": "Perry et al.",
+          "authorsFull": "Perry JMG, Hartstone-Rose A, Logan RL",
+          "organisation": "Anatomy Research International 2011:929848",
+          "year": 2011,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3349241/",
+          "doi": "10.1155/2011/929848"
+        }
+      }
+    },
+    "sailfish": {
+      "speed": {
+        "mps": 8.3,
+        "value": 8.3,
+        "unit": "m/s",
+        "kind": "swimming, estimated maximum from muscle speed",
+        "basis": "estimated",
+        "quote": "The highest estimated maximum swimming speeds were found in sailfish (8.3±1.4 m s−1)",
+        "source": {
+          "title": "Maximum swimming speeds of sailfish and three other large marine predatory fish species based on muscle contraction time and stride length: a myth revisited",
+          "authors": "Svendsen et al.",
+          "organisation": "Biology Open 5(10):1415",
+          "year": 2016,
+          "url": "https://journals.biologists.com/bio/article/5/10/1415/1485/Maximum-swimming-speeds-of-sailfish-and-three"
+        }
+      }
+    },
+    "saltwater-crocodile": {
+      "bite": {
+        "newtons": 8983,
+        "value": 8983,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter",
+        "position": "back teeth",
+        "specimen": "7 animals with a mean mass of 272 kg (range of measured bites 1,446-16,414 N)",
+        "quote": "Table 1, taxon representative molariform bite force (MBF, N): 8983; n = 7; mean body mass 272 kg; range 1,446-16,414 N",
+        "source": {
+          "title": "Insights into the ecology and evolutionary success of crocodilians revealed through bite-force and tooth-pressure experimentation",
+          "authors": "Erickson et al.",
+          "organisation": "PLoS ONE 7(3): e31781",
+          "year": 2012,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3303775/",
+          "doi": "10.1371/journal.pone.0031781"
+        },
+        "alternatives": "One 531 kg saltwater crocodile bit 16,414 N, the highest bite force measured in any animal (same paper)."
+      }
+    },
+    "siberian-tiger": {
+      "bite": {
+        "newtons": 1234,
+        "value": 1234.3,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 14 tiger skulls (all subspecies), average estimated body mass 146.7 kg",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 14 146.7 289.3 1234.3 1839.0 98.3 97.1 16.4140 22.3086 3 Tiger (Panthera tigris)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "snow-leopard": {
+      "bite": {
+        "newtons": 363,
+        "value": 363,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 9 museum skulls, average estimated body mass 32.2 kg (sex not stated in the table)",
+        "quote": "Table 1 (extant felids). Abbreviations: 'BFc, bite force at the canines (in N); BFca, bite force at the carnassials (in N)'. Row: 9 32.2 165.5 363.0 556.8 92.3 92.1 4.0054 4.9261 3 Snow leopard (Panthera uncia)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      },
+      "speed": {
+        "mps": 18.1,
+        "value": 65,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Snow leopards can run at top speeds of up to 65 km per hour.",
+        "source": {
+          "title": "Snow leopard",
+          "authors": "Dublin Zoo",
+          "organisation": "Dublin Zoo",
+          "year": null,
+          "url": "https://www.dublinzoo.ie/animals/snow-leopard/"
+        }
+      }
+    },
+    "tasmanian-devil": {
+      "bite": {
+        "newtons": 418,
+        "value": 418,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 12 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 418 (estimated body mass 12 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      },
+      "speed": {
+        "mps": 6.94,
+        "value": 25,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Tasmanian devils have been 'clocked' running on a flat road at nearly 25 km/h for up to 1 km.",
+        "source": {
+          "title": "Tasmanian devils FAQs",
+          "authors": "Tasmanian Government",
+          "organisation": "Tasmanian Government (NRE Tasmania, Save the Tasmanian Devil Program)",
+          "year": null,
+          "url": "https://nre.tas.gov.au/conservation/threatened-species-and-communities/lists-of-threatened-species/threatened-species-vertebrates/save-the-tasmanian-devil-program/tasmanian-devils-faqs"
+        }
+      }
+    },
+    "wild-turkey": {
+      "speed": {
+        "mps": 24.58,
+        "value": 88.5,
+        "unit": "km/h",
+        "kind": "flight",
+        "basis": "reported",
+        "quote": "Turkeys have been recorded flying at 88.5 km/h.",
+        "source": {
+          "title": "Meleagris gallopavo (wild turkey)",
+          "authors": "Animal Diversity Web",
+          "organisation": "Animal Diversity Web, University of Michigan",
+          "year": null,
+          "url": "https://animaldiversity.org/accounts/Meleagris_gallopavo/"
+        }
+      }
+    },
+    "wildebeest": {
+      "speed": {
+        "mps": 22.22,
+        "value": 80,
+        "unit": "km/h",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Table I, 'Maximal running speeds (MRS) of mammals' (columns: species, body mass kg, maximal running speed km/h, reference, method): \"Connochaetes taurinus 250 80 Howell, 1944, U\". Table I footnote: \"*S, Speedometer reading; T, timed over measured distance; F, film; E, subjective estimate; U, unknown; many large mammals probably from speedometer reading.\" (method U = unknown)",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "authorsFull": "Garland, T., Jr.",
+          "organisation": "Journal of Zoology, London 199:157-170",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
+          "doi": "10.1111/j.1469-7998.1983.tb02087.x"
+        }
+      }
+    }
+  }
+}

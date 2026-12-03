@@ -78,7 +78,7 @@ function weightText(kg) {
 }
 function lengthText(cm) { return cm > 0 ? (cm >= 100 ? `${(cm / 100).toFixed(2)} m` : `${fmt(cm)} cm`) : '—'; }
 function speedText(mps) { return mps > 0 ? `${Math.round(mps * 3.6)} km/h` : '—'; }
-function biteText(psi) { return psi > 0 ? `${Math.round(psi).toLocaleString('en-US')} PSI` : '—'; }
+function biteText(newtons) { return newtons > 0 ? `${Math.round(newtons).toLocaleString('en-US')} N` : '—'; }
 
 function probability(a, b) {
     return model.compareGroups(toModel(a), toModel(b), state.na, state.nb, a.w, b.w).probability;

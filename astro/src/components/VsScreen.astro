@@ -28,7 +28,7 @@ const ratio = (x, y) => {
 const facts = [
     ['weight', 'Weight', 'Weight', fmtWeight(a.weight_kg)?.metric, fmtWeight(b.weight_kg)?.metric, a.weight_kg, b.weight_kg],
     ['speed', 'Top speed', 'Speed', fmtSpeed(a.speed_mps)?.metric, fmtSpeed(b.speed_mps)?.metric, a.speed_mps, b.speed_mps],
-    ['bite', 'Bite force', 'Bite', fmtBite(a.bite_force_psi)?.metric, fmtBite(b.bite_force_psi)?.metric, a.bite_force_psi, b.bite_force_psi],
+    ['bite', 'Bite force', 'Bite', fmtBite(a.bite_force_n)?.metric, fmtBite(b.bite_force_n)?.metric, a.bite_force_n, b.bite_force_n],
     ['size', 'Size', 'Size', fmtLength(a.length_cm || a.height_cm)?.metric, fmtLength(b.length_cm || b.height_cm)?.metric, a.length_cm || a.height_cm, b.length_cm || b.height_cm]
 ];
 const faq = [
@@ -57,12 +57,12 @@ const fighters = analysis ? [a, b].filter((animal) => !animal.human).map((animal
     weak: (animal.profile?.combat?.weaknesses || []).slice(0, 2).map((line) => String(line).replace(/\.$/, '')),
     home: lead(animal.profile?.sections?.habitat, 200) || (animal.habitat ? `${animal.habitat}.` : '')
 })) : [];
-const biteA = fmtBite(a.bite_force_psi);
-const biteB = fmtBite(b.bite_force_psi);
+const biteA = fmtBite(a.bite_force_n);
+const biteB = fmtBite(b.bite_force_n);
 if (analysis && biteA && biteB) {
-    const strong = Number(a.bite_force_psi) >= Number(b.bite_force_psi) ? a : b;
+    const strong = Number(a.bite_force_n) >= Number(b.bite_force_n) ? a : b;
     const other = strong === a ? b : a;
-    faq.splice(3, 0, { q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_psi) === Number(b.bite_force_psi) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_psi).metric} against ${fmtBite(other.bite_force_psi).metric} for the ${other.name}.` });
+    faq.splice(3, 0, { q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.` });
 }
 const homes = fighters.filter((item) => item.home);
 if (homes.length === 2 || (homes.length === 1 && fighters.length === 1)) {

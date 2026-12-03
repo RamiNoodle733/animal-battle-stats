@@ -9,7 +9,7 @@ export function GET() {
         const profile = animal.profile || {};
         const facts = [
             ['Weight', fmtWeight(animal.weight_kg)], ['Length', fmtLength(animal.length_cm)], ['Height', fmtLength(animal.height_cm)],
-            ['Top speed', fmtSpeed(animal.speed_mps)], ['Bite force', fmtBite(animal.bite_force_psi)], ['Lifespan', fmtYears(animal.lifespan_years)]
+            ['Top speed', fmtSpeed(animal.speed_mps)], ['Bite force', fmtBite(animal.bite_force_n)], ['Lifespan', fmtYears(animal.lifespan_years)]
         ].filter(([key, value]) => value && !((profile.unverifiedFacts || []).includes({ Weight: 'weight_kg' }[key]))).map(([key, value]) => `${key} ${value.metric}${value.imperial ? ` (${value.imperial})` : ''}`);
         out.push(`## ${animal.name} (${animal.scientific_name})`);
         const card = cardFiles(animal);

@@ -28,7 +28,7 @@ const SERIES = {
     weight: animals.map((animal) => measured(animal, 'weight_kg')).filter(Boolean).sort((a, b) => a - b),
     size: animals.map((animal) => size(animal)?.cm || 0).filter(Boolean).sort((a, b) => a - b),
     speed: animals.map((animal) => measured(animal, 'speed_mps')).filter(Boolean).sort((a, b) => a - b),
-    bite: animals.map((animal) => measured(animal, 'bite_force_psi')).filter(Boolean).sort((a, b) => a - b)
+    bite: animals.map((animal) => measured(animal, 'bite_force_n')).filter(Boolean).sort((a, b) => a - b)
 };
 
 // The share (0-100) of animals with a known value that this one beats.
@@ -67,8 +67,9 @@ function speedLine(mps) {
     return 'Slower than a walk (5 km/h)';
 }
 
-function biteLine(psi) {
-    const human = psi / 162;
+// Against a man's maximal molar bite, 847 N (Waltimo & Könönen 1993; see scripts/human.js).
+function biteLine(newtons) {
+    const human = newtons / 847;
     if (human >= 1.5) return `${times(human)}× a human bite`;
     if (human >= 0.7) return 'About as strong as a human bite';
     return 'Weaker than a human bite';
@@ -83,8 +84,8 @@ export function vitals(animal) {
     if (body) tiles.push({ key: 'size', label: body.word === 'long' ? 'Length' : 'Height', value: fmtLength(body.cm), line: sizeLine(body), beats: beats(SERIES.size, body.cm), more: 'Bigger', most: 'biggest', least: 'smallest' });
     const mps = measured(animal, 'speed_mps');
     if (mps) tiles.push({ key: 'speed', label: 'Top speed', value: fmtSpeed(mps), line: speedLine(mps), beats: beats(SERIES.speed, mps), more: 'Faster', most: 'fastest', least: 'slowest' });
-    const psi = measured(animal, 'bite_force_psi');
-    if (psi) tiles.push({ key: 'bite', label: 'Bite force', value: fmtBite(psi), line: biteLine(psi), beats: beats(SERIES.bite, psi), more: 'Stronger bite', most: 'strongest bite', least: 'weakest bite' });
+    const newtons = measured(animal, 'bite_force_n');
+    if (newtons) tiles.push({ key: 'bite', label: 'Bite force', value: fmtBite(newtons), line: biteLine(newtons), beats: beats(SERIES.bite, newtons), more: 'Stronger bite', most: 'strongest bite', least: 'weakest bite' });
     // "Heavier than 92% of animals", or the record holder's own words at either end.
     for (const tile of tiles) {
         tile.rank = tile.beats >= 100 ? `The ${tile.most} animal on the site` : tile.beats <= 0 ? `The ${tile.least} animal on the site` : `${tile.more} than ${tile.beats}% of animals`;

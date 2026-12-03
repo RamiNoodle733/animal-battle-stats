@@ -34,7 +34,9 @@ export const HUMAN = Object.freeze({
     v: 7.5,
     len: null,
     ht: 175,
-    bf: 162,
+    // Mean maximal molar bite of 15 healthy young men, 847 N (Waltimo & Könönen 1993,
+    // Scand J Dent Res 101:171-175, https://pubmed.ncbi.nlm.nih.gov/8322012/).
+    bf: 847,
     ls: 73,
     ab: ['Haymaker punch', 'Tackle and grapple'],
     res: 0

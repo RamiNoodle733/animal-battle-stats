@@ -9,6 +9,10 @@
 //   data/animal-profiles.json       rich research content for profile pages
 //   data/research-import-report.json per-animal parse status and warnings
 //
+// data/animal-measures.json (hand-curated) adds sourced bite forces and top
+// speeds on top of the reports: bite_force_n (newtons) and speed_mps. They are
+// display facts only: no rating, rank or fight chance reads them.
+//
 // animal_stats.json keeps its original schema because other consumers read it
 // (the API, the Astro pages and the Roblox game's data build). New fields are
 // additive only. Animals without a finished report keep their legacy values.
@@ -31,6 +35,7 @@ const CANONICAL_PATH = path.join(ROOT, 'animal_stats.json');
 const PROFILES_PATH = path.join(ROOT, 'data', 'animal-profiles.json');
 const REPORT_PATH = path.join(ROOT, 'data', 'research-import-report.json');
 const OVERRIDES_PATH = path.join(ROOT, 'data', 'research-overrides.json');
+const MEASURES_PATH = path.join(ROOT, 'data', 'animal-measures.json');
 const NEW_ANIMALS_DIR = path.join(ROOT, 'animal-research-for-update', 'new-animals');
 const IMAGE_DIR = path.join(ROOT, 'images', 'animals');
 
@@ -227,10 +232,58 @@ function newAnimalEntries() {
         });
 }
 
+const nf = (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 });
+
+function citation(source) {
+    return [source.authors, source.year].filter(Boolean).join(' ');
+}
+
+// Sourced bite force and top speed for one animal (data/animal-measures.json),
+// applied to its catalogue record and its profile. A measure replaces the
+// report's value for that field and marks it verified; its source is listed first.
+function applyMeasures(record, profile, measure) {
+    if (!measure) return { record, profile };
+    const next = { ...record };
+    const nextProfile = { ...profile };
+    const added = [];
+    if (measure.bite) {
+        next.bite_force_n = Math.round(measure.bite.newtons);
+        const where = measure.bite.position && measure.bite.position !== 'not stated' ? ` at the ${measure.bite.position}` : '';
+        added.push({
+            title: measure.bite.source.title,
+            url: measure.bite.source.url,
+            supports: `Bite force ${nf(measure.bite.newtons)} N${where}, ${measure.bite.basis}. ${citation(measure.bite.source)}`.trim()
+        });
+    }
+    // A speed the spot-check could not source is taken off rather than kept.
+    if (measure.speedRemoved) next.speed_mps = 0;
+    if (measure.speed) {
+        next.speed_mps = round1(measure.speed.mps);
+        added.push({
+            title: measure.speed.source.title,
+            url: measure.speed.source.url,
+            supports: `Top speed ${measure.speed.value} ${measure.speed.unit}, ${measure.speed.kind}. ${citation(measure.speed.source)}`.trim()
+        });
+    }
+    nextProfile.measures = measure;
+    if (measure.speedRemoved) {
+        nextProfile.facts = { ...nextProfile.facts, speed_mps: 0 };
+        nextProfile.unverifiedFacts = [...new Set([...(nextProfile.unverifiedFacts || []), 'speed_mps'])];
+    }
+    if (measure.speed) {
+        nextProfile.facts = { ...nextProfile.facts, speed_mps: next.speed_mps };
+        nextProfile.unverifiedFacts = (nextProfile.unverifiedFacts || []).filter((key) => key !== 'speed_mps');
+    }
+    const urls = new Set(added.map((source) => source.url));
+    nextProfile.sources = [...added, ...(nextProfile.sources || []).filter((source) => !urls.has(source.url))];
+    return { record: next, profile: nextProfile };
+}
+
 function main() {
     const checkOnly = process.argv.includes('--check');
     const legacyAnimals = ensureLegacySnapshot();
     const overrides = readJson(OVERRIDES_PATH, {});
+    const measures = readJson(MEASURES_PATH, { animals: {} }).animals || {};
     const previousProfiles = readJson(PROFILES_PATH, { animals: {} }).animals || {};
     const commitDates = researchCommitDates();
     const today = new Date().toISOString().slice(0, 10);
@@ -271,8 +324,13 @@ function main() {
             || (previous && previous.contentHash === contentHash && previous.researchedAt)
             || today;
         // Owner wording rules (lib/wording.js) apply to everything generated.
-        canonical.push(versionImage(cleanRecord(buildCanonicalRecord(legacy, profile, researchedAt, overrides[legacy.name]), slug)));
-        profiles[slug] = cleanProfile(buildProfileEntry(legacy, profile, { slug, contentHash, researchedAt }), slug);
+        const merged = applyMeasures(
+            buildCanonicalRecord(legacy, profile, researchedAt, overrides[legacy.name]),
+            buildProfileEntry(legacy, profile, { slug, contentHash, researchedAt }),
+            measures[slug]
+        );
+        canonical.push(versionImage(cleanRecord(merged.record, slug)));
+        profiles[slug] = cleanProfile(merged.profile, slug);
         report.researched += 1;
         report.animals[slug] = profile.warnings.length
             ? { status: 'researched', warnings: profile.warnings }
@@ -309,8 +367,13 @@ function main() {
         const researchedAt = commitDates.get(slug)
             || (previous && previous.contentHash === contentHash && previous.researchedAt)
             || today;
-        canonical.push(versionImage(cleanRecord(buildCanonicalRecord({ ...base, _id: animalId({ ...base, slug }) }, profile, researchedAt, overrides[base.name]), slug)));
-        profiles[slug] = cleanProfile(buildProfileEntry(base, profile, { slug, contentHash, researchedAt }), slug);
+        const merged = applyMeasures(
+            buildCanonicalRecord({ ...base, _id: animalId({ ...base, slug }) }, profile, researchedAt, overrides[base.name]),
+            buildProfileEntry(base, profile, { slug, contentHash, researchedAt }),
+            measures[slug]
+        );
+        canonical.push(versionImage(cleanRecord(merged.record, slug)));
+        profiles[slug] = cleanProfile(merged.profile, slug);
         report.researched += 1;
         report.animals[slug] = profile.warnings.length
             ? { status: 'researched', added: true, warnings: profile.warnings }

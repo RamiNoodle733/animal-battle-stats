@@ -78,7 +78,7 @@ function weightText(kg) {
 }
 const lengthText = (cm) => (Number(cm) > 0 ? (cm >= 100 ? `${num(cm / 100, 2)} m` : `${num(cm, 1)} cm`) : null);
 const speedText = (mps) => (Number(mps) > 0 ? `${num(mps * 3.6)} km/h` : null);
-const biteText = (psi) => (Number(psi) > 0 ? `${num(psi)} PSI` : null);
+const biteText = (newtons) => (Number(newtons) > 0 ? `${num(newtons)} N` : null);
 
 // A card from an /data/animals-lite.json entry (Versus and anything client-side).
 export function cardFromIndex(entry, total) {

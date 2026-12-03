@@ -143,7 +143,8 @@
     "weight_kg": 190,
     "special": 43,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1199
   },
   {
     "_id": "692f75eb274f411ced1e1286",
@@ -332,7 +333,7 @@
       "Death Roll",
       "Pressure Hunter"
     ],
-    "speed_mps": 0,
+    "speed_mps": 4,
     "stamina": 40,
     "substats": {
       "raw_power": 82,
@@ -357,7 +358,8 @@
     "weight_kg": 200,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 5117
   },
   {
     "_id": "692f75eb274f411ced1e1289",
@@ -761,7 +763,7 @@
       "Pack Pressure",
       "Polar Pursuit"
     ],
-    "speed_mps": 0,
+    "speed_mps": 15.6,
     "stamina": 86,
     "substats": {
       "raw_power": 42,
@@ -1468,7 +1470,7 @@
       "Iron-Edge Incisors",
       "Underwater Escape Route"
     ],
-    "speed_mps": 0,
+    "speed_mps": 2.7,
     "stamina": 68,
     "substats": {
       "raw_power": 36,
@@ -1493,7 +1495,8 @@
     "weight_kg": 23,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 714
   },
   {
     "_id": "692f75ec274f411ced1e1299",
@@ -1822,7 +1825,7 @@
       "Neural Lockout",
       "Rapid Repeat Strike"
     ],
-    "speed_mps": 5.3,
+    "speed_mps": 5.6,
     "stamina": 49,
     "substats": {
       "raw_power": 8,
@@ -1891,7 +1894,7 @@
       "Shadow Rosettes",
       "Canopy Cache"
     ],
-    "speed_mps": 0,
+    "speed_mps": 16.1,
     "stamina": 61,
     "substats": {
       "raw_power": 45,
@@ -1916,7 +1919,8 @@
     "weight_kg": 60,
     "special": 65,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 559
   },
   {
     "_id": "692f75ed274f411ced1e129f",
@@ -2872,7 +2876,7 @@
       "Boss-Backed Collision",
       "Reciprocal Defense"
     ],
-    "speed_mps": 0,
+    "speed_mps": 15.8,
     "stamina": 73,
     "substats": {
       "raw_power": 74,
@@ -3324,7 +3328,8 @@
     "weight_kg": 46,
     "special": 76,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 326
   },
   {
     "_id": "692f75ed274f411ced1e12b2",
@@ -3372,7 +3377,7 @@
       "Improvised Arsenal",
       "Canopy Reposition"
     ],
-    "speed_mps": 0,
+    "speed_mps": 11.1,
     "stamina": 57,
     "substats": {
       "raw_power": 48,
@@ -3397,7 +3402,8 @@
     "weight_kg": 46,
     "special": 75,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1086
   },
   {
     "_id": "692f75ed274f411ced1e12b3",
@@ -3793,7 +3799,7 @@
       "Cliffspring Pounce",
       "Silent Neck Lock"
     ],
-    "speed_mps": 0,
+    "speed_mps": 19.2,
     "stamina": 58,
     "substats": {
       "raw_power": 50,
@@ -3818,7 +3824,8 @@
     "weight_kg": 70,
     "special": 67,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 500
   },
   {
     "_id": "692f75ee274f411ced1e12b7",
@@ -5577,7 +5584,8 @@
     "weight_kg": 1.1,
     "special": 93,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 104
   },
   {
     "_id": "692f75ef274f411ced1e12cd",
@@ -5934,7 +5942,8 @@
     "weight_kg": 195,
     "special": 54,
     "research_status": "researched",
-    "research_updated": "2026-09-19"
+    "research_updated": "2026-09-19",
+    "bite_force_n": 1693
   },
   {
     "_id": "692f75ef274f411ced1e12d2",
@@ -6007,7 +6016,8 @@
     "weight_kg": 50,
     "special": 64,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 593
   },
   {
     "_id": "692f75ef274f411ced1e12d3",
@@ -6149,7 +6159,8 @@
     "weight_kg": 900,
     "special": 87,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 18216
   },
   {
     "_id": "692f75ef274f411ced1e12d4",
@@ -6292,7 +6303,8 @@
     "weight_kg": 220,
     "special": 63,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 751
   },
   {
     "_id": "692f75ef274f411ced1e12d6",
@@ -6901,7 +6913,7 @@
       "Repeat-Sting Injector",
       "Venomous Airstrike"
     ],
-    "speed_mps": 1.9,
+    "speed_mps": 0,
     "stamina": 39,
     "substats": {
       "raw_power": 1.8,
@@ -7205,7 +7217,8 @@
     "weight_kg": 75,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 773
   },
   {
     "_id": "692f75ef274f411ced1e12e2",
@@ -7562,7 +7575,8 @@
     "weight_kg": 100,
     "special": 75,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 880
   },
   {
     "_id": "692f75f0274f411ced1e12e7",
@@ -8054,7 +8068,8 @@
     "weight_kg": 85,
     "special": 88,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 149
   },
   {
     "_id": "692f75f0274f411ced1e12ec",
@@ -8309,7 +8324,7 @@
       "Canopy Control",
       "Close-Stalk Ambush"
     ],
-    "speed_mps": 0,
+    "speed_mps": 16.1,
     "stamina": 62,
     "substats": {
       "raw_power": 46,
@@ -8334,7 +8349,8 @@
     "weight_kg": 60,
     "special": 63,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 559
   },
   {
     "_id": "692f75f0274f411ced1e12f0",
@@ -8616,7 +8632,8 @@
     "weight_kg": 24,
     "special": 66,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 213
   },
   {
     "_id": "692f75f0274f411ced1e12f3",
@@ -9296,7 +9313,7 @@
       "Warm-Water Engine",
       "Electrosensory Ambush Grid"
     ],
-    "speed_mps": 0,
+    "speed_mps": 10.3,
     "stamina": 92,
     "substats": {
       "raw_power": 100,
@@ -9321,7 +9338,8 @@
     "weight_kg": 30000,
     "special": 88,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 108514
   },
   {
     "_id": "692f75f1274f411ced1e12fd",
@@ -10095,7 +10113,8 @@
     "weight_kg": 13,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 196
   },
   {
     "_id": "692f7613274f411ced1e1360",
@@ -10384,7 +10403,8 @@
     "weight_kg": 90,
     "special": 68,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 2036
   },
   {
     "_id": "692f7613274f411ced1e1362",
@@ -12011,7 +12031,8 @@
     "weight_kg": 6.5,
     "special": 68,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 103
   },
   {
     "_id": "692f75f2274f411ced1e1320",
@@ -12294,7 +12315,8 @@
     "weight_kg": 5,
     "special": 67,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 183
   },
   {
     "_id": "692f75f2274f411ced1e1324",
@@ -12714,7 +12736,8 @@
     "weight_kg": 2.5,
     "special": 65,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 57
   },
   {
     "_id": "692f75f3274f411ced1e1329",
@@ -12994,7 +13017,8 @@
     "weight_kg": 500,
     "special": 80,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 8983
   },
   {
     "_id": "692f75f3274f411ced1e132c",
@@ -13563,7 +13587,8 @@
     "weight_kg": 190,
     "special": 61,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1234
   },
   {
     "_id": "692f75f3274f411ced1e1334",
@@ -13896,7 +13921,7 @@
       "Alpine Ambush",
       "Cliffbound Leap"
     ],
-    "speed_mps": 0,
+    "speed_mps": 18.1,
     "stamina": 66,
     "substats": {
       "raw_power": 55,
@@ -13921,7 +13946,8 @@
     "weight_kg": 50,
     "special": 78,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 363
   },
   {
     "_id": "692f75f3274f411ced1e1339",
@@ -14901,7 +14927,8 @@
     "weight_kg": 9,
     "special": 68,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 418
   },
   {
     "_id": "692f75f4274f411ced1e1346",
@@ -15584,7 +15611,7 @@
       "Kneeling Horn Clash",
       "Efficient-Muscle March"
     ],
-    "speed_mps": 0,
+    "speed_mps": 22.2,
     "stamina": 87,
     "substats": {
       "raw_power": 55,
@@ -16892,7 +16919,8 @@
     "weight_kg": 200,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 1234
   },
   {
     "name": "Betta Fish",
@@ -17797,7 +17825,7 @@
       "Two-Gear Flight",
       "Warbling Mimicry"
     ],
-    "speed_mps": 9.4,
+    "speed_mps": 13,
     "stamina": 70,
     "substats": {
       "raw_power": 2,
@@ -19602,7 +19630,8 @@
     "weight_kg": 180,
     "special": 63,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 1895
   },
   {
     "name": "Giant Forest Hog",
@@ -20459,7 +20488,8 @@
     "weight_kg": 5,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 206
   },
   {
     "name": "Humboldt Squid",
@@ -20671,7 +20701,8 @@
     "weight_kg": 1.3,
     "special": 68,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-09-28",
+    "bite_force_n": 539
   },
   {
     "name": "Indian Cobra",
@@ -21220,7 +21251,7 @@
       "Hump-Powered Swipe",
       "Salmon-Stream Diplomacy"
     ],
-    "speed_mps": 15.6,
+    "speed_mps": 13.3,
     "stamina": 72,
     "substats": {
       "raw_power": 77,

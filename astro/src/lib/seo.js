@@ -40,10 +40,15 @@ export function sizeOf(animal) {
 export function animalSeo(animal, total) {
     const unverified = new Set(animal.researched ? animal.profile?.unverifiedFacts || [] : []);
     const speed = unverified.has('speed_mps') ? null : fmtSpeed(animal.speed_mps);
-    const bite = unverified.has('bite_force_psi') ? null : fmtBite(animal.bite_force_psi);
+    const bite = fmtBite(animal.bite_force_n);
     const weight = unverified.has('weight_kg') ? null : fmtWeight(animal.weight_kg);
     const size = sizeOf(animal);
     const topics = [speed && 'Speed', bite && 'Bite Force', 'Size', weight && 'Weight', 'Strength'].filter(Boolean);
+    // Long names drop the least-searched topics first so the title stays inside 60 characters.
+    for (const drop of ['Strength', 'Weight', 'Size']) {
+        if (`${animal.name} Stats: ${list(topics)}`.length <= TITLE_MAX || topics.length <= 2) break;
+        topics.splice(topics.indexOf(drop), 1);
+    }
     const title = fitTitle(`${animal.name} Stats: ${list(topics)}`);
     const description = fitDescription([
         `${animal.name} stats:${speed ? ` top speed ${speed.metric} (${speed.imperial}),` : ''}${weight ? ` weight ${weight.metric} (${weight.imperial}),` : ''}${bite ? ` bite force ${bite.metric},` : ''}${size ? ` ${size.metric} ${size.word},` : ''}`.replace(/,$/, '.'),
@@ -67,7 +72,7 @@ export function matchupSeo(a, b, result, heading = null) {
             : `${a.name} vs ${b.name}: the ${result.winner.name} wins ${result.odds}% of fights in our model.`,
         fa && fb ? `${a.name}: ${fa}. ${b.name}: ${fb}.` : null,
         // only what the page has: no bite force unless both animals have a measured one
-        `Size, ${a.bite_force_psi > 0 && b.bite_force_psi > 0 ? 'speed, bite force' : 'speed'} and all six battle stats compared.`
+        `Size, ${a.bite_force_n > 0 && b.bite_force_n > 0 ? 'speed, bite force' : 'speed'} and all six battle stats compared.`
     ]);
     return { title, description };
 }

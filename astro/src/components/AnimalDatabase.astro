@@ -94,7 +94,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             data-weight={animal.weight_kg || 0}
                             data-speed={animal.speed_mps || 0}
                             data-length={animal.length_cm || 0}
-                            data-bite={animal.bite_force_psi || 0}
+                            data-bite={animal.bite_force_n || 0}
                             data-votes="0"
                             data-pos={index < 3 ? index + 1 : undefined}
                         >
@@ -114,7 +114,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             <td class="c-num" data-col="weight">{short(fmtWeight(animal.weight_kg))}</td>
                             <td class="c-num" data-col="speed">{short(fmtSpeed(animal.speed_mps))}</td>
                             <td class="c-num x-col" data-col="length">{short(fmtLength(animal.length_cm))}</td>
-                            <td class="c-num x-col" data-col="bite">{short(fmtBite(animal.bite_force_psi))}</td>
+                            <td class="c-num x-col" data-col="bite">{short(fmtBite(animal.bite_force_n))}</td>
                             <td class="c-votes" data-col="votes"><span class="vt"><button type="button" class="vt-b up" data-vote="up" aria-label={`Upvote ${animal.name}: stronger than its rank`}><span data-total="up">·</span></button><button type="button" class="vt-b down" data-vote="down" aria-label={`Downvote ${animal.name}: weaker than its rank`}><span data-total="down">·</span></button><b data-net>Net ·</b></span></td>
                             <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`VS: pick ${animal.name} to fight`}>VS</button></td>
                         </tr>

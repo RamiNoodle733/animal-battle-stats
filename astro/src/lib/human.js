@@ -27,7 +27,7 @@ export const HUMAN_FIGHTER = Object.freeze({
     height_cm: HUMAN.ht,
     length_cm: null,
     speed_mps: HUMAN.v,
-    bite_force_psi: HUMAN.bf,
+    bite_force_n: HUMAN.bf,
     lifespan_years: HUMAN.ls,
     special_abilities: HUMAN.ab,
     profile: {},

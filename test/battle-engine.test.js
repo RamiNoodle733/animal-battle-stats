@@ -18,6 +18,11 @@ test('model is deterministic, symmetric and does not mutate source data', () => 
 
 test('unknown facts do not penalize an animal; missing ratings remove the factor for both sides', () => {
     assert.deepEqual(model.compare({ ...profile(50), bite_force_psi: 0 }, profile(50)), model.compare({ ...profile(50), bite_force_psi: 2000 }, profile(50)));
+    // Sourced bite force and top speed are display facts: they never move fight chances.
+    assert.deepEqual(
+        model.compare({ ...profile(50), bite_force_n: 0, speed_mps: 0 }, profile(50)),
+        model.compare({ ...profile(50), bite_force_n: 16000, speed_mps: 30 }, profile(50))
+    );
     const result = model.compare({ ...profile(50), attack: null }, { ...profile(50), attack: 90 });
     assert.equal(result.probability, 0.5);
     assert.deepEqual(result.missing, ['Attack']);

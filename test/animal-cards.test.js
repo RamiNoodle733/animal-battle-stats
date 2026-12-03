@@ -37,7 +37,7 @@ test('a card can be built from the client index, the Human included', async () =
     assert.equal(wolf.tier, 'b');
     assert.equal(wolf.power, '60.5');
     assert.equal(wolf.group, 'Mammals');
-    assert.deepEqual(wolf.measures, [['Weight', '40 kg'], ['Height', '80 cm'], ['Top speed', '64 km/h'], ['Bite force', '400 PSI']]);
+    assert.deepEqual(wolf.measures, [['Weight', '40 kg'], ['Height', '80 cm'], ['Top speed', '64 km/h'], ['Bite force', '400 N']]);
     assert.equal(wolf.signature.name, 'Pack Coordination');
     const human = cardFromIndex({ ...lite, n: 'Human', s: 'human', h: 1, tier: 'H', r: null, g: undefined, b: 'arena' }, 344);
     assert.equal(human.tier, 'h');

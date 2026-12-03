@@ -27,7 +27,7 @@ export function GET() {
         v: animal.speed_mps,
         len: animal.length_cm,
         ht: animal.height_cm,
-        bf: animal.bite_force_psi,
+        bf: animal.bite_force_n || 0,
         ls: animal.lifespan_years,
         ab: (animal.special_abilities || []).slice(0, 2),
         cls: animal.class,

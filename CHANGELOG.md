@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.20.1 — 2026-12-03
+
+- **The Strongest bite ranking is open.** `/rankings/strongest-bite` lists every animal with a published bite force, in newtons. It used to send visitors to the Strongest ranking because no animal had a bite force yet.
+
 ## 4.20.0 — 2026-12-03
 
 - **Bite force, with sources.** 31 animals now show a bite force, among them the lion, tigers, jaguar, leopard, snow leopard, gray wolf, hyena, grizzly, gorilla, saltwater crocodile, alligator, gharial, great white shark, megalodon, Komodo dragon, Tasmanian devil and hyacinth macaw. Each number comes from a published study: measured on live animals or estimated from skulls. The animal page says which, at which teeth, and links the study.

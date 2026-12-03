@@ -80,7 +80,7 @@ const jsonLd = [
             ))}
         </div>
 
-        <p class="gh-legal"><RobloxMark size={11} />Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games on Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.</p>
+        <p class="gh-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games on Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.{GAMES.filter((game) => game.icon?.credit).map((game) => ` ${game.name} ${game.icon.credit.replace(/^Icon/, 'icon')}.`)}</span></p>
     </div>
 </Base>
 
@@ -89,10 +89,12 @@ const jsonLd = [
     .gh-head { display: grid; gap: 4px; }
     .gh-head .eyebrow { margin: 0; }
     .gh-head .screen-sub { margin: 0; }
-    .gh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(10px, 1.4vw, 18px); align-items: start; }
-    .gh-card { overflow: hidden; padding: 0; }
-    .gh-card :global(.trailer-slot) { border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
-    .gh-body { display: grid; gap: 12px; padding: clamp(12px, 1.6vw, 20px); }
+    .gh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(10px, 1.4vw, 18px); }
+    /* side by side, the cards end level: the buttons sit at each card's foot */
+    .gh-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+    .gh-card :global(.trailer-slot) { flex: none; border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
+    .gh-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 1.6vw, 20px); }
+    .gh-cta { margin-top: auto; }
     .gh-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .gh-icon { flex: none; width: 72px; height: 72px; border-radius: 18px; border: 1px solid var(--line-2); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
     .gh-id-text { display: grid; gap: 5px; min-width: 0; }

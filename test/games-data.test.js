@@ -1,0 +1,143 @@
+'use strict';
+
+// Our Roblox games (docs/GAMES.md): one data file per game, its art on disk, and the built hub, game pages, home
+// panel, sitemap and llms.txt. The built checks skip without a build.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+
+const root = path.resolve(__dirname, '..');
+const dist = path.join(root, 'dist');
+const built = fs.existsSync(path.join(dist, 'games.html'));
+const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
+const json = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+
+const gameFiles = ['data/roblox-game.json', ...fs.readdirSync(path.join(root, 'data', 'games')).filter((file) => file.endsWith('.json')).map((file) => `data/games/${file}`)];
+const games = gameFiles.map((file) => ({ file, ...json(file) }));
+const visible = games.filter((game) => game.status !== 'hidden');
+const pageOf = (game) => game.path || `/games/${game.slug}`;
+const fileOf = (route) => `${route.slice(1)}.html`;
+
+// Every picture a data entry names, at every width it lists.
+function imageFiles(entry) {
+    const base = entry.src.replace(/-\d+\.webp$/, '');
+    const widths = base === entry.src ? [null] : entry.widths || [];
+    return widths.map((width) => (width ? `${base}-${width}.webp` : entry.src));
+}
+
+function jsonLd(html) {
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+    const nodes = [];
+    const walk = (node) => {
+        if (Array.isArray(node)) return node.forEach(walk);
+        if (!node || typeof node !== 'object') return;
+        nodes.push(node);
+        Object.values(node).forEach(walk);
+    };
+    walk(blocks);
+    return nodes;
+}
+
+test('every game has one complete data file', () => {
+    const slugs = new Set();
+    for (const game of games) {
+        assert.match(game.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${game.file}: slug`);
+        assert.ok(!slugs.has(game.slug), `${game.file}: slug ${game.slug} is used twice`);
+        slugs.add(game.slug);
+        assert.ok(['live', 'coming-soon', 'hidden'].includes(game.status), `${game.file}: status`);
+        assert.ok(game.name && game.tagline && game.kind, `${game.file}: name, tagline and kind`);
+        assert.ok(Number(game.placeId) > 0 && Number(game.universeId) > 0, `${game.file}: Roblox ids`);
+        assert.ok(game.keyArt?.alt && game.icon?.alt, `${game.file}: key art and icon with alt text`);
+        // A trailer is a YouTube id or a video file, or nothing yet; the block is always there to fill in.
+        assert.ok(game.trailer && 'youtubeId' in game.trailer, `${game.file}: trailer block`);
+        const { youtubeId, src, uploadDate, duration } = game.trailer;
+        if (youtubeId !== null) assert.match(youtubeId, /^[A-Za-z0-9_-]{11}$/, `${game.file}: trailer.youtubeId is the 11 characters after watch?v=`);
+        if (src !== null) assert.match(src, /^\/images\/games\/[a-z0-9-]+\/[^/]+\.(mp4|webm)$/, `${game.file}: trailer.src`);
+        if (uploadDate !== null) assert.match(uploadDate, /^\d{4}-\d{2}-\d{2}$/, `${game.file}: trailer.uploadDate`);
+        if (duration !== null) assert.match(duration, /^PT(\d+H)?(\d+M)?(\d+S)?$/, `${game.file}: trailer.duration`);
+        for (const item of game.faq || []) assert.ok(!item.status || ['live', 'coming-soon'].includes(item.status), `${game.file}: faq status`);
+    }
+    assert.ok(visible.length >= 2, 'both games are on the site');
+});
+
+test('every game picture is on disk, light, at the size its data says', () => {
+    for (const game of games) {
+        const entries = [game.icon, game.keyArt, ...(game.screenshots || [])].filter((entry) => entry?.src?.startsWith('/images/games/'));
+        assert.ok(entries.length >= 2, `${game.file}: icon and key art live in images/games/`);
+        for (const entry of entries) {
+            assert.ok(entry.width > 0 && entry.height > 0, `${entry.src}: width and height`);
+            for (const file of imageFiles(entry)) {
+                const disk = path.join(root, file);
+                assert.ok(fs.existsSync(disk), `${file} is missing: run node scripts/games/import-art.mjs`);
+                assert.ok(fs.statSync(disk).size < 260 * 1024, `${file} is over 260 KB`);
+            }
+        }
+        if (game.preview?.src) assert.ok(fs.existsSync(path.join(root, game.preview.src)), `${game.preview.src} is missing`);
+    }
+    assert.ok(fs.existsSync(path.join(root, 'images/games/preview.jpg')), 'the hub\'s link preview');
+});
+
+test('game copy keeps to the house rules', () => {
+    // no gambling or luck words, no hype absolutes, no em dashes
+    const BANNED = /\b(odds|bets?|betting|gambl\w*|luck|lucky|of all time|best ever|greatest|unbeatable|most dangerous)\b|—/i;
+    for (const game of visible) {
+        const copy = [game.name, game.tagline, game.kind, ...[].concat(game.description || []), ...(game.features || []).flatMap((feature) => [feature.title, feature.text]), ...(game.faq || []).flatMap((item) => [item.q, item.a]), ...(game.facts || [])].join('\n');
+        assert.doesNotMatch(copy, BANNED, `${game.file}: copy`);
+        assert.doesNotMatch(copy, /\bAI\b/, `${game.file}: copy`);
+    }
+});
+
+test('the games hub lists every game with its status and structured data', { skip: !built && 'dist/ not built' }, () => {
+    const hub = read('games.html');
+    assert.equal((hub.match(/<h1[\s>]/g) || []).length, 1);
+    assert.match(hub, /<link rel="canonical" href="https:\/\/animalbattlestats\.com\/games"/);
+    const nodes = jsonLd(hub);
+    assert.ok(nodes.some((node) => node['@type'] === 'CollectionPage'), 'CollectionPage');
+    for (const game of visible) {
+        assert.ok(hub.includes(`href="${pageOf(game)}"`), `${game.slug}: hub links its page`);
+        assert.ok(hub.includes(`id="trailer-${game.slug}"`), `${game.slug}: hub has its trailer slot`);
+        assert.ok(nodes.some((node) => node['@type'] === 'VideoGame' && node.name === game.name), `${game.slug}: VideoGame`);
+    }
+    for (const game of games.filter((entry) => entry.status === 'hidden')) assert.ok(!hub.includes(game.name), `${game.slug} is hidden`);
+});
+
+test('each game page has its trailer slot, status and VideoGame data', { skip: !built && 'dist/ not built' }, () => {
+    for (const game of visible) {
+        const html = read(fileOf(pageOf(game)));
+        const nodes = jsonLd(html);
+        const data = nodes.find((node) => node['@type'] === 'VideoGame');
+        assert.ok(data, `${game.slug}: VideoGame`);
+        assert.ok(html.includes(`id="trailer-${game.slug}"`), `${game.slug}: trailer slot`);
+        assert.ok(nodes.some((node) => node['@type'] === 'BreadcrumbList'), `${game.slug}: breadcrumbs`);
+        assert.doesNotMatch(html, /<iframe[^>]+youtube/, `${game.slug}: no player before the visitor presses play`);
+        assert.doesNotMatch(html, /i\.ytimg\.com|img\.youtube\.com/, `${game.slug}: no picture from YouTube`);
+        if (game.trailer.youtubeId || game.trailer.src) {
+            assert.ok(nodes.some((node) => node['@type'] === 'VideoObject'), `${game.slug}: VideoObject`);
+            assert.ok(data.trailer, `${game.slug}: VideoGame names its trailer`);
+        } else {
+            assert.match(html, new RegExp(`id="trailer-${game.slug}"[^>]*class="[^"]*is-empty|class="[^"]*is-empty[^"]*"[^>]*id="trailer-${game.slug}"`), `${game.slug}: the slot says the trailer is coming soon`);
+            assert.ok(!nodes.some((node) => node['@type'] === 'VideoObject'), `${game.slug}: no VideoObject without a video`);
+        }
+        if (game.status === 'coming-soon') {
+            // (the header's Play button is the live game's, on every page)
+            assert.ok(!html.includes(`placeId=${game.placeId}`) && !html.includes(`roblox.com/games/${game.placeId}`), `${game.slug}: no Roblox link while it is coming soon`);
+            assert.match(html, /Coming soon/);
+        }
+    }
+});
+
+test('the home page, the menu, the sitemap and llms.txt point at the games', { skip: !built && 'dist/ not built' }, () => {
+    const home = read('index.html');
+    assert.match(home, /class="panel home-games/);
+    assert.ok(home.includes('href="/games"'), 'home links the hub');
+    assert.ok(read('community.html').includes('href="/games"'), 'the menu links the hub');
+    const sitemap = fs.readdirSync(dist).filter((file) => /^sitemap.*\.xml$/.test(file)).map(read).join('\n');
+    assert.ok(sitemap.includes('<loc>https://animalbattlestats.com/games</loc>'), 'sitemap: /games');
+    const llms = read('llms.txt');
+    assert.ok(llms.includes('https://animalbattlestats.com/games'), 'llms.txt: /games');
+    for (const game of visible) {
+        assert.ok(sitemap.includes(`<loc>https://animalbattlestats.com${pageOf(game)}</loc>`), `sitemap: ${pageOf(game)}`);
+        assert.ok(llms.includes(game.name), `llms.txt: ${game.name}`);
+    }
+});

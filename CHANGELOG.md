@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.22.0 — 2026-12-03
+
+- **11 more bite forces, with sources.** Black bear, coyote, dingo, clouded leopard, capuchin monkey, bull shark, coconut crab (claw), cuttlefish (beak), cockatoo (beak), and the deathstalker and emperor scorpions (pincer squeeze).
+- **More top speeds.** Elk, beluga and capybara. The bighorn sheep now shows its running speed, 48 km/h timed by speedometer; the old 32 km/h was the speed of a ram's head-butt charge.
+
 ## 4.21.1 — 2026-12-03
 
 - **The Roblox game page fits on phones.** On small phones the Play on Roblox button no longer covers the game's title: it has its own row under it. The follow links share rows instead of one per row, so the game's pictures come up sooner.

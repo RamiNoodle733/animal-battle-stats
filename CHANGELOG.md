@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.19.1 — 2026-12-03
+
+- **Who Would Win? Animal Quiz is not out yet, and the site now says so everywhere.** Its page answers "Will it be free?" with "Yes. It will be free to play on Roblox when it opens." in the questions and their structured data, and nothing on its page, its card on the Games page or the games questions says it can be played today. The present-tense answers come back by themselves when it goes live.
+
 ## 4.19.0 — 2026-12-03
 
 - **Our Roblox games, in one place.** The new Games page (`/games`) shows both games with their status: Animal Battle Stats, live on Roblox, and Who Would Win? Animal Quiz, an Animal Battle Stats spinoff that is coming soon. It answers the common questions about them and links the tier list.

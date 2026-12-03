@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.19.2 — 2026-12-03
+
+- **The quiz page names the game its Play button opens.** The green Play button at the top of every page opens Animal Battle Stats. On the Who Would Win? Animal Quiz page it now reads "Play ABS on Roblox" ("Play ABS" on smaller screens), and the Menu reads "Play Animal Battle Stats", so it is not mistaken for the quiz, which is still coming soon.
+
 ## 4.19.1 — 2026-12-03
 
 - **Who Would Win? Animal Quiz is not out yet, and the site now says so everywhere.** Its page answers "Will it be free?" with "Yes. It will be free to play on Roblox when it opens." in the questions and their structured data, and nothing on its page, its card on the Games page or the games questions says it can be played today. The present-tense answers come back by themselves when it goes live.

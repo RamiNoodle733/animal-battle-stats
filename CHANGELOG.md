@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.19.0 — 2026-12-03
+
+- **Our Roblox games, in one place.** The new Games page (`/games`) shows both games with their status: Animal Battle Stats, live on Roblox, and Who Would Win? Animal Quiz, an Animal Battle Stats spinoff that is coming soon. It answers the common questions about them and links the tier list.
+- **A page for Who Would Win? Animal Quiz** (`/games/who-would-win-animal-quiz`): how a match works, the rounds, its pictures and questions. It has no Play button and no link to Roblox until the game is public.
+- **A place for each trailer.** Every game shows "Official trailer: Coming soon" on its own key art. Once a trailer is added to the game's data file, it plays in that same place, the page does not move, and nothing loads from YouTube until it is pressed.
+- **The Roblox game page** has the same trailer place and five pictures of the game, links to all games, and its title and description now fit a search result.
+- **Home, menus, sitemap.** The home page shows both games, Games is in the top menu and the Menu, and the sitemap and `llms.txt` list them.
+- The Menu's page icons no longer load with every page.
+
 ## 4.18.1 — 2026-12-03
 
 - **Matchup pages keep their search title.** The page no longer swaps its title for a shorter one once it loads, so search engines read "Who Would Win in a Fight?" on every matchup page and the full title on Who Would Win. Picking a different matchup still names it in the tab.

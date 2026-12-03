@@ -284,6 +284,8 @@ const jsonLd = [
         .rbx-cta { display: flex; }
         .rbx-cta .btn-lg { min-height: 48px; padding: 0 16px; font-size: 1.1rem; white-space: nowrap; }
         .rbx-cta > .btn:not(.btn-play) { display: none; }
+        /* the whole card's width, a few to a row, not one per row beside the Play button */
+        .rbx-card :global(.social-links) { grid-column: 1 / -1; }
         .rbx-live { grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
         .rbx-live div { padding: 5px 7px; }
         .rbx-live dd { font-size: 1.1rem; }
@@ -323,8 +325,11 @@ const jsonLd = [
     @media (max-width: 480px) {
         .rbx-tabs :global(img) { display: none; }
         .rbx-tabs button { padding: 8px 8px 9px; }
-        .rbx-cta .btn-lg { padding: 0 12px; font-size: 0.95rem; }
-        .rbx-cta .btn-lg :global(.rbx-mark) { width: 20px; height: 20px; }
+        /* Phones: Play on Roblox gets its own full-width row under the title (like the quiz page), so neither
+           covers the other at any width. */
+        .rbx-card { grid-template-columns: minmax(0, 1fr); }
+        .rbx-title { font-size: 1.35rem; }
+        .rbx-cta .btn-lg { flex: 1; }
     }
 
     .cn-copy .cn-trainer { color: var(--gold-2); white-space: normal; overflow: visible; }

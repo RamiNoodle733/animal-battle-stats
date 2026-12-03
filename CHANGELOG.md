@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.20.0 — 2026-12-03
+
+- **Bite force, with sources.** 31 animals now show a bite force, among them the lion, tigers, jaguar, leopard, snow leopard, gray wolf, hyena, grizzly, gorilla, saltwater crocodile, alligator, gharial, great white shark, megalodon, Komodo dragon, Tasmanian devil and hyacinth macaw. Each number comes from a published study: measured on live animals or estimated from skulls. The animal page says which, at which teeth, and links the study.
+- **Bite force is shown in newtons (N) with pounds-force (lbf).** A bite is a force, and most "PSI" figures online are pounds-force under the wrong unit, so the site no longer uses PSI. "×N a human bite" now compares against a measured human bite of 847 N.
+- **More top speeds, each with its source and kind.** New: snow leopard, leopard, cougar, chimpanzee, wildebeest, cape buffalo, alligator, beaver, Arctic wolf and megalodon (a model estimate). Speeds now say whether they are running, swimming, flight or a dive.
+- **Speed corrections.** Kodiak bear 56 → 48 km/h (the old value had no source), budgerigar 34 → 47 km/h (the old value was a cruising speed), the hornet's speed is removed (no readable source), and the black mamba, peregrine falcon, sailfish, wild turkey and Tasmanian devil now cite their original studies or agencies.
+- Bite force and speed are facts to read only: they do not change any rating, rank or fight result.
+- Matchup pages show both bite forces when both animals have one, and the Strongest bite ranking lists every animal with a published figure.
+
 ## 4.19.3 — 2026-12-03
 
 - **Matchup links with short names or the animals the other way round now open the right page.** `/compare/lion-vs-tiger` goes to Siberian Tiger vs African Lion, `/compare/gorilla-vs-human` to Human vs Gorilla, and everyday names such as hippo, rhino and killer whale are understood. The server answers with a redirect, so search engines follow it too; before, these links answered "not found" first. A pair without its own page opens Who Would Win with both animals picked.

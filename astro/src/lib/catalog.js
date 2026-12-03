@@ -238,7 +238,8 @@ export function fmtYears(years) {
 export function fmtBite(newtons) {
     const value = Number(newtons);
     if (!(value > 0)) return null;
-    return { metric: `${nf(value, 0)} N`, imperial: `${nf(value / 4.44822, 0)} lbf` };
+    const digits = value < 10 ? 1 : 0;
+    return { metric: `${nf(value, digits)} N`, imperial: `${nf(value / 4.44822, digits)} lbf` };
 }
 
 export function fmtScore(value) {

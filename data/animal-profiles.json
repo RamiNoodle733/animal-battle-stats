@@ -8541,7 +8541,7 @@
         {
           "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
-          "supports": "Bite force 167 N at the beak tip, estimated. Harrison et al. 2025"
+          "supports": "Bite force 167 N at the beak tip, estimated. Harrison et al. 2024"
         },
         {
           "title": "Australian Museum, Sulphur-crested Cockatoo",
@@ -8607,9 +8607,9 @@
           "source": {
             "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
             "authors": "Harrison et al.",
-            "authorsFull": "Harrison S.L., Sutton G.P., Herrel A., Deeming D.C.",
-            "organisation": "Journal of Anatomy 246:299-315",
-            "year": 2025,
+            "authorsFull": "Harrison SL, Sutton GP, Herrel A, Deeming DC",
+            "organisation": "Journal of Anatomy 246(2): 299-315",
+            "year": 2024,
             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
             "doi": "10.1111/joa.14144"
           }
@@ -10000,7 +10000,7 @@
       },
       "measures": {
         "bite": {
-          "newtons": 1,
+          "newtons": 0.63,
           "value": 0.63,
           "unit": "N",
           "basis": "measured",
@@ -15077,15 +15077,19 @@
         "weight_kg": 120,
         "height_cm": 115,
         "length_cm": 200,
-        "speed_mps": 0,
+        "speed_mps": 15.6,
         "lifespan_years": 28,
         "bite_force_psi": 0
       },
       "unverifiedFacts": [
-        "speed_mps",
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals (Table I)",
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
+          "supports": "Top speed 56 km/h, running. Garland 1983"
+        },
         {
           "title": "Animal Diversity Web, Lama guanicoe",
           "url": "https://animaldiversity.org/accounts/Lama_guanicoe/",
@@ -15166,6 +15170,24 @@
         "license": "CC BY-SA 4.0",
         "sex": "unknown",
         "notes": "Exact Lama guanicoe, genuine wild photograph in Torres del Paine, 5334x4000, Wikimedia Commons Featured Picture and Quality Image, reusable under CC BY-SA 4.0. The source is exceptionally high quality, but its metadata does not explicitly establish adulthood or sex, and strict complete-body suitability is not promoted without certifying every hoof and the full tail from the original. Therefore it remains a candidate only. Current connected GitHub writer accepts UTF-8 text, not PNG binary, so no cutout or image completion is claimed."
+      },
+      "measures": {
+        "speed": {
+          "mps": 15.6,
+          "value": 56,
+          "unit": "km/h",
+          "kind": "running",
+          "basis": "reported",
+          "quote": "Lama guanacoe 72 56 Walker, 1976, U",
+          "source": {
+            "title": "The relation between maximal running speed and body mass in terrestrial mammals (Table I)",
+            "authors": "Garland",
+            "authorsFull": "T. Garland Jr.",
+            "organisation": "Journal of Zoology 199:157-170",
+            "year": 1983,
+            "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf"
+          }
+        }
       }
     },
     "hammerhead-shark": {
@@ -16306,6 +16328,11 @@
       ],
       "sources": [
         {
+          "title": "A bite force database of 654 insect species",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10781734/",
+          "supports": "Bite force 3 N at the mandible tips, measured. Rühr et al. 2024"
+        },
+        {
           "title": "1. Penn State Extension, European Hornet",
           "url": "https://extension.psu.edu/european-hornet",
           "supports": "exact taxonomy, native/introduced range, workers to 25 mm, queens to 35 mm. High institutional synthesis.",
@@ -16381,6 +16408,26 @@
         "notes": "Exact V. crabro, single living adult queen, adequate 2048-pixel source, reusable license and complete framing. Current connected GitHub contents writer accepts UTF-8 text rather than PNG binary, so no fake PNG or transparency claim is made."
       },
       "measures": {
+        "bite": {
+          "newtons": 2.59,
+          "value": 2.59,
+          "unit": "N",
+          "basis": "measured",
+          "method": "measured on live hornets with a bite-force meter at the mandible tips (mean of 4)",
+          "position": "mandible tips",
+          "specimen": "4 European hornets from Germany",
+          "quote": "Supplementary Table 1 row (specimen 1751): 'Vespa_crabro ... body.l 34.75 ... max.bf.specimen 3.0873993230769199, mean.bf.specimen 2.8660493346153801, mean.bf.ID 2.59174933846153 ... genus Vespa, species crabro, country Germany'. Article text: voltage values 'were converted into force data' in newtons (N).",
+          "source": {
+            "title": "A bite force database of 654 insect species",
+            "authors": "Rühr et al.",
+            "authorsFull": "Rühr PT, Edel C, Frenzel M, Blanke A",
+            "organisation": "Scientific Data 11:58",
+            "year": 2024,
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10781734/",
+            "doi": "10.1038/s41597-023-02731-w"
+          },
+          "alternatives": "Strongest single hornet: 3.09 N."
+        },
         "speedRemoved": "No readable source for 1.9 m/s; the cited study measured tethered hornets, not free flight."
       }
     },
@@ -16628,16 +16675,20 @@
         "weight_kg": 0.0038,
         "height_cm": 0,
         "length_cm": 8.5,
-        "speed_mps": 0,
+        "speed_mps": 12,
         "lifespan_years": 5,
         "bite_force_psi": 0
       },
       "unverifiedFacts": [
         "height_cm",
-        "speed_mps",
         "bite_force_psi"
       ],
       "sources": [
+        {
+          "title": "Field Flight Dynamics of Hummingbirds during Territory Encroachment and Defense",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4454523/",
+          "supports": "Top speed 12 m/s, flight (filmed wild birds chasing intruders). Sholtis et al. 2015"
+        },
         {
           "title": "Cornell ID",
           "url": "https://www.allaboutbirds.org/guide/Ruby-throated_Hummingbird/id",
@@ -16730,6 +16781,25 @@
         "license": "CC BY-SA 2.0, Commons Flickr-upload review confirmed",
         "sex": "male, explicit metadata",
         "notes": "exact A. colubris, 2148x1637. Useful adult-male reference but not canonical female. No PNG is claimed because strict full-body suitability remains unresolved and connected GitHub writes are UTF-8 text-only."
+      },
+      "measures": {
+        "speed": {
+          "mps": 12,
+          "value": 12,
+          "unit": "m/s",
+          "kind": "flight (filmed wild birds chasing intruders)",
+          "basis": "measured",
+          "quote": "The maximum speed recorded for a defending bird was 12.0 m s-1.",
+          "source": {
+            "title": "Field Flight Dynamics of Hummingbirds during Territory Encroachment and Defense",
+            "authors": "Sholtis et al.",
+            "authorsFull": "Sholtis KM, Shelton RM, Hedrick TL",
+            "organisation": "PLoS ONE 10(6): e0125659",
+            "year": 2015,
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4454523/",
+            "doi": "10.1371/journal.pone.0125659"
+          }
+        }
       }
     },
     "huntsman-spider": {
@@ -17900,6 +17970,11 @@
       ],
       "sources": [
         {
+          "title": "Bite forces used by Japanese macaques (Macaca fuscata yakui) on Yakushima Island, Japan to open aphid-induced galls on Distylium racemosum (Hamamelidaceae)",
+          "url": "https://doi.org/10.1111/j.1469-7998.1995.tb02746.x",
+          "supports": "Bite force 232 N, estimated. Hill, Lucas & Cheng 1995"
+        },
+        {
           "title": "Wisconsin National Primate Research Center, Japanese macaque factsheet",
           "url": "https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-japanese-macaque/",
           "supports": "mass, dimensions, tail, longevity, locomotion, swimming, cold tolerance",
@@ -18015,6 +18090,27 @@
         "license": "CC BY 2.0, Flickr license independently reviewed by Commons/FlickreviewR",
         "sex": "unknown in source metadata",
         "notes": "Commons source is very high resolution at 3860x5156 after crop and visually shows a single robust Japanese macaque. Inspection of the 1920px rendition confirms the face, torso, both forelimbs and much of the hindquarters, but the short tail is hidden and the rear feet are not both cleanly visible. It therefore fails the mandatory strict complete-body standard despite excellent provenance and resolution. A separate 4288x2848 Commons image explicitly identifies the alpha male at Jigokudani but is categorized/framed as a head image and is unsuitable. Continue searching for an explicit adult, pref"
+      },
+      "measures": {
+        "bite": {
+          "newtons": 232,
+          "value": 232,
+          "unit": "N",
+          "basis": "estimated",
+          "method": "estimated from tooth marks wild macaques left on the hard plant galls they bite open (mean force used while feeding)",
+          "position": "not stated",
+          "specimen": "wild Japanese macaques, Yakushima Island",
+          "quote": "Assuming that at least two marks were formed in any given bite, indentational analysis gave a mean estimate of bite forces of 232N (maximum 291 N) to produce pits and 255 N (maximum 487N) to produce scratches. These forces are consistent with, but at the high end of, limits predicted by anatomical analysis.",
+          "source": {
+            "title": "Bite forces used by Japanese macaques (Macaca fuscata yakui) on Yakushima Island, Japan to open aphid-induced galls on Distylium racemosum (Hamamelidaceae)",
+            "authors": "Hill, Lucas & Cheng",
+            "organisation": "Journal of Zoology 237(1):57-63",
+            "year": 1995,
+            "url": "https://doi.org/10.1111/j.1469-7998.1995.tb02746.x",
+            "doi": "10.1111/j.1469-7998.1995.tb02746.x"
+          },
+          "alternatives": "Same paper: up to 291 N (pits) and 487 N (scratches)."
+        }
       }
     },
     "kangaroo": {
@@ -19937,6 +20033,11 @@
       ],
       "sources": [
         {
+          "title": "Force, function and mechanical advantage in the chelae of the American lobster Homarus americanus (Decapoda: Crustacea)",
+          "url": "https://doi.org/10.1111/j.1469-7998.1981.tb03444.x",
+          "supports": "Bite force 256 N at the crusher claw, measured. Elner & Campbell 1981"
+        },
+        {
           "title": "NOAA Fisheries, American Lobster",
           "url": "https://www.fisheries.noaa.gov/species/american-lobster",
           "supports": "exact species, range, habitat, claws, diet, molt biology, reproduction, 44-lb maximum, possible ~100-year longevity",
@@ -19953,12 +20054,6 @@
           "url": "https://www.vims.edu/research/departments/fisheries/programs/multispecies_fisheries_research/speciesofinterest/species_gridpages/american_lobster.php",
           "supports": "usual ~250 mm length, exceptional >640 mm, habitat/depth, diet, morphology",
           "confidence": "High. University reproducing FAO identification-guide information."
-        },
-        {
-          "title": "Elner 1981, Journal of Zoology",
-          "url": "https://doi.org/10.1111/j.1469-7998.1981.tb03444.x",
-          "supports": "in vivo chela force, 256 N maximum in 172-mm-CL lobster, crusher vs cutter force, male/female mechanical advantage",
-          "confidence": "High. Primary experimental biomechanics. Measurement belongs to a much larger specimen than canonical."
         },
         {
           "title": "Goldstein & Tlusty 2003, Journal of Crustacean Biology",
@@ -20028,6 +20123,26 @@
         "license": "CC BY 2.0, with Flickr license independently reviewed by Commons",
         "sex": "unknown",
         "notes": "High-resolution provenance is excellent, but strict full-body and adulthood requirements are not met. Other searched Commons/NOAA/EPA images likewise failed to establish exact adult sex plus every claw, walking leg, antenna and tail-fan component in unobscured complete framing. Do not cut out or commit this candidate as the primary asset."
+      },
+      "measures": {
+        "bite": {
+          "newtons": 256,
+          "value": 256,
+          "unit": "N",
+          "basis": "measured",
+          "method": "crusher-claw closing force measured with a strain gauge",
+          "position": "crusher claw",
+          "specimen": "one very large American lobster (172 mm shell length); the highest force recorded",
+          "quote": "A maximum force of 256 Newtons (N) was recorded near the middle of the crusher dactyl from a 172-mm carapace length lobster, by the strain gauge technique.",
+          "source": {
+            "title": "Force, function and mechanical advantage in the chelae of the American lobster Homarus americanus (Decapoda: Crustacea)",
+            "authors": "Elner & Campbell",
+            "organisation": "Journal of Zoology 193(2):269-286",
+            "year": 1981,
+            "url": "https://doi.org/10.1111/j.1469-7998.1981.tb03444.x",
+            "doi": "10.1111/j.1469-7998.1981.tb03444.x"
+          }
+        }
       }
     },
     "lynx": {
@@ -20289,6 +20404,11 @@
       ],
       "sources": [
         {
+          "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
+          "supports": "Bite force 225 N at the beak, measured. Harrison et al. 2024"
+        },
+        {
           "title": "ADW via Encyclopedia of Life",
           "url": "https://eol.org/pages/45510825/articles",
           "supports": "~89 cm, ~1.2 kg, sex similarity, 40-50 y wild lifespan",
@@ -20350,6 +20470,28 @@
         "license": "CC BY-SA 4.0",
         "sex": "unknown",
         "notes": "Exact-species 3000x2083 real photograph with reusable license, but direct inspection shows a close-up dominated by the head/upper body. Feet, full tail and whole-body silhouette are absent. It is rejected as a finished candidate. Further broad search found higher-resolution exact-species sources, but no source inspected in this run simultaneously established adulthood and strict complete head/body/feet/tail framing. No PNG completion claimed."
+      },
+      "measures": {
+        "bite": {
+          "newtons": 225,
+          "value": 224.8,
+          "unit": "N",
+          "basis": "measured",
+          "method": "measured on live birds with a bite-force meter (best bite of each)",
+          "position": "beak",
+          "specimen": "5 adult scarlet macaws, mean 1.0 kg",
+          "quote": "| Ara macao (N = 5) | 1000.6 ± 71.4 | 224.8 | 0.2247 | 286.74 | 0.2866 | (Table 3 columns: Species | Body mass (g) | Measured bite force (N) | Measured BF:BM ratio | Predicted bite force (N) | Predicted BF:BM ratio)",
+          "source": {
+            "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
+            "authors": "Harrison et al.",
+            "authorsFull": "Harrison SL, Sutton GP, Herrel A, Deeming DC",
+            "organisation": "Journal of Anatomy 246(2): 299-315",
+            "year": 2024,
+            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
+            "doi": "10.1111/joa.14144"
+          },
+          "alternatives": "Same paper, calculated from one dissected bird: 444 N."
+        }
       }
     },
     "magpie": {
@@ -20942,6 +21084,11 @@
       ],
       "sources": [
         {
+          "title": "Functional morphology of the jaw adductor muscles in the Canidae",
+          "url": "https://eprints.whiterose.ac.uk/156281/1/Canid_paper_final.pdf",
+          "supports": "Bite force 246 N at the canine teeth, estimated. Penrose et al. 2020"
+        },
+        {
           "title": "Smithsonian National Zoo, Maned Wolf",
           "url": "https://nationalzoo.si.edu/animals/maned-wolf",
           "supports": "23 kg, ~90 cm shoulder, habitat/range, diet, prey-flush/pounce behavior, social system, reproduction, threats",
@@ -20997,6 +21144,28 @@
         "license": "CC BY-SA 2.0, Flickr-origin license reviewed on Commons",
         "sex": "unknown",
         "notes": "Exact-species 3008x2000 side-view candidate with strong reusable provenance. Metadata does not explicitly establish adulthood or sex, and strict visibility of every foot plus complete tail endpoint was not certified, so it is not promoted to cutout-ready status. ADW separately has an explicitly adult/sexually mature exact-species photograph under CC BY-NC-SA 3.0, but the available evidence did not establish a superior high-resolution, strict-complete-body source. Current GitHub writer is UTF-8 text-only, so no binary PNG was fabricated."
+      },
+      "measures": {
+        "bite": {
+          "newtons": 246,
+          "value": 246,
+          "unit": "N",
+          "basis": "estimated",
+          "method": "estimated with a computer model of one skull and its dissected jaw muscles",
+          "position": "canine teeth",
+          "specimen": "one adult female",
+          "quote": "Table 4. Bite force and mechanical efficiency. Species | Canine bite Occlusion BF (N) ME | Wide gape BF (N) ME | Carnassial bite Occlusion BF (N) ME | Wide gape BF (N) ME ... Chrysocyon brachyurus 246 0.13 225 0.12 384 0.21 355 0.19",
+          "source": {
+            "title": "Functional morphology of the jaw adductor muscles in the Canidae",
+            "authors": "Penrose et al.",
+            "authorsFull": "F. Penrose, P. Cox, G. Kemp, N. Jeffery",
+            "organisation": "The Anatomical Record (accepted manuscript, White Rose eprints)",
+            "year": 2020,
+            "url": "https://eprints.whiterose.ac.uk/156281/1/Canid_paper_final.pdf",
+            "doi": "10.1002/ar.24391"
+          },
+          "alternatives": "Same model: 384 N at the carnassial. The same model gives 508 N for the gray wolf (Wroe 2005 skull estimate: 593 N)."
+        }
       }
     },
     "manta-ray": {

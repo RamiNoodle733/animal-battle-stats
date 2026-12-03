@@ -247,7 +247,8 @@ function applyMeasures(record, profile, measure) {
     const nextProfile = { ...profile };
     const added = [];
     if (measure.bite) {
-        next.bite_force_n = Math.round(measure.bite.newtons);
+        // Small bites (insects, scorpions) keep one decimal so 0.6 N does not show as 1 N.
+        next.bite_force_n = measure.bite.newtons < 10 ? Math.round(measure.bite.newtons * 10) / 10 : Math.round(measure.bite.newtons);
         const where = measure.bite.position && measure.bite.position !== 'not stated' ? ` at the ${measure.bite.position}` : '';
         added.push({
             title: measure.bite.source.title,

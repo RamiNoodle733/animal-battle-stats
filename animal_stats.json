@@ -4117,7 +4117,7 @@
     "special": 96,
     "research_status": "researched",
     "research_updated": "2026-09-27",
-    "bite_force_n": 1
+    "bite_force_n": 0.6
   },
   {
     "_id": "692f75ee274f411ced1e12ba",
@@ -6364,7 +6364,7 @@
       "Canine Clinch",
       "Cooperative Watchline"
     ],
-    "speed_mps": 0,
+    "speed_mps": 15.6,
     "stamina": 78,
     "substats": {
       "raw_power": 37,
@@ -6954,7 +6954,8 @@
     "weight_kg": 0.0008,
     "special": 76,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 2.6
   },
   {
     "_id": "692f75ef274f411ced1e12de",
@@ -7067,7 +7068,7 @@
       "Six-Axis Hover Control",
       "Metabolic Shutdown"
     ],
-    "speed_mps": 0,
+    "speed_mps": 12,
     "stamina": 82,
     "substats": {
       "raw_power": 1.5,
@@ -7662,7 +7663,8 @@
     "weight_kg": 11.3,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 232
   },
   {
     "_id": "692f7612274f411ced1e135c",
@@ -8576,7 +8578,8 @@
     "weight_kg": 1,
     "special": 60,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 256
   },
   {
     "_id": "692f75f0274f411ced1e12f2",
@@ -8719,7 +8722,8 @@
     "weight_kg": 1.2,
     "special": 64,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 225
   },
   {
     "_id": "692f75f0274f411ced1e12f4",
@@ -9000,7 +9004,8 @@
     "weight_kg": 23,
     "special": 65,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 246
   },
   {
     "_id": "692f75f0274f411ced1e12f8",

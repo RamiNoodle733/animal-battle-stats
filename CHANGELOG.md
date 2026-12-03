@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.23.0 — 2026-12-03
+
+- **5 more bite forces, with sources.** Japanese macaque, maned wolf, scarlet macaw (measured on live birds), hornet and lobster (crusher claw).
+- **2 more top speeds.** Guanaco and ruby-throated hummingbird (filmed in the wild).
+- **Small bites read correctly.** Bites under 10 N now show one decimal, so the deathstalker scorpion's pincer reads 0.6 N instead of 1 N.
+
 ## 4.22.1 — 2026-12-03
 
 - **The site says "win chance", not "odds".** Who Would Win, every matchup page, the Tournament, About, the powerscaling guide, the share cards and `llms.txt` now call the percentage a win chance. The word "odds" is gone from page text, button and screen-reader labels, descriptions and the pictures shared for each matchup, which now read "WIN CHANCE BY THE STATS". The layout of those pictures is unchanged.

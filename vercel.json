@@ -66,6 +66,11 @@
       "permanent": true
     },
     {
+      "source": "/compare/bald-eagle-vs-pelican",
+      "destination": "/compare?a=bald-eagle&b=pelican",
+      "permanent": true
+    },
+    {
       "source": "/favicon.ico",
       "destination": "/images/favicon-32.png",
       "permanent": false

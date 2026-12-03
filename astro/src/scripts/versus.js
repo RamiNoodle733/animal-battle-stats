@@ -22,6 +22,8 @@ import { paintRobloxMatchup } from './roblox-matchup.js';
 // its CommonJS export, plain browsers get the global.
 const model = engine || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-vs]');
+// The title the page was built with: kept while the page shows its own matchup.
+const builtTitle = document.title;
 const STATS = [
     ['attack', 'atk', 'Attack'], ['defense', 'def', 'Defense'], ['agility', 'agi', 'Agility'],
     ['stamina', 'sta', 'Stamina'], ['intelligence', 'int', 'Intelligence'], ['special', 'spl', 'Special']
@@ -245,7 +247,8 @@ function paintMatchup() {
     // A matchup page keeps its own address until the matchup changes.
     const ownPage = a.s === root.dataset.a && b.s === root.dataset.b && state.na === 1 && state.nb === 1;
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
-    document.title = `${label(a, state.na)} vs ${label(b, state.nb)}: Who Would Win? | Animal Battle Stats`;
+    // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
+    document.title = ownPage ? builtTitle : `${label(a, state.na)} vs ${label(b, state.nb)}: Who Would Win? | Animal Battle Stats`;
     // The Roblox game plays one animal against one, so a crowd or the Human hides PLAY THIS MATCHUP IN ROBLOX.
     const oneOnOne = state.na === 1 && state.nb === 1 && !a.h && !b.h;
     paintRobloxMatchup(robloxButton, oneOnOne ? a : null, oneOnOne ? b : null);

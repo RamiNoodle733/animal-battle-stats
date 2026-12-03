@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.18.1 — 2026-12-03
+
+- **Matchup pages keep their search title.** The page no longer swaps its title for a shorter one once it loads, so search engines read "Who Would Win in a Fight?" on every matchup page and the full title on Who Would Win. Picking a different matchup still names it in the tab.
+- The old address `/compare/bald-eagle-vs-pelican` opens that matchup instead of a missing page.
+
 ## 4.18.0 — 2026-12-03
 
 - **Search results that answer the question.** Animal pages are titled with the measurements people look for (speed, size, weight, strength) and their descriptions open with the numbers. Matchup pages are titled "Who Would Win in a Fight?" and their descriptions give the result in our model with both animals' weight and speed. Titles fit a search result instead of being cut off.

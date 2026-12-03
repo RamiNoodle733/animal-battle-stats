@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.22.1 — 2026-12-03
+
+- **The site says "win chance", not "odds".** Who Would Win, every matchup page, the Tournament, About, the powerscaling guide, the share cards and `llms.txt` now call the percentage a win chance. The word "odds" is gone from page text, button and screen-reader labels, descriptions and the pictures shared for each matchup, which now read "WIN CHANCE BY THE STATS". The layout of those pictures is unchanged.
+- Two research sentences (Bengal tiger, betta fish) are reworded the same way, and a test now fails the build if a page says odds, bet or wager.
+
 ## 4.22.0 — 2026-12-03
 
 - **11 more bite forces, with sources.** Black bear, coyote, dingo, clouded leopard, capuchin monkey, bull shark, coconut crab (claw), cuttlefish (beak), cockatoo (beak), and the deathstalker and emperor scorpions (pincer squeeze).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.21.1 — 2026-12-03
+
+- **The Roblox game page fits on phones.** On small phones the Play on Roblox button no longer covers the game's title: it has its own row under it. The follow links share rows instead of one per row, so the game's pictures come up sooner.
+
 ## 4.21.0 — 2026-12-03
 
 - **10 more bite forces, with sources.** Wolverine, jackal, dhole, African wild dog, Arctic fox, badger, spider monkey, German shepherd, guinea pig and barracuda. Dogs and badgers use the same skull study as the wolf and hyena; the German shepherd and guinea pig were measured on live animals.

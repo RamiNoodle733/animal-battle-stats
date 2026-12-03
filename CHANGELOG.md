@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.19.3 — 2026-12-03
+
+- **Matchup links with short names or the animals the other way round now open the right page.** `/compare/lion-vs-tiger` goes to Siberian Tiger vs African Lion, `/compare/gorilla-vs-human` to Human vs Gorilla, and everyday names such as hippo, rhino and killer whale are understood. The server answers with a redirect, so search engines follow it too; before, these links answered "not found" first. A pair without its own page opens Who Would Win with both animals picked.
+- On Human matchup pages the name "Human" is plain text. It was a link that led nowhere, because the Human has no stats page.
+
 ## 4.19.2 — 2026-12-03
 
 - **The quiz page names the game its Play button opens.** The green Play button at the top of every page opens Animal Battle Stats. On the Who Would Win? Animal Quiz page it now reads "Play ABS on Roblox" ("Play ABS" on smaller screens), and the Menu reads "Play Animal Battle Stats", so it is not mistaken for the quiz, which is still coming soon.

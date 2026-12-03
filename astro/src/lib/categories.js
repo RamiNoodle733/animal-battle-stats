@@ -36,8 +36,7 @@ const ALL_CATEGORIES = [
 ];
 
 // A measurement board needs at least three measured animals to be worth a
-// page. Bite force is stored only as PSI, which no research report converts
-// from newtons, so that board stays hidden until PSI measurements exist.
+// page. Bite forces come from data/animal-measures.json (newtons, sourced).
 export const CATEGORIES = Object.freeze(ALL_CATEGORIES.filter((category) => leaderboard(category).length >= 3));
 
 // Where an animal sits on every ranking it is part of: [{ category, position, of }].

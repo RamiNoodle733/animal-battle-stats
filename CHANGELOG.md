@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.18.0 — 2026-12-03
+
+- **Search results that answer the question.** Animal pages are titled with the measurements people look for (speed, size, weight, strength) and their descriptions open with the numbers. Matchup pages are titled "Who Would Win in a Fight?" and their descriptions give the result in our model with both animals' weight and speed. Titles fit a search result instead of being cut off.
+- **More on every matchup page.** How each animal fights and where it is weak, from its research profile, a question on where both live, and links to more matchups for each animal. These can be read before the fight; the verdict stays sealed.
+- **More on every animal page.** Every matchup page for that animal, its human matchup, how big it is, and its place on each ranking.
+- **Every ranking is one tap away.** The Animal Database and each ranking link all the others. Who Would Win offers 30 classic matchups, up from 14.
+- **Faster on phones.** Sorting and filtering the Animal Database responds much sooner: it draws the first 60 animals and adds more as you scroll. Small pictures download at the size they are shown, which more than halves the pictures on the tier list. The first tap on a page no longer waits for sound to start, so that one tap is silent.
+- **Fixes.** Guests no longer cause a failed request on every page. Buttons and tabs are named for screen readers on the database, matchup, vote, tournament and community pages. `/favicon.ico` answers. Tier list descriptions read "All mammals", and ranking titles are in title case.
+- The site now records its slowest tap on a page view (which kind of page and button, how long), with nothing about the person, so slow spots on real phones can be found and fixed.
+
 ## 4.17.3 — 2026-11-23
 
 - Added a Delete button for your own posts and replies in Community Talk.

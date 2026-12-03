@@ -111,7 +111,7 @@ const biteHow = measures.bite && [
 ].filter(Boolean).join(' ');
 const measureNotes = [
     measures.bite && { label: 'Bite force', text: `${biteHow}.`, source: measures.bite.source },
-    measures.speed && { label: 'Top speed', text: `${measures.speed.kind}, ${measures.speed.value} ${measures.speed.unit}.`, source: measures.speed.source }
+    measures.speed && { label: 'Top speed', text: `${measures.speed.kind}, ${measures.speed.value} ${measures.speed.unit}.`, source: measures.speed.source, note: measures.speed.note }
 ].filter(Boolean);
 
 // The title and description name what people search for ("<animal> speed", "bite force", "weight")
@@ -125,7 +125,7 @@ const bite = seo.bite;
 const faq = [];
 faq.push({ q: `How strong is ${article(animal.name)} ${animal.name}?`, a: `On the Animal Battle Stats scale, the ${animal.name} has an attack rating of ${fmtScore(animal.attack)} and a power index of ${fmtScore(animal.powerIndex)} out of 100, which ranks it #${animal.rank} of ${animals.length} animals and puts it in ${animal.tier} tier (${tier.name}). Its strongest stat is ${best.label.toLowerCase()} (${fmtScore(animal[best.key])}).` });
 if (w) faq.push({ q: `How much does ${article(animal.name)} ${animal.name} weigh?`, a: `This ${animal.name} profile uses a reference weight of about ${w.metric} (${w.imperial}).${specimen ? ` Rated specimen: ${specimenRaw}` : ''}` });
-faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The ${animal.name}'s top speed is about ${s.metric} (${s.imperial})${measures.speed ? `, ${measures.speed.kind} (source: ${cite(measures.speed.source)})` : ''}. Its agility rating is ${fmtScore(animal.agility)} out of 100.` : `There is no reliable measured top speed for the ${animal.name}, so we do not publish one. Its agility rating, which covers acceleration, reflexes and evasion, is ${fmtScore(animal.agility)} out of 100.` });
+faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The ${animal.name}'s top speed is about ${s.metric} (${s.imperial})${measures.speed ? `, ${measures.speed.kind} (source: ${cite(measures.speed.source)})${measures.speed.note ? `. ${measures.speed.note.text}` : ''}` : ''}. Its agility rating is ${fmtScore(animal.agility)} out of 100.` : `There is no reliable published top speed for the ${animal.name}, so we do not publish one. Its agility rating, which covers acceleration, reflexes and evasion, is ${fmtScore(animal.agility)} out of 100.` });
 if (bite) faq.push({ q: `What is the ${animal.name}'s bite force?`, a: `The ${animal.name}'s bite force is about ${bite.metric} (${bite.imperial})${biteHow ? `, ${biteHow}` : ''}${measures.bite ? ` (source: ${cite(measures.bite.source)})` : ''}. A bite is a force, so it is given in newtons and pounds-force; many "PSI" figures online are pounds-force under the wrong unit.` });
 if (size) faq.push({ q: `How big is ${article(animal.name)} ${animal.name}?`, a: `The ${animal.name} on this profile is about ${size.metric} (${size.imperial}) ${size.word}${w ? ` and weighs about ${w.metric} (${w.imperial})` : ''}. It ranks ${ordinal(inGroup.rank)} of ${inGroup.total} ${group?.label.toLowerCase()} for power.` });
 if (sections.diet) faq.push({ q: `What does ${article(animal.name)} ${animal.name} eat?`, a: sections.diet });
@@ -385,7 +385,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     <div><dt>Lifestyle</dt><dd class="na" style="color:var(--text-2)">{animal.isSocial ? 'Social' : 'Mostly solitary'}{animal.isNocturnal ? ', nocturnal' : ''}</dd></div>
                 </dl>
                 {measureNotes.map((item) => (
-                    <p class="note"><b>{item.label}:</b> {cap(item.text)} Source: <a href={item.source.url} rel="noopener nofollow" target="_blank">{cite(item.source)}</a>.</p>
+                    <p class="note"><b>{item.label}:</b> {cap(item.text)} Source: <a href={item.source.url} rel="noopener nofollow" target="_blank">{cite(item.source)}</a>.{item.note && <> {item.note.text} Source: <a href={item.note.source.url} rel="noopener nofollow" target="_blank">{cite(item.note.source)}</a>.</>}</p>
                 ))}
                 {specimen && <p class="note">Rated specimen: {specimen}</p>}
                 {profile.funFacts?.length > 0 && (

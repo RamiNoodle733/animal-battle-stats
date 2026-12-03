@@ -35,7 +35,8 @@ export function rankingPage(category = null) {
     const faq = category
         ? [
             { q: `What is the #1 animal for ${category.stat.toLowerCase()}?`, a: `The ${ranked[0].name} leads with ${show(ranked[0])}, ahead of the ${ranked[1].name} (${show(ranked[1])}) and the ${ranked[2].name} (${show(ranked[2])}).` },
-            { q: 'How is this ranking made?', a: category.measurement ? `${category.intro} Values describe the healthy adult each profile is rated on, with sources on every profile.` : `${category.intro} The ${category.stat.toLowerCase()} rating is on one 0–100 scale for all ${animals.length} animals, set in each animal's research report.` }
+            { q: 'How is this ranking made?', a: category.measurement ? `${category.intro} Values describe the healthy adult each profile is rated on, with sources on every profile.` : `${category.intro} The ${category.stat.toLowerCase()} rating is on one 0–100 scale for all ${animals.length} animals, set in each animal's research report.` },
+            ...(category.faq || [])
         ]
         : [
             { q: 'What is the strongest animal in the world?', a: `On our roster the ${animals[0].name} ranks #1 with a power index of ${fmtScore(animals[0].powerIndex)}, ahead of the ${animals[1].name} (${fmtScore(animals[1].powerIndex)}) and the ${animals[2].name} (${fmtScore(animals[2].powerIndex)}).` },

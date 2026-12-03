@@ -1702,6 +1702,14 @@
           "organisation": "Der Ornithologische Beobachter 95:107-112",
           "year": 1998,
           "url": "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+        },
+        "note": {
+          "text": "The often-quoted 389 km/h (242 mph) comes from experimental dives in 1999: falconer Ken Franklin's trained falcon carried a skydiver's altimeter chip on its tail, and the dives were shown in a National Geographic documentary. It was not published as a study, and some ornithologists doubt it reflects natural hunting. The speeds shown on this site for the peregrine (184 km/h) and the gyrfalcon (209 km/h) are dives tracked by radar or optical instruments.",
+          "source": {
+            "title": "Fastest bird (diving)",
+            "organisation": "Guinness World Records",
+            "url": "https://www.guinnessworldrecords.com/world-records/70929-fastest-bird-diving"
+          }
         }
       }
     },

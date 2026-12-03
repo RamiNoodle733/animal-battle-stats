@@ -246,6 +246,23 @@
         }
       }
     },
+    "beluga-whale": {
+      "speed": {
+        "mps": 7.6,
+        "value": 27.5,
+        "unit": "km/h",
+        "kind": "swimming, short burst",
+        "basis": "reported",
+        "quote": "The maximum observed swim speed of a beluga whale is about 17 mph (27.5 km/h) for short distances.",
+        "source": {
+          "title": "Beluga Whale",
+          "authors": "Georgia Aquarium",
+          "organisation": "Georgia Aquarium",
+          "year": null,
+          "url": "https://www.georgiaaquarium.org/animal/beluga-whale/"
+        }
+      }
+    },
     "bengal-tiger": {
       "bite": {
         "newtons": 1234,
@@ -264,6 +281,43 @@
           "year": 2007,
           "url": "https://zenodo.org/records/5428043",
           "doi": "10.1111/j.1096-3642.2007.00321.x"
+        }
+      }
+    },
+    "bighorn-sheep": {
+      "speed": {
+        "mps": 13.33,
+        "value": 48,
+        "unit": "km/h",
+        "kind": "running (timed by speedometer)",
+        "basis": "measured",
+        "quote": "Table I: Ovis canadensis 150 kg, 48 km/h, Cottam & Williams, 1943, S (speedometer reading)",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "organisation": "Journal of Zoology 199:157-170",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf"
+        }
+      }
+    },
+    "black-bear": {
+      "bite": {
+        "newtons": 541,
+        "value": 541,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 105.2 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 541 (estimated body mass 105.2 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
         }
       }
     },
@@ -338,6 +392,28 @@
         }
       }
     },
+    "bull-shark": {
+      "bite": {
+        "newtons": 5914,
+        "value": 5914,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from a model of the dissected jaw muscles",
+        "position": "back of the jaw",
+        "specimen": "largest sharks of a 73-285 cm sample",
+        "quote": "Theoretical bite force ranged from 36 to 2128N at the most anterior bite point, and 170 to 5914N at the most posterior bite point over the ontogenetic series.",
+        "source": {
+          "title": "Feeding biomechanics and theoretical calculations of bite force in bull sharks (Carcharhinus leucas) during ontogeny",
+          "authors": "Habegger et al.",
+          "authorsFull": "Maria L. Habegger, Philip J. Motta, Daniel R. Huber, Mason N. Dean",
+          "organisation": "Zoology 115(6):354-364 (Elsevier)",
+          "year": 2012,
+          "url": "https://agris.fao.org/search/en/providers/122535/records/65df75954c5aef494fe2b97f",
+          "doi": "10.1016/j.zool.2012.04.007"
+        },
+        "alternatives": "Front of the jaw, same sharks: 2,128 N."
+      }
+    },
     "cape-buffalo": {
       "speed": {
         "mps": 15.83,
@@ -354,6 +430,45 @@
           "year": 1983,
           "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf",
           "doi": "10.1111/j.1469-7998.1983.tb02087.x"
+        }
+      }
+    },
+    "capuchin-monkey": {
+      "bite": {
+        "newtons": 147,
+        "value": 146.52,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter (adult males, mean of the best bite of each)",
+        "position": "front teeth (incisors)",
+        "specimen": "adult male tufted capuchins (Sapajus spp.), mean of the individual maximums",
+        "quote": "Table 3 (Mean±s.d. and maximum bite force values for each age and sex group): \"Male Adult 146.52±45.425 16.35±7.502 201.23 5\" (columns: Mean maximum bite force (N), Mean gape of maximum bite forces (mm), Maximum recorded bite force (N), Gape at maximum recorded bite force (mm)).",
+        "source": {
+          "title": "Ontogenetic changes in bite force and gape in tufted capuchins",
+          "authors": "Laird et al.",
+          "authorsFull": "Myra F. Laird, Claudia Misue Kanno, Caitlin B. Yoakum, Mariana Dutra Fogaça, Andrea B. Taylor, Callum F. Ross, Janine Chalk-Wilayto, Megan A. Holmes, Claire E. Terhune, Jose Americo de Oliveira",
+          "organisation": "Journal of Experimental Biology 226, jeb245972 (NSF Public Access Repository copy)",
+          "year": 2023,
+          "url": "https://par.nsf.gov/servlets/purl/10441152",
+          "doi": "10.1242/jeb.245972"
+        },
+        "alternatives": "Same table: highest adult male bite recorded 201.23 N; highest in the whole study 212.65 N (a subadult female). Back-teeth bites are expected to be much higher but were not measured."
+      }
+    },
+    "capybara": {
+      "speed": {
+        "mps": 9.83,
+        "value": 22,
+        "unit": "mph",
+        "kind": "running",
+        "basis": "reported",
+        "quote": "Despite being small and stocky, capybaras can reach running speeds of up to 22 miles per hour.",
+        "source": {
+          "title": "Capybara",
+          "authors": "Edinburgh Zoo",
+          "organisation": "Edinburgh Zoo (Royal Zoological Society of Scotland)",
+          "year": null,
+          "url": "https://edinburghzoo.org.uk/animals/animal-inhabitants/capybara"
         }
       }
     },
@@ -414,6 +529,71 @@
         }
       }
     },
+    "clouded-leopard": {
+      "bite": {
+        "newtons": 344,
+        "value": 344.2,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements (mean of museum skulls)",
+        "position": "canine teeth",
+        "specimen": "mean of 12 clouded leopard skulls, average estimated body mass 21.6 kg",
+        "quote": "Table 1, extant felids: n 12, BM 21.6, BFc 344.2, BFca 547.4, Clouded leopard (Neofelis nebulosa)",
+        "source": {
+          "title": "Comparative bite forces and canine bending strength in feline and sabretooth felids: implications for predatory ecology",
+          "authors": "Christiansen",
+          "authorsFull": "Per Christiansen",
+          "organisation": "Zoological Journal of the Linnean Society 151:423-437",
+          "year": 2007,
+          "url": "https://zenodo.org/records/5428043",
+          "doi": "10.1111/j.1096-3642.2007.00321.x"
+        },
+        "alternatives": "Same table: 547.4 N at the carnassial (back cheek teeth)."
+      }
+    },
+    "cockatoo": {
+      "bite": {
+        "newtons": 167,
+        "value": 167.3,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from dissected jaw muscles and beak levers, both sides of the jaw",
+        "position": "beak tip",
+        "specimen": "mean of 3 sulphur-crested cockatoos",
+        "quote": "Cacatua galerita (N = 3) | Cacatuidae | 720.4 | 12.0 | 76.9 | 6.8 | 167.3 ± 24.2 | 0.232  [Table 1: Mean (±SE) values for body mass (in g...), skull mass (in g), skull length (in mm), total jaw muscle mass on one side (in g), and calculated bite force (N) for each parrot species]",
+        "source": {
+          "title": "Estimated and in vivo measurements of bite force demonstrate exceptionally large bite forces in parrots (Psittaciformes)",
+          "authors": "Harrison et al.",
+          "authorsFull": "Harrison S.L., Sutton G.P., Herrel A., Deeming D.C.",
+          "organisation": "Journal of Anatomy 246:299-315",
+          "year": 2025,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11737312/",
+          "doi": "10.1111/joa.14144"
+        }
+      }
+    },
+    "coconut-crab": {
+      "bite": {
+        "newtons": 1765,
+        "value": 1765.2,
+        "unit": "N",
+        "basis": "measured",
+        "method": "claw pinch measured on wild crabs with a force meter",
+        "position": "claw (pincer)",
+        "specimen": "strongest of 29 wild coconut crabs (33 g to 2.12 kg)",
+        "quote": "The maximum force ranged from 29.4 to 1,765.2 N, and showed a strong positive correlation with body mass.",
+        "source": {
+          "title": "A Mighty Claw: Pinching Force of the Coconut Crab, the Largest Terrestrial Crustacean",
+          "authors": "Oka et al.",
+          "authorsFull": "Shin-ichiro Oka, Taketeru Tomita, Kei Miyamoto",
+          "organisation": "PLoS ONE 11(11): e0166108",
+          "year": 2016,
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0166108",
+          "doi": "10.1371/journal.pone.0166108"
+        },
+        "alternatives": "The paper projects about 3,300 N for a 4 kg crab; that is an extrapolation, not a measurement."
+      }
+    },
     "cougar": {
       "bite": {
         "newtons": 500,
@@ -450,6 +630,68 @@
         }
       }
     },
+    "coyote": {
+      "bite": {
+        "newtons": 275,
+        "value": 275,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 19.8 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 275 (estimated body mass 19.8 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "cuttlefish": {
+      "bite": {
+        "newtons": 47,
+        "value": 46.74,
+        "unit": "N",
+        "basis": "measured",
+        "method": "measured on live animals with a bite-force meter (best of 3 bites each)",
+        "position": "beak tip",
+        "specimen": "2 wild adult common cuttlefish, mantles about 19-20 cm (mean)",
+        "quote": "Bite force increase with age, with mean maximal bite force of 2.2±0.59 N (n=5) in the three-month-old specimens, 18.9±5.02 N (n=5) in the six-month-old, and 46.74±0.17 N (n=2) in adults.",
+        "source": {
+          "title": "The growth of the buccal mass in Sepia officinalis: functional changes throughout ontogeny",
+          "authors": "Souquet et al.",
+          "authorsFull": "Louise Souquet, Olivier Basuyaux, Gwendoline Guichard, Anthony Herrel, Isabelle Rouget, Susan Evans, Mehran Moazen",
+          "organisation": "Marine Biology 170:82",
+          "year": 2023,
+          "url": "https://discovery.ucl.ac.uk/10170598/1/Souquet%20et%20al%202023%20The%20growth%20of%20the%20buccal%20mass%20in%20Sepia%20officinalis.pdf",
+          "doi": "10.1007/s00227-023-04224-1"
+        }
+      }
+    },
+    "deathstalker-scorpion": {
+      "bite": {
+        "newtons": 1,
+        "value": 0.63,
+        "unit": "N",
+        "basis": "measured",
+        "method": "pincer squeeze measured on live scorpions with a force meter (mean of each one’s best)",
+        "position": "pincer (claw)",
+        "specimen": "4 deathstalker scorpions",
+        "quote": "Table 3 header: 'Max. P. force (N) SD'. Row: 'Leiurus quinquestriatus Buthidae 4 10 0 35 15 0.63 0.16 7.58 0,26 5.99 0,18 1.39 0.0066 1.93 4.72 0.33 [62]'. Text: 'Maximum measured pinch forces, averaged per species, ranged from 0.5N (Parabuthus transvaalicus) to 26.4N (Hetrometrus laoticus).'",
+        "source": {
+          "title": "Choose Your Weapon: Defensive Behavior Is Associated with Morphology and Performance in Scorpions",
+          "authors": "van der Meijden et al.",
+          "authorsFull": "van der Meijden A., Lobo Coelho P., Sousa P., Herrel A.",
+          "organisation": "PLoS ONE 8(11): e78955",
+          "year": 2013,
+          "url": "https://www.arievandermeijden.nl/assets/pdf/publications/PlosOne_2013_Choose_your_Weapon.pdf",
+          "doi": "10.1371/journal.pone.0078955"
+        }
+      }
+    },
     "dhole": {
       "bite": {
         "newtons": 314,
@@ -467,6 +709,64 @@
           "year": 2005,
           "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
           "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "dingo": {
+      "bite": {
+        "newtons": 313,
+        "value": 313,
+        "unit": "N",
+        "basis": "estimated",
+        "method": "estimated from skull measurements",
+        "position": "canine teeth",
+        "specimen": "skull sample with an estimated body mass of 17.5 kg",
+        "quote": "Table 1, canine bite force (CBS, N): 313 (estimated body mass 17.5 kg)",
+        "source": {
+          "title": "Bite club: comparative bite force in big biting mammals and the prediction of predatory behaviour in fossil taxa",
+          "authors": "Wroe, McHenry & Thomason",
+          "organisation": "Proceedings of the Royal Society B 272:619-625",
+          "year": 2005,
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1564077/",
+          "doi": "10.1098/rspb.2004.2986"
+        }
+      }
+    },
+    "elk": {
+      "speed": {
+        "mps": 20,
+        "value": 72,
+        "unit": "km/h",
+        "kind": "running (timed by speedometer)",
+        "basis": "measured",
+        "quote": "Table I: Cervus elaphus 300 kg, 72 km/h, Cottam & Williams, 1943, S (speedometer reading)",
+        "source": {
+          "title": "The relation between maximal running speed and body mass in terrestrial mammals",
+          "authors": "Garland",
+          "organisation": "Journal of Zoology 199:157-170",
+          "year": 1983,
+          "url": "https://biologyfiles.ucr.edu/people/faculty/Garland/Garl1983_JZL.pdf"
+        }
+      }
+    },
+    "emperor-scorpion": {
+      "bite": {
+        "newtons": 13,
+        "value": 12.96,
+        "unit": "N",
+        "basis": "measured",
+        "method": "pincer squeeze measured on live scorpions with a force meter (mean of each one’s best)",
+        "position": "pincer (claw)",
+        "specimen": "9 emperor scorpions",
+        "quote": "Table 3 header: 'Max. P. force (N) SD'. Row: 'Pandinus imperator Scorpionidae 9 11 26 1 97 12.96 3.75 3.44 0,22 1.66 0,09 1.63 0.0542 1.39 3.60 40 P. exitialis [71]'. Text: 'Maximum measured pinch forces, averaged per species, ranged from 0.5N (Parabuthus transvaalicus) to 26.4N (Hetrometrus laoticus).'",
+        "source": {
+          "title": "Choose Your Weapon: Defensive Behavior Is Associated with Morphology and Performance in Scorpions",
+          "authors": "van der Meijden et al.",
+          "authorsFull": "van der Meijden A., Lobo Coelho P., Sousa P., Herrel A.",
+          "organisation": "PLoS ONE 8(11): e78955",
+          "year": 2013,
+          "url": "https://www.arievandermeijden.nl/assets/pdf/publications/PlosOne_2013_Choose_your_Weapon.pdf",
+          "doi": "10.1371/journal.pone.0078955"
         }
       }
     },

@@ -1546,7 +1546,7 @@
       "Arctic Biosonar",
       "Ice-Maze Reversal"
     ],
-    "speed_mps": 0,
+    "speed_mps": 7.6,
     "stamina": 84,
     "substats": {
       "raw_power": 69,
@@ -1617,7 +1617,7 @@
       "Avalanche Ram",
       "Cliffline Escape"
     ],
-    "speed_mps": 9,
+    "speed_mps": 13.3,
     "stamina": 72,
     "substats": {
       "raw_power": 51,
@@ -1783,7 +1783,8 @@
     "weight_kg": 120,
     "special": 61,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 541
   },
   {
     "_id": "692f75ec274f411ced1e129d",
@@ -2556,7 +2557,8 @@
     "weight_kg": 111,
     "special": 82,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 5914
   },
   {
     "_id": "692f75ed274f411ced1e12a7",
@@ -2974,7 +2976,8 @@
     "weight_kg": 4,
     "special": 72,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 147
   },
   {
     "_id": "692f75ed274f411ced1e12ad",
@@ -3020,7 +3023,7 @@
       "Waterline Escape",
       "Periscope Vigilance"
     ],
-    "speed_mps": 0,
+    "speed_mps": 9.8,
     "stamina": 52,
     "substats": {
       "raw_power": 28,
@@ -3479,7 +3482,8 @@
     "weight_kg": 22,
     "special": 80,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 344
   },
   {
     "_id": "692f75ed274f411ced1e12b4",
@@ -3548,7 +3552,8 @@
     "weight_kg": 0.8,
     "special": 76,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 167
   },
   {
     "_id": "692f760f274f411ced1e1355",
@@ -3617,7 +3622,8 @@
     "weight_kg": 3,
     "special": 78,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1765
   },
   {
     "_id": "692f760f274f411ced1e1356",
@@ -3901,7 +3907,8 @@
     "weight_kg": 15,
     "special": 61,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 275
   },
   {
     "_id": "692f75ee274f411ced1e12b8",
@@ -4039,7 +4046,8 @@
     "weight_kg": 2.5,
     "special": 93,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 47
   },
   {
     "_id": "692f75ee274f411ced1e12b9",
@@ -4108,7 +4116,8 @@
     "weight_kg": 0.002,
     "special": 96,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 1
   },
   {
     "_id": "692f75ee274f411ced1e12ba",
@@ -4250,7 +4259,8 @@
     "weight_kg": 18,
     "special": 58,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 313
   },
   {
     "_id": "692f75ee274f411ced1e12bc",
@@ -4508,7 +4518,7 @@
       "Rutting Rack",
       "Hoof Counterstrike"
     ],
-    "speed_mps": 0,
+    "speed_mps": 20,
     "stamina": 71,
     "substats": {
       "raw_power": 59,
@@ -4676,7 +4686,8 @@
     "weight_kg": 0.03,
     "special": 76,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-09-27",
+    "bite_force_n": 13
   },
   {
     "_id": "692f75ee274f411ced1e12c2",

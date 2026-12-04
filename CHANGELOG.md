@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.25.0 — 2026-12-03
+
+- **Who Would Win? Animal Quiz is out on Roblox.** Its page and its card on Games have Play on Roblox, and they and the home page say Live on Roblox. Coming soon is gone, and its questions now say where to play it and that it is free to play.
+- **Both games have trailers.** Each game's gameplay, silent, plays on its page and its card on Games when you press play, and the home page shows the Animal Battle Stats one. The video files are ours, so nothing loads from another site.
+- **The Roblox game's new name.** Animal Battle Stats is now Animal Battle Stats: 9 Islands RPG on Roblox, and its page, its Games card, the home page, its link preview and its structured data use that name.
+- **The pictures are the ones on Roblox now.** Animal Battle Stats: 9 Islands RPG shows its icon (the ABS letters) and its thumbnail, a gorilla's card taking a hit. Its five older pictures are gone from the site, as they are from Roblox. The quiz shows its current icon and thumbnails.
+- **The game as it is now.** The Roblox game page, its questions and the Roblox panel on Community describe it from its new Roblox description: the wild packs, each island's Alpha, gate guards and crown trials. The bench and the week's trial, which the game no longer has, are gone.
+
 ## 4.24.2 — 2026-12-03
 
 - **The peregrine note says only what its source says.** The 389 km/h note on the peregrine page and the Fastest ranking no longer says the figure was "not published as a study" (Guinness World Records, the cited page, does not say that). It now gives the reason ornithologists doubted the 1999 dives: they started higher than peregrines normally dive from.

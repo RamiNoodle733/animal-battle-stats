@@ -34,7 +34,9 @@ const {
     // they open, so they are not read as that page's game.
     otherGame = false
 } = Astro.props;
-const robloxTile = ROBLOX.live ? (otherGame ? `Play ${ROBLOX.name}` : 'Play on Roblox') : otherGame ? `${ROBLOX.name} game` : 'Roblox game';
+// (a Menu tile is small: the game's short name there; the header button's hover title has its full Roblox name)
+const robloxShort = ROBLOX.shortName || ROBLOX.name;
+const robloxTile = ROBLOX.live ? (otherGame ? `Play ${robloxShort}` : 'Play on Roblox') : otherGame ? `${robloxShort} game` : 'Roblox game';
 
 const canonical = absoluteUrl(path);
 const socialImageUrl = new URL(absoluteUrl(image));

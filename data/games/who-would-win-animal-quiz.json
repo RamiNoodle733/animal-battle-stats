@@ -1,12 +1,12 @@
 {
   "slug": "who-would-win-animal-quiz",
   "name": "Who Would Win? Animal Quiz",
-  "status": "coming-soon",
+  "status": "live",
   "order": 2,
   "universeId": 10779517928,
   "placeId": 113904062957932,
   "studio": "A2-OZOLL",
-  "kind": "An Animal Battle Stats spinoff for Roblox",
+  "kind": "An Animal Battle Stats spinoff on Roblox",
   "tagline": "Who would win? Settle it at a table against one other player, with real numbers behind every answer.",
   "description": [
     "A match is seven rounds. The closer you are, the more you score. If no one else is free, a bot takes the other seat.",
@@ -36,10 +36,10 @@
   ],
   "trailer": {
     "youtubeId": null,
-    "src": null,
+    "src": "/images/games/who-would-win-animal-quiz/trailer.mp4",
     "poster": null,
-    "uploadDate": null,
-    "duration": null
+    "uploadDate": "2026-12-03",
+    "duration": "PT27S"
   },
   "faq": [
     { "status": "coming-soon", "q": "When does Who Would Win? Animal Quiz come out?", "a": "It is built and coming soon to Roblox. Follow Animal Battle Stats on social media to hear when it opens." },

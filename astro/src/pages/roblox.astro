@@ -19,12 +19,13 @@ import { robloxPreview } from '../lib/previews.js';
 const game = getGame('animal-battle-stats');
 const n = gameAnimals.length;
 // (search results show 60 characters of a title and about 158 of a description: astro/src/lib/seo.js)
-const title = fitTitle(`Animal Battle Stats on Roblox: Duel with ${n} Real Animals`);
+// (its name on Roblox since 2026-12-03, "Animal Battle Stats: 9 Islands RPG": the game's data file)
+const title = fitTitle(ROBLOX.live ? `${game.name}, Free on Roblox` : `${game.name} on Roblox`);
 const description = fitDescription([
-    `Who would win? Duel with ${n} real animals on Roblox.`,
-    'Real photo cards: strike, block, parry and each animal\'s own ultimate.',
+    `Who would win? Find out with ${n} real animals on Roblox.`,
+    'Ride nine islands, win the wild packs\' cards and duel with each animal\'s own ultimate.',
     ROBLOX.live ? 'Free to play.' : 'Coming soon.',
-    'Nine islands and a voiced story.'
+    'A voiced story across every island.'
 ]);
 const preview = robloxPreview();
 
@@ -35,13 +36,14 @@ const TABS = [['trailer', 'tv', 'Trailer'], ['gameplay', 'swords', 'Gameplay'], 
     .filter(([id]) => (id !== 'gameplay' || ROBLOX.videos.length) && (id !== 'codes' || ROBLOX.codes.length));
 const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>';
 const faq = [
-    { q: 'Is Animal Battle Stats on Roblox?', a: ROBLOX.live ? `Yes. Animal Battle Stats is live on Roblox and free to play: ${ROBLOX.gameUrl}` : 'The Animal Battle Stats game is in development for Roblox. Join the Discord or check this page for the launch.' },
+    { q: 'Is Animal Battle Stats on Roblox?', a: ROBLOX.live ? `Yes. It is live on Roblox as ${game.name}, free to play: ${ROBLOX.gameUrl}` : 'The Animal Battle Stats game is in development for Roblox. Join the Discord or check this page for the launch.' },
     { q: 'Is it free?', a: 'Yes, it is free to play. There are no loot boxes or paid packs, nothing random is ever sold, and nothing in the store is power that play cannot earn.' },
     { q: 'Are the animals the same as on the website?', a: `Yes. All ${n} animals in the game come straight from this site as real photo cards, and each fights like itself, from its real weight, speed and power, so new research here changes the game too.${animals.length > n ? ` The site also covers ${animals.length - n} animals that are not in the game.` : ''}` },
-    { q: 'What do you do in the game?', a: 'Your animal\'s real photo card rides into each duel on your Ranger\'s craft: strike, block, parry on the glint, break its guard and finish it with your animal\'s own ultimate. Ride nine islands to beat the wild animals, the gate champions and each island\'s guardian on its summit, level your cards and fit your rig at the bench, and follow THE NINTH TOWER, a voiced story across every island. Ride with friends, fight side by side or duel each other live. It plays upright or sideways on phones.' },
+    // (the game's description on Roblox since 2026-12-03; the game no longer has the bench or the week's trial)
+    { q: 'What do you do in the game?', a: 'Ride your rig across nine islands, aim and fire at the wild packs, and win their cards for your own pack. Take down each island\'s Alpha, a giant that hunts you back. Duel gate guards and other Rangers: strike, block, parry and finish with your animal\'s own ultimate. Face each island\'s guardian, then come back for harder crown trials. Level your cards and grow your pack: every card you hold adds to the Charge you earn. Follow THE NINTH TOWER, a voiced story across every island, ride with friends or duel each other live, and climb the league\'s ranks and boards. It plays upright or sideways on phones.' },
     { q: 'How do I connect my Roblox account?', a: 'Press Continue with Roblox on this page or Connect Roblox on your profile. Roblox asks you to approve it, and your profile then shows your progress in the game. Roblox handles the sign-in, so this site never sees your Roblox password, and you can disconnect at any time.' },
     { q: 'Does my progress carry over between the game and the website?', a: 'From the game to the website, yes: once your Roblox account is connected, your profile shows your progress and the animals you collect in the game join your card collection here. It does not go the other way: Roblox only allows in-game rewards for things done off Roblox as public promos, so nothing you do on the website gives you items in the game.' },
-    { q: 'Is the game the same every day for everyone?', a: 'Yes. The day\'s hunt on each island and the week\'s trial change at the same moment on every server (the day at 00:00 UTC, the week on Thursday at 00:00 UTC), and the league\'s boards rank every Ranger together.' }
+    { q: 'Is the game the same every day for everyone?', a: 'Yes. The day\'s hunt on each island changes at the same moment on every server, at 00:00 UTC, and the league\'s boards rank every Ranger together.' }
 ];
 const jsonLd = [
     { ...videoGame(game, { description }), image: [absoluteUrl(preview), absoluteUrl(game.keyArt.src), absoluteUrl(game.icon.src)] },
@@ -50,14 +52,14 @@ const jsonLd = [
         itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
             { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
-            { '@type': 'ListItem', position: 3, name: 'Animal Battle Stats on Roblox', item: absoluteUrl('/roblox') }
+            { '@type': 'ListItem', position: 3, name: game.name, item: absoluteUrl('/roblox') }
         ]
     },
     { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
 ];
 ---
 
-<Base title={title} description={description} path="/roblox" image={preview} imageAlt="Animal Battle Stats on Roblox: real animal photo cards" jsonLd={jsonLd} active="games" biome="ocean" seed={11}>
+<Base title={title} description={description} path="/roblox" image={preview} imageAlt={`${game.name}: real animal photo cards`} jsonLd={jsonLd} active="games" biome="ocean" seed={11}>
     <div class="rbx screen-grid" data-rbx data-shots={game.screenshots.length} data-roblox-shots={ROBLOX.robloxThumbnails ? '1' : '0'}>
         <aside class="panel rbx-card enter">
             <a class="rbx-back" href="/games"><Icon name="chevronLeft" size={18} />All games</a>
@@ -65,7 +67,7 @@ const jsonLd = [
                 <span class="rbx-icon"><img class="is-roblox" src={game.icon.small} srcset={game.icon.srcset} sizes="84px" alt="" width="84" height="84" /></span>
                 <div class="rbx-id-text">
                     <span class={`rbx-status ${ROBLOX.live ? 'is-live' : ''}`}><i></i>{ROBLOX.live ? 'Live on Roblox' : 'Coming soon'}</span>
-                    <h1 class="rbx-title">Animal Battle Stats</h1>
+                    <h1 class="rbx-title">{game.name}</h1>
                     <p class="rbx-by"><RobloxMark size={14} /><span>Roblox experience</span><span data-creator></span></p>
                 </div>
             </div>
@@ -94,7 +96,7 @@ const jsonLd = [
                 {/* No static href: crawlers must never start a sign-in. roblox.js sets it. */}
                 <a class="btn btn-roblox btn-sm" aria-disabled="true" data-cn-btn><span data-cn-label>Connect</span></a>
             </div>
-            <p class="rbx-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. Animal Battle Stats is an independent game on Roblox, not made, sponsored or endorsed by Roblox Corporation. {game.icon.credit}.</span></p>
+            <p class="rbx-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. {game.name} is an independent game on Roblox, not made, sponsored or endorsed by Roblox Corporation.{game.icon.credit && ` ${game.icon.credit}.`}</span></p>
         </aside>
 
         <section class="panel rbx-stage-panel enter-2">

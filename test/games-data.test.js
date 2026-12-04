@@ -53,7 +53,13 @@ test('every game has one complete data file', () => {
         assert.ok(game.trailer && 'youtubeId' in game.trailer, `${game.file}: trailer block`);
         const { youtubeId, src, uploadDate, duration } = game.trailer;
         if (youtubeId !== null) assert.match(youtubeId, /^[A-Za-z0-9_-]{11}$/, `${game.file}: trailer.youtubeId is the 11 characters after watch?v=`);
-        if (src !== null) assert.match(src, /^\/images\/games\/[a-z0-9-]+\/[^/]+\.(mp4|webm)$/, `${game.file}: trailer.src`);
+        if (src !== null) {
+            assert.match(src, /^\/images\/games\/[a-z0-9-]+\/[^/]+\.(mp4|webm)$/, `${game.file}: trailer.src`);
+            // our own file, light enough to serve (docs/GAMES.md: H.264, under about 20 MB)
+            const disk = path.join(root, src);
+            assert.ok(fs.existsSync(disk), `${src} is missing`);
+            assert.ok(fs.statSync(disk).size < 20 * 1024 * 1024, `${src} is over 20 MB`);
+        }
         if (uploadDate !== null) assert.match(uploadDate, /^\d{4}-\d{2}-\d{2}$/, `${game.file}: trailer.uploadDate`);
         if (duration !== null) assert.match(duration, /^PT(\d+H)?(\d+M)?(\d+S)?$/, `${game.file}: trailer.duration`);
         for (const item of game.faq || []) assert.ok(!item.status || ['live', 'coming-soon'].includes(item.status), `${game.file}: faq status`);
@@ -111,15 +117,30 @@ test('each game page has its trailer slot, status and VideoGame data', { skip: !
         const data = nodes.find((node) => node['@type'] === 'VideoGame');
         assert.ok(data, `${game.slug}: VideoGame`);
         assert.ok(html.includes(`id="trailer-${game.slug}"`), `${game.slug}: trailer slot`);
+        // Files under /images are cached for a year: a game's pictures go by hashed addresses, so a replaced one is fetched again.
+        assert.ok(html.includes(`${game.keyArt.src}?v=`) && !html.includes(`${game.keyArt.src}"`), `${game.slug}: its key art by a hashed address`);
         assert.ok(nodes.some((node) => node['@type'] === 'BreadcrumbList'), `${game.slug}: breadcrumbs`);
         assert.doesNotMatch(html, /<iframe[^>]+youtube/, `${game.slug}: no player before the visitor presses play`);
         assert.doesNotMatch(html, /i\.ytimg\.com|img\.youtube\.com/, `${game.slug}: no picture from YouTube`);
         if (game.trailer.youtubeId || game.trailer.src) {
             assert.ok(nodes.some((node) => node['@type'] === 'VideoObject'), `${game.slug}: VideoObject`);
             assert.ok(data.trailer, `${game.slug}: VideoGame names its trailer`);
+            // a video file loads only when pressed: the slot names it (by a hashed address), and no <video> is on the page
+            // before that
+            if (game.trailer.src) {
+                assert.ok(html.includes(`data-src="${game.trailer.src}?v=`), `${game.slug}: the slot names its video file`);
+                assert.ok(!html.includes(`<video src="${game.trailer.src}`), `${game.slug}: the trailer does not load before play`);
+            }
         } else {
             assert.match(html, new RegExp(`id="trailer-${game.slug}"[^>]*class="[^"]*is-empty|class="[^"]*is-empty[^"]*"[^>]*id="trailer-${game.slug}"`), `${game.slug}: the slot says the trailer is coming soon`);
             assert.ok(!nodes.some((node) => node['@type'] === 'VideoObject'), `${game.slug}: no VideoObject without a video`);
+        }
+        if (game.status === 'live') {
+            // Play on Roblox opens this game, and its structured data offers it free.
+            assert.ok(html.includes(`placeId=${game.placeId}`), `${game.slug}: Play on Roblox opens it`);
+            assert.ok(data.offers && data.offers.price === '0', `${game.slug}: free to play in its structured data`);
+            assert.doesNotMatch(html, /class="btn btn-play[^"]*" aria-disabled="true"/, `${game.slug}: no Coming soon button`);
+            assert.ok(read('games.html').includes(`placeId=${game.placeId}`), `${game.slug}: its hub card has Play on Roblox`);
         }
         if (game.status === 'coming-soon') {
             // (the header's Play button is the live game's, on every page)

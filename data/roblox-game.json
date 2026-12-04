@@ -1,34 +1,29 @@
 {
-  "name": "Animal Battle Stats",
+  "name": "Animal Battle Stats: 9 Islands RPG",
+  "shortName": "Animal Battle Stats",
   "placeId": 118592355937726,
   "universeId": 10767969314,
   "status": "live",
   "slug": "animal-battle-stats",
   "path": "/roblox",
   "order": 1,
-  "kind": "The Animal Battle Stats game on Roblox",
-  "tagline": "Who would win? Fight it out with real animals.",
+  "kind": "The Animal Battle Stats RPG on Roblox",
+  "tagline": "Who would win? Find out with real animals.",
   "facts": ["Free to play", "No loot boxes", "Real photo cards", "Multiplayer"],
-  "genre": ["Collectible card game", "Fighting", "Adventure"],
+  "genre": ["Action RPG", "Collectible card game", "Fighting"],
   "devices": ["PC", "Mac", "iOS", "Android", "Xbox"],
   "playMode": ["SinglePlayer", "MultiPlayer"],
-  "icon": { "src": "/images/games/animal-battle-stats/icon-512.webp", "widths": [256, 512], "width": 512, "height": 512, "alt": "Animal Battle Stats on Roblox icon: a gorilla and a tiger face off", "credit": "Icon photos: Markus Trienke (CC BY-SA 2.0), Dody.bukittinggi (CC BY-SA 4.0), via Wikimedia Commons" },
-  "keyArt": { "src": "/images/games/animal-battle-stats/key-art-1080.webp", "widths": [640, 1080], "width": 1080, "height": 608, "alt": "Animal Battle Stats on Roblox: an African lion card faces a Bengal tiger card in the arena" },
-  "pitch": "Who would win? Fight it out with real animals. Every animal is a real photo card that rides into each duel on your Ranger's craft: strike, block, parry on the glint, break its guard and finish it with your animal's own ultimate.",
+  "icon": { "src": "/images/games/animal-battle-stats/icon-512.webp", "widths": [256, 512], "width": 512, "height": 512, "alt": "Animal Battle Stats: 9 Islands RPG icon: the ABS letters" },
+  "keyArt": { "src": "/images/games/animal-battle-stats/key-art-1920.webp", "widths": [640, 1280, 1920], "width": 1920, "height": 1080, "alt": "A gorilla's photo card takes a hit for 98, seen from the rider's seat" },
+  "pitch": "Who would win? Find out with real animals. Every animal is a real photo card, over three hundred of them. Ride your rig across nine islands, aim and fire at the wild packs, and win their cards for your own pack.",
   "trailer": {
     "youtubeId": null,
-    "src": null,
+    "src": "/images/games/animal-battle-stats/trailer.mp4",
     "poster": null,
-    "uploadDate": null,
-    "duration": null
+    "uploadDate": "2026-12-03",
+    "duration": "PT21S"
   },
-  "screenshots": [
-    { "src": "/images/games/animal-battle-stats/duels-won-by-skill-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Duels won by skill: strike, block, parry, break its guard" },
-    { "src": "/images/games/animal-battle-stats/real-photo-cards-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Every animal is a real photo card: over three hundred to collect and level" },
-    { "src": "/images/games/animal-battle-stats/nine-islands-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Nine islands to ride: wild animals, gate champions, a guardian on every summit" },
-    { "src": "/images/games/animal-battle-stats/fight-beside-friends-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "Fight beside your friends, or duel each other live" },
-    { "src": "/images/games/animal-battle-stats/guardians-last-stand-1280.webp", "widths": [640, 1280], "width": 1280, "height": 720, "alt": "A guardian's last stand: every summit's guardian has one more turn" }
-  ],
+  "screenshots": [],
   "robloxThumbnails": false,
   "videos": [
     {
@@ -82,16 +77,20 @@
       "text": "Every animal in the game comes from this site as a real photo card with its real stats, so research here changes the game."
     },
     {
+      "title": "Win the wild packs",
+      "text": "Ride your rig across nine islands, aim and fire at the wild packs, and win their cards for your own pack."
+    },
+    {
       "title": "Duels won by skill",
-      "text": "Light chains, heavy blows, parries, guard breaks and finishers: strike, block, parry on the glint, break its guard and finish it with your animal's own ultimate."
+      "text": "Duel gate guards and other Rangers: strike, block, parry and finish with your animal's own ultimate."
     },
     {
       "title": "Every animal fights like itself",
       "text": "From its real weight, speed and power, with its own named ultimate."
     },
     {
-      "title": "Ride nine islands",
-      "text": "Beat the wild animals, the gate champions and each island's guardian on its summit."
+      "title": "Alphas and guardians",
+      "text": "Take down each island's Alpha, a giant that hunts you back. Face each island's guardian, then come back for harder crown trials."
     },
     {
       "title": "THE NINTH TOWER",
@@ -99,12 +98,12 @@
     },
     {
       "title": "Friends and the league",
-      "text": "Ride with friends, fight side by side or duel each other live. The day's hunt, the week's trial and the league's boards. Plays upright or sideways on phones."
+      "text": "Ride with friends, or duel each other live. League ranks and boards. Plays upright or sideways on phones."
     },
     {
       "title": "Level your cards",
-      "text": "Level your cards, fit your rig at the bench and collect them all. No loot boxes: nothing random is ever sold, and nothing in the store is power that play cannot earn."
+      "text": "Level your cards and grow your pack: every card you hold adds to the Charge you earn. No loot boxes: nothing random is ever sold, and nothing in the store is power that play cannot earn."
     }
   ],
-  "updated": "2026-11-14"
+  "updated": "2026-12-03"
 }

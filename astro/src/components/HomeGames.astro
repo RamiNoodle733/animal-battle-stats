@@ -46,7 +46,8 @@ const featured = featuredGame();
     .hg-list a:hover { border-color: var(--frame-2); transform: translateY(-2px); }
     .hg-list img { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-2); }
     .hg-list span { display: grid; gap: 2px; min-width: 0; }
-    .hg-list b { overflow: hidden; font-family: var(--font-display); font-size: 1.02rem; font-weight: 900; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
+    /* a long name (Animal Battle Stats: 9 Islands RPG) takes two lines rather than being cut off */
+    .hg-list b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: var(--font-display); font-size: 1.02rem; font-weight: 900; line-height: 1; letter-spacing: 0.03em; text-transform: uppercase; overflow-wrap: anywhere; }
     .hg-list small { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-2); }
     .hg-list small.is-live { color: #7cf5b4; }
     @media (max-height: 800px) and (min-width: 901px) {

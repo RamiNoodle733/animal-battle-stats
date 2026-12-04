@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import TrailerSlot from '../components/TrailerSlot.astro';
-import { GAMES, STATUS_LABEL, videoGame } from '../lib/games.js';
+import { GAMES, STATUS_LABEL, stamped, videoGame } from '../lib/games.js';
 import { animals } from '../lib/catalog.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
@@ -20,11 +20,12 @@ const free = GAMES.filter((game) => game.facts.some((fact) => /free to play/i.te
 const freeNow = free.filter((game) => game.live);
 const freeLater = free.filter((game) => !game.live);
 const title = fitTitle('Our Roblox Animal Games');
-// Only a live game is offered as playable now; a coming-soon game is never called free to play yet.
+// Only a live game is offered as playable now; a coming-soon game is never called free to play yet. The games by name
+// first: with both names in full (Animal Battle Stats: 9 Islands RPG), a longer opening would push them out.
 const description = fitDescription([
-    `${count} Roblox animal games built on real animals and their research-backed stats.`,
-    live.length ? `Play ${names(live)}${live.every((game) => freeNow.includes(game)) ? ' free' : ''} now.` : '',
-    soon.length ? `${names(soon)}: coming soon.` : ''
+    live.length ? `Play ${names(live)}${live.every((game) => freeNow.includes(game)) ? ' free' : ''} on Roblox.` : '',
+    soon.length ? `${names(soon)}: coming soon.` : '',
+    GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both are' : `All ${count.toLowerCase()} are`} built on real animals and their research-backed stats.` : 'Built on real animals and their research-backed stats.'
 ]);
 // What people ask about Roblox animal games, answered only with what is true of ours.
 const faq = [
@@ -45,7 +46,7 @@ const faq = [
         links: [['/tier-list', 'Animal tier list'], ['/stats', 'All the animals']]
     }
 ].filter(Boolean);
-const preview = '/images/games/preview.jpg';
+const preview = stamped('/images/games/preview.jpg');
 const jsonLd = [
     {
         '@type': 'CollectionPage',
@@ -71,7 +72,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={description} path="/games" image={preview} imageAlt="Animal Battle Stats on Roblox: who would win?" jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
+<Base title={title} description={description} path="/games" image={preview} imageAlt="Our Roblox animal games: a gorilla's photo card takes a hit for 98" jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
     <div class="gh">
         <header class="gh-head enter">
             <span class="eyebrow"><RobloxMark size={14} />Made for Roblox</span>

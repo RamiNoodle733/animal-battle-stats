@@ -19,7 +19,7 @@ test('the homepage and shared navigation promote Roblox and social accounts', { 
     // The live game's own count (its newest export, data/roblox-matchups.json), never typed, and its own words.
     const gameCount = require('../data/roblox-matchups.json').ids.length;
     assert.ok(home.includes(`Duel with ${gameCount} real animals`));
-    assert.ok(read('roblox.html').includes(`Duel with ${gameCount} Real Animals`));
+    assert.ok(read('roblox.html').includes(`Find out with ${gameCount} real animals`));
     for (const file of ['index.html', 'community.html', 'stats/african-lion.html', 'social.html']) {
         const html = read(file);
         assert.doesNotMatch(html, /href="\/shows(?:\/|"|#)/);
@@ -43,6 +43,9 @@ test('the site describes the Roblox game that is live, not the old one', { skip:
     assert.match(roblox, /strike, block, parry/);
     assert.match(roblox, /nine islands/);
     assert.match(roblox, /THE NINTH TOWER/);
+    // its Roblox name since 2026-12-03, and nothing the game dropped then (the bench, the week's trial, gate champions)
+    assert.match(roblox, /<h1 class="rbx-title"[^>]*>Animal Battle Stats: 9 Islands RPG<\/h1>/);
+    for (const file of ['roblox.html', 'community.html']) assert.doesNotMatch(read(file), /at the bench|the week(?:'|&#39;)s trial|gate champions/i, file);
     assert.doesNotMatch(roblox, /data-tab="(week|boards|codes)"/, 'no This week, old leaderboards or Codes while the game has none');
     assert.match(roblox, /data-roblox-shots="0"/, 'the Roblox page\'s old-game thumbnails stay off');
     assert.match(roblox, /\/images\/og\/roblox\.jpg\?v=[0-9a-f]{10}/, 'the preview is versioned');

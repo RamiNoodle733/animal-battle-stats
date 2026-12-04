@@ -12,28 +12,30 @@ import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ABS = 'C:/Users/User/Documents/ChatGPT/Animal Battle Stats Roblox/assets/roblox';
-const QUIZ = 'C:/Users/User/Documents/Roblox Workflow/03_Games/game-02/art/generated/2026-12-02-thumbnails';
+const GAME2 = 'C:/Users/User/Documents/Roblox Workflow/03_Games/game-02/art/generated';
+const QUIZ = `${GAME2}/2026-12-02-thumbnails`;
+// The quiz's lion, retouched on 2026-12-03 (the photo showed the lion's private parts): icon and thumbnails 1 and 2.
+const RETOUCH = `${GAME2}/2026-12-03-lion-retouch`;
 
+// Each game's art as its Roblox page shows it (2026-12-03): the icon, then the page's thumbnails in their order there.
 // [game slug, output name, source file, widths, crop to 16:9 first]
 const JOBS = [
-    ['animal-battle-stats', 'icon', `${ABS}/icon/icon_v4_1024.png`, [256, 512]],
-    ['animal-battle-stats', 'key-art', `${ABS}/thumbnails/2026-11-14/source/01_faceoff_3p.png`, [640, 1080], true],
-    ['animal-battle-stats', 'duels-won-by-skill', `${ABS}/thumbnails/2026-11-14/02_duels_won_by_skill.png`, [640, 1280]],
-    ['animal-battle-stats', 'real-photo-cards', `${ABS}/thumbnails/2026-11-14/03_every_animal_is_a_real_photo_card.png`, [640, 1280]],
-    ['animal-battle-stats', 'nine-islands', `${ABS}/thumbnails/2026-11-14/04_nine_islands_to_ride.png`, [640, 1280]],
-    ['animal-battle-stats', 'fight-beside-friends', `${ABS}/thumbnails/2026-11-14/05_fight_beside_your_friends.png`, [640, 1280]],
-    ['animal-battle-stats', 'guardians-last-stand', `${ABS}/thumbnails/2026-11-14/06_a_guardians_last_stand.png`, [640, 1280]],
-    ['who-would-win-animal-quiz', 'icon', `${QUIZ}/v2-icon-a-vs.png`, [256, 512]],
-    ['who-would-win-animal-quiz', 'key-art', `${QUIZ}/v2-thumb-1-polar-bear-vs-lion.png`, [640, 1280, 1920]],
-    ['who-would-win-animal-quiz', 'how-many-cats', `${QUIZ}/v2-thumb-2-how-many-cats.png`, [640, 1280]],
+    // Animal Battle Stats: 9 Islands RPG keeps the ABS mark icon and one thumbnail, the gorilla card at -98 (asset 135218022731760).
+    ['animal-battle-stats', 'icon', `${ABS}/store-page/2026-12-03/live/live-icon.png`, [256, 512]],
+    ['animal-battle-stats', 'key-art', `${ABS}/store-page/hover-video/title/live-thumb-1-gorilla-98.png`, [640, 1280, 1920]],
+    // Who Would Win? Animal Quiz: the retouched icon, then 109368267957541, 107949841898204, the orca and the gorilla.
+    // (Never the two old lion thumbnails, 98803446136222 and 118529982067415, that Roblox still lists.)
+    ['who-would-win-animal-quiz', 'icon', `${RETOUCH}/v3-icon-a-vs.png`, [256, 512]],
+    ['who-would-win-animal-quiz', 'key-art', `${RETOUCH}/v3-thumb-1-polar-bear-vs-lion.png`, [640, 1280, 1920]],
+    ['who-would-win-animal-quiz', 'how-many-cats', `${RETOUCH}/v3-thumb-2-how-many-cats.png`, [640, 1280]],
     ['who-would-win-animal-quiz', 'orca-vs-shark', `${QUIZ}/v2-thumb-3-orca-vs-shark.png`, [640, 1280]],
     ['who-would-win-animal-quiz', 'gorilla-vs-grizzly', `${QUIZ}/v2-thumb-4-gorilla-vs-grizzly.png`, [640, 1280]]
 ];
 // Link previews (1200x630): the hub's and the quiz page's. (/roblox keeps its own, scripts/images/build-og.js.)
 // [slug, source, which edge to keep when the 16:9 picture is cut to 1.9:1]
 const PREVIEWS = [
-    ['games', `${ABS}/thumbnails/2026-11-14/01_who_would_win.png`, 'centre'],
-    ['who-would-win-animal-quiz', `${QUIZ}/v2-thumb-1-polar-bear-vs-lion.png`, 'north']
+    ['games', `${ABS}/store-page/hover-video/title/live-thumb-1-gorilla-98.png`, 'centre'],
+    ['who-would-win-animal-quiz', `${RETOUCH}/v3-thumb-1-polar-bear-vs-lion.png`, 'north']
 ];
 
 const outDir = (slug) => path.join(root, 'images', 'games', slug);

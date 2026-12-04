@@ -6,6 +6,7 @@
 import { animals, gameAnimals, getAnimal, GROUPS, sourceCount } from './catalog.js';
 import { CATEGORIES, leaderboard } from './categories.js';
 import { cardData, fileVersion } from './card.js';
+import { ROBLOX } from './site.js';
 
 const n = animals.length;
 const slugs = (list, count) => list.slice(0, count).map((animal) => animal.slug);
@@ -65,8 +66,10 @@ export const sectionAlt = (id) => `Animal Battle Stats battle cards: ${SECTIONS[
 export const ROBLOX_PREVIEW = Object.freeze({
     file: 'roblox',
     kind: 'cards',
-    title: 'Animal Battle Stats on Roblox',
-    sub: `Who would win? Duel with ${gameAnimals.length} real animals`,
-    lineup: ['african-lion', 'orca', 'bald-eagle']
+    // its name on Roblox (data/roblox-game.json) and its Roblox page's words since 2026-12-03; the gorilla leads, as
+    // on the game's Roblox thumbnail
+    title: ROBLOX.name,
+    sub: `Who would win? Find out with ${gameAnimals.length} real animals`,
+    lineup: ['gorilla', 'orca', 'bald-eagle']
 });
 export const robloxPreview = () => `/images/og/roblox.jpg?v=${fileVersion(ROBLOX_PREVIEW)}`;

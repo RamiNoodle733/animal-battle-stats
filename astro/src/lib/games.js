@@ -8,6 +8,9 @@
 // trailer: a YouTube id (the 11 characters after watch?v=) or `src`, a video file (/images/games/<slug>/<file>.mp4).
 // `poster` (our own picture), `uploadDate` (YYYY-MM-DD) and `duration` (ISO 8601, e.g. PT1M30S) are optional:
 // the poster falls back to the key art, so nothing loads from YouTube before the visitor presses play.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
 import absGame from '../../../data/roblox-game.json';
 import { ROBLOX, SITE, absoluteUrl } from './site.js';
 
@@ -18,14 +21,32 @@ const localUrl = (value) => typeof value === 'string' && /^\/[^/]/.test(value);
 const mediaUrl = (value) => localUrl(value) || (typeof value === 'string' && /^https:\/\//.test(value));
 const isoDate = (value) => (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
 
+// Files under /images are cached for a year under one address (vercel.json, immutable), so each game file's address
+// carries a hash of the file: a picture or video replaced under the same name gets a new address, and no browser keeps
+// the old one (the quiz's lion pictures, replaced on 2026-12-03). Like the cards' addresses (lib/card.js).
+const stamps = new Map();
+export function stamped(url) {
+    if (!localUrl(url) || url.includes('?')) return url;
+    if (!stamps.has(url)) {
+        let hash = null;
+        try {
+            hash = crypto.createHash('sha1').update(fs.readFileSync(path.join(process.cwd(), url.slice(1)))).digest('hex').slice(0, 10);
+        } catch {
+            // (a file not on disk keeps its plain address; the games test fails the build on a missing file)
+        }
+        stamps.set(url, hash ? `${url}?v=${hash}` : url);
+    }
+    return stamps.get(url);
+}
+
 // An image entry: { src: "/images/games/<slug>/<name>-<largest width>.webp", widths, width, height, alt }.
 function image(entry, fallbackAlt) {
     if (!entry || !localUrl(entry.src)) return null;
     const widths = Array.isArray(entry.widths) && entry.widths.length ? [...entry.widths].sort((a, b) => a - b) : [entry.width];
     const base = entry.src.replace(/-\d+\.webp$/, '');
-    const variant = (width) => (base === entry.src ? entry.src : `${base}-${width}.webp`);
+    const variant = (width) => stamped(base === entry.src ? entry.src : `${base}-${width}.webp`);
     return {
-        src: entry.src,
+        src: stamped(entry.src),
         width: Number(entry.width) || 1280,
         height: Number(entry.height) || 720,
         alt: entry.alt || fallbackAlt,
@@ -37,13 +58,13 @@ function image(entry, fallbackAlt) {
 
 function trailerOf(entry, game) {
     const youtubeId = /^[A-Za-z0-9_-]{11}$/.test(entry?.youtubeId || '') ? entry.youtubeId : null;
-    const src = youtubeId || !mediaUrl(entry?.src) ? null : entry.src;
+    const src = youtubeId || !mediaUrl(entry?.src) ? null : stamped(entry.src);
     if (!youtubeId && !src) return null;
     return {
         youtubeId,
         src,
         // Our own poster, or the key art: never YouTube's picture, which would load from YouTube on every visit.
-        poster: localUrl(entry.poster) ? entry.poster : game.keyArt?.src || null,
+        poster: localUrl(entry.poster) ? stamped(entry.poster) : game.keyArt?.src || null,
         title: `${game.name} official trailer`,
         uploadDate: isoDate(entry.uploadDate) || isoDate(game.updated),
         duration: /^P(T(\d+H)?(\d+M)?(\d+S)?)$/.test(entry.duration || '') ? entry.duration : null
@@ -88,7 +109,7 @@ function normalize(raw, { live, playUrl, robloxUrl } = {}) {
     game.faq = (raw.faq || []).filter((item) => item?.q && item?.a && now(item));
     game.icon = image(raw.icon, `${game.name} icon`);
     game.keyArt = image(raw.keyArt, game.name);
-    game.preview = localUrl(raw.preview?.src) ? raw.preview.src : game.keyArt?.src;
+    game.preview = localUrl(raw.preview?.src) ? stamped(raw.preview.src) : game.keyArt?.src;
     game.screenshots = (raw.screenshots || []).map((shot) => image(shot, game.name)).filter(Boolean);
     game.trailer = trailerOf(raw.trailer, game);
     return game;
@@ -144,7 +165,8 @@ export function videoGame(game, { description } = {}) {
         '@type': 'VideoGame',
         '@id': `${game.url}#game`,
         name: game.name,
-        description: description || [game.tagline, ...game.description].join(' '),
+        // (the tagline once, when the description already starts with it)
+        description: description || (game.description[0]?.startsWith(game.tagline) ? game.description : [game.tagline, ...game.description]).join(' '),
         url: game.robloxUrl || game.url,
         mainEntityOfPage: game.url,
         image: [absoluteUrl(game.keyArt.src), ...(game.icon ? [absoluteUrl(game.icon.src)] : [])],

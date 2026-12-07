@@ -1,7 +1,7 @@
 {
   "version": 2,
   "buildCommand": "npm run build",
-  "ignoreCommand": "node scripts/vercel-ignore-research.js",
+  "ignoreCommand": "exit 0",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,

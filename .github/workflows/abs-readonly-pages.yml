@@ -1,0 +1,54 @@
+name: Temporary ABS catalogue
+
+on:
+  push:
+    branches: [abs-readonly-pages]
+
+concurrency:
+  group: abs-readonly-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 201961544ada5fd246ae0557d0a9efa476a62775
+          path: release-source
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build release assets
+        working-directory: release-source
+        env:
+          VERCEL_GIT_COMMIT_SHA: 201961544ada5fd246ae0557d0a9efa476a62775
+        run: |
+          npm ci
+          npm run build
+      - name: Package the read-only catalogue
+        run: python3 scripts/abs-readonly-pages.py release-source/dist pages-output
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
+        with:
+          path: pages-output
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish temporary catalogue
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

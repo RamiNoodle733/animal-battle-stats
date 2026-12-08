@@ -1,0 +1,76 @@
+# Standalone host (Render) while Vercel is unavailable
+
+Vercel disabled the Hobby team on 2026-12-07 (Active CPU over the 4 h allowance;
+usage resets 2027-01-03). This runs the same site, with accounts, voting and
+Community Talk on the existing MongoDB Atlas database, from one Node process on
+Render's free tier.
+
+## How it works
+
+- `server/standalone.js` serves `dist/` and the unchanged `api/` handlers, following
+  `vercel.json`: redirects, clean URLs, files before rewrites, headers, 404 page,
+  4.5 MB body limit, and the daily `/api/cron/discord-retry` run in-process.
+- Photos and trailers (`/images/*`) are redirected to the GitHub Pages copy
+  (`https://raminoodle733.github.io/animal-battle-stats/images/...`). Render's free
+  workspace includes 5 GB/month of outbound traffic and stops free services for the
+  rest of the month when it runs out, so media must not be served from Render.
+- Client-sent `X-Forwarded-For` / `X-Vercel-*` headers are replaced with the address
+  from `cf-connecting-ip` before any handler sees them (rate limits, visitor hashes).
+- `.github/workflows/abs-render-deploy.yml` builds the site, packages it
+  (`scripts/render/package-render.js`), smoke-tests it (`scripts/render/smoke-bundle.js`)
+  and force-pushes the bundle to the `render-deploy` branch. Render deploys that
+  branch on every push. The bundle's `vercel.json` disables Vercel deployments of it.
+
+## One-time owner setup
+
+1. Sign up at render.com with GitHub (Hobby workspace, no card). Grant the Render
+   GitHub app access to `RamiNoodle733/animal-battle-stats`.
+2. New > Blueprint > pick the repo, branch `render-deploy`. It reads `render.yaml`
+   (free plan, Virginia). Enter `MONGODB_URI` and `JWT_SECRET` (same values as
+   Vercel production, so existing sessions and data carry over).
+3. Service > Environment > Add > Import from .env: paste the other Vercel
+   production variables (OAuth client IDs/secrets and redirect URIs, email webhook,
+   Discord/Slack webhooks, `CRON_SECRET`, `ACTIVITY_HASH_SECRET`,
+   `UNSUBSCRIBE_SECRET`, `ABS_OWNER_USER_IDS`, Roblox keys...). Never paste them in chat.
+4. MongoDB Atlas > Network Access: if `0.0.0.0/0` is listed (usual for Vercel),
+   nothing to do. Otherwise add the Render service's outbound ranges (service >
+   Connect > Outbound).
+
+## Staging checks (on `https://<service>.onrender.com`)
+
+- `node scripts/render/smoke-bundle.js --url https://<service>.onrender.com`
+- `/version.json` shows the expected version and commit.
+- `/healthz?headers=1` (only answers on the onrender.com host): `clientAddress` is
+  your real IP even when sending a forged `CF-Connecting-IP`/`X-Forwarded-For`.
+- `/api/rankings`, `/api/community?...`: data from Atlas appears.
+- OAuth and email links point at `https://animalbattlestats.com`, so they are checked
+  after the DNS change.
+
+## DNS cutover (Namecheap > Advanced DNS) — owner approval required
+
+Current records (captured 2026-12-08):
+
+| Host | Type  | Value                                   | TTL     |
+|------|-------|-----------------------------------------|---------|
+| @    | A     | 216.198.79.1                            | 30 min  |
+| www  | CNAME | c23eea13a97d55bd.vercel-dns-017.com.    | 30 min  |
+| @    | MX    | eforward1-5.registrar-servers.com (email forwarding) | — |
+| @    | TXT   | google-site-verification=..., v=spf1 include:spf.efwd.registrar-servers.com ~all | — |
+
+Change only the two web records (leave MX, TXT, nameservers and email forwarding):
+
+| Host | Type  | New value                         |
+|------|-------|-----------------------------------|
+| @    | A     | 216.24.57.1 (Render)              |
+| www  | CNAME | `<service>.onrender.com`          |
+
+Add `animalbattlestats.com` (Render adds `www` as a redirect) under the service's
+Custom Domains first, then edit DNS, then press Verify; Render issues TLS.
+
+Rollback: set the two records back to the values in the first table.
+
+## Back to Vercel after the reset (2027-01-03)
+
+Merge the CPU fixes (PR #29) into `main`, let Vercel deploy, confirm the Vercel
+deployment works on its own URL, then restore the two original DNS records. Suspend
+the Render service afterwards so it does not keep using the shared database.

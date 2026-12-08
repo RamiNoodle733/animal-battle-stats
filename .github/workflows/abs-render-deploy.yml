@@ -1,0 +1,70 @@
+name: Standalone host bundle (Render)
+
+# Builds the site and publishes a deploy bundle (built pages + API + server) to
+# the render-deploy branch, which Render deploys automatically. Photos and
+# trailers stay on the GitHub Pages copy, so they do not count against Render's
+# bandwidth. See server/standalone.js and DEPLOYMENT.md.
+
+on:
+  push:
+    branches: [claude/abs-render-host]
+  workflow_dispatch:
+
+concurrency:
+  group: abs-render-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build site
+        env:
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Package bundle
+        run: >
+          node scripts/render/package-render.js
+          --dist dist --out render-bundle
+          --media-origin https://raminoodle733.github.io/animal-battle-stats
+          --canonical-host animalbattlestats.com
+          --client-ip-header cf-connecting-ip
+
+      - name: Smoke test bundle
+        run: |
+          (cd render-bundle && npm ci --omit=dev --no-audit --no-fund)
+          node scripts/render/smoke-bundle.js render-bundle
+          rm -rf render-bundle/node_modules
+
+      - name: Publish render-deploy branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd render-bundle
+          version="$(node -p "require('./deploy-info.json').version")"
+          git init -q
+          git checkout -q -b render-deploy
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Standalone bundle ${version} from ${GITHUB_SHA}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" render-deploy
+          echo "Published render-deploy for ${GITHUB_SHA} (${version})" >> "$GITHUB_STEP_SUMMARY"

@@ -90,3 +90,6 @@ dist/
 
 # Local agent tooling
 .claude/
+
+# Generated deploy bundle for the standalone host (scripts/render/package-render.js)
+render-bundle/

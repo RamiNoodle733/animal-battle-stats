@@ -1,5 +1,7 @@
 # Deployment Guide - Animal Battle Stats
 
+> While Vercel is unavailable (December 2026), production runs on the standalone Node host: see [docs/standalone-host.md](docs/standalone-host.md).
+
 This document provides comprehensive instructions for deploying the Animal Battle Stats application with MongoDB backend on Vercel.
 
 ## 🏗️ Architecture Overview

@@ -128,7 +128,8 @@ async function main() {
         await check('path traversal stays inside the site', async () => {
             for (const probe of ['/..%2fpackage.json', '/%2e%2e/server/standalone.js', '/_astro/..%5c..%5cpackage.json']) {
                 const response = await request(probe);
-                expect(response.status === 404 || response.status === 308, `${probe} -> ${response.status}`);
+                // 400: Render's edge (Cloudflare) refuses the request before it reaches the app.
+                expect([400, 404, 308].includes(response.status), `${probe} -> ${response.status}`);
                 expect(!(await response.text()).includes('"dependencies"'), `${probe} leaked a file`);
             }
         });

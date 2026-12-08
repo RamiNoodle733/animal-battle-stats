@@ -185,6 +185,11 @@ function normalizeClientHeaders(req) {
     headers['x-forwarded-for'] = address;
     headers['x-real-ip'] = address;
     headers['x-vercel-forwarded-for'] = address;
+    // Behind Cloudflare (Render's edge) the visitor's country arrives as
+    // cf-ipcountry, set by Cloudflare itself; hand it to the code that reads
+    // Vercel's geolocation header. "XX"/"T1" mean unknown or Tor.
+    const country = CLIENT_IP_HEADER === 'cf-connecting-ip' ? String(headers['cf-ipcountry'] || '').trim().toUpperCase() : '';
+    if (/^[A-Z]{2}$/.test(country) && country !== 'XX' && country !== 'T1') headers['x-vercel-ip-country'] = country;
 }
 
 function readBody(req) {

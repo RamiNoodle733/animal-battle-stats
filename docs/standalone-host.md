@@ -69,6 +69,33 @@ Custom Domains first, then edit DNS, then press Verify; Render issues TLS.
 
 Rollback: set the two records back to the values in the first table.
 
+### What was done (2026-12-08)
+
+- Service `animal-battle-stats` (`https://animal-battle-stats.onrender.com`), Render
+  Blueprint from `render.yaml`, branch `render-deploy`.
+- Namecheap: `@ A 216.198.79.1` became `@ A 216.24.57.1`; `www CNAME
+  c23eea13a97d55bd.vercel-dns-017.com.` became `www CNAME animal-battle-stats.onrender.com.`
+  (both Automatic TTL). MX/email forwarding, SPF and Google TXT, the `rsend.send` and
+  `send.send` CNAMEs and the nameservers were left as they were.
+- Render environment holds `MONGODB_URI` and `JWT_SECRET` (copied from Vercel). Vercel
+  marks the OAuth and email variables Sensitive, so their values cannot be read back;
+  until they are entered in Render, Google/GitHub/Roblox sign-in, emails and the
+  Roblox game-progress panel are off. Get new values from each provider:
+
+  | Variables | Where |
+  |-----------|-------|
+  | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Auth Platform > Clients > the ABS web client (add a new secret) |
+  | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub > Settings > Developer settings > OAuth Apps > Animal Battle Stats > Generate a new client secret |
+  | `ROBLOX_CLIENT_ID`, `ROBLOX_CLIENT_SECRET` | Creator Hub > Credentials > OAuth apps > the ABS app (regenerate secret) |
+  | `ROBLOX_OPEN_CLOUD_KEY` | Creator Hub > Open Cloud > API Keys (new read-only key, same scopes) |
+  | `EMAIL_WEBHOOK_URL`, `EMAIL_WEBHOOK_TOKEN`, `EMAIL_FROM` | Resend > API Keys (new sending key); URL `https://api.resend.com/emails` |
+  | `DISCORD_WEBHOOK_URL` | Vercel shows this one (not Sensitive) |
+
+  Callbacks stay `https://animalbattlestats.com/api/auth?action=<provider>-callback`, so
+  nothing else changes at the providers. Google and GitHub keep the old secret working
+  next to a new one; where a provider retires the old one (Roblox regenerate, a deleted
+  Resend key), put the new value in Vercel too before switching back.
+
 ## Back to Vercel after the reset (2027-01-03)
 
 Merge the CPU fixes (PR #29) into `main`, let Vercel deploy, confirm the Vercel

@@ -10,6 +10,7 @@
 const SESSION_KEY = 'abs:session';
 const UNTRACKED_KEY = 'abs:untracked';
 const NAV_KEY = 'abs:nav';
+const LAST_PING_KEY = 'abs:last-presence-ping';
 const NOTIFY = '/api/animals?action=notify';
 const PING = '/api/community?action=ping';
 const PING_EVERY = 45 * 1000;
@@ -69,9 +70,15 @@ function countPage() {
 
 let session = null;
 
-// Presence heartbeat: on load and every PING_EVERY while the tab is visible.
+// Keep presence current while this tab is visible. Internal navigations share
+// the same heartbeat budget, including when each page is a full reload.
 let pingTimer = null;
 function ping() {
+    const now = Date.now();
+    const lastPing = Number(read(LAST_PING_KEY)) || 0;
+    if (lastPing && now >= lastPing && now - lastPing < PING_EVERY) return;
+    write(LAST_PING_KEY, String(now));
+
     fetch(PING, {
         method: 'POST',
         credentials: 'same-origin',
@@ -156,6 +163,7 @@ if (!automated && !local && !untracked) {
         if (navigator.sendBeacon) navigator.sendBeacon(NOTIFY, new Blob([body], { type: 'application/json' }));
         // Coming back later in this tab starts a new visit.
         write(SESSION_KEY, null);
+        write(LAST_PING_KEY, null);
     });
 
     // Back/forward can restore this page from the browser cache without running

@@ -325,6 +325,13 @@ module.exports = async function handler(req, res) {
     }
 
     try {
+        if (action === 'me') {
+            if (req.method !== 'GET') {
+                return res.status(405).json({ success: false, error: 'Method not allowed' });
+            }
+            return await handleMe(req, res);
+        }
+
         await connectToDatabase();
 
         switch (action) {
@@ -471,12 +478,6 @@ module.exports = async function handler(req, res) {
                 clearAuthCookie(res);
                 return res.status(200).json({ success: true, message: 'Logged out' });
 
-            case 'me':
-                if (req.method !== 'GET') {
-                    return res.status(405).json({ success: false, error: 'Method not allowed' });
-                }
-                return await handleMe(req, res);
-            
             case 'profile':
                 if (req.method === 'GET') {
                     return await handleGetProfile(req, res);
@@ -1788,6 +1789,7 @@ async function handleUnsubscribe(req, res) {
 
 // ==================== ME ====================
 async function handleMe(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
     const token = getRequestToken(req);
     // Every page asks "who am I?" on load. A visitor with no session is a normal answer, not an
     // error: 200 with no user, so guests' browsers do not log a failed request on every page.
@@ -1800,6 +1802,7 @@ async function handleMe(req, res) {
         return res.status(401).json({ success: false, error: 'Invalid or expired token' });
     }
 
+    await connectToDatabase();
     const user = await User.findById(decoded.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });

@@ -45,6 +45,7 @@ function fakeTab() {
 
 async function loadPage(tab, { pathname, search = '', referrer = '', hostname = 'animalbattlestats.com', userAgent = 'Mozilla/5.0 Chrome/140' }) {
     const listeners = {};
+    let pingInterval;
     const on = (type, handler) => { (listeners[type] ||= []).push(handler); };
     const env = {
         window: globalThis,
@@ -64,7 +65,7 @@ async function loadPage(tab, { pathname, search = '', referrer = '', hostname = 
             return { ok: true };
         },
         addEventListener: on,
-        setInterval: () => 1,
+        setInterval: (callback) => { pingInterval = callback; return 1; },
         clearInterval: () => {}
     };
     install(env);
@@ -77,6 +78,9 @@ async function loadPage(tab, { pathname, search = '', referrer = '', hostname = 
         },
         clickInternalLink() {
             tab.storage.setItem('abs:nav', String(Date.now()));
+        },
+        tickPresence() {
+            pingInterval();
         }
     };
 }
@@ -107,12 +111,19 @@ test('every page view posts a site visit; the visit counter only counts the firs
     assert.equal(tab.beacons.length, 0);
     tab.requests.length = 0;
     const second = await loadPage(tab, { pathname: '/rankings', referrer: 'https://animalbattlestats.com/' });
-    assert.deepEqual(urls(tab), ['/api/animals?action=notify', '/api/community?action=ping']);
+    assert.deepEqual(urls(tab), ['/api/animals?action=notify']);
     const [view] = notifies(tab);
     assert.equal(view.body.page, '/rankings');
     assert.equal(view.body.pages, 2);
     assert.equal(view.body.sessionId, first.body.sessionId);
     assert.equal(tab.storage.getItem('abs:nav'), null);
+
+    tab.storage.setItem('abs:last-presence-ping', String(Date.now() - 46_000));
+    second.tickPresence();
+    assert.deepEqual(tab.requests.at(-1), {
+        url: '/api/community?action=ping',
+        body: { page: '/rankings' }
+    });
 
     // Closing the tab without an internal click just before is leaving the site.
     second.fire('pagehide');

@@ -20,7 +20,7 @@ function response() {
     };
 }
 
-async function withAuthApi(rateLimitMock, run) {
+async function withAuthApi(rateLimitMock, run, connectToDatabase = async () => {}) {
     const databasePath = require.resolve('../lib/mongodb');
     const rateLimitPath = require.resolve('../lib/distributed-rate-limit');
     const apiPath = require.resolve('../api/auth');
@@ -34,7 +34,7 @@ async function withAuthApi(rateLimitMock, run) {
         id: databasePath,
         filename: databasePath,
         loaded: true,
-        exports: { connectToDatabase: async () => {} }
+        exports: { connectToDatabase }
     };
     require.cache[rateLimitPath] = {
         id: rateLimitPath,
@@ -58,6 +58,18 @@ async function withAuthApi(rateLimitMock, run) {
         }
     }
 }
+
+test('checking a guest session does not connect to MongoDB', async () => {
+    let connections = 0;
+    await withAuthApi({}, async (handler) => {
+        const res = response();
+        await handler({ method: 'GET', query: { action: 'me' }, headers: {} }, res);
+        assert.equal(res.code, 200);
+        assert.deepEqual(res.body, { success: true, data: { user: null } });
+        assert.equal(res.headers['Cache-Control'], 'private, no-store');
+    }, async () => { connections += 1; });
+    assert.equal(connections, 0);
+});
 
 for (const action of ['login', 'signup']) {
     test(`${action} consumes persistent IP and normalized identifier budgets before account access`, async () => {

@@ -1,0 +1,1503 @@
+{
+  "about": "Fact corrections from the December 2026 fact check: facts no research report covers (group living, night activity, habitat, diet and the notes in battle_profile), compared with published sources. Each entry lists the field, the old value (from), the new value (set), the reason and the source. lib/fact-corrections.js applies them; the research import runs it after the stat corrections. See docs/ACCURACY_PASS_2026-12.md.",
+  "date": "2026-12-10",
+  "animals": {
+    "Arctic Wolf": [
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Arctic tundra",
+        "why": "Arctic wolves live their whole lives in High Arctic tundra north of the treeline (Queen Elizabeth Islands, Greenland), so 'Varied' contradicts the site's own habitat text.",
+        "source": "https://en.wikipedia.org/wiki/Arctic_wolf"
+      }
+    ],
+    "Army Ant": [
+      {
+        "field": "habitat",
+        "from": "Tropical forests, savannas",
+        "set": "Tropical forests",
+        "why": "Animal Diversity Web lists forest, rainforest and scrub forest biomes and Wikipedia describes closed-canopy tropical forest from Mexico to Paraguay; neither mentions savanna.",
+        "source": "https://animaldiversity.org/accounts/Eciton_burchellii/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Tropical forests",
+        "why": "Animal Diversity Web says the species prefers heavily forested environments and needs warm, very humid conditions, and Wikipedia calls it a closed-canopy forest species, so 'Varied' is inaccurate.",
+        "source": "https://animaldiversity.org/accounts/Eciton_burchellii/"
+      }
+    ],
+    "Barn Owl": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes barn owls as solitary or found in pairs, with no group living described.",
+        "source": "https://animaldiversity.org/accounts/Tyto_alba/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states barn owls are nocturnal and roost by day, and the site's own description calls it a nocturnal raptor.",
+        "source": "https://animaldiversity.org/accounts/Tyto_alba/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Open grassland, farmland, marshes",
+        "why": "The 'Varied' entries are placeholders, and Animal Diversity Web documents a carnivorous diet of small mammals with some birds and open-country habitat with cavity roosts.",
+        "source": "https://animaldiversity.org/accounts/Tyto_alba/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "mice",
+          "voles",
+          "shrews",
+          "rats"
+        ],
+        "why": "The 'Varied' entries are placeholders, and Animal Diversity Web documents a carnivorous diet of small mammals with some birds and open-country habitat with cavity roosts.",
+        "source": "https://animaldiversity.org/accounts/Tyto_alba/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Grasslands",
+        "why": "The 'Varied' entries are placeholders, and Animal Diversity Web documents a carnivorous diet of small mammals with some birds and open-country habitat with cavity roosts.",
+        "source": "https://animaldiversity.org/accounts/Tyto_alba/"
+      }
+    ],
+    "Barracuda": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says adults are often solitary (schooling mainly juveniles and occasional daytime groups) and the Florida Museum says barracudas are mostly solitary, so a blanket true is not supported.",
+        "source": "https://animaldiversity.org/accounts/Sphyraena_barracuda/"
+      }
+    ],
+    "Black Bear": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states black bears are normally solitary apart from mothers with cubs, breeding pairs and feeding-site gatherings, so a social flag is wrong.",
+        "source": "https://animaldiversity.org/accounts/Ursus_americanus/"
+      }
+    ],
+    "Black Panther": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states leopards are solitary, and the site's own description already calls the animal solitary.",
+        "source": "https://animaldiversity.org/accounts/Panthera_pardus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web describes leopards as solitary, nocturnal carnivores that only sometimes hunt by day.",
+        "source": "https://animaldiversity.org/accounts/Panthera_pardus/"
+      }
+    ],
+    "Black Rhinoceros": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes black rhinos as relatively solitary, with males alone and females only with calves; the largest recorded group was a temporary 13.",
+        "source": "https://animaldiversity.org/accounts/Diceros_bicornis/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "twigs",
+          "shrubs",
+          "leaves",
+          "legumes"
+        ],
+        "why": "Animal Diversity Web lists it as a browser of twigs, woody shrubs and small trees (Acacia, Euphorbia), so the vague 'Varied' should be a specific herbivore entry.",
+        "source": "https://animaldiversity.org/accounts/Diceros_bicornis/"
+      }
+    ],
+    "Black Widow": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web classes black widows as solitary web-dwellers and Wikipedia notes opportunistic cannibalism of conspecifics.",
+        "source": "https://animaldiversity.org/accounts/Latrodectus_hesperus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "beetles",
+          "cockroaches",
+          "flies",
+          "ants"
+        ],
+        "why": "Animal Diversity Web lists it as a carnivore eating mainly insects and Wikipedia documents prey from eight arthropod orders, mostly beetles and hymenopterans.",
+        "source": "https://animaldiversity.org/accounts/Latrodectus_hesperus/"
+      }
+    ],
+    "Boa Constrictor": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says boas are solitary and associate with conspecifics only to mate, and the National Zoo says largely solitary until breeding.",
+        "source": "https://animaldiversity.org/accounts/Boa_constrictor/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "National Zoo calls boas nocturnal night hunters and Animal Diversity Web says mainly active at night or dawn and dusk.",
+        "source": "https://nationalzoo.si.edu/animals/boa-constrictor"
+      }
+    ],
+    "Bobcat": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web and the National Zoo both describe bobcats as solitary and territorial, interacting mainly to mate.",
+        "source": "https://animaldiversity.org/accounts/Lynx_rufus/"
+      }
+    ],
+    "Bongo": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Lowland rainforests of West and Central Africa, mountain forests in Kenya",
+        "why": "\"Varied\" is a placeholder; Animal Diversity Web and Wikipedia describe dense-undergrowth lowland forest with smaller montane and bamboo forest populations in East Africa.",
+        "source": "https://animaldiversity.org/accounts/Tragelaphus_eurycerus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "leaves",
+          "twigs",
+          "flowers",
+          "bark"
+        ],
+        "why": "\"Varied\" is a placeholder; Animal Diversity Web and Wikipedia both document a specific browse diet (leaves, flowers, twigs, bark, roots) plus salt licks and burnt wood for minerals.",
+        "source": "https://animaldiversity.org/accounts/Tragelaphus_eurycerus/"
+      }
+    ],
+    "Bullet Ant": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Discover Wildlife states bullet ants mainly forage at night; some diurnal activity occurs but nocturnal is the better label.",
+        "source": "https://www.discoverwildlife.com/wildlife/insects-invertebrates/bullet-ant-facts"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Lowland rainforests of Central and South America",
+        "why": "Two independent sources describe it as a lowland rainforest species that nests at tree bases and eats mostly nectar plus small arthropods, so the placeholder 'Varied' values are wrong.",
+        "source": "https://en.wikipedia.org/wiki/Paraponera_clavata"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "nectar",
+          "small arthropods"
+        ],
+        "why": "Two independent sources describe it as a lowland rainforest species that nests at tree bases and eats mostly nectar plus small arthropods, so the placeholder 'Varied' values are wrong.",
+        "source": "https://en.wikipedia.org/wiki/Paraponera_clavata"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Rainforests",
+        "why": "Two independent sources describe it as a lowland rainforest species that nests at tree bases and eats mostly nectar plus small arthropods, so the placeholder 'Varied' values are wrong.",
+        "source": "https://en.wikipedia.org/wiki/Paraponera_clavata"
+      }
+    ],
+    "Camel Spider": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "The Galeodes arabs article describes the species as nocturnal and heliophobic (hiding from the sun).",
+        "source": "https://en.wikipedia.org/wiki/Galeodes_arabs"
+      }
+    ],
+    "Caucasian Shepherd Dog": [
+      {
+        "field": "battle_profile.strengths",
+        "from": [
+          "Heaviest frame of the guardian dogs",
+          "Maned coat and thick skin over the neck",
+          "Fearless head-on charge"
+        ],
+        "set": [
+          "One of the heaviest guardian dogs",
+          "Maned coat and thick skin over the neck",
+          "Fearless head-on charge"
+        ],
+        "why": "Caucasian Shepherds typically weigh 45-70 kg (FCI minimum 50 kg males), while the Spanish Mastiff, also a livestock guardian dog, is documented at about 80-120 kg for males, so the superlative is false.",
+        "source": "https://en.wikipedia.org/wiki/Caucasian_Shepherd_Dog"
+      }
+    ],
+    "Chameleon": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Chamaeleo chamaeleon is usually solitary and territorial, tolerating the opposite sex mainly in the breeding season, and Animal Diversity Web says chameleons are not social animals.",
+        "source": "https://en.wikipedia.org/wiki/Common_chameleon"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Trees and bushes around the Mediterranean and the Red Sea",
+        "why": "The species is arboreal with a specific Mediterranean/Red Sea range, so 'Varied' is a placeholder; the site's own description already says Mediterranean arboreal.",
+        "source": "https://en.wikipedia.org/wiki/Common_chameleon"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "flies",
+          "crickets",
+          "grasshoppers",
+          "beetles"
+        ],
+        "why": "The common chameleon is insectivorous (prey list from Animal Diversity Web), with only occasional fruit or young chameleons, so 'Varied' is a placeholder.",
+        "source": "https://en.wikipedia.org/wiki/Common_chameleon"
+      }
+    ],
+    "Coconut Crab": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says individuals are primarily solitary and the zoo fact sheet says they live singly in burrows; only size-based dominance is noted, not group living.",
+        "source": "https://animaldiversity.org/accounts/Birgus_latro/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web says coconut crabs are mainly nocturnal and a zoo fact sheet agrees, so true fits better than false.",
+        "source": "https://animaldiversity.org/accounts/Birgus_latro/"
+      }
+    ],
+    "Condor": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Rocky cliffs, shrubland and oak savanna of California, Arizona, Utah and Baja California",
+        "why": "Animal Diversity Web and USFWS give specific habitat (rocky cliff roosts and nest caves, forage over grassland and oak savanna foothills), so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Gymnogyps_californianus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "carrion"
+        ],
+        "why": "Both Animal Diversity Web and USFWS describe the California condor as an obligate carrion eater, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Gymnogyps_californianus/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Mountains",
+        "why": "Sources describe cliff and rocky-outcrop roosting/nesting with foraging over open grassland and foothills, so 'Varied' is uninformative; exact label is a judgment call.",
+        "source": "https://animaldiversity.org/accounts/Gymnogyps_californianus/"
+      }
+    ],
+    "Coyote": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web says coyotes are essentially nocturnal and Wikipedia says they are crepuscular and more nocturnal near people, so false is not supported (the site marks the cougar nocturnal on the same basis).",
+        "source": "https://animaldiversity.org/accounts/Canis_latrans/"
+      }
+    ],
+    "Cuttlefish": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states S. officinalis is typically solitary except during mating; Wikipedia only describes seasonal breeding aggregations, not year-round social living.",
+        "source": "https://animaldiversity.org/accounts/Sepia_officinalis/"
+      }
+    ],
+    "Deathstalker Scorpion": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web explicitly states deathstalkers are nocturnal, which helps manage temperature and water balance in deserts.",
+        "source": "https://animaldiversity.org/accounts/Leiurus_quinquestriatus/"
+      }
+    ],
+    "Donkey": [
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasses",
+          "forbs",
+          "shrubs"
+        ],
+        "why": "Animal Diversity Web describes donkeys as herbivores grazing on grasses and forbs and browsing shrubs such as mesquite, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Equus_asinus/"
+      }
+    ],
+    "Dragonfly": [
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "flies",
+          "bees",
+          "wasps",
+          "butterflies"
+        ],
+        "why": "Animal Diversity Web states adult green darners are carnivores eating mainly insects caught in flight and nymphs are predators of aquatic insects, tadpoles and small fish, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Anax_junius/"
+      }
+    ],
+    "Flying Squirrel": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states Pteromys volans is nocturnal, active from about 30-60 minutes after sunset until dawn in summer, and the site's own description already calls it nocturnal.",
+        "source": "https://animaldiversity.org/accounts/Pteromys_volans/"
+      }
+    ],
+    "Gaboon Viper": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes the Gaboon viper as solitary, and no source describes group living.",
+        "source": "https://animaldiversity.org/accounts/Bitis_gabonica/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web calls it nocturnal and Wikipedia (citing Mallow 2003 and Spawls 2004) says primarily nocturnal, hunting mostly in the first six hours of night.",
+        "source": "https://animaldiversity.org/accounts/Bitis_gabonica/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Rainforest and woodland floors of sub-Saharan Africa",
+        "why": "'Varied' is a placeholder; Animal Diversity Web and the Smithsonian National Zoo place it in moist rainforest on the forest floor.",
+        "source": "https://animaldiversity.org/accounts/Bitis_gabonica/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "rodents",
+          "hares",
+          "ground birds",
+          "frogs"
+        ],
+        "why": "'Varied' is a placeholder; Animal Diversity Web and the Smithsonian National Zoo document an ambush carnivore eating mammals, birds and amphibians.",
+        "source": "https://animaldiversity.org/accounts/Bitis_gabonica/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Rainforests",
+        "why": "'Varied' is a placeholder; Animal Diversity Web and the Smithsonian National Zoo place it in moist rainforest on the forest floor.",
+        "source": "https://animaldiversity.org/accounts/Bitis_gabonica/"
+      }
+    ],
+    "Gecko": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states Tokay geckos are nocturnal, and the site's own description and trait 'Nocturnal Color Vision' say the same.",
+        "source": "https://animaldiversity.org/accounts/Gekko_gecko/"
+      }
+    ],
+    "Giant Squid": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web and Wikipedia both say giant squid are believed to be solitary hunters because only single animals are ever caught, and nothing supports social behavior.",
+        "source": "https://animaldiversity.org/accounts/Architeuthis_dux/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Deep ocean near continental and island slopes",
+        "why": "Wikipedia gives a possible 300-1,000 m range near continental and island slopes and Animal Diversity Web gives 200-1,000 m, so the 'Varied' placeholder can be replaced.",
+        "source": "https://en.wikipedia.org/wiki/Giant_squid"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "deep-sea fish",
+          "squid"
+        ],
+        "why": "Animal Diversity Web, Wikipedia and National Geographic all list deep-sea fish (e.g. orange roughy) and other squid as prey, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Architeuthis_dux/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Deep Ocean",
+        "why": "All sources place the species in the deep sea, and the site's own description calls it a deep-ocean animal.",
+        "source": "https://animaldiversity.org/accounts/Architeuthis_dux/"
+      }
+    ],
+    "Gila Monster": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Smithsonian's National Zoo calls Gila monsters usually solitary, gathering only briefly in spring to mate; Animal Diversity Web and Wikipedia describe no group living (Wikipedia: little known about social behavior).",
+        "source": "https://nationalzoo.si.edu/animals/gila-monster"
+      }
+    ],
+    "Golden Eagle": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes golden eagles as generally solitary or in pairs with defended breeding territories; only non-mated juveniles or winter birds occasionally gather, so they are not a social species.",
+        "source": "https://animaldiversity.org/accounts/Aquila_chrysaetos/"
+      }
+    ],
+    "Great Horned Owl": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states great horned owls are not considered a social species and are solitary except during nesting.",
+        "source": "https://animaldiversity.org/accounts/Bubo_virginianus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "National Geographic calls the species largely nocturnal and Animal Diversity Web lists nocturnal under its key behaviors, so false is wrong.",
+        "source": "https://www.nationalgeographic.com/animals/birds/facts/great-horned-owl"
+      }
+    ],
+    "Green Anaconda": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists the species as solitary and Wikipedia says individuals are solitary until the mating season; breeding balls are only a seasonal aggregation.",
+        "source": "https://animaldiversity.org/accounts/Eunectes_murinus/"
+      }
+    ],
+    "Hammerhead Shark": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states Sphyrna mokarran is typically solitary, with groups only noted in summer migration, matching the site's own 'Solitary Warm-Water Roamer' trait.",
+        "source": "https://animaldiversity.org/accounts/Sphyrna_mokarran/"
+      }
+    ],
+    "Hedgehog": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web calls the species predominantly solitary, meeting others intentionally only in the mating season.",
+        "source": "https://animaldiversity.org/accounts/Erinaceus_europaeus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states Erinaceus europaeus is nocturnal, and the site's own description and trait say nocturnal.",
+        "source": "https://animaldiversity.org/accounts/Erinaceus_europaeus/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Field edges, hedgerows, gardens, parks",
+        "why": "Animal Diversity Web says hedgehogs are omnivorous but predominantly eat insects and live in temperate fields, field edges, hedgerows and gardens, so the 'Varied' placeholders are uninformative.",
+        "source": "https://animaldiversity.org/accounts/Erinaceus_europaeus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "insects",
+          "snails",
+          "earthworms"
+        ],
+        "why": "Animal Diversity Web says hedgehogs are omnivorous but predominantly eat insects and live in temperate fields, field edges, hedgerows and gardens, so the 'Varied' placeholders are uninformative.",
+        "source": "https://animaldiversity.org/accounts/Erinaceus_europaeus/"
+      }
+    ],
+    "Hellbender": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web calls hellbenders solitary and aggressive to intruders outside breeding season; the National Zoo says they only occasionally gather in groups at breeding.",
+        "source": "https://animaldiversity.org/accounts/Cryptobranchus_alleganiensis/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web says hellbenders are most active at night and the Smithsonian National Zoo says they hide under rocks by day and hunt at night.",
+        "source": "https://animaldiversity.org/accounts/Cryptobranchus_alleganiensis/"
+      }
+    ],
+    "Hercules Beetle": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Adults forage for fruit at night and hide in leaf litter by day per the Wikipedia article.",
+        "source": "https://en.wikipedia.org/wiki/Hercules_beetle"
+      }
+    ],
+    "Hummingbird": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states ruby-throated hummingbirds are solitary, adults meet only to mate, males defend territories, and there are no pair bonds.",
+        "source": "https://animaldiversity.org/accounts/Archilochus_colubris/"
+      }
+    ],
+    "Iguana": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Tropical forest canopy near water",
+        "why": "Animal Diversity Web says adults live high in the tree canopy of forested tropical areas and prefer sites near water, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Iguana_iguana/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "leaves",
+          "fruit",
+          "flowers"
+        ],
+        "why": "Animal Diversity Web describes the green iguana as primarily herbivorous (leafy plants and ripe fruit, only occasional carrion or invertebrates), so 'Varied' is an uninformative placeholder.",
+        "source": "https://animaldiversity.org/accounts/Iguana_iguana/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Forests",
+        "why": "Animal Diversity Web states green iguanas favor an arboreal, forested environment, matching the site's own description of an arboreal tropical lizard.",
+        "source": "https://animaldiversity.org/accounts/Iguana_iguana/"
+      }
+    ],
+    "Kangaroo": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web and Cronin's Key Guide to Australian Mammals (via Wikipedia) both describe red kangaroos as mostly crepuscular and nocturnal, resting in shade by day; the Australian Museum page gave no contrary data.",
+        "source": "https://animaldiversity.org/accounts/Macropus_rufus/"
+      }
+    ],
+    "Kiwi": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states kiwi are nocturnal and hide in burrows by day, and NZ Birds Online says southern brown kiwi are generally nocturnal (only some Stewart Island birds forage by day).",
+        "source": "https://animaldiversity.org/accounts/Apteryx_australis/"
+      }
+    ],
+    "Koala": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says the koala is primarily solitary with minimal social behavior outside breeding season, and the Australian Museum states plainly that the koala is solitary.",
+        "source": "https://animaldiversity.org/accounts/Phascolarctos_cinereus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web says koalas are mainly nocturnal and feed at night, so a daytime label is the weaker value.",
+        "source": "https://animaldiversity.org/accounts/Phascolarctos_cinereus/"
+      }
+    ],
+    "Leatherback Sea Turtle": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists leatherbacks as mostly solitary; they only gather briefly near nesting beaches for mating, with no lasting social groups.",
+        "source": "https://animaldiversity.org/accounts/Dermochelys_coriacea/"
+      }
+    ],
+    "Lionfish": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says adults are mostly solitary (groups only as juveniles and mating pairs) and the Florida Museum calls the species solitary.",
+        "source": "https://animaldiversity.org/accounts/Pterois_volitans/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web calls them nocturnal fishes feeding mostly in the first hour of night; the Florida Museum says mostly nocturnal, with some daytime feeding seen.",
+        "source": "https://animaldiversity.org/accounts/Pterois_volitans/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Coral and rocky reefs of the Indo-Pacific",
+        "why": "Placeholder; Animal Diversity Web and the Florida Museum describe near- and offshore coral and rocky reefs to about 50 m.",
+        "source": "https://animaldiversity.org/accounts/Pterois_volitans/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "small fish",
+          "shrimp",
+          "crabs"
+        ],
+        "why": "Placeholder; Animal Diversity Web and the Florida Museum both document small fishes, shrimp, crabs and other crustaceans.",
+        "source": "https://animaldiversity.org/accounts/Pterois_volitans/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Coral reefs",
+        "why": "Placeholder; the species is a reef dweller sheltering in ledges, caves and crevices by day.",
+        "source": "https://animaldiversity.org/accounts/Pterois_volitans/"
+      }
+    ],
+    "Lobster": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Both Animal Diversity Web (\"American Lobsters are solitary\", rarely interact) and NOAA Fisheries (\"live alone and are very territorial\") describe it as solitary; hierarchies form only when animals are grouped.",
+        "source": "https://animaldiversity.org/accounts/Homarus_americanus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web lists the American lobster as nocturnal, venturing out at night to feed.",
+        "source": "https://animaldiversity.org/accounts/Homarus_americanus/"
+      }
+    ],
+    "Maned Wolf": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says maned wolves hunt, travel and rest solitarily, meeting their mate mainly in the breeding season, and Wikipedia (citing Dietz 1984) says the species does not form packs.",
+        "source": "https://animaldiversity.org/accounts/Chrysocyon_brachyurus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web calls the maned wolf primarily nocturnal with crepuscular peaks, resting in dense brush by day, and Wikipedia says it usually hunts from sundown to midnight (Wikipedia's lead says crepuscular, so nocturnal/twilight active is the consistent reading, not diurnal).",
+        "source": "https://animaldiversity.org/accounts/Chrysocyon_brachyurus/"
+      }
+    ],
+    "Mantis Shrimp": [
+      {
+        "field": "battle_profile.strengths",
+        "from": [
+          "Supersonic punch",
+          "Complex vision",
+          "Hard shell"
+        ],
+        "set": [
+          "Ultra-fast club strike",
+          "Complex vision",
+          "Hard shell"
+        ],
+        "why": "Berkeley's measurements put the club speed at 14-23 m/s (about 50 mph), far below the speed of sound (about 343 m/s), and neither the Berkeley nor National Geographic coverage calls it supersonic.",
+        "source": "https://newsarchive.berkeley.edu/news/media/releases/2004/04/21_shrimp.shtml"
+      }
+    ],
+    "Marlin": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web calls the blue marlin 'rare and primarily solitary' and FishBase says it rarely gathers in schools and is usually found as scattered single individuals.",
+        "source": "https://animaldiversity.org/accounts/Makaira_nigricans/"
+      }
+    ],
+    "Monarch Butterfly": [
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "milkweed",
+          "flower nectar"
+        ],
+        "why": "Caterpillars eat only milkweed and adults feed on flower nectar (National Geographic, Animal Diversity Web), so 'Varied' is a non-answer that conflicts with the milkweed claim in the site's own description.",
+        "source": "https://www.nationalgeographic.com/animals/invertebrates/facts/monarch-butterfly"
+      }
+    ],
+    "Mongoose": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes Herpestes javanicus as usually solitary, with only occasional male groups and burrow-sharing in the breeding season.",
+        "source": "https://animaldiversity.org/accounts/Herpestes_javanicus"
+      }
+    ],
+    "Moray Eel": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "FishBase states Gymnothorax javanicus is 'Solitary in reef holes' and a second source calls giant morays 'typically solitary and territorial'.",
+        "source": "https://fishbase.se/summary/SpeciesSummary.php?id=6380"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Wikipedia describes the giant moray as carnivorous and nocturnal, sheltering in crevices by day, and another source says 'mostly nocturnal'.",
+        "source": "https://en.wikipedia.org/wiki/Giant_moray"
+      }
+    ],
+    "Naked Mole Rat": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Underground burrows in dry grasslands of East Africa",
+        "why": "Animal Diversity Web and Wikipedia (citing Jarvis & Sherman 2002) both place it in underground tunnels in the dry grasslands and savannas of East Africa.",
+        "source": "https://animaldiversity.org/accounts/Heterocephalus_glaber/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "tubers",
+          "roots",
+          "bulbs"
+        ],
+        "why": "Animal Diversity Web and Wikipedia (citing Sherman et al. 1991) both say the diet is mainly large underground tubers, roots and bulbs, so the 'Varied' placeholder is wrong.",
+        "source": "https://animaldiversity.org/accounts/Heterocephalus_glaber/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Underground burrows",
+        "why": "The species is strictly subterranean in East African grassland per Animal Diversity Web and Wikipedia, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Heterocephalus_glaber/"
+      }
+    ],
+    "Ocelot": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states the ocelot is solitary, travelling alone with only loose overlap between neighbouring territories.",
+        "source": "https://animaldiversity.org/accounts/Leopardus_pardalis/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web describes the ocelot as nocturnal and crepuscular, sleeping by day, and the site's own description already says nocturnal.",
+        "source": "https://animaldiversity.org/accounts/Leopardus_pardalis/"
+      }
+    ],
+    "Octopus": [
+      {
+        "field": "habitat",
+        "from": "Coral reefs",
+        "set": "Cold rocky coasts and kelp forests of the North Pacific",
+        "why": "Enteroctopus dofleini is a cold temperate North Pacific species (optimal about 7-12 C) living in rocky dens and kelp, with no reef association.",
+        "source": "https://animaldiversity.org/accounts/Enteroctopus_dofleini/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Reef",
+        "set": "Rocky coasts",
+        "why": "Giant Pacific octopus is not a coral reef animal; Animal Diversity Web describes rocky boulder habitat with dens in crevices in cold water.",
+        "source": "https://animaldiversity.org/accounts/Enteroctopus_dofleini/"
+      }
+    ],
+    "Okapi": [
+      {
+        "field": "isNocturnal",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists the okapi as diurnal (active during the day), matching Wikipedia's mainly diurnal description.",
+        "source": "https://animaldiversity.org/accounts/Okapia_johnstoni/"
+      }
+    ],
+    "Orangutan": [
+      {
+        "field": "habitat",
+        "from": "Rainforests of Borneo and Sumatra",
+        "set": "Rainforests of Borneo",
+        "why": "Animal Diversity Web places Pongo pygmaeus only on Borneo and treats Sumatran orangutans as a separate species, so listing Sumatra is wrong for this entry.",
+        "source": "https://animaldiversity.org/accounts/Pongo_pygmaeus/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Rainforests of Borneo and Sumatra",
+        "set": "Rainforests of Borneo",
+        "why": "Same range error: P. pygmaeus is endemic to Borneo, and the entry's own description says Bornean orangutan.",
+        "source": "https://animaldiversity.org/accounts/Pongo_pygmaeus/"
+      }
+    ],
+    "Oryx": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Dry plains, dunes and bushland of southwestern Africa",
+        "why": "Animal Diversity Web lists stony plains, dunes, rocky areas and arid grassland; 'Varied' is a placeholder that contradicts the site's own 'desert antelope' description.",
+        "source": "https://animaldiversity.org/accounts/Oryx_gazella/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasses",
+          "roots",
+          "tubers",
+          "wild melons"
+        ],
+        "why": "Animal Diversity Web describes the gemsbok as primarily a grazer that switches to browsing, tubers and wild melons in dry periods, so 'Varied' is a placeholder rather than a documented diet.",
+        "source": "https://animaldiversity.org/accounts/Oryx_gazella/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Deserts",
+        "why": "'Varied' is a placeholder; Animal Diversity Web habitat (arid stony plains, dunes, open grassland) supports an arid/desert category, though Animal Diversity Web also notes wooded and wetter grasslands, so the exact label is a judgment call.",
+        "source": "https://animaldiversity.org/accounts/Oryx_gazella/"
+      }
+    ],
+    "Osprey": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Coasts, lakes, rivers",
+        "why": "Ospreys are tied to shallow fish-bearing water (lakes, rivers, salt marsh, brackish coast, reservoirs), so 'Varied' is uninformative, though the species does occur worldwide on many continents.",
+        "source": "https://animaldiversity.org/accounts/Pandion_haliaetus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "fish"
+        ],
+        "why": "Animal Diversity Web and Wikipedia both give fish as about 99% or more of osprey prey, so 'Varied' is wrong for a fish specialist.",
+        "source": "https://animaldiversity.org/accounts/Pandion_haliaetus/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Coastal waters",
+        "why": "Ospreys are tied to shallow fish-bearing water (lakes, rivers, salt marsh, brackish coast, reservoirs), so 'Varied' is uninformative, though the species does occur worldwide on many continents.",
+        "source": "https://animaldiversity.org/accounts/Pandion_haliaetus/"
+      }
+    ],
+    "Pelican": [
+      {
+        "field": "battle_profile.strengths",
+        "from": [
+          "large throat pouch",
+          "plunge diving",
+          "cooperative fishing"
+        ],
+        "set": [
+          "large throat pouch",
+          "scoops fish at the surface",
+          "cooperative fishing"
+        ],
+        "why": "The site's animal is the American white pelican (Pelecanus erythrorhynchos), which Animal Diversity Web says does not dive and scoops prey at the surface while swimming; plunge diving is only rarely observed and is characteristic of the brown pelican.",
+        "source": "https://animaldiversity.org/accounts/Pelecanus_erythrorhynchos/"
+      }
+    ],
+    "Piranha": [
+      {
+        "field": "battle_profile.strengths",
+        "from": [
+          "razor-sharp teeth",
+          "feeding frenzy",
+          "group coordination"
+        ],
+        "set": [
+          "razor-sharp teeth",
+          "feeding frenzy",
+          "shoaling"
+        ],
+        "why": "Queiroz and Magurran 2005 (Biology Letters), as cited on Wikipedia, found no evidence that piranha shoaling is used for cooperative hunting, and Animal Diversity Web describes group ambush and scavenging with no evidence of coordinated attacks; frenzies are rare and provoked.",
+        "source": "https://en.wikipedia.org/wiki/Red-bellied_piranha"
+      }
+    ],
+    "Praying Mantis": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Mantises are nonselective solitary ambush predators that cannibalize each other and their mates, so a social flag has no support in the sources read.",
+        "source": "https://en.wikipedia.org/wiki/Chinese_mantis"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Old fields, grassland, shrubs",
+        "why": "Wikipedia (with cited sources) documents specific prey and early-succession old-field habitat, so the placeholder 'Varied' is uninformative and can be replaced.",
+        "source": "https://en.wikipedia.org/wiki/Chinese_mantis"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasshoppers",
+          "katydids",
+          "hornets",
+          "spiders"
+        ],
+        "why": "Wikipedia (with cited sources) documents specific prey and early-succession old-field habitat, so the placeholder 'Varied' is uninformative and can be replaced.",
+        "source": "https://en.wikipedia.org/wiki/Chinese_mantis"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Grasslands",
+        "why": "Wikipedia (with cited sources) documents specific prey and early-succession old-field habitat, so the placeholder 'Varied' is uninformative and can be replaced.",
+        "source": "https://en.wikipedia.org/wiki/Chinese_mantis"
+      }
+    ],
+    "Proboscis Monkey": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Mangrove, riverside and swamp forests of Borneo",
+        "why": "Animal Diversity Web and Wikipedia state it is endemic to Borneo and lives in mangrove, riverine, swamp and lowland forest near water, which is much more specific than 'Varied'.",
+        "source": "https://animaldiversity.org/accounts/Nasalis_larvatus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "leaves",
+          "fruit",
+          "seeds",
+          "mangrove shoots"
+        ],
+        "why": "Animal Diversity Web and Wikipedia both describe a seasonal folivore-frugivore (more fruit Jan-May, more leaves Jun-Dec), so the generic 'Varied' placeholder is not the documented diet.",
+        "source": "https://animaldiversity.org/accounts/Nasalis_larvatus/"
+      }
+    ],
+    "Puffin": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "North Atlantic ocean, coastal cliffs and islands",
+        "why": "Animal Diversity Web and Wikipedia agree it spends most of its life at sea in the North Atlantic and nests in clifftop burrow colonies, so 'Varied' is a non-answer.",
+        "source": "https://animaldiversity.org/accounts/Fratercula_arctica/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "sand eels",
+          "herring",
+          "capelin",
+          "sprats"
+        ],
+        "why": "Animal Diversity Web calls the Atlantic puffin piscivorous and Wikipedia says fish make up almost the entire diet, so 'Varied' is inaccurate.",
+        "source": "https://animaldiversity.org/accounts/Fratercula_arctica/"
+      }
+    ],
+    "Quoll": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Australian Museum calls it a solitary animal and Animal Diversity Web says mostly solitary, which also matches the site's own description.",
+        "source": "https://australian.museum/learn/animals/mammals/spotted-tailed-quoll/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Australian Museum says it hunts at night and shelters by day, and Wikipedia says generally nocturnal (Animal Diversity Web lists both diurnal and nocturnal without choosing).",
+        "source": "https://australian.museum/learn/animals/mammals/spotted-tailed-quoll/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Forests, woodland and heath of eastern Australia",
+        "why": "The placeholder 'Varied' is uninformative and Animal Diversity Web, Wikipedia and the Australian Museum give specific diet and habitat.",
+        "source": "https://animaldiversity.org/accounts/Dasyurus_maculatus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "possums",
+          "bandicoots",
+          "rabbits",
+          "birds"
+        ],
+        "why": "The placeholder 'Varied' is uninformative and Animal Diversity Web, Wikipedia and the Australian Museum give specific diet and habitat.",
+        "source": "https://animaldiversity.org/accounts/Dasyurus_maculatus/"
+      }
+    ],
+    "Rabbit": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web states the European rabbit is generally nocturnal (underground by day, foraging evening to morning) and also crepuscular, with no diurnal activity listed.",
+        "source": "https://animaldiversity.org/accounts/Oryctolagus_cuniculus/"
+      }
+    ],
+    "Rattlesnake": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists the western diamondback as mainly solitary with communal denning only in winter hibernation, and Wikipedia independently says adults live alone outside the mating season.",
+        "source": "https://animaldiversity.org/accounts/Crotalus_atrox/"
+      }
+    ],
+    "Red-Eyed Tree Frog": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web and Wikipedia both describe it as nocturnal, and the site's own description calls it nocturnal.",
+        "source": "https://animaldiversity.org/accounts/Agalychnis_callidryas/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Humid rainforest canopy near ponds, Central America to Colombia",
+        "why": "\"Varied\" is a placeholder; the species is a primarily arboreal rainforest dweller needing 80%+ humidity and nearby water, from sea level to about 1,250 m.",
+        "source": "https://animaldiversity.org/accounts/Agalychnis_callidryas/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "moths",
+          "crickets",
+          "grasshoppers",
+          "flies"
+        ],
+        "why": "\"Varied\" is a placeholder; adults are insectivores eating moths, orthopterans and dipterans, occasionally smaller amphibians.",
+        "source": "https://animaldiversity.org/accounts/Agalychnis_callidryas/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Rainforests",
+        "why": "\"Varied\" is a placeholder; Animal Diversity Web places it in humid rainforest close to ponds and small freshwater bodies.",
+        "source": "https://animaldiversity.org/accounts/Agalychnis_callidryas/"
+      }
+    ],
+    "Red-tailed Hawk": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web and Wikipedia both describe lifelong territorial mated pairs that do not flock or migrate in groups, so a social label is wrong.",
+        "source": "https://animaldiversity.org/accounts/Buteo_jamaicensis/"
+      }
+    ],
+    "Sable Antelope": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Savanna woodlands and grasslands of East and Southern Africa",
+        "why": "Animal Diversity Web describes a specific habitat of savanna woodland mixed with grassland within about 3 km of water; the placeholder 'Varied' is uninformative.",
+        "source": "https://animaldiversity.org/accounts/Hippotragus_niger/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasses",
+          "leaves",
+          "herbs"
+        ],
+        "why": "Animal Diversity Web documents a specialized herbivore diet (grass leaves up to 90%, foliage, herbs), so the generic placeholder 'Varied' is wrong.",
+        "source": "https://animaldiversity.org/accounts/Hippotragus_niger/"
+      }
+    ],
+    "Sailfish": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Open tropical and subtropical seas, near the surface",
+        "why": "Animal Diversity Web documents an epipelagic tropical marine habitat; the placeholder 'Varied' should be replaced.",
+        "source": "https://animaldiversity.org/accounts/Istiophorus_platypterus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "mackerel",
+          "sardines",
+          "anchovies",
+          "squid"
+        ],
+        "why": "Animal Diversity Web lists the sailfish as a carnivorous piscivore eating mackerels, sardines, anchovies and cephalopods, so 'Varied' is a placeholder.",
+        "source": "https://animaldiversity.org/accounts/Istiophorus_platypterus/"
+      }
+    ],
+    "Salamander": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists 'solitary' as a key behavior; piles under cover in dry spells and breeding gatherings are incidental, not true sociality.",
+        "source": "https://animaldiversity.org/accounts/Ambystoma_tigrinum/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web lists 'nocturnal' under Key Behaviors for Ambystoma tigrinum (adults are burrowers that surface at night, and courtship occurs at night).",
+        "source": "https://animaldiversity.org/accounts/Ambystoma_tigrinum/"
+      }
+    ],
+    "Serval": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Both Animal Diversity Web and Wikipedia describe servals as solitary, with social contact limited to mating, rearing young and territory disputes.",
+        "source": "https://animaldiversity.org/accounts/Leptailurus_serval/"
+      }
+    ],
+    "Snapping Turtle": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes snapping turtles as solitary and territorial, with the only conspecific interactions being aggressive encounters, mostly between males.",
+        "source": "https://animaldiversity.org/accounts/Chelydra_serpentina/"
+      }
+    ],
+    "Spectacled Bear": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web says spectacled bears 'tend to be solitary animals (except when a female is with cubs)', with only occasional small feeding gatherings where food is abundant.",
+        "source": "https://animaldiversity.org/accounts/Tremarctos_ornatus/"
+      }
+    ],
+    "Stag Beetle": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "The only documented adult interaction is male-male mandible contests over females; no group living, aggregation or cooperative behaviour is described.",
+        "source": "https://en.wikipedia.org/wiki/Lucanus_cervus"
+      }
+    ],
+    "Stingray": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web states southern stingrays are generally solitary and group only for mating, resting or protection; the Stingray City aggregation is food-provisioned.",
+        "source": "https://animaldiversity.org/accounts/Dasyatis_americana/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web calls southern stingrays generally nocturnal benthic predators that feed more at night (daytime activity at Stingray City is an artifact of provisioning).",
+        "source": "https://animaldiversity.org/accounts/Dasyatis_americana/"
+      }
+    ],
+    "Stoat": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web describes ermine/stoats as solitary with exclusive scent-marked territories, associating only in the breeding season.",
+        "source": "https://animaldiversity.org/accounts/Mustela_erminea/"
+      }
+    ],
+    "Sugar Glider": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "The Australian Museum calls the sugar glider a nocturnal marsupial that is most active at night and sleeps in leaf nests by day.",
+        "source": "https://australian.museum/learn/animals/mammals/sugar-glider/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Forests and woodlands of Australia and New Guinea",
+        "why": "Animal Diversity Web and the Australian Museum both give forests and woodlands with tree-hollow or branch nests, so the placeholder 'Varied' should be replaced.",
+        "source": "https://animaldiversity.org/accounts/Petaurus_breviceps/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "tree sap",
+          "nectar",
+          "pollen",
+          "insects"
+        ],
+        "why": "Animal Diversity Web describes an omnivore eating eucalyptus sap, pollen, nectar, insects and larvae, arachnids and small vertebrates, so the generic placeholder 'Varied' should be replaced.",
+        "source": "https://animaldiversity.org/accounts/Petaurus_breviceps/"
+      }
+    ],
+    "Sun Bear": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web lists the sun bear as solitary and Wikipedia (citing Nowak 2005) says it is solitary apart from mothers with cubs.",
+        "source": "https://animaldiversity.org/accounts/Helarctos_malayanus/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Lowland tropical rainforests of Southeast Asia",
+        "why": "Animal Diversity Web gives dense lowland tropical forests and Wikipedia (citing the IUCN assessment) gives tropical forests of Southeast Asia, so the placeholder 'Varied' should be replaced.",
+        "source": "https://animaldiversity.org/accounts/Helarctos_malayanus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "termites",
+          "ants",
+          "honey",
+          "fruit"
+        ],
+        "why": "Animal Diversity Web and Wikipedia (citing Nowak 2005, Wong 2002) describe an omnivore eating mostly bees, termites and other insects plus fruit, so the placeholder 'Varied' should be replaced.",
+        "source": "https://animaldiversity.org/accounts/Helarctos_malayanus/"
+      }
+    ],
+    "Tapir": [
+      {
+        "field": "habitat",
+        "from": "Jungles of South America and Asia",
+        "set": "Forests and swamps of South America, near water",
+        "why": "Tapirus terrestris is South American only (Animal Diversity Web: absent from areas west of the Andes, no Asian range); Asia belongs to the separate Malayan tapir.",
+        "source": "https://animaldiversity.org/accounts/Tapirus_terrestris/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Jungles of South America and Asia",
+        "set": "Jungles of South America",
+        "why": "Same error as habitat; the species has no Asian range.",
+        "source": "https://animaldiversity.org/accounts/Tapirus_terrestris/"
+      }
+    ],
+    "Tarantula Hawk": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Pepsis spider wasps are solitary: each female hunts alone and lays a single egg per paralyzed tarantula.",
+        "source": "https://en.wikipedia.org/wiki/Tarantula_hawk"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Deserts and dry scrubland from the southwestern United States to South America",
+        "why": "Pepsis is restricted to the New World and most US species live in southwestern deserts; 'Varied' is an uninformative placeholder.",
+        "source": "https://en.wikipedia.org/wiki/Tarantula_hawk"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "flower nectar",
+          "tarantulas (fed to its larvae)"
+        ],
+        "why": "Adults are nectarivorous and tarantulas feed only the larvae, so 'Varied' is a placeholder.",
+        "source": "https://en.wikipedia.org/wiki/Tarantula_hawk"
+      }
+    ],
+    "Wallaby": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web describes the swamp wallaby as a solitary, nocturnal animal and Wikipedia says it shelters by day and emerges at night to feed.",
+        "source": "https://animaldiversity.org/accounts/Wallabia_bicolor/"
+      }
+    ],
+    "Wild Boar": [
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web lists wild boar as nocturnal and crepuscular (foraging peaks late evening and night, resting by day in warm weather), and Wikipedia notes they avoid humans through nocturnal habits; some daytime activity occurs in cool or undisturbed areas, so the call is moderate.",
+        "source": "https://animaldiversity.org/accounts/Sus_scrofa/"
+      }
+    ],
+    "Wild Horse": [
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Steppe and semi-desert of Central Asia",
+        "why": "The 'Varied' placeholder is uninformative; the Smithsonian National Zoo documents a grass and shrub-leaf diet and a steppe/Gobi habitat with reintroduction in Mongolia, China and Kazakhstan.",
+        "source": "https://nationalzoo.si.edu/animals/przewalskis-horse"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasses",
+          "shrub leaves"
+        ],
+        "why": "The 'Varied' placeholder is uninformative; the Smithsonian National Zoo documents a grass and shrub-leaf diet and a steppe/Gobi habitat with reintroduction in Mongolia, China and Kazakhstan.",
+        "source": "https://nationalzoo.si.edu/animals/przewalskis-horse"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Steppe",
+        "why": "The 'Varied' placeholder is uninformative; the Smithsonian National Zoo documents a grass and shrub-leaf diet and a steppe/Gobi habitat with reintroduction in Mongolia, China and Kazakhstan.",
+        "source": "https://nationalzoo.si.edu/animals/przewalskis-horse"
+      }
+    ],
+    "Wombat": [
+      {
+        "field": "isSocial",
+        "from": true,
+        "set": false,
+        "why": "Animal Diversity Web, the Australian Museum and Wikipedia all classify the common wombat as solitary, with overlapping home ranges and only occasional burrow sharing.",
+        "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
+      },
+      {
+        "field": "isNocturnal",
+        "from": false,
+        "set": true,
+        "why": "Animal Diversity Web, the Australian Museum and Wikipedia all describe the common wombat as mainly nocturnal (and crepuscular), foraging at night.",
+        "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
+      },
+      {
+        "field": "habitat",
+        "from": "Varied",
+        "set": "Open forests, heath and grasslands of southeastern Australia and Tasmania",
+        "why": "'Varied' is a placeholder; sources give a specific temperate southeastern Australian range (open forest, heath, grassland, coastal scrub, 0-1800 m).",
+        "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
+      },
+      {
+        "field": "diet",
+        "from": [
+          "Varied"
+        ],
+        "set": [
+          "grasses",
+          "sedges",
+          "roots",
+          "moss"
+        ],
+        "why": "'Varied' is a placeholder; sources describe a herbivorous grazer eating native grasses, sedges and rushes, plus moss, roots and bark.",
+        "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
+      },
+      {
+        "field": "battle_profile.primary_environment",
+        "from": "Varied",
+        "set": "Forests",
+        "why": "'Varied' is a placeholder; sources give a specific temperate southeastern Australian range (open forest, heath, grassland, coastal scrub, 0-1800 m).",
+        "source": "https://animaldiversity.org/accounts/Vombatus_ursinus/"
+      }
+    ]
+  }
+}

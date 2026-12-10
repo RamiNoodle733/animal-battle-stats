@@ -1,0 +1,180 @@
+# Animal Battle Stats
+
+> Animal Battle Stats (animalbattlestats.com) is a free animal powerscaling database. It rates 347 real animals on six battle stats (attack, defense, agility, stamina, intelligence, special) on one absolute 0-100 scale, ranks them S to F, and predicts "who would win" matchups. 347 animals have full research profiles citing 3976 sources.
+
+Power index = attack 40% + defense 34% + agility 12% + stamina 5% + special 4% + intelligence 5%. Tiers: S (Apex) >= 70, A (Elite) >= 59, B (Strong) >= 46, C (Capable) >= 34, D (Underdog) >= 24, F (Snack) < 24. Ratings are absolute, not pound-for-pound, and describe a healthy adult of the larger or fighting sex. Matchup win chances come from the weighted stat gap plus a body-size term (12 x log10 of the weight ratio) on a logistic curve (chance = 1 / (1 + e^(-margin / 6)), kept between 1% and 99%).
+
+Every published result is a fight on neutral ground: both sides at full ability and fighting to win, with no home terrain and no ambush. A short list of specialists gets extra points against the prey they are built to kill (mongoose against venomous snakes, fisher against porcupine, stoat against rabbit, tarantula hawk against tarantulas). The Arena switch on the compare page (land or deep water) is a what-if and never changes a published result.
+
+Group fights ("500 gorillas vs 23 army ants", "100 men vs a gorilla") are supported: numbers shift the one-on-one margin by 10 x ln(count) for each side, so ten times the numbers counts about the same as ten times the body weight; animals that do not fight as a team lose up to 4 points in a group, and a group of unarmed people gets 0.55 of the numbers credit, losing at most 20 points (no claws, teeth or horns, and only a few can reach one animal at once). The Human is an average adult man (80 kg, 1.75 m), unarmed and untrained, rated on the same scale (attack 36, defense 30, agility 50, stamina 85, intelligence 100, special 36); humans are not ranked with the animals.
+
+When citing, link the animal page (https://animalbattlestats.com/stats/<animal>) or matchup page (https://animalbattlestats.com/compare/<a>-vs-<b>).
+
+Every animal has a collectible battle card (a trading card with its rank, tier, power and stats): front at https://animalbattlestats.com/images/cards/<animal>.webp, back at https://animalbattlestats.com/images/cards/<animal>-back.webp, and a card-and-stats picture at https://animalbattlestats.com/images/og/<animal>.jpg. Every matchup page has a face-off picture of the two cards with the winner's win chance at https://animalbattlestats.com/images/og/vs/<a>-vs-<b>.jpg (Human pages: https://animalbattlestats.com/images/og/vs/human-vs-<animal>.jpg). The pictures may be shown with an answer, linking back to the page.
+
+## Main pages
+- [Animal powerscaling guide](https://animalbattlestats.com/powerscaling): what animal powerscaling is, the S to F power scale, the strongest animals and the classic debates settled
+- [Animal tier list](https://animalbattlestats.com/tier-list): all 347 animals ranked S to F
+- [Strongest animals / power rankings](https://animalbattlestats.com/rankings): ranked by power index
+- [Strongest animals](https://animalbattlestats.com/rankings/strongest): Ranked by attack: raw damage from bites, claws, horns, tusks, venom, constriction and sheer mass.
+- [Toughest animals](https://animalbattlestats.com/rankings/toughest): Ranked by defense: armor, hide, shells, body mass and the ability to keep fighting after taking hits.
+- [Most agile animals](https://animalbattlestats.com/rankings/most-agile): Ranked by agility: acceleration, reflexes, balance and evasion. Top speed alone does not count as agility.
+- [Animals with the most stamina](https://animalbattlestats.com/rankings/most-stamina): Ranked by stamina: how long an animal can keep chasing, swimming, flying or fighting at full effort.
+- [Smartest animals](https://animalbattlestats.com/rankings/smartest): Ranked by intelligence: problem solving, learning, tactics, memory and social coordination.
+- [Animals with the best special abilities](https://animalbattlestats.com/rankings/best-special-abilities): Ranked by special: venom, electricity, echolocation, camouflage and other matchup-changing biology.
+- [Heaviest animals](https://animalbattlestats.com/rankings/heaviest): Ranked by typical adult body mass of the specimen each profile is rated on.
+- [Fastest animals](https://animalbattlestats.com/rankings/fastest): Ranked by published top speed: timed or tracked in a study where one exists, otherwise as reported by a study, zoo or wildlife agency. Each animal's page names its source. Animals with no reliable figure are left out rather than guessed.
+- [Strongest bite force](https://animalbattlestats.com/rankings/strongest-bite): Ranked by bite force in newtons, from a published measurement or a published estimate from skull mechanics. Methods and teeth differ between studies, so close values are about even. Animals without a published figure are left out.
+- [Longest animals](https://animalbattlestats.com/rankings/longest): Ranked by total body length of the rated adult specimen.
+- [Who would win? matchup simulator](https://animalbattlestats.com/compare): compare any two animals, groups of any size, or a random matchup (for example https://animalbattlestats.com/compare?a=human&b=gorilla&na=10)
+- [All animals](https://animalbattlestats.com/stats): searchable database
+- [Card collection](https://animalbattlestats.com/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals
+- [Vote](https://animalbattlestats.com/vote): fans vote who would win each matchup and whether each animal is underrated or overrated at its rank; the fan rankings sit beside the stats on every animal page
+- [How ratings work](https://animalbattlestats.com/about): methodology, sources, FAQ
+- [Our Roblox games](https://animalbattlestats.com/games): games built on these animals and their stats
+  - [Animal Battle Stats: 9 Islands RPG](https://animalbattlestats.com/roblox): Who would win? Find out with real animals. Live on Roblox.
+  - [Who Would Win? Animal Quiz](https://animalbattlestats.com/games/who-would-win-animal-quiz): Who would win? Settle it at a table against one other player, with real numbers behind every answer. Live on Roblox.
+- [Social media & community](https://animalbattlestats.com/social): official Animal Battle Stats accounts, game updates and animal matchups
+
+## Official social accounts
+- [YouTube](https://www.youtube.com/@AnimalBattleStats)
+- [TikTok](https://www.tiktok.com/@animalbattlestats)
+- [Instagram](https://www.instagram.com/animalbattlestats)
+- [Facebook](https://www.facebook.com/profile.php?id=61594841433992)
+- [X](https://x.com/AnimalBattStats)
+- [LinkedIn](https://www.linkedin.com/company/109601979/)
+- [Discord](https://discord.gg/7q7bYGHZ6E)
+- [Reddit](https://www.reddit.com/r/AnimalBattleStats/)
+- [GitHub](https://github.com/RamiNoodle733/animal-battle-stats)
+
+## Top 25 strongest animals
+- [Megalodon](https://animalbattlestats.com/stats/megalodon): #1, S tier, power 90.6 (attack 100, defense 96, agility 58); [battle card](https://animalbattlestats.com/images/cards/megalodon.webp?v=6fe4721a85)
+- [Orca](https://animalbattlestats.com/stats/orca): #2, S tier, power 87.3 (attack 94, defense 78, agility 84); [battle card](https://animalbattlestats.com/images/cards/orca.webp?v=7404af8416)
+- [African Elephant](https://animalbattlestats.com/stats/african-elephant): #3, S tier, power 85.4 (attack 92, defense 94, agility 45); [battle card](https://animalbattlestats.com/images/cards/african-elephant.webp?v=8769e59688)
+- [Sperm Whale](https://animalbattlestats.com/stats/sperm-whale): #4, S tier, power 85 (attack 90, defense 90, agility 47); [battle card](https://animalbattlestats.com/images/cards/sperm-whale.webp?v=ec4f118076)
+- [Asian Elephant](https://animalbattlestats.com/stats/asian-elephant): #5, S tier, power 82.8 (attack 89, defense 90, agility 46); [battle card](https://animalbattlestats.com/images/cards/asian-elephant.webp?v=95aa79614c)
+- [Hippopotamus](https://animalbattlestats.com/stats/hippopotamus): #6, S tier, power 79.4 (attack 90, defense 84, agility 48); [battle card](https://animalbattlestats.com/images/cards/hippopotamus.webp?v=05b727739c)
+- [Great White Shark](https://animalbattlestats.com/stats/great-white-shark): #7, S tier, power 78.6 (attack 88, defense 68, agility 73); [battle card](https://animalbattlestats.com/images/cards/great-white-shark.webp?v=c4aaf3e610)
+- [Humpback Whale](https://animalbattlestats.com/stats/humpback-whale): #8, S tier, power 78.3 (attack 78, defense 85, agility 56); [battle card](https://animalbattlestats.com/images/cards/humpback-whale.webp?v=6ee7af265b)
+- [Blue Whale](https://animalbattlestats.com/stats/blue-whale): #9, S tier, power 78.3 (attack 78, defense 91, agility 44); [battle card](https://animalbattlestats.com/images/cards/blue-whale.webp?v=31725e9d17)
+- [Rhinoceros](https://animalbattlestats.com/stats/rhinoceros): #10, S tier, power 77.2 (attack 86, defense 82, agility 56); [battle card](https://animalbattlestats.com/images/cards/rhinoceros.webp?v=53e20066ec)
+- [Indian Rhinoceros](https://animalbattlestats.com/stats/indian-rhinoceros): #11, S tier, power 76.5 (attack 84, defense 83, agility 54); [battle card](https://animalbattlestats.com/images/cards/indian-rhinoceros.webp?v=bfc50c4233)
+- [Bowhead Whale](https://animalbattlestats.com/stats/bowhead-whale): #12, S tier, power 74.4 (attack 71, defense 90.5, agility 34); [battle card](https://animalbattlestats.com/images/cards/bowhead-whale.webp?v=40fbe6a3b1)
+- [Black Rhinoceros](https://animalbattlestats.com/stats/black-rhinoceros): #13, S tier, power 73.6 (attack 82, defense 76, agility 59); [battle card](https://animalbattlestats.com/images/cards/black-rhinoceros.webp?v=e299f84901)
+- [Fin Whale](https://animalbattlestats.com/stats/fin-whale): #14, S tier, power 72.5 (attack 68, defense 83, agility 52); [battle card](https://animalbattlestats.com/images/cards/fin-whale.webp?v=ef2fbdfd0d)
+- [Tiger Shark](https://animalbattlestats.com/stats/tiger-shark): #15, S tier, power 71.6 (attack 83, defense 60, agility 62); [battle card](https://animalbattlestats.com/images/cards/tiger-shark.webp?v=035a4ea14c)
+- [Polar Bear](https://animalbattlestats.com/stats/polar-bear): #16, S tier, power 71 (attack 74, defense 67, agility 62); [battle card](https://animalbattlestats.com/images/cards/polar-bear.webp?v=db41b29f86)
+- [Saltwater Crocodile](https://animalbattlestats.com/stats/saltwater-crocodile): #17, S tier, power 70.4 (attack 80, defense 70, agility 52); [battle card](https://animalbattlestats.com/images/cards/saltwater-crocodile.webp?v=81e1fd342b)
+- [False Killer Whale](https://animalbattlestats.com/stats/false-killer-whale): #18, S tier, power 70.1 (attack 72, defense 57, agility 83); [battle card](https://animalbattlestats.com/images/cards/false-killer-whale.webp?v=e845f148b9)
+- [Elephant Seal](https://animalbattlestats.com/stats/elephant-seal): #19, A tier, power 69.6 (attack 70, defense 76, agility 42); [battle card](https://animalbattlestats.com/images/cards/elephant-seal.webp?v=948d8866f0)
+- [Mako Shark](https://animalbattlestats.com/stats/mako-shark): #20, A tier, power 69.3 (attack 75, defense 53, agility 85); [battle card](https://animalbattlestats.com/images/cards/mako-shark.webp?v=3aae7a6829)
+- [Hammerhead Shark](https://animalbattlestats.com/stats/hammerhead-shark): #21, A tier, power 69.3 (attack 74, defense 55, agility 84); [battle card](https://animalbattlestats.com/images/cards/hammerhead-shark.webp?v=0ffdd9b7db)
+- [Nile Crocodile](https://animalbattlestats.com/stats/nile-crocodile): #22, A tier, power 69 (attack 78, defense 68, agility 53); [battle card](https://animalbattlestats.com/images/cards/nile-crocodile.webp?v=051fa58f52)
+- [Bison](https://animalbattlestats.com/stats/bison): #23, A tier, power 68 (attack 72, defense 68, agility 64); [battle card](https://animalbattlestats.com/images/cards/bison.webp?v=fb92783070)
+- [Gaur](https://animalbattlestats.com/stats/gaur): #24, A tier, power 67.9 (attack 74, defense 69, agility 56); [battle card](https://animalbattlestats.com/images/cards/gaur.webp?v=50cb863d66)
+- [Walrus](https://animalbattlestats.com/stats/walrus): #25, A tier, power 67.4 (attack 67, defense 74, agility 43); [battle card](https://animalbattlestats.com/images/cards/walrus.webp?v=71a70d2954)
+
+## Popular matchups (model winner and win chance, one against one)
+- [Siberian Tiger vs African Lion](https://animalbattlestats.com/compare/siberian-tiger-vs-african-lion): Siberian Tiger wins 58% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/siberian-tiger-vs-african-lion.jpg?v=f445f160eb)
+- [Grizzly Bear vs Gorilla](https://animalbattlestats.com/compare/grizzly-bear-vs-gorilla): Grizzly Bear wins 72% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/grizzly-bear-vs-gorilla.jpg?v=d6189bc33f)
+- [Orca vs Great White Shark](https://animalbattlestats.com/compare/orca-vs-great-white-shark): Orca wins 95% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/orca-vs-great-white-shark.jpg?v=c1514c891a)
+- [Polar Bear vs Grizzly Bear](https://animalbattlestats.com/compare/polar-bear-vs-grizzly-bear): Polar Bear wins 86% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/polar-bear-vs-grizzly-bear.jpg?v=bf0fcb6b90)
+- [Great White Shark vs Saltwater Crocodile](https://animalbattlestats.com/compare/great-white-shark-vs-saltwater-crocodile): Great White Shark wins 87% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/great-white-shark-vs-saltwater-crocodile.jpg?v=07f74d465a)
+- [Hippopotamus vs Saltwater Crocodile](https://animalbattlestats.com/compare/hippopotamus-vs-saltwater-crocodile): Hippopotamus wins 93% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/hippopotamus-vs-saltwater-crocodile.jpg?v=24be861568)
+- [African Elephant vs Rhinoceros](https://animalbattlestats.com/compare/african-elephant-vs-rhinoceros): African Elephant wins 89% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/african-elephant-vs-rhinoceros.jpg?v=7a41133592)
+- [Gorilla vs African Lion](https://animalbattlestats.com/compare/gorilla-vs-african-lion): African Lion wins 71% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/gorilla-vs-african-lion.jpg?v=1e5bc0cf80)
+- [Jaguar vs Leopard](https://animalbattlestats.com/compare/jaguar-vs-leopard): Jaguar wins 79% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/jaguar-vs-leopard.jpg?v=103b7a9701)
+- [Gray Wolf vs Cougar](https://animalbattlestats.com/compare/gray-wolf-vs-cougar): Cougar wins 77% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/gray-wolf-vs-cougar.jpg?v=6e6ddd2611)
+- [Honey Badger vs Black Mamba](https://animalbattlestats.com/compare/honey-badger-vs-black-mamba): Honey Badger wins 85% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/honey-badger-vs-black-mamba.jpg?v=b699ec1655)
+- [King Cobra vs Mongoose](https://animalbattlestats.com/compare/king-cobra-vs-mongoose): King Cobra wins 71% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/king-cobra-vs-mongoose.jpg?v=19812f2a0e)
+- [Komodo Dragon vs Honey Badger](https://animalbattlestats.com/compare/komodo-dragon-vs-honey-badger): Komodo Dragon wins 92% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/komodo-dragon-vs-honey-badger.jpg?v=e40a8b3d87)
+- [Megalodon vs Blue Whale](https://animalbattlestats.com/compare/megalodon-vs-blue-whale): Megalodon wins 70% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/megalodon-vs-blue-whale.jpg?v=84c7c82496)
+- [Orca vs Megalodon](https://animalbattlestats.com/compare/orca-vs-megalodon): Megalodon wins 89% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/orca-vs-megalodon.jpg?v=104e0428c1)
+- [Alligator vs Bull Shark](https://animalbattlestats.com/compare/alligator-vs-bull-shark): Alligator wins 59% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/alligator-vs-bull-shark.jpg?v=50a7f35dc3)
+- [Gorilla vs Chimpanzee](https://animalbattlestats.com/compare/gorilla-vs-chimpanzee): Gorilla wins 93% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/gorilla-vs-chimpanzee.jpg?v=0dd400408d)
+- [Grizzly Bear vs Moose](https://animalbattlestats.com/compare/grizzly-bear-vs-moose): Grizzly Bear wins 52% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/grizzly-bear-vs-moose.jpg?v=83e24c9d98)
+- [Cape Buffalo vs African Lion](https://animalbattlestats.com/compare/cape-buffalo-vs-african-lion): Cape Buffalo wins 82% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/cape-buffalo-vs-african-lion.jpg?v=da1686cebc)
+- [Siberian Tiger vs Grizzly Bear](https://animalbattlestats.com/compare/siberian-tiger-vs-grizzly-bear): Siberian Tiger wins 57% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/siberian-tiger-vs-grizzly-bear.jpg?v=7e17f465d2)
+- [Polar Bear vs Siberian Tiger](https://animalbattlestats.com/compare/polar-bear-vs-siberian-tiger): Polar Bear wins 82% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/polar-bear-vs-siberian-tiger.jpg?v=eb94385924)
+- [Jaguar vs Green Anaconda](https://animalbattlestats.com/compare/jaguar-vs-green-anaconda): Jaguar wins 91% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/jaguar-vs-green-anaconda.jpg?v=3350e870bd)
+- [Golden Eagle vs Harpy Eagle](https://animalbattlestats.com/compare/golden-eagle-vs-harpy-eagle): Harpy Eagle wins 63% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/golden-eagle-vs-harpy-eagle.jpg?v=4884f34739)
+- [Leopard vs Cheetah](https://animalbattlestats.com/compare/leopard-vs-cheetah): Leopard wins 90% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/leopard-vs-cheetah.jpg?v=2ad86a1091)
+- [Hyena vs African Wild Dog](https://animalbattlestats.com/compare/hyena-vs-african-wild-dog): Hyena wins 93% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/hyena-vs-african-wild-dog.jpg?v=963f0969d4)
+- [Polar Bear vs Walrus](https://animalbattlestats.com/compare/polar-bear-vs-walrus): Walrus wins 54% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/polar-bear-vs-walrus.jpg?v=6e976a931a)
+- [African Elephant vs Hippopotamus](https://animalbattlestats.com/compare/african-elephant-vs-hippopotamus): African Elephant wins 88% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/african-elephant-vs-hippopotamus.jpg?v=c6c2e88f2b)
+- [Bison vs Grizzly Bear](https://animalbattlestats.com/compare/bison-vs-grizzly-bear): Bison wins 86% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/bison-vs-grizzly-bear.jpg?v=ebe2383774)
+- [Great White Shark vs Tiger Shark](https://animalbattlestats.com/compare/great-white-shark-vs-tiger-shark): Great White Shark wins 84% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/great-white-shark-vs-tiger-shark.jpg?v=2e8b4eb0d4)
+- [Gray Wolf vs Wolverine](https://animalbattlestats.com/compare/gray-wolf-vs-wolverine): Gray Wolf wins 83% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/gray-wolf-vs-wolverine.jpg?v=de87636a4c)
+- [Hyena vs African Lion](https://animalbattlestats.com/compare/hyena-vs-african-lion): African Lion wins 89% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/hyena-vs-african-lion.jpg?v=2c8bf4d6bb)
+- [Black Panther vs Cougar](https://animalbattlestats.com/compare/black-panther-vs-cougar): Cougar wins 61% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/black-panther-vs-cougar.jpg?v=b5497c500e)
+- [Siberian Tiger vs Gorilla](https://animalbattlestats.com/compare/siberian-tiger-vs-gorilla): Siberian Tiger wins 77% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/siberian-tiger-vs-gorilla.jpg?v=a447bfb44d)
+- [Gray Wolf vs Kangaroo](https://animalbattlestats.com/compare/gray-wolf-vs-kangaroo): a draw (50-50); [card face-off](https://animalbattlestats.com/images/og/vs/gray-wolf-vs-kangaroo.jpg?v=2eaadd0d0d)
+- [Grizzly Bear vs African Lion](https://animalbattlestats.com/compare/grizzly-bear-vs-african-lion): Grizzly Bear wins 51% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/grizzly-bear-vs-african-lion.jpg?v=1bf63bce9a)
+- [Orangutan vs Chimpanzee](https://animalbattlestats.com/compare/orangutan-vs-chimpanzee): Orangutan wins 83% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/orangutan-vs-chimpanzee.jpg?v=2f0b90d5f8)
+- [Golden Eagle vs Bald Eagle](https://animalbattlestats.com/compare/golden-eagle-vs-bald-eagle): Golden Eagle wins 61% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/golden-eagle-vs-bald-eagle.jpg?v=82d1f31f90)
+- [Bullet Ant vs Army Ant](https://animalbattlestats.com/compare/bullet-ant-vs-army-ant): Bullet Ant wins 97% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/bullet-ant-vs-army-ant.jpg?v=1750f1191f)
+- [King Cobra vs Black Mamba](https://animalbattlestats.com/compare/king-cobra-vs-black-mamba): King Cobra wins 81% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/king-cobra-vs-black-mamba.jpg?v=100c016e05)
+- [Saltwater Crocodile vs Komodo Dragon](https://animalbattlestats.com/compare/saltwater-crocodile-vs-komodo-dragon): Saltwater Crocodile wins 99% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/saltwater-crocodile-vs-komodo-dragon.jpg?v=223da29e91)
+- [Hyena vs Gray Wolf](https://animalbattlestats.com/compare/hyena-vs-gray-wolf): Hyena wins 74% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/hyena-vs-gray-wolf.jpg?v=41ad556f34)
+- [Jaguar vs Cougar](https://animalbattlestats.com/compare/jaguar-vs-cougar): Jaguar wins 74% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/jaguar-vs-cougar.jpg?v=a5d3d12844)
+- [Snow Leopard vs Cougar](https://animalbattlestats.com/compare/snow-leopard-vs-cougar): Cougar wins 54% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/snow-leopard-vs-cougar.jpg?v=e3e73bf676)
+- [Great White Shark vs Hammerhead Shark](https://animalbattlestats.com/compare/great-white-shark-vs-hammerhead-shark): Great White Shark wins 94% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/great-white-shark-vs-hammerhead-shark.jpg?v=7efe64583f)
+- [Tiger Shark vs Bull Shark](https://animalbattlestats.com/compare/tiger-shark-vs-bull-shark): Tiger Shark wins 92% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/tiger-shark-vs-bull-shark.jpg?v=b01fec3673)
+- [Hippopotamus vs Rhinoceros](https://animalbattlestats.com/compare/hippopotamus-vs-rhinoceros): Hippopotamus wins 54% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/hippopotamus-vs-rhinoceros.jpg?v=4c701ec5aa)
+- [Grizzly Bear vs Black Bear](https://animalbattlestats.com/compare/grizzly-bear-vs-black-bear): Grizzly Bear wins 86% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/grizzly-bear-vs-black-bear.jpg?v=c7b00f4291)
+- [Jaguar vs African Lion](https://animalbattlestats.com/compare/jaguar-vs-african-lion): African Lion wins 70% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/jaguar-vs-african-lion.jpg?v=7de9ba9a16)
+- [Wolverine vs Honey Badger](https://animalbattlestats.com/compare/wolverine-vs-honey-badger): Wolverine wins 54% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/wolverine-vs-honey-badger.jpg?v=87e3b4e268)
+- [Kangaroo vs Cassowary](https://animalbattlestats.com/compare/kangaroo-vs-cassowary): Cassowary wins 52% (toss-up); [card face-off](https://animalbattlestats.com/images/og/vs/kangaroo-vs-cassowary.jpg?v=570d5c5a5e)
+- [Ostrich vs Cassowary](https://animalbattlestats.com/compare/ostrich-vs-cassowary): Ostrich wins 68% (slight edge); [card face-off](https://animalbattlestats.com/images/og/vs/ostrich-vs-cassowary.jpg?v=4f69e5d6cf)
+- [Octopus vs Mantis Shrimp](https://animalbattlestats.com/compare/octopus-vs-mantis-shrimp): Octopus wins 99% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/octopus-vs-mantis-shrimp.jpg?v=39b8dd702b)
+- [Electric Eel vs Piranha](https://animalbattlestats.com/compare/electric-eel-vs-piranha): Electric Eel wins 97% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/electric-eel-vs-piranha.jpg?v=48b051ec61)
+- [Colossal Squid vs Giant Squid](https://animalbattlestats.com/compare/colossal-squid-vs-giant-squid): Colossal Squid wins 88% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/colossal-squid-vs-giant-squid.jpg?v=d316bf4c52)
+- [Gila Monster vs Salamander](https://animalbattlestats.com/compare/gila-monster-vs-salamander): Gila Monster wins 98% (decisive); [card face-off](https://animalbattlestats.com/images/og/vs/gila-monster-vs-salamander.jpg?v=5ed2d107af)
+- [Vampire Squid vs Dumbo Octopus](https://animalbattlestats.com/compare/vampire-squid-vs-dumbo-octopus): Vampire Squid wins 70% (clear edge); [card face-off](https://animalbattlestats.com/images/og/vs/vampire-squid-vs-dumbo-octopus.jpg?v=5e19366682)
+
+## Human vs animal (an average unarmed man)
+- [Human vs Gorilla](https://animalbattlestats.com/compare/human-vs-gorilla): one man wins 2%; 62 men are favoured, 267 win 90% of the time
+- [Human vs Chimpanzee](https://animalbattlestats.com/compare/human-vs-chimpanzee): one man wins 24%; 4 men are favoured, 40 win 90% of the time
+- [Human vs Orangutan](https://animalbattlestats.com/compare/human-vs-orangutan): one man wins 6%; 20 men are favoured, 143 win 90% of the time
+- [Human vs Baboon](https://animalbattlestats.com/compare/human-vs-baboon): one man wins 54%; one man is favoured
+- [Human vs Mandrill](https://animalbattlestats.com/compare/human-vs-mandrill): one man wins 38%; 2 men are favoured, 19 win 90% of the time
+- [Human vs Grizzly Bear](https://animalbattlestats.com/compare/human-vs-grizzly-bear): one man wins 1%; 125 men are favoured, 468 win 90% of the time
+- [Human vs Polar Bear](https://animalbattlestats.com/compare/human-vs-polar-bear): one man wins 1%; 373 men are favoured, 1,394 win 90% of the time
+- [Human vs Black Bear](https://animalbattlestats.com/compare/human-vs-black-bear): one man wins 5%; 24 men are favoured, 158 win 90% of the time
+- [Human vs African Lion](https://animalbattlestats.com/compare/human-vs-african-lion): one man wins 1%; 124 men are favoured, 461 win 90% of the time
+- [Human vs Siberian Tiger](https://animalbattlestats.com/compare/human-vs-siberian-tiger): one man wins 1%; 149 men are favoured, 557 win 90% of the time
+- [Human vs Jaguar](https://animalbattlestats.com/compare/human-vs-jaguar): one man wins 2%; 65 men are favoured, 274 win 90% of the time
+- [Human vs Leopard](https://animalbattlestats.com/compare/human-vs-leopard): one man wins 8%; 16 men are favoured, 123 win 90% of the time
+- [Human vs Cougar](https://animalbattlestats.com/compare/human-vs-cougar): one man wins 6%; 21 men are favoured, 147 win 90% of the time
+- [Human vs Cheetah](https://animalbattlestats.com/compare/human-vs-cheetah): one man wins 42%; 2 men are favoured, 16 win 90% of the time
+- [Human vs Gray Wolf](https://animalbattlestats.com/compare/human-vs-gray-wolf): one man wins 17%; 6 men are favoured, 62 win 90% of the time
+- [Human vs Hyena](https://animalbattlestats.com/compare/human-vs-hyena): one man wins 7%; 18 men are favoured, 133 win 90% of the time
+- [Human vs German Shepherd](https://animalbattlestats.com/compare/human-vs-german-shepherd): one man wins 38%; 2 men are favoured, 19 win 90% of the time
+- [Human vs American Pit Bull Terrier](https://animalbattlestats.com/compare/human-vs-american-pit-bull-terrier): one man wins 56%; one man is favoured
+- [Human vs Rottweiler](https://animalbattlestats.com/compare/human-vs-rottweiler): one man wins 26%; 4 men are favoured, 36 win 90% of the time
+- [Human vs Kangaroo](https://animalbattlestats.com/compare/human-vs-kangaroo): one man wins 17%; 6 men are favoured, 63 win 90% of the time
+- [Human vs Ostrich](https://animalbattlestats.com/compare/human-vs-ostrich): one man wins 8%; 15 men are favoured, 119 win 90% of the time
+- [Human vs Cassowary](https://animalbattlestats.com/compare/human-vs-cassowary): one man wins 15%; 7 men are favoured, 71 win 90% of the time
+- [Human vs Emu](https://animalbattlestats.com/compare/human-vs-emu): one man wins 41%; 2 men are favoured, 17 win 90% of the time
+- [Human vs Saltwater Crocodile](https://animalbattlestats.com/compare/human-vs-saltwater-crocodile): one man wins 1%; 355 men are favoured, 1,324 win 90% of the time
+- [Human vs Alligator](https://animalbattlestats.com/compare/human-vs-alligator): one man wins 1%; 115 men are favoured, 429 win 90% of the time
+- [Human vs Great White Shark](https://animalbattlestats.com/compare/human-vs-great-white-shark): one man wins 1%; 1,090 men are favoured, 4,072 win 90% of the time
+- [Human vs Orca](https://animalbattlestats.com/compare/human-vs-orca): one man wins 1%; 6,356 men are favoured, 23,752 win 90% of the time
+- [Human vs Hippopotamus](https://animalbattlestats.com/compare/human-vs-hippopotamus): one man wins 1%; 1,689 men are favoured, 6,311 win 90% of the time
+- [Human vs African Elephant](https://animalbattlestats.com/compare/human-vs-african-elephant): one man wins 1%; 5,507 men are favoured, 20,580 win 90% of the time
+- [Human vs Rhinoceros](https://animalbattlestats.com/compare/human-vs-rhinoceros): one man wins 1%; 1,546 men are favoured, 5,778 win 90% of the time
+- [Human vs Cape Buffalo](https://animalbattlestats.com/compare/human-vs-cape-buffalo): one man wins 1%; 302 men are favoured, 1,127 win 90% of the time
+- [Human vs Moose](https://animalbattlestats.com/compare/human-vs-moose): one man wins 1%; 119 men are favoured, 444 win 90% of the time
+- [Human vs Bison](https://animalbattlestats.com/compare/human-vs-bison): one man wins 1%; 378 men are favoured, 1,410 win 90% of the time
+- [Human vs Wild Boar](https://animalbattlestats.com/compare/human-vs-wild-boar): one man wins 8%; 14 men are favoured, 118 win 90% of the time
+- [Human vs Red Deer](https://animalbattlestats.com/compare/human-vs-red-deer): one man wins 6%; 19 men are favoured, 140 win 90% of the time
+- [Human vs Camel](https://animalbattlestats.com/compare/human-vs-camel): one man wins 1%; 131 men are favoured, 490 win 90% of the time
+- [Human vs Walrus](https://animalbattlestats.com/compare/human-vs-walrus): one man wins 1%; 412 men are favoured, 1,539 win 90% of the time
+- [Human vs King Cobra](https://animalbattlestats.com/compare/human-vs-king-cobra): one man wins 61%; one man is favoured
+- [Human vs Black Mamba](https://animalbattlestats.com/compare/human-vs-black-mamba): one man wins 87%; one man is favoured
+- [Human vs Komodo Dragon](https://animalbattlestats.com/compare/human-vs-komodo-dragon): one man wins 10%; 12 men are favoured, 106 win 90% of the time
+- [Human vs Green Anaconda](https://animalbattlestats.com/compare/human-vs-green-anaconda): one man wins 19%; 5 men are favoured, 54 win 90% of the time
+
+## Optional
+- [Full dataset in plain text](https://animalbattlestats.com/llms-full.txt): every animal's stats, measurements, abilities and sources
+- [Raw JSON dataset](https://animalbattlestats.com/animal_stats.json)

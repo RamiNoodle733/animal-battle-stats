@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "ignoreCommand": "node scripts/vercel-ignore-research.js",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/site-activity_xV4PFzoF89",
+      "destination": "/api/community?action=gone"
+    },
+    {
+      "source": "/site-activity_xV4PFzoF89/:path*",
+      "destination": "/api/community?action=gone"
+    },
+    {
+      "source": "/api/admin/analytics",
+      "destination": "/api/community?action=admin-analytics"
+    },
+    {
+      "source": "/api/cron/geolocation-repair",
+      "destination": "/api/community?action=geolocation-repair-cron"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/:path*"
+    },
+    {
+      "source": "/profile/:username",
+      "destination": "/profile"
+    },
+    {
+      "source": "/community/:tab",
+      "destination": "/community"
+    },
+    {
+      "source": "/compare/:matchup",
+      "destination": "/api/search?matchup=:matchup"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/battle",
+      "destination": "/compare",
+      "permanent": true
+    },
+    {
+      "source": "/methodology",
+      "destination": "/about#model",
+      "permanent": true
+    },
+    {
+      "source": "/battlepoints",
+      "destination": "/profile",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/compare/bald-eagle-vs-pelican",
+      "destination": "/compare?a=bald-eagle&b=pelican",
+      "permanent": true
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/images/favicon-32.png",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/version.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/geolocation-repair",
+      "schedule": "17 8 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
+}

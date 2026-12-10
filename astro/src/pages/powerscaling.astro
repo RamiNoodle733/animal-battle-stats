@@ -42,7 +42,7 @@ const faq = [
     { q: 'What is the strongest animal in the world?', a: `By overall fighting power, the ${top[0].name} is #1 on Animal Battle Stats with a power index of ${fmtScore(top[0].powerIndex)}, ahead of the ${top[1].name} (${fmtScore(top[1].powerIndex)}) and the ${top[2].name} (${fmtScore(top[2].powerIndex)}).${strongest ? ` By raw attack alone, the ${strongest.name} leads with ${fmtScore(strongest.attack)}.` : ''}${extinct ? ' The Megalodon is extinct and is rated from fossil evidence.' : ''}` },
     ...(landAnimal ? [{ q: 'What is the strongest land animal?', a: `The ${landAnimal.name}, #${landAnimal.rank} overall with a power index of ${fmtScore(landAnimal.powerIndex)} (${landAnimal.tier} tier). Sea creatures take the very top spots because of their size.` }] : []),
     { q: 'Is the ranking pound for pound?', a: 'No. Ratings are absolute: a bigger, heavier animal scores higher for its size, the way it would in a real fight. They describe a healthy adult of the larger or fighting sex.' },
-    { q: 'How does Animal Battle Stats decide who would win?', a: `Each matchup compares the two animals' six weighted battle stats and adds a body-size term (8 × log10 of the weight ratio), on a logistic curve that keeps one-on-one win chances between 5% and 95%. A 50-50 matchup is a draw. Group fights (100 men vs a gorilla) are supported too.` },
+    { q: 'How does Animal Battle Stats decide who would win?', a: `Each matchup is a fight on neutral ground, with both animals at full ability and fighting to win. The model compares their six weighted battle stats, adds a body-size term (12 × log10 of the weight ratio) and, for a few specialists, a known edge over their prey, on a logistic curve that keeps win chances between 1% and 99%. A 50-50 matchup is a draw. Group fights (100 men vs a gorilla) are supported too, and an Arena switch shows what land or deep water would change.` },
     ...(lionTiger ? [{ q: 'Who would win, a lion or a tiger?', a: `The ${lionTiger.result.winner.name}, ${lionTiger.result.odds}% of the time in the Animal Battle Stats model (${lionTiger.result.strength.toLowerCase()}). See the full breakdown at ${absoluteUrl(`/compare/${lionTiger.slug}`)}.` }] : []),
     { q: 'Can fans disagree with the rankings?', a: 'Yes. Every animal can be voted underrated or overrated, and every matchup can be called. The fan votes are shown next to the stats, and corrections with sources are welcome.' }
 ];
@@ -128,7 +128,7 @@ const jsonLd = [
                 <ul class="ps-weights">
                     {weights.map((item) => <li><b>{item.label}</b><span class="bar"><i style={`--w:${item.weight * 3}%`}></i></span><em>{item.weight}%</em></li>)}
                 </ul>
-                <p>Ratings describe a healthy adult of the larger or fighting sex. Matchups compare the weighted stats and add a body-size term, so a heavyweight keeps its edge; group fights ("100 men vs a gorilla") let numbers count, less so against a much heavier opponent. <a class="link" href="/about">How the ratings work</a></p>
+                <p>Ratings describe a healthy adult of the larger or fighting sex. Matchups compare the weighted stats and add a body-size term, so a heavyweight keeps its edge; group fights ("100 men vs a gorilla") let numbers count about as much as body weight. <a class="link" href="/about">How the ratings work</a></p>
             </section>
 
             <section>

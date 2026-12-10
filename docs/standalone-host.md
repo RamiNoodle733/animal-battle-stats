@@ -21,6 +21,17 @@ Render's free tier.
   and force-pushes the bundle to the `render-deploy` branch. Render deploys that
   branch on every push. The bundle's `vercel.json` disables Vercel deployments of it.
 
+## Pictures after a release
+
+The battle cards (`/images/cards/*`) and the link previews (`/images/og/*`) are drawn by
+the build and show ranks, tiers, power and win chances. On this host they are not in
+the bundle: they come from the GitHub Pages copy, which the workflow
+`.github/workflows/abs-readonly-pages.yml` on branch `abs-readonly-pages` builds from
+one pinned commit. After a release that changes animals, ratings or matchup pages, set
+that workflow's `ref` and `VERCEL_GIT_COMMIT_SHA` to the released commit and push the
+branch. Until then the pages show the new numbers next to the old pictures, and new
+matchup pages have no preview picture.
+
 ## One-time owner setup
 
 1. Sign up at render.com with GitHub (Hobby workspace, no card). Grant the Render

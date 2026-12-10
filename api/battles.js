@@ -20,6 +20,7 @@ const SiteStats = require('../lib/models/SiteStats');
 const { getAuthUser } = require('../lib/auth');
 const { awardUserReward, grantCard } = require('../lib/rewards');
 const battleEngine = require('../js/battle-engine');
+const { traitsFor } = require('../lib/battle-traits');
 const { notifyDiscord } = require('../lib/discord');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
@@ -44,6 +45,8 @@ function generateMatchupKey(animal1, animal2) {
 
 function modelStats(animal) {
     return {
+        name: animal.name,
+        traits: traitsFor(animal.name),
         attack: animal.attack,
         defense: animal.defense,
         agility: animal.agility,

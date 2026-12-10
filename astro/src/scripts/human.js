@@ -2,12 +2,14 @@
 // untrained. Humans are not listed as animals (no rank, no tier list, no
 // animal pages); they only step into the ring. Same fields as
 // /data/animals-lite.json, rated on the same 0-100 scale:
-//   attack 32: punches and kicks, no claws, fangs or horns
+//   attack 36: punches, kicks and chokes, no claws, fangs or horns
 //   defense 30: 80 kg of body, but bare skin
-//   agility 40: slow over short distances, clumsy next to most animals
+//   agility 50: slow over short distances, but upright, balanced and quick-handed
 //   stamina 85: among the best endurance runners of all (persistence hunting)
 //   intelligence 100: the top of the scale by definition
 //   special 36: grappling, throwing and problem solving
+// gr 31: at home on land, a poor fighter in deep water. tm 1: people fight as a
+// team (both must match "Human" in data/battle-traits.json; a test checks it).
 export const HUMAN = Object.freeze({
     n: 'Human',
     s: 'human',
@@ -18,18 +20,20 @@ export const HUMAN = Object.freeze({
     cls: 'Human',
     b: 'arena',
     tier: 'H',
-    p: 45.4,
+    p: 41.3,
     r: null,
     i: '/images/human/human.svg',
     m: '/images/human/human.svg',
     ar: 0.417,
     k: 0.82,
-    atk: 32,
+    atk: 36,
     def: 30,
-    agi: 40,
+    agi: 50,
     sta: 85,
     int: 100,
     spl: 36,
+    gr: 31,
+    tm: 1,
     w: 80,
     v: 7.5,
     len: null,

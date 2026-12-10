@@ -1,5 +1,5 @@
 // Compact roster for client-side search, filters and the compare tool.
-import { animals } from '../../lib/catalog.js';
+import { animals, compactTraits } from '../../lib/catalog.js';
 
 export function GET() {
     const list = animals.map((animal) => ({
@@ -31,7 +31,8 @@ export function GET() {
         ls: animal.lifespan_years,
         ab: (animal.special_abilities || []).slice(0, 2),
         cls: animal.class,
-        res: animal.researched ? 1 : 0
+        res: animal.researched ? 1 : 0,
+        ...compactTraits(animal.name)
     }));
     return new Response(JSON.stringify(list), { headers: { 'Content-Type': 'application/json' } });
 }

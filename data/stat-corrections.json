@@ -1,0 +1,682 @@
+{
+  "about": "Stat corrections from the December 2026 accuracy pass. Each entry lists the old value (from), the new value (set) and the reason. lib/stat-corrections.js applies them; the research import runs it last. See docs/ACCURACY_PASS_2026-12.md.",
+  "date": "2026-12-09",
+  "animals": {
+    "African Lion": {
+      "from": {
+        "attack": 70,
+        "agility": 72,
+        "stamina": 48,
+        "special": 43,
+        "defense": 54
+      },
+      "set": {
+        "attack": 71,
+        "agility": 78,
+        "stamina": 55,
+        "special": 52,
+        "defense": 56
+      },
+      "why": "Rated well below the tigers in every stat although the two cats are the same size and build. Agility, stamina and special were the lowest of any big cat. Defense goes up two points for the mane, which protects the neck in a fight."
+    },
+    "Alligator": {
+      "from": {
+        "attack": 84,
+        "defense": 77
+      },
+      "set": {
+        "attack": 73,
+        "defense": 63
+      },
+      "why": "Attack 84 at 200 kg equalled the tigers; defense 77 was above the polar bear."
+    },
+    "Alpaca": {
+      "from": {
+        "attack": 25
+      },
+      "set": {
+        "attack": 33
+      },
+      "why": "Attack 25 was below the other unarmed grazers of its weight."
+    },
+    "Anaconda": {
+      "from": {
+        "attack": 70
+      },
+      "set": {
+        "attack": 55
+      },
+      "why": "Same correction as the Python: attack 70 put a 50 kg snake level with the lion."
+    },
+    "Anglerfish": {
+      "from": {
+        "attack": 27,
+        "defense": 16
+      },
+      "set": {
+        "attack": 12,
+        "defense": 4
+      },
+      "why": "A 50 g deep-sea fish had nearly the attack of a raccoon."
+    },
+    "Arctic Fox": {
+      "from": {
+        "attack": 17,
+        "agility": 65,
+        "intelligence": 52
+      },
+      "set": {
+        "attack": 28,
+        "agility": 78,
+        "intelligence": 62
+      },
+      "why": "Rated far below the other foxes for no stated reason (attack 17, agility 65, intelligence 52)."
+    },
+    "Armadillo": {
+      "from": {
+        "attack": 14
+      },
+      "set": {
+        "attack": 20
+      },
+      "why": "It has digging claws; attack 14 equalled the rabbit."
+    },
+    "Bengal Tiger": {
+      "from": {
+        "attack": 85,
+        "defense": 61.5
+      },
+      "set": {
+        "attack": 73,
+        "defense": 55
+      },
+      "why": "Attack 85 put a 200 kg cat level with the alligator and above the polar bear; now two points above the lion, its closest match."
+    },
+    "Bighorn Sheep": {
+      "from": {
+        "attack": 58,
+        "defense": 48
+      },
+      "set": {
+        "attack": 47,
+        "defense": 42
+      },
+      "why": "Attack 58 at 110 kg was above the cougar, its main predator."
+    },
+    "Black Caiman": {
+      "from": {
+        "attack": 87,
+        "defense": 79
+      },
+      "set": {
+        "attack": 76,
+        "defense": 66
+      },
+      "why": "Same correction as the saltwater crocodile, scaled to 300 kg."
+    },
+    "Black-footed Cat": {
+      "from": {
+        "attack": 17,
+        "defense": 9
+      },
+      "set": {
+        "attack": 25,
+        "defense": 12
+      },
+      "why": "The most successful hunter of all cats was rated like a prey animal."
+    },
+    "Blue-Ringed Octopus": {
+      "from": {
+        "defense": 22
+      },
+      "set": {
+        "defense": 3
+      },
+      "why": "A 50 g soft body; its venom is counted under Attack and Special."
+    },
+    "Boa Constrictor": {
+      "from": {
+        "attack": 58
+      },
+      "set": {
+        "attack": 46
+      },
+      "why": "Attack 58 at 12 kg was near the 60 kg leopard."
+    },
+    "Bombardier Beetle": {
+      "from": {
+        "defense": 16
+      },
+      "set": {
+        "defense": 3
+      },
+      "why": "A 20 mg beetle; its spray is counted under Special."
+    },
+    "Bullet Ant": {
+      "from": {
+        "weight_kg": 0.002,
+        "attack": 18
+      },
+      "set": {
+        "weight_kg": 0.0001,
+        "attack": 14
+      },
+      "why": "Weight was an old 2 g placeholder; the research found no measured worker mass. Published figures for a 2 to 2.5 cm worker run from 60 to 120 mg, so this uses 100 mg as an estimate. Attack now matches the Tarantula Hawk, the other insect at the top of the sting pain index."
+    },
+    "Cape Buffalo": {
+      "from": {
+        "attack": 76,
+        "defense": 70
+      },
+      "set": {
+        "attack": 72,
+        "defense": 67
+      },
+      "why": "Attack 76 was above the heavier bison and giraffe. Still above the lion on both attack and defense."
+    },
+    "Cheetah": {
+      "from": {
+        "attack": 41
+      },
+      "set": {
+        "attack": 45
+      },
+      "why": "Attack 41 was below the antelope it kills. Still the weakest attack of any cat its size."
+    },
+    "Chimpanzee": {
+      "from": {
+        "defense": 31
+      },
+      "set": {
+        "defense": 36
+      },
+      "why": "Defense 31 at 46 kg equalled the baboon and the lynx at half its weight; chimpanzees are robust."
+    },
+    "Cougar": {
+      "from": {
+        "defense": 34,
+        "attack": 55
+      },
+      "set": {
+        "defense": 42,
+        "attack": 61
+      },
+      "why": "Defense 34 at 70 kg was below the 50 kg wolf; attack was below the smaller snow leopard."
+    },
+    "Dumbo Octopus": {
+      "from": {
+        "defense": 12
+      },
+      "set": {
+        "defense": 3
+      },
+      "why": "A 37 g soft body with no armour."
+    },
+    "Elephant Seal": {
+      "from": {
+        "attack": 64
+      },
+      "set": {
+        "attack": 70
+      },
+      "why": "Bulls fight each other bloodily with large canines; in line with the other seals."
+    },
+    "Gaboon Viper": {
+      "from": {
+        "attack": 53
+      },
+      "set": {
+        "attack": 60
+      },
+      "why": "The lowest attack of the big venomous snakes, marked down for a calm nature. The fight on this site is all-out, so temperament does not count: it has the longest fangs and the largest venom yield of any snake. Its slowness stays in its agility rating."
+    },
+    "Gaur": {
+      "from": {
+        "attack": 78,
+        "defense": 72
+      },
+      "set": {
+        "attack": 74,
+        "defense": 69
+      },
+      "why": "In step with the Cape buffalo."
+    },
+    "Gazelle": {
+      "from": {
+        "attack": 32
+      },
+      "set": {
+        "attack": 28
+      },
+      "why": "A 16 kg antelope that runs from danger; attack 32 was above the red fox."
+    },
+    "Gorilla": {
+      "from": {
+        "attack": 67,
+        "defense": 58
+      },
+      "set": {
+        "attack": 62,
+        "defense": 54
+      },
+      "why": "Attack 67 put a plant eater that rarely fights to the death level with the grizzly and near the lion. Still the strongest ape by a wide margin."
+    },
+    "Gray Wolf": {
+      "from": {
+        "attack": 55,
+        "defense": 41
+      },
+      "set": {
+        "attack": 52,
+        "defense": 40
+      },
+      "why": "Attack 55 at 50 kg equalled the 70 kg cougar, which kills lone wolves."
+    },
+    "Green Anaconda": {
+      "from": {
+        "attack": 70
+      },
+      "set": {
+        "attack": 55
+      },
+      "why": "Same correction as the Python: attack 70 put a 50 kg snake level with the lion."
+    },
+    "Grizzly Bear": {
+      "from": {
+        "attack": 66,
+        "defense": 59
+      },
+      "set": {
+        "attack": 67,
+        "defense": 60
+      },
+      "why": "Nudged onto the bear line (was a point low on both)."
+    },
+    "House Cat": {
+      "from": {
+        "attack": 24,
+        "defense": 16
+      },
+      "set": {
+        "attack": 31,
+        "defense": 19
+      },
+      "why": "Small cats were rated far below other predators of their weight."
+    },
+    "Humpback Whale": {
+      "from": {
+        "attack": 72
+      },
+      "set": {
+        "attack": 78
+      },
+      "why": "Humpbacks drive off orca pods with flipper and tail blows; attack is now level with the blue whale."
+    },
+    "Huntsman Spider": {
+      "from": {
+        "weight_kg": 0.17
+      },
+      "set": {
+        "weight_kg": 0.01
+      },
+      "why": "Weight was an old 170 g placeholder, heavier than the Goliath Birdeater, which is the heaviest spider. No measured mass exists for the species; 10 g is an estimate from its 3.8 cm body length."
+    },
+    "Hyena": {
+      "from": {
+        "attack": 61,
+        "defense": 53
+      },
+      "set": {
+        "attack": 56,
+        "defense": 49
+      },
+      "why": "Attack 61 was above the leopard and the cougar. One on one the big cats dominate hyenas, and a lone male lion drives off several."
+    },
+    "Ibex": {
+      "from": {
+        "attack": 51
+      },
+      "set": {
+        "attack": 46
+      },
+      "why": "In line with the other wild goats."
+    },
+    "Impala": {
+      "from": {
+        "attack": 43
+      },
+      "set": {
+        "attack": 35
+      },
+      "why": "Attack 43 was above the cheetah that hunts it."
+    },
+    "Kangal": {
+      "from": {
+        "attack": 53,
+        "defense": 44
+      },
+      "set": {
+        "attack": 51,
+        "defense": 43
+      },
+      "why": "Kept just under the wolf on attack after the wolf was corrected; still the sturdier of the two."
+    },
+    "Kangaroo": {
+      "from": {
+        "attack": 52
+      },
+      "set": {
+        "attack": 47
+      },
+      "why": "Attack 52 at 80 kg was close to the cougar. Kicks are dangerous, but a kangaroo is not a predator."
+    },
+    "Kodiak Bear": {
+      "from": {
+        "attack": 77,
+        "defense": 71
+      },
+      "set": {
+        "attack": 72,
+        "defense": 65
+      },
+      "why": "Same build as the grizzly; the rating now follows the same line at 480 kg."
+    },
+    "Lionfish": {
+      "from": {
+        "defense": 38
+      },
+      "set": {
+        "defense": 28
+      },
+      "why": "In line with the other spiny fish."
+    },
+    "Maine Coon": {
+      "from": {
+        "attack": 28,
+        "defense": 20
+      },
+      "set": {
+        "attack": 34,
+        "defense": 23
+      },
+      "why": "A large house cat: follows the house cat."
+    },
+    "Markhor": {
+      "from": {
+        "attack": 52
+      },
+      "set": {
+        "attack": 46
+      },
+      "why": "In line with the other wild goats."
+    },
+    "Monarch Butterfly": {
+      "from": {
+        "defense": 15
+      },
+      "set": {
+        "defense": 2
+      },
+      "why": "Being bad to eat is counted under Special; a butterfly is not durable."
+    },
+    "Mongoose": {
+      "from": {
+        "attack": 20
+      },
+      "set": {
+        "attack": 26
+      },
+      "why": "A specialist snake killer was rated like a prey animal."
+    },
+    "Naked Mole Rat": {
+      "from": {
+        "attack": 14,
+        "defense": 24
+      },
+      "set": {
+        "attack": 5,
+        "defense": 5
+      },
+      "why": "A 57 g rodent had the defense of a cheetah. Its pain resistance is counted under Special."
+    },
+    "Nile Crocodile": {
+      "from": {
+        "attack": 89,
+        "defense": 80
+      },
+      "set": {
+        "attack": 78,
+        "defense": 68
+      },
+      "why": "Same correction as the saltwater crocodile, scaled to 400 kg."
+    },
+    "Ostrich": {
+      "from": {
+        "attack": 58
+      },
+      "set": {
+        "attack": 53
+      },
+      "why": "Attack 58 was above the wolf and near the leopard; a kick is its only weapon."
+    },
+    "Pallas's Cat": {
+      "from": {
+        "attack": 21
+      },
+      "set": {
+        "attack": 27
+      },
+      "why": "Small cats were rated far below other predators of their weight."
+    },
+    "Poison Dart Frog": {
+      "from": {
+        "defense": 43
+      },
+      "set": {
+        "defense": 10
+      },
+      "why": "Defense 43 made a 6 g frog as hard to disable as a zebra. Its toxin is counted under Special."
+    },
+    "Polar Bear": {
+      "from": {
+        "attack": 78,
+        "defense": 72
+      },
+      "set": {
+        "attack": 74,
+        "defense": 67
+      },
+      "why": "In line with the other bears for its 500 kg, with a small edge as the most carnivorous bear."
+    },
+    "Porcupine": {
+      "from": {
+        "defense": 67
+      },
+      "set": {
+        "defense": 58
+      },
+      "why": "Defense 67 was above the tigers, the lion and the grizzly. Quills still put it far above other animals of its size."
+    },
+    "Portuguese Man o' War": {
+      "from": {
+        "defense": 13
+      },
+      "set": {
+        "defense": 4
+      },
+      "why": "A gas float and tentacles; its sting is counted under Attack and Special."
+    },
+    "Pronghorn": {
+      "from": {
+        "attack": 47,
+        "defense": 34
+      },
+      "set": {
+        "attack": 36,
+        "defense": 32
+      },
+      "why": "Attack 47 at 51 kg was above the cheetah and the coyote. A pronghorn outruns danger; it does not fight it."
+    },
+    "Pufferfish": {
+      "from": {
+        "defense": 56
+      },
+      "set": {
+        "defense": 40
+      },
+      "why": "Defense 56 was above the lion. Spines and toxin still put it far above other fish of its size."
+    },
+    "Puffin": {
+      "from": {
+        "defense": 21
+      },
+      "set": {
+        "defense": 7
+      },
+      "why": "Defense 21 for a 500 g seabird was above the 3.5 kg goose."
+    },
+    "Python": {
+      "from": {
+        "attack": 72
+      },
+      "set": {
+        "attack": 55
+      },
+      "why": "Attack 72 put a 50 kg snake above the lion. A constrictor is dangerous to prey its own size, not to animals four times heavier."
+    },
+    "Rabbit": {
+      "from": {
+        "defense": 9
+      },
+      "set": {
+        "defense": 13
+      },
+      "why": "In line with other animals of its weight."
+    },
+    "Red-Eyed Tree Frog": {
+      "from": {
+        "defense": 9
+      },
+      "set": {
+        "defense": 3
+      },
+      "why": "A 14 g frog with no defenses."
+    },
+    "Red-tailed Hawk": {
+      "from": {
+        "defense": 23
+      },
+      "set": {
+        "defense": 14
+      },
+      "why": "Defense 23 was above the bald and golden eagles, which are four times heavier."
+    },
+    "Reticulated Python": {
+      "from": {
+        "attack": 72
+      },
+      "set": {
+        "attack": 55
+      },
+      "why": "Same correction as the Python: attack 72 put a 50 kg snake above the lion."
+    },
+    "Saltwater Crocodile": {
+      "from": {
+        "attack": 92,
+        "defense": 83
+      },
+      "set": {
+        "attack": 80,
+        "defense": 70
+      },
+      "why": "Attack 92 at 500 kg equalled the African elephant, and defense 83 was above the white rhinoceros. Still the top-rated crocodilian."
+    },
+    "Sand Cat": {
+      "from": {
+        "attack": 18,
+        "defense": 10
+      },
+      "set": {
+        "attack": 27,
+        "defense": 14
+      },
+      "why": "Small cats were rated far below other predators of their weight."
+    },
+    "Sawfish": {
+      "from": {
+        "defense": 58
+      },
+      "set": {
+        "defense": 48
+      },
+      "why": "Out of line with other predatory fish of its weight."
+    },
+    "Siberian Tiger": {
+      "from": {
+        "attack": 84,
+        "defense": 61
+      },
+      "set": {
+        "attack": 73,
+        "defense": 55
+      },
+      "why": "Same correction as the Bengal tiger."
+    },
+    "Skunk": {
+      "from": {
+        "defense": 34
+      },
+      "set": {
+        "defense": 28
+      },
+      "why": "The spray is counted under Special; a 4.5 kg body is not armoured."
+    },
+    "Stag Beetle": {
+      "from": {
+        "defense": 11
+      },
+      "set": {
+        "defense": 5
+      },
+      "why": "Defense 11 for a 2.5 g beetle was above the crow."
+    },
+    "Stoat": {
+      "from": {
+        "attack": 14
+      },
+      "set": {
+        "attack": 26
+      },
+      "why": "A specialist that kills rabbits several times its weight was rated like its prey."
+    },
+    "Stonefish": {
+      "from": {
+        "defense": 50
+      },
+      "set": {
+        "defense": 39
+      },
+      "why": "Defense 50 was near the lion. Venomous spines still put it far above other fish of its size."
+    },
+    "Vampire Squid": {
+      "from": {
+        "defense": 19
+      },
+      "set": {
+        "defense": 4
+      },
+      "why": "A 100 g soft body with no armour."
+    },
+    "Water Buffalo": {
+      "from": {
+        "attack": 77,
+        "defense": 71
+      },
+      "set": {
+        "attack": 73,
+        "defense": 68
+      },
+      "why": "In step with the Cape buffalo."
+    }
+  }
+}

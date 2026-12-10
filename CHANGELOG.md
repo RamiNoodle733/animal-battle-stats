@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.26.0 — 2026-12-09
+
+- **Who Would Win is more accurate.** The model behind every win chance was rebuilt and checked against 262 well-known matchups. It picked the wrong winner in 24 of them before and in none now. Attack, defense and body weight count for more, and a clear advantage now gives a clear result: lion against hyena was 51% for the hyena and is 89% for the lion.
+- **The fight is on neutral ground and all-out.** Every result is for an even fight with both sides at full ability and fighting to win. A calm nature does not lower a rating. About, the powerscaling guide and `llms.txt` say so.
+- **A new Arena switch.** Who Would Win can move any fight onto dry land or into deep water. Animals out of their element are slowed, fight poorly or cannot fight there, and the screen says which. Published results stay the neutral ones.
+- **How the model scored it.** The Verdict tab lists what each rating, body weight, a specialist edge, the arena and the numbers were worth, and to which side. Custom fights on Who Would Win have a Verdict tab now.
+- **Groups follow one rule.** Ten times the numbers counts about the same as ten times the body weight, and adding a fighter never lowers a side's chance. Animals that fight as a team get full credit for their numbers; loners get a little less.
+- **Specialists.** Eight hunters have an edge against their own prey only, each with its reason on the page: the mongoose against venomous snakes, the stoat against the rabbit, the fisher against the porcupine and five more.
+- **68 animals have corrected ratings.** Tigers, crocodiles and the big constrictors came down to match their relatives; the lion, the cougar and the small cats came up. Power index, ranks, tiers, battle cards and link previews follow.
+- **688 more matchup pages.** Every matchup page that existed keeps its address.
+- The bracket game, the matchup pages and the API now give the same result as Who Would Win for the same fight, and the win chance bar no longer cuts off its number at 1% against 99%.
+- The method, the before and after figures and the known limits are in `docs/ACCURACY_PASS_2026-12.md`.
+
 ## 4.25.0 — 2026-12-03
 
 - **Who Would Win? Animal Quiz is out on Roblox.** Its page and its card on Games have Play on Roblox, and they and the home page say Live on Roblox. Coming soon is gone, and its questions now say where to play it and that it is free to play.

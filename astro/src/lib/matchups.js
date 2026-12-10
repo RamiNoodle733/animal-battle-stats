@@ -1,5 +1,6 @@
 // "Who would win" pages: which pairs get a static page, and the written verdict.
 import { animals, getAnimal, rivals, matchup, STATS, MODEL, fmtWeight, fmtSpeed, fmtScore } from './catalog.js';
+import publishedPages from '../../../data/matchup-pages-frozen.json';
 
 // Classic debates people actually search for. Pairs that are not in the roster
 // are skipped automatically.
@@ -50,8 +51,16 @@ function key(a, b) {
     return [a, b].sort().join('|');
 }
 
-// Canonical page order: the higher-ranked animal first ("Orca vs Great White Shark").
+// Pages published before the December 2026 accuracy pass. That pass changed the
+// rankings, and with them each animal's nearest rivals and which of two animals
+// ranks higher. These pages stay, at the address they had, so no link moves.
+const PUBLISHED = new Map(publishedPages.pairs.map(([first, second]) => [key(first, second), first]));
+
+// Canonical page order: the higher-ranked animal first ("Orca vs Great White Shark"),
+// except that a page already published keeps the order of its address.
 export function orderPair(a, b) {
+    const first = PUBLISHED.get(key(a.slug, b.slug));
+    if (first) return first === a.slug ? [a, b] : [b, a];
     return a.rank <= b.rank ? [a, b] : [b, a];
 }
 
@@ -71,6 +80,7 @@ function buildPairs() {
         pairs.set(id, { a: first, b: second, slug: `${first.slug}-vs-${second.slug}`, classic });
     };
     for (const [left, right] of CLASSICS) add(getAnimal(left), getAnimal(right), true);
+    for (const [first, second] of publishedPages.pairs) add(getAnimal(first), getAnimal(second));
     for (const animal of animals) {
         for (const rival of rivals(animal, 4)) add(animal, rival);
     }
@@ -114,14 +124,10 @@ export function lead(text, max = 260) {
     return out.trim();
 }
 
-const AQUATIC_TYPES = new Set(['Fish', 'Cephalopod', 'Cnidarian', 'Crustacean']);
-const MARINE = new Set(['orca', 'bottlenose-dolphin', 'blue-whale', 'beluga-whale', 'narwhal', 'manatee', 'megalodon']);
-
-function realm(animal) {
-    if (AQUATIC_TYPES.has(animal.type) || MARINE.has(animal.slug)) return 'water';
-    if (animal.type === 'Bird' && animal.agility > 70) return 'air';
-    return 'land';
-}
+// Lives in water and cannot fight on land (data/battle-traits.json: land 0).
+const waterOnly = (animal) => MODEL.groundLevel(animal, 'land') === 0;
+// A fighter on land that is poor or helpless in deep water.
+const landOnly = (animal) => MODEL.groundLevel(animal, 'land') === 3 && MODEL.groundLevel(animal, 'water') <= 1;
 
 function lower(value) {
     return String(value || '').charAt(0).toLowerCase() + String(value || '').slice(1);
@@ -139,6 +145,11 @@ export function verdict(a, b) {
         .map((factor) => ({ ...factor, edge: ((winner[factor.key] || 0) - (loser[factor.key] || 0)) * factor.weight }))
         .sort((x, y) => y.edge - x.edge)[0];
     const paragraphs = [];
+    // Points a specialist edge is worth to the winner, and whether the winner needs them to win.
+    const edge = result.raw.adjustments
+        .filter((entry) => entry.key === 'specialist')
+        .reduce((sum, entry) => sum + ((entry.side === 'left' ? a : b) === winner ? entry.points : -entry.points), 0);
+    const edgeDecides = edge > 0 && (winner === a ? result.raw.margin : -result.raw.margin) - edge <= 0;
 
     if (draw) paragraphs.push(`This one is dead even: the Animal Battle Stats model puts it at 50-50, so the fight ends in a draw. The ${winner.name} leads in ${wins.length} of 6 battle stats and the ${loser.name} in ${losses.length}, and their power indexes are ${fmtScore(winner.powerIndex)} and ${fmtScore(loser.powerIndex)}.`);
     else paragraphs.push(`${winner.name} wins this matchup ${odds}% of the time in the Animal Battle Stats model (${lower(strength)}). It leads in ${wins.length} of 6 battle stats${wins.length ? `, with the biggest swing coming from ${lead.label.toLowerCase()} (${fmtScore(winner[lead.key] ?? 0)} vs ${fmtScore(loser[lead.key] ?? 0)})` : ''}. Its power index is ${fmtScore(winner.powerIndex)} against ${fmtScore(loser.powerIndex)} for the ${loser.name}.`);
@@ -152,7 +163,7 @@ export function verdict(a, b) {
         const hw = fmtWeight(heavier.weight_kg);
         const lw = fmtWeight(lighter.weight_kg);
         if (ratio >= 1.25) {
-            paragraphs.push(`Size matters here: a typical adult ${heavier.name} weighs about ${hw.metric} (${hw.imperial}), roughly ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× the ${lighter.name}'s ${lw.metric}.${draw ? ` The ${lighter.name}'s fighting stats make up for it.` : heavier === loser ? ` Despite that, the ${winner.name}'s weapons and fighting stats carry the day.` : ''}`);
+            paragraphs.push(`Size matters here: a typical adult ${heavier.name} weighs about ${hw.metric} (${hw.imperial}), roughly ${ratio >= 10 ? Math.round(ratio) : ratio.toFixed(1)}× the ${lighter.name}'s ${lw.metric}.${draw ? ` The ${lighter.name}'s fighting stats make up for it.` : heavier === loser ? (edgeDecides ? ` Despite that, the ${winner.name} wins as a specialist against this opponent.` : ` Despite that, the ${winner.name}'s weapons and fighting stats carry the day.`) : ''}`);
         } else {
             paragraphs.push(`The two are close in size (${hw.metric} vs ${lw.metric}), so the fight comes down to weapons, defense and technique rather than mass.`);
         }
@@ -160,16 +171,18 @@ export function verdict(a, b) {
 
     if (losses.length && !draw) {
         const best = losses.sort((x, y) => ((loser[y.key] || 0) - (winner[y.key] || 0)) - ((loser[x.key] || 0) - (winner[x.key] || 0)))[0];
-        paragraphs.push(`The ${loser.name}'s best chance is its ${best.label.toLowerCase()} (${fmtScore(loser[best.key])} vs ${fmtScore(winner[best.key])})${loser.special_abilities?.length ? `, plus abilities like ${loser.special_abilities.slice(0, 2).join(' and ')}` : ''}. ${odds < 65 ? 'This one is close enough that terrain, first contact and motivation could flip it.' : 'It is a real edge, but not enough to overcome the gap everywhere else.'}`);
+        paragraphs.push(`The ${loser.name}'s best chance is its ${best.label.toLowerCase()} (${fmtScore(loser[best.key])} vs ${fmtScore(winner[best.key])})${loser.special_abilities?.length ? `, plus abilities like ${loser.special_abilities.slice(0, 2).join(' and ')}` : ''}. ${odds < 65 ? 'This one is close enough that terrain or first contact could flip it.' : 'It is a real edge, but not enough to overcome the gap everywhere else.'}`);
     }
 
-    const ra = realm(a);
-    const rb = realm(b);
-    if (ra !== rb) {
-        const waterAnimal = ra === 'water' ? a : rb === 'water' ? b : null;
-        if (waterAnimal) {
-            paragraphs.push(`Reality check: these two would never meet. The ${waterAnimal.name} lives in water, so this verdict is a neutral "stat fight". In deep water the ${waterAnimal.name} would hold every advantage; on dry land it could not fight at all.`);
-        }
+    // A specialist edge is the one thing the ratings do not show, so the page says it.
+    for (const item of result.raw.adjustments.filter((entry) => entry.key === 'specialist')) {
+        const hunter = item.side === 'left' ? a : b;
+        paragraphs.push(`The ${hunter.name} is a specialist here, worth ${item.points} points in the model. ${item.why}`);
+    }
+
+    const waterAnimal = waterOnly(a) && landOnly(b) ? a : waterOnly(b) && landOnly(a) ? b : null;
+    if (waterAnimal) {
+        paragraphs.push(`Reality check: these two would never meet. The ${waterAnimal.name} lives in water, so this verdict is the neutral fight, with both at full ability. In deep water the ${waterAnimal.name} would hold every advantage; on dry land it could not fight at all. The Arena switch shows both.`);
     }
     return { ...result, paragraphs, wins, losses };
 }

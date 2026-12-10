@@ -13,6 +13,9 @@
 // speeds on top of the reports: bite_force_n (newtons) and speed_mps. They are
 // display facts only: no rating, rank or fight chance reads them.
 //
+// data/stat-corrections.json (accuracy pass, December 2026) is applied last:
+// ratings brought in line with close relatives of the same size.
+//
 // animal_stats.json keeps its original schema because other consumers read it
 // (the API, the Astro pages and the Roblox game's data build). New fields are
 // additive only. Animals without a finished report keep their legacy values.
@@ -27,6 +30,7 @@ const { animalId } = require('../../lib/animal-identity');
 const { execFileSync } = require('child_process');
 const { parseResearchProfile } = require('./parse-research-profile');
 const { cleanRecord, cleanProfile } = require('../../lib/wording');
+const { applyStatCorrections } = require('../../lib/stat-corrections');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const RESEARCH_DIR = path.join(ROOT, 'animal-research-for-update', 'animals');
@@ -36,6 +40,7 @@ const PROFILES_PATH = path.join(ROOT, 'data', 'animal-profiles.json');
 const REPORT_PATH = path.join(ROOT, 'data', 'research-import-report.json');
 const OVERRIDES_PATH = path.join(ROOT, 'data', 'research-overrides.json');
 const MEASURES_PATH = path.join(ROOT, 'data', 'animal-measures.json');
+const CORRECTIONS_PATH = path.join(ROOT, 'data', 'stat-corrections.json');
 const NEW_ANIMALS_DIR = path.join(ROOT, 'animal-research-for-update', 'new-animals');
 const IMAGE_DIR = path.join(ROOT, 'images', 'animals');
 
@@ -384,8 +389,11 @@ function main() {
     const unknownFiles = [...researchFiles].filter((slug) => !rosterSlugs.has(slug));
     if (unknownFiles.length) report.unknownResearchFiles = unknownFiles;
 
+    // Consistency corrections from the accuracy pass (data/stat-corrections.json) go on last.
+    const corrected = applyStatCorrections(canonical, readJson(CORRECTIONS_PATH, { animals: {} }));
+
     const outputs = [
-        [CANONICAL_PATH, stableJson(canonical)],
+        [CANONICAL_PATH, stableJson(corrected)],
         [PROFILES_PATH, stableJson({ schemaVersion: 1, animals: profiles })],
         [REPORT_PATH, stableJson(report)]
     ];

@@ -7,6 +7,8 @@
 // once a matchup's odds have been seen, it can't be called.
 // Either side can be a crowd (the count box: "500 gorillas vs 23 army ants"),
 // scored by the engine's compareGroups, or the Human (scripts/human.js).
+// The fight is on neutral ground with both sides at full ability; the Arena
+// switch moves it onto land or into deep water for fun (never the default).
 // CALL IT (signed in, 1 vs 1 only): pick the winner first. The server settles the
 // call (once per matchup a day), pays BattlePoints and XP, and a right call
 // builds a streak with a bonus, like the game's Who Would Win? show.
@@ -16,6 +18,7 @@ import { sfx, shake } from './sfx.js';
 import { mountComments } from './comments.js';
 import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
+import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup } from './roblox-matchup.js';
 
 // The engine is a UMD file shared with the server build: bundlers hand back
@@ -24,6 +27,8 @@ const model = engine || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-vs]');
 // The title the page was built with: kept while the page shows its own matchup.
 const builtTitle = document.title;
+// The verdict the page was built with: it returns when the page is back on its own matchup.
+const builtVerdict = root.querySelector('[data-verdict-text]')?.innerHTML || '';
 const STATS = [
     ['attack', 'atk', 'Attack'], ['defense', 'def', 'Defense'], ['agility', 'agi', 'Agility'],
     ['stamina', 'sta', 'Stamina'], ['intelligence', 'int', 'Intelligence'], ['special', 'spl', 'Special']
@@ -34,7 +39,7 @@ const MAX_COUNT = 1000000;
 const fmt = (value) => (Number.isInteger(Number(value)) ? String(Number(value)) : Number(value).toFixed(1));
 const num = (value) => Number(value).toLocaleString('en-US');
 
-const state = { a: root.dataset.a, b: root.dataset.b, na: 1, nb: 1, picking: 'b', fighting: false, index: new Map(), fan: null, sealedKey: null, result: null, peeked: null, speed: 1 };
+const state = { a: root.dataset.a, b: root.dataset.b, na: 1, nb: 1, arena: 'neutral', picking: 'b', fighting: false, index: new Map(), fan: null, sealedKey: null, result: null, peeked: null, speed: 1 };
 const shareButton = root.querySelector('[data-share-open]');
 const sides = { a: root.querySelector('[data-side="a"]'), b: root.querySelector('[data-side="b"]') };
 const picker = root.querySelector('[data-picker]');
@@ -47,10 +52,6 @@ const callNote = root.querySelector('[data-call-note]');
 const callStreak = root.querySelector('[data-call-streak]');
 const robloxButton = root.querySelector('[data-rbx-play]');
 const CALL_NOTE = 'Pick who wins, then watch the fight. Right calls build a streak.';
-
-function toModel(animal) {
-    return { attack: animal.atk, defense: animal.def, agility: animal.agi, stamina: animal.sta, intelligence: animal.int, special: animal.spl, weight_kg: animal.w };
-}
 
 // "Gorilla" -> "Gorillas", "Gray Wolf" -> "Gray Wolves"; the last word only.
 const SAME = new Set(['fish', 'sheep', 'deer', 'moose', 'bison', 'buffalo', 'squid', 'salmon', 'trout', 'shrimp', 'elk', 'swine', 'cattle', 'catfish', 'swordfish', 'tuna', 'pike', 'carp', 'grouper', 'sunfish', 'goldfish', 'piranha']);
@@ -80,8 +81,12 @@ function lengthText(cm) { return cm > 0 ? (cm >= 100 ? `${(cm / 100).toFixed(2)}
 function speedText(mps) { return mps > 0 ? `${Math.round(mps * 3.6)} km/h` : '—'; }
 function biteText(newtons) { return newtons > 0 ? `${Number(newtons).toLocaleString('en-US', { maximumFractionDigits: newtons < 10 ? 1 : 0 })} N` : '—'; }
 
+// The engine's full answer for the matchup on screen: counts and arena included.
+function scoreFight(a, b) {
+    return model.compareGroups(toModel(a), toModel(b), state.na, state.nb, { arena: state.arena });
+}
 function probability(a, b) {
-    return model.compareGroups(toModel(a), toModel(b), state.na, state.nb, a.w, b.w).probability;
+    return scoreFight(a, b).probability;
 }
 
 // How this matchup ends: 'a', 'b' or 'draw'. Always the same for the same matchup.
@@ -92,7 +97,7 @@ function ending(a, b) {
 
 // ---------------------------------------------------------------- sealed odds
 
-const matchupKey = () => `${state.a}|${state.b}|${state.na}|${state.nb}`;
+const matchupKey = () => `${state.a}|${state.b}|${state.na}|${state.nb}${state.arena === 'neutral' ? '' : `|${state.arena}`}`;
 function seal() {
     state.sealedKey = matchupKey();
     root.classList.add('is-sealed');
@@ -198,7 +203,8 @@ function paintMatchup() {
         state.result = null;
         shareButton?.classList.remove('ready');
     }
-    const odds = probability(a, b);
+    const result = scoreFight(a, b);
+    const odds = result.probability;
     const oddsA = Math.round(odds * 100);
     const oddsB = 100 - oddsA;
     const draw = ending(a, b) === 'draw';
@@ -210,8 +216,10 @@ function paintMatchup() {
     root.querySelector('[data-t-b]').textContent = label(b, state.nb);
     const oa = root.querySelector('[data-chance-a]');
     const ob = root.querySelector('[data-chance-b]');
-    oa.style.setProperty('--p', `${Math.max(8, oddsA)}%`);
-    ob.style.setProperty('--p', `${Math.max(8, oddsB)}%`);
+    // Each side keeps room for its number, and the two widths add up to the bar (1% against 99% is common now).
+    const widthA = Math.min(92, Math.max(8, oddsA));
+    oa.style.setProperty('--p', `${widthA}%`);
+    ob.style.setProperty('--p', `${100 - widthA}%`);
     oa.textContent = `${oddsA}%`;
     ob.textContent = `${oddsB}%`;
     root.querySelector('[data-winner]').textContent = draw ? 'Draw' : label(winner, winnerSide === 'a' ? state.na : state.nb);
@@ -236,15 +244,55 @@ function paintMatchup() {
         paintRow(row, va || 0, vb || 0, ta, tb, pa, pb);
     }
 
+    const elsewhere = state.arena !== 'neutral';
+    root.querySelectorAll('[data-arena]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.arena === state.arena)));
+    const arenaNote = root.querySelector('[data-arena-note]');
+    if (arenaNote) {
+        // "On land: the Great White Shark cannot fight; the Rhinoceros is at home."
+        arenaNote.hidden = !elsewhere;
+        arenaNote.textContent = elsewhere
+            ? `${model.ARENAS[state.arena].label}: ${[a, b].map((animal) => `the ${animal.n} ${model.GROUND_LEVELS[model.groundLevel(toModel(animal), state.arena)].replace(/ here$/, '')}`).join('; ')}.`
+            : '';
+    }
+    const math = root.querySelector('[data-math]');
+    if (math) math.innerHTML = mathHtml(result, { one: a.n, all: label(a, state.na), count: state.na }, { one: b.n, all: label(b, state.nb), count: state.nb });
+
     const verdict = root.querySelector('[data-verdict-text]');
-    if (verdict && (a.s !== root.dataset.a || b.s !== root.dataset.b || state.na > 1 || state.nb > 1)) {
+    // The fight the page was built for: one against one, on neutral ground. Only a matchup page has a
+    // written verdict of its own for it; the open Versus screen writes one for every fight.
+    const ownPage = a.s === root.dataset.a && b.s === root.dataset.b && state.na === 1 && state.nb === 1 && !elsewhere;
+    const ownMatchup = ownPage && builtVerdict.trim() !== '';
+    if (verdict && ownMatchup && verdict.dataset.rewritten) {
+        // Back on the page's own matchup: its written verdict, questions and links return.
+        verdict.innerHTML = builtVerdict;
+        delete verdict.dataset.rewritten;
+        root.querySelector('[data-faq]')?.removeAttribute('hidden');
+        root.querySelectorAll('[data-pair-extra]').forEach((element) => element.removeAttribute('hidden'));
+        root.querySelector('.verdict-cards')?.removeAttribute('hidden');
+    } else if (verdict && !ownMatchup) {
         const loser = winner === a ? b : a;
         const leads = STATS.filter(([, short]) => (winner[short] || 0) > (loser[short] || 0)).map(([, , name]) => name.toLowerCase());
         const crowd = state.na > 1 || state.nb > 1;
+        const place = elsewhere ? ` ${model.ARENAS[state.arena].label.toLowerCase()}` : '';
         const opening = draw
-            ? `This ${crowd ? 'group fight' : 'matchup'} is dead even: the Animal Battle Stats model puts it at 50-50, so the fight ends in a draw.`
-            : `${escapeHtml(label(winner, winnerSide === 'a' ? state.na : state.nb))} win${winnerSide === 'a' ? (state.na > 1 ? '' : 's') : (state.nb > 1 ? '' : 's')} this ${crowd ? 'group fight' : 'matchup'} ${edge}% of the time in the Animal Battle Stats model (${strength}).`;
-        verdict.innerHTML = `<p>${opening}${crowd ? ' Numbers count for a lot, but much smaller animals get less from them against much heavier ones.' : ''} One on one, the ${escapeHtml(winner.n)} leads in ${leads.length} of 6 battle stats${leads.length ? ` (${leads.join(', ')})` : ''}, with a power index of ${fmt(winner.p)} against ${fmt(loser.p)}.</p>
+            ? `This ${crowd ? 'group fight' : 'matchup'}${place} is dead even: the Animal Battle Stats model puts it at 50-50, so the fight ends in a draw.`
+            : `${escapeHtml(label(winner, winnerSide === 'a' ? state.na : state.nb))} win${winnerSide === 'a' ? (state.na > 1 ? '' : 's') : (state.nb > 1 ? '' : 's')} this ${crowd ? 'group fight' : 'matchup'}${place} ${edge}% of the time in the Animal Battle Stats model (${strength}).`;
+        // What moved the result besides the ratings and body weight.
+        const notes = [];
+        for (const item of result.adjustments) {
+            const who = item.side === 'left' ? a : b;
+            if (item.key === 'specialist') notes.push(item.why);
+            else if (item.key === 'arena') notes.push(`The ${who.n} ${item.why}.`);
+        }
+        if (result.stranded) notes.push('Neither can fight here, so this is the neutral result.');
+        if (crowd) {
+            notes.push('Ten times the numbers counts about the same as ten times the body weight.');
+            for (const [animal, count] of [[a, state.na], [b, state.nb]]) {
+                if (count > 1 && !animal.tm) notes.push(`${plural(animal.n)} do not fight as a team, so their numbers count for a little less.`);
+            }
+        }
+        verdict.dataset.rewritten = '1';
+        verdict.innerHTML = `<p>${opening}${notes.length ? ` ${escapeHtml(notes.join(' '))}` : ''} One on one, the ${escapeHtml(winner.n)} leads in ${leads.length} of 6 battle stats${leads.length ? ` (${leads.join(', ')})` : ''}, with a power index of ${fmt(winner.p)} against ${fmt(loser.p)}.</p>
             <p>${a.h || b.h ? 'The Human is an average adult man, unarmed and untrained. ' : ''}Open each animal's profile for sources, measurements and how it fights.</p>`;
         root.querySelector('[data-faq]')?.setAttribute('hidden', '');
         // so does the written breakdown and its links to the two animals' other fights
@@ -259,8 +307,8 @@ function paintMatchup() {
     const params = new URLSearchParams({ a: a.s, b: b.s });
     if (state.na > 1) params.set('na', String(state.na));
     if (state.nb > 1) params.set('nb', String(state.nb));
+    if (elsewhere) params.set('arena', state.arena);
     // A matchup page keeps its own address until the matchup changes.
-    const ownPage = a.s === root.dataset.a && b.s === root.dataset.b && state.na === 1 && state.nb === 1;
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
     // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
     document.title = ownPage ? builtTitle : `${label(a, state.na)} vs ${label(b, state.nb)}: Who Would Win? | Animal Battle Stats`;
@@ -270,6 +318,16 @@ function paintMatchup() {
     loadFanVotes(a, b);
     document.dispatchEvent(new CustomEvent('abs:matchup'));
 }
+
+// ---------------------------------------------------------------- arena
+
+// Neutral ground is the fight the site scores. Land and deep water are a what-if.
+root.querySelectorAll('[data-arena]').forEach((button) => button.addEventListener('click', () => {
+    if (state.fighting || state.arena === button.dataset.arena) return;
+    state.arena = button.dataset.arena;
+    sfx.select();
+    paintMatchup();
+}));
 
 // ---------------------------------------------------------------- counts
 
@@ -366,9 +424,11 @@ function resetCall() {
     const crowd = state.na > 1 || state.nb > 1 || a?.h || b?.h;
     const draw = a && b && ending(a, b) === 'draw';
     const peeked = state.peeked === matchupKey();
-    callBox.dataset.state = crowd || draw || peeked ? 'off' : 'open';
+    const elsewhere = state.arena !== 'neutral';
+    callBox.dataset.state = crowd || elsewhere || draw || peeked ? 'off' : 'open';
     callBox.querySelectorAll('[data-vote-side]').forEach((button) => button.classList.remove('picked', 'right', 'wrong'));
     callNote.textContent = crowd ? 'Calls are for one animal against one animal. Fight to see who wins.'
+        : elsewhere ? 'Calls are for neutral ground. Fight to see who wins here.'
         : draw ? 'Dead even: this one ends in a draw, so there is no winner to call.'
             : peeked ? 'You have seen how this one ends, so it can\'t be called. Pick another matchup to call.'
                 : CALL_NOTE;
@@ -694,7 +754,7 @@ root.querySelector('[data-random]')?.addEventListener('click', randomMatchup);
 let matchupPages = null;
 async function shareLink(a, b) {
     const here = location.href.split('#')[0];
-    if (state.na !== 1 || state.nb !== 1) return here;
+    if (state.na !== 1 || state.nb !== 1 || state.arena !== 'neutral') return here;
     try {
         matchupPages ||= Promise.race([
             fetch('/data/matchup-pages.json').then((response) => (response.ok ? response.json() : [])),
@@ -770,6 +830,8 @@ loadAnimalIndex().then((list) => {
     const wantB = params.get('b');
     state.na = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('na')) || 1)));
     state.nb = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('nb')) || 1)));
+    const wantArena = params.get('arena');
+    state.arena = wantArena && Object.prototype.hasOwnProperty.call(model.ARENAS, wantArena) ? wantArena : 'neutral';
     if (location.pathname === '/compare' && wantA && state.index.has(wantA)) {
         state.a = wantA;
         if (!wantB || !state.index.has(wantB) || wantB === wantA) {

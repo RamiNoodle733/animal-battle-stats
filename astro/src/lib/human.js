@@ -4,7 +4,7 @@
 // beat a gorilla", "how many men to beat a gorilla"). Humans are never listed
 // or ranked with the animals.
 import { HUMAN } from '../scripts/human.js';
-import { getAnimal, MODEL } from './catalog.js';
+import { getAnimal, MODEL, traitsFor } from './catalog.js';
 
 export const HUMAN_FIGHTER = Object.freeze({
     name: 'Human',
@@ -24,6 +24,7 @@ export const HUMAN_FIGHTER = Object.freeze({
     intelligence: HUMAN.int,
     special: HUMAN.spl,
     weight_kg: HUMAN.w,
+    traits: traitsFor('Human'),
     height_cm: HUMAN.ht,
     length_cm: null,
     speed_mps: HUMAN.v,
@@ -47,7 +48,7 @@ export const humanPairSlug = (animal) => `human-vs-${animal.slug}`;
 
 // Chance that `count` average men beat one of this animal (group-fight model).
 export function humansWin(animal, count) {
-    return MODEL.compareGroups(HUMAN_FIGHTER, animal, count, 1, HUMAN_FIGHTER.weight_kg, animal.weight_kg).probability;
+    return MODEL.compareGroups(HUMAN_FIGHTER, animal, count, 1).probability;
 }
 
 // The fewest men favoured (target 0.5) or near-certain (0.9) to win; null past a million.
@@ -66,7 +67,7 @@ export function humansNeeded(animal, target) {
 
 // The reverse: how many of the animal it takes to beat one man, when one is not enough.
 export function animalsNeeded(animal, target = 0.5) {
-    const odds = (count) => 1 - MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count, HUMAN_FIGHTER.weight_kg, animal.weight_kg).probability;
+    const odds = (count) => 1 - MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count).probability;
     if (odds(1) >= target) return 1;
     let low = 1;
     let high = 1000000;

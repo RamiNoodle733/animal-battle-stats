@@ -1,0 +1,179 @@
+# Accuracy pass, December 2026
+
+A full check of the ratings and the who-would-win engine, done 2026-12-09 on branch `claude/abs-accuracy-pass` (from `claude/abs-render-host`, the branch Render builds) and released that day as version 4.26.0.
+
+In short: on 262 well-known matchups the old engine picked the wrong winner 24 times and was 18.3 points off on average. The new one picks the right winner in all 262 and is 5.8 points off. Group fights follow one rule, 68 animals had ratings corrected, and the site now says what kind of fight it scores.
+
+## The fight the site scores
+
+Set by the owner on 2026-12-09. The site is for power-scaling arguments (could five men beat a gorilla, a blue whale against two great whites, could you beat a kangaroo), so the fight is an even, all-out one.
+
+- **Neutral ground.** Neither side gets its home terrain. That is how a shark can be matched with a bear.
+- **All-out.** Both sides are at full ability and fighting to win. Nobody runs and nobody holds back.
+- **Terrain is an extra.** The Arena switch on the Versus screen moves the fight onto land or into deep water for fun. Every published result is the neutral one.
+
+What follows from it: a calm nature does not lower a rating, but build and fighting skill do. Ambush is not modeled.
+
+## What was wrong
+
+1. **The curve was too soft.** A typical animal ten times heavier than its opponent won only about 75% of the time. Lion vs pronghorn was 53%, lion vs snow leopard 51%, and hyena beat lion 51%.
+2. **The wrong stats carried the weight.** Agility, stamina, intelligence and special made up 47% of the result, so fast, clever, tireless animals beat much stronger ones. The lion ranked 69th on the power index.
+3. **Relatives were rated out of step.** Tiger attack was 85 against the lion's 70 at the same size. A 50 kg python had attack 72, above the lion. The alligator had more defense than the polar bear. A 6 g poison dart frog had the defense of a zebra. 49 attack or defense ratings were more than 8 points away from what the animal's size and body plan predict.
+4. **Groups broke basic rules.** One on one, chances were capped at 5% to 95%, but groups at 1% to 99%, so adding a second mosquito against an elephant lowered the chance from 5% to 1%. Small animals got less from numbers on one side only, so 10 lions vs 10 hyenas gave a different answer than 1 vs 1, and a million bees lost to one man.
+5. **Specialists lost to their own prey.** The cobra beat the mongoose 68% and the rabbit beat the stoat. The six ratings cannot show an edge that works against one kind of opponent only.
+6. **A group of loners counted the same as a pack.** Ten tigers got the same credit for their numbers as ten lions or ten wolves.
+7. **The screens could disagree.** The bracket game left body weight out, so it could give a different answer than the Versus screen for the same fight.
+8. **Two placeholder weights:** the Bullet Ant at 2 g (real workers are about a tenth of a gram) and the Huntsman Spider at 170 g, heavier than the Goliath Birdeater, the heaviest spider there is.
+
+## What changed
+
+**The engine** (`js/battle-engine.js`, version 0.4.0). Still one formula, no randomness:
+
+    margin = sum of (stat gap x weight) + 12 x log10(weight ratio) + specialist points + numbers
+    numbers = 10 x ln(count) for each side, less up to 4 points for animals that do not fight as a team
+    chance = 1 / (1 + e^(-margin / 6)), kept between 1% and 99%
+
+| | Before | Now |
+|---|---|---|
+| Attack, defense | 28%, 25% | 40%, 34% |
+| Agility, stamina | 16%, 14% | 12%, 5% |
+| Intelligence, special | 7%, 10% | 5%, 4% |
+| Ten times the body weight | 8 points | 12 points |
+| Points for 73% / 88% / 95% | 15 / 30 / 44 | 6 / 12 / 18 |
+| Limits | 5% to 95% alone, 1% to 99% in groups | 1% to 99% everywhere |
+| Groups | 20 x ln(count), cut for the lighter side | 10 x ln(count), a little less for loners |
+| Specialists | none | 8, each with a written reason |
+| Terrain | none | optional: land or deep water |
+
+The weights, the size term and the curve were fitted to a reference set of 262 one-on-one matchups, 32 group fights and 10 arena fights whose answer is seen in the wild or widely agreed (`scripts/audit/reference-matchups.js`; each row says which).
+
+**Groups.** Ten times the numbers counts about the same as ten times the body weight, so a group fights roughly like one animal of the group's total weight. Adding a fighter always helps and the answer is the same whichever side is typed first. Fighters that work as a team (42, counting people: wolves and dogs, lions, hyenas, chimpanzees, elephants, buffalo, orcas, the social insects) get full credit for their numbers. Loners lose up to 4 points, so two lions beat one lion 76% and two tigers beat one tiger 69%. N against N is the 1 v 1 result when both sides fight the same way, and moves a little towards the team when only one side is one: ten lions beat ten tigers 56%, though one tiger beats one lion 59%.
+
+**Specialists** (`data/battle-traits.json`). A short table of hunters with a known edge over one kind of opponent. The points are added to the margin and the reason is shown on the page.
+
+| Hunter | Against | Points | Now |
+|---|---|---|---|
+| Mongoose | venomous snakes | 22 | beats the Indian Cobra 71% and the Black Mamba 63%, even with a Rattlesnake, loses to the King Cobra 29% |
+| Tarantula Hawk | tarantulas | 19 | beats the Mexican Red-knee 80%, loses to the Goliath Birdeater 21% |
+| Fisher | Porcupine | 18 | 72% |
+| Opossum | Rattlesnake, Bushmaster | 15 | 59% and 62% |
+| Stoat | Rabbit | 11 | 75% |
+| Hedgehog | venomous snakes | 10 | beats the Saw-scaled Viper 90% |
+| Secretary Bird | snakes | 9 | beats the Black Mamba 79% |
+| Great Horned Owl | Skunk | 5 | 72% |
+
+**The Arena switch** (Versus screen only). Each animal has a level on land and in deep water: at home, slowed (6 points off), fights poorly (15 off) or cannot fight there (100 off). 61 animals cannot fight on land, and 22 cannot fight in deep water (apes, spiders, scorpions, ants, land tortoises). Equal levels cancel. A few results, as the chance for the first animal on neutral ground, on land and in water:
+
+| Matchup | Neutral | Land | Water |
+|---|---|---|---|
+| Great White Shark vs African Lion | 97% | 1% | 99% |
+| Saltwater Crocodile vs Bengal Tiger | 80% | 60% | 92% |
+| Grizzly Bear vs Bull Shark | 62% | 99% | 12% |
+| Polar Bear vs Walrus | 46% | 70% | 24% |
+| Bengal Tiger vs African Lion | 59% | 59% | 86% |
+| Gorilla vs House Cat | 99% | 99% | 1% (gorillas cannot swim) |
+
+**The detailed ratings stay out of the formula.** The twelve sub-ratings on each animal page (raw power, weaponry, ferocity and so on) were tested as inputs. Using them in place of the six headline stats made known matchups worse (7.0 points of error against 6.5, and 7.6 on matchups held back from the fit, with 5 wrong winners). Adding them on top fitted better in the sample (6.2) and worse out of it (7.2). So the six headline ratings decide, and the twelve describe how an animal fights.
+
+**The ratings.** 68 animals corrected, 100 values, all listed with the old value, the new value and the reason in `data/stat-corrections.json`. The research import applies that file last, so a rebuild keeps them. The method: attack and defense follow body weight closely across the roster, with a steady offset for each body plan (big cats, bears, crocodilians, venomous snakes and so on, `scripts/audit/archetypes.js`). Ratings more than 8 points off their group's line were moved to it, unless the animal has a written reason to differ. The biggest:
+
+- Tigers: attack 85 and 84 to 73, defense 61 to 55. Lion: attack 71, defense 56, and agility, stamina and special raised to the level of the other big cats.
+- Crocodilians: saltwater 92/83 to 80/70, Nile 89/80 to 78/68, alligator 84/77 to 73/63.
+- Constrictors: attack 70 to 72 down to 55.
+- Bears, buffalo, gorilla, wolf, hyena: a few points each, onto their lines.
+- Small cats raised (house cat attack 24 to 31). Cougar raised (defense 34 to 42).
+- Defense that was really a deterrent moved out of defense: poison dart frog 43 to 10, pufferfish 56 to 40, porcupine 67 to 58, naked mole rat 24 to 5. The toxin, spines or spray still count under Special.
+- Gaboon Viper: attack 53 to 60. It was marked down for a calm nature, which does not count in an all-out fight.
+- Weights: Bullet Ant 2 g to 0.1 g, Huntsman Spider 170 g to 10 g. Both are estimates, because no measured weight exists for either; the reasons are in the file.
+
+**Power index and tiers** (`lib/animal-metrics.js`). The power index uses the engine's weights, so it changed with them. Tier floors moved (S 70, A 59, B 46, C 34, D 24) so each tier holds about as many animals as before. The lion goes from rank 69 to 37, the pronghorn from 51 to 140.
+
+**The Human**: attack 32 to 36 and agility 40 to 50. An unarmed man was no better than even against a coyote. People count as a team.
+
+**The site.**
+
+- The Versus screen has the Arena switch. Its Verdict tab lists how the model scored the fight: what each rating, body weight, a specialist edge, the arena and the numbers were worth, and to which side. The open Versus screen, where groups and arenas are set, has the Verdict tab now too.
+- Every screen builds the engine's input in one place (`astro/src/scripts/fighter.js` in the browser, `lib/battle-traits.js` on the server), so the Versus screen, the bracket game, the matchup pages and the API give the same answer.
+- Matchup pages say so when a specialist edge is in play, and the note on water animals comes from each animal's own home ground.
+- The About, Powerscaling, bracket game and llms.txt text describes the neutral all-out fight, the specialists, teamwork and the Arena switch.
+- The win chance bar no longer cuts off its number at 1% against 99%.
+
+**Matchup pages keep their addresses.** The site builds a page for each animal against its nearest rivals on the power index, and puts the higher-ranked animal first in the address. With the new rankings, 678 of the 912 animal matchup pages would have lost their page and 100 more would have moved. All 912 are kept at their address (`data/matchup-pages-frozen.json`), and the new nearest rivals get pages too: 688 new pages, 1,600 in all.
+
+## Before and after
+
+| Matchup | Before | After |
+|---|---|---|
+| Bengal Tiger vs African Lion | Tiger 69% | Tiger 59% |
+| African Lion vs Gorilla | Gorilla 53% | Lion 71% |
+| Grizzly Bear vs Gorilla | Grizzly 55% | Grizzly 72% |
+| Grizzly Bear vs African Lion | Grizzly 58% | Grizzly 51% |
+| Polar Bear vs Grizzly Bear | Polar Bear 70% | Polar Bear 86% |
+| Polar Bear vs Siberian Tiger | Polar Bear 61% | Polar Bear 82% |
+| Orca vs Great White Shark | Orca 72% | Orca 95% |
+| Saltwater Crocodile vs Great White Shark | Shark 64% | Shark 87% |
+| Hippopotamus vs Nile Crocodile | Hippo 63% | Hippo 95% |
+| African Elephant vs Rhinoceros | Elephant 68% | Elephant 89% |
+| Jaguar vs Leopard | Jaguar 61% | Jaguar 79% |
+| African Lion vs Hyena | Hyena 51% | Lion 89% |
+| African Lion vs Snow Leopard | Lion 51% | Lion 89% |
+| African Lion vs Pronghorn | Lion 53% | Lion 98% |
+| Gray Wolf vs German Shepherd | Wolf 64% | Wolf 75% |
+| Gray Wolf vs Cougar | Wolf 52% | Cougar 77% |
+| Chimpanzee vs Human | Chimp 64% | Chimp 76% |
+| Gorilla vs Human | Gorilla 79% | Gorilla 98% |
+| Kangaroo vs Human | Kangaroo 72% | Kangaroo 83% |
+| Honey Badger vs African Lion | Lion 72% | Lion 99% |
+| Mongoose vs Indian Cobra | Cobra 68% | Mongoose 71% |
+| King Cobra vs Mongoose | Cobra 80% | Cobra 71% |
+| Stoat vs Rabbit | Rabbit 51% | Stoat 75% |
+| 100 men vs 1 gorilla | Men 96% | Men 98% |
+| 10 men vs 1 gorilla | Men 71% | Men 51% |
+| 5 men vs 1 gorilla | Men 56% | Gorilla 75% |
+| 1 blue whale vs 2 great whites | Whale 65% | Whale 97% |
+| 10 lions vs 10 tigers | Tigers 70% | Lions 56% |
+| 3 wolves vs 1 grizzly | Wolves 57% | Grizzly 79% |
+| 10 hyenas vs 1 lion | Hyenas 90% | Hyenas 85% |
+| 10 lions vs 1 elephant | Elephant 71% | Elephant 92% |
+| 1,000,000 bees vs 1 man | Man 83% | Bees 99% |
+| 2 mosquitoes vs 1 elephant | Elephant 99% (was 95% against one) | Elephant 99% |
+
+Where group fights turn even now: 10 men against a gorilla, 17 men against a lion or a grizzly, 3 men against a kangaroo, 4 hyenas against a lion, 7 wolves against a grizzly, 20 wolves against a bull bison, 3 lions against a Cape buffalo, 45 lions or 54 tigers against a bull elephant, 19 great whites against a blue whale, about 12,000 bees against a man.
+
+## The audit and the tests
+
+`node scripts/audit/battle-audit.js` checks every stat, the trait table, all 59,685 one-on-one pairs, both arenas for every pair, group growth on 351 pairs and the reference set. Add `--baseline f1e50bbb` for the before/after figures, `--verbose` for every flag.
+
+| Check | Before | Now |
+|---|---|---|
+| Attack or defense out of line | 49 | 0 |
+| Wrong winner on known matchups | 24 of 262 | 0 of 262 |
+| Mean error on known matchups | 18.3 points | 5.8 points |
+| Lighter animal clearly favoured over one 10x heavier, no reason | 16 | 0 |
+| Chance falls when a side adds fighters | 133 cases | 0 |
+| N v N differs from 1 v 1 without a reason | 1,050 cases | 0 |
+| Group fights outside their expected range | 14 of 32 | 0 |
+| Arena fights outside their expected range | no arenas | 0 of 10 |
+| An animal more at home yet worse off (119,370 arena pairings) | no arenas | 0 |
+| Not a number, or the two sides not adding up to 100% | 0 | 0 |
+
+`test/battle-accuracy.test.js` runs the same checks in `npm test` (16 tests), so a new animal with out-of-line ratings, a formula change that flips a known winner, a group rule that lets numbers hurt, a specialist edge that leaks to other opponents, or a screen that builds its own input fails the tests. The deploy workflow runs the build only, not the tests, so run `npm run preflight` (lint, build, tests, page budgets, version check) before a push. A new animal must be placed in a body-plan group in `scripts/audit/archetypes.js` and given a home ground in `data/battle-traits.json`.
+
+All 314 tests pass against a full production build (2,059 pages), lint is clean and the page size budgets hold. The Versus screen was checked in a browser at desktop and phone size, served from the built site without a database.
+
+## Known limits
+
+- **Largest gaps left on known matchups.** House cat against rattlesnake (the cat gets 16%; about even is more likely), cheetah against impala (53%; in the wild the cheetah wins far more often, but there the impala runs), humpback whale against one orca (51%; humpbacks drive orcas off). The winner is right in each; the size of the win is not.
+- **The specialist table is short and set by hand.** Eight entries. More can be added, each with a reason.
+- **The arenas are coarse.** Land and deep water only, with four levels. Shallows, trees, ice and the air are not modeled, and flying is not an edge.
+- **Insect swarms** are rough. Bees are about right (a few thousand stings are deadly); the hornet figure (about 2,700 to be even with a man) is likely too high.
+- **Chances are editorial.** They are fitted to judgment calls about known matchups, not to measured fight records. The site already says so.
+- 56% of all possible pairs sit at the 1% or 99% limit. That is expected with a roster from mosquito to blue whale, but it means most random pairings are not contests.
+
+## What the Roblox game would need
+
+Not touched in this pass. The game's combat stats are a frozen older copy (`tools/data/battle-snapshot.json`), so the game and the site already differ and now differ more: the site's ratings changed for 68 animals. To bring the game in line it would need a new snapshot from `animal_stats.json` and then a balance pass, because lower tiger and crocodile attack and the new tiers change how hard fights are. Specialists, teamwork and home ground live in `data/battle-traits.json` and the game has none of them. That is a game design decision, not a data fix.
+
+## Release
+
+Released as version 4.26.0 on 2026-12-09, with the owner's yes. The catalogue is read from the repository, so no database step was needed. The steps: bump the site version with a changelog entry, commit, push to `claude/abs-render-host` (which starts the Render deploy), then pin the released commit in the Pages workflow on branch `abs-readonly-pages`, which redraws the battle cards and link previews the live site points to (`docs/standalone-host.md`). What changed for visitors: win chances and some winners on matchup pages, tiers and ranks on the tier list, 688 more matchup pages, the Arena switch and the scoring list on the Versus screen. No existing address changes.

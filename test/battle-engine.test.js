@@ -26,27 +26,30 @@ test('unknown facts do not penalize an animal; missing ratings remove the factor
     const result = model.compare({ ...profile(50), attack: null }, { ...profile(50), attack: 90 });
     assert.equal(result.probability, 0.5);
     assert.deepEqual(result.missing, ['Attack']);
-    assert.ok(Math.abs(result.coverage - 0.72) < 1e-12);
+    assert.ok(Math.abs(result.coverage - 0.60) < 1e-12);
     assert.equal(model.compare({}, {}).probability, null);
     for (const value of [0, null, undefined, '', '100', NaN, Infinity, -1]) assert.equal(model.measurement(value), null);
     assert.equal(model.measurement(0.02), 0.02);
 });
 
 test('zero ratings are real values and database special_attack is supported', () => {
-    assert.equal(model.compare({ special_attack: 0 }, { special: 100 }).coverage, 0.1);
-    assert.equal(model.compare({ special_attack: 0 }, { special: 100 }).probability, 0.05);
+    assert.equal(model.compare({ special_attack: 0 }, { special: 100 }).coverage, 0.04);
+    assert.equal(model.compare({ special_attack: 0 }, { special: 100 }).probability, 0.01);
     assert.equal(model.compare({ attack: '80' }, { attack: 80 }).probability, null);
-    assert.equal(model.compare(profile(100), profile(0)).probability, 0.95);
-    assert.equal(model.compare(profile(0), profile(100)).probability, 0.05);
+    assert.equal(model.compare(profile(100), profile(0)).probability, 0.99);
+    assert.equal(model.compare(profile(0), profile(100)).probability, 0.01);
 });
 
 test('all roster pairs produce finite bounded outputs and honest low confidence', () => {
     for (const left of roster) for (const right of roster) {
         const result = model.compare(left, right);
-        assert.ok(result.probability >= 0.05 && result.probability <= 0.95, `${left.name} / ${right.name}`);
+        assert.ok(result.probability >= 0.01 && result.probability <= 0.99, `${left.name} / ${right.name}`);
         assert.equal(result.confidence, 'Low');
-        // The margin is the stat factors plus the body-size term.
+        // The margin is the stat factors plus the body-size term (these profiles carry no traits).
         assert.ok(Math.abs(result.margin - result.size - result.factors.reduce((sum, factor) => sum + factor.contribution, 0)) < 1e-9);
+        assert.ok(Math.abs(result.ratings - result.factors.reduce((sum, factor) => sum + factor.contribution, 0)) < 1e-9);
+        assert.equal(result.specialist, 0);
+        assert.equal(result.arena, 0);
     }
 });
 
@@ -66,6 +69,45 @@ test('body size settles big mismatches and stays symmetric', () => {
     assert.ok(model.compare(cat, dog).probability < model.compare(statsOnly(cat), statsOnly(dog)).probability);
     assert.ok(Math.abs(model.compare(cat, dog).probability + model.compare(dog, cat).probability - 1) < 1e-12);
     assert.equal(model.compare(statsOnly(cat), dog).size, 0);
+});
+
+test('traits are optional, read from the profile and never change it', () => {
+    const index = model.traitIndex({
+        ground: { Hunter: [3, 1], Prey: [3, 2], Fish: [0, 3], Other: [3, 1] },
+        team: ['Hunter'],
+        kinds: { snake: ['Prey'] },
+        specialists: [{ who: 'Hunter', against: { kind: 'snake' }, points: 12, why: 'A reason long enough to be shown on a page.' }]
+    });
+    assert.equal(index.traitsFor('Nobody'), null);
+    assert.deepEqual(index.compact('Nobody'), {});
+    assert.deepEqual({ ...index.traitsFor('Fish') }, { land: 0, water: 3, team: false });
+    assert.deepEqual(index.compact('Hunter'), { gr: 31, tm: 1, ed: [[['snake'], 12, 'A reason long enough to be shown on a page.']] });
+    assert.deepEqual(index.compact('Prey'), { gr: 32, kd: ['snake'] });
+    const fighter = (name) => Object.freeze({ ...profile(50), name, weight_kg: 10, traits: index.traitsFor(name) });
+    // The edge: 12 points for the hunter against the kind it hunts, whichever side it is on.
+    const hunt = model.compare(fighter('Hunter'), fighter('Prey'));
+    assert.equal(hunt.specialist, 12);
+    assert.equal(hunt.margin, 12);
+    assert.deepEqual(hunt.adjustments, [{ key: 'specialist', side: 'left', points: 12, why: 'A reason long enough to be shown on a page.' }]);
+    assert.equal(model.compare(fighter('Prey'), fighter('Hunter')).margin, -12);
+    assert.equal(model.compare(fighter('Hunter'), fighter('Other')).margin, 0);
+    // An edge can name its prey instead of a kind.
+    const byNameEdge = { ...profile(50), name: 'Stalker', traits: { land: 3, water: 1, team: false, edges: [{ vs: ['Other'], points: 7, why: 'x' }] } };
+    assert.equal(model.compare(byNameEdge, fighter('Other')).specialist, 7);
+    assert.equal(model.compare(byNameEdge, fighter('Prey')).specialist, 0);
+    // The arena: off by default, and worth the table's points when picked.
+    assert.equal(model.compare(fighter('Fish'), fighter('Other')).margin, 0);
+    assert.equal(model.compare(fighter('Fish'), fighter('Other'), { arena: 'land' }).margin, -100);
+    assert.equal(model.compare(fighter('Fish'), fighter('Other'), { arena: 'water' }).margin, 15);
+    assert.equal(model.compare(fighter('Prey'), fighter('Other'), { arena: 'water' }).margin, 9);
+    assert.equal(model.compare(fighter('Other'), fighter('Hunter'), { arena: 'water' }).arena, 0);
+    assert.deepEqual(Object.keys(model.ARENAS), ['neutral', 'land', 'water']);
+    // Teamwork: only a crowd of loners pays, and never more than LONER_PENALTY.
+    assert.equal(model.compareGroups(fighter('Hunter'), fighter('Other'), 4, 1).teamwork, 0);
+    assert.equal(model.compareGroups(fighter('Other'), fighter('Hunter'), 4, 1).teamwork, -model.LONER_PENALTY * 0.75);
+    assert.equal(model.compareGroups(fighter('Other'), fighter('Prey'), 4, 4).teamwork, 0);
+    // A profile without traits works as before.
+    assert.equal(model.compare(profile(50), profile(50), { arena: 'water' }).probability, 0.5);
 });
 
 test('fights are not left to chance: the favourite wins and 50-50 is a draw', () => {

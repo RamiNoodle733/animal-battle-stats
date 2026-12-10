@@ -3,6 +3,8 @@
 // key measurements side by side), and the fight. The odds stay hidden until the
 // player fights or asks for them, so calling the winner means something.
 // Each side can be a crowd ("500 gorillas vs 23 army ants") or the Human.
+// The fight is on neutral ground, both sides at full ability; the Arena switch
+// moves it onto land or into deep water as a what-if.
 // scripts/versus.js runs the screen; a/b are the fighters on first paint.
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -11,12 +13,15 @@ import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
+import { mathHtml } from '../scripts/fighter.js';
 
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null } = Astro.props;
 // PLAY THIS MATCHUP IN ROBLOX, under the console (a row of its own on phones). Not on the Human's pages: the game has
 // animals only.
 const roblox = ROBLOX_MATCHUPS.live && !a.human && !b.human;
 const result = verdict(a, b);
+// What each part of the model was worth (scripts/versus.js redraws it when the matchup changes).
+const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
 const oddsA = result.winner.slug === a.slug ? result.odds : 100 - result.odds;
 const oddsB = 100 - oddsA;
 const Heading = pageLevel;
@@ -123,12 +128,21 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="tabs c-tabs">
             <div class="c-tablist" role="tablist">
                 <button type="button" role="tab" aria-selected="true" data-ctab="tape">Stats</button>
-                {analysis && <button type="button" role="tab" aria-selected="false" data-ctab="verdict">Verdict</button>}
+                <button type="button" role="tab" aria-selected="false" data-ctab="verdict">Verdict</button>
                 <button type="button" role="tab" aria-selected="false" data-ctab="talk">Talk</button>
             </div>
             <button type="button" class="c-share" data-share-open aria-label="Share this matchup" title="Share this matchup as a picture"><UiIcon name="share" size={16} /><span>Share</span></button>
             <button type="button" class="c-random" data-random aria-label="Random matchup" title="A random matchup"><UiIcon name="random" size={17} /><span>Random</span></button>
         </div>
+
+        <div class="arena-pick" role="group" aria-label="Arena">
+            <span class="arena-pick-label">Arena</span>
+            <button type="button" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
+            <button type="button" data-arena="land" aria-pressed="false" title="On dry land: animals that live in water are slowed or cannot fight">Land</button>
+            <button type="button" data-arena="water" aria-pressed="false" title="In deep open water: poor swimmers are slowed or cannot fight">Water</button>
+        </div>
+        {/* Says who is out of its element once Land or Water is picked. */}
+        <p class="arena-note" data-arena-note aria-live="polite" hidden></p>
 
         <div class="c-pane" data-cpane="tape">
             <div class="tape" data-tape>
@@ -159,14 +173,17 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 })}
             </div>
         </div>
-        {analysis && (
+        {/* A matchup page carries its own written verdict. The open Versus screen (analysis off) has none in
+            its HTML: scripts/versus.js writes the verdict and the scoring for whatever fight is on screen. */}
+        {(
             <div class="c-pane scroll prose verdict-pane" data-cpane="verdict" hidden>
                 <p class="sealed-note">The verdict names the winner. Fight or show the win chance first, then read why.</p>
                 <div class="verdict-body" data-verdict-body>
-                    <div data-verdict-text>{result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
-                    <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+                    <div data-verdict-text>{analysis && result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+                    <div class="math" data-math set:html={analysis ? math : ''}></div>
+                    {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
-                    <p class="small muted">Win chances come from the Animal Battle Stats model: six researched ratings, weighted and compared head to head, plus body size. <a class="link" href="/about#model">How it works</a></p>
+                    <p class="small muted">Win chances come from the Animal Battle Stats model. The fight is on neutral ground, with both sides at full ability and fighting to win: six researched ratings weighted and compared head to head, plus body weight and a short list of specialist edges. <a class="link" href="/about#model">How it works</a></p>
                 </div>
                 {/* Not part of the sealed verdict: how each animal fights names no winner, and the links work before the fight. */}
                 {fighters.some((item) => item.weapons) && (
@@ -404,6 +421,21 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .more-fights a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 0.84rem; font-weight: 700; text-decoration: none; }
     .more-fights a:hover { border-color: var(--gold); color: var(--gold-2); }
     .verdict-cards { width: 100%; height: auto; margin: 12px 0 4px; border: 1px solid var(--line-2); border-radius: 10px; }
+    /* .arena is the page backdrop (styles/abs.css): this is the switch. */
+    .arena-pick { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px 0; }
+    .arena-pick-label { margin-right: 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .arena-pick button { min-height: 30px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--text-2); font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .arena-pick button:hover { color: #fff; }
+    .arena-pick button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); background: rgba(255, 200, 60, 0.1); }
+    .arena-note { margin: 4px 14px 0; text-align: center; font-size: 0.78rem; line-height: 1.3; color: var(--text-2); }
+    .arena-note[hidden] { display: none; }
+    .vs.is-fighting .arena-pick button { pointer-events: none; opacity: 0.5; }
+    .math { margin: 12px 0 4px; }
+    .math :global(h3) { margin: 0 0 4px; }
+    .math :global(ul) { list-style: none; margin: 0; padding: 0; }
+    .math :global(li) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line-2); font-size: 0.86rem; }
+    .math :global(li b) { flex: none; max-width: 55%; text-align: right; color: var(--text); }
+    .math :global(.math-total) { margin: 8px 0 4px; font-weight: 800; color: var(--gold-2); }
     .vs.is-sealed .verdict-body { filter: blur(6px); user-select: none; pointer-events: none; }
 
     .reveal { position: relative; padding: 4px 14px 2px; }
@@ -599,6 +631,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs-head { display: none; }
         .console { overflow: visible; }
         .c-tabs { padding-top: 2px; }
+        .arena-pick button { min-height: 36px; }
         .c-share span, .c-random span { display: none; }
         .c-share, .c-random { padding: 0 10px !important; }
         .c-pane { flex: none; overflow: visible; padding: 10px 10px 6px; }

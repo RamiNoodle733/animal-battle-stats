@@ -5,6 +5,7 @@ import profilesFile from '../../../data/animal-profiles.json';
 import variantManifest from '../../../.cache/image-variants/manifest.json';
 import metrics from '../../../lib/animal-metrics.js';
 import battleModel from '../../../js/battle-engine.js';
+import traitTable from '../../../data/battle-traits.json';
 import biomeFile from '../../../data/animal-biomes.json';
 import liveGame from '../../../data/roblox-matchups.json';
 import brand from '../../../data/brand.json';
@@ -48,6 +49,11 @@ export const SUBSTATS = Object.freeze([
 export const TIERS = metrics.TIERS;
 export const POWER_WEIGHTS = metrics.POWER_WEIGHTS;
 export const MODEL = battleModel;
+// Home ground, teamwork and specialist edges (data/battle-traits.json), in the
+// shape the engine reads and in the short shape the browser gets.
+const traitIndex = battleModel.traitIndex(traitTable);
+export const traitsFor = traitIndex.traitsFor;
+export const compactTraits = traitIndex.compact;
 
 const profiles = profilesFile.animals || {};
 
@@ -101,6 +107,7 @@ export const animals = metrics.rankAnimals(records).map((animal) => {
     return {
         ...animal,
         special: animal.special ?? animal.special_attack,
+        traits: traitIndex.traitsFor(animal.name),
         profile,
         researched: profile.status === 'researched',
         // Animals added after the game's roster carry their own biome.

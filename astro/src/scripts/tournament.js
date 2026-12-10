@@ -2,6 +2,7 @@
 // Signed-in players play ranked: the server draws the roster and records each
 // pick (battle ratings, daily reward). Everyone else plays a local bracket.
 import engine from '../../../js/battle-engine.js';
+import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { loadVotes, castVote } from './votes.js';
@@ -73,8 +74,7 @@ const post = (url, body, extra = {}) => fetch(url, { method: 'POST', credentials
 
 // Probability that a beats b in the Animal Battle Stats model.
 function odds(a, b) {
-    const stats = (animal) => ({ attack: animal.atk, defense: animal.def, agility: animal.agi, stamina: animal.sta, intelligence: animal.int, special: animal.spl });
-    return model.compare(stats(a), stats(b)).probability;
+    return model.compare(toModel(a), toModel(b)).probability;
 }
 
 function roundName(round, rounds) {

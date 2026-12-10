@@ -1,4 +1,4 @@
-{"about":"Matchup pages that keep their address (/compare/first-vs-second), as [first, second] slugs in the order of that address. The first 912 existed before the December 2026 accuracy pass, which changed the rankings and with them each animal's nearest rivals. The rest were published after it and would have been dropped by a later data correction; each was added here in the same change (2026-12-10: five anglerfish pages, when its weight was corrected). astro/src/lib/matchups.js keeps these pages and their addresses so no published link moves. Do not remove entries.","date":"2026-12-09","pairs":[
+{"about":"Matchup pages that keep their address (/compare/first-vs-second), as [first, second] slugs in the order of that address. The first 912 existed before the December 2026 accuracy pass, which changed the rankings and with them each animal's nearest rivals. The rest were published after it and would have been dropped by a later data correction; each was added here in the same change (2026-12-10: five anglerfish pages, when its weight was corrected, and eleven pages around the moose and the Komodo dragon, when their ratings were corrected). astro/src/lib/matchups.js keeps these pages and their addresses so no published link moves. Do not remove entries.","date":"2026-12-09","pairs":[
 ["aardvark","capybara"],
 ["aardvark","mongoose"],
 ["aardwolf","pallas-s-cat"],
@@ -915,5 +915,16 @@
 ["anglerfish","dumbo-octopus"],
 ["anglerfish","hercules-beetle"],
 ["anglerfish","titan-beetle"],
-["goldfish","anglerfish"]
+["goldfish","anglerfish"],
+["alligator-snapping-turtle","octopus"],
+["colossal-squid","komodo-dragon"],
+["cougar","sable-antelope"],
+["gharial","komodo-dragon"],
+["gorilla","thresher-shark"],
+["komodo-dragon","elk"],
+["komodo-dragon","manta-ray"],
+["moose","camel"],
+["moose","snow-leopard"],
+["moose","spectacled-bear"],
+["yak","moose"]
 ]}

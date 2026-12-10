@@ -208,3 +208,31 @@ A second look, at the facts rather than the ratings. Checker agents compared eve
 - 724 matchup pages published since 4.26.0 are not pinned. A rating change that moves an animal's rank can drop some of them or turn an address around, as it would have here. Compare the list of built pages with the live one before a release that changes ratings.
 - The size class ("Tiny", "Medium") is an old field with no rule behind it: "Medium" runs from 0.1 g to 1,400 kg. Only the API's size filter reads it.
 - The Roblox games read their own copies of this data. Nothing changes there until a copy is refreshed.
+
+## Matchup check, 2026-12-10
+
+A reader of about 300 well-known matchups flagged three groups as soft. Each was checked against published sources. Two led to a correction and one did not. The formula was not touched.
+
+**Moose against the big predators (corrected).** A bull moose came out just ahead of a lion and a grizzly bear, 53% each. Field studies lean the other way by a little. Each adult male grizzly in east central Alaska killed 3.3 to 3.9 adult moose a year, with the highest rates on cows at calving time (Boertje et al. 1988, Canadian Journal of Zoology 66: 2492). In Sweden, brown bears killed 0.8% of collared adult cows a year and no bulls, and only adult male bears succeeded (Dahle et al. 2013, Wildlife Biology 19: 165). No record of a moose killing a bear turned up. So the predator belongs slightly ahead and the fight belongs close. The moose's attack was 2.5 points above its own line in `scripts/audit/archetypes.js` (the deer line plus 6 for the antlers and the front kicks); it is now on it, 69 to 66.
+
+**Komodo dragon against cats, hyena, wolf and chimpanzee (corrected).** The dragon was rated as an 85 kg male, the midpoint of the Guinness figure of 79 to 91 kg. Field work in Komodo National Park gives about 70 kg for males (Laver et al. 2012, PLoS ONE 7(9): e45398, marked animals at ten sites), the Smithsonian National Zoo gives about 70 kg as the typical weight of wild dragons, and the heaviest of the ten captive dragons in a bite-force study weighed 74.77 kg (D'Amore et al. 2011, PLoS ONE 6(10): e26226). The research file now uses 70 kg and says why, so the animal's page says 70 kg too. Attack and defense follow the weight down one point each, 62 to 61 and 44 to 43. Nothing was found on real fights between an adult dragon and a mammal carnivore, so these results stay judgment calls.
+
+**Colossal squid against a bull shark and a bottlenose dolphin (kept).** The squid weighs four times the shark, but what is published describes a slow animal. It needs about 30 g of prey a day and is "an ambush or sit-and-float predator" (Rosa and Seibel 2010, Journal of the Marine Biological Association of the UK 90: 1375). Most of what is known about adults comes from remains: when the Museum of New Zealand Te Papa wrote its account, six of the eight adults reported had come out of the stomachs of whales. No record of a large squid killing a shark or a dolphin turned up, and no source supports rating it higher. The two results stay: the shark at 53% and the dolphin at 59%.
+
+| Matchup, one against one | Before | Now |
+|---|---|---|
+| Moose vs African Lion | Moose 53% | African Lion 52% |
+| Moose vs Grizzly Bear | Moose 53% | Grizzly Bear 52% |
+| Moose vs Bengal Tiger | Bengal Tiger 55% | Bengal Tiger 60% |
+| Moose vs Siberian Tiger | Siberian Tiger 54% | Siberian Tiger 59% |
+| Moose vs Gray Wolf | Moose 96% | Moose 95% |
+| Moose vs Elk | Moose 76% | Moose 72% |
+| Komodo Dragon vs Leopard | Komodo Dragon 51% | Leopard 56% |
+| Komodo Dragon vs Cougar | Cougar 56% | Cougar 63% |
+| Komodo Dragon vs Hyena | Hyena 52% | Hyena 59% |
+| Komodo Dragon vs Gray Wolf | Komodo Dragon 72% | Komodo Dragon 66% |
+| Komodo Dragon vs Chimpanzee | Komodo Dragon 79% | Komodo Dragon 74% |
+
+The audit result is unchanged: no flags, 0 wrong winners of 262, mean error 5.8 points. On the reference list the grizzly against the moose moves from 11 points off to 6. The moose against the elk and the bison against the moose, both judgment rows, move 2 to 4 points further off. Across the whole roster the result changes in 13 matchups, all of them close: none was shown above 55% before and none is above 58% now. In ten the favourite changes sides, two that were draws now have a favourite (the moose against the sawfish, the Komodo dragon against the manatee) and one becomes a draw (the moose against the musk ox). The moose goes from rank 50 to 57 on the power index and the Komodo dragon from 71 to 74; no animal changes tier. Eleven published matchup pages would have dropped out, because a page exists for each animal against its four nearest rivals and the ranks moved. Their addresses are pinned in `data/matchup-pages-frozen.json`, so no published page goes away, and 14 new pages appear.
+
+**Seen on the way, not changed.** Against its own reference list the model leans toward the largest plant-eaters when one of them faces a single big predator: the bison against a grizzly is 21 points above the target, the giraffe against a lion 15, the Cape buffalo against a lion 14, the gaur against a tiger 13. The winner is right in each. Closing that gap is a question for the size weight or for the wild cattle as a group, not for one animal, so it was left for a later pass.

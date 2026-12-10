@@ -15,7 +15,7 @@ const dist = path.join(__dirname, '..', 'dist', 'compare');
 const built = fs.existsSync(dist);
 
 test('the list of published matchup pages is intact', () => {
-    assert.ok(published.pairs.length >= 917, 'entries are never removed');
+    assert.ok(published.pairs.length >= 928, 'entries are never removed');
     const slugs = new Set(roster.map((animal) => slugify(animal.name)));
     const seen = new Set();
     for (const [first, second] of published.pairs) {

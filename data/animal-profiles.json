@@ -18853,18 +18853,18 @@
     "komodo-dragon": {
       "name": "Komodo Dragon",
       "status": "researched",
-      "researchedAt": "2026-09-27",
+      "researchedAt": "2026-12-10",
       "sourceFile": "animal-research-for-update/animals/komodo-dragon.md",
-      "contentHash": "065004d80d114c80",
+      "contentHash": "d4f0ad75400949b2",
       "scientificName": "Varanus komodoensis",
-      "specimen": "healthy fully mature adult male, represented at 85.0 kg and 259.0 cm total length. Guinness reports males averaging 79-91 kg and 2.59 m; this midpoint-style 85 kg fighter is representative rather than record-based.",
+      "specimen": "healthy fully mature adult male, represented at 70.0 kg and 259.0 cm total length. Field work in Komodo National Park puts males at about 70 kg (Laver et al. 2012), and the Smithsonian gives about 70 kg as the typical weight of wild dragons. Guinness lists heavier male averages of 79-91 kg with a length of 2.59 m; the weight here follows the field figure and the length follows Guinness.",
       "specimenSex": "male",
       "extinct": false,
-      "summary": "The Komodo dragon is an 85 kg-class island apex predator built around a combined wound system rather than a bone-crushing bite. Serrated iron-enriched teeth, powerful bite-and-pull mechanics, venom, sharp claws and exceptional chemoreception let a mature male open severe wounds and track prey, while adult cranial osteoderms add protection during close conflict.",
+      "summary": "The Komodo dragon is a 70 kg-class island apex predator built around a combined wound system rather than a bone-crushing bite. Serrated iron-enriched teeth, powerful bite-and-pull mechanics, venom, sharp claws and exceptional chemoreception let a mature male open severe wounds and track prey, while adult cranial osteoderms add protection during close conflict.",
       "narrative": [
         "A mature male Komodo dragon is less a giant crushing-jaw reptile than a specialized living cutting machine. Its recurved serrated teeth open flesh, its neck and body convert a bite into damaging pull-and-shake loads, and venom worsens the physiological consequences of those wounds. The result explains how an animal with comparatively modest compressive bite mechanics can be a formidable large-prey predator.",
         "Its second advantage is information. The forked tongue and vomeronasal system continuously sample chemical traces, allowing a dragon to find carrion and follow opportunities across rugged island terrain. That makes an escaped, bleeding target harder to lose. The dragon is also behaviorally flexible enough to ambush, scavenge, track and learn husbandry tasks in captivity.",
-        "Defense is substantial but should not be romanticized. Adult cranial osteoderms form impressive localized armor, yet an 85 kg monitor remains physically outscaled by bears, big bovids, rhinos, elephants and the largest crocodilians. Likewise, a 20 km/h sprint is useful for an ambush launch but does not make the animal highly agile by speed alone. Its ABS placement therefore concentrates its exceptional biology in Weaponry, Senses and Special while keeping Size, Defense, Speed and raw physical power proportional to the full roster."
+        "Defense is substantial but should not be romanticized. Adult cranial osteoderms form impressive localized armor, yet a 70 kg monitor remains physically outscaled by bears, big bovids, rhinos, elephants and the largest crocodilians. Likewise, a 20 km/h sprint is useful for an ambush launch but does not make the animal highly agile by speed alone. Its ABS placement therefore concentrates its exceptional biology in Weaponry, Senses and Special while keeping Size, Defense, Speed and raw physical power proportional to the full roster."
       ],
       "sections": {
         "habitat": "Komodo dragons are endemic to a very small Indonesian range in the Lesser Sunda Islands. They occupy tropical savanna, dry/open woodland and related island habitats from beaches to ridges. The restricted, fragmented range makes local habitat change unusually important.",
@@ -18923,7 +18923,7 @@
         "recovery"
       ],
       "facts": {
-        "weight_kg": 85,
+        "weight_kg": 70,
         "height_cm": 0,
         "length_cm": 259,
         "speed_mps": 5.6,
@@ -18951,6 +18951,18 @@
           "url": "https://www.guinnessworldrecords.com/world-records/70287-largest-lizard",
           "supports": "male 2.59 m / 79-91 kg average; female averages; verified extreme",
           "confidence": "Moderate-high; useful morphometric summary, not primary field paper"
+        },
+        {
+          "title": "Laver et al. 2012, PLoS ONE 7(9): e45398",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0045398",
+          "supports": "wild male mass about 70 kg against about 25 kg in females; growth and size in ten wild populations",
+          "confidence": "High, peer-reviewed field study"
+        },
+        {
+          "title": "D'Amore et al. 2011, PLoS ONE 6(10): e26226",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0026226",
+          "supports": "ten captive dragons of 25.45-74.77 kg; bite and pulling forces measured on live animals",
+          "confidence": "High, peer-reviewed"
         },
         {
           "title": "San Diego Zoo, Komodo Dragon",

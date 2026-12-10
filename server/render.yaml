@@ -3,7 +3,7 @@
 #
 # Values marked `sync: false` are entered in Render's dashboard when the
 # Blueprint is created. Every other Vercel production variable (OAuth, email,
-# Discord, CRON_SECRET...) is added afterwards with Environment > Add >
+# CRON_SECRET...) is added afterwards with Environment > Add >
 # Import from .env. Secrets never live in this file or in Git. Host settings
 # (media origin, canonical host, client IP header) are in deploy-info.json.
 services:

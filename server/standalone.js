@@ -572,7 +572,7 @@ async function handle(req, res) {
 }
 
 // ---------------------------------------------------------------------------
-// The daily Discord/Slack retry (vercel.json "crons"), run in-process.
+// The daily job (vercel.json "crons": the visit map's location repair), run in-process.
 
 function scheduleCron() {
     const job = (vercelConfig.crons || [])[0];

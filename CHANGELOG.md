@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.27.0 — 2026-12-10
+
+- **The Discord and Slack activity feed is removed.** Site events (page views, sign-ups, votes, comments, chat, tournaments) are no longer posted to Discord or Slack. Every event is still stored and listed under Community → Events as before, and nothing already stored was changed or deleted.
+- **Less work for each event.** Each event used to add three database steps and one outgoing post for each of the two feeds. Recording one is now the stored event alone.
+- **Events page.** The Discord delivery filter, the Discord status on each event, the retry button, the Discord column in the CSV export and the "Posted to Discord" settings went with the feed.
+- **Privacy policy and terms.** Discord and Slack are no longer listed as services that get site events. A note says the feed ran until December 2026 and that its old messages are still there. The hosting lines name the current hosts.
+- **The daily job** that retried failed posts now only repairs visit locations for the map, at `/api/cron/geolocation-repair`. `DISCORD_WEBHOOK_URL` and `SLACK_WEBHOOK_URL` are no longer read.
+
 ## 4.26.0 — 2026-12-09
 
 - **Who Would Win is more accurate.** The model behind every win chance was rebuilt and checked against 262 well-known matchups. It picked the wrong winner in 24 of them before and in none now. Attack, defense and body weight count for more, and a clear advantage now gives a clear result: lion against hyena was 51% for the hyena and is 89% for the lion.

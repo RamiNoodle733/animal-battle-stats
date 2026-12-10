@@ -16,7 +16,7 @@ const BattleStats = require('../lib/models/BattleStats');
 const RankHistory = require('../lib/models/RankHistory');
 const SiteStats = require('../lib/models/SiteStats');
 const { getAuthUser } = require('../lib/auth');
-const { notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
             windowMs: 5 * 60 * 1000
         })) return;
 
-        await notifyDiscord('fight', { animal1, animal2, user: user.username }, req);
+        await recordSiteEvent('fight', { animal1, animal2, user: user.username }, req);
         
         // Increment comparison count for both animals
         try {

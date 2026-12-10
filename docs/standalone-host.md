@@ -9,7 +9,7 @@ Render's free tier.
 
 - `server/standalone.js` serves `dist/` and the unchanged `api/` handlers, following
   `vercel.json`: redirects, clean URLs, files before rewrites, headers, 404 page,
-  4.5 MB body limit, and the daily `/api/cron/discord-retry` run in-process.
+  4.5 MB body limit, and the daily `/api/cron/geolocation-repair` run in-process.
 - Photos and trailers (`/images/*`) are redirected to the GitHub Pages copy
   (`https://raminoodle733.github.io/animal-battle-stats/images/...`). Render's free
   workspace includes 5 GB/month of outbound traffic and stops free services for the
@@ -41,7 +41,7 @@ matchup pages have no preview picture.
    Vercel production, so existing sessions and data carry over).
 3. Service > Environment > Add > Import from .env: paste the other Vercel
    production variables (OAuth client IDs/secrets and redirect URIs, email webhook,
-   Discord/Slack webhooks, `CRON_SECRET`, `ACTIVITY_HASH_SECRET`,
+   `CRON_SECRET`, `ACTIVITY_HASH_SECRET`,
    `UNSUBSCRIBE_SECRET`, `ABS_OWNER_USER_IDS`, Roblox keys...). Never paste them in chat.
 4. MongoDB Atlas > Network Access: if `0.0.0.0/0` is listed (usual for Vercel),
    nothing to do. Otherwise add the Render service's outbound ranges (service >
@@ -100,7 +100,6 @@ Rollback: set the two records back to the values in the first table.
   | `ROBLOX_CLIENT_ID`, `ROBLOX_CLIENT_SECRET` | Creator Hub > Credentials > OAuth apps > the ABS app (regenerate secret) |
   | `ROBLOX_OPEN_CLOUD_KEY` | Creator Hub > Open Cloud > API Keys (new read-only key, same scopes) |
   | `EMAIL_WEBHOOK_URL`, `EMAIL_WEBHOOK_TOKEN`, `EMAIL_FROM` | Resend > API Keys (new sending key); URL `https://api.resend.com/emails` |
-  | `DISCORD_WEBHOOK_URL` | Vercel shows this one (not Sensitive) |
 
   Callbacks stay `https://animalbattlestats.com/api/auth?action=<provider>-callback`, so
   nothing else changes at the providers. Google and GitHub keep the old secret working

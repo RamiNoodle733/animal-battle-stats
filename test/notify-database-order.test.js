@@ -7,8 +7,8 @@ process.env.SITE_ORIGIN = 'https://animalbattlestats.com';
 
 // Page-view notifications must connect to the database before the rate limit,
 // which is a Mongo query. Without a connection mongoose buffers the query and
-// times out, the handler's catch still answers 200, and no visit is stored or
-// sent to Discord. This test's limiter fails the way the real one does when
+// times out, the handler's catch still answers 200, and no visit is stored.
+// This test's limiter fails the way the real one does when
 // nothing has connected yet.
 
 const test = require('node:test');
@@ -30,8 +30,8 @@ stubModule('../lib/distributed-rate-limit', {
     }
 });
 const notified = [];
-stubModule('../lib/discord', {
-    notifyDiscord: async (eventType, data) => { notified.push({ eventType, data }); return { success: true }; }
+stubModule('../lib/site-events', {
+    recordSiteEvent: async (eventType, data) => { notified.push({ eventType, data }); return { success: true }; }
 });
 const background = [];
 stubModule('@vercel/functions', { waitUntil: (promise) => { background.push(promise); } });
@@ -49,7 +49,7 @@ function response() {
     };
 }
 
-test('a page view connects to the database first, then reaches Discord', async () => {
+test('a page view connects to the database first, then is recorded', async () => {
     const res = response();
     await animals({
         method: 'POST',

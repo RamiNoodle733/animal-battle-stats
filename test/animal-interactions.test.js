@@ -12,7 +12,7 @@ const Comment = require('../lib/models/Comment');
 const Animal = require('../lib/models/Animal');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
-for (const [name, exports] of Object.entries({ mongodb: { connectToDatabase: async()=>{} }, 'distributed-rate-limit': { enforceRateLimit: async()=>true, requestIdentity:()=> 'test' }, discord: { notifyDiscord:async()=>{} }, rewards: { awardUserReward:async()=>({awarded:false}) } })) {
+for (const [name, exports] of Object.entries({ mongodb: { connectToDatabase: async()=>{} }, 'distributed-rate-limit': { enforceRateLimit: async()=>true, requestIdentity:()=> 'test' }, 'site-events': { recordSiteEvent:async()=>{} }, rewards: { awardUserReward:async()=>({awarded:false}) } })) {
     const id=require.resolve(`../lib/${name}`); require.cache[id]={id,filename:id,loaded:true,exports};
 }
 const votes = require('../api/votes');

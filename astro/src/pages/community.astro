@@ -239,7 +239,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                             <h3 class="sub-h">Players active <small>24 hours</small></h3>
                             <ol class="ev-players" data-ev-players></ol>
                         </section>
-                        <p class="small muted" data-ev-discord></p>
                     </div>
 
                     <div class="ev-pane ev-stream" data-ev-pane="stream" hidden>
@@ -272,12 +271,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                             </select></label>
                             <label class="small">Audience<select class="ev-select" name="audience" aria-label="Audience"><option value="">Everyone</option><option value="accounts" selected>Accounts only</option><option value="guests">Guests only</option></select></label>
                             <label class="small">Account<select class="ev-select" name="account" aria-label="Specific account"><option value="">Any account</option></select></label>
-                            <label class="small">Discord delivery<select class="ev-select" name="deliveryStatus" aria-label="Discord delivery">
-                                <option value="">Any Discord status</option>
-                                <option value="sent">Posted</option>
-                                <option value="pending">Waiting</option>
-                                <option value="failed">Failed</option>
-                            </select></label>
                             <label class="small">Find player<input class="ev-select" name="user" type="search" placeholder="Username contains…" aria-label="Player" autocomplete="off" /></label>
                             <label class="small">Page<input class="ev-select" name="page" type="search" placeholder="e.g. cassowary" aria-label="Page" autocomplete="off" /></label>
                             <label class="small">From (UTC)<input class="ev-select" name="from" type="date" aria-label="Events from date" /></label>
@@ -296,7 +289,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <p class="small" data-ev-summary role="status"></p>
                         <p class="ev-visitor" data-ev-visitor hidden><span>One visitor: <b data-ev-visitor-name></b></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></p>
                         <ol class="ev-list scroll" data-ev-list></ol>
-                        <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button><button class="btn btn-sm" type="button" data-ev-retry hidden>Retry failed Discord posts</button></div>
+                        <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button></div>
                     </div>
 
                     <div class="ev-pane scroll" data-ev-pane="settings" hidden>
@@ -319,20 +312,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                             <h3 class="sub-h">Roblox game link</h3>
                             <p class="small muted">Linked players' game progress (animals, trainer level, trophies) is read from the game's saves through Open Cloud.</p>
                             <p class="ev-roblox" data-ev-roblox>Checking…</p>
-                        </section>
-                        <section>
-                            <h3 class="sub-h">Posted to Discord</h3>
-                            <form class="ev-discord" data-ev-discord-form>
-                                <fieldset>
-                                    <legend>Page views</legend>
-                                    <label class="ev-check"><input type="radio" name="pageViews" value="all" /> <span><b>Every page view</b><small>One post per page anyone opens.</small></span></label>
-                                    <label class="ev-check"><input type="radio" name="pageViews" value="landing" /> <span><b>First page of each visit</b><small>Where people land and where they came from; the pages after it are still listed here.</small></span></label>
-                                    <label class="ev-check"><input type="radio" name="pageViews" value="off" /> <span><b>None</b></span></label>
-                                </fieldset>
-                                <div class="ev-groups" data-ev-groups></div>
-                                <p class="small muted">Events that are not posted are still stored and listed under Events.</p>
-                                <button class="btn btn-gold btn-sm" type="submit">Save Discord settings</button>
-                            </form>
                         </section>
                     </div>
                 </div>
@@ -564,12 +543,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-check input) { flex: none; margin-top: 3px; accent-color: var(--gold); }
     .hub :global(.ev-check span) { display: grid; }
     .hub :global(.ev-check small) { color: var(--muted); font-size: 0.74rem; }
-    .ev-discord { display: grid; gap: 8px; }
-    .hub :global(.ev-discord fieldset) { margin: 0; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 8px; }
-    .hub :global(.ev-discord legend) { padding: 0 4px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-2); }
-    .hub :global(.ev-groups) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-    .hub :global(.ev-groups fieldset .ev-check) { padding: 3px 2px; }
-    .ev-discord .btn { justify-self: start; }
     .ev-visitor { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 10px; font-size: 0.8rem; background: rgba(246, 180, 0, 0.1); border: 1px solid rgba(246, 180, 0, 0.4); border-radius: 8px; }
     .ev-visitor[hidden] { display: none; }
 
@@ -596,10 +569,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-more dd) { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
     .hub :global(.ev-more dd a) { color: var(--cyan-2); }
     .hub :global(.ev-more .link-btn) { margin: 0; padding: 0; }
-    .hub :global(.ev-list .dstat) { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-    .hub :global(.ev-list .dstat.sent) { color: var(--green); }
-    .hub :global(.ev-list .dstat.failed) { color: var(--red); }
-    .hub :global(.ev-list .dstat.pending) { color: var(--gold-2); }
     .ev-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; flex: none; }
     .ev-foot .btn[hidden] { display: none; }
 

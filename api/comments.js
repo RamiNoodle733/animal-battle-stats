@@ -8,7 +8,7 @@ const Comment = require('../lib/models/Comment');
 const { findAnimal } = require('../lib/canonical-animals');
 const { getAuthUser, authorizeRequest } = require('../lib/auth');
 const { awardUserReward } = require('../lib/rewards');
-const { notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 const { maskBlockedTerms, publicName } = require('../lib/moderation');
 const { isMuted } = require('../lib/admin');
 const { setCorsHeaders } = require('../lib/cors');
@@ -267,7 +267,7 @@ async function handlePost(req, res) {
         commentData.animalName = parent.animalName;
         commentData.comparisonKey = parent.comparisonKey;
         
-        // Notify Discord about reply (show actual username even for anonymous, for moderation)
+        // Record the reply (with the actual username even for anonymous, for moderation)
         const displayName = isAnonymous ? `Anonymous (${user.username})` : user.username;
         const parentAuthor = parent.isAnonymous ? 'Anonymous' : parent.authorUsername;
         notificationType = 'comment_reply';
@@ -311,7 +311,7 @@ async function handlePost(req, res) {
             return res.status(400).json({ success: false, error: 'Invalid target type' });
         }
         
-        // Notify Discord about new comment (show actual username even for anonymous, for moderation)
+        // Record the new comment (with the actual username even for anonymous, for moderation)
         const displayName = isAnonymous ? `Anonymous (${user.username})` : user.username;
         notificationType = 'comment';
         notificationData = {
@@ -334,7 +334,7 @@ async function handlePost(req, res) {
         console.error('Comment reward failed:', rewardError.message);
     }
 
-    await notifyDiscord(notificationType, notificationData, req);
+    await recordSiteEvent(notificationType, notificationData, req);
 
     return res.status(201).json({
         success: true,
@@ -369,9 +369,9 @@ async function handleDelete(req, res) {
         return res.status(403).json({ success: false, error: 'Not authorized to delete this comment' });
     }
 
-    // Notify Discord about deletion
+    // Record the deletion
     const displayName = comment.isAnonymous ? 'Anonymous' : user.username;
-    await notifyDiscord('comment_deleted', {
+    await recordSiteEvent('comment_deleted', {
         user: displayName,
         target: comment.animalName || comment.comparisonKey || 'Unknown',
         content: comment.content
@@ -430,7 +430,7 @@ async function handlePatch(req, res) {
 
     if (userVote === normalizedAction) {
         const authorName = comment.isAnonymous ? 'Anonymous' : comment.authorUsername;
-        await notifyDiscord(`comment_${action}`, {
+        await recordSiteEvent(`comment_${action}`, {
             user: user.username,
             commentAuthor: authorName,
             target: comment.animalName || comment.comparisonKey || 'Unknown'

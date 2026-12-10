@@ -87,7 +87,7 @@ async function withApi(run) {
     const deletedIds = [];
     const restores = [
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
-        stub('../lib/discord', { notifyDiscord: async () => {} }),
+        stub('../lib/site-events', { recordSiteEvent: async () => {} }),
         stub('../lib/distributed-rate-limit', { ...require('../lib/distributed-rate-limit'), consumeRateLimit: async () => ({ allowed: true }) }),
         stub('../lib/account-deletion', { deleteAccount: async (id) => { deletedIds.push(String(id)); return { username: 'x', removed: {} }; } })
     ];

@@ -1,7 +1,7 @@
 'use strict';
 
-// The owner's event tracking: accounts left out, which events reach Discord,
-// pages named for people, and the visit details the messages carry.
+// The owner's event tracking: the accounts hidden from the Events view, pages
+// named for people, and every account's activity stored.
 
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:27017/animal-battle-stats-test';
 process.env.ACTIVITY_HASH_SECRET ||= 'test-only-activity-secret';
@@ -17,7 +17,7 @@ const SiteSetting = require('../lib/models/SiteSetting');
 const tracking = require('../lib/tracking-settings');
 const { describePage, cleanSearch } = require('../lib/page-labels');
 const { sanitizeEventData } = require('../lib/activity-logger');
-const { createEmbed, notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 
 test('all accounts are tracked; legacy exclusions migrate to Events view preferences', async () => {
     tracking.resetTrackingCache();
@@ -35,16 +35,25 @@ test('all accounts are tracked; legacy exclusions migrate to Events view prefere
     assert.deepEqual(tracking.normalizeTrackingSettings({ ignored: ['a b', 'Bob', 'bob', { username: '<x>' }] }).excludedAccounts.map((entry) => entry.username), ['Bob']);
 });
 
-test('page views go to Discord every time, only on landing, or never; other types can be turned off', () => {
-    const settings = (discord) => tracking.normalizeTrackingSettings({ ignored: [], discord });
-    assert.equal(tracking.postsToDiscord(settings({}), 'site_visit', { pages: 5 }), true);
-    assert.equal(tracking.postsToDiscord(settings({ pageViews: 'landing' }), 'site_visit', { pages: 1 }), true);
-    assert.equal(tracking.postsToDiscord(settings({ pageViews: 'landing' }), 'site_visit', { pages: 2 }), false);
-    assert.equal(tracking.postsToDiscord(settings({ pageViews: 'off' }), 'site_visit', { pages: 1 }), false);
-    assert.equal(tracking.postsToDiscord(settings({ off: ['login', 'nonsense', 'site_visit'] }), 'login'), false);
-    assert.equal(tracking.postsToDiscord(settings({ off: ['login'] }), 'signup'), true);
-    assert.deepEqual(settings({ off: ['login', 'nonsense', 'site_visit'] }).discord.off, ['login']);
-    assert.equal(settings({ pageViews: 'sometimes' }).discord.pageViews, 'all');
+test('tracking settings hold the Events view exclusions only; saved Discord choices are ignored', async () => {
+    const saved = { excludedAccounts: ['Bob'], discord: { pageViews: 'landing', off: ['login'] } };
+    const settings = tracking.normalizeTrackingSettings(saved);
+    assert.deepEqual(Object.keys(settings).sort(), ['excludedAccounts', 'ignored']);
+    assert.deepEqual(settings.excludedAccounts.map((entry) => entry.username), ['Bob']);
+    assert.equal(tracking.postsToDiscord, undefined);
+
+    // Saving writes the exclusions back and nothing about the old feed.
+    const original = SiteSetting.updateOne;
+    let written = null;
+    SiteSetting.updateOne = async (_filter, update) => { written = update.$set.value; return { acknowledged: true }; };
+    try {
+        await tracking.saveTrackingSettings(saved, 'owner');
+        assert.deepEqual(Object.keys(written).sort(), ['excludedAccounts', 'ignored']);
+        assert.deepEqual(written.excludedAccounts.map((entry) => entry.username), ['Bob']);
+    } finally {
+        SiteSetting.updateOne = original;
+        tracking.resetTrackingCache();
+    }
 });
 
 test('pages are named for people', () => {
@@ -68,118 +77,32 @@ test('pages are named for people', () => {
     assert.deepEqual(sanitizeEventData('site_leave', { path: ['/', '/compare?a=human&b=cassowary&x=1', 'javascript:alert(1)'] }).path.slice(0, 2), ['/', '/compare?a=human&b=cassowary']);
 });
 
-test('Discord says which page was viewed, who it was, and how the visit went', () => {
-    const landing = createEmbed('site_visit', sanitizeEventData('site_visit', {
-        username: 'Anonymous', visitor: 'a1b2c3', page: '/stats/cassowary', pages: 1, visitNumber: 3,
-        lastVisitAt: new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString(), referrer: 'https://www.google.com/search'
-    }));
-    assert.match(landing.title, /Cassowary$/);
-    assert.equal(landing.url, 'https://animalbattlestats.com/stats/cassowary');
-    assert.equal(landing.description, '**Guest a1b2c3** landed here from google.com');
-    assert.match(landing.fields.find((field) => field.name.endsWith(' Visit')).value, /^Back for their 3rd visit \(last 2 days ago\)$/);
-
-    const versus = createEmbed('site_visit', sanitizeEventData('site_visit', { username: 'Bob', page: '/compare', search: '?a=human&b=cassowary&na=10', pages: 4 }));
-    assert.match(versus.title, /Versus: 10 Humans vs Cassowary$/);
-    assert.equal(versus.description, '**Bob** · page 4 of their visit');
-    assert.equal(versus.fields[0].value, '[Bob](https://animalbattlestats.com/profile/Bob)');
-
-    const leave = createEmbed('site_leave', sanitizeEventData('site_leave', {
-        username: 'Anonymous', visitor: 'a1b2c3', page: '/compare/african-lion-vs-siberian-tiger', duration: '4m 12s', pages: 3,
-        path: ['/', '/stats/cassowary', '/compare/african-lion-vs-siberian-tiger']
-    }));
-    assert.equal(leave.title, '👋 Guest a1b2c3 left after 4m 12s');
-    assert.equal(leave.fields.find((field) => field.name.endsWith('Their Visit')).value, 'Home → Cassowary → African Lion vs Siberian Tiger');
-
-    // A page address is the visitor's word: markdown in it cannot make a link.
-    const crafted = createEmbed('site_visit', sanitizeEventData('site_visit', { page: '/profile/x](https://evil.example)', pages: 2 }));
-    assert.equal(crafted.fields.find((field) => field.name.endsWith(' Page')).value, '[Profile](https://animalbattlestats.com/profile/x]%28https://evil.example%29)');
-    assert.doesNotMatch(crafted.url, /[()]/);
-
-    const longPath = Array.from({ length: 40 }, (_, index) => (index % 2 ? '/stats/cassowary' : '/compare/african-lion-vs-siberian-tiger'));
-    const long = createEmbed('site_leave', sanitizeEventData('site_leave', { page: '/', path: longPath }));
-    assert.ok(long.fields.find((field) => field.name.endsWith('Their Visit')).value.length <= 1000);
-});
-
-function stubDelivery() {
-    const contextKey = Symbol.for('@vercel/request-context');
-    const saved = {
-        create: SiteActivity.create,
-        findOneAndUpdate: SiteActivity.findOneAndUpdate,
-        updateOne: SiteActivity.updateOne,
-        find: SiteActivity.find,
-        settingUpdate: SiteSetting.updateOne,
-        fetch: global.fetch,
-        context: globalThis[contextKey],
-        discord: process.env.DISCORD_WEBHOOK_URL,
-        slack: process.env.SLACK_WEBHOOK_URL
-    };
-    const state = { created: [], posted: [], background: [] };
-    process.env.DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1/secret';
-    delete process.env.SLACK_WEBHOOK_URL;
-    globalThis[contextKey] = { get: () => ({ waitUntil: (promise) => state.background.push(promise) }) };
-    let claimable = null;
-    SiteActivity.create = async (payload) => {
-        state.created.push(payload);
-        claimable = payload.discordDelivery ? { _id: 'e1', ...payload, discordDelivery: { ...payload.discordDelivery, attempts: 1 } } : null;
-        return { _id: 'e1' };
-    };
-    SiteActivity.findOneAndUpdate = () => ({ lean: async () => { const doc = claimable; claimable = null; return doc; } });
-    SiteActivity.updateOne = async () => ({ acknowledged: true });
-    SiteActivity.find = () => ({ sort: () => ({ limit: () => ({ select: () => ({ lean: async () => [] }) }) }) });
-    SiteSetting.updateOne = async () => ({ acknowledged: true });
-    global.fetch = async (_url, options) => {
-        state.posted.push(JSON.parse(options.body));
-        return new Response(JSON.stringify({ id: 'm1' }), { status: 200 });
-    };
-    state.restore = () => {
-        SiteActivity.create = saved.create;
-        SiteActivity.findOneAndUpdate = saved.findOneAndUpdate;
-        SiteActivity.updateOne = saved.updateOne;
-        SiteActivity.find = saved.find;
-        SiteSetting.updateOne = saved.settingUpdate;
-        global.fetch = saved.fetch;
-        if (saved.context === undefined) delete globalThis[contextKey];
-        else globalThis[contextKey] = saved.context;
-        if (saved.discord === undefined) delete process.env.DISCORD_WEBHOOK_URL;
-        else process.env.DISCORD_WEBHOOK_URL = saved.discord;
-        if (saved.slack === undefined) delete process.env.SLACK_WEBHOOK_URL;
-        else process.env.SLACK_WEBHOOK_URL = saved.slack;
-        tracking.resetTrackingCache();
-    };
-    return state;
-}
-
-test('owner activity is stored and posted like every other account', async () => {
-    const state = stubDelivery();
+test('owner activity, guests and every page of a visit are stored alike', async () => {
+    const original = { create: SiteActivity.create, fetch: global.fetch };
+    const created = [];
+    const requests = [];
+    SiteActivity.create = async (payload) => { created.push(payload); return { _id: `e${created.length}` }; };
+    global.fetch = async (url) => { requests.push(String(url)); return new Response('{}', { status: 200 }); };
     try {
         tracking.resetTrackingCache();
-        const result = await notifyDiscord('vote', { user: 'RamiNoodle733', animal: 'Cassowary', voteType: 'up' }, null);
-        assert.equal(result.success, true);
-        await Promise.all(state.background);
-        assert.equal(state.created.length, 1);
-        assert.equal(state.posted.length, 1);
+        const vote = await recordSiteEvent('vote', { user: 'RamiNoodle733', animal: 'Cassowary', voteType: 'up' }, null);
+        assert.equal(vote.success, true);
+        assert.equal(vote.inserted, true);
+
+        // The landing and the pages after it, and an event type the old feed could switch off.
+        await recordSiteEvent('site_visit', { username: 'Anonymous', page: '/stats/cassowary', pages: 1 }, null);
+        await recordSiteEvent('site_visit', { username: 'Anonymous', page: '/stats/cassowary', pages: 3 }, null);
+        await recordSiteEvent('login', { username: 'Bob' }, null);
+
+        assert.deepEqual(created.map((payload) => payload.eventType), ['vote', 'site_visit', 'site_visit', 'login']);
+        assert.deepEqual(created.map((payload) => payload.username), ['RamiNoodle733', 'Anonymous', 'Anonymous', 'Bob']);
+        assert.equal(created[2].metadata.pages, 3);
+        assert.equal(created[2].page, '/stats/cassowary');
+        assert.ok(created.every((payload) => !('discordDelivery' in payload) && !('slackDelivery' in payload)));
+        assert.deepEqual(requests, []);
     } finally {
-        state.restore();
-    }
-});
-
-test('events the owner does not post are still stored, without a Discord delivery', async () => {
-    const state = stubDelivery();
-    try {
-        await tracking.saveTrackingSettings({ ignored: [], discord: { pageViews: 'landing', off: ['login'] } }, 'owner');
-
-        await notifyDiscord('site_visit', { username: 'Anonymous', page: '/stats/cassowary', pages: 3 }, null);
-        await notifyDiscord('login', { username: 'Bob' }, null);
-        assert.equal(state.created.length, 2);
-        assert.ok(state.created.every((payload) => !payload.discordDelivery));
-
-        await notifyDiscord('site_visit', { username: 'Anonymous', page: '/stats/cassowary', pages: 1 }, null);
-        await Promise.all(state.background);
-        assert.equal(state.created.length, 3);
-        assert.equal(state.created[2].discordDelivery.status, 'pending');
-        assert.equal(state.posted.length, 1);
-        assert.match(state.posted[0].embeds[0].title, /Cassowary$/);
-    } finally {
-        state.restore();
+        SiteActivity.create = original.create;
+        global.fetch = original.fetch;
+        tracking.resetTrackingCache();
     }
 });

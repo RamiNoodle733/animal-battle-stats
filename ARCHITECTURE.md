@@ -40,12 +40,12 @@ animal-stats/
 ├── lib/                    # Backend shared libraries
 │   ├── auth.js             # Auth utilities (JWT, validation)
 │   ├── collection.js       # The card collection's rules: cards, prices, starters, card of the day
-│   ├── discord.js          # Discord webhook integration
 │   ├── page-labels.js      # Names pages for people ("Cassowary", "Lion vs Tiger")
 │   ├── roblox-game.js      # The Roblox game's public numbers and leaderboards
 │   ├── roblox-save.js      # Reads a linked player's game save (Open Cloud) into a trainer card
 │   ├── roblox-sync.js      # Keeps that card on the user and brings game animals into the collection
-│   ├── tracking-settings.js # Untracked accounts, what goes to Discord
+│   ├── site-events.js      # Stores every site event (visits, votes, comments) in SiteActivity
+│   ├── tracking-settings.js # Accounts hidden from the owner's Events view
 │   ├── mongodb.js          # Database connection
 │   ├── xpSystem.js         # XP/leveling system
 │   └── models/             # Mongoose models
@@ -190,7 +190,7 @@ Players collect the battle cards, one of each animal. Nothing is random and noth
 | Finishing a ranked tournament | the champion's card | `grantCard(..., 'tournament')` in `api/battles.js` |
 | Buying by name | S 500, A 300, B 160, C 100, D 60, F 40 BattlePoints | `buyCard`, `{op:'buy'}` |
 
-`GET /api/auth?action=collection` returns the player's own collection (with the card of the day and the starters left to pick); `&username=` returns anyone's (which cards and how they got them). Profiles include a summary (`collectionSummary`). A new card is posted to the activity feed and Discord as `card_collected`.
+`GET /api/auth?action=collection` returns the player's own collection (with the card of the day and the starters left to pick); `&username=` returns anyone's (which cards and how they got them). Profiles include a summary (`collectionSummary`). A new card is stored as a `card_collected` site event.
 
 ### Deleting an account
 

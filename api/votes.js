@@ -15,7 +15,7 @@ const XpClaim = require('../lib/models/XpClaim');
 const { findAnimal } = require('../lib/canonical-animals');
 const { getAuthUser } = require('../lib/auth');
 const { awardUserReward } = require('../lib/rewards');
-const { notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const { enforceRequestSecurity } = require('../lib/request-security');
@@ -172,8 +172,8 @@ async function handlePost(req, res) {
             await Vote.deleteOne(voteKey);
             action = 'cleared';
             
-            // Notify Discord about vote removal
-            await notifyDiscord('vote_removed', {
+            // Record the vote removal
+            await recordSiteEvent('vote_removed', {
                 user: user.username,
                 animal: animalName,
                 oldVoteType: oldVoteType
@@ -193,9 +193,9 @@ async function handlePost(req, res) {
         action = !existingTodayVote ? 'created' : existingTodayVote.voteType === voteType ? 'unchanged' : 'updated';
 
         if (action === 'created') {
-            await notifyDiscord('vote', { user: user.username, animal: animalName, voteType }, req);
+            await recordSiteEvent('vote', { user: user.username, animal: animalName, voteType }, req);
         } else if (action === 'updated') {
-            await notifyDiscord('vote_changed', {
+            await recordSiteEvent('vote_changed', {
                 user: user.username,
                 animal: animalName,
                 oldVoteType: existingTodayVote.voteType,

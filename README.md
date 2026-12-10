@@ -133,7 +133,7 @@ animal-battle-stats/
 ├── lib/                    # Shared backend utilities
 │   ├── mongodb.js          # Database connection
 │   ├── auth.js             # JWT utilities
-│   ├── discord.js          # Discord integration
+│   ├── site-events.js      # Stores site events (visits, votes, comments)
 │   ├── xpSystem.js         # XP/leveling system
 │   └── models/             # Mongoose models
 │       ├── Animal.js

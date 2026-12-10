@@ -242,7 +242,7 @@ test('daily animal vote resolves a concurrent first-vote upsert without duplicat
                 requestIdentity: (_req, id) => `user:${id}`
             },
             '../lib/rewards': { awardUserReward: async () => { throw new Error('applied claim must not be rewarded twice'); } },
-            '../lib/discord': { notifyDiscord: async () => ({ success: true }) }
+            '../lib/site-events': { recordSiteEvent: async () => ({ success: true }) }
         }, async (handler) => {
             const token = auth.signToken({ userId, username: 'Rami' });
             const res = response();
@@ -299,8 +299,8 @@ test('tournament quit telemetry is derived from the owned active server session'
                 enforceRateLimit: async () => true,
                 requestIdentity: (_req, id) => `user:${id}`
             },
-            '../lib/discord': {
-                notifyDiscord: async (event, data) => { notification = { event, data }; return { success: true }; }
+            '../lib/site-events': {
+                recordSiteEvent: async (event, data) => { notification = { event, data }; return { success: true }; }
             }
         }, async (handler) => {
             const userId = '507f1f77bcf86cd799439011';

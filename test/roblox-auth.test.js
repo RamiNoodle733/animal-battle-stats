@@ -42,7 +42,7 @@ async function withApi(env, run) {
     });
     const restores = [
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
-        stub('../lib/discord', { notifyDiscord: async () => {} })
+        stub('../lib/site-events', { recordSiteEvent: async () => {} })
     ];
     const apiPath = require.resolve('../api/auth');
     delete require.cache[apiPath];

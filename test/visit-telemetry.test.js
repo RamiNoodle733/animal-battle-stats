@@ -31,8 +31,8 @@ stubModule('../lib/distributed-rate-limit', {
     }
 });
 const notified = [];
-stubModule('../lib/discord', {
-    notifyDiscord: async (eventType, data) => { notified.push({ eventType, data }); return { success: true }; }
+stubModule('../lib/site-events', {
+    recordSiteEvent: async (eventType, data) => { notified.push({ eventType, data }); return { success: true }; }
 });
 
 const { signToken } = require('../lib/auth');

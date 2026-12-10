@@ -253,9 +253,7 @@ Defines:
 | `VERCEL_PREVIEW_ORIGINS` | No | Comma-separated exact Vercel preview origins allowed for credentialed APIs |
 | `ALLOW_VERCEL_PREVIEW_ORIGINS` | No | Set to `true` only when every `*.vercel.app` preview for this project should be allowed |
 | `NODE_ENV` | No | Environment (development/production) |
-| `DISCORD_WEBHOOK_URL` | No | Discord channel webhook for the site activity feed (visits, sign-ups, votes, comments, tournaments) |
-| `SLACK_WEBHOOK_URL` | No | Slack incoming webhook (`https://hooks.slack.com/services/...`) that receives the same activity feed |
-| `CRON_SECRET` | No | Authorizes the daily `/api/cron/discord-retry` job that retries failed Discord and Slack deliveries. Without it Vercel's daily call is refused (401) |
+| `CRON_SECRET` | No | Authorizes the daily `/api/cron/geolocation-repair` job, which places stored visits on the map when their first lookup failed. Without it the daily call is refused (401) |
 | `EMAIL_WEBHOOK_URL` | No | Where email goes (verification links, password resets, notifications), as JSON `{ from, to, subject, text, html, headers }`. Resend's API (`https://api.resend.com/emails`) takes it as it is. Without it nothing is emailed, and Forgot password says so instead of promising a link |
 | `EMAIL_WEBHOOK_TOKEN` | No | Sent as `Authorization: Bearer <token>` with each email (for Resend, an API key that can send) |
 | `EMAIL_FROM` | No | The sender (default `Animal Battle Stats <no-reply@animalbattlestats.com>`); its domain must be verified with the email service |
@@ -431,28 +429,26 @@ Roblox's rules decide the direction: progress flows from the game to the site, n
 In-game rewards for things done off Roblox are only allowed as public promos (codes anyone can use),
 so nothing on the site gives anything in the game.
 
-### Site activity feed (Discord) and Community stats
+### Site events and Community stats
 
 - Every page view posts a `site_visit` (page, place, device, where the visitor came from, and
   how many pages into the visit it is), like the old site. The first page of a visit also
   counts toward the Site visits total. Limits per visitor (or signed-in player): 120 page views
-  and 20 exits or log-outs per 30 minutes. Discord is posted from the saved event, and failed
-  posts are retried by the daily cron.
-- Comments deleted, level-ups and prestige also post.
+  and 20 exits or log-outs per 30 minutes. Every event is stored in the `siteactivity`
+  collection and nowhere else: the Discord and Slack feed was removed in 4.27.0, and
+  `DISCORD_WEBHOOK_URL` and `SLACK_WEBHOOK_URL` are no longer read (delete them from the host).
+- Comments deleted, level-ups and prestige are stored as events too.
 - "Online now" comes from a heartbeat every 45 seconds from each open tab, stored in the
   `presence` collection with a 2-minute TTL index (created automatically).
 - Community → World stats shows the numbers; its Events tab (the site owner, `role: admin`,
   only) has three views:
   - **Live**: who is on the site and on which page, the last 24 hours in numbers, the most
-    viewed pages, where visitors came from this week, active players and the Discord backlog.
+    viewed pages, where visitors came from this week and active players.
   - **Events**: every event in words ("Guest a1b2c3 landed on Cassowary from google.com"),
-    filterable by type, player, page, Discord status or one visitor, each opening to its full
-    details, with a retry for failed Discord posts.
-  - **Settings**: accounts that are not tracked (RamiNoodle733 by default; nothing they do is
-    stored or posted, and their stored events can be deleted), "Don't track this browser", and
-    which events are posted to Discord (page views every time, only the first page of a visit,
-    or never; any other type on or off). Saved in the `sitesettings` collection
-    (`lib/tracking-settings.js`), so no deploy is needed.
+    filterable by type, player, page or one visitor, each opening to its full details.
+  - **Settings**: accounts hidden from the Events view (every account is still tracked), the
+    starter profile animals and the Roblox game link. The hidden accounts are saved in the
+    `sitesettings` collection (`lib/tracking-settings.js`), so no deploy is needed.
 - Page views are named for people (`lib/page-labels.js`): "African Lion vs Siberian Tiger",
   "Versus: 10 Humans vs Gorilla". A landing says whether the visitor has been before, and
   leaving lists the pages of the visit.

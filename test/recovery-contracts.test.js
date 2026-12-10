@@ -15,11 +15,6 @@ const {
 } = require('../lib/activity-logger');
 const communityApi = require('../api/community');
 const {
-    getRetryDelayMs,
-    sanitizeDeliveryError,
-    createEmbed
-} = require('../lib/discord');
-const {
     dueRepairQuery,
     sanitizeRepairError
 } = require('../lib/geolocation-repair');
@@ -110,35 +105,10 @@ test('public point validation blocks historical bad fallbacks', () => {
     }), true);
 });
 
-test('Discord retry timing is bounded and webhook secrets are redacted', () => {
-    assert.equal(getRetryDelayMs(1), 30000);
-    assert.equal(getRetryDelayMs(2), 60000);
-    assert.equal(getRetryDelayMs(99) <= 86400000, true);
-    assert.equal(
-        sanitizeDeliveryError(new Error('failed https://discord.com/api/webhooks/123/secret-token')),
-        'failed [redacted-webhook]'
-    );
-});
-
 test('geolocation repair remains retryable and sanitizes stored errors', () => {
     const query = dueRepairQuery(new Date('2026-08-24T00:00:00.000Z'));
     assert.equal(Array.isArray(query.$and), true);
     assert.equal(JSON.stringify(query).includes('resolverVersion'), true);
     assert.equal(JSON.stringify(query).includes('nextRepairAt'), true);
     assert.equal(sanitizeRepairError(new Error('x'.repeat(800))).length, 500);
-});
-
-test('every supported Discord event produces a safe embed', () => {
-    const eventTypes = [
-        'vote', 'vote_removed', 'vote_changed', 'comment', 'comment_reply',
-        'comment_upvote', 'comment_downvote', 'comment_deleted', 'fight', 'signup',
-        'login', 'site_visit', 'logout', 'site_leave', 'chat_message', 'chat_reply',
-        'tournament_complete', 'tournament_quit', 'prestige', 'level_up'
-    ];
-    for (const eventType of eventTypes) {
-        const embed = createEmbed(eventType, { username: 'Test', user: 'Test' });
-        assert.equal(typeof embed.title, 'string', eventType);
-        assert.equal(embed.title.length > 0, true, eventType);
-        assert.equal(Array.isArray(embed.fields), true, eventType);
-    }
 });

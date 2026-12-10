@@ -16,7 +16,7 @@ const Comment = require('../lib/models/Comment');
 const { findAnimal } = require('../lib/canonical-animals');
 const { getCanonicalAnimalImage } = require('../lib/animal-images');
 const { getAuthUser, authorizeRequest } = require('../lib/auth');
-const { notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 const { maskBlockedTerms, publicName } = require('../lib/moderation');
 const { isMuted } = require('../lib/admin');
 const { setCorsHeaders } = require('../lib/cors');
@@ -383,9 +383,9 @@ async function handlePost(req, res) {
         downvotes: []
     });
 
-    // Notify Discord about the chat message
+    // Record the chat message in the site's event log
     const msgType = parentId ? 'chat_reply' : 'chat_message';
-    await notifyDiscord(msgType, {
+    await recordSiteEvent(msgType, {
         user: userDoc?.displayName || user.username,
         content: publicContent
     }, req);

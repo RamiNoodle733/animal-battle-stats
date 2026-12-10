@@ -11,10 +11,10 @@ const path = require('node:path');
 process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/collection-test';
 
-// New cards are announced to the activity feed; record them instead.
+// New cards are recorded as site events; capture them here instead.
 const announced = [];
-const discordPath = require.resolve('../lib/discord');
-require.cache[discordPath] = { id: discordPath, filename: discordPath, loaded: true, exports: { notifyDiscord: async (type, data) => { announced.push({ type, data }); } } };
+const siteEventsPath = require.resolve('../lib/site-events');
+require.cache[siteEventsPath] = { id: siteEventsPath, filename: siteEventsPath, loaded: true, exports: { recordSiteEvent: async (type, data) => { announced.push({ type, data }); } } };
 
 const mongoose = require('mongoose');
 const User = require('../lib/models/User');

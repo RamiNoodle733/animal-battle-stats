@@ -19,12 +19,8 @@
       "destination": "/api/community?action=admin-analytics"
     },
     {
-      "source": "/api/admin/discord-retry",
-      "destination": "/api/community?action=admin-retry-discord"
-    },
-    {
-      "source": "/api/cron/discord-retry",
-      "destination": "/api/community?action=discord-retry-cron"
+      "source": "/api/cron/geolocation-repair",
+      "destination": "/api/community?action=geolocation-repair-cron"
     },
     {
       "source": "/api/:path*",
@@ -128,7 +124,7 @@
   },
   "crons": [
     {
-      "path": "/api/cron/discord-retry",
+      "path": "/api/cron/geolocation-repair",
       "schedule": "17 8 * * *"
     }
   ]

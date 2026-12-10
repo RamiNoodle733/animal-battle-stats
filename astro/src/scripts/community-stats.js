@@ -1,7 +1,7 @@
 // Community world stats: who is online, the all-time site numbers, the visitor
 // globe, activity over time, places (with a per-place breakdown), top pages and
 // actions, and for the site owner: who is on which page now, every event in
-// words (with Discord delivery), and the tracking settings.
+// words, and the tracking settings.
 // Data: /api/community?action=stats|presence|globe|globe-point, and for the
 // owner admin-overview|admin-analytics|admin-settings.
 import { escapeHtml, toast } from './site.js';
@@ -391,9 +391,6 @@ export function mountStats(root, { avatar }) {
         if (event.visitor) add('Visitor', `Guest ${escapeHtml(event.visitor)} · <button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}">only this visitor</button>`);
         add('Where', escapeHtml([event.location?.city, event.location?.region, countryName(event.location?.country)].filter((part) => part && part !== 'Unknown').join(', ')));
         add('Device', escapeHtml([event.device, event.browser, event.os, event.screenSize, event.language].filter(Boolean).join(' · ')));
-        const delivery = event.discordDelivery;
-        if (delivery?.status) add('Discord', escapeHtml([delivery.status === 'sent' ? 'posted' : delivery.status, delivery.attempts > 1 ? `${delivery.attempts} tries` : '', delivery.lastError || ''].filter(Boolean).join(' · ')));
-        else add('Discord', 'not posted (Settings)');
         ['pages', 'visitNumber', 'lastVisitAt', 'duration', 'seconds'].forEach((key) => delete d[key]);
         for (const [key, value] of Object.entries(d)) {
             if (value === null || value === undefined || value === '') continue;
@@ -404,13 +401,12 @@ export function mountStats(root, { avatar }) {
     }
 
     function eventRow(event) {
-        const status = event.discordDelivery?.status || '';
         const what = VERBS[event.eventType] || whatHtml(event);
         const where = [event.location?.city, event.location?.country].filter(Boolean).join(', ');
         const extra = [where, [event.device, event.browser].filter(Boolean).join(' '), event.eventType !== 'site_visit' && event.pageLabel ? `on ${event.pageLabel}` : ''].filter(Boolean).join(' · ');
         return `<li><details><summary>
             <span class="what"><span class="ev-type" aria-hidden="true">${ICONS[event.eventType] || '•'}</span>${whoHtml(event)} ${what}</span>
-            <span class="when">${status ? `<span class="dstat ${escapeHtml(status)}" title="Discord">${status === 'sent' ? 'posted' : escapeHtml(status)}</span>` : ''}<small>${ago(event.occurredAt)}</small></span>
+            <span class="when"><small>${ago(event.occurredAt)}</small></span>
             <small>${escapeHtml(extra)}</small>
         </summary><dl class="ev-more">${detailRows(event)}</dl></details></li>`;
     }
@@ -420,10 +416,9 @@ export function mountStats(root, { avatar }) {
         for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
         const body = await getJson(`/api/community?${params}`);
         const events = body.data?.events || [];
-        return { events, total: body.data?.total, rows: events.map(eventRow).join(''), next: body.data?.nextCursor || null, ids: events.filter((event) => event.discordDelivery?.status === 'failed').map((event) => event.id) };
+        return { events, total: body.data?.total, rows: events.map(eventRow).join(''), next: body.data?.nextCursor || null };
     }
 
-    let failedIds = [];
     let loadedEvents = [];
     let eventRequest = 0;
     let eventTotal = null;
@@ -435,7 +430,7 @@ export function mountStats(root, { avatar }) {
         $('[data-ev-refresh]').disabled = true;
         $('[data-ev-more]').disabled = true;
         const request = ++eventRequest;
-        if (fresh) { cursor = null; failedIds = []; loadedEvents = []; eventList.innerHTML = '<li class="muted small">Loading events…</li>'; }
+        if (fresh) { cursor = null; loadedEvents = []; eventList.innerHTML = '<li class="muted small">Loading events…</li>'; }
         const form = new FormData(filters);
         const activeFilters = [...form.values()].filter((value) => String(value).trim()).length + Number(Boolean(visitorFilter)) + Number(Boolean(filters.dataset.since));
         $('[data-ev-filter-count]').textContent = activeFilters ? `· ${activeFilters} active` : '';
@@ -446,7 +441,6 @@ export function mountStats(root, { avatar }) {
             const page = await loadEventPage({
                 eventType: type === '-views' ? '' : type,
                 hideViews: type === '-views' ? '1' : '',
-                deliveryStatus: form.get('deliveryStatus'),
                 user: String(form.get('user') || '').trim(),
                 page: String(form.get('page') || '').trim(),
                 visitor: visitorFilter,
@@ -470,9 +464,7 @@ export function mountStats(root, { avatar }) {
             if (fresh) eventList.innerHTML = '';
             eventList.insertAdjacentHTML('beforeend', page.rows || (fresh ? '<li class="muted small">No events match.</li>' : ''));
             cursor = page.next;
-            failedIds = failedIds.concat(page.ids);
             $('[data-ev-more]').hidden = !cursor;
-            $('[data-ev-retry]').hidden = !failedIds.length;
         } catch (error) {
             if (request !== eventRequest) return;
             if (fresh) eventList.innerHTML = '<li class="muted small">Events could not be loaded. Use Refresh to try again.</li>';
@@ -529,7 +521,7 @@ export function mountStats(root, { avatar }) {
         $$('[data-ev-preset]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
         loadEvents(true);
     }));
-    $('[data-ev-export]').addEventListener('click', () => exportCsv('abs-events-loaded.csv', ['UTC time', 'Event', 'Player', 'Audience', 'Visitor', 'Page', 'Country', 'State / region', 'City', 'Device', 'Browser', 'OS', 'Discord'], loadedEvents.map((event) => [event.occurredAt, event.eventType, event.username, isGuest(event.username) ? 'Guest' : 'Account', event.visitorPseudonym, event.page, event.location?.country, event.location?.region, event.location?.city, event.device, event.browser, event.os, event.discordDelivery?.status])));
+    $('[data-ev-export]').addEventListener('click', () => exportCsv('abs-events-loaded.csv', ['UTC time', 'Event', 'Player', 'Audience', 'Visitor', 'Page', 'Country', 'State / region', 'City', 'Device', 'Browser', 'OS'], loadedEvents.map((event) => [event.occurredAt, event.eventType, event.username, isGuest(event.username) ? 'Guest' : 'Account', event.visitorPseudonym, event.page, event.location?.country, event.location?.region, event.location?.city, event.device, event.browser, event.os])));
     $('[data-ev-profile-defaults]').addEventListener('click', async (event) => {
         const button = event.currentTarget;
         button.disabled = true;
@@ -542,11 +534,6 @@ export function mountStats(root, { avatar }) {
         finally { button.disabled = false; }
     });
     $('[data-ev-more]').addEventListener('click', () => loadEvents(false));
-    $('[data-ev-retry]').addEventListener('click', async () => {
-        const result = await postJson('/api/community?action=admin-retry-discord', { ids: failedIds.slice(0, 50) });
-        toast(result.ok ? 'Retrying those Discord posts' : 'Could not retry right now');
-        if (result.ok) setTimeout(() => loadEvents(true), 1500);
-    });
     $('[data-ev-visitor-clear]').addEventListener('click', () => { visitorFilter = null; loadEvents(true); });
 
     // Following someone: a guest's tag or a player's name shows only their events.
@@ -595,32 +582,23 @@ export function mountStats(root, { avatar }) {
             $('[data-ev-players]').innerHTML = (data.players || []).length
                 ? data.players.map((row) => `<li><span>${playerLink(`/profile/${encodeURIComponent(row.username)}`, row.username)} <button type="button" class="link-btn" data-ev-player="${escapeHtml(row.username)}">Events</button></span><small>${fmt(row.events)} events · ${ago(row.last)}</small></li>`).join('')
                 : '<li class="muted small">No signed-in players today.</li>';
-            const discord = data.discord || {};
-            $('[data-ev-discord]').textContent = discord.failed || discord.pending
-                ? `Discord: ${fmt(discord.failed)} failed, ${fmt(discord.pending)} waiting. Filter Events by "Failed" to retry them.`
-                : 'Discord: every post went through.';
         } catch {
             $('[data-ev-online]').innerHTML = '<li class="muted small">Live numbers are unavailable right now.</li>';
         }
     }
 
-    // Settings: accounts left out, this browser, and what goes to Discord.
+    // Settings: the accounts hidden from Events and the Roblox game link.
     function paintSettings(data) {
         $('[data-ev-ignored]').innerHTML = (data.excludedAccounts || []).length
             ? data.excludedAccounts.map((row) => `<li>${playerLink(`/profile/${encodeURIComponent(row.username)}`, row.username)}<button type="button" class="btn btn-sm" data-ev-unignore="${escapeHtml(row.username)}">Show in Events</button></li>`).join('')
             : '<li class="muted small">No saved view exclusions. Every account is tracked.</li>';
         filters.elements.exclude.value = (data.excludedAccounts || []).map((row) => row.username).join(', ');
-        const form = $('[data-ev-discord-form]');
-        const mode = data.discord?.pageViews || 'all';
-        for (const radio of form.querySelectorAll('[name="pageViews"]')) radio.checked = radio.value === mode;
-        const off = new Set(data.discord?.off || []);
         const roblox = data.roblox;
         if (roblox) {
             const saves = roblox.saves || {};
             const why = { not_configured: 'Add ROBLOX_OPEN_CLOUD_KEY in Vercel.', no_access: 'In Creator Hub > Open Cloud > API Keys, give the key DataStore read access (Read Entry) for ABS_Players_v2 in this experience.', busy: 'Roblox asked us to slow down; try again in a minute.', unavailable: 'Roblox did not answer; try again in a minute.' }[saves.code] || saves.message || '';
             $('[data-ev-roblox]').innerHTML = `${saves.ok ? '✅ <b>Game saves can be read.</b>' : `⚠️ <b>Game saves can't be read.</b> ${escapeHtml(why)}`}<br /><small>${fmt(roblox.linked || 0)} linked player${roblox.linked === 1 ? '' : 's'} · ${fmt(roblox.synced || 0)} with progress brought over</small>`;
         }
-        $('[data-ev-groups]').innerHTML = (data.groups || []).map((group) => `<fieldset><legend>${escapeHtml(group.label)}</legend>${group.types.map(([type, label]) => `<label class="ev-check"><input type="checkbox" name="post" value="${escapeHtml(type)}"${off.has(type) ? '' : ' checked'} /> <span>${escapeHtml(label)}</span></label>`).join('')}</fieldset>`).join('');
     }
     async function loadSettings() {
         if (!isOwner()) return;
@@ -646,13 +624,6 @@ export function mountStats(root, { avatar }) {
     $('[data-ev-ignored]').addEventListener('click', async (event) => {
         const unignore = event.target.closest('[data-ev-unignore]');
         if (unignore) await changeSettings({ op: 'include', username: unignore.dataset.evUnignore });
-    });
-    $('[data-ev-discord-form]').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const posted = new Set([...form.querySelectorAll('[name="post"]:checked')].map((box) => box.value));
-        const off = [...form.querySelectorAll('[name="post"]')].map((box) => box.value).filter((type) => !posted.has(type));
-        await changeSettings({ op: 'discord', discord: { pageViews: form.elements.pageViews.value || 'all', off } });
     });
 
     function showOwner(view) {

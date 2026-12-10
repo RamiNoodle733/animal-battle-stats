@@ -24,7 +24,7 @@ test('vercel.json rules compile and match like Vercel', () => {
     assert.equal(router.rewriteFor('/community/talk'), '/community');
     assert.equal(router.rewriteFor('/compare/lion-vs-tiger'), '/api/search?matchup=lion-vs-tiger');
     assert.equal(router.rewriteFor('/api/admin/analytics'), '/api/community?action=admin-analytics');
-    assert.equal(router.rewriteFor('/api/cron/discord-retry'), '/api/community?action=discord-retry-cron');
+    assert.equal(router.rewriteFor('/api/cron/geolocation-repair'), '/api/community?action=geolocation-repair-cron');
     assert.equal(router.rewriteFor('/api/votes'), null, 'identity /api rewrite is not a second chance');
     assert.equal(router.rewriteFor('/profile/a/b'), null);
     const imageHeaders = router.headersFor('/images/a/b.webp').map((header) => header.key);

@@ -21,21 +21,21 @@ function response() {
 
 test('prestige reward is guarded by the exact eligible state', async () => {
     const dbPath = require.resolve('../lib/mongodb');
-    const discordPath = require.resolve('../lib/discord');
+    const siteEventsPath = require.resolve('../lib/site-events');
     const apiPath = require.resolve('../api/auth');
     const priorDb = require.cache[dbPath];
-    const priorDiscord = require.cache[discordPath];
+    const priorSiteEvents = require.cache[siteEventsPath];
     require.cache[dbPath] = {
         id: dbPath,
         filename: dbPath,
         loaded: true,
         exports: { connectToDatabase: async () => {} }
     };
-    require.cache[discordPath] = {
-        id: discordPath,
-        filename: discordPath,
+    require.cache[siteEventsPath] = {
+        id: siteEventsPath,
+        filename: siteEventsPath,
         loaded: true,
-        exports: { notifyDiscord: async () => ({ success: true }) }
+        exports: { recordSiteEvent: async () => ({ success: true }) }
     };
     delete require.cache[apiPath];
     const handler = require('../api/auth');
@@ -81,7 +81,7 @@ test('prestige reward is guarded by the exact eligible state', async () => {
         delete require.cache[apiPath];
         if (priorDb) require.cache[dbPath] = priorDb;
         else delete require.cache[dbPath];
-        if (priorDiscord) require.cache[discordPath] = priorDiscord;
-        else delete require.cache[discordPath];
+        if (priorSiteEvents) require.cache[siteEventsPath] = priorSiteEvents;
+        else delete require.cache[siteEventsPath];
     }
 });

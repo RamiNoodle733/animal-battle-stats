@@ -15,7 +15,7 @@ Status meanings:
 | L1, L2 | resolved | `JWT_SECRET` is mandatory and never exported. Callers receive restricted verify/extract/authorize helpers plus the signing function, not secret material; sensitive-export tests enforce this boundary. |
 | L3 | accepted | Token verification deliberately fails closed to `null`; public callers receive stable authentication errors without learning signature/expiry internals. |
 | L4, L5 | resolved | The cached Mongo connection is reused only at ready state 1, stale cache state is cleared, rejected connection promises are reset, and cold starts no longer log successful connections. |
-| L6 | resolved | Discord delivery is persisted, leased, rate-aware, retried with bounded delays, and sanitizes stored/logged delivery errors. |
+| L6 | resolved | No longer applies: the Discord and Slack feed was removed in 4.27.0, so the site makes no webhook calls. (Before that, delivery was persisted, leased, rate-aware and retried with bounded delays.) |
 | L7 | accepted | Emoji constant style has no correctness, security, accessibility, or runtime effect. |
 | L8 | resolved | Shared progression output reports 100% at the level cap; leaderboard output now uses the same shared XP curve and explicit cap semantics. |
 | L9 | transferred | Level-cap overflow semantics are product economy work owned by M10; current code intentionally clamps the display state and does not award unverified client XP. |

@@ -41,7 +41,7 @@ async function withApi(env, run) {
     });
     const restores = [
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
-        stub('../lib/discord', { notifyDiscord: async () => {} }),
+        stub('../lib/site-events', { recordSiteEvent: async () => {} }),
         stub('../lib/distributed-rate-limit', { consumeRateLimit: async () => ({ allowed: true }) })
     ];
     const apiPath = require.resolve('../api/auth');

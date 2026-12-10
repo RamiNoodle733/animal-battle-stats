@@ -21,7 +21,7 @@ const { getAuthUser } = require('../lib/auth');
 const { awardUserReward, grantCard } = require('../lib/rewards');
 const battleEngine = require('../js/battle-engine');
 const { traitsFor } = require('../lib/battle-traits');
-const { notifyDiscord } = require('../lib/discord');
+const { recordSiteEvent } = require('../lib/site-events');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const mongoose = require('mongoose');
@@ -304,7 +304,7 @@ async function recordMatchupVote(req, res) {
             console.error('Matchup reward failed:', rewardError.message);
         }
 
-        await notifyDiscord('vote', {
+        await recordSiteEvent('vote', {
             user: user.username,
             animal: `${animal1} vs ${animal2}`,
             voteType: votedFor
@@ -485,7 +485,7 @@ async function handleTournamentComplete(req, res) {
         await session.endSession();
     }
 
-    await notifyDiscord('tournament_complete', {
+    await recordSiteEvent('tournament_complete', {
         user: authenticatedUser.username,
         bracketSize: tournament.bracketSize,
         totalMatches: tournament.totalMatches,
@@ -559,7 +559,7 @@ async function handleTournamentQuit(req, res) {
     const completedMatches = issued.matchHistory.length;
     const matchHistory = issued.matchHistory.slice(0, 63).map(({ winner, loser }) => ({ winner, loser }));
     
-    await notifyDiscord('tournament_quit', {
+    await recordSiteEvent('tournament_quit', {
         user: authenticatedUser.username,
         bracketSize,
         totalMatches,

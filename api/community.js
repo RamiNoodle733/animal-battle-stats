@@ -7,7 +7,7 @@
  * GET /api/community?action=stats - Get site statistics
  * GET /api/community?action=admin-analytics - Get owner-only detailed analytics
  * GET /api/community?action=admin-overview - Owner: who is online where, today's numbers
- * GET|POST /api/community?action=admin-settings - Owner: untracked accounts, Discord choices
+ * GET|POST /api/community?action=admin-settings - Owner: accounts hidden from Events, Roblox link status
  * ALL /api/community?action=gone - Return 410 for removed sensitive exports
  * POST /api/community?action=ping - Update user presence (heartbeat)
  * POST /api/community?action=visit - Increment site visit counter
@@ -303,23 +303,7 @@ function buildOwnerEventDetails(event) {
         language: safe.language || null,
         sessionPseudonym: safe.sessionHash || null,
         locationKey: event.locationKey || null,
-        discordDelivery: serializeDelivery(event.discordDelivery),
-        slackDelivery: serializeDelivery(event.slackDelivery),
         details
-    };
-}
-
-function serializeDelivery(delivery) {
-    if (!delivery) return null;
-    return {
-        status: delivery.status || null,
-        eventId: delivery.eventId || null,
-        messageId: delivery.messageId || null,
-        attempts: Number(delivery.attempts) || 0,
-        lastAttemptAt: delivery.lastAttemptAt || null,
-        nextAttemptAt: delivery.nextAttemptAt || null,
-        sentAt: delivery.sentAt || null,
-        lastError: delivery.lastError || null
     };
 }
 
@@ -361,7 +345,6 @@ async function handleAdminAnalytics(req, res) {
     const hideViews = req.query.hideViews === '1';
     const eventType = typeof req.query.eventType === 'string' ? req.query.eventType.trim().slice(0, 64) : '';
     const username = typeof req.query.user === 'string' ? req.query.user.trim().slice(0, 100) : '';
-    const deliveryStatus = typeof req.query.deliveryStatus === 'string' ? req.query.deliveryStatus.trim().toLowerCase() : '';
     const from = typeof req.query.from === 'string' ? new Date(req.query.from) : null;
     const to = typeof req.query.to === 'string' ? new Date(req.query.to) : null;
     const cursor = typeof req.query.cursor === 'string' ? req.query.cursor.trim() : '';
@@ -383,12 +366,6 @@ async function handleAdminAnalytics(req, res) {
             : { $regex: escapeRegex(pageFilter.toLowerCase().replace(/\s+/g, '-')) };
     }
     if (username) query.username = { $regex: escapeRegex(username), $options: 'i' };
-    if (deliveryStatus) {
-        if (!['pending', 'sent', 'failed'].includes(deliveryStatus)) {
-            return res.status(400).json({ success: false, error: 'Invalid Discord delivery status' });
-        }
-        query['discordDelivery.status'] = deliveryStatus;
-    }
     if (from || to) {
         query.occurredAt = {};
         if (from) {
@@ -423,7 +400,7 @@ async function handleAdminAnalytics(req, res) {
     const events = await SiteActivity.find(query)
         .sort({ _id: -1 })
         .limit(limit + 1)
-        .select('occurredAt eventType username visitorHash page locationKey locationRaw city region country coordinates device browser os screenSize language metadata discordDelivery slackDelivery')
+        .select('occurredAt eventType username visitorHash page locationKey locationRaw city region country coordinates device browser os screenSize language metadata')
         .lean();
 
     const hasMore = events.length > limit;
@@ -439,7 +416,6 @@ async function handleAdminAnalytics(req, res) {
                 key: key || null,
                 eventType: eventType || null,
                 user: username || null,
-                deliveryStatus: deliveryStatus || null,
                 visitor: visitor || null,
                 page: pageFilter || null,
                 hideViews,
@@ -468,30 +444,8 @@ async function requireAdministrator(req, res) {
     return owner;
 }
 
-async function handleAdminRetryDiscord(req, res) {
-    const mongoose = require('mongoose');
-    const { retryDueDiscordDeliveries } = require('../lib/discord');
-    setCorsHeaders(req, res, { methods: 'POST, OPTIONS', credentials: true });
-    res.setHeader('Cache-Control', 'private, no-store');
-
-    if (req.method === 'OPTIONS') return res.status(200).end();
-    if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-    if (!enforceRequestSecurity(req, res, { maxBodyBytes: 16 * 1024 })) return;
-    if (!await requireAdministrator(req, res)) return null;
-
-    const rawIds = Array.isArray(req.body?.ids) ? req.body.ids : [];
-    const ids = [...new Set(rawIds.map((id) => String(id || '').trim()))].slice(0, 50);
-    if (!ids.length || ids.some((id) => !mongoose.isValidObjectId(id))) {
-        return res.status(400).json({ success: false, error: 'One or more valid activity IDs are required' });
-    }
-
-    const result = await retryDueDiscordDeliveries({ limit: ids.length, forceIds: ids });
-    return res.status(200).json({ success: true, data: result });
-}
-
 // Owner: who is on the site right now and on which page, the last 24 hours in
-// numbers, the most viewed pages, where visitors came from this week, and how
-// the Discord feed is doing.
+// numbers, the most viewed pages and where visitors came from this week.
 async function handleAdminOverview(req, res) {
     const SiteActivity = require('../lib/models/SiteActivity');
     const Presence = require('../lib/models/Presence');
@@ -509,7 +463,7 @@ async function handleAdminOverview(req, res) {
     const week = new Date(now - 7 * 24 * 60 * 60 * 1000);
     const settings = await getTrackingSettings();
 
-    const [present, byType, visitors, landings, pages, referrers, players, failed, pending] = await Promise.all([
+    const [present, byType, visitors, landings, pages, referrers, players] = await Promise.all([
         Presence.find({ lastSeen: { $gte: presenceCutoff() } }).sort({ lastSeen: -1 }).limit(60).lean(),
         SiteActivity.aggregate([{ $match: { occurredAt: { $gte: day } } }, { $group: { _id: '$eventType', count: { $sum: 1 } } }]),
         SiteActivity.distinct('visitorHash', { eventType: 'site_visit', occurredAt: { $gte: day } }),
@@ -532,9 +486,7 @@ async function handleAdminOverview(req, res) {
             { $group: { _id: '$username', count: { $sum: 1 }, last: { $max: '$occurredAt' } } },
             { $sort: { last: -1 } },
             { $limit: 12 }
-        ]),
-        SiteActivity.countDocuments({ 'discordDelivery.status': 'failed' }),
-        SiteActivity.countDocuments({ 'discordDelivery.status': 'pending' })
+        ])
     ]);
 
     const ids = present.map((row) => row.userId).filter(Boolean);
@@ -584,8 +536,7 @@ async function handleAdminOverview(req, res) {
                 return { page: row._id.page, search: row._id.search || null, label: place.label, kind: place.kind, url: place.url, views: row.count, visitors: row.visitors };
             }),
             referrers: [...hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([host, count]) => ({ host, count })),
-            players: players.map((row) => ({ username: row._id, events: row.count, last: row.last })),
-            discord: { failed, pending }
+            players: players.map((row) => ({ username: row._id, events: row.count, last: row.last }))
         }
     });
 }
@@ -605,7 +556,6 @@ async function robloxLinkStatus(User) {
 // Owner: the tracking settings (lib/tracking-settings.js). POST ops:
 //   exclude { username }   hide an account from the Events view
 //   include { username }   show it again; collection is never suppressed
-//   discord { pageViews, off }  what gets posted to Discord
 async function handleAdminSettings(req, res) {
     const User = require('../lib/models/User');
     const tracking = require('../lib/tracking-settings');
@@ -624,9 +574,6 @@ async function handleAdminSettings(req, res) {
         data: {
             ignored: [],
             excludedAccounts: settings.excludedAccounts,
-            discord: settings.discord,
-            groups: tracking.EVENT_GROUPS,
-            pageViewModes: tracking.PAGE_VIEW_MODES,
             roblox: req.method === 'GET' ? await robloxLinkStatus(User) : undefined,
             ...extra
         }
@@ -664,17 +611,13 @@ async function handleAdminSettings(req, res) {
         }
     }
 
-    if (op === 'discord') {
-        const discord = body.discord && typeof body.discord === 'object' ? body.discord : {};
-        settings = await tracking.saveTrackingSettings({ ...settings, discord: { pageViews: discord.pageViews, off: discord.off } }, by);
-        return res.status(200).json(await payload(settings, { message: 'Discord settings saved.' }));
-    }
-
     return res.status(400).json({ success: false, error: 'Unknown settings change' });
 }
 
-async function handleDiscordRetryCron(req, res) {
-    const { retryDueDiscordDeliveries } = require('../lib/discord');
+// The daily job (vercel.json "crons"): places stored visits on the map when
+// their first lookup failed. It retried Discord and Slack posts too until the
+// feed was removed in 4.27.0.
+async function handleGeolocationRepairCron(req, res) {
     const { repairGeolocationBatch } = require('../lib/geolocation-repair');
     const expected = String(process.env.CRON_SECRET || '');
     const authorization = String(req.headers.authorization || '');
@@ -685,12 +628,8 @@ async function handleDiscordRetryCron(req, res) {
     }
     if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
 
-    const [notifications, geolocations] = await Promise.all([
-        retryDueDiscordDeliveries({ limit: 50 }),
-        repairGeolocationBatch({ limit: 25 })
-    ]);
-    // "discord" kept as the key for existing cron dashboards; it covers Slack too.
-    return res.status(200).json({ success: true, data: { discord: notifications, geolocations } });
+    const geolocations = await repairGeolocationBatch({ limit: 25 });
+    return res.status(200).json({ success: true, data: { geolocations } });
 }
 
 module.exports = async function handler(req, res) {
@@ -706,17 +645,14 @@ module.exports = async function handler(req, res) {
     if (requestedActions.includes('admin-analytics')) {
         return handleAdminAnalytics(req, res);
     }
-    if (requestedActions.includes('admin-retry-discord')) {
-        return handleAdminRetryDiscord(req, res);
-    }
     if (requestedActions.includes('admin-overview')) {
         return handleAdminOverview(req, res);
     }
     if (requestedActions.includes('admin-settings')) {
         return handleAdminSettings(req, res);
     }
-    if (requestedActions.includes('discord-retry-cron')) {
-        return handleDiscordRetryCron(req, res);
+    if (requestedActions.includes('geolocation-repair-cron')) {
+        return handleGeolocationRepairCron(req, res);
     }
 
     setCorsHeaders(req, res, {

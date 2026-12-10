@@ -173,11 +173,11 @@ test('looks cost BattlePoints, are bought by name once, and only owned looks can
     }
 });
 
-test('a level-up posts to the activity feed once, after the reward commits', async () => {
-    const discord = require('../lib/discord');
-    const original = discord.notifyDiscord;
+test('a level-up is recorded as a site event once, after the reward commits', async () => {
+    const siteEvents = require('../lib/site-events');
+    const original = siteEvents.recordSiteEvent;
     const posts = [];
-    discord.notifyDiscord = async (type, data) => { posts.push([type, data]); };
+    siteEvents.recordSiteEvent = async (type, data) => { posts.push([type, data]); };
     // Level 1 needs 25 XP; the first daily reward pays 10.
     const h = harness({ xp: 20, level: 1 });
     try {
@@ -191,7 +191,7 @@ test('a level-up posts to the activity feed once, after the reward commits', asy
         assert.equal(quiet.leveledUp, false);
         assert.equal(posts.length, 0, 'no level, no post');
     } finally {
-        discord.notifyDiscord = original;
+        siteEvents.recordSiteEvent = original;
         h.restore();
     }
 });

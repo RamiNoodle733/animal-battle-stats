@@ -1,5 +1,5 @@
-// Visit analytics for the Discord/Slack activity feed, as the old app sent
-// them: a "site visit" for every page view (page, referrer, screen, language,
+// Visit analytics for the site's own event log (Community → Events), as the
+// old app sent them: a "site visit" for every page view (page, referrer, screen, language,
 // its place in the visit and a random visit id so the server can group them),
 // the session visit counter once per visit, a presence heartbeat for "online
 // now", and "left site" with the session length and pages viewed when the tab

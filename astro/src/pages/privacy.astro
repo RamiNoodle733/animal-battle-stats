@@ -4,7 +4,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-10-02';
+const UPDATED = '2026-12-10';
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
     ['short', 'The short version'],
@@ -40,7 +40,7 @@ const SECTIONS = [
         <h3>When you visit (everyone)</h3>
         <ul>
             <li>The pages you view, the site that sent you (without its query string), your screen size and language, and your device type, browser and operating system. These are worked out from your browser's user agent, which we don't store.</li>
-            <li>Your approximate location (city, region, country), which our host Vercel works out from your IP address. We don't store your IP address. To count returning visitors we store a scrambled code (a keyed hash) made from your IP address, browser and language, and your username if you're signed in. It can't be turned back into your IP address.</li>
+            <li>Your approximate location (the country, and the city and region when our host provides them), which our host works out from your IP address. We don't store your IP address. To count returning visitors we store a scrambled code (a keyed hash) made from your IP address, browser and language, and your username if you're signed in. It can't be turned back into your IP address.</li>
             <li>How long a visit lasted and how many pages it took, using a random id for each visit. The id is kept in your browser's session storage and is gone when you close the tab.</li>
             <li>If you're signed in, your visits are recorded under your username. While you're on the site, we note which page you're on, for up to 2 minutes, to show who's online.</li>
             <li>Google Analytics also counts visits, pages viewed, sign-ins, sign-ups and clicks to social accounts and the Roblox game, without account names or email addresses (see <a href="#share">Who else gets it</a>).</li>
@@ -92,18 +92,18 @@ const SECTIONS = [
             <table>
                 <thead><tr><th>Service</th><th>What for</th><th>What it gets</th></tr></thead>
                 <tbody>
-                    <tr><td>Vercel</td><td>Hosting</td><td>Every request, including your IP address, to deliver pages and work out your approximate location</td></tr>
+                    <tr><td>Render, Cloudflare, GitHub Pages</td><td>Hosting</td><td>Every request, including your IP address, to deliver pages and pictures and work out your approximate location</td></tr>
                     <tr><td>MongoDB Atlas</td><td>Database</td><td>The account and activity data described here</td></tr>
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
                     <tr><td>Our email service</td><td>Account emails</td><td>Your email address and the message</td></tr>
-                    <tr><td>Discord and Slack</td><td>Our team's private activity feed</td><td>A message for site events (visits, sign-ups, votes, posts) with the username or a short guest code, approximate location, device type, and the text of comments and chat messages</td></tr>
                     <tr><td>Open-Meteo</td><td>Placing visits on the world map</td><td>Place names (city, region, country), never IP addresses</td></tr>
                     <tr><td>YouTube (youtube-nocookie.com)</td><td>Videos</td><td>Only when you press play on a video</td></tr>
                 </tbody>
             </table>
         </div>
+        <p>Until December 2026, our team's private activity feed on Discord and Slack also got a message for each site event (visits, sign-ups, votes, posts). Nothing is sent there now. Messages sent before then are still in that feed.</p>
         <p>We may also share information if the law requires it, or to protect players and the site. These services may process data in the United States and other countries.</p>
     </section>
 

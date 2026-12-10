@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const animals = require('../animal_stats.json');
-const { SITE_ORIGIN, internalLinks, validatePageSearchSignals } = require('../lib/search-contracts');
+const { SITE_ORIGIN, canonicalFrom, internalLinks, validatePageSearchSignals } = require('../lib/search-contracts');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -16,6 +16,9 @@ const sitemap = built ? fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8') 
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
 const sitemapPaths = new Set(sitemapUrls.map((url) => new URL(url).pathname));
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/gu, '-').replace(/^-|-$/gu, '');
+// A page with two addresses: [the second address, the one search engines keep]. The second is
+// built and linked, names the first as its canonical address, and stays out of the sitemap.
+const SECOND_ADDRESSES = new Map([['/rankings', '/stats']]);
 
 function fileFor(url) {
     const pathname = new URL(url).pathname;
@@ -33,8 +36,24 @@ test('sitemap lists one clean canonical URL for every public page and animal', {
         assert.ok(fs.existsSync(fileFor(value)), `missing built page for ${value}`);
     }
     for (const animal of animals) assert.ok(sitemapPaths.has(`/stats/${slug(animal.name)}`), `missing /stats/${slug(animal.name)}`);
-    for (const pathname of ['/', '/stats', '/compare', '/tier-list', '/rankings', '/tournament', '/community', '/roblox', '/about']) assert.ok(sitemapPaths.has(pathname), `missing ${pathname}`);
+    for (const pathname of ['/', '/stats', '/compare', '/tier-list', '/tournament', '/community', '/roblox', '/about']) assert.ok(sitemapPaths.has(pathname), `missing ${pathname}`);
     for (const pathname of sitemapPaths) assert.doesNotMatch(pathname, /^\/(?:profile|login|signup|api|app|404)(?:\/|$)/u);
+});
+
+test('a page with two addresses names one canonical address and the sitemap lists only that one', { skip: !built && 'dist/ not built' }, () => {
+    for (const [second, kept] of SECOND_ADDRESSES) {
+        const secondHtml = fs.readFileSync(fileFor(`${SITE_ORIGIN}${second}`), 'utf8');
+        const keptHtml = fs.readFileSync(fileFor(`${SITE_ORIGIN}${kept}`), 'utf8');
+        assert.equal(canonicalFrom(secondHtml), `${SITE_ORIGIN}${kept}`, `${second} names ${kept} as its canonical address`);
+        assert.equal(canonicalFrom(keptHtml), `${SITE_ORIGIN}${kept}`, `${kept} is its own canonical address`);
+        assert.ok(sitemapPaths.has(kept), `${kept} is in the sitemap`);
+        assert.equal(sitemapPaths.has(second), false, `${second} is not in the sitemap`);
+        assert.doesNotMatch(secondHtml, /<meta name="robots" content="noindex/u, `${second} stays a normal page`);
+    }
+    // /stats keeps the questions and answers that /rankings shows.
+    const stats = fs.readFileSync(fileFor(`${SITE_ORIGIN}/stats`), 'utf8');
+    assert.match(stats, /"@type":"FAQPage"/u);
+    assert.match(stats, /What is the strongest animal in the world\?/u);
 });
 
 test('every sitemap page has consistent social, canonical and structured metadata', { skip: !built && 'dist/ not built' }, () => {
@@ -53,7 +72,7 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             assert.ok(link, `invalid link on ${url}`);
             assert.equal(link.origin, SITE_ORIGIN);
             assert.ok(
-                sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
+                sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
                 `unknown internal destination ${link.pathname} on ${url}`
             );
             // a versioned image (the battle card files) is one file, not a crawl trap

@@ -15,7 +15,8 @@ import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
 
-const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null } = Astro.props;
+// followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
+const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
 // PLAY THIS MATCHUP IN ROBLOX, under the console (a row of its own on phones). Not on the Human's pages: the game has
 // animals only.
 const roblox = ROBLOX_MATCHUPS.live && !a.human && !b.human;
@@ -82,12 +83,17 @@ const more = analysis ? [a, b].filter((animal) => !animal.human).map((animal) =>
 const humanMore = analysis && a.human
     ? HUMAN_OPPONENTS.filter((animal) => animal.slug !== b.slug).map((animal) => ({ href: `/compare/${humanPairSlug(animal)}`, label: `Human vs ${animal.name}` }))
     : [];
+// A matchup page shows how each animal fights and its other matchups under the fight screen, without a tap
+// (the vs-more section at the foot of this file).
+const showMore = analysis && (fighters.some((item) => item.weapons) || more.length > 0 || humanMore.length > 0);
+// Something sits under the fight screen, so it must not size itself from the frame around both (see .has-more).
+const hasMore = followed || showMore;
 const metaLine = (animal) => (animal.human ? 'Human · not ranked with animals' : `${animal.class} · ${BIOMES[animal.biome]?.label} · #${animal.rank}`);
 const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
-<div class:list={['vs is-sealed', { 'with-rbx': roblox }]} data-vs data-a={a.slug} data-b={b.slug}>
+<div class:list={['vs is-sealed', { 'with-rbx': roblox, 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
     {[['a', a], ['b', b]].map(([side, animal]) => (
         <section class={`fighter side-${side} tier-${animal.tier.toLowerCase()} bio-${animal.biome}`} data-side={side} aria-label={`Fighter ${side === 'a' ? 1 : 2}`}>
             <header class="f-head">
@@ -185,33 +191,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Win chances come from the Animal Battle Stats model. The fight is on neutral ground, with both sides at full ability and fighting to win: six researched ratings weighted and compared head to head, plus body weight and a short list of specialist edges. <a class="link" href="/about#model">How it works</a></p>
                 </div>
-                {/* Not part of the sealed verdict: how each animal fights names no winner, and the links work before the fight. */}
-                {fighters.some((item) => item.weapons) && (
-                    <div class="breakdown" data-pair-extra>
-                        {fighters.filter((item) => item.weapons).map((item) => (
-                            <>
-                                <h3>How the {item.animal.name} fights</h3>
-                                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
-                            </>
-                        ))}
-                    </div>
-                )}
-                {(more.length > 0 || humanMore.length > 0) && (
-                    <nav class="more-fights" aria-label="More matchups" data-pair-extra>
-                        {more.map((group) => (
-                            <>
-                                <h3>More {group.animal.name} matchups</h3>
-                                <ul>{group.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
-                            </>
-                        ))}
-                        {humanMore.length > 0 && (
-                            <>
-                                <h3>More Human matchups</h3>
-                                <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
-                            </>
-                        )}
-                    </nav>
-                )}
+                {/* How each animal fights and the links to its other matchups are not in this tab: they sit
+                    under the fight screen (the vs-more section below), shown without a tap. */}
             </div>
         )}
         <div class="c-pane scroll" data-cpane="talk" hidden></div>
@@ -265,6 +246,37 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
 </div>
+{/* Under the fight screen on a matchup page, shown without a tap: how each animal fights, and the other
+    matchups each one has a page for. It names no winner, so it is not part of the sealed verdict. It used to
+    sit inside the Verdict tab, which is hidden until it is opened: search engines give hidden text and links
+    little weight, and most matchup pages were linked only from hidden tabs (indexing audit, 2026-12-10).
+    scripts/versus.js hides the section while the screen shows another fight than the page's own. */}
+{showMore && (
+    <section class="vs-more panel prose" aria-label={`More about ${a.name} vs ${b.name}`} data-pair-extra>
+        {fighters.filter((item) => item.weapons).map((item) => (
+            <>
+                <h2>How the {item.animal.name} fights</h2>
+                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
+            </>
+        ))}
+        {(more.length > 0 || humanMore.length > 0) && (
+            <nav class="more-fights" aria-label="More matchups">
+                {more.map((group) => (
+                    <>
+                        <h2>More {group.animal.name} matchups</h2>
+                        <ul>{group.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                    </>
+                ))}
+                {humanMore.length > 0 && (
+                    <>
+                        <h2>More Human matchups</h2>
+                        <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
+                    </>
+                )}
+            </nav>
+        )}
+    </section>
+)}
 
 <style>
     .vs {
@@ -421,6 +433,17 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .more-fights a { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 0.84rem; font-weight: 700; text-decoration: none; }
     .more-fights a:hover { border-color: var(--gold); color: var(--gold-2); }
     .verdict-cards { width: 100%; height: auto; margin: 12px 0 4px; border: 1px solid var(--line-2); border-radius: 10px; }
+    /* Under the fight screen (matchup pages): how each animal fights and its other matchups. The fight keeps the
+       first screen; this is reached by scrolling. */
+    .vs-more { display: block; max-width: 1560px; margin: 14px auto 0; padding: 2px 18px 14px; }
+    .vs-more h2 { margin: 14px 0 6px; font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; text-transform: uppercase; color: var(--text); letter-spacing: 0.03em; }
+    .vs-more p { margin: 0 0 4px; max-width: 95ch; }
+    /* Where the page itself scrolls (phones, very short windows), the frame around the fight screen is as tall as
+       everything in it, so 100% of it would be the fight screen plus the section under it. There the fight
+       screen takes one screen's height instead, the same as with nothing under it. */
+    @media (max-width: 760px), (max-height: 540px) {
+        .vs.has-more { height: auto; min-height: calc(100vh - var(--hud-h) - var(--dock-h) - 2 * clamp(8px, 1.4vw, 18px)); min-height: calc(100dvh - var(--hud-h) - var(--dock-h) - 2 * clamp(8px, 1.4vw, 18px)); }
+    }
     /* .arena is the page backdrop (styles/abs.css): this is the switch. */
     .arena-pick { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px 0; }
     .arena-pick-label { margin-right: 2px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

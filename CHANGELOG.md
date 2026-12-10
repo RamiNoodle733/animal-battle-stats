@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.29.0 — 2026-12-10
+
+- **Animal pages show the date of their research again.** Every deploy stamped all 346 animal pages with the deploy day as their research date, and the sitemap with it. Pages now show the date stored with their research (most are 2026-09-27 or 2026-09-28), and a sitemap date moves only when its page changes.
+- **One address for the animal list.** `/rankings` and `/stats` show the same table. `/rankings` now names `/stats` as its canonical address and is no longer listed in the sitemap. The ten category rankings are unchanged.
+- **Matchup pages show how each animal fights without a tap.** "How the X fights" and the links to each animal's other matchups sat inside the Verdict tab, which is hidden until it is opened. They now sit under the fight screen. The verdict itself stays hidden until the fight.
+- **The Versus page lists every matchup.** All 1,647 matchup pages are listed under the simulator, each one under both of its animals, A to Z.
+- These changes come from a check of how search engines read the site (2026-12-10).
+
 ## 4.28.0 — 2026-12-10
 
 - **59 animals have a corrected Lifestyle line.** A fact check against published sources found animals listed as social that live alone, and night animals that were not marked nocturnal. The black bear, the bobcat, the koala and 41 more now read "Mostly solitary". The barn owl, the great horned owl, the kiwi, the hedgehog and 28 more now read "nocturnal", and the okapi no longer does. The social and nocturnal search filters follow.

@@ -1,5 +1,9 @@
 ---
 // /rankings: the power ranking, which is the Animal Database opened on Power.
+// The database's own page, /stats, opens on the same ranking, so the two addresses show one
+// page. Search engines should keep /stats: the menu on every page links to it and every animal
+// page sits under it. This page names /stats as its canonical address, which also keeps
+// /rankings out of the sitemap (scripts/generate-sitemap.mjs lists canonical addresses).
 import Base from '../layouts/Base.astro';
 import AnimalDatabase from '../components/AnimalDatabase.astro';
 import { rankingPage } from '../lib/ranking-meta.js';
@@ -7,6 +11,6 @@ import { sectionPreview, sectionAlt } from '../lib/previews.js';
 
 const page = rankingPage();
 ---
-<Base title={page.title} description={page.description} path={page.path} image={sectionPreview('rankings')} imageAlt={sectionAlt('rankings')} jsonLd={page.jsonLd} active="animals">
+<Base title={page.title} description={page.description} path={page.path} canonicalPath="/stats" image={sectionPreview('rankings')} imageAlt={sectionAlt('rankings')} jsonLd={page.jsonLd} active="animals">
     <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about} />
 </Base>

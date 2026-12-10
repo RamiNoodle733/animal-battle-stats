@@ -379,6 +379,17 @@
       },
       "why": "Same build as the grizzly; the rating now follows the same line at 480 kg."
     },
+    "Komodo Dragon": {
+      "from": {
+        "attack": 62,
+        "defense": 44
+      },
+      "set": {
+        "attack": 61,
+        "defense": 43
+      },
+      "why": "Corrected 2026-12-10 with the weight. The research file now uses 70 kg for an adult male, not 85 kg: field work in Komodo National Park gives about 70 kg for males (Laver et al. 2012, PLoS ONE 7(9): e45398) and the Smithsonian National Zoo gives about 70 kg as the typical weight of wild dragons, while 85 kg was the midpoint of the Guinness figure of 79 to 91 kg. Attack and defense follow the weight down the size line, about 1.2 points each."
+    },
     "Lionfish": {
       "from": {
         "defense": 38
@@ -425,6 +436,15 @@
         "attack": 26
       },
       "why": "A specialist snake killer was rated like a prey animal."
+    },
+    "Moose": {
+      "from": {
+        "attack": 69
+      },
+      "set": {
+        "attack": 66
+      },
+      "why": "Corrected 2026-12-10. Attack was 2.5 points above the moose's own line (the deer line plus 6 for the antlers and the front kicks), which put a bull moose ahead of a lion and a grizzly bear one against one. Field studies lean the other way by a little: each adult male grizzly in east central Alaska killed 3.3 to 3.9 adult moose a year, with the highest rates on cows at calving time (Boertje et al. 1988, Canadian Journal of Zoology 66: 2492), and in Sweden brown bears killed 0.8% of collared adult cows a year and no bulls (Dahle et al. 2013, Wildlife Biology 19: 165). The predators now sit just ahead and the fight stays close."
     },
     "Naked Mole Rat": {
       "from": {

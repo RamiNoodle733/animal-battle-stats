@@ -5,15 +5,17 @@
 - **Scientific name:** *Varanus komodoensis*
 - **Exact taxon represented:** the living Komodo dragon, family Varanidae, endemic to a small group of Indonesian islands.
 - **Living/extinct:** Living.
-- **Canonical combat specimen:** healthy fully mature **adult male**, represented at **85.0 kg** and **259.0 cm total length**. Guinness reports males averaging 79-91 kg and 2.59 m; this midpoint-style 85 kg fighter is representative rather than record-based.
-- **Dimorphism/population notes:** males are larger and bulkier than females. Smithsonian gives typical wild dragons around 70 kg across sexes/individuals, while Guinness gives adult male averages 79-91 kg and females 68-73 kg. Feeding state can temporarily inflate mass because an adult can consume an enormous meal. The 166 kg / 3.13 m verified extreme is documented but rejected as the canonical baseline.
+- **Canonical combat specimen:** healthy fully mature **adult male**, represented at **70.0 kg** and **259.0 cm total length**. Field work in Komodo National Park puts males at about 70 kg (Laver et al. 2012), and the Smithsonian gives about 70 kg as the typical weight of wild dragons. Guinness lists heavier male averages of 79-91 kg with a length of 2.59 m; the weight here follows the field figure and the length follows Guinness.
+- **Dimorphism/population notes:** males are larger and bulkier than females. Laver et al. 2012 give about 70 kg for males against about 25 kg for females across ten wild populations, and the Smithsonian gives typical wild dragons around 70 kg, while Guinness gives heavier averages of 79-91 kg for adult males and 68-73 kg for females. Feeding state can temporarily inflate mass because an adult can consume an enormous meal. The 166 kg / 3.13 m verified extreme is documented but rejected as the canonical baseline.
 
 ## 2. Physical measurements
 ### Mass, length, and height
 - Guinness: adult males average **79-91 kg**, **2.59 m**; adult females average 68-73 kg and 2.28 m.
 - Smithsonian: wild dragons typically weigh about **70 kg**, with males larger/bulkier; verified maximum 3.13 m and 166 kg.
 - San Diego Zoo gives broad adult length 1.8-3.0 m and notes males are larger.
-- **Canonical `weight_kg`: 85.0.** High confidence as a representative mature male within the reported male-average band.
+- Laver et al. 2012 (PLoS ONE, marked animals in ten wild populations): about **70 kg** in males against about 25 kg in females; the paper describes the species as reaching 87 kg.
+- D'Amore et al. 2011: the ten captive adults used for the bite measurements weighed 25.45-74.77 kg at 1.73-2.44 m total length.
+- **Canonical `weight_kg`: 70.0.** Corrected 2026-12-10 from 85.0, the midpoint of the Guinness band. The field figure for males and the Smithsonian's typical wild weight are both about 70 kg, and 85 kg is close to the 87 kg that Laver et al. give for the species at its largest.
 - **Canonical `length_cm`: 259.0.** High confidence, total snout-to-tail length.
 - **Canonical `height_cm`: 0.0.** No sufficiently standardized adult-male shoulder/standing-height dataset was located; posture makes casual height figures unsuitable.
 
@@ -39,7 +41,7 @@
 ## 3. Proposed canonical factual fields
 | Field | Proposed value | Basis / uncertainty |
 |---|---:|---|
-| `weight_kg` | **85.0** | Representative midpoint of Guinness 79-91 kg adult-male average band |
+| `weight_kg` | **70.0** | Field figure for adult males (Laver et al. 2012, about 70 kg) and the Smithsonian's typical wild weight; Guinness lists 79-91 kg |
 | `height_cm` | **0.0** | No defensible standardized adult-male standing height located |
 | `length_cm` | **259.0** | Guinness adult-male average total length |
 | `speed_mps` | **5.6** | Smithsonian upper brief-running value, 20 km/h converted |
@@ -53,10 +55,10 @@ The Komodo dragon is a **cut-and-pull predator**, not primarily a crushing-jaw p
 The muscular tail is a secondary close-range weapon and balance/control structure. Large prey can be attacked at the legs or other accessible tissue, after which severe wounds and venom can degrade the victim even if immediate restraint fails.
 
 ### Defense and durability
-At 85 kg, the canonical male has meaningful absolute mass, robust limbs and adult cranial osteoderms. It nevertheless lacks the thick hide, massive skeletal scale or full-body armor of roster megafauna. Defense is therefore strong for a lizard but moderate on the entire 225-animal scale.
+At 70 kg, the canonical male has meaningful absolute mass, robust limbs and adult cranial osteoderms. It nevertheless lacks the thick hide, massive skeletal scale or full-body armor of roster megafauna. Defense is therefore strong for a lizard but moderate on the entire 225-animal scale.
 
 ### Locomotion and maneuverability
-A brief 20 km/h run is useful acceleration for an ambush predator, but Komodo dragons are not pursuit specialists. Their low terrestrial posture, flexible neck, tail-assisted balance and rapid lunge improve close-range control. Juvenile climbing ability should not be transferred wholesale to an 85 kg adult.
+A brief 20 km/h run is useful acceleration for an ambush predator, but Komodo dragons are not pursuit specialists. Their low terrestrial posture, flexible neck, tail-assisted balance and rapid lunge improve close-range control. Juvenile climbing ability should not be transferred wholesale to a 70 kg adult.
 
 ### Endurance
 Komodo dragons can travel and forage over rugged island terrain and may track escaped prey, but their hunting strategy emphasizes ambush and efficient opportunism rather than prolonged high-speed pursuit. Ectothermy lowers maintenance cost but constrains sustained high-power output relative to elite mammalian endurance specialists.
@@ -91,7 +93,7 @@ All scores use the absolute 0.1-100.0 roster scale.
 
 | Substat | Score | Justification |
 |---|---:|---|
-| Size | **46.0** | 85 kg and 2.59 m is large among terrestrial reptiles but far below roster megafauna |
+| Size | **44.0** | 70 kg and 2.59 m is large among terrestrial reptiles but far below roster megafauna |
 | Raw Power | **48.0** | Strong neck/body/tail and grappling capacity; not proportional-strength inflated |
 | Weaponry | **67.0** | Serrated iron-enriched teeth, claws, pull mechanics and venom form a potent combined arsenal |
 | Protection | **42.0** | Scales plus adult cranial osteoderms, but no comprehensive heavy armor |
@@ -105,7 +107,7 @@ All scores use the absolute 0.1-100.0 roster scale.
 | Abilities | **86.0** | Venom plus specialized cutting dentition meaningfully changes matchups without replacing Attack |
 
 ## 6. Proposed six headline ABS ratings
-- **Attack: 62.0** - an 85 kg predator with serrated cutting teeth, powerful pull/shake mechanics, claws and venom can inflict severe wounds, but it lacks the absolute crushing/striking force of the roster's biggest predators and megafauna.
+- **Attack: 62.0** - a 70 kg predator with serrated cutting teeth, powerful pull/shake mechanics, claws and venom can inflict severe wounds, but it lacks the absolute crushing/striking force of the roster's biggest predators and megafauna.
 - **Defense: 44.0** - meaningful mass, scales and adult head osteoderms help, but armor coverage and absolute durability remain limited compared with crocodilians, bears and megafauna.
 - **Agility: 59.0** - useful burst acceleration and close-range body control, but not elite turning/speed on the roster scale.
 - **Stamina: 53.0** - capable of substantial routine movement and tracking, yet ectothermic physiology and ambush ecology do not justify mammalian pursuit-specialist values.
@@ -148,14 +150,14 @@ Komodo dragons can seriously injure or kill humans, so wild encounters require c
 - Females have demonstrated parthenogenesis, producing offspring without fertilization by a male.
 
 ### Concise site-ready summary
-The Komodo dragon is an 85 kg-class island apex predator built around a combined wound system rather than a bone-crushing bite. Serrated iron-enriched teeth, powerful bite-and-pull mechanics, venom, sharp claws and exceptional chemoreception let a mature male open severe wounds and track prey, while adult cranial osteoderms add protection during close conflict.
+The Komodo dragon is a 70 kg-class island apex predator built around a combined wound system rather than a bone-crushing bite. Serrated iron-enriched teeth, powerful bite-and-pull mechanics, venom, sharp claws and exceptional chemoreception let a mature male open severe wounds and track prey, while adult cranial osteoderms add protection during close conflict.
 
 ### Rich narrative profile
 A mature male Komodo dragon is less a giant crushing-jaw reptile than a specialized living cutting machine. Its recurved serrated teeth open flesh, its neck and body convert a bite into damaging pull-and-shake loads, and venom worsens the physiological consequences of those wounds. The result explains how an animal with comparatively modest compressive bite mechanics can be a formidable large-prey predator.
 
 Its second advantage is information. The forked tongue and vomeronasal system continuously sample chemical traces, allowing a dragon to find carrion and follow opportunities across rugged island terrain. That makes an escaped, bleeding target harder to lose. The dragon is also behaviorally flexible enough to ambush, scavenge, track and learn husbandry tasks in captivity.
 
-Defense is substantial but should not be romanticized. Adult cranial osteoderms form impressive localized armor, yet an 85 kg monitor remains physically outscaled by bears, big bovids, rhinos, elephants and the largest crocodilians. Likewise, a 20 km/h sprint is useful for an ambush launch but does not make the animal highly agile by speed alone. Its ABS placement therefore concentrates its exceptional biology in Weaponry, Senses and Special while keeping Size, Defense, Speed and raw physical power proportional to the full roster.
+Defense is substantial but should not be romanticized. Adult cranial osteoderms form impressive localized armor, yet a 70 kg monitor remains physically outscaled by bears, big bovids, rhinos, elephants and the largest crocodilians. Likewise, a 20 km/h sprint is useful for an ambush launch but does not make the animal highly agile by speed alone. Its ABS placement therefore concentrates its exceptional biology in Weaponry, Senses and Special while keeping Size, Defense, Speed and raw physical power proportional to the full roster.
 
 ### Future field proposals
 - Add `venomous: true` and a venom-effect taxonomy distinct from raw Attack.
@@ -181,6 +183,7 @@ Defense is substantial but should not be romanticized. Adult cranial osteoderms 
 |---|---|---|---|
 | Smithsonian National Zoo, Komodo dragon | https://nationalzoo.si.edu/animals/komodo-dragon | typical wild mass, sex dimorphism, 20 km/h burst speed, ~30 y wild lifespan, chemoreception, feeding, venom, teeth | High institutional; some natural-history values are summaries |
 | Guinness World Records, Largest lizard | https://www.guinnessworldrecords.com/world-records/70287-largest-lizard | male 2.59 m / 79-91 kg average; female averages; verified extreme | Moderate-high; useful morphometric summary, not primary field paper |
+| Laver et al. 2012, PLoS ONE 7(9): e45398 | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0045398 | wild male mass about 70 kg against about 25 kg in females; growth and size in ten wild populations | High, peer-reviewed field study |
 | San Diego Zoo, Komodo Dragon | https://animals.sandiegozoo.org/animals/komodo-dragon | adult size range, diet, maturity, lifespan, ~60 teeth | High institutional |
 | Fry et al. 2009, PNAS record | https://digital.library.adelaide.edu.au/items/be876294-972e-4bc2-bd38-452349044f79 | low-compression/high-pull skull mechanics; venom anticoagulation/shock; rejection of bacteria-only explanation | High, peer-reviewed primary study |
 | DOI for Fry et al. | https://doi.org/10.1073/pnas.0810883106 | original combined-arsenal paper | High |
@@ -191,7 +194,7 @@ Defense is substantial but should not be romanticized. Adult cranial osteoderms 
 | Commons Raja male image | https://commons.wikimedia.org/wiki/File:Raja_the_Komodo_dragon_(Varanus_komodoensis)_in_Perth_Zoo,_February_2021_01.jpg | explicit male, 3264x2448, CC BY-SA 4.0, but explicitly young | High metadata; rejected as adult source |
 
 ### Conflicts and uncertainty
-- Mass varies strongly with sex, island/population, captivity and recent feeding. The 85 kg canonical male is a representative mature-male value, not a claim that all wild males weigh this much.
+- Mass varies strongly with sex, island/population, captivity and recent feeding. The 70 kg canonical male follows the field figure for males (Laver et al. 2012) and the Smithsonian's typical wild weight; Guinness lists a heavier male average of 79-91 kg, and well-fed captive animals can weigh more.
 - Published bite-force values differ substantially by specimen/model/method. None is converted to PSI.
 - Venom is real and important, but its contribution should not be simplified into a guaranteed time-to-death for every prey species.
 - Institutional sources sometimes retain older bacteria language alongside venom research; the PNAS biomechanical/toxicological evidence is given priority for mechanism.
@@ -199,6 +202,6 @@ Defense is substantial but should not be romanticized. Adult cranial osteoderms 
 ## 11. Cross-animal normalization notes
 - **Vs Jaguar (100 kg; Attack 68.0):** Komodo Attack 62.0 remains lower because the jaguar has superior mammalian acceleration, grappling and immediate killing mechanics. Komodo's venom and chemoreception instead push Special above Jaguar's 75.0.
 - **Vs King Cobra (8 kg; Attack 59.0, Special 94.0):** Komodo has much greater absolute physical damage and durability, but King Cobra retains the higher Special score because its venom system is more singularly matchup-defining relative to its body plan.
-- **Vs Iguana (7 kg; Attack 27.0):** the gap is intentionally huge. Similar broad lizard anatomy does not erase the Komodo's ~12x mass, predatory dentition, venom and large-prey ecology.
+- **Vs Iguana (7 kg; Attack 27.0):** the gap is intentionally huge. Similar broad lizard anatomy does not erase the Komodo's ~10x mass, predatory dentition, venom and large-prey ecology.
 - **Vs Kangaroo (80 kg; Attack 52.0):** comparable mass does not imply comparable Attack. Komodo's dedicated cutting/venom arsenal warrants the higher offensive score, while the kangaroo remains far superior in locomotor Stamina.
 - No score uses pound-for-pound scaling, no speed value is substituted for Agility, and venom is not counted as raw muscular power.

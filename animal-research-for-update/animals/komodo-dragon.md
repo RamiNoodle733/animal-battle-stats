@@ -14,7 +14,7 @@
 - Smithsonian: wild dragons typically weigh about **70 kg**, with males larger/bulkier; verified maximum 3.13 m and 166 kg.
 - San Diego Zoo gives broad adult length 1.8-3.0 m and notes males are larger.
 - Laver et al. 2012 (PLoS ONE, marked animals in ten wild populations): about **70 kg** in males against about 25 kg in females; the paper describes the species as reaching 87 kg.
-- D'Amore et al. 2011: the ten captive adults used for the bite measurements weighed 25.45-74.77 kg at 1.73-2.44 m total length.
+- D'Amore et al. 2011: the ten captive dragons used for the bite measurements, 8 to over 20 years old, weighed 25.45-74.77 kg; the seven with a measured length were 1.73-2.44 m long.
 - **Canonical `weight_kg`: 70.0.** Corrected 2026-12-10 from 85.0, the midpoint of the Guinness band. The field figure for males and the Smithsonian's typical wild weight are both about 70 kg, and 85 kg is close to the 87 kg that Laver et al. give for the species at its largest.
 - **Canonical `length_cm`: 259.0.** High confidence, total snout-to-tail length.
 - **Canonical `height_cm`: 0.0.** No sufficiently standardized adult-male shoulder/standing-height dataset was located; posture makes casual height figures unsuitable.
@@ -184,6 +184,7 @@ Defense is substantial but should not be romanticized. Adult cranial osteoderms 
 | Smithsonian National Zoo, Komodo dragon | https://nationalzoo.si.edu/animals/komodo-dragon | typical wild mass, sex dimorphism, 20 km/h burst speed, ~30 y wild lifespan, chemoreception, feeding, venom, teeth | High institutional; some natural-history values are summaries |
 | Guinness World Records, Largest lizard | https://www.guinnessworldrecords.com/world-records/70287-largest-lizard | male 2.59 m / 79-91 kg average; female averages; verified extreme | Moderate-high; useful morphometric summary, not primary field paper |
 | Laver et al. 2012, PLoS ONE 7(9): e45398 | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0045398 | wild male mass about 70 kg against about 25 kg in females; growth and size in ten wild populations | High, peer-reviewed field study |
+| D'Amore et al. 2011, PLoS ONE 6(10): e26226 | https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0026226 | ten captive dragons of 25.45-74.77 kg; bite and pulling forces measured on live animals | High, peer-reviewed |
 | San Diego Zoo, Komodo Dragon | https://animals.sandiegozoo.org/animals/komodo-dragon | adult size range, diet, maturity, lifespan, ~60 teeth | High institutional |
 | Fry et al. 2009, PNAS record | https://digital.library.adelaide.edu.au/items/be876294-972e-4bc2-bd38-452349044f79 | low-compression/high-pull skull mechanics; venom anticoagulation/shock; rejection of bacteria-only explanation | High, peer-reviewed primary study |
 | DOI for Fry et al. | https://doi.org/10.1073/pnas.0810883106 | original combined-arsenal paper | High |

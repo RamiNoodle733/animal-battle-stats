@@ -511,7 +511,7 @@
     "name": "Anglerfish",
     "__v": 0,
     "agility": 39,
-    "attack": 12,
+    "attack": 27,
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Varied",
@@ -528,7 +528,7 @@
     "bite_force_psi": 0,
     "class": "Lure",
     "createdAt": "2025-12-02T23:27:41.248Z",
-    "defense": 4,
+    "defense": 16,
     "description": "Krøyer's deep-sea anglerfish is a bathypelagic ambush predator built for darkness rather than open combat. The large female uses a luminous lure to bring scarce prey within reach of a wide,…",
     "diet": [
       "fish",
@@ -553,16 +553,16 @@
     "speed_mps": 0,
     "stamina": 34,
     "substats": {
-      "raw_power": 0,
+      "raw_power": 14,
       "maneuverability": 39,
       "endurance": 34,
       "recovery": 34,
       "tactics": 43,
       "senses": 52,
-      "ferocity": 19,
-      "weaponry": 17,
-      "protection": 0,
-      "toughness": 6,
+      "ferocity": 34,
+      "weaponry": 32,
+      "protection": 8,
+      "toughness": 18,
       "speed": 39,
       "abilities": 70
     },
@@ -572,7 +572,7 @@
       "Extreme Female Giantism"
     ],
     "updatedAt": "2026-09-27T00:00:00.000Z",
-    "weight_kg": 0.05,
+    "weight_kg": 5.5,
     "special": 76,
     "research_status": "researched",
     "research_updated": "2026-09-27"
@@ -729,7 +729,7 @@
     "attack": 52,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Arctic tundra",
       "combat_style": "Hunter",
       "strengths": [
         "Distinctive appearance",
@@ -872,7 +872,7 @@
     "attack": 1.8,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Tropical forests",
       "combat_style": "Swarm",
       "strengths": [
         "Distinctive appearance",
@@ -893,7 +893,7 @@
       "spiders",
       "small vertebrates"
     ],
-    "habitat": "Tropical forests, savannas",
+    "habitat": "Tropical forests",
     "height_cm": 0,
     "image": "/images/animals/army-ant.png?v=a9824d2a81a8",
     "intelligence": 11,
@@ -1299,7 +1299,7 @@
     "attack": 13,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Grasslands",
       "combat_style": "Hunter",
       "strengths": [
         "Distinctive appearance",
@@ -1316,14 +1316,17 @@
     "defense": 10,
     "description": "The Barn Owl is a lightweight nocturnal raptor built for precision rather than brute force.",
     "diet": [
-      "Varied"
+      "mice",
+      "voles",
+      "shrews",
+      "rats"
     ],
-    "habitat": "Varied",
+    "habitat": "Open grassland, farmland, marshes",
     "height_cm": 0,
     "image": "/images/animals/barn-owl.png?v=083c0b0d9767",
     "intelligence": 53,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 37,
     "lifespan_years": 4,
     "scientific_name": "Tyto alba",
@@ -1392,7 +1395,7 @@
     "image": "/images/animals/barracuda.png?v=f8386d7f9c03",
     "intelligence": 51,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 140,
     "lifespan_years": 14,
     "scientific_name": "Sphyraena barracuda",
@@ -1748,7 +1751,7 @@
     "image": "/images/animals/black-bear.png?v=53d4a91d7d62",
     "intelligence": 68,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 175,
     "lifespan_years": 20,
     "scientific_name": "Ursus americanus",
@@ -1888,8 +1891,8 @@
     "height_cm": 65,
     "image": "/images/animals/black-panther.png?v=0555e3c13648",
     "intelligence": 67,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 150,
     "lifespan_years": 12,
     "scientific_name": "Panthera pardus",
@@ -1952,14 +1955,17 @@
     "defense": 76,
     "description": "The black rhinoceros is a one-tonne African browser built around a long keratin horn, thick skin and explosive short-range power.",
     "diet": [
-      "Varied"
+      "twigs",
+      "shrubs",
+      "leaves",
+      "legumes"
     ],
     "habitat": "Varied",
     "height_cm": 165,
     "image": "/images/animals/black-rhinoceros.png?v=fc28507729c7",
     "intelligence": 48,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 350,
     "lifespan_years": 35,
     "scientific_name": "Diceros bicornis",
@@ -2021,14 +2027,17 @@
     "defense": 2,
     "description": "The western black widow (Latrodectus hesperus) is a tiny web-building predator whose battle relevance comes almost entirely from specialization rather than size.",
     "diet": [
-      "Varied"
+      "beetles",
+      "cockroaches",
+      "flies",
+      "ants"
     ],
     "habitat": "Varied",
     "height_cm": 0,
     "image": "/images/animals/black-widow.png?v=9ead6b3d4ab7",
     "intelligence": 28,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 1.3,
     "lifespan_years": 2,
     "scientific_name": "Latrodectus hesperus",
@@ -2167,8 +2176,8 @@
     "height_cm": 0,
     "image": "/images/animals/boa-constrictor.png?v=b17c42fd018f",
     "intelligence": 44,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 270,
     "lifespan_years": 25,
     "scientific_name": "Boa constrictor",
@@ -2237,7 +2246,7 @@
     "image": "/images/animals/bobcat.png?v=72dc55ed1104",
     "intelligence": 62,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 87,
     "lifespan_years": 10,
     "scientific_name": "Lynx rufus",
@@ -2299,9 +2308,12 @@
     "defense": 49,
     "description": "The bongo is Africa's largest forest antelope, a heavy, secretive browser armed with long spiraled horns and specialized for moving through dense vegetation.",
     "diet": [
-      "Varied"
+      "leaves",
+      "twigs",
+      "flowers",
+      "bark"
     ],
-    "habitat": "Varied",
+    "habitat": "Lowland rainforests of West and Central Africa, mountain forests in Kenya",
     "height_cm": 125,
     "image": "/images/animals/bongo.png?v=029836f8ab2f",
     "intelligence": 46,
@@ -2568,7 +2580,7 @@
     "attack": 14,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Rainforests",
       "combat_style": "Soldier",
       "strengths": [
         "Distinctive appearance",
@@ -2585,13 +2597,14 @@
     "defense": 2,
     "description": "The bullet ant is a giant Neotropical worker ant whose real superweapon is not strength but chemistry.",
     "diet": [
-      "Varied"
+      "nectar",
+      "small arthropods"
     ],
-    "habitat": "Varied",
+    "habitat": "Lowland rainforests of Central and South America",
     "height_cm": 0,
     "image": "/images/animals/bullet-ant.png?v=c468d697c4e6",
     "intelligence": 44,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 2.2,
     "lifespan_years": 0,
@@ -2800,7 +2813,7 @@
     "height_cm": 0,
     "image": "/images/animals/camel-spider.png?v=f62d0c23aa2f",
     "intelligence": 30,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 5.1,
     "lifespan_years": 1,
@@ -3220,14 +3233,17 @@
     "defense": 8,
     "description": "A tiny Mediterranean arboreal ambush specialist whose combat value comes from extraordinary vision, branch control, dynamic coloration and a ballistic sticky tongue.",
     "diet": [
-      "Varied"
+      "flies",
+      "crickets",
+      "grasshoppers",
+      "beetles"
     ],
-    "habitat": "Varied",
+    "habitat": "Trees and bushes around the Mediterranean and the Red Sea",
     "height_cm": 0,
     "image": "/images/animals/chameleon.png?v=23e2b9f97bb9",
     "intelligence": 48,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 28,
     "lifespan_years": 3.6,
     "scientific_name": "Chamaeleo chamaeleon",
@@ -3586,8 +3602,8 @@
     "height_cm": 0,
     "image": "/images/animals/coconut-crab.png?v=2063f9f4a088",
     "intelligence": 43,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 40,
     "lifespan_years": 50,
     "scientific_name": "Birgus latro",
@@ -3702,7 +3718,7 @@
     "attack": 34,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Mountains",
       "combat_style": "Scavenger",
       "strengths": [
         "Distinctive appearance",
@@ -3719,9 +3735,9 @@
     "defense": 22,
     "description": "The California condor is North America's giant soaring scavenger, with a wingspan approaching 3 meters and the ability to travel extraordinary distances on rising air.",
     "diet": [
-      "Varied"
+      "carrion"
     ],
-    "habitat": "Varied",
+    "habitat": "Rocky cliffs, shrubland and oak savanna of California, Arizona, Utah and Baja California",
     "height_cm": 105,
     "image": "/images/animals/condor.png?v=e9206c6e8fba",
     "intelligence": 69,
@@ -3871,7 +3887,7 @@
     "height_cm": 50,
     "image": "/images/animals/coyote.png?v=6b171d6a6bc4",
     "intelligence": 76,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 100,
     "lifespan_years": 6,
@@ -4011,7 +4027,7 @@
     "image": "/images/animals/cuttlefish.png?v=b6eb1e7e0843",
     "intelligence": 92,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 50,
     "lifespan_years": 1.5,
     "scientific_name": "Sepia officinalis",
@@ -4080,7 +4096,7 @@
     "height_cm": 0,
     "image": "/images/animals/deathstalker-scorpion.png?v=c67c7cab152b",
     "intelligence": 20,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 9,
     "lifespan_years": 0,
@@ -4287,7 +4303,9 @@
     "defense": 38,
     "description": "A tough, sure-footed desert equid whose dangerous hind-hoof counter, substantial body mass and exceptional water economy make it much more formidable than its placid reputation suggests.",
     "diet": [
-      "Varied"
+      "grasses",
+      "forbs",
+      "shrubs"
     ],
     "habitat": "Varied",
     "height_cm": 110,
@@ -4356,7 +4374,10 @@
     "defense": 5,
     "description": "A one-gram aerial interceptor with elite vision and near-ceiling maneuverability, the common green darner wins by seeing tiny moving targets early, predicting their path, and vectoring into them…",
     "diet": [
-      "Varied"
+      "flies",
+      "bees",
+      "wasps",
+      "butterflies"
     ],
     "habitat": "Varied",
     "height_cm": 0,
@@ -5004,7 +5025,7 @@
     "height_cm": 0,
     "image": "/images/animals/flying-squirrel.png?v=79fe52eea63a",
     "intelligence": 66,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 31,
     "lifespan_years": 3.8,
@@ -5050,7 +5071,7 @@
     "attack": 60,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Rainforests",
       "combat_style": "Assassin",
       "strengths": [
         "Distinctive appearance",
@@ -5067,14 +5088,17 @@
     "defense": 24,
     "description": "A massive forest-floor ambush viper whose extraordinary camouflage, 5 cm hinged fangs and high-capacity venom system make close-range contact dangerous, despite slow locomotion and a generally…",
     "diet": [
-      "Varied"
+      "rodents",
+      "hares",
+      "ground birds",
+      "frogs"
     ],
-    "habitat": "Varied",
+    "habitat": "Rainforest and woodland floors of sub-Saharan Africa",
     "height_cm": 0,
     "image": "/images/animals/gaboon-viper.png?v=bea67df33ab3",
     "intelligence": 38,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 130,
     "lifespan_years": 20,
     "scientific_name": "Bitis gabonica",
@@ -5285,7 +5309,7 @@
     "height_cm": 0,
     "image": "/images/animals/gecko.png?v=3b25996f161a",
     "intelligence": 59,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 38,
     "lifespan_years": 10.5,
@@ -5403,7 +5427,7 @@
     "attack": 58,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Deep Ocean",
       "combat_style": "Grappler",
       "strengths": [
         "Distinctive appearance",
@@ -5420,14 +5444,15 @@
     "defense": 36,
     "description": "The giant squid is a deep-ocean long-range grappler built around two extraordinary feeding tentacles, hundreds of toothed suckers and a cutting beak.",
     "diet": [
-      "Varied"
+      "deep-sea fish",
+      "squid"
     ],
-    "habitat": "Varied",
+    "habitat": "Deep ocean near continental and island slopes",
     "height_cm": 0,
     "image": "/images/animals/giant-squid.png?v=51f3532a0670",
     "intelligence": 53,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 500,
     "lifespan_years": 3,
     "scientific_name": "Architeuthis dux",
@@ -5565,7 +5590,7 @@
     "image": "/images/animals/gila-monster.png?v=2acd44171cd9",
     "intelligence": 43,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 50,
     "lifespan_years": 20,
     "scientific_name": "Heloderma suspectum",
@@ -5706,7 +5731,7 @@
     "image": "/images/animals/golden-eagle.png?v=47423839decc",
     "intelligence": 66,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 82,
     "lifespan_years": 25,
     "scientific_name": "Aquila chrysaetos",
@@ -6066,8 +6091,8 @@
     "height_cm": 0,
     "image": "/images/animals/great-horned-owl.png?v=1a0a874bf2ba",
     "intelligence": 66,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 55,
     "lifespan_years": 13,
     "scientific_name": "Bubo virginianus",
@@ -6210,7 +6235,7 @@
     "image": "/images/animals/green-anaconda.png?v=376d1d167d44",
     "intelligence": 43,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 450,
     "lifespan_years": 10,
     "scientific_name": "Eunectes murinus",
@@ -6426,7 +6451,7 @@
     "image": "/images/animals/hammerhead-shark.png?v=89427507ff91",
     "intelligence": 63,
     "isNocturnal": true,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 400,
     "lifespan_years": 39.1,
     "scientific_name": "Sphyrna mokarran",
@@ -6561,14 +6586,16 @@
     "defense": 43,
     "description": "The Western European Hedgehog is a small nocturnal mammal whose battle value comes almost entirely from defense.",
     "diet": [
-      "Varied"
+      "insects",
+      "snails",
+      "earthworms"
     ],
-    "habitat": "Varied",
+    "habitat": "Field edges, hedgerows, gardens, parks",
     "height_cm": 0,
     "image": "/images/animals/hedgehog.png?v=956913b61c9c",
     "intelligence": 38,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 25,
     "lifespan_years": 2.5,
     "scientific_name": "Erinaceus europaeus",
@@ -6636,8 +6663,8 @@
     "height_cm": 0,
     "image": "/images/animals/hellbender.png?v=77016daf8b5c",
     "intelligence": 31,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 50,
     "lifespan_years": 25,
     "scientific_name": "Cryptobranchus alleganiensis alleganiensis",
@@ -6705,7 +6732,7 @@
     "height_cm": 0,
     "image": "/images/animals/hercules-beetle.png?v=acf77dbbfedc",
     "intelligence": 20,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 7.8,
     "lifespan_years": 1.9,
@@ -7058,7 +7085,7 @@
     "image": "/images/animals/hummingbird.png?v=bb87adc9f13d",
     "intelligence": 61,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 8.5,
     "lifespan_years": 5,
     "scientific_name": "Archilochus colubris",
@@ -7317,7 +7344,7 @@
     "attack": 27,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Forests",
       "combat_style": "Civilian",
       "strengths": [
         "Distinctive appearance",
@@ -7334,9 +7361,11 @@
     "defense": 31,
     "description": "A large arboreal lizard of tropical America, the green iguana combines a long whip-like tail, sharp teeth and claws with unusually versatile escape biology.",
     "diet": [
-      "Varied"
+      "leaves",
+      "fruit",
+      "flowers"
     ],
-    "habitat": "Varied",
+    "habitat": "Tropical forest canopy near water",
     "height_cm": 0,
     "image": "/images/animals/iguana.png?v=9c38291f854c",
     "intelligence": 45,
@@ -7699,7 +7728,7 @@
     "height_cm": 150,
     "image": "/images/animals/kangaroo.png?v=acc918d1a9b4",
     "intelligence": 51,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 250,
     "lifespan_years": 20,
@@ -7909,7 +7938,7 @@
     "height_cm": 0,
     "image": "/images/animals/kiwi.png?v=83d2de6d0631",
     "intelligence": 51,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 45,
     "lifespan_years": 45,
@@ -7978,8 +8007,8 @@
     "height_cm": 0,
     "image": "/images/animals/koala.png?v=9ba86c0e8605",
     "intelligence": 49,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 78,
     "lifespan_years": 15,
     "scientific_name": "Phascolarctos cinereus",
@@ -8260,7 +8289,7 @@
     "image": "/images/animals/leatherback-sea-turtle.png?v=969b73312d68",
     "intelligence": 49,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 190,
     "lifespan_years": 50,
     "scientific_name": "Dermochelys coriacea",
@@ -8379,7 +8408,7 @@
     "attack": 25,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Coral reefs",
       "combat_style": "Toxic",
       "strengths": [
         "Distinctive appearance",
@@ -8396,14 +8425,16 @@
     "defense": 28,
     "description": "A slow but highly controlled reef predator, the red lionfish combines fan-like pectoral fins, efficient suction feeding and eighteen venomous spines.",
     "diet": [
-      "Varied"
+      "small fish",
+      "shrimp",
+      "crabs"
     ],
-    "habitat": "Varied",
+    "habitat": "Coral and rocky reefs of the Indo-Pacific",
     "height_cm": 0,
     "image": "/images/animals/lionfish.png?v=387829ed7490",
     "intelligence": 58,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 38,
     "lifespan_years": 15,
     "scientific_name": "Pterois volitans",
@@ -8542,8 +8573,8 @@
     "height_cm": 0,
     "image": "/images/animals/lobster.png?v=6ba7f7f0e812",
     "intelligence": 48,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 30,
     "lifespan_years": 80,
     "scientific_name": "Homarus americanus",
@@ -8968,8 +8999,8 @@
     "height_cm": 90,
     "image": "/images/animals/maned-wolf.png?v=8ae2dce63b9b",
     "intelligence": 67,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 130,
     "lifespan_years": 13,
     "scientific_name": "Chrysocyon brachyurus",
@@ -9087,7 +9118,7 @@
       "primary_environment": "Reef",
       "combat_style": "Glass Cannon",
       "strengths": [
-        "Supersonic punch",
+        "Ultra-fast club strike",
         "Complex vision",
         "Hard shell"
       ],
@@ -9181,7 +9212,7 @@
     "image": "/images/animals/marlin.png?v=0c40fb28ed02",
     "intelligence": 62,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 300,
     "lifespan_years": 20,
     "scientific_name": "Makaira nigricans",
@@ -9388,7 +9419,8 @@
     "defense": 2,
     "description": "The Monarch Butterfly is almost powerless in direct physical combat, but it combines elite insect endurance, agile flight, milkweed-derived chemical defense and a remarkable dual navigation system.",
     "diet": [
-      "Varied"
+      "milkweed",
+      "flower nectar"
     ],
     "habitat": "Varied",
     "height_cm": 0,
@@ -9467,7 +9499,7 @@
     "image": "/images/animals/mongoose.png?v=f8406b85d451",
     "intelligence": 64,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 36,
     "lifespan_years": 8,
     "scientific_name": "Herpestes javanicus",
@@ -9676,8 +9708,8 @@
     "height_cm": 0,
     "image": "/images/animals/moray-eel.png?v=33be6249056e",
     "intelligence": 70,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 220,
     "lifespan_years": 39,
     "scientific_name": "Gymnothorax javanicus",
@@ -9866,7 +9898,7 @@
     "attack": 5,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Underground burrows",
       "combat_style": "Survivor",
       "strengths": [
         "Distinctive appearance",
@@ -9883,9 +9915,11 @@
     "defense": 5,
     "description": "The naked mole-rat is a tiny East African eusocial burrower whose absolute fighting power is low but whose biology is extraordinary.",
     "diet": [
-      "Varied"
+      "tubers",
+      "roots",
+      "bulbs"
     ],
-    "habitat": "Varied",
+    "habitat": "Underground burrows in dry grasslands of East Africa",
     "height_cm": 0,
     "image": "/images/animals/naked-mole-rat.png?v=125b3d3a4c18",
     "intelligence": 76,
@@ -10100,8 +10134,8 @@
     "height_cm": 45,
     "image": "/images/animals/ocelot.png?v=fb8ac7a03a7e",
     "intelligence": 72,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 90,
     "lifespan_years": 10,
     "scientific_name": "Leopardus pardalis",
@@ -10147,7 +10181,7 @@
     "attack": 47,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Reef",
+      "primary_environment": "Rocky coasts",
       "combat_style": "Trickster",
       "strengths": [
         "Camouflage",
@@ -10170,7 +10204,7 @@
       "mollusks",
       "fish"
     ],
-    "habitat": "Coral reefs",
+    "habitat": "Cold rocky coasts and kelp forests of the North Pacific",
     "height_cm": 0,
     "image": "/images/animals/octopus.png?v=d897a11a4885",
     "intelligence": 94,
@@ -10246,7 +10280,7 @@
     "height_cm": 150,
     "image": "/images/animals/okapi.png?v=cca3c688f108",
     "intelligence": 56,
-    "isNocturnal": true,
+    "isNocturnal": false,
     "isSocial": false,
     "length_cm": 250,
     "lifespan_years": 17,
@@ -10364,7 +10398,7 @@
     "attack": 57,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Rainforests of Borneo and Sumatra",
+      "primary_environment": "Rainforests of Borneo",
       "combat_style": "Specialist",
       "strengths": [
         "tool user",
@@ -10386,7 +10420,7 @@
       "leaves",
       "insects"
     ],
-    "habitat": "Rainforests of Borneo and Sumatra",
+    "habitat": "Rainforests of Borneo",
     "height_cm": 97,
     "image": "/images/animals/orangutan.png?v=3f142c50d60f",
     "intelligence": 96,
@@ -10510,7 +10544,7 @@
     "attack": 60,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Deserts",
       "combat_style": "Fighter",
       "strengths": [
         "Distinctive appearance",
@@ -10527,9 +10561,12 @@
     "defense": 49,
     "description": "The gemsbok is a 230 kg desert antelope built around reach, speed and endurance.",
     "diet": [
-      "Varied"
+      "grasses",
+      "roots",
+      "tubers",
+      "wild melons"
     ],
-    "habitat": "Varied",
+    "habitat": "Dry plains, dunes and bushland of southwestern Africa",
     "height_cm": 123,
     "image": "/images/animals/oryx.png?v=20742dc549d2",
     "intelligence": 61,
@@ -10579,7 +10616,7 @@
     "attack": 31,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Coastal waters",
       "combat_style": "Fisher",
       "strengths": [
         "Distinctive appearance",
@@ -10596,9 +10633,9 @@
     "defense": 17,
     "description": "The Osprey is a 1.8 kg fish-specialist raptor built around precision aerial capture rather than brute force.",
     "diet": [
-      "Varied"
+      "fish"
     ],
-    "habitat": "Varied",
+    "habitat": "Coasts, lakes, rivers",
     "height_cm": 0,
     "image": "/images/animals/osprey.png?v=936205a88834",
     "intelligence": 65,
@@ -10937,7 +10974,7 @@
       "combat_style": "Fisher",
       "strengths": [
         "large throat pouch",
-        "plunge diving",
+        "scoops fish at the surface",
         "cooperative fishing"
       ],
       "weaknesses": [
@@ -11080,7 +11117,7 @@
       "strengths": [
         "razor-sharp teeth",
         "feeding frenzy",
-        "group coordination"
+        "shoaling"
       ],
       "weaknesses": [
         "Specific weaknesses unknown",
@@ -11436,7 +11473,7 @@
     "attack": 12,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Grasslands",
       "combat_style": "Fighter",
       "strengths": [
         "Distinctive appearance",
@@ -11453,14 +11490,17 @@
     "defense": 9,
     "description": "The Chinese mantis is a large ambush mantis whose spined grasping forelegs, chewing mandibles and motion-based 3D vision make it formidable against tiny prey.",
     "diet": [
-      "Varied"
+      "grasshoppers",
+      "katydids",
+      "hornets",
+      "spiders"
     ],
-    "habitat": "Varied",
+    "habitat": "Old fields, grassland, shrubs",
     "height_cm": 0,
     "image": "/images/animals/praying-mantis.png?v=b877133360ea",
     "intelligence": 48,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 10,
     "lifespan_years": 0.4,
     "scientific_name": "Tenodera sinensis",
@@ -11523,9 +11563,12 @@
     "defense": 31,
     "description": "A large, sexually dimorphic Bornean colobine, the proboscis monkey combines a 21 kg male body with remarkable arboreal and aquatic mobility.",
     "diet": [
-      "Varied"
+      "leaves",
+      "fruit",
+      "seeds",
+      "mangrove shoots"
     ],
-    "habitat": "Varied",
+    "habitat": "Mangrove, riverside and swamp forests of Borneo",
     "height_cm": 75.5,
     "image": "/images/animals/proboscis-monkey.png?v=c4487410052e",
     "intelligence": 74,
@@ -11732,9 +11775,12 @@
     "defense": 7,
     "description": "The Atlantic Puffin is a half-kilogram dual-medium endurance specialist.",
     "diet": [
-      "Varied"
+      "sand eels",
+      "herring",
+      "capelin",
+      "sprats"
     ],
-    "habitat": "Varied",
+    "habitat": "North Atlantic ocean, coastal cliffs and islands",
     "height_cm": 0,
     "image": "/images/animals/puffin.png?v=6f4b5b63a533",
     "intelligence": 59,
@@ -11943,14 +11989,17 @@
     "defense": 22,
     "description": "The spotted-tailed quoll is Australia's largest quoll, a solitary carnivorous marsupial built around a strong bite, flexible prey handling and capable climbing.",
     "diet": [
-      "Varied"
+      "possums",
+      "bandicoots",
+      "rabbits",
+      "birds"
     ],
-    "habitat": "Varied",
+    "habitat": "Forests, woodland and heath of eastern Australia",
     "height_cm": 0,
     "image": "/images/animals/quoll.png?v=c0c532fd7eff",
     "intelligence": 55,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 105,
     "lifespan_years": 4,
     "scientific_name": "Dasyurus maculatus",
@@ -12093,7 +12142,7 @@
     "image": "/images/animals/rattlesnake.png?v=03d701afaa0a",
     "intelligence": 43,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 120,
     "lifespan_years": 20,
     "scientific_name": "Crotalus atrox",
@@ -12354,7 +12403,7 @@
     "attack": 3,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Rainforests",
       "combat_style": "Climber",
       "strengths": [
         "Distinctive appearance",
@@ -12371,13 +12420,16 @@
     "defense": 3,
     "description": "The red-eyed tree frog is a tiny nocturnal canopy specialist whose battle identity is almost entirely positional.",
     "diet": [
-      "Varied"
+      "moths",
+      "crickets",
+      "grasshoppers",
+      "flies"
     ],
-    "habitat": "Varied",
+    "habitat": "Humid rainforest canopy near ponds, Central America to Colombia",
     "height_cm": 0,
     "image": "/images/animals/red-eyed-tree-frog.png?v=280b0fc10af7",
     "intelligence": 35,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 7,
     "lifespan_years": 5,
@@ -12447,7 +12499,7 @@
     "image": "/images/animals/red-tailed-hawk.png?v=24e453225a71",
     "intelligence": 65,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 58,
     "lifespan_years": 20,
     "scientific_name": "Buteo jamaicensis",
@@ -12792,9 +12844,11 @@
     "defense": 48,
     "description": "A powerful 235 kg African antelope built around one exceptional weapon system: long, backward-curving horns.",
     "diet": [
-      "Varied"
+      "grasses",
+      "leaves",
+      "herbs"
     ],
-    "habitat": "Varied",
+    "habitat": "Savanna woodlands and grasslands of East and Southern Africa",
     "height_cm": 140,
     "image": "/images/animals/sable-antelope.png?v=008813635874",
     "intelligence": 48,
@@ -12861,9 +12915,12 @@
     "defense": 38,
     "description": "A fast, highly maneuverable pelagic predator, the sailfish uses a long hydrodynamically stealthy bill to enter prey schools and deliver lightning lateral slashes.",
     "diet": [
-      "Varied"
+      "mackerel",
+      "sardines",
+      "anchovies",
+      "squid"
     ],
-    "habitat": "Varied",
+    "habitat": "Open tropical and subtropical seas, near the surface",
     "height_cm": 0,
     "image": "/images/animals/sailfish.png?v=bb03e3308097",
     "intelligence": 53,
@@ -12936,8 +12993,8 @@
     "height_cm": 0,
     "image": "/images/animals/salamander.png?v=d23f41b67863",
     "intelligence": 32,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 25,
     "lifespan_years": 16,
     "scientific_name": "Ambystoma tigrinum",
@@ -13435,7 +13492,7 @@
     "image": "/images/animals/serval.png?v=bec23eb261e4",
     "intelligence": 61,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 90,
     "lifespan_years": 10,
     "scientific_name": "Leptailurus serval",
@@ -13868,7 +13925,7 @@
     "image": "/images/animals/snapping-turtle.png?v=7707c8925a53",
     "intelligence": 42,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 65,
     "lifespan_years": 50,
     "scientific_name": "Chelydra serpentina",
@@ -14083,7 +14140,7 @@
     "image": "/images/animals/spectacled-bear.png?v=92406ca975e9",
     "intelligence": 61,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 165,
     "lifespan_years": 20,
     "scientific_name": "Tremarctos ornatus",
@@ -14222,7 +14279,7 @@
     "image": "/images/animals/stag-beetle.png?v=164b35bf21d8",
     "intelligence": 18,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 6,
     "lifespan_years": 4,
     "scientific_name": "Lucanus cervus",
@@ -14291,8 +14348,8 @@
     "height_cm": 0,
     "image": "/images/animals/stingray.png?v=fba8c3eeac1c",
     "intelligence": 46,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 100,
     "lifespan_years": 28,
     "scientific_name": "Hypanus americanus",
@@ -14361,7 +14418,7 @@
     "image": "/images/animals/stoat.png?v=9c529c7ee768",
     "intelligence": 62,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 27,
     "lifespan_years": 1.5,
     "scientific_name": "Mustela erminea",
@@ -14496,13 +14553,16 @@
     "defense": 7,
     "description": "A 140-gram gliding possum that wins by leaving: the sugar glider can steer a 50-metre glide between trees, sees ultraviolet light at night and can drop into torpor to wait out storms.",
     "diet": [
-      "Varied"
+      "tree sap",
+      "nectar",
+      "pollen",
+      "insects"
     ],
-    "habitat": "Varied",
+    "habitat": "Forests and woodlands of Australia and New Guinea",
     "height_cm": 0,
     "image": "/images/animals/sugar-glider.png?v=09fd97f1e06b",
     "intelligence": 64,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 17,
     "lifespan_years": 9,
@@ -14565,14 +14625,17 @@
     "defense": 46,
     "description": "The smallest bear, but one of the fiercest for its size: the sun bear carries 10 cm sickle claws, a bite of about 2,000 N at the molars and loose skin that lets it twist round and bite anything that…",
     "diet": [
-      "Varied"
+      "termites",
+      "ants",
+      "honey",
+      "fruit"
     ],
-    "habitat": "Varied",
+    "habitat": "Lowland tropical rainforests of Southeast Asia",
     "height_cm": 70,
     "image": "/images/animals/sun-bear.png?v=f1f1a4b856bf",
     "intelligence": 63,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 130,
     "lifespan_years": 20,
     "scientific_name": "Helarctos malayanus",
@@ -14759,7 +14822,7 @@
     "attack": 45,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Jungles of South America and Asia",
+      "primary_environment": "Jungles of South America",
       "combat_style": "Tank",
       "strengths": [
         "prehensile nose",
@@ -14780,7 +14843,7 @@
       "leaves",
       "fruit"
     ],
-    "habitat": "Jungles of South America and Asia",
+    "habitat": "Forests and swamps of South America, near water",
     "height_cm": 95,
     "image": "/images/animals/tapir.png?v=ad3cb3589510",
     "intelligence": 48,
@@ -14847,14 +14910,15 @@
     "defense": 6,
     "description": "The tarantula hawk is a 1 g spider wasp whose female hunts tarantulas many times her size, paralyzing them with a precise sting to feed her larva.",
     "diet": [
-      "Varied"
+      "flower nectar",
+      "tarantulas (fed to its larvae)"
     ],
-    "habitat": "Varied",
+    "habitat": "Deserts and dry scrubland from the southwestern United States to South America",
     "height_cm": 0,
     "image": "/images/animals/tarantula-hawk.png?v=3f79fc65ab87",
     "intelligence": 38,
     "isNocturnal": false,
-    "isSocial": true,
+    "isSocial": false,
     "length_cm": 4.5,
     "lifespan_years": 0,
     "scientific_name": "Pepsis grossa",
@@ -15277,7 +15341,7 @@
     "height_cm": 0,
     "image": "/images/animals/wallaby.png?v=fc73555aeef0",
     "intelligence": 50,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 152,
     "lifespan_years": 12,
@@ -15494,7 +15558,7 @@
     "height_cm": 80,
     "image": "/images/animals/wild-boar.png?v=f5050d7c7cff",
     "intelligence": 63,
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "length_cm": 150,
     "lifespan_years": 5,
@@ -15541,7 +15605,7 @@
     "attack": 54,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Steppe",
       "combat_style": "Runner",
       "strengths": [
         "Distinctive appearance",
@@ -15558,9 +15622,10 @@
     "defense": 44,
     "description": "Przewalski's horse is a stocky, dun steppe horse and the last truly wild horse.",
     "diet": [
-      "Varied"
+      "grasses",
+      "shrub leaves"
     ],
-    "habitat": "Varied",
+    "habitat": "Steppe and semi-desert of Central Asia",
     "height_cm": 135,
     "image": "/images/animals/wild-horse.png?v=0c82ea0215ed",
     "intelligence": 58,
@@ -15754,7 +15819,7 @@
     "attack": 33,
     "battle_profile": {
       "preferred_range": "Close",
-      "primary_environment": "Varied",
+      "primary_environment": "Forests",
       "combat_style": "Tank",
       "strengths": [
         "Distinctive appearance",
@@ -15771,14 +15836,17 @@
     "defense": 48,
     "description": "The common wombat is a 28 kg burrowing marsupial with ever-growing teeth, powerful digging claws and a cartilage-backed rump it uses to plug its tunnel against predators.",
     "diet": [
-      "Varied"
+      "grasses",
+      "sedges",
+      "roots",
+      "moss"
     ],
-    "habitat": "Varied",
+    "habitat": "Open forests, heath and grasslands of southeastern Australia and Tasmania",
     "height_cm": 0,
     "image": "/images/animals/wombat.png?v=b0bae28ae5fb",
     "intelligence": 45,
-    "isNocturnal": false,
-    "isSocial": true,
+    "isNocturnal": true,
+    "isSocial": false,
     "length_cm": 100,
     "lifespan_years": 12,
     "scientific_name": "Vombatus ursinus",
@@ -18053,7 +18121,7 @@
       "primary_environment": "Mountain pasture",
       "combat_style": "Defender",
       "strengths": [
-        "Heaviest frame of the guardian dogs",
+        "One of the heaviest guardian dogs",
         "Maned coat and thick skin over the neck",
         "Fearless head-on charge"
       ],
@@ -22481,7 +22549,7 @@
       "leaves and shoots",
       "crops and bark"
     ],
-    "isNocturnal": false,
+    "isNocturnal": true,
     "isSocial": true,
     "description": "The rabbit is a 2 kg burrowing grazer built to spot danger early and sprint to cover, with nearly 360° vision, explosive hind legs and a social warren life.",
     "battle_profile": {

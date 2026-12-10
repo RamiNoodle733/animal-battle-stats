@@ -311,6 +311,12 @@ function redirect(res, status, location, cacheControl) {
     res.end(`Redirecting to ${location}`);
 }
 
+// A redirect target on this site. A browser reads "//host/path" as another site,
+// so a run of leading slashes becomes one.
+function localPath(location) {
+    return location.replace(/^\/{2,}/, '/');
+}
+
 // Vercel passes the original query along with a redirect or rewrite; keys the
 // destination sets itself win.
 function withQuery(destination, originalSearch) {
@@ -522,11 +528,11 @@ async function handle(req, res) {
     if (!pathname.startsWith('/api/') && isRead) {
         // cleanUrls and trailingSlash:false, as Vercel enforces them.
         if (pathname.length > 1 && pathname.endsWith('/')) {
-            redirect(res, 308, `${pathname.replace(/\/+$/, '') || '/'}${search ? `?${search}` : ''}`);
+            redirect(res, 308, `${localPath(pathname.replace(/\/+$/, '') || '/')}${search ? `?${search}` : ''}`);
             return;
         }
         if (pathname.endsWith('.html')) {
-            const clean = pathname.replace(/(\/index)?\.html$/, '') || '/';
+            const clean = localPath(pathname.replace(/(\/index)?\.html$/, '') || '/');
             redirect(res, 308, `${clean}${search ? `?${search}` : ''}`);
             return;
         }

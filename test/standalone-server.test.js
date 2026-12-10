@@ -102,6 +102,11 @@ test('standalone server routes a built site', async (t) => {
     assert.equal((await get(port, '/stats/')).headers.location, '/stats');
     assert.equal((await get(port, '/battle')).headers.location, '/compare');
 
+    // "//host" in a Location header would send the browser to another site.
+    assert.equal((await get(port, '//example.org/')).headers.location, '/example.org');
+    assert.equal((await get(port, '///example.org/')).headers.location, '/example.org');
+    assert.equal((await get(port, '//example.org/page.html?x=1')).headers.location, '/example.org/page?x=1');
+
     const missing = await get(port, '/nope');
     assert.equal(missing.status, 404);
     assert.equal(missing.body, '<h1>missing</h1>');

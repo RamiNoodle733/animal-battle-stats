@@ -1,0 +1,215 @@
+# Cloudflare edge: pages and pictures on Cloudflare, the backend on Render
+
+Status 2026-12-10: built and tested on branch `claude/abs-cloudflare-edge`. Not
+deployed. Nothing here is live until the owner does the setup below and says yes.
+
+## Why
+
+The site runs from one free Render service (see `standalone-host.md`). That has three
+problems:
+
+- Render's free workspace allows 5 GB of outbound traffic a month and stops free
+  services for the rest of the month when it runs out. The site used 0.4 GB in its
+  first two days there, which is about 6 GB over a 31-day month.
+- A free service is stopped after 15 minutes without a request and takes about a
+  minute to start. The whole site waits for that minute.
+- While the service is stopped, Render answers `/robots.txt` itself with "disallow
+  all" (Render docs, "Deploy for Free"). A search engine that asks then is told to stay
+  out of the whole site.
+
+With the edge, Cloudflare's free plan serves every built page and picture, and Render
+only answers the API.
+
+## What runs where
+
+| Request | Answered by |
+|---|---|
+| A built page, picture, script, style, `robots.txt`, `sitemap.xml`, `version.json` | Cloudflare, from the uploaded `dist/`. The Worker does not run. Free and not counted. |
+| `/api/*`, `/healthz`, a `/compare/<a>-vs-<b>` with no built page, the retired activity address | The Worker passes it to the backend unchanged and returns the backend's answer unchanged (status, cookies, redirects). |
+| `vercel.json` redirects (`/battle`, `/methodology`, ...), an address ending in `.html` or `/` | The Worker redirects, with the same status codes as `server/standalone.js`. |
+| `/profile/<name>`, `/community/<tab>` | The Worker serves the built `profile` or `community` page. |
+| Video and sound under `/images/` (the two game trailers) | The Worker redirects to the picture host (GitHub Pages). Cloudflare's static files ignore Range requests and always send the whole file, and an iPhone only plays a video from a host that answers Range. |
+| Anything else | The site's 404 page, status 404, never cached. |
+| `www.animalbattlestats.com` | Unchanged: a DNS record to Render, which redirects to the bare domain. Do not attach `www` to the Worker: Cloudflare would serve the built files there without the redirect. |
+
+One file holds the routing rules for both hosts: `vercel.json`, compiled by
+`server/routes.js`. The Worker imports it (`edge/routing.cjs`), so the two cannot drift.
+
+Because the pictures now come from the build itself, battle cards and link previews
+always match the release. The "Pictures after a release" step in `standalone-host.md`
+is only still needed for the trailers.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `edge/worker.mjs` | The Worker. |
+| `edge/wrangler.jsonc` | Its settings. No `routes`: a deploy alone cannot move the domain. |
+| `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
+| `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
+| `scripts/edge/wait-for-backend.js` | Waits until the backend runs the commit being deployed. |
+| `scripts/edge/check-edge.js` | About 30 read-only checks of a running edge: `node scripts/edge/check-edge.js --url <address> [--commit <sha>]`. |
+| `test/edge-worker.test.js`, `test/edge-assets.test.js` | Unit tests, and one test that runs the Worker code against the real `server/standalone.js`. |
+
+## How the backend knows the visitor
+
+Every API call reaches Render from Cloudflare's Worker address, not from the visitor.
+Rate limits, the visitor hash and the stored location need the visitor. So the Worker
+sends `x-abs-client-ip`, `x-abs-client-country`, `x-abs-client-region` and
+`x-abs-client-city` together with `x-abs-edge-secret`, and `server/standalone.js`
+believes them only when that secret equals its own `ABS_EDGE_SECRET` (32 characters or
+more, compared in constant time). Any `x-abs-*` header a visitor sends is dropped by the
+Worker and by the backend. Behind the edge the app is also told the site's own host
+name, and the rules for the `onrender.com` and `www` hosts do not apply.
+
+`/healthz?edge=1` shows what the backend accepted: `{"edge":true,"host":...,
+"clientAddress":...,"country":...}` through a Worker with the right secret,
+`{"edge":false}` for anyone else.
+
+The city and region come back with this (Vercel sent them, Render alone does not). The
+privacy page already says they are stored when the host provides them.
+
+## Deploys
+
+`.github/workflows/abs-render-deploy.yml` does it after publishing the Render bundle,
+and only when the repository has the secrets `CLOUDFLARE_API_TOKEN` and
+`ABS_EDGE_SECRET` (also set `CLOUDFLARE_ACCOUNT_ID`). Without them the steps are skipped
+and releases work as before.
+
+1. Wait until `https://animal-battle-stats.onrender.com/version.json` reports the new
+   commit (up to 12 minutes). If it never does, the pages are not uploaded: old pages
+   with an old API are better than new pages with an old API.
+2. `node scripts/edge/prepare-assets.js --dist dist`
+3. `npx wrangler@4.172.1 deploy --config edge/wrangler.jsonc --secrets-file <file>`. The
+   file holds `ABS_EDGE_SECRET` and is written from the GitHub secret for that one step.
+4. `node scripts/edge/check-edge.js` against the `workers.dev` address. A failed check
+   fails the run. (By then the new version is already uploaded; roll back with
+   `npx wrangler rollback` or by releasing a fix.)
+
+## One-time owner setup (owner approval required for every step)
+
+Renew the domain first. A nameserver change on a domain that then expires helps nobody.
+
+1. **Cloudflare account.** Sign up at cloudflare.com (free, no card). Add the site
+   `animalbattlestats.com`, plan Free.
+2. **Review the DNS records Cloudflare found** against Namecheap > Domain List > Manage >
+   Advanced DNS, line by line. Its scan can miss records. Known on 2026-12-10 from public
+   DNS (Namecheap may hold more):
+
+   | Name | Type | Value | Proxy |
+   |---|---|---|---|
+   | `@` | A | `216.24.57.1` | DNS only |
+   | `www` | CNAME | `animal-battle-stats.onrender.com` | DNS only |
+   | `rsend.send` | CNAME | `rsend.forge.rmta.net` | DNS only |
+   | `send.send` | CNAME | `send.forge.rmta.net` | DNS only |
+   | `@` | TXT | `google-site-verification=...` (keeps Search Console) | |
+   | `@` | MX, TXT | Namecheap email forwarding (5 MX, one SPF) | see step 4 |
+
+   Set `@` and `www` to **DNS only** (grey cloud), so nothing changes for visitors when
+   the nameservers switch. DNSSEC is off for this domain (no DS record), so there is
+   nothing to turn off first.
+3. **Onboarding questions.** Do not block AI crawlers (the site publishes `llms.txt`).
+   Leave "Bot Fight Mode" off: it challenges automated callers, and link previews and
+   anything that calls the site's API from a server are automated.
+   Leave Email Obfuscation and Rocket Loader off, and do not let Cloudflare manage
+   `robots.txt`: pages must arrive as built.
+4. **Email.** Namecheap documents its free email forwarding only for domains on its own
+   nameservers. Before switching, write down the forwarding list (Namecheap > Domain List
+   > Manage > Domain tab > Redirect Email). After the switch, turn on Cloudflare Email
+   Routing (free) with the same addresses. It will not turn on while the five `eforward`
+   MX records exist, so delete them and the old SPF record when it says so, then click
+   the link Cloudflare emails to each destination address. Mail sent during the gap is
+   retried by the sender.
+5. **Switch the nameservers** at Namecheap (Domain > Nameservers > Custom DNS) to the two
+   Cloudflare gives. Cloudflare emails when the domain is active (minutes to a day). The
+   site keeps running on Render the whole time.
+6. **The shared secret.** This PowerShell line puts a new random secret on the clipboard
+   without showing it:
+   `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); (($b | ForEach-Object { $_.ToString('x2') }) -join '') | Set-Clipboard`
+   Paste it in two places and nowhere else: Render > animal-battle-stats > Environment >
+   `ABS_EDGE_SECRET`, and GitHub > the repository > Settings > Secrets and variables >
+   Actions > `ABS_EDGE_SECRET`.
+7. **The deploy token.** Cloudflare > My Profile > API Tokens > Create Token > template
+   "Edit Cloudflare Workers". Paste it into the GitHub secret `CLOUDFLARE_API_TOKEN`, and
+   the account id (Workers & Pages overview, right column) into `CLOUDFLARE_ACCOUNT_ID`.
+8. **Release.** Merge this branch into the release branch (`claude/abs-render-host`) and
+   push. The workflow deploys
+   the Worker to `https://abs-site.<account>.workers.dev` and checks it. That address is
+   marked `noindex`. The live site is still untouched.
+
+## Going live, and going back
+
+Going live is one action, by hand, after the `workers.dev` checks pass and Cloudflare
+shows the domain's certificate as active:
+
+- Cloudflare > Workers & Pages > `abs-site` > Settings > Domains & Routes > Add > Custom
+  domain > `animalbattlestats.com`. If Cloudflare says a record already exists for that
+  name, let it replace the `@` A record (or delete that record first).
+- Then: `node scripts/edge/check-edge.js --url https://animalbattlestats.com`
+
+Going back takes a minute: remove that custom domain and add `@ A 216.24.57.1` (DNS
+only) again. Render still serves the whole site, because the bundle keeps every page.
+If months have passed, Render may need a few minutes to renew its certificate for the
+domain.
+
+## Free plan limits
+
+| Limit | Today | When it is hit |
+|---|---|---|
+| Static file requests | unlimited, not counted | |
+| Worker requests: 100,000 a day | about 6,000 API calls a day, plus addresses with no file | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
+| 20,000 static files, 25 MB each | 8,100 files, largest 4.4 MB | `prepare-assets.js` stops the deploy. |
+| Worker CPU 10 ms a request | routing only, the body is passed through | |
+| Render: 5 GB a month | drops to API answers only | |
+| Render: 750 instance hours a month | one service awake all month is 744 | Render stops free services until the next month. |
+
+## Keeping the backend awake (off)
+
+With the edge, a stopped backend no longer delays pages or breaks `robots.txt`; only
+sign-in, votes and comments wait about a minute after a quiet spell. To remove that
+too, uncomment `"triggers"` in `edge/wrangler.jsonc`: the Worker then asks the backend
+for `/healthz` every 10 minutes. That uses 744 of the workspace's 750 free hours in a
+31-day month, so it is only safe while no other free service in the same Render
+workspace is running. Owner's decision.
+
+## Run it on this machine
+
+```sh
+npm run build
+node scripts/edge/prepare-assets.js
+# terminal 1: the backend, with a throwaway secret of 32+ characters
+PORT=4518 ABS_STATIC_DIR=dist ABS_EDGE_SECRET=<throwaway> ABS_CANONICAL_HOST=animalbattlestats.com \
+  ABS_MEDIA_ORIGIN= MONGODB_URI=mongodb://127.0.0.1:1/x JWT_SECRET=<32+ characters> node server/standalone.js
+# terminal 2: Cloudflare's local runtime; edge/.dev.vars holds ABS_EDGE_SECRET=<the same throwaway>
+npx wrangler@4.172.1 dev --config edge/wrangler.jsonc --port 8787 --var ABS_ORIGIN:http://127.0.0.1:4518
+# terminal 3
+node scripts/edge/check-edge.js --url http://127.0.0.1:8787 --no-backend-data
+```
+
+`edge/.dev.vars` and `.wrangler/` are ignored by Git.
+
+## Checked, and not checked (2026-12-10)
+
+Checked in Cloudflare's local runtime (wrangler 4.172.1) against a local copy of the
+backend: the 29 checks of `check-edge.js` that apply to a local run; the same answers for POST bodies, oversized
+bodies, malformed JSON and preflight requests straight to the backend and through the
+Worker; forged `x-abs-*` headers dropped; a home page and a matchup page load in a
+browser with no console errors; `wrangler deploy --dry-run` accepts the settings.
+
+Found by running it, not by reading: with `not_found_handling: "404-page"` Cloudflare
+answers every unknown address itself and the Worker never runs, so it must be `"none"`.
+Cloudflare's own `.html` and trailing-slash redirects are 307, so the Worker takes those
+addresses first (`run_worker_first`) and answers 308 as the site always has.
+
+Not checked, because it needs the owner's Cloudflare account:
+
+- The first real upload (about 690 MB in 8,100 files) and its duration.
+- That Render accepts all API traffic arriving from Cloudflare's Worker address. The
+  `workers.dev` check in step 8 proves this before the domain moves.
+- That the "Edit Cloudflare Workers" token can attach a custom domain (not needed: that
+  step is done by hand).
+- How the Worker's call behaves while Render takes a minute to start. Cloudflare's
+  docs do not state a wait limit for it; the Worker answers 502 with a plain message if
+  the call fails.
+- Compression towards clients that accept neither Brotli nor gzip. Cloudflare's docs
+  say it re-encodes for the client; the local runtime does not.

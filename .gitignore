@@ -93,3 +93,7 @@ dist/
 
 # Generated deploy bundle for the standalone host (scripts/render/package-render.js)
 render-bundle/
+
+# Cloudflare edge (edge/wrangler.jsonc): local dev state and local test secrets
+.wrangler/
+.dev.vars*

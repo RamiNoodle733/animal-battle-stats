@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+'use strict';
+
+// Checks a running copy of the site behind the Cloudflare Worker (edge/): the
+// workers.dev address after a deploy, animalbattlestats.com after going live, or
+// `wrangler dev` on this machine. It reads only; nothing is changed or stored
+// beyond what a visitor's page view would do.
+//
+//   node scripts/edge/check-edge.js --url https://abs-site.<account>.workers.dev [--commit <sha>]
+//   node scripts/edge/check-edge.js --url http://127.0.0.1:8787 --no-backend-data
+//
+//   --commit <sha>       the build that must be live (version.json)
+//   --no-backend-data    the backend has no database (local runs): skip the
+//                        checks that need stored data
+//
+// Exits non-zero when a check fails.
+
+function option(name, fallback) {
+    const at = process.argv.indexOf(`--${name}`);
+    return at === -1 ? fallback : process.argv[at + 1];
+}
+const base = String(option('url', '')).replace(/\/+$/, '');
+const commit = option('commit', '');
+const withData = !process.argv.includes('--no-backend-data');
+if (!/^https?:\/\//.test(base)) {
+    console.error('usage: check-edge.js --url <address> [--commit <sha>] [--no-backend-data]');
+    process.exit(2);
+}
+
+let failed = 0;
+function check(name, ok, detail = '') {
+    if (!ok) failed += 1;
+    console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
+}
+
+async function get(pathname, init = {}) {
+    const response = await fetch(`${base}${pathname}`, {
+        redirect: 'manual',
+        ...init,
+        headers: { 'User-Agent': 'abs-edge-check', ...(init.headers || {}) },
+        signal: AbortSignal.timeout(120 * 1000)
+    });
+    const body = init.method === 'HEAD' ? '' : await response.text();
+    return { status: response.status, headers: response.headers, body };
+}
+
+const isRedirect = (status) => [301, 302, 307, 308].includes(status);
+
+async function main() {
+    const secure = base.startsWith('https://');
+    const staging = new URL(base).hostname.endsWith('.workers.dev');
+
+    const home = await get('/');
+    check('home page', home.status === 200 && /<html/i.test(home.body), `http ${home.status}`);
+    check('security headers on a built page',
+        home.headers.get('x-frame-options') === 'DENY' && home.headers.get('x-content-type-options') === 'nosniff');
+    if (secure) check('HSTS on a built page', home.headers.get('strict-transport-security') === 'max-age=63072000');
+    check(staging ? 'workers.dev address is noindex' : 'the site is not marked noindex',
+        (home.headers.get('x-robots-tag') === 'noindex') === staging, String(home.headers.get('x-robots-tag')));
+
+    const robots = await get('/robots.txt');
+    const rules = robots.body.split(/\r?\n/).map((row) => row.trim()).filter((row) => row && !row.startsWith('#'));
+    check('robots.txt is the site\'s own file', robots.status === 200 && rules.length > 2 && /allow:\s*\//i.test(robots.body),
+        `${robots.body.length} bytes`);
+    const sitemap = await get('/sitemap.xml', { method: 'HEAD' });
+    check('sitemap', sitemap.status === 200, `http ${sitemap.status}`);
+
+    const clean = await get('/stats');
+    check('clean address /stats', clean.status === 200, `http ${clean.status}`);
+    for (const variant of ['/stats/', '/stats.html']) {
+        const response = await get(`${variant}?x=1`);
+        check(`${variant} redirects to /stats for good`, response.status === 308 && response.headers.get('location') === '/stats?x=1',
+            `http ${response.status} ${response.headers.get('location')}`);
+    }
+
+    const battle = await get('/battle?a=lion&b=tiger');
+    check('/battle redirect keeps the query', battle.status === 308 && battle.headers.get('location') === '/compare?a=lion&b=tiger',
+        `http ${battle.status} ${battle.headers.get('location')}`);
+    const model = await get('/methodology');
+    check('/methodology redirect', model.status === 308 && model.headers.get('location') === '/about#model',
+        `http ${model.status} ${model.headers.get('location')}`);
+    const offsite = await get('//example.org/');
+    check('a double slash cannot leave the site', !/^\/\//.test(offsite.headers.get('location') || ''),
+        `http ${offsite.status} ${offsite.headers.get('location')}`);
+
+    const script = (home.body.match(/\/_astro\/[^"'\s)]+\.(?:js|css)/) || [])[0];
+    if (script) {
+        const asset = await get(script, { method: 'HEAD' });
+        check('built scripts and styles are cached for a year', asset.status === 200 && /immutable/.test(asset.headers.get('cache-control') || ''),
+            `${script} ${asset.headers.get('cache-control')}`);
+    } else {
+        check('home page links a built script or style', false);
+    }
+    const picture = await get('/images/favicon-32.png', { method: 'HEAD' });
+    check('pictures come from this address', picture.status === 200 && /^image\//.test(picture.headers.get('content-type') || ''),
+        `http ${picture.status} ${picture.headers.get('content-type')}`);
+    check('pictures are cached for a year', /max-age=31536000/.test(picture.headers.get('cache-control') || ''),
+        String(picture.headers.get('cache-control')));
+    const noPicture = await get('/images/animals/no-such-picture-for-the-check.webp', { method: 'HEAD' });
+    check('a missing picture is not cached as missing', noPicture.status === 404 && !/immutable/.test(noPicture.headers.get('cache-control') || ''),
+        `http ${noPicture.status} ${noPicture.headers.get('cache-control')}`);
+
+    // A video must come from a host that can send it in pieces, or iPhones will not play it.
+    const video = (home.body.match(/\/images\/[^"'\s)]+\.mp4/) || [])[0];
+    if (video) {
+        const pointer = await get(video, { method: 'HEAD' });
+        const where = pointer.headers.get('location') || '';
+        check('videos are sent to the picture host', pointer.status === 302 && /^https:\/\//.test(where), `http ${pointer.status} ${where}`);
+        if (/^https:\/\//.test(where)) {
+            const piece = await fetch(where, { headers: { Range: 'bytes=0-99' }, signal: AbortSignal.timeout(60 * 1000) });
+            const bytes = (await piece.arrayBuffer()).byteLength;
+            check('the picture host sends a video in pieces', piece.status === 206 && bytes === 100, `http ${piece.status}, ${bytes} bytes`);
+        }
+    } else {
+        console.log('note  no video on the home page; the video checks were skipped');
+    }
+
+    const version = await get('/version.json');
+    const live = version.status === 200 ? JSON.parse(version.body) : {};
+    check('version.json is never cached', /no-store/.test(version.headers.get('cache-control') || ''), String(version.headers.get('cache-control')));
+    if (commit) check(`pages are built from ${commit.slice(0, 12)}`, String(live.commit || '').startsWith(commit.slice(0, 12)), `${live.version} ${String(live.commit).slice(0, 12)}`);
+
+    const missing = await get('/no-such-page-for-the-check');
+    check('missing page gets the 404 page', missing.status === 404 && /<html/i.test(missing.body), `http ${missing.status}`);
+    const profile = await get('/profile/some-user-for-the-check');
+    check('profile links serve the profile page', profile.status === 200 && /<html/i.test(profile.body), `http ${profile.status}`);
+    const community = await get('/community/stats');
+    check('community links serve the community page', community.status === 200, `http ${community.status}`);
+
+    // The backend, through the edge.
+    const health = await get('/healthz?edge=1');
+    const told = health.status === 200 && health.body.startsWith('{') ? JSON.parse(health.body) : {};
+    check('backend accepts the edge secret', told.edge === true, health.body.slice(0, 80));
+    check('backend is told the site\'s own host', typeof told.host === 'string' && !/onrender\.com$|workers\.dev$/.test(told.host), String(told.host));
+    check('backend is told the visitor\'s address', typeof told.clientAddress === 'string' && told.clientAddress.length > 6
+        && !told.clientAddress.startsWith('2a06:98c0:3600'), String(told.clientAddress));
+    const providers = await get('/api/auth?action=providers');
+    check('API answers through the edge', providers.status === 200 && providers.body.startsWith('{'), `http ${providers.status}`);
+    const noApi = await get('/api/no-such-endpoint-for-the-check');
+    check('unknown API address is a 404, not an error', noApi.status === 404, `http ${noApi.status}`);
+    const matchup = await get('/compare/no-such-animal-vs-another-one');
+    check('a matchup with no built page is answered by the backend', matchup.status === 404 || isRedirect(matchup.status), `http ${matchup.status}`);
+    const retired = await get('/site-activity_xV4PFzoF89');
+    check('retired activity address is gone', retired.status === 410, `http ${retired.status}`);
+    if (withData) {
+        const stats = await get('/api/stats');
+        check('stored data arrives', stats.status === 200 && stats.body.startsWith('{'), `http ${stats.status}`);
+    }
+
+    console.log(failed ? `\n${failed} check(s) failed for ${base}` : `\nAll checks passed for ${base}`);
+    process.exit(failed ? 1 : 0);
+}
+
+main().catch((error) => {
+    console.error(`check-edge: ${error.message}`);
+    process.exit(1);
+});

@@ -1,0 +1,54 @@
+// Cloudflare Worker with static assets for animalbattlestats.com.
+// How it fits together, and the steps to go live: docs/cloudflare-edge.md
+//
+//   node scripts/edge/prepare-assets.js          (after npm run build)
+//   npx wrangler@4.172.1 deploy --config edge/wrangler.jsonc
+{
+    "name": "abs-site",
+    "main": "./worker.mjs",
+    "compatibility_date": "2026-12-01",
+
+    // The built site. Cloudflare serves these files itself; such requests are
+    // free, are not counted, and do not run worker.mjs.
+    "assets": {
+        "directory": "../dist",
+        "binding": "ASSETS",
+        // /stats serves stats.html; /stats/ and /stats.html redirect to /stats
+        // (vercel.json: cleanUrls, trailingSlash false).
+        "html_handling": "drop-trailing-slash",
+        // An address with no built file goes to worker.mjs, which redirects it,
+        // sends it to the backend or answers with 404.html. With "404-page"
+        // Cloudflare would answer every such address itself and the script
+        // would never see /profile/<name>, /battle or a matchup with no page.
+        "not_found_handling": "none",
+        // worker.mjs answers these before Cloudflare looks for a file. The API is
+        // never a built file. An address ending in .html or in a slash is
+        // redirected to the clean one with a permanent 308, as the site has
+        // always done; left to Cloudflare the same redirect would be a 307.
+        "run_worker_first": ["/api/*", "/*.html", "/*/"]
+    },
+
+    "vars": {
+        // The backend: the standalone Node host (server/standalone.js).
+        "ABS_ORIGIN": "https://animal-battle-stats.onrender.com",
+        // The picture host (the GitHub Pages copy of /images). Trailers are
+        // redirected there: Cloudflare's static files cannot be read in pieces,
+        // which an iPhone needs to play a video (edge/media.cjs).
+        "ABS_MEDIA_ORIGIN": "https://raminoodle733.github.io/animal-battle-stats"
+    },
+
+    // ABS_EDGE_SECRET is a secret, not a var: it is uploaded by the deploy
+    // workflow (--secrets-file) and never written in this file or in Git.
+
+    // No "routes" here on purpose. Attaching animalbattlestats.com to this Worker
+    // is the moment the site moves, and that is done by hand, once, in the
+    // Cloudflare dashboard (docs/cloudflare-edge.md, "Going live").
+    "workers_dev": true,
+    "preview_urls": false,
+
+    // Optional: keep the free backend awake (docs/cloudflare-edge.md,
+    // "Keeping the backend awake"). Off unless this line is uncommented.
+    // "triggers": { "crons": ["*/10 * * * *"] },
+
+    "observability": { "enabled": true }
+}

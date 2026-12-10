@@ -1,0 +1,419 @@
+'use strict';
+
+// The edge script (edge/worker.mjs) must treat a request the way the standalone
+// host does, and the standalone host must take a visitor's address and location
+// from the edge only when the shared secret matches.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const http = require('node:http');
+const net = require('node:net');
+const { spawn } = require('node:child_process');
+
+const SECRET = 'synthetic-edge-secret-0123456789abcdefghijklmn';
+const SITE = 'https://animalbattlestats.com';
+
+let loaded;
+function edge() {
+    loaded ??= import('../edge/worker.mjs');
+    return loaded;
+}
+
+// A visitor's request as Cloudflare hands it to the script.
+function visit(pathname, { method = 'GET', headers = {}, body, cf, site = SITE } = {}) {
+    const request = new Request(`${site}${pathname}`, { method, headers, body });
+    if (cf) Object.defineProperty(request, 'cf', { value: cf });
+    return request;
+}
+
+// The built site, as the ASSETS binding answers for it (not_found_handling
+// "none": a file that is not there is an empty 404, and /404 is 404.html).
+function builtSite(pages = { '/profile': '<h1>profile</h1>', '/community': '<h1>community</h1>', '/404': '<h1>missing</h1>' }) {
+    const calls = [];
+    return {
+        calls,
+        async fetch(request) {
+            const { pathname } = new URL(request.url);
+            calls.push(`${request.method} ${pathname}`);
+            if (!Object.hasOwn(pages, pathname)) return new Response(null, { status: 404 });
+            return new Response(request.method === 'HEAD' ? null : pages[pathname], {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: '"page"' }
+            });
+        }
+    };
+}
+
+// A stand-in backend that reports what reached it.
+async function fakeBackend(t) {
+    const seen = [];
+    const server = http.createServer((req, res) => {
+        const chunks = [];
+        req.on('data', (chunk) => chunks.push(chunk));
+        req.on('end', () => {
+            const record = { method: req.method, url: req.url, headers: req.headers, body: Buffer.concat(chunks).toString('utf8') };
+            seen.push(record);
+            if (req.url.startsWith('/api/auth')) {
+                res.writeHead(302, {
+                    Location: 'https://accounts.example/authorize?client_id=synthetic',
+                    'Set-Cookie': ['abs_state=one; Path=/; HttpOnly', 'abs_other=two; Path=/api/auth; HttpOnly']
+                });
+                res.end();
+                return;
+            }
+            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Frame-Options': 'DENY' });
+            res.end(JSON.stringify(record));
+        });
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    return { origin: `http://127.0.0.1:${server.address().port}`, seen };
+}
+
+function freePort() {
+    return new Promise((resolve) => {
+        const server = net.createServer();
+        server.listen(0, '127.0.0.1', () => {
+            const { port } = server.address();
+            server.close(() => resolve(port));
+        });
+    });
+}
+
+test('vercel.json redirects answer at the edge and keep the query', async () => {
+    const { handle } = await edge();
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1', ABS_EDGE_SECRET: SECRET };
+    const location = async (pathname) => {
+        const response = await handle(visit(pathname), env);
+        return [response.status, response.headers.get('location')];
+    };
+
+    assert.deepEqual(await location('/battle?a=lion&b=tiger'), [308, '/compare?a=lion&b=tiger']);
+    assert.deepEqual(await location('/battlepoints'), [307, '/profile']);
+    assert.deepEqual(await location('/methodology?from=nav'), [308, '/about?from=nav#model']);
+    assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?utm=x'), [308, '/compare?utm=x&a=bald-eagle&b=pelican']);
+    assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?a=other'), [308, '/compare?a=bald-eagle&b=pelican']);
+    assert.deepEqual(await location('/favicon.ico'), [307, '/images/favicon-32.png']);
+
+    const response = await handle(visit('/app'), env);
+    assert.equal(response.headers.get('x-frame-options'), 'DENY');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(response.headers.get('strict-transport-security'), 'max-age=63072000');
+    assert.deepEqual(env.ASSETS.calls, [], 'a redirect needs no built file');
+});
+
+test('an address with no built file loses its trailing slash or .html, and stays on the site', async () => {
+    const { handle, localPath } = await edge();
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1' };
+    const location = async (pathname) => (await handle(visit(pathname), env)).headers.get('location');
+
+    assert.equal(await location('/nope/'), '/nope');
+    assert.equal(await location('/nope/?x=1'), '/nope?x=1');
+    assert.equal(await location('/nope.html?x=1'), '/nope?x=1');
+    assert.equal(await location('/folder/index.html'), '/folder');
+    assert.equal(await location('/profile/somebody/'), '/profile/somebody');
+    assert.equal((await handle(visit('/nope/'), env)).status, 308);
+
+    // "//host" in a Location header would send the browser to another site.
+    assert.equal(await location('//example.org/'), '/example.org');
+    assert.equal(await location('///example.org/page.html'), '/example.org/page');
+    assert.equal(localPath('//example.org'), '/example.org');
+    assert.equal(localPath('/stats/orca'), '/stats/orca');
+});
+
+test('profile and community links serve the built page, anything else the 404 page', async () => {
+    const { handle } = await edge();
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1' };
+
+    const profile = await handle(visit('/profile/some_user?tab=wins'), env);
+    assert.equal(profile.status, 200);
+    assert.equal(await profile.text(), '<h1>profile</h1>');
+    assert.equal(profile.headers.get('x-frame-options'), 'DENY');
+    assert.equal((await handle(visit('/community/talk'), env)).status, 200);
+    assert.deepEqual(env.ASSETS.calls, ['GET /profile', 'GET /community']);
+    assert.equal((await handle(visit('/profile/some_user', { method: 'HEAD' }), env)).status, 200);
+
+    const post = await handle(visit('/profile/some_user', { method: 'POST', body: 'x' }), env);
+    assert.equal(post.status, 405);
+    assert.equal(post.headers.get('allow'), 'GET, HEAD');
+
+    const missing = await handle(visit('/profile/a/b', { headers: { 'If-None-Match': '"page"' } }), env);
+    assert.equal(missing.status, 404, 'the 404 page is fetched fresh, whatever the browser has stored');
+    assert.equal(await missing.text(), '<h1>missing</h1>');
+    assert.match(missing.headers.get('content-type'), /^text\/html/);
+    assert.equal(missing.headers.get('etag'), null);
+    const headOnly = await handle(visit('/nothing-here', { method: 'HEAD' }), env);
+    assert.equal(headOnly.status, 404);
+    assert.equal(await headOnly.text(), '');
+    const noPage = await handle(visit('/nothing-here'), { ...env, ASSETS: builtSite({}) });
+    assert.equal(noPage.status, 404);
+    assert.equal(await noPage.text(), 'Not found');
+
+    // vercel.json caches /images/* for a year. A picture that is not there must
+    // not be remembered as missing for a year.
+    const picture = await handle(visit('/images/animals/not-there.webp'), env);
+    assert.equal(picture.status, 404);
+    assert.equal(picture.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+    assert.equal(picture.headers.get('x-content-type-options'), 'nosniff');
+
+    const posted = await handle(visit('/wp-login.php', { method: 'POST', body: 'x' }), env);
+    assert.equal(posted.status, 404);
+});
+
+test('video and sound are sent to the picture host, which can send a file in pieces', async () => {
+    const { handle } = await edge();
+    const mediaHost = 'https://pictures.example/site';
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1', ABS_MEDIA_ORIGIN: `${mediaHost}/` };
+
+    const trailer = await handle(visit('/images/games/some-game/trailer.mp4?v=2', { headers: { Range: 'bytes=0-1' } }), env);
+    assert.equal(trailer.status, 302);
+    assert.equal(trailer.headers.get('location'), `${mediaHost}/images/games/some-game/trailer.mp4?v=2`);
+    assert.equal(trailer.headers.get('cache-control'), 'public, max-age=86400', 'not the year /images/* gets');
+    assert.equal(trailer.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal((await handle(visit('/images/sounds/roar.MP3', { method: 'HEAD' }), env)).status, 302);
+    assert.deepEqual(env.ASSETS.calls, [], 'no built file is looked up for them');
+
+    // The picture host copies /images only; a picture is a built file, never redirected.
+    assert.equal((await handle(visit('/videos/clip.mp4'), env)).status, 404);
+    assert.equal((await handle(visit('/images/animals/not-there.webp'), env)).status, 404);
+    // Without a picture host there is nowhere to send the visitor.
+    for (const unset of [undefined, '', 'http://pictures.example', 'pictures.example']) {
+        assert.equal((await handle(visit('/images/games/some-game/trailer.mp4'), { ...env, ABS_MEDIA_ORIGIN: unset })).status, 404, String(unset));
+    }
+});
+
+test('the optional timer asks the backend for /healthz and never throws', async (t) => {
+    const worker = (await edge()).default;
+    const backend = await fakeBackend(t);
+    const waiting = [];
+    const ctx = { waitUntil: (promise) => waiting.push(promise) };
+    t.mock.method(console, 'log', () => {});
+    t.mock.method(console, 'error', () => {});
+
+    await worker.scheduled({}, { ABS_ORIGIN: `${backend.origin}/`, ABS_EDGE_SECRET: SECRET }, ctx);
+    await Promise.all(waiting);
+    assert.deepEqual(backend.seen.map((request) => `${request.method} ${request.url}`), ['GET /healthz']);
+    assert.equal(backend.seen[0].headers['x-abs-edge-secret'], undefined, 'a health check carries no secret');
+
+    // A backend that is down, or no backend address, is logged and nothing more.
+    await worker.scheduled({}, { ABS_ORIGIN: 'http://127.0.0.1:1' }, ctx);
+    await worker.scheduled({}, {}, ctx);
+    await assert.doesNotReject(Promise.all(waiting));
+});
+
+test('the workers.dev address is marked noindex', async () => {
+    const { handle } = await edge();
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1' };
+    const staging = await handle(visit('/nope', { site: 'https://abs-site.example.workers.dev' }), env);
+    assert.equal(staging.headers.get('x-robots-tag'), 'noindex');
+    assert.equal((await handle(visit('/nope'), env)).headers.get('x-robots-tag'), null);
+});
+
+test('the API, the retired activity address and on-demand matchups reach the backend as asked', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: `${backend.origin}/`, ABS_EDGE_SECRET: SECRET };
+    const reached = async (pathname, options) => {
+        const response = await handle(visit(pathname, options), env);
+        assert.equal(response.status, 200, pathname);
+        return response.json();
+    };
+
+    const vote = await reached('/api/votes?kind=fight', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: 'abs_auth_token=synthetic', Origin: SITE },
+        body: JSON.stringify({ winner: 'orca' })
+    });
+    assert.equal(vote.method, 'POST');
+    assert.equal(vote.url, '/api/votes?kind=fight');
+    assert.equal(vote.body, '{"winner":"orca"}');
+    assert.equal(vote.headers.cookie, 'abs_auth_token=synthetic');
+    assert.equal(vote.headers.origin, SITE);
+    assert.equal(vote.headers['content-type'], 'application/json');
+
+    assert.equal((await reached('/api/admin/analytics')).url, '/api/admin/analytics');
+    assert.equal((await reached('/api/cron/geolocation-repair')).url, '/api/cron/geolocation-repair');
+    assert.equal((await reached('/site-activity_xV4PFzoF89/feed')).url, '/site-activity_xV4PFzoF89/feed');
+    assert.equal((await reached('/compare/lion-vs-tiger?ref=share')).url, '/compare/lion-vs-tiger?ref=share');
+    assert.equal((await reached('/api/no-such-thing')).url, '/api/no-such-thing');
+    assert.equal((await reached('/healthz?edge=1')).url, '/healthz?edge=1');
+    assert.deepEqual(env.ASSETS.calls, [], 'none of these is a built file');
+});
+
+test('the backend is told who the visitor is, and a visitor cannot say it for itself', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const forged = {
+        'CF-Connecting-IP': '203.0.113.9',
+        'X-ABS-Edge-Secret': 'a-guess',
+        'X-ABS-Client-IP': '192.0.2.1',
+        'X-ABS-Client-Country': 'ZZ',
+        'X-ABS-Client-City': 'Nowhere',
+        'X-ABS-Anything': 'else'
+    };
+    const cf = { country: 'BR', regionCode: 'SP', city: 'São Paulo' };
+
+    const told = await (await handle(visit('/api/stats', { headers: forged, cf }), {
+        ASSETS: builtSite(), ABS_ORIGIN: backend.origin, ABS_EDGE_SECRET: SECRET
+    })).json();
+    assert.equal(told.headers['x-abs-edge-secret'], SECRET);
+    assert.equal(told.headers['x-abs-client-ip'], '203.0.113.9');
+    assert.equal(told.headers['x-abs-client-country'], 'BR');
+    assert.equal(told.headers['x-abs-client-region'], 'SP');
+    assert.equal(told.headers['x-abs-client-city'], 'S%C3%A3o%20Paulo');
+    assert.equal(told.headers['x-abs-anything'], undefined);
+
+    // No location known: nothing is made up.
+    const bare = await (await handle(visit('/api/stats', { headers: forged }), {
+        ASSETS: builtSite(), ABS_ORIGIN: backend.origin, ABS_EDGE_SECRET: SECRET
+    })).json();
+    assert.equal(bare.headers['x-abs-client-ip'], '203.0.113.9');
+    assert.equal(bare.headers['x-abs-client-country'], undefined);
+    assert.equal(bare.headers['x-abs-client-city'], undefined);
+
+    // Without the secret the script vouches for nothing, and still drops the forgeries.
+    const unsigned = await (await handle(visit('/api/stats', { headers: forged, cf }), {
+        ASSETS: builtSite(), ABS_ORIGIN: backend.origin
+    })).json();
+    assert.deepEqual(Object.keys(unsigned.headers).filter((name) => name.startsWith('x-abs-')), []);
+});
+
+test('backend answers pass through whole: status, cookies and redirects', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: backend.origin, ABS_EDGE_SECRET: SECRET };
+
+    const signIn = await handle(visit('/api/auth?action=google'), env);
+    assert.equal(signIn.status, 302, 'the redirect is for the browser, the script does not follow it');
+    assert.equal(signIn.headers.get('location'), 'https://accounts.example/authorize?client_id=synthetic');
+    assert.deepEqual(signIn.headers.getSetCookie(), ['abs_state=one; Path=/; HttpOnly', 'abs_other=two; Path=/api/auth; HttpOnly']);
+});
+
+test('a backend that cannot be reached gives a clear answer, not a crash', async (t) => {
+    const worker = await edge();
+    const logged = t.mock.method(console, 'error', () => {});
+    const closed = await freePort();
+    const down = await worker.handle(visit('/api/stats'), { ASSETS: builtSite(), ABS_ORIGIN: `http://127.0.0.1:${closed}` });
+    assert.equal(down.status, 502);
+    assert.equal(down.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await down.json(), { success: false, error: 'The server did not answer. Try again in a minute.' });
+
+    const unset = await worker.handle(visit('/api/stats'), { ASSETS: builtSite() });
+    assert.equal(unset.status, 503);
+    assert.equal((await unset.json()).success, false);
+
+    const broken = { fetch: async () => { throw new Error('assets are down'); } };
+    const failed = await worker.default.fetch(visit('/nope'), { ASSETS: broken, ABS_ORIGIN: 'http://127.0.0.1:1' });
+    assert.equal(failed.status, 500);
+    assert.equal(logged.mock.callCount(), 3, 'each failure is logged for the Cloudflare dashboard');
+});
+
+function get(port, pathname, { method = 'GET', headers = {} } = {}) {
+    return new Promise((resolve, reject) => {
+        const request = http.request({ host: '127.0.0.1', port, path: pathname, method, headers }, (response) => {
+            let text = '';
+            response.on('data', (chunk) => { text += chunk; });
+            response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body: text }));
+        });
+        request.on('error', reject);
+        request.end();
+    });
+}
+
+async function standalone(t, edgeSecret) {
+    const site = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-edge-'));
+    for (const [name, content] of Object.entries({ 'index.html': '<h1>home</h1>', '404.html': '<h1>missing</h1>' })) {
+        fs.writeFileSync(path.join(site, name), content);
+    }
+    t.after(() => fs.rmSync(site, { recursive: true, force: true }));
+    const port = await freePort();
+    const child = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'standalone.js')], {
+        env: {
+            ...process.env,
+            PORT: String(port),
+            ABS_STATIC_DIR: site,
+            ABS_MEDIA_ORIGIN: '',
+            ABS_CANONICAL_HOST: 'animalbattlestats.com',
+            ABS_CLIENT_IP_HEADER: 'cf-connecting-ip',
+            ABS_EDGE_SECRET: edgeSecret,
+            MONGODB_URI: 'mongodb://127.0.0.1:1/abs-synthetic',
+            JWT_SECRET: 'synthetic-test-secret-0123456789abcdef'
+        },
+        stdio: 'ignore'
+    });
+    t.after(() => child.kill());
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+        const up = await get(port, '/healthz').catch(() => null);
+        if (up && up.status === 200) return port;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error('standalone server did not start');
+}
+
+test('the standalone host takes the visitor from the edge only with the secret', async (t) => {
+    const { handle } = await edge();
+    const port = await standalone(t, SECRET);
+    const env = { ASSETS: builtSite(), ABS_ORIGIN: `http://127.0.0.1:${port}`, ABS_EDGE_SECRET: SECRET };
+    const cf = { country: 'BR', regionCode: 'SP', city: 'São Paulo' };
+
+    // Through the edge: the visitor Cloudflare saw, with the city and region.
+    const through = await handle(visit('/healthz?edge=1', { headers: { 'CF-Connecting-IP': '203.0.113.9' }, cf }), env);
+    // The app is told the host the visitor asked for, not the backend's own
+    // address, which is the one the Worker calls.
+    assert.deepEqual(await through.json(), {
+        edge: true, host: 'animalbattlestats.com', clientAddress: '203.0.113.9', country: 'BR', region: 'SP', city: 'São Paulo'
+    });
+
+    // An edge with the wrong secret, or none, is just another caller.
+    for (const secret of ['synthetic-edge-secret-0123456789abcdefghijklmX', '']) {
+        const other = await handle(visit('/healthz?edge=1', { headers: { 'CF-Connecting-IP': '203.0.113.9' }, cf }), { ...env, ABS_EDGE_SECRET: secret });
+        assert.deepEqual(await other.json(), { edge: false });
+    }
+
+    // Straight to the host with forged headers: ignored, removed, never echoed.
+    const forged = {
+        Host: 'abs.onrender.com',
+        'CF-Connecting-IP': '198.51.100.7',
+        'CF-IPCountry': 'DE',
+        'X-ABS-Client-IP': '192.0.2.1',
+        'X-ABS-Client-Country': 'BR',
+        'X-ABS-Client-City': 'Nowhere',
+        'X-ABS-Edge-Secret': 'a-guess-that-is-long-enough-0123456789abcdef'
+    };
+    assert.deepEqual(JSON.parse((await get(port, '/healthz?edge=1', { headers: forged })).body), { edge: false });
+    const echoed = JSON.parse((await get(port, '/healthz?headers=1', { headers: forged })).body);
+    assert.equal(echoed.clientAddress, '198.51.100.7');
+    assert.deepEqual(Object.keys(echoed.received).filter((name) => name.startsWith('x-abs-')), []);
+
+    // The real secret is not echoed either, and with it the address must still be an address.
+    const signed = { ...forged, 'X-ABS-Edge-Secret': SECRET, 'X-ABS-Client-IP': 'not-an-address' };
+    const trusted = JSON.parse((await get(port, '/healthz?edge=1', { headers: signed })).body);
+    assert.equal(trusted.edge, true);
+    assert.equal(trusted.clientAddress, '198.51.100.7', 'falls back to the address the proxy reported');
+    assert.equal(trusted.city, 'Nowhere');
+
+    // Behind the edge the host answers for the canonical site: no noindex for the
+    // onrender.com address, no www redirect.
+    const direct = await get(port, '/api/animals/orca', { headers: { Host: 'abs.onrender.com' } });
+    assert.equal(direct.headers['x-robots-tag'], 'noindex');
+    const viaEdge = await get(port, '/api/animals/orca', { headers: { Host: 'abs.onrender.com', 'X-ABS-Edge-Secret': SECRET } });
+    assert.equal(viaEdge.status, 200);
+    assert.equal(viaEdge.headers['x-robots-tag'], undefined);
+    assert.equal((await get(port, '/healthz', { headers: { Host: 'www.animalbattlestats.com' } })).status, 308);
+    assert.equal((await get(port, '/healthz', { headers: { Host: 'www.animalbattlestats.com', 'X-ABS-Edge-Secret': SECRET } })).status, 200);
+
+    // A real API call through the edge.
+    const animal = await handle(visit('/api/animals/orca', { headers: { 'CF-Connecting-IP': '203.0.113.9' }, cf }), env);
+    assert.equal(animal.status, 200);
+    assert.equal((await animal.json()).success, true);
+    assert.equal(animal.headers.get('x-frame-options'), 'DENY');
+});
+
+test('a short edge secret is no secret: the host ignores it', async (t) => {
+    const port = await standalone(t, 'too-short');
+    const answer = await get(port, '/healthz?edge=1', { headers: { 'X-ABS-Edge-Secret': 'too-short', 'X-ABS-Client-IP': '192.0.2.1' } });
+    assert.deepEqual(JSON.parse(answer.body), { edge: false });
+});

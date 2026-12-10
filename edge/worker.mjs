@@ -1,0 +1,227 @@
+// Animal Battle Stats at the edge: a Cloudflare Worker with static assets.
+//
+// Cloudflare serves the built site (dist/) by itself. A request reaches this
+// script only when no built file matches it (not_found_handling "none" in
+// wrangler.jsonc), or when its path is under /api/, ends in .html or ends in a
+// slash (run_worker_first). The script then does what server/standalone.js
+// does for the same request, from the same vercel.json rules: redirect it,
+// hand it to the backend, serve a built page under another address, or answer
+// with the 404 page.
+//
+// Settings (wrangler.jsonc "vars", and one secret):
+//   ABS_ORIGIN        address of the backend, the standalone Node host
+//   ABS_MEDIA_ORIGIN  the picture host. Video and sound are redirected there,
+//                     because Cloudflare's static files cannot be read in
+//                     pieces (edge/media.cjs)
+//   ABS_EDGE_SECRET   secret shared with the backend (its ABS_EDGE_SECRET). With
+//                     it the backend takes the visitor's address and location
+//                     from this script. Without it the backend sees every
+//                     visitor as one Cloudflare address, so set it.
+//
+// Docs: docs/cloudflare-edge.md
+
+import router from './routing.cjs';
+import media from './media.cjs';
+
+const OWN_HEADER_PREFIX = 'x-abs-';
+const HSTS = 'max-age=63072000';
+const REVALIDATE = 'public, max-age=0, must-revalidate';
+// As the standalone host caches its redirects to the picture host.
+const MEDIA_REDIRECT_CACHE = 'public, max-age=86400';
+
+function isRead(method) {
+    return method === 'GET' || method === 'HEAD';
+}
+
+// A redirect target on this site. "//host/path" would be read by a browser as
+// another site, so a run of leading slashes becomes one.
+export function localPath(location) {
+    return location.replace(/^\/{2,}/, '/');
+}
+
+// Vercel passes the original query along with a redirect; keys the destination
+// sets itself win. A fragment stays at the end.
+export function withQuery(destination, search) {
+    const hashAt = destination.indexOf('#');
+    const fragment = hashAt === -1 ? '' : destination.slice(hashAt);
+    const base = hashAt === -1 ? destination : destination.slice(0, hashAt);
+    const queryAt = base.indexOf('?');
+    const target = queryAt === -1 ? base : base.slice(0, queryAt);
+    const merged = new URLSearchParams(search);
+    const own = new URLSearchParams(queryAt === -1 ? '' : base.slice(queryAt + 1));
+    for (const key of new Set(own.keys())) merged.delete(key);
+    for (const [key, value] of own) merged.append(key, value);
+    const query = merged.toString();
+    return `${target}${query ? `?${query}` : ''}${fragment}`;
+}
+
+// The headers every answer from this script carries: the vercel.json header
+// rules for the address the visitor asked for, as the standalone host sets them.
+function finish(response, url, { cacheControl } = {}) {
+    const out = new Response(response.body, response);
+    for (const header of router.headersFor(url.pathname)) {
+        if (cacheControl && header.key.toLowerCase() === 'cache-control') continue;
+        out.headers.set(header.key, header.value);
+    }
+    if (cacheControl) out.headers.set('Cache-Control', cacheControl);
+    if (url.protocol === 'https:') out.headers.set('Strict-Transport-Security', HSTS);
+    // The workers.dev address is for checks before the domain is attached.
+    if (url.hostname.endsWith('.workers.dev')) out.headers.set('X-Robots-Tag', 'noindex');
+    return out;
+}
+
+function redirect(url, status, location) {
+    return finish(new Response(`Redirecting to ${location}`, {
+        status,
+        headers: { Location: location, 'Content-Type': 'text/plain; charset=utf-8' }
+    }), url);
+}
+
+function unavailable(status, message) {
+    return new Response(JSON.stringify({ success: false, error: message }), {
+        status,
+        headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'Retry-After': '30'
+        }
+    });
+}
+
+// The request as the backend should see it: the visitor's own headers, minus
+// any X-ABS-* a client sent, plus who the visitor is according to Cloudflare.
+export function backendHeaders(request, env) {
+    const headers = new Headers(request.headers);
+    for (const name of [...headers.keys()]) {
+        if (name.toLowerCase().startsWith(OWN_HEADER_PREFIX)) headers.delete(name);
+    }
+    headers.delete('host');
+
+    const secret = String(env.ABS_EDGE_SECRET || '');
+    if (!secret) return headers;
+    headers.set('x-abs-edge-secret', secret);
+    const address = String(request.headers.get('cf-connecting-ip') || '').trim();
+    if (address) headers.set('x-abs-client-ip', address);
+    const cf = request.cf || {};
+    if (cf.country) headers.set('x-abs-client-country', String(cf.country));
+    if (cf.regionCode) headers.set('x-abs-client-region', String(cf.regionCode));
+    // Encoded the way Vercel sent the city, so names outside ASCII survive a header.
+    if (cf.city) headers.set('x-abs-client-city', encodeURIComponent(String(cf.city)));
+    return headers;
+}
+
+async function toBackend(request, env, url) {
+    const origin = String(env.ABS_ORIGIN || '').replace(/\/+$/, '');
+    if (!/^https?:\/\/[^/]+$/.test(origin)) {
+        console.error('[edge] ABS_ORIGIN is not set to an http(s) address');
+        return unavailable(503, 'The site is being set up. Try again in a minute.');
+    }
+    const init = { method: request.method, headers: backendHeaders(request, env), redirect: 'manual' };
+    if (!isRead(request.method) && request.body) {
+        init.body = request.body;
+        init.duplex = 'half';
+    }
+    try {
+        // Answered as the backend answers: its status, headers, cookies and redirects.
+        return await fetch(`${origin}${url.pathname}${url.search}`, init);
+    } catch (error) {
+        console.error(`[edge] backend ${request.method} ${url.pathname}: ${error && error.message}`);
+        return unavailable(502, 'The server did not answer. Try again in a minute.');
+    }
+}
+
+function assetRequest(request, url, pathname) {
+    const target = new URL(url);
+    target.pathname = pathname;
+    return new Request(target, { method: request.method === 'HEAD' ? 'HEAD' : 'GET', headers: request.headers });
+}
+
+// The site's own 404 page, answered as "not found" for the address asked for.
+// It is never cached under that address: /images/* is cached for a year, and a
+// picture that is missing today must not stay missing for a year.
+async function notFound(request, env, url) {
+    const page = await env.ASSETS.fetch(new Request(new URL('/404', url)));
+    const found = page.status === 200;
+    const headers = new Headers({ 'Content-Type': (found && page.headers.get('content-type')) || 'text/plain; charset=utf-8' });
+    const body = request.method === 'HEAD' ? null : (found ? page.body : 'Not found');
+    return finish(new Response(body, { status: 404, headers }), url, { cacheControl: REVALIDATE });
+}
+
+export async function handle(request, env) {
+    const url = new URL(request.url);
+    const { pathname, search } = url;
+    const read = isRead(request.method);
+
+    // The backend's health check. /healthz?edge=1 shows whether the backend
+    // accepted this script's secret, and the visitor it was told about.
+    if (pathname === '/healthz') return toBackend(request, env, url);
+
+    const configured = router.redirectFor(pathname);
+    if (configured) return redirect(url, configured.status, withQuery(configured.destination, search));
+
+    if (pathname.startsWith('/api/')) return toBackend(request, env, url);
+
+    if (read) {
+        // cleanUrls and trailingSlash:false for addresses with no built file
+        // (Cloudflare does the same itself for addresses that have one).
+        if (pathname.length > 1 && pathname.endsWith('/')) {
+            return redirect(url, 308, `${localPath(pathname.replace(/\/+$/, '') || '/')}${search}`);
+        }
+        if (pathname.endsWith('.html')) {
+            return redirect(url, 308, `${localPath(pathname.replace(/(\/index)?\.html$/, '') || '/')}${search}`);
+        }
+    }
+
+    // Video and sound live on the picture host (edge/media.cjs).
+    if (media.onMediaHost(pathname)) {
+        const mediaOrigin = String(env.ABS_MEDIA_ORIGIN || '').replace(/\/+$/, '');
+        if (/^https:\/\/[^/]+/.test(mediaOrigin)) {
+            const response = new Response(null, { status: 302, headers: { Location: `${mediaOrigin}${pathname}${search}` } });
+            return finish(response, url, { cacheControl: MEDIA_REDIRECT_CACHE });
+        }
+    }
+
+    const rewritten = router.rewriteFor(pathname);
+    if (rewritten) {
+        const target = rewritten.split('?')[0];
+        // The backend applies the same rewrite, so it gets the address as asked.
+        if (target.startsWith('/api/')) return toBackend(request, env, url);
+        if (!read) {
+            return finish(new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } }), url);
+        }
+        const response = await env.ASSETS.fetch(assetRequest(request, url, target));
+        if (response.status !== 404) return finish(response, url);
+    }
+
+    return notFound(request, env, url);
+}
+
+// Optional: with a cron trigger in wrangler.jsonc this keeps the free backend
+// from going to sleep (docs/cloudflare-edge.md, "Keeping the backend awake").
+async function keepAwake(env) {
+    const origin = String(env.ABS_ORIGIN || '').replace(/\/+$/, '');
+    if (!origin) return;
+    try {
+        const response = await fetch(`${origin}/healthz`, { headers: { 'User-Agent': 'abs-edge-keep-awake' } });
+        console.log(`[edge] keep-awake ${response.status}`);
+    } catch (error) {
+        console.error(`[edge] keep-awake failed: ${error && error.message}`);
+    }
+}
+
+export default {
+    async fetch(request, env) {
+        try {
+            return await handle(request, env);
+        } catch (error) {
+            console.error('[edge]', error && error.stack ? error.stack : error);
+            return new Response('Internal server error', {
+                status: 500,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+            });
+        }
+    },
+    async scheduled(_controller, env, ctx) {
+        ctx.waitUntil(keepAwake(env));
+    }
+};

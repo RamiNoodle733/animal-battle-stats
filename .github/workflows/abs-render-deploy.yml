@@ -4,6 +4,10 @@ name: Standalone host bundle (Render)
 # the render-deploy branch, which Render deploys automatically. Photos and
 # trailers stay on the GitHub Pages copy, so they do not count against Render's
 # bandwidth. See server/standalone.js and DEPLOYMENT.md.
+#
+# With the Cloudflare secrets set (docs/cloudflare-edge.md), the same build is
+# then uploaded to the site's Cloudflare Worker, once the backend runs it.
+# Without them those steps are skipped and nothing else changes.
 
 on:
   push:
@@ -23,6 +27,10 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+    env:
+      # The edge is deployed only when the owner has stored both secrets.
+      EDGE_ENABLED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.ABS_EDGE_SECRET != '' }}
+      ABS_BACKEND_URL: https://animal-battle-stats.onrender.com
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,3 +76,39 @@ jobs:
               commit -q -m "Standalone bundle ${version} from ${GITHUB_SHA}"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" render-deploy
           echo "Published render-deploy for ${GITHUB_SHA} (${version})" >> "$GITHUB_STEP_SUMMARY"
+
+      # --- Cloudflare edge (docs/cloudflare-edge.md) ---------------------------
+      # The pages wait for the backend, so a page never calls an API older than
+      # itself. If the backend does not come up, the old pages stay.
+      - name: Wait for the backend to run this build
+        if: env.EDGE_ENABLED == 'true'
+        run: node scripts/edge/wait-for-backend.js --url "$ABS_BACKEND_URL" --commit "$GITHUB_SHA" --minutes 12
+
+      - name: Prepare edge assets
+        if: env.EDGE_ENABLED == 'true'
+        run: node scripts/edge/prepare-assets.js --dist dist
+
+      - name: Deploy to Cloudflare
+        if: env.EDGE_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ABS_EDGE_SECRET: ${{ secrets.ABS_EDGE_SECRET }}
+        run: |
+          set -o pipefail
+          umask 077
+          node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({ ABS_EDGE_SECRET: process.env.ABS_EDGE_SECRET }))' "$RUNNER_TEMP/edge-secrets.json"
+          npx --yes wrangler@4.172.1 deploy --config edge/wrangler.jsonc \
+            --secrets-file "$RUNNER_TEMP/edge-secrets.json" | tee "$RUNNER_TEMP/edge-deploy.log"
+          rm -f "$RUNNER_TEMP/edge-secrets.json"
+
+      - name: Check the edge
+        if: env.EDGE_ENABLED == 'true'
+        run: |
+          address="$(grep -o 'https://[a-z0-9.-]*\.workers\.dev' "$RUNNER_TEMP/edge-deploy.log" | head -n 1)"
+          if [ -z "$address" ]; then
+            echo "No workers.dev address in the deploy output; check skipped." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node scripts/edge/check-edge.js --url "$address" --commit "$GITHUB_SHA"
+          echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"

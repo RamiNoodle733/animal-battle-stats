@@ -21,6 +21,14 @@ Render's free tier.
   and force-pushes the bundle to the `render-deploy` branch. Render deploys that
   branch on every push. The bundle's `vercel.json` disables Vercel deployments of it.
 
+## Behind the Cloudflare edge (built, not live)
+
+`cloudflare-edge.md` describes putting Cloudflare's free plan in front: it serves the
+pages and pictures, and this host only answers the API. For that this host takes one
+more variable, `ABS_EDGE_SECRET` (32 characters or more, the same value the Worker
+holds). With it, a request that carries the secret is trusted to say who the visitor
+is. Without it nothing changes. `/healthz?edge=1` shows whether a caller was accepted.
+
 ## Pictures after a release
 
 The battle cards (`/images/cards/*`) and the link previews (`/images/og/*`) are drawn by

@@ -15,14 +15,23 @@
 //                         (e.g. true-client-ip); otherwise the last X-Forwarded-For
 //                         hop the proxy appended is used
 //   ABS_CANONICAL_HOST    host that www.<host> and other aliases redirect to
+//   ABS_EDGE_SECRET       when set, a request that carries the same value in
+//                         X-ABS-Edge-Secret comes from the site's own Cloudflare
+//                         Worker (edge/worker.mjs), which serves the built pages and
+//                         forwards the rest here. Its X-ABS-Client-* headers then
+//                         give the visitor's address and location. Without the
+//                         secret those headers are dropped.
 //
 // On the host's own *.onrender.com address, /healthz?headers=1 echoes the request
 // headers the proxy sent (minus credentials), to confirm the client IP header.
+// /healthz?edge=1 says whether the request came through the Worker, and as whom.
 //
 // No dependencies beyond Node itself and the app's own modules.
 
 const http = require('node:http');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const net = require('node:net');
 const path = require('node:path');
 const querystring = require('node:querystring');
 const zlib = require('node:zlib');
@@ -38,6 +47,13 @@ const PORT = Number(process.env.PORT) || 10000;
 const MEDIA_ORIGIN = String(process.env.ABS_MEDIA_ORIGIN ?? deployInfo.mediaOrigin ?? '').replace(/\/+$/, '');
 const CLIENT_IP_HEADER = String(process.env.ABS_CLIENT_IP_HEADER ?? deployInfo.clientIpHeader ?? '').trim().toLowerCase();
 const CANONICAL_HOST = String(process.env.ABS_CANONICAL_HOST ?? deployInfo.canonicalHost ?? '').trim().toLowerCase();
+// A short secret is no secret: one under 32 characters is treated as not set.
+const EDGE_SECRET_MIN_LENGTH = 32;
+const EDGE_SECRET = String(process.env.ABS_EDGE_SECRET || '').trim();
+const EDGE_SECRET_DIGEST = EDGE_SECRET.length >= EDGE_SECRET_MIN_LENGTH
+    ? crypto.createHash('sha256').update(EDGE_SECRET).digest()
+    : null;
+const EDGE_HEADER_PREFIX = 'x-abs-';
 const MAX_BODY_BYTES = Math.floor(4.5 * 1024 * 1024); // Vercel's request body limit
 const COMPRESS_MIN_BYTES = 1024;
 
@@ -164,13 +180,38 @@ function parseCookies(header) {
     return cookies;
 }
 
+// What the site's own Worker says about the visitor, or null when the request
+// did not come through it. The X-ABS-* headers are removed either way, so no
+// handler, log or header echo ever sees the secret or a client's own copies.
+function takeEdgeClaims(req) {
+    const headers = req.headers;
+    const sent = headers['x-abs-edge-secret'];
+    const claims = {
+        address: headers['x-abs-client-ip'],
+        country: headers['x-abs-client-country'],
+        region: headers['x-abs-client-region'],
+        city: headers['x-abs-client-city']
+    };
+    for (const name of Object.keys(headers)) {
+        if (name.startsWith(EDGE_HEADER_PREFIX)) delete headers[name];
+    }
+    if (!EDGE_SECRET_DIGEST || typeof sent !== 'string' || !sent) return null;
+    const digest = crypto.createHash('sha256').update(sent).digest();
+    return crypto.timingSafeEqual(digest, EDGE_SECRET_DIGEST) ? claims : null;
+}
+
 // The client address as the host's proxy saw it. Client-supplied forwarding
 // headers are replaced, so rate limits and visitor hashes cannot be spoofed by
-// sending X-Forwarded-For or Vercel's own header names.
-function normalizeClientHeaders(req) {
+// sending X-Forwarded-For or Vercel's own header names. Behind the site's own
+// Worker (`edge`), the address and location are the ones the Worker passed on.
+function normalizeClientHeaders(req, edge) {
     const headers = req.headers;
     let address = '';
-    if (CLIENT_IP_HEADER) {
+    if (edge) {
+        const claimed = String(edge.address || '').split(',')[0].trim();
+        if (net.isIP(claimed)) address = claimed;
+    }
+    if (!address && CLIENT_IP_HEADER) {
         address = String(headers[CLIENT_IP_HEADER] || '').split(',')[0].trim();
     }
     if (!address && typeof headers['x-forwarded-for'] === 'string') {
@@ -187,9 +228,20 @@ function normalizeClientHeaders(req) {
     headers['x-vercel-forwarded-for'] = address;
     // Behind Cloudflare (Render's edge) the visitor's country arrives as
     // cf-ipcountry, set by Cloudflare itself; hand it to the code that reads
-    // Vercel's geolocation header. "XX"/"T1" mean unknown or Tor.
-    const country = CLIENT_IP_HEADER === 'cf-connecting-ip' ? String(headers['cf-ipcountry'] || '').trim().toUpperCase() : '';
+    // Vercel's geolocation header. "XX"/"T1" mean unknown or Tor. The site's own
+    // Worker also knows the region and city, as Vercel did.
+    let country = '';
+    if (edge) country = edge.country;
+    else if (CLIENT_IP_HEADER === 'cf-connecting-ip') country = headers['cf-ipcountry'];
+    country = String(country || '').trim().toUpperCase();
     if (/^[A-Z]{2}$/.test(country) && country !== 'XX' && country !== 'T1') headers['x-vercel-ip-country'] = country;
+    if (edge) {
+        const region = String(edge.region || '').trim().toUpperCase();
+        if (/^[A-Z0-9]{1,3}$/.test(region)) headers['x-vercel-ip-country-region'] = region;
+        // URL-encoded, the way Vercel sent it (lib/site-events.js decodes it).
+        const city = String(edge.city || '').trim();
+        if (city.length <= 200 && /^[A-Za-z0-9%._~!'()*-]+$/.test(city)) headers['x-vercel-ip-city'] = city;
+    }
 }
 
 function readBody(req) {
@@ -483,15 +535,20 @@ async function handle(req, res) {
     const started = Date.now();
     const [pathname, search] = splitUrl(req.url || '/');
     decorateResponse(req, res);
+    const edge = takeEdgeClaims(req);
     const receivedHeaders = pathname === '/healthz' ? { ...req.headers } : null;
-    normalizeClientHeaders(req);
+    normalizeClientHeaders(req, edge);
     res.once('finish', () => {
         if (res.statusCode >= 500 || splitUrl(req.url || '/')[0].startsWith('/api/') || res.abs_logged) {
             console.log(`${req.method} ${pathname} ${res.statusCode} ${Date.now() - started}ms`);
         }
     });
 
-    const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+    // The Worker calls this host by its own address on behalf of a visitor to the
+    // canonical one, so the rules for other hosts (www, onrender.com) do not apply,
+    // and the app is told the host the visitor asked for.
+    if (edge && CANONICAL_HOST) req.headers.host = CANONICAL_HOST;
+    const host = edge ? CANONICAL_HOST : String(req.headers.host || '').toLowerCase().split(':')[0];
     const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
 
     if (CANONICAL_HOST && host === `www.${CANONICAL_HOST}`) {
@@ -509,6 +566,19 @@ async function handle(req, res) {
             delete receivedHeaders.cookie;
             delete receivedHeaders.authorization;
             res.json({ received: receivedHeaders, clientAddress: req.headers['x-forwarded-for'] });
+            return;
+        }
+        if (/(^|&)edge=1(&|$)/.test(search)) {
+            // Check for the Worker's setup: did its secret match, and who does this
+            // host think is asking? A caller only ever sees its own details.
+            res.json(edge ? {
+                edge: true,
+                host: req.headers.host,
+                clientAddress: req.headers['x-forwarded-for'],
+                country: req.headers['x-vercel-ip-country'] || null,
+                region: req.headers['x-vercel-ip-country-region'] || null,
+                city: req.headers['x-vercel-ip-city'] ? decodeSafe(req.headers['x-vercel-ip-city']) : null
+            } : { edge: false });
             return;
         }
         res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -635,7 +705,11 @@ function start() {
     server.headersTimeout = 125 * 1000;
     server.listen(PORT, () => {
         console.log(`ABS ${deployInfo.version || ''} (${(process.env.VERCEL_GIT_COMMIT_SHA || 'unknown').slice(0, 12)}) on :${PORT}`
-            + ` static=${STATIC_DIR} media=${MEDIA_ORIGIN || 'local'} api=${apiRoutes.length} routes`);
+            + ` static=${STATIC_DIR} media=${MEDIA_ORIGIN || 'local'} api=${apiRoutes.length} routes`
+            + ` edge=${EDGE_SECRET_DIGEST ? 'trusted with secret' : 'off'}`);
+        if (EDGE_SECRET && !EDGE_SECRET_DIGEST) {
+            console.warn(`[edge] ABS_EDGE_SECRET is shorter than ${EDGE_SECRET_MIN_LENGTH} characters and is ignored`);
+        }
         scheduleCron();
     });
 

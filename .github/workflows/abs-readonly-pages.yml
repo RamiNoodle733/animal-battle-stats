@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 98e02a9a77cb4fac01e1f4ed1d9e291ffa5bfa7a
+          ref: b733397c343967e7a4aca45fa7a7142912cc1a80
           path: release-source
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -29,7 +29,7 @@ jobs:
       - name: Build release assets
         working-directory: release-source
         env:
-          VERCEL_GIT_COMMIT_SHA: 98e02a9a77cb4fac01e1f4ed1d9e291ffa5bfa7a
+          VERCEL_GIT_COMMIT_SHA: b733397c343967e7a4aca45fa7a7142912cc1a80
         run: |
           npm ci
           npm run build

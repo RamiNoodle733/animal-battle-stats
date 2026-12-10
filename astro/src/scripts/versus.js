@@ -267,7 +267,7 @@ function paintMatchup() {
         verdict.innerHTML = builtVerdict;
         delete verdict.dataset.rewritten;
         root.querySelector('[data-faq]')?.removeAttribute('hidden');
-        root.querySelectorAll('[data-pair-extra]').forEach((element) => element.removeAttribute('hidden'));
+        document.querySelectorAll('[data-pair-extra]').forEach((element) => element.removeAttribute('hidden'));
         root.querySelector('.verdict-cards')?.removeAttribute('hidden');
     } else if (verdict && !ownMatchup) {
         const loser = winner === a ? b : a;
@@ -295,8 +295,9 @@ function paintMatchup() {
         verdict.innerHTML = `<p>${opening}${notes.length ? ` ${escapeHtml(notes.join(' '))}` : ''} One on one, the ${escapeHtml(winner.n)} leads in ${leads.length} of 6 battle stats${leads.length ? ` (${leads.join(', ')})` : ''}, with a power index of ${fmt(winner.p)} against ${fmt(loser.p)}.</p>
             <p>${a.h || b.h ? 'The Human is an average adult man, unarmed and untrained. ' : ''}Open each animal's profile for sources, measurements and how it fights.</p>`;
         root.querySelector('[data-faq]')?.setAttribute('hidden', '');
-        // so does the written breakdown and its links to the two animals' other fights
-        root.querySelectorAll('[data-pair-extra]').forEach((element) => element.setAttribute('hidden', ''));
+        // so does the written breakdown and its links to the two animals' other fights (under the fight screen,
+        // outside this component's root)
+        document.querySelectorAll('[data-pair-extra]').forEach((element) => element.setAttribute('hidden', ''));
         // the page's own battle-card picture belongs to its own matchup
         root.querySelector('.verdict-cards')?.setAttribute('hidden', '');
     }

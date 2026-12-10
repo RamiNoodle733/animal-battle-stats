@@ -1,0 +1,51 @@
+---
+// Every matchup that has a page of its own, listed under both of its animals, A to Z. It sits
+// under the Versus screen on /compare and is shown without a tap, so every matchup page has a
+// plain link from this hub. Before, 1,610 of the 1,641 matchup pages were linked only from
+// inside tabs that are hidden until they are opened (indexing audit, 2026-12-10). The list
+// itself is built in lib/matchup-index.js.
+import { matchupIndex } from '../lib/matchup-index.js';
+
+const { total, letters } = matchupIndex();
+---
+
+<section class="mu-index panel" aria-labelledby="mu-index-title" data-matchup-index>
+    <h2 id="mu-index-title">All {total.toLocaleString('en-US')} matchups</h2>
+    <p class="mu-lead">Every matchup that has a page of its own, listed under both animals. Any other pair works in the simulator above.</p>
+    <nav class="mu-jump" aria-label="Jump to a letter">
+        {letters.map((item) => <a href={`#${item.id}`}>{item.letter}</a>)}
+    </nav>
+    {letters.map((item) => (
+        <div class="mu-letter" id={item.id}>
+            <h3>{item.letter}</h3>
+            <dl set:html={item.html} />
+        </div>
+    ))}
+</section>
+
+<style>
+    /* Under the Versus screen: the fight keeps the first screen, this list is reached by scrolling. */
+    .mu-index { display: block; max-width: 1560px; margin: 14px auto 0; padding: 14px 18px 18px; }
+    .mu-index h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text); }
+    .mu-lead { margin: 0 0 10px; max-width: 80ch; color: var(--text-2); font-size: 0.92rem; }
+    .mu-jump { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mu-jump a { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; border: 1px solid var(--line-2); border-radius: 8px; background: rgba(255, 255, 255, 0.04); color: var(--text); font-weight: 800; text-decoration: none; }
+    .mu-jump a:hover { border-color: var(--gold); color: var(--gold-2); }
+    /* A letter is laid out only when it comes near the screen, so 3,300 links never slow the fight above. */
+    .mu-letter { content-visibility: auto; contain-intrinsic-size: auto 600px; scroll-margin-top: 12px; }
+    .mu-letter h3 { margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 1.15rem; font-weight: 900; color: var(--gold-2); }
+    .mu-letter dl { margin: 0; columns: 300px; column-gap: 28px; }
+    .mu-letter :global(dl > div) { break-inside: avoid; margin: 0 0 10px; }
+    .mu-letter :global(dt) { color: var(--text); font-size: 0.92rem; font-weight: 800; }
+    .mu-letter :global(dd) { margin: 0; font-size: 0.84rem; line-height: 1.9; }
+    .mu-letter :global(dd a) { margin-right: 10px; color: var(--text-2); text-decoration: none; white-space: nowrap; }
+    .mu-letter :global(dd a:hover) { color: var(--gold-2); text-decoration: underline; }
+    /* Where the page itself scrolls, the header sticks to its top: a letter jump must land under it. */
+    @media (max-width: 760px), (max-height: 540px) {
+        .mu-letter { scroll-margin-top: calc(var(--hud-h) + 8px); }
+    }
+    @media (max-width: 760px) {
+        /* Phones: a thumb needs taller rows. */
+        .mu-letter :global(dd) { line-height: 2.3; }
+    }
+</style>

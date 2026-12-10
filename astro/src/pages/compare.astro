@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import VsScreen from '../components/VsScreen.astro';
+import MatchupIndex from '../components/MatchupIndex.astro';
 import { getAnimal, rosterSize } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
@@ -29,7 +30,9 @@ const jsonLd = [
 ---
 <Base title={title} description={description} path="/compare" image={sectionPreview('versus')} imageAlt={sectionAlt('versus')} jsonLd={jsonLd} active="compare" biome="arena">
     <h1 class="visually-hidden">Who would win? Compare any two animals</h1>
-    <VsScreen a={a} b={b} pageLevel="h2" analysis={false} />
+    <VsScreen a={a} b={b} pageLevel="h2" analysis={false} followed />
+    {/* Every matchup page, linked in plain sight under the simulator. */}
+    <MatchupIndex />
 </Base>
 <script>
     import '../scripts/versus.js';

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.30.0 — 2026-12-10
+
+- **The site can be served from Cloudflare.** Pages, pictures and scripts can now be delivered by a Cloudflare Worker, while sign-in, votes, comments and every other API call stay on the Render backend. This release adds the code and the deploy step only. The Worker goes to its own test address once the Cloudflare secrets are set, and visitors keep getting the site from Render until the domain is attached to the Worker. Setup, checks and the way back are in `docs/cloudflare-edge.md`.
+- **The backend can trust Cloudflare about who the visitor is.** With `ABS_EDGE_SECRET` set, a request that carries the same secret may state the visitor's address, country, region and city. Those headers are dropped from every other request.
+- When the site is served from Cloudflare, video and sound files are redirected to the picture host, because Cloudflare's static files cannot answer partial requests.
+
 ## 4.29.0 — 2026-12-10
 
 - **Animal pages show the date of their research again.** Every deploy stamped all 346 animal pages with the deploy day as their research date, and the sitemap with it. Pages now show the date stored with their research (most are 2026-09-27 or 2026-09-28), and a sitemap date moves only when its page changes.

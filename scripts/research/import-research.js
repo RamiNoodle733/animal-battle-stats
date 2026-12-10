@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { animalId } = require('../../lib/animal-identity');
-const { execFileSync } = require('child_process');
+const { researchCommitDates } = require('../../lib/research-dates');
 const { parseResearchProfile } = require('./parse-research-profile');
 const { cleanRecord, cleanProfile } = require('../../lib/wording');
 const { applyStatCorrections } = require('../../lib/stat-corrections');
@@ -88,30 +88,6 @@ function versionImage(record) {
 
 function round1(value) {
     return Math.round(Number(value) * 10) / 10;
-}
-
-// Last commit date per research file, from one git call. Returns an empty map
-// when history is unavailable (shallow CI clones); callers fall back to the
-// date already recorded for an unchanged file.
-function researchCommitDates() {
-    const dates = new Map();
-    try {
-        const log = execFileSync('git', [
-            'log', '--format=@@%cI', '--name-only', '--', 'animal-research-for-update/animals'
-        ], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-        let current = null;
-        for (const line of log.split('\n')) {
-            if (line.startsWith('@@')) {
-                current = line.slice(2, 12);
-            } else if (line.trim() && current) {
-                const slug = path.basename(line.trim(), '.md');
-                if (!dates.has(slug)) dates.set(slug, current);
-            }
-        }
-    } catch {
-        // No git available: handled by the caller.
-    }
-    return dates;
 }
 
 function ensureLegacySnapshot() {
@@ -295,7 +271,9 @@ function main() {
     const overrides = readJson(OVERRIDES_PATH, {});
     const measures = readJson(MEASURES_PATH, { animals: {} }).animals || {};
     const previousProfiles = readJson(PROFILES_PATH, { animals: {} }).animals || {};
-    const commitDates = researchCommitDates();
+    // Last commit date of each report (lib/research-dates.js). Empty in a shallow
+    // clone or without git: an unchanged report then keeps the date already recorded.
+    const commitDates = researchCommitDates(ROOT);
     const today = new Date().toISOString().slice(0, 10);
 
     const researchFiles = fs.existsSync(RESEARCH_DIR)

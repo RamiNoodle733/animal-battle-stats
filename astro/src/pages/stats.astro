@@ -1,14 +1,20 @@
 ---
 // /stats: the Animal Database (every animal, every ranking; see AnimalDatabase.astro).
+// It opens on the power ranking, so it is the same page as /rankings, and it is the address
+// search engines keep for both (rankings.astro). It carries that page's questions and answers,
+// so nothing is lost with the second address.
 import Base from '../layouts/Base.astro';
 import AnimalDatabase from '../components/AnimalDatabase.astro';
 import { animals } from '../lib/catalog.js';
+import { rankingPage } from '../lib/ranking-meta.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 
 const title = `Animal Rankings & Stats Database: Strongest, Fastest & Heaviest of ${animals.length} Animals | ${SITE.name}`;
 const description = `Rank ${animals.length} real animals by power, attack, defense, agility, stamina, intelligence, special, weight, top speed, length, bite force and fan votes. One sortable table, filters for mammals, birds, reptiles, sea creatures and bugs.`;
+const ranking = rankingPage();
 const jsonLd = [
+    ...ranking.jsonLd.filter((entry) => entry['@type'] === 'FAQPage'),
     {
         '@type': 'CollectionPage',
         url: absoluteUrl('/stats'),
@@ -27,5 +33,5 @@ const jsonLd = [
 ---
 
 <Base title={title} description={description} path="/stats" image={sectionPreview('animals')} imageAlt={sectionAlt('animals')} jsonLd={jsonLd} active="animals">
-    <AnimalDatabase />
+    <AnimalDatabase about={ranking.about} />
 </Base>

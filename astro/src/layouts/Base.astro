@@ -29,6 +29,9 @@ const {
     biome = 'arena',
     seed = 7,
     noindex = false,
+    // A page with two addresses (/rankings shows what /stats shows): the address search engines
+    // should keep, when it is not this page's own. The sitemap lists a page under that address only.
+    canonicalPath = '',
     bodyClass = '',
     // A page about another of our games (/games/<slug>): the header's Play button and the Menu name the game
     // they open, so they are not read as that page's game.
@@ -38,7 +41,7 @@ const {
 const robloxShort = ROBLOX.shortName || ROBLOX.name;
 const robloxTile = ROBLOX.live ? (otherGame ? `Play ${robloxShort}` : 'Play on Roblox') : otherGame ? `${robloxShort} game` : 'Roblox game';
 
-const canonical = absoluteUrl(path);
+const canonical = absoluteUrl(canonicalPath || path);
 const socialImageUrl = new URL(absoluteUrl(image));
 if (socialImageUrl.origin === SITE.url && !socialImageUrl.searchParams.has('v')) socialImageUrl.searchParams.set('v', BRAND.id);
 const socialImage = socialImageUrl.href;

@@ -68,7 +68,7 @@ const GROUPS = {
     amphibian: { label: 'Amphibians', atk: -6, def: 0, members: ['Bullfrog', 'Poison Dart Frog', 'Red-Eyed Tree Frog', 'Hellbender', 'Salamander', 'Axolotl'] },
     venombug: { label: 'Venomous insects and spiders', atk: 30, def: 4, members: ['Black Widow', 'Brazilian Wandering Spider', 'Sydney Funnel-web Spider', 'Deathstalker Scorpion', 'Bullet Ant', 'Tarantula Hawk', 'Hornet', 'Africanized Honey Bee'] },
     bigbug: { label: 'Big spiders, scorpions and centipedes', atk: 4, def: 6, members: ['Goliath Birdeater', 'Mexican Red-knee Tarantula', 'Huntsman Spider', 'Camel Spider', 'Emperor Scorpion', 'Giant Centipede'] },
-    bug: { label: 'Other insects', atk: 4, def: 8, members: ['Army Ant', 'Mosquito', 'Dragonfly', 'Monarch Butterfly', 'Praying Mantis', 'Hercules Beetle', 'Titan Beetle', 'Stag Beetle', 'Bombardier Beetle'] }
+    bug: { label: 'Other insects', atk: 4, def: 8, members: ['Army Ant', 'Mosquito', 'Dragonfly', 'Monarch Butterfly', 'Praying Mantis', 'Hercules Beetle', 'Titan Beetle', 'Stag Beetle', 'Bombardier Beetle', 'Ladybug'] }
 };
 
 // Individual exceptions: how far this animal sits from its group, and why.

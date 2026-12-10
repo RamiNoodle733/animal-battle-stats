@@ -192,6 +192,36 @@ test('numbers: a team gets full credit, loners a little less', () => {
     assert.equal(solo.teamwork, 0);
 });
 
+test('unarmed people get a share of the numbers credit', () => {
+    const man = byName.get('Human');
+    const gorilla = byName.get('Gorilla');
+    const wolf = byName.get('Gray Wolf');
+    assert.equal(man.traits.crowd, 0.55);
+    assert.equal(man.traits.crowdMost, 20);
+    assert.equal(wolf.traits.crowd, undefined);
+    const hundred = model.compareGroups(man, gorilla, 100, 1);
+    // A small group gets 0.55 of the credit; a big one loses 20 points and no more.
+    assert.ok(Math.abs(model.compareGroups(man, gorilla, 20, 1).numbers - model.GROUP_WEIGHT * 0.55 * Math.log(20)) < 1e-9);
+    assert.ok(Math.abs(hundred.numbers - (model.GROUP_WEIGHT * Math.log(100) - 20)) < 1e-9);
+    assert.ok(Math.abs(model.compareGroups(man, gorilla, 1e6, 1).numbers - (model.GROUP_WEIGHT * Math.log(1e6) - 20)) < 1e-9);
+    // Any count still gives a chance, and more men never hurt.
+    let last = 0;
+    for (const count of [1, 2, 3, 10, 80, 85, 90, 1000, 1e9, Infinity]) {
+        const p = model.compareGroups(man, gorilla, count, 1).probability;
+        assert.ok(Number.isFinite(p) && p >= last, `count ${count}`);
+        last = p;
+    }
+    assert.ok(Math.abs(model.compareGroups(wolf, gorilla, 100, 1).numbers - model.GROUP_WEIGHT * Math.log(100)) < 1e-9);
+    // Twenty men lose to a gorilla; a hundred are narrow favourites.
+    assert.ok(model.compareGroups(man, gorilla, 20, 1).probability < 0.35);
+    assert.ok(hundred.probability > 0.5 && hundred.probability < 0.75, String(hundred.probability));
+    // One on one nothing changes, and the result is the same from the other side.
+    assert.equal(model.compareGroups(man, gorilla, 1, 1).probability, model.compare(man, gorilla).probability);
+    assert.ok(Math.abs(model.compareGroups(gorilla, man, 1, 20).probability + model.compareGroups(man, gorilla, 20, 1).probability - 1) < 1e-12);
+    // Men against the same number of wolves: the wolves gain, never the men.
+    assert.ok(model.compareGroups(man, wolf, 10, 10).probability < model.compare(man, wolf).probability);
+});
+
 test('the fight is on neutral ground unless an arena is picked', () => {
     const shark = byName.get('Great White Shark');
     const lion = byName.get('African Lion');
@@ -251,6 +281,8 @@ test('the Human on the site has the traits of the table', () => {
     const table = traits.traitsFor('Human');
     assert.equal(human.ground, table.land * 10 + table.water);
     assert.equal(Boolean(human.team), table.team);
+    assert.equal(human.crowd, table.crowd);
+    assert.equal(human.crowdMost, table.crowdMost);
 });
 
 test('every screen gives the engine the same profile', async () => {
@@ -262,6 +294,10 @@ test('every screen gives the engine the same profile', async () => {
         assert.equal(profile.name, animal.name);
         assert.equal(profile.weight_kg, animal.weight_kg);
     }
+    // The Human too, with the crowd share.
+    assert.deepEqual(toModel({ n: 'Human', ...traits.compact('Human') }).traits, { ...byName.get('Human').traits });
+    assert.equal(traits.compact('Human').cw, 0.55);
+    assert.equal(traits.compact('Human').cm, 20);
     // So the Versus screen and the bracket game score a fight as the matchup pages and the API do.
     const pairs = [['Mongoose', 'Indian Cobra'], ['Great White Shark', 'African Lion'], ['Bengal Tiger', 'African Lion'], ['Gray Wolf', 'Grizzly Bear'], ['Saltwater Crocodile', 'Bengal Tiger'], ['Fisher', 'Porcupine']];
     for (const [left, right] of pairs) {

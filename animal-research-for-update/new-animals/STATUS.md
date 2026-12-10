@@ -26,6 +26,10 @@ animal needs about 12 searches and page reads).
 
 - vampire-squid: researched and in the catalogue. The credited Ocean Exploration Trust photo is rights-reserved.
 
+## 4.32.0
+
+- ladybug: researched and in the catalogue (the seven-spot ladybird), with a CC0 Commons cutout. Asked for on the Discord.
+
 ## Pending
 
 - gray-whale: researched, but Commons has no full-body photograph of one

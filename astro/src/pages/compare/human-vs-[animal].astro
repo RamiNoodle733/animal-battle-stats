@@ -36,7 +36,7 @@ const canWin = humanWins
 const howMany = humanWins
     ? `One is enough: a single average man is favoured against one ${lower}.${theirs ? ` It would take about ${num(theirs)} ${lower}${theirs > 1 ? (/(s|x|ch|sh)$/i.test(lower) ? 'es' : 's') : ''} to be favoured against one man.` : ''}`
     : favoured
-        ? `About ${num(favoured)} average men would be favoured to beat one ${lower}, and about ${num(sure)} would win 9 times out of 10 (unarmed, fighting together).`
+        ? `About ${num(favoured)} average men would be favoured to beat one ${lower}${sure ? `, and about ${num(sure)} would win 9 times out of 10` : ''} (unarmed, fighting together).`
         : `Even a million unarmed men would not be favoured in this model; the ${lower} lives where people cannot fight it.`;
 const extraFaq = [
     { q: `Can a human beat ${an} ${lower}?`, a: canWin },
@@ -47,7 +47,7 @@ const extraFaq = [
 const title = fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
 const description = humanWins
     ? `Could an unarmed man beat ${an} ${lower}? Yes, about ${humanOdds}% of the time in our model. Stats, size, speed and an animated fight: human vs ${lower}.`
-    : `Could an unarmed man beat ${an} ${lower}? Only about ${humanOdds}% of the time.${favoured ? ` It takes about ${num(favoured)} men to be favoured and ${num(sure)} to be near certain.` : ''} Stats, size and an animated fight.`;
+    : `Could an unarmed man beat ${an} ${lower}? Only about ${humanOdds}% of the time.${favoured ? ` It takes about ${num(favoured)} men to be favoured${sure ? ` and ${num(sure)} to be near certain` : ''}.` : ''} Stats, size and an animated fight.`;
 const jsonLd = [
     {
         '@type': 'WebPage',

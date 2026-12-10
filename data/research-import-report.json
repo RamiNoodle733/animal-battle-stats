@@ -1,5 +1,5 @@
 {
-  "researched": 346,
+  "researched": 347,
   "legacy": 0,
   "rejected": 0,
   "animals": {
@@ -981,6 +981,10 @@
       "added": true
     },
     "kodiak-bear": {
+      "status": "researched",
+      "added": true
+    },
+    "ladybug": {
       "status": "researched",
       "added": true
     },

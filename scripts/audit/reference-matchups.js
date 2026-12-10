@@ -292,9 +292,14 @@ const ONE_V_ONE = [
 // side's chance must fall inside [low, high]. These are the "how many would it
 // take" anchors the group formula is tuned to.
 const GROUPS = [
-    ['Human', 100, 'Gorilla', 1, 0.90, 0.99, '100 unarmed men overwhelm one gorilla'],
-    ['Human', 3, 'Gorilla', 1, 0.02, 0.30, 'three men do not'],
-    ['Human', 10, 'Gorilla', 1, 0.30, 0.80, 'about ten men is where it turns'],
+    // The owner's ruling of 2026-12-10: twenty unarmed men do not beat a gorilla, and a
+    // hundred are no better than narrow favourites. (Asked in May 2025, the head of the
+    // Dian Fossey Gorilla Fund picked the hundred men, with losses: they can take turns
+    // and tire it out. So a hundred stay on the winning side.)
+    ['Human', 100, 'Gorilla', 1, 0.50, 0.75, 'a hundred unarmed men are narrow favourites'],
+    ['Human', 3, 'Gorilla', 1, 0.01, 0.15, 'three men do not'],
+    ['Human', 20, 'Gorilla', 1, 0.05, 0.35, 'twenty men do not either'],
+    ['Human', 1000, 'Gorilla', 1, 0.90, 0.99, 'a thousand men do'],
     ['Gray Wolf', 3, 'Grizzly Bear', 1, 0.10, 0.45, 'a grizzly holds off a few wolves'],
     ['Gray Wolf', 12, 'Grizzly Bear', 1, 0.60, 0.99, 'a large pack wins'],
     ['Hyena', 3, 'African Lion', 1, 0.10, 0.50, 'a male lion beats three hyenas'],
@@ -318,7 +323,7 @@ const GROUPS = [
     ['Orca', 5, 'Blue Whale', 1, 0.60, 0.99, 'orca pods kill adult blue whales (seen off Australia, 2019 to 2021)'],
     ['Orca', 3, 'Sperm Whale', 1, 0.30, 0.90, 'a pod can beat a bull sperm whale'],
     ['Piranha', 100, 'Human', 1, 0.10, 0.99, 'a big shoal is dangerous'],
-    ['Human', 20, 'Grizzly Bear', 1, 0.50, 0.99, 'twenty unarmed men beat a grizzly, at a cost'],
+    ['Human', 20, 'Grizzly Bear', 1, 0.02, 0.30, 'twenty unarmed men do not beat a grizzly either'],
     ['Human', 5, 'African Lion', 1, 0.01, 0.30, 'five unarmed men lose to a lion'],
     ['Human', 5, 'Gorilla', 1, 0.05, 0.45, 'five men do not beat a gorilla'],
     ['Blue Whale', 1, 'Great White Shark', 2, 0.80, 0.99, 'two great whites cannot kill a healthy blue whale'],

@@ -236,3 +236,39 @@ A reader of about 300 well-known matchups flagged three groups as soft. Each was
 The audit result is unchanged: no flags, 0 wrong winners of 262, mean error 5.8 points. On the reference list the grizzly against the moose moves from 11 points off to 6. The moose against the elk and the bison against the moose, both judgment rows, move 2 to 4 points further off. Across the whole roster the result changes in 13 matchups, all of them close: none was shown above 55% before and none is above 58% now. In ten the favourite changes sides, two that were draws now have a favourite (the moose against the sawfish, the Komodo dragon against the manatee) and one becomes a draw (the moose against the musk ox). The moose goes from rank 50 to 57 on the power index and the Komodo dragon from 71 to 74; no animal changes tier. Eleven published matchup pages would have dropped out, because a page exists for each animal against its four nearest rivals and the ranks moved. Their addresses are pinned in `data/matchup-pages-frozen.json`, so no published page goes away, and 14 new pages appear.
 
 **Seen on the way, not changed.** Against its own reference list the model leans toward the largest plant-eaters when one of them faces a single big predator: the bison against a grizzly is 21 points above the target, the giraffe against a lion 15, the Cape buffalo against a lion 14, the gaur against a tiger 13. The winner is right in each. Closing that gap is a question for the size weight or for the wild cattle as a group, not for one animal, so it was left for a later pass.
+
+## People in groups, 2026-12-10
+
+The owner tried the live site and ruled that unarmed people were rated too high in groups: twenty men beat a gorilla 77% of the time, and a hundred men won 98%, shown as a decisive win. His ruling: twenty men do not beat a gorilla, and a hundred are not a decisive win.
+
+**What changed** (engine 0.4.1). Two numbers in `data/battle-traits.json` (`crowd.Human`): a group of unarmed people gets 0.55 of the numbers credit (`share`), and loses at most 20 points by it (`most`). The engine reads them in `crowd()`:
+
+    numbers = 10 x ln(count) - the smaller of 20 and 4.5 x ln(count)     for people
+    numbers = 10 x ln(count)                                             for every animal
+
+Up to about 85 men the share applies: each extra man adds 0.55 of what an extra wolf adds. Past that the crowd is 20 points short of a pack of the same size, which is a crowd counted at about a seventh of its numbers.
+
+Nothing else in the formula moved. Every one-on-one result is the same, no animal has a share, and groups of animals against one person (rats, bees, ants, piranhas) are unchanged.
+
+**Why a share and not lower ratings.** The Human's one-on-one results are checked against 25 reference rows (dogs, a wolf, a chimpanzee, a kangaroo and so on). Lowering his ratings far enough to fix the group result would have put him behind a coyote one on one. The reason shown on the site: unarmed people have no claws, teeth or horns, and only a few can reach one animal at once, so a crowd of them counts for less than its numbers.
+
+**Where the two numbers come from.** They are a judgment. Nobody has measured this fight. 0.55 puts the even point against a gorilla at about sixty men. One expert view was found and read: Tara Stoinski, head of the Dian Fossey Gorilla Fund, told NPR in May 2025 that a hundred men would likely win, with losses, because they can take turns and tire the gorilla out (https://www.npr.org/2025/05/02/nx-s1-5382391/gorilla-100-men-viral-debate). So a hundred men stay narrow favourites instead of losing.
+
+The 20-point limit is there for the 41 "Human vs" pages, which say how many men it takes. With the share alone an elephant took about 167,000 men and an orca over 200,000. With the limit an elephant takes about 5,500 (it was about 750), a lion or a grizzly about 125 (it was 17), a moose about 120 (17), a gorilla 62 (10) and a wolf 6 (3).
+
+| Fight | Men's chance, 4.31.0 | Men's chance, 4.32.0 |
+|---|---|---|
+| 3 men vs 1 gorilla | 12.5% | 5.9% |
+| 10 men vs 1 gorilla | 51.5% | 15.9% |
+| 20 men vs 1 gorilla | 77.1% | 26.3% |
+| 50 men vs 1 gorilla | 93.9% | 45.2% |
+| 100 men vs 1 gorilla | 98.0% | 63.7% |
+| 1,000 men vs 1 gorilla | 99% | 98.8% |
+| 20 men vs 1 grizzly bear | 56.9% | 12.3% |
+| 100 men vs 1 lion | 95.2% | 41.4% |
+| 5 men vs 1 chimpanzee | 81.8% | 57.3% |
+| 10 men vs 1 gray wolf | 90.5% | 62.9% |
+
+**Reference rows** (`scripts/audit/reference-matchups.js`). The three gorilla rows that the old rule was tuned to ("100 unarmed men overwhelm one gorilla", "about ten men is where it turns") are replaced by the ruling: a hundred men 50 to 75%, twenty men 5 to 35%, three men 1 to 15%, a thousand men 90 to 99%. The grizzly row ("twenty unarmed men beat a grizzly") now says they do not. The audit: 0 of 33 group rows outside their band, and the one-on-one result is unchanged (0 wrong winners of 262, mean error 5.8 points).
+
+**For a copy of the math elsewhere.** The share and its limit only matter to a copy that includes the Human. The Roblox roster does not.

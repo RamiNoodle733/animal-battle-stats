@@ -21392,6 +21392,77 @@
     "research_updated": "2026-09-28"
   },
   {
+    "name": "Ladybug",
+    "scientific_name": "Coccinella septempunctata",
+    "type": "Insect",
+    "class": "Chemical Warfare",
+    "size": "Tiny",
+    "biome": "FOREST",
+    "habitat": "Meadows, farmland, gardens and woodland edges across Europe and Asia, wherever aphids live",
+    "diet": [
+      "aphids",
+      "scale insects",
+      "pollen"
+    ],
+    "isNocturnal": false,
+    "isSocial": false,
+    "description": "The seven-spot ladybird is a 7 mm beetle that weighs only a few tens of milligrams. It eats aphids with small mandibles and defends itself with a hard domed shell, warning colours and a bitter…",
+    "battle_profile": {
+      "preferred_range": "Close",
+      "primary_environment": "Vegetation, hedgerows and field edges",
+      "combat_style": "Chemical Warfare",
+      "strengths": [
+        "Bitter alkaloid fluid released from the leg joints",
+        "Warning colours that predators learn to avoid",
+        "Hard wing cases for its size"
+      ],
+      "weaknesses": [
+        "Weighs only a few tens of milligrams",
+        "Chewing mandibles are too small to injure large animals",
+        "Slow, and has no weapon that works at range"
+      ]
+    },
+    "image": "/images/animals/ladybug.png?v=258f76c342df",
+    "_id": "4c6b2547a021a15ae168fde3",
+    "agility": 48,
+    "attack": 3,
+    "bite_force_psi": 0,
+    "defense": 7,
+    "height_cm": 0,
+    "intelligence": 14,
+    "length_cm": 0.7,
+    "lifespan_years": 1,
+    "special_abilities": [
+      "Alkaloid Reflex Bleed",
+      "Warning Livery"
+    ],
+    "speed_mps": 0,
+    "stamina": 46,
+    "substats": {
+      "raw_power": 0.4,
+      "maneuverability": 45,
+      "endurance": 46,
+      "recovery": 9,
+      "tactics": 12,
+      "senses": 30,
+      "ferocity": 8,
+      "weaponry": 2.5,
+      "protection": 9,
+      "toughness": 7,
+      "speed": 9,
+      "abilities": 56
+    },
+    "unique_traits": [
+      "Aphid Appetite",
+      "Winter Huddle"
+    ],
+    "updatedAt": "2026-12-10T00:00:00.000Z",
+    "weight_kg": 0.00004,
+    "special": 58,
+    "research_status": "researched",
+    "research_updated": "2026-12-10"
+  },
+  {
     "name": "Leopard Gecko",
     "scientific_name": "Eublepharis macularius",
     "type": "Reptile",

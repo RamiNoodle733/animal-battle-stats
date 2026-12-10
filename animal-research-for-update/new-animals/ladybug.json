@@ -1,0 +1,20 @@
+{
+  "name": "Ladybug",
+  "scientific_name": "Coccinella septempunctata",
+  "type": "Insect",
+  "class": "Chemical Warfare",
+  "size": "Tiny",
+  "biome": "FOREST",
+  "habitat": "Meadows, farmland, gardens and woodland edges across Europe and Asia, wherever aphids live",
+  "diet": ["aphids", "scale insects", "pollen"],
+  "isNocturnal": false,
+  "isSocial": false,
+  "description": "The seven-spot ladybird is a beetle about 7 mm long that weighs a few tens of milligrams. It eats aphids and defends itself with a hard wing case, warning colours and bitter alkaloid fluid released from its leg joints.",
+  "battle_profile": {
+    "preferred_range": "Close",
+    "primary_environment": "Vegetation, hedgerows and field edges",
+    "combat_style": "Chemical Warfare",
+    "strengths": ["Bitter alkaloid fluid released from the leg joints", "Warning colours that predators learn to avoid", "Hard wing cases for its size"],
+    "weaknesses": ["Weighs only a few tens of milligrams", "Chewing mandibles are too small to injure large animals", "Slow, and has no weapon that works at range"]
+  }
+}

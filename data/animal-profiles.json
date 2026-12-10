@@ -50203,6 +50203,154 @@
         }
       }
     },
+    "ladybug": {
+      "name": "Ladybug",
+      "status": "researched",
+      "researchedAt": "2026-12-10",
+      "sourceFile": "animal-research-for-update/animals/ladybug.md",
+      "contentHash": "bf947aa5fc667f6f",
+      "scientificName": "Coccinella septempunctata",
+      "specimen": "healthy adult female, 0.00004 kg (about 40 mg) and 0.7 cm body length. Females are the larger, heavier sex (Wikipedia; Zhou et al. 1995), so a female represents the species.",
+      "specimenSex": "female",
+      "extinct": false,
+      "summary": "The seven-spot ladybird is a 7 mm beetle that weighs only a few tens of milligrams. It eats aphids with small mandibles and defends itself with a hard domed shell, warning colours and a bitter alkaloid fluid released from its leg joints. Against the whole roster its Attack and Defense stay near the floor, and its Special score rests on the chemical defence.",
+      "narrative": [
+        "The seven-spot ladybird is a small, slow beetle whose combat value lies almost entirely in what it tastes like. A predator that grabs one triggers the release of an alkaloid fluid from the leg joints. The two main compounds, coccinelline and precoccinelline, are made by the beetle itself and are present in eggs, larvae and adults. The red wing covers with their black spots tell predators what to expect, and aggregations of defended beetles make that message stronger.",
+        "None of that makes the beetle a threat to a large animal. At around 40 mg and 7 mm it has no weapon that works at range, only small mandibles meant for aphids, and the defensive fluid works after the beetle has been seized rather than before. Attack and Defense therefore sit near the bottom of the roster, below the Mantis and Hornet. The hard shell earns a slightly higher Defense than the soft-bodied insects around it, but not by much.",
+        "The scores that stay above the floor are Special, Stamina and Agility. The chemical defence is a real mechanism, so Special is moderate rather than minimal, though lower than the actively fired spray of the Bombardier Beetle. Stamina reflects the ability to live through winter on stored fat and a reported capacity for long flights. Agility is middling: the beetle walks, climbs and flies competently but is not a precision interceptor like the mantis or dragonfly."
+      ],
+      "sections": {
+        "habitat": "Native to Europe, most of Asia and North Africa, and now also found in the Middle East, India and North America, where it is considered invasive (Animal Diversity Web). It lives wherever enough aphid prey is present: open fields, grasslands, marshes, farmland, gardens and parks, from sea level to about 1,500 m. Overwintering sites are open, south-facing places with boulders, tussocks or dense grass hedgerows.",
+        "range": "",
+        "diet": "Aphids and scale insects are the main food, with pollen taken when prey is scarce. Wikipedia lists at least twenty-four aphid species as prey. Larvae pass through four instars and are also voracious aphid feeders. Eggs are about 1 mm long (Wikipedia).",
+        "ecology": "",
+        "social": "Adults are not social in the colony sense, but they aggregate to overwinter and eggs are laid in clusters. Females lay 250 to 500 eggs in a lifetime according to Wikipedia and Animal Diversity Web. Wikipedia gives a lifespan of about one to two years depending on whether the beetle survives winter.",
+        "reproduction": "Adults are not social in the colony sense, but they aggregate to overwinter and eggs are laid in clusters. Females lay 250 to 500 eggs in a lifetime according to Wikipedia and Animal Diversity Web. Wikipedia gives a lifespan of about one to two years depending on whether the beetle survives winter.",
+        "conservation": "The species is not listed on the IUCN Red List and has no special status on the U.S. Federal List or CITES (Animal Diversity Web; Wikipedia says it is not evaluated). It is Finland's national insect (Wikipedia) and farmers have used it for aphid control. It is considered invasive in North America (Animal Diversity Web).",
+        "features": "Hard, domed wing cases protect the folded flight wings.\nOrange-red wing covers with seven black spots, plus white patches near the head.\nJoint-release defensive fluid carrying the alkaloids coccinelline and precoccinelline.\nPheromone-driven overwintering aggregations.\nLarvae and adults share the same aphid prey.",
+        "humanInteraction": "The species is not listed on the IUCN Red List and has no special status on the U.S. Federal List or CITES (Animal Diversity Web; Wikipedia says it is not evaluated). It is Finland's national insect (Wikipedia) and farmers have used it for aphid control. It is considered invasive in North America (Animal Diversity Web)."
+      },
+      "conservationStatus": "Not Evaluated",
+      "funFacts": [
+        "The beetle makes its own defensive alkaloids and carries them in eggs, larvae and adults (University of Colorado).",
+        "A healthy seven-spot ladybird is reported to fly up to 120 km at 1,000 m altitude (Wikipedia).",
+        "By late July 1976 an estimated 23.65 billion ladybirds swarmed England's coasts, and some people were bitten (Wikipedia).",
+        "It is the national insect of Finland (Wikipedia).",
+        "Its red-orange colour comes from carotene, and in lab females brighter colour went with more coccinelline (University of Colorado).",
+        "Over winter, fat reserves fall by about 30% at a cold mountain site and by more than half at others (Zhou et al. 1995).",
+        "Overwintering groups can be hundreds or even thousands of beetles strong."
+      ],
+      "abilities": [
+        {
+          "name": "Alkaloid Reflex Bleed",
+          "description": "when seized the beetle releases a bitter alkaloid fluid from its leg joints, containing coccinelline and precoccinelline, which are distasteful in small amounts and harmful in large amounts to predators."
+        },
+        {
+          "name": "Warning Livery",
+          "description": "bright orange-red wing covers with seven black spots advertise the chemical defence to predators, and dense groups of defended beetles strengthen the signal."
+        }
+      ],
+      "traits": [
+        {
+          "name": "Aphid Appetite",
+          "description": "adults and larvae can eat dozens to well over a hundred aphids in a day, and larvae eat several times as many as adults."
+        },
+        {
+          "name": "Winter Huddle",
+          "description": "adults gather in clusters to overwinter, attracted by a pheromone released by the beetles already at the site, and live on stored body fat until spring."
+        }
+      ],
+      "combat": {
+        "weapons": "",
+        "weaknesses": [],
+        "goodMatchups": [],
+        "badMatchups": []
+      },
+      "derivedSubstats": [],
+      "facts": {
+        "weight_kg": 0.00004,
+        "height_cm": 0,
+        "length_cm": 0.7,
+        "speed_mps": 0,
+        "lifespan_years": 1,
+        "bite_force_psi": 0
+      },
+      "unverifiedFacts": [
+        "height_cm",
+        "speed_mps",
+        "bite_force_psi"
+      ],
+      "sources": [
+        {
+          "title": "Wikipedia, Coccinella septempunctata",
+          "url": "https://en.wikipedia.org/wiki/Coccinella_septempunctata",
+          "supports": "Length 6.5 to 7.8 mm, 250 to 500 eggs, alkaloids from leg joints, coccinelline and precoccinelline, warning colours, overwintering pheromone, range, 1976 swarm, flight claim",
+          "confidence": "Moderate, encyclopedia summary; no mass given."
+        },
+        {
+          "title": "Animal Diversity Web, Coccinella septempunctata",
+          "url": "https://animaldiversity.org/accounts/Coccinella_septempunctata/",
+          "supports": "Length, lifespan 1 to 2 years, diet, defences, gland between femur and tibia, aggregation sizes, predators, status",
+          "confidence": "High, university database; the 20% of body weight figure and egg numbers conflict or stand alone."
+        },
+        {
+          "title": "BioKIDS, University of Michigan",
+          "url": "https://biokids.umich.edu/critters/Coccinella_septempunctata",
+          "supports": "Size, leg-joint toxic chemicals, warning colour, few adult predators, diet, habitat",
+          "confidence": "Moderate-high educational profile."
+        },
+        {
+          "title": "University of Colorado Boulder, A&S Magazine",
+          "url": "https://www.colorado.edu/asmagazine/2020/07/21/ladybugs-bright-colors-advertise-toxic-chemical-defenses",
+          "supports": "Self-made alkaloids, presence in eggs, larvae and adults, carotene colour, about 25 aphids a day for adults, overwintering aggregations",
+          "confidence": "Moderate, university news article describing research; adult feeding rate is approximate."
+        },
+        {
+          "title": "Farooq et al., PeerJ 2020",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6970542",
+          "supports": "40 to 173 aphids per day, adult lifespan on aphid diets (males 37 to 47 days, females 48 to 58 days)",
+          "confidence": "High, peer-reviewed; lab conditions."
+        },
+        {
+          "title": "Add-my-pet, Coccinella septempunctata entry",
+          "url": "https://bio.vu.nl/thb/deb/deblab/add_my_pet/entries_web/Coccinella_septempunctata/Coccinella_septempunctata_res.html",
+          "supports": "Observed adult-female wet weights 0.0359 to 0.0659 g, length 0.765 cm",
+          "confidence": "Moderate, curated model database drawing on several published studies; females only."
+        },
+        {
+          "title": "Zhou, Honek, Powell and Carter 1995, AGRIS record",
+          "url": "https://agris.fao.org/search/ru/records/65dfd22563b8185d9caf35a1",
+          "supports": "Females larger, heavier and fatter than males; winter fat loss at overwintering sites",
+          "confidence": "High, peer-reviewed; only the abstract was read, so no per-site numbers."
+        },
+        {
+          "title": "Brakefield et al. 1991, Chemoecology (Leiden repository record)",
+          "url": "https://scholarlypublications.universiteitleiden.nl/access/item%3A2727294/view",
+          "supports": "Title confirms published work on coccinelline distribution and individual variation in defence",
+          "confidence": "Low for content, only the bibliographic record was read; no claim in this report depends on its text."
+        },
+        {
+          "title": "European Ladybirds, Biological Records Centre",
+          "url": "https://european-ladybirds.brc.ac.uk/",
+          "supports": "Caption describes the species as common across Europe",
+          "confidence": "Low, a short caption only."
+        },
+        {
+          "title": "Wikimedia Commons, adult seven-spot ladybird photo",
+          "url": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_(M%C3%A4rz_2026",
+          "supports": "Exact species per file category, CC0 licence, author Romzig",
+          "confidence": "High provenance."
+        }
+      ],
+      "imageLead": {
+        "status": "CUTOUT DONE - FULL-BODY VERIFIED",
+        "sourcePage": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_(M%C3%A4rz_2026",
+        "originalUrl": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_(M%C3%A4rz_2026",
+        "license": "CC0 (public domain dedication)",
+        "sex": "unknown",
+        "notes": "Commons description reads \"Seven-spot ladybird (Coccinella septempunctata) on a crocus\" and the file is in the category Coccinella septempunctata in Germany. A faint purple edge from the petal remains at the bottom of the legs."
+      }
+    },
     "leopard-gecko": {
       "name": "Leopard Gecko",
       "status": "researched",

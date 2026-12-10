@@ -5,10 +5,14 @@
 //
 // Compact trait fields (lib/battle-traits.js compact()): gr = land x 10 + water
 // (3 at home, 2 capable, 1 poor, 0 cannot fight there), tm = 1 for animals that
-// fight as a team, kd = kinds ("snake"), ed = specialist edges [[vs, points, why]].
+// fight as a team, cw = the share of the numbers credit a group of them gets when
+// it is below 1 (people) and cm = the most points that costs, kd = kinds ("snake"),
+// ed = specialist edges [[vs, points, why]].
 export function toModel(animal) {
     const ground = Number.isFinite(animal.gr) ? animal.gr : 31;
     const traits = { land: Math.floor(ground / 10), water: ground % 10, team: Boolean(animal.tm) };
+    if (animal.cw) traits.crowd = animal.cw;
+    if (animal.cm) traits.crowdMost = animal.cm;
     if (animal.kd) traits.kinds = animal.kd;
     if (animal.ed) traits.edges = animal.ed.map(([vs, points, why]) => ({ vs, points, why }));
     return {

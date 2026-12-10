@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.32.0 — 2026-12-10
+
+- **Unarmed people count for less in a group.** Twenty men beat a gorilla 77% of the time, and a hundred men won 98%. A crowd of people now counts for much less than its numbers, because people have no claws, teeth or horns and only a few can reach one animal at once. Twenty men now lose to a gorilla (26%), a hundred are narrow favourites (64%), and it takes about sixty to be even. The "Human vs" pages say how many men it takes, and those numbers rise with it: about 125 for a lion or a grizzly bear, 6 for a wolf. One-on-one results and groups of animals are unchanged.
+- **The Ladybug joins the roster**, which makes 347 animals. It is the seven-spot ladybird: 40 milligrams, attack 3 and defense 7, with a bitter fluid it bleeds from its leg joints and warning colours as its special. It ranks 342nd. A Discord member asked for it.
+- **World Stats shows its activity chart without the wait.** The chart's numbers took about 13 seconds to arrive, and the panel said "Loading activity" until they did. The server now keeps the answer in memory, refreshes it in the background, and builds it once when it starts.
+- No matchup page changes its address, and 5 new matchup pages appear.
+- The reasons and the before and after numbers for the group change are in `docs/ACCURACY_PASS_2026-12.md`.
+
 ## 4.31.0 — 2026-12-10
 
 - **The Komodo dragon fights at 70 kg.** Its page used 85 kg, the middle of a record book's range. Field work in Komodo National Park gives about 70 kg for a male, and the Smithsonian gives the same for a typical wild dragon. Its attack is now 61 and its defense 43, and it moved from rank 71 to 74. A leopard is now a slight favourite against it (56%).

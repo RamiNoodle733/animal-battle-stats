@@ -289,6 +289,7 @@ function paintMatchup() {
             notes.push('Ten times the numbers counts about the same as ten times the body weight.');
             for (const [animal, count] of [[a, state.na], [b, state.nb]]) {
                 if (count > 1 && !animal.tm) notes.push(`${plural(animal.n)} do not fight as a team, so their numbers count for a little less.`);
+                if (count > 1 && animal.cw) notes.push('Unarmed people have no claws, teeth or horns, and only a few can reach one animal at once, so a crowd of them counts for much less than its numbers.');
             }
         }
         verdict.dataset.rewritten = '1';

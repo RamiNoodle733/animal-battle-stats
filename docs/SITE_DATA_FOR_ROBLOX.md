@@ -6,7 +6,7 @@ and the hooks the site already reads.
 
 ## Animal data (`animal_stats.json`)
 
-- Schema is unchanged. All 346 animals now carry researched stats
+- Schema is unchanged. All 347 animals now carry researched stats
   (`research_status: "researched"`, `research_updated` date); none keeps the
   original placeholder values any more. Version 3.5.0 replaced the last 26
   (Spider Monkey to Zebra), whose old ratings were broken.
@@ -17,6 +17,8 @@ and the hooks the site already reads.
 - Dumbo Octopus (`dumbo-octopus`) has site stats and a public domain NOAA photo.
   Vampire Squid (`vampire-squid`) has site stats and uses a
   rights-reserved Ocean Exploration Trust photo.
+- Ladybug (`ladybug`, added in 4.32.0) has site stats and a CC0 Wikimedia
+  Commons photo. It is not in the Roblox roster.
 - `speed_mps` and `bite_force_psi` of `0` mean "no reliable measurement",
   not zero. Treat 0 as unknown.
 - `special_abilities` and `unique_traits` changed for researched animals.

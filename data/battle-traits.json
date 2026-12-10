@@ -1,6 +1,6 @@
 {
-    "about": "What the battle engine knows about an animal beyond its six ratings and its weight. ground: how well it fights on land and in deep water, as [land, water], where 3 is at home, 2 capable, 1 poor and 0 cannot fight there (only used when a visitor picks an arena; the default fight is on neutral ground with both sides at full ability). team: animals that hunt or fight as a coordinated group, so a group of them gets full credit for its numbers. kinds and specialists: a short list of hunters with a known edge over one kind of opponent that the ratings cannot see. Read by lib/battle-traits.js; checked by test/battle-accuracy.test.js. See docs/ACCURACY_PASS_2026-12.md.",
-    "date": "2026-12-09",
+    "about": "What the battle engine knows about an animal beyond its six ratings and its weight. ground: how well it fights on land and in deep water, as [land, water], where 3 is at home, 2 capable, 1 poor and 0 cannot fight there (only used when a visitor picks an arena; the default fight is on neutral ground with both sides at full ability). team: animals that hunt or fight as a coordinated group, so a group of them gets full credit for its numbers. crowd: an animal whose group gets only a share of the numbers credit, losing at most `most` points by it, with the reason. kinds and specialists: a short list of hunters with a known edge over one kind of opponent that the ratings cannot see. Read by lib/battle-traits.js; checked by test/battle-accuracy.test.js. See docs/ACCURACY_PASS_2026-12.md.",
+    "date": "2026-12-10",
     "ground": {
         "Aardvark": [3, 1],
         "Aardwolf": [3, 1],
@@ -193,6 +193,7 @@
         "Komodo Dragon": [3, 1],
         "Kookaburra": [3, 2],
         "Kudu": [3, 1],
+        "Ladybug": [3, 2],
         "Leatherback Sea Turtle": [1, 3],
         "Leopard": [3, 1],
         "Leopard Gecko": [3, 1],
@@ -349,6 +350,13 @@
         "Yellow-naped Amazon": [3, 2],
         "Zebra": [3, 1],
         "Human": [3, 1]
+    },
+    "crowd": {
+        "Human": {
+            "share": 0.55,
+            "most": 20,
+            "why": "Unarmed people have no claws, teeth or horns, and only a few can reach one animal at once, so a crowd of them counts for less than its numbers."
+        }
     },
     "team": [
         "African Elephant",

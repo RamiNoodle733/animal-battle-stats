@@ -9,7 +9,9 @@
 //   intelligence 100: the top of the scale by definition
 //   special 36: grappling, throwing and problem solving
 // gr 31: at home on land, a poor fighter in deep water. tm 1: people fight as a
-// team (both must match "Human" in data/battle-traits.json; a test checks it).
+// team. cw 0.55, cm 20: a group of unarmed people gets 0.55 of the numbers credit a
+// pack gets, losing at most 20 points (all four must match "Human" in
+// data/battle-traits.json; a test checks it).
 export const HUMAN = Object.freeze({
     n: 'Human',
     s: 'human',
@@ -34,6 +36,8 @@ export const HUMAN = Object.freeze({
     spl: 36,
     gr: 31,
     tm: 1,
+    cw: 0.55,
+    cm: 20,
     w: 80,
     v: 7.5,
     len: null,

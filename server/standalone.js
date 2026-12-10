@@ -682,6 +682,27 @@ function scheduleCron() {
     console.log(`[cron] ${job.path} daily at ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} UTC`);
 }
 
+// The World Stats activity answer takes about 13 seconds to build and is then kept in
+// memory (api/community.js, globeBody). Ask for the default range once, a few seconds
+// after start, so the first visitor after a restart does not wait for it.
+function warmActivity() {
+    const timer = setTimeout(() => {
+        const request = http.request({
+            host: '127.0.0.1',
+            port: PORT,
+            path: '/api/community?action=globe&range=30d',
+            method: 'GET',
+            headers: { 'User-Agent': 'abs-standalone-warm' }
+        }, (response) => {
+            response.resume();
+            console.log(`[warm] activity -> ${response.statusCode}`);
+        });
+        request.on('error', (error) => console.error('[warm]', error.message));
+        request.end();
+    }, 5000);
+    timer.unref();
+}
+
 // ---------------------------------------------------------------------------
 
 function start() {
@@ -711,6 +732,7 @@ function start() {
             console.warn(`[edge] ABS_EDGE_SECRET is shorter than ${EDGE_SECRET_MIN_LENGTH} characters and is ignored`);
         }
         scheduleCron();
+        warmActivity();
     });
 
     const shutdown = (signal) => {

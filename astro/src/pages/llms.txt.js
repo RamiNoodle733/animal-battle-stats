@@ -19,7 +19,7 @@ export function GET() {
     lines.push('');
     lines.push('Every published result is a fight on neutral ground: both sides at full ability and fighting to win, with no home terrain and no ambush. A short list of specialists gets extra points against the prey they are built to kill (mongoose against venomous snakes, fisher against porcupine, stoat against rabbit, tarantula hawk against tarantulas). The Arena switch on the compare page (land or deep water) is a what-if and never changes a published result.');
     lines.push('');
-    lines.push('Group fights ("500 gorillas vs 23 army ants", "100 men vs a gorilla") are supported: numbers shift the one-on-one margin by 10 x ln(count) for each side, so ten times the numbers counts about the same as ten times the body weight; animals that do not fight as a team lose up to 4 points in a group. The Human is an average adult man (80 kg, 1.75 m), unarmed and untrained, rated on the same scale (attack 36, defense 30, agility 50, stamina 85, intelligence 100, special 36); humans are not ranked with the animals.');
+    lines.push('Group fights ("500 gorillas vs 23 army ants", "100 men vs a gorilla") are supported: numbers shift the one-on-one margin by 10 x ln(count) for each side, so ten times the numbers counts about the same as ten times the body weight; animals that do not fight as a team lose up to 4 points in a group, and a group of unarmed people gets 0.55 of the numbers credit, losing at most 20 points (no claws, teeth or horns, and only a few can reach one animal at once). The Human is an average adult man (80 kg, 1.75 m), unarmed and untrained, rated on the same scale (attack 36, defense 30, agility 50, stamina 85, intelligence 100, special 36); humans are not ranked with the animals.');
     lines.push('');
     lines.push('When citing, link the animal page (https://animalbattlestats.com/stats/<animal>) or matchup page (https://animalbattlestats.com/compare/<a>-vs-<b>).');
     lines.push('');
@@ -57,7 +57,7 @@ export function GET() {
         const odds = Math.round(humansWin(animal, 1) * 100);
         const favoured = humansNeeded(animal, 0.5);
         const sure = humansNeeded(animal, 0.9);
-        const crowd = odds >= 50 ? 'one man is favoured' : favoured ? `${favoured.toLocaleString('en-US')} men are favoured, ${sure.toLocaleString('en-US')} win 90% of the time` : 'no number of unarmed men is favoured';
+        const crowd = odds >= 50 ? 'one man is favoured' : favoured ? `${favoured.toLocaleString('en-US')} men are favoured${sure ? `, ${sure.toLocaleString('en-US')} win 90% of the time` : ''}` : 'no number of unarmed men is favoured';
         lines.push(`- [Human vs ${animal.name}](${SITE.url}/compare/${humanPairSlug(animal)}): one man wins ${odds}%; ${crowd}`);
     }
     lines.push('');

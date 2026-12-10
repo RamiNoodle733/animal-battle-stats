@@ -985,10 +985,48 @@ async function handleVisit(req, res) {
  * Returns all-time cumulative analytics summary + weighted location points.
  */
 async function handleGlobe(req, res) {
-    const SiteActivity = require('../lib/models/SiteActivity');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    const asked = String(req.query.range || 'all').trim().toLowerCase();
+    return res.status(200).json(await globeBody(GLOBE_RANGES.has(asked) ? asked : 'all'));
+}
 
-    const trendRange = String(req.query.range || 'all').trim().toLowerCase();
+// The answer reads the whole visit log: about 13 seconds on the live database in
+// December 2026, and World Stats showed "Loading activity" for all of it. So each
+// range's answer is kept in memory. A copy younger than GLOBE_FRESH_MS is served as it
+// is. An older one is served at once while a new one is built behind it. Only a range
+// nobody has asked for since the server started makes its visitor wait, and the server
+// asks for the default range itself when it starts (server/standalone.js).
+const GLOBE_FRESH_MS = 10 * 60 * 1000;
+const GLOBE_RANGES = new Set(['14d', '30d', '90d', '365d', 'all']);
+const globeCache = new Map();
+
+function globeBody(range, build = buildGlobe, freshMs = GLOBE_FRESH_MS) {
+    const entry = globeCache.get(range) || {};
+    globeCache.set(range, entry);
+    const refresh = () => {
+        // One build at a time for a range, however many visitors ask.
+        if (!entry.pending) {
+            entry.pending = Promise.resolve()
+                .then(() => build(range))
+                .then((body) => {
+                    entry.body = body;
+                    entry.at = Date.now();
+                    return body;
+                })
+                .finally(() => { entry.pending = null; });
+        }
+        return entry.pending;
+    };
+    if (!entry.body) return refresh();
+    if (Date.now() - entry.at >= freshMs) {
+        // A failed rebuild keeps the copy in hand; the next visitor tries again.
+        refresh().catch((error) => console.error('Globe refresh error:', error && error.message));
+    }
+    return Promise.resolve(entry.body);
+}
+
+async function buildGlobe(trendRange) {
+    const SiteActivity = require('../lib/models/SiteActivity');
     const now = new Date();
     const oneDayAgo = new Date(now.getTime() - (24 * 60 * 60 * 1000));
     const sevenDaysAgo = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
@@ -1178,7 +1216,7 @@ async function handleGlobe(req, res) {
         .map(toPublicPoint);
     scheduleGeolocationRepair(5);
 
-    return res.status(200).json({
+    return {
         success: true,
         schemaVersion: PUBLIC_GLOBE_SCHEMA_VERSION,
         privacy: {
@@ -1200,7 +1238,7 @@ async function handleGlobe(req, res) {
             trend: trendAgg,
             trendRange: trendRangeDays ? `${trendRangeDays}d` : 'all'
         }
-    });
+    };
 }
 
 /**
@@ -1365,6 +1403,8 @@ module.exports._test = {
     cleanActionBuckets,
     cleanPageBuckets,
     getPublicGranularity,
+    globeBody,
+    globeCache,
     isValidPublicPoint,
     toPublicPoint
 };

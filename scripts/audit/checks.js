@@ -20,9 +20,10 @@ function loadHuman(source = fs.readFileSync(path.join(ROOT, 'astro', 'src', 'scr
         if (!match) throw new Error(`human.js: ${key} not found`);
         return Number(match[1]);
     };
-    // gr (land x 10 + water) and tm (fights as a team) came with the second pass: null in older copies.
+    // gr (land x 10 + water) and tm (fights as a team) came with the second pass, cw (crowd share)
+    // with engine 0.4.1: null in older copies.
     const optional = (key) => (new RegExp(`^\\s*${key}:`, 'm').test(source) ? read(key) : null);
-    return { name: 'Human', attack: read('atk'), defense: read('def'), agility: read('agi'), stamina: read('sta'), intelligence: read('int'), special: read('spl'), weight_kg: read('w'), powerIndex: read('p'), ground: optional('gr'), team: optional('tm') };
+    return { name: 'Human', attack: read('atk'), defense: read('def'), agility: read('agi'), stamina: read('sta'), intelligence: read('int'), special: read('spl'), weight_kg: read('w'), powerIndex: read('p'), ground: optional('gr'), team: optional('tm'), crowd: optional('cw'), crowdMost: optional('cm') };
 }
 
 // The roster with each animal's battle traits attached (home ground, teamwork,
@@ -69,7 +70,7 @@ function statFlags(roster) {
     const flags = [];
     for (const animal of roster) {
         const want = archetypes.expected(animal);
-        if (!want.group) {
+        if (!want || !want.group) {
             flags.push({ name: animal.name, problem: 'no body-plan group in scripts/audit/archetypes.js' });
             continue;
         }
@@ -148,12 +149,14 @@ function groupChance(engine, left, right, leftCount, rightCount, options) {
     return engine.compareGroups(left, right, leftCount, rightCount, options || left.weight_kg, right.weight_kg).probability;
 }
 const fightsAsTeam = (animal) => Boolean(animal.traits && animal.traits.team);
+// The share of the numbers credit a group of this animal gets (1 unless the traits table says less).
+const crowdShare = (animal) => (animal.traits && animal.traits.crowd) || 1;
 
 // For each pair: adding fighters to a side never lowers its chance, doubling a side
 // never moves the chance by more than `maxStep`, the result is
 // the same whichever side is listed first, and N against N is the 1 v 1 result
 // (when one side fights as a team and the other does not, N against N may only
-// move towards the team).
+// move towards the team; when one side has a smaller crowd share, only away from it).
 function groupChecks(engine, pairs, maxStep = 0.30) {
     const out = { pairs: pairs.length, notFinite: [], drops: [], jumps: [], asymmetric: [], evenNumbersDiffer: [] };
     for (const [left, right] of pairs) {
@@ -178,7 +181,8 @@ function groupChecks(engine, pairs, maxStep = 0.30) {
         }
         for (const n of [2, 10, 1000]) {
             const even = groupChance(engine, left, right, n, n);
-            const wrong = fightsAsTeam(left) === fightsAsTeam(right) ? Math.abs(even - solo) > 1e-9
+            const wrong = crowdShare(left) !== crowdShare(right) ? (crowdShare(left) < crowdShare(right) ? even > solo + 1e-9 : even < solo - 1e-9)
+                : fightsAsTeam(left) === fightsAsTeam(right) ? Math.abs(even - solo) > 1e-9
                 : fightsAsTeam(left) ? even < solo - 1e-9 : even > solo + 1e-9;
             if (wrong) out.evenNumbersDiffer.push(`${n} v ${n}: ${label}`);
         }

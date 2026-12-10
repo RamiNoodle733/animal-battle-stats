@@ -2,7 +2,7 @@
 (function exposeBattleEngine(root) {
     'use strict';
 
-    const VERSION = '0.4.0';
+    const VERSION = '0.4.1';
     // The fight this models: neutral ground, both sides at full ability and
     // fighting to win. Nobody runs, nobody holds back, and neither side gets
     // its home terrain. A visitor can pick an arena for fun (ARENAS below);
@@ -49,6 +49,20 @@
     // (tigers, bears, sharks) gets in its own way: it loses up to this many
     // points, 4 x (1 - 1 / count), so two loners lose 2 and a crowd loses 4.
     const LONER_PENALTY = 4;
+    // Crowd share: an animal the traits table gives a share (people: 0.55)
+    // gets that part of the numbers credit, and never loses more than the
+    // table's `most` points by it (people: 20). Unarmed people have no claws,
+    // teeth or horns, and only a few can reach one animal at once, so a
+    // crowd of them counts for less than its numbers: twenty men lose to a
+    // gorilla and it takes about sixty to be even. The limit keeps the count
+    // from running away against the biggest animals (an elephant takes
+    // thousands of men, not hundreds of thousands).
+    function crowdShare(value) {
+        return typeof value === 'number' && value > 0 && value < 1 ? value : 1;
+    }
+    function crowdLimit(value) {
+        return typeof value === 'number' && value > 0 ? value : Infinity;
+    }
     // Points per unit of the logistic curve. 6 points of margin is 73%, 12 is
     // 88%, 18 is 95%, 28 is 99%.
     const SCALE = 6;
@@ -113,8 +127,10 @@
     // Turns the table of data/battle-traits.json into per-animal traits. Returns
     // traitsFor(name): the `traits` object compare() reads, or null for an animal
     // the table does not list; and compact(name): the same in the short form the
-    // browser gets (gr = land x 10 + water, tm = 1 for team fighters, kd = kinds,
-    // ed = [[vs, points, why]]). The site, the API, the audit and the tests all
+    // browser gets (gr = land x 10 + water, tm = 1 for team fighters, cw = crowd
+    // share when it is below 1 and cm = the most points it costs, kd = kinds,
+    // ed = [[vs, points, why]]). The site,
+    // the API, the audit and the tests all
     // build traits here, so they hand the engine the same thing.
     function traitIndex(table) {
         const team = new Set(table.team || []);
@@ -131,6 +147,11 @@
             const ground = table.ground ? table.ground[name] : null;
             if (!Array.isArray(ground)) return null;
             const traits = { land: ground[0], water: ground[1], team: team.has(name) };
+            const crowd = table.crowd && table.crowd[name];
+            if (crowd && crowdShare(crowd.share) < 1) {
+                traits.crowd = crowd.share;
+                if (Number.isFinite(crowdLimit(crowd.most))) traits.crowdMost = crowd.most;
+            }
             if (kindsOf.has(name)) traits.kinds = kindsOf.get(name);
             if (edgesOf.has(name)) traits.edges = edgesOf.get(name);
             return Object.freeze(traits);
@@ -140,6 +161,8 @@
             if (!traits) return {};
             const out = { gr: traits.land * 10 + traits.water };
             if (traits.team) out.tm = 1;
+            if (traits.crowd) out.cw = traits.crowd;
+            if (traits.crowdMost) out.cm = traits.crowdMost;
             if (traits.kinds) out.kd = traits.kinds;
             if (traits.edges) out.ed = traits.edges.map((edge) => [edge.vs, edge.points, edge.why]);
             return out;
@@ -222,13 +245,16 @@
         };
     }
 
-    // What a side's numbers are worth: GROUP_WEIGHT x ln(count), less the
-    // loner penalty for animals that do not fight as a team.
+    // What a side's numbers are worth: GROUP_WEIGHT x ln(count), cut to the
+    // crowd share of an animal that has one (by no more than its limit), less
+    // the loner penalty for animals that do not fight as a team.
     function crowd(animal, count) {
         if (count <= 1) return { numbers: 0, teamwork: 0 };
         const traits = traitsOf(animal);
+        const full = GROUP_WEIGHT * Math.log(count);
+        const share = crowdShare(traits && traits.crowd);
         return {
-            numbers: GROUP_WEIGHT * Math.log(count),
+            numbers: share < 1 ? full - Math.min(crowdLimit(traits.crowdMost), full * (1 - share)) : full,
             teamwork: traits && traits.team ? 0 : -LONER_PENALTY * (1 - 1 / count)
         };
     }
@@ -237,7 +263,8 @@
     // shifts by what each side's numbers are worth. One rule for every animal and
     // every count, so adding a fighter always helps its side, the result is the
     // same whichever side is typed first, and N against N of two team animals
-    // (or of two loners) is the 1v1 result. `options` is the same as compare's;
+    // (or of two loners) is the 1v1 result, unless one side has a crowd share.
+    // `options` is the same as compare's;
     // older callers pass two weights there, which are ignored (body size is read
     // from the profiles).
     function compareGroups(left, right, leftCount = 1, rightCount = 1, options) {
@@ -264,7 +291,7 @@
             adjustments,
             leftCount: na,
             rightCount: nb,
-            scenario: `Group fight${base.arenaKey === 'neutral' ? ' on neutral ground' : `, ${ARENAS[base.arenaKey].label.toLowerCase()}`}: the 1v1 margin shifted by the numbers on each side. Ten times the numbers counts about the same as ten times the body weight, a little less for animals that do not fight as a team.`
+            scenario: `Group fight${base.arenaKey === 'neutral' ? ' on neutral ground' : `, ${ARENAS[base.arenaKey].label.toLowerCase()}`}: the 1v1 margin shifted by the numbers on each side. Ten times the numbers counts about the same as ten times the body weight, a little less for animals that do not fight as a team, and much less for unarmed people.`
         };
     }
 

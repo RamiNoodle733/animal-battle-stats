@@ -3806,6 +3806,17 @@
         "height": 1001
       },
       "sha256": "fcaf242cfef831a150482ba07206ce70993649eefea4f0b0a7bbef1a757ba87a"
+    },
+    "/images/animals/ladybug.png": {
+      "width": 723,
+      "height": 453,
+      "subject": {
+        "left": 15,
+        "top": 15,
+        "width": 693,
+        "height": 423
+      },
+      "sha256": "258f76c342df7b679dc65a981ff019cdc44f744371dc7c4c6ee37d70b1e7045b"
     }
   }
 }

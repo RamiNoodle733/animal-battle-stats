@@ -114,5 +114,11 @@ jobs:
             echo "No workers.dev address in the deploy output; check skipped." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # A new upload takes a moment to reach the address (the first one was checked
+          # seconds after its address was created and failed). Wait until it serves this build.
+          for attempt in $(seq 1 36); do
+            if curl -fsS -m 10 "$address/version.json" | grep -q "$GITHUB_SHA"; then break; fi
+            sleep 5
+          done
           node scripts/edge/check-edge.js --url "$address" --commit "$GITHUB_SHA"
           echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"

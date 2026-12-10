@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.31.0 — 2026-12-10
+
+- **The Komodo dragon fights at 70 kg.** Its page used 85 kg, the middle of a record book's range. Field work in Komodo National Park gives about 70 kg for a male, and the Smithsonian gives the same for a typical wild dragon. Its attack is now 61 and its defense 43, and it moved from rank 71 to 74. A leopard is now a slight favourite against it (56%).
+- **A bull moose no longer edges out a lion or a grizzly bear.** Its attack is 66, not 69. Field studies in Alaska and Sweden show bears killing adult moose, so the two predators now sit just ahead (52% each) and the fight stays close. The moose moved from rank 50 to 57.
+- **The colossal squid was checked and stays as it is.** What is published describes a slow ambush animal, so its narrow losses to a bull shark and a bottlenose dolphin stand.
+- No matchup page changes its address, and 14 new matchup pages appear.
+- These changes come from a check of well-known matchups against published sources (2026-12-10). The sources are in `docs/ACCURACY_PASS_2026-12.md`.
+- Behind the scenes: the deploy now waits until the Cloudflare copy serves the new build before it checks it. The first upload was checked seconds too early.
+
 ## 4.30.0 — 2026-12-10
 
 - **The site can be served from Cloudflare.** Pages, pictures and scripts can now be delivered by a Cloudflare Worker, while sign-in, votes, comments and every other API call stay on the Render backend. This release adds the code and the deploy step only. The Worker goes to its own test address once the Cloudflare secrets are set, and visitors keep getting the site from Render until the domain is attached to the Worker. Setup, checks and the way back are in `docs/cloudflare-edge.md`.

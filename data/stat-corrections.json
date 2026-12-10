@@ -50,14 +50,12 @@
     },
     "Anglerfish": {
       "from": {
-        "attack": 27,
-        "defense": 16
+        "weight_kg": 0.05
       },
       "set": {
-        "attack": 12,
-        "defense": 4
+        "weight_kg": 5.5
       },
-      "why": "A 50 g deep-sea fish had nearly the attack of a raccoon."
+      "why": "Corrected 2026-12-10. The 50 g weight was left over from the 18 cm humpback anglerfish this entry used to be. It is now Krøyer's deep-sea anglerfish, a 77 cm female, and the research found no measured mass. A trawled fish about 3 feet long weighed about 20 pounds (Bigelow and Schroeder 1953, Fishes of the Gulf of Maine); scaled to 77 cm that is about 5.5 kg, an estimate. The first pass had cut attack and defense to fit a 50 g fish; they are back at the research values, 27 and 16."
     },
     "Arctic Fox": {
       "from": {

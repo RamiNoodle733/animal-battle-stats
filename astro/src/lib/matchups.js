@@ -54,6 +54,7 @@ function key(a, b) {
 // Pages published before the December 2026 accuracy pass. That pass changed the
 // rankings, and with them each animal's nearest rivals and which of two animals
 // ranks higher. These pages stay, at the address they had, so no link moves.
+// A later data correction that would drop a page published since adds it to the list.
 const PUBLISHED = new Map(publishedPages.pairs.map(([first, second]) => [key(first, second), first]));
 
 // Canonical page order: the higher-ranked animal first ("Orca vs Great White Shark"),

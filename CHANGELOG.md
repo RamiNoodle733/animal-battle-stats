@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.28.0 — 2026-12-10
+
+- **59 animals have a corrected Lifestyle line.** A fact check against published sources found animals listed as social that live alone, and night animals that were not marked nocturnal. The black bear, the bobcat, the koala and 41 more now read "Mostly solitary". The barn owl, the great horned owl, the kiwi, the hedgehog and 28 more now read "nocturnal", and the okapi no longer does. The social and nocturnal search filters follow.
+- **The anglerfish fights at the size of the fish on its page.** Its page describes Krøyer's deep-sea anglerfish, a 77 cm fish, but its weight was still the 50 g of the small species the page used to describe, so it lost almost every fight. It now weighs an estimated 5.5 kg, its attack and defense are the researched values again, and it moved from rank 336 to 289 and from F tier to D tier. Its battle card and its matchup pages follow, and the 47 animals between those ranks each move down one place. Six matchup pages are new, four of them the anglerfish against its new neighbours, and every matchup page that existed keeps its address.
+- **Habitat lines.** 25 animals had "Varied" as their habitat and now have a real one. Four were wrong: the giant Pacific octopus was on coral reefs, the Bornean orangutan also on Sumatra, the South American tapir also in Asia and the army ant also in savannas. Search and the related-animals lists use these lines.
+- **Diet lists and notes in the data.** 30 diet lists, 19 environment labels and 4 strength notes in the API data were placeholders or wrong. The mantis shrimp's punch, for one, is very fast but not supersonic.
+- **A link that could leave the site.** An address that starts with two slashes, such as `//example.org/`, was answered with a redirect that a browser reads as another site. It now stays on this site.
+- Every correction is listed with its reason and its source in `data/fact-corrections.json`. The flags that were checked and left as they are, with the reasons, are in `docs/ACCURACY_PASS_2026-12.md`.
+
 ## 4.27.0 — 2026-12-10
 
 - **The Discord and Slack activity feed is removed.** Site events (page views, sign-ups, votes, comments, chat, tournaments) are no longer posted to Discord or Slack. Every event is still stored and listed under Community → Events as before, and nothing already stored was changed or deleted.

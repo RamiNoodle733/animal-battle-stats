@@ -1,5 +1,6 @@
 'use strict';
-// Matchup pages published before the December 2026 accuracy pass keep their address
+// Pinned matchup pages keep their address: the 912 published before the December 2026
+// accuracy pass, and any published since that a data correction would have dropped
 // (data/matchup-pages-frozen.json, astro/src/lib/matchups.js). The page check skips
 // without a build.
 const test = require('node:test');
@@ -14,7 +15,7 @@ const dist = path.join(__dirname, '..', 'dist', 'compare');
 const built = fs.existsSync(dist);
 
 test('the list of published matchup pages is intact', () => {
-    assert.ok(published.pairs.length >= 912, 'entries are never removed');
+    assert.ok(published.pairs.length >= 917, 'entries are never removed');
     const slugs = new Set(roster.map((animal) => slugify(animal.name)));
     const seen = new Set();
     for (const [first, second] of published.pairs) {

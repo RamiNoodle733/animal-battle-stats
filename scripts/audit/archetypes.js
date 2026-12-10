@@ -192,6 +192,7 @@ const OWN = {
     'Vampire Squid': { atk: -8, why: 'eats drifting scraps' },
     'Bullet Ant': { atk: 8, why: 'the most painful sting of any insect' },
     'Japanese Spider Crab': { atk: -16, def: -8, why: 'slow, with weak claws for its size' },
+    Anglerfish: { atk: -8, def: -4, why: 'a soft-bodied deep-sea ambusher that swallows small prey whole; weak swimming muscles' },
     'Coconut Crab': { atk: 6, def: -8, why: 'the strongest claws of any crab; soft abdomen' },
     'Mantis Shrimp': { atk: 18, why: 'a club strike that breaks shells and glass' },
     'Poison Dart Frog': { def: 25, why: 'skin toxin that kills what eats it' },

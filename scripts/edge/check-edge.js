@@ -143,7 +143,8 @@ async function main() {
     const retired = await get('/site-activity_xV4PFzoF89');
     check('retired activity address is gone', retired.status === 410, `http ${retired.status}`);
     if (withData) {
-        const stats = await get('/api/stats');
+        // Community totals are read from the database.
+        const stats = await get('/api/community?action=stats');
         check('stored data arrives', stats.status === 200 && stats.body.startsWith('{'), `http ${stats.status}`);
     }
 

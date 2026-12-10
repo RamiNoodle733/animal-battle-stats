@@ -129,13 +129,17 @@ Renew the domain first. A nameserver change on a domain that then expires helps 
    Paste it in two places and nowhere else: Render > animal-battle-stats > Environment >
    `ABS_EDGE_SECRET`, and GitHub > the repository > Settings > Secrets and variables >
    Actions > `ABS_EDGE_SECRET`.
-7. **The deploy token.** Cloudflare > My Profile > API Tokens > Create Token > template
-   "Edit Cloudflare Workers". Paste it into the GitHub secret `CLOUDFLARE_API_TOKEN`, and
+7. **The deploy token.** Open Cloudflare > Workers & Pages once first: a new account is
+   asked to pick its `workers.dev` name there, and a deploy cannot do that for it (the
+   name shows in the test address, so pick a neutral one). Then Cloudflare > My Profile >
+   API Tokens > Create Token > template "Edit Cloudflare Workers". Paste it into the GitHub secret `CLOUDFLARE_API_TOKEN`, and
    the account id (Workers & Pages overview, right column) into `CLOUDFLARE_ACCOUNT_ID`.
 8. **Release.** Merge this branch into the release branch (`claude/abs-render-host`) and
    push. The workflow deploys
    the Worker to `https://abs-site.<account>.workers.dev` and checks it. That address is
-   marked `noindex`. The live site is still untouched.
+   marked `noindex`. The live site is still untouched. Sign-in and votes are refused on
+   that test address, because the backend only accepts them from the site's own address;
+   pages, pictures and reading data work.
 
 ## Going live, and going back
 

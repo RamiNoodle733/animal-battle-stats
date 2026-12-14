@@ -21,8 +21,11 @@ import { SITE } from '../lib/site.js';
             <header class="adm-head">
                 <div>
                     <p class="eyebrow"><Icon name="shield" size={18} />Animal Battle Stats</p>
-                    <h1 class="screen-title" style="font-size:clamp(1.8rem,3vw,2.6rem)">Admin</h1>
+                    <h1 class="screen-title" style="font-size:clamp(1.8rem,3vw,2.6rem)">Player directory</h1>
                 </div>
+                <nav class="seg" aria-label="Activity" data-activity-links hidden>
+                    <a href="/community#live">Live now</a><a href="/community#events">Recent events</a>
+                </nav>
                 <p class="adm-you" data-you></p>
             </header>
 
@@ -31,22 +34,38 @@ import { SITE } from '../lib/site.js';
                 <div class="panel"><span>New this week</span><b data-stat="newThisWeek">–</b></div>
                 <div class="panel"><span>Names hidden</span><b data-stat="censored">–</b></div>
                 <div class="panel"><span>Muted</span><b data-stat="muted">–</b></div>
+                <div class="panel" data-email-tile hidden><span>Update subscribers</span><b data-updates>–</b></div>
                 <div class="panel"><span>Staff</span><b data-stat="staff">–</b></div>
             </div>
 
             <section class="panel adm-list">
                 <div class="tabs" role="tablist" aria-label="Player lists">
-                    <button type="button" role="tab" aria-selected="true" data-filter="names"><Icon name="alert" size={22} />Names to check</button>
-                    <button type="button" role="tab" aria-selected="false" data-filter="all"><Icon name="friends" size={22} />All players</button>
+                    <button type="button" role="tab" aria-selected="true" data-filter="all"><Icon name="friends" size={22} />All players</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="recent">New this week</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="outreach" hidden>Email audience</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="names"><Icon name="alert" size={22} />Names to check</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="muted"><Icon name="lock" size={22} />Muted</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="staff"><Icon name="shield" size={22} />Staff</button>
                 </div>
+                <div class="adm-audience" data-audience hidden>
+                    <select class="field" data-topic aria-label="Email topic">
+                        <option value="newFeatures">Features and game updates</option>
+                        <option value="weeklyDigest">Weekly digest</option>
+                        <option value="commentReplies">Comment replies</option>
+                        <option value="tournamentUpdates">Tournament updates</option>
+                    </select>
+                    <p class="small" data-mail-info></p>
+                </div>
                 <form class="adm-search" data-search>
-                    <input class="field" type="search" name="q" placeholder="Search usernames and display names" autocomplete="off" />
+                    <input class="field" type="search" name="q" maxlength="40" aria-label="Search usernames and display names" placeholder="Username or display name" autocomplete="off" />
+                    <select class="field" data-sort aria-label="Sort players">
+                        <option value="newest">Newest joined</option><option value="login">Last login</option>
+                        <option value="level">Highest level</option><option value="name">Username A–Z</option>
+                    </select>
                     <button class="btn btn-cyan btn-sm" type="submit">Search</button>
                 </form>
-                <p class="adm-note" data-list-note></p>
-                <div class="adm-rows" data-rows></div>
+                <p class="adm-note" data-list-note role="status"></p>
+                <div class="adm-rows scroll keep-scroll" data-rows></div>
                 <div class="btn-row adm-pager"><button class="btn btn-sm" type="button" data-prev>Previous</button><span data-page></span><button class="btn btn-sm" type="button" data-next>Next</button></div>
             </section>
 
@@ -92,12 +111,40 @@ import { SITE } from '../lib/site.js';
     .adm-stats span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .adm-stats b { font-family: var(--font-display); font-size: 2rem; }
     .adm-list { padding-bottom: 12px; }
+    .adm-list .tabs { flex-wrap: wrap; }
+    .adm-audience { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 14px 0; color:var(--text-2); }
+    .adm-audience p { flex:1 1 230px; margin:0; }
+    .adm-search select.field { flex:0 0 auto; }
+    select.field { font-size:.84rem; background-color:#17181c; }
+    .adm-stats .panel { flex-direction:row; align-items:center; justify-content:space-between; gap:10px; }
+    .adm-stats b { font-variant-numeric:tabular-nums; }
+    .adm-head .seg a { color:var(--cyan-2); }
+    .adm-rows { max-height:clamp(310px,54dvh,760px); overflow:auto; scrollbar-gutter:stable; }
+    :global(.adm-row .who a) { color:var(--cyan-2); }
+    :global(.adm-row .activity) { display:grid; gap:3px; font-size:.81rem; overflow-wrap:anywhere; }
+    :global(.adm-row .activity small) { font-size:.76rem; color:var(--text-2); }
+    :global(.adm-row .actions-wrap) { display:grid; justify-items:end; gap:6px; }
+    :global(.adm-row .actions-wrap summary) { cursor:pointer; text-align:end; font-size:.78rem; color:var(--text-2); }
+    :global(.adm-row .actions-wrap details[open] .acts) { margin-top:6px; }
+    @media (max-width:760px) {
+        .adm-stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:6px !important; }
+        .adm-stats .panel { flex-direction:column; align-items:start; gap:4px; padding:9px !important; }
+        .adm-stats span { font-size:.63rem !important; letter-spacing:.04em !important; }
+        .adm-stats b { font-size:1.5rem !important; }
+        .adm-list .tabs button { padding:10px 7px; font-size:.75rem; }
+        .adm-search { flex-wrap:wrap; }
+        .adm-search input.field { flex-basis:100%; }
+        .adm-search select.field { flex:1; }
+        .adm-rows { max-height:65dvh; }
+        :global(.adm-row .actions-wrap) { justify-items:start; }
+        :global(.adm-row .actions-wrap summary) { text-align:start; }
+    }
     .adm-search { display: flex; gap: 8px; padding: 12px 14px 0; }
     .adm-search .field { flex: 1; min-width: 0; }
     .adm-note { margin: 8px 14px; color: var(--text-2); font-size: 0.85rem; }
     .adm-check .adm-search, .adm-check .adm-note { padding-left: 0; margin-left: 0; }
     .adm-rows { display: grid; gap: 8px; padding: 4px 14px; }
-    :global(.adm-row) { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); }
+    :global(.adm-row) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(170px, .65fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); }
     :global(.adm-row.is-hidden) { border-color: rgba(255, 77, 94, 0.5); }
     :global(.adm-row .who b) { display: block; font-size: 1rem; word-break: break-all; }
     :global(.adm-row .who small), :global(.adm-row .state small) { display: block; color: var(--muted); font-size: 0.78rem; word-break: break-word; }

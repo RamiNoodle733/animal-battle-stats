@@ -51,3 +51,13 @@ if (live && window.PerformanceObserver?.supportedEntryTypes?.includes('event')) 
         worst = null;
     });
 }
+
+// Track only outcomes confirmed by the server, with fixed categories and no
+// claim keys, player names, profile paths or user-written text.
+document.addEventListener('abs:reward', ({ detail }) => {
+    if (!detail?.awarded || detail.duplicate) return;
+    if (detail.action === 'matchup_call') measure('matchup_call', { correct: detail.call?.correct ? 1 : 0 });
+    if (detail.dailyBonus) measure('daily_calls_complete');
+    if (detail.leveledUp && Number.isInteger(detail.newLevel)) measure('level_up', { level: detail.newLevel });
+    if (detail.login?.step) measure('daily_reward_claim', { day: Number(detail.login.step) });
+});

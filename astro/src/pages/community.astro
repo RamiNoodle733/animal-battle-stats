@@ -69,7 +69,11 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
                 </div>
                 <div class="mid-pane scroll" data-mid="players" data-col="players" hidden>
-                    <ol class="players" data-players><li class="muted small">Loading players…</li></ol>
+                    <ol class="players" data-players aria-label="Player rankings"></ol>
+                    <div class="player-foot">
+                        <span class="muted small" data-player-count role="status"></span>
+                        <button type="button" class="btn btn-sm" data-player-more>Load more players</button>
+                    </div>
                     <p class="small muted">Earn XP and BattlePoints by calling fights, voting on animals, running tournaments and posting.</p>
                 </div>
             </section>
@@ -213,6 +217,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <div class="seg ev-views" aria-label="Owner tools">
                         <button type="button" aria-pressed="true" data-ev-view="live">Live</button>
                         <button type="button" aria-pressed="false" data-ev-view="stream">Events</button>
+                        <a href="/admin">Accounts</a>
                         <button type="button" aria-pressed="false" data-ev-view="settings">Settings</button>
                     </div>
                     <button type="button" class="btn btn-sm" data-ev-layout aria-pressed="false">Show overview</button>
@@ -243,6 +248,11 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
 
                     <div class="ev-pane ev-stream" data-ev-pane="stream" hidden>
                         <div class="ev-quick" aria-label="Event shortcuts">
+                            <div class="seg" aria-label="Organize loaded events">
+                                <button type="button" aria-pressed="true" data-ev-mode="time">Timeline</button>
+                                <button type="button" aria-pressed="false" data-ev-mode="people">By player</button>
+                            </div>
+                            <button class="btn btn-sm" type="button" data-ev-preset="signup">Sign-ups</button>
                             <button class="btn btn-sm" type="button" data-ev-preset="today">Last 24 hours</button>
                             <button class="btn btn-sm" type="button" data-ev-preset="week">7 days</button>
                             <button class="btn btn-sm" type="button" data-ev-preset="actions">Actions</button>
@@ -287,7 +297,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <p class="small muted" role="status" data-ev-options-status></p>
                         </details>
                         <p class="small" data-ev-summary role="status"></p>
-                        <p class="ev-visitor" data-ev-visitor hidden><span>One visitor: <b data-ev-visitor-name></b></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></p>
+                        <p class="ev-visitor" data-ev-visitor hidden><span>Showing <b data-ev-visitor-name></b></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></p>
                         <ol class="ev-list scroll" data-ev-list></ol>
                         <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button></div>
                     </div>
@@ -365,6 +375,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .more-btn { display: flex; margin: 10px auto 0; }
     .more-btn[hidden] { display: none; }
     .sub-h { margin: 4px 0 8px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
+    .player-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding-bottom: 12px; }
     .fav-list, .players { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; }
     .match-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .match-chips .chip:hover { border-color: var(--gold); color: var(--gold-2); }
@@ -504,7 +515,18 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .ev-quick .btn { min-height: 36px; }
     .ev-quick .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); }
     .ev-views { align-self: flex-start; }
-    .ev-views button { padding: 5px 14px; }
+    .ev-views button, .ev-views a { padding: 5px 11px; }
+    .ev-quick .seg button { padding:5px 9px; }
+    .hub :global(.ev-list .ev-group) { display:block; padding:0; }
+    .hub :global(.ev-group > details > summary) { border-left:3px solid var(--gold); border-radius:8px; }
+    .hub :global(.ev-group > details > summary .what) { white-space:nowrap; }
+    .hub :global(.ev-group > details > summary::before) { content:none; }
+    .hub :global(.ev-group .ev-list) { margin:4px 8px 8px 16px; min-height:0; }
+    .hub :global(.ev-group .ev-jump) { padding:6px 16px; }
+    @media(max-width:480px) {
+        .ev-views button, .ev-views a { padding:5px 8px; font-size:.78rem; }
+        .hub :global(.ev-list .ev-group .when) { grid-row:auto; }
+    }
     .ev-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
     .ev-pane[hidden] { display: none; }
     .ev-pane section { display: grid; gap: 6px; }
@@ -607,7 +629,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     }
     .hub :global(.fav), .hub :global(.player) { display: grid; align-items: center; gap: 10px; padding: 6px 10px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 8px; }
     .hub :global(.fav) { grid-template-columns: 26px 52px minmax(0, 1fr) auto; }
-    .hub :global(.player) { grid-template-columns: 26px 36px minmax(0, 1fr) auto auto; }
+    .hub :global(.player) { grid-template-columns: minmax(30px,auto) 36px minmax(0, 1fr) auto auto; }
     .hub :global(.fav:nth-child(-n+3) .pos), .hub :global(.player:nth-child(-n+3) .pos) { color: var(--gold); text-shadow: 0 0 12px rgba(255, 215, 0, 0.45); }
     .hub :global(.pos) { font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: var(--text-2); text-align: center; }
     .hub :global(.fav img) { width: 52px; height: 40px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
@@ -646,6 +668,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .w-strip div:nth-child(n + 4) { display: none; }
         .stats-view[data-intel="events"], .stats-view[data-intel="events"][data-overview="true"] { grid-template-columns: minmax(0, 1fr); }
         .stats-view[data-intel="events"][data-overview="true"] > .st-live, .stats-view[data-intel="events"][data-overview="true"] > .st-world { display: none; }
+        .stats-view[data-intel="events"][data-stats-show="live"] > .st-live,
+        .stats-view[data-intel="events"][data-stats-show="world"] > .st-world { display: flex; }
         [data-ev-layout] { display: none; }
         .place-detail :global(.pd-nums) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }

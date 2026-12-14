@@ -337,3 +337,35 @@ test('tournament quit telemetry is derived from the owned active server session'
         TournamentSubmission.findOne = originalFindOne;
     }
 });
+
+test('players continue through ties past page 5 without disclosing private fields', async () => {
+    const original = User.find;
+    const players = Array.from({ length: 121 }, (_, i) => ({ username: `Player_${i}`, level: 5, xp: 30, email: 'private@example.test' }));
+    User.find = () => ({
+        from: 0,
+        select(fields) { assert.doesNotMatch(fields, /email/); return this; },
+        sort(order) { assert.equal(order._id, 1); return this; },
+        skip(n) { this.from = n; return this; },
+        limit(n) { this.size = n; return this; },
+        lean() { return players.slice(this.from, this.from + this.size); }
+    });
+    try {
+        await withApi('community', { '../lib/mongodb': databaseMock }, async (handler) => {
+            const page = async (offset) => {
+                const res = response();
+                await handler({ method: 'GET', query: { action: 'leaderboard', limit: '20', offset: String(offset) }, headers: {} }, res);
+                return res;
+            };
+            for (let offset = 0; offset <= 120; offset += 20) {
+                const { code, body } = await page(offset);
+                assert.equal(code, 200);
+                assert.equal(body.nextOffset, offset === 120 ? null : offset + 20);
+                assert.equal(body.data.length, offset === 120 ? 1 : 20);
+                assert.equal(body.data[0].rank, offset + 1);
+                assert.equal(body.data[0].username, `Player_${offset}`);
+                assert.equal('email' in body.data[0], false);
+            }
+            for (const bad of [-1, 1.1, 'NaN', Number.MAX_SAFE_INTEGER]) assert.equal((await page(bad)).code, 400);
+        });
+    } finally { User.find = original; }
+});

@@ -12,7 +12,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
 const compact = (value) => Number(value || 0).toLocaleString('en-US', { notation: value >= 100000 ? 'compact' : 'standard', maximumFractionDigits: 1 });
 const PAGE_NAMES = { '/': 'Home', '/compare': 'Versus', '/vote': 'Vote', '/rankings': 'Rankings', '/tier-list': 'Tier list', '/tournament': 'Tournament', '/community': 'Community', '/profile': 'Profile', '/rewards': 'Rewards', '/roblox': 'Roblox game', '/stats': 'Animals' };
-const EVENT_NAMES = { site_visit: 'Page view', site_leave: 'Left the site', login: 'Logged in', signup: 'Signed up', logout: 'Logged out', vote: 'Voted', vote_changed: 'Changed a vote', vote_removed: 'Removed a vote', fight: 'Ran a fight', comment: 'Commented', comment_reply: 'Replied', comment_deleted: 'Deleted a comment', comment_upvote: 'Upvoted a comment', comment_downvote: 'Downvoted a comment', chat_message: 'Posted in the arena', chat_reply: 'Replied in the arena', tournament_complete: 'Finished a tournament', tournament_quit: 'Quit a tournament', prestige: 'Prestiged', level_up: 'Leveled up' };
+const EVENT_NAMES = { profile_update: 'Changed player name', site_visit: 'Page view', site_leave: 'Left the site', login: 'Logged in', signup: 'Signed up', logout: 'Logged out', vote: 'Voted', vote_changed: 'Changed a vote', vote_removed: 'Removed a vote', fight: 'Ran a fight', comment: 'Commented', comment_reply: 'Replied', comment_deleted: 'Deleted a comment', comment_upvote: 'Upvoted a comment', comment_downvote: 'Downvoted a comment', chat_message: 'Posted in the arena', chat_reply: 'Replied in the arena', tournament_complete: 'Finished a tournament', tournament_quit: 'Quit a tournament', prestige: 'Prestiged', level_up: 'Leveled up' };
 
 let regionNames = null;
 try { regionNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { regionNames = null; }
@@ -85,12 +85,12 @@ export function mountStats(root, { avatar }) {
         root.dataset.statsShow = tab.dataset.statsTab;
         $$('[data-stats-tab]').forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
     }));
-    function showIntel(name) {
+    function showIntel(name, open = true) {
         showing = name;
         root.dataset.intel = name;
         $$('[data-ip-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.ipTab === name)));
         $$('[data-ip]').forEach((pane) => { pane.hidden = pane.dataset.ip !== name; });
-        if (name === 'events') openOwnerTools();
+        if (name === 'events' && open) openOwnerTools();
     }
     $$('[data-ip-tab]').forEach((tab) => tab.addEventListener('click', () => showIntel(tab.dataset.ipTab)));
     $('[data-ev-layout]').addEventListener('click', (event) => {
@@ -99,8 +99,22 @@ export function mountStats(root, { avatar }) {
         event.currentTarget.setAttribute('aria-pressed', String(overview));
         event.currentTarget.textContent = overview ? 'Focus on events' : 'Show overview';
     });
-    const revealOwner = () => { if (isOwner()) $('[data-owner-only]').hidden = false; };
-    revealOwner();
+    const revealOwner = (navigate = false) => {
+        if (!isOwner()) return;
+        $('[data-owner-only]').hidden = false;
+        const target = /^#(events|live)(?:\/([a-zA-Z0-9_]{3,20}))?$/.exec(location.hash);
+        if (!target || root.hidden || (showing === 'events' && navigate !== true)) return;
+        $('[data-stats-tab="intel"]').click();
+        ownerView = target[1] === 'live' ? 'live' : 'stream';
+        if (target[2]) {
+            showIntel('events', false);
+            follow({ player: target[2] });
+        } else {
+            if (navigate === true && target[1] === 'events') clearFilters();
+            showIntel('events');
+        }
+    };
+    queueMicrotask(revealOwner);
     document.addEventListener('abs:user', revealOwner);
 
     // ------------------------------------------------------------ live: presence + all-time numbers
@@ -416,8 +430,50 @@ export function mountStats(root, { avatar }) {
         for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
         const body = await getJson(`/api/community?${params}`);
         const events = body.data?.events || [];
-        return { events, total: body.data?.total, rows: events.map(eventRow).join(''), next: body.data?.nextCursor || null };
+        return { events, total: body.data?.total, get rows() { return events.map(eventRow).join(''); }, next: body.data?.nextCursor || null };
     }
+
+    let grouped = false;
+    const personKey = (ev) => isGuest(ev.username) ? `guest-${ev.visitorPseudonym || ev.id}` : `player-${ev.username}`;
+    function paintGroups() {
+        const groups = new Map();
+        for (const ev of loadedEvents) {
+            const key = personKey(ev);
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(ev);
+        }
+        const opened = new Set($$('.ev-group > details[open]').map((detail) => detail.dataset.group));
+        eventList.innerHTML = [...groups].map(([key, entries]) => {
+            const first = entries[0];
+            const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
+            const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
+            const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
+            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.username;
+            return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
+                <summary><span class="what">▸ <b>${escapeHtml(name)}</b> · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
+                <span class="when"><small>${ago(first.occurredAt)}</small></span>
+                <small>${escapeHtml([place, first.pageLabel, first.device].filter(Boolean).join(' · '))}</small></summary>
+                <div class="ev-jump">${whoHtml(first)} ${!isGuest(first.username) ? ` · <button class="link-btn" type="button" data-ev-player="${escapeHtml(name)}">Full history</button>` : ''}</div>
+                <ol class="ev-list"></ol></details></li>`;
+        }).join('') || '<li class="muted small">No events match.</li>';
+        // Build the detailed rows only for groups that are opened.
+        for (const detail of $$('.ev-group > details')) {
+            const list = detail.querySelector('ol');
+            const expand = () => {
+                if (detail.open && !list.childElementCount) list.innerHTML = groups.get(detail.dataset.group).map(eventRow).join('');
+            };
+            detail.addEventListener('toggle', expand);
+            expand();
+        }
+    }
+    $$('[data-ev-mode]').forEach((button) => button.addEventListener('click', () => {
+        grouped = button.dataset.evMode === 'people';
+        $$('[data-ev-mode]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        if (!loadedEvents.length) return;
+        eventList.scrollTop = 0;
+        if (grouped) paintGroups();
+        else eventList.innerHTML = loadedEvents.map(eventRow).join('');
+    }));
 
     let loadedEvents = [];
     let eventRequest = 0;
@@ -430,13 +486,13 @@ export function mountStats(root, { avatar }) {
         $('[data-ev-refresh]').disabled = true;
         $('[data-ev-more]').disabled = true;
         const request = ++eventRequest;
-        if (fresh) { cursor = null; loadedEvents = []; eventList.innerHTML = '<li class="muted small">Loading events…</li>'; }
+        if (fresh) { eventList.scrollTop = 0; $('[data-ev-more]').hidden = true; cursor = null; loadedEvents = []; eventList.innerHTML = '<li class="muted small">Loading events…</li>'; }
         const form = new FormData(filters);
         const activeFilters = [...form.values()].filter((value) => String(value).trim()).length + Number(Boolean(visitorFilter)) + Number(Boolean(filters.dataset.since));
         $('[data-ev-filter-count]').textContent = activeFilters ? `· ${activeFilters} active` : '';
         const type = String(form.get('eventType') || '');
-        $('[data-ev-visitor]').hidden = !visitorFilter;
-        $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : '';
+        $('[data-ev-visitor]').hidden = !visitorFilter && !form.get('account');
+        $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : String(form.get('account') || '');
         try {
             const page = await loadEventPage({
                 eventType: type === '-views' ? '' : type,
@@ -462,7 +518,8 @@ export function mountStats(root, { avatar }) {
             if (fresh) eventTotal = page.total;
             $('[data-ev-summary]').textContent = `${fmt(loadedEvents.length)} loaded${eventTotal == null ? '' : ` of ${fmt(eventTotal)} matching events`} · ${new Set(loadedEvents.map((event) => isGuest(event.username) ? event.visitorPseudonym : event.username).filter(Boolean)).size} accounts or guests in loaded events${filters.dataset.since ? ` · since ${new Date(filters.dataset.since).toLocaleString()}` : ''}`;
             if (fresh) eventList.innerHTML = '';
-            eventList.insertAdjacentHTML('beforeend', page.rows || (fresh ? '<li class="muted small">No events match.</li>' : ''));
+            if (grouped) paintGroups();
+            else eventList.insertAdjacentHTML('beforeend', page.rows || (fresh ? '<li class="muted small">No events match.</li>' : ''));
             cursor = page.next;
             $('[data-ev-more]').hidden = !cursor;
         } catch (error) {
@@ -503,12 +560,12 @@ export function mountStats(root, { avatar }) {
         if (['from', 'to'].includes(event.target.name)) {
             delete filters.dataset.since; $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
         }
-        if (event.target.name === 'eventType') $('[data-ev-preset="actions"]').setAttribute('aria-pressed', 'false');
+        if (event.target.name === 'eventType') $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false'));
         clearTimeout(filterTimer); filterTimer = setTimeout(() => loadEvents(true), 300);
     });
     filters.addEventListener('submit', (event) => event.preventDefault());
     function clearFilters() { clearTimeout(filterTimer); filters.reset(); filters.elements.exclude.value = ''; delete filters.dataset.since; visitorFilter = null; $$('[data-ev-preset]').forEach((button) => button.setAttribute('aria-pressed', 'false')); }
-    $('[data-ev-reset]').addEventListener('click', () => { clearFilters(); loadFilterOptions(); loadEvents(true); });
+    $('[data-ev-reset]').addEventListener('click', () => { history.replaceState(history.state, '', '#events'); clearFilters(); loadFilterOptions(); loadEvents(true); });
     $('[data-ev-refresh]').addEventListener('click', () => { clearTimeout(filterTimer); loadFilterOptions(); loadEvents(true); });
     $$('[data-ev-preset]').forEach((button) => button.addEventListener('click', () => {
         // Shortcuts change the time/type cut, preserving account and location exclusions.
@@ -517,6 +574,7 @@ export function mountStats(root, { avatar }) {
         const preset = button.dataset.evPreset;
         if (preset === 'today' || preset === 'week') filters.dataset.since = new Date(Date.now() - DAY * (preset === 'today' ? 1 : 7)).toISOString();
         if (preset === 'actions') filters.elements.eventType.value = '-views';
+        else if (preset === 'signup') filters.elements.eventType.value = 'signup';
         else filters.elements.eventType.value = '';
         $$('[data-ev-preset]').forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
         loadEvents(true);
@@ -534,7 +592,12 @@ export function mountStats(root, { avatar }) {
         finally { button.disabled = false; }
     });
     $('[data-ev-more]').addEventListener('click', () => loadEvents(false));
-    $('[data-ev-visitor-clear]').addEventListener('click', () => { visitorFilter = null; loadEvents(true); });
+    $('[data-ev-visitor-clear]').addEventListener('click', () => {
+        clearFilters();
+        filters.elements.audience.value = '';
+        history.replaceState(history.state, '', '#events');
+        loadEvents(true);
+    });
 
     // Following someone: a guest's tag or a player's name shows only their events.
     function follow({ visitor = null, player = null }) {
@@ -543,6 +606,8 @@ export function mountStats(root, { avatar }) {
         const account = filters.elements.account;
         if (player && ![...account.options].some((option) => option.value === player)) account.add(new Option(player, player));
         account.value = player || '';
+        filters.elements.hideMe.checked = false;
+        if (player) history.replaceState(history.state, '', `#events/${encodeURIComponent(player)}`);
         filters.elements.audience.value = player ? 'accounts' : 'guests';
         showOwner('stream');
     }
@@ -600,10 +665,10 @@ export function mountStats(root, { avatar }) {
             $('[data-ev-roblox]').innerHTML = `${saves.ok ? '✅ <b>Game saves can be read.</b>' : `⚠️ <b>Game saves can't be read.</b> ${escapeHtml(why)}`}<br /><small>${fmt(roblox.linked || 0)} linked player${roblox.linked === 1 ? '' : 's'} · ${fmt(roblox.synced || 0)} with progress brought over</small>`;
         }
     }
-    async function loadSettings() {
+    async function loadSettings(preferencesOnly = false) {
         if (!isOwner()) return;
         try {
-            const body = await getJson('/api/community?action=admin-settings');
+            const body = await getJson('/api/community?action=admin-settings' + (preferencesOnly ? '&preferencesOnly=1' : ''));
             paintSettings(body.data || {});
         } catch {
             $('[data-ev-ignored]').innerHTML = '<li class="muted small">Settings are unavailable right now.</li>';
@@ -628,6 +693,10 @@ export function mountStats(root, { avatar }) {
 
     function showOwner(view) {
         ownerView = view;
+        if (view !== 'settings') {
+            const name = filters.elements.account.value;
+            history.replaceState(history.state, '', view === 'live' ? '#live' : name ? `#events/${encodeURIComponent(name)}` : '#events');
+        }
         $$('[data-ev-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.evView === view)));
         $$('[data-ev-pane]').forEach((pane) => { pane.hidden = pane.dataset.evPane !== view; });
         clearInterval(liveTimer);
@@ -638,7 +707,7 @@ export function mountStats(root, { avatar }) {
     $$('[data-ev-view]').forEach((button) => button.addEventListener('click', () => showOwner(button.dataset.evView)));
     let ownerPreferencesLoaded = false;
     function openOwnerTools() {
-        if (!ownerPreferencesLoaded) { ownerPreferencesLoaded = true; loadSettings().then(() => showOwner(ownerView)); }
+        if (!ownerPreferencesLoaded) { ownerPreferencesLoaded = true; loadSettings(true).then(() => { if (showing === 'events' && !root.hidden) showOwner(ownerView); }); }
         else showOwner(ownerView);
     }
 
@@ -660,6 +729,6 @@ export function mountStats(root, { avatar }) {
         if (document.hidden) stop();
         else start();
     });
-    root.statsApi = { start, stop, showing: () => showing };
+    root.statsApi = { start, stop, showing: () => showing, navigate: () => revealOwner(true) };
     return root.statsApi;
 }

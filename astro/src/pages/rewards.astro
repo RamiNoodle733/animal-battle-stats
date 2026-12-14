@@ -9,7 +9,7 @@ import Icon from '../components/Icon.astro';
 import economy from '../../../lib/economy.js';
 import { SITE } from '../lib/site.js';
 
-const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, QUEST_CHEST, passReward } = economy;
+const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, DAILY_CALLS, QUEST_CHEST, passReward } = economy;
 const itemName = new Map(ITEMS.map((item) => [item.id, item.name]));
 const itemKind = new Map(ITEMS.map((item) => [item.id, item.kind]));
 const tiers = Array.from({ length: PASS.tiers }, (_, index) => passReward(index + 1));
@@ -66,6 +66,12 @@ const BP = '/images/ui/icons/coin.svg';
             <div class="pg" data-pg="daily">
                 <div class="panel-head"><Icon name="gift" size={28} /><h2 class="panel-title">Daily reward</h2><span class="aside" data-d-aside>Day 7 pays the most</span></div>
                 <div class="pg-body daily">
+                    <a class="plate daily-calls" href="/compare?random" data-daily-calls>
+                        <Icon name="target" size={32} />
+                        <span><b data-call-progress>Call {DAILY_CALLS.goal} different matchups today</b>
+                        <small>Pick a winner before each fight. Right or wrong, all three count.</small></span>
+                        <strong>+{DAILY_CALLS.xp} XP · +{DAILY_CALLS.coins} BP ›</strong>
+                    </a>
                     <ol class="d-ladder">
                         {LOGIN.map((reward, index) => (
                             <li data-day={index + 1} class={index === 6 ? 'big' : ''}>
@@ -100,13 +106,13 @@ const BP = '/images/ui/icons/coin.svg';
             </div>
 
             <div class="pg" data-pg="pass" hidden>
-                <div class="panel-head"><Icon name="crown" size={28} /><h2 class="panel-title">{PASS.name}</h2><span class="aside">Ends {endDate}</span></div>
+                <div class="panel-head"><Icon name="crown" size={28} /><h2 class="panel-title">{PASS.name}</h2><span class="aside">Season end · {endDate}</span></div>
                 <div class="pg-body pass">
                     <div class="p-top">
                         <div class="p-tier"><small>Tier</small><b data-p-tier>0</b><small>of {PASS.tiers}</small></div>
                         <div class="p-bar-wrap">
                             <div class="p-bar"><i data-p-bar></i></div>
-                            <small data-p-text>Every call, vote, quest and daily reward earns pass XP.</small>
+                            <small data-p-text>Season rewards you earned remain available.</small>
                         </div>
                         <button class="btn btn-gold" type="button" data-claim="pass" disabled><span data-p-claim>Claim</span></button>
                     </div>
@@ -187,7 +193,7 @@ const BP = '/images/ui/icons/coin.svg';
                             <span class="e-cap"><span class="e-bar"><i data-cap-bar={key}></i></span><small data-cap={key}>First {def.cap} a day</small></span>
                         </a>
                     ))}
-                    <p class="plate"><Icon name="scroll" size={24} /><span>Everything you do also counts toward today's quests and earns Season Pass XP. Level-ups pay BattlePoints too.</span></p>
+                    <p class="plate"><Icon name="scroll" size={24} /><span>Call three different matchups a day for a bonus. Level-ups pay BattlePoints, with bigger rewards at milestones.</span></p>
                     <a class="plate" href="/collection"><Icon name="cards" size={24} /><span>Spend BattlePoints on battle cards: pick any animal's card for your <b>collection</b>.</span></a>
                 </div>
             </div>
@@ -195,7 +201,7 @@ const BP = '/images/ui/icons/coin.svg';
             <div class="guest-gate" data-guest hidden>
                 <Icon name="lock" size={56} />
                 <h2 class="panel-title">Log in to start earning</h2>
-                <p>Every fight call, vote and comment pays BattlePoints and XP. Claim a daily reward, finish quests and climb the Season Pass.</p>
+                <p>Every fight call, vote and comment pays BattlePoints and XP. Claim a daily reward, finish quests and win a card for each correct call.</p>
                 <div class="btn-row"><a class="btn btn-gold btn-lg" href="/signup?returnTo=%2Frewards">Create account</a><a class="btn btn-lg" href="/login?returnTo=%2Frewards">Log in</a></div>
             </div>
         </section>
@@ -263,7 +269,12 @@ const BP = '/images/ui/icons/coin.svg';
     a.plate b { color: var(--gold); }
 
     /* daily */
-    .daily { justify-content: center; }
+    .daily { justify-content:safe center; overflow-y:auto; }
+    .daily-calls { flex-wrap:wrap; border-color:rgba(246,180,0,.42); }
+    .daily-calls span { flex:1 1 180px; }
+    .daily-calls small { display:block; margin-top:4px; }
+    .daily-calls strong { font-size:.86rem; color:var(--cyan-2); }
+    .daily-calls.done { border-color:var(--green); }
     .d-ladder { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); margin: 0; padding: 8px 0 0; list-style: none; }
     .d-ladder li { position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(4px, 1vh, 10px); min-height: clamp(150px, 30vh, 280px); padding: clamp(10px, 2.4vh, 22px) 4px; background: linear-gradient(180deg, rgba(44, 46, 52, 0.8), rgba(14, 15, 18, 0.9)); border: 1px solid var(--line-2); border-radius: 14px; transition: transform 0.2s var(--spring); }
     .d-ladder small { font-family: var(--font-display); font-size: 0.95rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

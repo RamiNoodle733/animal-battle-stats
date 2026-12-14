@@ -8,7 +8,7 @@ const gate = $('[data-admin-gate]');
 const rows = $('[data-rows]');
 const dialog = $('[data-dialog]');
 const search = new URLSearchParams(location.search);
-const initialFilter = ['all', 'names', 'muted', 'staff'].includes(search.get('filter')) ? search.get('filter') : 'names';
+const initialFilter = ['all', 'names', 'muted', 'staff', 'recent', 'outreach'].includes(search.get('filter')) ? search.get('filter') : 'all';
 const view = { filter: initialFilter, q: (search.get('q') || '').trim().slice(0, 40), page: 1, total: 0, pageSize: 50, you: null };
 $('[data-search]').elements.q.value = view.q;
 document.querySelectorAll('[data-filter]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.filter === view.filter)));
@@ -29,6 +29,17 @@ async function loadSummary() {
     const data = result.body.data;
     for (const node of document.querySelectorAll('[data-stat]')) node.textContent = Number(data[node.dataset.stat] || 0).toLocaleString('en-US');
     view.you = data.you;
+    $('[data-activity-links]').hidden = data.you.role !== 'admin';
+    $('[data-filter="outreach"]').hidden = !data.outreach;
+    $('[data-email-tile]').hidden = !data.outreach;
+    if (data.outreach) {
+        $('[data-updates]').textContent = data.outreach.newFeatures.toLocaleString();
+        for (const option of $('[data-topic]').options) {
+            option.dataset.label ||= option.textContent;
+            option.textContent = `${option.dataset.label} (${data.outreach[option.value]})`;
+        }
+        $('[data-mail-info]').textContent = `${data.outreach.configured ? 'Provider configured' : 'Provider unavailable'} · ${data.outreach.verified} verified addresses. This list only includes players who opted into the selected topic. Send individual game updates from Profile.`;
+    }
     $('[data-you]').textContent = data.you.owner ? 'Signed in as the owner (admin)' : `Signed in as ${data.you.role}`;
     return true;
 }
@@ -49,24 +60,43 @@ function rowHtml(user) {
         if (isAdmin) acts.push(`<button class="btn btn-sm" type="button" data-act="rename">Rename</button>`);
         if (isAdmin) acts.push(`<button class="btn btn-sm" type="button" data-act="role">Role</button>`);
     }
-    acts.push(`<a class="btn btn-sm" href="/profile/${encodeURIComponent(user.username)}" target="_blank" rel="noopener">Profile</a>`);
+    const profile = `/profile/${encodeURIComponent(user.username)}`;
+    const when = (value) => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not recorded';
+    const latest = user.latest;
+    const activity = latest ? `${latest.type.replaceAll('_', ' ')}${latest.page ? ` · ${latest.page}` : ''}` : 'No events recorded';
     return `<div class="adm-row${user.hidden ? ' is-hidden' : ''}" data-user="${escapeHtml(user.id)}">
-        <div class="who"><b>${escapeHtml(user.username)}</b><small>Display name: ${escapeHtml(user.displayName || '–')} · level ${user.level} · joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small></div>
-        <div class="state">${state.join('')}${reason}</div>
-        <div class="acts">${acts.join('')}</div>
+        <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>
+        <small>${escapeHtml(user.displayName || '–')} · Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
+        <div class="state">${state.join('')}${reason}${user.contact ? `<small>${escapeHtml(user.contact)}${user.needsPublicName ? ' · Name pending' : ''}</small>` : ''}</div></div>
+        <div class="activity">
+            ${view.you.owner ? `<strong>${escapeHtml(user.location || 'Location unavailable')}</strong>
+            <small>${escapeHtml(activity)}${latest ? ` · ${escapeHtml(when(latest.at))}` : ''}</small>` : ''}
+            <small>Last login · ${escapeHtml(when(user.lastLogin))}</small>
+        </div>
+        <div class="actions-wrap"><div class="acts">
+            <a class="btn btn-sm" href="${profile}" target="_blank" rel="noopener">Profile</a>
+            ${isAdmin ? `<a class="btn btn-sm" href="/community#events/${encodeURIComponent(user.username)}">Events</a>` : ''}
+        </div>${acts.length ? `<details${view.filter === 'names' || view.filter === 'muted' || view.q === user.username ? ' open' : ''}><summary>Moderate</summary><div class="acts">${acts.join('')}</div></details>` : ''}</div>
     </div>`;
 }
 
 const cache = new Map();
+let requestNumber = 0;
 async function loadList() {
+    const request = ++requestNumber;
+    $('[data-audience]').hidden = view.filter !== 'outreach' || !view.you?.owner;
+    $('[data-prev]').disabled = $('[data-next]').disabled = true;
+    $('[data-page]').textContent = '';
     rows.innerHTML = '<p class="adm-note">Loading…</p>';
-    const params = new URLSearchParams({ op: 'users', filter: view.filter, q: view.q, page: String(view.page) });
+    const params = new URLSearchParams({ op: 'users', filter: view.filter, q: view.q, page: String(view.page), sort: $('[data-sort]').value, topic: $('[data-topic]').value });
     const result = await authApi(`admin&${params.toString()}`);
+    if (request !== requestNumber) return;
     if (!result.ok) {
         rows.innerHTML = `<p class="adm-note">${escapeHtml(result.body.error || 'Could not load players.')}</p>`;
         return;
     }
     const data = result.body.data;
+    rows.scrollTop = 0;
     view.total = data.total;
     view.pageSize = data.pageSize;
     cache.clear();
@@ -78,7 +108,7 @@ async function loadList() {
     $('[data-next]').disabled = view.page >= pages;
     $('[data-list-note]').textContent = view.filter === 'names'
         ? 'Players whose username or display name breaks the name rules, and every name an admin hid. Hidden names show as "Player 1a2b" everywhere until the player renames.'
-        : '';
+        : `${view.total.toLocaleString()} matching players${view.you.owner ? ' · Locations are approximate, from the latest event with a location under this name.' : ''}`;
 }
 
 // A small form in the dialog; resolves to the form values, or null when cancelled.
@@ -86,6 +116,7 @@ function ask(title, bodyHtml, okLabel = 'Save') {
     $('[data-dialog-title]').textContent = title;
     $('[data-dialog-body]').innerHTML = bodyHtml;
     $('[data-dialog-ok]').textContent = okLabel;
+    dialog.returnValue = '';
     dialog.showModal();
     return new Promise((resolve) => {
         dialog.addEventListener('close', () => {
@@ -136,6 +167,11 @@ async function act(userId, action) {
 
 async function init() {
     if (window.ABS_AUTH === 'guest') {
+        ++requestNumber;
+        cache.clear();
+        rows.replaceChildren();
+        app.hidden = true;
+        gate.hidden = false;
         showGate('Log in with an admin account to use these tools.', true);
         return;
     }
@@ -169,6 +205,10 @@ $('[data-search]').addEventListener('submit', (event) => {
     view.q = new FormData(event.currentTarget).get('q').trim();
     view.page = 1;
     loadList();
+});
+for (const selector of ['[data-sort]', '[data-topic]']) $(selector).addEventListener('change', () => { view.page = 1; loadList(); });
+$('[data-search]').elements.q.addEventListener('search', (event) => {
+    if (!event.target.value && view.q) { view.q = ''; view.page = 1; loadList(); }
 });
 $('[data-prev]').addEventListener('click', () => { view.page = Math.max(1, view.page - 1); loadList(); });
 $('[data-next]').addEventListener('click', () => { view.page += 1; loadList(); });

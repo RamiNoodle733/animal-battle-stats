@@ -46,12 +46,6 @@ const EARN = [
                 <div><b data-p-prestige>0</b><span>Prestige</span></div>
             </div>
             <p class="p-since small" data-p-since></p>
-            <aside class="p-staff" data-p-staff hidden aria-label="Player moderation">
-                <h2 class="panel-title">Admin view</h2>
-                <p class="small" data-p-staff-summary></p>
-                <p class="small" data-p-staff-status></p>
-                <a class="btn btn-sm" data-p-manage href="/admin">Manage player</a>
-            </aside>
             <a class="p-cards" href="/collection" data-p-cards hidden>
                 <span class="p-cards-n"><b data-p-cards-n>0</b><small>/ {rosterSize} cards</small></span>
                 <span class="p-cards-best" data-p-cards-best></span>
@@ -60,6 +54,16 @@ const EARN = [
             <script type="application/json" id="card-thumbs" set:html={JSON.stringify(thumbVersions)}></script>
         </section>
 
+        <aside class="panel gold p-staff scroll keep-scroll" data-p-staff hidden aria-label="Player moderation">
+            <h2 class="panel-title">Admin view</h2>
+            <p class="small" data-p-staff-summary></p>
+            <p class="small" data-p-staff-status></p>
+            <nav class="btn-row">
+                <a class="btn btn-sm" data-p-manage href="/admin">Manage player</a>
+                <a class="btn btn-sm" data-p-events hidden>All events</a>
+            </nav>
+            <div data-p-private></div>
+        </aside>
         <section class="panel p-game enter-2" data-p-game hidden>
             <div class="panel-head"><RobloxMark size={26} /><h2 class="panel-title">In the Roblox game</h2></div>
             <div class="p-game-body scroll" data-p-game-body></div>
@@ -197,6 +201,20 @@ const EARN = [
 <style>
     .prof { height: 100%; display: grid; grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.2fr) minmax(260px, 0.8fr); gap: 12px; max-width: 1500px; margin: 0 auto; }
     .prof[data-state="loading"] > .panel { opacity: 0.55; }
+    .prof[data-state="public"].has-staff { height:auto; min-height:min(70dvh,620px); grid-template-columns:minmax(260px,.84fr) minmax(320px,1.3fr) minmax(240px,.85fr); }
+    .has-staff .p-card { min-height:490px; max-height:750px; }
+    .has-staff .p-staff { max-height: min(78dvh,820px); overflow:auto; }
+    .has-staff .p-staff .panel-title { color:var(--gold-2); font-size:1.35rem; }
+    .p-staff :global(.private-grid) { display:grid; gap:8px; margin-top:12px; font-size:.84rem; }
+    .p-staff :global(.private-grid section) { background:#090a0c80; border:1px solid var(--line); border-radius:10px; padding:12px; overflow-wrap:anywhere; }
+    .p-staff :global(.private-grid small) { font-size:.78rem; display:block; color:var(--text-2); margin-top:4px; }
+    .p-staff :global(.private-grid b) { color:var(--cyan-2); }
+    .p-staff :global(.private-grid ol) { list-style:none; padding:0; margin:8px 0 0; }
+    .p-staff :global(.private-grid li) { padding:8px 0; border-top:1px solid var(--line); }
+    .p-staff :global(.private-grid summary) { cursor:pointer; color: var(--gold-2); font-weight:800; padding:8px 0; }
+    .p-staff :global(.private-grid form) { display:grid; gap:8px; }
+    .p-staff :global(.private-grid .field) { display:block; width:100%; margin-top:4px; }
+    .p-staff :global(.private-grid button) { margin-top:6px; }
     .p-staff { padding: 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(246, 180, 0, 0.06); }
     .p-staff[hidden] { display: none; }
     .p-staff .panel-title { font-size: 1.05rem; }
@@ -343,5 +361,14 @@ const EARN = [
         .prof[data-state="public"][data-game] { display: flex; flex-direction: column; overflow-y: auto; }
         .prof[data-state="public"][data-game] > .panel { flex: none; }
         .prof[data-state="public"][data-game] .p-game-body { overflow: visible; }
+    }
+    @media (max-width: 1100px) {
+        .prof[data-state="public"].has-staff { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); grid-template-rows:auto auto; }
+        .has-staff .p-earn, .has-staff .p-game { grid-column:1 / -1; }
+    }
+    @media (max-width: 760px) {
+        .prof[data-state="public"].has-staff { display:flex; flex-direction:column; height:auto; }
+        .has-staff .p-card { min-height:0; }
+        .has-staff .p-staff { max-height:none; overflow:visible; }
     }
 </style>

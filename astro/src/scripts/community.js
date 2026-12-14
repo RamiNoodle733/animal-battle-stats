@@ -62,17 +62,19 @@ function showView(name, { remember = true } = {}) {
 function showHub(name) {
     hub.dataset.show = name;
     hub.querySelectorAll('[data-hub-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.hubTab === name)));
-    if (name === 'stats') { showView('stats'); return; }
+    if (name === 'stats') { showView('stats', { remember: !/^#(events|live)(?:\/|$)/.test(location.hash) }); return; }
     if (hub.dataset.view !== 'arena') showView('arena');
     if (name === 'players') showMid('players');
     else if (name === 'trending' && midShown === 'players') showMid('trending');
 }
 let midShown = 'trending';
+let playersStarted = false;
 function showMid(name) {
     midShown = name;
     hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.midTab === name)));
     hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== name; });
     if (name === 'comments') loadComments();
+    if (name === 'players' && !playersStarted) loadPlayers();
 }
 hub.querySelectorAll('[data-view-tab]').forEach((tab) => tab.addEventListener('click', () => {
     if (matchMedia('(max-width: 1100px)').matches) showHub(tab.dataset.viewTab === 'stats' ? 'stats' : 'talk');
@@ -83,7 +85,7 @@ hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.addEventListener('cl
 // Old links: /community/chat, /community/feed and /community/map; #stats opens the stats view.
 const legacyTab = location.pathname.split('/')[2];
 if (legacyTab === 'feed') { showHub('trending'); showMid('comments'); }
-else if (legacyTab === 'map' || location.hash === '#stats') showHub('stats');
+else if (legacyTab === 'map' || ['#stats', '#events', '#live'].includes(location.hash) || location.hash.startsWith('#events/')) showHub('stats');
 else showHub('talk');
 
 // ---------------------------------------------------------------- arena discussion
@@ -312,19 +314,47 @@ async function loadLeaders() {
     }
 }
 
+const playerList = hub.querySelector('[data-players]');
+const morePlayers = hub.querySelector('[data-player-more]');
+const playerCount = hub.querySelector('[data-player-count]');
+const seenPlayers = new Set();
+let nextPlayer = 0;
+let loadingPlayers = false;
+const playerObserver = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) loadPlayers();
+}, { rootMargin: '180px' }) : null;
+morePlayers.addEventListener('click', loadPlayers);
 async function loadPlayers() {
-    const box = hub.querySelector('[data-players]');
+    if (loadingPlayers || nextPlayer === null) return;
+    playersStarted = loadingPlayers = true;
+    playerObserver?.disconnect();
+    morePlayers.disabled = true;
+    playerCount.textContent = 'Loading players…';
     try {
-        const body = await getJson('/api/community?action=leaderboard&limit=20');
-        const rows = await Promise.all((body.data || []).map(async (player) => `<li class="player">
+        const body = await getJson(`/api/community?action=leaderboard&limit=30&offset=${nextPlayer}`);
+        if (!Array.isArray(body.data)) throw new Error('No leaderboard');
+        // A player can change rank between requests. Keep the first row we saw.
+        const players = body.data.filter((p) => !p.profileUrl || !seenPlayers.has(p.profileUrl));
+        const rows = await Promise.all(players.map(async (player) => `<li class="player">
             <b class="pos">${player.rank}</b>${await avatar(player.profileAnimal)}
             <span class="pname">${playerLink(player.profileUrl, player.username)}${player.title ? `<small class="ptitle">${escapeHtml(player.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, Number(player.xpProgress) || 0)}%"></i></span></span>
             <span class="lvl" title="Level">${Number(player.level) || 1}</span>
             <span class="bp"><img src="/images/ui/icons/coin.svg" alt="" width="18" height="18">${compact(player.battlePoints)}</span>
         </li>`));
-        box.innerHTML = rows.join('') || '<li class="muted small">No players yet.</li>';
+        players.forEach((p) => { if (p.profileUrl) seenPlayers.add(p.profileUrl); });
+        playerList.insertAdjacentHTML('beforeend', rows.join(''));
+        nextPlayer = Number.isSafeInteger(body.nextOffset) && body.nextOffset > nextPlayer ? body.nextOffset : null;
+        const shown = playerList.childElementCount;
+        playerCount.textContent = shown ? `${fmt(shown)} players${nextPlayer === null ? ' · End of rankings' : ' loaded'}` : 'No players yet.';
+        morePlayers.hidden = nextPlayer === null;
+        morePlayers.textContent = 'Load more players';
+        if (nextPlayer !== null) playerObserver?.observe(morePlayers);
     } catch {
-        box.innerHTML = '<li class="muted small">The leaderboard is unavailable right now.</li>';
+        playerCount.textContent = 'Could not load players.';
+        morePlayers.textContent = 'Try again';
+    } finally {
+        loadingPlayers = false;
+        morePlayers.disabled = false;
     }
 }
 
@@ -374,6 +404,14 @@ document.addEventListener('abs:user', () => {
 loadTalk();
 loadFavorites();
 loadLeaders();
-loadPlayers();
+if (location.hash === '#players') showHub('players');
+window.addEventListener('hashchange', () => {
+    if (location.hash === '#players') showHub('players');
+    if (/^#(events|live)(?:\/|$)/.test(location.hash)) {
+        const mounted = stats;
+        showHub('stats');
+        mounted?.navigate();
+    }
+});
 loadRoblox();
 loadSiteStats();

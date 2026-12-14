@@ -200,6 +200,7 @@ async function saveProfile(changes, message) {
         toast(result.body.error || 'Could not save. Try again.');
         return false;
     }
+    if (result.body.data.token) window.ABS_TOKEN = result.body.data.token;
     me = { ...me, ...result.body.data.user };
     paintCard(me, true);
     paintOwner(me);
@@ -289,15 +290,24 @@ async function loadStaffView() {
     const role = window.ABS_USER?.role;
     if (!viewedPlayer || staffRequested || !['admin', 'moderator'].includes(role)) return;
     staffRequested = true;
-    const result = await api(`action=admin&op=users&filter=all&q=${encodeURIComponent(publicName)}`);
-    if (!result.ok) return;
-    const player = (result.body.data?.users || []).find((user) => user.username.toLowerCase() === publicName.toLowerCase());
+    const result = await api(`action=admin&op=player&name=${encodeURIComponent(viewedPlayer.hidden ? publicName : viewedPlayer.username)}`);
+    if (!result.ok) { staffRequested = false; return; }
+    const player = result.body.data;
     if (!player) return;
     const date = (value) => value ? new Date(value).toLocaleString() : 'Not recorded';
     $('[data-p-staff-summary]').textContent = `@${player.username} · ${player.role || 'user'}${player.owner ? ' · Owner' : ''} · Joined ${date(player.createdAt)} · Last login ${date(player.lastLogin)}`;
     $('[data-p-staff-status]').textContent = [player.hidden ? `Name hidden (${player.shownAs})` : 'Name visible', player.mutedUntil ? `Muted until ${date(player.mutedUntil)}` : 'Not muted', player.reason, player.mutedReason].filter(Boolean).join(' · ');
     $('[data-p-manage]').href = `/admin?filter=all&q=${encodeURIComponent(player.username)}`;
+    root.classList.add('has-staff');
     $('[data-p-staff]').hidden = false;
+    if (role === 'admin') {
+        $('[data-p-events]').href = `/community#events/${encodeURIComponent(player.username)}`;
+        $('[data-p-events]').hidden = false;
+    }
+    if (player.private) {
+        const { showOwnerDetails } = await import('./owner-profile.js');
+        showOwnerDetails($('[data-p-private]'), player);
+    }
 }
 document.addEventListener('abs:user', loadStaffView);
 

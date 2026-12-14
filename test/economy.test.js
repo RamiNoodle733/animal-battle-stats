@@ -195,3 +195,27 @@ test('a level-up is recorded as a site event once, after the reward commits', as
         h.restore();
     }
 });
+
+test('third distinct daily prediction pays once even with no correct calls, then resets at UTC midnight', async () => {
+    const h = harness({ level: 73, xp: 0 });
+    const call = (sourceId, now = NOW) => rewards.awardUserReward({
+        userId: h.user._id, action: 'matchup_call', sourceId, call: { correct: false }, now
+    });
+    try {
+        assert.equal(require('../lib/xpSystem').xpToNext(73), 205);
+        assert.equal((await call('A')).dailyBonus, null);
+        assert.equal((await call('B')).dailyBonus, null);
+        const third = await call('C');
+        assert.equal(third.xp, 50);
+        assert.equal(third.coins, 40);
+        assert.equal(third.dailyBonus.goal, 3);
+        assert.equal((await call('D')).dailyBonus, null);
+        const next = await call('E', NOW + 86400000);
+        assert.equal(next.dailyBonus, null);
+        assert.equal(next.xp, 10);
+        assert.equal(h.user.level, 73);
+        assert.equal(h.user.xp, 90);
+    } finally {
+        h.restore();
+    }
+});

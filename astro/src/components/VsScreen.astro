@@ -220,6 +220,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <span class="call-or">or</span>
                     <button type="button" class="call-pick pb" data-vote-side="b"><span class="cp-name" data-fan-b>{b.name}</span><small class="cp-crowd" data-fan-pb></small></button>
                 </div>
+                <div class="daily-pick" data-pick-goal hidden>
+                    <a href="/rewards#daily" data-pick-label></a>
+                    <button class="link-btn" type="button" data-pick-next hidden>Next matchup ›</button>
+                </div>
                 <p class="call-note" data-call-note>Pick who wins, then watch the fight. Right calls build a streak.</p>
             </div>
             <button class="btn btn-gold fight-btn" type="button" data-fight><UiIcon name="vs" size={20} /><span>Fight</span></button>
@@ -513,6 +517,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .call-pick.picked { border-color: var(--gold); background: rgba(246, 180, 0, 0.12); }
     .call-pick.right { border-color: var(--green); background: rgba(59, 214, 90, 0.16); }
     .call-pick.wrong { border-color: var(--red); background: rgba(255, 65, 80, 0.14); }
+    .daily-pick { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px; font-size:.76rem; font-weight:750; color:var(--gold-2); }
+    .daily-pick .link-btn { color:var(--cyan-2); font:inherit; }
+    .call[data-state="off"] .daily-pick, .call[data-state="busy"] .daily-pick { display:none; }
     .call-note { margin: 0; font-size: 0.76rem; text-align: center; color: var(--text-2); }
     .call-note :global(a) { color: var(--cyan-2); text-decoration: underline; }
     .call-note :global(b) { color: var(--gold-2); }

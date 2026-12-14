@@ -71,10 +71,11 @@ const PERKS = [
                     </>)}
                     {mode === 'signup' && (<>
                         <label class="fld"><span>Username</span><input name="username" type="text" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" /><small>3 to 20 letters, numbers or underscores. Shown on leaderboards.</small></label>
-                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /><small>Used to verify your account and reset your password. Never shown.</small></label>
+                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /><small>Used to verify your account and reset your password. Never shown publicly.</small></label>
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
                         <label class="fld"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
                     </>)}
+                    {mode === 'signup' && <label class="small"><input type="checkbox" name="updates" /> Email me about new features and game updates. Optional, unsubscribe anytime.</label>}
                     {mode === 'forgot' && (
                         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
                     )}

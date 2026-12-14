@@ -47,6 +47,7 @@ function paintWallet(data) {
     const pct = Number.isFinite(need) && need > 0 ? Math.min(100, Math.round((data.progression.xp / need) * 100)) : 100;
     $('[data-w-xpbar]').style.width = `${pct}%`;
     $('[data-w-xptext]').textContent = Number.isFinite(need) ? `${fmt(data.progression.xp)} / ${fmt(need)} XP to level ${data.progression.level + 1}` : 'Max level';
+    if (Number.isFinite(need) && data.progression.xp >= need) $('[data-w-xptext]').textContent = 'Level up on your next reward';
 }
 
 function paintDaily(login) {
@@ -79,7 +80,7 @@ function questRow(quest) {
         <img src="/images/ui/icons/${icon}.svg" alt="" width="48" height="48">
         <b>${escapeHtml(quest.text)}</b>
         <span class="q-bar"><i style="width:${pct}%"></i></span>
-        <span class="q-pay"><span><img src="${BP}" alt="">+${quest.coins}</span><span class="x">+${quest.xp} XP</span><span class="p">+${quest.pass} pass XP</span></span>
+        <span class="q-pay"><span><img src="${BP}" alt="">+${quest.coins}</span><span class="x">+${quest.xp} XP</span>${hub.pass.active ? `<span class="p">+${quest.pass} pass XP</span>` : ''}</span>
         <span class="q-end">${end}</span>
     </div>`;
 }
@@ -166,6 +167,11 @@ function paint(data) {
     root.dataset.state = 'user';
     paintWallet(data);
     paintDaily(data.login);
+    const calls = data.dailyCalls;
+    if (calls) {
+        $('[data-call-progress]').textContent = calls.complete ? 'Daily calls complete · come back tomorrow' : `Daily calls · ${calls.progress} of ${calls.goal} matchups`;
+        $('[data-daily-calls]').classList.toggle('done', calls.complete);
+    }
     paintQuests(data);
     paintPass(data.pass);
     paintShop(data);

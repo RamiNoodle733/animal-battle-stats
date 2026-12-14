@@ -16,6 +16,7 @@ import engine from '../../../js/battle-engine.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { mountComments } from './comments.js';
+import { measure } from './analytics.js';
 import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
@@ -305,7 +306,6 @@ function paintMatchup() {
 
     root.querySelector('[data-fan-a]').textContent = label(a, state.na);
     root.querySelector('[data-fan-b]').textContent = label(b, state.nb);
-    grid.querySelectorAll('.pk-card').forEach((card) => card.classList.toggle('is-current', card.dataset.pkSlug === a.s || card.dataset.pkSlug === b.s));
     const params = new URLSearchParams({ a: a.s, b: b.s });
     if (state.na > 1) params.set('na', String(state.na));
     if (state.nb > 1) params.set('nb', String(state.nb));
@@ -361,19 +361,45 @@ for (const side of ['a', 'b']) {
 
 function cardHtml(animal) {
     const tier = animal.h ? 'h' : animal.tier.toLowerCase();
-    return `<button type="button" class="pk-card${animal.h ? ' is-human' : ''}" data-pk-slug="${animal.s}" data-pk-name="${escapeHtml(animal.n.toLowerCase())}">
+    return `<button type="button" class="pk-card${[state.a, state.b].includes(animal.s) ? ' is-current' : ''}${animal.h ? ' is-human' : ''}" data-pk-slug="${animal.s}" data-pk-name="${escapeHtml(animal.n.toLowerCase())}">
         <span class="tier-badge tier-${tier}">${animal.h ? 'H' : animal.tier}</span>
         <span class="pk-art"><img src="${animal.i}" alt="" style="${artVars(animal)}" width="96" height="96" loading="lazy" decoding="async"></span>
         <b>${escapeHtml(animal.n)}</b>${animal.h ? '<small>Not an animal</small>' : ''}
     </button>`;
 }
 
+// Search the complete roster, but build the cards only while a player is choosing.
+const batchSize = 36;
+let matches = [];
+let shown = 0;
+function moreCards() {
+    grid.querySelector('[data-pk-more]')?.remove();
+    const batch = matches.slice(shown, shown + batchSize);
+    shown += batch.length;
+    grid.insertAdjacentHTML('beforeend', batch.map(cardHtml).join(''));
+    if (shown < matches.length) {
+        grid.insertAdjacentHTML('beforeend', '<button type="button" class="btn" data-pk-more>More animals</button>');
+    }
+}
+function filterCards() {
+    const needle = search.value.trim().toLowerCase();
+    matches = [...state.index.values()].filter((animal) => animal.n.toLowerCase().includes(needle));
+    shown = 0;
+    grid.replaceChildren();
+    grid.scrollTop = 0;
+    moreCards();
+    if (!matches.length) grid.innerHTML = '<p role="status">No matching animals</p>';
+}
+grid.addEventListener('scroll', () => {
+    if (shown < matches.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 240) moreCards();
+}, { passive: true });
+
 function openPicker(side) {
     if (state.fighting) return;
     state.picking = side;
     root.querySelector('[data-picker-title]').textContent = `Fighter ${side === 'a' ? '1' : '2'}`;
     search.value = '';
-    grid.querySelectorAll('.pk-card').forEach((card) => { card.hidden = false; });
+    filterCards();
     sfx.whoosh();
     picker.showModal();
     // Phones keep the keyboard closed until the search box is tapped.
@@ -399,13 +425,11 @@ root.querySelectorAll('[data-f-art]').forEach((art) => art.addEventListener('cli
 root.querySelector('[data-pk-close]').addEventListener('click', () => picker.close());
 picker.addEventListener('click', (event) => { if (event.target === picker) picker.close(); });
 grid.addEventListener('click', (event) => {
+    if (event.target.closest('[data-pk-more]')) { moreCards(); return; }
     const card = event.target.closest('[data-pk-slug]');
     if (card) choose(card.dataset.pkSlug);
 });
-search.addEventListener('input', () => {
-    const needle = search.value.trim().toLowerCase();
-    grid.querySelectorAll('.pk-card').forEach((card) => { card.hidden = Boolean(needle) && !card.dataset.pkName.includes(needle); });
-});
+search.addEventListener('input', filterCards);
 search.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
@@ -414,6 +438,16 @@ search.addEventListener('keydown', (event) => {
 });
 
 // ---------------------------------------------------------------- call it
+
+function paintGoal(calls, next = false) {
+    if (!calls) return;
+    root.querySelector('[data-pick-goal]').hidden = false;
+    root.querySelector('[data-pick-label]').textContent = calls.complete
+        ? 'Daily calls complete ✓'
+        : `${calls.progress}/${calls.goal} today · +${calls.xp} XP & ${calls.coins} BP at ${calls.goal}`;
+    root.querySelector('[data-pick-next]').hidden = !next;
+}
+root.querySelector('[data-pick-next]').addEventListener('click', randomMatchup);
 
 function paintStreak(streak) {
     callStreak.hidden = !(streak > 0);
@@ -427,6 +461,7 @@ function resetCall() {
     const draw = a && b && ending(a, b) === 'draw';
     const peeked = state.peeked === matchupKey();
     const elsewhere = state.arena !== 'neutral';
+    paintGoal(window.ABS_USER?.economy?.dailyCalls);
     callBox.dataset.state = crowd || elsewhere || draw || peeked ? 'off' : 'open';
     callBox.querySelectorAll('[data-vote-side]').forEach((button) => button.classList.remove('picked', 'right', 'wrong'));
     callNote.textContent = crowd ? 'Calls are for one animal against one animal. Fight to see who wins.'
@@ -457,23 +492,26 @@ function paintCall(call, a, reward = null, earlier = false) {
     } else {
         callNote.innerHTML = `<b>${winner}</b> won this one. Your streak starts again on the next call.`;
     }
+    paintGoal(reward?.economy?.dailyCalls || window.ABS_USER?.economy?.dailyCalls, true);
     if (reward?.call) paintStreak(reward.call.streak);
 }
 
+let fanRequest = 0;
 async function loadFanVotes(a, b) {
+    const request = ++fanRequest;
     const paBox = root.querySelector('[data-fan-pa]');
     const pbBox = root.querySelector('[data-fan-pb]');
     paBox.textContent = '';
     pbBox.textContent = '';
     resetCall();
-    if (a.h || b.h || state.na > 1 || state.nb > 1) return;
+    if (!window.ABS_AUTH || a.h || b.h || state.na > 1 || state.nb > 1) return;
     try {
         const response = await fetch(`/api/battles?action=matchup_votes&animal1=${encodeURIComponent(a.n)}&animal2=${encodeURIComponent(b.n)}`, {
             credentials: 'same-origin',
             headers: { Accept: 'application/json', ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {}) }
         });
         const body = await response.json();
-        if (!body.success || state.a !== a.s || state.b !== b.s || state.na > 1 || state.nb > 1) return;
+        if (request !== fanRequest || !body.success || state.a !== a.s || state.b !== b.s || state.na > 1 || state.nb > 1) return;
         state.fan = body.data;
         if (body.data.totalVotes > 0) {
             paBox.textContent = `${body.data.animal1Percentage}% of fans`;
@@ -523,12 +561,15 @@ async function callFight(button) {
 }
 
 root.querySelectorAll('[data-vote-side]').forEach((button) => button.addEventListener('click', () => callFight(button)));
-document.addEventListener('abs:user', () => {
+function onSession() {
+    paintGoal(window.ABS_USER?.economy?.dailyCalls);
     paintStreak(window.ABS_USER?.economy?.callStreak || 0);
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
     if (a && b) loadFanVotes(a, b);
-});
+}
+document.addEventListener('abs:user', onSession);
+document.addEventListener('abs:guest', onSession);
 
 // ---------------------------------------------------------------- the fight
 
@@ -665,6 +706,7 @@ async function fight(forced = null) {
     root.classList.add('is-fighting');
     fightButton.disabled = true;
     trackFight(label(a, state.na), label(b, state.nb));
+    measure('matchup_play', { matchup_type: state.na > 1 || state.nb > 1 ? 'group' : a.h || b.h ? 'human' : 'duel', arena: state.arena });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const beat = reduced ? 250 : 520;
     const hp = { a: 100, b: 100 };
@@ -825,7 +867,7 @@ document.addEventListener('abs:matchup', () => { if (talkPane && !talkPane.hidde
 
 loadAnimalIndex().then((list) => {
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
-    grid.innerHTML = [HUMAN, ...list].map(cardHtml).join('');
+    if (picker.open) filterCards();
     grid.removeAttribute('aria-busy');
     const params = new URLSearchParams(location.search);
     const wantA = params.get('a') || params.get('animal');
@@ -843,9 +885,8 @@ loadAnimalIndex().then((list) => {
             state.b = rival.s;
         } else state.b = wantB;
     }
+    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return; }
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
-    // /compare?random deals a random matchup (the home screen's Random fight).
-    if (location.pathname === '/compare' && params.has('random') && !wantA) randomMatchup();
 });

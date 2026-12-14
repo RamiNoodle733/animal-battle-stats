@@ -4,10 +4,24 @@
 // plain link from this hub. Before, 1,610 of the 1,641 matchup pages were linked only from
 // inside tabs that are hidden until they are opened (indexing audit, 2026-12-10). The list
 // itself is built in lib/matchup-index.js.
+import { getAnimal } from '../lib/catalog.js';
+import { pairSlug } from '../lib/matchups.js';
 import { matchupIndex } from '../lib/matchup-index.js';
 
+const a = getAnimal('african-lion');
+const b = getAnimal('siberian-tiger');
 const { total, letters } = matchupIndex();
 ---
+
+<nav class="debates panel" aria-label="Popular powerscaling debates">
+    <h2>Who would win?</h2>
+    <a href={`/compare/${pairSlug(a, b)}`}>Lion vs tiger</a>
+    <a href={`/compare/${pairSlug(b, getAnimal('grizzly-bear'))}`}>Tiger vs grizzly bear</a>
+    <a href="/compare/human-vs-polar-bear">Human vs polar bear</a>
+    <a href="/compare?a=human&b=gorilla&na=100">100 men vs a gorilla</a>
+    <a href="/powerscaling#ducks">1 human vs 100 ducks</a>
+    <a href="/powerscaling#rules">Debate rules</a>
+</nav>
 
 <section class="mu-index panel" aria-labelledby="mu-index-title" data-matchup-index>
     <h2 id="mu-index-title">All {total.toLocaleString('en-US')} matchups</h2>
@@ -24,6 +38,9 @@ const { total, letters } = matchupIndex();
 </section>
 
 <style>
+    .debates { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; padding: 16px 20px; max-width: 1560px; margin: 14px auto; }
+    .debates h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 6px 0 0; text-transform: uppercase; }
+    .debates a { color: var(--gold-2); font-weight: 750; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; padding-block: 5px; }
     /* Under the Versus screen: the fight keeps the first screen, this list is reached by scrolling. */
     .mu-index { display: block; max-width: 1560px; margin: 14px auto 0; padding: 14px 18px 18px; }
     .mu-index h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text); }

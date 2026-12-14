@@ -47,7 +47,7 @@ const extraFaq = [
 const title = fitTitle(`Human vs ${aName}: Who Would Win${humanWins ? '? Can a Man Win?' : ' & How Many Men It Takes'}`);
 const description = humanWins
     ? `Could an unarmed man beat ${an} ${lower}? Yes, about ${humanOdds}% of the time in our model. Stats, size, speed and an animated fight: human vs ${lower}.`
-    : `Could an unarmed man beat ${an} ${lower}? Only about ${humanOdds}% of the time.${favoured ? ` It takes about ${num(favoured)} men to be favoured${sure ? ` and ${num(sure)} to be near certain` : ''}.` : ''} Stats, size and an animated fight.`;
+    : `Could an unarmed man beat ${an} ${lower}? The ABS model gives one human a ${humanOdds}% chance.${favoured ? ` It takes about ${num(favoured)} men to be favoured${sure ? ` and ${num(sure)} to be near certain` : ''}.` : ''} Stats, size and an animated fight.`;
 const jsonLd = [
     {
         '@type': 'WebPage',

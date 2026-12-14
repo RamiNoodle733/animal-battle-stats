@@ -42,8 +42,9 @@ const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/distributed-rate-limit');
 const { hiddenName, isNameHidden, validatePublicName } = require('../lib/moderation');
-const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, runAction, summary: adminSummary } = require('../lib/admin');
+const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, playerDetails, sendPlayerUpdate, runAction, summary: adminSummary } = require('../lib/admin');
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
+const { needsPublicName } = require('../lib/player-profile');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -268,6 +269,7 @@ function buildUserPayload(user) {
         emailVerified: Boolean(user.emailVerified),
         emailNotifications: normalizeNotificationPreferences(user.emailNotifications || {}),
         authProviders,
+        needsPublicName: needsPublicName(user),
         googleLinked: authProviders.some((provider) => provider.provider === GOOGLE_PROVIDER),
         githubLinked: authProviders.some((provider) => provider.provider === 'github'),
         robloxLinked: Boolean(roblox),
@@ -614,7 +616,7 @@ function addOrUpdateGoogleProvider(user, googleProfile) {
 
 // A new Google account's public name is a neutral one ("trainer_4821"), never taken from the
 // email address or the person's real name: usernames and display names show on leaderboards,
-// comments and chat, and many players are children. They can pick their own on the profile.
+// comments and chat. Ask for their own choice on the first page after the redirect.
 function googleUsername() {
     return buildUniqueUsername(`trainer_${crypto.randomInt(1000, 10000)}`, 'trainer');
 }
@@ -828,6 +830,7 @@ async function handleGoogleCallback(req, res) {
         const user = new User({
             username,
             email: googleProfile.email,
+            publicNameChosen: false,
             displayName: username,
             emailVerified: true,
             authProviders: [{
@@ -1542,6 +1545,8 @@ async function handleSignup(req, res) {
     const user = new User({
         username,
         email: normalizedEmail,
+        publicNameChosen: true,
+        ...(req.body.updates === true ? { emailNotifications: { enabled: true, newFeatures: true } } : {}),
         password,
         emailVerified: false,
         emailVerificationTokenHash: tokenHash,
@@ -1893,6 +1898,8 @@ async function handleUpdateProfile(req, res) {
     }
 
     const { displayName, username, profileAnimal } = req.body || {};
+    const choosingName = needsPublicName(user);
+    const originalUsername = user.username;
     await ensureProfileCard(User, user);
     let publicNameChanged = false;
 
@@ -2007,6 +2014,14 @@ async function handleUpdateProfile(req, res) {
         }
     }
 
+    if (choosingName && (publicNameChanged || req.body?.keepPublicName === true)) {
+        user.publicNameChosen = true;
+        // Only an explicit, unchecked-by-default choice can subscribe a new player.
+        if (req.body?.updates === true && hasRealEmail(user) && !user.emailNotifications?.unsubscribedAt) {
+            user.emailNotifications = { ...normalizeNotificationPreferences(user.emailNotifications), enabled: true, newFeatures: true };
+        }
+    }
+
     // Update profile animal
     if (profileAnimal !== undefined) {
         if (profileAnimal !== null && (typeof profileAnimal !== 'string' || !profileAnimal.trim() || profileAnimal.length > 100)) {
@@ -2032,6 +2047,14 @@ async function handleUpdateProfile(req, res) {
         throw error;
     }
 
+    // Refresh the cookie as well as the in-page token so events use the new name immediately.
+    const refreshedToken = user.username !== originalUsername ? signSessionToken(user) : null;
+    if (refreshedToken) {
+        setAuthCookie(res, refreshedToken);
+        await recordSiteEvent('profile_update', { username: user.username }, req);
+    }
+    res.setHeader('Cache-Control', 'private, no-store');
+
     // Calculate username changes remaining this week
     const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const recentChanges = (user.usernameChanges || []).filter(
@@ -2047,6 +2070,7 @@ async function handleUpdateProfile(req, res) {
         success: true,
         message: 'Profile updated successfully',
         data: {
+            ...(refreshedToken ? { token: refreshedToken } : {}),
             user: {
                 ...buildUserPayload(user),
                 displayName: user.displayName || user.username,
@@ -2384,7 +2408,10 @@ async function handleAdmin(req, res) {
         if (req.method === 'GET') {
             const op = String(req.query.op || 'users');
             if (op === 'summary') {
-                return res.status(200).json({ success: true, data: { ...(await adminSummary()), you: { role: actor.role, owner: isOwnerAccount(actor) } } });
+                return res.status(200).json({ success: true, data: { ...(await adminSummary(actor)), you: { role: actor.role, owner: isOwnerAccount(actor) } } });
+            }
+            if (op === 'player') {
+                return res.status(200).json({ success: true, data: await playerDetails(actor, req.query.name) });
             }
             if (op === 'check') {
                 // Try a name against the name rules without saving anything.
@@ -2393,13 +2420,16 @@ async function handleAdmin(req, res) {
                 const asExisting = validatePublicName(name);
                 return res.status(200).json({ success: true, data: { name, allowed: asNew.valid, category: asNew.category || null, reservedOnly: !asNew.valid && asExisting.valid } });
             }
-            const data = await listUsers({ q: req.query.q, filter: String(req.query.filter || 'all'), page: req.query.page });
+            const data = await listUsers({ q: req.query.q, filter: String(req.query.filter || 'all'), page: req.query.page, sort: req.query.sort, topic: req.query.topic }, actor);
             return res.status(200).json({ success: true, data });
         }
 
         const budget = await consumeRateLimit({ scope: 'admin-action', identity: String(actor._id), max: 120, windowMs: 60 * 1000 });
         if (!budget.allowed) {
             return res.status(429).json({ success: false, error: 'Too many changes at once. Wait a minute.' });
+        }
+        if (req.body?.op === 'send-update') {
+            return res.status(200).json({ success: true, data: await sendPlayerUpdate(actor, req.body) });
         }
         const user = await runAction(actor, req.body || {});
         console.log(`admin: ${actor.username} ${String(req.body?.op || '')} ${user.username}`);

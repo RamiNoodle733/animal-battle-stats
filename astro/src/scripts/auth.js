@@ -131,7 +131,7 @@ form.addEventListener('submit', async (event) => {
     show('');
     let result;
     if (mode === 'login') result = await post('login', { login: values.login.trim(), password: values.password });
-    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), email: values.email.trim(), password: values.password });
+    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), email: values.email.trim(), password: values.password, updates: values.updates === 'on' });
     else if (mode === 'forgot') result = await post('forgot-password', { email: values.email.trim() });
     else result = await post('reset-password', { email: params.get('email'), token: params.get('token'), password: values.password });
     submitting = false; submit.disabled = false; form.removeAttribute('aria-busy');

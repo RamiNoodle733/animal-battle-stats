@@ -18,7 +18,11 @@ const path = `/compare/${pair.slug}`;
 const preview = matchupPreview(`vs/${pair.slug}`, a, b);
 const previewAlt = `${a.name} vs ${b.name} battle cards: who would win?${result.draw ? ' Dead even, a draw.' : ` ${result.winner.name}, ${result.odds}%.`}`;
 const notes = notesFor(a, b);
-const extraFaq = notes?.faq || [];
+const extraFaq = [...(notes?.faq || [])];
+if (pair.slug === 'siberian-tiger-vs-african-lion') extraFaq.push({
+    q: 'Who wins a bloodlusted 1v1, a Siberian tiger or an African lion?',
+    a: `The ${result.winner.name} has a ${result.odds}% chance in the ABS model. In this debate, “bloodlusted” means both animals commit to the fight with no retreat. Neutral ground, no ambush and no help from a pride are already the default. Neither side gets a stat boost. This percentage comes from a simulation.`
+});
 // What shows in search results: the question as people type it, who wins, and both animals' numbers.
 const { title, description } = matchupSeo(a, b, result, notes?.title);
 const jsonLd = [

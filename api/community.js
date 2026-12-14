@@ -574,7 +574,7 @@ async function handleAdminSettings(req, res) {
         data: {
             ignored: [],
             excludedAccounts: settings.excludedAccounts,
-            roblox: req.method === 'GET' ? await robloxLinkStatus(User) : undefined,
+            roblox: req.method === 'GET' && req.query.preferencesOnly !== '1' ? await robloxLinkStatus(User) : undefined,
             ...extra
         }
     });
@@ -730,16 +730,21 @@ module.exports = async function handler(req, res) {
  * Returns top users ranked by level and XP
  */
 async function handleLeaderboard(req, res) {
-    const { limit = 10, full = false } = req.query;
     const User = require('../lib/models/User');
+    const { limit, offset } = req.query;
+    const size = req.query.full === 'true' ? 100 : Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 10));
+    const start = offset === undefined ? 0 : Number(offset);
+    if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(start + size)) {
+        return res.status(400).json({ success: false, error: 'Invalid leaderboard offset' });
+    }
 
-    const maxLimit = full === 'true' ? 100 : Math.min(parseInt(limit), 50);
-
-    const users = await User.find({})
+    const page = User.find({})
         .select('username displayName profileAnimal level xp battlePoints lifetimeXp createdAt economy.title requiresUsernameChange')
-        .sort({ level: -1, xp: -1, lifetimeXp: -1 })
-        .limit(maxLimit)
-        .lean();
+        .sort({ level: -1, xp: -1, lifetimeXp: -1, _id: 1 });
+    if (start) page.skip(start);
+    const users = await page.limit(size + 1).lean();
+    const more = users.length > size;
+    if (more) users.pop();
 
     // Calculate XP needed for next level for each user
     const leaderboard = users.map((user, index) => {
@@ -748,7 +753,7 @@ async function handleLeaderboard(req, res) {
         const xpNeeded = xpToNext(level);
         
         return {
-            rank: index + 1,
+            rank: start + index + 1,
             username: publicName(user),
             profileUrl: publicProfileUrl(user),
             profileAnimal: user.profileAnimal,
@@ -769,6 +774,7 @@ async function handleLeaderboard(req, res) {
     return res.status(200).json({
         success: true,
         count: leaderboard.length,
+        nextOffset: more ? start + size : null,
         data: leaderboard
     });
 }

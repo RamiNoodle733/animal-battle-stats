@@ -4,7 +4,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-10';
+const UPDATED = '2026-12-14';
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
     ['short', 'The short version'],
@@ -43,7 +43,7 @@ const SECTIONS = [
             <li>Your approximate location (the country, and the city and region when our host provides them), which our host works out from your IP address. We don't store your IP address. To count returning visitors we store a scrambled code (a keyed hash) made from your IP address, browser and language, and your username if you're signed in. It can't be turned back into your IP address.</li>
             <li>How long a visit lasted and how many pages it took, using a random id for each visit. The id is kept in your browser's session storage and is gone when you close the tab.</li>
             <li>If you're signed in, your visits are recorded under your username. While you're on the site, we note which page you're on, for up to 2 minutes, to show who's online.</li>
-            <li>Google Analytics also counts visits, pages viewed, sign-ins, sign-ups and clicks to social accounts and the Roblox game, without account names or email addresses (see <a href="#share">Who else gets it</a>).</li>
+            <li>Google Analytics also counts visits, pages viewed, sign-ins, sign-ups, game actions, rewards and clicks to social accounts and the Roblox game, without account names or email addresses (see <a href="#share">Who else gets it</a>).</li>
         </ul>
         <h3>When you make an account</h3>
         <ul>
@@ -52,6 +52,7 @@ const SECTIONS = [
             <li><strong>Sign in with Google:</strong> your Google account id and email address. We never get your Google password.</li>
             <li><strong>Sign in with Roblox</strong> or connect Roblox: your Roblox user id, username and display name. Roblox doesn't share your email or password with us.</li>
             <li>When you joined and when you last logged in, and your recent username changes.</li>
+            <li>The site owner can view your account email, notification choices, approximate location and recent activity together to support your account. Email updates are optional. You can change your choices under Profile → Account.</li>
         </ul>
         <h3>What you do here</h3>
         <ul>
@@ -97,7 +98,7 @@ const SECTIONS = [
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
-                    <tr><td>Our email service</td><td>Account emails</td><td>Your email address and the message</td></tr>
+                    <tr><td>Our email service</td><td>Account emails and updates you request</td><td>Your email address and the message</td></tr>
                     <tr><td>Open-Meteo</td><td>Placing visits on the world map</td><td>Place names (city, region, country), never IP addresses</td></tr>
                     <tr><td>YouTube (youtube-nocookie.com)</td><td>Videos</td><td>Only when you press play on a video</td></tr>
                 </tbody>
@@ -144,7 +145,7 @@ const SECTIONS = [
 
     <section id="children">
         <h2>Children</h2>
-        <p>Anyone can use the site, and there's no minimum age for an account. We ask for as little as possible: a username, and an email address only for verifying the account and resetting the password (or Google or Roblox sign-in instead). We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
+        <p>Anyone can use the site, and there's no minimum age for an account. We ask for as little as possible: a username, and an email address for verification, password resets and any notifications you choose (or Google or Roblox sign-in instead). We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
     </section>
 
     <section id="security">

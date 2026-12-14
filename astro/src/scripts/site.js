@@ -275,7 +275,7 @@ function paintBadge(ready) {
 function paintChip(user) {
     if (!chip) return;
     const level = Number(user.level) || 1;
-    const progress = user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
+    const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
     chip.title = `${user.displayName || user.username} · Level ${level} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
     chip.href = '/profile';
     chip.classList.add('signed-in');
@@ -368,6 +368,7 @@ export function showReward(reward, from = null) {
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
     }
+    if (reward.dailyBonus) toast(`Daily calls complete! Bonus included · +${reward.dailyBonus.xp} XP and +${reward.dailyBonus.coins} BP`);
     if (reward.leveledUp && reward.newLevel) {
         setTimeout(() => { sfx.win(); toast(`Level ${reward.newLevel}! Level-up BattlePoints added.`); }, 900);
     }
@@ -401,7 +402,7 @@ async function openDaily() {
                 <small>Day ${reward.day}</small><img src="${reward.day === 7 ? '/images/ui/icons/chest.svg' : COIN}" alt="" width="34" height="34"><b>${reward.coins}</b>
             </li>`).join('')}</ol>
         <div class="dd-actions">
-            <button class="btn btn-gold btn-lg" type="button" data-dd-claim><img src="${COIN}" alt="" width="26" height="26">Claim ${login.reward.coins} BattlePoints</button>
+            <button class="btn btn-gold btn-lg" type="button" data-dd-claim><img src="${COIN}" alt="" width="26" height="26">Claim ${login.reward.coins} BP + ${login.reward.xp} XP</button>
             <button class="btn btn-sm" type="button" data-dd-later>Later</button>
         </div>`;
     document.body.appendChild(dialog);
@@ -444,6 +445,10 @@ if (chip) {
             document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
             paintChip(user);
             // The daily reward greets a returning player once a day (not on Rewards, which shows it).
+            if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
+                const { chooseName } = await import('./choose-name.js').catch(() => ({}));
+                if (chooseName?.(user)) return;
+            }
             if (user.economy?.dailyReady && location.pathname !== '/rewards') setTimeout(openDaily, 900);
         })
         .catch(guest);

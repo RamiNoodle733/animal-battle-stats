@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import UiIcon from '../components/UiIcon.astro';
 import { animals, TIERS, POWER_WEIGHTS, STATS, GROUPS, fmtScore, researchedCount, sourceCount, lastResearchDate, matchup, getAnimal } from '../lib/catalog.js';
 import { CATEGORIES, leaderboard } from '../lib/categories.js';
+import { humansWin } from '../lib/human.js';
 import { PAIRS } from '../lib/matchups.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -92,6 +93,22 @@ const jsonLd = [
                 </div>
             </header>
 
+            <section id="rules">
+                <h2>Who would win under your rules?</h2>
+                <p>In a <strong>bloodlusted 1v1</strong>, both sides commit to the fight and neither retreats. Start on neutral ground with healthy adults, no ambush and no allies. Changing the arena or the numbers changes the question. The percentages below are model predictions, not records of real encounters.</p>
+                {lionTiger && <p><a href={`/compare/${lionTiger.slug}`}>Siberian tiger vs African lion</a> gives the {lionTiger.result.winner.name} a {lionTiger.result.odds}% chance. What if the lion has backup? <a href="/compare?a=african-lion&b=siberian-tiger&na=2">Try two lions against the same tiger.</a></p>}
+                <h3>100 men vs a gorilla</h3>
+                <p>How many people would change your pick? The model limits how much each extra person contributes. Only a few people can engage at once. Pick a group size to run that matchup.</p>
+                <div class="btn-row">
+                    {[1, 20, 60, 100].map((count) => <a class="btn" href={`/compare?a=human&b=gorilla&na=${count}`}>{count} {count === 1 ? 'man' : 'men'} · {Math.round(humansWin(getAnimal('gorilla'), count) * 100)}% to win</a>)}
+                </div>
+            </section>
+            <section id="ducks">
+                <h2>Who would win, one human or 100 ducks?</h2>
+                <p>Give the unarmed human the edge on dry ground if each duck acts independently. The case for the ducks gets stronger if all 100 coordinate and never retreat. That extra assumption changes the debate more than the total weight alone.</p>
+                <p>A <a href="https://www.rspb.org.uk/birds-and-wildlife/mallard">mallard weighs 0.75 to 1.5 kg</a>. A hundred together weigh 75 to 150 kg against the model’s 80 kg human. A flock cannot put all that mass in one place at once. This is a thought experiment. Mallards have no ABS rating yet.</p>
+                <p>For a playable comparison with a different bird, <a href="/compare?a=human&b=goose&nb=100">try one human vs 100 geese</a>.</p>
+            </section>
             <section>
                 <h2>The power scale, S to F</h2>
                 <p>Every animal gets a <strong>power index</strong> from 0 to 100, and its tier comes from that number. The scale is absolute, not pound for pound: a bigger animal scores higher for its size, as it would in a real fight.</p>
@@ -159,6 +176,10 @@ const jsonLd = [
 </Base>
 
 <style>
+    #rules, #ducks { scroll-margin-top: 100px; }
+    #rules h3 { margin: 18px 0 6px; }
+    #rules .btn-row { flex-wrap: wrap; }
+    #rules a:not(.btn), #ducks a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .ps { max-width: 920px; margin: 0 auto; }
     .ps-body { padding: clamp(14px, 3vw, 28px); gap: 22px; }
     .ps-kicker { margin: 0 0 6px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-2); }

@@ -7,6 +7,7 @@ const { connectToDatabase } = require('../lib/mongodb');
 const Comment = require('../lib/models/Comment');
 const { findAnimal } = require('../lib/canonical-animals');
 const { getAuthUser, authorizeRequest } = require('../lib/auth');
+const { qualifiesForReplyGoal } = require('../lib/economy');
 const { awardUserReward } = require('../lib/rewards');
 const { recordSiteEvent } = require('../lib/site-events');
 const { maskBlockedTerms, publicName } = require('../lib/moderation');
@@ -254,6 +255,7 @@ async function handlePost(req, res) {
     let notificationType;
     let notificationData;
     let rewardAction;
+    let qualifyingReply = false;
 
     // If this is a reply, get parent info
     if (parentId) {
@@ -277,6 +279,7 @@ async function handlePost(req, res) {
             target: parent.animalName || parent.comparisonKey || 'Unknown',
             content: publicContent.substring(0, 100) + (publicContent.length > 100 ? '...' : '')
         };
+        qualifyingReply = publicContent === trimmedContent && qualifiesForReplyGoal(parent, user.id, publicContent);
         rewardAction = 'reply';
     } else {
         // New top-level comment
@@ -328,6 +331,7 @@ async function handlePost(req, res) {
         reward = await awardUserReward({
             userId: user.id,
             action: rewardAction,
+            qualifyingReply,
             sourceId: comment._id.toString()
         });
     } catch (rewardError) {

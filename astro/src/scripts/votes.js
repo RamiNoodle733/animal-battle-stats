@@ -32,7 +32,11 @@ export async function loadVotes() {
     const body = await response.json();
     const map = new Map();
     for (const row of body.data || []) {
-        map.set(row.animal.name, { up: row.upvotes || 0, down: row.downvotes || 0, mine: null, id: String(row.animal._id), comments: row.commentCount || 0, winRate: row.winRate, battles: row.totalFights || 0 });
+        map.set(row.animal.name, {
+            up: row.upvotes || 0, down: row.downvotes || 0, mine: null, id: String(row.animal._id),
+            comments: row.commentCount || 0, winRate: row.winRate, battles: row.totalFights || 0,
+            ranked: { wins: row.tournamentWins, battles: row.tournamentBattles, rating: row.battleRating }
+        });
     }
     const user = await whenUserKnown();
     if (user) {

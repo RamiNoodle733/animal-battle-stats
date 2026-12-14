@@ -56,9 +56,8 @@ const MENU = [
     { key: 'tournament', href: '/tournament', label: 'Tournament', icon: 'trophy' },
     { key: 'community', href: '/community', label: 'Community', icon: 'users' }
 ];
-// Animals is useful before signing up. Cards stay in the HUD account menu and
-// the Menu sheet; the dock keeps browsing and the three main ways to play.
-const DOCK = ['animals', 'compare', 'vote', 'tournament'].map((key) => MENU.find((item) => item.key === key));
+// Five direct destinations plus the full menu.
+const DOCK = ['animals', 'compare', 'vote', 'community', 'tournament'].map((key) => MENU.find((item) => item.key === key));
 // The menu sheet: every page as a big tile.
 const PAGES = [
     { href: '/', label: 'Home', icon: 'home', key: 'home' },
@@ -219,9 +218,9 @@ const year = new Date().getFullYear();
 
         <nav class="dock" aria-label="Quick">
             {DOCK.map((item) => (
-                <a href={item.href} class={item.key === 'vote' ? 'dock-vote' : undefined} aria-current={active === item.key ? 'page' : undefined}>
+                <a href={item.href} aria-label={item.label} data-dock={item.key} class={item.key === 'vote' ? 'dock-vote' : undefined} aria-current={active === item.key ? 'page' : undefined}>
                     <UiIcon name={item.icon} size={22} />
-                    <span>{item.label}</span>
+                    <span>{item.key === 'tournament' ? 'Tourney' : item.label}</span>
                 </a>
             ))}
             <button type="button" class="dock-menu" data-sheet-toggle aria-expanded="false" aria-controls="more-sheet">

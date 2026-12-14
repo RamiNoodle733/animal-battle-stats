@@ -2,7 +2,8 @@
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { loadAnimalIndex, escapeHtml, toast } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, showReward } from './site.js';
+import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
 import { mountComments } from './comments.js';
@@ -65,28 +66,49 @@ function showHub(name) {
     if (name === 'stats') { showView('stats', { remember: !/^#(events|live)(?:\/|$)/.test(location.hash) }); return; }
     if (hub.dataset.view !== 'arena') showView('arena');
     if (name === 'players') showMid('players');
-    else if (name === 'trending' && midShown === 'players') showMid('trending');
+    if (name === 'comments' || name === 'roblox') showSide(name);
+    if (!smallScreen.matches) loadColumns();
 }
-let midShown = 'trending';
+const smallScreen = matchMedia('(max-width: 1100px)');
 let playersStarted = false;
+const visited = new Set();
 function showMid(name) {
-    midShown = name;
     hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.midTab === name)));
     hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== name; });
-    if (name === 'comments') loadComments();
     if (name === 'players' && !playersStarted) loadPlayers();
+    if (!visited.has(name) && name === 'trending') loadFavorites();
+    if (!visited.has(name) && name === 'leaders') loadLeaders();
+    visited.add(name);
 }
-hub.querySelectorAll('[data-view-tab]').forEach((tab) => tab.addEventListener('click', () => {
-    if (matchMedia('(max-width: 1100px)').matches) showHub(tab.dataset.viewTab === 'stats' ? 'stats' : 'talk');
-    else showView(tab.dataset.viewTab);
-}));
-hub.querySelectorAll('[data-hub-tab]').forEach((tab) => tab.addEventListener('click', () => showHub(tab.dataset.hubTab)));
-hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.addEventListener('click', () => showMid(tab.dataset.midTab)));
-// Old links: /community/chat, /community/feed and /community/map; #stats opens the stats view.
-const legacyTab = location.pathname.split('/')[2];
-if (legacyTab === 'feed') { showHub('trending'); showMid('comments'); }
-else if (legacyTab === 'map' || ['#stats', '#events', '#live'].includes(location.hash) || location.hash.startsWith('#events/')) showHub('stats');
-else showHub('talk');
+function showSide(name) {
+    hub.querySelectorAll('[data-side-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.sideTab === name)));
+    hub.querySelectorAll('[data-side]').forEach((pane) => { pane.hidden = pane.dataset.side !== name; });
+    if (name === 'comments') loadComments();
+    if (name === 'roblox' && !visited.has(name)) loadRoblox();
+    visited.add(name);
+}
+function loadColumns() {
+    if (!playersStarted && !hub.querySelector('[data-mid="players"]').hidden) loadPlayers();
+    if (!hub.querySelector('[data-side="comments"]').hidden) loadComments();
+}
+function selectSection(name) {
+    if (matchMedia('(max-width:760px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (name === 'trending' || name === 'leaders') { showHub('players'); showMid(name); }
+    else showHub(name);
+    if (name !== 'stats') history.replaceState(history.state, '', location.pathname + location.search + (name === 'talk' ? '' : '#' + name));
+    measure('community_section', { section: name });
+}
+for (const key of ['hubTab', 'midTab', 'sideTab', 'viewTab']) {
+    const selector = '[data-' + key.replace('Tab', '-tab') + ']';
+    hub.querySelectorAll(selector).forEach((tab) => tab.addEventListener('click', () => {
+        selectSection(tab.dataset[key] === 'arena' ? 'talk' : tab.dataset[key]);
+    }));
+}
+smallScreen.addEventListener('change', () => {
+    if (hub.dataset.view === 'stats') return;
+    if (!smallScreen.matches) loadColumns();
+    else if (hub.dataset.show === 'comments' || hub.dataset.show === 'roblox') showSide(hub.dataset.show);
+});
 
 // ---------------------------------------------------------------- arena discussion
 
@@ -97,7 +119,7 @@ let replyTo = null;
 let postingTalk = false;
 let talkLoad = 0;
 const cancelTalk = hub.querySelector('[data-talk-cancel]');
-function resetTalkReply() { replyTo = null; cancelTalk.hidden = true; textarea.placeholder = 'Who would win: 100 army ants or one honey badger?'; }
+function resetTalkReply() { replyTo = null; cancelTalk.hidden = true; textarea.placeholder = 'Who wins, and what changes your pick?'; }
 cancelTalk.addEventListener('click', resetTalkReply);
 
 async function messageHtml(message, depth = 0) {
@@ -141,6 +163,8 @@ composer.addEventListener('submit', async (event) => {
     postingTalk = false; composer.querySelector('[data-post]').disabled = false;
     if (!response?.ok || !body?.success) { sfx.error(); toast(body?.error || 'Could not post. Try again.'); return; }
     sfx.coin();
+    measure('community_post', { post_type: replyTo ? 'reply' : 'topic' });
+    if (body.reward) showReward(body.reward, composer.querySelector('[data-post]'));
     textarea.value = '';
     resetTalkReply();
     loadTalk();
@@ -203,11 +227,18 @@ talkFeed.addEventListener('click', async (event) => {
 
 // ---------------------------------------------------------------- animal comments feed
 
+const refreshComments = hub.querySelector('[data-reload-comments]');
+refreshComments.addEventListener('click', () => {
+    commentsLoaded = false;
+    commentsSkip = 0;
+    loadComments();
+});
 let commentsLoaded = false;
 let commentsSkip = 0;
 const COMMENTS_PAGE = 20;
 async function loadComments(more = false) {
-    if (commentsLoaded && !more) return;
+    if (refreshComments.disabled || (commentsLoaded && !more)) return;
+    refreshComments.disabled = true;
     commentsLoaded = true;
     const box = hub.querySelector('[data-comment-feed]');
     const moreButton = hub.querySelector('[data-comments-more]');
@@ -216,8 +247,8 @@ async function loadComments(more = false) {
         const [body, animals] = await Promise.all([getJson(`/api/chat?feed=true&limit=${COMMENTS_PAGE}&skip=${commentsSkip}`), animalsPromise]);
         const items = await Promise.all((body.data || []).map(async (comment) => {
             const animal = comment.animalName ? animals.get(comment.animalName.toLowerCase()) : null;
-            const tag = animal ? `<a class="chip chip-cyan" href="/stats/${animal.s}"><img src="${animal.i}" alt="" width="16" height="16">${escapeHtml(animal.n)}</a>` : '';
-            return `<article class="msg"><header>${playerLink(comment.isAnonymous ? null : comment.profileUrl, comment.isAnonymous ? 'Anonymous' : comment.authorUsername, await avatar(comment.isAnonymous ? null : comment.profileAnimal))}<time>${ago(comment.createdAt)}</time>${tag}</header><a class="thread-link" href="/community?thread=${encodeURIComponent(comment._id)}"><p>${escapeHtml(comment.content)}</p><span class="chip chip-cyan">Open thread · ${Number(comment.replyCount) || 0} replies</span></a></article>`;
+            const tag = animal ? `<a class="chip chip-cyan" href="/stats/${animal.s}"><img src="${animal.i}" alt="" width="16" height="16">${escapeHtml(animal.n)}</a>` : comment.comparisonKey ? `<span class="chip">${escapeHtml(comment.comparisonKey.replace(/[-_]+/g, ' '))}</span>` : '';
+            return `<article class="msg"><header>${playerLink(comment.isAnonymous ? null : comment.profileUrl, comment.isAnonymous ? 'Anonymous' : comment.authorUsername, await avatar(comment.isAnonymous ? null : comment.profileAnimal))}<time>${ago(comment.createdAt)}</time>${tag}</header><a class="thread-link" href="/community?thread=${encodeURIComponent(comment._id)}"><p>${escapeHtml(comment.content)}</p><span class="chip chip-cyan">Open thread · ${Number(comment.replyCount) || 0} ${Number(comment.replyCount) === 1 ? 'reply' : 'replies'}</span></a></article>`;
         }));
         if (!more) box.innerHTML = items.length ? items.join('') : '<p class="empty-state">No comments yet.</p>';
         else box.insertAdjacentHTML('beforeend', items.join(''));
@@ -228,6 +259,7 @@ async function loadComments(more = false) {
         commentsLoaded = false;
         if (!more) box.innerHTML = '<p class="empty-state">Comments are unavailable right now.</p>';
     }
+    refreshComments.disabled = false;
     moreButton.disabled = false;
 }
 hub.querySelector('[data-comments-more]').addEventListener('click', () => loadComments(true));
@@ -246,6 +278,7 @@ function openThread(id) {
     content.replaceChildren(); delete content.dataset.mounted;
     threadDialog.querySelector('h2').textContent = 'Animal discussion';
     mountComments(content, { threadId: id, onLoaded: (comment) => { threadDialog.querySelector('h2').textContent = comment.animalName || comment.comparisonKey || 'Animal discussion'; } });
+    measure('discussion_open');
     if (!threadDialog.open) threadDialog.showModal();
 }
 hub.querySelector('[data-comment-feed]').addEventListener('click', (event) => {
@@ -255,17 +288,16 @@ hub.querySelector('[data-comment-feed]').addEventListener('click', (event) => {
     history.replaceState(null, '', link.href);
     openThread(new URL(link.href).searchParams.get('thread'));
 });
-const requestedThread = new URLSearchParams(location.search).get('thread');
-if (requestedThread) { showHub('trending'); showMid('comments'); openThread(requestedThread); }
 
 // ---------------------------------------------------------------- fan favorites and players
 
-const rankingsPromise = getJson('/api/rankings').then((body) => body.data || []);
+let rankingsPromise;
+function rankings() { return rankingsPromise ||= getJson('/api/rankings').then((body) => body.data || []); }
 
 async function loadFavorites() {
     const box = hub.querySelector('[data-favs]');
     try {
-        const [rows, animals] = await Promise.all([rankingsPromise, animalsPromise]);
+        const [rows, animals] = await Promise.all([rankings(), animalsPromise]);
         const top = rows
             .map((row) => ({ name: row.animal.name, net: (row.upvotes || 0) - (row.downvotes || 0), up: row.upvotes || 0, down: row.downvotes || 0 }))
             .filter((row) => row.up > 0)
@@ -295,7 +327,7 @@ const RECORDS = [
 async function loadLeaders() {
     const box = hub.querySelector('[data-leaders]');
     try {
-        const [rows, animals] = await Promise.all([rankingsPromise, animalsPromise]);
+        const [rows, animals] = await Promise.all([rankings(), animalsPromise]);
         const boards = RECORDS.map(([icon, label, pick, show, tone = '']) => {
             const top = rows
                 .map((row) => ({ name: row.animal?.name, value: Number(pick(row)) }))
@@ -343,6 +375,7 @@ async function loadPlayers() {
         </li>`));
         players.forEach((p) => { if (p.profileUrl) seenPlayers.add(p.profileUrl); });
         playerList.insertAdjacentHTML('beforeend', rows.join(''));
+        highlightPlayer();
         nextPlayer = Number.isSafeInteger(body.nextOffset) && body.nextOffset > nextPlayer ? body.nextOffset : null;
         const shown = playerList.childElementCount;
         playerCount.textContent = shown ? `${fmt(shown)} players${nextPlayer === null ? ' · End of rankings' : ' loaded'}` : 'No players yet.';
@@ -396,22 +429,37 @@ setInterval(() => {
     getJson('/api/community?action=presence').then((body) => paintOnline(body.count)).catch(() => {});
 }, 30000);
 
-document.addEventListener('abs:user', () => {
+function highlightPlayer() {
+    const name = window.ABS_USER?.username?.toLowerCase();
+    if (!name) return;
+    for (const row of playerList.children) {
+        row.classList.toggle('is-me', row.querySelector('.player-link')?.getAttribute('href')?.toLowerCase() === '/profile/' + name);
+    }
+}
+function signedIn() {
     hub.querySelector('[data-composer-note]').textContent = `Posting as ${window.ABS_USER.displayName || window.ABS_USER.username}. Be kind.`;
+    highlightPlayer();
     loadTalk();
-});
-
-loadTalk();
-loadFavorites();
-loadLeaders();
-if (location.hash === '#players') showHub('players');
-window.addEventListener('hashchange', () => {
-    if (location.hash === '#players') showHub('players');
-    if (/^#(events|live)(?:\/|$)/.test(location.hash)) {
+}
+if (window.ABS_USER) signedIn();
+else {
+    document.addEventListener('abs:user', signedIn);
+    loadTalk();
+}
+function openLocation() {
+    const name = location.hash.slice(1);
+    const legacy = location.pathname.split('/')[2];
+    const thread = new URLSearchParams(location.search).get('thread');
+    if (thread) { showHub('comments'); openThread(thread); return; }
+    if (/^(events|live)(?:\/|$)/.test(name) || name === 'stats' || (!name && legacy === 'map')) {
         const mounted = stats;
         showHub('stats');
         mounted?.navigate();
-    }
-});
-loadRoblox();
+    } else if (['trending', 'leaders'].includes(name)) {
+        showHub('players'); showMid(name);
+    } else if (['talk', 'players', 'comments', 'roblox'].includes(name)) showHub(name);
+    else showHub(legacy === 'feed' ? 'comments' : 'talk');
+}
+openLocation();
+window.addEventListener('hashchange', openLocation);
 loadSiteStats();

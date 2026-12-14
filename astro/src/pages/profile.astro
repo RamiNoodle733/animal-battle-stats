@@ -13,7 +13,12 @@ import '../styles/trainer.css';
 // Same boards as lib/roblox-game.js; /api/auth?action=roblox-player fills them.
 const RB_STATS = [['POWER', 'Team power'], ['COLLECTION', 'Animals collected'], ['WINS', 'Battles won'], ['SHOW', 'Best show streak']];
 
-const { ACTIONS } = economy;
+const { ACTIONS, DAILY_CALLS, DAILY_VOTES, DAILY_REPLY, DEBATE_DAYS } = economy;
+const GOALS = [
+    ['dailyCalls', 'target', 'Call 3 matchups', 'Pick a winner in three different 1v1 animal fights on neutral ground.', '/compare?random', DAILY_CALLS],
+    ['dailyVotes', 'medal', 'Rank 3 animals', 'Vote underrated or overrated on three different animals.', '/vote#rank', DAILY_VOTES],
+    ['dailyReply', 'friends', 'Join a debate', 'Reply to another player in Talk or Comments. Give a reason in 3+ different words and 20+ characters.', '/community#talk', DAILY_REPLY]
+];
 // The card thumbnails' versions, for the collection strip on the card (slug -> v).
 const thumbVersions = Object.fromEntries(animals.map((animal) => [animal.slug, cardFiles(animal).thumb.split('?v=')[1]]));
 const pay = (def) => `+${def.coins} BP · +${def.xp} XP`;
@@ -71,13 +76,41 @@ const EARN = [
 
         <section class="panel p-main enter-2" data-p-owner-only>
             <div class="tabs" role="tablist">
-                <button type="button" role="tab" aria-selected="true" data-p-tab="edit"><Icon name="gear" size={20} />Profile</button>
+                <button type="button" role="tab" aria-selected="true" data-p-tab="today"><Icon name="target" size={20} />Today</button>
+                <button type="button" role="tab" aria-selected="false" data-p-tab="edit"><Icon name="gear" size={20} />Edit</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="animal"><Icon name="paw" size={20} />Animal</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="roblox" hidden><RobloxMark size={16} />Roblox</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="account"><Icon name="lock" size={20} />Account</button>
             </div>
 
-            <form class="p-pane scroll" data-p-pane="edit" data-p-form>
+            <div class="p-pane p-today scroll" data-p-pane="today">
+                <div class="p-daily-head">
+                    <h2 class="panel-title">Daily goals</h2>
+                    <span class="small muted" data-goals-reset>Resets at midnight UTC</span>
+                </div>
+                <div class="p-goals">
+                    {GOALS.map(([key, icon, title, hint, url, def]) => (
+                        <a class="p-goal" href={url} data-goal={key}>
+                            <span class="p-emblem"><Icon name={icon} size={28} /></span>
+                            <span class="p-task"><b>{title}</b><small>{hint}</small>
+                                <span class="p-steps" aria-hidden="true">{Array.from({ length: def.goal }, () => <i />)}</span>
+                            </span>
+                            <span class="p-payout"><b data-progress>– / {def.goal}</b><small>+{def.xp} XP</small><small>+{def.coins} BP</small></span>
+                        </a>
+                    ))}
+                </div>
+                <a class="p-debate" href="/rewards#shop">
+                    <Icon name="crown" size={26} />
+                    <span><b>Debate Club</b><small data-debate-note>Earn this title with {DEBATE_DAYS} days of replies.</small></span>
+                    <b data-debate-days data-limit={DEBATE_DAYS}></b>
+                </a>
+                <div class="p-shortcuts">
+                    <a href="/rewards" class="btn btn-sm btn-gold" data-p-rewards><Icon name="gift" size={20} />Rewards</a>
+                    <a href="/collection" class="btn btn-sm">My cards</a>
+                    <a class="btn btn-sm" href="/admin" data-p-admin hidden>Admin tools</a>
+                </div>
+            </div>
+            <form class="p-pane scroll" data-p-pane="edit" data-p-form hidden>
                 <p class="p-flag" data-p-flag hidden>Your name needs a change before it can show on leaderboards. Pick a new one below.</p>
                 <a class="btn btn-gold btn-sm" href="/admin" data-p-admin hidden><img src="/images/ui/icons/shield.svg" alt="" width="22" height="22" />Admin tools</a>
                 <label class="fld"><span>Display name</span><input name="displayName" maxlength="30" autocomplete="nickname" /><small>Shown on leaderboards and posts. Change it any time.</small></label>
@@ -133,7 +166,7 @@ const EARN = [
                 <div class="p-row"><span><b>Email</b><span data-p-email>–</span></span><span class="chip" data-p-verified>–</span></div>
                 <h3 class="sub-h" data-p-notify-head>Email notifications</h3>
                 <div class="p-toggles" data-p-notify>
-                    <label><input type="checkbox" data-n="enabled" /><span>Email me at all</span></label>
+                    <label><input type="checkbox" data-n="enabled" /><span>Allow email notifications</span></label>
                     <label><input type="checkbox" data-n="commentReplies" /><span>Replies to my comments</span></label>
                     <label><input type="checkbox" data-n="tournamentUpdates" /><span>Tournament updates</span></label>
                     <label><input type="checkbox" data-n="newFeatures" /><span>New features and game updates</span></label>
@@ -144,7 +177,9 @@ const EARN = [
                     <p class="small">All your sign-in methods open this same profile and collection. Keep at least one sign-in method connected.</p>
                     {['google', 'github'].map((name) => <div class="p-row" data-account-provider={name}><span><b>{name === 'google' ? 'Google' : 'GitHub'}</b><span data-provider-detail>Checking availability…</span></span><button class="btn btn-sm" type="button" data-provider-button disabled>Connect</button></div>)}
                     <div class="p-row"><span><b>Roblox</b><span data-p-roblox-detail>Checking availability…</span></span><button class="btn btn-sm" type="button" data-p-roblox-account>Manage</button></div>
-                    <h3 class="sub-h" data-password-title>Password</h3>
+                </div>
+                <details class="p-password">
+                    <summary class="sub-h" data-password-title>Password</summary>
                     <form class="auth-form" data-password-form novalidate>
                         <label class="fld" data-current-password><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" maxlength="200" /></label>
                         <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
@@ -152,11 +187,11 @@ const EARN = [
                         <p class="small" data-password-note role="status" hidden></p>
                         <button class="btn btn-sm" type="submit">Save password</button>
                     </form>
-                </div>
+                </details>
                 <div class="p-row p-prestige" data-p-prestige-row hidden><span><b>Prestige ready</b><span>Reset to level 1 for a prestige star and bonus BattlePoints.</span></span><button class="btn btn-gold btn-sm" type="button" data-p-prestige-btn>Prestige</button></div>
                 <button class="btn btn-sm p-logout" type="button" data-p-logout><Icon name="close" size={20} />Log out</button>
-                <div class="p-delete" data-p-delete>
-                    <h3 class="sub-h">Delete account</h3>
+                <details class="p-delete" data-p-delete>
+                    <summary class="sub-h">Delete account</summary>
                     <p class="small">Deletes your account for good: your profile, cards, BattlePoints, level, votes, fight calls, comments and chat messages (with the replies under them) and your visit history. It can't be undone. A connected Roblox account is only unlinked; nothing in the game changes.</p>
                     <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
                     <form class="p-delete-form" data-p-delete-form hidden novalidate>
@@ -168,7 +203,7 @@ const EARN = [
                             <button class="btn btn-sm" type="button" data-p-delete-cancel>Keep my account</button>
                         </div>
                     </form>
-                </div>
+                </details>
             </div>
         </section>
 
@@ -294,6 +329,28 @@ const EARN = [
 
     .p-main { min-height: 0; }
     .p-pane { flex: 1; min-height: 0; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+    .p-main > .tabs button { min-width:0; padding-inline:clamp(5px, .8vw, 14px); }
+    .p-today { gap:10px; }
+    .p-daily-head, .p-shortcuts { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .p-daily-head .panel-title { font-size:1.25rem; }
+    .p-shortcuts .btn { flex:1 0 auto; min-height:40px; }
+    .p-goals { display:grid; gap:7px; }
+    .p-goal, .p-debate { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px; border:1px solid var(--line-2); border-radius:12px; background:linear-gradient(104deg,#15414a70,#0a1119b3 62%); }
+    .p-emblem { display:grid; place-items:center; width:44px; height:50px; clip-path:polygon(50% 0,100% 23%,100% 77%,50% 100%,0 77%,0 23%); background:linear-gradient(#23616d,#103241); }
+    .p-task, .p-payout, .p-debate span { display:grid; gap:3px; }
+    .p-task b, .p-debate b, .p-payout b { font:900 1.12rem/1.05 var(--font-display); letter-spacing:.025em; text-transform:uppercase; }
+    .p-task small, .p-debate small { color:var(--text-2); font-size:.8rem; line-height:1.35; }
+    .p-steps { display:flex; gap:4px; margin-top:4px; transform:skewX(-20deg); }
+    .p-steps i { background:#ffffff21; height:5px; flex:1; }
+    .p-steps i.lit { background:var(--cyan-2); }
+    .p-payout { justify-items:end; color:var(--cyan-2); font-weight:800; white-space:nowrap; }
+    .p-payout small { font-size:.74rem; }
+    .p-payout small:last-child { color:var(--gold-2); }
+    .p-goal.done { border-color:#6bea9c69; background:#12453055; }
+    .p-goal.done .p-steps i { background:var(--green); }
+    .p-goal.done .p-payout b { color:var(--green); }
+    .p-debate { padding:10px 14px; background:linear-gradient(110deg,#583f165e,#130e07a6); border-color:#ffc53d52; color:var(--gold-2); }
+    .p-goal:hover, .p-debate:hover { border-color:var(--cyan); }
     .p-pane[hidden] { display: none; }
     .fld { display: grid; gap: 4px; }
     .fld > span { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
@@ -312,7 +369,17 @@ const EARN = [
     .p-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 10px; }
     .p-row > span { display: flex; flex-direction: column; min-width: 0; font-size: 0.84rem; color: var(--text-2); }
     .p-row b { font-family: var(--font-display); font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
-    .p-toggles { display: grid; gap: 6px; }
+    .p-toggles:not([hidden]) { display:grid; border:1px solid var(--line); background:#0a0e1380; border-radius:12px; overflow:hidden; }
+    .p-toggles label { min-height:42px; padding:5px 12px; }
+    .p-toggles label:first-child { background:#14303d96; font-weight:800; }
+    .p-toggles label + label { border-top:1px solid var(--line); }
+    .p-toggles label:has(:disabled) { color:var(--muted); }
+    .p-row span { overflow-wrap:anywhere; }
+    .p-password { padding:12px; border:1px solid var(--line); border-radius:10px; }
+    .p-main summary { cursor:pointer; }
+    .p-main details[open] > :not(summary) { margin-top:12px; }
+    .p-main details:not([open]) > :not(summary) { display:none; }
+    .p-main .fld input { min-width:0; width:100%; }
     .p-toggles label { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-2); cursor: pointer; }
     .p-toggles input { width: 18px; height: 18px; accent-color: var(--cyan); }
     .p-logout { justify-self: start; }
@@ -342,7 +409,23 @@ const EARN = [
         .prof[data-state="public"] .p-earn { display: flex; }
         .prof[data-state="public"][data-game] .p-earn { display: none; }
     }
+    @media (max-width: 1310px) {
+        .p-main > .tabs button :global(img), .p-main > .tabs button :global(.rbx-mark) { display:none; }
+        .p-main > .tabs button { flex:1 1 auto; padding:10px 4px; font-size:clamp(.76rem,3.8vw,1rem); }
+        .p-main > .tabs { gap:3px; }
+    }
     @media (max-width: 760px) {
+        .p-main .p-pane { padding:10px; gap:8px; }
+        .p-main button, .p-main summary { touch-action:manipulation; }
+        .p-main .fld input { font-size:16px; }
+        .p-goal, .p-debate { padding:9px; gap:9px; }
+        .p-emblem { width:34px; height:40px; }
+        .p-task b, .p-debate b, .p-payout b { font-size:1rem; }
+        .p-task small, .p-debate small { font-size:.75rem; }
+        .p-daily-head .small { font-size:.73rem; }
+        .p-main > .tabs button { min-height:42px; }
+        .p-main .p-delete { margin-top:2px; }
+        .prof[data-state="own"] .p-cards { display:none; }
         .prof { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
         .p-card { padding: 10px 12px; gap: 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "art id" "art xp" "nums nums"; }
         .p-art { grid-area: art; }

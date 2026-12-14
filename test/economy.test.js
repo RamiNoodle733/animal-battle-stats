@@ -219,3 +219,48 @@ test('third distinct daily prediction pays once even with no correct calls, then
         h.restore();
     }
 });
+
+test('daily votes count distinct reward claims, pay one bonus, then reset', async () => {
+    const h = harness({ level: 73 });
+    const vote = (sourceId, now = NOW) => rewards.awardUserReward({ userId: h.user._id, action: 'vote', sourceId, now });
+    try {
+        assert.equal((await vote('otter')).economy.dailyVotes.progress, 1);
+        assert.equal((await vote('otter')).duplicate, true);
+        assert.equal((await vote('orca')).activityBonus, null);
+        const third = await vote('wolf');
+        assert.equal(third.xp, 30);
+        assert.equal(third.coins, 23);
+        assert.equal(third.economy.dailyVotes.complete, true);
+        assert.equal((await vote('fox')).activityBonus, null);
+        assert.equal((await vote('orca:tomorrow', NOW + economy.DAY_MS)).economy.dailyVotes.progress, 1);
+    } finally { h.restore(); }
+});
+
+test('the reply goal checks authors and text, pays once across both channels and unlocks a five-day title', async () => {
+    const h = harness({ level: 73 });
+    const reply = (sourceId, qualifyingReply, day = 0) => rewards.awardUserReward({
+        userId: h.user._id, action: 'reply', sourceId, qualifyingReply, now: NOW + day * economy.DAY_MS
+    });
+    try {
+        const eligible = economy.qualifiesForReplyGoal;
+        const reason = 'The orca has more agility in water.';
+        const parent = { authorId: 'other' };
+        assert.equal(eligible(null, 'me', reason), false);
+        assert.equal(eligible(parent, 'other', reason), false);
+        assert.equal(eligible(parent, 'me', 'I agree!'), false);
+        assert.equal(eligible(parent, 'me', 'win '.repeat(25)), false);
+        assert.equal(eligible(parent, 'me', reason), true);
+        assert.equal((await reply('short', false)).activityBonus, null);
+        const one = await reply('arena:0', true);
+        assert.equal(one.xp, 20);
+        assert.equal(one.coins, 15);
+        assert.equal(one.economy.dailyReply.complete, true);
+        assert.equal((await reply('arena:0', true)).duplicate, true);
+        assert.equal((await reply('comment', true)).activityBonus, null);
+        for (let day = 1; day <= 4; day++) {
+            const result = await reply('thread:' + day, true, day);
+            assert.equal(result.economy.debateDays, day + 1);
+            assert.equal(result.unlocked.some((item) => item.id === 'title_debate_club'), day === 4);
+        }
+    } finally { h.restore(); }
+});

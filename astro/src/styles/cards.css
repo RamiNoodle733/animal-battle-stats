@@ -255,6 +255,7 @@
 .ss-actions .btn { min-height: 44px; padding: 0 10px; font-size: 0.98rem; }
 .ss-actions [hidden] { display: none; }
 .ss-actions .is-busy { pointer-events: none; filter: grayscale(0.6) brightness(0.75); }
+.ss-challenge:not([hidden]) { flex:none; margin:4px 14px; min-height:42px; font-size:clamp(.8rem,3.8vw,.97rem); }
 .ss-note { margin: 4px 16px 14px; font-size: 0.78rem; color: var(--muted); }
 
 @media (max-width: 420px) {

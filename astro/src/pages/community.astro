@@ -16,28 +16,28 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
 
 <Base title={title} description={description} path="/community" image={sectionPreview('community')} imageAlt={sectionAlt('community')} jsonLd={jsonLd} active="community" biome="jungle" seed={21}>
     <h1 class="visually-hidden">Animal Battle Stats community</h1>
-    <div class="hub" data-hub data-view="arena">
+    <div class="hub" data-hub data-view="arena" data-show="talk">
         <nav class="hub-views" aria-label="Community views">
-            <button type="button" class="hv" data-view-tab="arena" aria-pressed="true"><Icon name="friends" size={26} /><b>Arena</b><small>Talk, trending, players</small></button>
+            <button type="button" class="hv" data-view-tab="arena" aria-pressed="true"><Icon name="friends" size={26} /><b>Arena</b><small>Talk, players, comments</small></button>
             <button type="button" class="hv" data-view-tab="stats" aria-pressed="false"><Icon name="map" size={26} /><b>World stats</b><small>Visits, places, activity</small></button>
             <span class="online-pill" data-online-pill hidden><i></i><b data-online-count>0</b> online now</span>
         </nav>
         <nav class="hub-tabs tabs" role="tablist" aria-label="Community sections">
             <button type="button" role="tab" aria-selected="true" data-hub-tab="talk"><Icon name="friends" size={22} />Talk</button>
-            <button type="button" role="tab" aria-selected="false" data-hub-tab="trending"><Icon name="fire" size={22} />Trending</button>
             <button type="button" role="tab" aria-selected="false" data-hub-tab="players"><Icon name="medal" size={22} />Players</button>
+            <button type="button" role="tab" aria-selected="false" data-hub-tab="comments"><Icon name="book" size={20} />Comments</button>
             <button type="button" role="tab" aria-selected="false" data-hub-tab="stats"><Icon name="map" size={22} />Stats</button>
             <button type="button" role="tab" aria-selected="false" data-hub-tab="roblox"><RobloxMark size={18} />Roblox</button>
         </nav>
 
         <div class="hub-arena" data-view-pane="arena">
             <section class="panel talk" data-col="talk" aria-labelledby="talk-title">
-                <div class="panel-head"><Icon name="friends" size={28} /><h2 id="talk-title" class="panel-title">The Arena</h2><span class="aside">Debate anything animal</span></div>
+                <div class="panel-head"><Icon name="friends" size={28} /><h2 id="talk-title" class="panel-title">Arena talk</h2><a class="aside talk-goal" data-talk-goal href="/profile">Daily goals ›</a></div>
                 <form class="composer" data-composer>
                     <label class="visually-hidden" for="msg">Your message</label>
-                    <textarea id="msg" maxlength="500" rows="2" placeholder="Who would win: 100 army ants or one honey badger?" data-msg></textarea>
+                    <textarea id="msg" maxlength="500" rows="2" placeholder="Who wins, and what changes your pick?" data-msg></textarea>
                     <div class="composer-row"><label class="cm-anonymous"><input type="checkbox" data-talk-anonymous /> Post anonymously</label><button class="cm-link" type="button" data-talk-cancel hidden>Cancel reply</button></div>
-                    <small class="cm-hint">Anonymous hides your name and avatar publicly. Moderators can still identify your account.</small>
+                    <small class="cm-hint">Other players won’t see your name or avatar. Moderators can identify your account.</small>
                     <div class="composer-row">
                         <span class="small muted" data-composer-note>Be kind. 500 characters max.</span>
                         <button class="btn btn-cyan btn-sm" type="submit" data-post><Icon name="arrow" size={20} />Post</button>
@@ -48,14 +48,13 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                 </div>
             </section>
 
-            <section class="panel mid" aria-label="Trending and players">
-                <div class="tabs" role="tablist">
-                    <button type="button" role="tab" aria-selected="true" data-mid-tab="trending"><Icon name="fire" size={20} />Trending</button>
-                    <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Leaders</button>
-                    <button type="button" role="tab" aria-selected="false" data-mid-tab="comments"><Icon name="book" size={20} />Comments</button>
-                    <button type="button" role="tab" aria-selected="false" data-mid-tab="players"><Icon name="medal" size={20} />Players</button>
+            <section class="panel mid" aria-label="Players and animal rankings">
+                <div class="tabs" role="tablist" aria-label="Rankings">
+                    <button type="button" role="tab" aria-selected="true" data-mid-tab="players"><Icon name="medal" size={20} />Standings</button>
+                    <button type="button" role="tab" aria-selected="false" data-mid-tab="trending"><Icon name="fire" size={20} />Trending</button>
+                    <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Records</button>
                 </div>
-                <div class="mid-pane scroll" data-mid="trending" data-col="trending">
+                <div class="mid-pane scroll" data-mid="trending" data-col="trending" hidden>
                     <h3 class="sub-h">Fan favorites</h3>
                     <ol class="fav-list" data-favs><li class="muted small">Loading votes…</li></ol>
                     <h3 class="sub-h">Hot matchups</h3>
@@ -64,11 +63,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                 <div class="mid-pane scroll" data-mid="leaders" hidden>
                     <div class="leaders" data-leaders><p class="muted small">Loading animal records…</p></div>
                 </div>
-                <div class="mid-pane scroll" data-mid="comments" hidden>
-                    <div class="feed" data-comment-feed><p class="muted small">Loading comments…</p></div>
-                    <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
-                </div>
-                <div class="mid-pane scroll" data-mid="players" data-col="players" hidden>
+                <div class="mid-pane scroll" data-mid="players" data-col="players">
+                    <div class="player-key"><span>Rank · Player</span><span>Level</span><span>Points</span></div>
                     <ol class="players" data-players aria-label="Player rankings"></ol>
                     <div class="player-foot">
                         <span class="muted small" data-player-count role="status"></span>
@@ -78,7 +74,17 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                 </div>
             </section>
 
-            <aside class="side" data-col="roblox">
+            <aside class="panel discussions">
+                <div class="tabs" role="tablist" aria-label="More from the community">
+                    <button type="button" role="tab" aria-selected="true" data-side-tab="comments"><Icon name="book" size={20} />Comments</button>
+                    <button type="button" role="tab" aria-selected="false" data-side-tab="roblox"><RobloxMark size={16} />Roblox</button>
+                </div>
+                <div class="mid-pane scroll" data-side="comments">
+                    <div class="thread-head"><h2 class="sub-h">Animal discussions</h2><button type="button" class="link-btn" data-reload-comments>Refresh</button></div>
+                    <div class="feed" data-comment-feed><p class="muted small">Loading comments…</p></div>
+                    <button class="btn btn-sm more-btn" type="button" data-comments-more hidden>Load more</button>
+                </div>
+                <div class="side" data-side="roblox" data-col="roblox" hidden>
                 <section class="panel hot rbx-panel">
                     <div class="panel-head"><span class="rbx-tile"><RobloxMark size={18} /></span><h2 class="panel-title">Roblox game</h2><span class="aside" data-rbx-status>{ROBLOX.live ? 'Live' : 'Coming soon'}</span></div>
                     <div class="panel-body">
@@ -111,6 +117,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <div><b data-ss="totalComments">–</b><span>Comments</span></div>
                     </div>
                 </section>
+                </div>
             </aside>
         </div>
 
@@ -361,9 +368,25 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .online-pill b { font-family: var(--font-display); font-size: 1.1rem; color: #fff; }
     @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(53, 220, 143, 0.6); } 100% { box-shadow: 0 0 0 10px rgba(53, 220, 143, 0); } }
 
-    .hub-arena { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(280px, 0.8fr); gap: 12px; }
+    .hub-arena { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .92fr) minmax(302px, 1fr); gap: 12px; }
     .hub-arena[hidden], .stats-view[hidden] { display: none; }
-    .talk, .mid { min-height: 0; }
+    .talk, .mid, .discussions { min-height: 0; min-width: 0; }
+    .talk .talk-goal { color:var(--gold-2); font-weight:800; text-decoration:none; }
+    .composer:not(:has([data-talk-anonymous]:checked)) .cm-hint { display:none; }
+    .thread-head, .player-key { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 0 10px; }
+    .thread-head h2 { margin:0; }
+    .player-key { color:var(--muted); text-transform:uppercase; font-weight:850; letter-spacing:.06em; font-size:.66rem; padding-inline:10px; gap:18px; }
+    .player-key span:first-child { flex:1; }
+    .discussions .side { flex:1; padding:8px; overflow-y:auto; }
+    .discussions [hidden], .mid [hidden] { display:none; }
+    .discussions .mid-pane .feed { gap:10px; }
+    .discussions :global(.thread-link) { display:block; overflow-wrap:anywhere; }
+    .discussions :global(.thread-link:hover p) { color:var(--cyan-2); }
+    .discussions :global(.msg header) { flex-wrap:wrap; }
+    .discussions :global(.msg header .chip) { white-space:normal; }
+    .discussions :global(.thread-link .chip) { font-size:.72rem; }
+    .hub :global(.player:nth-child(-n+3)) { background:linear-gradient(100deg,rgba(246,180,0,.11),rgba(10,12,16,.52)); border-color:rgba(246,180,0,.3); }
+    .hub :global(.player.is-me) { border-color:var(--cyan-2); }
     .composer { padding: 10px 14px; border-bottom: 1px solid var(--line); }
     .composer textarea { width: 100%; resize: none; padding: 10px 12px; background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 10px; color: var(--text); font: inherit; }
     .composer textarea:focus { outline: none; border-color: var(--cyan); }
@@ -523,6 +546,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-group > details > summary::before) { content:none; }
     .hub :global(.ev-group .ev-list) { margin:4px 8px 8px 16px; min-height:0; }
     .hub :global(.ev-group .ev-jump) { padding:6px 16px; }
+    .hub :global(.player.is-me) { background: #0c343d; box-shadow: inset 3px 0 #57efff; }
+    .hub :global(.player.is-me .pname b)::after { content: ' · You'; color: #6eeff7; }
     @media(max-width:480px) {
         .ev-views button, .ev-views a { padding:5px 8px; font-size:.78rem; }
         .hub :global(.ev-list .ev-group .when) { grid-row:auto; }
@@ -656,9 +681,9 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .hub-tabs { display: flex; padding: 0 0 4px; border: 0; }
         .hub-arena { grid-template-columns: minmax(0, 1fr); }
         .hub-arena > .panel, .hub-arena > .side { display: none; }
-        .hub[data-show="talk"] .talk, .hub[data-show="trending"] .mid, .hub[data-show="players"] .mid { display: flex; }
-        .hub[data-show="roblox"] .side { display: grid; }
-        .mid [data-mid-tab="players"], .hub[data-show="players"] .mid .tabs { display: none; }
+        .hub[data-show="talk"] .talk, .hub[data-show="players"] .mid,
+        .hub[data-show="comments"] .discussions, .hub[data-show="roblox"] .discussions { display:flex; }
+        .discussions > .tabs { display:none; }
         .stats-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; }
         .stats-tabs { display: flex; padding: 0; }
         .stats-view > .panel { display: none; }
@@ -673,6 +698,19 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         [data-ev-layout] { display: none; }
         .place-detail :global(.pd-nums) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    @media (max-width:760px) {
+        .hub-tabs { position:sticky; top:var(--hud-h); z-index:12; background:linear-gradient(#141518,#0f1115); }
+        .mid > .tabs button { flex:1; padding-inline:6px; }
+        .hub :global(.player) { grid-template-columns:minmax(22px,auto) 30px minmax(0,1fr) 28px auto; gap:6px; padding:7px; }
+        .hub :global(.player .bp) { min-width:42px; gap:3px; }
+        .hub :global(.player .av) { width:30px; height:30px; }
+        .player-key { padding-inline:5px; gap:10px; }
+        .hub :global(.player .ptitle) { overflow-wrap:anywhere; }
+    }
+    @media (max-width:360px) {
+        .hub :global(.player) { grid-template-columns:minmax(22px,auto) minmax(0,1fr) 28px auto; }
+        .hub :global(.player .av), .mid > .tabs :global(img) { display:none; }
+    }
     @media (max-width: 480px) {
         .ev-filter-box > summary small { display: none; }
         .ev-quick { gap: 4px; }
@@ -680,6 +718,12 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .hub :global(.ev-list summary) { grid-template-columns: minmax(0, 1fr); }
         .hub :global(.ev-list .when) { grid-row: 3; }
         .hub-tabs :global(img), .hub-tabs :global(.rbx-mark) { display: none; }
-        .hub-tabs button { padding: 8px 9px 9px; }
+        .hub-tabs button { flex:1 0 auto; padding: 9px 5px; font-size:clamp(.78rem,3.65vw,1rem); }
+        .hub-tabs { gap:1px; }
+        .mid > .tabs button { font-size:clamp(.8rem,3.8vw,1rem); }
+        .composer { padding:8px 10px; }
+        .composer textarea { padding:8px 10px; font-size:16px; }
+        .composer-row .small { font-size:.74rem; flex:1; }
+        .feed, .mid-pane { padding:10px; }
     }
 </style>

@@ -1,0 +1,28 @@
+---
+const { phone = false } = Astro.props;
+---
+<section class:list={['ranked-record', { phone }]} aria-label="Ranked tournament record">
+    <div class="rr-top">
+        <a href="/tournament"><img src="/images/ui/icons/trophy.svg" width="21" height="21" alt="" />Ranked tournaments ›</a>
+        <b data-rr-result aria-live="polite">Loading record…</b>
+    </div>
+    <details>
+        <summary><span data-rr-extra>How the record works</span></summary>
+        <p>Players pick each winner. The first ranked bracket each player finishes per UTC day counts. Beating a higher-rated opponent earns more rating. Versus and casual brackets stay separate.</p>
+    </details>
+</section>
+<style>
+    .ranked-record { flex:none; margin-bottom:12px; padding:9px 12px; border:1px solid #ffc53d45; border-radius:10px; background:linear-gradient(112deg,#47381777,#15191e99); }
+    .rr-top, .rr-top a { display:flex; gap:6px; align-items:center; }
+    .rr-top { justify-content:space-between; flex-wrap:wrap; font:900 1rem/1.1 var(--font-display); letter-spacing:.035em; text-transform:uppercase; }
+    .rr-top a { color:var(--gold-2); }
+    .rr-top b { white-space:nowrap; }
+    .ranked-record summary { color:var(--cyan-2); font-size:.79rem; font-weight:700; cursor:pointer; padding:6px 0 2px; }
+    .ranked-record p { font-size:.83rem; line-height:1.45; color:var(--text-2); margin:6px 0 3px; }
+    .ranked-record.phone { display:none; }
+    @media(max-width:760px) {
+        .ranked-record:not(.phone) { display:none; }
+        .ranked-record.phone { display:block; margin:0; padding:7px 10px; }
+        .rr-top { font-size:clamp(.86rem,4.2vw,1.06rem); }
+    }
+</style>

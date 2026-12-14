@@ -72,6 +72,7 @@ const BP = '/images/ui/icons/coin.svg';
                         <small>Pick a winner before each fight. Right or wrong, all three count.</small></span>
                         <strong>+{DAILY_CALLS.xp} XP · +{DAILY_CALLS.coins} BP ›</strong>
                     </a>
+                    <a class="p-challenges" href="/profile"><Icon name="friends" size={22} /><span>Vote, reply and unlock the Debate Club title</span><b data-goal-count>Daily goals ›</b></a>
                     <ol class="d-ladder">
                         {LOGIN.map((reward, index) => (
                             <li data-day={index + 1} class={index === 6 ? 'big' : ''}>
@@ -270,6 +271,8 @@ const BP = '/images/ui/icons/coin.svg';
 
     /* daily */
     .daily { justify-content:safe center; overflow-y:auto; }
+    .p-challenges { display:flex; align-items:center; gap:8px; padding:9px 12px; background:#1236417a; border:1px solid var(--line); border-radius:10px; font-size:.83rem; }
+    .p-challenges b { margin-left:auto; white-space:nowrap; color:var(--cyan-2); }
     .daily-calls { flex-wrap:wrap; border-color:rgba(246,180,0,.42); }
     .daily-calls span { flex:1 1 180px; }
     .daily-calls small { display:block; margin-top:4px; }

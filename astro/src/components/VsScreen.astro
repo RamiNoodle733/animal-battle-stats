@@ -88,7 +88,7 @@ const humanMore = analysis && a.human
 const showMore = analysis && (fighters.some((item) => item.weapons) || more.length > 0 || humanMore.length > 0);
 // Something sits under the fight screen, so it must not size itself from the frame around both (see .has-more).
 const hasMore = followed || showMore;
-const metaLine = (animal) => (animal.human ? 'Human · not ranked with animals' : `${animal.class} · ${BIOMES[animal.biome]?.label} · #${animal.rank}`);
+const metaLine = (animal) => (animal.human ? 'Human · not ranked with animals' : `${animal.class} · ${BIOMES[animal.biome]?.label}`);
 const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
@@ -103,7 +103,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     {animal.human
                         ? <span class="f-name" data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></span>
                         : <a class="f-name" href={`/stats/${animal.slug}`} data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></a>}
-                    <small data-f-meta>{metaLine(animal)}</small>
+                    <small><span data-f-meta>{metaLine(animal)}</span><span data-f-rank>{animal.human ? '' : ` · #${animal.rank}`}</span></small>
                 </div>
             </header>
             <div class="hp"><i data-hp></i></div>
@@ -141,6 +141,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button type="button" class="c-random" data-random aria-label="Random matchup" title="A random matchup"><UiIcon name="random" size={17} /><span>Random</span></button>
         </div>
 
+        <div class="challenge-note" data-challenge-note hidden>Friend challenge · Who wins?</div>
         <div class="arena-pick" role="group" aria-label="Arena">
             <span class="arena-pick-label">Arena</span>
             <button type="button" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
@@ -243,7 +244,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             </label>
             <button class="hud-btn pk-close" type="button" data-pk-close aria-label="Close"><UiIcon name="close" /></button>
         </div>
-        <div class="pk-classics" aria-label="Popular matchups">
+        <div class="pk-classics" aria-label="Roster order and popular matchups">
+            <button class="chip chip-cyan" type="button" data-pk-shuffle title="Mix the animals again">↻ Shuffle</button>
+            <button class="chip" type="button" data-pk-alpha aria-pressed="false">A–Z</button>
             {classics.map((pair) => <a class="chip" href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a>)}
             <a class="chip" href="/compare/human-vs-gorilla">Human vs Gorilla</a>
         </div>
@@ -330,6 +333,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     a.f-name:hover { color: var(--cyan-2); }
     .f-name [data-f-count-label]:not(:empty) { margin-right: 6px; color: var(--gold-2); }
     .f-title small { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vs.is-sealed [data-f-tier], .vs.is-sealed [data-f-rank] { display:none; }
     .tier-badge.tier-h { --tier: #aab4d6; }
     .hp { position: relative; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
     .hp i { position: absolute; top: 0; bottom: 0; width: 100%; border-radius: inherit; transition: width calc(0.45s / var(--fs, 1)) var(--ease), background 0.3s; }
@@ -377,6 +381,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .crowd-badge { position: absolute; top: 4px; z-index: 2; padding: 2px 10px; border-radius: 999px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: #1f1400; background: var(--gold); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
     .side-a .crowd-badge { left: 4px; }
     .side-b .crowd-badge { right: 4px; }
+    .challenge-note { text-align:center; color:var(--gold-2); font:800 .93rem/1.25 var(--font-display); background:#ffc63c10; padding:4px; letter-spacing:.05em; text-transform:uppercase; }
     .f-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .side-b .f-foot { flex-direction: row-reverse; }
     .fx { position: absolute; inset: 0; pointer-events: none; }
@@ -551,7 +556,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.pk-card .pk-art) { display: grid; place-items: center; min-height: 0; container-type: size; }
     :global(.pk-card .pk-art img) { --fit: 0.95; width: min(100cqw, calc(var(--fit) * var(--k, 1) * 100cqh), calc(100cqh * var(--ar, 1))); height: auto; aspect-ratio: var(--ar, auto); object-fit: contain; }
     :global(.pk-card b) { font-size: 0.8rem; font-weight: 750; line-height: 1.15; }
-    :global(.pk-card .tier-badge) { position: absolute; top: 6px; left: 6px; width: 22px; height: 26px; }
+    .pk-classics button { font:inherit; font-size:.85rem; cursor:pointer; min-height:34px; }
+    .pk-classics button[aria-pressed="true"] { color:var(--cyan-2); border-color:var(--cyan); }
     :global(.pk-card.is-human) { border-color: rgba(170, 180, 214, 0.5); background: rgba(170, 180, 214, 0.08); }
     :global(.pk-card.is-human small) { font-size: 0.66rem; color: var(--muted); }
     :global(.pk-card.is-current) { border-color: var(--gold); }
@@ -704,6 +710,19 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     /* Phones: the page scrolls (abs.css), so the pinned call and Fight row sits just above the dock. */
     @media (max-width: 760px) {
         .c-foot { bottom: calc(var(--dock-h) - 8px); }
+    }
+    @media (max-width:380px) {
+        .vs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+        .fighter { min-width:0; }
+        .f-change { padding-inline:5px; letter-spacing:.02em; }
+        .count button { width:23px; }
+        .count input { width:3.8ch; }
+        .count label { padding-inline:0; }
+        .count label span, .arena-pick-label { display:none; }
+        .c-tabs button { padding-inline:7px; font-size:.96rem; }
+        .c-share, .c-random { padding-inline:7px !important; }
+        .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
+        .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
     }
     /* Tall tablets in portrait: bigger fighters, so the stage is not half empty. */
     @media (max-width: 900px) and (min-height: 960px) {

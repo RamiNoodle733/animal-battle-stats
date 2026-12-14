@@ -57,6 +57,7 @@ if (live && window.PerformanceObserver?.supportedEntryTypes?.includes('event')) 
 document.addEventListener('abs:reward', ({ detail }) => {
     if (!detail?.awarded || detail.duplicate) return;
     if (detail.action === 'matchup_call') measure('matchup_call', { correct: detail.call?.correct ? 1 : 0 });
+    if (detail.activityBonus) measure(detail.action === 'vote' ? 'daily_votes_complete' : 'daily_reply_complete');
     if (detail.dailyBonus) measure('daily_calls_complete');
     if (detail.leveledUp && Number.isInteger(detail.newLevel)) measure('level_up', { level: detail.newLevel });
     if (detail.login?.step) measure('daily_reward_claim', { day: Number(detail.login.step) });

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import RankedRecord from '../../components/RankedRecord.astro';
 import Meters from '../../components/Meters.astro';
 import Radar from '../../components/Radar.astro';
 import UiIcon from '../../components/UiIcon.astro';
@@ -237,6 +238,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                 <span class="chip">{animal.class}</span>
                 {profile.conservationStatus && <span class={`chip status ${conservationClass}`}><i></i>{profile.conservationStatus}</span>}
             </div>
+            <RankedRecord phone />
             <div class="vote-bar" data-votes={animal.name} role="group" aria-label={`Fan vote on the ${animal.name}`}>
                 <p class="vb-q">Is the <b>{animal.name}</b> underrated or overrated at <b>#{animal.rank}</b>?</p>
                 <div class="vb-btns">
@@ -268,6 +270,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
             </div>
 
             <div class="pane scroll" id="pane-stats" role="tabpanel" aria-labelledby="tab-stats">
+                <RankedRecord />
                 <div class="stats-split">
                     <Meters animal={animal} />
                     <div class="radar-box"><Radar animal={animal} size={250} /></div>
@@ -483,12 +486,21 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         const side = voteEntry.up >= voteEntry.down ? 'underrated' : 'overrated';
         voteNote.innerHTML = `${share}% of ${total} fan${total === 1 ? '' : 's'} say ${side}${place ? ` · #${place} with the fans` : ''}. <a href="/vote#rank">Vote on more animals</a>`;
     }
+    function paintRanked(record) {
+        const valid = Number.isFinite(record?.rating) && Number.isFinite(record?.battles) && Number.isFinite(record?.wins);
+        const { wins, battles, rating } = record || {};
+        const title = !valid ? 'Record unavailable' : battles ? `${wins} W · ${battles - wins} L` : 'No ranked fights yet';
+        const details = valid && battles ? `${Math.round(100 * wins / battles)}% wins · ${rating} rating · How it works` : 'How the record works';
+        for (const node of document.querySelectorAll('[data-rr-result]')) node.textContent = title;
+        for (const node of document.querySelectorAll('[data-rr-extra]')) node.textContent = details;
+    }
     loadVotes().then(async (map) => {
+        paintRanked(map.get(voteName)?.ranked);
         votes = map;
         if (window.ABS_USER) await flushPendingVotes(votes);
         voteEntry = votes.get(voteName) || null;
         paintVotes();
-    }).catch(() => {});
+    }).catch(() => paintRanked(null));
     voteBox.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-vote]');
         if (!button) return;
@@ -868,7 +880,12 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     /* Phones: the page scrolls (abs.css), so the card is big again and nothing is squeezed. */
     @media (max-width: 760px) {
         .profile { grid-template-rows: auto auto; }
-        .stage { grid-template-rows: auto auto auto auto auto; }
+        .stage { grid-template-columns:minmax(0,1fr); grid-template-rows: auto auto auto auto auto; }
+        .vb-btns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+        .vb { padding-inline:4px; gap:5px; }
+        .actions .btn { padding-inline:10px; }
+        .cb-name { overflow-wrap:anywhere; }
+        .cb-top .crumbs { min-width:0; flex-wrap:wrap; gap:4px; }
         .cb-field { height: min(70vw, 340px); }
         .cb-power { top: 10px; left: 32px; }
         .cb-power b { font-size: 2rem; }
@@ -878,5 +895,12 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .vital { padding: 8px 9px; }
         .vital .v-v b { font-size: 1.35rem; }
         .v-line { font-size: 0.78rem; }
+    }
+    @media(max-width:365px) {
+        .vb { font-size:.88rem; letter-spacing:.02em; }
+        .vb b { font-size:.93rem; min-width:0; }
+        .vb-arrow { width:10px; height:9px; }
+        .actions { gap:5px; }
+        .actions .btn { padding-inline:7px; font-size:1rem; }
     }
 </style>

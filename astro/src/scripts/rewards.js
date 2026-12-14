@@ -167,6 +167,8 @@ function paint(data) {
     root.dataset.state = 'user';
     paintWallet(data);
     paintDaily(data.login);
+    const done = [data.dailyCalls, data.dailyVotes, data.dailyReply].filter((goal) => goal?.complete).length;
+    $('[data-goal-count]').textContent = `${done}/3 goals ›`;
     const calls = data.dailyCalls;
     if (calls) {
         $('[data-call-progress]').textContent = calls.complete ? 'Daily calls complete · come back tomorrow' : `Daily calls · ${calls.progress} of ${calls.goal} matchups`;

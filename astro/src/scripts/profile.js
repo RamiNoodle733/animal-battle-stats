@@ -2,6 +2,7 @@
 // the shared session check); /profile/<username> shows anyone's public card.
 import { loadAnimalIndex, escapeHtml, toast, artVars } from './site.js';
 import { sfx } from './sfx.js';
+import { measure } from './analytics.js';
 import { trackLogout } from './track.js';
 import { ago, loadGame, trainerHtml } from './roblox-trainer.js';
 
@@ -88,6 +89,26 @@ function paintCards(user, own) {
         : '')).join('');
 }
 
+function paintToday(economy) {
+    if (!economy) return;
+    for (const row of $$('[data-goal]')) {
+        const goal = economy[row.dataset.goal];
+        if (!goal) continue;
+        row.classList.toggle('done', Boolean(goal.complete));
+        row.querySelector('[data-progress]').textContent = goal.complete ? '✓ Done' : `${goal.progress} / ${goal.goal}`;
+        row.querySelectorAll('i').forEach((step, i) => step.classList.toggle('lit', i < goal.progress));
+    }
+    const days = $('[data-debate-days]');
+    const earned = economy.debateDays >= Number(days.dataset.limit);
+    days.textContent = earned ? '✓' : `${economy.debateDays || 0} / ${days.dataset.limit}`;
+    if (earned) $('[data-debate-note]').textContent = 'Title unlocked. Equip it in Rewards ›';
+    const reset = new Date();
+    reset.setUTCHours(24, 0, 0, 0);
+    $('[data-goals-reset]').textContent = `Resets at ${reset.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+}
+$$('[data-goal]').forEach((row) => row.addEventListener('click', () => measure('daily_goal_click', { goal: row.dataset.goal })));
+document.addEventListener('abs:reward', ({ detail }) => { if (!publicName && detail?.economy) paintToday(detail.economy); });
+
 function paintOwner(user) {
     const form = $('[data-p-form]');
     form.elements.displayName.value = user.displayName || user.username;
@@ -95,8 +116,8 @@ function paintOwner(user) {
     const flag = $('[data-p-flag]');
     flag.hidden = !user.requiresUsernameChange;
     if (user.requiresUsernameChange) flag.textContent = `${user.moderationReason || 'Your name needs a change before it can show to other players.'} Until then everyone else sees you as "Player ${String(user.id).slice(-4)}".`;
-    const adminLink = $('[data-p-admin]');
-    if (adminLink) adminLink.hidden = user.role !== 'admin' && user.role !== 'moderator';
+    for (const adminLink of $$('[data-p-admin]')) adminLink.hidden = !['admin', 'moderator'].includes(user.role);
+    paintToday(user.economy || window.ABS_USER?.economy);
     if (typeof user.usernameChangesRemaining === 'number') $('[data-p-rename]').textContent = `Your login name. ${user.usernameChangesRemaining} of 3 changes left this week.`;
     // Accounts made by Roblox sign-in have no email, so nothing to verify or notify.
     const hasEmail = user.hasEmail !== false;
@@ -254,6 +275,7 @@ async function loadOwn() {
     }
     me = result.body.data.user;
     root.dataset.state = 'own';
+    if (me.requiresUsernameChange && !startTab) showTab('edit');
     paintCard(me, true);
     paintOwner(me);
     buildPicker();
@@ -476,7 +498,7 @@ if (params.get('roblox_welcome') === '1') toast('Welcome! Your account is ready.
 else if (params.get('roblox_linked') === '1') toast('Roblox account connected');
 else if (params.get('roblox_error')) toast(params.get('message') || 'Roblox linking failed.');
 const startTab = params.get('roblox_welcome') === '1' ? 'animal' : params.get('tab');
-if (!publicName && ['edit', 'animal', 'roblox', 'account'].includes(startTab)) {
+if (!publicName && ['today', 'edit', 'animal', 'roblox', 'account'].includes(startTab)) {
     if (startTab === 'roblox') $('[data-p-tab="roblox"]').hidden = false;
     showTab(startTab);
 }

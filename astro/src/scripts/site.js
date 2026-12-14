@@ -368,6 +368,10 @@ export function showReward(reward, from = null) {
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
     }
+    if (reward.activityBonus) {
+        const label = reward.action === 'vote' ? 'Daily votes' : 'Daily reply';
+        toast(`${label} complete! Bonus included · +${reward.activityBonus.xp} XP and +${reward.activityBonus.coins} BP`);
+    }
     if (reward.dailyBonus) toast(`Daily calls complete! Bonus included · +${reward.dailyBonus.xp} XP and +${reward.dailyBonus.coins} BP`);
     if (reward.leveledUp && reward.newLevel) {
         setTimeout(() => { sfx.win(); toast(`Level ${reward.newLevel}! Level-up BattlePoints added.`); }, 900);

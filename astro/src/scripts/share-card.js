@@ -7,6 +7,7 @@
 // only the file, which offers Save Image / Save Video); everyone else can save
 // the file, and everyone can copy the link.
 import './card-styles.js';
+import { measure } from './analytics.js';
 import { cardPicture, bothPicture, faceoffPicture } from './card-scenes.js';
 import { cardReel, faceoffReel, record, videoType, CARD_REEL, FACEOFF_REEL } from './card-reel.js';
 import { primeAudio, liveAudio } from './reel-audio.js';
@@ -42,6 +43,7 @@ function build() {
             <a class="btn" data-ss-save>Save</a>
             <button type="button" class="btn" data-ss-copy>Copy link</button>
         </div>
+        <button type="button" class="btn btn-cyan ss-challenge" data-ss-challenge hidden>Copy a spoiler-free challenge</button>
         <p class="ss-note" data-ss-note></p>`;
     document.body.appendChild(dialog);
     const $ = (selector) => dialog.querySelector(selector);
@@ -60,6 +62,7 @@ function build() {
         save: $('[data-ss-save]'),
         photos: $('[data-ss-photos]'),
         copy: $('[data-ss-copy]'),
+        challenge: $('[data-ss-challenge]'),
         note: $('[data-ss-note]'),
         current: null
     };
@@ -104,6 +107,15 @@ function open(config) {
     }));
     ui.tabs.hidden = config.formats.length < 2;
     ui.copy.textContent = 'Copy link';
+    ui.challenge.hidden = !config.challengeUrl;
+    ui.challenge.textContent = 'Copy a spoiler-free challenge';
+    ui.challenge.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(config.challengeUrl);
+            measure('challenge_copy');
+            ui.challenge.textContent = 'Challenge copied ✓';
+        } catch { window.prompt('Copy this challenge link', config.challengeUrl); }
+    };
     ui.copy.onclick = async () => {
         try {
             await navigator.clipboard.writeText(`${config.text} ${config.url}`);
@@ -287,5 +299,5 @@ export function shareMatchup(data) {
     ];
     if (canVideo()) formats.push({ id: 'video', label: 'Video', icon: 'video', kind: 'video', note: `${seconds(FACEOFF_REEL)} clip with sound: the cards square up, the VS slams in${data.result === 'draw' ? ' and it ends dead even' : data.result ? ' and the loser gets knocked out' : ''}.`, make: () => faceoffReel(data) });
     formats.push({ id: 'gif', label: 'GIF', icon: 'gif', kind: 'gif', note: 'The face-off as a looping GIF (no sound), for chats and Discord.', make: (options) => gifOf(() => faceoffReel(data), options) });
-    open({ title: data.result ? 'Share the result' : 'Challenge your friends', name: data.name, url: data.url, text: data.text, contentType: 'matchup', formats });
+    open({ title: data.result ? 'Share the result' : 'Challenge your friends', name: data.name, url: data.url, text: data.text, contentType: 'matchup', challengeUrl: data.challengeUrl, formats });
 }

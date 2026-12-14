@@ -167,7 +167,8 @@ function paintFighter(side, animal) {
     tier.className = `tier-badge tier-${tierClass}`;
     tier.textContent = animal.h ? 'H' : animal.tier;
     tier.title = animal.h ? 'Human: not ranked with animals' : `${animal.tier} tier`;
-    node.querySelector('[data-f-meta]').textContent = animal.h ? 'Human · not ranked with animals' : `${animal.cls} · ${BIOME[animal.b] || ''} · #${animal.r}`;
+    node.querySelector('[data-f-meta]').textContent = animal.h ? 'Human · not ranked with animals' : `${animal.cls} · ${BIOME[animal.b] || ''}`;
+    node.querySelector('[data-f-rank]').textContent = animal.h ? '' : ` · #${animal.r}`;
     nameLink(node, animal.h ? null : `/stats/${animal.s}`);
     const img = node.querySelector('[data-f-art] img:not(.ghost)');
     img.removeAttribute('srcset');
@@ -199,6 +200,7 @@ function paintMatchup() {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
     if (!a || !b) return;
+    root.querySelector('[data-challenge-note]').hidden = challengeKey !== matchupKey();
     if (state.sealedKey !== matchupKey()) {
         seal();
         state.result = null;
@@ -306,10 +308,7 @@ function paintMatchup() {
 
     root.querySelector('[data-fan-a]').textContent = label(a, state.na);
     root.querySelector('[data-fan-b]').textContent = label(b, state.nb);
-    const params = new URLSearchParams({ a: a.s, b: b.s });
-    if (state.na > 1) params.set('na', String(state.na));
-    if (state.nb > 1) params.set('nb', String(state.nb));
-    if (elsewhere) params.set('arena', state.arena);
+    const params = matchupParams(a, b);
     // A matchup page keeps its own address until the matchup changes.
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
     // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
@@ -360,11 +359,9 @@ for (const side of ['a', 'b']) {
 // ---------------------------------------------------------------- picker
 
 function cardHtml(animal) {
-    const tier = animal.h ? 'h' : animal.tier.toLowerCase();
-    return `<button type="button" class="pk-card${[state.a, state.b].includes(animal.s) ? ' is-current' : ''}${animal.h ? ' is-human' : ''}" data-pk-slug="${animal.s}" data-pk-name="${escapeHtml(animal.n.toLowerCase())}">
-        <span class="tier-badge tier-${tier}">${animal.h ? 'H' : animal.tier}</span>
+    return `<button type="button" class="pk-card${[state.a, state.b].includes(animal.s) ? ' is-current' : ''}${animal.h ? ' is-human' : ''}" data-pk-slug="${animal.s}">
         <span class="pk-art"><img src="${animal.i}" alt="" style="${artVars(animal)}" width="96" height="96" loading="lazy" decoding="async"></span>
-        <b>${escapeHtml(animal.n)}</b>${animal.h ? '<small>Not an animal</small>' : ''}
+        <b>${escapeHtml(animal.n)}</b>
     </button>`;
 }
 
@@ -381,9 +378,35 @@ function moreCards() {
         grid.insertAdjacentHTML('beforeend', '<button type="button" class="btn" data-pk-more>More animals</button>');
     }
 }
+// Keep both sides in the same order until the player asks to shuffle again.
+// The original index is ordered by power and is still used by comparisons.
+let roster = [];
+const alphabetical = root.querySelector('[data-pk-alpha]');
+function shuffleRoster() {
+    roster = [...state.index.values()].filter((animal) => !animal.h);
+    for (let i = roster.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [roster[i], roster[j]] = [roster[j], roster[i]];
+    }
+    roster.unshift(HUMAN);
+    alphabetical.setAttribute('aria-pressed', 'false');
+}
+root.querySelector('[data-pk-shuffle]').addEventListener('click', () => {
+    shuffleRoster();
+    search.value = '';
+    filterCards();
+});
+alphabetical.addEventListener('click', () => {
+    alphabetical.setAttribute('aria-pressed', String(alphabetical.getAttribute('aria-pressed') !== 'true'));
+    filterCards();
+});
 function filterCards() {
     const needle = search.value.trim().toLowerCase();
-    matches = [...state.index.values()].filter((animal) => animal.n.toLowerCase().includes(needle));
+    matches = roster.filter((animal) => animal.n.toLowerCase().includes(needle));
+    if (needle || alphabetical.getAttribute('aria-pressed') === 'true') {
+        const prefix = (animal) => Number(animal.n.toLowerCase().startsWith(needle));
+        matches.sort((a, b) => prefix(b) - prefix(a) || a.n.localeCompare(b.n, 'en'));
+    }
     shown = 0;
     grid.replaceChildren();
     grid.scrollTop = 0;
@@ -706,6 +729,11 @@ async function fight(forced = null) {
     root.classList.add('is-fighting');
     fightButton.disabled = true;
     trackFight(label(a, state.na), label(b, state.nb));
+    if (challengeKey === matchupKey()) {
+        measure('challenge_play');
+        challengeKey = null;
+        root.querySelector('[data-challenge-note]').hidden = true;
+    }
     measure('matchup_play', { matchup_type: state.na > 1 || state.nb > 1 ? 'group' : a.h || b.h ? 'human' : 'duel', arena: state.arena });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const beat = reduced ? 250 : 520;
@@ -795,6 +823,14 @@ root.querySelector('[data-random]')?.addEventListener('click', randomMatchup);
 
 // The link to share: a one-on-one fight that has its own page goes there, so
 // the link preview shows this fight's cards; anything else, this screen.
+function matchupParams(a, b) {
+    const params = new URLSearchParams({ a: a.s, b: b.s });
+    if (state.na > 1) params.set('na', String(state.na));
+    if (state.nb > 1) params.set('nb', String(state.nb));
+    if (state.arena !== 'neutral') params.set('arena', state.arena);
+    return params;
+}
+let challengeKey = null;
 let matchupPages = null;
 async function shareLink(a, b) {
     const here = location.href.split('#')[0];
@@ -821,6 +857,8 @@ shareButton?.addEventListener('click', async () => {
     sfx.select();
     const la = label(a, state.na);
     const lb = label(b, state.nb);
+    const challenge = matchupParams(a, b);
+    challenge.set('challenge', '1');
     const revealed = !root.classList.contains('is-sealed');
     const result = state.result;
     const winner = result && result !== 'draw' ? label(result === 'a' ? a : b, result === 'a' ? state.na : state.nb) : null;
@@ -837,6 +875,7 @@ shareButton?.addEventListener('click', async () => {
             result,
             url,
             text: result === 'draw' ? `${la} vs ${lb} ended in a draw: dead even on the stats. Who would you pick?` : result ? `${winner} won the fight. Who would you pick?` : `Who would win: ${la} or ${lb}? Make your call:`,
+            challengeUrl: `${location.origin}/compare?${challenge}`,
             name: `${la} vs ${lb}`
         });
     } catch { toast('Could not open sharing. Check your connection.'); }
@@ -867,6 +906,7 @@ document.addEventListener('abs:matchup', () => { if (talkPane && !talkPane.hidde
 
 loadAnimalIndex().then((list) => {
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
+    shuffleRoster();
     if (picker.open) filterCards();
     grid.removeAttribute('aria-busy');
     const params = new URLSearchParams(location.search);
@@ -883,7 +923,13 @@ loadAnimalIndex().then((list) => {
             const me = state.index.get(wantA);
             const rival = list.filter((animal) => animal.s !== wantA).sort((x, y) => Math.abs(x.p - me.p) - Math.abs(y.p - me.p))[0];
             state.b = rival.s;
-        } else state.b = wantB;
+        } else {
+            state.b = wantB;
+            if (params.get('challenge') === '1') {
+                challengeKey = matchupKey();
+                measure('challenge_open');
+            }
+        }
     }
     if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return; }
     paintFighter('a', state.index.get(state.a));

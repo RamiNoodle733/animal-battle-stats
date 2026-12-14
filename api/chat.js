@@ -21,6 +21,8 @@ const { maskBlockedTerms, publicName } = require('../lib/moderation');
 const { isMuted } = require('../lib/admin');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
+const { dayIndex, qualifiesForReplyGoal } = require('../lib/economy');
+const { awardUserReward } = require('../lib/rewards');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
 const { serializeCommunityItem } = require('../lib/community-serializer');
@@ -364,12 +366,14 @@ async function handlePost(req, res) {
         return res.status(403).json({ success: false, error: 'You can\'t post in chat right now.' });
     }
 
+    let qualifyingReply = false;
     // If this is a reply, verify parent exists
     if (parentId) {
         const parent = await ChatMessage.findById(parentId);
         if (!parent) {
             return res.status(404).json({ success: false, error: 'Parent message not found' });
         }
+        qualifyingReply = publicContent === trimmedContent && qualifiesForReplyGoal(parent, user.id, publicContent);
     }
 
     const message = await ChatMessage.create({
@@ -383,6 +387,20 @@ async function handlePost(req, res) {
         downvotes: []
     });
 
+    // One eligible Arena reply per UTC day. Extra posts cannot farm the reply cap.
+    let reward = null;
+    if (qualifyingReply) {
+        const now = Date.now();
+        try {
+            const result = await awardUserReward({
+                userId: user.id, action: 'reply', sourceId: `arena:${dayIndex(now)}`, qualifyingReply, now
+            });
+            if (result.awarded) reward = result;
+        } catch (error) {
+            console.error('Arena reward failed:', error.message);
+        }
+    }
+
     // Record the chat message in the site's event log
     const msgType = parentId ? 'chat_reply' : 'chat_message';
     await recordSiteEvent(msgType, {
@@ -392,6 +410,7 @@ async function handlePost(req, res) {
 
     return res.status(201).json({
         success: true,
+        reward,
         data: { ...serializeCommunityItem(message, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) }), replies: [] }
     });
 }

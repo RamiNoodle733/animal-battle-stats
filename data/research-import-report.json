@@ -1,0 +1,1177 @@
+{
+  "researched": 347,
+  "legacy": 0,
+  "rejected": 0,
+  "animals": {
+    "african-elephant": {
+      "status": "researched"
+    },
+    "african-lion": {
+      "status": "researched"
+    },
+    "african-wild-dog": {
+      "status": "researched"
+    },
+    "albatross": {
+      "status": "researched"
+    },
+    "alligator": {
+      "status": "researched"
+    },
+    "alpaca": {
+      "status": "researched"
+    },
+    "anaconda": {
+      "status": "researched"
+    },
+    "anglerfish": {
+      "status": "researched"
+    },
+    "anteater": {
+      "status": "researched"
+    },
+    "arctic-fox": {
+      "status": "researched"
+    },
+    "arctic-wolf": {
+      "status": "researched"
+    },
+    "armadillo": {
+      "status": "researched"
+    },
+    "army-ant": {
+      "status": "researched"
+    },
+    "axolotl": {
+      "status": "researched"
+    },
+    "baboon": {
+      "status": "researched"
+    },
+    "bactrian-camel": {
+      "status": "researched"
+    },
+    "badger": {
+      "status": "researched"
+    },
+    "bald-eagle": {
+      "status": "researched"
+    },
+    "barn-owl": {
+      "status": "researched"
+    },
+    "barracuda": {
+      "status": "researched"
+    },
+    "beaver": {
+      "status": "researched"
+    },
+    "beluga-whale": {
+      "status": "researched"
+    },
+    "bighorn-sheep": {
+      "status": "researched"
+    },
+    "bison": {
+      "status": "researched"
+    },
+    "black-bear": {
+      "status": "researched"
+    },
+    "black-mamba": {
+      "status": "researched"
+    },
+    "black-panther": {
+      "status": "researched"
+    },
+    "black-rhinoceros": {
+      "status": "researched"
+    },
+    "black-widow": {
+      "status": "researched"
+    },
+    "blue-whale": {
+      "status": "researched"
+    },
+    "boa-constrictor": {
+      "status": "researched"
+    },
+    "bobcat": {
+      "status": "researched"
+    },
+    "bongo": {
+      "status": "researched"
+    },
+    "bottlenose-dolphin": {
+      "status": "researched"
+    },
+    "box-jellyfish": {
+      "status": "researched"
+    },
+    "bull-shark": {
+      "status": "researched"
+    },
+    "bullet-ant": {
+      "status": "researched"
+    },
+    "bullfrog": {
+      "status": "researched"
+    },
+    "camel": {
+      "status": "researched"
+    },
+    "camel-spider": {
+      "status": "researched"
+    },
+    "cape-buffalo": {
+      "status": "researched"
+    },
+    "capuchin-monkey": {
+      "status": "researched"
+    },
+    "capybara": {
+      "status": "researched"
+    },
+    "caracal": {
+      "status": "researched"
+    },
+    "cassowary": {
+      "status": "researched"
+    },
+    "chameleon": {
+      "status": "researched"
+    },
+    "cheetah": {
+      "status": "researched"
+    },
+    "chimpanzee": {
+      "status": "researched"
+    },
+    "clouded-leopard": {
+      "status": "researched"
+    },
+    "cockatoo": {
+      "status": "researched"
+    },
+    "coconut-crab": {
+      "status": "researched"
+    },
+    "colossal-squid": {
+      "status": "researched"
+    },
+    "condor": {
+      "status": "researched"
+    },
+    "cougar": {
+      "status": "researched"
+    },
+    "coyote": {
+      "status": "researched"
+    },
+    "crow": {
+      "status": "researched"
+    },
+    "cuttlefish": {
+      "status": "researched"
+    },
+    "deathstalker-scorpion": {
+      "status": "researched"
+    },
+    "dhole": {
+      "status": "researched"
+    },
+    "dingo": {
+      "status": "researched"
+    },
+    "donkey": {
+      "status": "researched"
+    },
+    "dragonfly": {
+      "status": "researched"
+    },
+    "electric-eel": {
+      "status": "researched"
+    },
+    "elk": {
+      "status": "researched"
+    },
+    "emperor-penguin": {
+      "status": "researched"
+    },
+    "emperor-scorpion": {
+      "status": "researched"
+    },
+    "emu": {
+      "status": "researched"
+    },
+    "fennec-fox": {
+      "status": "researched"
+    },
+    "ferret": {
+      "status": "researched"
+    },
+    "flamingo": {
+      "status": "researched"
+    },
+    "flying-squirrel": {
+      "status": "researched"
+    },
+    "gaboon-viper": {
+      "status": "researched"
+    },
+    "galapagos-tortoise": {
+      "status": "researched"
+    },
+    "gazelle": {
+      "status": "researched"
+    },
+    "gecko": {
+      "status": "researched"
+    },
+    "giant-centipede": {
+      "status": "researched"
+    },
+    "giant-squid": {
+      "status": "researched"
+    },
+    "gibbon": {
+      "status": "researched"
+    },
+    "gila-monster": {
+      "status": "researched"
+    },
+    "giraffe": {
+      "status": "researched"
+    },
+    "golden-eagle": {
+      "status": "researched"
+    },
+    "goliath-birdeater": {
+      "status": "researched"
+    },
+    "goose": {
+      "status": "researched"
+    },
+    "gorilla": {
+      "status": "researched"
+    },
+    "gray-wolf": {
+      "status": "researched"
+    },
+    "great-horned-owl": {
+      "status": "researched"
+    },
+    "great-white-shark": {
+      "status": "researched"
+    },
+    "green-anaconda": {
+      "status": "researched"
+    },
+    "grizzly-bear": {
+      "status": "researched"
+    },
+    "guanaco": {
+      "status": "researched"
+    },
+    "hammerhead-shark": {
+      "status": "researched"
+    },
+    "harpy-eagle": {
+      "status": "researched"
+    },
+    "hedgehog": {
+      "status": "researched"
+    },
+    "hellbender": {
+      "status": "researched"
+    },
+    "hercules-beetle": {
+      "status": "researched"
+    },
+    "hippopotamus": {
+      "status": "researched"
+    },
+    "honey-badger": {
+      "status": "researched"
+    },
+    "hornet": {
+      "status": "researched"
+    },
+    "howler-monkey": {
+      "status": "researched"
+    },
+    "hummingbird": {
+      "status": "researched"
+    },
+    "huntsman-spider": {
+      "status": "researched"
+    },
+    "hyena": {
+      "status": "researched"
+    },
+    "ibex": {
+      "status": "researched"
+    },
+    "iguana": {
+      "status": "researched"
+    },
+    "impala": {
+      "status": "researched"
+    },
+    "jackal": {
+      "status": "researched"
+    },
+    "jaguar": {
+      "status": "researched"
+    },
+    "japanese-macaque": {
+      "status": "researched"
+    },
+    "kangaroo": {
+      "status": "researched"
+    },
+    "king-cobra": {
+      "status": "researched"
+    },
+    "king-crab": {
+      "status": "researched"
+    },
+    "kiwi": {
+      "status": "researched"
+    },
+    "koala": {
+      "status": "researched"
+    },
+    "komodo-dragon": {
+      "status": "researched"
+    },
+    "kookaburra": {
+      "status": "researched"
+    },
+    "kudu": {
+      "status": "researched"
+    },
+    "leatherback-sea-turtle": {
+      "status": "researched"
+    },
+    "leopard": {
+      "status": "researched"
+    },
+    "lionfish": {
+      "status": "researched"
+    },
+    "llama": {
+      "status": "researched"
+    },
+    "lobster": {
+      "status": "researched"
+    },
+    "lynx": {
+      "status": "researched"
+    },
+    "macaw": {
+      "status": "researched"
+    },
+    "magpie": {
+      "status": "researched"
+    },
+    "manatee": {
+      "status": "researched"
+    },
+    "mandrill": {
+      "status": "researched"
+    },
+    "maned-wolf": {
+      "status": "researched"
+    },
+    "manta-ray": {
+      "status": "researched"
+    },
+    "mantis-shrimp": {
+      "status": "researched"
+    },
+    "marlin": {
+      "status": "researched"
+    },
+    "meerkat": {
+      "status": "researched"
+    },
+    "megalodon": {
+      "status": "researched"
+    },
+    "monarch-butterfly": {
+      "status": "researched"
+    },
+    "mongoose": {
+      "status": "researched"
+    },
+    "monitor-lizard": {
+      "status": "researched"
+    },
+    "moose": {
+      "status": "researched"
+    },
+    "moray-eel": {
+      "status": "researched"
+    },
+    "mountain-goat": {
+      "status": "researched"
+    },
+    "musk-ox": {
+      "status": "researched"
+    },
+    "naked-mole-rat": {
+      "status": "researched"
+    },
+    "narwhal": {
+      "status": "researched"
+    },
+    "nautilus": {
+      "status": "researched"
+    },
+    "ocelot": {
+      "status": "researched"
+    },
+    "octopus": {
+      "status": "researched"
+    },
+    "okapi": {
+      "status": "researched"
+    },
+    "opossum": {
+      "status": "researched"
+    },
+    "orangutan": {
+      "status": "researched"
+    },
+    "orca": {
+      "status": "researched"
+    },
+    "oryx": {
+      "status": "researched"
+    },
+    "osprey": {
+      "status": "researched"
+    },
+    "ostrich": {
+      "status": "researched"
+    },
+    "otter": {
+      "status": "researched"
+    },
+    "pangolin": {
+      "status": "researched"
+    },
+    "peacock": {
+      "status": "researched"
+    },
+    "pelican": {
+      "status": "researched"
+    },
+    "peregrine-falcon": {
+      "status": "researched"
+    },
+    "piranha": {
+      "status": "researched"
+    },
+    "platypus": {
+      "status": "researched"
+    },
+    "poison-dart-frog": {
+      "status": "researched"
+    },
+    "polar-bear": {
+      "status": "researched"
+    },
+    "porcupine": {
+      "status": "researched"
+    },
+    "praying-mantis": {
+      "status": "researched"
+    },
+    "proboscis-monkey": {
+      "status": "researched"
+    },
+    "pronghorn": {
+      "status": "researched"
+    },
+    "pufferfish": {
+      "status": "researched"
+    },
+    "puffin": {
+      "status": "researched"
+    },
+    "python": {
+      "status": "researched"
+    },
+    "quokka": {
+      "status": "researched"
+    },
+    "quoll": {
+      "status": "researched"
+    },
+    "raccoon": {
+      "status": "researched"
+    },
+    "rattlesnake": {
+      "status": "researched"
+    },
+    "raven": {
+      "status": "researched"
+    },
+    "red-fox": {
+      "status": "researched"
+    },
+    "red-panda": {
+      "status": "researched"
+    },
+    "red-eyed-tree-frog": {
+      "status": "researched"
+    },
+    "red-tailed-hawk": {
+      "status": "researched"
+    },
+    "reindeer": {
+      "status": "researched"
+    },
+    "reticulated-python": {
+      "status": "researched"
+    },
+    "rhinoceros": {
+      "status": "researched"
+    },
+    "ring-tailed-lemur": {
+      "status": "researched"
+    },
+    "sable-antelope": {
+      "status": "researched"
+    },
+    "sailfish": {
+      "status": "researched"
+    },
+    "salamander": {
+      "status": "researched"
+    },
+    "saltwater-crocodile": {
+      "status": "researched"
+    },
+    "sawfish": {
+      "status": "researched"
+    },
+    "sea-lion": {
+      "status": "researched"
+    },
+    "sea-otter": {
+      "status": "researched"
+    },
+    "seal": {
+      "status": "researched"
+    },
+    "secretary-bird": {
+      "status": "researched"
+    },
+    "serval": {
+      "status": "researched"
+    },
+    "shoebill": {
+      "status": "researched"
+    },
+    "siberian-tiger": {
+      "status": "researched"
+    },
+    "skunk": {
+      "status": "researched"
+    },
+    "sloth": {
+      "status": "researched"
+    },
+    "sloth-bear": {
+      "status": "researched"
+    },
+    "snapping-turtle": {
+      "status": "researched"
+    },
+    "snow-leopard": {
+      "status": "researched"
+    },
+    "snowy-owl": {
+      "status": "researched"
+    },
+    "spectacled-bear": {
+      "status": "researched"
+    },
+    "spider-monkey": {
+      "status": "researched"
+    },
+    "stag-beetle": {
+      "status": "researched"
+    },
+    "stingray": {
+      "status": "researched"
+    },
+    "stoat": {
+      "status": "researched"
+    },
+    "stork": {
+      "status": "researched"
+    },
+    "sugar-glider": {
+      "status": "researched"
+    },
+    "sun-bear": {
+      "status": "researched"
+    },
+    "swan": {
+      "status": "researched"
+    },
+    "swordfish": {
+      "status": "researched"
+    },
+    "tapir": {
+      "status": "researched"
+    },
+    "tarantula-hawk": {
+      "status": "researched"
+    },
+    "tasmanian-devil": {
+      "status": "researched"
+    },
+    "tiger-shark": {
+      "status": "researched"
+    },
+    "toucan": {
+      "status": "researched"
+    },
+    "tuna": {
+      "status": "researched"
+    },
+    "vulture": {
+      "status": "researched"
+    },
+    "wallaby": {
+      "status": "researched"
+    },
+    "walrus": {
+      "status": "researched"
+    },
+    "warthog": {
+      "status": "researched"
+    },
+    "wild-boar": {
+      "status": "researched"
+    },
+    "wild-horse": {
+      "status": "researched"
+    },
+    "wildebeest": {
+      "status": "researched"
+    },
+    "wolverine": {
+      "status": "researched"
+    },
+    "wombat": {
+      "status": "researched"
+    },
+    "yak": {
+      "status": "researched"
+    },
+    "zebra": {
+      "status": "researched"
+    },
+    "aardvark": {
+      "status": "researched",
+      "added": true
+    },
+    "aardwolf": {
+      "status": "researched",
+      "added": true
+    },
+    "african-grey-parrot": {
+      "status": "researched",
+      "added": true
+    },
+    "africanized-honey-bee": {
+      "status": "researched",
+      "added": true
+    },
+    "alligator-snapping-turtle": {
+      "status": "researched",
+      "added": true
+    },
+    "american-pit-bull-terrier": {
+      "status": "researched",
+      "added": true
+    },
+    "arapaima": {
+      "status": "researched",
+      "added": true
+    },
+    "asian-elephant": {
+      "status": "researched",
+      "added": true
+    },
+    "ball-python": {
+      "status": "researched",
+      "added": true
+    },
+    "basking-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "bearded-dragon": {
+      "status": "researched",
+      "added": true
+    },
+    "bearded-vulture": {
+      "status": "researched",
+      "added": true
+    },
+    "belgian-malinois": {
+      "status": "researched",
+      "added": true
+    },
+    "bengal-tiger": {
+      "status": "researched",
+      "added": true
+    },
+    "betta-fish": {
+      "status": "researched",
+      "added": true
+    },
+    "binturong": {
+      "status": "researched",
+      "added": true
+    },
+    "black-caiman": {
+      "status": "researched",
+      "added": true
+    },
+    "black-footed-cat": {
+      "status": "researched",
+      "added": true
+    },
+    "black-necked-spitting-cobra": {
+      "status": "researched",
+      "added": true
+    },
+    "blue-ringed-octopus": {
+      "status": "researched",
+      "added": true
+    },
+    "bombardier-beetle": {
+      "status": "researched",
+      "added": true
+    },
+    "bonobo": {
+      "status": "researched",
+      "added": true
+    },
+    "boomslang": {
+      "status": "researched",
+      "added": true
+    },
+    "bowhead-whale": {
+      "status": "researched",
+      "added": true
+    },
+    "brazilian-wandering-spider": {
+      "status": "researched",
+      "added": true
+    },
+    "brown-hyena": {
+      "status": "researched",
+      "added": true
+    },
+    "budgerigar": {
+      "status": "researched",
+      "added": true
+    },
+    "bushmaster": {
+      "status": "researched",
+      "added": true
+    },
+    "canary": {
+      "status": "researched",
+      "added": true
+    },
+    "caucasian-shepherd-dog": {
+      "status": "researched",
+      "added": true
+    },
+    "chinchilla": {
+      "status": "researched",
+      "added": true
+    },
+    "cockatiel": {
+      "status": "researched",
+      "added": true
+    },
+    "common-death-adder": {
+      "status": "researched",
+      "added": true
+    },
+    "common-eland": {
+      "status": "researched",
+      "added": true
+    },
+    "corn-snake": {
+      "status": "researched",
+      "added": true
+    },
+    "crowned-eagle": {
+      "status": "researched",
+      "added": true
+    },
+    "dumbo-octopus": {
+      "status": "researched",
+      "added": true
+    },
+    "eastern-brown-snake": {
+      "status": "researched",
+      "added": true
+    },
+    "eclectus-parrot": {
+      "status": "researched",
+      "added": true
+    },
+    "elephant-seal": {
+      "status": "researched",
+      "added": true
+    },
+    "ethiopian-wolf": {
+      "status": "researched",
+      "added": true
+    },
+    "eurasian-eagle-owl": {
+      "status": "researched",
+      "added": true
+    },
+    "false-killer-whale": {
+      "status": "researched",
+      "added": true
+    },
+    "fancy-rat": {
+      "status": "researched",
+      "added": true
+    },
+    "fighting-bull": {
+      "status": "researched",
+      "added": true
+    },
+    "fin-whale": {
+      "status": "researched",
+      "added": true
+    },
+    "fisher": {
+      "status": "researched",
+      "added": true
+    },
+    "flying-fox": {
+      "status": "researched",
+      "added": true
+    },
+    "fossa": {
+      "status": "researched",
+      "added": true
+    },
+    "gaur": {
+      "status": "researched",
+      "added": true
+    },
+    "german-shepherd": {
+      "status": "researched",
+      "added": true
+    },
+    "gharial": {
+      "status": "researched",
+      "added": true
+    },
+    "giant-forest-hog": {
+      "status": "researched",
+      "added": true
+    },
+    "giant-otter": {
+      "status": "researched",
+      "added": true
+    },
+    "giant-panda": {
+      "status": "researched",
+      "added": true
+    },
+    "goblin-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "goldfish": {
+      "status": "researched",
+      "added": true
+    },
+    "goliath-grouper": {
+      "status": "researched",
+      "added": true
+    },
+    "goliath-tigerfish": {
+      "status": "researched",
+      "added": true
+    },
+    "gray-whale": {
+      "status": "pending",
+      "problems": [
+        "no cutout photo yet"
+      ]
+    },
+    "greenland-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "greyhound": {
+      "status": "researched",
+      "added": true
+    },
+    "guinea-pig": {
+      "status": "researched",
+      "added": true
+    },
+    "gyrfalcon": {
+      "status": "researched",
+      "added": true
+    },
+    "house-cat": {
+      "status": "researched",
+      "added": true
+    },
+    "humboldt-squid": {
+      "status": "researched",
+      "added": true
+    },
+    "humpback-whale": {
+      "status": "researched",
+      "added": true
+    },
+    "hyacinth-macaw": {
+      "status": "researched",
+      "added": true
+    },
+    "indian-cobra": {
+      "status": "researched",
+      "added": true
+    },
+    "indian-rhinoceros": {
+      "status": "researched",
+      "added": true
+    },
+    "inland-taipan": {
+      "status": "researched",
+      "added": true
+    },
+    "jaguarundi": {
+      "status": "researched",
+      "added": true
+    },
+    "japanese-spider-crab": {
+      "status": "researched",
+      "added": true
+    },
+    "kangal": {
+      "status": "researched",
+      "added": true
+    },
+    "kea": {
+      "status": "researched",
+      "added": true
+    },
+    "kodiak-bear": {
+      "status": "researched",
+      "added": true
+    },
+    "ladybug": {
+      "status": "researched",
+      "added": true
+    },
+    "leopard-gecko": {
+      "status": "researched",
+      "added": true
+    },
+    "leopard-seal": {
+      "status": "researched",
+      "added": true
+    },
+    "maine-coon": {
+      "status": "researched",
+      "added": true
+    },
+    "mako-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "markhor": {
+      "status": "researched",
+      "added": true
+    },
+    "martial-eagle": {
+      "status": "researched",
+      "added": true
+    },
+    "mexican-red-knee-tarantula": {
+      "status": "researched",
+      "added": true
+    },
+    "mosquito": {
+      "status": "researched",
+      "added": true
+    },
+    "nile-crocodile": {
+      "status": "researched",
+      "added": true
+    },
+    "northern-goshawk": {
+      "status": "researched",
+      "added": true
+    },
+    "ocean-sunfish": {
+      "status": "researched",
+      "added": true
+    },
+    "oceanic-whitetip-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "pallas-s-cat": {
+      "status": "researched",
+      "added": true
+    },
+    "philippine-eagle": {
+      "status": "researched",
+      "added": true
+    },
+    "portuguese-man-o-war": {
+      "status": "researched",
+      "added": true
+    },
+    "pygmy-hippopotamus": {
+      "status": "researched",
+      "added": true
+    },
+    "rabbit": {
+      "status": "researched",
+      "added": true
+    },
+    "red-deer": {
+      "status": "researched",
+      "added": true
+    },
+    "red-eared-slider": {
+      "status": "researched",
+      "added": true
+    },
+    "rosy-faced-lovebird": {
+      "status": "researched",
+      "added": true
+    },
+    "rottweiler": {
+      "status": "researched",
+      "added": true
+    },
+    "russell-s-viper": {
+      "status": "researched",
+      "added": true
+    },
+    "russian-tortoise": {
+      "status": "researched",
+      "added": true
+    },
+    "sand-cat": {
+      "status": "researched",
+      "added": true
+    },
+    "saw-scaled-viper": {
+      "status": "researched",
+      "added": true
+    },
+    "south-american-coati": {
+      "status": "researched",
+      "added": true
+    },
+    "southern-ground-hornbill": {
+      "status": "researched",
+      "added": true
+    },
+    "sperm-whale": {
+      "status": "researched",
+      "added": true
+    },
+    "steller-s-sea-eagle": {
+      "status": "researched",
+      "added": true
+    },
+    "stonefish": {
+      "status": "researched",
+      "added": true
+    },
+    "striped-hyena": {
+      "status": "researched",
+      "added": true
+    },
+    "sun-conure": {
+      "status": "researched",
+      "added": true
+    },
+    "sydney-funnel-web-spider": {
+      "status": "researched",
+      "added": true
+    },
+    "syrian-hamster": {
+      "status": "researched",
+      "added": true
+    },
+    "takin": {
+      "status": "researched",
+      "added": true
+    },
+    "thresher-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "tibetan-mastiff": {
+      "status": "researched",
+      "added": true
+    },
+    "titan-beetle": {
+      "status": "researched",
+      "added": true
+    },
+    "vampire-bat": {
+      "status": "researched",
+      "added": true
+    },
+    "vampire-squid": {
+      "status": "researched",
+      "added": true
+    },
+    "water-buffalo": {
+      "status": "researched",
+      "added": true
+    },
+    "wedge-tailed-eagle": {
+      "status": "researched",
+      "added": true
+    },
+    "wels-catfish": {
+      "status": "researched",
+      "added": true
+    },
+    "whale-shark": {
+      "status": "researched",
+      "added": true
+    },
+    "wild-turkey": {
+      "status": "researched",
+      "added": true
+    },
+    "yellow-naped-amazon": {
+      "status": "researched",
+      "added": true
+    }
+  },
+  "pending": 1
+}

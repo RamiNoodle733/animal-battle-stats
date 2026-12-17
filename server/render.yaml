@@ -1,0 +1,31 @@
+# Render Blueprint for the standalone ABS host. Copied to the root of the
+# generated render-deploy branch by scripts/render/package-render.js.
+#
+# Values marked `sync: false` are entered in Render's dashboard when the
+# Blueprint is created. Every other Vercel production variable (OAuth, email,
+# CRON_SECRET...) is added afterwards with Environment > Add >
+# Import from .env. Secrets never live in this file or in Git. Host settings
+# (media origin, canonical host, client IP header) are in deploy-info.json.
+services:
+  - type: web
+    name: animal-battle-stats
+    runtime: node
+    plan: free
+    region: virginia
+    branch: render-deploy
+    buildCommand: npm ci --omit=dev --no-audit --no-fund
+    startCommand: node server/standalone.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://animalbattlestats.com
+      - key: SITE_ORIGIN
+        value: https://animalbattlestats.com
+      # Required
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false

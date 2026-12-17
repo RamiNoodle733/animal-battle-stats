@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-12",
+  "entries": [
+    {
+      "animal": "Yak",
+      "scientificName": "Bos grunniens",
+      "status": "active",
+      "sourceTitle": "File:Yak in Khövsgöl 02.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File%3AYak_in_Kh%C3%B6vsg%C3%B6l_02.jpg",
+      "creator": "Bernard Gagnon",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceWidth": 3931,
+      "sourceHeight": 2621,
+      "selectionNotes": "Real side-view photograph with the entire animal visible.",
+      "asset": "/images/animals/yak.png?v=bdcc998cd5a2",
+      "assetSha256": "bdcc998cd5a28505e19107e70f20435c7de785bb413f61c3742857d5a23ba2d4",
+      "assetWidth": 960,
+      "assetHeight": 640,
+      "activatedAt": "2026-08-24",
+      "backgroundRemoval": "Adobe Photoshop API select-subject cutout",
+      "reviewStatus": "first-pass-reviewed",
+      "reviewNotes": "Correct real animal and transparent background verified; minor natural edge color may remain.",
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.avif",
+            "width": 320,
+            "bytes": 7598
+          },
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.avif",
+            "width": 640,
+            "bytes": 23131
+          },
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.avif",
+            "width": 960,
+            "bytes": 43922
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.webp",
+            "width": 320,
+            "bytes": 10064
+          },
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.webp",
+            "width": 640,
+            "bytes": 31230
+          },
+          {
+            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.webp",
+            "width": 960,
+            "bytes": 60764
+          }
+        ]
+      }
+    },
+    {
+      "animal": "Saltwater Crocodile",
+      "scientificName": "Crocodylus porosus",
+      "status": "active",
+      "sourceTitle": "File:Saltwater crocodile (Crocodylus porosus) juvenile Rock Islands.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File%3ASaltwater_crocodile_(Crocodylus_porosus)_juvenile_Rock_Islands.jpg",
+      "creator": "Charles J. Sharp",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceWidth": 6945,
+      "sourceHeight": 3472,
+      "selectionNotes": "Real full-body photograph verified as Crocodylus porosus.",
+      "asset": "/images/animals/saltwater-crocodile.png?v=817a66c488be",
+      "assetSha256": "817a66c488be31029d8c2ebc2626ebce8b1e388753316bdc786768e1508a3107",
+      "assetWidth": 960,
+      "assetHeight": 480,
+      "activatedAt": "2026-08-24",
+      "backgroundRemoval": "Adobe Photoshop API select-subject cutout",
+      "reviewStatus": "first-pass-reviewed",
+      "reviewNotes": "Correct real animal and transparent background verified; minor natural edge color may remain.",
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.avif",
+            "width": 320,
+            "bytes": 4500
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.avif",
+            "width": 640,
+            "bytes": 13117
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.avif",
+            "width": 960,
+            "bytes": 24137
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.webp",
+            "width": 320,
+            "bytes": 5978
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.webp",
+            "width": 640,
+            "bytes": 17192
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.webp",
+            "width": 960,
+            "bytes": 30548
+          }
+        ]
+      }
+    },
+    {
+      "animal": "Bongo",
+      "scientificName": "Tragelaphus eurycerus",
+      "status": "active",
+      "sourceTitle": "File:Bongo (28857049261).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File%3ABongo_(28857049261).jpg",
+      "creator": "Mathias Appel",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceWidth": 3081,
+      "sourceHeight": 4652,
+      "selectionNotes": "Real full-body bongo photograph replacing the unrelated domestic-cat asset.",
+      "asset": "/images/animals/bongo.png?v=029836f8ab2f",
+      "assetSha256": "029836f8ab2f8c4c0197ff3cac7086d38231fc91ecdbec82743eb7e75cec9a0c",
+      "assetWidth": 960,
+      "assetHeight": 1450,
+      "activatedAt": "2026-08-24",
+      "backgroundRemoval": "Adobe Photoshop API select-subject cutout",
+      "reviewStatus": "first-pass-reviewed",
+      "reviewNotes": "Correct real animal and transparent background verified; minor natural edge color may remain.",
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-320.avif",
+            "width": 320,
+            "bytes": 20814
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-640.avif",
+            "width": 640,
+            "bytes": 60380
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-960.avif",
+            "width": 960,
+            "bytes": 116771
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-320.webp",
+            "width": 320,
+            "bytes": 26724
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-640.webp",
+            "width": 640,
+            "bytes": 82976
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-960.webp",
+            "width": 960,
+            "bytes": 161214
+          }
+        ]
+      }
+    },
+    {
+      "animal": "Dumbo Octopus",
+      "scientificName": "Grimpoteuthis spp.",
+      "status": "active",
+      "sourceTitle": "Dumbo octopus off the West Florida Escarpment",
+      "sourcePage": "https://oceanexplorer.noaa.gov/multimedia/daily-image-media-20211217/",
+      "creator": "NOAA Ocean Exploration, Exploration of the Gulf of Mexico 2014",
+      "license": "Public domain",
+      "licenseUrl": "https://oceanexplorer.noaa.gov/faqs/",
+      "sourceWidth": 1920,
+      "sourceHeight": 1080,
+      "selectionNotes": "Real, complete adult from the West Florida Escarpment observation identified by Shea et al.",
+      "asset": "/images/animals/dumbo-octopus.png?v=7fa403334c8d",
+      "assetSha256": "7fa403334c8dc1e6d45bbfb623ede532a8906b5425ae8c1e7751bc60e0aa23e1",
+      "assetWidth": 776,
+      "assetHeight": 788,
+      "activatedAt": "2026-11-12",
+      "backgroundRemoval": "Foreground mask with manually reviewed edges; original photo metadata retained",
+      "reviewStatus": "first-pass-reviewed",
+      "reviewNotes": "Fins, mantle and the full curled arm crown are visible on a transparent background.",
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-320.avif",
+            "width": 320,
+            "bytes": 15105
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-640.avif",
+            "width": 640,
+            "bytes": 33416
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-776.avif",
+            "width": 776,
+            "bytes": 41603
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-320.webp",
+            "width": 320,
+            "bytes": 21974
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-640.webp",
+            "width": 640,
+            "bytes": 54308
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-776.webp",
+            "width": 776,
+            "bytes": 64810
+          }
+        ]
+      }
+    }
+  ]
+}

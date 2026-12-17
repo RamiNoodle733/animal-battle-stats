@@ -35,7 +35,7 @@ const STATS = [
     ['stamina', 'sta', 'Stamina'], ['intelligence', 'int', 'Intelligence'], ['special', 'spl', 'Special']
 ];
 const BIOME = { savanna: 'Savanna', forest: 'Forest', jungle: 'Jungle', wetlands: 'Wetlands', desert: 'Desert', mountains: 'Mountains', arctic: 'Arctic', ocean: 'Ocean' };
-const STEPS = [1, 2, 3, 5, 10, 20, 50, 100, 500, 1000, 5000, 10000, 100000, 1000000];
+const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 50, 100, 500, 1000, 5000, 10000, 100000, 1000000];
 const MAX_COUNT = 1000000;
 const fmt = (value) => (Number.isInteger(Number(value)) ? String(Number(value)) : Number(value).toFixed(1));
 const num = (value) => Number(value).toLocaleString('en-US');
@@ -200,12 +200,22 @@ function paintMatchup() {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
     if (!a || !b) return;
-    root.querySelector('[data-challenge-note]').hidden = challengeKey !== matchupKey();
+    if (challengeKey !== matchupKey()) {
+        challengeKey = null;
+        friendPick = null;
+        replyPick = null;
+    }
     if (state.sealedKey !== matchupKey()) {
         seal();
         state.result = null;
+        for (const side of ['a', 'b']) {
+            sides[side].classList.remove('ko', 'winner', 'draw');
+            setHp(side, 100);
+        }
+        fightButton.querySelector('span').textContent = 'Fight';
         shareButton?.classList.remove('ready');
     }
+    paintChallenge(a, b);
     const result = scoreFight(a, b);
     const odds = result.probability;
     const oddsA = Math.round(odds * 100);
@@ -309,6 +319,10 @@ function paintMatchup() {
     root.querySelector('[data-fan-a]').textContent = label(a, state.na);
     root.querySelector('[data-fan-b]').textContent = label(b, state.nb);
     const params = matchupParams(a, b);
+    if (challengeKey) {
+        params.set('challenge', '1');
+        if (friendPick) params.set('pick', friendPick);
+    }
     // A matchup page keeps its own address until the matchup changes.
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
     // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
@@ -522,6 +536,8 @@ function paintCall(call, a, reward = null, earlier = false) {
 let fanRequest = 0;
 async function loadFanVotes(a, b) {
     const request = ++fanRequest;
+    // Friend rounds are local. A prior account vote would reveal the answer.
+    if (friendPick) return;
     const paBox = root.querySelector('[data-fan-pa]');
     const pbBox = root.querySelector('[data-fan-pb]');
     paBox.textContent = '';
@@ -731,8 +747,10 @@ async function fight(forced = null) {
     trackFight(label(a, state.na), label(b, state.nb));
     if (challengeKey === matchupKey()) {
         measure('challenge_play');
-        challengeKey = null;
-        root.querySelector('[data-challenge-note]').hidden = true;
+        if (!friendPick) {
+            challengeKey = null;
+            root.querySelector('[data-challenge-note]').hidden = true;
+        }
     }
     measure('matchup_play', { matchup_type: state.na > 1 || state.nb > 1 ? 'group' : a.h || b.h ? 'human' : 'duel', arena: state.arena });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -796,6 +814,7 @@ async function fight(forced = null) {
     fightButton.disabled = false;
     fightButton.querySelector('span').textContent = 'Fight again';
     state.result = plan.draw ? 'draw' : plan.winner;
+    if (friendPick) paintChallenge(a, b);
     shareButton?.classList.add('ready');
 }
 
@@ -831,9 +850,53 @@ function matchupParams(a, b) {
     return params;
 }
 let challengeKey = null;
+let friendPick = null;
+let replyPick = null;
+const friendBox = root.querySelector('[data-friend-round]');
+const friendNote = root.querySelector('[data-challenge-note]');
+function paintChallenge(a, b) {
+    friendNote.hidden = !challengeKey;
+    friendBox.hidden = !friendPick;
+    root.classList.toggle('friend-round', !!friendPick);
+    if (!friendPick) return;
+    const names = { a: label(a, state.na), b: label(b, state.nb) };
+    const answer = state.result;
+    friendNote.textContent = !answer ? `Your friend picked ${names[friendPick]}. Who wins?`
+        : answer === 'draw' ? 'Draw! Neither side wins.'
+        : !replyPick ? `${names[answer]} won. Your friend ${answer === friendPick ? 'was right' : 'missed it'}.`
+        : replyPick === friendPick ? `You both picked ${names[friendPick]}. You were both ${answer === friendPick ? 'right' : 'wrong'}!`
+        : answer === replyPick ? `You called it! ${names[answer]} won.` : `Your friend was right. ${names[answer]} won.`;
+    for (const btn of friendBox.querySelectorAll('[data-friend-side]')) {
+        const side = btn.dataset.friendSide;
+        btn.textContent = names[side];
+        btn.hidden = !!answer;
+    }
+    friendBox.querySelector('[data-reply]').hidden = !answer;
+    const change = friendBox.querySelector('[data-add-one]');
+    const loser = answer === 'a' ? 'b' : 'a';
+    const next = state['n' + loser] + 1;
+    change.hidden = !answer || answer === 'draw' || next > MAX_COUNT;
+    if (!change.hidden) {
+        change.textContent = 'Try ' + label(loser === 'a' ? a : b, next);
+        change.onclick = () => {
+            if (state.fighting) return;
+            setCount(loser, next);
+            measure('challenge_rematch');
+            shareButton?.focus({ preventScroll: true });
+            toast('Rematch ready. Use Share to send your pick.');
+        };
+    }
+}
+friendBox.querySelector('[data-reply]').addEventListener('click', () => shareButton?.click());
+friendBox.querySelectorAll('[data-friend-side]').forEach((btn) => btn.addEventListener('click', () => {
+    if (!friendPick || state.fighting || state.result) return;
+    replyPick = btn.dataset.friendSide;
+    measure('challenge_response');
+    fight();
+}));
 let matchupPages = null;
 async function shareLink(a, b) {
-    const here = location.href.split('#')[0];
+    const here = `${location.origin}/compare?${matchupParams(a, b)}`;
     if (state.na !== 1 || state.nb !== 1 || state.arena !== 'neutral') return here;
     try {
         matchupPages ||= Promise.race([
@@ -841,8 +904,8 @@ async function shareLink(a, b) {
             new Promise((resolve) => { setTimeout(resolve, 1500, []); })
         ]).then((list) => new Set(list));
         const pages = await matchupPages;
-        const slug = [`${a.s}-vs-${b.s}`, `${b.s}-vs-${a.s}`].find((candidate) => pages.has(candidate));
-        return slug ? `${location.origin}/compare/${slug}` : here;
+        const slug = `${a.s}-vs-${b.s}`;
+        return pages.has(slug) ? `${location.origin}/compare/${slug}` : here;
     } catch {
         return here;
     }
@@ -859,11 +922,13 @@ shareButton?.addEventListener('click', async () => {
     const lb = label(b, state.nb);
     const challenge = matchupParams(a, b);
     challenge.set('challenge', '1');
+    const snapshot = matchupKey();
     const revealed = !root.classList.contains('is-sealed');
     const result = state.result;
     const winner = result && result !== 'draw' ? label(result === 'a' ? a : b, result === 'a' ? state.na : state.nb) : null;
     try {
         const [{ shareMatchup }, { cardFromIndex }, url] = await Promise.all([import('./share-card.js'), import('./abs-card.js'), shareLink(a, b)]);
+        if (snapshot !== matchupKey() || state.fighting) return;
         const total = state.index.size - 1;
         shareMatchup({
             a: cardFromIndex(a, total),
@@ -927,6 +992,8 @@ loadAnimalIndex().then((list) => {
             state.b = wantB;
             if (params.get('challenge') === '1') {
                 challengeKey = matchupKey();
+                const pick = params.get('pick');
+                friendPick = pick === 'a' || pick === 'b' ? pick : null;
                 measure('challenge_open');
             }
         }

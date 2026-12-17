@@ -141,7 +141,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button type="button" class="c-random" data-random aria-label="Random matchup" title="A random matchup"><UiIcon name="random" size={17} /><span>Random</span></button>
         </div>
 
-        <div class="challenge-note" data-challenge-note hidden>Friend challenge · Who wins?</div>
+        <div class="challenge-note" data-challenge-note aria-live="polite" hidden>Friend challenge · Who wins?</div>
         <div class="arena-pick" role="group" aria-label="Arena">
             <span class="arena-pick-label">Arena</span>
             <button type="button" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
@@ -210,6 +210,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         </div>
 
         <div class="c-actions">
+            <div class="friend-picks" data-friend-round hidden>
+                <button type="button" class="call-pick pa" data-friend-side="a"></button>
+                <button type="button" class="call-pick pb" data-friend-side="b"></button>
+                <button type="button" class="call-pick pa" data-add-one hidden></button>
+                <button type="button" class="call-pick pb" data-reply hidden>Share</button>
+            </div>
             <div class="call" data-call data-state="open">
                 <div class="call-head">
                     <b>Call it</b>
@@ -501,6 +507,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .fight-btn { width: 100%; min-height: 50px; font-size: 1.3rem; }
     .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
     .call { display: grid; gap: 6px; }
+    .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal { display:none; }
+    .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
+    .friend-picks .call-pick { flex:1; min-width:0; align-items:center; overflow-wrap:anywhere; }
+    .friend-picks .pa { background:#f6b40019; border-color:#f6b40080; }
+    .friend-picks .pb { background:#5ecde219; border-color:#5ecde280; }
+    .vs.friend-round .challenge-note { text-wrap:balance; font-size:1.1rem; padding:7px; }
     .call-head { display: flex; align-items: center; gap: 8px; }
     .call-head b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
     .call-pay { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }

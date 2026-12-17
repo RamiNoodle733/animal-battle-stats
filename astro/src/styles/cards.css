@@ -252,6 +252,11 @@
 @keyframes ss-blink { 50% { opacity: 0.2; } }
 
 .ss-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; padding: 12px 14px 4px; }
+.ss-picks:not([hidden]) { flex:none; margin:10px 14px 0; text-align:center; font-size:.88rem; color:var(--gold-2); }
+.ss-picks div { display:flex; gap:8px; margin-top:7px; }
+.ss-picks .btn { flex:1; white-space:normal; min-width:0; min-height:44px; padding:6px; overflow-wrap:anywhere; }
+.ss-picks .btn:first-child { border-color:#f6b40080; background:#f6b40019; }
+.ss-picks .btn:last-child { border-color:#5ecde280; background:#5ecde219; }
 .ss-actions .btn { min-height: 44px; padding: 0 10px; font-size: 0.98rem; }
 .ss-actions [hidden] { display: none; }
 .ss-actions .is-busy { pointer-events: none; filter: grayscale(0.6) brightness(0.75); }

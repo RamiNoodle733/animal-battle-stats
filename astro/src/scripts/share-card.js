@@ -37,6 +37,10 @@ function build() {
             <span class="ss-rec" data-ss-rec hidden>Recording</span>
             <span class="ss-progress" data-ss-progress hidden><i></i></span>
         </div>
+        <div class="ss-picks" data-ss-picks hidden>
+            <strong data-ss-intro aria-live="polite">Pick your side to copy a challenge</strong>
+            <div><button class="btn" type="button" data-ss-pick="a"></button><button class="btn" type="button" data-ss-pick="b"></button></div>
+        </div>
         <div class="ss-actions">
             <button type="button" class="btn btn-gold" data-ss-share>Share</button>
             <button type="button" class="btn" data-ss-photos hidden>Save to Photos</button>
@@ -108,6 +112,24 @@ function open(config) {
     ui.tabs.hidden = config.formats.length < 2;
     ui.copy.textContent = 'Copy link';
     ui.challenge.hidden = !config.challengeUrl;
+    const picks = ui.dialog.querySelector('[data-ss-picks]');
+    picks.hidden = !config.challengeUrl || !config.labels;
+    const intro = picks.querySelector('[data-ss-intro]');
+    intro.textContent = 'Pick your side to copy a challenge';
+    for (const [i, button] of picks.querySelectorAll('[data-ss-pick]').entries()) {
+        button.textContent = config.labels?.[i] || '';
+        button.onclick = picks.hidden ? null : async () => {
+            const url = new URL(config.challengeUrl);
+            url.searchParams.set('pick', button.dataset.ssPick);
+            const arena = { land: ' on land', water: ' in deep water' }[url.searchParams.get('arena')] || '';
+            const message = `${config.name}${arena}. I'm taking ${config.labels[i]}. Who do you have? ${url}`;
+            try {
+                await navigator.clipboard.writeText(message);
+                measure('challenge_copy', { with_pick: true });
+                if (ui.state.config === config) intro.textContent = `Copied your pick · ${config.labels[i]}`;
+            } catch { window.prompt('Copy your challenge', message); }
+        };
+    }
     ui.challenge.textContent = 'Copy a spoiler-free challenge';
     ui.challenge.onclick = async () => {
         try {
@@ -299,5 +321,5 @@ export function shareMatchup(data) {
     ];
     if (canVideo()) formats.push({ id: 'video', label: 'Video', icon: 'video', kind: 'video', note: `${seconds(FACEOFF_REEL)} clip with sound: the cards square up, the VS slams in${data.result === 'draw' ? ' and it ends dead even' : data.result ? ' and the loser gets knocked out' : ''}.`, make: () => faceoffReel(data) });
     formats.push({ id: 'gif', label: 'GIF', icon: 'gif', kind: 'gif', note: 'The face-off as a looping GIF (no sound), for chats and Discord.', make: (options) => gifOf(() => faceoffReel(data), options) });
-    open({ title: data.result ? 'Share the result' : 'Challenge your friends', name: data.name, url: data.url, text: data.text, contentType: 'matchup', challengeUrl: data.challengeUrl, formats });
+    open({ title: data.result ? 'Share the result' : 'Challenge your friends', name: data.name, labels: data.labels, url: data.url, text: data.text, contentType: 'matchup', challengeUrl: data.challengeUrl, formats });
 }

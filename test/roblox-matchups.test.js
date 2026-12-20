@@ -72,6 +72,22 @@ test('matchup pages link the fight in Roblox only when the game has both animals
     if (human) assert.doesNotMatch(read(`compare/${human}`), /data-rbx-play/);
 });
 
+test('Compare results offer a separate live Animal Quiz, never a fabricated quiz matchup', { skip: !built && 'dist/ not built' }, () => {
+    const quiz = require('../data/games/who-would-win-animal-quiz.json');
+    for (const file of ['compare.html', 'compare/siberian-tiger-vs-african-lion.html', 'compare/aardvark-vs-capybara.html']) {
+        const links = read(file).match(/<a [^>]*class="[^"]*\bresult-quiz\b[^"]*"[^>]*>.*?<\/a>/gs) || [];
+        if (quiz.status !== 'live' || !quiz.placeId) {
+            assert.equal(links.length, 0, file);
+            continue;
+        }
+        assert.equal(links.length, 1, file);
+        assert.equal(links[0].match(/href="([^"]+)"/)[1], `https://www.roblox.com/games/start?placeId=${quiz.placeId}`);
+        assert.match(links[0], /Play Animal Quiz/);
+        assert.match(links[0], /7 rounds on Roblox/);
+        assert.doesNotMatch(links[0], /data-rbx-play|launchData|this matchup/i);
+    }
+});
+
 test('the home shows TODAY\'S MATCHUP with the game\'s pairs and the same button', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
     assert.match(home, /Today's matchup/);

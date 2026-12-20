@@ -9,6 +9,7 @@
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
+import { getGame } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
@@ -20,6 +21,9 @@ const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null
 // PLAY THIS MATCHUP IN ROBLOX, under the console (a row of its own on phones). Not on the Human's pages: the game has
 // animals only.
 const roblox = ROBLOX_MATCHUPS.live && !a.human && !b.human;
+// The quiz starts its own rounds. Only RobloxMatchup can launch a specific pair.
+const quiz = getGame('who-would-win-animal-quiz');
+const quizUrl = quiz?.status === 'live' && quiz.playUrl;
 const result = verdict(a, b);
 // What each part of the model was worth (scripts/versus.js redraws it when the matchup changes).
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
@@ -209,7 +213,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button class="rehide-btn" type="button" data-hide-chance>Hide</button>
         </div>
 
-        <div class="c-actions">
+        <div class:list={['c-actions', { 'with-quiz': quizUrl }]}>
             <div class="friend-picks" data-friend-round hidden>
                 <button type="button" class="call-pick pa" data-friend-side="a"></button>
                 <button type="button" class="call-pick pb" data-friend-side="b"></button>
@@ -233,6 +237,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 </div>
                 <p class="call-note" data-call-note>Pick who wins, then watch the fight. Right calls build a streak.</p>
             </div>
+            {quizUrl && (
+                <a class="btn result-quiz" href={quizUrl} target="_blank" rel="noopener noreferrer" title={quiz.name}>
+                    {quiz.icon && <img src={quiz.icon.src} srcset={quiz.icon.srcset} sizes="32px" width="32" height="32" alt="" loading="lazy" />}
+                    <span>Play Animal Quiz<small>7 rounds on Roblox</small></span>
+                </a>
+            )}
             <button class="btn btn-gold fight-btn" type="button" data-fight><UiIcon name="vs" size={20} /><span>Fight</span></button>
         </div>
         </div>
@@ -708,7 +718,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-foot { position: sticky; bottom: -8px; z-index: 6; padding-top: 6px; padding-bottom: 8px; margin-bottom: -8px; background: linear-gradient(180deg, #1a1b1f, #141518); border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); box-shadow: 0 -12px 18px -12px rgba(0, 0, 0, 0.85); }
         /* The call and the Fight button share one row, so the pinned footer stays short. */
         .c-actions { grid-template-columns: minmax(0, 1fr) 104px; align-items: stretch; padding: 4px 10px 10px; gap: 6px; }
-        .call[data-state="off"] + .fight-btn { grid-column: 1 / -1; }
+        .call[data-state="off"] ~ .fight-btn { grid-column: 1 / -1; }
         .call-picks { gap: 4px; }
         .call-or { font-size: 0.6rem; }
         .call-head, .call-note { display: none; }
@@ -749,5 +759,17 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 900px) and (max-height: 700px) {
         .vs { grid-template-rows: clamp(120px, 22vh, 180px) auto; }
         .vs.with-rbx { grid-template-rows: clamp(120px, 22vh, 180px) auto auto; }
+    }
+
+    /* Keep the quiz beside the replay action, including in the phone's pinned footer. */
+    .result-quiz { display: none; min-width: 0; padding: 0 4px; gap: 6px; line-height: 1.05; letter-spacing: .03em; }
+    .result-quiz img { width: 32px; height: 32px; margin: 0; border-radius: 5px; }
+    .result-quiz small { display: block; margin-top: 2px; font: 700 .69rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--gold-2); }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz { grid-template-columns: minmax(0, 1fr) 40%; }
+    .vs:not(.is-sealed, .is-fighting) .result-quiz { display: inline-flex; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz :is(.friend-picks, .call) { grid-column: 1 / -1; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn { grid-column: auto; padding-inline: 4px; }
+    @media (max-width: 380px) {
+        .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn { gap: 4px; font-size: .96rem; }
     }
 </style>

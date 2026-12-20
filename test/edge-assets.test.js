@@ -77,7 +77,7 @@ test('the _headers file carries every vercel.json header rule and the standalone
     assert.equal(rules.get('/*').get('strict-transport-security').value, 'max-age=63072000');
     assert.equal(rules.get('/*').get('x-frame-options').value, 'DENY');
     assert.equal(rules.get('https://:worker.:account.workers.dev/*').get('x-robots-tag').value, 'noindex');
-    assert.match(text, /^\/\*\n(  .+\n)+/m, 'a rule is an address line followed by indented headers');
+    assert.match(text, /^\/\*\n( {2}.+\n)+/m, 'a rule is an address line followed by indented headers');
 });
 
 test('two rules that would both set one header on the same file stop the deploy', () => {
@@ -157,7 +157,7 @@ test('the Worker settings match the site, and a deploy alone cannot move the dom
     assert.equal(settings.assets.not_found_handling, 'none');
     // The script answers the API, and redirects .html and trailing-slash
     // addresses with the site's permanent 308 (Cloudflare's own is a 307).
-    assert.deepEqual(settings.assets.run_worker_first, ['/api/*', '/*.html', '/*/']);
+    assert.deepEqual(settings.assets.run_worker_first, ['/compare', '/api/*', '/*.html', '/*/']);
     assert.match(settings.vars.ABS_ORIGIN, /^https:\/\/[a-z0-9.-]+$/);
     // Trailers come from the same picture host the standalone bundle is built for.
     const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'abs-render-deploy.yml'), 'utf8');

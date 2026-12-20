@@ -36,6 +36,7 @@ const path = require('node:path');
 const querystring = require('node:querystring');
 const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
+const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -441,6 +442,56 @@ function defaultCacheControl(urlPath) {
     return 'public, max-age=0, must-revalidate';
 }
 
+let roster;
+function matchupRoster() {
+    if (!roster) {
+        const animals = readJson(path.join(STATIC_DIR, 'data', 'animals-lite.json'));
+        if (Array.isArray(animals)) roster = previewRoster(animals);
+    }
+    return roster;
+}
+
+async function serveCompare(req, res, file, search) {
+    const input = compareRequest(search);
+    if (!input) return false;
+    if (input.redirect) {
+        redirect(res, 307, input.redirect, 'private, no-store');
+        return true;
+    }
+    if (!matchupRoster()) return false;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
+    res.end(req.method === 'HEAD' ? null : challengePreview(await fs.promises.readFile(file, 'utf8'), input.params, roster));
+    return true;
+}
+
+// Only canonical, finite roster paths reach the renderer. Coalesce concurrent
+// requests and bound both in-flight renders and resident JPEG bytes.
+const cards = new Map();
+const pending = new Map();
+async function serveCard(req, res, pathname, search) {
+    res.setHeader('Cache-Control', 'no-store');
+    const round = !search && matchupRoster() && cardRound(pathname, roster);
+    if (!round) return res.writeHead(404).end();
+    let bytes = cards.get(pathname);
+    if (!bytes) {
+        if (!pending.has(pathname)) {
+            if (pending.size >= 4) return res.writeHead(503, { 'Retry-After': '2' }).end();
+            const { renderCard } = require('./matchup-card');
+            pending.set(pathname, renderCard(STATIC_DIR, roster, round).finally(() => pending.delete(pathname)));
+        }
+        bytes = await pending.get(pathname);
+        cards.set(pathname, bytes);
+        if (cards.size > 32) cards.delete(cards.keys().next().value);
+    }
+    res.writeHead(200, {
+        'Content-Type': 'image/jpeg', 'Content-Length': bytes.length,
+        'Cache-Control': 'public, max-age=86400, s-maxage=604800'
+    });
+    res.end(req.method === 'HEAD' ? null : bytes);
+}
+
 function serveFile(req, res, found, status = 200) {
     const contentType = MIME_TYPES[path.extname(found.file).toLowerCase()] || 'application/octet-stream';
     const etagBase = `${found.stat.size.toString(16)}-${Math.floor(found.stat.mtimeMs).toString(16)}`;
@@ -608,6 +659,11 @@ async function handle(req, res) {
         }
     }
 
+    if (pathname.startsWith('/matchup-card/')) {
+        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return serveCard(req, res, pathname, search);
+    }
+
     let targetPath = pathname;
     let query = parseQuery(search);
 
@@ -631,6 +687,7 @@ async function handle(req, res) {
                     res.end();
                     return;
                 }
+                if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
                 serveFile(req, res, found);
                 return;
             }

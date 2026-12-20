@@ -4,7 +4,7 @@
 // Assemble the deploy bundle for the standalone Node host (Render):
 // the built site, the API handlers and the runtime files they require, and
 // precompressed .br/.gz copies of text assets. With --media-origin, dist/images
-// is left out and the server redirects /images/* there instead.
+// is left out except for the matchup renderer inputs, and the server redirects /images/* there instead.
 //
 //   node scripts/render/package-render.js --dist dist --out render-bundle \
 //        [--media-origin https://example.github.io/animal-battle-stats]
@@ -84,13 +84,26 @@ fs.writeFileSync(path.join(outDir, 'vercel.json'), `${JSON.stringify(bundleVerce
 `);
 copyFile(path.join(repoRoot, 'server', 'render.yaml'), path.join(outDir, 'render.yaml'));
 
+// Public /images still redirect. The renderer needs the actual cutouts
+// offline so one card never depends on a second host or a visitor's URL.
+const cardAssets = new Set();
+if (mediaOrigin) {
+    const { previewRoster } = require('../../server/challenge-preview');
+    const { artwork } = require('../../server/matchup-card');
+    const roster = previewRoster(JSON.parse(fs.readFileSync(path.join(distDir, 'data/animals-lite.json'), 'utf8')));
+    for (const asset of [...artwork, ...Array.from(roster.values(), animal => animal.image)]) {
+        if (!asset || !fs.existsSync(path.join(distDir, asset))) throw new Error(`Missing matchup artwork: ${asset}`);
+        cardAssets.add(asset.slice(1));
+    }
+}
+
 let files = 0;
 let bytes = 0;
 let skippedMedia = 0;
 let compressed = 0;
 walk(distDir, (file, rel) => {
     const extension = path.extname(rel).toLowerCase();
-    if (mediaOrigin && (rel.startsWith('images/') || MEDIA_EXTENSIONS.has(extension))) {
+    if (mediaOrigin && !cardAssets.has(rel) && (rel.startsWith('images/') || MEDIA_EXTENSIONS.has(extension))) {
         skippedMedia += 1;
         return;
     }

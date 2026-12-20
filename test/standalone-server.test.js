@@ -65,6 +65,16 @@ test('standalone server routes a built site', async (t) => {
     write('stats.html', '<h1>stats</h1>');
     write('stats/orca.html', '<h1>orca</h1>');
     write('profile.html', '<h1>profile</h1>');
+    const compare = '<html lang="en"><head><title>Compare</title><meta property="og:title" content="Compare"><meta property="og:url" content="/compare"><meta property="og:image" content="default"><meta name="twitter:image" content="default"><meta name="twitter:description" content="Compare"></head><body><strong>Compare</strong></body></html>';
+    write('compare.html', compare);
+    write('data/animals-lite.json', JSON.stringify([
+        { s: 'megalodon', n: 'Megalodon' }, { s: 'russian-tortoise', n: 'Russian Tortoise' },
+        { s: 'grizzly-bear', n: 'Grizzly Bear', m: '/images/animals/grizzly-bear.png' },
+        { s: 'gorilla', n: 'Gorilla', m: '/images/animals/gorilla.png' }
+    ]));
+    for (const asset of [...require('../server/matchup-card').artwork, '/images/animals/grizzly-bear.png', '/images/animals/gorilla.png']) {
+        write(asset, fs.readFileSync(path.join(__dirname, '..', asset)));
+    }
     write('404.html', '<h1>missing</h1>');
     write('version.json', '{"version":"0.0.0","commit":"abc"}');
     write('_astro/app.123.js', 'console.log(1)');
@@ -92,6 +102,46 @@ test('standalone server routes a built site', async (t) => {
     }
 
     assert.equal((await get(port, '/')).body, '<h1>home</h1>');
+    const challenge = await get(port, '/compare?a=megalodon&b=russian-tortoise&na=3&nb=712346&arena=water&pick=b&challenge=1&utm_source=ignored');
+    assert.equal(challenge.status, 200);
+    assert.match(challenge.headers['cache-control'], /no-store/);
+    assert.match(challenge.body, /property="og:title" content="3 Megalodons vs 712,346 Russian Tortoises in deep water"/);
+    assert.match(challenge.body, /name="twitter:description" content="In deep water\./);
+    assert.match(challenge.body, /nb=712346&amp;arena=water&amp;challenge=1&amp;pick=b/);
+    assert.equal(challenge.body.split('</head>')[1], compare.split('</head>')[1]);
+    assert.doesNotMatch(challenge.body, /ignored|%|wins|cannot fight/);
+    const broken = await get(port, '/compare?challenge=1&a=human&b=missing');
+    assert.match(broken.body, /Invalid challenge link/);
+    assert.equal((await get(port, '/compare')).body, compare);
+    assert.match((await get(port, '/compare?a=human&b=megalodon')).body, /Human vs Megalodon/);
+    const base = '/compare?a=grizzly-bear&b=gorilla&nb=';
+    const card = n => `/matchup-card/v1/grizzly-bear/1/gorilla/${n}/neutral.jpg`;
+    const jpeg = new Map();
+    for (const n of [2, 3, 2]) {
+        const html = (await get(port, base + n)).body;
+        assert.ok(html.includes(`Grizzly Bear vs ${n} Gorillas`));
+        for (const key of ['twitter:image', 'og:image']) {
+            assert.ok(html.includes(`"${key}" content="https://animalbattlestats.com${card(n)}"`));
+        }
+        const response = await fetch(`http://127.0.0.1:${port}${card(n)}`);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('content-type'), 'image/jpeg');
+        assert.match(response.headers.get('cache-control'), /public/);
+        const bytes = Buffer.from(await response.arrayBuffer());
+        const decoded = await require('@napi-rs/canvas').loadImage(bytes);
+        assert.deepEqual([decoded.width, decoded.height], [1200, 630]);
+        if (jpeg.has(n)) assert.ok(jpeg.get(n).equals(bytes));
+        jpeg.set(n, bytes);
+    }
+    assert.ok(!jpeg.get(2).equals(jpeg.get(3)));
+    for (const invalid of ['0', '01', '1000001', '2&nb=3', '1.5', '2&arena=sky', '2&challenge=1&pick=unknown']) {
+        assert.doesNotMatch((await get(port, base + invalid)).body, /matchup-card/);
+    }
+    for (const invalid of [card(0), card(1000001), card(2).replace('gorilla', 'missing'), card(2) + '?pick=b']) {
+        const response = await get(port, invalid);
+        assert.equal(response.status, 404);
+        assert.match(response.headers['cache-control'], /no-store/);
+    }
     assert.equal((await get(port, '/stats/orca')).body, '<h1>orca</h1>');
     assert.equal((await get(port, '/stats')).body, '<h1>stats</h1>');
     assert.equal((await get(port, '/profile/somebody')).body, '<h1>profile</h1>');

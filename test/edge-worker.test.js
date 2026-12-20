@@ -83,6 +83,39 @@ function freePort() {
     });
 }
 
+test('Compare transforms full HTML at the edge, leaving clean URLs and static assets alone', async (t) => {
+    const { handle } = await edge();
+    const page = '<head><title>Compare</title><meta name="robots" content="index"><meta property="og:title" content="Compare"><meta name="twitter:image" content="default"></head>';
+    const assets = builtSite({
+        '/compare': page,
+        '/data/animals-lite.json': JSON.stringify([{ s: 'grizzly-bear', n: 'Grizzly Bear' }, { s: 'gorilla', n: 'Gorilla' }])
+    });
+    const backend = await fakeBackend(t);
+    const env = { ASSETS: assets, ABS_ORIGIN: backend.origin };
+    const url = '/compare?a=grizzly-bear&b=gorilla&nb=';
+    for (const n of [2, 3, 2]) {
+        const response = await handle(visit(url + n, { headers: { 'If-None-Match': '"page"' } }), env);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('etag'), null);
+        assert.match(response.headers.get('cache-control'), /no-store/);
+        assert.match(response.headers.get('x-robots-tag'), /noindex/);
+        const html = await response.text();
+        assert.ok(html.includes(`content="Grizzly Bear vs ${n} Gorillas"`));
+        assert.ok(html.includes(`content="${SITE}/matchup-card/v1/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
+    }
+    assert.equal(backend.seen.length, 0);
+    for (const path of ['/compare', '/compare?random=1', '/compare?a=gorilla']) {
+        const plain = await handle(visit(path), env);
+        assert.equal(await plain.text(), page);
+        assert.equal(plain.headers.get('x-robots-tag'), null);
+    }
+    const copied = await handle(visit(url.replaceAll('&', '&amp;') + '2'), env);
+    assert.equal(copied.headers.get('location'), url + '2');
+    const path = '/matchup-card/v1/grizzly-bear/1/gorilla/2/neutral.jpg';
+    await handle(visit(path), env);
+    assert.equal(backend.seen[0].url, path);
+});
+
 test('vercel.json redirects answer at the edge and keep the query', async () => {
     const { handle } = await edge();
     const env = { ASSETS: builtSite(), ABS_ORIGIN: 'http://127.0.0.1:1', ABS_EDGE_SECRET: SECRET };

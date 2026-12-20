@@ -2,7 +2,7 @@
 //
 // Cloudflare serves the built site (dist/) by itself. A request reaches this
 // script only when no built file matches it (not_found_handling "none" in
-// wrangler.jsonc), or when its path is under /api/, ends in .html or ends in a
+// wrangler.jsonc), or when its path is /compare, under /api/, ends in .html or ends in a
 // slash (run_worker_first). The script then does what server/standalone.js
 // does for the same request, from the same vercel.json rules: redirect it,
 // hand it to the backend, serve a built page under another address, or answer
@@ -22,6 +22,7 @@
 
 import router from './routing.cjs';
 import media from './media.cjs';
+import preview from '../server/challenge-preview.js';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
 const HSTS = 'max-age=63072000';
@@ -147,6 +148,35 @@ async function notFound(request, env, url) {
     return finish(new Response(body, { status: 404, headers }), url, { cacheControl: REVALIDATE });
 }
 
+// Keep the playable page on the edge even when the image renderer is cold.
+// Fetch complete assets, never a conditional 304 or a range from the visitor.
+const rosters = new WeakMap();
+async function compare(request, env, url) {
+    const input = preview.compareRequest(url.search);
+    if (!input) return finish(await env.ASSETS.fetch(request), url);
+    if (input.redirect) return redirect(url, 307, input.redirect);
+    const asset = path => env.ASSETS.fetch(new Request(new URL(path, url)));
+    const page = await asset('/compare');
+    if (!page.ok) return finish(page, url);
+    let html = null;
+    if (request.method !== 'HEAD') {
+        html = await page.text();
+        try {
+            let roster = rosters.get(env.ASSETS);
+            if (!roster) {
+                roster = preview.previewRoster(await (await asset('/data/animals-lite.json')).json());
+                rosters.set(env.ASSETS, roster);
+            }
+            html = preview.challengePreview(html, input.params, roster);
+        } catch (error) {
+            console.error('[edge] compare preview:', error.message);
+        }
+    }
+    return finish(new Response(html, { headers: {
+        'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, follow'
+    } }), url, { cacheControl: 'private, no-store' });
+}
+
 export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
@@ -159,7 +189,8 @@ export async function handle(request, env) {
     const configured = router.redirectFor(pathname);
     if (configured) return redirect(url, configured.status, withQuery(configured.destination, search));
 
-    if (pathname.startsWith('/api/')) return toBackend(request, env, url);
+    if (pathname.startsWith('/api/') || pathname.startsWith('/matchup-card/')) return toBackend(request, env, url);
+    if (pathname === '/compare' && read) return compare(request, env, url);
 
     if (read) {
         // cleanUrls and trailingSlash:false for addresses with no built file

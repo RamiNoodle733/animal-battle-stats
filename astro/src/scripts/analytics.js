@@ -12,7 +12,11 @@ document.addEventListener('click', (event) => {
     try { url = new URL(link.href); } catch { return; }
     const socials = { 'youtube.com': 'youtube', 'www.youtube.com': 'youtube', 'www.tiktok.com': 'tiktok', 'www.instagram.com': 'instagram', 'www.facebook.com': 'facebook', 'x.com': 'x', 'www.linkedin.com': 'linkedin', 'discord.gg': 'discord', 'www.reddit.com': 'reddit', 'github.com': 'github' };
     if (socials[url.hostname]) measure('social_click', { social_platform: socials[url.hostname], page_path: pagePath });
-    if (url.hostname === 'www.roblox.com' && url.pathname.startsWith('/games/')) measure('roblox_play_click', { page_path: pagePath });
+    if (url.hostname === 'www.roblox.com' && url.pathname.startsWith('/games/')) {
+        // Count the click once. This cannot tell us whether the player joined Roblox.
+        const entry = link.matches('.result-quiz') ? 'result_quiz' : link.matches('[data-rbx-play]') ? 'matchup' : 'other';
+        measure('roblox_play_click', { page_path: pagePath, entry_point: entry });
+    }
     if (url.origin === location.origin && url.pathname === '/roblox') measure('roblox_interest', { page_path: pagePath });
     if (url.origin === location.origin && link.dataset.discovery === 'collection' && /^[a-z0-9-]{1,80}$/.test(link.dataset.animalSlug || '')) {
         measure('collection_interest', { animal_slug: link.dataset.animalSlug, page_path: pagePath });

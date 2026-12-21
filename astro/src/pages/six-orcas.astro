@@ -79,6 +79,10 @@ const alt = team
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image:alt" content={alt} />
     </>}
+    <script is:inline>
+        // A slow invite must not offer the first player's controls as it loads.
+        if (document.documentElement.dataset.team && location.hash) document.documentElement.dataset.team = 'opening';
+    </script>
     <style is:inline set:html={fontFace}></style>
     <style is:inline>
         @view-transition { navigation:auto }
@@ -155,8 +159,9 @@ const alt = team
         a { color:#a8e3ff }
         pre { white-space:pre-wrap }
         /* Pass the phone. The question stays out of the tab order until the handoff. */
+        [data-team=opening] main { visibility:hidden }
         [data-team=pick] #orcas,html:not([data-team=pick]) #duel,
-        html:not([data-team=pass]) #handoff,html:not([data-team=result]) #recap,
+        html:not([data-team=pass]) #handoff,html:not([data-team=result]) #recap,html:not([data-team=result]) #send-result,
         [data-team=pass] .hero,[data-team=pass] .actions,[data-team=result] #hint { display:none }
         [data-team] header { white-space:nowrap }
         [data-team] header strong { font-size:clamp(14px,4.4vw,23px) }
@@ -165,10 +170,14 @@ const alt = team
         [data-team] .hero { padding-block:10px; gap:4px }
         #copy-link { width:100%; padding:10px; font-size:16px; margin-bottom:10px }
         .turn { display:block; color:#8edfff; font-size:clamp(14px,4.2vw,21px); letter-spacing:.055em }
-        #handoff { padding:5% 4%; display:flex; gap:8px; align-items:center; justify-content:space-between; background:linear-gradient(105deg,#0d344c,#09141c); border-bottom:2px solid #438ba5 }
+        #handoff { padding:4%; display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; background:linear-gradient(105deg,#0d344c,#09141c); border-bottom:2px solid #438ba5 }
         #handoff h2 { color:white; font-size:clamp(21px,7vw,38px) }
         #handoff p { margin-top:5px; color:#b7dbef; font-size:clamp(12px,3vw,15px) }
         #pass { min-height:50px; padding:0 14px; border-image:var(--gold) 24 fill / 12px; color:#1e1502; white-space:nowrap; font-size:clamp(18px,5.4vw,26px) }
+        #handoff strong { color:#c4e9ff; font-size:clamp(17px,5vw,24px) }
+        #send-turn,#send-result { min-height:44px; padding:0 12px; border-image:var(--steel) 24 fill / 12px; font-size:clamp(17px,5vw,22px); white-space:nowrap }
+        [data-team=result] #play { font-size:clamp(17px,5.2vw,23px) }
+        @media(max-width:420px) { [data-team] header button span { display:block } }
         #duel { text-align:center; padding:clamp(16px,3svh,32px) 4%; background:radial-gradient(ellipse at top,#174060,#07121d 80%) }
         #question { font-size:clamp(44px,13vw,64px); margin:9px 0; color:white }
         #duel p { font-size:clamp(13px,3.7vw,17px); color:#d5e6f5 }
@@ -233,13 +242,14 @@ const alt = team
             [data-team] b,[data-team] .outcome strong { font-size:24px }
             [data-team] .actions { margin-top:6px }
             [data-team] #play { min-height:44px }
-            #handoff { display:grid; justify-content:center; gap:18px }
+            #handoff { grid-template-columns:1fr; gap:8px }
             #handoff h2 { font-size:32px }
+            #handoff strong { font-size:18px }
             #pass { font-size:21px }
             #duel { align-items:center; gap:12px; padding:15px }
             .versus { margin:0 }
             .versus button { font-size:27px }
-            .versus button > span { height:clamp(120px,36svh,137px) }
+            .versus button > span { height:clamp(112px,33svh,123px) }
             #recap { margin-top:8px }
             #call { font-size:19px; margin:3px 0 }
         }
@@ -251,10 +261,10 @@ const alt = team
             <img src={embed(SITE.logoHeader.slice(1))} alt="" width="36" height="36" />
             <strong>Animal Battle Stats</strong>
             {team && <a id="games" href="/games">Games</a>}
-            <button id="share" hidden>{team ? 'Share round' : 'Share puzzle'}</button>
+            <button id="share" hidden>{team ? <>Share <span>new round</span></> : 'Share puzzle'}</button>
         </header>
         <div id="message" role="status"></div>
-        {team && <input id="copy-link" aria-label="Fresh team link" type="text" readonly hidden />}
+        {team && <input id="copy-link" aria-label="Round link" type="text" readonly hidden />}
         <section id="orcas" aria-label="Six Orcas">
             <div class="hero">
                 {team && <strong id="turn" class="turn">Player 1 · Team round</strong>}
@@ -268,6 +278,8 @@ const alt = team
                     <p>One final pick left.</p>
                 </div>
                 <button id="pass">I’m Player 2</button>
+                <strong>Different phones?</strong>
+                <button id="send-turn">Send turn</button>
             </div>}
             <div class="board">
                 <div class="summary">
@@ -298,6 +310,7 @@ const alt = team
                 </div>}
                 <div class="actions">
                     <button id="play" disabled>{team ? 'Lock in & fight' : 'Fight all three'}</button>
+                    {team && <button id="send-result">Send result</button>}
                     {!team && <a id="games" href="/games" hidden>More games</a>}
                 </div>
                 <noscript>Enable JavaScript to play.</noscript>
@@ -349,13 +362,22 @@ const alt = team
             const label = n => n + (n === 1 ? ' orca' : ' orcas');
             let finished = false;
             const page = document.documentElement.dataset;
-            const team = page.team === 'split';
+            const team = 'team' in page;
             const games = byId('games'), message = byId('message'), manual = byId('copy-link');
+            let pendingShare;
+
+            function clearShare() {
+                pendingShare = null;
+                message.textContent = '';
+                if (manual) {
+                    manual.value = '';
+                    manual.hidden = true;
+                }
+            }
 
             function show(stage, focus) {
                 page.team = stage;
-                message.textContent = '';
-                manual.hidden = true;
+                clearShare();
                 window.scrollTo(0, 0);
                 byId(focus).focus({ preventScroll: true });
             }
@@ -377,6 +399,7 @@ const alt = team
                         outcome.querySelector('span').textContent = label(n) + ' · ' + result.chance + '%';
                     } else {
                         delete row.dataset.result;
+                        outcome.querySelector('strong').textContent = outcome.querySelector('span').textContent = '';
                         controls.querySelector('b').textContent = n;
                         controls.querySelector('small').textContent = n === 1 ? 'orca' : 'orcas';
                         controls.querySelector('[data-step="-1"]').disabled = n === 1;
@@ -393,7 +416,7 @@ const alt = team
                 play.disabled = left > 0;
                 play.textContent = team ? 'Lock in & fight' : finished ? 'Adjust teams' : 'Fight all three';
                 games.hidden = offline || (!team && !finished);
-                share.hidden = offline && !finished;
+                share.hidden = offline && (team || !finished);
                 if (offline) share.textContent = 'Pass to a friend';
                 return wins;
             }
@@ -413,60 +436,109 @@ const alt = team
                 });
             });
             if (team) {
-                let first = 1, lockedWins = 0;
+                let first = 1, pick;
                 const title = byId('title');
                 const originalTitle = [...title.childNodes];
                 const choices = document.querySelectorAll('#duel button');
                 const goal = byId('goal').textContent;
 
-                // Lock the first split until both turns finish. No running
-                // counter: the final score is always one split plus one call.
+                function reset(player, split = [1, 1, 1]) {
+                    first = player;
+                    pick = undefined;
+                    finished = false;
+                    counts.splice(0, 3, ...split);
+                    byId('turn').textContent = 'Player ' + first + ' · Team round';
+                    title.replaceChildren(...originalTitle);
+                    title.removeAttribute('aria-label');
+                    byId('goal').textContent = goal;
+                    byId('fact').textContent = byId('call').textContent = byId('pick-score').textContent = '';
+                    paint();
+                }
+
+                function blindPick() {
+                    finished = true;
+                    play.disabled = true;
+                    byId('picker').textContent = 'Player ' + (3 - first) + ' · Final pick';
+                    show('pick', 'question');
+                }
+
+                // A recap carries the moves, never points. Recompute both
+                // players' contributions exactly as in the same-phone game.
+                function recap(i, shared = false) {
+                    finished = true;
+                    pick = i;
+                    const wins = paint();
+                    const { correct, fact } = calls[i];
+                    const total = wins + Number(correct);
+                    byId('turn').textContent = 'Team score';
+                    title.tabIndex = -1;
+                    title.textContent = total + '/4';
+                    title.setAttribute('aria-label', 'Team score, ' + total + ' out of 4');
+                    byId('goal').textContent = shared ? 'From shared picks' : total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
+                    status.textContent = 'Player ' + first + ' · Six Orcas · ' + wins + '/3';
+                    rows.forEach((row, index) => row.querySelector('.outcome span').textContent = label(counts[index]));
+                    byId('pick-score').textContent = 'Player ' + (3 - first) + ' · Final pick · ' + Number(correct) + '/1';
+                    byId('call').textContent = choices[i].textContent.trim() + (correct ? ' · Correct' : ' · Miss');
+                    byId('call').style.color = correct ? '#7bf0b6' : '#ff9c91';
+                    byId('fact').textContent = fact;
+                    play.textContent = 'Swap & play again';
+                    show('result', 'title');
+                }
+
+                function clearFragment() {
+                    if (location.hash && !offline) history.replaceState(null, '', route);
+                }
+
+                // v1: t = turn, r = recap. First player, sperm/humpback/fin
+                // counts, and only on recaps the selected side (a or b).
+                function openLink() {
+                    const match = /^#v1-([tr])([12])-([1-4]{3})(?:-([ab]))?$/.exec(location.hash);
+                    const split = match && [...match[3]].map(Number);
+                    if (!match || (match[1] === 'r') !== Boolean(match[4]) || split[0] + split[1] + split[2] !== 6) {
+                        clearFragment();
+                        reset(1);
+                        show('split', 'status');
+                        return;
+                    }
+                    reset(Number(match[2]), split);
+                    if (match[1] === 't') blindPick();
+                    else recap(match[4] === 'a' ? 0 : 1, true);
+                }
+                window.addEventListener('hashchange', openLink);
+                if (page.team === 'opening') openLink();
+                if (offline) byId('send-turn').hidden = byId('send-result').hidden = true;
+
+                byId('send-turn').onclick = () => {
+                    if (page.team === 'pass') sendLink('#v1-t' + first + '-' + counts.join(''),
+                        'I locked in the orcas. Make the final pick on your phone.', 'Turn link');
+                };
+                byId('send-result').onclick = () => {
+                    if (page.team === 'result') sendLink('#v1-r' + first + '-' + counts.join('') + '-' + 'ab'[pick],
+                        'See how we did together in Pass the phone.', 'Result link');
+                };
                 play.onclick = () => {
                     if (page.team === 'result') {
-                        first = 3 - first;
-                        counts.fill(1);
-                        finished = false;
-                        byId('turn').textContent = 'Player ' + first + ' · Team round';
-                        title.replaceChildren(...originalTitle);
-                        title.removeAttribute('aria-label');
-                        byId('goal').textContent = goal;
-                        byId('fact').textContent = byId('call').textContent = byId('pick-score').textContent = '';
-                        paint();
+                        clearFragment();
+                        reset(3 - first);
                         show('split', 'status');
                         return;
                     }
                     if (page.team !== 'split' || remaining()) return;
                     finished = true;
-                    lockedWins = paint();
+                    const lockedWins = paint();
                     play.disabled = true;
                     status.textContent = 'Player ' + first + ' won ' + lockedWins + ' of 3';
                     byId('pass').textContent = 'I’m Player ' + (3 - first);
                     show('pass', 'pass-title');
                 };
                 byId('pass').onclick = () => {
-                    if (page.team !== 'pass') return;
-                    byId('picker').textContent = 'Player ' + (3 - first) + ' · Final pick';
-                    show('pick', 'question');
+                    if (page.team === 'pass') blindPick();
                 };
                 choices.forEach((button, i) => {
                     button.onclick = () => {
                         if (page.team !== 'pick') return;
-                        const { correct, fact } = calls[i];
-                        const total = lockedWins + Number(correct);
-                        byId('turn').textContent = 'Team score';
-                        title.tabIndex = -1;
-                        title.textContent = total + '/4';
-                        title.setAttribute('aria-label', 'Team score, ' + total + ' out of 4');
-                        byId('goal').textContent = total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
-                        status.textContent = 'Player ' + first + ' · Six Orcas · ' + lockedWins + '/3';
-                        rows.forEach((row, index) => row.querySelector('.outcome span').textContent = label(counts[index]));
-                        byId('pick-score').textContent = 'Player ' + (3 - first) + ' · Final pick · ' + Number(correct) + '/1';
-                        byId('call').textContent = button.textContent.trim() + (correct ? ' · Correct' : ' · Miss');
-                        byId('call').style.color = correct ? '#7bf0b6' : '#ff9c91';
-                        byId('fact').textContent = fact;
-                        play.textContent = 'Swap & play again';
-                        play.disabled = false;
-                        show('result', 'title');
+                        clearFragment();
+                        recap(i);
                     };
                 });
             } else play.onclick = () => {
@@ -475,7 +547,7 @@ const alt = team
                 paint();
                 (finished ? status : document.querySelector('.controls button:enabled')).focus({ preventScroll: true });
             };
-            share.onclick = async () => {
+            share.onclick = () => {
                 if (offline) {
                     counts.fill(1);
                     finished = false;
@@ -483,27 +555,40 @@ const alt = team
                     status.focus();
                     return;
                 }
-                const url = location.origin + route;
-                const text = team ? 'Two players, one phone. Can you win all four together?' : 'Can you win all three fights with six orcas?';
-                if (navigator.share) {
-                    try {
-                        await navigator.share({ title: document.title, text, url });
-                        return;
-                    } catch (err) { if (err.name === 'AbortError') return; }
-                }
-                try {
-                    await navigator.clipboard.writeText(url);
-                    message.textContent = team ? 'Fresh team link copied.' : 'Puzzle link copied. Your split stays hidden.';
-                } catch {
-                    if (!team) return window.prompt('Copy the puzzle link', url);
-                    message.textContent = 'Copy this link for a fresh team round.';
-                    manual.value = url;
-                    manual.hidden = false;
-                    manual.focus();
-                    manual.select();
-                }
+                sendLink('', team ? 'Can you win all four together?' : 'Can you win all three fights with six orcas?',
+                    team ? 'Fresh team link' : 'Puzzle link');
             };
-            paint();
+
+            async function sendLink(fragment, text, label) {
+                if (pendingShare) return;
+                clearShare();
+                const request = pendingShare = {};
+                const url = location.origin + route + fragment;
+                try {
+                    if (navigator.share) {
+                        try {
+                            await navigator.share({ title: document.title, text, url });
+                            return;
+                        } catch (err) { if (err.name === 'AbortError' || pendingShare !== request) return; }
+                    }
+                    try {
+                        await navigator.clipboard.writeText(url);
+                        if (pendingShare === request) message.textContent = team ? label + ' copied.' : 'Puzzle link copied. Your split stays hidden.';
+                    } catch {
+                        if (pendingShare !== request) return;
+                        if (!team) return window.prompt('Copy the puzzle link', url);
+                        message.textContent = 'Copy the ' + label.toLowerCase() + '.';
+                        manual.setAttribute('aria-label', label);
+                        manual.value = url;
+                        manual.hidden = false;
+                        manual.focus();
+                        manual.select();
+                    }
+                } finally {
+                    if (pendingShare === request) pendingShare = null;
+                }
+            }
+            if (!team || page.team === 'split') paint();
         })();
     </script>
 </body>

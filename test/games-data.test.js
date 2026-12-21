@@ -86,13 +86,18 @@ test('every game picture is on disk, light, at the size its data says', () => {
     assert.ok(fs.existsSync(path.join(root, 'images/games/preview.jpg')), 'old shared image links still resolve');
 });
 
-test('Games shares the two browser rounds on one stamped card', { skip: !built && 'dist/ not built' }, async () => {
-    const hub = read('games.html');
-    const meta = key => {
-        const tags = [...hub.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)].filter(m => m[1] === key);
+function metadata(html) {
+    const head = html.split('</head>')[0];
+    return key => {
+        const tags = [...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)].filter(m => m[1] === key);
         assert.equal(tags.length, 1, key);
         return tags[0][2];
     };
+}
+
+test('Games shares the two browser rounds on one stamped card', { skip: !built && 'dist/ not built' }, async () => {
+    const hub = read('games.html');
+    const meta = metadata(hub);
     const file = 'images/games/six-orcas-geese-tuna.jpg';
     const bytes = fs.readFileSync(path.join(dist, file));
     const stamp = require('node:crypto').createHash('sha1').update(bytes).digest('hex').slice(0, 10);
@@ -109,6 +114,37 @@ test('Games shares the two browser rounds on one stamped card', { skip: !built &
     assert.equal(meta('twitter:image:alt'), caption);
     const page = jsonLd(hub).find(node => node['@type'] === 'CollectionPage');
     assert.deepEqual(page.primaryImageOfPage, { '@type': 'ImageObject', url, width, height, caption });
+});
+
+test('Pass the phone has its own static invite and Six Orcas keeps its solo card', { skip: !built && 'dist/ not built' }, () => {
+    const site = 'https://animalbattlestats.com';
+    const hub = read('games.html');
+    for (const route of ['/pass-the-phone', '/six-orcas']) {
+        assert.ok(hub.includes(`href="${route}"`));
+        const html = read(fileOf(route));
+        const meta = metadata(html);
+        assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(m => m[1]), [site + route]);
+        assert.equal(meta('og:url'), site + route);
+        assert.equal(meta('robots'), 'noindex, nofollow');
+        assert.equal(meta('twitter:card'), 'summary_large_image');
+        assert.equal(meta('twitter:image'), meta('og:image'));
+        assert.equal(meta('og:description'), meta('description'));
+        assert.ok(html.includes('<title>' + meta('og:title') + '</title>'));
+        if (route === '/six-orcas') {
+            assert.equal(meta('og:title'), 'Six Orcas | Animal Battle Stats');
+            assert.equal(meta('description'), 'Split six orcas between three whales. Can you win all three fights?');
+            assert.equal(meta('og:image'), site + '/six-orcas.jpg');
+            continue;
+        }
+        assert.equal(meta('og:image'), metadata(hub)('og:image'));
+        assert.match(meta('og:title'), /Pass the phone/i);
+        for (const key of ['title', 'description', 'image:alt']) {
+            const value = meta('og:' + key);
+            assert.equal(meta('twitter:' + key), value);
+            if (key !== 'title') assert.match(value, /orcas.*geese.*tuna/i);
+            assert.doesNotMatch(value, /%|tuna wins|geese lose|\b3\D{1,3}2\D{1,3}1\b/i);
+        }
+    }
 });
 
 test('game copy keeps to the house rules', () => {

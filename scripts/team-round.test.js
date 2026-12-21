@@ -15,7 +15,7 @@ const [orca, ...whales] = ['orca', 'sperm-whale', 'humpback-whale', 'fin-whale']
     .map(slug => toModel(roster.find(a => a.s === slug)));
 const proof = process.env.ABS_TEAM_PROOF;
 const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + '.jpg'), quality: 93 });
-const route = '/six-orcas?team=1';
+const route = '/pass-the-phone';
 const counts = p => p.locator('.count b').allTextContents();
 
 async function fits(p, selector) {
@@ -41,7 +41,7 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
         p.on('pageerror', e => errors.push(e.message));
         await p.route('**/*', r => {
             const req = r.request(), u = new URL(req.url());
-            if (p.url().includes('/six-orcas') && !req.isNavigationRequest()) errors.push(req.url());
+            if (p.url().includes(route) && !req.isNavigationRequest()) errors.push(req.url());
             if (u.origin !== origin || u.pathname.startsWith('/api/') || req.method() !== 'GET') return r.abort();
             return r.continue();
         });
@@ -53,6 +53,21 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
         await p.evaluate(() => document.fonts.ready);
         return p;
     }
+
+    const noJS = await browser.newPage({ javaScriptEnabled: false });
+    const staticPage = require('node:fs').readFileSync(path.join(__dirname, '../dist/pass-the-phone.html'), 'utf8');
+    for (const agent of ['Mozilla/5.0', 'Twitterbot/1.0', 'facebookexternalhit/1.1']) {
+        const response = await fetch(origin + route, { redirect: 'error', headers: { 'User-Agent': agent } });
+        assert.equal(response.status, 200);
+        const html = await response.text();
+        assert.ok(html === staticPage, agent);
+    }
+    await noJS.goto(origin + route);
+    assert.match(await noJS.title(), /Pass the phone/i);
+    assert.ok(await noJS.isVisible('#turn'));
+    assert.equal(await noJS.getAttribute('#games', 'href'), '/games');
+    await noJS.close();
+    t.diagnostic('Direct guest, X and Facebook HTML match the static team page. Team mode visible without JS.');
 
     const p = await guest(320, 568, origin + '/games');
     const entry = p.getByRole('link', { name: /2 players.*pass the phone/i });
@@ -123,7 +138,7 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
     await friend.tap('#share');
     assert.equal(await friend.inputValue('#copy-link'), copied);
     assert.ok(await friend.locator('#copy-link').evaluate(el => el.selectionEnd - el.selectionStart === el.value.length));
-    await friend.goto(copied + '&score=4&pick=tuna#private');
+    await friend.goto(copied + '?score=4&pick=tuna#private');
     await friend.setViewportSize({ width: 568, height: 320 });
     await fits(friend, '#play');
     for (const i of [0, 0, 1]) await friend.locator('[data-step="1"]').nth(i).tap();
@@ -143,8 +158,10 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
     assert.equal(await friend.evaluate(() => localStorage.length + sessionStorage.length), 0);
     await friend.reload();
     assert.deepEqual(await counts(friend), ['1', '1', '1']);
-    await friend.goto(origin + '/six-orcas?team=0');
+    await friend.goto(origin + '/six-orcas?team=1');
     assert.equal(await friend.textContent('#share'), 'Share puzzle');
+    await friend.tap('#share');
+    assert.equal(await friend.evaluate(() => window.copied), origin + '/six-orcas');
 
     const desktop = await guest(1366, 768, sent.url);
     for (const key of ['Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Tab', 'Enter']) {

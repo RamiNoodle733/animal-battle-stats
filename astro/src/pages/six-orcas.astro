@@ -5,9 +5,13 @@ import { version } from '../../../package.json';
 import { MODEL, getAnimal } from '../lib/catalog.js';
 import { creditFor } from '../lib/credits.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
 import { images, thumbs, pack } from '../scripts/clip-quiz/questions.json';
 import { score } from '../scripts/clip-quiz/score.js';
 
+// Each mode has its own static document and share identity before JavaScript runs.
+const { team = false } = Astro.props;
+const route = team ? '/pass-the-phone' : '/six-orcas';
 const orca = getAnimal('orca');
 const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
 // At least one orca per opponent leaves at most four for any one fight.
@@ -20,10 +24,10 @@ const battles = whales.map(whale => [1, 2, 3, 4].map(count => {
 // The last point uses the same question and verdict as clip 04. Only
 // include its two possible calls, keeping this a self-contained page.
 const quiz = pack.tuna;
-const calls = [0, 1].map(i => {
+const calls = team ? [0, 1].map(i => {
     const [correct, , , fact] = score('tuna', quiz, { i });
     return { correct, fact };
-});
+}) : [];
 
 // One self-contained file also plays directly from disk with no server or requests.
 const embed = (file, type = 'image/webp') => 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
@@ -37,12 +41,17 @@ const textures = {
     '--gold': 'url(' + embed('images/ui/btn-gold.png', 'image/png') + ')',
     '--steel': 'url(' + embed('images/ui/btn-steel.png', 'image/png') + ')'
 };
-const title = 'Six Orcas | Animal Battle Stats';
-const description = 'Split six orcas between three whales. Can you win all three fights?';
-const preview = absoluteUrl('/six-orcas.jpg');
+const title = team ? 'Pass the phone | Animal Battle Stats' : 'Six Orcas | Animal Battle Stats';
+const description = team
+    ? 'Split six orcas across three whale fights. Pass the phone to a friend to pick the winner between six geese and one tuna. Can you get all four?'
+    : 'Split six orcas between three whales. Can you win all three fights?';
+const preview = absoluteUrl(team ? stamped('/images/games/six-orcas-geese-tuna.jpg') : '/six-orcas.jpg');
+const alt = team
+    ? 'Pass the phone. A pair of orcas represents Six Orcas. Six geese face one tuna for the second player’s pick.'
+    : 'Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-team={team ? 'split' : undefined}>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,24 +62,23 @@ const preview = absoluteUrl('/six-orcas.jpg');
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={absoluteUrl('/six-orcas')} />
+    <link rel="canonical" href={absoluteUrl(route)} />
     <link rel="icon" href="data:," />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={absoluteUrl('/six-orcas')} />
+    <meta property="og:url" content={absoluteUrl(route)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={preview} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?" />
+    <meta property="og:image:alt" content={alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={preview} />
-    <script is:inline>
-        if (location.protocol !== 'file:' && new URLSearchParams(location.search).get('team') === '1') {
-            document.documentElement.dataset.team = 'split';
-            document.title = 'Pass the phone · Animal Battle Stats';
-        }
-    </script>
+    {team && <>
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image:alt" content={alt} />
+    </>}
     <style is:inline set:html={fontFace}></style>
     <style is:inline>
         @view-transition { navigation:auto }
@@ -147,7 +155,6 @@ const preview = absoluteUrl('/six-orcas.jpg');
         a { color:#a8e3ff }
         pre { white-space:pre-wrap }
         /* Pass the phone. The question stays out of the tab order until the handoff. */
-        html:not([data-team]) .team-only,[data-team] .solo-only,
         [data-team=pick] #orcas,html:not([data-team=pick]) #duel,
         html:not([data-team=pass]) #handoff,html:not([data-team=result]) #recap,
         [data-team=pass] .hero,[data-team=pass] .actions,[data-team=result] #hint { display:none }
@@ -243,25 +250,25 @@ const preview = absoluteUrl('/six-orcas.jpg');
         <header>
             <img src={embed(SITE.logoHeader.slice(1))} alt="" width="36" height="36" />
             <strong>Animal Battle Stats</strong>
-            <button id="share" hidden>Share puzzle</button>
+            {team && <a id="games" href="/games">Games</a>}
+            <button id="share" hidden>{team ? 'Share round' : 'Share puzzle'}</button>
         </header>
         <div id="message" role="status"></div>
-        <input id="copy-link" aria-label="Fresh team link" type="text" readonly hidden />
+        {team && <input id="copy-link" aria-label="Fresh team link" type="text" readonly hidden />}
         <section id="orcas" aria-label="Six Orcas">
             <div class="hero">
-                <strong id="turn" class="team-only turn">Player 1 · Team round</strong>
+                {team && <strong id="turn" class="turn">Player 1 · Team round</strong>}
                 <h1 id="title"><span>Six</span> Orcas</h1>
-                <p class="solo-only">Win all three fights.</p>
-                <p class="team-only" id="goal">Win 3 fights, then pass.</p>
+                {team ? <p id="goal">Win 3 fights, then pass.</p> : <p>Win all three fights.</p>}
                 <img src={portrait(orca)} alt="" />
             </div>
-            <div id="handoff">
+            {team && <div id="handoff">
                 <div>
                     <h2 id="pass-title" tabindex="-1" aria-describedby="status">Pass the phone</h2>
                     <p>One final pick left.</p>
                 </div>
                 <button id="pass">I’m Player 2</button>
-            </div>
+            </div>}
             <div class="board">
                 <div class="summary">
                     <h2 id="status" tabindex="-1" aria-live="polite">3 orcas left</h2>
@@ -284,19 +291,19 @@ const preview = absoluteUrl('/six-orcas.jpg');
                         </div>
                     ))}
                 </div>
-                <div id="recap">
+                {team && <div id="recap">
                     <h2 id="pick-score"></h2>
                     <strong id="call"></strong>
                     <p id="fact"></p>
-                </div>
+                </div>}
                 <div class="actions">
-                    <button id="play" disabled>Fight all three</button>
-                    <a id="games" href="/games" hidden>More games</a>
+                    <button id="play" disabled>{team ? 'Lock in & fight' : 'Fight all three'}</button>
+                    {!team && <a id="games" href="/games" hidden>More games</a>}
                 </div>
                 <noscript>Enable JavaScript to play.</noscript>
             </div>
         </section>
-        <section id="duel" aria-labelledby="question">
+        {team && <section id="duel" aria-labelledby="question">
             <div>
                 <strong id="picker" class="turn"></strong>
                 <h2 id="question" tabindex="-1" aria-describedby="picker prompt">{quiz[0]}</h2>
@@ -315,24 +322,23 @@ const preview = absoluteUrl('/six-orcas.jpg');
                 </button>
                 <img src={embed('astro/public/clip-quiz/' + images.vs)} alt="" />
             </div>
-        </section>
+        </section>}
         <footer>
-            <span class="solo-only">ABS simulator · Neutral ground</span>
-            <span class="team-only">Neutral fights · Quiz 04</span>
+            <span>{team ? 'Neutral fights · Quiz 04' : 'ABS simulator · Neutral ground'}</span>
             <details>
                 <summary>Credits</summary>
                 <div>
                     <p>Animal photos are cropped with backgrounds removed. CC BY-SA cutouts retain the original license.</p>
-                    {[orca, ...whales, getAnimal('goose'), getAnimal('tuna')].map((animal, i) => {
+                    {[orca, ...whales, ...(team ? [getAnimal('goose'), getAnimal('tuna')] : [])].map(animal => {
                         const credit = creditFor(animal.slug);
-                        return <p class:list={{ 'team-only': i > 3 }}><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
+                        return <p><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
                     })}
                     <details><summary>Big Shoulders Display font license</summary><pre>{fs.readFileSync(font + '/LICENSE', 'utf8')}</pre></details>
                 </div>
             </details>
         </footer>
     </main>
-    <script is:inline define:vars={{ calls }}>
+    <script is:inline define:vars={{ calls, route }}>
         (() => {
             const byId = id => document.getElementById(id);
             const rows = Array.from(document.querySelectorAll('.fight'));
@@ -408,9 +414,6 @@ const preview = absoluteUrl('/six-orcas.jpg');
             });
             if (team) {
                 let first = 1, lockedWins = 0;
-                share.before(games);
-                games.textContent = 'Games';
-                share.textContent = 'Share round';
                 const title = byId('title');
                 const originalTitle = [...title.childNodes];
                 const choices = document.querySelectorAll('#duel button');
@@ -480,7 +483,7 @@ const preview = absoluteUrl('/six-orcas.jpg');
                     status.focus();
                     return;
                 }
-                const url = location.origin + '/six-orcas' + (team ? '?team=1' : '');
+                const url = location.origin + route;
                 const text = team ? 'Two players, one phone. Can you win all four together?' : 'Can you win all three fights with six orcas?';
                 if (navigator.share) {
                     try {

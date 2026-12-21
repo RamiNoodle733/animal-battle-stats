@@ -71,13 +71,12 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
         for (const link of internalLinks(html)) {
             assert.ok(link, `invalid link on ${url}`);
             assert.equal(link.origin, SITE_ORIGIN);
-            // Only the two intended games and entry points. The games remain
+            // Only the three intended game entry points. The games remain
             // out of the sitemap and arbitrary query combinations stay blocked.
-            if (link.pathname === '/clip-quiz' || link.pathname === '/six-orcas') {
+            if (['/clip-quiz', '/six-orcas', '/pass-the-phone'].includes(link.pathname)) {
                 const quiz = link.pathname === '/clip-quiz';
                 assert.ok(url === SITE_ORIGIN + '/games' || (quiz && url === SITE_ORIGIN + '/games/who-would-win-animal-quiz'));
-                const entries = quiz ? ['/clip-quiz?clip=04'] : ['/six-orcas', '/six-orcas?team=1'];
-                assert.ok(entries.some(entry => link.href === SITE_ORIGIN + entry), link.href);
+                assert.equal(link.href, SITE_ORIGIN + (quiz ? '/clip-quiz?clip=04' : link.pathname));
                 assert.equal(sitemapPaths.has(link.pathname), false);
                 const game = fs.readFileSync(fileFor(link.href), 'utf8');
                 assert.equal(canonicalFrom(game), SITE_ORIGIN + link.pathname);

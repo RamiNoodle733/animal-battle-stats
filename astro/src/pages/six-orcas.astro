@@ -14,30 +14,54 @@ const { team = false } = Astro.props;
 const route = team ? '/pass-the-phone' : '/six-orcas';
 const orca = getAnimal('orca');
 const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
-// At least one orca per opponent leaves at most four for any one fight.
-// Generate the twelve reachable results with the same engine and traits as Compare.
-const battles = whales.map(whale => [1, 2, 3, 4].map(count => {
-    const { probability } = MODEL.compareGroups(orca, whale, count, 1, { arena: 'neutral' });
+// Compile only the reachable moves. One animal must stay in each of the other two fights.
+function fight(left, right, n, m = 1) {
+    const { probability } = MODEL.compareGroups(left, right, n, m, { arena: 'neutral' });
     return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability) };
-}));
+}
+const battles = (animal, opponents, total) => opponents.map(other =>
+    Array.from({ length: total - 2 }, (_, i) => fight(animal, other, i + 1)));
 
 // The last point uses the same question and verdict as clip 04. Only
 // include its two possible calls, keeping this a self-contained page.
 const quiz = pack.tuna;
-const calls = team ? [0, 1].map(i => {
-    const [correct, , , fact] = score('tuna', quiz, { i });
-    return { correct, fact };
-}) : [];
+const rounds = [{
+    code: 'v1', title: 'Six Orcas', total: 6, single: 'orca', plural: 'orcas', article: 'an orca',
+    hint: 'One orca faces each whale. Send the other three.',
+    names: whales.map(w => w.name), battles: battles(orca, whales, 6),
+    calls: team ? ['6 Geese', '1 Tuna'].map((label, i) => {
+        const [correct, , , fact] = score('tuna', quiz, { i });
+        return { label, correct, fact };
+    }) : []
+}];
+const wolf = getAnimal('gray-wolf');
+const forest = ['black-bear', 'wild-boar', 'elk'].map(getAnimal);
+const grizzly = getAnimal('grizzly-bear'), gorilla = getAnimal('gorilla');
+if (team) {
+    const duel = fight(grizzly, gorilla, 1, 2);
+    if (duel.outcome === 'draw') throw new Error('The final pick needs a decisive matchup');
+    const fact = 'On neutral ground, the grizzly has a ' + duel.chance + '% chance against two gorillas in ABS.';
+    rounds.push({
+        code: 'v2-w', title: 'Nine Wolves', total: 9, single: 'wolf', plural: 'wolves', article: 'a wolf',
+        hint: 'One gray wolf per fight. Send the other six.',
+        names: forest.map(a => '1 ' + a.name), battles: battles(wolf, forest, 9),
+        calls: [
+            { label: '1 Grizzly Bear', correct: duel.outcome === 'left', fact },
+            { label: '2 Gorillas', correct: duel.outcome === 'right', fact }
+        ]
+    });
+}
 
 // One self-contained file also plays directly from disk with no server or requests.
 const embed = (file, type = 'image/webp') => 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
-const portrait = animal => embed(path.join('.cache/image-variants', path.basename(animal.img.variants[1].src)));
+const portrait = (animal, size = 1) => embed(path.join('.cache/image-variants', path.basename(animal.img.variants[size].src)));
 const font = 'node_modules/@fontsource/big-shoulders-display';
 const fontFace = '@font-face{font-family:ABS;font-weight:900;src:url(' +
     embed(font + '/files/big-shoulders-display-latin-900-normal.woff2', 'font/woff2') + ') format("woff2")}';
 const textures = {
     '--hex': 'url(' + embed('images/ui/hex-bg.webp') + ')',
     '--water': 'url(' + embed('images/ui/biome-ocean.webp') + ')',
+    ...(team && { '--forest': 'url(' + embed('images/ui/biome-forest.webp') + ')' }),
     '--gold': 'url(' + embed('images/ui/btn-gold.png', 'image/png') + ')',
     '--steel': 'url(' + embed('images/ui/btn-steel.png', 'image/png') + ')'
 };
@@ -177,6 +201,7 @@ const alt = team
         #handoff strong { color:#c4e9ff; font-size:clamp(17px,5vw,24px) }
         #send-turn,#send-result { min-height:44px; padding:0 12px; border-image:var(--steel) 24 fill / 12px; font-size:clamp(17px,5vw,22px); white-space:nowrap }
         [data-team=result] #play { font-size:clamp(17px,5.2vw,23px) }
+        #play small { display:block; margin-top:3px; color:#49340b; font:700 clamp(11px,3vw,14px)/1 Arial,sans-serif; text-transform:none; letter-spacing:0 }
         @media(max-width:420px) { [data-team] header button span { display:block } }
         #duel { text-align:center; padding:clamp(16px,3svh,32px) 4%; background:radial-gradient(ellipse at top,#174060,#07121d 80%) }
         #question { font-size:clamp(44px,13vw,64px); margin:9px 0; color:white }
@@ -191,6 +216,24 @@ const alt = team
         .versus .fish { place-items:center; background:radial-gradient(#ffdfae,#ce483a) }
         .fish img { width:88%; margin-left:7%; transform:rotate(-20deg); filter:drop-shadow(0 6px 3px #30141077) }
         .versus > img { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); width:17%; pointer-events:none }
+        /* Keep one set of live controls. Only the team document includes the forest artwork. */
+        html:not([data-forest]) .forest,html[data-forest] .ocean { display:none }
+        [data-forest] .hero {
+            background:linear-gradient(95deg,#04110c 0%,#091c13de 34%,#1d533029 84%),var(--forest) center/cover;
+            border-color:#679571;
+        }
+        [data-forest] .hero img { width:43%; transform:scaleX(-1) }
+        [data-forest][data-team=split] h1 { font-size:clamp(30px,9.4vw,55px) }
+        [data-forest] .fight:not([data-result]) { background:linear-gradient(100deg,#183b30,#101d1d 55%,#14191f) }
+        [data-forest] #meter { gap:3px }
+        [data-forest] i { width:clamp(10px,3.2vw,19px) }
+        [data-forest] #duel { background:radial-gradient(ellipse at top,#244838,#09161a 80%) }
+        [data-forest] .versus button { font-size:clamp(19px,6.1vw,33px) }
+        .versus .bear { place-items:center; padding-right:8% }
+        .bear img { width:94%; transform:scaleX(-1) }
+        .versus .pair { grid-template-columns:1fr 1fr; align-items:center; padding:0 4% 0 10%; background:radial-gradient(#ffdfae,#ce483a) }
+        .pair span { height:88%; background:var(--gorilla) center/contain no-repeat; filter:drop-shadow(0 4px 3px #30141077) }
+        .pair span + span { transform:scaleX(-1) }
         [data-team=result] .hero { min-height:clamp(86px,14svh,140px); gap:2px }
         [data-team=result] h1 { font-size:clamp(50px,15vw,84px); color:#ffcf4c; outline:none }
         [data-team=result] #fights { margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr) }
@@ -199,6 +242,7 @@ const alt = team
         [data-team=result] .whale,[data-team=result] .outcome { width:100% }
         [data-team=result] .whale img { height:clamp(32px,6svh,65px) }
         [data-team=result] h3 { width:min-content; font-size:clamp(14px,4.6vw,20px); margin:5px auto 8px }
+        [data-forest][data-team=result] h3 { width:auto; font-size:clamp(14px,4.2vw,20px) }
         [data-team=result] .outcome span { font-size:clamp(12px,3.4vw,14px) }
         #recap { margin-top:clamp(12px,2svh,20px) }
         #call { margin:8px 0 5px; font-size:clamp(19px,5.6vw,26px); display:block }
@@ -230,6 +274,7 @@ const alt = team
             [data-team] .hero img { position:static; width:100%; height:88px; margin-top:8px }
             [data-team] .hero p,#handoff p,#duel p,#fact { font-size:13px }
             [data-team] h1,#question { font-size:38px }
+            [data-forest][data-team=split] h1 { font-size:36px }
             [data-team] .board { padding:6px 10px }
             [data-team] #hint { font-size:12px; margin:3px 0 4px }
             [data-team] #status,#pick-score,.turn { font-size:19px }
@@ -249,6 +294,7 @@ const alt = team
             #duel { align-items:center; gap:12px; padding:15px }
             .versus { margin:0 }
             .versus button { font-size:27px }
+            [data-forest] .versus button { font-size:clamp(21px,4.2vw,28px) }
             .versus button > span { height:clamp(112px,33svh,123px) }
             #recap { margin-top:8px }
             #call { font-size:19px; margin:3px 0 }
@@ -270,7 +316,8 @@ const alt = team
                 {team && <strong id="turn" class="turn">Player 1 · Team round</strong>}
                 <h1 id="title"><span>Six</span> Orcas</h1>
                 {team ? <p id="goal">Win 3 fights, then pass.</p> : <p>Win all three fights.</p>}
-                <img src={portrait(orca)} alt="" />
+                <img class="ocean" src={portrait(orca)} alt="" />
+                {team && <img class="forest" src={portrait(wolf, 0)} alt="" />}
             </div>
             {team && <div id="handoff">
                 <div>
@@ -289,9 +336,10 @@ const alt = team
                 <p id="hint">One orca faces each whale. Send the other three.</p>
                 <div id="fights">
                     {whales.map((whale, i) => (
-                        <div class="fight" role="group" aria-label={whale.name} data-battles={JSON.stringify(battles[i])}>
+                        <div class="fight" role="group" aria-label={whale.name}>
                             <div class="whale">
-                                <img src={portrait(whale)} alt="" />
+                                <img class="ocean" src={portrait(whale)} alt="" />
+                                {team && <img class="forest" src={portrait(forest[i], 0)} alt="" />}
                                 <h3>{whale.name}</h3>
                             </div>
                             <div class="controls">
@@ -324,25 +372,29 @@ const alt = team
             </div>
             <div class="versus">
                 <button>
-                    <span class="flock" style={{ '--goose': 'url(' + embed('astro/public/clip-quiz/' + thumbs.goose) + ')' }}>
+                    <span class="flock ocean" style={{ '--goose': 'url(' + embed('astro/public/clip-quiz/' + thumbs.goose) + ')' }}>
                         {Array.from({ length: 6 }, () => <span></span>)}
                     </span>
-                    6 Geese
+                    <span class="bear forest"><img src={portrait(grizzly, 0)} alt="" /></span>
+                    <strong>{rounds[0].calls[0].label}</strong>
                 </button>
                 <button>
-                    <span class="fish"><img src={embed('astro/public/clip-quiz/' + images.tuna)} alt="" /></span>
-                    1 Tuna
+                    <span class="fish ocean"><img src={embed('astro/public/clip-quiz/' + images.tuna)} alt="" /></span>
+                    <span class="pair forest" style={{ '--gorilla': 'url(' + portrait(gorilla, 0) + ')' }}>
+                        <span></span><span></span>
+                    </span>
+                    <strong>{rounds[0].calls[1].label}</strong>
                 </button>
                 <img src={embed('astro/public/clip-quiz/' + images.vs)} alt="" />
             </div>
         </section>}
         <footer>
-            <span>{team ? 'Neutral fights · Quiz 04' : 'ABS simulator · Neutral ground'}</span>
+            <span id="source">{team ? 'Neutral fights · Quiz 04' : 'ABS simulator · Neutral ground'}</span>
             <details>
                 <summary>Credits</summary>
                 <div>
                     <p>Animal photos are cropped with backgrounds removed. CC BY-SA cutouts retain the original license.</p>
-                    {[orca, ...whales, ...(team ? [getAnimal('goose'), getAnimal('tuna')] : [])].map(animal => {
+                    {[orca, ...whales, ...(team ? [getAnimal('goose'), getAnimal('tuna'), wolf, ...forest, grizzly, gorilla] : [])].map(animal => {
                         const credit = creditFor(animal.slug);
                         return <p><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
                     })}
@@ -351,15 +403,17 @@ const alt = team
             </details>
         </footer>
     </main>
-    <script is:inline define:vars={{ calls, route }}>
+    <script is:inline define:vars={{ rounds, route }}>
         (() => {
             const byId = id => document.getElementById(id);
             const rows = Array.from(document.querySelectorAll('.fight'));
             const counts = [1, 1, 1];
             const status = byId('status'), play = byId('play'), share = byId('share');
             const offline = location.protocol === 'file:';
-            const remaining = () => 6 - counts.reduce((a, b) => a + b, 0);
-            const label = n => n + (n === 1 ? ' orca' : ' orcas');
+            let round = rounds[0];
+            const remaining = () => round.total - counts.reduce((a, b) => a + b, 0);
+            const unit = n => n === 1 ? round.single : round.plural;
+            const label = n => n + ' ' + unit(n);
             let finished = false;
             const page = document.documentElement.dataset;
             const team = 'team' in page;
@@ -392,7 +446,7 @@ const alt = team
                     controls.hidden = finished;
                     outcome.hidden = !finished;
                     if (finished) {
-                        const result = JSON.parse(row.dataset.battles)[n - 1];
+                        const result = round.battles[i][n - 1];
                         if (result.outcome === 'left') wins++;
                         row.dataset.result = result.outcome;
                         outcome.querySelector('strong').textContent = { left: 'Win', right: 'Loss', draw: 'Draw' }[result.outcome];
@@ -401,18 +455,19 @@ const alt = team
                         delete row.dataset.result;
                         outcome.querySelector('strong').textContent = outcome.querySelector('span').textContent = '';
                         controls.querySelector('b').textContent = n;
-                        controls.querySelector('small').textContent = n === 1 ? 'orca' : 'orcas';
+                        controls.querySelector('small').textContent = unit(n);
                         controls.querySelector('[data-step="-1"]').disabled = n === 1;
                         controls.querySelector('[data-step="1"]').disabled = left === 0;
                     }
                 });
                 status.textContent = finished ? (wins === 3 ? 'You won all three!' : 'You won ' + wins + ' of 3') :
-                    left ? label(left) + ' left' : 'All 6 assigned';
+                    left ? label(left) + ' left' : 'All ' + round.total + ' assigned';
                 byId('meter').hidden = finished;
-                Array.from(byId('meter').children).forEach((pip, i) => pip.classList.toggle('filled', i < 6 - left));
-                byId('hint').textContent = finished ? 'Percentages show your orcas’ win chances.' :
-                    left === 3 ? 'One orca faces each whale. Send the other three.' :
-                    left ? 'Tap + to send ' + (left === 1 ? 'the last orca.' : 'another orca.') : 'Fight now or tap − to move an orca.';
+                Array.from(byId('meter').children).forEach((pip, i) => pip.classList.toggle('filled', i < round.total - left));
+                byId('hint').textContent = finished ? 'Percentages show your ' + round.plural + '’ win chances.' :
+                    left === round.total - 3 ? round.hint :
+                    left ? 'Tap + to send ' + (left === 1 ? 'the last ' : 'another ') + round.single + '.' :
+                        'Fight now or tap − to move ' + round.article + '.';
                 play.disabled = left > 0;
                 play.textContent = team ? 'Lock in & fight' : finished ? 'Adjust teams' : 'Fight all three';
                 games.hidden = offline || (!team && !finished);
@@ -438,18 +493,35 @@ const alt = team
             if (team) {
                 let first = 1, pick;
                 const title = byId('title');
-                const originalTitle = [...title.childNodes];
                 const choices = document.querySelectorAll('#duel button');
                 const goal = byId('goal').textContent;
+                const nextRound = () => round === rounds[0] ? rounds[1] : rounds[0];
 
-                function reset(player, split = [1, 1, 1]) {
+                function reset(player, puzzle, split = [1, 1, 1]) {
+                    round = puzzle;
                     first = player;
                     pick = undefined;
                     finished = false;
                     counts.splice(0, 3, ...split);
-                    byId('turn').textContent = 'Player ' + first + ' · Team round';
-                    title.replaceChildren(...originalTitle);
+                    const forest = round === rounds[1];
+                    document.documentElement.toggleAttribute('data-forest', forest);
+                    byId('source').textContent = forest ? 'ABS simulator · Neutral ground' : 'Neutral fights · Quiz 04';
+                    byId('turn').textContent = 'Player ' + first + (forest ? ' · Rematch' : ' · Team round');
+                    byId('orcas').setAttribute('aria-label', round.title);
+                    const [amount, animal] = round.title.split(' ');
+                    const number = document.createElement('span');
+                    number.textContent = amount;
+                    title.replaceChildren(number, ' ' + animal);
                     title.removeAttribute('aria-label');
+                    byId('meter').replaceChildren(...Array.from({ length: round.total }, () => document.createElement('i')));
+                    rows.forEach((row, i) => {
+                        const name = round.names[i];
+                        row.setAttribute('aria-label', name);
+                        row.querySelector('h3').textContent = name;
+                        row.querySelector('[data-step="-1"]').setAttribute('aria-label', 'Remove ' + round.article + ' from the fight against ' + name);
+                        row.querySelector('[data-step="1"]').setAttribute('aria-label', 'Add ' + round.article + ' to the fight against ' + name);
+                    });
+                    choices.forEach((button, i) => button.querySelector('strong').textContent = round.calls[i].label);
                     byId('goal').textContent = goal;
                     byId('fact').textContent = byId('call').textContent = byId('pick-score').textContent = '';
                     paint();
@@ -468,20 +540,23 @@ const alt = team
                     finished = true;
                     pick = i;
                     const wins = paint();
-                    const { correct, fact } = calls[i];
+                    const { label: choice, correct, fact } = round.calls[i];
                     const total = wins + Number(correct);
                     byId('turn').textContent = 'Team score';
                     title.tabIndex = -1;
                     title.textContent = total + '/4';
                     title.setAttribute('aria-label', 'Team score, ' + total + ' out of 4');
                     byId('goal').textContent = shared ? 'From shared picks' : total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
-                    status.textContent = 'Player ' + first + ' · Six Orcas · ' + wins + '/3';
+                    status.textContent = 'Player ' + first + ' · ' + round.title + ' · ' + wins + '/3';
                     rows.forEach((row, index) => row.querySelector('.outcome span').textContent = label(counts[index]));
                     byId('pick-score').textContent = 'Player ' + (3 - first) + ' · Final pick · ' + Number(correct) + '/1';
-                    byId('call').textContent = choices[i].textContent.trim() + (correct ? ' · Correct' : ' · Miss');
+                    byId('call').textContent = choice + (correct ? ' · Correct' : ' · Miss');
                     byId('call').style.color = correct ? '#7bf0b6' : '#ff9c91';
                     byId('fact').textContent = fact;
                     play.textContent = 'Swap & play again';
+                    const next = document.createElement('small');
+                    next.textContent = 'Next up · ' + nextRound().title;
+                    play.append(next);
                     show('result', 'title');
                 }
 
@@ -489,37 +564,41 @@ const alt = team
                     if (location.hash && !offline) history.replaceState(null, '', route);
                 }
 
-                // v1: t = turn, r = recap. First player, sperm/humpback/fin
-                // counts, and only on recaps the selected side (a or b).
+                // v1 keeps the original whale order. v2-w uses bear/boar/elk.
+                // Only a recap carries a pick. Neither kind carries a score.
+                function link(kind) {
+                    return '#' + round.code + '-' + kind + first + '-' + counts.join('');
+                }
                 function openLink() {
-                    const match = /^#v1-([tr])([12])-([1-4]{3})(?:-([ab]))?$/.exec(location.hash);
-                    const split = match && [...match[3]].map(Number);
-                    if (!match || (match[1] === 'r') !== Boolean(match[4]) || split[0] + split[1] + split[2] !== 6) {
+                    const match = /^#(v1|v2-w)-([tr])([12])-([1-7]{3})(?:-([ab]))?$/.exec(location.hash);
+                    const puzzle = match && rounds.find(r => r.code === match[1]);
+                    const split = match && [...match[4]].map(Number);
+                    if (!puzzle || (match[2] === 'r') !== Boolean(match[5]) || split[0] + split[1] + split[2] !== puzzle.total) {
                         clearFragment();
-                        reset(1);
+                        reset(1, rounds[0]);
                         show('split', 'status');
                         return;
                     }
-                    reset(Number(match[2]), split);
-                    if (match[1] === 't') blindPick();
-                    else recap(match[4] === 'a' ? 0 : 1, true);
+                    reset(Number(match[3]), puzzle, split);
+                    if (match[2] === 't') blindPick();
+                    else recap(match[5] === 'a' ? 0 : 1, true);
                 }
                 window.addEventListener('hashchange', openLink);
                 if (page.team === 'opening') openLink();
                 if (offline) byId('send-turn').hidden = byId('send-result').hidden = true;
 
                 byId('send-turn').onclick = () => {
-                    if (page.team === 'pass') sendLink('#v1-t' + first + '-' + counts.join(''),
-                        'I locked in the orcas. Make the final pick on your phone.', 'Turn link');
+                    if (page.team === 'pass') sendLink(link('t'),
+                        'I locked in the ' + round.plural + '. Make the final pick on your phone.', 'Turn link');
                 };
                 byId('send-result').onclick = () => {
-                    if (page.team === 'result') sendLink('#v1-r' + first + '-' + counts.join('') + '-' + 'ab'[pick],
+                    if (page.team === 'result') sendLink(link('r') + '-' + 'ab'[pick],
                         'See how we did together in Pass the phone.', 'Result link');
                 };
                 play.onclick = () => {
                     if (page.team === 'result') {
                         clearFragment();
-                        reset(3 - first);
+                        reset(3 - first, nextRound());
                         show('split', 'status');
                         return;
                     }

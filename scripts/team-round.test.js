@@ -26,7 +26,7 @@ async function fits(p, selector) {
     }), selector + ' must fit and be tappable');
 }
 
-test('Pass the phone locks one split, scores one blind pick and shares only a fresh round', async t => {
+test('Pass the phone locks one split, scores one blind pick, swaps puzzles and keeps Share new round fresh', async t => {
     const server = http.createServer(handle);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
@@ -86,7 +86,7 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
                 const example = !pick && a === 2 && b === 2;
                 assert.deepEqual(await counts(p), ['1', '1', '1']);
                 assert.ok(await p.isDisabled('#play'));
-                assert.match(await p.innerText('#turn'), new RegExp('player ' + (1 + pick), 'i'));
+                assert.match(await p.innerText('#turn'), /player 1/i);
                 assert.doesNotMatch(await p.innerText('body'), /%|correct|miss|\/4/i);
                 if (example) await shot(p, 'split');
                 for (const [i, n] of split.entries()) {
@@ -97,7 +97,7 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
                 await p.dispatchEvent('#play', 'click');
                 await p.dispatchEvent('[data-step="-1"]', 'click');
                 assert.deepEqual(await counts(p), split.map(String));
-                assert.equal(await p.textContent('#status'), 'Player ' + (pick + 1) + ' won ' + wins + ' of 3');
+                assert.equal(await p.textContent('#status'), 'Player 1 won ' + wins + ' of 3');
                 assert.equal(await p.locator('.controls:visible, #duel:visible').count(), 0);
                 await fits(p, '#pass');
                 if (example) await shot(p, 'pass');
@@ -117,7 +117,12 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
                 if (example) await shot(p, 'miss');
                 if (wins === 3 && pick) await shot(p, 'perfect');
                 await fits(p, '#play');
-                if (results.length < 20) await p.getByRole('button', { name: /swap.*play again/i }).tap();
+                if (results.length < 20) {
+                    await p.getByRole('button', { name: /swap.*play again/i }).tap();
+                    assert.equal(await p.textContent('#title'), 'Nine Wolves');
+                    assert.match(await p.innerText('#turn'), /player 2/i);
+                    await p.reload(); // The plain URL always starts the original round.
+                }
             }
         }
     }
@@ -171,6 +176,23 @@ test('Pass the phone locks one split, scores one blind pick and shares only a fr
     await shot(desktop, 'keyboard');
     await desktop.keyboard.press('Tab');
     await desktop.keyboard.press('Space');
+    assert.deepEqual(await counts(desktop), ['1', '1', '1']);
+    assert.equal(await desktop.textContent('#title'), 'Nine Wolves');
+    for (const key of ['Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Enter', 'Space', 'Enter', 'Enter', 'Tab', 'Enter']) {
+        await desktop.keyboard.press(key);
+    }
+    assert.equal(await desktop.textContent('#picker'), 'Player 1 · Final pick');
+    assert.doesNotMatch(await desktop.innerText('body'), /%|correct|miss|won|loss|\/4|tuna|geese/i);
+    await desktop.keyboard.press('Tab');
+    await desktop.keyboard.press('Enter');
+    assert.equal(await desktop.textContent('#title'), '4/4');
+    assert.equal(await desktop.textContent('#call'), '1 Grizzly Bear · Correct');
+    await shot(desktop, 'wolves-keyboard');
+    await desktop.keyboard.press('Tab');
+    await desktop.keyboard.press('Enter');
+    assert.equal(await desktop.textContent('#title'), 'Six Orcas');
+    assert.match(await desktop.textContent('#turn'), /Player 1/);
+    assert.equal(await desktop.locator('#meter i').count(), 6);
     assert.deepEqual(await counts(desktop), ['1', '1', '1']);
     assert.deepEqual(errors, []);
     t.diagnostic('Touch, swap, two fresh recipients, landscape, native share, manual copy, keyboard and solo fallback passed.');

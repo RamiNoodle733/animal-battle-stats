@@ -55,17 +55,20 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     }
 
     const noJS = await browser.newPage({ javaScriptEnabled: false });
-    const staticPage = require('node:fs').readFileSync(path.join(__dirname, '../dist/pass-the-phone.html'), 'utf8');
-    for (const agent of ['Mozilla/5.0', 'Twitterbot/1.0', 'facebookexternalhit/1.1']) {
-        const response = await fetch(origin + route, { redirect: 'error', headers: { 'User-Agent': agent } });
-        assert.equal(response.status, 200);
-        const html = await response.text();
-        assert.ok(html === staticPage, agent);
+    const wolves = '/nine-wolves';
+    for (const page of [route, wolves]) {
+        const staticPage = require('node:fs').readFileSync(path.join(__dirname, '../dist', page.slice(1) + '.html'), 'utf8');
+        for (const agent of ['Mozilla/5.0', 'Twitterbot/1.0', 'facebookexternalhit/1.1']) {
+            const response = await fetch(origin + page, { redirect: 'error', headers: { 'User-Agent': agent } });
+            assert.equal(response.status, 200);
+            assert.ok(await response.text() === staticPage, page + ' ' + agent);
+        }
+        await noJS.goto(origin + page);
+        assert.match(await noJS.title(), page === wolves ? /Nine Wolves/ : /Pass the phone/i);
+        assert.equal(await noJS.textContent('#status'), page === wolves ? '6 wolves left' : '3 orcas left');
+        assert.ok(await noJS.isVisible('#turn'));
+        assert.equal(await noJS.getAttribute('#games', 'href'), '/games');
     }
-    await noJS.goto(origin + route);
-    assert.match(await noJS.title(), /Pass the phone/i);
-    assert.ok(await noJS.isVisible('#turn'));
-    assert.equal(await noJS.getAttribute('#games', 'href'), '/games');
     await noJS.close();
     t.diagnostic('Direct guest, X and Facebook HTML match the static team page. Team mode visible without JS.');
 
@@ -121,7 +124,8 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
                     await p.getByRole('button', { name: /swap.*play again/i }).tap();
                     assert.equal(await p.textContent('#title'), 'Nine Wolves');
                     assert.match(await p.innerText('#turn'), /player 2/i);
-                    await p.reload(); // The plain URL always starts the original round.
+                    assert.equal(p.url(), origin + wolves);
+                    await p.goto(origin + route);
                 }
             }
         }
@@ -194,6 +198,32 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     assert.match(await desktop.textContent('#turn'), /Player 1/);
     assert.equal(await desktop.locator('#meter i').count(), 6);
     assert.deepEqual(await counts(desktop), ['1', '1', '1']);
+
+    // A stranger can start with the wolves, then pass the orcas back.
+    await desktop.goto(origin + wolves);
+    assert.equal(await desktop.textContent('#status'), '6 wolves left');
+    for (const key of ['Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Enter', 'Space', 'Enter', 'Enter', 'Tab', 'Enter', 'Tab', 'Enter']) {
+        await desktop.keyboard.press(key);
+    }
+    assert.equal(await desktop.textContent('#status'), 'Player 1 · Nine Wolves · 3/3');
+    assert.equal(await desktop.textContent('#title'), '4/4');
+    await desktop.keyboard.press('Tab');
+    await desktop.keyboard.press('Enter');
+    assert.equal(desktop.url(), origin + route);
+    assert.match(await desktop.textContent('#turn'), /Player 2/);
+    assert.equal(await desktop.getAttribute('meta[property="og:url"]', 'content'), 'https://animalbattlestats.com' + route);
+    for (const i of [0, 0, 1]) await desktop.locator('[data-step="1"]').nth(i).click();
+    await desktop.click('#play');
+    await desktop.click('#send-turn');
+    assert.equal(await desktop.evaluate(() => window.copied), origin + route + '#v1-t2-321');
+    await desktop.click('#pass');
+    await desktop.click('.fish');
+    await desktop.click('#play');
+    assert.equal(desktop.url(), origin + wolves);
+    assert.equal(await desktop.textContent('#status'), '6 wolves left');
+    assert.match(await desktop.getAttribute('meta[property="og:image"]', 'content'), /\/nine-wolves\.jpg\?v=/);
+    await desktop.reload();
+    assert.equal(await desktop.textContent('#title'), 'Nine Wolves');
     assert.deepEqual(errors, []);
     t.diagnostic('Touch, swap, two fresh recipients, landscape, native share, manual copy, keyboard and solo fallback passed.');
 });

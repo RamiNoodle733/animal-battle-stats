@@ -116,10 +116,10 @@ test('Games shares the two browser rounds on one stamped card', { skip: !built &
     assert.deepEqual(page.primaryImageOfPage, { '@type': 'ImageObject', url, width, height, caption });
 });
 
-test('Pass the phone has its own static invite and Six Orcas keeps its solo card', { skip: !built && 'dist/ not built' }, () => {
+test('Both team rounds have matching static invites and Six Orcas keeps its solo card', { skip: !built && 'dist/ not built' }, async () => {
     const site = 'https://animalbattlestats.com';
     const hub = read('games.html');
-    for (const route of ['/pass-the-phone', '/six-orcas']) {
+    for (const route of ['/pass-the-phone', '/nine-wolves', '/six-orcas']) {
         assert.ok(hub.includes(`href="${route}"`));
         const html = read(fileOf(route));
         const meta = metadata(html);
@@ -136,13 +136,24 @@ test('Pass the phone has its own static invite and Six Orcas keeps its solo card
             assert.equal(meta('og:image'), site + '/six-orcas.jpg');
             continue;
         }
-        assert.equal(meta('og:image'), metadata(hub)('og:image'));
-        assert.match(meta('og:title'), /Pass the phone/i);
+        const wolves = route === '/nine-wolves';
+        if (wolves) {
+            const file = 'images/games/nine-wolves.jpg';
+            const bytes = fs.readFileSync(path.join(dist, file));
+            const stamp = require('node:crypto').createHash('sha1').update(bytes).digest('hex').slice(0, 10);
+            assert.equal(meta('og:image'), site + '/' + file + '?v=' + stamp);
+            const { format, width, height } = await require('sharp')(bytes).metadata();
+            assert.deepEqual([format, width, height], ['jpeg', 1200, 630]);
+            assert.ok(bytes.length < 260 * 1024);
+            assert.match(html, /<h1 id="title"><span>Nine<\/span> Wolves<\/h1>/);
+            assert.match(html, /<h2 id="status"[^>]*>6 wolves left<\/h2>/);
+        } else assert.equal(meta('og:image'), metadata(hub)('og:image'));
+        assert.match(meta('og:title'), wolves ? /Nine Wolves/i : /Pass the phone/i);
         for (const key of ['title', 'description', 'image:alt']) {
             const value = meta('og:' + key);
             assert.equal(meta('twitter:' + key), value);
-            if (key !== 'title') assert.match(value, /orcas.*geese.*tuna/i);
-            assert.doesNotMatch(value, /%|tuna wins|geese lose|\b3\D{1,3}2\D{1,3}1\b/i);
+            if (key !== 'title') assert.match(value, wolves ? /nine gray wolves.*grizzly.*two gorillas/i : /orcas.*geese.*tuna/i);
+            assert.doesNotMatch(value, /%|tuna wins|geese lose|grizzly wins|gorillas lose|score|\b3\D{1,3}2\D{1,3}[14]\b/i);
         }
     }
 });

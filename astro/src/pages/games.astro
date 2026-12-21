@@ -22,7 +22,7 @@ const freeLater = free.filter((game) => !game.live);
 const title = fitTitle('Animal Games in Your Browser and on Roblox');
 // Only live Roblox games are offered as playable now.
 const description = fitDescription([
-    'Play Six Orcas or pick a winner in the animal quiz right here.',
+    'Play Nine Wolves with a friend, try Six Orcas or pick a quiz winner.',
     live.length ? `Play ${names(live)}${live.every((game) => freeNow.includes(game)) ? ' free' : ''} on Roblox.` : '',
     soon.length ? `${names(soon)}: coming soon.` : '',
     GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both are' : `All ${count.toLowerCase()} are`} built on real animals and their research-backed stats.` : 'Built on real animals and their research-backed stats.'
@@ -87,12 +87,17 @@ const jsonLd = [
             <nav class="gh-rounds" aria-label="Browser games">
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
-                    <span><b>Six Orcas</b>Win all 3 fights</span>
+                    <span><b>Six Orcas</b><small>Win all 3 fights</small></span>
+                    <Icon name="chevronRight" size={18} />
+                </a>
+                <a href="/nine-wolves" class="gh-wolves" aria-label="Nine Wolves, 2 players">
+                    <img src={getAnimal('gray-wolf').img.thumb} width="76" height="54" alt="" />
+                    <span><b>Nine Wolves</b><small>2 players</small></span>
                     <Icon name="chevronRight" size={18} />
                 </a>
                 <a href="/clip-quiz?clip=04">
                     <img src={'/clip-quiz/' + thumbs.goose} width="76" height="54" alt="" />
-                    <span><b>6 geese vs 1 tuna</b>Pick the winner</span>
+                    <span><b>6 geese vs 1 tuna</b><small>Pick the winner</small></span>
                     <Icon name="chevronRight" size={18} />
                 </a>
             </nav>
@@ -153,16 +158,18 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .gh-rounds { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; }
     .gh-rounds a {
-        display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 12px;
+        display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 12px;
         border: 1px solid var(--line-2); color: var(--text-2); font-size: .88rem;
         background: linear-gradient(105deg, #164e6ac9, #11151be8 60%);
     }
-    .gh-rounds a + a { background: linear-gradient(105deg, #624020c9, #11151be8 60%); }
+    .gh-rounds a:last-child { background: linear-gradient(105deg, #624020c9, #11151be8 60%); }
+    .gh-rounds a.gh-wolves { background: linear-gradient(105deg, #205a3fc9, #11151be8 70%); }
     .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
-    .gh-rounds a > img { height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
-    .gh-rounds b { display: block; color: white; font: 900 clamp(1.3rem, 2vw, 1.7rem)/1.1 var(--font-display); text-transform: uppercase; }
+    .gh-rounds a > img { width: clamp(44px, 5vw, 76px); height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
+    .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.7vw, 1.7rem)/1.1 var(--font-display); text-transform: uppercase; }
+    .gh-rounds small { font-size: inherit; }
     .gh-rounds :global(img:last-child) { margin-left: auto; }
     .gh-roblox { margin: 0; }
     .gh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(10px, 1.4vw, 18px); }
@@ -203,6 +210,12 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
+    @media (min-width: 1041px) and (max-width: 1340px) {
+        .gh-rounds :global(img:last-child) { display: none; }
+        .gh-rounds a > img { width: 46px; }
+        .gh-rounds a { font-size: .78rem; }
+        .gh-rounds b { font-size: 1.15rem; }
+    }
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
         .gh-rounds { grid-column: 1 / -1; }
@@ -212,6 +225,9 @@ const jsonLd = [
         .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
+        .gh-rounds :global(img:last-child) { display: none; }
+        .gh-rounds a { padding-block: 2px; font-size: .75rem; }
+        .gh-rounds a > img { height: 40px; }
         .gh-body { gap: 8px; padding: 10px; }
         .gh-cta .btn { flex: 1 1 auto; font-size: 1rem; padding: 0 6px; }
         .gh-icon { width: 56px; height: 56px; border-radius: 14px; }
@@ -222,11 +238,11 @@ const jsonLd = [
         .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
     }
     @media (max-width: 560px) {
-        .gh-rounds { gap: 6px; }
-        .gh-rounds a { gap: 4px; padding: 4px; font-size: clamp(.67rem, 3.1vw, .82rem); }
-        .gh-rounds a > img { width: clamp(34px, 11vw, 56px); height: 44px; }
-        .gh-rounds b { font-size: clamp(.9rem, 4.42vw, 1.28rem); }
-        .gh-rounds :global(img:last-child) { display: none; }
+        .gh-rounds { gap: 5px; }
+        .gh-rounds a { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px; min-height: 48px; }
+        .gh-rounds small { display: none; }
+        .gh-rounds a > img { width: 60px; height: 26px; }
+        .gh-rounds b { font-size: clamp(.9rem, 4.2vw, 1.25rem); }
     }
     @media (max-width: 360px) {
         .gh-team :global(img) { display: none; }

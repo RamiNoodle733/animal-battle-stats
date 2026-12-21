@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const { handle } = require('../server/standalone');
 
 const puzzle = '/six-orcas';
+const wolves = '/nine-wolves';
 const quiz = '/clip-quiz?clip=04';
 const games = [
     ['/roblox', '118592355937726&launchData=site'],
@@ -17,7 +18,7 @@ const games = [
 ];
 const proof = process.env.ABS_GAMES_PROOF;
 
-test('Home → Games → both guest rounds → Games, including fresh share recipients', async t => {
+test('Home → Games → guest games → Games, including fresh share recipients', async t => {
     const server = http.createServer(handle);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
@@ -66,13 +67,14 @@ test('Home → Games → both guest rounds → Games, including fresh share reci
             if (proof) await page.screenshot({ path: path.join(proof, width + '-' + name + '.jpg'), quality: 92 });
         }
         async function ready(page, route) {
-            await page.waitForSelector(route === puzzle ? '#status' : '.tile.red');
+            await page.waitForSelector(route === quiz ? '.tile.red' : '#status');
             await settle(page);
             assert.equal(page.url(), origin + route);
             assert.match(await page.getAttribute('meta[name=robots]', 'content'), /^noindex/);
-            if (route === puzzle) {
-                assert.equal(await page.textContent('#status'), '3 orcas left');
+            if (route !== quiz) {
+                assert.equal(await page.textContent('#status'), route === wolves ? '6 wolves left' : '3 orcas left');
                 assert.equal(await page.locator('.outcome:visible').count(), 0);
+                if (route === wolves) assert.deepEqual(await page.locator('h3').allTextContents(), ['1 Black Bear', '1 Wild Boar', '1 Elk']);
             } else {
                 assert.equal(await page.textContent('h1'), 'Six geese or one tuna?');
                 assert.equal(await page.locator('.result').count(), 0);
@@ -84,7 +86,7 @@ test('Home → Games → both guest rounds → Games, including fresh share reci
             const launch = await page.locator('.gh-cta .btn-play').first().boundingBox();
             const dock = await page.locator('.dock').boundingBox();
             assert.ok(launch.y + launch.height <= (dock?.y || height), 'first Roblox launch fits above the dock');
-            for (const route of [puzzle, quiz]) {
+            for (const route of [puzzle, wolves, quiz]) {
                 const el = page.locator('main a[href="' + route + '"]');
                 const box = await el.boundingBox();
                 assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= height, JSON.stringify(box));
@@ -97,10 +99,12 @@ test('Home → Games → both guest rounds → Games, including fresh share reci
         await tap(page.locator('a.hg-all[href="/games"]'));
         await hub(page);
         await shot(page, 'games');
-        for (const route of [puzzle, quiz]) {
+        for (const route of [puzzle, wolves, quiz]) {
             await tap(page.locator('main a[href="' + route + '"]'));
             await ready(page, route);
-            if (route === puzzle) {
+            if (route === wolves) {
+                await tap(page.locator('#share'));
+            } else if (route === puzzle) {
                 for (const add of await page.locator('[data-step="1"]').all()) await tap(add);
                 await tap(page.locator('#play'));
                 await tap(page.locator('#share'));
@@ -113,7 +117,7 @@ test('Home → Games → both guest rounds → Games, including fresh share reci
             const copied = await page.evaluate(() => window.copied);
             assert.equal(copied, origin + route);
             await settle(page);
-            await shot(page, route === puzzle ? 'orca-result' : 'quiz-result');
+            await shot(page, route === wolves ? 'wolves' : route === puzzle ? 'orca-result' : 'quiz-result');
             const friend = await guest();
             await friend.goto(copied);
             await ready(friend, route);
@@ -142,6 +146,6 @@ test('Home → Games → both guest rounds → Games, including fresh share reci
         }
         assert.deepEqual(errors, []);
         await page.context().close();
-        t.diagnostic(width + 'px · home, both rounds, two fresh copies, both returns and both Roblox launches passed');
+        t.diagnostic(width + 'px · home, three fresh copies, three returns and both Roblox launches passed');
     }
 });

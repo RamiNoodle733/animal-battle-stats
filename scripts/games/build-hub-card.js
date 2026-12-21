@@ -1,6 +1,7 @@
 'use strict';
 
 // Run with node scripts/games/build-hub-card.js when the featured rounds change.
+// Add --wolves to render only the Nine Wolves invitation.
 // Like the Roblox game art, the JPEG is checked in so Astro can stamp its URL
 // from the final bytes before the production build copies images/ into dist/.
 const fs = require('node:fs');
@@ -47,13 +48,15 @@ function portrait(image, x, y, width, angle = 0, flip = false) {
     ctx.restore();
 }
 
-async function build() {
+async function build(wolves) {
     const font = 'node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2';
     if (!GlobalFonts.registerFromPath(path.join(root, font), 'ABS')) throw new Error('Missing ABS display font');
-    const [logo, hex, ocean, orca, goose, tuna] = await Promise.all([
-        mark, 'images/ui/hex-bg.webp', 'images/ui/biome-ocean.webp', 'images/animals/orca.png',
-        'astro/public/clip-quiz/' + images.goose, 'astro/public/clip-quiz/' + images.tuna
-    ].map(file => loadImage(path.join(root, file))));
+    const files = wolves ? ['images/ui/biome-forest.webp', 'images/animals/gray-wolf.png',
+        'images/animals/grizzly-bear.png', 'images/animals/gorilla.png', 'astro/public/clip-quiz/' + images.vs]
+        : ['images/ui/biome-ocean.webp', 'images/animals/orca.png',
+            'astro/public/clip-quiz/' + images.goose, 'astro/public/clip-quiz/' + images.tuna];
+    const [logo, hex, biome, ...art] = await Promise.all([mark, 'images/ui/hex-bg.webp', ...files]
+        .map(file => loadImage(path.join(root, file))));
 
     ctx.fillStyle = ctx.createPattern(hex, 'repeat');
     ctx.fillRect(0, 0, 1200, 630);
@@ -61,11 +64,12 @@ async function build() {
     ctx.fillRect(0, 0, 1200, 630);
     ctx.drawImage(logo, 40, 10, 82, 82);
     label(335, 71, 52, 384, [['ANIMAL BATTLE STATS']]);
-    label(946, 71, 52, 420, [['PLAY IN YOUR BROWSER', gold]]);
+    label(946, 71, 52, 420, [[wolves ? 'PLAY WITH A FRIEND' : 'PLAY IN YOUR BROWSER', gold]]);
 
     // Separate the two games with a bevel. The orca pair is a portrait,
     // while the quiz shows every member of both teams facing each other.
-    for (const [x, light, dark] of [[282, '#6feaff', '#003550'], [879, '#ffdf88', '#77300c']]) {
+    const left = wolves ? [282, '#baffbc', '#0d5036'] : [282, '#6feaff', '#003550'];
+    for (const [x, light, dark] of [left, [879, '#ffdf88', '#77300c']]) {
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(602, 102);
@@ -80,7 +84,7 @@ async function build() {
         ctx.fillStyle = glow;
         ctx.globalAlpha = 0.93;
         ctx.fillRect(0, 102, 1200, 528);
-        if (x < 600) ctx.drawImage(ocean, 0, 102, 608, 870);
+        if (x < 600) ctx.drawImage(biome, 0, 102, 608, 870);
         const fade = ctx.createLinearGradient(0, 313, 0, 610);
         fade.addColorStop(0, '#050a1200');
         fade.addColorStop(0.74, '#050a12e8');
@@ -101,6 +105,13 @@ async function build() {
     ctx.strokeStyle = '#afc0d1';
     ctx.stroke();
 
+    if (wolves) drawWolves(...art);
+    else drawOcean(...art);
+    const name = wolves ? 'nine-wolves.jpg' : 'six-orcas-geese-tuna.jpg';
+    fs.writeFileSync(path.join(root, 'images/games', name), await canvas.encode('jpeg', 91));
+}
+
+function drawOcean(orca, goose, tuna) {
     portrait(orca, 283, 291, 526, -0.08, true);
     for (let i = 0; i < 6; i++) {
         const col = i % 3, row = Math.floor(i / 3);
@@ -109,9 +120,21 @@ async function build() {
     portrait(tuna, 1020, 288, 307, -0.24);
     label(264, 575, 122, 445, [['SIX ', gold], ['ORCAS']]);
     label(858, 575, 99, 589, [['6 ', gold], ['GEESE VS '], ['1 ', gold], ['TUNA']]);
-
-    const out = path.join(root, 'images/games/six-orcas-geese-tuna.jpg');
-    fs.writeFileSync(out, await canvas.encode('jpeg', 91));
 }
 
-build().catch(error => { console.error(error); process.exitCode = 1; });
+function drawWolves(wolf, bear, gorilla, vs) {
+    // Countable pack, unrelated to how the player assigns it to fights.
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            portrait(wolf, 130 + col * 174 - row * 17, 187 + row * 110 - col * 9, 171, -0.07);
+        }
+    }
+    portrait(bear, 716, 291, 270, 0, true);
+    portrait(gorilla, 951, 280, 147);
+    portrait(gorilla, 1109, 280, 147, 0, true);
+    portrait(vs, 861, 303, 90);
+    label(264, 575, 114, 445, [['NINE ', gold], ['WOLVES']]);
+    label(858, 575, 99, 589, [['1 ', gold], ['GRIZZLY VS '], ['2 ', gold], ['GORILLAS']]);
+}
+
+build(process.argv.includes('--wolves')).catch(error => { console.error(error); process.exitCode = 1; });

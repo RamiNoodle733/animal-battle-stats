@@ -10,8 +10,13 @@ import { images, thumbs, pack } from '../scripts/clip-quiz/questions.json';
 import { score } from '../scripts/clip-quiz/score.js';
 
 // Each mode has its own static document and share identity before JavaScript runs.
-const { team = false } = Astro.props;
-const route = team ? '/pass-the-phone' : '/six-orcas';
+const { team = false, wolves = false } = Astro.props;
+function card(path, name, description, image, alt) {
+    return {
+        path, url: absoluteUrl(path), title: name + ' | Animal Battle Stats', description,
+        preview: absoluteUrl(team ? stamped(image) : image), alt
+    };
+}
 const orca = getAnimal('orca');
 const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
 // Compile only the reachable moves. One animal must stay in each of the other two fights.
@@ -26,6 +31,12 @@ const battles = (animal, opponents, total) => opponents.map(other =>
 // include its two possible calls, keeping this a self-contained page.
 const quiz = pack.tuna;
 const rounds = [{
+    card: team ? card('/pass-the-phone', 'Pass the phone',
+        'Split six orcas across three whale fights. Pass the phone to a friend to pick the winner between six geese and one tuna. Can you get all four?',
+        '/images/games/six-orcas-geese-tuna.jpg',
+        'Pass the phone. A pair of orcas represents Six Orcas. Six geese face one tuna for the second player’s pick.')
+        : card('/six-orcas', 'Six Orcas', 'Split six orcas between three whales. Can you win all three fights?',
+            '/six-orcas.jpg', 'Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?'),
     code: 'v1', title: 'Six Orcas', total: 6, single: 'orca', plural: 'orcas', article: 'an orca',
     hint: 'One orca faces each whale. Send the other three.',
     names: whales.map(w => w.name), battles: battles(orca, whales, 6),
@@ -42,6 +53,9 @@ if (team) {
     if (duel.outcome === 'draw') throw new Error('The final pick needs a decisive matchup');
     const fact = 'On neutral ground, the grizzly has a ' + duel.chance + '% chance against two gorillas in ABS.';
     rounds.push({
+        card: card('/nine-wolves', 'Nine Wolves',
+            'Split nine gray wolves across three fights. Your friend picks who wins between one grizzly bear and two gorillas. Play on one phone or send a turn.',
+            '/images/games/nine-wolves.jpg', 'Nine gray wolves run through the forest. One grizzly bear faces two gorillas.'),
         code: 'v2-w', title: 'Nine Wolves', total: 9, single: 'wolf', plural: 'wolves', article: 'a wolf',
         hint: 'One gray wolf per fight. Send the other six.',
         names: forest.map(a => '1 ' + a.name), battles: battles(wolf, forest, 9),
@@ -65,17 +79,12 @@ const textures = {
     '--gold': 'url(' + embed('images/ui/btn-gold.png', 'image/png') + ')',
     '--steel': 'url(' + embed('images/ui/btn-steel.png', 'image/png') + ')'
 };
-const title = team ? 'Pass the phone | Animal Battle Stats' : 'Six Orcas | Animal Battle Stats';
-const description = team
-    ? 'Split six orcas across three whale fights. Pass the phone to a friend to pick the winner between six geese and one tuna. Can you get all four?'
-    : 'Split six orcas between three whales. Can you win all three fights?';
-const preview = absoluteUrl(team ? stamped('/images/games/six-orcas-geese-tuna.jpg') : '/six-orcas.jpg');
-const alt = team
-    ? 'Pass the phone. A pair of orcas represents Six Orcas. Six geese face one tuna for the second player’s pick.'
-    : 'Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?';
+const start = wolves ? rounds[1] : rounds[0];
+const { path: route, title, description, preview, alt, url } = start.card;
+const [amount, animal] = start.title.split(' ');
 ---
 <!doctype html>
-<html lang="en" data-team={team ? 'split' : undefined}>
+<html lang="en" data-team={team ? 'split' : undefined} data-forest={wolves ? '' : undefined}>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -86,10 +95,10 @@ const alt = team
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={absoluteUrl(route)} />
+    <link rel="canonical" href={url} />
     <link rel="icon" href="data:," />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={absoluteUrl(route)} />
+    <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={preview} />
@@ -311,10 +320,10 @@ const alt = team
         </header>
         <div id="message" role="status"></div>
         {team && <input id="copy-link" aria-label="Round link" type="text" readonly hidden />}
-        <section id="orcas" aria-label="Six Orcas">
+        <section id="orcas" aria-label={start.title}>
             <div class="hero">
                 {team && <strong id="turn" class="turn">Player 1 · Team round</strong>}
-                <h1 id="title"><span>Six</span> Orcas</h1>
+                <h1 id="title"><span>{amount}</span> {animal}</h1>
                 {team ? <p id="goal">Win 3 fights, then pass.</p> : <p>Win all three fights.</p>}
                 <img class="ocean" src={portrait(orca)} alt="" />
                 {team && <img class="forest" src={portrait(wolf, 0)} alt="" />}
@@ -330,22 +339,22 @@ const alt = team
             </div>}
             <div class="board">
                 <div class="summary">
-                    <h2 id="status" tabindex="-1" aria-live="polite">3 orcas left</h2>
-                    <div id="meter" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i class:list={{ filled: i < 3 }}></i>)}</div>
+                    <h2 id="status" tabindex="-1" aria-live="polite">{start.total - 3} {start.plural} left</h2>
+                    <div id="meter" aria-hidden="true">{Array.from({ length: start.total }, (_, i) => <i class:list={{ filled: i < 3 }}></i>)}</div>
                 </div>
-                <p id="hint">One orca faces each whale. Send the other three.</p>
+                <p id="hint">{start.hint}</p>
                 <div id="fights">
-                    {whales.map((whale, i) => (
-                        <div class="fight" role="group" aria-label={whale.name}>
+                    {start.names.map((name, i) => (
+                        <div class="fight" role="group" aria-label={name}>
                             <div class="whale">
-                                <img class="ocean" src={portrait(whale)} alt="" />
+                                <img class="ocean" src={portrait(whales[i])} alt="" />
                                 {team && <img class="forest" src={portrait(forest[i], 0)} alt="" />}
-                                <h3>{whale.name}</h3>
+                                <h3>{name}</h3>
                             </div>
                             <div class="controls">
-                                <button data-step="-1" aria-label={'Remove an orca from the ' + whale.name + ' fight'} disabled>−</button>
-                                <div class="count" aria-live="polite" aria-atomic="true"><b>1</b><small>orca</small></div>
-                                <button data-step="1" aria-label={'Add an orca to the ' + whale.name + ' fight'}>+</button>
+                                <button data-step="-1" aria-label={'Remove ' + start.article + ' from the fight against ' + name} disabled>−</button>
+                                <div class="count" aria-live="polite" aria-atomic="true"><b>1</b><small>{start.single}</small></div>
+                                <button data-step="1" aria-label={'Add ' + start.article + ' to the fight against ' + name}>+</button>
                             </div>
                             <div class="outcome" hidden><strong></strong><span></span></div>
                         </div>
@@ -376,20 +385,20 @@ const alt = team
                         {Array.from({ length: 6 }, () => <span></span>)}
                     </span>
                     <span class="bear forest"><img src={portrait(grizzly, 0)} alt="" /></span>
-                    <strong>{rounds[0].calls[0].label}</strong>
+                    <strong>{start.calls[0].label}</strong>
                 </button>
                 <button>
                     <span class="fish ocean"><img src={embed('astro/public/clip-quiz/' + images.tuna)} alt="" /></span>
                     <span class="pair forest" style={{ '--gorilla': 'url(' + portrait(gorilla, 0) + ')' }}>
                         <span></span><span></span>
                     </span>
-                    <strong>{rounds[0].calls[1].label}</strong>
+                    <strong>{start.calls[1].label}</strong>
                 </button>
                 <img src={embed('astro/public/clip-quiz/' + images.vs)} alt="" />
             </div>
         </section>}
         <footer>
-            <span id="source">{team ? 'Neutral fights · Quiz 04' : 'ABS simulator · Neutral ground'}</span>
+            <span id="source">{team && !wolves ? 'Neutral fights · Quiz 04' : 'ABS simulator · Neutral ground'}</span>
             <details>
                 <summary>Credits</summary>
                 <div>
@@ -410,7 +419,8 @@ const alt = team
             const counts = [1, 1, 1];
             const status = byId('status'), play = byId('play'), share = byId('share');
             const offline = location.protocol === 'file:';
-            let round = rounds[0];
+            const initialRound = rounds.find(r => r.card.path === route);
+            let round = initialRound;
             const remaining = () => round.total - counts.reduce((a, b) => a + b, 0);
             const unit = n => n === 1 ? round.single : round.plural;
             const label = n => n + ' ' + unit(n);
@@ -497,16 +507,34 @@ const alt = team
                 const goal = byId('goal').textContent;
                 const nextRound = () => round === rounds[0] ? rounds[1] : rounds[0];
 
-                function reset(player, puzzle, split = [1, 1, 1]) {
+                // Keep address-bar copies, refreshes and the share sheet on the
+                // active game, including old wolf links sent from /pass-the-phone.
+                function syncPage(fragment = '') {
+                    const address = round.card.path + fragment;
+                    if (!offline && location.pathname + location.hash !== address) history.replaceState(null, '', address);
+                    const { url, title: pageTitle, description, preview, alt } = round.card;
+                    if (document.title === pageTitle) return;
+                    document.title = pageTitle;
+                    document.querySelector('link[rel="canonical"]').href = url;
+                    document.querySelector('meta[property="og:url"]').content = url;
+                    document.querySelector('meta[name="description"]').content = description;
+                    for (const [key, value] of Object.entries({ title: pageTitle, description, image: preview, 'image:alt': alt })) {
+                        document.querySelector('meta[property="og:' + key + '"]').content = value;
+                        document.querySelector('meta[name="twitter:' + key + '"]').content = value;
+                    }
+                }
+
+                function reset(player, puzzle, split) {
                     round = puzzle;
                     first = player;
                     pick = undefined;
                     finished = false;
-                    counts.splice(0, 3, ...split);
+                    counts.splice(0, 3, ...(split || [1, 1, 1]));
+                    syncPage(split ? location.hash : '');
                     const forest = round === rounds[1];
                     document.documentElement.toggleAttribute('data-forest', forest);
                     byId('source').textContent = forest ? 'ABS simulator · Neutral ground' : 'Neutral fights · Quiz 04';
-                    byId('turn').textContent = 'Player ' + first + (forest ? ' · Rematch' : ' · Team round');
+                    byId('turn').textContent = 'Player ' + first + ' · Team round';
                     byId('orcas').setAttribute('aria-label', round.title);
                     const [amount, animal] = round.title.split(' ');
                     const number = document.createElement('span');
@@ -560,10 +588,6 @@ const alt = team
                     show('result', 'title');
                 }
 
-                function clearFragment() {
-                    if (location.hash && !offline) history.replaceState(null, '', route);
-                }
-
                 // v1 keeps the original whale order. v2-w uses bear/boar/elk.
                 // Only a recap carries a pick. Neither kind carries a score.
                 function link(kind) {
@@ -574,8 +598,7 @@ const alt = team
                     const puzzle = match && rounds.find(r => r.code === match[1]);
                     const split = match && [...match[4]].map(Number);
                     if (!puzzle || (match[2] === 'r') !== Boolean(match[5]) || split[0] + split[1] + split[2] !== puzzle.total) {
-                        clearFragment();
-                        reset(1, rounds[0]);
+                        reset(1, rounds.find(r => r.card.path === location.pathname) || initialRound);
                         show('split', 'status');
                         return;
                     }
@@ -584,6 +607,9 @@ const alt = team
                     else recap(match[5] === 'a' ? 0 : 1, true);
                 }
                 window.addEventListener('hashchange', openLink);
+                window.addEventListener('popstate', () => {
+                    if (!location.hash && location.pathname !== round.card.path) openLink();
+                });
                 if (page.team === 'opening') openLink();
                 if (offline) byId('send-turn').hidden = byId('send-result').hidden = true;
 
@@ -593,11 +619,10 @@ const alt = team
                 };
                 byId('send-result').onclick = () => {
                     if (page.team === 'result') sendLink(link('r') + '-' + 'ab'[pick],
-                        'See how we did together in Pass the phone.', 'Result link');
+                        'See how we did together in ' + round.title + '.', 'Result link');
                 };
                 play.onclick = () => {
                     if (page.team === 'result') {
-                        clearFragment();
                         reset(3 - first, nextRound());
                         show('split', 'status');
                         return;
@@ -616,7 +641,7 @@ const alt = team
                 choices.forEach((button, i) => {
                     button.onclick = () => {
                         if (page.team !== 'pick') return;
-                        clearFragment();
+                        syncPage();
                         recap(i);
                     };
                 });
@@ -642,7 +667,7 @@ const alt = team
                 if (pendingShare) return;
                 clearShare();
                 const request = pendingShare = {};
-                const url = location.origin + route + fragment;
+                const url = location.origin + round.card.path + fragment;
                 try {
                     if (navigator.share) {
                         try {

@@ -50,7 +50,10 @@ async function link(p, button, mode, expected) {
         assert.ok(await p.locator('#copy-link').evaluate(el => el.selectionEnd - el.selectionStart === el.value.length));
     } else assert.ok(await p.isHidden('#copy-link'));
     if (mode === 'cancel') assert.equal(await p.textContent('#message'), '');
-    if (mode === 'native') assert.doesNotMatch(sent.title + sent.text, /%|tuna|geese|gorilla|grizzly|321|\/4/i);
+    if (mode === 'native') {
+        assert.match(sent.title, expected.includes('/nine-wolves') ? /Nine Wolves/ : /Pass the phone/);
+        assert.doesNotMatch(sent.title + sent.text, /%|tuna|geese|gorilla|grizzly|321|\/4/i);
+    }
     assert.equal(sent?.url ?? null, mode === 'native' ? expected : null);
     assert.equal(copied, mode === 'copy' ? expected : null);
     return sent?.url || copied;
@@ -63,6 +66,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     const origin = process.env.ABS_TEAM_ORIGIN || 'http://127.0.0.1:' + server.address().port;
     assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
     const url = origin + '/pass-the-phone';
+    const wolves = origin + '/nine-wolves';
     const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
     t.after(() => browser.close());
     const errors = [];
@@ -71,7 +75,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
         p.setDefaultTimeout(4000);
         p.on('pageerror', error => errors.push(error.message));
         await p.route('**/*', r => {
-            if (r.request().isNavigationRequest() && r.request().url().split('#')[0] === url) return r.continue();
+            if (r.request().isNavigationRequest() && [url, wolves].includes(r.request().url().split('#')[0])) return r.continue();
             errors.push(r.request().url().slice(0, 90));
             return r.abort();
         });
@@ -129,7 +133,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     assert.deepEqual(await a.locator('.outcome span').allTextContents(), ['3 orcas', '2 orcas', '1 orca']);
     await shot(a, 'returned-320');
     await a.tap('#play');
-    assert.equal(a.url(), url);
+    assert.equal(a.url(), wolves);
     assert.equal(await split(a), '111');
     assert.equal(await a.textContent('#title'), 'Nine Wolves');
     assert.equal(await a.textContent('#status'), '6 wolves left');
@@ -140,9 +144,9 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
         await add.tap();
     }
     await a.tap('#play');
-    const swapped = await link(a, '#send-turn', 'native', url + '#v2-w-t2-333');
+    const swapped = await link(a, '#send-turn', 'native', wolves + '#v2-w-t2-333');
     await link(a, '#send-turn', 'manual', swapped);
-    await link(a, '#share', 'copy', url);
+    await link(a, '#share', 'copy', wolves);
     await b.goto(swapped);
     await blind(b, 1, '333');
     await b.reload();
@@ -150,7 +154,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     assert.deepEqual(await pick(b).allInnerTexts().then(names => names.map(s => s.trim().toLowerCase())), ['1 grizzly bear', '2 gorillas']);
     await shot(b, 'wolves-blind');
     await b.getByRole('button', { name: '2 Gorillas' }).tap();
-    const miss = await link(b, '#send-result', 'copy', url + '#v2-w-r2-333-b');
+    const miss = await link(b, '#send-result', 'copy', wolves + '#v2-w-r2-333-b');
     await link(b, '#send-result', 'cancel');
     const desktop = await guest(1366, 768, miss);
     assert.equal(await desktop.textContent('#title'), '2/4');
@@ -158,6 +162,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     assert.equal(await desktop.textContent('#call'), '2 Gorillas · Miss');
     await shot(desktop, 'returned-miss');
     await desktop.click('#play');
+    assert.equal(desktop.url(), url);
     assert.equal(await desktop.textContent('#title'), 'Six Orcas');
     assert.equal(await desktop.textContent('#status'), '3 orcas left');
     await desktop.goto(url + '#v1-t2-222');
@@ -175,11 +180,22 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     // A denied share from an earlier screen cannot surface a stale link.
     await desktop.evaluate(() => { window.mode = 'pending'; });
     await desktop.click('#send-result');
-    await desktop.goto(swapped);
+    // A pre-release wolf turn on the ocean path must still open in this tab.
+    await desktop.goto(url + '#v2-w-t2-333');
     await blind(desktop, 1, '333');
+    assert.equal(desktop.url(), swapped);
     await desktop.evaluate(() => window.rejectShare(new Error('Late dismissal')));
     assert.equal(await desktop.evaluate(() => window.copied), null);
     assert.ok(await desktop.isHidden('#copy-link'));
+    await desktop.goto(url + '#v2-w-r2-333-b');
+    await desktop.waitForSelector('#recap');
+    assert.equal(desktop.url(), miss);
+    assert.equal(await desktop.textContent('#title'), '2/4');
+    assert.equal(await desktop.textContent('#call'), '2 Gorillas · Miss');
+    await desktop.goto(wolves + '#v2-w-t1-321');
+    await desktop.waitForSelector('.controls');
+    assert.equal(desktop.url(), wolves);
+    assert.equal(await desktop.textContent('#status'), '6 wolves left');
     for (const fragment of ['v2-t1-321', 'v1-t1-321-a', 'v1-t1-111', 'v1-t1-501', 'v1-t3-321',
         'v1-r1-321', 'v1-r1-321-c', 'v1-r1-321-b&score=4', 'v1-t1-%3321', 'v1-r1-321-b-extra',
         'v2-w-t1-321', 'v1-r2-324-b', 'v2-w-r2-324', 'v2-w-r1-801-b', 'v2-w-t1-324-a', 'v2-x-r1-324-a', '']) {
@@ -192,7 +208,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
         assert.equal(await desktop.textContent('#fact'), '');
         assert.equal(desktop.url(), url);
     }
-    await allMoves(t, a, b, url);
+    await allMoves(t, a, b, url, wolves);
     for (const p of [a, b, desktop]) {
         assert.deepEqual(await p.context().cookies(), []);
         assert.equal(await p.evaluate(() => sessionStorage.length + localStorage.length), 0);
@@ -203,14 +219,14 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
 
 // The recipient can already have either game open. Exercise every same-document
 // transition using real controls and the links captured by the share mock.
-async function allMoves(t, sender, guest, url) {
+async function allMoves(t, sender, guest, ocean, wolves) {
     const animal = slug => toModel(roster.find(a => a.s === slug));
     const battle = (a, b, n, m) => model.compareGroups(animal(a), animal(b), n, m, { arena: 'neutral' }).probability;
     const bear = battle('grizzly-bear', 'gorilla', 1, 2);
     const rounds = [
-        { code: 'v1', title: 'Six Orcas', total: 6, team: 'orca', foes: ['sperm-whale', 'humpback-whale', 'fin-whale'],
+        { url: ocean, code: 'v1', title: 'Six Orcas', total: 6, team: 'orca', foes: ['sperm-whale', 'humpback-whale', 'fin-whale'],
             winner: 1, previous: 'v2-w-r', priorMove: '324-a' },
-        { code: 'v2-w', title: 'Nine Wolves', total: 9, team: 'gray-wolf', foes: ['black-bear', 'wild-boar', 'elk'],
+        { url: wolves, code: 'v2-w', title: 'Nine Wolves', total: 9, team: 'gray-wolf', foes: ['black-bear', 'wild-boar', 'elk'],
             winner: model.outcome(bear) === 'left' ? 0 : 1, previous: 'v1-r', priorMove: '321-b' }
     ];
     const open = (p, hash) => p.evaluate(fragment => new Promise(resolve => {
@@ -239,7 +255,7 @@ async function allMoves(t, sender, guest, url) {
                     return { link: window.sent.url, odds };
                 }, counts);
                 const suffix = first + '-' + counts.join('');
-                assert.equal(locked.link, url + '#' + round.code + '-t' + suffix);
+                assert.equal(locked.link, round.url + '#' + round.code + '-t' + suffix);
                 assert.deepEqual(locked.odds, chances.map(n => Math.round(100 * n) + '%'));
                 for (const side of [0, 1]) {
                     await open(guest, new URL(locked.link).hash);
@@ -252,7 +268,7 @@ async function allMoves(t, sender, guest, url) {
                         document.querySelector('#send-result').click();
                         return window.sent.url;
                     }, side);
-                    assert.equal(result, url + '#' + round.code + '-r' + suffix + '-' + 'ab'[side]);
+                    assert.equal(result, round.url + '#' + round.code + '-r' + suffix + '-' + 'ab'[side]);
                     seen.add(result);
                     await open(sender, new URL(result).hash);
                     const actual = await recap(sender);

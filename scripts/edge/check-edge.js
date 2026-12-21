@@ -9,7 +9,8 @@
 //   node scripts/edge/check-edge.js --url https://abs-site.<account>.workers.dev [--commit <sha>]
 //   node scripts/edge/check-edge.js --url http://127.0.0.1:8787 --no-backend-data
 //
-//   --commit <sha>       the build that must be live (version.json)
+//   --commit <sha>       full SHA required in version.json. On workers.dev
+//                        allow 15 seconds for two consecutive matching reads.
 //   --no-backend-data    the backend has no database (local runs): skip the
 //                        checks that need stored data
 //
@@ -22,7 +23,7 @@ function option(name, fallback) {
 const base = String(option('url', '')).replace(/\/+$/, '');
 const commit = option('commit', '');
 const withData = !process.argv.includes('--no-backend-data');
-if (!/^https?:\/\//.test(base)) {
+if (!/^https?:\/\//.test(base) || (process.argv.includes('--commit') && !/^[0-9a-f]{40}$/.test(commit || ''))) {
     console.error('usage: check-edge.js --url <address> [--commit <sha>] [--no-backend-data]');
     process.exit(2);
 }
@@ -38,13 +39,58 @@ async function get(pathname, init = {}) {
         redirect: 'manual',
         ...init,
         headers: { 'User-Agent': 'abs-edge-check', ...(init.headers || {}) },
-        signal: AbortSignal.timeout(120 * 1000)
+        signal: init.signal ?? AbortSignal.timeout(120 * 1000)
     });
     const body = init.method === 'HEAD' ? '' : await response.text();
     return { status: response.status, headers: response.headers, body };
 }
 
 const isRedirect = (status) => [301, 302, 307, 308].includes(status);
+
+// The workflow's first matching response can be followed by an old revision.
+// Only poll version.json. Bound the requests, body reads and pauses together.
+async function checkVersion(staging) {
+    const confirm = staging && Boolean(commit) && failed === 0;
+    const deadline = performance.now() + 15000;
+    const interval = 2000;
+    let previousMatch = false;
+    let last;
+    for (;;) {
+        const remaining = Math.floor(deadline - performance.now());
+        if (confirm && remaining <= 0) break;
+        const response = await get('/version.json', confirm ? {
+            cache: 'no-store', signal: AbortSignal.timeout(remaining)
+        } : {});
+        if (response.status !== 200) return check('version.json is available', false, 'http ' + response.status);
+        const cache = response.headers.get('cache-control') || '';
+        const age = response.headers.get('age') ?? '0';
+        const status = response.headers.get('cf-cache-status') || '';
+        if (!/(?:^|,)\s*no-store\s*(?:,|$)/i.test(cache) || !/^0+$/.test(age) || /^(stale|updating)$/i.test(status)) {
+            return check('version.json is never cached', false, cache + ' age=' + age + ' ' + status);
+        }
+        const live = JSON.parse(response.body);
+        if (!commit) return check('version.json is never cached', true, cache);
+        if (!/^application\/json(?:\s*;|$)/i.test(response.headers.get('content-type') || '')
+            || typeof live?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(live.commit)
+            || typeof live.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(live.version)
+            || !Number.isFinite(Date.parse(live.builtAt)) || new Date(live.builtAt).toISOString() !== live.builtAt) {
+            return check('valid version.json build metadata', false);
+        }
+        const matches = live.commit === commit;
+        last = live.version + ' ' + live.commit;
+        if (confirm && performance.now() >= deadline) break;
+        if (!confirm || (matches && previousMatch)) {
+            check('version.json is never cached', true, cache);
+            check('pages are built from ' + commit, matches, last);
+            return;
+        }
+        previousMatch = matches;
+        if (deadline - performance.now() <= interval) break;
+        console.log('wait  workers.dev served ' + last + (matches ? ' (confirming)' : ' (revision mismatch)'));
+        await new Promise(resolve => setTimeout(resolve, interval));
+    }
+    check('workers.dev confirmed ' + commit + ' twice within 15s', false, 'last seen ' + last);
+}
 
 async function main() {
     const secure = base.startsWith('https://');
@@ -115,10 +161,7 @@ async function main() {
         console.log('note  no video on the home page; the video checks were skipped');
     }
 
-    const version = await get('/version.json');
-    const live = version.status === 200 ? JSON.parse(version.body) : {};
-    check('version.json is never cached', /no-store/.test(version.headers.get('cache-control') || ''), String(version.headers.get('cache-control')));
-    if (commit) check(`pages are built from ${commit.slice(0, 12)}`, String(live.commit || '').startsWith(commit.slice(0, 12)), `${live.version} ${String(live.commit).slice(0, 12)}`);
+    await checkVersion(staging);
 
     const missing = await get('/no-such-page-for-the-check');
     check('missing page gets the 404 page', missing.status === 404 && /<html/i.test(missing.body), `http ${missing.status}`);

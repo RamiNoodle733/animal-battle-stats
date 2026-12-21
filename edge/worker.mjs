@@ -2,7 +2,7 @@
 //
 // Cloudflare serves the built site (dist/) by itself. A request reaches this
 // script only when no built file matches it (not_found_handling "none" in
-// wrangler.jsonc), or when its path is /compare, under /api/, ends in .html or ends in a
+// wrangler.jsonc), or when its path is /compare, /clip-quiz, under /api/, ends in .html or ends in a
 // slash (run_worker_first). The script then does what server/standalone.js
 // does for the same request, from the same vercel.json rules: redirect it,
 // hand it to the backend, serve a built page under another address, or answer
@@ -23,6 +23,7 @@
 import router from './routing.cjs';
 import media from './media.cjs';
 import preview from '../server/challenge-preview.js';
+import clips from '../server/clip-preview.js';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
 const HSTS = 'max-age=63072000';
@@ -191,6 +192,15 @@ export async function handle(request, env) {
 
     if (pathname.startsWith('/api/') || pathname.startsWith('/matchup-card/')) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
+    if (pathname === '/clip-quiz' && read) {
+        // Never reuse a conditional response, range or validator from another question.
+        const page = await env.ASSETS.fetch(new Request(new URL('/clip-quiz', url)));
+        if (!page.ok) return finish(page, url);
+        const html = request.method === 'HEAD' ? null : clips.clipPreview(await page.text(), url.searchParams);
+        return finish(new Response(html, { headers: {
+            'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, follow'
+        } }), url, { cacheControl: 'private, no-store' });
+    }
 
     if (read) {
         // cleanUrls and trailingSlash:false for addresses with no built file

@@ -37,6 +37,7 @@ const querystring = require('node:querystring');
 const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
+const { clipPreview } = require('./clip-preview');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -688,6 +689,13 @@ async function handle(req, res) {
                     return;
                 }
                 if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
+                if (targetPath === '/clip-quiz') {
+                    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                    res.setHeader('Cache-Control', 'private, no-store');
+                    res.setHeader('X-Robots-Tag', 'noindex, follow');
+                    res.end(req.method === 'HEAD' ? null : clipPreview(await fs.promises.readFile(found.file, 'utf8'), new URLSearchParams('?' + search)));
+                    return;
+                }
                 serveFile(req, res, found);
                 return;
             }

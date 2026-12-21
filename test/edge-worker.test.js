@@ -83,6 +83,33 @@ function freePort() {
     });
 }
 
+test('Clip queries transform only the head, without forwarding visitor input or sharing validators', async () => {
+    const { handle } = await edge();
+    const page = '<head><title>Play</title><meta property="og:image" content="default"></head><body>Play</body>';
+    const env = { ASSETS: builtSite({ '/clip-quiz': page }) };
+    async function read(query) {
+        const response = await handle(visit('/clip-quiz' + query, { headers: { 'If-None-Match': '"page"', Range: 'bytes=1-3' } }), env);
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get('etag'), null);
+        assert.match(response.headers.get('cache-control'), /no-store/);
+        assert.match(response.headers.get('x-robots-tag'), /noindex/);
+        const html = await response.text();
+        assert.ok(html.endsWith('</head><body>Play</body>'));
+        return html;
+    }
+    const tuna = await read('?clip=04');
+    assert.ok(tuna.includes(SITE + '/clip-quiz?clip=04'));
+    assert.match(tuna, /Six geese or one tuna\?/);
+    for (const alias of ['4', 'TUNA', 'quiz-tuna', '%30%34']) assert.equal(await read('?clip=' + alias + '&share=secret'), tuna);
+    for (const invalid of ['', '?clip=', '?clip=004', '?clip=02', '?clip=04&clip=04', '?clip=%3Cscript%3E', '?clip=__proto__']) {
+        assert.equal(await read(invalid), page);
+    }
+    assert.doesNotMatch(await read('?clip=06'), /cobra/i);
+    assert.doesNotMatch(await read('?clip=10'), /hyena/i);
+    assert.equal(await read('?clip=04'), tuna);
+    assert.ok(env.ASSETS.calls.every(call => call === 'GET /clip-quiz'));
+});
+
 test('Compare transforms full HTML at the edge, leaving clean URLs and static assets alone', async (t) => {
     const { handle } = await edge();
     const page = '<head><title>Compare</title><meta name="robots" content="index"><meta property="og:title" content="Compare"><meta name="twitter:image" content="default"></head>';

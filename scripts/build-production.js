@@ -101,6 +101,7 @@ fs.rmSync(path.join(astroOut, 'data', 'card-jobs.json'), { force: true });
 fs.rmSync(outputRoot, { recursive: true, force: true });
 fs.mkdirSync(outputRoot, { recursive: true });
 copyTree(astroOut, '.');
+run('scripts/images/build-clip-cards.js');
 copyTree(path.join(repoRoot, 'images'), 'images', IMAGE_EXTENSIONS);
 copyTree(variantsOut, path.join('images', 'animals', 'v'), new Set(['.webp']));
 copyTree(ogOut, path.join('images', 'og'), new Set(['.jpg', '.png']));

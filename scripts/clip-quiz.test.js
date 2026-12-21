@@ -79,10 +79,16 @@ async function answer(page, tap, choice) {
 
 test('clip deep links through the production server, from landing to a clean shared replay', async t => {
     if (proof) fs.mkdirSync(proof, { recursive: true });
-    const server = http.createServer(handle);
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    t.after(() => server.close());
-    const origin = 'http://127.0.0.1:' + server.address().port;
+    let origin = process.env.ABS_CLIP_ORIGIN;
+    if (origin) {
+        // The same guest flow can run against a real local Wrangler worker.
+        assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+    } else {
+        const server = http.createServer(handle);
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        t.after(() => server.close());
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
     const root = origin + '/clip-quiz';
     const direct = n => root + '?clip=' + n;
     const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined, headless: true });

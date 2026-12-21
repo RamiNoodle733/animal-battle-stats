@@ -21,12 +21,12 @@
         // Cloudflare would answer every such address itself and the script
         // would never see /profile/<name>, /battle or a matchup with no page.
         "not_found_handling": "none",
-        // /compare needs query-specific social cards before the static HTML is served.
+        // Compare and clip links need query-specific cards before the static HTML is served.
         // worker.mjs answers these before Cloudflare looks for a file. The API is
         // never a built file. An address ending in .html or in a slash is
         // redirected to the clean one with a permanent 308, as the site has
         // always done; left to Cloudflare the same redirect would be a 307.
-        "run_worker_first": ["/compare", "/api/*", "/*.html", "/*/"]
+        "run_worker_first": ["/compare", "/clip-quiz", "/api/*", "/*.html", "/*/"]
     },
 
     "vars": {

@@ -71,6 +71,17 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
         for (const link of internalLinks(html)) {
             assert.ok(link, `invalid link on ${url}`);
             assert.equal(link.origin, SITE_ORIGIN);
+            // The game page links to one playable, noindex question. Do not
+            // allow arbitrary query combinations or add them to the sitemap.
+            if (link.pathname === '/clip-quiz') {
+                assert.equal(url, SITE_ORIGIN + '/games/who-would-win-animal-quiz');
+                assert.equal(link.href, SITE_ORIGIN + '/clip-quiz?clip=04');
+                assert.equal(sitemapPaths.has(link.pathname), false);
+                const quiz = fs.readFileSync(fileFor(link.href), 'utf8');
+                assert.equal(canonicalFrom(quiz), SITE_ORIGIN + '/clip-quiz');
+                assert.match(quiz, /<meta name="robots" content="noindex, follow"/u);
+                continue;
+            }
             assert.ok(
                 sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
                 `unknown internal destination ${link.pathname} on ${url}`

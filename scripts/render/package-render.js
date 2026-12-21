@@ -31,6 +31,7 @@ const clientIpHeader = String(argument('client-ip-header', '') || '').toLowerCas
 // What the server and the API handlers load at runtime (see require() calls in api/, lib/, js/).
 const RUNTIME_DIRS = ['api', 'lib', 'js', 'config', 'data', 'server'];
 const RUNTIME_FILES = [
+    'astro/src/scripts/clip-quiz/questions.json',
     'animal_stats.json',
     'package.json',
     'package-lock.json',

@@ -18,6 +18,15 @@ const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + 
 const route = '/pass-the-phone';
 const counts = p => p.locator('.count b').allTextContents();
 
+async function tabThroughFights(p, total) {
+    for (let i = 0; i < total; i++) {
+        await p.keyboard.press('Tab');
+        assert.match(await p.locator('a:focus').getAttribute('aria-label'), /^Compare .+ vs .+ on neutral ground \(opens in a new tab\)$/);
+    }
+    await p.keyboard.press('Tab');
+    assert.ok(await p.locator('#play:focus').count());
+}
+
 async function fits(p, selector) {
     assert.ok(await p.locator(selector).evaluate(el => {
         const r = el.getBoundingClientRect();
@@ -178,7 +187,7 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     }
     assert.equal(await desktop.textContent('#title'), '4/4');
     await shot(desktop, 'keyboard');
-    await desktop.keyboard.press('Tab');
+    await tabThroughFights(desktop, 3);
     await desktop.keyboard.press('Space');
     assert.deepEqual(await counts(desktop), ['1', '1', '1']);
     assert.equal(await desktop.textContent('#title'), 'Nine Wolves');
@@ -192,7 +201,7 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     assert.equal(await desktop.textContent('#title'), '4/4');
     assert.equal(await desktop.textContent('#call'), '1 Grizzly Bear · Correct');
     await shot(desktop, 'wolves-keyboard');
-    await desktop.keyboard.press('Tab');
+    await tabThroughFights(desktop, 4);
     await desktop.keyboard.press('Enter');
     assert.equal(await desktop.textContent('#title'), 'Six Orcas');
     assert.match(await desktop.textContent('#turn'), /Player 1/);
@@ -207,7 +216,7 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     }
     assert.equal(await desktop.textContent('#status'), 'Player 1 · Nine Wolves · 3/3');
     assert.equal(await desktop.textContent('#title'), '4/4');
-    await desktop.keyboard.press('Tab');
+    await tabThroughFights(desktop, 4);
     await desktop.keyboard.press('Enter');
     assert.equal(desktop.url(), origin + route);
     assert.match(await desktop.textContent('#turn'), /Player 2/);

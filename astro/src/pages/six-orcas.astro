@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { version } from '../../../package.json';
+import { matchupParams } from '../../../lib/challenge.mjs';
 import { MODEL, getAnimal } from '../lib/catalog.js';
 import { creditFor } from '../lib/credits.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
@@ -21,14 +22,17 @@ const orca = getAnimal('orca');
 const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
 // Compile only the reachable moves. One animal must stay in each of the other two fights.
 function fight(left, right, n, m = 1) {
-    const { probability } = MODEL.compareGroups(left, right, n, m, { arena: 'neutral' });
-    return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability) };
+    const arena = 'neutral';
+    const { probability } = MODEL.compareGroups(left, right, n, m, { arena });
+    const href = team ? '/compare?' + matchupParams({ a: left.slug, b: right.slug, na: n, nb: m, arena }) : undefined;
+    return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability), href };
 }
 const battles = (animal, opponents, total) => opponents.map(other =>
     Array.from({ length: total - 2 }, (_, i) => fight(animal, other, i + 1)));
 
 // The last point uses the same question and verdict as clip 04. Only
-// include its two possible calls, keeping this a self-contained page.
+// include its two possible calls. Its recorded odds differ from Compare,
+// so only the simulator-backed final pick below gets a matchup link.
 const quiz = pack.tuna;
 const rounds = [{
     card: team ? card('/pass-the-phone', 'Pass the phone',
@@ -58,7 +62,7 @@ if (team) {
             '/images/games/nine-wolves.jpg', 'Nine gray wolves run through the forest. One grizzly bear faces two gorillas.'),
         code: 'v2-w', title: 'Nine Wolves', total: 9, single: 'wolf', plural: 'wolves', article: 'a wolf',
         hint: 'One gray wolf per fight. Send the other six.',
-        names: forest.map(a => '1 ' + a.name), battles: battles(wolf, forest, 9),
+        names: forest.map(a => '1 ' + a.name), battles: battles(wolf, forest, 9), finalHref: duel.href,
         calls: [
             { label: '1 Grizzly Bear', correct: duel.outcome === 'left', fact },
             { label: '2 Gorillas', correct: duel.outcome === 'right', fact }
@@ -309,6 +313,27 @@ const [amount, animal] = start.title.split(' ');
             #call { font-size:19px; margin:3px 0 }
         }
     </style>
+    {team && <style is:inline>
+        [data-team=result] .fight:has(.compare) { position:relative; padding-bottom:31px }
+        .compare {
+            display:flex; align-items:center; justify-content:center; gap:4px;
+            color:#ffda75; font:900 16px/1 ABS,Impact,sans-serif; text-transform:uppercase;
+            text-decoration:none; touch-action:manipulation;
+        }
+        .compare::after { content:'↗'; font:700 14px/1 Arial,sans-serif }
+        @media(hover:hover) { .compare:hover { color:white; text-decoration:underline } }
+        .fight .compare { position:absolute; inset:0; align-items:end; padding-bottom:8px }
+        .fight .compare:focus-visible { outline-offset:-3px }
+        #recap .verdict { display:flex; align-items:center; justify-content:space-between; gap:5px }
+        #recap .compare { min-height:44px; margin-block:-9px }
+        @media(min-width:560px) and (max-height:540px) {
+            [data-team=result] .fight:has(.compare) { padding-bottom:20px }
+            .fight .compare { padding-bottom:3px; font-size:14px }
+            [data-team=result] .outcome { display:flex; justify-content:center; align-items:center; gap:5px }
+            [data-team=result] .outcome strong { font-size:19px }
+            [data-team=result] #fights,[data-team=result] #recap { margin-top:4px }
+        }
+    </style>}
 </head>
 <body style={textures}>
     <main>
@@ -362,7 +387,7 @@ const [amount, animal] = start.title.split(' ');
                 </div>
                 {team && <div id="recap">
                     <h2 id="pick-score"></h2>
-                    <strong id="call"></strong>
+                    <div class="verdict"><strong id="call"></strong></div>
                     <p id="fact"></p>
                 </div>}
                 <div class="actions">
@@ -501,7 +526,7 @@ const [amount, animal] = start.title.split(' ');
                 });
             });
             if (team) {
-                let first = 1, pick;
+                let first = 1, pick, lastTap;
                 const title = byId('title');
                 const choices = document.querySelectorAll('#duel button');
                 const goal = byId('goal').textContent;
@@ -525,6 +550,8 @@ const [amount, animal] = start.title.split(' ');
                 }
 
                 function reset(player, puzzle, split) {
+                    document.querySelectorAll('a.compare').forEach(link => link.remove());
+                    lastTap = null;
                     round = puzzle;
                     first = player;
                     pick = undefined;
@@ -562,6 +589,23 @@ const [amount, animal] = start.title.split(' ');
                     show('pick', 'question');
                 }
 
+                function compareLink(href, matchup) {
+                    const link = document.createElement('a');
+                    link.className = 'compare';
+                    link.href = href;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = 'Compare';
+                    link.setAttribute('aria-label', 'Compare ' + matchup + ' on neutral ground (opens in a new tab)');
+                    // A second tap on the disappearing pick can land on the new
+                    // link underneath. Keep other locations and keyboard input live.
+                    link.onclick = event => {
+                        if (lastTap && event.detail && event.timeStamp - lastTap.timeStamp < 350 &&
+                            Math.hypot(event.clientX - lastTap.clientX, event.clientY - lastTap.clientY) < 20) event.preventDefault();
+                    };
+                    return link;
+                }
+
                 // A recap carries the moves, never points. Recompute both
                 // players' contributions exactly as in the same-phone game.
                 function recap(i, shared = false) {
@@ -581,6 +625,15 @@ const [amount, animal] = start.title.split(' ');
                     byId('call').textContent = choice + (correct ? ' · Correct' : ' · Miss');
                     byId('call').style.color = correct ? '#7bf0b6' : '#ff9c91';
                     byId('fact').textContent = fact;
+                    if (!offline) {
+                        rows.forEach((row, index) => {
+                            const count = counts[index];
+                            const foe = round.names[index];
+                            row.append(compareLink(round.battles[index][count - 1].href,
+                                label(count) + ' vs ' + (/^1 /.test(foe) ? foe : '1 ' + foe)));
+                        });
+                        if (round.finalHref) byId('call').after(compareLink(round.finalHref, round.calls.map(c => c.label).join(' vs ')));
+                    }
                     play.textContent = 'Swap & play again';
                     const next = document.createElement('small');
                     next.textContent = 'Next up · ' + nextRound().title;
@@ -639,8 +692,9 @@ const [amount, animal] = start.title.split(' ');
                     if (page.team === 'pass') blindPick();
                 };
                 choices.forEach((button, i) => {
-                    button.onclick = () => {
+                    button.onclick = event => {
                         if (page.team !== 'pick') return;
+                        lastTap = event.detail ? event : null;
                         syncPage();
                         recap(i);
                     };

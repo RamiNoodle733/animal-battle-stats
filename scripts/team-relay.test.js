@@ -16,6 +16,7 @@ const proof = process.env.ABS_RELAY_PROOF;
 const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + '.jpg'), quality: 93 });
 const split = p => p.locator('.count b').evaluateAll(nodes => nodes.map(n => n.textContent).join(''));
 const pick = p => p.locator('.versus button');
+const fights = p => p.locator('a[href^="/compare"]').evaluateAll(links => links.map(a => [a.getAttribute('href'), a.target, a.rel]));
 
 async function fits(p, selector) {
     assert.ok(await p.locator(selector).evaluate(el => {
@@ -32,6 +33,7 @@ async function blind(p, player, expected) {
     assert.doesNotMatch(await p.innerText('body'), /%|won|loss|miss|correct|\/[134]|score/i);
     assert.equal(await p.locator('#send-turn:visible,#send-result:visible,.controls:visible,#recap:visible').count(), 0);
     assert.equal(await p.textContent('#fact'), '');
+    assert.deepEqual(await fights(p), []);
     await fits(p, '.versus button:first-child');
     await fits(p, '.versus button:nth-child(2)');
 }
@@ -74,7 +76,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
         const p = await browser.newPage({ viewport: { width, height }, hasTouch: width < 1000, isMobile: width < 1000, reducedMotion: 'reduce' });
         p.setDefaultTimeout(4000);
         p.on('pageerror', error => errors.push(error.message));
-        await p.route('**/*', r => {
+        await p.context().route('**/*', r => {
             if (r.request().isNavigationRequest() && [url, wolves].includes(r.request().url().split('#')[0])) return r.continue();
             errors.push(r.request().url().slice(0, 90));
             return r.abort();
@@ -97,9 +99,11 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     }
 
     const a = await guest(320, 568, url);
+    assert.deepEqual(await fights(a), []);
     for (const i of [0, 0, 1]) await a.locator('[data-step="1"]').nth(i).tap();
     await a.tap('#play');
     assert.equal(await a.textContent('#status'), 'Player 1 won 3 of 3');
+    assert.deepEqual(await fights(a), []);
     await fits(a, '#pass');
     await shot(a, 'send-turn-320');
     const turn = await link(a, '#send-turn', 'copy', url + '#v1-t1-321');
@@ -113,11 +117,14 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     await b.reload();
     await blind(b, 2, '321');
     await shot(b, 'blind-390');
-    await pick(b).nth(1).tap();
+    // The second tap now lands on a result tile. It must not open a tab.
+    const fish = await pick(b).nth(1).boundingBox();
+    for (let n = 0; n < 2; n++) await b.touchscreen.tap(fish.x + fish.width / 2, fish.y + fish.height / 2);
     await pick(b).first().dispatchEvent('click');
     assert.equal(await b.textContent('#title'), '4/4');
     assert.equal(b.url(), url);
     await shot(b, 'send-result-390');
+    assert.equal(b.context().pages().length, 1);
     const recap = await link(b, '#send-result', 'native', url + '#v1-r1-321-b');
     await link(b, '#send-result', 'manual', recap);
     await link(b, '#send-result', 'cancel');
@@ -134,6 +141,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     await shot(a, 'returned-320');
     await a.tap('#play');
     assert.equal(a.url(), wolves);
+    assert.deepEqual(await fights(a), []);
     assert.equal(await split(a), '111');
     assert.equal(await a.textContent('#title'), 'Nine Wolves');
     assert.equal(await a.textContent('#status'), '6 wolves left');
@@ -173,7 +181,10 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
     await desktop.goto(turn);
     await blind(desktop, 2, '321');
     await desktop.evaluate(() => { window.mode = 'native'; });
-    for (const key of ['Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Space']) await desktop.keyboard.press(key);
+    for (const key of ['Tab', 'Tab', 'Enter']) await desktop.keyboard.press(key);
+    // Three fight links, replay, then Send result.
+    for (let i = 0; i < 5; i++) await desktop.keyboard.press('Tab');
+    await desktop.keyboard.press('Space');
     assert.equal(await desktop.evaluate(() => window.sent.url), recap);
     t.diagnostic('320 → 390 → 320 and reversed roles → desktop. Orcas 321 + tuna = 4/4, wolves 333 + gorillas = 2/4. Old v1 guest, keyboard and all share paths passed.');
 
@@ -206,6 +217,7 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
         assert.equal(await split(desktop), '111');
         assert.ok(await desktop.isDisabled('#play'));
         assert.equal(await desktop.textContent('#fact'), '');
+        assert.deepEqual(await fights(desktop), []);
         assert.equal(desktop.url(), url);
     }
     await allMoves(t, a, b, url, wolves);
@@ -239,6 +251,11 @@ async function allMoves(t, sender, guest, ocean, wolves) {
         const sweeps = [];
         for (let i = 1; i <= round.total - 2; i++) for (let j = 1; i + j < round.total; j++) {
             const counts = [i, j, round.total - i - j];
+            // Independent wire format. Neutral and singleton counts are defaults.
+            // Clip 04 has different odds, so only the wolf round has a fourth link.
+            const paths = round.foes.map((foe, k) => '/compare?a=' + round.team + '&b=' + foe + (counts[k] > 1 ? '&na=' + counts[k] : ''));
+            if (round.code === 'v2-w') paths.push('/compare?a=grizzly-bear&b=gorilla&nb=2');
+            const expected = paths.map(href => [href, '_blank', 'noopener noreferrer']);
             const chances = counts.map((n, k) => battle(round.team, round.foes[k], n, 1));
             const wins = chances.filter(prob => model.outcome(prob) === 'left').length;
             if (wins === 3) sweeps.push(counts.join(''));
@@ -259,6 +276,7 @@ async function allMoves(t, sender, guest, ocean, wolves) {
                 assert.deepEqual(locked.odds, chances.map(n => Math.round(100 * n) + '%'));
                 for (const side of [0, 1]) {
                     await open(guest, new URL(locked.link).hash);
+                    assert.deepEqual(await fights(guest), []);
                     assert.doesNotMatch(await guest.innerText('body'), /%|won|loss|miss|correct|\/4|score/i);
                     const result = await guest.evaluate(i => {
                         window.mode = 'native';
@@ -274,6 +292,8 @@ async function allMoves(t, sender, guest, ocean, wolves) {
                     const actual = await recap(sender);
                     const point = Number(side === round.winner);
                     assert.deepEqual(actual, await recap(guest));
+                    assert.deepEqual(await fights(guest), expected);
+                    assert.deepEqual(await fights(sender), expected);
                     assert.equal(actual[0], (wins + point) + '/4');
                     assert.equal(actual[1], 'Player ' + first + ' · ' + round.title + ' · ' + wins + '/3');
                     assert.equal(actual[2], 'Player ' + (3 - first) + ' · Final pick · ' + point + '/1');

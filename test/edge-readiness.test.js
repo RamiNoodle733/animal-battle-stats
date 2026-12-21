@@ -49,9 +49,9 @@ async function run(samples, { staging = true, broken, commit = current.commit } 
                 }
                 return routes[pathname] || reply();
             }
-            if (versions.length > 12) throw new Error('unbounded retry');
+            if (versions.length >= 15) throw new Error('unbounded retry');
             const sample = samples[Math.min(versions.length, samples.length - 1)];
-            versions.push({ now, timeout: init.signal.ms });
+            versions.push({ now, timeout: init.signal.ms, cache: init.cache, redirect: init.redirect });
             if (sample.error) throw new Error(sample.error);
             now += sample.delay || 0;
             return reply(sample.raw ?? JSON.stringify(sample), sample.status || 200, {
@@ -66,7 +66,7 @@ async function run(samples, { staging = true, broken, commit = current.commit } 
 test('only workers.dev commit checks wait for two consecutive exact matches', async () => {
     const healthy = await run([current]);
     assert.equal(healthy.exit, 0, healthy.log);
-    assert.equal(healthy.versions.length, 2);
+    assert.deepEqual(healthy.versions.map(v => v.now), [0, 2000]);
     assert.ok(healthy.calls.includes('/api/community'));
     for (const sequence of [[stale, current], [current, stale, current]]) {
         const result = await run(sequence);
@@ -78,21 +78,48 @@ test('only workers.dev commit checks wait for two consecutive exact matches', as
     for (const options of [{ staging: false }, { commit: null }]) {
         const result = await run([stale, current], options);
         assert.equal(result.versions.length, 1);
+        assert.equal(result.versions[0].timeout, 120000);
+        assert.equal(result.now, 0);
         assert.equal(result.exit, options.commit === null ? 0 : 1);
     }
 });
 
+test('workers.dev can regress after a match and stabilize beyond 15s', async t => {
+    // Reproduce the release race: old, new, old through 20s, then new at 22s and 24s.
+    const deployed = { ...current, version: '4.35.0', commit: '1af3bc86eade90260d14ba7eee076098e2a992d8' };
+    const prior = { ...stale, version: '4.34.9', commit: 'f6d23d4348c118f24609981279b9f05d4674bc92' };
+    const result = await run([prior, deployed, ...Array(9).fill(prior), deployed, deployed], { commit: deployed.commit });
+    assert.equal(result.exit, 0, result.log);
+    assert.deepEqual(result.versions.map(v => v.now), Array.from({ length: 13 }, (_, i) => i * 2000));
+    for (const v of result.versions) {
+        assert.equal(v.cache, 'no-store');
+        assert.equal(v.redirect, 'manual');
+        assert.ok(v.timeout <= 15000 && v.now + v.timeout <= 30000);
+    }
+    assert.deepEqual(result.calls, (await run([current])).calls);
+    t.diagnostic('Old at 0s, new at 2s, old through 20s, confirmed at 22s and 24s. Other routes checked once.');
+});
+
 test('wrong, flipping or late revisions cannot pass the deployment budget', async () => {
     for (const sequence of [[stale], [{ ...current, commit: current.commit.slice(0, 12) + 'a'.repeat(28) }],
-        [stale, current, stale, current, stale, current, stale, current, stale]]) {
+        Array.from({ length: 16 }, (_, i) => i % 2 ? stale : current), [...Array(14).fill(stale), current]]) {
         const result = await run(sequence);
         assert.equal(result.exit, 1, result.log);
-        assert.ok(result.versions.length > 1 && result.versions.length <= 8);
-        assert.ok(result.now <= 15000);
-        for (const { now, timeout } of result.versions) assert.ok(now + timeout <= 15000);
+        assert.match(result.log, /twice within 30s/);
+        assert.equal(result.versions.length, 15);
+        assert.equal(result.now, 28000);
+        for (const { now, timeout } of result.versions) assert.ok(now + timeout <= 30000);
     }
     const late = await run([current, { ...current, delay: 16000 }]);
     assert.equal(late.exit, 1, late.log);
+    assert.match(late.log, /twice within 15s/);
+    const slow = await run([stale, { ...current, delay: 15000 }, current]);
+    assert.equal(slow.exit, 1, slow.log);
+    assert.equal(slow.versions.length, 2);
+    const deadline = await run([...Array(13).fill(stale), current, { ...current, delay: 2000 }]);
+    assert.equal(deadline.exit, 1, deadline.log);
+    assert.equal(deadline.now, 30000);
+    assert.equal(deadline.versions.at(-1).timeout, 2000);
 });
 
 test('bad version responses fail immediately, and other edge failures stay failures', async () => {
@@ -101,9 +128,13 @@ test('bad version responses fail immediately, and other edge failures stay failu
         { ...current, headers: { 'cache-control': 'public, x-no-store' } },
         { ...current, headers: { age: '30' } }, { ...current, headers: { 'cf-cache-status': 'STALE' } },
         { ...current, headers: { 'content-type': 'text/html' } }]) {
-        const result = await run([stale, bad, current]);
-        assert.equal(result.exit, 1, result.log);
-        assert.equal(result.versions.length, 2, result.log);
+        // Errors must stop polling immediately, including after the original window.
+        for (const count of [1, 8]) {
+            const result = await run([...Array(count).fill(stale), bad, current]);
+            assert.equal(result.exit, 1, result.log);
+            assert.equal(result.versions.length, count + 1, result.log);
+            assert.equal(result.now, count * 2000);
+        }
     }
     for (const broken of ['/', '/healthz', '/api/community']) {
         const result = await run([current], { broken });

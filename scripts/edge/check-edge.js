@@ -10,7 +10,8 @@
 //   node scripts/edge/check-edge.js --url http://127.0.0.1:8787 --no-backend-data
 //
 //   --commit <sha>       full SHA required in version.json. On workers.dev
-//                        allow 15 seconds for two consecutive matching reads.
+//                        allow 15 seconds for two consecutive matching reads,
+//                        up to 30 seconds total after a valid SHA mismatch.
 //   --no-backend-data    the backend has no database (local runs): skip the
 //                        checks that need stored data
 //
@@ -51,12 +52,16 @@ const isRedirect = (status) => [301, 302, 307, 308].includes(status);
 // Only poll version.json. Bound the requests, body reads and pauses together.
 async function checkVersion(staging) {
     const confirm = staging && Boolean(commit) && failed === 0;
-    const deadline = performance.now() + 15000;
+    const start = performance.now();
+    const readLimit = 15000;
+    let budget = readLimit;
     const interval = 2000;
     let previousMatch = false;
     let last;
     for (;;) {
-        const remaining = Math.floor(deadline - performance.now());
+        const now = performance.now();
+        const readDeadline = Math.min(start + budget, now + readLimit);
+        const remaining = Math.floor(readDeadline - now);
         if (confirm && remaining <= 0) break;
         const response = await get('/version.json', confirm ? {
             cache: 'no-store', signal: AbortSignal.timeout(remaining)
@@ -78,18 +83,21 @@ async function checkVersion(staging) {
         }
         const matches = live.commit === commit;
         last = live.version + ' ' + live.commit;
-        if (confirm && performance.now() >= deadline) break;
+        if (confirm && performance.now() >= readDeadline) break;
         if (!confirm || (matches && previousMatch)) {
             check('version.json is never cached', true, cache);
             check('pages are built from ' + commit, matches, last);
             return;
         }
+        // Different replicas can alternate for more than 15s. Only a validated
+        // mismatch earns extra time, and repeated mismatches never move the cap.
+        if (!matches) budget = 30000;
         previousMatch = matches;
-        if (deadline - performance.now() <= interval) break;
+        if (start + budget - performance.now() <= interval) break;
         console.log('wait  workers.dev served ' + last + (matches ? ' (confirming)' : ' (revision mismatch)'));
         await new Promise(resolve => setTimeout(resolve, interval));
     }
-    check('workers.dev confirmed ' + commit + ' twice within 15s', false, 'last seen ' + last);
+    check('workers.dev confirmed ' + commit + ' twice within ' + budget / 1000 + 's', false, 'last seen ' + last);
 }
 
 async function main() {

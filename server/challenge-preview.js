@@ -1,6 +1,6 @@
 'use strict';
 
-const { readChallenge, matchupParams } = require('../lib/challenge.mjs');
+const { readMatchup, matchupParams, cardPath, mirrorArt, portraitCount } = require('../lib/challenge.mjs');
 const { plural } = require('../lib/animal-label.mjs');
 const { mark } = require('../data/brand.json');
 
@@ -23,15 +23,11 @@ function compareRequest(search) {
     return { params };
 }
 
-function cardPath({ a, b, na, nb, arena }) {
-    return `/matchup-card/v1/${a}/${na}/${b}/${nb}/${arena}.jpg`;
-}
-
 function cardRound(pathname, roster) {
-    const match = /^\/matchup-card\/v1\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
+    const match = /^\/matchup-card\/v[12]\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
     if (!match) return null;
     const [, a, na, b, nb, arena] = match;
-    return readChallenge(new URLSearchParams({ a, na, b, nb, arena, challenge: '1' }), roster);
+    return readMatchup(new URLSearchParams({ a, na, b, nb, arena }), roster);
 }
 
 function team(roster, slug, count) {
@@ -43,9 +39,7 @@ function team(roster, slug, count) {
 // canonical page, game code and attribution intact. Never reflect free text.
 function challengePreview(html, params, roster) {
     const challenge = params.has('challenge');
-    const fields = new URLSearchParams(params);
-    if (!challenge) fields.set('challenge', '1');
-    const round = readChallenge(fields, roster);
+    const round = readMatchup(params, roster);
     const url = new URL('/compare', site);
     let title = challenge ? 'Invalid challenge link' : 'Choose a matchup';
     let description = challenge ? 'Ask your friend for a new matchup link.' : 'Pick two animals to compare on Animal Battle Stats.';
@@ -68,7 +62,23 @@ function challengePreview(html, params, roster) {
         .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} | Animal Battle Stats</title>`)
         .replace(/<meta (?:property|name)="(?:og:|twitter:)?([\w:]+)" content="[^"]*">/g,
             (tag, key) => Object.hasOwn(content, key) ? tag.replace(/content="[^"]*"/, () => `content="${escape(content[key])}"`) : tag);
-    return head + html.slice(end);
+    // Give the first paint (including a scriptless reader) the card's teams.
+    // Reuse the two local images the simulator will display. Never fetch a card
+    // or interpolate a query value into the page.
+    const body = html.slice(end).replace('<div id="matchup-start" hidden>', () => {
+        const side = (slug, count, position) => {
+            const src = roster.get(slug).image;
+            if (!/^\/images\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|svg)$/i.test(src)) return '';
+            const size = portraitCount(count);
+            const classes = 'intro-team' + (mirrorArt(slug, position) ? ' mirror' : '') + (size > 3 ? ' formation' : '');
+            return `<div class="${classes}">${`<img alt="" src="${src}">`.repeat(size)}</div>`;
+        };
+        const left = round && side(round.a, round.na, 'a');
+        const right = round && side(round.b, round.nb, 'b');
+        const art = left && right ? `<div class="intro-pair">${left}<img alt="" src="/images/ui/vs.svg">${right}</div>` : '';
+        return `<div id="matchup-start">${art}<strong>${escape(title)}</strong>`;
+    });
+    return head + body;
 }
 
 module.exports = { compareRequest, challengePreview, previewRoster, cardPath, cardRound, team };

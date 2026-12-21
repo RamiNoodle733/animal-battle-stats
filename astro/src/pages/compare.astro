@@ -29,6 +29,42 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path="/compare" image={sectionPreview('versus')} imageAlt={sectionAlt('versus')} jsonLd={jsonLd} active="compare" biome="arena">
+    <style is:inline>
+        #matchup-start:not([hidden]) ~ * { display:none !important; }
+        #matchup-start:not([hidden]) { display:grid; min-height:68dvh; place-content:center; justify-items:center; gap:.75rem; text-align:center; }
+        #matchup-start .intro-pair { width:min(90vw,620px); display:grid; grid-template-columns:1fr 12% 1fr; gap:2%; align-items:center; }
+        #matchup-start .intro-pair > * { width:100%; height:clamp(100px,30vw,206px); object-fit:contain; min-width:0; }
+        #matchup-start .intro-team { display:grid; }
+        #matchup-start .intro-team.mirror { transform:scaleX(-1); }
+        #matchup-start .intro-team:not(.formation) img { grid-area:1 / 1; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; }
+        #matchup-start .intro-team:not(.formation) img:nth-child(2) { transform:translate(22%, -10%) scale(.56); }
+        #matchup-start .intro-team:not(.formation) img:nth-child(3) { transform:translate(-22%, -10%) scale(.56); }
+        #matchup-start .intro-team:not(.formation) img:first-child:not(:only-child) { z-index:1; transform:translate(-15%, 9%) scale(.72); }
+        #matchup-start .intro-team img:first-child:nth-last-child(3) { transform:translateY(18%) scale(.68); }
+        #matchup-start strong { font:800 clamp(1.6rem, 4vw, 2.75rem)/1.1 var(--font-display); text-transform:uppercase; text-wrap:balance; }
+        #matchup-start a { color:var(--gold); }
+    </style>
+    {/* server/challenge-preview.js fills this slot from the same validated pair as the card. */}
+    <div id="matchup-start" hidden>
+        <span role="status"></span>
+        <noscript>Turn on JavaScript to play.</noscript>
+        <a href="" hidden>Reload this fight</a>
+    </div>
+    <script is:inline>
+        // Run before the parser reaches the default fighters, even if the module is slow.
+        (() => {
+            const query = new URLSearchParams(location.search);
+            if (!['a', 'animal', 'b', 'na', 'nb', 'arena', 'challenge', 'random'].some(key => query.has(key))) return;
+            const status = document.getElementById('matchup-start');
+            status.hidden = false;
+            status.querySelector('span').textContent = 'Loading matchup…';
+            const slow = setTimeout(() => { status.querySelector('a').hidden = false; }, 8000);
+            document.addEventListener('abs:matchup', () => {
+                clearTimeout(slow);
+                status.hidden = true;
+            }, { once: true });
+        })();
+    </script>
     <h1 class="visually-hidden">Who would win? Compare any two animals</h1>
     <VsScreen a={a} b={b} pageLevel="h2" analysis={false} followed />
     {/* Every matchup page, linked in plain sight under the simulator. */}

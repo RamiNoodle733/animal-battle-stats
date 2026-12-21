@@ -4,7 +4,8 @@ const path = require('node:path');
 const { readFile } = require('node:fs/promises');
 const { GlobalFonts, createCanvas, loadImage } = require('@napi-rs/canvas');
 const { mark } = require('../data/brand.json');
-const { team } = require('./challenge-preview');
+const { plural } = require('../lib/animal-label.mjs');
+const { mirrorArt, portraitCount } = require('../lib/challenge.mjs');
 
 const artwork = [mark, '/images/ui/hex-bg.webp', '/images/ui/vs.svg'];
 GlobalFonts.registerFromPath(require.resolve('@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2'), 'ABS');
@@ -36,8 +37,16 @@ async function renderCard(root, roster, round) {
         ctx.fillText(value, x, y, maxWidth);
     }
 
-    function side(image, dir, amount, name, color, light) {
-        const x = 600 + dir * 300;
+    function side(slug, image, dir, amount, color, light) {
+        const animal = roster.get(slug);
+        // Keep both the art and the labels clear of the VS badge and diagonal.
+        const x = 600 + dir * 326;
+        const flip = mirrorArt(slug, dir < 0 ? 'a' : 'b') ? -1 : 1;
+        // The current cobra cutout has a detached piece in the lower left.
+        // Frame only the main silhouette, and leave future photos untouched.
+        const cobra = slug === 'king-cobra' && animal.image.endsWith('/king-cobra-0691a82cb2-512.webp');
+        const inset = cobra ? image.width * 0.26 : 0;
+        const sourceWidth = image.width - inset;
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(600 + dir * 600, 0);
@@ -65,41 +74,72 @@ async function renderCard(root, roster, round) {
         ctx.fillRect(0, 624, 1200, 6);
         ctx.restore();
 
-        function fighter(offset, center, width, height, alpha) {
-            const scale = Math.min(width / image.width, height / image.height);
-            const w = image.width * scale, h = image.height * scale;
+        function fighter(offset, center, width, height) {
+            const scale = Math.min(width / sourceWidth, height / image.height);
+            const w = sourceWidth * scale, h = image.height * scale;
             ctx.save();
             ctx.translate(x + offset * dir, center);
-            ctx.scale(dir, 1);
+            ctx.scale(flip, 1);
+            if (cobra) {
+                ctx.beginPath();
+                ctx.moveTo(-w, -h);
+                ctx.lineTo(w, -h);
+                ctx.lineTo(w, h);
+                ctx.lineTo(0, h);
+                ctx.lineTo(0, 0.32 * h);
+                ctx.lineTo(-w, 0.32 * h);
+                ctx.closePath();
+                ctx.clip();
+            }
             ctx.shadowColor = '#000d';
-            ctx.shadowBlur = 18;
-            ctx.shadowOffsetY = 12;
-            ctx.globalAlpha = alpha;
-            ctx.drawImage(image, -w / 2, -h / 2, w, h);
+            ctx.shadowBlur = Math.min(18, h * 0.08);
+            ctx.shadowOffsetY = Math.min(12, h * 0.05);
+            ctx.drawImage(image, inset, 0, sourceWidth, image.height, -w / 2, -h / 2, w, h);
             ctx.restore();
         }
-        // Keep the exact count in the label even when drawing a crowd.
-        if (amount === 1) fighter(0, 316, 506, 346, 1);
-        else if (image.width > image.height) {
-            fighter(131, 245, 257, 196, 0.89);
-            if (amount > 2) fighter(-98, 239, 230, 184, 0.89);
-            fighter(amount > 2 ? 12 : -42, 377, 360, 234, 1);
-        } else {
-            fighter(133, 291, 252, 272, 0.91);
-            if (amount > 2) fighter(-117, 291, 212, 272, 0.91);
-            fighter(amount > 2 ? 10 : -68, 329, 320, 335, 1);
+
+        function row(count, center, height) {
+            const step = 500 / count;
+            for (let i = 0; i < count; i++) {
+                fighter((i - (count - 1) / 2) * step, center, step - 6, height);
+            }
         }
-        const label = name.toUpperCase();
+
+        // Countable teams get separate silhouettes. Beyond six, one portrait
+        // and an explicit multiplier stay readable even at the million cap.
+        const large = portraitCount(amount) !== amount;
+        if (large) fighter(0, 277, 496, 274);
+        else if (amount === 1) fighter(0, 316, 496, 354);
+        else if (amount <= 3 && sourceWidth < image.height) row(amount, 316, 342);
+        else if (amount === 2) {
+            fighter(65, 226, 365, 166);
+            fighter(-65, 402, 365, 168);
+        } else {
+            row(Math.ceil(amount / 2), 230, 162);
+            row(Math.floor(amount / 2), 400, 164);
+        }
+        const name = slug === 'hippopotamus' ? 'Hippo' : animal.name;
+        const label = (amount === 1 ? name : plural(name)).toUpperCase();
+        const count = amount.toLocaleString('en-US');
+        if (large) text('×' + count, x, 486, 62, 464);
+        const caption = amount === 1 || large ? label : count + ' ' + label;
+        // Avoid squeezing long species names into one unreadable line.
         ctx.font = '900 76px ABS';
-        if (amount > 1 && ctx.measureText(label).width > 800) {
-            const split = label.indexOf(' ');
-            text(label.slice(0, split), x, 537, 50, 502, '#fff');
-            text(label.slice(split + 1), x, 592, 57, 502, color);
-        } else text(label, x, 578, 76, 512, color);
+        if (ctx.measureText(caption).width > 700 && caption.includes(' ')) {
+            const words = caption.split(' ');
+            let split = 1, best = Infinity;
+            for (let i = 1; i < words.length; i++) {
+                const width = Math.max(ctx.measureText(words.slice(0, i).join(' ')).width,
+                    ctx.measureText(words.slice(i).join(' ')).width);
+                if (width < best) { best = width; split = i; }
+            }
+            text(words.slice(0, split).join(' '), x, 544, 54, 464, color);
+            text(words.slice(split).join(' '), x, 601, 54, 464, color);
+        } else text(caption, x, 578, 76, 464, color);
     }
 
-    side(left, -1, na, team(roster, a, na), gold, '#eaaa44');
-    side(right, 1, nb, team(roster, b, nb), blue, '#47acd9');
+    side(a, left, -1, na, gold, '#eaaa44');
+    side(b, right, 1, nb, blue, '#47acd9');
     const seam = ctx.createLinearGradient(0, 110, 0, 524);
     seam.addColorStop(0, '#ffffff00');
     seam.addColorStop(0.5, '#fff');

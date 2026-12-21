@@ -20,12 +20,15 @@ import { measure } from './analytics.js';
 import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
-import { paintRobloxMatchup } from './roblox-matchup.js';
+import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
+import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt, portraitCount } from '../../../lib/challenge.mjs';
+import { plural } from '../../../lib/animal-label.mjs';
 
 // The engine is a UMD file shared with the server build: bundlers hand back
 // its CommonJS export, plain browsers get the global.
 const model = engine || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-vs]');
+const opening = document.getElementById('matchup-start');
 // The title the page was built with: kept while the page shows its own matchup.
 const builtTitle = document.title;
 // The verdict the page was built with: it returns when the page is back on its own matchup.
@@ -36,7 +39,6 @@ const STATS = [
 ];
 const BIOME = { savanna: 'Savanna', forest: 'Forest', jungle: 'Jungle', wetlands: 'Wetlands', desert: 'Desert', mountains: 'Mountains', arctic: 'Arctic', ocean: 'Ocean' };
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 20, 50, 100, 500, 1000, 5000, 10000, 100000, 1000000];
-const MAX_COUNT = 1000000;
 const fmt = (value) => (Number.isInteger(Number(value)) ? String(Number(value)) : Number(value).toFixed(1));
 const num = (value) => Number(value).toLocaleString('en-US');
 
@@ -54,21 +56,6 @@ const callStreak = root.querySelector('[data-call-streak]');
 const robloxButton = root.querySelector('[data-rbx-play]');
 const CALL_NOTE = 'Pick who wins, then watch the fight. Right calls build a streak.';
 
-// "Gorilla" -> "Gorillas", "Gray Wolf" -> "Gray Wolves"; the last word only.
-const SAME = new Set(['fish', 'sheep', 'deer', 'moose', 'bison', 'buffalo', 'squid', 'salmon', 'trout', 'shrimp', 'elk', 'swine', 'cattle', 'catfish', 'swordfish', 'tuna', 'pike', 'carp', 'grouper', 'sunfish', 'goldfish', 'piranha']);
-const IRREGULAR = { wolf: 'wolves', mouse: 'mice', goose: 'geese', ox: 'oxen', human: 'humans', louse: 'lice', calf: 'calves', octopus: 'octopuses' };
-function plural(name) {
-    const words = String(name).split(' ');
-    const last = words.pop();
-    const lower = last.toLowerCase();
-    let out;
-    if (SAME.has(lower)) out = last;
-    else if (IRREGULAR[lower]) out = last.charAt(0) + IRREGULAR[lower].slice(1);
-    else if (/(s|x|z|ch|sh)$/i.test(last)) out = `${last}es`;
-    else if (/[^aeiou]y$/i.test(last)) out = `${last.slice(0, -1)}ies`;
-    else out = `${last}s`;
-    return [...words, out].join(' ');
-}
 const label = (animal, count) => (count > 1 ? `${num(count)} ${plural(animal.n)}` : animal.n);
 
 function weightText(kg) {
@@ -106,7 +93,7 @@ function seal() {
 function reveal() {
     root.classList.remove('is-sealed');
     // Seen the odds (Show, or a fight without a call)? Then the result is known: no call.
-    if (callBox.dataset.state === 'open') {
+    if (!challengeKey && callBox.dataset.state === 'open') {
         state.peeked = matchupKey();
         resetCall();
     }
@@ -119,11 +106,15 @@ root.querySelector('[data-hide-chance]').addEventListener('click', () => { sfx.f
 function paintCrowd(side, animal) {
     const count = side === 'a' ? state.na : state.nb;
     const node = sides[side];
+    node.classList.toggle('long-count', count >= 1000);
     const art = node.querySelector('[data-f-art]');
     art.querySelectorAll('img.ghost').forEach((img) => img.remove());
-    art.classList.toggle('is-crowd', count > 1);
+    const size = portraitCount(count);
+    art.classList.toggle('mirror', mirrorArt(state[side], side, true));
+    art.classList.toggle('is-crowd', size === 2 || size === 3);
+    art.classList.toggle('formation', size > 3);
     const main = art.querySelector('img:not(.ghost)');
-    for (let index = Math.min(2, count - 1); index >= 1; index -= 1) {
+    for (let index = size - 1; index >= 1; index -= 1) {
         const ghost = main.cloneNode();
         ghost.classList.add('ghost', `g${index}`);
         ghost.alt = '';
@@ -131,7 +122,8 @@ function paintCrowd(side, animal) {
         art.insertBefore(ghost, main);
     }
     const badge = node.querySelector('[data-crowd]');
-    badge.hidden = count < 2;
+    // The label and stepper already show the count. Keep the top row unobstructed.
+    badge.hidden = count < 2 || size > 3;
     badge.textContent = `×${num(count)}`;
     node.querySelector('[data-f-count-label]').textContent = count > 1 ? `${num(count)}×` : '';
     node.querySelector('[data-count-box]').classList.toggle('is-crowd', count > 1);
@@ -179,6 +171,9 @@ function paintFighter(side, animal) {
     img.style.setProperty('--k', animal.k || 1);
     img.removeAttribute('width');
     img.removeAttribute('height');
+    // An existing img can keep drawing its last decoded picture until the new
+    // one arrives. Start with a fresh node before unmasking a linked fight.
+    if (opening && !opening.hidden) img.replaceWith(img.cloneNode());
     node.querySelector('.hp').className = 'hp';
     node.querySelector('[data-hp]').style.width = '100%';
     node.classList.remove('ko', 'winner', 'lunge', 'hit');
@@ -204,8 +199,10 @@ function paintMatchup() {
         challengeKey = null;
         friendPick = null;
         replyPick = null;
+        rematchReady = false;
     }
     if (state.sealedKey !== matchupKey()) {
+        clearResultBanner();
         seal();
         state.result = null;
         for (const side of ['a', 'b']) {
@@ -318,11 +315,7 @@ function paintMatchup() {
 
     root.querySelector('[data-fan-a]').textContent = label(a, state.na);
     root.querySelector('[data-fan-b]').textContent = label(b, state.nb);
-    const params = matchupParams(a, b);
-    if (challengeKey) {
-        params.set('challenge', '1');
-        if (friendPick) params.set('pick', friendPick);
-    }
+    const params = matchupParams(state, { challenge: Boolean(challengeKey), pick: friendPick });
     // A matchup page keeps its own address until the matchup changes.
     if ((location.pathname === '/compare' || !ownPage) && location.search !== `?${params}`) history.replaceState(null, '', `/compare?${params}`);
     // While the page shows its own matchup it keeps the title it was built with (the one written for search results).
@@ -340,6 +333,7 @@ function paintMatchup() {
 root.querySelectorAll('[data-arena]').forEach((button) => button.addEventListener('click', () => {
     if (state.fighting || state.arena === button.dataset.arena) return;
     state.arena = button.dataset.arena;
+    prepareRematch();
     sfx.select();
     paintMatchup();
 }));
@@ -350,6 +344,7 @@ function setCount(side, value) {
     const count = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(value) || 1)));
     if (state[`n${side}`] === count) { paintCrowd(side, state.index.get(state[side])); return; }
     state[`n${side}`] = count;
+    prepareRematch();
     paintCrowd(side, state.index.get(state[side]));
     paintMatchup();
 }
@@ -537,7 +532,7 @@ let fanRequest = 0;
 async function loadFanVotes(a, b) {
     const request = ++fanRequest;
     // Friend rounds are local. A prior account vote would reveal the answer.
-    if (friendPick) return;
+    if (challengeKey) return;
     const paBox = root.querySelector('[data-fan-pa]');
     const pbBox = root.querySelector('[data-fan-pb]');
     paBox.textContent = '';
@@ -711,6 +706,22 @@ function planFight(a, b, odds, end) {
 
 // Hold to fast-forward: anywhere on the screen, the button, or Space / Enter.
 const fastButton = root.querySelector('[data-ff]');
+const countBoxes = root.querySelectorAll('[data-count-box]');
+let resultBannerTimer;
+
+function clearResultBanner() {
+    clearTimeout(resultBannerTimer);
+    announcer.replaceChildren();
+}
+
+function setFighting(active) {
+    state.fighting = active;
+    root.classList.toggle('is-fighting', active);
+    fightButton.disabled = active;
+    for (const box of countBoxes) box.inert = active;
+    if (!active) setSpeed(false);
+}
+
 function setSpeed(fast) {
     const speed = fast && state.fighting ? FAST : 1;
     if (state.speed === speed) return;
@@ -741,16 +752,12 @@ async function fight(forced = null) {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
     if (!a || !b) return;
-    state.fighting = true;
-    root.classList.add('is-fighting');
-    fightButton.disabled = true;
+    clearResultBanner();
+    setFighting(true);
     trackFight(label(a, state.na), label(b, state.nb));
-    if (challengeKey === matchupKey()) {
+    if (challengeKey) {
+        rematchReady = false;
         measure('challenge_play');
-        if (!friendPick) {
-            challengeKey = null;
-            root.querySelector('[data-challenge-note]').hidden = true;
-        }
     }
     measure('matchup_play', { matchup_type: state.na > 1 || state.nb > 1 ? 'group' : a.h || b.h ? 'human' : 'duel', arena: state.arena });
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -791,7 +798,6 @@ async function fight(forced = null) {
         sides.a.classList.add('draw');
         sides.b.classList.add('draw');
         sfx.flip();
-        reveal();
         announcer.innerHTML = '<span class="big">Draw!<br><small style="font-size:.4em">Dead even on the stats</small></span>';
     } else {
         setHp(plan.loser, 0);
@@ -803,19 +809,17 @@ async function fight(forced = null) {
         const winnerCount = plan.winner === 'a' ? state.na : state.nb;
         const winnerName = label(plan.winner === 'a' ? a : b, winnerCount);
         sfx.win();
-        reveal();
         announcer.innerHTML = `<span class="big">${escapeHtml(winnerName)} win${winnerCount > 1 ? '' : 's'}</span>`;
     }
-    await fightWait(reduced ? 600 : 1800);
-    announcer.innerHTML = '';
-    state.fighting = false;
-    root.classList.remove('is-fighting');
-    setSpeed(false);
-    fightButton.disabled = false;
-    fightButton.querySelector('span').textContent = 'Fight again';
+    // Settle the round in the same frame as the announcement. Only the
+    // banner lingers, and editing or replaying cancels its dismissal.
     state.result = plan.draw ? 'draw' : plan.winner;
-    if (friendPick) paintChallenge(a, b);
+    reveal();
+    setFighting(false);
+    fightButton.querySelector('span').textContent = 'Fight again';
+    if (challengeKey) paintChallenge(a, b);
     shareButton?.classList.add('ready');
+    resultBannerTimer = setTimeout(clearResultBanner, reduced ? 600 : 1800);
 }
 
 // ---------------------------------------------------------------- random matchup
@@ -840,79 +844,139 @@ root.querySelector('[data-random]')?.addEventListener('click', randomMatchup);
 
 // ---------------------------------------------------------------- share the face-off
 
-// The link to share: a one-on-one fight that has its own page goes there, so
-// the link preview shows this fight's cards; anything else, this screen.
-function matchupParams(a, b) {
-    const params = new URLSearchParams({ a: a.s, b: b.s });
-    if (state.na > 1) params.set('na', String(state.na));
-    if (state.nb > 1) params.set('nb', String(state.nb));
-    if (state.arena !== 'neutral') params.set('arena', state.arena);
-    return params;
-}
 let challengeKey = null;
 let friendPick = null;
 let replyPick = null;
+let rematchReady = false;
 const friendBox = root.querySelector('[data-friend-round]');
 const friendNote = root.querySelector('[data-challenge-note]');
+const replyButton = friendBox.querySelector('[data-reply]');
+const includePick = friendBox.querySelector('[data-include-pick]');
+let copiedTimer;
+
+function replyLabel() {
+    const action = navigator.share ? 'Share' : 'Copy';
+    return `${action} ${!state.result ? 'rematch' : replyPick ? 'my pick' : 'without a pick'}`;
+}
+
+// Same opponents, different conditions. Neither pick belongs to the new round.
+function prepareRematch() {
+    if (!challengeKey) return;
+    challengeKey = matchupKey();
+    friendPick = replyPick = null;
+    if (!rematchReady) measure('challenge_rematch');
+    rematchReady = true;
+}
+
 function paintChallenge(a, b) {
+    clearTimeout(copiedTimer);
     friendNote.hidden = !challengeKey;
-    friendBox.hidden = !friendPick;
-    root.classList.toggle('friend-round', !!friendPick);
-    if (!friendPick) return;
+    friendBox.hidden = !challengeKey;
+    root.classList.toggle('friend-round', !!challengeKey);
+    root.classList.toggle('rematch-ready', rematchReady && !state.result);
+    if (!challengeKey) return;
     const names = { a: label(a, state.na), b: label(b, state.nb) };
     const answer = state.result;
-    friendNote.textContent = !answer ? `Your friend picked ${names[friendPick]}. Who wins?`
-        : answer === 'draw' ? 'Draw! Neither side wins.'
-        : !replyPick ? `${names[answer]} won. Your friend ${answer === friendPick ? 'was right' : 'missed it'}.`
-        : replyPick === friendPick ? `You both picked ${names[friendPick]}. You were both ${answer === friendPick ? 'right' : 'wrong'}!`
-        : answer === replyPick ? `You called it! ${names[answer]} won.` : `Your friend was right. ${names[answer]} won.`;
+    if (!answer) {
+        friendNote.textContent = friendPick ? `Your friend picked ${names[friendPick]}. Who wins?`
+            : rematchReady ? 'New matchup. Send it or pick a winner.' : 'Friend challenge · Who wins?';
+    } else if (answer === 'draw') friendNote.textContent = 'Draw! Neither side wins.';
+    else if (!friendPick) friendNote.textContent = `${replyPick === answer ? 'You called it! ' : ''}${names[answer]} won.`;
+    else if (!replyPick) friendNote.textContent = `${names[answer]} won. Your friend ${answer === friendPick ? 'was right' : 'missed it'}.`;
+    else if (replyPick === friendPick) friendNote.textContent = `You both picked ${names[friendPick]}. You were both ${answer === friendPick ? 'right' : 'wrong'}!`;
+    else friendNote.textContent = `${answer === replyPick ? 'You called it!' : 'Your friend was right.'} ${names[answer]} won.`;
     for (const btn of friendBox.querySelectorAll('[data-friend-side]')) {
         const side = btn.dataset.friendSide;
         btn.textContent = names[side];
+        btn.setAttribute('aria-label', `Pick ${names[side]} and start the fight`);
         btn.hidden = !!answer;
     }
-    friendBox.querySelector('[data-reply]').hidden = !answer;
+    replyButton.hidden = !answer && !rematchReady;
+    replyButton.textContent = replyLabel();
+    includePick.hidden = !answer || !!replyPick;
+    includePick.textContent = navigator.share ? 'Share with a pick' : 'Copy with a pick';
     const change = friendBox.querySelector('[data-add-one]');
-    const loser = answer === 'a' ? 'b' : 'a';
-    const next = state['n' + loser] + 1;
-    change.hidden = !answer || answer === 'draw' || next > MAX_COUNT;
-    if (!change.hidden) {
-        change.textContent = 'Try ' + label(loser === 'a' ? a : b, next);
-        change.onclick = () => {
-            if (state.fighting) return;
-            setCount(loser, next);
-            measure('challenge_rematch');
-            shareButton?.focus({ preventScroll: true });
-            toast('Rematch ready. Use Share to send your pick.');
-        };
-    }
+    change.hidden = !answer;
+    if (!answer) return;
+    // Add one to the losing team. At the cap, take one off the other team if possible.
+    let side = answer === 'draw' ? replyPick || 'a' : answer === 'a' ? 'b' : 'a';
+    const capped = state['n' + side] === MAX_COUNT;
+    const other = side === 'a' ? 'b' : 'a';
+    if (capped && state['n' + other] > 1) side = other;
+    const next = state['n' + side] + (capped ? -1 : 1);
+    change.textContent = 'Try ' + label(side === 'a' ? a : b, next);
+    change.onclick = () => {
+        if (state.fighting) return;
+        setCount(side, next);
+        replyButton.focus({ preventScroll: true });
+    };
 }
-friendBox.querySelector('[data-reply]').addEventListener('click', () => shareButton?.click());
-friendBox.querySelectorAll('[data-friend-side]').forEach((btn) => btn.addEventListener('click', () => {
-    if (!friendPick || state.fighting || state.result) return;
-    replyPick = btn.dataset.friendSide;
-    measure('challenge_response');
-    fight();
-}));
-let matchupPages = null;
-async function shareLink(a, b) {
-    const here = `${location.origin}/compare?${matchupParams(a, b)}`;
-    if (state.na !== 1 || state.nb !== 1 || state.arena !== 'neutral') return here;
+
+function challengeUrl(pick) {
+    return `${location.origin}/compare?${matchupParams(state, { challenge: true, pick })}`;
+}
+
+async function sendChallenge(pick) {
+    if (state.fighting || replyButton.disabled) return;
+    const url = challengeUrl(pick);
+    const teams = `${label(state.index.get(state.a), state.na)} vs ${label(state.index.get(state.b), state.nb)}`;
+    const arena = { land: ' on land', water: ' in deep water' }[state.arena] || '';
+    replyButton.disabled = true;
     try {
-        matchupPages ||= Promise.race([
-            fetch('/data/matchup-pages.json').then((response) => (response.ok ? response.json() : [])),
-            new Promise((resolve) => { setTimeout(resolve, 1500, []); })
-        ]).then((list) => new Set(list));
-        const pages = await matchupPages;
-        const slug = `${a.s}-vs-${b.s}`;
-        return pages.has(slug) ? `${location.origin}/compare/${slug}` : here;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: teams, text: `${teams}${arena}. Who wins?`, url });
+                measure('share', { method: 'native', content_type: 'matchup', format: 'challenge' });
+                return 'shared';
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+            }
+        }
+        await navigator.clipboard.writeText(url);
+        measure('challenge_copy', { with_pick: Boolean(pick) });
+        return 'copied';
     } catch {
-        return here;
+        window.prompt('Copy your challenge link', url);
+    } finally {
+        replyButton.disabled = false;
     }
 }
 
-// The two fighters' cards squared up (scripts/share-card.js, loaded on demand):
-// before the fight a challenge with the odds hidden, after it the result.
+replyButton.addEventListener('click', async () => {
+    const url = challengeUrl(replyPick);
+    const status = await sendChallenge(replyPick);
+    if (status !== 'copied' || !challengeKey || challengeUrl(replyPick) !== url) return;
+    clearTimeout(copiedTimer);
+    replyButton.textContent = state.result && !replyPick ? 'Copied without a pick' : 'Link copied ✓';
+    copiedTimer = setTimeout(() => { replyButton.textContent = replyLabel(); }, 1800);
+});
+
+includePick.addEventListener('click', async () => {
+    if (state.fighting || includePick.disabled) return;
+    const snapshot = matchupKey();
+    const current = () => challengeKey && state.result && !state.fighting && !replyPick && snapshot === matchupKey();
+    includePick.disabled = true;
+    try {
+        const { pickChallengeSide } = await import('./share-card.js');
+        if (!current()) return;
+        const names = ['a', 'b'].map(side => label(state.index.get(state[side]), state['n' + side]));
+        // This selection belongs only to the outgoing link, never to the played round.
+        includePick.disabled = false;
+        includePick.focus({ preventScroll: true });
+        pickChallengeSide(names, side => current() && sendChallenge(side));
+    } catch { toast('Could not open sharing. Check your connection.'); }
+    finally { includePick.disabled = false; }
+});
+friendBox.querySelectorAll('[data-friend-side]').forEach((btn) => btn.addEventListener('click', () => {
+    if (!challengeKey || state.fighting || state.result) return;
+    replyPick = btn.dataset.friendSide;
+    friendNote.textContent = `You picked ${btn.textContent}.`;
+    measure('challenge_response');
+    fight();
+}));
+
+// Always share the playable query. A one-on-one reference page can give
+// away the winner in its title, description and image before the click.
 shareButton?.addEventListener('click', async () => {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
@@ -920,14 +984,14 @@ shareButton?.addEventListener('click', async () => {
     sfx.select();
     const la = label(a, state.na);
     const lb = label(b, state.nb);
-    const challenge = matchupParams(a, b);
-    challenge.set('challenge', '1');
     const snapshot = matchupKey();
-    const revealed = !root.classList.contains('is-sealed');
-    const result = state.result;
+    // A guest can share their pick, never the answer. Keep result cards for ordinary Compare.
+    const revealed = !challengeKey && !root.classList.contains('is-sealed');
+    const result = revealed ? state.result : null;
+    const url = challengeKey ? challengeUrl(replyPick || friendPick) : `${location.origin}/compare?${matchupParams(state)}`;
     const winner = result && result !== 'draw' ? label(result === 'a' ? a : b, result === 'a' ? state.na : state.nb) : null;
     try {
-        const [{ shareMatchup }, { cardFromIndex }, url] = await Promise.all([import('./share-card.js'), import('./abs-card.js'), shareLink(a, b)]);
+        const [{ shareMatchup }, { cardFromIndex }] = await Promise.all([import('./share-card.js'), import('./abs-card.js')]);
         if (snapshot !== matchupKey() || state.fighting) return;
         const total = state.index.size - 1;
         shareMatchup({
@@ -939,8 +1003,9 @@ shareButton?.addEventListener('click', async () => {
             odds: revealed ? Math.round(probability(a, b) * 100) : null,
             result,
             url,
+            preview: cardPath(state),
             text: result === 'draw' ? `${la} vs ${lb} ended in a draw: dead even on the stats. Who would you pick?` : result ? `${winner} won the fight. Who would you pick?` : `Who would win: ${la} or ${lb}? Make your call:`,
-            challengeUrl: `${location.origin}/compare?${challenge}`,
+            challengeUrl: challengeUrl(),
             name: `${la} vs ${lb}`
         });
     } catch { toast('Could not open sharing. Check your connection.'); }
@@ -969,37 +1034,60 @@ function mountTalk() {
 }
 document.addEventListener('abs:matchup', () => { if (talkPane && !talkPane.hidden) mountTalk(); });
 
+function startupError(invalid) {
+    if (!opening || opening.hidden) return;
+    opening.querySelector('span').textContent = invalid ? 'This matchup link is invalid.' : 'Could not load the fighters.';
+    const link = opening.querySelector('a');
+    if (invalid) {
+        link.href = '/compare';
+        link.textContent = 'Choose a matchup';
+    }
+    link.hidden = false;
+}
+
 loadAnimalIndex().then((list) => {
+    if (!list.length) return startupError(false);
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
     shuffleRoster();
     if (picker.open) filterCards();
     grid.removeAttribute('aria-busy');
     const params = new URLSearchParams(location.search);
     const wantA = params.get('a') || params.get('animal');
-    const wantB = params.get('b');
-    state.na = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('na')) || 1)));
-    state.nb = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('nb')) || 1)));
-    const wantArena = params.get('arena');
-    state.arena = wantArena && Object.prototype.hasOwnProperty.call(model.ARENAS, wantArena) ? wantArena : 'neutral';
-    if (location.pathname === '/compare' && wantA && state.index.has(wantA)) {
-        state.a = wantA;
-        if (!wantB || !state.index.has(wantB) || wantB === wantA) {
-            // Default opponent: the closest animal by power.
+    // Game IDs load separately. Leave no old destination while they do.
+    if (opening && !opening.hidden && robloxButton) {
+        setRobloxButton(robloxButton, null);
+        robloxButton.dataset.pair = '';
+    }
+    if (opening && (params.has('challenge') || params.has('b'))) {
+        // Use exactly the preview's bounds and roster rules, including duplicate fields.
+        const round = readMatchup(params, state.index);
+        if (!round) return startupError(true);
+        const { pick, ...matchup } = round;
+        Object.assign(state, matchup);
+        if (params.has('challenge')) {
+            challengeKey = matchupKey();
+            friendPick = pick;
+            measure('challenge_open');
+        }
+    } else {
+        state.na = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('na')) || 1)));
+        state.nb = Math.max(1, Math.min(MAX_COUNT, Math.floor(Number(params.get('nb')) || 1)));
+        const arena = params.get('arena');
+        state.arena = Object.hasOwn(model.ARENAS, arena) ? arena : 'neutral';
+        if (opening && (params.has('a') || params.has('animal'))) {
+            if (!state.index.has(wantA)) return startupError(true);
+            // A single animal from a profile still gets its closest rival.
+            state.a = wantA;
             const me = state.index.get(wantA);
             const rival = list.filter((animal) => animal.s !== wantA).sort((x, y) => Math.abs(x.p - me.p) - Math.abs(y.p - me.p))[0];
             state.b = rival.s;
-        } else {
-            state.b = wantB;
-            if (params.get('challenge') === '1') {
-                challengeKey = matchupKey();
-                const pick = params.get('pick');
-                friendPick = pick === 'a' || pick === 'b' ? pick : null;
-                measure('challenge_open');
-            }
         }
     }
     if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return; }
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
+}).catch(error => {
+    startupError(false);
+    console.error('Could not start matchup', error);
 });

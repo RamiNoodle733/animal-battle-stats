@@ -15,6 +15,7 @@ import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
+import { mirrorArt } from '../../../lib/challenge.mjs';
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
@@ -113,7 +114,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <div class="hp"><i data-hp></i></div>
             <div class="f-stage" data-f-stage>
                 <div class="f-platform"></div>
-                <div class={`f-art${side === 'b' ? ' mirror' : ''}`} data-f-art>
+                <div class:list={['f-art', { mirror: mirrorArt(animal.slug, side, true) }]} data-f-art>
                     <AnimalImage animal={animal} priority sizes="(max-width: 900px) 42vw, 420px" alt={animal.name} />
                 </div>
                 <span class="crowd-badge" data-crowd hidden></span>
@@ -218,7 +219,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <button type="button" class="call-pick pa" data-friend-side="a"></button>
                 <button type="button" class="call-pick pb" data-friend-side="b"></button>
                 <button type="button" class="call-pick pa" data-add-one hidden></button>
-                <button type="button" class="call-pick pb" data-reply hidden>Share</button>
+                <button type="button" class="call-pick pb" data-reply aria-live="polite" hidden>Share</button>
+                <button type="button" class="call-pick pb" data-include-pick aria-haspopup="dialog" hidden>Share with a pick</button>
             </div>
             <div class="call" data-call data-state="open">
                 <div class="call-head">
@@ -245,8 +247,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             )}
             <button class="btn btn-gold fight-btn" type="button" data-fight><UiIcon name="vs" size={20} /><span>Fight</span></button>
         </div>
-        </div>
         <div class="announcer" data-announcer aria-live="assertive"></div>
+        </div>
     </section>
     {roblox && <div class="vs-rbx"><RobloxMatchup a={a} b={b} /></div>}
     <button type="button" class="ff" data-ff aria-pressed="false" title="Hold to speed up the fight (or hold Space)"><UiIcon name="fast" size={16} /><span class="ff-slow">Hold to speed up</span><span class="ff-fast">{'4× speed'}</span></button>
@@ -379,21 +381,35 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         -webkit-user-drag: none;
         user-select: none;
     }
+    /* This cutout has a detached strip at bottom left. Clip before mirroring,
+       leaving room outside the other edges for the fighter's drop shadow. */
+    :global(:is(#matchup-start .intro-team, [data-f-art]) > img[src="/images/animals/v/king-cobra-0691a82cb2-512.webp"]) {
+        clip-path: polygon(-100% -100%, 200% -100%, 200% 200%, 55% 200%, 55% 84%, -100% 84%);
+    }
+    .f-art.mirror { --face: -1; }
     .f-art.mirror :global(img) { transform: scaleX(-1); }
     /* The Human is a narrow silhouette: shown a little shorter than full height. */
     .fighter.is-human .f-art :global(img) { width: min(100cqw, calc(0.8 * 100cqh * var(--ar, 1))); }
     /* A crowd: the fighter a little smaller in front, two more of it behind on
        either side, all inside the stage. */
     .f-art.is-crowd :global(img:not(.ghost)) { position: relative; z-index: 2; width: min(74cqw, calc(0.72 * var(--k, 1) * 100cqh), calc(0.8 * 100cqh * var(--ar, 1))); }
-    .f-art :global(img.ghost) {
+    .f-art.is-crowd :global(img.ghost) {
         position: absolute; bottom: 8%; z-index: 1;
         width: min(52cqw, calc(0.5 * var(--k, 1) * 100cqh), calc(0.56 * 100cqh * var(--ar, 1)));
         opacity: 0.55; filter: brightness(0.72) saturate(0.85) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
         pointer-events: none;
     }
-    .f-art :global(img.ghost.g1) { left: 0; }
-    .f-art :global(img.ghost.g2) { right: 0; }
-    .f-art.mirror :global(img.ghost) { transform: scaleX(-1); }
+    .f-art.is-crowd :global(img.ghost.g1) { left: 0; }
+    .f-art.is-crowd :global(img.ghost.g2) { right: 0; }
+    /* Four to six fighters use the same countable rows on the loading and play screens. */
+    :global(:is(#matchup-start .intro-team, [data-f-art]).formation) {
+        grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); place-items: center;
+    }
+    :global(:is(#matchup-start .intro-team, [data-f-art]).formation > img) {
+        grid-column: span 2; width: 97%; height: auto; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain;
+    }
+    :global(:is(#matchup-start .intro-team, [data-f-art]).formation:has(> img:nth-child(4):last-child) > img) { grid-column: span 3; }
+    :global(:is(#matchup-start .intro-team, [data-f-art]).formation > img:nth-child(4):nth-last-child(2)) { grid-column: 2 / span 2; }
     .crowd-badge { position: absolute; top: 4px; z-index: 2; padding: 2px 10px; border-radius: 999px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: #1f1400; background: var(--gold); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); }
     .side-a .crowd-badge { left: 4px; }
     .side-b .crowd-badge { right: 4px; }
@@ -405,6 +421,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .count { display: inline-flex; align-items: center; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line-2); overflow: hidden; }
     .count button { width: 34px; height: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font-size: 1.2rem; font-weight: 800; cursor: pointer; }
     .count button:hover { background: rgba(255, 255, 255, 0.08); }
+    .count[inert] { opacity: 0.5; }
+    .count button:active { background: var(--gold); color: #141518; }
     .count label { display: flex; align-items: center; gap: 1px; height: 100%; padding: 0 2px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; color: var(--muted); }
     .count input { width: 5.2ch; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: #fff; font: inherit; font-size: 1.1rem; text-align: center; -moz-appearance: textfield; appearance: textfield; }
     .count input::-webkit-outer-spin-button, .count input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -476,7 +494,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .arena-pick button:hover { color: #fff; }
     .arena-pick button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); background: rgba(255, 200, 60, 0.1); }
     .arena-note { margin: 4px 14px 0; text-align: center; font-size: 0.78rem; line-height: 1.3; color: var(--text-2); }
-    .arena-note[hidden] { display: none; }
+    /* The terrain explanation can give away a stranded team before a guest picks. */
+    .arena-note[hidden], .vs.friend-round.is-sealed .arena-note { display: none; }
     .vs.is-fighting .arena-pick button { pointer-events: none; opacity: 0.5; }
     .math { margin: 12px 0 4px; }
     .math :global(h3) { margin: 0 0 4px; }
@@ -517,11 +536,16 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .fight-btn { width: 100%; min-height: 50px; font-size: 1.3rem; }
     .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
     .call { display: grid; gap: 6px; }
-    .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal { display:none; }
+    .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed :is(.reveal, .verdict-body) { display:none; }
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
     .friend-picks .call-pick { flex:1; min-width:0; align-items:center; overflow-wrap:anywhere; }
+    .friend-picks :is([data-reply], [data-include-pick]) { text-wrap: balance; }
     .friend-picks .pa { background:#f6b40019; border-color:#f6b40080; }
     .friend-picks .pb { background:#5ecde219; border-color:#5ecde280; }
+    .vs.rematch-ready .c-actions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .vs.rematch-ready .friend-picks { display:contents; }
+    .vs.rematch-ready [data-reply] { color:var(--gold-2); border-image:var(--plate-steel) 24 fill / 12px / 0 stretch; }
+    .vs.rematch-ready .fight-btn { grid-column:auto; }
     .vs.friend-round .challenge-note { text-wrap:balance; font-size:1.1rem; padding:7px; }
     .call-head { display: flex; align-items: center; gap: 8px; }
     .call-head b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
@@ -585,15 +609,20 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.pk-card.is-current) { border-color: var(--gold); }
 
     /* ---------------------------------------------------------------- fight animation */
-    .fighter.lunge .f-art :global(img:not(.ghost)) { transform: translateX(12%) rotate(-4deg) scale(1.05); }
-    .side-b.lunge .f-art :global(img:not(.ghost)) { transform: scaleX(-1) translateX(12%) rotate(-4deg) scale(1.05); }
-    .fighter.hit .f-art :global(img:not(.ghost)) { filter: drop-shadow(0 0 18px rgba(255, 60, 60, 0.9)) brightness(1.6) saturate(0.4); transform: translateX(-5%); }
-    .side-b.hit .f-art :global(img:not(.ghost)) { transform: scaleX(-1) translateX(-5%); }
+    .fighter.lunge .f-art :global(img:not(.ghost)) { transform: translateX(12%) rotate(-4deg) scale(1.05) scaleX(var(--face, 1)); }
+    .side-b.lunge .f-art :global(img:not(.ghost)) { transform: translateX(-12%) rotate(4deg) scale(1.05) scaleX(var(--face, 1)); }
+    .fighter.hit .f-art :global(img:not(.ghost)) { filter: drop-shadow(0 0 18px rgba(255, 60, 60, 0.9)) brightness(1.6) saturate(0.4); transform: translateX(-5%) scaleX(var(--face, 1)); }
+    .side-b.hit .f-art :global(img:not(.ghost)) { transform: translateX(5%) scaleX(var(--face, 1)); }
     .fighter.ko .f-art :global(img) { filter: grayscale(1) brightness(0.45); transition: transform calc(0.8s / var(--fs, 1)) var(--ease), filter calc(0.8s / var(--fs, 1)); }
-    .fighter.ko .f-art :global(img:not(.ghost)) { transform: translateY(10%) rotate(14deg); }
-    .side-b.ko .f-art :global(img:not(.ghost)) { transform: scaleX(-1) translateY(10%) rotate(14deg); }
-    .fighter.winner .f-art :global(img:not(.ghost)) { filter: drop-shadow(0 0 26px rgba(255, 215, 0, 0.55)) drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); transform: translateY(-3%) scale(1.05); }
-    .side-b.winner .f-art :global(img:not(.ghost)) { transform: scaleX(-1) translateY(-3%) scale(1.05); }
+    .fighter.ko .f-art :global(img:not(.ghost)) { transform: translateY(10%) rotate(14deg) scaleX(var(--face, 1)); }
+    .side-b.ko .f-art :global(img:not(.ghost)) { transform: translateY(10%) rotate(-14deg) scaleX(var(--face, 1)); }
+    .fighter.winner .f-art { --winner-glow: drop-shadow(0 0 26px rgba(255, 215, 0, 0.55)) drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); }
+    .fighter.winner .f-art :global(img:not(.ghost)) { filter: var(--fighter-glow, var(--winner-glow)); transform: translateY(-3%) scale(1.05) scaleX(var(--face, 1)); }
+    /* Draw the glow around the clipped silhouette so the cut edge never lights up. */
+    .fighter.winner .f-art:global(:has(> img[src="/images/animals/v/king-cobra-0691a82cb2-512.webp"])) {
+        filter: var(--winner-glow);
+        --fighter-glow: none;
+    }
     /* A draw: both still standing, in a cool silver light. */
     .fighter.draw .f-art :global(img:not(.ghost)) { filter: drop-shadow(0 0 22px rgba(214, 219, 228, 0.5)) drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); }
     .fx :global(.dmg) {
@@ -684,6 +713,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .f-change { min-height: 32px; padding: 0 8px; font-size: 0.78rem; }
         .count { height: 32px; }
         .count button { width: 26px; font-size: 1rem; }
+        /* Anchor announcements above the sticky actions, including at the result. */
+        .announcer { inset: auto 0 calc(100% + 10px); }
+        .announcer :global(.big) { padding: 10px 16px; font-size: clamp(1.6rem, 8vw, 2.4rem); }
         .count input { width: 4.2ch; font-size: 0.95rem; }
         .crowd-badge { font-size: 1rem; padding: 1px 8px; }
         .vs-head { display: none; }
@@ -745,6 +777,21 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-share, .c-random { padding-inline:7px !important; }
         .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
         .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
+    }
+    /* A shared crowd can reach 1,000,000. Keep every digit editable and
+       leave the full name beside the count badge on narrow screens. */
+    .long-count .count input { width: 7.2ch; }
+    .long-count .f-name { white-space: normal; }
+    @media (max-width: 1040px) {
+        .long-count [data-f-count-label], .long-count .count label span { display: none; }
+        .long-count .count label { padding-inline: 0; }
+        .long-count .count input { font-size: 1rem; }
+        .long-count .count button { max-width: 26px; }
+        .long-count .f-change { padding-inline: min(1.5vw, 8px); }
+    }
+    @media (max-width: 350px) {
+        .long-count .count input { font-size: .875rem; }
+        .long-count .f-change { padding-inline: 2px; font-size: .74rem; }
     }
     /* Tall tablets in portrait: bigger fighters, so the stage is not half empty. */
     @media (max-width: 900px) and (min-height: 960px) {

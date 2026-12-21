@@ -1,8 +1,9 @@
 // The share sheet. An animal shares as its card (the front, or front and back
 // together) or as a short video of the card (with sound effects, no music) or a GIF of
-// it; a matchup shares as the face-off (before the fight a challenge with the
-// odds hidden, after it the result), a face-off video or a GIF. Pictures are drawn and videos recorded in
-// the browser (card-scenes.js, card-reel.js). Phones get the share sheet with
+// it. A matchup opens on the playable link, with the same image as the
+// crawler. Its separate media tabs still offer the face-off, result, video
+// or GIF. Media is drawn and recorded in the browser (card-scenes.js,
+// card-reel.js). Phones get the share sheet with
 // the file attached; iPhones and iPads get Save to Photos (the share sheet with
 // only the file, which offers Save Image / Save Video); everyone else can save
 // the file, and everyone can copy the link.
@@ -14,6 +15,7 @@ import { primeAudio, liveAudio } from './reel-audio.js';
 import { encodeGif } from './card-gif.js';
 
 const ICONS = {
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>',
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 15h8"/></svg>',
     both: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="9" height="14" rx="1.5"/><rect x="12.5" y="5" width="9" height="14" rx="1.5"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
@@ -37,17 +39,17 @@ function build() {
             <span class="ss-rec" data-ss-rec hidden>Recording</span>
             <span class="ss-progress" data-ss-progress hidden><i></i></span>
         </div>
-        <div class="ss-picks" data-ss-picks hidden>
-            <strong data-ss-intro aria-live="polite">Pick your side to copy a challenge</strong>
-            <div><button class="btn" type="button" data-ss-pick="a"></button><button class="btn" type="button" data-ss-pick="b"></button></div>
-        </div>
         <div class="ss-actions">
             <button type="button" class="btn btn-gold" data-ss-share>Share</button>
             <button type="button" class="btn" data-ss-photos hidden>Save to Photos</button>
             <a class="btn" data-ss-save>Save</a>
             <button type="button" class="btn" data-ss-copy>Copy link</button>
         </div>
-        <button type="button" class="btn btn-cyan ss-challenge" data-ss-challenge hidden>Copy a spoiler-free challenge</button>
+        <div class="ss-picks" data-ss-picks hidden>
+            <strong data-ss-intro aria-live="polite">Pick your side to copy a challenge</strong>
+            <div><button class="btn" type="button" data-ss-pick="a"></button><button class="btn" type="button" data-ss-pick="b"></button></div>
+        </div>
+        <button type="button" class="btn ss-challenge" data-ss-challenge hidden></button>
         <p class="ss-note" data-ss-note></p>`;
     document.body.appendChild(dialog);
     const $ = (selector) => dialog.querySelector(selector);
@@ -94,12 +96,14 @@ function track(method, config, format) {
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// config: { title, name, url, text, contentType, formats: [{ id, label, icon, note, kind: 'image'|'video', make }] }
+// config: { title, name, url, text, contentType, formats: [{ id, label, icon, note, kind, make }] }
 function open(config) {
     sheet ||= build();
     const ui = sheet;
     ui.state = { config, results: new Map() };
     ui.title.textContent = config.title;
+    ui.dialog.setAttribute('aria-label', config.title);
+    ui.dialog.classList.toggle('pick-only', !!config.onPick);
     ui.tabs.replaceChildren(...config.formats.map((format) => {
         const tab = document.createElement('button');
         tab.type = 'button';
@@ -110,15 +114,21 @@ function open(config) {
         return tab;
     }));
     ui.tabs.hidden = config.formats.length < 2;
-    ui.copy.textContent = 'Copy link';
     ui.challenge.hidden = !config.challengeUrl;
     const picks = ui.dialog.querySelector('[data-ss-picks]');
-    picks.hidden = !config.challengeUrl || !config.labels;
+    picks.hidden = !config.labels || (!config.challengeUrl && !config.onPick);
     const intro = picks.querySelector('[data-ss-intro]');
-    intro.textContent = 'Pick your side to copy a challenge';
+    intro.textContent = config.onPick ? `Choose a team to ${navigator.share ? 'share' : 'copy'} your challenge.` : 'Pick your side to copy a challenge';
     for (const [i, button] of picks.querySelectorAll('[data-ss-pick]').entries()) {
         button.textContent = config.labels?.[i] || '';
         button.onclick = picks.hidden ? null : async () => {
+            if (config.onPick) {
+                const status = await config.onPick(button.dataset.ssPick);
+                if (ui.state?.config !== config) return;
+                if (status === 'shared') ui.dialog.close();
+                if (status === 'copied') intro.textContent = `Copied your pick · ${config.labels[i]}`;
+                return;
+            }
             const url = new URL(config.challengeUrl);
             url.searchParams.set('pick', button.dataset.ssPick);
             const arena = { land: ' on land', water: ' in deep water' }[url.searchParams.get('arena')] || '';
@@ -126,28 +136,24 @@ function open(config) {
             try {
                 await navigator.clipboard.writeText(message);
                 measure('challenge_copy', { with_pick: true });
-                if (ui.state.config === config) intro.textContent = `Copied your pick · ${config.labels[i]}`;
+                if (ui.state?.config === config) intro.textContent = `Copied your pick · ${config.labels[i]}`;
             } catch { window.prompt('Copy your challenge', message); }
         };
     }
-    ui.challenge.textContent = 'Copy a spoiler-free challenge';
+    ui.challenge.textContent = 'Copy challenge without a pick';
     ui.challenge.onclick = async () => {
         try {
             await navigator.clipboard.writeText(config.challengeUrl);
             measure('challenge_copy');
-            ui.challenge.textContent = 'Challenge copied ✓';
+            if (ui.state?.config === config) ui.challenge.textContent = 'Challenge copied ✓';
         } catch { window.prompt('Copy this challenge link', config.challengeUrl); }
     };
-    ui.copy.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(`${config.text} ${config.url}`);
-            ui.copy.textContent = 'Copied';
-            setTimeout(() => { ui.copy.textContent = 'Copy link'; }, 1600);
-            track('copy_link', config, ui.current?.format.id);
-        } catch { window.prompt('Copy this link', config.url); }
-    };
     if (!ui.dialog.open) ui.dialog.showModal();
-    select(ui, config.formats[0]);
+    if (config.formats.length) select(ui, config.formats[0]);
+}
+
+export function pickChallengeSide(labels, onPick) {
+    open({ title: 'Pick a side', labels, onPick, formats: [] });
 }
 
 function busy(ui, on) {
@@ -164,11 +170,30 @@ export const isApplePhone = () => /iPad|iPhone|iPod/.test(navigator.userAgent) |
 async function select(ui, format) {
     const { state } = ui;
     if (!state) return;
+    const { config } = state;
     ui.current?.abort?.abort();
     // a video's sound needs audio started inside this tap (iPhones)
     if (format.kind === 'video') primeAudio();
     const current = { format, abort: format.kind === 'video' || format.kind === 'gif' ? new AbortController() : null };
     ui.current = current;
+    const stale = () => ui.state !== state || ui.current !== current;
+    const link = format.kind === 'link';
+    ui.preview.classList.toggle('is-link', link);
+    ui.share.textContent = link ? 'Share link' : 'Share';
+    ui.copy.classList.toggle('btn-gold', link && !navigator.share);
+    const copyLabel = format.copyResult ? 'Copy result' : 'Copy link';
+    ui.copy.textContent = copyLabel;
+    ui.copy.onclick = async () => {
+        const caption = format.copyResult || config.contentType === 'animal_card';
+        const value = caption ? `${config.text} ${config.url}` : config.url;
+        try {
+            await navigator.clipboard.writeText(value);
+            track('copy_link', config, format.id);
+            if (stale()) return;
+            ui.copy.textContent = 'Copied';
+            setTimeout(() => { if (!stale()) ui.copy.textContent = copyLabel; }, 1600);
+        } catch { window.prompt(copyLabel, value); }
+    };
     for (const tab of ui.tabs.children) tab.setAttribute('aria-pressed', String(tab.dataset.format === format.id));
     ui.note.textContent = format.note;
     ui.preview.querySelector('canvas')?.remove();
@@ -180,11 +205,40 @@ async function select(ui, format) {
     ui.sound.setAttribute('aria-pressed', 'false');
     ui.rec.hidden = true;
     ui.progress.hidden = true;
+    ui.share.onclick = ui.photos.onclick = ui.save.onclick = null;
+    ui.save.removeAttribute('href');
+    if (link) {
+        // An attachment can swallow the playable URL in a phone's share
+        // target. The link works even if the JPEG is slow or unavailable.
+        busy(ui, false);
+        ui.save.hidden = ui.photos.hidden = true;
+        ui.share.hidden = !navigator.share;
+        ui.share.onclick = async () => {
+            try {
+                await navigator.share({ title: format.teams, text: `${format.teams}. Who wins?`, url: config.url });
+                track('native_link', config, format.id);
+            } catch (error) {
+                if (error.name !== 'AbortError' && !stale()) ui.copy.click();
+            }
+        };
+        ui.wait.textContent = format.teams;
+        ui.wait.hidden = false;
+        ui.img.alt = '';
+        ui.img.src = format.preview;
+        try {
+            await ui.img.decode();
+            if (stale()) return;
+            ui.img.alt = format.teams;
+            ui.wait.hidden = true;
+        } catch {
+            if (!stale()) ui.img.removeAttribute('src');
+        }
+        return;
+    }
     ui.wait.hidden = false;
     ui.wait.textContent = format.kind === 'video' ? 'Setting up the video…' : format.kind === 'gif' ? 'Making the GIF…' : 'Drawing the card…';
     ui.save.textContent = format.kind === 'video' ? 'Save video' : format.kind === 'gif' ? 'Save GIF' : 'Save image';
     busy(ui, true);
-    const stale = () => ui.state !== state || ui.current !== current;
 
     let result = state.results.get(format.id);
     if (!result) {
@@ -268,7 +322,6 @@ async function select(ui, format) {
         } catch { /* cancelled */ }
     };
     ui.share.onclick = async () => {
-        const { config } = state;
         try {
             if (canFiles) await navigator.share({ files: [file], title: config.name, text: `${config.text} ${config.url}` });
             else await navigator.share({ title: config.name, text: config.text, url: config.url });
@@ -309,17 +362,19 @@ export function shareAnimal(card, { url }) {
 
 // ---------------------------------------------------------------- a matchup
 
-// data: { a, b (cards), na, nb, labels, odds (left side, 0..100, or null while hidden), result ('a'|'b'|'draw'|null), url, text, name }
+// data: { a, b (cards), na, nb, labels, odds (left side, 0..100, or null while hidden), result ('a'|'b'|'draw'|null), url, preview, text, name }
 export function shareMatchup(data) {
+    const arena = { land: ' on land', water: ' in deep water' }[new URL(data.url).searchParams.get('arena')] || '';
     const note = data.result === 'draw'
         ? 'The card shows the draw and the win chance. The link opens this fight.'
         : data.result
             ? 'The card shows who won and the win chance. The link opens this fight.'
             : 'The win chance stays hidden, so your friends have to make their call first.';
     const formats = [
-        { id: 'face-off', label: 'Face-off', icon: 'versus', kind: 'image', note, make: () => faceoffPicture(data) }
+        { id: 'link', label: 'Link', icon: 'link', kind: 'link', preview: data.preview, teams: data.name + arena, note: 'The link keeps the result hidden.' },
+        { id: 'face-off', label: data.result ? 'Result' : 'Card', icon: 'versus', kind: 'image', copyResult: !!data.result, note, make: () => faceoffPicture(data) }
     ];
     if (canVideo()) formats.push({ id: 'video', label: 'Video', icon: 'video', kind: 'video', note: `${seconds(FACEOFF_REEL)} clip with sound: the cards square up, the VS slams in${data.result === 'draw' ? ' and it ends dead even' : data.result ? ' and the loser gets knocked out' : ''}.`, make: () => faceoffReel(data) });
     formats.push({ id: 'gif', label: 'GIF', icon: 'gif', kind: 'gif', note: 'The face-off as a looping GIF (no sound), for chats and Discord.', make: (options) => gifOf(() => faceoffReel(data), options) });
-    open({ title: data.result ? 'Share the result' : 'Challenge your friends', name: data.name, labels: data.labels, url: data.url, text: data.text, contentType: 'matchup', challengeUrl: data.challengeUrl, formats });
+    open({ title: 'Share this fight', name: data.name, labels: data.labels, url: data.url, text: data.text, contentType: 'matchup', challengeUrl: data.challengeUrl, formats });
 }

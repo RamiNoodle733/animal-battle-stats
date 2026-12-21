@@ -1,0 +1,292 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { version } from '../../../package.json';
+import { MODEL, getAnimal } from '../lib/catalog.js';
+import { creditFor } from '../lib/credits.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const orca = getAnimal('orca');
+const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
+// At least one orca per opponent leaves at most four for any one fight.
+// Generate the twelve reachable results with the same engine and traits as Compare.
+const battles = whales.map(whale => [1, 2, 3, 4].map(count => {
+    const { probability } = MODEL.compareGroups(orca, whale, count, 1, { arena: 'neutral' });
+    return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability) };
+}));
+
+// One self-contained file also plays directly from disk with no server or requests.
+const embed = (file, type = 'image/webp') => 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
+const portrait = animal => embed(path.join('.cache/image-variants', path.basename(animal.img.variants[1].src)));
+const font = 'node_modules/@fontsource/big-shoulders-display';
+const fontFace = '@font-face{font-family:ABS;font-weight:900;src:url(' +
+    embed(font + '/files/big-shoulders-display-latin-900-normal.woff2', 'font/woff2') + ') format("woff2")}';
+const textures = {
+    '--hex': 'url(' + embed('images/ui/hex-bg.webp') + ')',
+    '--water': 'url(' + embed('images/ui/biome-ocean.webp') + ')',
+    '--gold': 'url(' + embed('images/ui/btn-gold.png', 'image/png') + ')',
+    '--steel': 'url(' + embed('images/ui/btn-steel.png', 'image/png') + ')'
+};
+const title = 'Six Orcas | Animal Battle Stats';
+const description = 'Split six orcas between three whales. Can you win all three fights?';
+const preview = absoluteUrl('/six-orcas.jpg');
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="abs-version" content={version} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#080e14" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={absoluteUrl('/six-orcas')} />
+    <link rel="icon" href="data:," />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={absoluteUrl('/six-orcas')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={preview} />
+    <style is:inline set:html={fontFace}></style>
+    <style is:inline>
+        * { box-sizing:border-box }
+        [hidden] { display:none !important }
+        html { color-scheme:dark; background:#070d12 }
+        body {
+            margin:0; min-height:100svh; padding:0 12px 18px; color:#f6f8fc;
+            font:600 15px/1.35 Arial,sans-serif;
+            background:radial-gradient(ellipse at center top,#19506970,transparent 65%),linear-gradient(#070d12a8,#07090cce),var(--hex) center/320px;
+        }
+        main { width:min(100%,540px); margin:auto }
+        h1,h2,h3,p { margin:0 }
+        h1,h2,h3,button,strong,b { font:900 1em/1 ABS,Impact,sans-serif; text-transform:uppercase; letter-spacing:.025em }
+        button,summary { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
+        button { color:inherit; background:none; border:0; padding:0 }
+        button:focus-visible,summary:focus-visible,a:focus-visible { outline:3px solid #8aeaff; outline-offset:3px }
+        button:active:enabled { transform:translateY(2px) }
+        button:disabled { cursor:default }
+        header,footer,.summary,.fight,.controls,#meter { display:flex; align-items:center }
+        header { gap:8px; min-height:clamp(53px,8vh,78px) }
+        header strong { font-size:clamp(17px,5.2vw,23px) }
+        header button { margin-left:auto; min-height:44px; font-size:17px; color:#ffda75 }
+        #message:not(:empty) { text-align:right; padding:0 0 10px; font-size:13px; color:#a7e4f9 }
+        section { overflow:hidden; border:1px solid #4e6470; border-radius:16px; background:#0c141c; box-shadow:0 12px 34px #0008 }
+        .hero {
+            position:relative; isolation:isolate; padding:0 5%; min-height:clamp(100px,17svh,166px);
+            display:grid; align-content:center; gap:6px; border-bottom:2px solid #438ba5;
+            background:linear-gradient(95deg,#030b12 0%,#061520d9 32%,#09456438 78%),var(--water) center 45%/cover;
+            text-shadow:0 3px 6px #010913;
+        }
+        .hero img { position:absolute; z-index:-1; width:47%; height:97%; object-fit:contain; right:1%; top:2%; filter:drop-shadow(0 6px 5px #031626aa) }
+        h1 { font-size:clamp(36px,11.3vw,64px); letter-spacing:-.02em }
+        h1 span,h2 { color:#ffcd49 }
+        .hero p { font-size:clamp(13px,3.5vw,17px) }
+        .board { padding:clamp(12px,2vh,20px) clamp(10px,3.6vw,22px) }
+        .summary { justify-content:space-between; gap:10px }
+        h2 { font-size:clamp(23px,6.8vw,32px); outline:none }
+        #meter { gap:4px; transform:skewX(-12deg); margin-right:2px }
+        i { height:15px; width:clamp(13px,4vw,24px); background:#263442; border:1px solid #415467 }
+        i.filled { background:linear-gradient(#ffe89a,#edac00); border-color:#ffce43 }
+        #hint { margin:7px 0 10px; font-size:clamp(12px,3.35vw,15px); color:#c5d5e4 }
+        #fights { border:1px solid #374553; border-radius:11px; overflow:hidden }
+        .fight { min-height:clamp(79px,12.8svh,127px); padding:6px 3%; background:linear-gradient(100deg,#18384c,#14202c 52%,#14191f); justify-content:space-between }
+        .fight + .fight { border-top:1px solid #40505e }
+        .whale { width:47%; text-align:center }
+        .whale img { display:block; width:100%; height:clamp(40px,7.6svh,84px); object-fit:contain; filter:drop-shadow(0 4px 3px #020a10a8) }
+        h3 { font-size:clamp(16px,4.8vw,23px); margin-top:3px }
+        .controls { width:51%; justify-content:space-between; gap:2px }
+        .controls button,#play { border:1px solid transparent; border-image:var(--steel) 24 fill / 12px / 0 stretch; text-shadow:0 1px 2px #000 }
+        .controls button { width:clamp(44px,12vw,54px); height:clamp(44px,12vw,54px); font:700 28px/1 Arial,sans-serif }
+        .controls button:disabled { opacity:.36 }
+        .controls button:enabled { color:#ffcf4c }
+        .count { text-align:center }
+        b { font-size:clamp(29px,8.5vw,42px); display:block }
+        small { font-size:clamp(10px,2.9vw,13px); color:#b8c8d9 }
+        .outcome { width:51%; text-align:center }
+        .outcome strong { display:block; font-size:clamp(24px,7vw,34px); color:#ffd369 }
+        .outcome span { display:block; margin-top:4px; font-size:clamp(13px,3.6vw,16px) }
+        [data-result=left] { background:linear-gradient(100deg,#18384c,#0b352d) }
+        [data-result=left] strong { color:#7bf0b6 }
+        [data-result=right] { background:linear-gradient(100deg,#18384c,#411e29) }
+        [data-result=right] strong { color:#ff9c91 }
+        #play { display:block; width:100%; min-height:clamp(46px,7svh,60px); font-size:23px; margin-top:clamp(10px,2svh,18px); letter-spacing:.055em }
+        #play:enabled { border-image-source:var(--gold); color:#1e1502; text-shadow:0 1px #fffa }
+        #play:disabled { color:#a6b0ba }
+        footer { justify-content:space-between; align-items:baseline; font-size:12px; color:#b1c0cb; position:relative; flex-wrap:wrap }
+        summary { padding:13px 0 }
+        footer details div { position:absolute; left:0; right:0; line-height:1.5; padding:4px 0 20px }
+        footer p { margin-bottom:8px }
+        a { color:#a8e3ff }
+        pre { white-space:pre-wrap }
+        @media(max-width:355px) {
+            body { padding-inline:7px }
+            .fight { padding-inline:2% }
+            .whale { width:44% }
+            .controls,.outcome { width:54% }
+            header img { width:30px; height:30px }
+            header strong,header button { font-size:15px }
+        }
+        @media(max-height:650px) {
+            .hero { min-height:83px }
+            .board { padding-block:10px }
+            .fight { min-height:72px; padding-block:4px }
+            .whale img { height:38px }
+            #hint { margin:5px 0 7px }
+        }
+    </style>
+</head>
+<body style={textures}>
+    <main>
+        <header>
+            <img src={embed(SITE.logoHeader.slice(1))} alt="" width="36" height="36" />
+            <strong>Animal Battle Stats</strong>
+            <button id="share" hidden>Share puzzle</button>
+        </header>
+        <div id="message" role="status"></div>
+        <section aria-labelledby="title">
+            <div class="hero">
+                <h1 id="title"><span>Six</span> Orcas</h1>
+                <p>Win all three fights.</p>
+                <img src={portrait(orca)} alt="" />
+            </div>
+            <div class="board">
+                <div class="summary">
+                    <h2 id="status" tabindex="-1" aria-live="polite">3 orcas left</h2>
+                    <div id="meter" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i class:list={{ filled: i < 3 }}></i>)}</div>
+                </div>
+                <p id="hint">One orca faces each whale. Send the other three.</p>
+                <div id="fights">
+                    {whales.map((whale, i) => (
+                        <div class="fight" role="group" aria-label={whale.name} data-battles={JSON.stringify(battles[i])}>
+                            <div class="whale">
+                                <img src={portrait(whale)} alt="" />
+                                <h3>{whale.name}</h3>
+                            </div>
+                            <div class="controls">
+                                <button data-step="-1" aria-label={'Remove an orca from the ' + whale.name + ' fight'} disabled>−</button>
+                                <div class="count" aria-live="polite" aria-atomic="true"><b>1</b><small>orca</small></div>
+                                <button data-step="1" aria-label={'Add an orca to the ' + whale.name + ' fight'}>+</button>
+                            </div>
+                            <div class="outcome" hidden><strong></strong><span></span></div>
+                        </div>
+                    ))}
+                </div>
+                <button id="play" disabled>Fight all three</button>
+                <noscript>Enable JavaScript to play.</noscript>
+            </div>
+        </section>
+        <footer>
+            <span>ABS simulator · Neutral ground</span>
+            <details>
+                <summary>Credits</summary>
+                <div>
+                    <p>Animal photos are cropped with backgrounds removed. CC BY-SA cutouts retain the original license.</p>
+                    {[orca, ...whales].map(animal => {
+                        const credit = creditFor(animal.slug);
+                        return <p><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
+                    })}
+                    <details><summary>Big Shoulders Display font license</summary><pre>{fs.readFileSync(font + '/LICENSE', 'utf8')}</pre></details>
+                </div>
+            </details>
+        </footer>
+    </main>
+    <script is:inline>
+        (() => {
+            const byId = id => document.getElementById(id);
+            const rows = Array.from(document.querySelectorAll('.fight'));
+            const counts = [1, 1, 1];
+            const status = byId('status'), play = byId('play'), share = byId('share');
+            const offline = location.protocol === 'file:';
+            const remaining = () => 6 - counts.reduce((a, b) => a + b, 0);
+            const label = n => n + (n === 1 ? ' orca' : ' orcas');
+            let finished = false;
+
+            function paint() {
+                const left = remaining();
+                let wins = 0;
+                rows.forEach((row, i) => {
+                    const n = counts[i];
+                    const controls = row.querySelector('.controls');
+                    const outcome = row.querySelector('.outcome');
+                    controls.hidden = finished;
+                    outcome.hidden = !finished;
+                    if (finished) {
+                        const result = JSON.parse(row.dataset.battles)[n - 1];
+                        if (result.outcome === 'left') wins++;
+                        row.dataset.result = result.outcome;
+                        outcome.querySelector('strong').textContent = { left: 'Win', right: 'Loss', draw: 'Draw' }[result.outcome];
+                        outcome.querySelector('span').textContent = label(n) + ' · ' + result.chance + '%';
+                    } else {
+                        delete row.dataset.result;
+                        controls.querySelector('b').textContent = n;
+                        controls.querySelector('small').textContent = n === 1 ? 'orca' : 'orcas';
+                        controls.querySelector('[data-step="-1"]').disabled = n === 1;
+                        controls.querySelector('[data-step="1"]').disabled = left === 0;
+                    }
+                });
+                status.textContent = finished ? (wins === 3 ? 'You won all three!' : 'You won ' + wins + ' of 3') :
+                    left ? label(left) + ' left' : 'All 6 assigned';
+                byId('meter').hidden = finished;
+                Array.from(byId('meter').children).forEach((pip, i) => pip.classList.toggle('filled', i < 6 - left));
+                byId('hint').textContent = finished ? 'Percentages show your orcas’ win chances.' :
+                    left === 3 ? 'One orca faces each whale. Send the other three.' :
+                    left ? 'Tap + to send ' + (left === 1 ? 'the last orca.' : 'another orca.') : 'Fight now or tap − to move an orca.';
+                play.disabled = left > 0;
+                play.textContent = finished ? 'Adjust teams' : 'Fight all three';
+                share.hidden = offline && !finished;
+                if (offline) share.textContent = 'Pass to a friend';
+            }
+
+            rows.forEach((row, i) => {
+                row.querySelectorAll('[data-step]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const step = Number(button.dataset.step);
+                        if (finished || (step > 0 ? !remaining() : counts[i] === 1)) return;
+                        counts[i] += step;
+                        paint();
+                        if (button.disabled) {
+                            const next = remaining() ? row.querySelector('button:enabled') : play;
+                            next.focus({ preventScroll: true });
+                        }
+                    });
+                });
+            });
+            play.onclick = () => {
+                if (remaining()) return;
+                finished = !finished;
+                paint();
+                (finished ? status : document.querySelector('.controls button:enabled')).focus({ preventScroll: true });
+            };
+            share.onclick = async () => {
+                if (offline) {
+                    counts.fill(1);
+                    finished = false;
+                    paint();
+                    status.focus();
+                    return;
+                }
+                const url = location.origin + '/six-orcas';
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: document.title, text: 'Can you win all three fights with six orcas?', url });
+                        return;
+                    } catch (err) { if (err.name === 'AbortError') return; }
+                }
+                try {
+                    await navigator.clipboard.writeText(url);
+                    byId('message').textContent = 'Puzzle link copied. Your split stays hidden.';
+                } catch { window.prompt('Copy the puzzle link', url); }
+            };
+            paint();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+'use strict';
+
+// After npm run build, run node scripts/compare-startup.test.js (CHROME_CHANNEL=chrome for installed Chrome).
+// Uses the local production handler. No API calls, system clipboard or outside requests.
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { test } = require('node:test');
+const { loadImage } = require('@napi-rs/canvas');
+const { chromium } = require('playwright');
+const { handle } = require('../server/standalone');
+
+const pair = '/compare?a=grizzly-bear&b=gorilla';
+const link = pair + '&nb=2';
+const reverse = '/compare?a=gorilla&b=grizzly-bear&na=2';
+const hyenas = '/compare?a=hyena&b=african-lion&na=3&challenge=1&pick=b';
+const cap = '/compare?a=russian-tortoise&b=megalodon&na=1000000&arena=water&challenge=1';
+const proof = process.env.ABS_COMPARE_PROOF;
+if (proof) fs.mkdirSync(proof, { recursive: true });
+const shot = (page, name) => proof && page.screenshot({ path: path.join(proof, name + '.jpg'), quality: 84 });
+
+async function serve(t) {
+    const server = http.createServer((req, res) => handle(req, res));
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    return `http://127.0.0.1:${server.address().port}`;
+}
+
+test('scriptless previews and first paint agree on both sides, quantities and terrain', async t => {
+    const base = await serve(t);
+    const site = 'https://animalbattlestats.com';
+    const cards = new Map();
+    for (const [id, route, label, card] of [
+        ['two', link, 'Grizzly Bear vs 2 Gorillas', 'grizzly-bear/1/gorilla/2/neutral'],
+        ['reverse', reverse, '2 Gorillas vs Grizzly Bear', 'gorilla/2/grizzly-bear/1/neutral'],
+        ['three', hyenas, '3 Hyenas vs African Lion', 'hyena/3/african-lion/1/neutral'],
+        ['single', pair, 'Grizzly Bear vs Gorilla', 'grizzly-bear/1/gorilla/1/neutral'],
+        ['limit', cap, '1,000,000 Russian Tortoises vs Megalodon in deep water', 'russian-tortoise/1000000/megalodon/1/water'],
+        ['reply', hyenas.replace('pick=b', 'pick=a'), '3 Hyenas vs African Lion', 'hyena/3/african-lion/1/neutral']
+    ]) {
+        const response = await fetch(base + route + '&utm_source=drop_me', { headers: { 'User-Agent': 'Twitterbot/1.0' } });
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get('cache-control'), /no-store/);
+        assert.match(response.headers.get('x-robots-tag'), /noindex/);
+        const html = await response.text();
+        const meta = key => html.match(new RegExp(`(?:property|name)="${key}" content="([^"]+)"`))?.[1].replaceAll('&amp;', '&');
+        assert.ok(html.includes(`<link rel="canonical" href="${site}/compare">`));
+        assert.equal(meta('og:url'), site + route);
+        assert.equal(meta('twitter:card'), 'summary_large_image');
+        assert.equal(meta('og:image:width'), '1200');
+        assert.equal(meta('og:image:height'), '630');
+        assert.match(meta('robots'), /noindex/);
+        assert.ok(html.includes(`<strong>${label}</strong>`));
+        for (const key of ['twitter', 'og']) {
+            assert.equal(meta(key + ':title'), label);
+            assert.equal(meta(key + ':image:alt'), label);
+            assert.equal(meta(key + ':image'), site + '/matchup-card/v2/' + card + '.jpg');
+            assert.doesNotMatch(meta(key + ':description'), /%|wins|won|picked|drop_me/);
+        }
+        const image = await fetch(base + new URL(meta('og:image')).pathname);
+        assert.equal(image.status, 200);
+        assert.equal(image.headers.get('content-type'), 'image/jpeg');
+        const bytes = Buffer.from(await image.arrayBuffer());
+        const decoded = await loadImage(bytes);
+        assert.deepEqual([decoded.width, decoded.height], [1200, 630]);
+        cards.set(id, bytes);
+        if (proof) {
+            fs.writeFileSync(path.join(proof, id + '.html'), html);
+            fs.writeFileSync(path.join(proof, id + '.jpg'), bytes);
+        }
+        t.diagnostic(`${label} · ${image.status} JPEG · ${bytes.length} bytes`);
+    }
+    assert.ok(cards.get('three').equals(cards.get('reply')), 'the pick must not affect the image');
+    assert.ok(!cards.get('two').equals(cards.get('single')));
+    assert.ok(!cards.get('two').equals(cards.get('reverse')));
+    for (const invalid of ['0', '01', '1000001', '-1', '1.1', '1&b=lion', '2&nb=4', '3&challenge=1&pick=x', '2&arena=bad']) {
+        const html = await (await fetch(base + pair + '&nb=' + invalid)).text();
+        assert.doesNotMatch(html, /matchup-card\/v/);
+    }
+    assert.equal((await fetch(base + '/matchup-card/v1/grizzly-bear/1/gorilla/1000001/neutral.jpg')).status, 404);
+    assert.equal((await fetch(base + link.replaceAll('&', '&amp;'))).url, base + link);
+    assert.doesNotMatch((await (await fetch(base + '/compare')).text()).split('</head>')[0], /noindex/);
+});
+
+async function guests(t) {
+    const base = await serve(t);
+    const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    t.after(() => browser.close());
+    const problems = [];
+
+    async function guest(width, javaScriptEnabled = true) {
+        const mobile = width < 600;
+        const page = await browser.newPage({
+            viewport: { width, height: mobile ? 844 : 768 }, isMobile: mobile,
+            hasTouch: mobile, reducedMotion: 'reduce', serviceWorkers: 'block', javaScriptEnabled
+        });
+        page.on('pageerror', error => problems.push(error.message));
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
+            Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        });
+        page.setDefaultTimeout(15000);
+        await page.route('**/*', route => {
+            const url = new URL(route.request().url());
+            if (url.pathname === '/api/battles' && route.request().method() !== 'GET') problems.push('guest vote');
+            return url.origin === base && !url.pathname.startsWith('/api/') && route.request().method() === 'GET'
+                ? route.continue() : route.fulfill({ status: 401, json: { success: false } });
+        });
+        return page;
+    }
+
+    t.after(() => assert.deepEqual(problems, []));
+    return { base, guest };
+}
+
+test('Compare clips the detached cobra strip on either side and clears the clip on change', async t => {
+    const { base, guest } = await guests(t);
+    for (const [width, side, pair] of [[390, 'b', 'a=mongoose&b=king-cobra'], [1366, 'a', 'a=king-cobra&b=mongoose']]) {
+        const page = await guest(width);
+        await page.goto(base + '/compare?' + pair + '&challenge=1&pick=' + side);
+        await page.locator('[data-friend-side=b]').waitFor();
+        const art = page.locator(`[data-side=${side}] [data-f-art] img`);
+        assert.equal(await art.getAttribute('alt'), 'King Cobra');
+        // Probe the visible body and the detached fragment in image coordinates, before mirroring.
+        const hits = await art.evaluate(async (img, mirrored) => {
+            await img.decode();
+            const r = img.getBoundingClientRect();
+            return [0.85, 0.25].map(x => document.elementsFromPoint(
+                r.left + r.width * (mirrored ? 1 - x : x), r.top + r.height * 0.91
+            ).includes(img));
+        }, side === 'b');
+        assert.deepEqual(hits, [true, false]);
+        assert.notEqual(await page.locator('#matchup-start img[src*="king-cobra"]').evaluate(img => getComputedStyle(img).clipPath), 'none');
+        if (side === 'b') {
+            await page.tap('[data-friend-side=b]');
+            await page.locator('[data-side=b].winner').waitFor();
+            assert.match(await art.evaluate(img => getComputedStyle(img.parentElement).filter), /drop-shadow/);
+        }
+        await page.click(`[data-pick=${side}]`);
+        await page.fill('[data-pk-q]', 'Gorilla');
+        await page.click('[data-pk-slug=gorilla]');
+        assert.equal(await art.getAttribute('alt'), 'Gorilla');
+        assert.equal(await art.evaluate(img => getComputedStyle(img).clipPath), 'none');
+        await page.close();
+    }
+});
+
+test('the loading art and playable teams agree for five hippos, edits and reversed sides', async t => {
+    const { base, guest } = await guests(t);
+    const page = await guest(390);
+    for (const [side, pair] of [
+        ['a', 'a=hippopotamus&b=african-elephant&na=5'],
+        ['b', 'a=african-elephant&b=hippopotamus&nb=5']
+    ]) {
+        await page.goto(base + '/compare?' + pair + '&challenge=1&pick=' + side);
+        await page.locator('[data-friend-side=a]').waitFor();
+        const intro = page.locator('.intro-team');
+        const fighters = page.locator('[data-f-art]');
+        const layout = nodes => nodes.map(el => [el.querySelectorAll('img').length, el.classList.contains('mirror')]);
+        const expected = side === 'a' ? [[5, false], [1, false]] : [[1, true], [5, true]];
+        assert.deepEqual(await intro.evaluateAll(layout), expected);
+        assert.deepEqual(await fighters.evaluateAll(layout), expected);
+        const art = page.locator(`[data-side=${side}] [data-f-art] img`);
+        for (const n of [4, 5, 6, 7, 1000000, 2, 1]) {
+            await page.locator(`[data-count=${side}]`).fill(String(n));
+            await page.keyboard.press('Enter');
+            assert.equal(await art.count(), n > 6 ? 1 : n);
+            if (n >= 4 && n <= 6) {
+                const boxes = await art.evaluateAll(images => images.map(img => img.getBoundingClientRect().toJSON()));
+                for (const [i, box] of boxes.entries()) {
+                    assert.ok(box.width > 0 && box.height > 0);
+                    assert.ok(boxes.slice(i + 1).every(b => b.right <= box.left || b.left >= box.right ||
+                        b.top >= box.bottom || b.bottom <= box.top));
+                }
+            }
+        }
+    }
+});
+
+test('the first visible result accepts one minus tap and seals the next land fight', async t => {
+    const { base, guest } = await guests(t);
+    const match = (a, b) => base + '/compare?a=gray-wolf&b=hyena&na=' + a + '&nb=' + b + '&arena=land';
+    const challenge = (a, b) => match(a, b) + '&challenge=1';
+    const rounds = [[6, 3, 'a', '53%', '47%'], [5, 3, 'b', '45%', '55%'], [5, 2, 'a', '62%', '38%']];
+    for (const [pick, motion] of [['a', 'no-preference'], ['b', 'reduce']]) {
+        const page = await guest(390);
+        await page.emulateMedia({ reducedMotion: motion });
+        await page.goto(challenge(6, 3) + '&pick=b');
+        await page.locator('[data-friend-side=a]').waitFor();
+        const counts = () => page.locator('[data-count]').evaluateAll(nodes => nodes.map(n => Number(n.value)));
+        const minus = side => page.locator('[data-count-box=' + side + '] [data-count-step="-1"]');
+        await page.evaluate(() => {
+            window.changes = 0;
+            document.addEventListener('abs:matchup', () => window.changes++);
+        });
+        for (const [i, [a, b, winner, left, right]] of rounds.entries()) {
+            const url = challenge(a, b) + (i ? '' : '&pick=b');
+            assert.equal(page.url(), url);
+            assert.deepEqual(await counts(), [a, b]);
+            assert.equal(await page.getAttribute('[data-arena=land]', 'aria-pressed'), 'true');
+            assert.equal(await page.locator('[data-vs].is-sealed').count(), 1);
+            assert.equal(await page.locator('[data-friend-side]:visible').count(), 2);
+            if (i) {
+                assert.doesNotMatch(await page.textContent('[data-challenge-note]'), /picked|won/i);
+                await page.tap('[data-reply]');
+                assert.equal(await page.evaluate(() => window.copied), url);
+            }
+            await page.tap('[data-friend-side=' + pick + ']');
+            // Use the actual screen position. A locator tap could retry until the lock ends.
+            const box = await minus(winner).boundingBox();
+            const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+            assert.equal(await page.locator('[data-count-box][inert]').count(), 2);
+            await tap();
+            assert.deepEqual(await counts(), [a, b]);
+            assert.equal(page.url(), url);
+            assert.equal(await page.evaluate(() => window.changes), i);
+            const shown = await page.waitForFunction(side => {
+                if (!document.querySelector('[data-side=' + side + '].winner')) return false;
+                const get = s => document.querySelector(s).textContent.trim();
+                return {
+                    time: performance.now(), banner: get('[data-announcer]'),
+                    clear: document.querySelector('[data-announcer]').getBoundingClientRect().bottom <
+                        document.querySelector('[data-chance-a]').getBoundingClientRect().top,
+                    odds: [get('[data-chance-a]'), get('[data-chance-b]')],
+                    button: get('[data-fight] span'), locked: !!document.querySelector('[data-count-box][inert], .is-fighting, [data-fight]:disabled')
+                };
+            }, winner, { timeout: 25000 });
+            if (i < 2) await tap();
+            const result = await shown.jsonValue();
+            assert.match(result.banner, /win/i);
+            assert.equal(result.clear, true, 'the banner must leave the result and buttons visible');
+            assert.deepEqual(result.odds, [left, right]);
+            assert.equal(result.button, 'Fight again');
+            assert.equal(result.locked, false);
+            if (i < 2) {
+                const ms = await page.evaluate(start => Math.round(performance.now() - start), result.time);
+                assert.deepEqual(await counts(), rounds[i + 1].slice(0, 2));
+                assert.equal(await page.evaluate(() => window.changes), i + 1);
+                assert.equal(await page.textContent('[data-announcer]'), '');
+                assert.equal(await page.locator('.winner,.ko,[data-add-one]:visible,.result-quiz:visible').count(), 0);
+                assert.equal(await page.textContent('[data-fight] span'), 'Fight');
+                t.diagnostic(pick + ' · ' + a + ' vs ' + b + ' · ' + result.odds.join('–') + ' · changed once in ' + ms + ' ms');
+                if (pick === 'a') await shot(page, 'bench-' + (i + 1));
+            } else {
+                await page.waitForTimeout(350);
+                if (pick === 'a') await shot(page, 'bench-final');
+                await page.locator('[data-announcer] .big').waitFor({ state: 'detached' });
+                assert.equal(await page.locator('[data-add-one]:visible').count(), 1);
+                assert.deepEqual(await counts(), [5, 2]);
+                await page.tap('[data-reply]');
+                assert.equal(await page.evaluate(() => window.copied), url + '&pick=' + pick);
+                t.diagnostic(pick + ' · 5 vs 2 · ' + result.odds.join('–') + ' · ' + motion);
+            }
+        }
+        await page.close();
+    }
+
+    const ordinary = await guest(390);
+    await ordinary.goto(match(6, 3));
+    await ordinary.tap('[data-fight]');
+    await ordinary.waitForFunction(() => document.querySelector('[data-side=a].winner'));
+    await ordinary.tap('[data-count-box=a] [data-count-step="-1"]');
+    assert.equal(ordinary.url(), match(5, 3));
+    assert.equal(await ordinary.locator('[data-friend-round]:visible').count(), 0);
+    await ordinary.tap('[data-fight]');
+    await ordinary.locator('[data-side=b].winner').waitFor();
+    assert.equal(await ordinary.textContent('[data-chance-b]'), '55%');
+    assert.equal(await ordinary.textContent('[data-fight] span'), 'Fight again');
+    await ordinary.close();
+});
+
+test('unpicked rematch offers one-tap sharing or an explicit side for a fresh guest', async t => {
+    const { base, guest } = await guests(t);
+    const match = n => base + '/compare?a=gray-wolf&b=hyena&na=' + n + '&nb=3&arena=land&challenge=1';
+    const link = match(5);
+    async function receive(url, side, width) {
+        assert.equal(url, link + (side ? '&pick=' + side : ''));
+        const friend = await guest(390);
+        await friend.goto(url);
+        await friend.locator('[data-friend-side=a]').waitFor();
+        assert.equal(friend.url(), url);
+        assert.deepEqual(await friend.locator('[data-friend-side]').allTextContents(), ['5 Gray Wolves', '3 Hyenas']);
+        assert.equal(await friend.getAttribute('[data-arena=land]', 'aria-pressed'), 'true');
+        assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
+        assert.equal(await friend.locator('[data-chance-a]:visible, [data-winner]:visible, .winner, [data-include-pick]:visible').count(), 0);
+        const note = await friend.textContent('[data-challenge-note]');
+        assert.equal(note, side ? 'Your friend picked ' + (side === 'a' ? '5 Gray Wolves' : '3 Hyenas') + '. Who wins?' : 'Friend challenge · Who wins?');
+        await shot(friend, 'received-' + width + '-' + (side || 'none'));
+        await friend.close();
+    }
+
+    for (const width of [390, 320]) {
+        const sender = await guest(width);
+        const native = width === 320;
+        if (native) {
+            await sender.setViewportSize({ width, height: 568 });
+            await sender.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async data => {
+                if (window.cancel) throw new DOMException('Cancelled', 'AbortError');
+                if (window.unavailable) throw new Error('Cannot share');
+                window.sent = data;
+            } }));
+        }
+        await sender.goto(match(6) + '&pick=b');
+        await sender.tap('[data-friend-side=b]');
+        await sender.locator('[data-side=a].winner').waitFor();
+        assert.equal(await sender.isVisible('[data-include-pick]'), false);
+        await sender.tap('[data-count-box=a] [data-count-step="-1"]');
+        assert.equal(sender.url(), link);
+        await sender.tap('[data-fight]');
+        await sender.locator('[data-side=b].winner').waitFor();
+        assert.equal(await sender.textContent('[data-chance-b]'), '55%');
+        const action = native ? 'Share' : 'Copy';
+        assert.equal(await sender.textContent('[data-reply]'), action + ' without a pick');
+        assert.equal(await sender.textContent('[data-include-pick]'), action + ' with a pick');
+        const fits = nodes => nodes.every(el => {
+            const r = el.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.height >= 44 &&
+                el.scrollWidth <= el.clientWidth + 1 && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        });
+        await sender.locator('[data-announcer] .big').waitFor({ state: 'detached' });
+        await shot(sender, 'options-' + width);
+        assert.ok(await sender.locator('[data-add-one], [data-reply], [data-include-pick]').evaluateAll(fits));
+        await sender.tap('[data-reply]');
+        assert.equal(await sender.locator('dialog[open]').count(), 0);
+        const outgoing = () => sender.evaluate(() => window.sent?.url || window.copied);
+        await receive(await outgoing(), null, width);
+
+        await sender.tap('[data-include-pick]');
+        const dialog = sender.getByRole('dialog', { name: 'Pick a side' });
+        await dialog.waitFor();
+        assert.deepEqual(await dialog.locator('[data-ss-pick]').allTextContents(), ['5 Gray Wolves', '3 Hyenas']);
+        assert.ok(await dialog.locator('[data-ss-pick]').evaluateAll(fits));
+        assert.equal(await dialog.locator('[data-ss-copy]:visible, [data-ss-challenge]:visible').count(), 0);
+        await shot(sender, 'picker-' + width);
+        if (native) {
+            await sender.evaluate(() => { window.cancel = true; window.sent = null; });
+            await sender.tap('[data-ss-pick=b]');
+            assert.equal(await outgoing(), undefined);
+            assert.ok(await dialog.isVisible());
+            await sender.evaluate(() => { window.cancel = false; });
+        }
+        // A deliberate losing pick proves that neither the winner nor the old pick is assumed.
+        const side = native ? 'a' : 'b';
+        await sender.tap('[data-ss-pick=' + side + ']');
+        await receive(await outgoing(), side, width);
+        if (native) {
+            assert.doesNotMatch(await sender.evaluate(() => window.sent.text), /won|%|winner/i);
+            await dialog.waitFor({ state: 'hidden' });
+            await sender.evaluate(() => { window.unavailable = true; window.sent = null; });
+            await sender.tap('[data-include-pick]');
+            await sender.tap('[data-ss-pick=b]');
+            assert.equal(await outgoing(), link + '&pick=b');
+        }
+        await sender.keyboard.press('Escape');
+        assert.equal(await sender.evaluate(() => document.activeElement.hasAttribute('data-include-pick')), true);
+        assert.equal(sender.url(), link);
+        await sender.tap('[data-reply]');
+        assert.equal(await outgoing(), link);
+        await sender.tap('[data-share-open]');
+        await sender.locator('[data-ss-copy]:visible').waitFor();
+        await sender.keyboard.press('Escape');
+        await sender.tap('[data-friend-round] [data-add-one]');
+        assert.equal(await sender.isVisible('[data-include-pick]'), false);
+        await sender.tap('[data-friend-side=a]');
+        await sender.locator('[data-add-one]').waitFor();
+        assert.equal(await sender.textContent('[data-reply]'), action + ' my pick');
+        await sender.tap('[data-reply]');
+        assert.equal(await outgoing(), match(6) + '&pick=a');
+        await sender.close();
+        t.diagnostic(width + 'px · unpicked and explicit ' + side + ' opened sealed on land, picked rematch preserved');
+    }
+});
+
+test('Copy link and native sharing give a second guest the exact fight shown to crawlers', async t => {
+    const { base, guest } = await guests(t);
+    const sender = await guest(390);
+    const friend = await guest(390);
+    await sender.addInitScript(() => {
+        // A phone that could share an attachment must still send a URL on the Link tab.
+        Object.defineProperty(navigator, 'canShare', { value: () => true });
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared = data; } });
+    });
+    for (const [id, start, expected, names, counts] of [
+        ['two', pair, link, ['Grizzly Bear', 'Gorilla'], ['1', '2']],
+        ['reverse', reverse, reverse, ['Gorilla', 'Grizzly Bear'], ['2', '1']],
+        ['limit', cap, cap, ['Russian Tortoise', 'Megalodon'], ['1000000', '1']],
+        ['single', '/compare/grizzly-bear-vs-gorilla', pair, ['Grizzly Bear', 'Gorilla'], ['1', '1']]
+    ]) {
+        await sender.goto(base + start);
+        if (id === 'two') await sender.locator('[data-count-box=b] [data-count-step="1"]').tap();
+        if (id === 'single') assert.equal(await sender.locator('link[rel=canonical]').getAttribute('href'), 'https://animalbattlestats.com' + start);
+        await sender.locator('[data-share-open]').tap();
+        const picture = sender.locator('[data-ss-img]');
+        await picture.evaluate(img => img.decode());
+        assert.equal(await picture.evaluate(img => img.naturalWidth), 1200);
+        await shot(sender, 'share-' + id);
+        await sender.locator('[data-ss-copy]').tap();
+        const url = await sender.evaluate(() => window.copied);
+        assert.equal(url, base + expected);
+        await sender.locator('[data-ss-share]').tap();
+        const shared = await sender.evaluate(() => window.shared);
+        assert.equal(shared.url, url);
+        assert.equal(shared.files, undefined);
+        assert.equal(shared.title, await picture.getAttribute('alt'));
+        assert.doesNotMatch(shared.text, /%|won|picked|draw|winner/i);
+
+        const response = await fetch(url, { headers: { 'User-Agent': 'Twitterbot/1.0' } });
+        assert.equal(response.status, 200);
+        const head = (await response.text()).split('</head>')[0];
+        const image = 'https://animalbattlestats.com' + (await picture.getAttribute('src'));
+        for (const key of ['og', 'twitter']) {
+            assert.ok(head.includes(`"${key}:image" content="${image}"`));
+            assert.ok(head.includes(`"${key}:title" content="${shared.title}"`));
+        }
+        await friend.goto(url);
+        await friend.locator('[data-vs].is-sealed').waitFor();
+        assert.deepEqual(await friend.locator('[data-f-name]').allTextContents(), names);
+        assert.deepEqual(await friend.locator('[data-count]').evaluateAll(els => els.map(el => el.value)), counts);
+        const arena = new URL(url).searchParams.get('arena') || 'neutral';
+        assert.equal(await friend.locator('[data-arena][aria-pressed=true]').getAttribute('data-arena'), arena);
+        if (id === 'limit') {
+            assert.equal(await friend.locator('[data-arena-note]').isVisible(), false);
+            await friend.evaluate(() => document.fonts.ready);
+            assert.ok(await friend.locator('[data-count=a], .side-a [data-f-link]').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth)));
+        }
+        await shot(friend, 'received-' + id);
+        t.diagnostic(`${shared.title} · exact copy and native URL · same image, names, counts and arena`);
+    }
+
+    // Rendering or native sharing can fail independently of copying the fight.
+    await sender.route('**/matchup-card/**', route => route.fulfill({ status: 503 }));
+    await sender.goto(base + link);
+    await sender.locator('[data-share-open]').tap();
+    await sender.locator('[data-ss-img]:not([src])').waitFor({ state: 'attached' });
+    assert.equal(await sender.locator('[data-ss-wait]').textContent(), 'Grizzly Bear vs 2 Gorillas');
+    await sender.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('Cancelled', 'AbortError'); } }));
+    await sender.locator('[data-ss-share]').tap();
+    assert.equal(await sender.evaluate(() => window.copied), undefined);
+    await sender.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => { throw new Error('Unavailable'); } }));
+    await sender.locator('[data-ss-share]').tap();
+    assert.equal(await sender.evaluate(() => window.copied), base + link);
+    await sender.evaluate(() => {
+        navigator.clipboard.writeText = async () => { throw new Error('Clipboard blocked'); };
+        window.prompt = (_, value) => { window.manual = value; };
+    });
+    await sender.locator('[data-ss-copy]').tap();
+    assert.equal(await sender.evaluate(() => window.manual), base + link);
+    t.diagnostic('Image unavailable, native share cancellation, share fallback and blocked clipboard passed');
+});
+
+test('a guest can open, play, reply and send a new sealed fight on phone and desktop', async t => {
+    const { base, guest } = await guests(t);
+    const reader = await guest(390, false);
+    await reader.goto(base + hyenas);
+    assert.match(await reader.locator('#main').innerText(), /3 Hyenas vs African Lion/i);
+    assert.equal(await reader.locator('.intro-team:first-child img').count(), 3);
+    assert.ok(await reader.locator('.intro-pair img').evaluateAll(list => list.every(img => img.naturalWidth > 0)));
+    assert.equal(await reader.locator('[data-vs]').isVisible(), false);
+    await shot(reader, 'no-js');
+    await reader.close();
+
+    for (const width of [390, 1366]) {
+        const page = await guest(width);
+        const find = selector => page.locator(selector);
+        const gate = Promise.withResolvers();
+        await page.route('**/data/animals-lite.json', async route => { await gate.promise; await route.continue(); });
+        await page.addInitScript(() => {
+            window.badFrames = [];
+            function sample() {
+                const screen = document.querySelector('[data-vs]');
+                if (screen?.getClientRects().length) {
+                    const names = [...screen.querySelectorAll('[data-f-name]')].map(el => el.textContent);
+                    const art = [...screen.querySelectorAll('[data-f-art] img')].map(el => el.currentSrc);
+                    if (names.join('|') !== 'Grizzly Bear|Gorilla' || art.some(src => /african-lion|siberian-tiger/.test(src))) {
+                        window.badFrames.push({ names, art });
+                    }
+                }
+                requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        });
+        const requested = page.waitForRequest('**/data/animals-lite.json');
+        await page.goto(base + link, { waitUntil: 'domcontentloaded' });
+        await requested;
+        await page.waitForTimeout(1000);
+        await shot(page, 'opening-' + width);
+        assert.match(await find('#main').innerText(), /Grizzly Bear vs 2 Gorillas/i);
+        assert.doesNotMatch(await find('#main').ariaSnapshot(), /African Lion|Siberian Tiger|Share|Fight now|Roblox|\d+%/i);
+        assert.equal(await find('#main :is(button, a, input):visible').count(), 0);
+        gate.resolve();
+        await find('[data-fight]').waitFor();
+        assert.deepEqual(await find('[data-count]').evaluateAll(nodes => nodes.map(n => n.value)), ['1', '2']);
+        assert.equal(await find('[data-rbx-play]').isVisible(), false);
+        assert.equal(await find('[data-vs].is-sealed').count(), 1);
+        await find('[data-share-open]').click();
+        await find('[data-ss-pick="b"]').click();
+        const copy = await page.evaluate(() => window.copied);
+        assert.doesNotMatch(copy, /lion|tiger|%|won/i);
+        assert.ok(copy.endsWith(base + link + '&challenge=1&pick=b'));
+        await page.keyboard.press('Escape');
+        await find('[data-fight]').click();
+        await find('[data-fight]').filter({ hasText: 'Fight again' }).waitFor();
+        assert.deepEqual(await page.evaluate(() => window.badFrames), []);
+        await page.close();
+
+        const friend = await guest(width);
+        await friend.goto(copy.split(' ').at(-1));
+        await friend.locator('[data-friend-side=a]').waitFor();
+        assert.match(await friend.locator('[data-challenge-note]').innerText(), /2 Gorillas/i);
+        assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
+        await friend.locator('[data-friend-side=a]').click();
+        await friend.locator('[data-add-one]').waitFor();
+        await friend.locator('.result-quiz').waitFor();
+        await shot(friend, 'result-' + width);
+        await friend.locator('[data-reply]').click();
+        assert.equal(await friend.evaluate(() => window.copied), base + link + '&challenge=1&pick=a');
+        await friend.locator('[data-share-open]').click();
+        await friend.locator('[data-ss-copy]').click();
+        const sheet = await friend.evaluate(() => window.copied);
+        assert.doesNotMatch(sheet, /won|draw|%|winner/i);
+        assert.equal(sheet, base + link + '&challenge=1&pick=a');
+        await friend.keyboard.press('Escape');
+        await friend.locator('[data-add-one]').click();
+        const next = base + pair + '&nb=3&challenge=1';
+        assert.equal(friend.url(), next);
+        assert.match(await friend.locator('[data-reply]').innerText(), /copy rematch/i);
+        await shot(friend, 'rematch-' + width);
+        await friend.locator('[data-reply]').click();
+        assert.equal(await friend.evaluate(() => window.copied), next);
+        const recipient = await guest(width);
+        await recipient.goto(next);
+        await recipient.locator('[data-friend-side=b]').waitFor();
+        assert.equal(await recipient.locator('[data-count=b]').inputValue(), '3');
+        assert.equal(await recipient.locator('[data-reveal-btn]').isVisible(), false);
+        assert.doesNotMatch(await recipient.locator('[data-challenge-note]').innerText(), /picked|won/i);
+        await recipient.locator('[data-ctab=verdict]').click();
+        assert.doesNotMatch(await recipient.locator('[data-cpane=verdict]').ariaSnapshot(), /%|wins this/i);
+        await recipient.locator('[data-friend-side=b]').click();
+        await recipient.locator('[data-add-one]').waitFor();
+        assert.match(await recipient.locator('[data-challenge-note]').innerText(), /3 Gorillas won/i);
+        await recipient.close();
+        await friend.close();
+        t.diagnostic(width + 'px · delayed opening, exact pick reply and unpicked 1 vs 3 rematch passed');
+    }
+
+    const page = await guest(390);
+    // The game link resolves after the roster. Hold the separate ID chunk.
+    const ids = Promise.withResolvers();
+    await page.route('**/roblox-matchups.*.js', async route => { await ids.promise; await route.continue(); });
+    await page.goto(base + pair, { waitUntil: 'domcontentloaded' });
+    await page.locator('[data-fight]').waitFor();
+    const play = page.locator('[data-rbx-play]');
+    const supportsGame = await play.count();
+    if (supportsGame) {
+        assert.equal(await play.isVisible(), false);
+        assert.equal(await play.getAttribute('href'), null);
+    }
+    ids.resolve();
+    if (supportsGame) {
+        await play.waitFor();
+        assert.equal(await play.locator('[data-rbx-as]').textContent(), 'Grizzly Bear');
+        assert.match(await play.getAttribute('href'), /launchData=m%3Dgrizzly-bear~gorilla$/);
+    }
+    await page.locator('[data-fight]').click();
+    await page.locator('[data-fight]').filter({ hasText: 'Fight again' }).waitFor();
+    await page.locator('[data-share-open]').click();
+    await page.locator('[data-ss-copy]').click();
+    assert.equal(await page.evaluate(() => window.copied), base + pair);
+    await page.locator('[data-format="face-off"]').click();
+    await page.locator('[data-ss-save][download]').waitFor();
+    assert.equal(await page.locator('[data-ss-copy]').textContent(), 'Copy result');
+    await page.locator('[data-ss-copy]').click();
+    assert.match(await page.evaluate(() => window.copied), /won the fight/);
+    assert.doesNotMatch(await page.evaluate(() => window.copied), /challenge=1/);
+    await page.locator('[data-format="link"]').click();
+    await page.locator('[data-ss-copy]').click();
+    assert.equal(await page.evaluate(() => window.copied), base + pair);
+    await page.keyboard.press('Escape');
+    await page.locator('[data-count-box=b] [data-count-step="1"]').click();
+    assert.equal(page.url(), base + link);
+    assert.equal(await page.locator('[data-friend-round]').isVisible(), false);
+    await page.locator('[data-reveal-btn]').waitFor();
+    for (const invalid of [link + '&challenge=1&pick=x', pair + '&nb=1000001', pair + '&na=0', link + '&nb=4', '/compare?a=missing&b=gorilla']) {
+        await page.goto(base + invalid);
+        await page.locator('#matchup-start a[href="/compare"]').waitFor();
+        assert.equal(await page.locator('[data-vs]').isVisible(), false);
+    }
+    await page.goto(base + cap);
+    await page.locator('[data-friend-side=a]').waitFor();
+    assert.equal(await page.locator('[data-count=a]').inputValue(), '1000000');
+    await page.locator('[data-friend-side=a]').click();
+    await page.locator('[data-add-one]').waitFor();
+    assert.equal(await page.locator('[data-arena-note]').isVisible(), true);
+    await page.locator('[data-add-one]').click();
+    const afterCap = new URL(page.url());
+    assert.equal(afterCap.searchParams.get('challenge'), '1');
+    assert.notEqual(page.url(), base + cap);
+    for (const key of ['na', 'nb']) assert.ok(Number(afterCap.searchParams.get(key) || 1) <= 1000000);
+    await page.goto(base + hyenas);
+    await page.locator('[data-friend-side=a]').waitFor();
+    assert.match(await page.locator('[data-challenge-note]').innerText(), /African Lion/i);
+    assert.match(await page.locator('[data-friend-side=a]').innerText(), /3 Hyenas/i);
+    await shot(page, 'hyenas');
+    await page.locator('[data-friend-side=a]').click();
+    await page.locator('[data-add-one]').waitFor();
+    await page.locator('[data-count=a]').fill('6');
+    await page.locator('[data-count=a]').press('Enter');
+    await page.locator('[data-arena=water]').click();
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared = data; } }));
+    await page.locator('[data-reply]').click();
+    const shared = await page.evaluate(() => window.shared);
+    assert.equal(shared.url, base + '/compare?a=hyena&b=african-lion&na=6&arena=water&challenge=1');
+    assert.doesNotMatch(shared.text, /won|draw|%|winner/i);
+    assert.match(shared.text, /6 Hyenas vs African Lion in deep water/);
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => { throw new DOMException('Cancelled', 'AbortError'); } }));
+    await page.locator('[data-reply]').click();
+    assert.equal(await page.evaluate(() => window.copied), undefined);
+    await page.goto(base + '/compare?animal=gorilla');
+    await page.locator('[data-fight]').waitFor();
+    assert.equal(await page.locator('[data-side=a] [data-f-name]').textContent(), 'Gorilla');
+    t.diagnostic('Normal result sharing, single-animal links, invalid inputs, count limit, edited water challenge and native cancellation passed');
+    await page.route('**/data/animals-lite.json', route => route.abort());
+    await page.goto(base + link);
+    await page.locator('#matchup-start a:visible').waitFor();
+    assert.match(await page.locator('#main').innerText(), /Could not load/);
+    assert.equal(await page.locator('[data-fight]').isVisible(), false);
+    await page.goto(base + '/compare');
+    assert.deepEqual(await page.locator('[data-f-name]:visible').allTextContents(), ['African Lion', 'Siberian Tiger']);
+});

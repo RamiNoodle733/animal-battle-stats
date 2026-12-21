@@ -1,0 +1,68 @@
+---
+import { version } from '../../../package.json';
+import mark from '../../../images/branding/abs-satin-v1/mark-128.webp';
+import { absoluteUrl } from '../lib/site.js';
+import { getGame } from '../lib/games.js';
+
+// The eight links share one static shell. The browser reads only the clip number.
+const game = getGame('who-would-win-animal-quiz');
+const listing = game?.live && game.status === 'live' ? game.robloxUrl + '/Who-Would-Win-Animal-Quiz' : undefined;
+const title = 'Play the clip · Animal Battle Stats';
+const description = 'Play a question from Who Would Win? Animal Quiz. Pick a side, match the weights or find the closest winner. No login needed.';
+const preview = absoluteUrl(game.preview);
+---
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="abs-version" content={version} />
+        <meta name="robots" content="noindex, follow" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="theme-color" content="#08172d" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={absoluteUrl('/clip-quiz')} />
+        <link rel="icon" href={mark.src} type="image/webp" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={preview} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={preview} />
+        <link rel="preload" href="/clip-quiz/lucky-0c9f24dd69.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="stylesheet" href="/clip-quiz/quiz-591244080d.css" />
+        <script>import '../scripts/clip-quiz/play.js';</script>
+    </head>
+    <body>
+        <header>
+            <a class="brand row" href="/" aria-label="Animal Battle Stats home">
+                <img src={mark.src} width="35" height="35" alt="" />
+                <div>ANIMAL<span>BATTLE STATS</span></div>
+            </a>
+            <nav aria-label="Clip controls">
+                <button class="small" id="list" hidden>All clips</button>
+                <button class="small" id="share" aria-label="Share challenge" hidden></button>
+            </nav>
+        </header>
+        <main data-listing={listing}>
+            <div id="screen"><noscript>Turn on JavaScript to play these eight challenges.</noscript></div>
+            <p id="progress" role="status"></p>
+            <footer hidden>
+                <div class="legend">Play another clip</div>
+                <div id="deck"></div>
+            </footer>
+            <p class="note">
+                <a href="/credits">Photo credits</a> · <a href="/clip-quiz/font-license.txt">Font license</a>
+            </p>
+        </main>
+        <dialog id="modal" aria-labelledby="shareTitle">
+            <button aria-label="Close" id="dismiss"></button>
+            <div id="content"></div>
+            <div id="message" role="status"></div>
+        </dialog>
+    </body>
+</html>

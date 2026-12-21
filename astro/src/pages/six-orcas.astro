@@ -57,6 +57,8 @@ const preview = absoluteUrl('/six-orcas.jpg');
     <meta name="twitter:image" content={preview} />
     <style is:inline set:html={fontFace}></style>
     <style is:inline>
+        @view-transition { navigation:auto }
+        @media (prefers-reduced-motion:reduce) { ::view-transition-group(*) { animation-duration:0s } }
         * { box-sizing:border-box }
         [hidden] { display:none !important }
         html { color-scheme:dark; background:#070d12 }
@@ -103,7 +105,7 @@ const preview = absoluteUrl('/six-orcas.jpg');
         .whale img { display:block; width:100%; height:clamp(40px,7.6svh,84px); object-fit:contain; filter:drop-shadow(0 4px 3px #020a10a8) }
         h3 { font-size:clamp(16px,4.8vw,23px); margin-top:3px }
         .controls { width:51%; justify-content:space-between; gap:2px }
-        .controls button,#play { border:1px solid transparent; border-image:var(--steel) 24 fill / 12px / 0 stretch; text-shadow:0 1px 2px #000 }
+        .controls button,#play,#games { border:1px solid transparent; border-image:var(--steel) 24 fill / 12px / 0 stretch; text-shadow:0 1px 2px #000 }
         .controls button { width:clamp(44px,12vw,54px); height:clamp(44px,12vw,54px); font:700 28px/1 Arial,sans-serif }
         .controls button:disabled { opacity:.36 }
         .controls button:enabled { color:#ffcf4c }
@@ -117,7 +119,9 @@ const preview = absoluteUrl('/six-orcas.jpg');
         [data-result=left] strong { color:#7bf0b6 }
         [data-result=right] { background:linear-gradient(100deg,#18384c,#411e29) }
         [data-result=right] strong { color:#ff9c91 }
-        #play { display:block; width:100%; min-height:clamp(46px,7svh,60px); font-size:23px; margin-top:clamp(10px,2svh,18px); letter-spacing:.055em }
+        .actions { display:flex; gap:8px; margin-top:clamp(10px,2svh,18px) }
+        #play { flex:1; min-height:clamp(46px,7svh,60px); font-size:23px; letter-spacing:.055em }
+        #games { display:grid; place-items:center; padding:0 14px; color:white; text-decoration:none; font:900 18px/1 ABS,Impact,sans-serif; text-transform:uppercase }
         #play:enabled { border-image-source:var(--gold); color:#1e1502; text-shadow:0 1px #fffa }
         #play:disabled { color:#a6b0ba }
         footer { justify-content:space-between; align-items:baseline; font-size:12px; color:#b1c0cb; position:relative; flex-wrap:wrap }
@@ -179,7 +183,10 @@ const preview = absoluteUrl('/six-orcas.jpg');
                         </div>
                     ))}
                 </div>
-                <button id="play" disabled>Fight all three</button>
+                <div class="actions">
+                    <button id="play" disabled>Fight all three</button>
+                    <a id="games" href="/games" hidden>More games</a>
+                </div>
                 <noscript>Enable JavaScript to play.</noscript>
             </div>
         </section>
@@ -241,6 +248,7 @@ const preview = absoluteUrl('/six-orcas.jpg');
                     left ? 'Tap + to send ' + (left === 1 ? 'the last orca.' : 'another orca.') : 'Fight now or tap − to move an orca.';
                 play.disabled = left > 0;
                 play.textContent = finished ? 'Adjust teams' : 'Fight all three';
+                byId('games').hidden = offline || !finished;
                 share.hidden = offline && !finished;
                 if (offline) share.textContent = 'Pass to a friend';
             }

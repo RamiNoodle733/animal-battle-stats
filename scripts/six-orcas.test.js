@@ -150,6 +150,7 @@ test('Six Orcas matches Compare for all ten splits, shares a fresh game and work
     assert.ok(await step(desktop, 0).evaluate(el => el === document.activeElement));
     for (const k of ['Enter', 'Space', 'Tab', 'Enter', 'Space']) await key(k);
     assert.equal(await desktop.textContent('#status'), 'You won all three!');
+    assert.equal(await desktop.locator('a[href="/games"]').isVisible(), false, 'no broken navigation in the offline file');
     await desktop.focus('#play');
     await key('Enter');
     assert.deepEqual(await counts(desktop), [3, 2, 1]);

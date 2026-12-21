@@ -1,4 +1,5 @@
 ---
+import { createHash } from 'node:crypto';
 import { version } from '../../../package.json';
 import mark from '../../../images/branding/abs-satin-v1/mark-128.webp';
 import { absoluteUrl } from '../lib/site.js';
@@ -10,6 +11,10 @@ const listing = game?.live && game.status === 'live' ? game.robloxUrl + '/Who-Wo
 const title = 'Play the clip · Animal Battle Stats';
 const description = 'Play a question from Who Would Win? Animal Quiz. Pick a side, match the weights or find the closest winner. No login needed.';
 const preview = absoluteUrl(game.preview);
+// Match the hub's cross-document navigation without a stylesheet request.
+// Authorize just these exact CSS bytes under the quiz's restrictive CSP.
+const navigation = '@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}';
+const styleHash = createHash('sha256').update(navigation).digest('base64');
 ---
 <!doctype html>
 <html lang="en">
@@ -20,7 +25,8 @@ const preview = absoluteUrl(game.preview);
         <meta name="robots" content="noindex, follow" />
         <meta name="referrer" content="no-referrer" />
         <meta name="theme-color" content="#08172d" />
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'" />
+        <meta http-equiv="Content-Security-Policy" content={`default-src 'none'; script-src 'self'; style-src 'self' 'sha256-${styleHash}'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`} />
+        <style is:inline set:html={navigation}></style>
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={absoluteUrl('/clip-quiz')} />
@@ -44,7 +50,8 @@ const preview = absoluteUrl(game.preview);
                 <div>ANIMAL<span>BATTLE STATS</span></div>
             </a>
             <nav aria-label="Clip controls">
-                <button class="small" id="list" hidden>All clips</button>
+                <a class="small" href="/games">Games</a>
+                <button class="small" id="list" aria-label="All clips" hidden>Clips</button>
                 <button class="small" id="share" aria-label="Share challenge" hidden></button>
             </nav>
         </header>

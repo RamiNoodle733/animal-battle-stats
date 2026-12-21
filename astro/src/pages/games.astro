@@ -1,12 +1,12 @@
 ---
-// The games hub: every game we show (astro/src/lib/games.js, one data file per game), each with its trailer slot,
-// its status, Play on Roblox once it is live, and its own page.
+// Browser rounds open here without an account. Roblox listings keep their own status and trailers.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import TrailerSlot from '../components/TrailerSlot.astro';
 import { GAMES, STATUS_LABEL, stamped, videoGame } from '../lib/games.js';
-import { animals } from '../lib/catalog.js';
+import { animals, getAnimal } from '../lib/catalog.js';
+import { thumbs } from '../scripts/clip-quiz/questions.json';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 
@@ -19,10 +19,10 @@ const count = ['No', 'One', 'Two', 'Three', 'Four'][GAMES.length] || String(GAME
 const free = GAMES.filter((game) => game.facts.some((fact) => /free to play/i.test(fact)));
 const freeNow = free.filter((game) => game.live);
 const freeLater = free.filter((game) => !game.live);
-const title = fitTitle('Our Roblox Animal Games');
-// Only a live game is offered as playable now; a coming-soon game is never called free to play yet. The games by name
-// first: with both names in full (Animal Battle Stats: 9 Islands RPG), a longer opening would push them out.
+const title = fitTitle('Animal Games in Your Browser and on Roblox');
+// Only live Roblox games are offered as playable now.
 const description = fitDescription([
+    'Play Six Orcas or pick a winner in the animal quiz right here.',
     live.length ? `Play ${names(live)}${live.every((game) => freeNow.includes(game)) ? ' free' : ''} on Roblox.` : '',
     soon.length ? `${names(soon)}: coming soon.` : '',
     GAMES.length > 1 ? `${GAMES.length === 2 ? 'Both are' : `All ${count.toLowerCase()} are`} built on real animals and their research-backed stats.` : 'Built on real animals and their research-backed stats.'
@@ -75,11 +75,25 @@ const jsonLd = [
 <Base title={title} description={description} path="/games" image={preview} imageAlt="Our Roblox animal games: a gorilla's photo card takes a hit for 98" jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
     <div class="gh">
         <header class="gh-head enter">
-            <span class="eyebrow"><RobloxMark size={14} />Made for Roblox</span>
-            <h1 class="screen-title">Our Roblox games</h1>
-            <p class="screen-sub">Real animals and their research-backed stats from this site, built into games.</p>
+            <div class="gh-intro">
+                <h1 class="screen-title">Play in your browser</h1>
+                <p class="screen-sub">No app or login</p>
+            </div>
+            <nav class="gh-rounds" aria-label="Browser games">
+                <a href="/six-orcas">
+                    <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
+                    <span><b>Six Orcas</b>Win all 3 fights</span>
+                    <Icon name="chevronRight" size={18} />
+                </a>
+                <a href="/clip-quiz?clip=04">
+                    <img src={'/clip-quiz/' + thumbs.goose} width="76" height="54" alt="" />
+                    <span><b>6 geese vs 1 tuna</b>Pick the winner</span>
+                    <Icon name="chevronRight" size={18} />
+                </a>
+            </nav>
         </header>
 
+        <h2 class="eyebrow gh-roblox"><RobloxMark size={15} />Our Roblox games</h2>
         <div class="gh-list">
             {GAMES.map((game, index) => (
                 <article class:list={['panel', 'gh-card', `enter-${Math.min(index + 2, 3)}`, { 'is-live': game.live }]} aria-labelledby={`game-${game.slug}`}>
@@ -89,9 +103,15 @@ const jsonLd = [
                             {game.icon && <img class="gh-icon" src={game.icon.small} srcset={game.icon.srcset} sizes="72px" width="72" height="72" alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />}
                             <div class="gh-id-text">
                                 <span class:list={['gh-status', `is-${game.status}`]}><i></i>{STATUS_LABEL[game.status]}</span>
-                                <h2 class="gh-name" id={`game-${game.slug}`}><a href={game.path}>{game.name}</a></h2>
+                                <h3 class="gh-name" id={`game-${game.slug}`}><a href={game.path}>{game.name}</a></h3>
                                 <p class="gh-kind"><RobloxMark size={13} /><span>{game.kind}</span></p>
                             </div>
+                        </div>
+                        <div class="gh-cta">
+                            {game.live
+                                ? <a class="btn btn-play" href={game.playUrl} rel="noopener" target="_blank"><RobloxMark size={22} />Play on Roblox</a>
+                                : <span class="btn btn-play" aria-disabled="true"><RobloxMark size={22} />Coming soon</span>}
+                            <a class="btn" href={game.path}>See the game</a>
                         </div>
                         <p class="gh-tag">{game.tagline}</p>
                         {game.facts.length > 0 && (
@@ -99,12 +119,6 @@ const jsonLd = [
                                 {game.facts.map((fact) => <li><Icon name="check" size={18} lazy />{fact}</li>)}
                             </ul>
                         )}
-                        <div class="gh-cta">
-                            {game.live
-                                ? <a class="btn btn-play" href={game.playUrl} rel="noopener" target="_blank"><RobloxMark size={22} />Play on Roblox</a>
-                                : <span class="btn btn-play" aria-disabled="true"><RobloxMark size={22} />Coming soon</span>}
-                            <a class="btn" href={game.path}>See the game</a>
-                        </div>
                     </div>
                 </article>
             ))}
@@ -129,15 +143,25 @@ const jsonLd = [
 
 <style>
     .gh { max-width: 1440px; margin: 0 auto; display: grid; gap: clamp(10px, 1.6vh, 16px); padding-bottom: 12px; }
-    .gh-head { display: grid; gap: 4px; }
-    .gh-head .eyebrow { margin: 0; }
-    .gh-head .screen-sub { margin: 0; }
+    .gh-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; }
+    .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
+    .gh-head .screen-sub { margin: 4px 0 0; }
+    .gh-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .gh-rounds a {
+        display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 12px;
+        border: 1px solid var(--line-2); color: var(--text-2); font-size: .88rem;
+        background: linear-gradient(105deg, #164e6ac9, #11151be8 60%);
+    }
+    .gh-rounds a + a { background: linear-gradient(105deg, #624020c9, #11151be8 60%); }
+    .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
+    .gh-rounds a > img { height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
+    .gh-rounds b { display: block; color: white; font: 900 clamp(1.3rem, 2vw, 1.7rem)/1.1 var(--font-display); text-transform: uppercase; }
+    .gh-rounds :global(img:last-child) { margin-left: auto; }
+    .gh-roblox { margin: 0; }
     .gh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(10px, 1.4vw, 18px); }
-    /* side by side, the cards end level: the buttons sit at each card's foot */
     .gh-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
     .gh-card :global(.trailer-slot) { flex: none; border-width: 0 0 1px; border-radius: 0; box-shadow: none; }
     .gh-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: clamp(12px, 1.6vw, 20px); }
-    .gh-cta { margin-top: auto; }
     .gh-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .gh-icon { flex: none; width: 72px; height: 72px; border-radius: 18px; border: 1px solid var(--line-2); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
     .gh-id-text { display: grid; gap: 5px; min-width: 0; }
@@ -172,13 +196,35 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
+    @media (max-width: 900px) {
+        .gh-head { grid-template-columns: 1fr; gap: 8px; }
+        .gh-intro { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+        .gh-head .screen-title { font-size: clamp(1.25rem, 6.3vw, 1.9rem); }
+        .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 0; }
+    }
     @media (max-width: 760px) {
-        .gh-head .screen-title { font-size: 2.2rem; }
+        .gh-body { gap: 8px; padding: 10px; }
+        .gh-cta .btn { flex: 1 1 auto; font-size: 1rem; padding: 0 6px; }
         .gh-icon { width: 56px; height: 56px; border-radius: 14px; }
         .gh-name { font-size: 1.45rem; }
         .gh-tag { font-size: 0.88rem; }
         .gh-facts li { font-size: 0.78rem; }
         .faq summary { font-size: 0.95rem; padding: 10px 12px; }
         .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
+    }
+    @media (max-width: 560px) {
+        .gh-rounds { gap: 6px; }
+        .gh-rounds a { gap: 4px; padding: 4px; font-size: clamp(.67rem, 3.1vw, .82rem); }
+        .gh-rounds a > img { width: clamp(34px, 11vw, 56px); height: 44px; }
+        .gh-rounds b { font-size: clamp(.9rem, 4.42vw, 1.28rem); }
+        .gh-rounds :global(img:last-child) { display: none; }
+    }
+    @media (max-width: 360px) {
+        .gh-body { gap: 6px; padding: 8px; }
+        .gh-icon { width: 46px; height: 46px; }
+        .gh-id { gap: 8px; }
+        .gh-id-text { gap: 3px; }
+        .gh-name { font-size: 1.28rem; }
+        .gh-kind { font-size: .7rem; gap: 4px; }
     }
 </style>

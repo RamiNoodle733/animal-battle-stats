@@ -76,7 +76,8 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
             if (link.pathname === '/clip-quiz' || link.pathname === '/six-orcas') {
                 const quiz = link.pathname === '/clip-quiz';
                 assert.ok(url === SITE_ORIGIN + '/games' || (quiz && url === SITE_ORIGIN + '/games/who-would-win-animal-quiz'));
-                assert.equal(link.href, SITE_ORIGIN + (quiz ? '/clip-quiz?clip=04' : '/six-orcas'));
+                const entries = quiz ? ['/clip-quiz?clip=04'] : ['/six-orcas', '/six-orcas?team=1'];
+                assert.ok(entries.some(entry => link.href === SITE_ORIGIN + entry), link.href);
                 assert.equal(sitemapPaths.has(link.pathname), false);
                 const game = fs.readFileSync(fileFor(link.href), 'utf8');
                 assert.equal(canonicalFrom(game), SITE_ORIGIN + link.pathname);

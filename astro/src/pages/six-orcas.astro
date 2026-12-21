@@ -5,6 +5,8 @@ import { version } from '../../../package.json';
 import { MODEL, getAnimal } from '../lib/catalog.js';
 import { creditFor } from '../lib/credits.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
+import { images, thumbs, pack } from '../scripts/clip-quiz/questions.json';
+import { score } from '../scripts/clip-quiz/score.js';
 
 const orca = getAnimal('orca');
 const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
@@ -14,6 +16,14 @@ const battles = whales.map(whale => [1, 2, 3, 4].map(count => {
     const { probability } = MODEL.compareGroups(orca, whale, count, 1, { arena: 'neutral' });
     return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability) };
 }));
+
+// The last point uses the same question and verdict as clip 04. Only
+// include its two possible calls, keeping this a self-contained page.
+const quiz = pack.tuna;
+const calls = [0, 1].map(i => {
+    const [correct, , , fact] = score('tuna', quiz, { i });
+    return { correct, fact };
+});
 
 // One self-contained file also plays directly from disk with no server or requests.
 const embed = (file, type = 'image/webp') => 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
@@ -55,6 +65,12 @@ const preview = absoluteUrl('/six-orcas.jpg');
     <meta property="og:image:alt" content="Six Orcas. Can you beat a sperm whale, a humpback whale and a fin whale?" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={preview} />
+    <script is:inline>
+        if (location.protocol !== 'file:' && new URLSearchParams(location.search).get('team') === '1') {
+            document.documentElement.dataset.team = 'split';
+            document.title = 'Pass the phone · Animal Battle Stats';
+        }
+    </script>
     <style is:inline set:html={fontFace}></style>
     <style is:inline>
         @view-transition { navigation:auto }
@@ -130,6 +146,51 @@ const preview = absoluteUrl('/six-orcas.jpg');
         footer p { margin-bottom:8px }
         a { color:#a8e3ff }
         pre { white-space:pre-wrap }
+        /* Pass the phone. The question stays out of the tab order until the handoff. */
+        html:not([data-team]) .team-only,[data-team] .solo-only,
+        [data-team=pick] #orcas,html:not([data-team=pick]) #duel,
+        html:not([data-team=pass]) #handoff,html:not([data-team=result]) #recap,
+        [data-team=pass] .hero,[data-team=pass] .actions,[data-team=result] #hint { display:none }
+        [data-team] header { white-space:nowrap }
+        [data-team] header strong { font-size:clamp(14px,4.4vw,23px) }
+        [data-team] header #games { margin-left:auto; padding:0; min-height:44px; min-width:44px; border:0; font-size:16px }
+        [data-team] header button { margin-left:4px }
+        [data-team] .hero { padding-block:10px; gap:4px }
+        #copy-link { width:100%; padding:10px; font-size:16px; margin-bottom:10px }
+        .turn { display:block; color:#8edfff; font-size:clamp(14px,4.2vw,21px); letter-spacing:.055em }
+        #handoff { padding:5% 4%; display:flex; gap:8px; align-items:center; justify-content:space-between; background:linear-gradient(105deg,#0d344c,#09141c); border-bottom:2px solid #438ba5 }
+        #handoff h2 { color:white; font-size:clamp(21px,7vw,38px) }
+        #handoff p { margin-top:5px; color:#b7dbef; font-size:clamp(12px,3vw,15px) }
+        #pass { min-height:50px; padding:0 14px; border-image:var(--gold) 24 fill / 12px; color:#1e1502; white-space:nowrap; font-size:clamp(18px,5.4vw,26px) }
+        #duel { text-align:center; padding:clamp(16px,3svh,32px) 4%; background:radial-gradient(ellipse at top,#174060,#07121d 80%) }
+        #question { font-size:clamp(44px,13vw,64px); margin:9px 0; color:white }
+        #duel p { font-size:clamp(13px,3.7vw,17px); color:#d5e6f5 }
+        .versus { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:clamp(16px,3svh,32px) }
+        .versus button { min-width:0; padding:0 0 13px; border:2px solid #4ebfff; background:#103252; border-radius:12px; font-size:clamp(24px,7.8vw,38px); text-shadow:0 2px 3px #000 }
+        .versus button + button { background:#521f21; border-color:#ff856d }
+        .versus button:hover,.versus button:focus-visible { border-color:#ffcf4c }
+        .versus button > span { display:grid; height:clamp(131px,min(44vw,25svh),212px); margin-bottom:13px; border-radius:10px 10px 0 0; background:radial-gradient(#b8ebff,#1877bc) }
+        .versus .flock { grid-template-columns:repeat(3,1fr); padding:11% 9% 11% 4%; gap:4% 0 }
+        .flock span { background:var(--goose) center/contain no-repeat; filter:drop-shadow(0 3px 2px #00182a77) }
+        .versus .fish { place-items:center; background:radial-gradient(#ffdfae,#ce483a) }
+        .fish img { width:88%; margin-left:7%; transform:rotate(-20deg); filter:drop-shadow(0 6px 3px #30141077) }
+        .versus > img { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); width:17%; pointer-events:none }
+        [data-team=result] .hero { min-height:clamp(86px,14svh,140px); gap:2px }
+        [data-team=result] h1 { font-size:clamp(50px,15vw,84px); color:#ffcf4c; outline:none }
+        [data-team=result] #fights { margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr) }
+        [data-team=result] .fight { padding:8px 2px; display:block; text-align:center; min-height:0; border:0 }
+        [data-team=result] .fight + .fight { border-left:1px solid #40505e }
+        [data-team=result] .whale,[data-team=result] .outcome { width:100% }
+        [data-team=result] .whale img { height:clamp(32px,6svh,65px) }
+        [data-team=result] h3 { width:min-content; font-size:clamp(14px,4.6vw,20px); margin:5px auto 8px }
+        [data-team=result] .outcome span { font-size:clamp(12px,3.4vw,14px) }
+        #recap { margin-top:clamp(12px,2svh,20px) }
+        #call { margin:8px 0 5px; font-size:clamp(19px,5.6vw,26px); display:block }
+        #fact { color:#c5d5e4; font-size:clamp(13px,3.6vw,16px) }
+        @media (prefers-reduced-motion:no-preference) {
+            [data-team=pick] .versus,[data-team=result] h1 { animation:reveal .24s ease-out }
+            @keyframes reveal { from { opacity:.3; transform:translateY(8px) } }
+        }
         @media(max-width:355px) {
             body { padding-inline:7px }
             .fight { padding-inline:2% }
@@ -145,6 +206,36 @@ const preview = absoluteUrl('/six-orcas.jpg');
             .whale img { height:38px }
             #hint { margin:5px 0 7px }
         }
+        @media(min-width:560px) and (max-height:540px) {
+            [data-team] main { width:min(100%,750px) }
+            [data-team] header { min-height:44px }
+            [data-team]:not([data-team=pick]) #orcas,#duel { display:grid; grid-template-columns:31% 1fr }
+            [data-team] .hero,#handoff { text-align:center; align-content:center; padding:8px; border:0; border-right:1px solid #438ba5 }
+            [data-team] .hero img { position:static; width:100%; height:88px; margin-top:8px }
+            [data-team] .hero p,#handoff p,#duel p,#fact { font-size:13px }
+            [data-team] h1,#question { font-size:38px }
+            [data-team] .board { padding:6px 10px }
+            [data-team] #hint { font-size:12px; margin:3px 0 4px }
+            [data-team] #status,#pick-score,.turn { font-size:19px }
+            [data-team] .fight { min-height:0; padding:3px }
+            [data-team] .whale img { height:27px }
+            [data-team] h3 { font-size:15px }
+            [data-team=result] h3 { width:auto; margin:3px auto; font-size:14px }
+            [data-team=result] .outcome span { margin:2px 0 0; font-size:12px }
+            [data-team] .controls button { width:44px; height:44px }
+            [data-team] b,[data-team] .outcome strong { font-size:24px }
+            [data-team] .actions { margin-top:6px }
+            [data-team] #play { min-height:44px }
+            #handoff { display:grid; justify-content:center; gap:18px }
+            #handoff h2 { font-size:32px }
+            #pass { font-size:21px }
+            #duel { align-items:center; gap:12px; padding:15px }
+            .versus { margin:0 }
+            .versus button { font-size:27px }
+            .versus button > span { height:clamp(120px,36svh,137px) }
+            #recap { margin-top:8px }
+            #call { font-size:19px; margin:3px 0 }
+        }
     </style>
 </head>
 <body style={textures}>
@@ -155,11 +246,21 @@ const preview = absoluteUrl('/six-orcas.jpg');
             <button id="share" hidden>Share puzzle</button>
         </header>
         <div id="message" role="status"></div>
-        <section aria-labelledby="title">
+        <input id="copy-link" aria-label="Fresh team link" type="text" readonly hidden />
+        <section id="orcas" aria-label="Six Orcas">
             <div class="hero">
+                <strong id="turn" class="team-only turn">Player 1 · Team round</strong>
                 <h1 id="title"><span>Six</span> Orcas</h1>
-                <p>Win all three fights.</p>
+                <p class="solo-only">Win all three fights.</p>
+                <p class="team-only" id="goal">Win 3 fights, then pass.</p>
                 <img src={portrait(orca)} alt="" />
+            </div>
+            <div id="handoff">
+                <div>
+                    <h2 id="pass-title" tabindex="-1" aria-describedby="status">Pass the phone</h2>
+                    <p>One final pick left.</p>
+                </div>
+                <button id="pass">I’m Player 2</button>
             </div>
             <div class="board">
                 <div class="summary">
@@ -183,6 +284,11 @@ const preview = absoluteUrl('/six-orcas.jpg');
                         </div>
                     ))}
                 </div>
+                <div id="recap">
+                    <h2 id="pick-score"></h2>
+                    <strong id="call"></strong>
+                    <p id="fact"></p>
+                </div>
                 <div class="actions">
                     <button id="play" disabled>Fight all three</button>
                     <a id="games" href="/games" hidden>More games</a>
@@ -190,22 +296,43 @@ const preview = absoluteUrl('/six-orcas.jpg');
                 <noscript>Enable JavaScript to play.</noscript>
             </div>
         </section>
+        <section id="duel" aria-labelledby="question">
+            <div>
+                <strong id="picker" class="turn"></strong>
+                <h2 id="question" tabindex="-1" aria-describedby="picker prompt">{quiz[0]}</h2>
+                <p id="prompt">{quiz[3]}</p>
+            </div>
+            <div class="versus">
+                <button>
+                    <span class="flock" style={{ '--goose': 'url(' + embed('astro/public/clip-quiz/' + thumbs.goose) + ')' }}>
+                        {Array.from({ length: 6 }, () => <span></span>)}
+                    </span>
+                    6 Geese
+                </button>
+                <button>
+                    <span class="fish"><img src={embed('astro/public/clip-quiz/' + images.tuna)} alt="" /></span>
+                    1 Tuna
+                </button>
+                <img src={embed('astro/public/clip-quiz/' + images.vs)} alt="" />
+            </div>
+        </section>
         <footer>
-            <span>ABS simulator · Neutral ground</span>
+            <span class="solo-only">ABS simulator · Neutral ground</span>
+            <span class="team-only">Neutral fights · Quiz 04</span>
             <details>
                 <summary>Credits</summary>
                 <div>
                     <p>Animal photos are cropped with backgrounds removed. CC BY-SA cutouts retain the original license.</p>
-                    {[orca, ...whales].map(animal => {
+                    {[orca, ...whales, getAnimal('goose'), getAnimal('tuna')].map((animal, i) => {
                         const credit = creditFor(animal.slug);
-                        return <p><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
+                        return <p class:list={{ 'team-only': i > 3 }}><a href={credit.sourcePage}>{animal.name}</a> · {credit.artist} · <a href={credit.licenseUrl}>{credit.license}</a></p>;
                     })}
                     <details><summary>Big Shoulders Display font license</summary><pre>{fs.readFileSync(font + '/LICENSE', 'utf8')}</pre></details>
                 </div>
             </details>
         </footer>
     </main>
-    <script is:inline>
+    <script is:inline define:vars={{ calls }}>
         (() => {
             const byId = id => document.getElementById(id);
             const rows = Array.from(document.querySelectorAll('.fight'));
@@ -215,6 +342,17 @@ const preview = absoluteUrl('/six-orcas.jpg');
             const remaining = () => 6 - counts.reduce((a, b) => a + b, 0);
             const label = n => n + (n === 1 ? ' orca' : ' orcas');
             let finished = false;
+            const page = document.documentElement.dataset;
+            const team = page.team === 'split';
+            const games = byId('games'), message = byId('message'), manual = byId('copy-link');
+
+            function show(stage, focus) {
+                page.team = stage;
+                message.textContent = '';
+                manual.hidden = true;
+                window.scrollTo(0, 0);
+                byId(focus).focus({ preventScroll: true });
+            }
 
             function paint() {
                 const left = remaining();
@@ -247,10 +385,11 @@ const preview = absoluteUrl('/six-orcas.jpg');
                     left === 3 ? 'One orca faces each whale. Send the other three.' :
                     left ? 'Tap + to send ' + (left === 1 ? 'the last orca.' : 'another orca.') : 'Fight now or tap − to move an orca.';
                 play.disabled = left > 0;
-                play.textContent = finished ? 'Adjust teams' : 'Fight all three';
-                byId('games').hidden = offline || !finished;
+                play.textContent = team ? 'Lock in & fight' : finished ? 'Adjust teams' : 'Fight all three';
+                games.hidden = offline || (!team && !finished);
                 share.hidden = offline && !finished;
                 if (offline) share.textContent = 'Pass to a friend';
+                return wins;
             }
 
             rows.forEach((row, i) => {
@@ -267,7 +406,67 @@ const preview = absoluteUrl('/six-orcas.jpg');
                     });
                 });
             });
-            play.onclick = () => {
+            if (team) {
+                let first = 1, lockedWins = 0;
+                share.before(games);
+                games.textContent = 'Games';
+                share.textContent = 'Share round';
+                const title = byId('title');
+                const originalTitle = [...title.childNodes];
+                const choices = document.querySelectorAll('#duel button');
+                const goal = byId('goal').textContent;
+
+                // Lock the first split until both turns finish. No running
+                // counter: the final score is always one split plus one call.
+                play.onclick = () => {
+                    if (page.team === 'result') {
+                        first = 3 - first;
+                        counts.fill(1);
+                        finished = false;
+                        byId('turn').textContent = 'Player ' + first + ' · Team round';
+                        title.replaceChildren(...originalTitle);
+                        title.removeAttribute('aria-label');
+                        byId('goal').textContent = goal;
+                        byId('fact').textContent = byId('call').textContent = byId('pick-score').textContent = '';
+                        paint();
+                        show('split', 'status');
+                        return;
+                    }
+                    if (page.team !== 'split' || remaining()) return;
+                    finished = true;
+                    lockedWins = paint();
+                    play.disabled = true;
+                    status.textContent = 'Player ' + first + ' won ' + lockedWins + ' of 3';
+                    byId('pass').textContent = 'I’m Player ' + (3 - first);
+                    show('pass', 'pass-title');
+                };
+                byId('pass').onclick = () => {
+                    if (page.team !== 'pass') return;
+                    byId('picker').textContent = 'Player ' + (3 - first) + ' · Final pick';
+                    show('pick', 'question');
+                };
+                choices.forEach((button, i) => {
+                    button.onclick = () => {
+                        if (page.team !== 'pick') return;
+                        const { correct, fact } = calls[i];
+                        const total = lockedWins + Number(correct);
+                        byId('turn').textContent = 'Team score';
+                        title.tabIndex = -1;
+                        title.textContent = total + '/4';
+                        title.setAttribute('aria-label', 'Team score, ' + total + ' out of 4');
+                        byId('goal').textContent = total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
+                        status.textContent = 'Player ' + first + ' · Six Orcas · ' + lockedWins + '/3';
+                        rows.forEach((row, index) => row.querySelector('.outcome span').textContent = label(counts[index]));
+                        byId('pick-score').textContent = 'Player ' + (3 - first) + ' · Final pick · ' + Number(correct) + '/1';
+                        byId('call').textContent = button.textContent.trim() + (correct ? ' · Correct' : ' · Miss');
+                        byId('call').style.color = correct ? '#7bf0b6' : '#ff9c91';
+                        byId('fact').textContent = fact;
+                        play.textContent = 'Swap & play again';
+                        play.disabled = false;
+                        show('result', 'title');
+                    };
+                });
+            } else play.onclick = () => {
                 if (remaining()) return;
                 finished = !finished;
                 paint();
@@ -281,17 +480,25 @@ const preview = absoluteUrl('/six-orcas.jpg');
                     status.focus();
                     return;
                 }
-                const url = location.origin + '/six-orcas';
+                const url = location.origin + '/six-orcas' + (team ? '?team=1' : '');
+                const text = team ? 'Two players, one phone. Can you win all four together?' : 'Can you win all three fights with six orcas?';
                 if (navigator.share) {
                     try {
-                        await navigator.share({ title: document.title, text: 'Can you win all three fights with six orcas?', url });
+                        await navigator.share({ title: document.title, text, url });
                         return;
                     } catch (err) { if (err.name === 'AbortError') return; }
                 }
                 try {
                     await navigator.clipboard.writeText(url);
-                    byId('message').textContent = 'Puzzle link copied. Your split stays hidden.';
-                } catch { window.prompt('Copy the puzzle link', url); }
+                    message.textContent = team ? 'Fresh team link copied.' : 'Puzzle link copied. Your split stays hidden.';
+                } catch {
+                    if (!team) return window.prompt('Copy the puzzle link', url);
+                    message.textContent = 'Copy this link for a fresh team round.';
+                    manual.value = url;
+                    manual.hidden = false;
+                    manual.focus();
+                    manual.select();
+                }
             };
             paint();
         })();

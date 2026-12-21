@@ -80,6 +80,10 @@ const jsonLd = [
                 <h1 class="screen-title">Play in your browser</h1>
                 <p class="screen-sub">No app or login</p>
             </div>
+            <a class="btn btn-gold gh-team" href="/six-orcas?team=1">
+                <Icon name="friends" size={24} />
+                <span>2 players<small>Pass the phone</small></span>
+            </a>
             <nav class="gh-rounds" aria-label="Browser games">
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
@@ -144,7 +148,9 @@ const jsonLd = [
 
 <style>
     .gh { max-width: 1440px; margin: 0 auto; display: grid; gap: clamp(10px, 1.6vh, 16px); padding-bottom: 12px; }
-    .gh-head { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; }
+    .gh-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 14px; }
+    .gh-team { min-height: 60px; line-height: 1; font-size: 1.4rem; }
+    .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
     .gh-rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -197,11 +203,13 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    @media (max-width: 900px) {
-        .gh-head { grid-template-columns: 1fr; gap: 8px; }
-        .gh-intro { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+    @media (max-width: 1040px) {
+        .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
+        .gh-rounds { grid-column: 1 / -1; }
+        .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }
+        .gh-team small { font-size: .68rem; }
         .gh-head .screen-title { font-size: clamp(1.25rem, 6.3vw, 1.9rem); }
-        .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 0; }
+        .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
         .gh-body { gap: 8px; padding: 10px; }
@@ -221,6 +229,9 @@ const jsonLd = [
         .gh-rounds :global(img:last-child) { display: none; }
     }
     @media (max-width: 360px) {
+        .gh-team :global(img) { display: none; }
+        .gh-rounds a { padding-block: 1px; }
+        .gh { gap: 6px; }
         .gh-body { gap: 6px; padding: 8px; }
         .gh-icon { width: 46px; height: 46px; }
         .gh-id { gap: 8px; }

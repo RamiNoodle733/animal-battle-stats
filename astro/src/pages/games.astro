@@ -46,7 +46,8 @@ const faq = [
         links: [['/tier-list', 'Animal tier list'], ['/stats', 'All the animals']]
     }
 ].filter(Boolean);
-const preview = stamped('/images/games/preview.jpg');
+const preview = stamped('/images/games/six-orcas-geese-tuna.jpg');
+const previewAlt = 'Two browser games. Six Orcas shows a pair of orcas. In 6 geese vs 1 tuna, the flock faces the fish.';
 const jsonLd = [
     {
         '@type': 'CollectionPage',
@@ -55,7 +56,7 @@ const jsonLd = [
         name: title,
         description,
         isPartOf: { '@id': `${SITE.url}/#website` },
-        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(preview), width: 1200, height: 630 },
+        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(preview), width: 1200, height: 630, caption: previewAlt },
         mainEntity: {
             '@type': 'ItemList',
             itemListElement: GAMES.map((game, index) => ({ '@type': 'ListItem', position: index + 1, url: game.url, item: videoGame(game) }))
@@ -72,7 +73,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={title} description={description} path="/games" image={preview} imageAlt="Our Roblox animal games: a gorilla's photo card takes a hit for 98" jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
+<Base title={title} description={description} path="/games" image={preview} imageAlt={previewAlt} jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
     <div class="gh">
         <header class="gh-head enter">
             <div class="gh-intro">

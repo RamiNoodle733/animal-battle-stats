@@ -83,7 +83,32 @@ test('every game picture is on disk, light, at the size its data says', () => {
         }
         if (game.preview?.src) assert.ok(fs.existsSync(path.join(root, game.preview.src)), `${game.preview.src} is missing`);
     }
-    assert.ok(fs.existsSync(path.join(root, 'images/games/preview.jpg')), 'the hub\'s link preview');
+    assert.ok(fs.existsSync(path.join(root, 'images/games/preview.jpg')), 'old shared image links still resolve');
+});
+
+test('Games shares the two browser rounds on one stamped card', { skip: !built && 'dist/ not built' }, async () => {
+    const hub = read('games.html');
+    const meta = key => {
+        const tags = [...hub.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]*)"/g)].filter(m => m[1] === key);
+        assert.equal(tags.length, 1, key);
+        return tags[0][2];
+    };
+    const file = 'images/games/six-orcas-geese-tuna.jpg';
+    const bytes = fs.readFileSync(path.join(dist, file));
+    const stamp = require('node:crypto').createHash('sha1').update(bytes).digest('hex').slice(0, 10);
+    const url = `https://animalbattlestats.com/${file}?v=${stamp}`;
+    const { format, width, height } = await require('sharp')(bytes).metadata();
+    assert.deepEqual([format, width, height], ['jpeg', 1200, 630]);
+    assert.ok(bytes.length < 260 * 1024);
+    assert.equal(meta('og:image'), url);
+    assert.equal(meta('twitter:image'), url);
+    assert.equal(meta('twitter:card'), 'summary_large_image');
+    const caption = meta('og:image:alt');
+    assert.match(caption, /Six Orcas.*6 geese vs 1 tuna/i);
+    assert.doesNotMatch(caption, /gorilla|98|winner|score|%/i);
+    assert.equal(meta('twitter:image:alt'), caption);
+    const page = jsonLd(hub).find(node => node['@type'] === 'CollectionPage');
+    assert.deepEqual(page.primaryImageOfPage, { '@type': 'ImageObject', url, width, height, caption });
 });
 
 test('game copy keeps to the house rules', () => {

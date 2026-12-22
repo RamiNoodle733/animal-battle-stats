@@ -3,6 +3,10 @@
 import { sfx, isSoundOn, setSound } from './sfx.js';
 import './track.js';
 import './analytics.js';
+import { dayNumber, savedGame, finished } from '../lib/extreme-diff-day.mjs';
+
+// A dot on the daily game (menu and dock) until today's is played.
+document.documentElement.classList.toggle('daily-new', !finished(savedGame(dayNumber(Date.now()))));
 
 let indexPromise = null;
 

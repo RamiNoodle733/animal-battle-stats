@@ -47,6 +47,7 @@ if (socialImageUrl.origin === SITE.url && !socialImageUrl.searchParams.has('v'))
 const socialImage = socialImageUrl.href;
 const version = packageJson.version;
 const MENU = [
+    { key: 'extreme-diff', href: '/extreme-diff', label: 'Extreme Diff', icon: 'attack' },
     { key: 'collection', href: '/collection', label: 'Cards', icon: 'cards' },
     { key: 'animals', href: '/stats', label: 'Animals', icon: 'paw' },
     { key: 'compare', href: '/compare', label: 'Versus', icon: 'vs' },
@@ -57,10 +58,11 @@ const MENU = [
     { key: 'community', href: '/community', label: 'Community', icon: 'users' }
 ];
 // Five direct destinations plus the full menu.
-const DOCK = ['animals', 'compare', 'vote', 'community', 'tournament'].map((key) => MENU.find((item) => item.key === key));
+const DOCK = ['animals', 'compare', 'vote', 'extreme-diff', 'community'].map((key) => MENU.find((item) => item.key === key));
 // The menu sheet: every page as a big tile.
 const PAGES = [
     { href: '/', label: 'Home', icon: 'home', key: 'home' },
+    { href: '/extreme-diff', label: 'Extreme Diff', icon: 'claws', key: 'extreme-diff' },
     { href: '/stats', label: 'Animals & rankings', icon: 'paw', key: 'animals' },
     { href: '/compare', label: 'Who would win?', icon: 'vs', key: 'compare' },
     { href: '/vote', label: 'Vote', icon: 'medal', key: 'vote' },
@@ -188,6 +190,7 @@ const year = new Date().getFullYear();
                     <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
                         {item.icon === 'roblox' ? <RobloxMark size={20} /> : <UiIcon name={item.icon} />}
                         <span>{item.label}</span>
+                        {item.key === 'extreme-diff' && <i class="new-dot" aria-hidden="true"></i>}
                     </a>
                 ))}
             </nav>
@@ -220,7 +223,8 @@ const year = new Date().getFullYear();
             {DOCK.map((item) => (
                 <a href={item.href} aria-label={item.label} data-dock={item.key} class={item.key === 'vote' ? 'dock-vote' : undefined} aria-current={active === item.key ? 'page' : undefined}>
                     <UiIcon name={item.icon} size={22} />
-                    <span>{item.key === 'tournament' ? 'Tourney' : item.label}</span>
+                    <span>{item.key === 'extreme-diff' ? 'Daily' : item.label}</span>
+                    {item.key === 'extreme-diff' && <i class="new-dot" aria-hidden="true"></i>}
                 </a>
             ))}
             <button type="button" class="dock-menu" data-sheet-toggle aria-expanded="false" aria-controls="more-sheet">

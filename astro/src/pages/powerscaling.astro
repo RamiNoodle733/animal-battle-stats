@@ -4,6 +4,7 @@
 // on the page comes from the same catalogue as the rest of the site, so it stays current.
 import Base from '../layouts/Base.astro';
 import UiIcon from '../components/UiIcon.astro';
+import DailyGame from '../components/DailyGame.astro';
 import { animals, TIERS, POWER_WEIGHTS, STATS, GROUPS, fmtScore, researchedCount, sourceCount, lastResearchDate, matchup, getAnimal } from '../lib/catalog.js';
 import { CATEGORIES, leaderboard } from '../lib/categories.js';
 import { humansWin } from '../lib/human.js';
@@ -93,6 +94,8 @@ const jsonLd = [
                 </div>
             </header>
 
+            <DailyGame look="banner" />
+
             <section id="rules">
                 <h2>Who would win under your rules?</h2>
                 <p>In a <strong>bloodlusted 1v1</strong>, both sides commit to the fight and neither retreats. Start on neutral ground with healthy adults, no ambush and no allies. Changing the arena or the numbers changes the question. The percentages below are model predictions, not records of real encounters.</p>
@@ -156,6 +159,7 @@ const jsonLd = [
                     ))}
                 </ul>
                 <p>Think the stats got one wrong? <a class="link" href="/vote">Vote on it</a>: the fans' picks are shown next to the model's.</p>
+                <p>Close to 50% is an extreme diff win, close to 99% is no diff. <a class="link" href="/extreme-diff-meaning">What every diff means</a></p>
             </section>
 
             <section>

@@ -6,7 +6,8 @@ import AnimalImage from '../components/AnimalImage.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import RobloxMatchup from '../components/RobloxMatchup.astro';
 import HomeGames from '../components/HomeGames.astro';
-import { animals, gameAnimals, researchedCount, sourceCount, fmtScore } from '../lib/catalog.js';
+import DailyGame from '../components/DailyGame.astro';
+import { animals, gameAnimals, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -20,7 +21,6 @@ const fresh = animals
 // TODAY'S MATCHUP: the pair the Roblox game's own stage shows today (the game's daily rule over its famous pairs), the
 // same for everyone and turning at midnight UTC. The page carries the build day's; the browser counts its own day.
 const today = todaysPair();
-const featured = animals[0];
 
 const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscaling (${animals.length} Animals)`;
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
@@ -28,9 +28,9 @@ const MENU = [
     { href: '/roblox', label: ROBLOX.live ? 'Play on Roblox' : 'Roblox game', sub: `Who would win? Duel with ${gameAnimals.length} real animals`, icon: 'roblox', cls: 'btn-play primary' },
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
-    { href: '/vote', label: 'Vote', sub: 'Who wins? Overrated or underrated?', icon: 'medal', cls: 'vote' },
+    { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote' },
     { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, icon: 'crown' },
-    { href: '/collection', label: 'Collect cards', sub: 'Your binder and free daily animal cards', icon: 'cards', cls: 'vote' },
+    { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' },
     { href: '/tournament', label: 'Tournament', sub: 'Run a bracket', icon: 'trophy' },
     { href: '/compare?random=1', label: 'Random fight', sub: 'Deal a surprise matchup', icon: 'cards' },
     { href: '/community', label: 'Community', sub: 'Votes, talk, leaderboards', icon: 'friends' }
@@ -74,11 +74,14 @@ const jsonLd = [
             </div>
             <p class="intro">Research-backed battle stats for {animals.length} real animals: {researchedCount} full research profiles with {sourceCount.toLocaleString('en-US')} cited sources. Settle any "who would win" debate.</p>
             <nav class="main-menu" aria-label="Main menu">
-                {MENU.map((item) => (
-                    <a class={`mm ${item.cls || ''}`} href={item.href}>
-                        {item.icon === 'roblox' ? <RobloxMark size={40} /> : <Icon name={item.icon} size={40} />}
-                        <span><b>{item.label}{item.badge && <em class="mm-new">{item.badge}</em>}</b><small>{item.sub}</small></span>
-                    </a>
+                {MENU.map((item, index) => (
+                    <>
+                        <a class={`mm ${item.cls || ''}`} href={item.href}>
+                            {item.icon === 'roblox' ? <RobloxMark size={40} /> : <Icon name={item.icon} size={40} />}
+                            <span><b>{item.label}{item.badge && <em class="mm-new">{item.badge}</em>}</b><small>{item.sub}</small></span>
+                        </a>
+                        {index === 0 && <DailyGame look="button" />}
+                    </>
                 ))}
             </nav>
             <button class="home-search field" type="button" data-open-search>
@@ -104,7 +107,7 @@ const jsonLd = [
             <div class="tiles enter-3">
                 <div class="tile panel daily" data-daily data-pair={`${today.a.slug}~${today.b.slug}`}>
                     <a class="daily-go" href={today.href} data-daily-link>
-                        <span class="tile-k"><Icon name="swords" size={22} />Today's matchup<span class="tile-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />Call it +10</span></span>
+                        <span class="tile-k"><Icon name="swords" size={22} />Today's matchup</span>
                         <span class="daily-row">
                             <span class="dart"><AnimalImage animal={today.a} sizes="64px" alt="" class="d-a animal-art" /></span>
                             <em>VS</em>
@@ -114,13 +117,6 @@ const jsonLd = [
                     </a>
                     {ROBLOX_MATCHUPS.live && <div class="daily-rbx"><RobloxMatchup a={today.a} b={today.b} /></div>}
                 </div>
-                <a class="tile panel gold aotd" href="/collection" data-aotd>
-                    <span class="tile-k"><Icon name="star" size={22} />Animal of the day<span class="tile-pay"><Icon name="cards" size={14} />Free card</span></span>
-                    <span class="aotd-row">
-                        <span class="aart"><AnimalImage animal={featured} sizes="96px" alt="" class="aotd-img animal-art" /></span>
-                        <span><strong data-aotd-name>{featured.name}</strong><small data-aotd-meta>#{featured.rank} · {featured.tier} tier · PWR {fmtScore(featured.powerIndex)}</small></span>
-                    </span>
-                </a>
                 <a class="tile panel hot roblox" href="/social">
                     <span class="tile-k"><Icon name="friends" size={16} />Social media</span>
                     <strong>Follow Animal Battle Stats</strong>
@@ -275,15 +271,6 @@ const jsonLd = [
                 setRobloxButton(button, matchupUrl(game, a.s, b.s), a.n);
             }
         }
-        const pool = list.filter((animal) => animal.res);
-        const pick = pool[(day * 7919) % pool.length];
-        if (pick) {
-            // the animal of the day is also today's free card (/collection)
-            const aotd = document.querySelector('[data-aotd]');
-            swapArt(aotd.querySelector('.aotd-img'), pick);
-            aotd.querySelector('[data-aotd-name]').textContent = pick.n;
-            aotd.querySelector('[data-aotd-meta]').textContent = `#${pick.r} · ${pick.tier} tier · PWR ${Number.isInteger(pick.p) ? pick.p : pick.p.toFixed(1)}`;
-        }
     });
 </script>
 
@@ -347,7 +334,7 @@ const jsonLd = [
     .slot :global(.card-glare) { display: none; }
     .ring-hint { position: absolute; bottom: 4px; margin: 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
 
-    .tiles { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; }
+    .tiles { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
     .tile { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-height: 150px; transition: transform 0.18s var(--ease), filter 0.18s; }
     .tile:hover { transform: translateY(-3px); filter: brightness(1.1); }
     .tile-k { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan-2); }
@@ -364,13 +351,7 @@ const jsonLd = [
     .daily-row :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
     .daily-row :global(.d-b) { transform: scaleX(-1); }
     .daily-row em { font-style: normal; font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--gold); }
-    .aotd-row { display: flex; align-items: center; gap: 10px; }
-    .aart { flex: none; width: 96px; height: 72px; display: grid; place-items: center; container-type: size; }
-    .aotd-row :global(img) { --fit: 0.9; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
-    .aotd-row strong { display: block; }
-    .aotd-row small { display: block; text-wrap: balance; }
     .roblox .tile-k { color: var(--gold-2); }
-    .tile-pay { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; padding: 1px 8px; font-size: 0.62rem; letter-spacing: 0.06em; color: var(--gold-2); background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 999px; }
     .roblox .btn { margin-top: auto; align-self: flex-start; }
 
     .ticker { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; background: rgba(9, 10, 12, 0.65); border: 1px solid var(--line); border-radius: 10px; }
@@ -383,7 +364,14 @@ const jsonLd = [
     @keyframes marquee { to { transform: translateX(-50%); } }
 
     @media (max-width: 1100px) { .carousel { --radius: 380px; } .ring { width: 160px; height: 213px; } }
-    @media (min-width: 901px) { .menu-col { overflow-y: auto; } }
+    /* Laptops: the two games across, the rest of the menu in pairs, so all of it shows without scrolling. */
+    @media (min-width: 901px) {
+        .menu-col { overflow-y: auto; }
+        .main-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        .mm.primary, .main-menu :global(.dg-button) { grid-column: 1 / -1; }
+        .mm { gap: 10px; min-height: 52px; padding: 6px 12px; }
+        .mm > :global(svg), .mm > :global(img) { flex: none; width: 34px; height: 34px; }
+    }
     /* Short laptop windows: a tighter menu so everything fits without cutting off the last buttons. */
     @media (max-height: 800px) and (min-width: 901px) {
         .menu-col { gap: 8px; }
@@ -391,12 +379,12 @@ const jsonLd = [
         .logo-block h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
         .intro { display: block; }
         .tag { font-size: 0.86rem; line-height: 1.25; margin-top: 3px; }
-        .main-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+        .main-menu { gap: 6px; }
         .mm { min-height: 44px; padding: 5px 12px; }
         .mm > span { min-width: 0; line-height: 1; }
         .mm { gap: 8px; }
         .mm :global(img), .mm :global(svg) { width: 30px; height: 30px; flex-shrink: 0; }
-        .mm.primary { grid-column: 1 / -1; min-height: 58px; padding: 7px 12px; }
+        .mm.primary, .main-menu :global(.dg-button) { grid-column: 1 / -1; min-height: 58px; padding: 7px 12px; }
         .mm b { font-size: 1.2rem; }
         .mm.primary b { font-size: 1.5rem; }
         .mm small { display: block; font-size: 0.68rem; line-height: 1.25; margin-top: 3px; }
@@ -416,7 +404,7 @@ const jsonLd = [
         .main-menu { grid-template-columns: 1fr 1fr; gap: 6px; }
         .mm { min-height: 48px; padding: 6px 12px; gap: 8px; }
         .mm::after { display: none; }
-        .mm.primary { grid-column: 1 / -1; min-height: 64px; }
+        .mm.primary, .main-menu :global(.dg-button) { grid-column: 1 / -1; min-height: 64px; }
         .mm small { display: none; }
         .mm.primary small { display: block; font-size: 0.73rem; line-height: 1.35; margin-top: 4px; }
         .mm > span { min-width: 0; }
@@ -436,14 +424,12 @@ const jsonLd = [
         .logo-block img { width: 52px; }
         .logo-block h1 { font-size: 1.7rem; }
         .tag { margin-top: 3px; font-size: 0.72rem; letter-spacing: 0.16em; }
-        .tile-pay { display: none; }
         .dart { height: 48px; }
-        .aart { width: 72px; height: 54px; }
         .ring-hint { display: none; }
         .tiles { grid-template-columns: 1fr 1fr; }
         .tiles { gap: 8px; }
-        /* TODAY'S MATCHUP and its button across the phone, the animal of the day under it. */
-        .tiles .daily, .tiles .aotd { grid-column: 1 / -1; }
+        /* TODAY'S MATCHUP and its button across the phone. */
+        .tiles .daily { grid-column: 1 / -1; }
         .tiles .roblox { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; }
         .tiles .roblox small { display: none; }
         .tiles .roblox strong { flex: 1; font-size: 1rem; }

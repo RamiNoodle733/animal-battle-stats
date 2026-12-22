@@ -1,0 +1,449 @@
+---
+// Extreme Diff's screens: the opening, the arena, the pick, the verdict and the final score.
+// scripts/extreme-diff.js runs them; lib/extreme-diff.mjs holds the rules.
+import engine from '../../../js/battle-engine.js';
+import UiIcon from './UiIcon.astro';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
+
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+// The worked example on the opening screen, scored by the same battle model as the game.
+const model = engine || globalThis.ABSBattleEngine;
+const wolf = getAnimal('gray-wolf');
+const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
+    .map((slug) => getAnimal(slug))
+    .filter(Boolean)
+    .map((animal) => ({ animal, ...fight(model, animal, wolf, 'land') }))
+    .map((example) => ({ ...example, left: example.end === 'win' ? example.hp : 0 }));
+---
+<section class="xd" data-extreme data-phase="intro" data-arena="land" aria-label="Extreme Diff, the daily animal fight game">
+    <div class="xd-back" aria-hidden="true"><picture>
+        <source media="(max-width: 760px)" srcset={art('land-800')} />
+        <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
+    </picture></div>
+
+    <div class="xd-intro" data-screen="intro">
+        <h1><img class="xd-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
+        <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
+        <p class="xd-friend" data-friend hidden></p>
+        <div class="xd-example">
+            <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Say you’re fighting a <b>gray wolf</b></span></p>
+            <ul>
+                {examples.map(({ animal, left, points, grade }) => (
+                    <li class={`g-${grade}`}>
+                        <em>{LABELS[grade]}</em>
+                        <span class="xd-pic"><AnimalImage animal={animal} sizes="96px" alt="" class="animal-art" priority /></span>
+                        <b>{animal.name}</b>
+                        <span class="xd-mini"><i style={`--hp:${left / 100}`}></i></span>
+                        <small>{left} HP left</small>
+                        <strong>{points ? `+${points}` : 0}</strong>
+                    </li>
+                ))}
+            </ul>
+        </div>
+        <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
+        <div class="xd-foot">
+            <p class="xd-fine"><span data-day>New every day</span>: {ROUNDS} fights, {SECONDS} seconds each</p>
+            <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
+            <button class="xd-link" type="button" data-yesterday-first hidden>See yesterday’s answers</button>
+        </div>
+        <noscript><p class="xd-fine">This game needs JavaScript. <a href="/compare">Compare any two animals</a> instead.</p></noscript>
+    </div>
+
+    <div class="xd-game" data-screen="game" hidden>
+        <header class="xd-top">
+            <p class="xd-mark">Extreme <b>Diff</b></p>
+            <ol class="xd-pips" data-pips aria-label="Your fights">{Array.from({ length: ROUNDS }, () => <li></li>)}</ol>
+            <p class="xd-score"><b data-score>0</b><small>points</small></p>
+        </header>
+
+        <div class="xd-pit" data-pit>
+            <div class="xd-stage" data-stage>
+                <picture class="xd-scene xd-land" aria-hidden="true">
+                    <source media="(max-width: 760px)" srcset={art('land-800')} />
+                    <img src={art('land')} width="1600" height="900" alt="" />
+                </picture>
+                <picture class="xd-scene xd-water" aria-hidden="true">
+                    <source media="(max-width: 760px)" srcset={art('water-800')} />
+                    <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
+                </picture>
+                <div class="xd-motes" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i style={`--x:${(i * 37) % 100}%;--d:${(i * 1.7) % 9}s;--z:${0.6 + ((i * 7) % 10) / 10}`}></i>)}</div>
+                <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
+                <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt="" /></div></div></div>
+                <div class="xd-fx" data-fx aria-hidden="true"></div>
+            </div>
+            <div class="xd-hud">
+                <div class="xd-health xd-yours">
+                    <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal"></i></div>
+                    <p class="xd-name" data-tag="you"><b>Your animal</b><small></small></p>
+                    <p class="xd-hp"><b data-hp-you>100</b> HP</p>
+                    <p class="xd-aim">Finish here</p>
+                </div>
+                <p class="xd-clock" data-clock><b>{SECONDS}</b><i></i></p>
+                <div class="xd-health xd-theirs">
+                    <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
+                    <p class="xd-name" data-tag="them"><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-them>100</b> HP</p>
+                </div>
+            </div>
+            <p class="xd-speech" data-speech hidden></p>
+            <p class="xd-stamp" data-stamp hidden></p>
+            <p class="xd-skip" aria-hidden="true">Tap to skip</p>
+        </div>
+
+        <div class="xd-panel">
+            <form class="xd-pick" data-pick autocomplete="off">
+                <label for="xd-input" data-ask></label>
+                <div class="xd-field">
+                    <UiIcon name="search" />
+                    <input id="xd-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="xd-list" aria-autocomplete="list" data-input />
+                    <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
+                </div>
+                <ul class="xd-list" id="xd-list" role="listbox" aria-label="Animals" data-list></ul>
+                <p class="xd-hint" data-hint></p>
+            </form>
+            <ol class="xd-chat" data-chat aria-hidden="true" hidden></ol>
+            <div class="xd-react" data-react aria-hidden="true"></div>
+            <div class="xd-verdict" data-verdict hidden>
+                <p class="xd-line" aria-live="polite" data-line></p>
+                <ul class="xd-comments" data-comments aria-label="Comments"></ul>
+                <button class="btn btn-gold btn-lg" type="button" data-next>Next fight</button>
+                <div class="xd-missed"><p data-missed-title></p><ul data-missed></ul></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="xd-over" data-screen="over" hidden>
+        <div class="xd-result">
+            <p class="xd-mark">Extreme <b>Diff</b></p>
+            <p class="xd-fine" data-kind></p>
+            <h2 data-title tabindex="-1"></h2>
+            <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
+            <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+            <p class="xd-friend" data-friend-result hidden></p>
+            <ul class="xd-comments xd-pinned" data-pinned aria-label="Pinned comment"></ul>
+            <div class="xd-actions">
+                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
+                <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
+            </div>
+            <p class="xd-status" role="status" data-status></p>
+            <textarea class="xd-copy" rows="4" readonly hidden data-copy aria-label="Your score to copy"></textarea>
+            <ul class="xd-stats" data-stats></ul>
+            <p class="xd-fine" data-countdown></p>
+        </div>
+        <div class="xd-recap">
+            <p>Think one’s wrong? Tap it to see why.</p>
+            <ol class="xd-rows" data-rows></ol>
+            <button class="xd-link" type="button" data-yesterday>See yesterday’s answers</button>
+        </div>
+    </div>
+
+    <dialog class="xd-sheet" data-sheet aria-labelledby="xd-answers-title">
+        <h2 id="xd-answers-title" data-answers-title></h2>
+        <p>The closest win in each fight.</p>
+        <ol class="xd-rows" data-answers></ol>
+        <button class="btn btn-gold" type="button" data-close>Close</button>
+    </dialog>
+</section>
+
+<style is:global>
+    .xd-page .screen { padding: 0; }
+    .xd {
+        --edge: rgba(255, 255, 255, .15);
+        --extreme: #ffc933; --high: #45d86a; --mid: #4aa8ff; --low: #ab8dff; --no: #dfe3ea; --loss: #ff4150; --draw: #ff8a3d; --none: #8b8f99;
+        position: relative; isolation: isolate; overflow: hidden;
+        min-height: calc(100vh - var(--hud-h)); min-height: calc(100dvh - var(--hud-h));
+        color: #fff; background: #0f0c0a;
+    }
+    .xd [hidden] { display: none !important; }
+    .xd :where(p, ol, ul, h1, h2) { margin: 0; padding: 0; list-style: none; }
+    .xd :where(em, i) { font-style: normal; }
+    .g-extreme { --g: var(--extreme); } .g-high { --g: var(--high); } .g-mid { --g: var(--mid); } .g-low { --g: var(--low); } .g-no { --g: var(--no); }
+    .g-loss { --g: var(--loss); } .g-draw { --g: var(--draw); } .g-none { --g: var(--none); }
+    .xd-back { position: absolute; inset: 0; z-index: -1; }
+    .xd-back::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 30%, rgba(12, 8, 6, .35), rgba(12, 8, 6, .9)); }
+    .xd-back img, .xd-scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .xd[data-phase="over"] .xd-back { opacity: .55; }
+    .xd:not([data-phase="intro"], [data-phase="over"]) .xd-back { display: none; }
+    .xd-mark { font: 900 1.12rem/1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+    .xd-mark b { color: var(--extreme); }
+    .xd-fine { font-size: .88rem; color: var(--text-2); text-shadow: 0 1px 4px #000; }
+    .xd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; }
+    .xd-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font: 600 .92rem/1 var(--font-body, inherit); color: #ffe9ad; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+    .xd-friend { padding: 7px 14px; font-weight: 700; color: #1d1400; background: var(--extreme); border-radius: 8px; }
+
+    /* the opening */
+    .xd-intro { min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(9px, 1.7vh, 18px); padding: 12px 14px 16px; text-align: center; }
+    .xd-logo { display: block; width: min(66vw, 400px, 42vh); height: auto; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .7)); animation: xd-drop .6s cubic-bezier(.2, 1.5, .4, 1) both; }
+    @keyframes xd-drop { from { transform: translateY(-50px) scale(1.2); opacity: 0; } }
+    .xd-tag { font: 800 clamp(1.4rem, 6vw, 2rem)/1.08 var(--font-display); letter-spacing: .015em; text-shadow: 0 2px 10px #000; }
+    .xd-example { width: min(100%, 600px); padding: 8px 10px 10px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
+    .xd-foe { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 7px; font-size: .95rem; color: var(--text-2); }
+    .xd-foe img { width: 50px; height: 36px; object-fit: contain; }
+    .xd-foe b { color: #fff; }
+    .xd-example ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .xd-example li { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 6px; overflow: hidden; background: rgba(255, 255, 255, .06); border-radius: 8px; }
+    .xd-example .g-extreme { background: rgba(255, 201, 51, .17); box-shadow: 0 0 0 2px var(--extreme); }
+    .xd-example em { width: 100%; padding: 3px 0 4px; font: 800 .86rem/1 var(--font-display); letter-spacing: .02em; color: #14100c; background: var(--g); }
+    .xd-pic { container-type: size; display: grid; place-items: center; width: 100%; height: clamp(40px, 8vh, 66px); }
+    .xd-example .g-loss img { transform: rotate(180deg); filter: grayscale(1) brightness(.75); }
+    .xd-example li b { padding: 2px 2px 3px; font-size: .8rem; line-height: 1.15; }
+    .xd-mini { width: 76%; height: 7px; overflow: hidden; background: #000; border-radius: 2px; }
+    .xd-mini i { display: block; height: 100%; background: var(--g); transform: scaleX(max(var(--hp), .03)); transform-origin: 0 50%; }
+    .xd-example .g-loss .xd-mini i { transform: scaleX(0); }
+    .xd-example small { font-size: .72rem; color: var(--text-2); }
+    .xd-example strong { font: 900 1.55rem/1 var(--font-display); color: var(--g); }
+    .xd-play { min-width: min(100%, 320px); min-height: 58px; font-size: 1.45rem; }
+    .xd-play:not(:disabled) { animation: xd-pulse 1.9s ease-in-out infinite; }
+    @keyframes xd-pulse { 50% { transform: scale(1.035); filter: brightness(1.1); } }
+
+    /* the arena */
+    .xd-game { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 1fr) auto; height: calc(100vh - var(--hud-h)); height: calc(100dvh - var(--hud-h)); min-height: 560px; }
+    .xd-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; min-height: 42px; padding: 4px clamp(12px, 2vw, 24px); background: #0f0c0a; }
+    .xd-pips, .xd-strip { display: flex; gap: 5px; }
+    .xd-pips li { width: clamp(16px, 2.4vw, 26px); height: 9px; background: rgba(255, 255, 255, .16); border-radius: 2px; }
+    .xd-pips li.now { box-shadow: 0 0 0 2px #fff; }
+    .xd-pips li[class*="g-"], .xd-strip li { background: var(--g); }
+    .xd-score { justify-self: end; display: flex; align-items: baseline; gap: 5px; }
+    .xd-score b { font: 900 1.6rem/1 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
+    .xd-score small { font-size: .74rem; color: var(--text-2); }
+    .xd-pit { position: relative; overflow: hidden; min-height: 0; background: #17100b; }
+    .xd-stage { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.3, 0, .3, 1); transform-origin: 50% 70%; }
+    .xd-scene, .xd-scene img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .xd-scene img { object-position: 50% 82%; }
+    .xd-scene { transition: opacity .6s; }
+    .xd-water, .xd[data-arena="water"] .xd-land { opacity: 0; }
+    .xd[data-arena="water"] .xd-water { opacity: 1; }
+    .xd-pit::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(10, 7, 5, .78), rgba(10, 7, 5, 0) 116px), radial-gradient(75% 80% at 50% 62%, transparent 60%, rgba(0, 0, 0, .55)); }
+    .xd-pit::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(46% 52% at 50% 68%, transparent, rgba(4, 2, 2, .88)); transition: opacity .5s; }
+    .xd-pit.hush::before { opacity: 1; }
+    .xd-pit.hush .xd-stage { transform: scale(1.14); }
+    .xd-motes i { position: absolute; bottom: -10px; left: var(--x); width: calc(4px * var(--z)); aspect-ratio: 1; border-radius: 50%; background: #ffb14a; box-shadow: 0 0 6px #ff7a1a; opacity: 0; animation: xd-mote 9s linear var(--d) infinite; }
+    .xd[data-arena="water"] .xd-motes i { width: calc(9px * var(--z)); background: none; border: 1.5px solid rgba(210, 255, 255, .75); box-shadow: none; }
+    @keyframes xd-mote { 8% { opacity: .85; } 80% { opacity: .5; } 100% { transform: translate(26px, -58vh); opacity: 0; } }
+    .xd-side { position: absolute; bottom: 7%; width: min(46%, 470px); height: calc(93% - 74px); container-type: size; }
+    .xd-you { left: max(2%, calc(50% - 560px)); } .xd-them { right: max(2%, calc(50% - 560px)); }
+    .xd-side::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -3%; height: 11%; background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); }
+    .xd[data-arena="water"] .xd-side::before { opacity: .45; }
+    .xd-size { position: absolute; inset: 0; transform: scale(var(--s, 1)); transform-origin: 50% 100%; transition: transform .35s var(--spring); }
+    .xd-body { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; will-change: transform; }
+    .xd-body img { --fit: .84; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); transform-origin: 50% 100%; animation: xd-breathe 2.6s ease-in-out infinite; }
+    .xd-body.mirror img { scale: -1 1; }
+    .xd[data-arena="water"] .xd-body { align-items: center; }
+    .xd[data-arena="water"] .xd-body img { animation: xd-float 3.4s ease-in-out infinite; }
+    @keyframes xd-breathe { 50% { transform: scaleY(1.018); } }
+    @keyframes xd-float { 50% { transform: translateY(-5%) rotate(1.5deg); } }
+    .xd-you.maybe .xd-body img { opacity: .62; filter: brightness(.55) drop-shadow(0 0 12px var(--gold)); }
+    .xd-ask { position: absolute; bottom: 4%; font: 900 clamp(6.5rem, 74cqh, 15rem)/.85 var(--font-display); color: var(--extreme); text-shadow: 0 6px 0 #6d4a00, 0 14px 26px rgba(0, 0, 0, .7); animation: xd-ask 1.5s ease-in-out infinite; }
+    @keyframes xd-ask { 50% { transform: translateY(-7px) rotate(4deg); } }
+    .xd-side.won { z-index: 1; }
+    .xd-side.won .xd-body img { filter: drop-shadow(0 0 16px rgba(255, 205, 70, .85)); }
+    .xd-side.down .xd-body img { filter: grayscale(.9) brightness(.7); animation: none; }
+    .xd-side.down::before { opacity: 0; }
+    .xd-side.tired .xd-body img { animation: xd-tired .9s ease-in-out infinite; }
+    @keyframes xd-tired { 0%, 100% { transform: rotate(-3deg) scaleY(.97); } 50% { transform: rotate(3deg) scaleY(1.02); } }
+    .xd-side.tired::after { content: "💦"; position: absolute; top: 14%; left: 50%; font-size: 1.9rem; animation: xd-sweat .9s ease-out infinite; }
+    @keyframes xd-sweat { from { opacity: 0; } 30% { opacity: 1; } to { opacity: 0; transform: translate(26px, -26px); } }
+    .xd-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .xd-fx i { position: absolute; line-height: 1; }
+    .xd-dot { border-radius: 50%; }
+    .xd-camera { width: 46px; height: 46px; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5) 30%, transparent); }
+    .xd-dmg { font: 900 2rem/1 var(--font-display); color: #fff; -webkit-text-stroke: .12em #8f0f12; paint-order: stroke fill; }
+
+    /* health: the whole game is where your bar stops */
+    .xd-hud { position: absolute; inset: 0 0 auto; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr); gap: 0 9px; width: min(100%, 1180px); margin: 0 auto; padding: 11px 12px 0; pointer-events: none; }
+    .xd-health { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-content: start; align-items: start; }
+    .xd-bar { grid-column: 1 / -1; position: relative; height: 21px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706, 0 4px 10px rgba(0, 0, 0, .55); }
+    .xd-bar i { position: absolute; inset: 0; transform: scaleX(var(--hp, 1)); transform-origin: 100% 50%; }
+    .xd-theirs .xd-bar i { transform-origin: 0 50%; }
+    .xd-lag { background: #ffd9a0; transition: transform .45s ease-in .3s; }
+    .xd-life { background: linear-gradient(180deg, color-mix(in srgb, var(--g) 55%, #fff), var(--g) 45%, color-mix(in srgb, var(--g) 74%, #000)); transition: transform .12s ease-out; }
+    .xd-theirs .xd-life { --g: #f23a30; }
+    .xd-bar .xd-goal { left: auto; width: 15%; transform: none; background: repeating-linear-gradient(-55deg, rgba(255, 190, 20, .95) 0 5px, rgba(255, 222, 120, .95) 5px 10px); border-left: 2px solid #0a0706; }
+    .xd:not([data-phase="pick"]) .xd-goal { background: none; border-left: 2px dashed var(--extreme); }
+    .xd-bar.hit { border-color: var(--extreme); animation: xd-hit .5s ease-out 3; }
+    @keyframes xd-hit { 40% { box-shadow: 0 0 0 5px var(--extreme), 0 0 30px var(--extreme); } }
+    .xd-name { min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    .xd-name b { display: block; font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; color: #fff; }
+    .xd-name.long b { font-size: clamp(.86rem, 3.5vw, 1.5rem); }
+    .xd-name small { font-size: inherit; }
+    .xd-hp { font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    .xd-theirs { text-align: right; }
+    .xd-theirs .xd-hp { grid-column: 1; grid-row: 2; justify-self: start; }
+    .xd-theirs .xd-name { grid-column: 1 / -1; grid-row: 2; padding-left: 58px; }
+    .xd-aim { display: none; position: relative; padding: 3px 7px 4px; font: 800 .84rem/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; color: #1d1400; background: var(--extreme); border-radius: 4px; }
+    .xd-aim::before { content: ""; position: absolute; right: 9px; bottom: 100%; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--extreme); }
+    .xd[data-phase="pick"] .xd-aim { display: block; }
+    .xd[data-phase="pick"] .xd-hp { display: none; }
+    .xd-clock { display: grid; justify-items: center; align-content: start; gap: 3px; margin-top: -5px; }
+    .xd-clock b { font: 900 2.25rem/1 var(--font-display); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0a0706, 0 0 10px #000; }
+    .xd-clock i { width: 100%; height: 4px; background: #fff; border-radius: 2px; transform: scaleX(var(--left, 1)); }
+    .xd-clock.low b { color: #ff5a4d; animation: xd-low 1s infinite; } .xd-clock.low i { background: #ff5a4d; }
+    @keyframes xd-low { 15% { transform: scale(1.25); } }
+    .xd:not([data-phase="pick"]) .xd-clock { opacity: .4; }
+
+    .xd-speech { position: absolute; z-index: 4; padding: 7px 12px 8px; font-size: .95rem; font-weight: 600; line-height: 1.15; white-space: nowrap; color: #17120d; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); translate: -50% 0; transform-origin: 50% 100%; }
+    .xd-speech.low { transform-origin: 50% 0; }
+    .xd-speech.low::after { top: auto; bottom: 100%; translate: -50% 1px; rotate: 180deg; }
+    .xd-speech::after { content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); translate: -50% -1px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+    .xd-stamp { --size: min(8.4rem, 88vw / (var(--n) * .47)); position: absolute; top: 60%; left: 50%; z-index: 6; translate: -50% -50%; rotate: -5deg; font: 900 var(--size)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: var(--g); -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #100b07) drop-shadow(0 .12em .16em rgba(0, 0, 0, .7)); pointer-events: none; transition: scale .35s cubic-bezier(.5, 0, .2, 1), top .35s cubic-bezier(.5, 0, .2, 1); }
+    .xd-stamp.settle { top: calc(86px + var(--size) * .3); scale: .58; }
+    .xd-skip { display: none; position: absolute; right: 12px; bottom: 8px; z-index: 4; font-size: .78rem; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 3px #000; }
+    .xd[data-phase="fight"] .xd-skip { display: block; }
+
+    /* the pick */
+    .xd-panel { position: relative; width: min(100%, 980px); height: 262px; margin: 0 auto; padding: 13px 14px 14px; }
+    .xd-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100%, 720px); margin: 0 auto; }
+    .xd-pick label { font: 800 clamp(1.3rem, 5.6vw, 1.7rem)/1.08 var(--font-display); letter-spacing: .01em; text-align: center; }
+    .xd-pick label b { color: var(--extreme); }
+    .xd-field { position: relative; display: flex; align-items: center; }
+    .xd-field > .ui-icon { position: absolute; left: 14px; width: 20px; height: 20px; color: #55585f; }
+    .xd-field input { flex: 1; min-width: 0; height: 52px; padding: 0 104px 0 44px; font: 700 1.2rem/1 var(--font-body, inherit); color: #111; background: #fff; border: 0; border-radius: 10px; outline: 0; }
+    .xd-field input:focus { box-shadow: 0 0 0 3px var(--extreme); }
+    .xd-field input::placeholder { color: #767a83; }
+    .xd-field .btn { position: absolute; right: 9px; }
+    .xd-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .xd-list li { display: flex; align-items: center; gap: 8px; min-width: 0; height: 50px; padding: 3px 9px 3px 5px; text-align: left; cursor: pointer; background: rgba(255, 255, 255, .1); border-radius: 8px; }
+    .xd-list li:hover { background: rgba(255, 255, 255, .18); }
+    .xd-list li[aria-selected="true"] { background: rgba(255, 201, 51, .2); box-shadow: inset 0 0 0 2px var(--extreme); }
+    .xd-list li[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
+    .xd-list img { flex: none; width: 46px; height: 40px; object-fit: contain; }
+    .xd-list span { min-width: 0; font-size: .92rem; font-weight: 700; line-height: 1.1; }
+    .xd-list small { display: block; font-size: .7rem; font-weight: 600; color: #ff9aa2; }
+    .xd-hint { font-size: .95rem; text-align: center; color: var(--text-2); }
+
+    /* the live chat, then the comments */
+    .xd-chat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; width: min(100%, 520px); margin: 0 auto; padding: 0 16px 16px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+    .xd-chat li { flex: none; display: flex; align-items: center; gap: 9px; font-size: 1.02rem; line-height: 1.25; }
+    .xd-chat b { margin-right: 7px; font-weight: 600; color: #a89f93; }
+    .xd-chat img, .xd-comments img { flex: none; width: 40px; height: 40px; object-fit: contain; padding: 3px; background: #37302a; border-radius: 50%; }
+    .xd-chat img { width: 32px; height: 32px; }
+    .xd-react { position: absolute; inset: 0 max(14px, calc(50% - 260px)) 0 auto; width: 70px; overflow: hidden; pointer-events: none; }
+    .xd-react i { position: absolute; bottom: 8px; font-size: 1.7rem; line-height: 1; }
+    .xd-comments { display: grid; gap: 11px; width: 100%; text-align: left; }
+    .xd-comments li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; animation: xd-up .3s var(--ease) .25s both; }
+    .xd-comments li + li { animation-delay: .85s; }
+    @keyframes xd-up { from { opacity: 0; transform: translateY(12px); } }
+    .xd-comments b { display: flex; align-items: center; gap: 6px; margin-bottom: 1px; font-size: .78rem; font-weight: 600; color: #a89f93; }
+    .xd-comments b i { padding: 1px 5px; font-weight: 800; font-size: .7rem; color: #14100c; background: var(--extreme); border-radius: 3px; }
+    .xd-comments b i.out { color: #fff; background: #c9202b; }
+    .xd-comments p span { display: block; font-size: 1.05rem; line-height: 1.25; }
+    .xd-comments button { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; background: none; border: 0; cursor: pointer; }
+    .xd-comments svg { width: 23px; height: 23px; fill: none; stroke: #a89f93; stroke-width: 1.8; }
+    .xd-comments [aria-pressed="true"] svg { fill: #ff3355; stroke: #ff3355; }
+    .xd-verdict { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px 40px; animation: xd-up .3s var(--ease) both; }
+    .xd-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; font: 800 clamp(1.2rem, 5vw, 1.6rem)/1.08 var(--font-display); letter-spacing: .01em; }
+    .xd-line > b { font-weight: 900; font-size: 1.75em; line-height: .9; color: var(--g); }
+    .xd-line em { color: var(--extreme); }
+    .xd-verdict .xd-comments { grid-row: 2 / 4; align-content: start; }
+    .xd-verdict .btn { width: 100%; }
+    .xd-missed p { margin-bottom: 7px; font-size: .86rem; color: var(--text-2); }
+    .xd-missed ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .xd-missed li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 7px; text-align: left; background: rgba(255, 255, 255, .08); border-radius: 8px; }
+    .xd-missed img { flex: none; width: 44px; height: 40px; object-fit: contain; }
+    .xd-missed span { min-width: 0; font-size: .82rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+    .xd-missed small { display: block; font: 900 1rem/1.15 var(--font-display); color: var(--g); }
+
+    /* the final score */
+    .xd-over { min-height: inherit; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 500px); align-items: center; justify-content: center; gap: 24px 64px; padding: 20px 20px 28px; }
+    .xd-result { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-align: center; }
+    .xd-over h2 { font: 900 clamp(2.5rem, 11.5vw, 3.7rem)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
+    .xd-total { display: flex; align-items: baseline; gap: 8px; }
+    .xd-total b { font: 900 clamp(4.4rem, 20vw, 6.4rem)/.82 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
+    .xd-total small { font: 800 1.5rem/1 var(--font-display); color: var(--text-2); }
+    .xd-strip li { width: 30px; height: 30px; border-radius: 4px; }
+    .xd-pinned { margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
+    .xd-pinned b::after { content: "Pinned"; font-weight: 500; }
+    .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
+    .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
+    .xd-status { font-weight: 700; color: var(--extreme); }
+    .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
+    .xd-stats { display: flex; gap: 26px; font-size: .82rem; color: var(--text-2); }
+    .xd-stats b { display: block; font: 900 1.6rem/1.05 var(--font-display); color: #fff; }
+    .xd-recap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; }
+    .xd-recap > p { font-size: .92rem; color: var(--text-2); }
+    .xd-rows { width: 100%; display: grid; gap: 5px; }
+    .xd-rows > li > a, .xd-sheet .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px 44px; align-items: center; gap: 9px; min-height: 52px; padding: 4px 12px 4px 8px; color: #fff; text-align: left; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 8px; }
+    .xd-rows > li > a { box-shadow: inset 5px 0 0 var(--g); padding-left: 13px; }
+    .xd-rows > li > a:hover { background: rgba(48, 38, 30, .95); }
+    .xd-rows .best > a { background: rgba(92, 66, 8, .9); }
+    .xd-rows img { width: 46px; height: 38px; object-fit: contain; }
+    .xd-rows img:nth-of-type(2) { scale: -1 1; }
+    .xd-rows .xd-none { font-size: 1.5rem; text-align: center; }
+    .xd-rows span { min-width: 0; font-size: .92rem; font-weight: 700; line-height: 1.18; }
+    .xd-rows small { display: block; font-size: .78rem; font-weight: 600; color: var(--g, var(--extreme)); }
+    .xd-rows small i { display: block; font-weight: 500; color: var(--text-2); }
+    .xd-rows strong { font: 900 1.6rem/1 var(--font-display); text-align: right; color: var(--g); }
+    .xd-sheet { width: min(100% - 24px, 520px); max-height: calc(100dvh - 32px); padding: 18px 14px; color: #fff; text-align: center; background: #1b1512; border: 0; border-radius: 14px; box-shadow: 0 24px 80px #000; }
+    .xd-sheet::backdrop { background: rgba(6, 4, 3, .78); }
+    .xd-sheet h2 { font: 900 2rem/1 var(--font-display); text-transform: uppercase; }
+    .xd-sheet p { margin: 5px 0 12px; font-size: .92rem; color: var(--text-2); }
+    .xd-sheet .xd-rows > li { grid-template-columns: 46px minmax(0, 1fr) 46px; background: rgba(255, 255, 255, .07); }
+    .xd-sheet .btn { width: 100%; margin-top: 12px; }
+
+    @media (max-width: 760px) {
+        .xd { min-height: calc(100vh - var(--hud-h) - var(--dock-h)); min-height: calc(100dvh - var(--hud-h) - var(--dock-h)); }
+        .xd-game { height: auto; min-height: inherit; grid-template-rows: auto clamp(224px, 37vh, 390px) 1fr; }
+        .xd-side { width: 50%; }
+        .xd-you { left: 0; } .xd-them { right: 0; }
+        .xd-stamp { --size: min(6.6rem, 88vw / (var(--n) * .47)); }
+        .xd-panel { height: auto; min-height: 262px; padding: 12px 14px 14px; }
+        .xd[data-phase="fight"] .xd-panel { min-height: 0; }
+        .xd-actions { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); width: 100%; gap: 8px; }
+        .xd-actions .btn { padding: 0 8px; font-size: 1.12rem; }
+        .xd-actions .ui-icon { display: none; }
+        .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
+        .xd-list li { height: 46px; }
+        .xd-list img { width: 40px; height: 36px; }
+        .xd-verdict { display: flex; flex-direction: column; gap: 13px; }
+        .xd-missed li { flex-direction: column; gap: 2px; padding: 5px 4px 6px; text-align: center; }
+        .xd-missed img { width: 58px; height: 36px; }
+        .xd-missed span { font-size: .78rem; }
+        .xd-over { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 18px 14px 22px; }
+        /* The keyboard is up: the arena makes room so the picks stay in sight above it. */
+        .xd.typing .xd-game { grid-template-rows: 0 158px 1fr; }
+        .xd.typing .xd-top { min-height: 0; padding-block: 0; overflow: hidden; }
+        .xd.typing .xd-name { display: none; }
+        .xd.typing .xd-aim { grid-column: 1 / -1; justify-self: end; }
+        .xd.typing .xd-side { height: calc(93% - 34px); }
+        .xd.typing .xd-panel { padding-top: 9px; }
+        .xd.typing .xd-pick { gap: 8px; }
+        .xd.typing .xd-field input { height: 46px; }
+    }
+    @media (max-width: 760px) and (max-height: 700px) {
+        .xd-intro { gap: 8px; padding: 8px 14px; }
+        .xd-pic { height: 40px; }
+        .xd-logo { width: 50vw; }
+        .xd-foe { margin-bottom: 4px; }
+        .xd-foe img { height: 30px; }
+        .xd-tag { font-size: 1.3rem; }
+        .xd-verdict { gap: 10px; }
+        .xd-comments { gap: 7px; }
+    }
+    @media (max-width: 760px) and (max-height: 580px) {
+        .xd-logo { width: 38vw; }
+        .xd-foe { display: none; }
+        .xd-play { min-height: 50px; }
+        .xd-intro { gap: 6px; padding-top: 6px; }
+        .xd-comments li + li { display: none; }
+    }
+    @media (max-width: 350px) {
+        .xd-top { grid-template-columns: auto 1fr; }
+        .xd-top .xd-mark { display: none; }
+        .xd-actions { grid-template-columns: 1fr; width: 100%; }
+    }
+    @media (min-width: 761px) and (max-height: 720px) {
+        .xd-logo { width: min(300px, 38vh); }
+        .xd-foe { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .xd *, .xd *::before, .xd *::after { animation: none !important; transition: none !important; }
+        .xd-motes { display: none; }
+    }
+</style>
+
+<script>
+    import '../scripts/extreme-diff.js';
+</script>

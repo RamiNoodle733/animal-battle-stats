@@ -1,0 +1,60 @@
+---
+// The way into Extreme Diff from other pages, with today's first opponent already waiting. `look` is
+// 'button' (the home menu, right under Play on Roblox) or 'banner' (the powerscaling guides).
+import pools from '../../../data/extreme-diff-fighters.json';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { dayNumber, deal } from '../lib/extreme-diff.mjs';
+
+const { look = 'banner' } = Astro.props;
+const them = getAnimal(deal(dayNumber(Date.now()), pools)[0].slug);
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+---
+<a class={`dg dg-${look}`} href="/extreme-diff" data-daily-game data-slug={them.slug}>
+    {look === 'banner' && <img class="dg-back" src={art('land-800')} width="800" height="450" alt="" loading="lazy" decoding="async" />}
+    {look === 'banner' && <img class="dg-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" loading="lazy" decoding="async" />}
+    <span class="dg-words">
+        {look === 'button' && <b>Extreme Diff</b>}
+        <span data-dg-note>What barely beats <span data-dg-name>{/^[aeiou]/i.test(them.name) ? 'an' : 'a'} {them.name}</span>?</span>
+        {look === 'banner' && <small>7 new fights every day, 30 seconds each</small>}
+    </span>
+    <span class="dg-art" data-dg-art><AnimalImage animal={them} sizes={look === 'banner' ? '220px' : '110px'} alt="" class="animal-art" /></span>
+    {look === 'banner' && <span class="btn btn-gold" data-dg-go>Play today’s fights</span>}
+</a>
+
+<style>
+    .dg { position: relative; display: grid; align-items: center; overflow: hidden; color: #fff; text-decoration: none; border-radius: 10px; isolation: isolate; }
+    .dg-art { display: grid; place-items: center; container-type: size; }
+    .dg-art :global(img) { --fit: 1; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45)); }
+
+    .dg-button { grid-template-columns: minmax(0, 1fr) 104px; min-height: 70px; padding: 6px 10px 6px 18px; color: #1d1400; border: 1px solid transparent; border-image: url('/images/ui/btn-gold.png') 24 fill / 12px / 0 stretch; box-shadow: 0 8px 24px rgba(246, 180, 0, 0.18); transition: transform 0.15s var(--ease), filter 0.15s; }
+    .dg-button:hover { transform: translateX(4px); filter: brightness(1.06); }
+    .dg-button b { display: block; font: 900 clamp(1.5rem, 2.2vw, 2rem)/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+    .dg-button [data-dg-note] { display: block; margin-top: 2px; font-size: 0.82rem; font-weight: 600; line-height: 1.2; }
+    .dg-button .dg-art { height: 58px; }
+
+    .dg-banner { grid-template-columns: auto minmax(0, 1fr) clamp(110px, 15vw, 180px) auto; gap: clamp(12px, 2vw, 28px); padding: 12px clamp(14px, 2.2vw, 26px); min-height: 138px; border: 1px solid rgba(246, 180, 0, 0.6); transition: filter 0.15s; }
+    .dg-back { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
+    .dg-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(12, 8, 5, 0.88), rgba(12, 8, 5, 0.35)); }
+    .dg-banner:hover { filter: brightness(1.08); }
+    .dg-logo { width: clamp(110px, 13vw, 160px); height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)); }
+    .dg-banner [data-dg-note] { display: block; font: 900 clamp(1.3rem, 2.1vw, 1.8rem)/1.05 var(--font-display); text-shadow: 0 2px 8px #000; text-wrap: balance; }
+    .dg-banner small { display: block; margin-top: 5px; font-size: 0.9rem; color: #efe6d6; text-shadow: 0 1px 4px #000; }
+    .dg-banner .dg-art { height: 104px; }
+
+    @media (max-width: 900px) {
+        .dg-button { min-height: 64px; }
+        .dg-button:hover { transform: none; }
+    }
+    @media (max-width: 760px) {
+        .dg-banner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px 12px; padding: 12px; }
+        .dg-logo { width: 100%; max-width: 160px; }
+        .dg-banner .dg-art { grid-column: 2; grid-row: 1; height: 96px; }
+        .dg-banner .dg-words, .dg-banner .btn { grid-column: 1 / -1; }
+    }
+</style>
+
+<script>
+    import '../scripts/extreme-diff-today.js';
+</script>

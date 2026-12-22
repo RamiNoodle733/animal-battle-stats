@@ -1,9 +1,9 @@
-"""Turns the renders of build-barely-art.py into the files in images/games/barely/.
+"""Turns the renders of build-extreme-diff-art.py into the files in images/games/extreme-diff/.
 
-    python scripts/assets/export-barely-art.py <folder with land.png, water.png, logo.png> <font.ttf>
+    python scripts/assets/export-extreme-diff-art.py <folder with land.png, water.png, logo.png> <font.ttf>
 
 Colours the torch flames (Blender's film look washes them out), sizes the scenes and the
-wordmark, and draws the link preview with two of the site's own animal cutouts (needs dist/).
+logo, and draws the link preview with one of the site's own animal cutouts (needs dist/).
 """
 import json
 import sys
@@ -11,7 +11,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 source, font_path = sys.argv[1], sys.argv[2]
-out = 'images/games/barely/'
+out = 'images/games/extreme-diff/'
 
 
 def light_flames(image):
@@ -55,12 +55,20 @@ for name, image in (('land', land), ('water', water)):
 
 logo = Image.open(f'{source}/logo.png')
 logo = logo.crop(logo.getbbox())
-logo.resize((1000, round(logo.height * 1000 / logo.width)), Image.LANCZOS).save(f'{out}logo.webp', quality=86, method=6)
+logo = logo.resize((900, round(logo.height * 900 / logo.width)), Image.LANCZOS)
+logo.save(f'{out}logo.webp', quality=88, method=6)
+print('logo', logo.size)
 
-# The 1200 x 630 link preview.
+# The 1200 x 630 link preview: a wolf is waiting, and the other corner is empty.
 with open('dist/data/animals-lite.json', encoding='utf8') as file:
     animals = {animal['s']: animal for animal in json.load(file)}
 card = land.resize((1200, 675), Image.LANCZOS).crop((0, 45, 1200, 675)).convert('RGBA')
+
+
+def soft(shape, blur, offset=(0, 0), strength=200):
+    shade = Image.new('RGBA', card.size, (0, 0, 0, 0))
+    shade.paste((0, 0, 0, strength), offset, shape)
+    return shade.filter(ImageFilter.GaussianBlur(blur))
 
 
 def stand(slug, x, floor, box):
@@ -74,15 +82,17 @@ def stand(slug, x, floor, box):
     card.alpha_composite(art, (round(x - art.width / 2), round(floor - art.height)))
 
 
-stand('cassowary', 330, 616, (300, 262))
-stand('gray-wolf', 860, 612, (400, 230))
-title = logo.resize((700, round(logo.height * 700 / logo.width)), Image.LANCZOS)
-shade = Image.new('RGBA', card.size, (0, 0, 0, 0))
-shade.paste((0, 0, 0, 200), (250, 22), title.split()[3])
-card.alpha_composite(shade.filter(ImageFilter.GaussianBlur(16)))
-card.alpha_composite(title, (250, 10))
+stand('gray-wolf', 985, 520, (360, 260))
 draw = ImageDraw.Draw(card)
-font = ImageFont.truetype(font_path, 50)
-words = 'NAME AN ANIMAL THAT WINS. BUT ONLY JUST.'
-draw.text(((1200 - draw.textlength(words, font=font)) / 2, 8 + title.height), words, font=font, fill=(255, 211, 77), stroke_width=5, stroke_fill=(12, 9, 6))
+ask = ImageFont.truetype(font_path, 330)
+mask = Image.new('L', card.size, 0)
+ImageDraw.Draw(mask).text((205, 388), '?', font=ask, fill=255, anchor='mm')
+card.alpha_composite(soft(mask, 14, (0, 16)))
+draw.text((205, 395), '?', font=ask, fill=(109, 74, 0), anchor='mm')
+draw.text((205, 388), '?', font=ask, fill=(255, 201, 51), anchor='mm')
+title = logo.resize((500, round(logo.height * 500 / logo.width)), Image.LANCZOS)
+card.alpha_composite(soft(title.split()[3], 16, (350, 62)))
+card.alpha_composite(title, (350, 50))
+font = ImageFont.truetype(font_path, 58)
+draw.text((600, 578), 'NAME AN ANIMAL THAT WINS. BUT ONLY BARELY.', font=font, fill=(255, 255, 255), anchor='mm', stroke_width=6, stroke_fill=(12, 9, 6))
 card.convert('RGB').save(f'{out}preview.jpg', quality=86, optimize=True)

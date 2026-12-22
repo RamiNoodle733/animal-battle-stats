@@ -1,0 +1,162 @@
+---
+// /extreme-diff-meaning: what no, low, mid, high and extreme diff mean, for people who search the
+// words, with real fights from the same battle model as the daily game and every matchup page.
+import Base from '../layouts/Base.astro';
+import AnimalImage from '../components/AnimalImage.astro';
+import DailyGame from '../components/DailyGame.astro';
+import { MODEL, getAnimal, matchup } from '../lib/catalog.js';
+import { PAIRS } from '../lib/matchups.js';
+import { fight, gradeFor, healthLeft } from '../lib/extreme-diff.mjs';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+// Five animals that beat the same gray wolf, each by a different diff. The build stops if the
+// battle model ever moves one of them to another rung.
+const wolf = getAnimal('gray-wolf');
+const ladder = [
+    { grade: 'no', name: 'No diff', slug: 'siberian-tiger', means: 'The winner barely notices. It was never a fight.', short: 'the winner had no trouble at all' },
+    { grade: 'low', name: 'Low diff', slug: 'zebra', means: 'The loser gets a hit or two in, and that’s it.', short: 'an easy win, with only a few hits taken' },
+    { grade: 'mid', name: 'Mid diff', slug: 'leopard', means: 'A proper fight, but you can tell who’s winning.', short: 'a proper fight that the winner still controls' },
+    { grade: 'high', name: 'High diff', slug: 'giant-panda', means: 'The winner earns it and walks away badly hurt.', short: 'a hard fight that leaves the winner badly hurt' },
+    { grade: 'extreme', name: 'Extreme diff', slug: 'ibex', means: 'Both are nearly out. One is still standing.', short: 'the winner only just survives, and it could have gone the other way' }
+].map((step) => {
+    const animal = getAnimal(step.slug);
+    const { hp, grade } = fight(MODEL, animal, wolf, 'land');
+    if (grade !== step.grade) throw new Error(`${animal.name} beats a gray wolf ${grade} diff now, not ${step.grade}: pick another animal for /extreme-diff-meaning`);
+    return { ...step, animal, hp };
+});
+
+// Real matchups that are extreme diff in the model: the ones people argue about first, then the
+// closest fights between the strongest animals.
+const FAMOUS = ['grizzly-bear-vs-african-lion', 'bengal-tiger-vs-siberian-tiger', 'polar-bear-vs-saltwater-crocodile', 'hippopotamus-vs-rhinoceros', 'hyena-vs-leopard', 'cougar-vs-snow-leopard', 'grizzly-bear-vs-moose', 'walrus-vs-polar-bear'];
+const key = (a, b) => [a, b].sort().join('|');
+const famous = new Map(FAMOUS.map((name, index) => [key(...name.split('-vs-')), index]));
+const fights = PAIRS.map((pair) => ({ pair, result: matchup(pair.a, pair.b), order: famous.get(key(pair.a.slug, pair.b.slug)) ?? 100 + pair.a.rank + pair.b.rank }))
+    .filter(({ result }) => !result.draw && gradeFor(healthLeft(result.odds)) === 'extreme')
+    .sort((x, y) => x.order - y.order)
+    .slice(0, 8);
+
+const faq = [
+    { q: 'What does high diff mean?', a: 'High diff means high difficulty. One side wins, but it takes everything they have and they finish badly hurt. It is one step easier than extreme diff.' },
+    { q: 'What’s the difference between high diff and low diff?', a: 'How much trouble the winner was in. In a low diff fight the winner takes a hit or two and is never in danger. In a high diff fight they win hurt, after a long struggle.' },
+    { q: 'What does neg diff mean?', a: 'Neg diff is short for negative difficulty, a joke one step below no diff. The winner doesn’t just win easily, they win without trying at all.' },
+    { q: 'Is it the same as “skill diff”?', a: 'No. In video games “diff” is usually short for difference: “skill diff” or “jungle diff” means one player was simply better than the other. In powerscaling it is short for difficulty.' },
+    { q: 'How do you use it?', a: 'Put it after the winner: “Grizzly wins, extreme diff.” People also use it as a verb: “a tiger no diffs a wolf.”' }
+];
+const answer = 'Extreme diff is short for extreme difficulty. It means one side wins the fight, but only just: they are badly hurt at the end, and it could easily have gone the other way.';
+const title = 'Extreme Diff Meaning: No, Low, Mid, High and Extreme Diff';
+const description = 'Extreme diff means extreme difficulty: one side wins, but only just. No diff, low diff, mid diff, high diff and neg diff explained with real animal fights.';
+const preview = stamped('/images/games/extreme-diff/preview.jpg');
+const jsonLd = [
+    {
+        '@type': 'DefinedTermSet',
+        '@id': `${absoluteUrl('/extreme-diff-meaning')}#diffs`,
+        name: 'Powerscaling difficulty levels',
+        url: absoluteUrl('/extreme-diff-meaning'),
+        hasDefinedTerm: ladder.map((step) => ({ '@type': 'DefinedTerm', name: step.name, description: `${step.name} means ${step.short}.` }))
+    },
+    { '@type': 'FAQPage', mainEntity: [{ q: 'What does extreme diff mean?', a: answer }, ...faq].map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Extreme Diff', item: absoluteUrl('/extreme-diff') },
+            { '@type': 'ListItem', position: 3, name: 'What extreme diff means', item: absoluteUrl('/extreme-diff-meaning') }
+        ]
+    }
+];
+---
+
+<Base title={title} description={description} path="/extreme-diff-meaning" image={preview} imageAlt="Extreme Diff, the daily animal powerscaling game" jsonLd={jsonLd} type="article" active="extreme-diff" biome="arena">
+    <article class="xm screen-grid flow">
+        <header class="xm-head">
+            <h1 class="screen-title">What does extreme diff mean?</h1>
+            <p class="xm-answer">{answer}</p>
+            <p>You’ll see it when people argue about who would win, in anime, comics, games or, here, real animals. The word before “diff” says how hard the winner had to work.</p>
+        </header>
+
+        <section>
+            <h2>From no diff to extreme diff</h2>
+            <p>Five animals that all beat the same gray wolf. Each bar is the health the winner has left.</p>
+            <ol class="xm-ladder">
+                {ladder.map(({ grade, name, means, animal, hp }) => (
+                    <li class={`g-${grade}`} style={`--hp:${hp / 100}`}>
+                        <div class="xm-words"><h3>{name}</h3><p>{means}</p></div>
+                        <span class="xm-pic"><AnimalImage animal={animal} sizes="150px" alt="" class="animal-art" /></span>
+                        <p class="xm-left"><a href={`/stats/${animal.slug}`}>{animal.name}</a><b>{hp} HP left</b></p>
+                        <span class="xm-bar" aria-hidden="true"><i></i></span>
+                    </li>
+                ))}
+            </ol>
+            <p class="xm-note">The health comes from our battle model’s win chance: a 51% favourite finishes on 1 HP, and a 99% favourite on 99.</p>
+        </section>
+
+        <DailyGame look="banner" />
+
+        <section>
+            <h2>Extreme diff fights between real animals</h2>
+            <p>These could go either way. The model gives every winner here 56% or less. Pick one to see the whole fight.</p>
+            <ul class="xm-fights">
+                {fights.map(({ pair, result }) => {
+                    const { winner, loser, odds } = result;
+                    return (
+                        <li><a href={`/compare/${pair.slug}`}>
+                            <span class="xm-duo"><AnimalImage animal={winner} sizes="72px" alt="" class="animal-art" /><AnimalImage animal={loser} sizes="72px" alt="" class="animal-art" /></span>
+                            <span><b>{winner.name}</b> beats {loser.name}<small>{healthLeft(odds)} HP left, {odds}% to win</small></span>
+                        </a></li>
+                    );
+                })}
+            </ul>
+        </section>
+
+        <section>
+            <h2>More diffs, answered</h2>
+            <div class="faq">{faq.map((item, index) => <details open={index < 2}><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
+            <p class="xm-more"><a href="/powerscaling">How animal powerscaling works</a><a href="/compare">Compare any two animals</a></p>
+        </section>
+    </article>
+</Base>
+
+<style>
+    .xm { max-width: 960px; margin: 0 auto; gap: clamp(22px, 3.4vw, 38px); align-content: start; padding: clamp(6px, 2vw, 22px) clamp(2px, 1vw, 10px) 28px; }
+    .xm p { margin: 0; color: var(--text-2); max-width: 68ch; }
+    .xm-head { display: grid; gap: 12px; }
+    .xm-head .screen-title { font-size: clamp(2.1rem, 5vw, 3.6rem); text-wrap: balance; }
+    .xm .xm-answer { font-size: clamp(1.08rem, 1.7vw, 1.3rem); line-height: 1.5; color: #fff; }
+    .xm h2 { margin: 0 0 6px; font: 900 clamp(1.5rem, 2.6vw, 2rem)/1.05 var(--font-display); letter-spacing: 0.02em; text-wrap: balance; }
+
+    .g-extreme { --g: #ffc933; } .g-high { --g: #45d86a; } .g-mid { --g: #4aa8ff; } .g-low { --g: #ab8dff; } .g-no { --g: #dfe3ea; }
+    /* each step ends in the winner's health bar, the same one the game uses */
+    .xm-ladder { display: grid; gap: 18px; margin: 16px 0 14px; padding: 0; list-style: none; }
+    .xm-ladder li { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; align-items: end; gap: 0 18px; }
+    .xm-words { align-self: center; }
+    .xm-ladder h3 { margin: 0 0 3px; font: 900 clamp(1.7rem, 3vw, 2.3rem)/1 var(--font-display); color: var(--g); }
+    .xm-ladder .xm-words p { color: #eceef2; }
+    .xm-pic { height: 84px; display: grid; place-items: center; container-type: size; }
+    .xm-pic :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
+    .xm-left { align-self: center; text-align: right; }
+    .xm-left a { font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.4); }
+    .xm-left b { display: block; margin-top: 2px; font: 900 1.45rem/1.1 var(--font-display); color: var(--g); }
+    .xm-bar { grid-column: 1 / -1; height: 20px; margin-top: 6px; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706; }
+    .xm-bar i { display: block; width: max(4px, calc(var(--hp) * 100%)); height: 100%; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 55%, #fff), var(--g) 45%, color-mix(in srgb, var(--g) 74%, #000)); }
+    .xm .xm-note { font-size: 0.88rem; }
+
+    .xm-fights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .xm-fights a { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding: 6px 12px 6px 6px; color: var(--text-2); border-radius: 10px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line-2); }
+    .xm-fights a:hover { border-color: var(--gold); }
+    .xm-fights b { color: #fff; }
+    .xm-fights small { display: block; margin-top: 2px; font-size: 0.82rem; color: var(--gold-2); }
+    .xm-duo { display: grid; grid-template-columns: 1fr 1fr; }
+    .xm-duo :global(img) { width: 58px; height: 50px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+    .xm-duo :global(img:last-child) { opacity: 0.55; filter: grayscale(0.7); }
+    .xm-more { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; }
+    .xm-more a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 760px) {
+        .xm-ladder li { grid-template-columns: minmax(0, 1fr) 118px; gap: 0 12px; }
+        .xm-words { grid-row: 1; }
+        .xm-pic { grid-area: 1 / 2; height: 78px; align-self: center; }
+        .xm-left { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; text-align: left; }
+        .xm-fights { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>

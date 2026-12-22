@@ -5,8 +5,6 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 
 process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/collection-test';
@@ -60,12 +58,9 @@ test('every animal is a card with a price by tier, and the starters are real car
     assert.equal(collection.cardFor('nope'), null);
 });
 
-test("the card of the day is the home page's Animal of the day, the same for everyone", () => {
+test('the card of the day is the same for everyone', () => {
     const roster = collection.ROSTER.map((card) => card.slug);
     for (const day of [TODAY, TODAY + 1, TODAY + 400]) assert.equal(collection.dailyCard(day).slug, roster[(day * 7919) % roster.length]);
-    // the home page picks from the same list in the same order
-    const home = fs.readFileSync(path.join(__dirname, '../astro/src/pages/index.astro'), 'utf8');
-    assert.match(home, /pool\[\(day \* 7919\) % pool\.length\]/);
 });
 
 test('a save keeps only real cards', () => {

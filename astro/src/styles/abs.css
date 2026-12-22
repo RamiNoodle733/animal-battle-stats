@@ -277,21 +277,21 @@ body.game {
 
 /* Reserve the account slot before the session loads. Navigation never borrows
    space from its icons when the login label becomes a name and wallet. */
-@media (max-width: 1740px) {
+@media (max-width: 1860px) {
     .menu a { padding: 0 9px; gap: 6px; font-size: 0.95rem; }
     .player-chip { width: 218px; }
 }
-@media (max-width: 1600px) {
+@media (max-width: 1690px) {
     .brand-word { display: none; }
 }
-@media (max-width: 1500px) {
+@media (max-width: 1590px) {
     .player-chip { width: 150px; }
     .player-chip .bp { display: none; }
 }
 @media (max-width: 1366px) {
     .play-btn .long { display: none; }
 }
-@media (max-width: 1440px) {
+@media (max-width: 1500px) {
     .menu a { padding: 0 9px; font-size: 0.95rem; }
     .menu a .ui-icon, .menu a .rbx-mark { display: none; }
 }
@@ -300,10 +300,13 @@ body.game {
     .player-chip { width: 50px; padding: 0 7px; }
     .brand-word { display: none; }
 }
-@media (max-width: 1080px) {
+@media (max-width: 1110px) {
     .menu a { padding: 0 8px; }
     .menu a span { display: none; }
     .menu a .ui-icon, .menu a .rbx-mark { display: block; width: 22px; height: 22px; }
+}
+@media (max-width: 800px) {
+    .menu a { padding: 0 6px; }
 }
 @media (max-width: 760px) {
     :root { --hud-h: 52px; --dock-h: calc(60px + env(safe-area-inset-bottom)); }
@@ -334,6 +337,12 @@ body.game {
     .hud-social { display: inline-grid; }
 }
 
+/* New fights are up in the daily game (scripts/site.js). */
+.new-dot { position: absolute; display: none; width: 8px; height: 8px; border-radius: 50%; background: #ff4150; box-shadow: 0 0 0 2px #17181c; }
+.daily-new body:not(.xd-page) .new-dot { display: block; }
+.menu .new-dot { top: calc(50% - 16px); right: 1px; }
+.dock .new-dot { top: 9px; left: calc(50% + 9px); }
+
 /* Mobile dock: the bottom tab bar of a phone game. */
 .dock { display: none; }
 @media (max-width: 760px) {
@@ -341,7 +350,7 @@ body.game {
         position: relative;
         z-index: 50;
         display: grid;
-        grid-template-columns: 1fr 1fr .85fr 1.22fr 1fr .83fr;
+        grid-template-columns: 1fr 1fr .85fr .85fr 1.22fr .83fr;
         background: linear-gradient(180deg, #16171b, #0c0d0f);
         border-top: 1px solid var(--frame);
         padding-bottom: env(safe-area-inset-bottom);

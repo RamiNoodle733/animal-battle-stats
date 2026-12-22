@@ -156,6 +156,18 @@ export const sfx = {
         thump({ from: 90, to: 45, duration: 0.16, volume: 0.42 });
         noise({ duration: 0.1, volume: 0.14, from: 300, type: 'lowpass' });
     },
+    // one beat of a heart in a quiet arena: two soft thuds
+    heartbeat() {
+        thump({ from: 78, to: 40, duration: 0.16, volume: 0.5 });
+        thump({ from: 66, to: 34, duration: 0.2, volume: 0.36, delay: 0.19 });
+    },
+    // the whole crowd at once: a rush of air that swells and dies away
+    roar() {
+        noise({ duration: 1.7, volume: 0.2, from: 520, to: 880, q: 0.6, attack: 0.22 });
+        noise({ duration: 1.3, volume: 0.1, from: 1900, to: 1100, q: 0.7, delay: 0.08, attack: 0.3 });
+    },
+    // knocked clean out of the arena: wind fading into the distance
+    fling() { noise({ duration: 0.95, volume: 0.17, from: 3400, to: 420, q: 1.1, attack: 0.03 }); },
     // go: a rush of air and a stomp
     go() {
         noise({ duration: 0.35, volume: 0.2, from: 500, to: 2600, q: 0.9, attack: 0.05 });

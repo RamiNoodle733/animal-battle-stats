@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
 import RankedRecord from '../../components/RankedRecord.astro';
+import QuickFacts from '../../components/QuickFacts.astro';
 import Meters from '../../components/Meters.astro';
 import Radar from '../../components/Radar.astro';
 import UiIcon from '../../components/UiIcon.astro';
@@ -233,6 +234,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     <p class="sci"><em>{animal.scientific_name}</em><span>{animal.tier} tier · {tier.name}</span><span>{ordinal(inGroup.rank)} of {inGroup.total} {group?.label.toLowerCase()}</span></p>
                 </div>
             </div>
+            <QuickFacts animal={animal} phone />
             <div class="chips">
                 <span class="chip">{group?.label?.replace(/s$/, '') || animal.type}</span>
                 <span class="chip">{animal.class}</span>
@@ -270,6 +272,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
             </div>
 
             <div class="pane scroll" id="pane-stats" role="tabpanel" aria-labelledby="tab-stats">
+                <QuickFacts animal={animal} />
                 <RankedRecord />
                 <div class="stats-split">
                     <Meters animal={animal} />
@@ -645,7 +648,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .profile { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); max-width: 1500px; margin: 0 auto; }
 
     /* ---- the card back: number strip, framed portrait, name plate */
-    .stage { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 8px; }
+    .stage { position: relative; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; gap: 8px; }
     .cb-top { display: flex; align-items: center; gap: 12px; min-height: 26px; }
     .crumbs { display: flex; gap: 6px; font-size: 0.78rem; color: var(--muted); }
     .crumbs a:hover { color: var(--text); }
@@ -848,7 +851,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
        (its panes scroll inside). */
     @media (max-width: 900px) {
         .profile { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-        .stage { grid-template-rows: auto clamp(150px, 27vh, 300px) auto auto auto; gap: 6px; }
+        .stage { grid-template-rows: auto clamp(150px, 27vh, 300px) auto auto auto auto; gap: 6px; }
         .cb-top { min-height: 20px; }
         .cb-code { height: 14px; }
         .cb-num { font-size: 0.95rem; }
@@ -875,18 +878,18 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .radar-box { display: none; }
     }
     @media (max-width: 900px) and (max-height: 700px) {
-        .stage { grid-template-rows: auto clamp(120px, 22vh, 220px) auto auto auto; }
+        .stage { grid-template-rows: auto clamp(120px, 22vh, 220px) auto auto auto auto; }
     }
     /* Phones: the page scrolls (abs.css), so the card is big again and nothing is squeezed. */
     @media (max-width: 760px) {
         .profile { grid-template-rows: auto auto; }
-        .stage { grid-template-columns:minmax(0,1fr); grid-template-rows: auto auto auto auto auto; }
+        .stage { grid-template-columns:minmax(0,1fr); grid-template-rows: auto auto auto auto auto auto; }
         .vb-btns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
         .vb { padding-inline:4px; gap:5px; }
         .actions .btn { padding-inline:10px; }
         .cb-name { overflow-wrap:anywhere; }
         .cb-top .crumbs { min-width:0; flex-wrap:wrap; gap:4px; }
-        .cb-field { height: min(70vw, 340px); }
+        .cb-field { height: min(52vw, 260px); }
         .cb-power { top: 10px; left: 32px; }
         .cb-power b { font-size: 2rem; }
         .cb-field .tier-badge { width: 44px; height: 52px; }

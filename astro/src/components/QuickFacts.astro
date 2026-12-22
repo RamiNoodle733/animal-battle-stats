@@ -1,0 +1,70 @@
+---
+// Most people reach an animal page from a search like "polar bear speed" or "dhole bite force".
+// This answers it under the animal's name, then offers three of its matchup pages. On a wide
+// screen it leads the Stats panel instead, so the portrait keeps its size (one copy shows).
+import AnimalImage from './AnimalImage.astro';
+import { animals, fmtScore, article } from '../lib/catalog.js';
+import { vitals } from '../lib/body.js';
+import { pairsFor } from '../lib/matchups.js';
+import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
+
+const { animal, phone = false } = Astro.props;
+const ORDER = ['bite', 'speed', 'weight', 'size'];
+const tiles = vitals(animal).sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
+
+// The matchups people already know, then a person, then the closest rivals. Each has its own page.
+const pairs = pairsFor(animal)
+    .map((pair) => ({ rival: pair.a.slug === animal.slug ? pair.b : pair.a, href: `/compare/${pair.slug}`, classic: pair.classic }))
+    .sort((x, y) => Number(y.classic) - Number(x.classic) || Math.abs(x.rival.rank - animal.rank) - Math.abs(y.rival.rank - animal.rank));
+const human = HUMAN_OPPONENTS.some((item) => item.slug === animal.slug) ? [{ rival: null, href: `/compare/${humanPairSlug(animal)}` }] : [];
+const fights = [...pairs.slice(0, 2), ...human, ...pairs.slice(2)].slice(0, 3);
+---
+<section class:list={['quick', { phone }]} aria-label={`${animal.name} quick facts`}>
+    {tiles.length > 0 && (
+        <dl class="quick-facts">
+            {tiles.map((tile) => (
+                <div class={`q-${tile.key}`}><dt>{tile.label}</dt><dd><b>{tile.value.metric}</b>{tile.value.imperial && <small>{tile.value.imperial}</small>}</dd></div>
+            ))}
+        </dl>
+    )}
+    <p class="quick-strength">Strength: attack <b>{fmtScore(animal.attack)}/100</b>, ranked <b>#{animal.rank}</b> of {animals.length} animals</p>
+    {fights.length > 0 && (
+        <nav class="quick-fights" aria-label={`Who would beat ${article(animal.name)} ${animal.name}?`}>
+            <b class="quick-h">Who would win?</b>
+            <div>
+                {fights.map(({ rival, href }) => (
+                    <a href={href} data-sfx>
+                        {rival ? <AnimalImage animal={rival} sizes="64px" alt="" /> : <img src="/images/human/human.svg" alt="" width="200" height="480" loading="lazy" decoding="async" />}
+                        <span>vs {rival ? rival.name : 'Human'}</span>
+                    </a>
+                ))}
+            </div>
+        </nav>
+    )}
+</section>
+
+<style>
+    .quick { display: grid; gap: 8px; min-width: 0; }
+    .quick-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; margin: 0; }
+    .quick-facts div { min-width: 0; padding: 6px 10px 7px; background: rgba(0, 0, 0, 0.34); border: 1px solid var(--line-2); border-left: 3px solid var(--gold); border-radius: 8px; }
+    .quick-facts dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+    .quick-facts dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; margin: 0; }
+    .quick-facts dd b { font-family: var(--font-display); font-size: 1.4rem; font-weight: 900; line-height: 1.1; color: #fff; }
+    .quick-facts dd small { font-size: 0.78rem; color: var(--text-2); }
+    .quick-strength { margin: 0; font-size: 0.84rem; color: var(--text-2); }
+    .quick-strength b { color: #fff; }
+    .quick-h { display: block; margin-bottom: 5px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
+    .quick-fights div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .quick-fights a { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 44px; padding: 6px 4px 7px; font-size: 0.8rem; font-weight: 800; line-height: 1.15; text-align: center; background: rgba(246, 180, 0, 0.08); border: 1px solid rgba(246, 180, 0, 0.42); border-radius: 10px; overflow-wrap: anywhere; }
+    .quick-fights a:hover { border-color: var(--gold); background: rgba(246, 180, 0, 0.16); }
+    .quick-fights :global(img) { width: 58px; height: 40px; object-fit: contain; }
+    @media (max-width: 520px) { .quick-facts:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .quick.phone { display: none; }
+    .quick:not(.phone) { margin-bottom: 10px; }
+    .quick:not(.phone) .quick-fights a { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 10px; text-align: left; }
+    .quick:not(.phone) .quick-fights :global(img) { width: 46px; height: 34px; }
+    @media (max-width: 900px) {
+        .quick.phone { display: grid; }
+        .quick:not(.phone) { display: none; }
+    }
+</style>

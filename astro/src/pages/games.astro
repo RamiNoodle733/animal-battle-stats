@@ -85,6 +85,11 @@ const jsonLd = [
                 <span>2 players<small>Pass the phone</small></span>
             </a>
             <nav class="gh-rounds" aria-label="Browser games">
+                <a href="/barely" class="gh-barely">
+                    <img src={getAnimal('cassowary').img.thumb} width="76" height="54" alt="" />
+                    <span><b>Barely</b><small>New every day</small></span>
+                    <Icon name="chevronRight" size={18} />
+                </a>
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
                     <span><b>Six Orcas</b><small>Win all 3 fights</small></span>
@@ -158,7 +163,7 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; }
+    .gh-rounds { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.2fr; gap: 8px; }
     .gh-rounds a {
         display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 12px;
         border: 1px solid var(--line-2); color: var(--text-2); font-size: .88rem;
@@ -166,6 +171,7 @@ const jsonLd = [
     }
     .gh-rounds a:last-child { background: linear-gradient(105deg, #624020c9, #11151be8 60%); }
     .gh-rounds a.gh-wolves { background: linear-gradient(105deg, #205a3fc9, #11151be8 70%); }
+    .gh-rounds a.gh-barely { background: linear-gradient(105deg, #a87400d9, #11151be8 75%); }
     .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
     .gh-rounds a > img { width: clamp(44px, 5vw, 76px); height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
     .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.7vw, 1.7rem)/1.1 var(--font-display); text-transform: uppercase; }

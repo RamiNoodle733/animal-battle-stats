@@ -57,6 +57,7 @@ logo = Image.open(f'{source}/logo.png')
 logo = logo.crop(logo.getbbox())
 logo = logo.resize((900, round(logo.height * 900 / logo.width)), Image.LANCZOS)
 logo.save(f'{out}logo.webp', quality=88, method=6)
+logo.resize((400, round(logo.height * 400 / 900)), Image.LANCZOS).save(f'{out}logo-400.webp', quality=78, method=6)
 print('logo', logo.size)
 
 # The 1200 x 630 link preview: a wolf is waiting, and the other corner is empty.

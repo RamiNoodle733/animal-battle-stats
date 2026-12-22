@@ -14,7 +14,7 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf
 
 test('the homepage and shared navigation promote Roblox and social accounts', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
-    assert.match(home, /class="mm [^"]*primary" href="\/roblox"/);
+    assert.match(home, /class="rbx-way" href="\/roblox"/);
     assert.match(home, /href="\/social"/);
     // The live game's own count (its newest export, data/roblox-matchups.json), never typed, and its own words.
     const gameCount = require('../data/roblox-matchups.json').ids.length;

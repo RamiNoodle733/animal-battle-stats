@@ -212,6 +212,21 @@ test('a missing, blocked or broken save counts as not played', async () => {
     }
 });
 
+test('the home page opens on the right animal, even weeks after it was built', built, async () => {
+    const { deal } = await rules;
+    for (const file of ['index.html', 'powerscaling.html']) {
+        const html = page(file);
+        const day = Number(html.match(/data-daily-game data-day="(-?\d+)"/)[1]);
+        const openers = JSON.parse(html.match(/const openers = (\[\[.+?\]\]);/)[1]);
+        assert.equal(openers.length, 42, file);
+        openers.forEach(([slug, name, picture], ahead) => {
+            assert.equal(slug, deal(day + ahead, pools)[0].slug, `${file}, ${ahead} days on`);
+            assert.match(name, /^an? [A-Z]/);
+            assert.ok(fs.existsSync(path.join(root, 'dist', picture)), picture);
+        });
+    }
+});
+
 test('the site leads to the game, and the guide shows the same health the game does', built, async () => {
     const { fight, LABELS } = await rules;
     const { models } = await fighters();

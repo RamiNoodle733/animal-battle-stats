@@ -72,6 +72,32 @@ test('a name that is hidden stays hidden, and nothing else about anybody goes ou
     });
 });
 
+test('a guest is counted from our own pages, and from nowhere else', async () => {
+    const swapped = ['../lib/mongodb', '../api/auth'].map((name) => [require.resolve(name), require.cache[require.resolve(name)]]);
+    require.cache[swapped[0][0]] = { id: swapped[0][0], filename: swapped[0][0], loaded: true, exports: { connectToDatabase: async () => {} } };
+    delete require.cache[swapped[1][0]];
+    const finish = world.finish;
+    const asked = [];
+    world.finish = async (game) => { asked.push(game); return game.day === DAY ? { day: DAY } : null; };
+    const send = async (origin, body) => {
+        const answer = { statusCode: 200, headers: {}, setHeader() {}, getHeader() {}, status(code) { this.statusCode = code; return this; }, json(data) { this.body = data; return this; }, end() { return this; } };
+        await require('../api/auth')({ method: 'POST', query: { action: 'world' }, headers: { host: 'animalbattlestats.com', 'content-type': 'application/json', ...(origin && { origin }) }, body, socket: { remoteAddress: '10.0.0.1' } }, answer);
+        return answer.statusCode;
+    };
+    try {
+        const game = { day: DAY, picks: ['goose'], token: TOKEN, score: 700 };
+        assert.equal(await send('https://animalbattlestats.com', game), 200);
+        assert.deepEqual(Object.keys(asked[0]).sort(), ['address', 'day', 'picks', 'token', 'userId'], 'a score somebody sends is not even read');
+        assert.equal(await send('https://animalbattlestats.com', { ...game, day: DAY - 1 }), 400, 'a day that is over');
+        assert.equal(await send('https://example.com', game), 403);
+        assert.equal(await send(null, game), 403);
+        assert.equal(asked.length, 2);
+    } finally {
+        world.finish = finish;
+        for (const [name, before] of swapped) if (before) require.cache[name] = before; else delete require.cache[name];
+    }
+});
+
 test('staff are told apart by their role', () => {
     assert.deepEqual(['admin', 'moderator', 'user', undefined].map((role) => world.isStaff({ role })), [true, true, false, false]);
 });

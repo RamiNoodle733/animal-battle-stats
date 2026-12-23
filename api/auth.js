@@ -321,11 +321,13 @@ module.exports = async function handler(req, res) {
     }
 
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
-        allowUnauthenticated: publicMutationActions.has(req.query?.action)
+        allowUnauthenticated: publicMutationActions.has(req.query?.action),
+        // A guest who finished today's fights is only counted from our own pages.
+        requireAllowedOrigin: req.query?.action === 'world'
     })) return;
 
     const action = req.query.action;

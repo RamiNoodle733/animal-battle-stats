@@ -11,7 +11,7 @@ export const CHAT_SECONDS = Object.freeze([30, 45, 60]); // a stream runs a few 
 
 // The id Twitch gave this site. It is meant to be public (dev.twitch.tv/docs/authentication/register-app).
 // While it is empty the page leaves Twitch out, and the streamer types what the chat says.
-export const TWITCH_CLIENT_ID = '';
+export const TWITCH_CLIENT_ID = '1l6d5tzljzndaflipqbkbgrzovq0n0';
 
 // Seven fights that are nobody's daily ones. Today's and tomorrow's opponents never come up, so a viewer who
 // hasn't played yet can't see an answer on a stream.

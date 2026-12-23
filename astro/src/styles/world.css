@@ -1,0 +1,36 @@
+/* Extreme Diff: how many finished today, where you stand, and the ten best (scripts/extreme-diff-world.js) */
+/* The two lines have their room from the start, so the Play button doesn't move when they arrive. */
+.xd-world { display: grid; align-content: center; min-height: 2.9em; font-size: .95rem; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 4px #000; }
+.xd-world .xd-link { min-height: 0; padding: 0 2px; font-size: inherit; line-height: inherit; }
+.xd-place { display: grid; align-content: center; gap: 3px; min-height: 49px; }
+.xd-place b { font: 900 clamp(1.75rem, 7.7vw, 2.1rem)/1 var(--font-display); letter-spacing: .01em; text-transform: uppercase; }
+.xd-place:not(:empty) { animation: xd-place .32s cubic-bezier(.2, 1.5, .4, 1); }
+@keyframes xd-place { from { transform: scale(1.35); opacity: 0; } }
+/* The staff's words and those for a big day are longer. */
+.xd-place.long b { font-size: clamp(1.5rem, 6.8vw, 1.9rem); }
+.xd-place small { font-size: .88rem; color: var(--text-2); }
+.xd-best { display: grid; justify-items: center; gap: 9px; width: 100%; }
+.xd-best h3 { margin: 0; font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
+.wb-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; width: 100%; }
+.xd-sheet .wb-list { margin-top: 14px; }
+.wb-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 13px 4px 8px; text-align: left; background: rgba(12, 9, 7, .82); border-radius: 8px; }
+.xd-sheet .wb-list li { background: rgba(255, 255, 255, .07); }
+.wb-list .is-me, .xd-sheet .wb-list .is-me { background: linear-gradient(100deg, #6b4d0a, #2d220b 78%); }
+.wb-list i { width: 1.5em; font: 900 1.3rem/1 var(--font-display); text-align: right; color: var(--text-2); }
+.wb-list li:first-child i { color: var(--extreme); }
+.wb-face { width: 40px; height: 33px; }
+.wb-face img { width: 40px; height: 33px; object-fit: contain; }
+.wb-list b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .98rem; }
+.wb-list b a { color: inherit; }
+.wb-list .is-guest b { font-weight: 500; color: var(--text-2); }
+.wb-list strong { font: 900 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) {
+    .xd-over .xd-result { grid-row: 1 / span 2; align-self: start; }
+    .xd-over :is(.xd-best, .xd-recap) { grid-column: 2; }
+    .xd-over .xd-recap { grid-row: 1; }
+    .xd-over .xd-best { grid-row: 2; align-self: start; }
+}
+/* The place takes the room of the day's number, and on a laptop also that of the title's second line. */
+.xd-result:has(.xd-place:not([hidden])) [data-kind] { display: none; }
+@media (min-width: 761px) and (max-height: 860px) { .xd-result:has(.xd-place:not([hidden])) h2 { font-size: 2.6rem; } }
+@media (prefers-reduced-motion: reduce) { .xd-place { animation: none !important; } }

@@ -11,6 +11,7 @@ import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/ex
 import { makeShow, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
 import { makeRivals } from './extreme-diff-rivals.js';
+import { makeWorld } from './extreme-diff-world.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
 import { measure } from './analytics.js';
@@ -448,6 +449,7 @@ function over({ replay = false } = {}) {
         const how = result.end === 'win' ? `${LABELS[result.grade]}, ${result.hp} HP left` : LABELS[result.grade];
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38) : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : 'Nobody'} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38)}<strong>${result.points}</strong></a></li>`;
     }).join('');
+    world.over(game.practice ? null : { day: game.day, picks: game.picks });
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
@@ -516,7 +518,7 @@ function shareText() {
     const named = username && !requiresUsernameChange && account?.game?.day === game.day;
     const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
     for (const [key, value] of named ? [['d', game.day + 1]] : [['beat', totalOf(game.results)], ['day', game.day + 1]]) url.searchParams.set(key, String(value));
-    return { words: `EXTREME DIFF day ${game.day + 1}: ${totalOf(game.results)}/${MAX_SCORE}\n${squares(game.results)}\n${rankFor(game.results).title}`, url: url.href };
+    return { words: `${world.line()}EXTREME DIFF day ${game.day + 1}: ${totalOf(game.results)}/${MAX_SCORE}\n${squares(game.results)}\n${rankFor(game.results).title}`, url: url.href };
 }
 async function share() {
     const { words, url } = shareText();
@@ -565,6 +567,7 @@ function intro() {
     $('[data-yesterday-first]').hidden = !back;
     $('[data-meaning]').hidden = back;
     rivals.intro(played);
+    world.intro();
     drawRecord();
     $('[data-play]').disabled = false;
     $('[data-play-text]').textContent = played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
@@ -592,7 +595,9 @@ function restart() {
     start();
     if (played && root.dataset.phase === 'over') toast('You already finished today. This is the score that counts.');
 }
-const rivals = makeRivals({ root, today, animalNamed: (name) => roster.find((animal) => animal.n === name) });
+const animalNamed = (name) => roster.find((animal) => animal.n === name);
+const rivals = makeRivals({ root, today, animalNamed });
+const world = makeWorld({ root, today, animalNamed });
 const mode = () => (game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
 const pay = makePay({
     root,
@@ -630,7 +635,7 @@ $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', share);
 $('[data-again]').addEventListener('click', () => { sfx.go(); begin(Math.floor(Math.random() * 100000), true); startRound(); });
 for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-first]')) button.addEventListener('click', yesterday);
-$('[data-sheet]').addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
+for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
 $('[data-pick]').addEventListener('submit', (event) => {
     event.preventDefault();
     if (matches[active]) choose(matches[active].s, list.children[active]);

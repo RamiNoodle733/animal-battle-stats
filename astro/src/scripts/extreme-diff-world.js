@@ -1,0 +1,94 @@
+// Where you stand in Extreme Diff among everybody who finished today (components/ExtremeDiff.astro, lib/world.js): how
+// many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
+// server doesn't answer, both screens are what they are without it.
+import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
+import { authApi, escapeHtml as esc, visitor } from './site.js';
+
+// The day's token, and how many were ahead when the score was new. On this device only, and another one every day.
+const KEPT = 'abs-extreme-world';
+const letters = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+// animalNamed(name): an animal's row in the roster.
+export function makeWorld({ root, today, animalNamed }) {
+    const $ = (selector) => root.querySelector(selector);
+    const line = $('[data-world]');
+    const place = $('[data-place]');
+    const open = today >= FIRST_DAY;
+    let world = null; // what the server said last
+    let before = null; // how many were ahead when this score was new
+    let asked = 0;
+
+    line.hidden = !open;
+
+    // Null when storage is blocked: a guest who can't be told apart from the next one isn't counted.
+    function kept() {
+        try {
+            const mine = JSON.parse(localStorage.getItem(KEPT));
+            if (mine?.day === today && mine.token) return mine;
+            return keep({ day: today, token: letters() });
+        } catch { return null; }
+    }
+    function keep(mine) { localStorage.setItem(KEPT, JSON.stringify(mine)); return mine; }
+
+    const face = (animal) => { const found = animal && animalNamed(animal); return `<span class="wb-face">${found ? `<img src="${found.i}" width="40" height="33" alt="" loading="lazy" />` : ''}</span>`; };
+    function row({ place: at, score, name, username, animal, you }) {
+        const guest = you && window.ABS_AUTH !== 'user';
+        const who = guest ? 'You, no name yet' : you ? 'You' : name ? esc(name) : 'a guest';
+        const back = encodeURIComponent(location.pathname + location.search);
+        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">Sign up</a>` : ''}<strong>${score}</strong></li>`;
+    }
+    const rows = () => world.top.map(row).join('');
+
+    function drawStart() {
+        const [first, second] = startWords(world);
+        line.innerHTML = `<span>${first}</span><span>${second}${world.finished ? ' <button class="xd-link" type="button" data-best-open>See the best</button>' : ''}</span>`;
+    }
+    function drawOver() {
+        const { mine } = world;
+        place.hidden = !mine;
+        if (mine) {
+            const [where, among] = placeWords(world, before);
+            place.classList.toggle('long', where.length > 26);
+            place.innerHTML = `<b>${where}</b><small>${among}</small>`;
+        }
+        $('[data-best]').hidden = !world.top.length;
+        $('[data-best-rows]').innerHTML = rows();
+    }
+
+    root.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-best-open]')) return;
+        $('[data-best-all]').innerHTML = rows();
+        $('[data-best-sheet]').showModal();
+    });
+
+    return {
+        async intro() {
+            if (!open) return;
+            if (world) { drawStart(); return; }
+            const { ok, body } = await authApi('world', { token: null });
+            if (!ok || root.dataset.phase !== 'intro') return;
+            world = body.data;
+            drawStart();
+        },
+        // game: today's { day, picks }, or null after an extra round, which counts for nothing.
+        async over(game) {
+            const turn = asked += 1;
+            place.hidden = !game || !open;
+            $('[data-best]').hidden = true;
+            if (!game) return;
+            place.innerHTML = '';
+            await visitor; // an account counts as itself on every device
+            const mine = kept();
+            const { ok, body } = await authApi('world', { method: 'POST', body: { ...game, token: mine?.token } });
+            if (turn !== asked || !open) return;
+            if (!ok) { place.hidden = true; return; }
+            world = body.data;
+            const { place: at, score } = world.mine || {};
+            before = at && mine?.score === score ? mine.ahead : null;
+            if (at && mine && before === null) try { keep({ ...mine, score, ahead: at - 1 }); } catch { /* storage is blocked */ }
+            drawOver();
+        },
+        // What goes on top of a shared score.
+        line: () => { const words = shareWords(world); return words && `${words}\n`; }
+    };
+}

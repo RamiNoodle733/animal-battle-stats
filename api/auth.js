@@ -23,6 +23,7 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
+ * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
  * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
  * GET /api/auth?action=unsubscribe - Public signed-token email unsubscribe
@@ -42,6 +43,7 @@ const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
+const world = require('../lib/world');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/distributed-rate-limit');
@@ -464,6 +466,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleExtreme(req, res);
+
+            case 'world':
+                if (req.method !== 'GET' && req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleWorld(req, res);
 
             case 'rivals':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1443,6 +1451,17 @@ async function handleExtreme(req, res) {
         }
         throw error;
     }
+}
+
+// GET: how many people have finished today and the ten best. POST { day, picks, token }: counts whoever finished, with
+// an account or without one, and says where they stand (lib/world.js).
+async function handleWorld(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (req.method === 'GET') return res.status(200).json({ success: true, data: await world.today() });
+    const { day, picks, token } = req.body || {};
+    const data = await world.finish({ userId: getAuthenticatedUserFromRequest(req)?.id, day, picks, token, address: clientAddress(req) });
+    if (!data) return res.status(400).json({ success: false, error: 'That day is over.' });
+    return res.status(200).json({ success: true, data });
 }
 
 // GET: your rivals and how they did today. POST { name, on }: put somebody on the list or take them off.

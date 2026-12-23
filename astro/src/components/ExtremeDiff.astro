@@ -10,6 +10,7 @@ import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
 import '../styles/rivals.css';
+import '../styles/world.css';
 
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 // The worked example on the opening screen, scored by the same battle model as the game.
@@ -52,6 +53,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         </div>
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
         <p class="xd-running" data-running hidden></p>
+        <p class="xd-world" data-world></p>
         <div class="xd-foot">
             <p class="xd-fine" data-day>New every day: {ROUNDS} fights, {SECONDS} seconds each</p>
             <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
@@ -131,6 +133,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+            <p class="xd-place" data-place role="status" hidden></p>
             <p class="xd-friend" data-friend-result hidden></p>
             <div class="xd-pay" data-pay tabindex="-1" hidden>
                 <p class="xd-say" data-pay-part="say" hidden></p>
@@ -165,6 +168,10 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <p class="xd-fine" data-countdown></p>
             <a class="xd-link" href="/vs-chat">Watch a streamer? Their chat can play against them</a>
         </div>
+        <section class="xd-best" data-best aria-labelledby="xd-best-title" hidden>
+            <h3 id="xd-best-title">The best today</h3>
+            <ol class="wb-list" data-best-rows></ol>
+        </section>
         <div class="xd-recap">
             <p>Tap one to compare the two animals.</p>
             <ol class="xd-rows" data-rows></ol>
@@ -176,6 +183,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         <h2 id="xd-answers-title" data-answers-title></h2>
         <p>The closest win in each fight.</p>
         <ol class="xd-rows" data-answers></ol>
+        <button class="btn btn-gold" type="button" data-close>Close</button>
+    </dialog>
+
+    <dialog class="xd-sheet" data-best-sheet aria-labelledby="xd-best-all-title">
+        <h2 id="xd-best-all-title">The best today</h2>
+        <ol class="wb-list" data-best-all></ol>
         <button class="btn btn-gold" type="button" data-close>Close</button>
     </dialog>
 </section>

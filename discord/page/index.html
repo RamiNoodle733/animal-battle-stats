@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>Extreme Diff</title>
+    <link rel="stylesheet" href="/main.css">
+    <link rel="preload" href="/animals.json" as="fetch" crossorigin>
+    <script type="module" src="/main.js"></script>
+</head>
+<body>
+<!-- The stage and the pick are the site's own (astro/src/components/ExtremeDiff.astro): its styles and its
+     animations (scripts/extreme-diff-show.js) look for these names. -->
+<main class="xd" data-extreme data-phase="intro" data-arena="land">
+    <div class="xd-back" aria-hidden="true"><img src="/images/games/extreme-diff/land-800.webp" alt=""></div>
+
+    <div class="xd-intro" data-screen="intro">
+        <h1><img class="xd-logo" src="/images/games/extreme-diff/logo-400.webp" width="400" height="265" alt="Extreme Diff"></h1>
+        <p class="xd-tag">Name an animal that wins the fight,<br>but only barely.</p>
+        <p class="dc-rules">Seven fights, 30 seconds each, the same for everyone in your server. Winning on 1 HP is a perfect 100. Losing is 0. You get one try a day.</p>
+        <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled>Loading…</button>
+        <p class="dc-note" role="status" data-intro-note></p>
+        <button class="xd-link" type="button" data-sound></button>
+        <p class="xd-fine">For the board we keep your Discord ID, name, server ID, picks and score for 30 days.</p>
+    </div>
+
+    <div class="xd-game" data-screen="game" hidden>
+        <header class="xd-top">
+            <p class="xd-mark">Extreme <b>Diff</b></p>
+            <ol class="xd-pips" data-pips aria-label="Your fights"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+            <p class="xd-score"><b data-score>0</b><small>points</small></p>
+        </header>
+        <div class="xd-pit" data-pit>
+            <div class="xd-stage" data-stage>
+                <div class="xd-scene xd-land" aria-hidden="true"><img src="/images/games/extreme-diff/land-800.webp" alt=""></div>
+                <div class="xd-scene xd-water" aria-hidden="true"><img src="/images/games/extreme-diff/water-800.webp" alt="" loading="lazy"></div>
+                <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden></div></div></div>
+                <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt=""></div></div></div>
+                <div class="xd-fx" data-fx aria-hidden="true"></div>
+            </div>
+            <div class="xd-hud">
+                <div class="xd-health xd-yours">
+                    <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal"></i></div>
+                    <p class="xd-name" data-tag="you"><b>Your animal</b><small></small></p>
+                    <p class="xd-hp"><b data-hp-you>100</b> HP</p>
+                    <p class="xd-aim">Finish here</p>
+                </div>
+                <p class="xd-clock" data-clock><b>30</b><i></i></p>
+                <div class="xd-health xd-theirs">
+                    <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
+                    <p class="xd-name" data-tag="them"><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-them>100</b> HP</p>
+                </div>
+            </div>
+            <p class="xd-speech" data-speech hidden></p>
+            <p class="xd-stamp" data-stamp hidden></p>
+            <p class="xd-skip" aria-hidden="true">Tap to skip</p>
+        </div>
+        <div class="xd-panel">
+            <form class="xd-pick" data-pick autocomplete="off">
+                <label for="xd-input" data-ask></label>
+                <div class="xd-field">
+                    <input id="xd-input" type="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="xd-list" aria-autocomplete="list" data-input>
+                    <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
+                </div>
+                <ul class="xd-list" id="xd-list" role="listbox" aria-label="Animals" data-list></ul>
+                <p class="xd-hint" role="status" data-hint></p>
+            </form>
+            <ol class="xd-chat" data-chat aria-hidden="true" hidden></ol>
+            <div class="xd-react" data-react aria-hidden="true"></div>
+            <div class="xd-verdict" data-verdict hidden>
+                <p class="xd-line" aria-live="polite" data-line></p>
+                <ul class="xd-comments" data-comments aria-label="Comments"></ul>
+                <button class="btn btn-gold btn-lg" type="button" data-next>Next fight</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="xd-over" data-screen="over" hidden>
+        <div class="xd-result">
+            <p class="xd-fine" data-kind></p>
+            <h2 data-title tabindex="-1"></h2>
+            <p class="xd-total"><b data-total>0</b><small>/ 700</small></p>
+            <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+            <button class="btn btn-gold btn-lg dc-send" type="button" data-send>Send to the channel</button>
+            <p class="xd-status" role="status" data-status></p>
+        </div>
+        <section class="dc-board" aria-labelledby="dc-board-title">
+            <h3 id="dc-board-title">Today’s board</h3>
+            <ol data-board></ol>
+        </section>
+        <section class="xd-recap" aria-labelledby="dc-answers-title">
+            <h3 id="dc-answers-title">Fight by fight</h3>
+            <ol class="dc-fights" data-fights></ol>
+        </section>
+    </div>
+
+    <p class="dc-slow" role="status" data-slow hidden>Slow connection. Still trying…</p>
+</main>
+</body>
+</html>

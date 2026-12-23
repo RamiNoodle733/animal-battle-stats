@@ -1,0 +1,51 @@
+/* What the site's styles don't cover: this page has no header or dock, and Discord's own buttons and the
+   phone's notch need room. The rest comes from abs.css and ExtremeDiff.astro (build.mjs). */
+:root { --hud-h: 0px; }
+@media (max-width: 760px) { :root { --dock-h: 0px; } }
+body {
+    padding: var(--discord-safe-area-inset-top, env(safe-area-inset-top)) var(--discord-safe-area-inset-right, env(safe-area-inset-right))
+        var(--discord-safe-area-inset-bottom, env(safe-area-inset-bottom)) var(--discord-safe-area-inset-left, env(safe-area-inset-left));
+    background: #0f0c0a;
+}
+.dc-rules { max-width: 34em; text-shadow: 0 1px 4px #000; }
+.dc-note { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; }
+.dc-note:empty { display: none; }
+.xd-intro .xd-fine { max-width: 36em; font-size: .8rem; }
+.xd-field input { padding-left: 14px; }
+.xd[data-phase="wait"] .xd-list { opacity: .5; pointer-events: none; }
+.xd-comments li { grid-template-columns: 40px minmax(0, 1fr); }
+/* A phone on its side: the arena gives up its height so the animals to pick from stay on screen. */
+@media (min-width: 761px) and (max-height: 540px) {
+    .xd-game { min-height: 0; grid-template-rows: auto minmax(90px, 1fr) auto; }
+    .xd-panel { height: 236px; padding-top: 8px; }
+    .xd-pick label { font-size: 1.2rem; }
+    .xd-pick { gap: 7px; }
+}
+
+.dc-slow { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; padding: 8px 14px; font-weight: 700; white-space: nowrap; color: #1d1400; background: var(--extreme); border-radius: 8px; translate: -50% 0; }
+
+.xd-over { align-items: start; }
+.xd-over h3 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
+.dc-send { width: 100%; max-width: 320px; }
+.dc-board { display: grid; align-content: start; gap: 9px; }
+.dc-board ol { display: grid; gap: 6px; }
+.dc-board li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 7px 12px; background: rgba(12, 9, 7, .84); border-radius: 8px; }
+.dc-board .you { background: rgba(92, 66, 8, .9); }
+.dc-board .dc-empty { display: block; min-height: 0; color: var(--text-2); }
+.dc-place, .dc-board li > b { font: 900 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.dc-place { color: var(--text-2); }
+.dc-board li > b { color: var(--extreme); }
+.dc-who { min-width: 0; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.dc-who .xd-strip { margin-top: 5px; gap: 3px; }
+.dc-who .xd-strip i { width: 16px; height: 9px; background: var(--g); border-radius: 2px; }
+.xd-recap { grid-column: 1 / -1; justify-items: stretch; }
+.dc-fights { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.dc-fights > li { padding: 10px 12px; background: rgba(12, 9, 7, .84); border-radius: 8px; }
+.dc-fights h4 { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; font: 800 1.25rem/1.1 var(--font-display); }
+.dc-fights h4 small { font: 600 .8rem/1 var(--font-body); color: var(--text-2); }
+.dc-fights img { width: 40px; height: 34px; object-fit: contain; }
+.dc-fights ul { display: grid; gap: 5px; }
+.dc-fights ul li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 9px; font-size: .92rem; font-weight: 700; line-height: 1.15; }
+.dc-fights ul i { text-align: center; }
+.dc-fights small { display: block; font-size: .76rem; font-weight: 600; color: var(--text-2); overflow-wrap: anywhere; }
+.dc-fights em { font-size: .8rem; font-weight: 600; text-align: right; color: var(--g); }

@@ -1,0 +1,21 @@
+{
+  "name": "abs-discord",
+  "private": true,
+  "description": "Extreme Diff inside Discord: its own Cloudflare Worker, apart from the site",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/big-shoulders-display": "^5.3.0",
+    "@fontsource/inter": "^5.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "sharp": "^0.34.5",
+    "wrangler": "4.172.1"
+  }
+}

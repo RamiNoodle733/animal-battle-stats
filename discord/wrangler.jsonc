@@ -1,0 +1,22 @@
+// Extreme Diff inside Discord. Its own Worker on the free plan: the site's Worker (edge/) knows nothing
+// about it. Setup, step by step: SETUP.md
+{
+    "name": "abs-discord",
+    "main": "./src/worker.mjs",
+    "compatibility_date": "2026-12-01",
+    // lib/extreme.js asks for node:fs and node:path when it loads.
+    "compatibility_flags": ["nodejs_compat"],
+
+    // The game's page, pictures and scripts, written by build.mjs. Cloudflare serves these itself.
+    "assets": { "directory": "./dist" },
+
+    // One small SQLite store for every server's board. It needs no database to create and no id here.
+    "durable_objects": { "bindings": [{ "name": "BOARDS", "class_name": "Boards" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Boards"] }],
+
+    // DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN are secrets, added in the Cloudflare
+    // dashboard and never written here.
+    "workers_dev": true,
+    "preview_urls": false,
+    "observability": { "enabled": true }
+}

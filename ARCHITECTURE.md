@@ -58,6 +58,8 @@ animal-stats/
 │       ├── Vote.js         # User votes
 │       └── XpClaim.js      # XP claims tracking
 │
+├── discord/                # Extreme Diff inside Discord: its own Cloudflare Worker and page (discord/SETUP.md)
+│
 ├── scripts/                # Build, development & migration scripts
 │   ├── build-production.js # Production build into dist/
 │   ├── preview-dist.js     # Local preview of dist/ with vercel.json routing

@@ -42,6 +42,8 @@ export function searchAnimals(list, query, limit = 12) {
         const sci = normalize(animal.sci);
         let score = 0;
         if (name === q) score = 100;
+        // The last word says what the animal is: "lion" is the African Lion before the Lionfish.
+        else if (name.endsWith(` ${q}`)) score = 90;
         else if (name.startsWith(q)) score = 80;
         else if (name.split(/[\s-]+/).some((word) => word.startsWith(q))) score = 60;
         else if (name.includes(q)) score = 40;

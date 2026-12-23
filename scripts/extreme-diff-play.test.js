@@ -89,7 +89,9 @@ function dayWhere(check) {
 
 test('a whole game scores what the battle engine says, on screen, in the save and on the Versus page', ready, async () => {
     const page = await visit();
+    assert.ok(await page.getByRole('heading', { name: 'Is it like Krillion?' }).isVisible());
     await play(page);
+    assert.equal(await page.locator('.about').isVisible(), false, 'the questions leave when the fights start');
     const rounds = game.deal(1, pools);
     const used = [];
     let total = 0;
@@ -125,8 +127,9 @@ test('a whole game scores what the battle engine says, on screen, in the save an
 test('the same seven fights in every time zone, with or without storage', ready, async () => {
     const want = game.deal(1, pools).map(({ slug, arena }) => `${game.bySlug.get(slug).n}${arena === 'water' ? ' underwater' : ''}?`);
     const blocked = () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } });
-    for (const [timezoneId, script] of [['Pacific/Kiritimati', null], ['America/Los_Angeles', blocked]]) {
+    for (const [timezoneId, script, midnight] of [['Pacific/Kiritimati', null, /2:00\sPM where you are/], ['America/Los_Angeles', blocked, /4:00\sPM where you are/]]) {
         const page = await visit({ device: { timezoneId }, script });
+        assert.match(await text(page, '.about'), midnight);
         await play(page);
         for (const name of want) {
             assert.ok((await text(page, '[data-ask]')).endsWith(name), `${timezoneId}: ${name}`);

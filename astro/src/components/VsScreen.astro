@@ -753,6 +753,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .win-chance { height: 22px; }
         .win-chance span { font-size: 0.95rem; }
         .verdict-line { min-height: 22px; margin-top: 2px; font-size: 0.8rem; }
+        /* Centred, until a long winner ("1,000,000 Africanized Honey Bees") needs all the room left of Hide. */
+        .verdict-line::before { content: ""; flex: 1 1000000 46px; }
+        .verdict-line::after { content: ""; flex: 1 0 46px; }
         .vs.is-sealed .verdict-line { display: none; }
         .vs.is-sealed .win-chance { height: 32px; }
         .vs.is-sealed .reveal-btn { flex-direction: row; justify-content: center; align-items: center; inset: 0 10px; height: 32px; }
@@ -777,6 +780,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 760px) {
         .c-foot { bottom: calc(var(--dock-h) - 8px); }
     }
+    @media (max-width: 480px) {
+        .verdict-line { gap: 4px; }
+        .verdict-line strong { font-size: 1rem; }
+    }
     @media (max-width:380px) {
         .vs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
         .fighter { min-width:0; }
@@ -790,8 +797,6 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
         .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
         /* A long name stays clear of Hide, and 1% fits in its end of the bar. */
-        .verdict-line { gap:4px; padding-right:46px; }
-        .verdict-line strong { font-size:1rem; }
         .win-chance span { padding-inline:5px; }
     }
     /* A shared crowd can reach 1,000,000. Keep every digit editable and

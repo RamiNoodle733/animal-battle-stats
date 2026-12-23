@@ -105,9 +105,9 @@ const graph = [
 ];
 const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 const year = new Date().getFullYear();
-// The class kit's footer link stays off animal and matchup pages while a search experiment
-// measures them, so their HTML does not change. After January 5, 2027 this can be `true`.
-const teachersLink = !/^\/(stats|compare)(\/|$)/.test(path);
+// The class kit's footer link stays off the pages a search experiment compares, and off matchup pages,
+// so nothing about them changes while it runs. After January 5, 2027 this can be `true`.
+const teachersLink = !/^\/(stats|compare|tier-list|rankings\/strongest)(\/|$)/.test(path);
 ---
 
 <!doctype html>
@@ -157,7 +157,7 @@ const teachersLink = !/^\/(stats|compare)(\/|$)/.test(path);
             nameless(pageUrl);
             if (pageUrl.pathname === '/admin' || pageUrl.pathname === '/profile') pageUrl.search = '';
             pageUrl.hash = '';
-            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'exclude', 'returnTo'].forEach(function (key) { pageUrl.searchParams.delete(key); });
+            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'alpaca', 'exclude', 'returnTo'].forEach(function (key) { pageUrl.searchParams.delete(key); });
             var referrer = document.referrer ? new URL(document.referrer) : null;
             if (referrer) {
                 referrer.search = '';

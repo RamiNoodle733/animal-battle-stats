@@ -61,7 +61,7 @@ test('/teachers has one download, no way into comments or chat, and leaves the s
         assert.ok(fs.existsSync(path.join(dist, href)) || fs.existsSync(path.join(dist, `${href}.html`)), href);
     }
     for (const fight of fights()) assert.ok(main.includes(`${fight.chance}% win chance`), `fight ${fight.number}`);
-    // The link is in the menu's footer, except on animal and matchup pages (see Base.astro).
+    // The link is in the menu's footer, except on the pages the search experiment compares (see Base.astro).
     for (const file of ['index.html', 'about.html', 'teachers.html']) assert.match(read(file), /href="\/teachers"/, file);
-    for (const file of ['stats/african-lion.html', 'compare/siberian-tiger-vs-african-lion.html']) assert.doesNotMatch(read(file), /href="\/teachers"/, file);
+    for (const file of ['stats/african-lion.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.doesNotMatch(read(file), /href="\/teachers"/, file);
 });

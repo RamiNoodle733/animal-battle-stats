@@ -114,4 +114,7 @@ test('the built page has the certificate, every animal and a picture to share', 
     assert.ok(preview, 'share picture');
     assert.ok(fs.existsSync(path.join(root, 'dist', preview[1])));
     assert.ok(fs.readFileSync(path.join(root, 'dist', 'sitemap.xml'), 'utf8').includes('https://animalbattlestats.com/most-mid<'));
+    // A name typed on the certificate is in its link, and stays out of the address Google Analytics gets.
+    const [, removed] = html.match(/\[([^\]]*'returnTo')\]\.forEach\(function \(key\) \{ pageUrl\.searchParams\.delete\(key\)/);
+    assert.ok(removed.includes("'alpaca'"));
 });

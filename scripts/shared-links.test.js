@@ -107,3 +107,54 @@ test('A friend’s challenge asks for a pick before anything can show the answer
     const ordinary = await guest(base + '/compare?a=gray-wolf&b=hyena&na=5&nb=3');
     await ordinary.locator('[data-fight]').waitFor();
 });
+
+test('A friend who finishes a sent turn is led to send the result back', async t => {
+    const { base, guest } = await phones(t);
+    const gold = (p, id) => p.locator(id).evaluate(el => {
+        const steel = getComputedStyle(document.body).getPropertyValue('--steel').slice(5, -2);
+        return !getComputedStyle(el).borderImageSource.includes(steel);
+    });
+    for (const [route, code, split, winner, ...size] of [['/nine-wolves', 'v2-w', '324', 0, 664, 390], ['/pass-the-phone', 'v1', '222', 1, 568, 320]]) {
+        const turn = base + route + '#' + code + '-t1-' + split;
+        const friend = await guest(turn, ...size);
+        await friend.locator('.versus button').nth(winner).tap();
+        await shot(friend, 'turn-result' + route.replace('/', '-'));
+        assert.equal(await friend.textContent('#goal'), 'Send it back to Player 1.');
+        assert.deepEqual([await gold(friend, '#send-result'), await gold(friend, '#play')], [true, false]);
+        assert.ok(await friend.locator('#send-result, #play').evaluateAll(nodes => nodes.every(el => {
+            const r = el.getBoundingClientRect();
+            return r.height >= 44 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth;
+        })));
+        // A cancelled share keeps asking. A sent one moves on to the next round.
+        await friend.evaluate(() => {
+            const share = navigator.share;
+            window.restore = () => Object.defineProperty(navigator, 'share', { value: share });
+            Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('Cancelled', 'AbortError'); } });
+        });
+        await friend.tap('#send-result');
+        assert.ok(await gold(friend, '#send-result'));
+        await friend.evaluate(() => window.restore());
+        await friend.tap('#send-result');
+        const result = await sent(friend);
+        assert.equal(result.url, base + route + '#' + code + '-r1-' + split + '-' + 'ab'[winner]);
+        assert.doesNotMatch(result.title + result.text, /%|\/4|correct|miss|grizzly|gorilla|geese|tuna/i);
+        assert.deepEqual([await gold(friend, '#send-result'), await gold(friend, '#play')], [false, true]);
+
+        // The sender sees the same team score, then the other puzzle.
+        const sender = await guest(result.url, ...size);
+        assert.equal(await sender.textContent('#title'), await friend.textContent('#title'));
+        assert.ok(await gold(sender, '#play'));
+        await sender.tap('#play');
+        assert.equal(new URL(sender.url()).pathname, route === '/nine-wolves' ? '/pass-the-phone' : '/nine-wolves');
+
+        // Two players on one phone have nobody to send it to.
+        const together = await guest(base + route, ...size);
+        const total = [...split].map(Number);
+        for (const [i, n] of total.entries()) for (let k = 1; k < n; k++) await together.locator('[data-step="1"]').nth(i).tap();
+        await together.tap('#play');
+        await together.tap('#pass');
+        await together.locator('.versus button').nth(winner).tap();
+        assert.deepEqual([await gold(together, '#send-result'), await gold(together, '#play')], [false, true]);
+        for (const p of [friend, sender, together]) await p.close();
+    }
+});

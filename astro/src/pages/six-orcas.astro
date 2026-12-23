@@ -260,6 +260,10 @@ const [amount, animal] = start.title.split(' ');
         #recap { margin-top:clamp(12px,2svh,20px) }
         #call { margin:8px 0 5px; font-size:clamp(19px,5.6vw,26px); display:block }
         #fact { color:#c5d5e4; font-size:clamp(13px,3.6vw,16px) }
+        /* A friend who opened a turn has a result the sender is waiting for. */
+        [data-invited] #send-result { flex:1; border-image-source:var(--gold); color:#1e1502; text-shadow:0 1px #fffa }
+        [data-invited] #play:enabled { flex:none; padding:0 9px; font-size:clamp(14px,4.4vw,20px); border-image-source:var(--steel); color:inherit; text-shadow:0 1px 2px #000 }
+        [data-invited] #play small { color:#b8c8d9 }
         @media (prefers-reduced-motion:no-preference) {
             [data-team=pick] .versus,[data-team=result] h1 { animation:reveal .24s ease-out }
             @keyframes reveal { from { opacity:.3; transform:translateY(8px) } }
@@ -551,6 +555,7 @@ const [amount, animal] = start.title.split(' ');
 
                 function reset(player, puzzle, split) {
                     document.querySelectorAll('a.compare').forEach(link => link.remove());
+                    delete page.invited;
                     lastTap = null;
                     round = puzzle;
                     first = player;
@@ -618,7 +623,8 @@ const [amount, animal] = start.title.split(' ');
                     title.tabIndex = -1;
                     title.textContent = total + '/4';
                     title.setAttribute('aria-label', 'Team score, ' + total + ' out of 4');
-                    byId('goal').textContent = shared ? 'From shared picks' : total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
+                    byId('goal').textContent = shared ? 'From shared picks' : 'invited' in page ? 'Send it back to Player ' + first + '.' :
+                        total === 4 ? 'Perfect round!' : 'Swap roles and try again.';
                     status.textContent = 'Player ' + first + ' · ' + round.title + ' · ' + wins + '/3';
                     rows.forEach((row, index) => row.querySelector('.outcome span').textContent = label(counts[index]));
                     byId('pick-score').textContent = 'Player ' + (3 - first) + ' · Final pick · ' + Number(correct) + '/1';
@@ -656,8 +662,10 @@ const [amount, animal] = start.title.split(' ');
                         return;
                     }
                     reset(Number(match[3]), puzzle, split);
-                    if (match[2] === 't') blindPick();
-                    else recap(match[5] === 'a' ? 0 : 1, true);
+                    if (match[2] === 't') {
+                        page.invited = '';
+                        blindPick();
+                    } else recap(match[5] === 'a' ? 0 : 1, true);
                 }
                 window.addEventListener('hashchange', openLink);
                 window.addEventListener('popstate', () => {
@@ -670,9 +678,14 @@ const [amount, animal] = start.title.split(' ');
                     if (page.team === 'pass') sendLink(link('t'),
                         'I locked in the ' + round.plural + '. Make the final pick on your phone.', 'Turn link');
                 };
-                byId('send-result').onclick = () => {
-                    if (page.team === 'result') sendLink(link('r') + '-' + 'ab'[pick],
-                        'See how we did together in ' + round.title + '.', 'Result link');
+                byId('send-result').onclick = async () => {
+                    if (page.team !== 'result') return;
+                    const played = round;
+                    if (await sendLink(link('r') + '-' + 'ab'[pick],
+                        'See how we did together in ' + round.title + '.', 'Result link') && page.team === 'result' && round === played) {
+                        // The sender has it. The next round is the main button again.
+                        delete page.invited;
+                    }
                 };
                 play.onclick = () => {
                     if (page.team === 'result') {
@@ -726,12 +739,13 @@ const [amount, animal] = start.title.split(' ');
                     if (navigator.share) {
                         try {
                             await navigator.share({ title: document.title, text, url });
-                            return;
+                            return 'native';
                         } catch (err) { if (err.name === 'AbortError' || pendingShare !== request) return; }
                     }
                     try {
                         await navigator.clipboard.writeText(url);
                         if (pendingShare === request) message.textContent = team ? label + ' copied.' : 'Puzzle link copied. Your split stays hidden.';
+                        return 'copy';
                     } catch {
                         if (pendingShare !== request) return;
                         if (!team) return window.prompt('Copy the puzzle link', url);

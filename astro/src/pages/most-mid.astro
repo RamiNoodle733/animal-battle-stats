@@ -146,8 +146,8 @@ const jsonLd = [{
     .mm-pic :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
     .mm-ends .mm-winner { --tall: clamp(170px, 28vw, 270px); position: relative; justify-items: center; }
     .mm-winner .mm-pic { height: var(--tall); }
-    /* the seal stands in front of the alpaca, in the space under its chin */
-    .mm .mm-medal { position: absolute; left: calc(50% - var(--tall) * 0.61); bottom: 2px; width: calc(var(--tall) * 0.42); filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6)); rotate: -9deg; }
+    /* the seal stands in front of the alpaca, in the space under its chin, and never on the first animal's name */
+    .mm .mm-medal { position: absolute; left: max(10px, 50% - var(--tall) * 0.61); bottom: 2px; width: calc(var(--tall) * 0.42); filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6)); rotate: -9deg; }
     .mm-ruler { position: relative; margin: 10px 0 0; }
     .mm-ruler svg { width: 100%; height: 34px; overflow: visible; }
     .mm-ruler path { fill: none; stroke: rgba(255, 255, 255, 0.42); stroke-width: 0.42; }

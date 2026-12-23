@@ -212,7 +212,8 @@ const jsonLd = [
     .vt-challenge { display: grid; gap: 6px; margin: 0 14px 14px; padding: 10px 12px; background: rgba(255, 106, 0, 0.08); border: 1px solid rgba(255, 106, 0, 0.4); border-radius: 10px; }
     .vt-challenge p { margin: 0; color: var(--text-2); }
     .vt-challenge .btn { justify-self: start; }
-    .vt-fan-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 14px; }
+    /* One list under the other: side by side, the names had room for four letters. */
+    .vt-fan-lists { display: grid; gap: 10px; padding: 10px 14px; }
     .vt-fan-lists h3 { margin: 0 0 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .vt-fan-lists ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
     .vt-fan-lists :global(a) { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; }
@@ -252,6 +253,7 @@ const jsonLd = [
         .vt-rb span:not(.arrow) { font-size: 1.25rem; }
         .vt-controls .btn { min-height: 44px; }
         .vt-next { flex: 1 1 100%; order: -1; }
-        .vt-fan-lists { grid-template-columns: 1fr; }
+        /* Two lines on a phone: Saltwater Crocodile. */
+        .vt-pick .vt-name { display: grid; align-content: center; min-height: 2.1em; white-space: normal; text-wrap: balance; }
     }
 </style>

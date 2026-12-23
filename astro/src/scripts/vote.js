@@ -233,7 +233,8 @@ function voteFailed(message) {
     $('[data-result]').textContent = `${message} Your vote was not saved. Try again.`;
 }
 
-function advanceAfterResult(delay = 1600) {
+// Long enough to read the result and reach Share. Next now skips the wait.
+function advanceAfterResult(delay = 5000) {
     endVote();
     clearTimeout(advanceTimer);
     const round = current;
@@ -322,7 +323,7 @@ async function pickFight(side) {
     $('[data-next]').disabled = false;
     paintStats();
     paintChallengeBar();
-    advanceAfterResult(done ? 4500 : 1600);
+    advanceAfterResult();
 }
 
 async function pickRank(type) {

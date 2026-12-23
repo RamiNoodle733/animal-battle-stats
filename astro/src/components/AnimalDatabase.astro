@@ -357,7 +357,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
             rememberVote({ kind: 'rank', name: nameOf(row), type: button.dataset.vote });
             button.classList.add('on');
             toast('Vote saved. Log in to make it count and earn BattlePoints');
-            setTimeout(() => { location.href = `/login?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`; }, 1400);
             return;
         }
         if (result.error) { sfx.error(); toast(result.error); return; }

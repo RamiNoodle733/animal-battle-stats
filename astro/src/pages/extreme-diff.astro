@@ -3,12 +3,21 @@
 // everyone (data/extreme-diff-fighters.json, changing at midnight UTC), no account.
 import Base from '../layouts/Base.astro';
 import ExtremeDiff from '../components/ExtremeDiff.astro';
-import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, pointsFor } from '../lib/extreme-diff.mjs';
 import { stamped } from '../lib/games.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const title = `Extreme Diff: Daily Animal Powerscaling Game | ${SITE.name}`;
 const description = `Name an animal that wins the fight, but only barely. ${ROUNDS} animal fights a day, ${SECONDS} seconds each, the same for everyone. Free, no sign-up.`;
+// The rules in words, under the opening screen. What it says about Krillion is on krillion.io's front page (read
+// Dec 23, 2026): seven prompts a day, 25 seconds each, the same for everyone, and rare answers score more.
+const questions = [
+    { q: 'How is a fight scored?', a: `By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s ${pointsFor(40)}, and with 90 left it’s ${pointsFor(90)}. Losing or drawing scores nothing. A perfect day is ${MAX_SCORE}.` },
+    { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight UTC.', local: true },
+    { q: 'Is it free?', a: 'Yes. The seven fights are free every day, and you don’t need an account. A free account keeps your streak, XP and BattlePoints on every device.' },
+    { q: 'Is it like Krillion?', a: 'It has the same shape: seven rounds, a timer, and the same ones for everybody each day. The question is different. In Krillion, rare answers score best. Here it’s the closest win, and every answer is a real animal. Extreme Diff is made by Animal Battle Stats and isn’t connected to Krillion.' },
+    { q: 'Can I play it on stream?', a: 'Yes. Your viewers type animals, the most typed one fights for them, and you try to win by less.', link: { href: '/vs-chat', text: 'You vs. your chat' } }
+];
 const jsonLd = [
     {
         '@type': 'WebApplication',
@@ -19,6 +28,7 @@ const jsonLd = [
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         description
     },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     {
         '@type': 'BreadcrumbList',
         itemListElement: [
@@ -40,4 +50,35 @@ const jsonLd = [
     bodyClass="xd-page"
 >
     <ExtremeDiff />
+    <section class="about" aria-labelledby="about-title">
+        <h2 id="about-title">How Extreme Diff works</h2>
+        <div>
+            {questions.map(({ q, a, local, link }) => (
+                <article>
+                    <h3>{q}</h3>
+                    <p>{a}{local && <span data-local-time></span>}{link && <> <a href={link.href}>{link.text}</a></>}</p>
+                </article>
+            ))}
+        </div>
+    </section>
 </Base>
+
+<style>
+    .about { padding: 40px 20px 52px; color: var(--text-2); background: #0f0c0a; }
+    /* Only under the opening screen, so nothing sits below a fight. */
+    :global(.xd:not([data-phase="intro"])) ~ .about { display: none; }
+    .about > * { max-width: 940px; margin-inline: auto; }
+    .about h2 { font: 900 clamp(1.9rem, 7vw, 2.5rem)/1 var(--font-display); text-transform: uppercase; color: #fff; }
+    .about > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px 56px; margin-top: 22px; }
+    .about h3 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: #fff; }
+    .about p { margin: 6px 0 0; line-height: 1.55; }
+    .about a { font-weight: 700; color: #ffe9ad; text-underline-offset: 3px; }
+</style>
+
+<script>
+    // Midnight UTC on the visitor's own clock.
+    const time = document.querySelector('[data-local-time]');
+    const next = new Date();
+    next.setUTCHours(24, 0, 0, 0);
+    if (time) time.textContent = ` That’s ${next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} where you are.`;
+</script>

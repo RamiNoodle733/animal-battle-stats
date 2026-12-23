@@ -151,7 +151,7 @@ test('the jokes are short, clean and all said by real animals', built, async () 
     for (const line of ALL_LINES) {
         assert.ok(line.length <= 62, `too long: ${line}`);
         assert.doesNotMatch(line, /\b(odds|bets?|betting|wagers?|gambl\w*)\b/i, line);
-        assert.doesNotMatch(line, /\b(damn|hell|crap|shit\w*|fuck\w*|ass|bitch\w*|wtf|omfg|stfu|kill yourself|kys|sexy?|drunk|beer|dumbass|retard\w*)\b/i, line);
+        assert.doesNotMatch(line, /\b(damn|hell|crap|shit\w*|fuck\w*|ass|bitch\w*|wtf|omf?g|oh my god|stfu|kill yourself|kys|sexy?|drunk|beer|dumbass|retard\w*)\b/i, line);
     }
     for (const slug of Object.keys(REGULARS)) assert.ok(bySlug.has(slug), `${slug} comments but isn't on the roster`);
     for (const key of ['menace', 'scaler', 'cooking', 'mid', 'prep', 'bully', 'cooked', 'gone']) assert.ok(bySlug.has(pinned(key, []).slug), key);

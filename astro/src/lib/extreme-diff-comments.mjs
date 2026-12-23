@@ -178,9 +178,9 @@ export const REGULARS = {
 
 const SHOUTS = {
     start: ['here we go', 'turn it up', 'nobody blink', 'oh this is gonna be good', 'im so nervous', 'front row lets go', 'shhh its starting'],
-    hit: ['OHHH', 'GET UP', 'that had to hurt', 'NOT THE FACE', 'ow', 'hit him back', 'why did i look away', 'omg omg omg', 'NO WAY', 'my popcorn', 'do something', 'WAIT', '😭😭😭', 'this is so stressful'],
+    hit: ['OHHH', 'GET UP', 'that had to hurt', 'NOT THE FACE', 'ow', 'hit him back', 'why did i look away', 'im screaming', 'NO WAY', 'my popcorn', 'do something', 'WAIT', '😭😭😭', 'this is so stressful'],
     hush: ['i cant look', 'one hit. ONE', 'everybody be quiet', 'my heart', 'im gonna be sick', 'nobody breathe'],
-    end: ['OH MY', 'LETS GOOO', 'I KNEW IT', 'what did i just watch', '💀💀💀', 'NOOOO', 'I WAS HERE'],
+    end: ['OH WOW', 'LETS GOOO', 'I KNEW IT', 'what did i just watch', '💀💀💀', 'NOOOO', 'I WAS HERE'],
     stomp: ['oh', 'well', 'goodbye', 'he just got here', 'somebody check on him', 'and hes gone', 'that was quick', 'was that it'],
     none: ['hello?', 'is this thing on', 'they left', 'awkward']
 };

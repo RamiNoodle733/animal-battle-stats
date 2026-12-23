@@ -39,6 +39,7 @@ const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
 const { linkPreview, pageFor, pictureOf } = require('./player-links');
+const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -504,7 +505,7 @@ async function serveCard(req, res, pathname, search) {
 async function servePlayer(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
     const wanted = matchupRoster() && pictureOf(pathname);
-    if (!wanted) return res.writeHead(404).end();
+    if (!wanted || wanted.day > dayNumber(Date.now())) return res.writeHead(404).end();
     const { username, day } = wanted;
     const { drawPlayer, findPlayer } = require('./player-card');
     const draw = async () => {

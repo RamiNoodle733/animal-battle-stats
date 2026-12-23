@@ -87,7 +87,7 @@ test('a name that may not show is nowhere', async () => {
         assert.deepEqual([rivals, added], [[], []]);
         await assert.rejects(setRival(me._id, 'hidden_one', true, now), { status: 404 });
         // Somebody already on the list can still be taken off.
-        await setRival(me._id, 'hidden_one', false, now);
+        assert.match((await setRival(me._id, 'hidden_one', false, now)).name, /^Player \w{4}$/);
         assert.deepEqual(me.rivals, []);
     });
 });

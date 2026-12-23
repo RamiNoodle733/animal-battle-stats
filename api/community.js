@@ -63,6 +63,11 @@ const PAGE_LABELS = Object.freeze({
     '/compare': 'Compare',
     '/compare/:pair': 'Matchups',
     '/tier-list': 'Tier List',
+    '/extreme-diff': 'Extreme Diff',
+    '/vote': 'Vote',
+    '/collection': 'Animal Cards',
+    '/games': 'Games',
+    '/shows': 'Shows',
     '/roblox': 'Roblox Game',
     '/rewards': 'Rewards',
     '/rankings': 'Rankings',
@@ -124,6 +129,13 @@ function normalizePagePath(rawPath) {
     if (path.startsWith('/community/')) return '/community/:tab';
 
     return path;
+}
+
+// What everyone may see about where somebody is: one of the pages above, or nothing. The path comes from their
+// browser, so it could be any words at all.
+function publicPage(path) {
+    const page = normalizePagePath(path);
+    return Object.hasOwn(PAGE_LABELS, page) ? page : null;
 }
 
 function cleanActionBuckets(items, minimumCohortSize = PUBLIC_LOCATION_MINIMUM) {
@@ -814,7 +826,7 @@ async function handleGetPresence(req, res) {
             username: publicName(user),
             profileUrl: publicProfileUrl(user),
             profileAnimal: user.profileAnimal || null,
-            page: row.page || null
+            page: publicPage(row.page)
         });
     }
 

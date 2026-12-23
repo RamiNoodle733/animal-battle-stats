@@ -117,3 +117,33 @@ test('public community clients and endpoints do not depend on leaked account IDs
     assert.match(comments, /comment\.canDelete \?/);
     assert.match(comments, /method: 'DELETE'/);
 });
+
+test('who is online shows one of the site’s own pages, never whatever a browser sent', async () => {
+    const Presence = require('../lib/models/Presence');
+    const User = require('../lib/models/User');
+    const databasePath = require.resolve('../lib/mongodb');
+    const apiPath = require.resolve('../api/community');
+    const original = { count: Presence.countDocuments, find: Presence.find, users: User.find, database: require.cache[databasePath], api: require.cache[apiPath] };
+    const sent = ['/', '/stats/lion', '/beat/HiddenName', '/profile/HiddenName?d=3', '/extreme-diff', '/buy-my-stuff', 'anything at all', '/__proto__', null];
+    const shown = ['/', '/stats/:animal', '/extreme-diff', '/profile/:user', '/extreme-diff', null, null, null, null];
+    const id = (index) => String(index).padStart(24, '0');
+    const chain = (rows) => { const link = { sort: () => link, limit: () => link, select: () => link, lean: async () => rows }; return link; };
+    Presence.countDocuments = async () => sent.length;
+    Presence.find = () => chain(sent.map((page, index) => ({ userId: id(index), page })));
+    User.find = () => chain(sent.map((_, index) => ({ _id: id(index), username: `player_${index}`, displayName: `Player ${index}` })));
+    require.cache[databasePath] = { id: databasePath, filename: databasePath, loaded: true, exports: { connectToDatabase: async () => {} } };
+    delete require.cache[apiPath];
+    try {
+        const res = response();
+        await require('../api/community')({ method: 'GET', query: { action: 'presence' }, headers: {} }, res);
+        assert.equal(res.code, 200);
+        assert.deepEqual(res.body.data.map((row) => row.page), shown);
+        assert.doesNotMatch(JSON.stringify(res.body), /HiddenName|buy-my|anything/);
+    } finally {
+        Object.assign(Presence, { countDocuments: original.count, find: original.find });
+        User.find = original.users;
+        delete require.cache[apiPath];
+        if (original.api) require.cache[apiPath] = original.api;
+        if (original.database) require.cache[databasePath] = original.database; else delete require.cache[databasePath];
+    }
+});

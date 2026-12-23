@@ -173,6 +173,74 @@ test('login and signup reject malformed credential types before account access',
     }
 });
 
+test('a username is taken in any capitals, and logs in in any', async () => {
+    const original = { findOne: User.findOne, save: User.prototype.save };
+    const asked = [];
+    // The database's own question about names, answered by one player called coolkid.
+    const names = (query) => { asked.push(query); return query.$or.some(({ username }) => username?.test?.('coolkid')) ? { username: 'coolkid', email: 'coolkid@example.com', password: null } : null; };
+    User.findOne = (query) => { const found = names(query); return { select: async () => found, then: (resolve) => resolve(found) }; };
+    User.prototype.save = async () => { throw new Error('nobody may take this name'); };
+    try {
+        await withAuthApi({ consumeRateLimit: async () => ({ allowed: true, remaining: 5 }), clearRateLimit: async () => {}, clientAddress: () => '203.0.113.10' }, async (handler) => {
+            for (const username of ['coolkid', 'COOLKID', 'CoolKid']) {
+                const res = response();
+                await handler({ method: 'POST', query: { action: 'signup' }, headers: {}, body: { username, email: 'other@example.com', password: 'valid-password' } }, res);
+                assert.deepEqual([res.code, res.body.error], [400, 'An account with this username already exists']);
+            }
+            await handler({ method: 'POST', query: { action: 'login' }, headers: {}, body: { login: ' Coolkid ', password: 'valid-password' } }, response());
+            assert.ok(asked.at(-1).$or[1].username.test('coolkid') && !asked.at(-1).$or[1].username.test('coolkid2'));
+            await handler({ method: 'POST', query: { action: 'login' }, headers: {}, body: { login: 'c.*', password: 'valid-password' } }, response());
+            assert.ok(!asked.at(-1).$or[1].username.test('coolkid'), 'what is typed is never a pattern');
+        });
+    } finally {
+        User.findOne = original.findOne;
+        User.prototype.save = original.save;
+    }
+});
+
+test('a new password ends every session from before it', async () => {
+    const jwt = require('jsonwebtoken');
+    const { signedBefore } = require('../lib/auth');
+    const user = new User({ username: 'player', email: 'player@example.com', password: 'old-password', economy: { profileGift: 'lion' } });
+    const original = User.findById;
+    user.isNew = false;
+    const store = { select: async () => user, then: (resolve) => resolve(user) };
+    User.findById = () => store;
+    // The model's own hooks run; only the database is missing.
+    user.save = async () => { await User.schema.s.hooks.execPre('save', user, []); return user; };
+    const minutesAgo = (count) => jwt.sign({ userId: String(user._id), username: 'player', iat: Math.floor(Date.now() / 1000) - count * 60 }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '7d' });
+    try {
+        await withAuthApi({ consumeRateLimit: async () => ({ allowed: true, remaining: 5 }), clearRateLimit: async () => {}, clientAddress: () => '203.0.113.10' }, async (handler) => {
+            const me = async (token) => { const res = response(); await handler({ method: 'GET', query: { action: 'me' }, headers: { cookie: `abs_auth_token=${token}` } }, res); return res; };
+            const other = minutesAgo(90);
+            assert.equal((await me(other)).body.data.user.username, 'player');
+
+            user.comparePassword = async (typed) => typed === 'old-password';
+            const changed = response();
+            await handler({ method: 'POST', query: { action: 'password' }, headers: { authorization: `Bearer ${minutesAgo(5)}` }, body: { currentPassword: 'old-password', password: 'new-password' } }, changed);
+            assert.equal(changed.code, 200);
+            assert.ok(user.passwordChangedAt instanceof Date);
+
+            const out = await me(other);
+            assert.deepEqual([out.code, out.body.data.user], [200, null]);
+            assert.match(String(out.headers['Set-Cookie']), /abs_auth_token=;/, 'and its cookie is dropped');
+            const fresh = /abs_auth_token=([^;]+)/.exec(String(changed.headers['Set-Cookie']))[1];
+            assert.equal((await me(fresh)).body.data.user.username, 'player', 'the browser that changed it stays signed in');
+            assert.equal(signedBefore(fresh, user.passwordChangedAt), false);
+        });
+    } finally {
+        User.findById = original;
+    }
+});
+
+test('a cookie nobody can read is no reason to fail', async () => {
+    await withAuthApi({}, async (handler) => {
+        const res = response();
+        await handler({ method: 'GET', query: { action: 'me' }, headers: { cookie: 'promo=100%; other=%E0%A4%A' } }, res);
+        assert.deepEqual([res.code, res.body.data.user], [200, null]);
+    });
+});
+
 test('public profiles do not export the internal account identifier', async () => {
     const originalFindOne = User.findOne;
     User.findOne = async () => ({

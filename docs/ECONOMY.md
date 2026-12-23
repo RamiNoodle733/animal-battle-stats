@@ -34,7 +34,8 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 - A game with fewer than four animals sent in pays nothing and does not count for the streak.
 - One missed day a week is saved by the streak shield. Only accounts have it.
 - Each day pays once per account. The server deals the day's fights again, plays the picks it was sent and works out the score itself. The browser's score is never read.
-- A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. After that, only today's and yesterday's games are taken.
+- A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. The server checks that each game could have been played, but only the device knows when it was, so it brings 60 days at most.
+- After that, only today's and yesterday's games are taken, in order: once today's is saved, yesterday's can't be added.
 
 ## What a streak and a great day unlock
 
@@ -56,7 +57,7 @@ The Rewards page shows the next one as a health bar that fills a piece a day.
 
 ## Merged or cut
 
-- **The daily login ladder** has the same job as Extreme Diff's streak, so it is one small row now, the daily gift, with the same numbers. Its run carries into the account's one streak the first time a player saves a game, so nobody starts over. The window that opened over other pages to claim it is gone.
+- **The daily login ladder** has the same job as Extreme Diff's streak, so it is one small row now, the daily gift, with the same numbers. Its run, with the missed day its shield can still save, carries into the account's one streak the first time a player saves a game, so nobody starts over. The window that opened over other pages to claim it is gone.
 - **The daily goals** (three calls, three votes, one reply) were quests under another name. The 60 BP and 80 XP they paid are in the first quest and the chest, so a full day pays the same as before.
 - **The Season Pass** ended on December 1, 2026. Season 1 looks stay with the people who earned them, and tiers they reached can still be claimed.
 

@@ -33,7 +33,7 @@ const User = require('../lib/models/User');
 const { canonicalProfileAnimal, randomProfileAnimal } = require('../lib/profile-animals');
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
-const { verifyToken, sessionAge, signToken, verifyPurposeToken } = require('../lib/auth');
+const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
 const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
@@ -182,7 +182,8 @@ function parseCookies(req) {
     return String(req.headers.cookie || '').split(';').reduce((cookies, pair) => {
         const index = pair.indexOf('=');
         if (index > -1) {
-            cookies[pair.slice(0, index).trim()] = decodeURIComponent(pair.slice(index + 1).trim());
+            // Another cookie of this site may hold anything, so one that can't be read is left out.
+            try { cookies[pair.slice(0, index).trim()] = decodeURIComponent(pair.slice(index + 1).trim()); } catch { /* not ours */ }
         }
         return cookies;
     }, {});
@@ -226,6 +227,9 @@ function clearGoogleStateCookie(res) {
     const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
     appendSetCookie(res, `${GOOGLE_STATE_COOKIE}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}`);
 }
+
+// Finds a username whatever its capitals.
+const anyCase = (name) => new RegExp(`^${String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
 
 function signSessionToken(user) {
     return signToken(
@@ -1074,6 +1078,8 @@ async function handlePassword(req, res) {
     user.passwordResetTokenHash = null;
     user.passwordResetExpiresAt = null;
     await user.save();
+    // Everywhere else is signed out now (action=me). This browser goes on with a new session.
+    setAuthCookie(res, signSessionToken(user));
     return res.status(200).json({ success: true, data: { user: buildUserPayload(user) }, message: 'Password saved.' });
 }
 
@@ -1513,7 +1519,7 @@ async function handleLogin(req, res) {
     const user = await User.findOne({
         $or: [
             { email: normalizedLogin },
-            { username: login }
+            { username: anyCase(login) }
         ]
     }).select('+password');
 
@@ -1583,8 +1589,9 @@ async function handleSignup(req, res) {
         return res.status(400).json({ success: false, error: usernameModeration.error });
     }
 
+    // A name is taken in any capitals, because everything that looks a player up ignores them.
     const existingUser = await User.findOne({
-        $or: [{ email: normalizedEmail }, { username }]
+        $or: [{ email: normalizedEmail }, { username: anyCase(username) }]
     });
 
     if (existingUser) {
@@ -1865,6 +1872,11 @@ async function handleMe(req, res) {
     const user = await User.findById(decoded.id);
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
+    }
+    // A new password ends every session from before it.
+    if (user.passwordChangedAt && signedBefore(token, user.passwordChangedAt)) {
+        clearAuthCookie(res);
+        return res.status(200).json({ success: true, data: { user: null } });
     }
 
     // The owner's account becomes an admin; a name that breaks the name rules

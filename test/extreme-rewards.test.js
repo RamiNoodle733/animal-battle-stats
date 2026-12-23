@@ -136,6 +136,8 @@ test('the server deals the day and fights it again: a score nobody could get is 
         for (const wrong of [-1, 0.5, '0', null, NaN, Infinity]) assert.equal(extreme.replay({ day: wrong, picks }, fighters), null);
     }
     const day = (number) => ({ day: number, picks: rules.answers(engine, fighters, rules.deal(number, pools)).map((answer) => answer.slug) });
+    const old = 5 + pay.KEPT_DAYS;
+    assert.deepEqual((await extreme.checkGames([day(5), day(6)], noon(old))).map((game) => game.day), [6], 'no device keeps a game that long');
     const checked = await extreme.checkGames([day(5), day(3), day(3), day(6), null, 'x', { day: 4 }], noon(5));
     assert.deepEqual(checked.map((entry) => entry.day), [3, 5], 'oldest first, each day once, nothing from tomorrow');
 });
@@ -189,19 +191,48 @@ test('what was played before signing up comes along: every day for the streak, t
     }
 });
 
-test('a login streak from before Extreme Diff carries into the one streak', async () => {
+test('a login streak from before Extreme Diff carries into the one streak, shield included', async () => {
     const today = economy.dayIndex(noon(3));
-    // The last day the login reward was taken, the run it shows before today's fights, and after them.
-    for (const [day, run, streak] of [[today - 1, 12, 13], [today, 11, 12], [today - 2, 0, 1]]) {
-        const before = harness({ economy: { login: { day, run: 12, best: 12 } } });
+    // The last day the login reward was taken, the last day its shield was used, the run it shows before
+    // today's fights, and after them.
+    for (const [day, savedDay, run, streak] of [[today - 1, null, 12, 13], [today, null, 11, 12], [today - 2, null, 12, 13], [today - 2, today - 8, 12, 13], [today - 2, today - 5, 0, 1], [today - 3, null, 0, 1]]) {
+        const before = harness({ economy: { login: { day, run: 12, best: 12, savedDay } } });
         try {
-            assert.equal(economy.extremeState(economy.normalizeEconomy(before.user.economy), noon(3)).streak, run);
+            const shown = economy.extremeState(economy.normalizeEconomy(before.user.economy), noon(3));
+            assert.deepEqual([shown.streak, shown.saving, shown.best], [run, run > 0 && day === today - 2, 12]);
             const reward = await rewards.claimExtreme(before.user._id, [game(3, 100)], noon(3));
             assert.equal(reward.days[0].streak, streak);
             assert.equal(reward.economy.extreme.best, Math.max(12, streak));
             assert.equal(before.user.economy.login.run, 12, 'the login run itself is left alone');
         } finally {
             before.restore();
+        }
+    }
+});
+
+test('the first save never shows a lower streak than the login ladder, whatever it brings', () => {
+    const today = 40;
+    const now = economy.dayIndex(noon(today));
+    const shown = (save) => pay.streakNow(save, today).streak;
+    for (const ago of [0, 1, 2, 3, 9]) {
+        for (const saved of [null, 0, 1, 2, 5, 6, 7, 8, 20]) {
+            for (const run of [1, 5, 30]) {
+                if (saved !== null && saved < ago) continue; // a shield is only used by taking a gift
+                const login = { day: now - ago, step: 3, run, best: run, savedDay: saved === null ? null : now - saved };
+                const ladder = economy.loginState(login, now).run;
+                const said = JSON.stringify({ ago, saved, run });
+                const { days } = economy.firstSave(login, [game(today)], today);
+                assert.equal(days[0].streak, ladder, said);
+                // Games a device still had, and nothing from today: what the page showed stays.
+                const before = economy.extremeState(economy.normalizeEconomy({ login }, now), noon(today)).streak;
+                for (const waiting of [[3], [3, 4], [today - 6], [today - 2], [today - 1], [3, today - 1]]) {
+                    const { save, days: paid } = economy.firstSave(login, waiting.map((day) => game(day)), today);
+                    assert.equal(paid.length, waiting.length);
+                    assert.ok(shown(save) >= before, `${said} with ${waiting}: ${shown(save)} after ${before}`);
+                }
+                // An old game and today's together: the days between are the ladder's.
+                assert.ok(economy.firstSave(login, [game(3), game(today)], today).days.at(-1).streak >= ladder, said);
+            }
         }
     }
 });

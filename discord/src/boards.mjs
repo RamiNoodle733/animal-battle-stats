@@ -161,7 +161,8 @@ export class Boards extends DurableObject {
         // Buttons on an old day's message: its board can still be drawn, anything else means today.
         if (what === 'board') return { type: 7, data: boardMessage(this.env, day, this.message(day, server)) };
         // A press tells us which message is the board, if Discord hadn't yet.
-        if (day === today && what === 'play') this.found(day, server, channel, message);
+        if (day === today && (what === 'play' || what === 'launch')) this.found(day, server, channel, message);
+        if (what === 'launch' && day === today) return { type: 12 };
         const board = this.one('SELECT server, channel, message FROM boards WHERE day = ? AND server = ?', today, server);
         if (what === 'post' && day === today) {
             if (board?.message) this.ctx.waitUntil(call(this.env, 'DELETE', `/channels/${board.channel}/messages/${board.message}`));

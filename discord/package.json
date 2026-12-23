@@ -10,6 +10,7 @@
     "test": "npm run build && node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@discord/embedded-app-sdk": "2.5.0",
     "@fontsource/big-shoulders-display": "^5.3.0",
     "@fontsource/inter": "^5.3.0"
   },

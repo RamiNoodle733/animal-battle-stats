@@ -14,8 +14,8 @@
     "durable_objects": { "bindings": [{ "name": "BOARDS", "class_name": "Boards" }] },
     "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Boards"] }],
 
-    // DISCORD_APP_ID, DISCORD_PUBLIC_KEY and DISCORD_BOT_TOKEN are secrets, added in the Cloudflare
-    // dashboard and never written here.
+    // DISCORD_APP_ID, DISCORD_PUBLIC_KEY, DISCORD_BOT_TOKEN and DISCORD_CLIENT_SECRET are secrets, added in
+    // the Cloudflare dashboard and never written here. ACTIVITY is added there too (SETUP.md, last part).
     "workers_dev": true,
     "preview_urls": false,
     "observability": { "enabled": true }

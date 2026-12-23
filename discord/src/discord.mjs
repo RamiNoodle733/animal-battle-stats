@@ -41,22 +41,22 @@ export async function readLink(env, link) {
 /* ---------------------------------------------------------------- Discord's web API */
 
 // { status, body }. Waits out one short rate limit; status 0 means Discord could not be reached.
-export async function call(env, method, path, { body } = {}, again = true) {
+export async function call(env, method, path, { body, form, bearer } = {}, again = true) {
     try {
         const response = await fetch((env.DISCORD_API || 'https://discord.com/api/v10') + path, {
             method,
             headers: {
                 'User-Agent': 'DiscordBot (https://animalbattlestats.com, 1)',
-                Authorization: `Bot ${env.DISCORD_BOT_TOKEN}`,
+                ...(!form && { Authorization: bearer ? `Bearer ${bearer}` : `Bot ${env.DISCORD_BOT_TOKEN}` }),
                 ...(body && { 'Content-Type': 'application/json' })
             },
-            body: body && JSON.stringify(body),
+            body: form ? new URLSearchParams(form) : body && JSON.stringify(body),
             signal: AbortSignal.timeout(6000)
         });
         const answer = await response.json().catch(() => null);
         if (response.status === 429 && again && answer?.retry_after <= 5) {
             await new Promise((resolve) => setTimeout(resolve, answer.retry_after * 1000));
-            return await call(env, method, path, { body }, false);
+            return await call(env, method, path, { body, form, bearer }, false);
         }
         return { status: response.status, body: answer };
     } catch { return { status: 0, body: null }; }
@@ -103,7 +103,10 @@ export function boardMessage(env, day, players) {
         lines.push(line);
     }
     if (!players.length) lines.push('Nobody yet. Be the first.');
-    return { content: [...lines, foot].join('\n'), allowed_mentions: quiet, components: row(button('Play', `play:${day}`, GOLD), button('Refresh board', `board:${day}`)) };
+    const play = env.ACTIVITY === 'on'
+        ? [button('Play', `launch:${day}`, GOLD), button('Play in a browser', `play:${day}`)]
+        : [button('Play', `play:${day}`, GOLD)];
+    return { content: [...lines, foot].join('\n'), allowed_mentions: quiet, components: row(...play, button('Refresh board', `board:${day}`)) };
 }
 
 const whisper = (content, components = []) => ({ type: 4, data: { content, flags: PRIVATE, allowed_mentions: quiet, components } });

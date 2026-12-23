@@ -1,4 +1,4 @@
-// The game's page. It draws what the Worker says and sends one
+// The game's page, in a browser or as a Discord Activity. It draws what the Worker says and sends one
 // animal at a time: every result, score and answer comes back from there (src/boards.mjs).
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-600.css';
@@ -384,9 +384,13 @@ async function stop({ message }) {
 }
 
 async function start() {
+    const inDiscord = new URLSearchParams(location.search).has('frame_id');
     try {
         const roster = ask('/animals.json');
-        link = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+        if (inDiscord) {
+            const { signIn } = await import('./activity.js');
+            ({ link } = await ask('/api/activity', await signIn()));
+        } else link = new URLSearchParams(location.hash.slice(1)).get('t') || '';
         if (!link) throw new Error('Type /extremediff in your Discord server, then press Play.');
         animals = new Map((await roster).map((animal) => [animal.s, animal]));
         await play('state');

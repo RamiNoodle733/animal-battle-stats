@@ -1,5 +1,5 @@
 // Two players on 360-pixel phones, in a real browser: from the message in the channel to today's board, then
-// a slow network and leaving halfway.
+// a slow network, leaving halfway, and the same game inside a Discord Activity frame.
 //
 //   CHROMIUM=<path> node test/phone.mjs [folder for pictures and video frames]
 //
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 import { dayNumber } from '../../astro/src/lib/extreme-diff-day.mjs';
 import { closest, deal } from '../../astro/src/lib/extreme-diff.mjs';
-import { standIn, startWorker } from './stand-in.mjs';
+import { APP, CHANNEL, SERVER, standIn, startWorker } from './stand-in.mjs';
 
 const require = createRequire(import.meta.url);
 const pools = require('../../data/extreme-diff-fighters.json');
@@ -22,7 +22,7 @@ if (out) mkdirSync(out, { recursive: true });
 
 const discord = await standIn();
 const worker = await startWorker(discord);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--host-resolver-rules=MAP *.discordsays.com:80 127.0.0.1:8787'] });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const say = (text) => console.log(`ok  ${text}`);
 
@@ -31,8 +31,10 @@ async function phone(user, name, options = {}) {
     const context = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, ...options });
     const page = await context.newPage();
     const errors = [];
+    const hosts = new Set();
     page.on('pageerror', (error) => errors.push(error.message));
-    return { user, name, context, page, errors, game: page };
+    page.on('request', (request) => hosts.add(new URL(request.url()).hostname));
+    return { user, name, context, page, errors, hosts, game: page };
 }
 // Nothing sticks out sideways, and nothing on screen is cut off by its own box.
 async function fits({ game, name }, where) {
@@ -199,7 +201,28 @@ try {
     await phase(kim, 'over');
     say('leaving halfway: back into the same fight, and one missed fight after a minute away');
 
-    for (const { name, errors } of [alex, sam, kim]) assert.deepEqual(errors, [], `${name}: errors on the page`);
+    /* ---------------------------------------- the same game as an Activity */
+
+    const lee = await phone('400000000000000004', 'Lee');
+    const instance = `i-1-gc-${SERVER}-${CHANNEL}`;
+    discord.instances.set(instance, { application_id: APP, instance_id: instance, location: { kind: 'gc', guild_id: SERVER, channel_id: CHANNEL }, users: [lee.user] });
+    await lee.page.goto(`http://localhost:3333/?user=${lee.user}&app=${APP}&activity=${instance}`);
+    lee.game = lee.page.frames().find((frame) => frame !== lee.page.mainFrame());
+    await phase(lee, 'intro');
+    await lee.game.waitForFunction(() => !document.querySelector('[data-play]').disabled);
+    await picture(lee, 'activity');
+    await lee.game.locator('[data-play]').tap({ force: true });
+    for (const pick of picks([2, 2, 2, 2, 2, 2, 2])) { await round(lee, pick, { slow: 5, watch: false }); await next(lee); }
+    await phase(lee, 'over');
+    await lee.game.locator('[data-send]').tap();
+    await lee.game.locator('[data-status]', { hasText: 'Sent.' }).waitFor();
+    await picture(lee, 'activity-board');
+    assert.ok(discord.board()[0].content.includes('**Lee**'));
+    assert.equal(discord.board().length, 1);
+    assert.deepEqual([...lee.hosts].sort(), [`${APP}.discordsays.com`, 'localhost'], 'the Activity asks nothing of any other host');
+    say('the same game inside an Activity frame, signed in through Discord’s own SDK');
+
+    for (const { name, errors } of [alex, sam, kim, lee]) assert.deepEqual(errors, [], `${name}: errors on the page`);
     say('no errors on any page');
 } finally {
     await browser.close();

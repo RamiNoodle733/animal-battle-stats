@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { after, before, beforeEach, test } from 'node:test';
 import { dayNumber, dayStart } from '../../astro/src/lib/extreme-diff-day.mjs';
 import { canFight, closest, deal } from '../../astro/src/lib/extreme-diff.mjs';
-import { CHANNEL, SERVER, standIn, startWorker } from './stand-in.mjs';
+import { APP, CHANNEL, SERVER, standIn, startWorker } from './stand-in.mjs';
 
 const require = createRequire(import.meta.url);
 const extreme = require('../../lib/extreme.js');
@@ -296,6 +296,42 @@ test('names can’t ping, format or break the board', async () => {
     }
     assert.ok(discord.board()[0].content.length <= 2000, String(discord.board()[0].content.length));
     assert.match(discord.board()[0].content, /and \d+ more/);
+});
+
+test('an Activity player is whoever Discord says, in the server Discord says', async () => {
+    await command(alex);
+    const instance = `i-${days}-gc-${SERVER}-${CHANNEL}`;
+    const enter = (user, more = {}) => {
+        discord.codes.set(`code-${user}`, user);
+        return api('/api/activity', { code: `code-${user}`, instance, ...more });
+    };
+    assert.equal((await enter(alex)).status, 401, 'no such Activity is running');
+    discord.instances.set(instance, { application_id: APP, instance_id: instance, location: { kind: 'gc', guild_id: SERVER, channel_id: CHANNEL }, users: [alex] });
+    assert.equal((await enter(sam)).status, 401, 'Sam isn’t in it');
+    assert.equal((await api('/api/activity', { code: 'invented', instance })).status, 401);
+    assert.equal((await enter(alex, { instance: '../../users/@me' })).status, 400);
+    const { link } = await enter(alex, { user: sam, server: '999' });
+    await finish(link, picksFor(today()));
+    assert.deepEqual((await step(link, 'send')).board.map(({ name }) => name), ['Alex']);
+    assert.match((await press(alex, 'play')).data.content, /You scored/, 'the same game as in the browser');
+    discord.instances.set(instance, { location: { kind: 'pc', channel_id: CHANNEL }, users: [alex] });
+    assert.equal((await enter(alex)).status, 400, 'a private call has no server board');
+});
+
+test('with ACTIVITY on, Play opens the Activity and a browser stays possible', async () => {
+    const approved = await startWorker(discord, { port: 8788, vars: { ACTIVITY: 'on' } });
+    try {
+        await approved.travel(discord.shift);
+        discord.worker = 'http://localhost:8788';
+        await command(alex);
+        const buttons = discord.board()[0].components[0].components.map(({ label, custom_id: id }) => [label, id.split(':')[0]]);
+        assert.deepEqual(buttons, [['Play', 'launch'], ['Play in a browser', 'play'], ['Refresh board', 'board']]);
+        assert.deepEqual(await press(alex, 'launch'), { type: 12 });
+        assert.match((await press(alex, 'play')).data.components[0].components[0].url, /^http:\/\/localhost:8788\/#t=/);
+    } finally {
+        discord.worker = HOST;
+        approved.stop();
+    }
 });
 
 test('everything is deleted after 30 days', async () => {

@@ -53,6 +53,7 @@ const fightButton = root.querySelector('[data-fight]');
 const callBox = root.querySelector('[data-call]');
 const callNote = root.querySelector('[data-call-note]');
 const callStreak = root.querySelector('[data-call-streak]');
+const goalBox = root.querySelector('[data-pick-goal]');
 const robloxButton = root.querySelector('[data-rbx-play]');
 const CALL_NOTE = 'Pick who wins, then watch the fight. Right calls build a streak.';
 
@@ -474,7 +475,7 @@ search.addEventListener('keydown', (event) => {
 // Calling fights is always the day's first quest (lib/economy.js).
 function paintGoal(quest, next = false) {
     if (!quest) return;
-    root.querySelector('[data-pick-goal]').hidden = false;
+    goalBox.hidden = false;
     root.querySelector('[data-pick-label]').textContent = quest.claimed ? 'Today’s call quest is done ✓'
         : quest.done ? `Quest done. Claim your ${quest.coins} BP`
             : `Quest: ${quest.progress} of ${quest.goal} calls for ${quest.coins} BP`;
@@ -495,6 +496,8 @@ function resetCall() {
     const peeked = state.peeked === matchupKey();
     const elsewhere = state.arena !== 'neutral';
     paintGoal(window.ABS_USER?.economy?.callQuest);
+    if (!window.ABS_USER) goalBox.hidden = true;
+    callBox.classList.remove('is-told');
     callBox.dataset.state = crowd || elsewhere || draw || peeked ? 'off' : 'open';
     callBox.querySelectorAll('[data-vote-side]').forEach((button) => button.classList.remove('picked', 'right', 'wrong'));
     callNote.textContent = crowd ? 'Calls are for one animal against one animal. Fight to see who wins.'
@@ -552,21 +555,44 @@ async function loadFanVotes(a, b) {
             paBox.textContent = `${body.data.animal1Percentage}% of fans`;
             pbBox.textContent = `${body.data.animal2Percentage}% of fans`;
         }
-        if (body.myCall) paintCall(body.myCall, a, null, true);
+        // (not over a call that is being made right now)
+        if (body.myCall && !['busy', 'called'].includes(callBox.dataset.state)) paintCall(body.myCall, a, null, true);
     } catch { /* fan votes are optional */ }
 }
 
+let early = false; // a tap from before the page knew who this is
 async function callFight(button) {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
-    if (!a || !b || state.fighting || callBox.dataset.state !== 'open') return;
+    if (!a || !b || state.fighting || early || callBox.dataset.state !== 'open') return;
+    const votedFor = button.dataset.voteSide === 'a' ? a.n : b.n;
+    if (!window.ABS_AUTH) {
+        // A player's call must count, so it waits. If the matchup or its answer has shown up meanwhile, there is no call.
+        const key = matchupKey();
+        early = true;
+        button.classList.add('picked');
+        await new Promise((resolve) => { for (const name of ['abs:user', 'abs:guest']) document.addEventListener(name, resolve, { once: true }); });
+        early = false;
+        if (matchupKey() !== key || state.fighting || callBox.dataset.state !== 'open') return;
+    }
     if (!window.ABS_USER) {
-        sfx.error();
-        callNote.innerHTML = `<a href="/login?returnTo=${encodeURIComponent(location.pathname + location.search)}">Log in</a> to call fights: every call pays BattlePoints and XP.`;
-        callNote.style.display = 'block';
+        // A guest calls it too: the fight answers, then the note says what an account adds.
+        const end = ending(a, b);
+        callBox.dataset.state = 'busy';
+        button.classList.add('picked');
+        sfx.select();
+        callNote.innerHTML = `You picked <b>${escapeHtml(votedFor)}</b>. Here it comes…`;
+        await fight(end);
+        const correct = end === button.dataset.voteSide;
+        const winner = end === 'a' ? a.n : b.n;
+        paintCall({ votedFor, winner, correct }, a);
+        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="/login?returnTo=${encodeURIComponent(location.pathname + location.search)}">Log in</a> and every call pays BattlePoints and XP.`}`;
+        callBox.classList.add('is-told');
+        goalBox.hidden = false;
+        goalBox.querySelector('[data-pick-label]').hidden = true; // quests are for accounts
+        goalBox.querySelector('[data-pick-next]').hidden = false;
         return;
     }
-    const votedFor = button.dataset.voteSide === 'a' ? a.n : b.n;
     callBox.dataset.state = 'busy';
     button.classList.add('picked');
     sfx.select();

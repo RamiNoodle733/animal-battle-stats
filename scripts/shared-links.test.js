@@ -74,6 +74,53 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
     }
 });
 
+test('A guest who calls a fight on Compare gets the fight and the answer, on a phone and a computer', async t => {
+    const { base, guest } = await phones(t);
+    for (const [width, side, said] of [[390, 'a', /^You called it! Megalodon won\. Log in and every call pays/], [1366, 'b', /^Megalodon won this one\. Log in and every call pays/]]) {
+        const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, 768, width);
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        await page.locator(`[data-vote-side="${side}"]`).click();
+        await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state === 'called', null, { timeout: 30000 });
+        const note = page.locator('[data-call-note]');
+        assert.ok(await note.isVisible(), `${width}: the answer is in sight`);
+        assert.match((await note.innerText()).trim(), said);
+        assert.equal(await note.locator('a').getAttribute('href'), `/login?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
+        assert.equal(await page.locator('[data-pick-label]').isVisible(), false, 'no quest without an account');
+        // One tap to the next one, which can be called again.
+        await page.locator('[data-pick-next]').click();
+        await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state !== 'called');
+        assert.equal(await page.locator('[data-pick-goal]').isVisible(), false);
+        await page.close();
+    }
+});
+
+test('A player who taps before Compare knows them still makes a real call', async t => {
+    const { base, guest } = await phones(t);
+    const page = await guest(`${base}/games`);
+    let answer;
+    const known = new Promise(resolve => { answer = resolve; });
+    const calls = [];
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/auth?action=me*', async route => { await known; await json(route, { success: true, data: { user: { username: 'TestFox', displayName: 'TestFox', level: 2, xp: 1, xpToNext: 100, battlePoints: 5, economy: null }, token: 't' } }); });
+    await page.route('**/api/battles?action=matchup_votes*', route => {
+        const call = { votedFor: 'Megalodon', winner: 'Megalodon', correct: true };
+        if (route.request().method() === 'POST') { calls.push(route.request().postDataJSON().votedFor); return json(route, { success: true, call }); }
+        // The votes come back after the call has reached the server, so they already have it: that must not end the fight early.
+        return json(route, { success: true, data: { totalVotes: 0 }, myCall: call });
+    });
+    await page.goto(`${base}/compare?a=megalodon&b=mongoose`);
+    const mine = page.locator('[data-vote-side="a"]');
+    await page.waitForFunction(() => document.querySelector('[data-fan-a]').textContent === 'Megalodon');
+    await mine.click();
+    assert.deepEqual(calls, [], 'nothing is sent before the page knows');
+    assert.match(await mine.getAttribute('class'), /picked/, 'the tap is seen');
+    answer();
+    await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state === 'called', null, { timeout: 30000 });
+    assert.deepEqual(calls, ['Megalodon']);
+    assert.doesNotMatch(await page.locator('[data-call-note]').textContent(), /Log in/);
+    await page.close();
+});
+
 test('A friend’s challenge asks for a pick before anything can show the answer', async t => {
     const { base, guest } = await phones(t);
     const url = base + '/compare?a=gray-wolf&b=hyena&na=5&nb=3&challenge=1';

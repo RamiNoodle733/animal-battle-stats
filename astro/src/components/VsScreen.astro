@@ -569,11 +569,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .call-pick.right { border-color: var(--green); background: rgba(59, 214, 90, 0.16); }
     .call-pick.wrong { border-color: var(--red); background: rgba(255, 65, 80, 0.14); }
     .daily-pick { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px; font-size:.76rem; font-weight:750; color:var(--gold-2); }
-    .daily-pick .link-btn { color:var(--cyan-2); font:inherit; }
+    .daily-pick .link-btn { min-height:32px; padding:0 8px; color:var(--cyan-2); font:inherit; background:none; border:0; cursor:pointer; }
+    .daily-pick .link-btn:hover { text-decoration:underline; }
     .call[data-state="off"] .daily-pick, .call[data-state="busy"] .daily-pick { display:none; }
     .call-note { margin: 0; font-size: 0.76rem; text-align: center; color: var(--text-2); }
     .call-note :global(a) { color: var(--cyan-2); text-decoration: underline; }
     .call-note :global(b) { color: var(--gold-2); }
+    /* Small screens leave the note out, until it has a guest's result to tell. */
+    .call.is-told .call-note { display: block; }
     .announcer {
         position: absolute; inset: 0; z-index: 20;
         display: grid; place-items: center;
@@ -586,7 +589,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 
     /* ---------------------------------------------------------------- picker */
     .picker { width: min(960px, 94vw); max-height: min(760px, 88vh); padding: 0; color: var(--text); background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #1c1d21, #131417); border: 1px solid var(--frame-2); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); overflow: hidden; }
-    .picker[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+    /* The column can't grow with the row of matchups, which scrolls: that pushed the close button off a phone's screen. */
+    .picker[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
     .picker::backdrop { background: rgba(4, 4, 6, 0.72); }
     .pk-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
     .pk-title { flex: none; font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }

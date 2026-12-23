@@ -121,6 +121,12 @@ let talkLoad = 0;
 const cancelTalk = hub.querySelector('[data-talk-cancel]');
 function resetTalkReply() { replyTo = null; cancelTalk.hidden = true; textarea.placeholder = 'Who wins, and what changes your pick?'; }
 cancelTalk.addEventListener('click', resetTalkReply);
+// What a guest wrote waits in this tab while they log in.
+const DRAFT = 'abs:talk-draft';
+try {
+    textarea.value ||= sessionStorage.getItem(DRAFT) || '';
+    sessionStorage.removeItem(DRAFT);
+} catch { /* storage blocked */ }
 
 async function messageHtml(message, depth = 0) {
     const replies = await Promise.all((message.replies || []).map((reply) => messageHtml(reply, depth + 1)));
@@ -154,7 +160,12 @@ async function loadTalk() {
 composer.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (postingTalk) return;
-    if (!window.ABS_USER) { toast('Log in to post'); setTimeout(() => { location.href = `/login?returnTo=${encodeURIComponent(location.pathname)}`; }, 800); return; }
+    if (!window.ABS_USER) {
+        try { sessionStorage.setItem(DRAFT, textarea.value.trim()); } catch { /* storage blocked */ }
+        toast(textarea.value.trim() ? 'Log in to post. Your words will be here' : 'Log in to post');
+        setTimeout(() => { location.href = `/login?returnTo=${encodeURIComponent(location.pathname)}`; }, 800);
+        return;
+    }
     const content = textarea.value.trim();
     if (!content) return;
     postingTalk = true; composer.querySelector('[data-post]').disabled = true;

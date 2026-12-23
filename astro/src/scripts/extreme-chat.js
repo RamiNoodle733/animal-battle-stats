@@ -6,7 +6,7 @@ import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, blows, closest, weight, lookAgain } from '../lib/extreme-diff.mjs';
-import { YOUR_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, shareText } from '../lib/extreme-chat.mjs';
+import { YOUR_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText } from '../lib/extreme-chat.mjs';
 import { notAnAnimal } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
 import { makeTwitch } from './twitch-chat.js';
@@ -513,6 +513,9 @@ function over(end) {
     const name = streamer();
     $('[data-title]').textContent = end.winner === 'tie' ? 'Nobody wins' : end.winner === 'chat' ? 'Chat wins' : name === 'You' ? 'You win' : `${name} wins`;
     $('[data-final]').innerHTML = `<small>${esc(name)}</small> <span class="you">${end.you}</span> : <span class="chat">${end.chat}</span> <small>Chat</small>`;
+    const why = whyText(end, name);
+    $('[data-why]').hidden = !why;
+    $('[data-why]').textContent = why;
     const top = match.board.top(5);
     $('[data-top]').hidden = !top.length;
     $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(player.name)}</span><b>${player.points}</b></li>`).join('');

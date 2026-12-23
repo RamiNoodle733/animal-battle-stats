@@ -11,6 +11,9 @@ body {
 .dc-note { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; }
 .dc-note:empty { display: none; }
 .xd-intro .xd-fine { max-width: 36em; font-size: .8rem; }
+.xd-fine a, .dc-site a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.dc-site { max-width: 24em; font-size: .92rem; line-height: 1.4; color: var(--text-2); }
+.dc-site a { font-weight: 700; color: #fff; }
 .xd-field input { padding-left: 14px; }
 .xd[data-phase="wait"] .xd-list { opacity: .5; pointer-events: none; }
 .xd-comments li { grid-template-columns: 40px minmax(0, 1fr); }

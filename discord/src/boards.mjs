@@ -1,10 +1,17 @@
 // The one store: every game, every board, and the edits that keep a board up to date. A Durable Object
 // handles one thing at a time, so two players finishing together can't overwrite each other.
 import { DurableObject } from 'cloudflare:workers';
-import { COMMAND, boardMessage, call, invite, sorry, writeLink } from './discord.mjs';
+import { call } from './api.mjs';
+import { boardMessage, invite, sorry, writeLink } from './discord.mjs';
 import { ROUNDS, allowed, answersOf, clock, dayNumber, dayStart, expired, open, replay, results, roundsOf, totalOf } from './game.mjs';
 
 const KEPT_DAYS = 30;
+// Anyone in the server can move the board to another channel. Then it stays put for a while, so nobody can fill
+// a channel with boards.
+const STAYS = 10 * 60000;
+// In a big server the page shows this many of the best results, and always your own. The message in the channel
+// fits fewer than that.
+const SHOWN = 40;
 // What the player is told when something isn't possible. The page shows `error` as it is.
 const no = (status, error) => ({ status, body: { error } });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -15,11 +22,12 @@ export class Boards extends DurableObject {
         this.sql = ctx.storage.sql;
         this.editing = new Map(); // board -> the last edit asked for
         // games: one a day for each player, wherever they play it. `opened` is when the fight on screen began.
-        // entries: whose result is on which server's board. boards: where that server's message is.
+        // entries: whose result is on which server's board. boards: where that server's message is, and when
+        // somebody last moved it. The free plan counts every row written, and WITHOUT ROWID writes one, not two.
         this.sql.exec(`
-            CREATE TABLE IF NOT EXISTS games (day INTEGER, user TEXT, picks TEXT, opened INTEGER, score INTEGER, PRIMARY KEY (day, user));
-            CREATE TABLE IF NOT EXISTS entries (day INTEGER, server TEXT, user TEXT, name TEXT, PRIMARY KEY (day, server, user));
-            CREATE TABLE IF NOT EXISTS boards (day INTEGER, server TEXT, channel TEXT, message TEXT, PRIMARY KEY (day, server));
+            CREATE TABLE IF NOT EXISTS games (day INTEGER, user TEXT, picks TEXT, opened INTEGER, score INTEGER, PRIMARY KEY (day, user)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS entries (day INTEGER, server TEXT, user TEXT, name TEXT, PRIMARY KEY (day, server, user)) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS boards (day INTEGER, server TEXT, channel TEXT, message TEXT, moved INTEGER, PRIMARY KEY (day, server)) WITHOUT ROWID;
         `);
         ctx.blockConcurrencyWhile(async () => { if (await ctx.storage.getAlarm() === null) await this.nextCleaning(); });
     }
@@ -59,7 +67,7 @@ export class Boards extends DurableObject {
             ...(done && {
                 score: game.score,
                 answers: answersOf(day),
-                board: this.players(day, server).map(({ user: who, name: called, score, picks }) => ({ you: who === user, name: called, score, results: results(day, picks) }))
+                ...this.board(day, server, user)
             })
         };
     }
@@ -70,6 +78,15 @@ export class Boards extends DurableObject {
             .toArray().map((row) => ({ ...row, picks: JSON.parse(row.picks) }));
     }
 
+    board(day, server, user) {
+        const everyone = this.players(day, server);
+        const board = everyone
+            .map(({ user: who, name, score, picks }) => ({ you: who === user, place: everyone.findIndex((other) => other.score === score) + 1, name, score, picks }))
+            .filter(({ you }, index) => you || index < SHOWN)
+            .map(({ picks, ...row }) => ({ ...row, results: results(day, picks) }));
+        return { board, more: everyone.length - board.length };
+    }
+
     // Every step can be repeated safely: a slow phone asks again until it hears back.
     async play(player, step, { round, pick } = {}) {
         const { day, user } = player;
@@ -77,7 +94,7 @@ export class Boards extends DurableObject {
         const now = Date.now();
         if (step === 'state') return { status: 200, body: this.view(player, game) };
         if (step === 'send') return this.send(player, game);
-        if (!Number.isInteger(round) || round < 0 || round >= ROUNDS) return no(400, 'That isn\u2019t one of today\u2019s fights.');
+        if (!Number.isInteger(round) || round < 0 || round >= ROUNDS) return no(400, 'That isn’t one of today’s fights.');
         if (round < game.picks.length) return { status: 200, body: this.view(player, game) };
         if (!open(day, now, game.picks.length || game.opened)) return no(409, 'This day is over. Type /extremediff in the channel for the new fights.');
         if (round > game.picks.length) return no(409, 'Finish the fight before this one first.');
@@ -85,8 +102,8 @@ export class Boards extends DurableObject {
             if (!game.opened) { game.opened = now; this.save(day, user, game); }
             return { status: 200, body: this.view(player, game) };
         }
-        if (!game.opened) return no(409, 'This fight hasn\u2019t started yet.');
-        if (pick !== null && (typeof pick !== 'string' || !allowed(day, game.picks, pick))) return no(400, 'That animal can\u2019t enter this fight.');
+        if (!game.opened) return no(409, 'This fight hasn’t started yet.');
+        if (pick !== null && (typeof pick !== 'string' || !allowed(day, game.picks, pick))) return no(400, 'That animal can’t enter this fight.');
         this.lock(day, user, game, pick);
         return { status: 200, body: this.view(player, game) };
     }
@@ -94,7 +111,9 @@ export class Boards extends DurableObject {
     async send(player, game) {
         if (game.score === null) return no(409, 'Finish all seven fights first.');
         const { day, server, user, name, channel } = player;
-        this.sql.exec('INSERT OR REPLACE INTO entries VALUES (?, ?, ?, ?)', day, server, user, name);
+        // Sending again changes nothing, so it writes nothing: the free plan counts every write.
+        this.sql.exec(`INSERT INTO entries VALUES (?, ?, ?, ?)
+            ON CONFLICT (day, server, user) DO UPDATE SET name = excluded.name WHERE name <> excluded.name`, day, server, user, name);
         const board = await this.refresh(day, server, channel);
         return { status: 200, body: { ...this.view(player), message: board } };
     }
@@ -109,7 +128,7 @@ export class Boards extends DurableObject {
         if (last?.waiting) return last.done;
         const turn = { waiting: Boolean(last) };
         turn.done = (async () => {
-            await last?.done;
+            await last?.done.catch(() => {}); // whoever asked for that one hears about it
             turn.waiting = false;
             try { return await this.edit(day, server, channel); }
             finally { if (this.editing.get(key) === turn) this.editing.delete(key); }
@@ -129,27 +148,33 @@ export class Boards extends DurableObject {
         }
         const { status, body } = await call(this.env, 'POST', `/channels/${channel}/messages`, { body: words });
         if (status !== 200) return 'blocked';
-        this.sql.exec('INSERT OR REPLACE INTO boards VALUES (?, ?, ?, ?)', day, server, channel, body.id);
+        this.sql.exec('INSERT OR REPLACE INTO boards VALUES (?, ?, ?, ?, NULL)', day, server, channel, body.id);
         return 'posted';
     }
     message(day, server) {
-        return this.players(day, server).map(({ name, score, picks }) => ({ name, score, grades: replay(day, picks)?.grades }));
+        return this.players(day, server).map(({ name, score, picks }, index) => ({ name, score, grades: index < SHOWN && replay(day, picks)?.grades }));
     }
 
     // Posts the board as the answer to a command or a button, then asks Discord which message it became.
-    post({ day, server, channel, token }) {
-        this.sql.exec('INSERT OR REPLACE INTO boards VALUES (?, ?, ?, NULL)', day, server, channel);
+    post({ day, server, channel, token, moved = null }) {
+        this.sql.exec('INSERT OR REPLACE INTO boards VALUES (?, ?, ?, NULL, ?)', day, server, channel, moved);
         this.ctx.waitUntil((async () => {
             for (const wait of [500, 1500, 4000]) {
                 await pause(wait);
                 const { status, body } = await call(this.env, 'GET', `/webhooks/${this.env.DISCORD_APP_ID}/${token}/messages/@original`);
-                if (status === 200) return this.found(day, server, channel, body.id);
+                if (status !== 200) continue;
+                // Somebody moved the board while we asked: this message isn't it any more.
+                const board = this.one('SELECT channel FROM boards WHERE day = ? AND server = ?', day, server);
+                if (board && board.channel !== channel) return call(this.env, 'DELETE', `/channels/${channel}/messages/${body.id}`);
+                return this.found(day, server, channel, body.id);
             }
         })());
         return { type: 4, data: boardMessage(this.env, day, this.message(day, server)) };
     }
+    // Also makes a message the board again if the store was emptied under it: its buttons still work.
     found(day, server, channel, message) {
-        this.sql.exec('UPDATE boards SET message = ? WHERE day = ? AND server = ? AND channel = ? AND message IS NULL', message, day, server, channel);
+        this.sql.exec(`INSERT INTO boards VALUES (?, ?, ?, ?, NULL)
+            ON CONFLICT (day, server) DO UPDATE SET message = excluded.message WHERE message IS NULL AND channel = excluded.channel`, day, server, channel, message);
     }
 
     /* ------------------------------------------------------------ what people press */
@@ -163,10 +188,12 @@ export class Boards extends DurableObject {
         // A press tells us which message is the board, if Discord hadn't yet.
         if (day === today && (what === 'play' || what === 'launch')) this.found(day, server, channel, message);
         if (what === 'launch' && day === today) return { type: 12 };
-        const board = this.one('SELECT server, channel, message FROM boards WHERE day = ? AND server = ?', today, server);
+        const board = this.one('SELECT server, channel, message, moved FROM boards WHERE day = ? AND server = ?', today, server);
         if (what === 'post' && day === today) {
+            const now = Date.now();
+            if (board?.moved && now - board.moved < STAYS) return sorry(`Someone just moved the board. It can move again <t:${Math.ceil((board.moved + STAYS) / 1000)}:R>.`);
             if (board?.message) this.ctx.waitUntil(call(this.env, 'DELETE', `/channels/${board.channel}/messages/${board.message}`));
-            return this.post({ day, server, channel, token });
+            return this.post({ day, server, channel, token, moved: now });
         }
         if (!board) return this.post({ day: today, server, channel, token });
         const { picks, opened, score } = this.load(today, user);
@@ -176,18 +203,6 @@ export class Boards extends DurableObject {
     }
 
     /* ------------------------------------------------------------ housekeeping */
-
-    // Discord checks the address with a signed ping when it is saved. That is the moment to add the command.
-    // A failure goes back to Discord, so the owner sees it there and then instead of a missing command.
-    async setUp() {
-        const current = `${this.env.DISCORD_APP_ID} ${JSON.stringify(COMMAND)}`;
-        if (await this.ctx.storage.get('command') === current) return true;
-        const { status } = await call(this.env, 'POST', `/applications/${this.env.DISCORD_APP_ID}/commands`, { body: COMMAND });
-        const added = status === 200 || status === 201;
-        await this.ctx.storage.put(added ? { command: current, setup: 'ready' } : { setup: `Discord answered ${status || 'nothing'}` });
-        return added;
-    }
-    async status() { return await this.ctx.storage.get('setup') || 'waiting for Discord\u2019s first ping'; }
 
     // Just after every midnight UTC, whether or not anyone is playing, days older than 30 days are deleted.
     nextCleaning() { return this.ctx.storage.setAlarm(dayStart(dayNumber(Date.now()) + 1) + 60000); }

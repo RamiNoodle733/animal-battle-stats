@@ -22,7 +22,8 @@ if (out) mkdirSync(out, { recursive: true });
 
 const discord = await standIn();
 const worker = await startWorker(discord);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--host-resolver-rules=MAP *.discordsays.com:80 127.0.0.1:8787'] });
+// Without site isolation: a frame in a process of its own ignores the phone's pixel density and gets half its width.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--no-sandbox', '--disable-features=IsolateOrigins,site-per-process', '--disable-site-isolation-trials', '--host-resolver-rules=MAP *.discordsays.com:80 127.0.0.1:8787'] });
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const say = (text) => console.log(`ok  ${text}`);
 

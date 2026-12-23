@@ -2,7 +2,7 @@
 import LegalPage from '../components/LegalPage.astro';
 import { SITE, SOCIAL } from '../lib/site.js';
 
-// Written from what the code does (api/, lib/, astro/src/scripts/track.js). When collection,
+// Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
 const UPDATED = '2026-12-23';
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
@@ -62,6 +62,11 @@ const SECTIONS = [
         <ul>
             <li>We read your save from the game, read only: trainer level, animals, team, trophies, island progress, Weekly Cup, Sky Trail and Photo Safari results, login streak, when you started, whether you're in a server now and when you last played, and your game wallet (Coins and Wild Tracks). We read it when you or someone else opens your profile or collection (at most once a minute for you, and once every 30 minutes for others). Nothing in the game is ever changed.</li>
         </ul>
+        <h3 id="discord">If you play Extreme Diff in Discord</h3>
+        <ul>
+            <li>When someone has added our app to a Discord server and you play there, we keep your Discord user id, the name you use in that server, the server's id, your picks, your score and when your current fight began. We also keep which channel and message has that day's board. All of it is deleted after 30 days, and it isn't connected to an account on this site.</li>
+            <li>Once you send your result, people in that server see your name and score on the board. Players who have finished the same day also see which animals you picked. The app doesn't read anyone's messages.</li>
+        </ul>
     </section>
 
     <section id="use">
@@ -100,6 +105,7 @@ const SECTIONS = [
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
+                    <tr><td>Discord</td><td>Extreme Diff in Discord servers</td><td>The board, with players' names and scores, in the server they played in</td></tr>
                     <tr><td>Our email service</td><td>Account emails and updates you request</td><td>Your email address and the message</td></tr>
                     <tr><td>Open-Meteo</td><td>Placing visits on the world map</td><td>Place names (city, region, country), never IP addresses</td></tr>
                     <tr><td>YouTube (youtube-nocookie.com)</td><td>Videos</td><td>Only when you press play on a video</td></tr>
@@ -127,6 +133,7 @@ const SECTIONS = [
             <li><strong>Your account and what you've done on it:</strong> until you delete the account.</li>
             <li><strong>Visit and activity records:</strong> kept for the site's statistics until we delete them. Deleting your account deletes yours.</li>
             <li><strong>Who's online:</strong> 2 minutes. <strong>Sign-in and rate-limit counters:</strong> up to 2 hours. <strong>Tournament entries:</strong> up to 8 days after the tournament.</li>
+            <li><strong>Extreme Diff games played in Discord:</strong> 30 days.</li>
             <li><strong>Deleted posts:</strong> a deleted comment leaves the site, but our activity log keeps its text. A deleted chat message is hidden from everyone but kept in our database.</li>
         </ul>
     </section>

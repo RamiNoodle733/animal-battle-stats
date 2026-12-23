@@ -8,7 +8,7 @@ import '@fontsource/big-shoulders-display/latin-900';
 import '../.build/site.css';
 import './page.css';
 import facing from '../../data/art-facing.json';
-import { LABELS, ROUNDS, SECONDS, blows, canFight, rankOf, weight } from '../../astro/src/lib/extreme-diff.mjs';
+import { LABELS, ROUNDS, SECONDS, blows, canFight, lookAgain, rankOf, weight } from '../../astro/src/lib/extreme-diff.mjs';
 import { comments, notAnAnimal, taunt } from '../../astro/src/lib/extreme-diff-comments.mjs';
 import { makeShow, still } from '../../astro/src/scripts/extreme-diff-show.js';
 import { isSoundOn, setSound, sfx } from '../../astro/src/scripts/sfx.js';
@@ -25,6 +25,7 @@ const picture = (animal, width, height) => `<img src="${animal.i}" width="${widt
 
 let animals = new Map();
 let link = '';
+const inDiscord = new URLSearchParams(location.search).has('frame_id');
 let game = null; // what the Worker last told us: { day, open, done, sent, rounds, results, clock, ... }
 let matches = [];
 let active = 0;
@@ -33,21 +34,29 @@ let active = 0;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Keeps asking until an answer arrives, because every step is safe to repeat. Only a refusal (4xx) ends it.
+// Every step is safe to repeat. A bad connection is tried until it works. A Worker that is busy or can't save
+// gets five tries, a refusal gets one, and then the player is told what the Worker said.
 async function ask(path, body) {
     const slow = setTimeout(() => { $('[data-slow]').hidden = false; }, 1500);
+    let tries = 0;
     try {
         for (let wait = 500; ; wait = Math.min(5000, wait * 2)) {
+            let response = null;
+            let answer = null;
             try {
-                const response = await fetch(path, {
+                response = await fetch(path, {
                     method: body ? 'POST' : 'GET',
                     ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
                     signal: AbortSignal.timeout(10000)
                 });
-                const answer = await response.json();
-                if (response.ok) return answer;
-                if (response.status < 500) throw Object.assign(new Error(answer.error), { refused: true });
-            } catch (error) { if (error.refused) throw error; }
+                answer = await response.json();
+            } catch { /* no connection, no answer in time, or Cloudflare's own error page */ }
+            if (response?.ok && answer) return answer;
+            if (response) {
+                tries += 1;
+                const refused = answer?.error && response.status < 500 && response.status !== 429;
+                if (refused || tries >= 5) throw new Error(answer?.error || 'The game can’t be reached right now. Try again in a few minutes.');
+            }
             await pause(wait);
         }
     } finally {
@@ -173,15 +182,21 @@ function blocked(animal) {
     return '';
 }
 
-// Whole names first, then names that start with the words, then any word in the name, then anywhere in it.
+// The whole name first, then whole words ("bear" means a Polar Bear before a Bearded Vulture), then names that
+// start that way, then any word in the name, then anywhere in it. Animals that can't enter come last.
 function search(query) {
     const words = query.toLowerCase();
-    const place = (name) => (name === words ? 0 : name.startsWith(words) ? 1 : name.split(/[\s-]+/).some((word) => word.startsWith(words)) ? 2 : name.includes(words) ? 3 : 9);
-    return [...animals.values()]
-        .map((animal) => ({ animal, rank: place(animal.n.toLowerCase()) + (blocked(animal) ? 4 : 0) }))
-        .filter(({ animal }) => place(animal.n.toLowerCase()) < 9)
-        .sort((a, b) => a.rank - b.rank || a.animal.n.localeCompare(b.animal.n))
-        .slice(0, 6).map(({ animal }) => animal);
+    const place = (name) => {
+        const parts = name.split(/[\s-]+/);
+        return name === words ? 0 : parts.includes(words) ? 1 : name.startsWith(words) ? 2 : parts.some((part) => part.startsWith(words)) ? 3 : name.includes(words) ? 4 : 9;
+    };
+    const roster = [...animals.values()];
+    const found = roster
+        .map((animal) => ({ animal, rank: place(animal.n.toLowerCase()) }))
+        .filter(({ rank }) => rank < 9)
+        .sort((a, b) => Boolean(blocked(a.animal)) - Boolean(blocked(b.animal)) || a.rank - b.rank || a.animal.n.localeCompare(b.animal.n))
+        .map(({ animal }) => animal);
+    return (found.length ? found : lookAgain(roster, query)[0]).slice(0, 6);
 }
 function suggest() {
     const query = input.value.trim();
@@ -189,12 +204,12 @@ function suggest() {
     active = 0;
     list.innerHTML = matches.map((animal, index) => {
         const why = blocked(animal);
-        return `<li role="option" id="xd-option-${index}" data-slug="${animal.s}"${why ? ' aria-disabled="true"' : ''}>${picture(animal, 46, 40)}<span>${esc(animal.n)}${why ? `<small>${why}</small>` : ''}</span></li>`;
+        return `<li role="option" id="xd-option-${index}" data-slug="${animal.s}"${why ? ' aria-disabled="true"' : ''}>${picture(animal, 46, 40)}<span>${esc(animal.n)}<small>${why || weight(animal.w)}</small></span></li>`;
     }).join('');
     input.setAttribute('aria-expanded', String(matches.length > 0));
     $('[data-hint]').textContent = matches.length ? '' : query
         ? notAnAnimal(query) || 'No animal by that name. Try another.'
-        : game.results.length ? 'Any animal you haven’t used today.' : 'Too strong scores almost nothing. Too weak loses.';
+        : game.results.length ? 'Any animal you haven’t used today.' : 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.';
     highlight();
 }
 function highlight() {
@@ -328,10 +343,11 @@ const how = ({ grade, end, hp }) => (end === 'win' ? `${LABELS[grade]}, ${hp} HP
 
 function drawBoard() {
     $('[data-send]').hidden = game.sent;
-    $('[data-board]').innerHTML = game.board.map(({ you, name, score, results }) => `<li${you ? ' class="you"' : ''}>
-        <span class="dc-place">${game.board.findIndex((other) => other.score === score) + 1}</span>
+    const more = game.more ? `<li class="dc-empty">and ${game.more} more</li>` : '';
+    $('[data-board]').innerHTML = game.board.map(({ you, place, name, score, results }) => `<li${you ? ' class="you"' : ''}>
+        <span class="dc-place">${place}</span>
         <span class="dc-who">${esc(name)}${you ? ' (you)' : ''}<span class="xd-strip">${results.map(({ grade }) => `<i class="g-${grade}"></i>`).join('')}</span></span>
-        <b>${score}</b></li>`).join('') || '<li class="dc-empty">Nobody has sent a result yet.</li>';
+        <b>${score}</b></li>`).join('') + more || '<li class="dc-empty">Nobody has sent a result yet.</li>';
     $('[data-fights]').innerHTML = game.rounds.map(({ slug, arena }, index) => {
         const them = animals.get(slug);
         const best = game.answers[index];
@@ -384,7 +400,6 @@ async function stop({ message }) {
 }
 
 async function start() {
-    const inDiscord = new URLSearchParams(location.search).has('frame_id');
     try {
         const roster = ask('/animals.json');
         if (inDiscord) {
@@ -401,6 +416,8 @@ async function start() {
     else intro();
 }
 
+// A link inside Discord's own frame doesn't open anything.
+for (const node of root.querySelectorAll('[data-site]')) node.hidden = inDiscord;
 const drawSound = () => { $('[data-sound]').textContent = `Sound: ${isSoundOn() ? 'on' : 'off'}`; };
 drawSound();
 $('[data-sound]').addEventListener('click', () => { setSound(!isSoundOn()); drawSound(); });

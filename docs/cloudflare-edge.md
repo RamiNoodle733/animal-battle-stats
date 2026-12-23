@@ -161,7 +161,7 @@ domain.
 | Limit | Today | When it is hit |
 |---|---|---|
 | Static file requests | unlimited, not counted | |
-| Worker requests: 100,000 a day | about 6,000 API calls a day, plus addresses with no file | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
+| Worker requests: 100,000 a day, for the whole account | about 6,000 API calls a day, plus addresses with no file. The Discord version (`discord/`) will add about 20 for each of its players. | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
 | 20,000 static files, 25 MB each | 8,100 files, largest 4.4 MB | `prepare-assets.js` stops the deploy. |
 | Worker CPU 10 ms a request | routing only, the body is passed through | |
 | Render: 5 GB a month | drops to API answers only | |

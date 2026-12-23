@@ -3,7 +3,7 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares, weight } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares, weight, lookAgain } from '../lib/extreme-diff.mjs';
 import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/extreme-diff-comments.mjs';
@@ -216,18 +216,10 @@ function blocked(animal) {
     return '';
 }
 
-// A second look when the search finds nothing: "wolves", "black footed cat" and a phone's curly
-// apostrophe all mean an animal on the roster. Gives back the animals and the word that found them.
-const plain = (name) => name.toLowerCase().replace(/['’]/g, '').replaceAll('-', ' ').trim();
+// The animals a player may mean, and the word that found them.
 function look(query) {
     const found = searchAnimals(roster, query, 40);
-    if (found.length) return [found, query.toLowerCase()];
-    const typed = plain(query);
-    for (const word of [typed, typed.replace(/ves$/, 'f'), typed.replace(/ies$/, 'y'), typed.replace(/s$/, ''), typed.replace(/es$/, '')]) {
-        const close = word.length > 1 ? roster.filter((animal) => plain(animal.n).includes(word)) : [];
-        if (close.length) return [close, word];
-    }
-    return [[], typed];
+    return found.length ? [found, query.toLowerCase()] : lookAgain(roster, query);
 }
 
 function suggest() {

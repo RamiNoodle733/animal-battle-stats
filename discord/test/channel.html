@@ -18,6 +18,7 @@
     button { min-height: 36px; padding: 0 15px; font: 600 14px/1 system-ui; color: #fff; background: #4e5058; border: 0; border-radius: 6px; } button.one { background: #5865f2; }
     footer { display: flex; gap: 8px; padding: 10px; background: #2b2d31; } footer button { flex: 1; text-align: left; background: #383a40; color: #b5bac1; }
     iframe { position: fixed; inset: 26px 0 0; width: 100%; height: calc(100% - 26px); border: 0; background: #000; }
+    .link { color: #00a8fc; }
 </style>
 </head>
 <body>
@@ -33,6 +34,7 @@
     const box = document.querySelector('#messages');
     const tidy = (text) => text.replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char])
         .replace(/&lt;t:(\d+):R&gt;/g, (_, time) => `in ${Math.round((time * 1000 - Date.now()) / 3600000)} hours`)
+        .replace(/\[([^\]]+)\]\(&lt;\S+?&gt;\)/g, '<span class="link">$1</span>')
         .replace(/https:\/\/discord\.com\/channels\/\S+/g, '#animal-fights')
         .replace(/\*\*(.+?)\*\*(?!\*)/g, '<b>$1</b>').replace(/\\(.)/g, '$1');
     const line = (text) => (text.startsWith('## ') ? `<h2>${tidy(text.slice(3))}</h2>` : text.startsWith('-# ') ? `<p class="small">${tidy(text.slice(3))}</p>` : `<p>${tidy(text)}</p>`);

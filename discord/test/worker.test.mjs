@@ -6,7 +6,8 @@ import { createRequire } from 'node:module';
 import { after, before, beforeEach, test } from 'node:test';
 import { dayNumber, dayStart } from '../../astro/src/lib/extreme-diff-day.mjs';
 import { canFight, closest, deal } from '../../astro/src/lib/extreme-diff.mjs';
-import { APP, CHANNEL, SERVER, standIn, startWorker } from './stand-in.mjs';
+import { appOf, connect } from '../src/setup.mjs';
+import { APP, CHANNEL, SERVER, TOKEN, standIn, startWorker } from './stand-in.mjs';
 
 const require = createRequire(import.meta.url);
 const extreme = require('../../lib/extreme.js');
@@ -30,6 +31,7 @@ beforeEach(async () => {
     await worker.travel(dayStart(dayNumber(Date.now()) + days) + DAY / 2 - Date.now());
     alex = discord.member(`4000000000000001${days}`, 'Alex');
     sam = discord.member(`4000000000000002${days}`, 'Sam');
+    await fetch(`${HOST}/test/full?full=no`);
     Object.assign(discord, { messages: [], calls: [], rules: [] });
 });
 
@@ -71,15 +73,93 @@ test('only requests signed by Discord get in', async () => {
     assert.equal(discord.calls.length, 0);
 });
 
-test('Discord’s ping adds the command once, and a wrong bot token is noticed there and then', async () => {
-    const ping = () => discord.post(JSON.stringify({ type: 1 }));
-    discord.rules = [{ method: 'POST', match: /commands$/, status: 401 }];
-    assert.equal((await ping()).status, 500);
-    assert.equal((await (await fetch(`${HOST}/health`)).json()).command, 'Discord answered 401');
-    discord.rules = [];
-    assert.deepEqual(await (await ping()).json(), { type: 1 });
-    assert.deepEqual(await (await ping()).json(), { type: 1 });
+test('the bot’s token sets everything up: the command, the address, the words and the picture', async () => {
+    const env = { DISCORD_BOT_TOKEN: TOKEN, DISCORD_API: 'http://localhost:3333/api/v10' };
+    await assert.rejects(appOf({ ...env, DISCORD_BOT_TOKEN: 'an old one' }), /Reset Token/);
+    const app = structuredClone(await appOf(env));
+    assert.deepEqual([app.id, app.verify_key], [APP, discord.publicKey]);
+    // Discord won't take an address that doesn't answer it, and says so.
+    await assert.rejects(connect(env, app, 'http://localhost:3999'), /400 .*could not be verified/);
+    const invite = new URL(await connect(env, app, HOST, 'data:image/png;base64,AAAA'));
+    assert.deepEqual([invite.origin, invite.searchParams.get('client_id'), invite.searchParams.get('permissions')], ['https://discord.com', APP, '3072']);
     assert.deepEqual(discord.commands.map(({ name, contexts }) => ({ name, contexts })), [{ name: 'extremediff', contexts: [0] }]);
+    assert.equal(discord.app.interactions_endpoint_url, `${HOST}/interactions`);
+    assert.deepEqual(Object.keys(discord.app.integration_types_config), ['0'], 'servers only');
+    assert.match(discord.app.description, /animalbattlestats\.com/);
+    assert.deepEqual([discord.app.icon, discord.app.bot.avatar], ['data:image/png;base64,AAAA', 'data:image/png;base64,AAAA']);
+    // The next release does it all again, and leaves a picture or words the owner picked alone.
+    Object.assign(discord.app, { description: 'My words', icon: 'mine' });
+    discord.app.bot.avatar = 'mine too';
+    await connect(env, structuredClone(await appOf(env)), HOST, 'data:image/png;base64,BBBB');
+    assert.deepEqual([discord.app.description, discord.app.icon, discord.app.bot.avatar, discord.commands.length], ['My words', 'mine', 'mine too', 1]);
+    // The page that says whether it is up names its settings and never shows them.
+    const health = await (await fetch(`${HOST}/health`)).text();
+    assert.ok(health.includes('DISCORD_BOT_TOKEN') && !health.includes(TOKEN) && !health.includes(discord.publicKey));
+});
+
+test('pressing or sending without end is cut off, for that player only', async () => {
+    await command(alex);
+    const answers = [];
+    for (let index = 0; index < 24; index += 1) answers.push(await press(alex, 'board'));
+    assert.equal(answers[0].type, 7);
+    assert.match(answers.at(-1).data.content, /lot of presses/);
+    assert.equal(answers.at(-1).data.flags, 64, 'only the player sees it');
+    assert.equal((await press(sam, 'board')).type, 7);
+    const link = await playLink(sam);
+    const statuses = await Promise.all(Array.from({ length: 70 }, () => step(link, 'state').then(({ status }) => status)));
+    assert.equal(statuses[0], 200);
+    assert.ok(statuses.includes(429));
+    const kim = discord.member(`4500000000000000${days}`, 'Kim');
+    assert.equal((await step(await playLink(kim), 'state')).status, 200);
+    // Something huge is turned away before it is read.
+    assert.equal((await fetch(`${HOST}/api/play/state`, { method: 'POST', body: 'x'.repeat(200000) })).status, 413);
+});
+
+test('a full store: everyone is told, nothing saved is lost, and the game goes on afterwards', async () => {
+    await command(alex);
+    const link = await playLink(alex);
+    const picks = picksFor(today());
+    await step(link, 'open', { round: 0 });
+    await step(link, 'pick', { round: 0, pick: picks[0] });
+    await step(link, 'open', { round: 1 });
+    await fetch(`${HOST}/test/full?full=yes`);
+    const lost = await step(link, 'pick', { round: 1, pick: picks[1] });
+    assert.deepEqual([lost.status, /can’t save/.test(lost.error)], [503, true]);
+    assert.equal((await step(link, 'state')).results.length, 1, 'what was saved can still be read');
+    const elsewhere = await discord.act(sam, { command: 'extremediff', server: '200000000000000003', channel: '300000000000000003' });
+    assert.deepEqual([elsewhere.data.flags, /can’t save/.test(elsewhere.data.content)], [64, true]);
+    assert.equal(discord.board().length, 1);
+    await fetch(`${HOST}/test/full?full=no`);
+    assert.deepEqual((await step(link, 'pick', { round: 1, pick: picks[1] })).results.map(({ slug }) => slug), picks.slice(0, 2));
+});
+
+test('an emptied store: the message in the channel stays the board, and old links start over', async () => {
+    await command(alex);
+    const link = await playLink(alex);
+    await finish(link, picksFor(today()));
+    await fetch(`${HOST}/test/empty`);
+    assert.equal((await step(link, 'state')).results.length, 0);
+    const s = await playLink(sam);
+    await finish(s, picksFor(today(), 2));
+    assert.equal((await step(s, 'send')).message, 'updated');
+    assert.equal(discord.board().length, 1);
+    assert.ok(discord.board()[0].content.includes('**Sam**'));
+});
+
+test('a board can move, then stays where it is for ten minutes', async () => {
+    await command(alex);
+    const start = discord.shift;
+    const move = async (user, channel) => {
+        const asked = await discord.act(user, { command: 'extremediff', channel });
+        return discord.act(user, { button: asked.data.components[0].components[1].custom_id, message: 'x', channel });
+    };
+    assert.ok(!(await move(alex, '300000000000000011')).data.flags);
+    for (let tries = 0; discord.board().length > 1 && tries < 20; tries += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+    const again = await move(sam, '300000000000000012');
+    assert.deepEqual([again.data.flags, /just moved/.test(again.data.content)], [64, true]);
+    assert.deepEqual(discord.board().map(({ channel }) => channel), ['300000000000000011']);
+    await worker.travel(start + 11 * MINUTE);
+    assert.ok(!(await move(sam, '300000000000000012')).data.flags);
 });
 
 test('one message a day in each server, however often it is asked for', async () => {
@@ -179,6 +259,11 @@ test('one result a day for each player, in every server they play in', async () 
     assert.equal(sent.board.length, 1);
     assert.ok(!discord.board()[0].content.includes('**Alex**'), 'the first server’s board is its own');
     assert.ok(discord.board()[1].content.includes('**Alex**'));
+    // Sending it again and again costs nothing: Cloudflare's free plan counts every write.
+    const written = async () => (await fetch(`${HOST}/test/written`)).text();
+    const before = await written();
+    for (let times = 0; times < 3; times += 1) assert.equal((await step(linkIn(there), 'send')).message, 'updated');
+    assert.equal(await written(), before);
 });
 
 test('two players finishing at the same moment both end up on the board', async () => {
@@ -287,8 +372,8 @@ test('names can’t ping, format or break the board', async () => {
     await finish(link, picksFor(today()));
     await step(link, 'send');
     assert.ok(discord.board()[0].content.includes('**\\@everyone \\*\\*\\[a\\]\\(http\\://b\\)\\*\\***'));
-    // A server where everybody plays still fits in one message.
-    for (let index = 0; index < 30; index += 1) {
+    // A server where everybody plays still fits in one message, and on one page.
+    for (let index = 0; index < 45; index += 1) {
         const user = discord.member(`44${days}000000000000${100 + index}`, 'x', `${'_'.repeat(29)}${index}`);
         const theirs = await playLink(user);
         for (let round = 0; round < 7; round += 1) { await step(theirs, 'open', { round }); await step(theirs, 'pick', { round, pick: null }); }
@@ -296,6 +381,8 @@ test('names can’t ping, format or break the board', async () => {
     }
     assert.ok(discord.board()[0].content.length <= 2000, String(discord.board()[0].content.length));
     assert.match(discord.board()[0].content, /and \d+ more/);
+    const { board, more } = await step(link, 'state');
+    assert.deepEqual([board.length, more, board[0].you, board[0].place, board[1].place, board.at(-1).place], [40, 6, true, 1, 2, 2]);
 });
 
 test('an Activity player is whoever Discord says, in the server Discord says', async () => {
@@ -319,7 +406,7 @@ test('an Activity player is whoever Discord says, in the server Discord says', a
 });
 
 test('with ACTIVITY on, Play opens the Activity and a browser stays possible', async () => {
-    const approved = await startWorker(discord, { port: 8788, vars: { ACTIVITY: 'on' } });
+    const approved = await startWorker(discord, { port: 8788, vars: { ACTIVITY: 'on', DISCORD_CLIENT_SECRET: '' } });
     try {
         await approved.travel(discord.shift);
         discord.worker = 'http://localhost:8788';
@@ -328,6 +415,10 @@ test('with ACTIVITY on, Play opens the Activity and a browser stays possible', a
         assert.deepEqual(buttons, [['Play', 'launch'], ['Play in a browser', 'play'], ['Refresh board', 'board']]);
         assert.deepEqual(await press(alex, 'launch'), { type: 12 });
         assert.match((await press(alex, 'play')).data.components[0].components[0].url, /^http:\/\/localhost:8788\/#t=/);
+        // Without the app's client secret nobody can be signed in there, so Discord isn't even asked.
+        const asked = discord.calls.length;
+        assert.equal((await fetch('http://localhost:8788/api/activity', { method: 'POST', body: '{"code":"a","instance":"b"}' })).status, 404);
+        assert.equal(discord.calls.length, asked);
     } finally {
         discord.worker = HOST;
         approved.stop();

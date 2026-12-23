@@ -51,5 +51,7 @@
     // "Keeping the backend awake"). Off unless this line is uncommented.
     // "triggers": { "crons": ["*/10 * * * *"] },
 
-    "observability": { "enabled": true }
+    // Errors are logged. Requests are not: Cloudflare would keep each visitor's address with them for days, and
+    // the privacy page says we never store it.
+    "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

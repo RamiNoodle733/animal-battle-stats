@@ -1,4 +1,5 @@
-// Everything that speaks Discord: signatures, its web API, play links and the words in the channel.
+// What the Worker says to Discord, and how it knows who is asking: signatures, play links, the words in the
+// channel. The web API itself is in api.mjs, and the command in setup.mjs.
 import { squares } from '../../astro/src/lib/extreme-diff.mjs';
 import { dayStart, nameOf, roundsOf } from './game.mjs';
 
@@ -38,40 +39,9 @@ export async function readLink(env, link) {
     } catch { return null; }
 }
 
-/* ---------------------------------------------------------------- Discord's web API */
-
-// { status, body }. Waits out one short rate limit; status 0 means Discord could not be reached.
-export async function call(env, method, path, { body, form, bearer } = {}, again = true) {
-    try {
-        const response = await fetch((env.DISCORD_API || 'https://discord.com/api/v10') + path, {
-            method,
-            headers: {
-                'User-Agent': 'DiscordBot (https://animalbattlestats.com, 1)',
-                ...(!form && { Authorization: bearer ? `Bearer ${bearer}` : `Bot ${env.DISCORD_BOT_TOKEN}` }),
-                ...(body && { 'Content-Type': 'application/json' })
-            },
-            body: form ? new URLSearchParams(form) : body && JSON.stringify(body),
-            signal: AbortSignal.timeout(6000)
-        });
-        const answer = await response.json().catch(() => null);
-        if (response.status === 429 && again && answer?.retry_after <= 5) {
-            await new Promise((resolve) => setTimeout(resolve, answer.retry_after * 1000));
-            return await call(env, method, path, { body, form, bearer }, false);
-        }
-        return { status: response.status, body: answer };
-    } catch { return { status: 0, body: null }; }
-}
-
-export const COMMAND = {
-    name: 'extremediff',
-    description: 'Post today\u2019s seven animal fights and the board for this server',
-    type: 1,
-    contexts: [0], // in servers only
-    integration_types: [0]
-};
-
 /* ---------------------------------------------------------------- words in the channel */
 
+const SITE = 'https://animalbattlestats.com/extreme-diff?utm_source=discord&utm_medium=bot';
 const PRIVATE = 64;
 const GOLD = 1, GREY = 2, LINK = 5;
 const button = (label, id, style = GREY) => ({ type: 2, style, label, custom_id: id });
@@ -88,11 +58,11 @@ export function boardMessage(env, day, players) {
     const lines = [
         `## Extreme Diff, day ${day + 1}`,
         'Name an animal that wins each fight, but only just. Seven fights, 30 seconds each, the same for everyone.',
-        `**Today\u2019s fights:** ${fights}`,
+        `**Today’s fights:** ${fights}`,
         '',
-        '**Today\u2019s board**'
+        '**Today’s board**'
     ];
-    const foot = `-# New fights ${next(day)}`;
+    const foot = `-# New fights ${next(day)}. Keep a streak and earn rewards on [Animal Battle Stats](<${SITE}>).`;
     let room = 1900 - lines.join('\n').length - foot.length;
     let place = 0;
     for (const [index, { name, score, grades }] of players.entries()) {
@@ -114,7 +84,7 @@ export const sorry = (content) => whisper(content);
 
 // Only the player sees this. `link` opens the game as them.
 export function invite({ day, link, score, playing, board }) {
-    const where = board?.message ? ` Today\u2019s board: https://discord.com/channels/${board.server}/${board.channel}/${board.message}` : '';
+    const where = board?.message ? ` Today’s board: https://discord.com/channels/${board.server}/${board.channel}/${board.message}` : '';
     const words = score !== null ? `You scored ${points(score)} today. New fights ${next(day)}.`
         : `${playing ? 'Your game is waiting where you left it.' : 'Seven fights, 30 seconds each, one try a day.'} This link is yours: whoever opens it plays as you.`;
     return whisper(words + where, row(

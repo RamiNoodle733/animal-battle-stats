@@ -12,7 +12,7 @@
 <body>
 <!-- The stage and the pick are the site's own (astro/src/components/ExtremeDiff.astro): its styles and its
      animations (scripts/extreme-diff-show.js) look for these names. -->
-<main class="xd" data-extreme data-phase="intro" data-arena="land">
+<main class="xd weighed" data-extreme data-phase="intro" data-arena="land">
     <div class="xd-back" aria-hidden="true"><img src="/images/games/extreme-diff/land-800.webp" alt=""></div>
 
     <div class="xd-intro" data-screen="intro">
@@ -22,7 +22,7 @@
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled>Loading…</button>
         <p class="dc-note" role="status" data-intro-note></p>
         <button class="xd-link" type="button" data-sound></button>
-        <p class="xd-fine">For the board we keep your Discord ID, name, server ID, picks and score for 30 days.</p>
+        <p class="xd-fine">For the board we keep your Discord ID, name, server ID, picks and score for 30 days. <a data-site href="https://animalbattlestats.com/privacy#discord" target="_blank" rel="noopener">Privacy</a></p>
     </div>
 
     <div class="xd-game" data-screen="game" hidden>
@@ -85,6 +85,7 @@
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
             <button class="btn btn-gold btn-lg dc-send" type="button" data-send>Send to the channel</button>
             <p class="xd-status" role="status" data-status></p>
+            <p class="dc-site" data-site>Keep a streak and earn rewards: <a href="https://animalbattlestats.com/extreme-diff?utm_source=discord&amp;utm_medium=bot" target="_blank" rel="noopener">play tomorrow on Animal Battle Stats</a></p>
         </div>
         <section class="dc-board" aria-labelledby="dc-board-title">
             <h3 id="dc-board-title">Today’s board</h3>

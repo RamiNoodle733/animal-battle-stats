@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && node deploy.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "test:phone": "npm run build && node test/phone.mjs"
   },

@@ -14,9 +14,21 @@
     "durable_objects": { "bindings": [{ "name": "BOARDS", "class_name": "Boards" }] },
     "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Boards"] }],
 
-    // DISCORD_APP_ID, DISCORD_PUBLIC_KEY, DISCORD_BOT_TOKEN and DISCORD_CLIENT_SECRET are secrets, added in
-    // the Cloudflare dashboard and never written here. ACTIVITY is added there too (SETUP.md, last part).
-    "workers_dev": true,
+    // How often one person may knock, in each of Cloudflare's locations. A fast player needs about 16 steps for a
+    // day's game. PRESSES: the command and the buttons in Discord. STEPS: what the game's page sends.
+    "ratelimits": [
+        { "name": "PRESSES", "namespace_id": "7301", "simple": { "limit": 20, "period": 60 } },
+        { "name": "STEPS", "namespace_id": "7302", "simple": { "limit": 60, "period": 60 } }
+    ],
+
+    // Players see this address, so it is the site's own. Cloudflare's free workers.dev address has the name of
+    // the account's owner in it, so it stays off.
+    "routes": [{ "pattern": "play.animalbattlestats.com", "custom_domain": true }],
+
+    // The bot's token (and the client secret, for Activities) are secrets that deploy.mjs uploads. They are never
+    // written here. The app's ID, its public key and ACTIVITY come from there too.
+    "workers_dev": false,
     "preview_urls": false,
-    "observability": { "enabled": true }
+    // Errors are logged. Requests are not: Cloudflare would keep each player's address with them.
+    "observability": { "enabled": true, "logs": { "invocation_logs": false } }
 }

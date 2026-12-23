@@ -1,7 +1,7 @@
 // A stand-in for Discord, for tests on this computer. It signs requests the way Discord does (Ed25519 over
 // timestamp + body), answers the web API calls the Worker makes, and shows a small channel page to click in.
 // It is written from Discord's docs and proves nothing about Discord's own servers.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -12,7 +12,9 @@ const here = import.meta.dirname;
 export const APP = '100000000000000001';
 export const SERVER = '200000000000000001';
 export const CHANNEL = '300000000000000001';
-const TOKEN = 'stand-in-bot-token', SECRET = 'stand-in-client-secret';
+export const TOKEN = 'stand-in-bot-token';
+const SECRET = 'stand-in-client-secret';
+const windows = process.platform === 'win32';
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function standIn({ port = 3333, worker = 'http://localhost:8787' } = {}) {
@@ -20,11 +22,14 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
     const discord = {
         worker, // where requests are sent
         publicKey: publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex'),
+        // The app as its owner made it: a name and nothing else.
+        app: { id: APP, name: 'Extreme Diff', description: '', icon: null, bot: { id: APP, avatar: null } },
         shift: 0, // how far the pretend clock is ahead, in ms
         messages: [], commands: [], calls: [], codes: new Map(), instances: new Map(), users: new Map(),
         rules: [], // [{ method, match, status, body, delay, times }], to make Discord slow or refuse
         now: () => Date.now() + discord.shift
     };
+    discord.app.verify_key = discord.publicKey;
     let last = 0;
     const id = () => String(BigInt(Date.now()) * 1000n + BigInt(last += 1));
     const shown = (message) => discord.messages.filter((other) => !other.flags).includes(message);
@@ -59,7 +64,25 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
     /* ------------------------------------------------ requests from the Worker to Discord */
 
     const api = {
-        [`POST /applications/${APP}/commands`]: ({ body }) => { discord.commands.push(body); return [201, { id: '1', ...body }]; },
+        [`POST /applications/${APP}/commands`]: ({ body }) => {
+            const old = discord.commands.findIndex(({ name }) => name === body.name);
+            if (old >= 0) discord.commands.splice(old, 1);
+            discord.commands.push(body);
+            return [old >= 0 ? 200 : 201, { id: '1', ...body }];
+        },
+        'GET /applications/@me': () => [200, discord.app],
+        // Discord tries an address before it saves it: a good ping has to come back, a badly signed one has to be refused.
+        'PATCH /applications/@me': async ({ body }) => {
+            if (body.interactions_endpoint_url) {
+                const ping = JSON.stringify({ type: 1 });
+                const at = (headers) => fetch(body.interactions_endpoint_url, { method: 'POST', headers, body: ping }).then(async (response) => ({ status: response.status, body: await response.json().catch(() => null) }), () => ({ status: 0 }));
+                const good = await at(discord.signed(ping));
+                const bad = await at({ ...discord.signed(ping), 'X-Signature-Ed25519': '0'.repeat(128) });
+                if (good.body?.type !== 1 || bad.status !== 401) return [400, { errors: { interactions_endpoint_url: 'The specified interactions endpoint url could not be verified.' } }];
+            }
+            return [200, Object.assign(discord.app, body)];
+        },
+        'PATCH /users/@me': ({ body }) => [200, Object.assign(discord.app.bot, body)],
         'GET /users/@me': ({ auth }) => {
             const user = discord.users.get(auth.replace('Bearer access-', ''));
             return user ? [200, { ...user, nick: undefined }] : [401, {}];
@@ -114,7 +137,7 @@ export async function standIn({ port = 3333, worker = 'http://localhost:8787' } 
                 if (rule.status) return reply(rule.status, rule.body || {});
             }
             if (!form && !auth.startsWith('Bearer ') && auth !== `Bot ${TOKEN}`) return reply(401, { message: '401: Unauthorized' });
-            return reply(...answer(request.method, route, { body, form, auth }));
+            return reply(...await answer(request.method, route, { body, form, auth }));
         }
         // The pretend channel (channel.html). `user` is whose phone it is.
         const user = url.searchParams.get('user');
@@ -136,10 +159,10 @@ export async function startWorker(discord, { port = 8787, vars = {} } = {}) {
         DISCORD_API: 'http://localhost:3333/api/v10', ...vars
     };
     const worker = spawn(process.execPath, [
-        path.join(here, '../node_modules/wrangler/bin/wrangler.js'), 'dev', 'test/clock.mjs', '--port', String(port), '--persist-to', folder, '--show-interactive-dev-session=false',
+        path.join(here, '../node_modules/wrangler/bin/wrangler.js'), 'dev', 'test/clock.mjs', '--port', String(port), '--local-upstream', `localhost:${port}`, '--persist-to', folder, '--show-interactive-dev-session=false',
         ...Object.entries(settings).flatMap(([name, value]) => ['--var', `${name}:${value}`])
     ], {
-        cwd: path.join(here, '..'), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd: path.join(here, '..'), detached: !windows, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' }
     });
     let log = '';
@@ -152,6 +175,11 @@ export async function startWorker(discord, { port = 8787, vars = {} } = {}) {
         log: () => log,
         // Moves the Worker's clock and the stand-in's together.
         travel: (ms) => { discord.shift = ms; return fetch(`http://localhost:${port}/test/clock?shift=${ms}`); },
-        stop: () => { process.kill(-worker.pid, 'SIGKILL'); rmSync(folder, { recursive: true, force: true }); }
+        stop: () => {
+            // The Worker runs in a process of its own under wrangler's, so the whole family has to stop.
+            if (windows) spawnSync('taskkill', ['/pid', String(worker.pid), '/T', '/F'], { windowsHide: true });
+            else process.kill(-worker.pid, 'SIGKILL');
+            rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+        }
     };
 }

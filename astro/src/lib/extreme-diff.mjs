@@ -104,6 +104,7 @@ export function fight(engine, animal, opponent, arena) {
     const hp = end === 'draw' ? 0 : healthLeft(end === 'win' ? percent : 100 - percent);
     return { percent, probability, end, hp, points: end === 'win' ? pointsFor(hp) : 0, grade: end === 'win' ? gradeFor(hp) : end };
 }
+
 export const NOBODY = Object.freeze({ percent: 0, probability: 0, end: 'none', hp: 100, points: 0, grade: 'none' });
 
 // Both health bars after each clash. The closer the fight, the more clashes, and a tight one leaves
@@ -181,4 +182,16 @@ export function weight(kg) {
     if (pounds >= 1) return `${pounds.toFixed(1)} lb`;
     const ounces = pounds * 16;
     return ounces >= 1 ? `${Math.round(ounces)} oz` : 'Under an ounce';
+}
+
+// A second look when a search by name finds nothing: "wolves", "black footed cat" and a phone's curly apostrophe
+// all mean an animal on the roster. Gives back the animals and the word that found them.
+const plain = (name) => name.toLowerCase().replace(/['’]/g, '').replaceAll('-', ' ').trim();
+export function lookAgain(roster, query) {
+    const typed = plain(query);
+    for (const word of [typed, typed.replace(/ves$/, 'f'), typed.replace(/ies$/, 'y'), typed.replace(/s$/, ''), typed.replace(/es$/, '')]) {
+        const close = word.length > 1 ? roster.filter((animal) => plain(animal.n).includes(word)) : [];
+        if (close.length) return [close, word];
+    }
+    return [[], typed];
 }

@@ -8,11 +8,19 @@ name: Standalone host bundle (Render)
 # With the Cloudflare secrets set (docs/cloudflare-edge.md), the same build is
 # then uploaded to the site's Cloudflare Worker, once the backend runs it.
 # Without them those steps are skipped and nothing else changes.
+#
+# With DISCORD_BOT_TOKEN set too (discord/SETUP.md), Extreme Diff goes live in
+# Discord: a Worker of its own, in a job of its own, so neither can hold up the other.
 
 on:
   push:
     branches: [claude/abs-render-host]
   workflow_dispatch:
+    inputs:
+      only_discord:
+        description: Put only the Discord version live, and leave the site as it is
+        type: boolean
+        default: false
 
 concurrency:
   group: abs-render-deploy
@@ -23,6 +31,7 @@ permissions:
 
 jobs:
   bundle:
+    if: ${{ !inputs.only_discord }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -122,3 +131,47 @@ jobs:
           done
           node scripts/edge/check-edge.js --url "$address" --commit "$GITHUB_SHA"
           echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"
+
+  # --- Extreme Diff inside Discord (discord/SETUP.md) -------------------------
+  # Asleep until the bot's token is saved as DISCORD_BOT_TOKEN. Everything else it
+  # needs comes from Discord, or is here for the site already.
+  discord:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DISCORD_ENABLED: ${{ secrets.DISCORD_BOT_TOKEN != '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Say so when it isn't set up
+        if: env.DISCORD_ENABLED != 'true'
+        run: echo "The Discord version is not set up, so nothing was sent to Discord." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: env.DISCORD_ENABLED == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: env.DISCORD_ENABLED == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: discord/package-lock.json
+
+      - name: Build the game and try it against a stand-in for Discord
+        if: env.DISCORD_ENABLED == 'true'
+        working-directory: discord
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Put it live
+        if: env.DISCORD_ENABLED == 'true'
+        working-directory: discord
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          # Only for playing inside Discord's own window, once Discord has approved the app.
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+          DISCORD_ACTIVITY: ${{ vars.DISCORD_ACTIVITY }}
+        run: node deploy.mjs

@@ -3,11 +3,13 @@
 //
 //   dist/                 what Cloudflare serves: the page, its script and styles, the pictures
 //   .build/fighters.json  every animal's numbers, for the Worker only
+//   .build/icon.png       the app's picture in Discord, which shows it as a small circle
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import sharp from 'sharp';
 
 const here = import.meta.dirname;
 const site = path.join(here, '..');
@@ -42,6 +44,11 @@ for (const file of animals.flatMap(({ i, m }) => [i, m])) {
 for (const file of ['games/extreme-diff/land-800.webp', 'games/extreme-diff/land.webp', 'games/extreme-diff/water-800.webp', 'games/extreme-diff/water.webp', 'games/extreme-diff/logo-400.webp', 'ui/btn-gold.png', 'ui/btn-steel.png', 'ui/btn-red.png']) {
     cpSync(path.join(site, 'images', file), path.join(dist, 'images', file));
 }
+
+const art = path.join(site, 'images/games/extreme-diff');
+await sharp(await sharp(path.join(art, 'land.webp')).resize(512, 512).modulate({ brightness: 0.62 }).toBuffer())
+    .composite([{ input: await sharp(path.join(art, 'logo.webp')).resize({ width: 424 }).toBuffer() }])
+    .png({ palette: true }).toFile(path.join(work, 'icon.png'));
 
 // The site's design tokens and buttons, the game's own styles, then what only this page needs.
 const game = readFileSync(path.join(site, 'astro/src/components/ExtremeDiff.astro'), 'utf8').match(/<style is:global>([\s\S]*?)<\/style>/)?.[1];

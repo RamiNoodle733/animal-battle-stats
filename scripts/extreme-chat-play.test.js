@@ -1,0 +1,186 @@
+'use strict';
+
+// After npm run build: node --test scripts/extreme-chat-play.test.js
+// You vs. your chat (/vs-chat), played for real in a headless browser against dist/, with a pretend Twitch.
+// test/extreme-chat.test.js checks the rules; this checks what a streamer sees, and what leaves their browser.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+const { chromium } = require('playwright');
+
+const dist = path.join(__dirname, '..', 'dist');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const ready = { timeout: 90000 };
+let server;
+let browser;
+let site;
+let client = ''; // the Twitch client id the served page carries: a redirect can't be rewritten in the browser
+
+before(async () => {
+    server = http.createServer((request, response) => {
+        const name = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+        const file = [name, `${name}.html`].map((end) => path.join(dist, end)).find((at) => at.startsWith(dist) && fs.existsSync(at) && fs.statSync(at).isFile());
+        response.writeHead(file ? 200 : 404, { 'Content-Type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
+        if (file?.endsWith('vs-chat.html')) response.end(fs.readFileSync(file, 'utf8').replace(/ data-twitch(="[^"]*")?(?=[ >])/, ` data-twitch="${client}"`));
+        else if (file) fs.createReadStream(file).pipe(response);
+        else response.end('{}');
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    site = `http://127.0.0.1:${server.address().port}`;
+    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => {
+    await browser?.close();
+    server?.close();
+});
+
+/* ---------------------------------------------------------------- a streamer's browser */
+
+// `id`: the page's Twitch client id. Empty means the page can't connect and everything is typed in by hand.
+async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 } } = {}) {
+    client = id;
+    const page = await (await browser.newContext({ viewport: size })).newPage();
+    page.setDefaultTimeout(12000);
+    page.broken = [];
+    page.sent = [];
+    page.on('pageerror', (error) => page.broken.push(String(error)));
+    page.on('request', (request) => page.sent.push(`${request.method()} ${request.url()} ${request.postData() || ''}`));
+    await page.clock.install();
+    const open = { 'Access-Control-Allow-Origin': '*' };
+    await page.route('https://id.twitch.tv/**', async (route) => {
+        const url = new URL(route.request().url());
+        const step = url.pathname.split('/').pop();
+        if (step === 'authorize') {
+            const back = new URL(url.searchParams.get('redirect_uri'));
+            for (const [key, value] of [says === 'yes' ? ['code', 'once'] : ['error', 'access_denied'], ['state', url.searchParams.get('state')]]) back.searchParams.set(key, value);
+            return route.fulfill({ status: 302, headers: { Location: back.href } });
+        }
+        if (step === 'token') return route.fulfill({ headers: open, json: { access_token: 'pretend', scope: ['user:read:chat'], token_type: 'bearer' } });
+        if (step === 'validate') return route.fulfill({ headers: open, json: { client_id: id, login: 'mossgames', user_id: '1' } });
+        return route.fulfill({ headers: open, json: {} });
+    });
+    await page.route('https://api.twitch.tv/**', (route) => route.fulfill({ status: 202, headers: open, json: { data: [] } }));
+    await page.routeWebSocket(/eventsub\.wss\.twitch\.tv/, (socket) => {
+        page.line = socket;
+        socket.send(JSON.stringify({ metadata: { message_type: 'session_welcome' }, payload: { session: { id: 'session', status: 'connected' } } }));
+    });
+    page.say = (name, text) => page.line.send(JSON.stringify({ metadata: { message_type: 'notification', subscription_type: 'channel.chat.message' }, payload: { event: { broadcaster_user_name: 'MossGames', chatter_user_id: name === 'MossGames' ? '1' : `id-${name}`, chatter_user_login: name.toLowerCase(), chatter_user_name: name, message: { text, fragments: [{ type: 'text', text }] } } } }));
+    page.shown = (selector) => page.locator(selector).innerText();
+    page.phase = (want) => page.waitForFunction((wanted) => { const { phase, turn } = document.querySelector('[data-extreme-chat]').dataset; return wanted === phase || wanted === `${turn} picks` && phase === 'pick'; }, want);
+    await page.goto(`${site}/vs-chat`);
+    await page.waitForSelector('[data-play]:not([disabled])');
+    return page;
+}
+const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+async function connect(page) {
+    await page.locator('[data-connect]').click();
+    await page.waitForSelector('[data-ready]:not([hidden])');
+}
+async function fights(page) {
+    while (await page.evaluate(() => document.querySelector('[data-extreme-chat]').dataset.phase !== 'verdict')) {
+        await page.locator('[data-pit]').click({ force: true, timeout: 1000 }).catch(() => { /* the verdict came first */ });
+        await page.waitForTimeout(60);
+    }
+}
+
+/* ---------------------------------------------------------------- what happens */
+
+test('without Twitch, both sides are typed in and the match ends', ready, async () => {
+    const page = await visit();
+    assert.equal(await page.locator('[data-connect]').isVisible(), false, 'no button that can’t work');
+    await start(page);
+    for (let round = 1; round <= 7; round += 1) {
+        await page.phase('chat picks');
+        if (round === 1) {
+            await page.fill('[data-input]', 'wolf');
+            await page.keyboard.press('Enter');
+            await page.phase('you picks');
+            assert.match(await page.shown('[data-locked]'), /Chat is sending the Gray Wolf/);
+            await page.fill('[data-input]', 'gray wolf');
+            await page.keyboard.press('Enter');
+            assert.match(await page.shown('[data-list] li'), /Chat already used it|has to beat/, 'the same animal can’t enter twice');
+        } else {
+            await page.locator('[data-panic]').click();
+            await page.phase('you picks');
+        }
+        await page.locator('[data-panic]').click();
+        await fights(page);
+        const last = /see who won/i.test(await page.shown('[data-next]'));
+        await page.locator('[data-next]').click();
+        if (last) break;
+    }
+    await page.phase('over');
+    const [you, chat] = (await page.shown('[data-final]')).match(/\d/g).map(Number);
+    assert.match(await page.shown('[data-title]'), new RegExp(you > chat ? 'you win' : chat > you ? 'chat wins' : 'wins?', 'i'));
+    assert.ok(await page.locator('[data-rows] li').count() >= 4);
+    assert.equal(await page.locator('.vc-daily').getAttribute('href'), '/extreme-diff');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('with Twitch, the most typed animal fights and no viewer’s name leaves the browser', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await connect(page);
+    assert.equal(new URL(page.url()).search, '', 'the one-time code is gone from the address');
+    page.say('MossGames', 'hippo');
+    await page.waitForSelector('[data-heard] li');
+    await start(page);
+    await page.phase('chat picks');
+    for (const [name, words] of [['viewer_one', 'emu'], ['viewer_two', 'an EMU!!'], ['viewer_three', 'goose'], ['viewer_two', 'emu'], ['nightbot', 'goose'], ['MossGames', 'goose'], ['viewer_four', 'lol what']]) page.say(name, words);
+    await page.waitForFunction(() => /^3 viewers/.test(document.querySelector('[data-people]').textContent));
+    assert.match(await page.shown('[data-tally] li.first'), /Emu\s*2/);
+    await page.locator('[data-lock]').click();
+    await page.phase('you picks');
+    assert.match(await page.shown('[data-locked]'), /Emu, 2 votes/);
+    page.say('viewer_five', 'moose'); // too late
+    await page.locator('[data-panic]').click();
+    await fights(page);
+    assert.match(await page.shown('[data-card="chat"]'), /Emu/);
+    assert.match(await page.shown('[data-name]'), /mossgames/i);
+    const elsewhere = page.sent.filter((line) => !line.includes('twitch.tv/'));
+    assert.ok(elsewhere.length > 5);
+    for (const line of elsewhere) assert.doesNotMatch(line, /viewer_|mossgames|pretend|session/i);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a dropped line comes back, and a match goes on by hand when Twitch signs out', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await connect(page);
+    await start(page);
+    await page.phase('chat picks');
+    page.line.close();
+    await page.waitForFunction(() => /Lost Twitch/.test(document.querySelector('[data-people]').textContent));
+    await page.clock.fastForward(2500);
+    await page.waitForFunction(() => document.querySelector('[data-people]').textContent === '');
+    page.say('viewer_one', 'emu');
+    await page.waitForFunction(() => /^1 viewer /.test(document.querySelector('[data-people]').textContent));
+    page.line.send(JSON.stringify({ metadata: { message_type: 'revocation' }, payload: {} }));
+    await page.waitForFunction(() => /signed you out/.test(document.querySelector('[data-people]').textContent));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:twitch')), null);
+    await page.locator('[data-typed]').click();
+    await page.locator('[data-panic]').click();
+    await page.phase('you picks');
+    await page.locator('[data-panic]').click();
+    await fights(page);
+    await page.locator('[data-next]').click();
+    await page.phase('chat picks');
+    assert.equal(await page.locator('[data-pick]').isVisible(), true);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('saying no on Twitch leaves everything working', ready, async () => {
+    const page = await visit({ id: 'pretend', says: 'no', size: { width: 390, height: 844 } });
+    await page.locator('[data-connect]').click();
+    await page.waitForFunction(() => /You said no on Twitch/.test(document.querySelector('[data-note]')?.textContent));
+    await page.waitForSelector('[data-play]:not([disabled])');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
+    await start(page);
+    await page.phase('chat picks');
+    assert.equal(await page.locator('[data-pick]').isVisible(), true);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});

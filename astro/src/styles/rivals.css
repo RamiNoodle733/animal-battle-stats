@@ -1,4 +1,5 @@
 /* Rows of players to beat (scripts/rivals.js), in Extreme Diff and on a profile. */
+:is([data-rivals], [data-p-rivals], [data-p-versus]) { outline: 0; }
 .rv-list { display: grid; gap: 5px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .rv-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 13px 5px 8px; color: #fff; text-align: left; text-decoration: none; background: #1d1712; border-radius: 8px; }
 a.rv-row:hover { background: #31281f; }
@@ -15,6 +16,7 @@ a.rv-row:hover { background: #31281f; }
 .is-me strong { color: var(--extreme); }
 .rv-row em { font: 600 .84rem/1.1 var(--font-body); color: var(--text-2); }
 .is-me em { color: var(--extreme); }
+.rv-new small { white-space: normal; }
 .rv-new { grid-template-columns: 46px minmax(0, 1fr) auto auto; padding-right: 4px; background: none; box-shadow: inset 0 0 0 1px #4a3f31; }
 .rv-away { width: 40px; height: 40px; font: 400 1.5rem/1 var(--font-body); color: var(--text-2); background: none; border: 0; cursor: pointer; }
 .rv-away:hover { color: #fff; }
@@ -27,6 +29,6 @@ a.rv-row:hover { background: #31281f; }
 @media (max-width: 350px) {
     .rv-row { gap: 7px; padding-right: 9px; }
     .rv-new { padding-right: 0; }
-    .rv-who small { gap: 5px; }
+    .rv-who small { flex-wrap: wrap; gap: 2px 5px; }
     .rv-strip i { width: 7px; }
 }

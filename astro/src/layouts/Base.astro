@@ -154,7 +154,7 @@ const year = new Date().getFullYear();
             nameless(pageUrl);
             if (pageUrl.pathname === '/admin' || pageUrl.pathname === '/profile') pageUrl.search = '';
             pageUrl.hash = '';
-            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'exclude'].forEach(function (key) { pageUrl.searchParams.delete(key); });
+            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'exclude', 'returnTo'].forEach(function (key) { pageUrl.searchParams.delete(key); });
             var referrer = document.referrer ? new URL(document.referrer) : null;
             if (referrer) {
                 referrer.search = '';
@@ -208,7 +208,7 @@ const year = new Date().getFullYear();
                 <a class="hud-btn rewards-btn" href="/rewards" data-rewards-btn aria-label="Rewards" title="Rewards and shop" aria-current={active === 'rewards' ? 'page' : undefined}>
                     <UiIcon name="gift" /><span class="rw-badge" data-rewards-badge hidden>0</span>
                 </a>
-                <a class="player-chip" href="/login" data-player-chip><span class="lvl">?</span><span class="who">Log in</span></a>
+                <a class="player-chip" href="/login" aria-label="Log in" data-player-chip><span class="lvl">?</span><span class="who">Log in</span></a>
                 <button class="hud-btn hud-menu" type="button" data-sheet-toggle aria-expanded="false" aria-controls="more-sheet" aria-label="Menu">
                     <UiIcon name="menu" />
                 </button>

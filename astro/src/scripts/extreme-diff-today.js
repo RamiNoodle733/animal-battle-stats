@@ -14,7 +14,7 @@ const links = [...document.querySelectorAll('[data-daily-game]')].map((node) => 
 });
 const today = dayNumber(Date.now());
 const here = savedGame(today);
-const fought = here?.picks?.length || 0;
+const fought = finished(here) ? 0 : here?.picks.length || 0; // of a game still going
 
 /* ---- what the card says. Everything it knows is in here. */
 
@@ -68,7 +68,7 @@ visitor.then(async (user) => {
 /* ---- who is in the arena */
 
 // Someone else is up when your game is half played, or when the page is too old to know today's opponent.
-const halfway = fought && !finished(here);
+const halfway = fought > 0;
 const wrong = halfway ? links : links.filter(({ node }) => Number(node.dataset.day) !== today);
 if (wrong.length) {
     Promise.all([import('../lib/extreme-diff.mjs'), import('../../../data/extreme-diff-fighters.json'), import('../../../data/art-facing.json'), import('./site.js').then(({ loadAnimalIndex }) => loadAnimalIndex())])

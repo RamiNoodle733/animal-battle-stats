@@ -51,6 +51,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <ul class="rv-list" data-lobby-rows></ul>
         </div>
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
+        <p class="xd-running" data-running hidden></p>
         <div class="xd-foot">
             <p class="xd-fine" data-day>New every day: {ROUNDS} fights, {SECONDS} seconds each</p>
             <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
@@ -109,14 +110,15 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                     <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
                 </div>
                 <ul class="xd-list" id="xd-list" role="listbox" aria-label="Animals" data-list></ul>
-                <p class="xd-hint" data-hint></p>
+                <p class="xd-hint" role="status" data-hint></p>
+                <p class="visually-hidden" role="status" data-soon></p>
             </form>
             <ol class="xd-chat" data-chat aria-hidden="true" hidden></ol>
             <div class="xd-react" data-react aria-hidden="true"></div>
             <div class="xd-verdict" data-verdict hidden>
-                <p class="xd-line" aria-live="polite" data-line></p>
+                <p class="xd-line" id="xd-line" data-line></p>
                 <ul class="xd-comments" data-comments aria-label="Comments"></ul>
-                <button class="btn btn-gold btn-lg" type="button" data-next>Next fight</button>
+                <button class="btn btn-gold btn-lg" type="button" aria-describedby="xd-line" data-next>Next fight</button>
                 <div class="xd-missed"><p data-missed-title></p><ul data-missed></ul></div>
             </div>
         </div>
@@ -130,7 +132,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
             <p class="xd-friend" data-friend-result hidden></p>
-            <div class="xd-pay" data-pay hidden>
+            <div class="xd-pay" data-pay tabindex="-1" hidden>
                 <p class="xd-say" data-pay-part="say" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
                     <ol class="xd-adds" data-pay-lines></ol>
@@ -232,6 +234,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-play { min-width: min(100%, 320px); min-height: 58px; font-size: 1.45rem; }
     .xd-play:not(:disabled) { animation: xd-pulse 1.9s ease-in-out infinite; }
     @keyframes xd-pulse { 50% { transform: scale(1.035); filter: brightness(1.1); } }
+    .xd-running { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; }
 
     /* the arena */
     .xd-game { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 1fr) auto; height: calc(100vh - var(--hud-h)); height: calc(100dvh - var(--hud-h)); min-height: 560px; }
@@ -346,7 +349,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-list li[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
     .xd-list img { flex: none; width: 46px; height: 40px; object-fit: contain; }
     .xd-list span { min-width: 0; font-size: .92rem; font-weight: 700; line-height: 1.1; }
-    .xd-list small { display: block; font-size: .7rem; font-weight: 600; color: #ff9aa2; }
+    .xd-list small { display: block; font-size: .76rem; font-weight: 600; color: var(--text-2); }
+    .xd-list li[aria-disabled="true"] small { font-size: .7rem; color: #ff9aa2; }
     .xd-hint { font-size: .95rem; text-align: center; color: var(--text-2); }
 
     /* the live chat, then the comments */
@@ -390,7 +394,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-total small { font: 800 1.5rem/1 var(--font-display); color: var(--text-2); }
     .xd-strip li { width: 30px; height: 30px; border-radius: 4px; }
     /* what it paid: each number drops in, then the bar that only ever goes up */
-    .xd-pay { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; width: 100%; padding: 12px 14px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
+    .xd-pay { outline: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; width: 100%; padding: 12px 14px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pay:is([data-pay="saving"], [data-pay="paid"]) { min-height: 188px; }
     .xd-say { line-height: 1.35; }
     .xd-sum { display: grid; gap: 7px; }
@@ -465,6 +469,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-actions .ui-icon { display: none; }
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
         .xd-list li { height: 46px; }
+        .weighed .xd-list li { height: auto; min-height: 48px; padding-block: 2px; }
+        .weighed .xd-list span { font-size: .88rem; line-height: 1.05; }
         .xd-list img { width: 40px; height: 36px; }
         .xd-verdict { display: flex; flex-direction: column; gap: 13px; }
         .xd-missed li { flex-direction: column; gap: 2px; padding: 5px 4px 6px; text-align: center; }
@@ -475,6 +481,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd.typing .xd-game { grid-template-rows: 0 158px 1fr; }
         .xd.typing .xd-top { min-height: 0; padding-block: 0; overflow: hidden; }
         .xd.typing .xd-name { display: none; }
+        .xd.weighed.typing .xd-theirs .xd-name { display: block; font-size: 1.02rem; font-weight: 700; color: #fff; }
+        .xd.typing .xd-name b { display: none; }
         .xd.typing .xd-aim { grid-column: 1 / -1; justify-self: end; }
         .xd.typing .xd-side { height: calc(93% - 34px); }
         .xd.typing .xd-panel { padding-top: 9px; }

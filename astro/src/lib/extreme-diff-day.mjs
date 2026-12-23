@@ -39,6 +39,8 @@ export function unsaved(last, today) {
     }
     return games;
 }
+// Today's game is finished here, counts, and is on nobody's account yet.
+export const waits = (today) => unsaved(null, today).some(({ day }) => day === today);
 // Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
 export function onThisDevice(today) {
     let save = {};

@@ -36,7 +36,11 @@ export function makeRivals({ root, today, animalNamed }) {
     function drawDare() {
         const node = $('[data-friend]');
         node.hidden = !friend && !dare && !asking;
-        if (node.hidden || asking) return;
+        if (node.hidden) return;
+        if (asking) {
+            node.innerHTML = '<span><b>Your friend</b>Getting their score…</span>';
+            return;
+        }
         const what = !dare ? 'Hasn’t played today. Go first.' : dare.day === today ? 'Beat this score today' : `Beat this score from day ${dare.day + 1}`;
         node.innerHTML = `${face()}<span><b>${esc(friend?.displayName || 'Your friend')}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
     }
@@ -155,9 +159,13 @@ export function makeRivals({ root, today, animalNamed }) {
     });
     async function keepFriend() {
         let name = null;
-        try { name = sessionStorage.getItem(JOINED); sessionStorage.removeItem(JOINED); } catch { /* storage is blocked */ }
-        if (!name || !list || list.rivals.some(({ username }) => username === name)) return;
-        const { list: now } = await setRival(name, true, 'sign_up');
+        try { name = sessionStorage.getItem(JOINED); } catch { /* storage is blocked */ }
+        // Remembered until it worked: a list that didn't load is asked for again on the next visit.
+        if (!name || !list) return;
+        const already = list.rivals.some(({ username }) => username === name);
+        const { list: now } = already ? {} : await setRival(name, true, 'sign_up');
+        if (!already && !now) return;
+        try { sessionStorage.removeItem(JOINED); } catch { /* storage is blocked */ }
         if (now) changed(now);
     }
     // A finished day has just been saved: today's scores and who leads are new.

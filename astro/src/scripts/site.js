@@ -283,6 +283,8 @@ function paintChip(user) {
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
     chip.title = `${user.displayName || user.username} · Level ${level} · ${Number(user.battlePoints || 0).toLocaleString('en-US')} BattlePoints`;
     chip.href = '/profile';
+    // On a phone only the level shows, and a number alone says nothing.
+    chip.setAttribute('aria-label', `Your profile, level ${level}`);
     chip.classList.add('signed-in');
     chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
         <span class="who"><span>${escapeHtml(user.displayName || user.username)}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
@@ -311,10 +313,10 @@ export function paintStreak({ streak, saving, played }, now = false) {
 paintStreak(onThisDevice(dayNumber(Date.now())));
 function paintAccountStreak(extreme, now) {
     if (!extreme) return;
-    // A game finished here and not saved yet is on its way to the account.
-    const waiting = unsaved(extreme.last, extreme.day).some(({ day }) => day === extreme.day);
     paintStreak({ streak: extreme.streak, saving: extreme.saving, played: Boolean(extreme.game) }, now);
-    freshFights(!extreme.game && !waiting);
+    // Finished here counts too, unless it was somebody else, whose account has that game already.
+    const here = savedGame(extreme.day);
+    freshFights(!extreme.game && (!finished(here) || Boolean(here.saved)));
 }
 
 // Where flying coins land: the BattlePoints counter, or the Rewards button on narrow screens.
@@ -427,31 +429,76 @@ async function saveGames(user) {
     if (result.body.data.coins) toast('Your Extreme Diff score is saved to your account.');
 }
 
+visitor.then((user) => { if (user) saveGames(user); });
+
+// Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a
+// dropped connection is asked again rather than taken for one. Null when nobody answers.
+async function askWho() {
+    for (const wait of [0, 1000, 3000, 6000]) {
+        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+        const { ok, status, body } = await authApi('me');
+        if (ok) return body.data || {};
+        if (status >= 400 && status < 500 && status !== 429) return {};
+    }
+    return null;
+}
+
 if (chip) {
     chip.href = `/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
-    const guest = () => {
-        window.ABS_AUTH = 'guest';
-        document.dispatchEvent(new CustomEvent('abs:guest'));
-    };
-    fetch('/api/auth?action=me', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-        .then((response) => (response.ok ? response.json() : null))
-        .then(async (body) => {
-            const user = body?.data?.user;
-            if (!user) return guest();
-            window.ABS_USER = user;
-            window.ABS_TOKEN = body.data.token || null;
-            window.ABS_AUTH = 'user';
-            document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
-            paintChip(user);
-            paintAccountStreak(user.economy?.extreme);
-            if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
-                const { chooseName } = await import('./choose-name.js').catch(() => ({}));
-                if (chooseName?.(user)) return;
-            }
-            document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
-            saveGames(user);
-        })
-        .catch(guest);
+    askWho().then(async (who) => {
+        const user = who?.user;
+        if (!user) {
+            window.ABS_AUTH = 'guest';
+            window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
+            document.dispatchEvent(new CustomEvent('abs:guest'));
+            if (!who) toast('The server isn’t answering. Refresh to see your account.');
+            return;
+        }
+        window.ABS_USER = user;
+        window.ABS_TOKEN = who.token || null;
+        window.ABS_AUTH = 'user';
+        document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
+        paintChip(user);
+        paintAccountStreak(user.economy?.extreme);
+        if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
+            const { chooseName } = await import('./choose-name.js').catch(() => ({}));
+            if (chooseName?.(user)) return;
+        }
+        document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+    });
 }
+
+// ---------------------------------------------------------------- a page that was left open
+
+// Starts the page over, unless that would close a box or throw away something half typed.
+export function freshPage() {
+    const typed = (field) => field.offsetParent && (field.value !== field.defaultValue || field.checked !== field.defaultChecked);
+    if (document.querySelector('dialog[open]') || [...document.querySelectorAll('input, textarea')].some(typed)) return;
+    location.reload();
+}
+
+// Midnight UTC may have passed, and today's fights may have been played in another tab or on the page that Back
+// just left. A page about the day starts over. Anywhere else only the header is asked for again.
+const dayNow = () => { const day = dayNumber(Date.now()); return `${day}:${savedGame(day)?.picks.length || 0}`; };
+let shown = dayNow();
+async function catchUp(cameBack) {
+    const moved = dayNow() !== shown;
+    if (document.hidden || !window.ABS_AUTH || !(moved || cameBack)) return;
+    shown = dayNow();
+    if (document.querySelector('[data-extreme]')) return; // Extreme Diff keeps itself up to date
+    if (moved && document.querySelector('[data-daily-game], [data-rw], [data-profile]')) return freshPage();
+    const who = await askWho();
+    if (!who) return;
+    if (who.user?.id !== window.ABS_USER?.id) return freshPage();
+    const today = dayNumber(Date.now());
+    if (!who.user) {
+        paintStreak(onThisDevice(today));
+        return freshFights(!finished(savedGame(today)));
+    }
+    paintChip(Object.assign(window.ABS_USER, who.user));
+    paintAccountStreak(who.user.economy?.extreme);
+}
+document.addEventListener('visibilitychange', () => catchUp(false));
+window.addEventListener('pageshow', ({ persisted }) => { if (persisted) catchUp(true); });

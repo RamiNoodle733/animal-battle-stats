@@ -13,7 +13,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.coins;
 
 // scored(day): a finished game on this device as { day, picks, score, grades }, or null.
-// restart(): start the page again from what is kept, when the account knows better than this device.
+// restart(): show the game kept on this device again, once it is no longer the one on screen.
 // onStreak(account): the player's streak and records, whenever they are known or change.
 // friendName(): the player whose link this is, or null.
 export function makePay({ root, today, still, scored, restart, onStreak, friendName }) {
@@ -55,9 +55,13 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         $('[data-pay-coins]').textContent = count(coins);
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
     }
+    // For a screen reader. The panel may only just have appeared, so this comes a moment later.
+    const tell = (words) => setTimeout(() => { $('[data-pay-status]').textContent = words; }, 100);
     function say(html) {
         clear('say');
-        part('say').innerHTML = html;
+        const node = part('say');
+        node.innerHTML = html;
+        tell(node.textContent);
     }
 
     // Each number drops in and the total counts up with it.
@@ -126,12 +130,27 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         return { reward, status: result.status };
     }
 
+    // The account's own game for today takes the place of the one on this device. False when storage is blocked.
+    function keep(game) {
+        try {
+            localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true }));
+            return true;
+        } catch { return false; }
+    }
+
+    // Today was finished on another device before this game ended. That one was paid, so that one shows.
+    function theirs() {
+        const { game } = player.economy.extreme;
+        return game?.day === today && game.picks.join() !== scored(today)?.picks.join() && keep(game);
+    }
+
     async function settle(fresh) {
         if (saving) {
             await saving;
             if (!open) return;
         }
         const account = player.economy.extreme;
+        if (theirs()) return restart();
         const games = unsaved(account.last, today);
         // A browser that keeps nothing still has the game that just ended.
         const now = savedGame(today) ? null : scored(today);
@@ -145,10 +164,12 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         if (!reward) {
             return say(status === 401
                 ? `You’ve been logged out. <a class="link" href="${loginLink()}">Log in</a> and this score gets saved.`
-                : 'Your score is safe on this device, but it couldn’t be saved to your account. <button class="xd-link" type="button" data-retry>Try again</button>');
+                : `${savedGame(today) ? 'Your score is safe on this device, but it couldn’t be saved to your account.' : 'Your score couldn’t be saved to your account.'} <button class="xd-link" type="button" data-retry>Try again</button>`);
         }
+        if (theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
-        if (!paid.length) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game) : hide();
+        if (!paid.length) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
+            : say(`These fights are from an earlier day, so they don’t pay any more. <a class="link" href="${esc(location.pathname)}">Play today’s</a>`);
         const lines = linesOf(paid);
         if (reward.levelCoins) lines.push({ coins: reward.levelCoins, label: `Level ${reward.newLevel}` });
         clear('paid');
@@ -161,7 +182,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         if (still) level(reward.progression);
         else await climb(reward);
         unlocks(reward.unlocked);
-        $('[data-pay-status]').textContent = `You earned ${count(reward.coins)} BattlePoints and ${count(reward.xp)} XP. You are level ${reward.progression.level}.`;
+        tell(`You earned ${count(reward.coins)} BattlePoints and ${count(reward.xp)} XP. You are level ${reward.progression.level}.`);
     }
 
     function paidAlready(game) {
@@ -188,6 +209,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         const paid = addGames(save, kept, today).filter(({ day, coins }) => coins && !savedGame(day).saved);
         if (!paid.length) {
             if (kept.some(({ day }) => savedGame(day).saved)) say(`This score is on an account. <a class="link" href="${loginLink()}">Log in</a> to keep the streak going.`);
+            else say('Send in at least 4 animals and the day counts.');
             return;
         }
         const { streak, saving: missed } = streakNow(save, today);
@@ -197,8 +219,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         part('join');
-        $('[data-join-why]').textContent = streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
-            : friendName() ? `Make a free account to keep it and take on ${friendName()} every day.` : 'Make a free account to keep it and start your streak.';
+        $('[data-join-why]').textContent = (streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
+            : friendName() ? `Make a free account to keep it and take on ${friendName()} every day.` : 'Make a free account to keep it and start your streak.')
+            // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
+            + (paid.some(({ day }) => day < today - 1) ? ' An account you already have takes today’s and yesterday’s scores.' : '');
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();
         for (const link of panel.querySelectorAll('[data-join-with]')) {
@@ -211,7 +235,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
             await pause(1000);
             await land(lines, total('coins'));
         }
-        $('[data-pay-status]').textContent = `${count(total('coins'))} BattlePoints and ${count(total('xp'))} XP are waiting for you.`;
+        tell(`${count(total('coins'))} BattlePoints and ${count(total('xp'))} XP are waiting for you.`);
     }
 
     /* ---------------------------------------------------------------- the page */
@@ -232,9 +256,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         const playing = !['intro', 'over'].includes(root.dataset.phase);
         player = user;
         onStreak(user.economy.extreme);
-        if (game && !playing && here?.picks?.join() !== game.picks.join()) {
-            try { localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true })); } catch { /* storage is blocked */ }
-            return restart();
+        if (game?.day === today && here?.picks.join() !== game.picks.join()) {
+            keep(game);
+            // A fight or a verdict on screen is left alone: the next button finds the game that counts.
+            return root.dataset.phase === 'verdict' ? undefined : restart();
         }
         if (!game && !playing && here?.saved) {
             try { localStorage.removeItem(saveKey(today)); } catch { /* storage is blocked */ }
@@ -257,7 +282,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
     });
 
     panel.addEventListener('click', async (event) => {
-        if (event.target.closest('[data-retry]')) return draw();
+        if (event.target.closest('[data-retry]')) {
+            panel.focus({ preventScroll: true });
+            return draw();
+        }
         const wear = event.target.closest('[data-wear]');
         if (!wear) return;
         wear.disabled = true;

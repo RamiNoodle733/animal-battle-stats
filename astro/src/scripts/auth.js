@@ -5,7 +5,7 @@ import { toast } from './site.js';
 import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
-import { dayNumber, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -28,7 +28,7 @@ if (returnTo !== '/') {
 }
 // Someone who just finished Extreme Diff is here to keep it, so this page says so.
 const today = dayNumber(Date.now());
-const waiting = returnTo.startsWith('/extreme-diff') && unsaved(null, today).some(({ day }) => day === today);
+const waiting = /^\/(extreme-diff|beat\/|rewards)/.test(returnTo) && waits(today);
 if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = 'Save your score';
     root.querySelector('.auth-sub').textContent = `Your ${savedGame(today).score} is waiting. ${mode === 'signup' ? 'Make a free account' : 'Log in'} and it pays out right away.`;

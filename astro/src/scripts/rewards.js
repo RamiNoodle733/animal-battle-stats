@@ -2,7 +2,7 @@
 // on the other. Everything shown comes from /api/auth?action=hub, and claiming, buying and wearing go through the
 // same API. The server decides what is paid (lib/rewards.js).
 import { STREAK } from '../../../lib/extreme-pay.mjs';
-import { dayNumber, finished, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { ROUNDS, dayNumber, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, showReward, toast, visitor } from './site.js';
@@ -14,7 +14,7 @@ const $$ = (selector) => [...root.querySelectorAll(selector)];
 const count = (value) => Number(value || 0).toLocaleString('en-US');
 const plural = (value, word) => `${count(value)} ${word}${value === 1 ? '' : 's'}`;
 const LOOKS = new Map(Object.entries(JSON.parse(document.getElementById('rw-looks').textContent)).map(([id, look]) => [id, { id, ...look }]));
-const today = dayNumber(Date.now());
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Where each kind of quest is done.
 const QUEST_AT = { matchup_call: '/compare?random', call_correct: '/compare?random', vote: '/vote#rank', talk: '/community#talk', tournament: '/tournament' };
 
@@ -22,6 +22,7 @@ let hub = null; // the player's economy, null for a guest
 let me = null; // who is signed in
 let animal = null; // the animal on the card
 let picked = null; // the look being tried on: { kind, id }, id '' for no frame
+const today = () => hub?.extreme.day ?? dayNumber(Date.now());
 
 /* ---------------------------------------------------------------- the two halves */
 
@@ -49,12 +50,20 @@ const owns = (id) => hub?.items.find((item) => item.id === id)?.owned;
 // The looks that days in a row unlock, nearest first.
 const ROAD = [...LOOKS.values()].filter(({ earn }) => earn?.what === 'dayRun').sort((a, b) => a.earn.value - b.earn.value || a.kind.localeCompare(b.kind));
 
-function paintExtreme({ streak, saving, game }) {
+// The button under it: how far today's game is. done: it is on the account, or finished on this device.
+function paintGo(fought, done) {
+    const go = $('[data-x-go]');
+    go.textContent = done ? 'See your score' : fought ? `Keep going: fight ${fought + 1} of ${ROUNDS}` : `Play today’s ${ROUNDS} fights`;
+    go.classList.toggle('btn-gold', !done);
+    go.classList.toggle('btn-steel', done);
+}
+
+function paintExtreme({ day, streak, saving, game }) {
     const run = $('[data-x-run]');
     run.hidden = !streak;
     run.firstElementChild.textContent = streak;
-    // A health bar that fills a piece a day, up to the next look.
-    const next = ROAD.find(({ id, earn }) => !owns(id) && earn.value > streak);
+    // A health bar that fills a piece a day, up to the next look. Which one that is depends on what they own.
+    const next = hub && ROAD.find(({ id, earn }) => !owns(id) && earn.value > streak);
     $('[data-x-road]').hidden = !next;
     if (next) {
         const { value } = next.earn;
@@ -64,18 +73,19 @@ function paintExtreme({ streak, saving, game }) {
         $('[data-x-goal]').className = `rw-goal${next.kind === 'frame' ? ` look-frame ${next.id}` : ''}`;
         $('[data-x-next]').innerHTML = `${left === 1 && !game ? 'Play today and you unlock' : `${plural(left, streak ? 'more day' : 'day')} in a row ${left === 1 ? 'unlocks' : 'unlock'}`} the <b>${esc(next.name)}</b> ${next.kind}.`;
     }
-    const fought = savedGame(today)?.picks?.length || 0;
-    const go = $('[data-x-go]');
+    // A game that somebody else's account on this device already has is not this player's.
+    const kept = savedGame(day);
+    const fought = kept?.saved ? 0 : kept?.picks.length || 0;
+    paintGo(fought, Boolean(game) || fought >= ROUNDS);
     if (game) {
         $('[data-x-say]').innerHTML = `You got <b>${game.score}</b> today and it paid <b>${count(game.coins)} BattlePoints</b>. New fights in ${untilNext(Date.now())}.`;
-        go.textContent = 'See your score';
-        go.classList.replace('btn-gold', 'btn-steel');
         return;
     }
     const extra = Math.min(STREAK.days, streak) * STREAK.coins;
-    $('[data-x-say]').textContent = saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
+    $('[data-x-say]').textContent = waits(day) ? 'You finished today. Your score is on its way to your account.'
+        : fought >= ROUNDS ? 'You finished today, but a day only pays with 4 animals or more sent in.'
+        : saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
         : `Finish for 200 BattlePoints, plus your score${extra ? ` and ${extra} for the streak` : ''}.`;
-    if (fought) go.textContent = `Keep going: fight ${fought + 1} of 7`;
 }
 
 function questRow({ kind, slot, text, coins, xp, progress, goal, done, claimed }) {
@@ -122,7 +132,7 @@ function paintToday() {
 
 const worn = (kind) => (kind === 'frame' ? hub?.frame || '' : hub?.title || '');
 // Season 1 can't be earned any more, and Day One only in the game's first week.
-const gone = ({ id, earn }) => (earn?.what === 'pass' || (earn?.what === 'extremeFirstWeek' && today > 6)) && !owns(id);
+const gone = ({ id, earn }) => (earn?.what === 'pass' || (earn?.what === 'extremeFirstWeek' && today() > 6)) && !owns(id);
 const have = ({ earn }) => Math.min(earn.value, hub?.have[earn.what] || 0);
 const UNIT = { dayRun: 'days', extremeTop: '', extremeFirstWeek: null, callStreak: 'in a row', calls: 'calls', votes: 'votes', replyDays: 'days', watched: 'episodes', follows: 'accounts' };
 
@@ -201,7 +211,7 @@ function tryOn(kind, id, { sound = false } = {}) {
     sfx.select();
     // On a short screen the card scrolls away with the page: bring it back to show what changed.
     const card = $('[data-try]').getBoundingClientRect();
-    if (card.top < 0) $('[data-try]').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (card.top < 0) $('[data-try]').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
 }
 
 $('.rw-shop').addEventListener('click', async (event) => {
@@ -219,7 +229,7 @@ $('.rw-shop').addEventListener('click', async (event) => {
         sfx.win();
         toast(`${LOOKS.get(id).name} is yours, and you’re wearing it.`);
     } else sfx.select();
-    $('[data-p-frame]').animate?.([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    if (!still) $('[data-p-frame]').animate([{ transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
 });
 
 /* ---------------------------------------------------------------- the player */
@@ -243,11 +253,16 @@ function paint(data) {
     paintTry();
 }
 
+let asked = 0;
 async function refresh() {
+    const turn = asked += 1;
     const result = await authApi('hub');
-    if (result.ok) paint(result.body.data);
-    else if (result.status === 401) guest();
-    else if (!hub) toast('Your rewards could not load. Refresh the page to try again.');
+    if (turn !== asked) return; // asked again since, so this answer is old
+    if (result.ok) return paint(result.body.data);
+    if (result.status === 401) return guest();
+    if (hub) return; // what is on screen still stands
+    $('[data-q-left]').textContent = '';
+    $('[data-q-list]').innerHTML = '<li class="rw-row"><div><b>Your rewards didn’t load</b><small>The server may be busy.</small></div><button class="btn btn-gold" type="button" data-again>Try again</button></li>';
 }
 
 function guest() {
@@ -257,10 +272,10 @@ function guest() {
     $('[data-wallet]').hidden = true;
     for (const node of $$('[data-member]')) node.hidden = true;
     $('.rw-pays').open = matchMedia('(min-width: 1000px)').matches;
-    if (finished(savedGame(today))) {
-        $('[data-x-say]').textContent = 'Today’s score is saved on this device. Make an account and it pays.';
-        $('[data-x-go]').textContent = 'See your score';
-    }
+    const fought = savedGame(today())?.picks.length || 0;
+    paintGo(fought, fought >= ROUNDS);
+    if (waits(today())) $('[data-x-say]').textContent = 'Today’s score is saved on this device. Make an account and it pays.';
+    else if (fought >= ROUNDS) $('[data-x-say]').textContent = `You finished today. New fights in ${untilNext(Date.now())}.`;
     picked ||= { kind: 'frame', id: 'frame_gold' };
     paintLooks();
     paintTry();
@@ -279,10 +294,17 @@ async function act(button, action, body) {
     showReward(result.body.data, button);
     await refresh();
     // The button that was pressed is gone, so a keyboard goes on from the next one.
-    if (!button.offsetParent) (action === 'claim' ? $('.rw-today [data-claim]:not(:disabled, [hidden])') || $('[data-x-go]') : $('[data-t-act] > *'))?.focus({ preventScroll: true });
+    if (!button.offsetParent) (action === 'claim' ? nextClaim() : $('[data-t-act] > *'))?.focus({ preventScroll: true });
     return true;
 }
-$('.rw-today').addEventListener('click', (event) => {
+const nextClaim = () => $$('.rw-today [data-claim]').find((node) => node.offsetParent && !node.disabled) || $('[data-x-go]');
+$('.rw-today').addEventListener('click', async (event) => {
+    const again = event.target.closest('[data-again]');
+    if (again) {
+        again.disabled = true;
+        await refresh();
+        return (hub ? nextClaim() : $('[data-again]'))?.focus({ preventScroll: true });
+    }
     const claim = event.target.closest('[data-claim]');
     if (!claim || claim.disabled) return;
     const { claim: what, slot } = claim.dataset;
@@ -294,6 +316,8 @@ window.addEventListener('hashchange', follow);
 // The animal the player wears, or a tiger for a guest, on the card and in every frame.
 visitor.then(async (user) => {
     me = user;
+    // Who this is already says how today went, so that card doesn't wait for the rest.
+    if (user?.economy?.extreme) paintExtreme(user.economy.extreme);
     const [index] = await Promise.all([loadAnimalIndex(), user ? refresh() : guest()]);
     animal = index.find(({ n }) => n === (user ? user.profileAnimal : 'Bengal Tiger')) || null;
     const mini = animal ? `<img class="animal-art" src="${animal.m}" alt="" style="${artVars(animal)}" decoding="async" />` : '';
@@ -301,4 +325,6 @@ visitor.then(async (user) => {
     if (picked) paintTry();
 });
 // Something earned in another tab.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && hub) refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me) refresh(); });
+// A game finished before signing in has just been saved (site.js).
+document.addEventListener('abs:reward', ({ detail }) => { if (detail?.action === 'extreme_diff' && me) refresh(); });

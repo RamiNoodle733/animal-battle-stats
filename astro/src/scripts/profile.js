@@ -317,22 +317,29 @@ async function loadPublic() {
     player = result.body.data.user;
     root.dataset.state = 'public';
     const today = player.extreme.day;
-    mine = savedGame(today)?.score ?? null;
+    const here = savedGame(today);
+    mine = here?.score ?? null;
     paint();
     paintGame();
     const looking = await visitor;
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;
+    else if (looking && here?.saved) mine = null; // somebody else's, played on this device
     paintNow();
     paintVersus(looking);
     loadStaffView(looking?.role);
 }
 
+let paidMeanwhile = false; // a score was saved while the profile was still on its way
 async function loadOwn() {
     const result = await authApi('profile');
     if (!result.ok) return result.status === 401 ? location.replace('/login?returnTo=%2Fprofile') : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
     player = result.body.data.user;
     root.dataset.state = 'own';
+    if (paidMeanwhile) {
+        paidMeanwhile = false;
+        return loadOwn();
+    }
     paint();
     loadRivals();
     if (settings) return settings.update(player);
@@ -349,12 +356,15 @@ async function loadOwn() {
     if (tab) openSettings(tab);
 }
 // Games finished before signing in are being saved while this page opens (site.js): draw it again with them.
-if (own) document.addEventListener('abs:reward', ({ detail }) => { if (player && detail?.action === 'extreme_diff') loadOwn(); });
+if (own) document.addEventListener('abs:reward', ({ detail }) => {
+    if (detail?.action !== 'extreme_diff') return;
+    if (player) loadOwn(); else paidMeanwhile = true;
+});
 
 loadAnimalIndex().then((list) => {
     animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
     if (!own) return loadPublic();
-    const guest = () => location.replace('/login?returnTo=%2Fprofile');
+    const guest = () => (window.ABS_UNSURE ? loadOwn() : location.replace('/login?returnTo=%2Fprofile'));
     if (window.ABS_AUTH === 'user') loadOwn();
     else if (window.ABS_AUTH === 'guest') guest();
     else {

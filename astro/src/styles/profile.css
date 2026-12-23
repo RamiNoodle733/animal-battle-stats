@@ -10,6 +10,10 @@
 .pf-rest h2 small { font: 600 .9rem/1 var(--font-body); letter-spacing: 0; color: var(--text-2); }
 .pf[data-state="loading"] :is(.pf-id, .pf-tools, .pf-xp, .pf-meta, .pf-rest) { visibility: hidden; }
 .pf[data-state="missing"] .pf-show { display: none; }
+/* Said only when it takes a while. */
+.pf-wait { position: absolute; inset: 42% 0 auto; visibility: hidden; font: 800 1.4rem/1 var(--font-display); color: var(--text-2); animation: pf-wait 0s 1.2s forwards; }
+@keyframes pf-wait { to { visibility: visible; } }
+.pf:not([data-state="loading"]) .pf-wait { display: none; }
 
 /* ---- who it is */
 .pf-who { display: grid; justify-items: center; gap: 12px; text-align: center; }

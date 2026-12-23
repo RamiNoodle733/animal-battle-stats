@@ -62,11 +62,17 @@ export async function setRival(name, on = true, method = 'button') {
 
 // Everything a tap in `node` can do. onChange(list): the new list, after somebody went on or came off.
 export function listen(node, onChange) {
+    node.tabIndex = -1;
     async function change(name, on, button, say) {
         button.disabled = true;
         const { list, error } = await setRival(name, on, say ? 'name' : 'button');
         button.disabled = false;
-        if (list) return onChange(list);
+        if (list) {
+            onChange(list);
+            // The button that was pressed is gone, so a keyboard goes on from the rows.
+            if (!button.isConnected) node.focus({ preventScroll: true });
+            return;
+        }
         sfx.error();
         if (say) say.textContent = error; else toast(error);
     }

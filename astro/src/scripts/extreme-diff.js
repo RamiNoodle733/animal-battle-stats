@@ -489,8 +489,9 @@ function drawRecord() {
     const { played, top, average } = account?.played ? account : { played: scores.length, top: Math.max(...scores), average: Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) };
     $('[data-stats]').innerHTML = played < 2 ? '' : [['Best', top], ['Average', average], ['Days played', played]]
         .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
-    const { streak: run, saving } = dayRun();
-    $('[data-day]').textContent = `Day ${today + 1}: ${saving ? `play now and your shield saves your ${run}-day streak` : run ? `play today for a ${run + 1}-day streak` : `${ROUNDS} fights, ${SECONDS} seconds each`}`;
+    const { streak: run, saving, ended } = dayRun();
+    $('[data-day]').textContent = `Day ${today + 1}: ${saving ? `play now and your shield saves your ${run}-day streak` : run ? `play today for a ${run + 1}-day streak`
+        : ended ? `your ${ended}-day streak ended. Start a new one` : `${ROUNDS} fights, ${SECONDS} seconds each`}`;
     $('[data-day]').classList.toggle('xd-run', run > 0);
     countdown();
 }

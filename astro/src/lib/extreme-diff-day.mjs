@@ -1,6 +1,6 @@
 // Which day's Extreme Diff it is, and the game saved on this device. Kept apart from the rules
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
-import { FEWEST, KEPT_DAYS, PAID_DAYS, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
+import { FEWEST, KEPT_DAYS, PAID_DAYS, endedStreak, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
 
 export const ROUNDS = 7;
 const DAY = 86400000;
@@ -51,7 +51,7 @@ export function onThisDevice(today) {
         save = { ...nextStreak(save, day), last: day };
         if (!game.saved && day > today - PAID_DAYS) coins += payFor(Number(game.score) || 0, save.streak).coins;
     }
-    return { ...streakNow(save, today), coins, played: save.last === today };
+    return { ...streakNow(save, today), ended: endedStreak(save, today), coins, played: save.last === today };
 }
 export function markSaved(games) {
     for (const { day } of games) {

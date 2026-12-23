@@ -256,6 +256,7 @@ body.game {
     white-space: nowrap;
 }
 .player-chip:not(.signed-in) { justify-content: center; }
+.player-chip.is-asking .who { visibility: hidden; }
 /* Player level: the gold hex emblem (images/ui/level.svg) with the number on it. */
 .player-chip .lvl {
     display: grid; place-items: center;
@@ -301,6 +302,10 @@ body.game {
 @media (max-width: 1250px) {
     .player-chip .who { display: none; }
     .player-chip { width: 50px; padding: 0 7px; }
+    /* A guest reads "Log in": the question mark alone looks like help. */
+    .player-chip:not(.signed-in) { width: auto; padding: 0 12px; font-size: 0.92rem; }
+    .player-chip:not(.signed-in) .lvl { display: none; }
+    .player-chip:not(.signed-in) .who { display: block; line-height: 1; }
 }
 @media (max-width: 1150px) {
     .menu a { padding: 0 8px; }
@@ -320,8 +325,7 @@ body.game {
        game live in the menu sheet (and Roblox in the dock). */
     .hud .hud-sound, .hud .play-btn { display: none; }
     .brand-word { display: none; }
-    .player-chip .who, .player-chip .bp { display: none; }
-    .player-chip { width: 44px; padding: 0 4px; }
+    .player-chip.signed-in { width: 44px; padding: 0 4px; }
 }
 
 .player-link { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; color: inherit; border-radius: 5px; }
@@ -333,6 +337,7 @@ body.game {
     .hud { gap: 8px; }
     .hud-right { gap: 6px; }
     .hud-btn { width: 38px; height: 38px; }
+    .player-chip:not(.signed-in) { padding: 0 10px; }
 }
 
 /* Social media: its own HUD button on phones. */

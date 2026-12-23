@@ -206,7 +206,7 @@ export function makeShow(root) {
 
     /* ------------------------------------------------------------ talking */
 
-    // A line over the opponent's head. It goes away by itself.
+    // A line over the opponent's head, or beside it with the keyboard up, when there is no room above. It goes away by itself.
     let quiet = 0;
     function speak(text, ms = 3600) {
         clearTimeout(quiet);
@@ -214,16 +214,16 @@ export function makeShow(root) {
         speech.hidden = !text;
         if (!text) return;
         const box = pit.getBoundingClientRect();
-        // With the keyboard up there is no room above it, so the words go at its feet.
-        const low = root.classList.contains('typing');
-        speech.classList.toggle('low', low);
+        const beside = root.classList.contains('typing');
+        speech.classList.toggle('beside', beside);
+        speech.style.left = '0px'; // measured with all the room it can have
         const head = sides.them.querySelector('[data-art]').getBoundingClientRect();
         const half = speech.offsetWidth / 2 + 10;
         const aim = head.left + head.width / 2 - box.left;
-        const x = Math.max(half, Math.min(box.width - half, aim));
+        const x = beside ? Math.max(half, Math.min(box.width * 0.56, head.left - box.left - 2) - half) : Math.max(half, Math.min(box.width - half, aim));
         speech.style.left = `${x}px`;
         speech.style.setProperty('--tail', `${aim - x}px`);
-        speech.style.top = `${low ? box.height - speech.offsetHeight - 8 : Math.max(78, head.top - box.top - speech.offsetHeight - 14)}px`;
+        speech.style.top = `${beside ? Math.max(62, Math.min(box.height - speech.offsetHeight - 6, head.top - box.top + head.height * 0.4 - speech.offsetHeight / 2)) : Math.max(78, head.top - box.top - speech.offsetHeight - 14)}px`;
         if (!still) speech.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
         quiet = setTimeout(() => { speech.hidden = true; }, ms);
     }

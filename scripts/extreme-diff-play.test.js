@@ -478,6 +478,79 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     await page.context().close();
 });
 
+test('with the keyboard up the opponent talks beside itself, not over itself', ready, async () => {
+    for (const day of [1, 2, 3, 4]) {
+        const page = await visit({ now: NOON + (day - 1) * 24 * 60 * MINUTE });
+        await play(page);
+        await page.clock.runFor(1200);
+        const seen = await page.evaluate(() => {
+            const box = (selector) => { const { left, right, top, bottom, width } = document.querySelector(selector).getBoundingClientRect(); return { left, right, top, bottom, width }; };
+            return { typing: document.querySelector('[data-extreme]').classList.contains('typing'), said: document.querySelector('[data-speech]').textContent, words: box('[data-speech]'), animal: box('[data-side="them"] [data-art]'), pit: box('[data-pit]') };
+        });
+        assert.ok(seen.typing && seen.said, 'the keyboard is up and it has something to say');
+        // (a picture's box has some empty edge, and a very wide animal reaches past the middle)
+        assert.ok(seen.words.right <= Math.max(seen.animal.left + 4, seen.pit.width * 0.56), `day ${day}: the words end at ${seen.words.right}, the animal starts at ${seen.animal.left}`);
+        assert.ok(seen.words.left >= 0 && seen.words.top >= seen.pit.top && seen.words.bottom <= seen.pit.bottom, `day ${day}: all of it is in sight ${JSON.stringify(seen)}`);
+        await page.context().close();
+    }
+});
+
+test('a streak that was lost says so before the next game', ready, async () => {
+    const days = (list) => `for (const day of ${JSON.stringify(list)}) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], startedAt: null, score: 100, saved: true }));`;
+    const at = (day) => NOON + (day - 1) * 24 * 60 * MINUTE;
+    for (const [played, today, says] of [[[1, 2, 3], 4, 'Day 5: play today for a 4-day streak'], [[1, 2, 3], 6, 'Day 7: your 3-day streak ended. Start a new one'], [[1, 2, 3], 12, 'Day 13: 7 fights, 30 seconds each']]) {
+        const page = await visit({ now: at(today), script: days(played) });
+        await page.waitForSelector('[data-play]:not([disabled])');
+        assert.equal(await text(page, '[data-day]'), says);
+        await page.context().close();
+    }
+});
+
+test('a guest on a phone reads “Log in”, and a player never does', ready, async () => {
+    const account = { username: 'TestFox', displayName: 'TestFox', level: 7, xp: 5, xpToNext: 100, battlePoints: 40, economy: null };
+    const shown = (page) => page.locator('[data-player-chip]').innerText();
+    const context = await browser.newContext(PHONE);
+    let answer = null; // how the server answers "who am I"; null: not yet
+    const waiting = [];
+    await context.route('**/api/auth?action=me*', async (route) => {
+        if (!answer) await new Promise((resolve) => waiting.push(resolve));
+        await route.fulfill(answer);
+    });
+    const settle = (next) => { answer = next; waiting.splice(0).forEach((go) => go()); };
+    const guest = { status: 401, contentType: 'application/json', body: '{"success":false}' };
+    const player = { status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { user: account, token: 't' } }) };
+
+    const page = await context.newPage();
+    await page.goto(`${site}/games`);
+    assert.equal(await shown(page), 'Log in', 'before the server answers');
+    settle(guest);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+    assert.equal(await shown(page), 'Log in');
+
+    answer = player;
+    await page.goto(`${site}/games`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    assert.equal(await shown(page), '7');
+
+    answer = null;
+    await page.goto(`${site}/roblox`);
+    assert.equal(await shown(page), '?', 'the next page waits for the level');
+    settle(player);
+    await page.waitForFunction(() => window.ABS_AUTH === 'user');
+    assert.equal(await shown(page), '7');
+
+    // Logged out somewhere else: the next page asks, then says it.
+    answer = guest;
+    await page.goto(`${site}/games`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+    assert.equal(await shown(page), 'Log in');
+    answer = null;
+    await page.goto(`${site}/roblox`);
+    assert.equal(await shown(page), 'Log in', 'and from then on at once');
+    settle(guest);
+    await context.close();
+});
+
 test('while the server is down nobody is told to make an account they may already have', ready, async () => {
     for (const [link, selector, words, offer] of [
         ['/extreme-diff', '[data-pay-part="say"]', /safe on this device, but the server isn’t answering/, '[data-pay-part="join"]'],

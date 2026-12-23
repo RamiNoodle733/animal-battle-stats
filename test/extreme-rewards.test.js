@@ -96,6 +96,11 @@ test('a streak grows a day at a time, one missed day a week is saved, two are no
     assert.deepEqual(pay.streakNow({ ...save, shield: null }, 17), { streak: 7, saving: true });
     assert.deepEqual(pay.streakNow({ ...save, shield: null }, 18), { streak: 0, saving: false });
     assert.deepEqual(pay.streakNow(pay.newSave(), 5), { streak: 0, saving: false });
+    // A streak that was lost is named for a week, so the flame doesn't just disappear.
+    assert.deepEqual([16, 17, 22, 23].map((day) => pay.endedStreak(save, day)), [0, 7, 7, 0]);
+    assert.equal(pay.endedStreak({ ...save, shield: null }, 17), 0, 'the shield can still save it');
+    assert.equal(pay.endedStreak({ ...save, streak: 1 }, 17), 0, 'one day is no streak');
+    assert.equal(pay.endedStreak(pay.newSave(), 5), 0);
 
     save = pay.newSave();
     assert.deepEqual(pay.addGames(save, [game(0, 0, [...grades('none', 4), ...grades('mid', 3)])], 0), [], 'three animals is not a game');
@@ -292,7 +297,7 @@ test('a device only sends finished games no account has yet', () => {
             const save = pay.newSave();
             const games = [...days.filter((day) => day !== today - 5).map((day) => ({ day, score: 100 + day, grades: played, picks: full })), { day: today - 5, score: 300, grades: barely, picks: [null, null, null, null, 'a', 'b', 'c'] }];
             const coins = pay.addGames(save, games, today).reduce((sum, day) => sum + day.coins, 0);
-            assert.deepEqual(onThisDevice(today), { ...pay.streakNow(save, today), coins, played: save.last === today }, `days ${days} on day ${today}`);
+            assert.deepEqual(onThisDevice(today), { ...pay.streakNow(save, today), ended: pay.endedStreak(save, today), coins, played: save.last === today }, `days ${days} on day ${today}`);
         }
         kept.clear();
         put(9, full, { score: 109, saved: true });
@@ -300,7 +305,7 @@ test('a device only sends finished games no account has yet', () => {
         for (const broken of ['7', '{"picks":"abcdefgh"}', '{"picks":{"length":9}}', '{oops']) {
             kept.clear();
             kept.set('abs-extreme-diff-9', broken);
-            assert.deepEqual(onThisDevice(9), { streak: 0, saving: false, coins: 0, played: false });
+            assert.deepEqual(onThisDevice(9), { streak: 0, saving: false, ended: 0, coins: 0, played: false });
         }
     } finally {
         Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });

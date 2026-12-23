@@ -280,6 +280,9 @@ function paintBadge(ready) {
     badge.hidden = !ready;
 }
 
+// Whether somebody was logged in here last time, for the header's first moment on the next page (Base.astro).
+const keepAsking = (yes) => { try { if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in'); } catch { /* storage is blocked */ } };
+
 function paintChip(user) {
     if (!chip) return;
     const level = Number(user.level) || 1;
@@ -289,6 +292,7 @@ function paintChip(user) {
     // On a phone only the level shows, and a number alone says nothing.
     chip.setAttribute('aria-label', `Your profile, level ${level}`);
     chip.classList.add('signed-in');
+    chip.classList.remove('is-asking');
     chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
         <span class="who"><span>${escapeHtml(user.displayName || user.username)}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
         <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
@@ -456,6 +460,8 @@ if (chip) {
         if (!user) {
             window.ABS_AUTH = 'guest';
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
+            chip.classList.remove('signed-in', 'is-asking');
+            if (who) keepAsking(false);
             document.dispatchEvent(new CustomEvent('abs:guest'));
             if (!who) toast('The server isn’t answering. Refresh to see your account.');
             return;
@@ -463,6 +469,7 @@ if (chip) {
         window.ABS_USER = user;
         window.ABS_TOKEN = who.token || null;
         window.ABS_AUTH = 'user';
+        keepAsking(true);
         document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
         paintChip(user);
         paintAccountStreak(user.economy?.extreme);

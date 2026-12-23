@@ -256,8 +256,15 @@ const LINES = {
 export const lineFor = (kind, roll = Math.random) => LINES[kind][Math.floor(roll() * LINES[kind].length)];
 export const ALL_LINES = Object.freeze(Object.values(LINES).flat());
 
+// When the rounds are level, somebody watching will ask why there's a winner.
+export function whyText({ you, chat, points, winner }, streamer) {
+    if (you !== chat) return '';
+    return winner === 'tie' ? 'Same rounds, same points.' : `Tied on rounds, so points decide it: ${streamer} ${points.you}, chat ${points.chat}`;
+}
+
 export function shareText({ you, chat, winner }, streamer, top) {
-    const words = [`EXTREME DIFF: ${streamer} ${you} - ${chat} chat`, winner === 'chat' ? 'chat won' : winner === 'you' ? `${streamer} won` : 'nobody won'];
+    const who = winner === 'chat' ? 'chat' : winner === 'tie' ? 'nobody' : streamer === 'me' ? 'i' : streamer;
+    const words = [`EXTREME DIFF: ${streamer} ${you} - ${chat} chat`, `${who} won${you === chat && winner !== 'tie' ? ' on points' : ''}`];
     if (top) words.push(`best in chat: ${top.name}, ${top.points} points`);
     return words.join('\n');
 }

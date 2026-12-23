@@ -141,6 +141,7 @@ const dots = Array.from({ length: WINS });
         <p class="xd-mark">Extreme <b>Diff</b></p>
         <h2 data-title tabindex="-1"></h2>
         <p class="vc-final" data-final></p>
+        <p class="vc-why" data-why hidden></p>
         <div class="vc-ends">
             <ol class="vc-top5" data-top hidden></ol>
             <ol class="xd-rows" data-rows></ol>
@@ -261,6 +262,7 @@ const dots = Array.from({ length: WINS });
     .vc-over h2 { font: 900 clamp(2.8rem, 9vw, 5.4rem)/.9 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; overflow-wrap: anywhere; }
     .vc-final { font: 900 clamp(2.4rem, 6vw, 3.6rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
     .vc-final .you { color: var(--you); } .vc-final .chat { color: var(--them); } .vc-final small { font-size: .42em; color: var(--text-2); text-transform: uppercase; }
+    .vc-why { color: var(--text-2); text-wrap: balance; }
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }

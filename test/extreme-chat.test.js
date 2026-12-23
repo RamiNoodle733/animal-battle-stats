@@ -113,13 +113,21 @@ test('first to four, and seven rounds always end it', async () => {
 });
 
 test('the jokes are short, lowercase and clean', async () => {
-    const { ALL_LINES, shareText } = await rules;
+    const { ALL_LINES, shareText, whyText } = await rules;
     for (const line of ALL_LINES) {
         assert.ok(line.length <= 60, line);
         assert.equal(line, line.toLowerCase());
         assert.doesNotMatch(line, /\b(damn|hell|crap|god|bet|gambl|kill|dead|die|date|sexy|drunk|beer)\b/);
     }
     assert.equal(shareText({ you: 2, chat: 4, winner: 'chat' }, 'Moss', { name: 'kevin', points: 312 }), 'EXTREME DIFF: Moss 2 - 4 chat\nchat won\nbest in chat: kevin, 312 points');
+    // Level on rounds: the screen and the copied score both say that points decided it.
+    const level = { you: 2, chat: 2, points: { you: 163, chat: 104 }, winner: 'you' };
+    assert.equal(whyText(level, 'You'), 'Tied on rounds, so points decide it: You 163, chat 104');
+    assert.equal(shareText(level, 'me'), 'EXTREME DIFF: me 2 - 2 chat\ni won on points');
+    assert.equal(shareText({ ...level, winner: 'chat' }, 'Moss'), 'EXTREME DIFF: Moss 2 - 2 chat\nchat won on points');
+    assert.equal(whyText({ ...level, winner: 'tie' }, 'You'), 'Same rounds, same points.');
+    assert.equal(shareText({ ...level, winner: 'tie' }, 'me'), 'EXTREME DIFF: me 2 - 2 chat\nnobody won');
+    assert.equal(whyText({ ...level, you: 4 }, 'You'), '');
 });
 
 test('Twitch can only be asked to read chat, and its key never reaches our servers', async () => {

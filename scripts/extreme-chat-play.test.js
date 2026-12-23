@@ -114,6 +114,7 @@ test('without Twitch, both sides are typed in and the match ends', ready, async 
     await page.phase('over');
     const [you, chat] = (await page.shown('[data-final]')).match(/\d/g).map(Number);
     assert.match(await page.shown('[data-title]'), new RegExp(you > chat ? 'you win' : chat > you ? 'chat wins' : 'wins?', 'i'));
+    assert.match(await page.shown('[data-why]') || '', you === chat ? /^(Tied on rounds, so points decide it|Same rounds, same points)/ : /^$/);
     assert.ok(await page.locator('[data-rows] li').count() >= 4);
     assert.equal(await page.locator('.vc-daily').getAttribute('href'), '/extreme-diff');
     assert.deepEqual(page.broken, []);

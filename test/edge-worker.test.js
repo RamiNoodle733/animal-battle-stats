@@ -114,7 +114,7 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     const { handle } = await edge();
     const { origin, seen } = await fakeBackend(t);
     const page = '<head><title>Player profile</title><meta property="og:image" content="default"></head><body>Page</body>';
-    const env = { ASSETS: builtSite({ '/profile': page }), ABS_ORIGIN: origin };
+    const env = { ASSETS: builtSite({ '/profile': page, '/extreme-diff': page }), ABS_ORIGIN: origin };
     const response = await handle(visit('/profile/some_user?d=37', { headers: { 'If-None-Match': '"page"', Range: 'bytes=1-3' } }), env);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('etag'), null);
@@ -122,10 +122,17 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     const html = await response.text();
     assert.ok(html.includes(`<meta property="og:image" content="${SITE}/player-card/some_user.jpg?d=37">`));
     assert.ok(html.endsWith('</head><body>Page</body>'));
+    // A challenge link opens the game, with the score of its day in the picture.
+    const beat = await handle(visit('/beat/some_user?d=37'), env);
+    assert.equal(beat.status, 200);
+    assert.match(beat.headers.get('cache-control'), /no-store/);
+    assert.ok((await beat.text()).includes(`<meta property="og:image" content="${SITE}/player-card/some_user/37.jpg">`));
+    assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
     // Your own profile is the page as it was built.
     assert.equal(seen.length, 0);
     assert.equal((await handle(visit('/player-card/some_user.jpg?d=37'), env)).status, 200);
-    assert.deepEqual(seen.map((record) => record.url), ['/player-card/some_user.jpg?d=37']);
+    assert.equal((await handle(visit('/player-card/some_user/37.jpg'), env)).status, 200);
+    assert.deepEqual(seen.map((record) => record.url), ['/player-card/some_user.jpg?d=37', '/player-card/some_user/37.jpg']);
 });
 
 test('Compare transforms full HTML at the edge, leaving clean URLs and static assets alone', async (t) => {

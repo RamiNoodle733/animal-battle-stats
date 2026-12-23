@@ -1,6 +1,6 @@
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const live = /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
-const pagePath = location.pathname.startsWith('/profile/') ? '/profile' : location.pathname;
+const pagePath = location.pathname.replace(/^\/(profile|beat)\/.*/, '/$1');
 export function measure(name, parameters = {}) {
     if (live) window.gtag?.('event', name, parameters);
 }
@@ -48,7 +48,7 @@ if (live && window.PerformanceObserver?.supportedEntryTypes?.includes('event')) 
             };
         }
     }).observe({ type: 'event', durationThreshold: 200, buffered: true });
-    const kind = pagePath.replace(/^\/(stats|compare|rankings|tier-list|shows|profile)\/.+$/, '/$1/*');
+    const kind = pagePath.replace(/^\/(stats|compare|rankings|tier-list|shows)\/.+$/, '/$1/*');
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'hidden' || !worst) return;
         measure('slow_tap', { page_kind: kind, tapped: worst.what, tap_ms: worst.duration, wait_ms: worst.wait, work_ms: worst.work });

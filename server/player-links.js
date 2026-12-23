@@ -1,0 +1,43 @@
+'use strict';
+
+// Links with a player's name in them: /profile/<name>, and /beat/<name>, which opens Extreme Diff with that
+// player's score to beat. This is what a chat app shows for one. The name in the address never goes into the
+// words, because anybody can type anything there. The picture looks the player up (server/player-card.js).
+const { withHead } = require('./page-head');
+
+const SITE = 'https://animalbattlestats.com';
+const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
+const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
+const PAGES = { profile: '/profile', beat: '/extreme-diff' };
+const WORDS = {
+    profile: { title: 'Think you can beat this?', alt: 'A player’s Extreme Diff scores, streak and animal' },
+    beat: { title: 'Can you beat this score?', alt: 'A player’s Extreme Diff score and how each fight went' }
+};
+
+// The built page such a link opens, or null when it isn't one.
+const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || null;
+
+// { username, day }: whose picture it is, and the day of the score to beat (0 is the first), or null for all of it.
+function pictureOf(pathname) {
+    const [, username, day] = PICTURE.exec(pathname) || [];
+    return username ? { username, day: day ? Number(day) - 1 : null } : null;
+}
+
+// params.d is the day of the score. A profile's picture carries it only so that an app which keeps pictures
+// fetches a new one when there is one.
+function linkPreview(html, pathname, params) {
+    const [, kind, name] = LINK.exec(pathname) || [];
+    if (!name) return html;
+    const day = /^[1-9]\d{0,4}$/.test(params.get('d') || '') ? params.get('d') : null;
+    const url = `${SITE}/${kind}/${name}`;
+    const picture = `${SITE}/player-card/${name}`;
+    const page = kind === 'profile' ? html.replace(/(<link rel="canonical" href=")[^"]*/, (_, start) => `${start}${url}`) : html;
+    return withHead(page, {
+        ...WORDS[kind],
+        description: 'Extreme Diff is seven new animal fights a day, the same for everyone. Win each one by as little as you can.',
+        url: kind === 'beat' && day ? `${url}?d=${day}` : url,
+        image: !day ? `${picture}.jpg` : kind === 'beat' ? `${picture}/${day}.jpg` : `${picture}.jpg?d=${day}`
+    });
+}
+
+module.exports = { linkPreview, pageFor, pictureOf };

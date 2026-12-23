@@ -3,6 +3,7 @@
 import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
@@ -53,7 +54,6 @@ function paintWho() {
 
 /* ---------------------------------------------------------------- what to do next */
 
-const link = (path, values) => `${path}?${new URLSearchParams(values)}`;
 const scoreOn = (day) => player.extreme.days.find(([played]) => played === day)?.[1] ?? null;
 // The looking player's own score today: their account's, or the game finished on this device.
 let mine = null;
@@ -76,13 +76,56 @@ function paintNow() {
         if (mine === null) act = go('Play today’s 7 fights');
         say = mine !== null ? `You got ${mine} today. ${name} hasn’t played yet.` : played ? `${name} hasn’t played today. Set the score to beat.` : '';
     } else if (mine === null) {
-        act = go(`Beat ${theirs}`, link('/extreme-diff', { beat: theirs, day: day + 1 }));
+        act = go(`Beat ${theirs}`, `/beat/${player.username}`);
         say = `${name} got ${theirs} today. You get the same 7 fights.`;
     } else {
         say = `You got ${mine}, ${name} got ${theirs}. ${mine > theirs ? 'You’re up today.' : mine < theirs ? `${name} is up today.` : 'Dead even.'}`;
     }
     $('[data-p-now]').innerHTML = `${say ? `<p>${esc(say)}</p>` : ''}${act}`;
 }
+
+/* ---------------------------------------------------------------- rivals */
+
+// Your own list, today's scores first.
+let list = null;
+const named = (name) => animals.get(String(name || '').toLowerCase());
+function paintRivals() {
+    const { rivals, added } = list;
+    const [, score, grades] = player.extreme.days.find(([day]) => day === player.extreme.day) || [];
+    const me = { me: true, today: grades ? { score, grades } : null };
+    $('[data-p-rivals]').hidden = false;
+    $('[data-p-rivals-why]').hidden = rivals.length > 0;
+    $('[data-p-rivals-rows]').innerHTML = (rivals.length ? ranked([me, ...rivals]).map((person) => rowHtml(person, named(person.me ? player.profileAnimal : person.animal))).join('') : '')
+        + waiting(added).map((person) => addedHtml(person, named(person.animal))).join('');
+    $('[data-p-rivals-form]').innerHTML = formHtml;
+}
+async function loadRivals() {
+    list = await askRivals();
+    if (!list) return;
+    paintRivals();
+    if (location.hash === '#rivals') $('[data-p-rivals]').scrollIntoView();
+}
+if (own) listen($('[data-p-rivals]'), (now) => { list = now; paintRivals(); });
+
+// Somebody else's profile: who won more of the days you both played, and one tap to make it a rivalry.
+// looking: the player reading it, or null for a guest.
+function paintVersus(looking) {
+    const { you, username, displayName: name } = player;
+    const box = $('[data-p-versus]');
+    box.hidden = player.hidden || looking?.username === username || (Boolean(looking) && !you);
+    if (box.hidden) return;
+    if (!looking) {
+        box.innerHTML = `<a class="link" href="/signup?returnTo=${encodeURIComponent(`/profile/${username}`)}">Sign up to add ${esc(name)} as a rival</a>`;
+        return;
+    }
+    const met = you.won + you.lost + you.tied;
+    box.innerHTML = `${met ? `<p class="pf-line"><span>You</span><b>${you.won}–${you.lost}</b><span>${esc(name)}</span><small>${met} day${met === 1 ? '' : 's'} you both played${you.tied ? `, ${you.tied} tied` : ''}</small></p>` : ''}
+        ${you.rival ? `<button class="pf-drop" type="button" data-rival-drop="${username}">Remove from your rivals</button>` : `<button class="btn" type="button" data-rival-add="${username}">Add as a rival</button>`}`;
+}
+if (!own) listen($('[data-p-versus]'), ({ rivals }) => {
+    player.you.rival = rivals.some(({ username }) => username === player.username);
+    paintVersus(window.ABS_USER);
+});
 
 /* ---------------------------------------------------------------- Extreme Diff, day by day */
 
@@ -193,7 +236,7 @@ async function send(words, url, what) {
 }
 function shareProfile() {
     const { days, streak, top, played } = player.extreme;
-    // The day of the newest score, so a chat app draws a new picture when there is one (server/profile-preview.js).
+    // The day of the newest score, so a chat app draws a new picture when there is one (server/player-links.js).
     const url = `${location.origin}/profile/${player.username}${days.length ? `?d=${days.at(-1)[0] + 1}` : ''}`;
     const whose = own ? 'My' : `${player.displayName}’s`;
     send(streak > 1 ? `${own ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
@@ -202,7 +245,7 @@ function shareProfile() {
 function shareToday() {
     const { day } = player.extreme;
     const score = scoreOn(day);
-    send(`I got ${score}/${MAX_SCORE} on EXTREME DIFF day ${day + 1}. Same 7 fights, beat me.`, location.origin + link('/extreme-diff', { beat: score, day: day + 1 }), 'extreme_diff');
+    send(`I got ${score}/${MAX_SCORE} on EXTREME DIFF day ${day + 1}. Same 7 fights, beat me.`, `${location.origin}/beat/${player.username}?d=${day + 1}`, 'extreme_diff');
 }
 $('[data-p-share]').addEventListener('click', shareProfile);
 $('[data-p-show]').addEventListener('click', (event) => {
@@ -295,6 +338,7 @@ async function loadPublic() {
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;
     paintNow();
+    paintVersus(looking);
     loadStaffView(looking?.role);
 }
 
@@ -304,6 +348,7 @@ async function loadOwn() {
     player = result.body.data.user;
     root.dataset.state = 'own';
     paint();
+    loadRivals();
     if (settings) return settings.update(player);
     // Sign-in providers come back here with what happened. An account whose name must change goes straight to it.
     const params = new URLSearchParams(location.search);

@@ -21,6 +21,7 @@ test('vercel.json rules compile and match like Vercel', () => {
     assert.deepEqual(router.redirectFor('/battlepoints'), { destination: '/profile', status: 307 });
     assert.equal(router.redirectFor('/battle/extra'), null);
     assert.equal(router.rewriteFor('/profile/some_user'), '/profile');
+    assert.equal(router.rewriteFor('/beat/some_user'), '/extreme-diff');
     assert.equal(router.rewriteFor('/community/talk'), '/community');
     assert.equal(router.rewriteFor('/compare/lion-vs-tiger'), '/api/search?matchup=lion-vs-tiger');
     assert.equal(router.rewriteFor('/api/admin/analytics'), '/api/community?action=admin-analytics');
@@ -66,6 +67,7 @@ test('standalone server routes a built site', async (t) => {
     write('stats/orca.html', '<h1>orca</h1>');
     const profilePage = '<head><title>Player profile</title></head><h1>profile</h1>';
     write('profile.html', profilePage);
+    write('extreme-diff.html', '<head><title>Extreme Diff</title></head><h1>game</h1>');
     const compare = '<html lang="en"><head><title>Compare</title><meta property="og:title" content="Compare"><meta property="og:url" content="/compare"><meta property="og:image" content="default"><meta name="twitter:image" content="default"><meta name="twitter:description" content="Compare"></head><body><strong>Compare</strong></body></html>';
     write('compare.html', compare);
     write('data/animals-lite.json', JSON.stringify([
@@ -154,7 +156,11 @@ test('standalone server routes a built site', async (t) => {
     assert.ok(profile.body.endsWith('</head><h1>profile</h1>'));
     assert.match(profile.headers['cache-control'], /no-store/);
     assert.equal((await get(port, '/profile')).body, profilePage);
-    for (const invalid of ['/player-card/ab.jpg', '/player-card/a.b.jpg', '/player-card/some_user.png', '/player-card/%2e%2e.jpg']) {
+    const beat = await get(port, '/beat/somebody?d=3');
+    assert.match(beat.body, /property="og:image" content="https:\/\/animalbattlestats\.com\/player-card\/somebody\/3\.jpg"/);
+    assert.ok(beat.body.endsWith('</head><h1>game</h1>'));
+    assert.equal((await get(port, '/beat')).status, 404);
+    for (const invalid of ['/player-card/ab.jpg', '/player-card/some_user/0.jpg', '/player-card/some_user/x.jpg', '/player-card/a.b.jpg', '/player-card/some_user.png', '/player-card/%2e%2e.jpg']) {
         const response = await get(port, invalid);
         assert.equal(response.status, 404, invalid);
         assert.match(response.headers['cache-control'], /no-store/);

@@ -5,9 +5,11 @@ import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, streak, totalOf, rankFor, squares, weight } from '../lib/extreme-diff.mjs';
 import { saveKey, savedGame, finished } from '../lib/extreme-diff-day.mjs';
+import { packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
+import { makeRivals } from './extreme-diff-rivals.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -19,10 +21,6 @@ const $ = (selector) => root.querySelector(selector);
 const show = makeShow(root);
 const touch = matchMedia('(pointer: coarse)');
 const today = dayNumber(Date.now());
-const params = new URLSearchParams(location.search);
-const whole = (name, max) => (/^\d{1,5}$/.test(params.get(name) || '') && Number(params.get(name)) <= max ? Number(params.get(name)) : null);
-const friend = whole('beat', MAX_SCORE);
-const friendDay = whole('day', 99999);
 
 // Cutouts that look left (checked by eye); the rest look right or straight ahead.
 const facesLeft = new Set(facing.left);
@@ -112,7 +110,11 @@ function drawScore() {
         pip.className = result ? `g-${result.grade}` : index === game.results.length ? 'now' : '';
         pip.setAttribute('aria-label', result ? `Fight ${index + 1}: ${LABELS[result.grade]}, ${result.points} points` : `Fight ${index + 1}`);
     });
-    $('[data-score]').textContent = totalOf(game.results);
+    const total = totalOf(game.results);
+    const chase = game.practice ? null : rivals.chase(total);
+    $('[data-score]').textContent = total;
+    $('[data-chase]').textContent = chase || 'points';
+    $('[data-chase]').classList.toggle('chase', Boolean(chase));
 }
 
 function screen(name, phase = name) {
@@ -323,7 +325,7 @@ async function send(slug) {
     const words = `${game.day}:${at}:${slug}:${round.slug}`;
     const result = resultFor(slug, round);
     const missed = closest(engine, models[round.arena], round.slug, round.arena, [...game.picks, slug].filter(Boolean));
-    if (!at) measure('puzzle_start', { mode: game.practice ? 'practice' : friend === null ? 'daily' : 'friend' });
+    if (!at) measure('puzzle_start', { mode: mode() });
     // Saved before the show, so closing the page mid-fight can't undo a pick.
     game.picks.push(slug);
     game.results.push(result);
@@ -418,9 +420,7 @@ function over({ replay = false } = {}) {
         const how = result.end === 'win' ? `${LABELS[result.grade]}, ${result.hp} HP left` : LABELS[result.grade];
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38) : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : 'Nobody'} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38)}<strong>${result.points}</strong></a></li>`;
     }).join('');
-    const versus = $('[data-friend-result]');
-    versus.hidden = friend === null || game.practice;
-    versus.textContent = friend === null ? '' : score > friend ? `You beat your friend’s ${friend}` : score === friend ? `Tied with your friend at ${friend}` : `Your friend still has you beat with ${friend}`;
+    rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('[data-share]').hidden = game.practice;
@@ -451,9 +451,9 @@ function drawRecord() {
     const { played, top, average } = account?.played ? account : { played: scores.length, top: Math.max(...scores), average: Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) };
     $('[data-stats]').innerHTML = played < 2 ? '' : [['Best', top], ['Average', average], ['Days played', played]]
         .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
-    const run = $('[data-run]');
-    run.hidden = !dayRun();
-    run.textContent = account?.saving ? `You missed a day. Play now and your shield saves your ${dayRun()}-day streak.` : `${dayRun()}-day streak. Play today to make it ${dayRun() + 1}.`;
+    const run = dayRun();
+    $('[data-day]').textContent = `Day ${today + 1}: ${account?.saving ? `play now and your shield saves your ${run}-day streak` : run ? `play today for a ${run + 1}-day streak` : `${ROUNDS} fights, ${SECONDS} seconds each`}`;
+    $('[data-day]').classList.toggle('xd-run', run > 0);
     countdown();
 }
 function countdown() {
@@ -475,10 +475,13 @@ function yesterday() {
     $('[data-sheet]').showModal();
 }
 
+// A score that is on an account goes out under the player's name, with their animal in the picture
+// (server/player-links.js). Anyone else's travels in the address.
 function shareText() {
-    const url = new URL('/extreme-diff', location.origin);
-    url.searchParams.set('beat', String(totalOf(game.results)));
-    url.searchParams.set('day', String(game.day + 1));
+    const { username, requiresUsernameChange } = window.ABS_USER || {};
+    const named = username && !requiresUsernameChange && account?.game?.day === game.day;
+    const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
+    for (const [key, value] of named ? [['d', game.day + 1]] : [['beat', totalOf(game.results)], ['day', game.day + 1]]) url.searchParams.set(key, String(value));
     return { words: `EXTREME DIFF day ${game.day + 1}: ${totalOf(game.results)}/${MAX_SCORE}\n${squares(game.results)}\n${rankFor(game.results).title}`, url: url.href };
 }
 async function share() {
@@ -523,15 +526,10 @@ function begin(day, practice) {
 function intro() {
     screen('intro');
     const played = game.picks.length;
-    $('[data-day]').textContent = `Day ${today + 1}`;
     const back = today > 0 && finishedOn(today - 1);
     $('[data-yesterday-first]').hidden = !back;
     $('[data-meaning]').hidden = back;
-    if (friend !== null) {
-        const note = $('[data-friend]');
-        note.textContent = `Your friend scored ${friend}${friendDay && friendDay !== today + 1 ? ` on day ${friendDay}` : ''}. Beat it.`;
-        note.hidden = false;
-    }
+    rivals.intro(played);
     drawRecord();
     $('[data-play]').disabled = false;
     $('[data-play-text]').textContent = played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
@@ -541,18 +539,21 @@ function start() {
     if (game.picks.length === ROUNDS) over({ replay: true });
     else intro();
 }
+const rivals = makeRivals({ root, today, animalNamed: (name) => roster.find((animal) => animal.n === name) });
+const mode = () => (game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
 const pay = makePay({
     root,
     today,
     still,
     scored,
+    friendName: rivals.friendName,
     restart: () => { if (roster.length) start(); },
     onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); }
 });
 
 function next() {
     if (game.picks.length < ROUNDS) return startRound();
-    measure('puzzle_finish', { mode: game.practice ? 'practice' : friend === null ? 'daily' : 'friend', score: totalOf(game.results) });
+    measure('puzzle_finish', { mode: mode(), score: totalOf(game.results) });
     over();
 }
 

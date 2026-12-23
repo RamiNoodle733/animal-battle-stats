@@ -1,0 +1,32 @@
+/* Rows of players to beat (scripts/rivals.js), in Extreme Diff and on a profile. */
+.rv-list { display: grid; gap: 5px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.rv-row { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 5px 13px 5px 8px; color: #fff; text-align: left; text-decoration: none; background: #1d1712; border-radius: 8px; }
+a.rv-row:hover { background: #31281f; }
+.is-me > .rv-row { background: linear-gradient(100deg, #6b4d0a, #2d220b 78%); }
+.rv-pic { display: grid; place-items: center; height: 38px; font: 900 1.9rem/1 var(--font-display); color: var(--text-2); }
+.rv-pic img { width: 46px; height: 38px; object-fit: contain; }
+.rv-who { min-width: 0; }
+.rv-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.18rem/1.15 var(--font-display); letter-spacing: .01em; }
+.rv-who a { color: inherit; }
+.rv-who small { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: .78rem; line-height: 1.2; white-space: nowrap; color: var(--text-2); }
+.rv-strip { display: flex; gap: 2px; }
+.rv-strip i { width: 9px; height: 9px; background: var(--g); border-radius: 2px; }
+.rv-row strong { font: 900 1.75rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.is-me strong { color: var(--extreme); }
+.rv-row em { font: 600 .84rem/1.1 var(--font-body); color: var(--text-2); }
+.is-me em { color: var(--extreme); }
+.rv-new { grid-template-columns: 46px minmax(0, 1fr) auto auto; padding-right: 4px; background: none; box-shadow: inset 0 0 0 1px #4a3f31; }
+.rv-away { width: 40px; height: 40px; font: 400 1.5rem/1 var(--font-body); color: var(--text-2); background: none; border: 0; cursor: pointer; }
+.rv-away:hover { color: #fff; }
+.rv-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; }
+.rv-add input { min-width: 0; height: 46px; padding: 0 14px; font: 600 1rem/1 var(--font-body); color: #fff; background: #120e0b; border: 2px solid #4a3f31; border-radius: 8px; }
+.rv-add input:focus { outline: 0; border-color: var(--extreme); }
+.rv-add .btn { min-height: 46px; }
+.rv-add p { grid-column: 1 / -1; margin: 0; font-size: .9rem; font-weight: 600; text-align: left; color: #ffb3a8; }
+.rv-add p:empty { display: none; }
+@media (max-width: 350px) {
+    .rv-row { gap: 7px; padding-right: 9px; }
+    .rv-new { padding-right: 0; }
+    .rv-who small { gap: 5px; }
+    .rv-strip i { width: 7px; }
+}

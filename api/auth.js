@@ -23,6 +23,7 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
+ * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
  * GET /api/auth?action=unsubscribe - Public signed-token email unsubscribe
  */
@@ -48,6 +49,7 @@ const { hiddenName, isNameHidden, validatePublicName } = require('../lib/moderat
 const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, playerDetails, sendPlayerUpdate, runAction, summary: adminSummary } = require('../lib/admin');
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
+const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -458,6 +460,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleExtreme(req, res);
+
+            case 'rivals':
+                if (req.method !== 'GET' && req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleRivals(req, res);
 
             case 'verify-email':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1431,6 +1439,24 @@ async function handleExtreme(req, res) {
     }
 }
 
+// GET: your rivals and how they did today. POST { name, on }: put somebody on the list or take them off.
+async function handleRivals(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to have rivals.' });
+    }
+    try {
+        if (req.method === 'GET') return res.status(200).json({ success: true, data: await listRivals(authUser.id) });
+        const budget = await consumeRateLimit({ scope: 'rivals', identity: String(authUser.id), max: 60, windowMs: 60 * 60 * 1000 });
+        if (!budget.allowed) return res.status(429).json({ success: false, error: 'That’s a lot of changes. Try again in an hour.' });
+        return res.status(200).json({ success: true, data: await setRival(authUser.id, req.body?.name, req.body?.on !== false) });
+    } catch (error) {
+        if (error instanceof RivalError) return res.status(error.status).json({ success: false, error: error.message });
+        throw error;
+    }
+}
+
 async function handleEconomyAction(req, res, action) {
     res.setHeader('Cache-Control', 'private, no-store');
     const authUser = getAuthenticatedUserFromRequest(req);
@@ -2314,6 +2340,8 @@ async function handleGetPublicProfile(req, res) {
     const xpNeeded = xpToNext(user.level || 1);
     // A censored name, or one that breaks the name rules, is never shown.
     const hidden = isNameHidden(user);
+    const viewer = getAuthenticatedUserFromRequest(req);
+    if (viewer) res.setHeader('Cache-Control', 'private, no-store');
 
     // Return public profile data (no sensitive info like email)
     res.status(200).json({
@@ -2339,6 +2367,8 @@ async function handleGetPublicProfile(req, res) {
                 ...publicLooks(user),
                 // Extreme Diff, earned titles, and the card collection
                 ...showcase(user.economy),
+                // Only for the player looking: is this one of their rivals, and who is ahead.
+                you: viewer && !hidden ? await betweenUs(viewer.id, user) : null,
                 createdAt: user.createdAt
             }
         }

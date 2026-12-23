@@ -67,6 +67,8 @@ test('pages are named for people', () => {
     assert.equal(label('/rankings/strongest'), 'Rankings: Strongest');
     assert.equal(label('/tier-list/birds'), 'Tier list: Birds');
     assert.equal(label('/profile/Bob'), "Bob's profile");
+    assert.equal(label('/extreme-diff'), 'Extreme Diff');
+    assert.equal(label('/beat/Bob'), 'Extreme Diff: beat Bob');
     assert.equal(describePage('/stats/cassowary').kind, 'Animal page');
     assert.equal(describePage('/compare', '?a=human&b=cassowary').url, 'https://animalbattlestats.com/compare?a=human&b=cassowary');
 

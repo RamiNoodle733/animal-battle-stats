@@ -15,7 +15,8 @@ export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.c
 // scored(day): a finished game on this device as { day, picks, score, grades }, or null.
 // restart(): start the page again from what is kept, when the account knows better than this device.
 // onStreak(account): the player's streak and records, whenever they are known or change.
-export function makePay({ root, today, still, scored, restart, onStreak }) {
+// friendName(): the player whose link this is, or null.
+export function makePay({ root, today, still, scored, restart, onStreak, friendName }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
@@ -105,8 +106,8 @@ export function makePay({ root, today, still, scored, restart, onStreak }) {
         const short = next && next.price - window.ABS_USER.battlePoints;
         const news = unlocked.length
             ? `<span>New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>Wear it</i></button>`).join('')}`
-            : next ? `<a class="xd-link" href="/rewards#shop">${short > 0 ? `${count(short)} BP to go for` : 'You can get'} the ${esc(next.name)} ${next.kind}</a>` : '';
-        $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">See your profile</a>`;
+            : next ? `<a class="xd-link" href="/rewards#shop">${short > 0 ? `${count(short)} BP to` : 'Get'} the ${esc(next.name)} ${next.kind}</a>` : '';
+        $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">Your profile</a>`;
     }
 
     /* ---------------------------------------------------------------- a signed-in player */
@@ -195,7 +196,8 @@ export function makePay({ root, today, still, scored, restart, onStreak }) {
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         part('join');
-        $('[data-join-why]').textContent = streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.` : 'Make a free account to keep it and start your streak.';
+        $('[data-join-why]').textContent = streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
+            : friendName() ? `Make a free account to keep it and take on ${friendName()} every day.` : 'Make a free account to keep it and start your streak.';
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();
         for (const link of panel.querySelectorAll('[data-join-with]')) {

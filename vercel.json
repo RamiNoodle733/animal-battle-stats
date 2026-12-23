@@ -31,6 +31,10 @@
       "destination": "/profile"
     },
     {
+      "source": "/beat/:username",
+      "destination": "/extreme-diff"
+    },
+    {
       "source": "/community/:tab",
       "destination": "/community"
     },

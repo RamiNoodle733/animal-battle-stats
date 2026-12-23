@@ -150,17 +150,18 @@ const year = new Date().getFullYear();
             window.dataLayer = window.dataLayer || [];
             window.gtag = function gtag() { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
-            // Account links (a password reset's email and token) never reach analytics.
+            // Players' names and account links (a password reset's email and token) never reach analytics.
+            var nameless = function (url) { url.pathname = url.pathname.replace(/^\/(profile|beat)\/.*/, '/$1'); };
             var pageUrl = new URL(location.href);
-            if (pageUrl.pathname.startsWith('/profile/')) pageUrl.pathname = '/profile';
+            nameless(pageUrl);
             if (pageUrl.pathname === '/admin' || pageUrl.pathname === '/profile') pageUrl.search = '';
             pageUrl.hash = '';
-            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'user', 'username', 'exclude'].forEach(function (key) { pageUrl.searchParams.delete(key); });
+            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'exclude'].forEach(function (key) { pageUrl.searchParams.delete(key); });
             var referrer = document.referrer ? new URL(document.referrer) : null;
             if (referrer) {
                 referrer.search = '';
                 referrer.hash = '';
-                if (referrer.pathname.startsWith('/profile/')) referrer.pathname = '/profile';
+                nameless(referrer);
             }
             window.gtag('config', GA_ID, { page_location: pageUrl.href, page_referrer: referrer?.href || '', page_title: pageUrl.pathname === '/profile' ? 'Player profile' : document.title });
             (function () {

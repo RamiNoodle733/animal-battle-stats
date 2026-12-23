@@ -11,6 +11,7 @@ import RobloxMark from '../components/RobloxMark.astro';
 import { SITE, ROBLOX } from '../lib/site.js';
 import '../styles/trainer.css';
 import '../styles/profile.css';
+import '../styles/rivals.css';
 
 // Same boards as lib/roblox-game.js; /api/auth?action=roblox-player fills them.
 const RB_STATS = [['POWER', 'Team power'], ['COLLECTION', 'Animals collected'], ['WINS', 'Battles won'], ['SHOW', 'Best show streak']];
@@ -44,6 +45,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
                 <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
                 <div class="pf-now" data-p-now></div>
+                <div class="pf-versus" data-p-versus hidden></div>
             </section>
 
             <div class="pf-rest">
@@ -56,6 +58,13 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <div class="pf-weeks" data-p-weeks></div>
                     <div class="pf-day-is" data-p-day aria-live="polite"></div>
                     <p class="pf-all" data-p-all hidden></p>
+                </section>
+
+                <section class="pf-rivals" id="rivals" data-p-rivals hidden>
+                    <h2>Rivals</h2>
+                    <p data-p-rivals-why>Add your friends and see who wins every day.</p>
+                    <ul class="rv-list" data-p-rivals-rows></ul>
+                    <div data-p-rivals-form></div>
                 </section>
 
                 <section data-p-titles hidden>

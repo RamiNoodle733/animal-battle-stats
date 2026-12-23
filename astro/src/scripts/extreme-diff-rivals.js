@@ -1,0 +1,192 @@
+// Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
+// rivals on the player's account, on the start screen and the score screen.
+import { MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
+import { authApi, escapeHtml as esc, visitor } from './site.js';
+
+// Rows on the score screen. The rest are on the player's profile.
+const ROWS = 6;
+// The rivals last seen here, so a returning player's start screen is right from the first moment.
+const KNOWN = 'abs-rivals';
+// Who a guest was playing against when they went to make an account.
+const JOINED = 'abs-rival-joined';
+
+// animalNamed(name): an animal's row in the roster.
+export function makeRivals({ root, today, animalNamed }) {
+    const $ = (selector) => root.querySelector(selector);
+    const params = new URLSearchParams(location.search);
+    const whole = (name, max) => (/^\d{1,5}$/.test(params.get(name) || '') && Number(params.get(name)) <= max ? Number(params.get(name)) : null);
+    // /beat/<name>?d=<day> is a player with an account. ?beat=<score>&day=<day> is anybody else.
+    const sender = /^\/beat\/([A-Za-z0-9_]{3,20})$/.exec(location.pathname)?.[1];
+    const sentDay = (whole(sender ? 'd' : 'day', 99999) || today + 1) - 1;
+    const sentScore = sender ? null : whole('beat', MAX_SCORE);
+
+    let friend = null; // the player behind the link, as the server knows them: a name in an address proves nothing
+    let dare = sentScore === null ? null : { score: sentScore, day: sentDay }; // the score to beat
+    let account; // the signed-in player, null for a guest, undefined until it is known
+    let list = null; // the account's rivals, as the server sends them
+    let mine = null; // today's finished game: { score, grades }
+    let playing = 0; // how many fights of today's are done
+
+    /* ---------------------------------------------------------------- the friend whose link this is */
+
+    const face = () => { const animal = friend && animalNamed(friend.profileAnimal); return animal ? `<img src="${animal.i}" width="46" height="38" alt="" />` : ''; };
+    // Before playing: whose score it is, and the score. The place for it is kept while the server is asked.
+    let asking = Boolean(sender);
+    function drawDare() {
+        const node = $('[data-friend]');
+        node.hidden = !friend && !dare && !asking;
+        if (node.hidden || asking) return;
+        const what = !dare ? 'Hasn’t played today. Go first.' : dare.day === today ? 'Beat this score today' : `Beat this score from day ${dare.day + 1}`;
+        node.innerHTML = `${face()}<span><b>${esc(friend?.displayName || 'Your friend')}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
+    }
+    // After playing: how it went.
+    function drawOutcome() {
+        const node = $('[data-friend-result]');
+        node.hidden = !mine || (!friend && !dare);
+        if (node.hidden) return;
+        const [Name, name] = friend ? [friend.displayName, friend.displayName] : ['Your friend', 'your friend'];
+        const gap = dare && mine.score - dare.score;
+        const old = dare && dare.day !== today ? ` from day ${dare.day + 1}` : '';
+        const words = !dare ? `${Name} hasn’t played today. Send your score over.`
+            : !gap ? `You tied with ${name}${old && `’s score${old}`}`
+            : old ? `You ${gap > 0 ? 'beat' : 'got'} ${gap > 0 ? `${name}’s ${dare.score}` : `${-gap} less than ${name}’s ${dare.score}`}${old}`
+            : gap > 0 ? `You beat ${name} by ${gap}` : `${Name} is ahead by ${-gap}`;
+        node.innerHTML = `${face()}<span>${esc(words)}</span>`;
+    }
+
+    async function meet() {
+        const result = await authApi(`user&username=${sender}`);
+        const found = result.ok && result.body.data.user;
+        asking = false;
+        if (found && !found.hidden && found.username !== window.ABS_USER?.username) {
+            friend = found;
+            const played = (day) => found.extreme.days.find(([each]) => each === day);
+            const game = played(today) || played(sentDay);
+            dare = game ? { score: game[1], day: game[0] } : null;
+        }
+        draw();
+    }
+    if (sender) meet();
+
+    // The friend's row, until they are one of the rivals.
+    function friendRow() {
+        if (!friend || list?.rivals.some(({ username }) => username === friend.username)) return null;
+        const [, score, grades] = friend.extreme.days.find(([day]) => day === today) || [];
+        return { ...friend.you, username: friend.username, displayName: friend.displayName, animal: friend.profileAnimal, streak: friend.extreme.streak, today: grades ? { score, grades } : null };
+    }
+
+    /* ---------------------------------------------------------------- the two screens */
+
+    const row = (person, options) => rowHtml(person, animalNamed(person.me ? account?.profileAnimal : person.animal), options);
+
+    // A player with rivals has seen the worked example. In its place, and as tall, stand today's scores to beat.
+    function drawIntro() {
+        drawDare();
+        const example = $('[data-example]');
+        const lobby = $('[data-lobby]');
+        const rivals = list ? list.rivals : account === null ? [] : known();
+        if (rivals.length && lobby.hidden) lobby.style.minHeight = `${example.offsetHeight}px`;
+        example.hidden = rivals.length > 0;
+        lobby.hidden = !rivals.length;
+        if (!rivals.length) return;
+        // As many as fit above the Play button.
+        const room = Math.max(1, (innerHeight < 600 ? 1 : innerHeight < 720 ? 2 : 3) - (friend || dare ? 1 : 0));
+        $('[data-lobby-rows]').innerHTML = rivals.slice(0, room).map((person) => row(person, { wait: list ? 'Not yet' : '…' })).join('')
+            + row({ me: true }, playing ? { wait: `Fight ${playing + 1}` } : {});
+    }
+
+    function drawOver() {
+        drawOutcome();
+        const box = $('[data-rivals]');
+        const guest = friendRow();
+        const rivals = list?.rivals || [];
+        const others = guest ? [...rivals, guest] : rivals;
+        box.hidden = !mine || (!others.length && !list);
+        if (box.hidden) return;
+        const everyone = ranked([{ me: true, today: mine }, ...others]);
+        const shown = everyone.slice(0, ROWS);
+        if (!shown.some(({ me }) => me)) shown.splice(-1, 1, everyone.find(({ me }) => me));
+        const left = everyone.length - shown.length;
+        $('[data-rivals-title]').textContent = rivals.length ? 'Your rivals today' : guest ? `You and ${guest.displayName}` : 'Got a rival?';
+        $('[data-rivals-why]').hidden = others.length > 0;
+        $('[data-rivals-rows]').innerHTML = (others.length ? shown.map((person) => row(person)).join('') : '')
+            + waiting(list?.added || []).map((person) => addedHtml(person, animalNamed(person.animal))).join('');
+        // One way to add somebody at a time: the friend who sent the link, or anyone by name.
+        $('[data-rivals-more]').innerHTML = !list ? ''
+            : guest ? `<button class="btn" type="button" data-rival-add="${esc(guest.username)}">Add ${esc(guest.displayName)} as a rival</button>`
+            : rivals.length ? `<button class="xd-link" type="button" data-rival-open>Add a rival</button>${left > 0 ? `<a class="xd-link" href="/profile#rivals">See ${left} more</a>` : ''}`
+            : formHtml;
+    }
+
+    const draw = () => (root.dataset.phase === 'intro' ? drawIntro() : root.dataset.phase === 'over' && drawOver());
+
+    drawIntro();
+
+    /* ---------------------------------------------------------------- the account's list */
+
+    function known() { try { return JSON.parse(localStorage.getItem(KNOWN)) || []; } catch { return []; } }
+    function remember() {
+        try {
+            if (list?.rivals.length) localStorage.setItem(KNOWN, JSON.stringify(list.rivals.slice(0, 3).map(({ username, displayName, animal }) => ({ username, displayName, animal }))));
+            else localStorage.removeItem(KNOWN);
+        } catch { /* storage is blocked */ }
+    }
+    async function load() {
+        const got = await askRivals();
+        if (!got) return;
+        list = got;
+        remember();
+        draw();
+    }
+    visitor.then((user) => {
+        account = user;
+        // Your own link shows you the game as it always is.
+        if (user && friend?.username === user.username) friend = dare = null;
+        if (user) return load().then(keepFriend);
+        remember();
+        draw();
+    });
+
+    // A guest who makes an account to take on the friend behind the link gets them as a rival.
+    root.addEventListener('click', (event) => {
+        if (!friend || !event.target.closest('[data-pay-part="join"] a')) return;
+        try { sessionStorage.setItem(JOINED, friend.username); } catch { /* storage is blocked */ }
+    });
+    async function keepFriend() {
+        let name = null;
+        try { name = sessionStorage.getItem(JOINED); sessionStorage.removeItem(JOINED); } catch { /* storage is blocked */ }
+        if (!name || !list || list.rivals.some(({ username }) => username === name)) return;
+        const { list: now } = await setRival(name, true, 'sign_up');
+        if (now) changed(now);
+    }
+    // A finished day has just been saved: today's scores and who leads are new.
+    document.addEventListener('abs:reward', ({ detail }) => {
+        if (detail?.action !== 'extreme_diff') return;
+        load();
+        if (friend) meet();
+    });
+
+    const changed = (now) => { list = now; remember(); draw(); };
+    listen($('[data-rivals]'), changed);
+    $('[data-rivals]').addEventListener('click', (event) => {
+        if (!event.target.closest('[data-rival-open]')) return;
+        $('[data-rivals-more]').innerHTML = formHtml;
+        $('[data-rival-form] input').focus();
+    });
+
+    return {
+        // done: how many of today's fights are over.
+        intro(done) { playing = done; drawIntro(); },
+        // game: today's score and grades, or null after an extra round, which counts for nothing.
+        over(game) { mine = game; drawOver(); },
+        // The next score above `total`, while playing: the friend's from the link, or a rival's from today.
+        chase(total) {
+            const scores = [dare?.score, ...(list?.rivals || []).map((rival) => rival.today?.score)].filter(Number.isFinite);
+            const above = scores.filter((score) => score >= total);
+            return !scores.length ? null : above.length ? `to beat ${Math.min(...above)}` : 'in the lead';
+        },
+        dared: () => Boolean(friend || dare),
+        friendName: () => friend?.displayName || null
+    };
+}

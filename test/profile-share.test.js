@@ -1,7 +1,7 @@
 'use strict';
 
-// What a chat app shows for a link to a profile: words that never repeat the name in the address
-// (server/profile-preview.js), and a picture of the player that name belongs to (server/player-card.js).
+// What a chat app shows for a link to a profile or to somebody's Extreme Diff score: words that never repeat the
+// name in the address (server/player-links.js), and a picture of the player it belongs to (server/player-card.js).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,12 +17,12 @@ const { loadImage } = require('@napi-rs/canvas');
 const User = require('../lib/models/User');
 const { addGames, newSave } = require('../lib/extreme-pay.mjs');
 const { dayNumber } = require('../astro/src/lib/extreme-diff.mjs');
-const { isProfile, picturePlayer, profilePreview } = require('../server/profile-preview');
+const { linkPreview, pageFor, pictureOf } = require('../server/player-links');
 const { COLORS, drawPlayer, findPlayer } = require('../server/player-card');
 
 const root = path.join(__dirname, '..');
 const PAGE = `<html><head><title>Player profile</title><meta name="description" content="Your profile."><link rel="canonical" href="https://animalbattlestats.com/profile"><meta property="og:type" content="website"><meta property="og:title" content="Player profile"><meta property="og:description" content="Your profile."><meta property="og:url" content="https://animalbattlestats.com/profile"><meta property="og:image" content="/home.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:alt" content="Battle cards"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Player profile"><meta name="twitter:description" content="Your profile."><meta name="twitter:image" content="/home.jpg"><meta name="twitter:image:alt" content="Battle cards"></head><body data-profile>Page</body></html>`;
-const preview = (pathname, query = '') => profilePreview(PAGE, pathname, new URLSearchParams(query));
+const preview = (pathname, query = '') => linkPreview(PAGE, pathname, new URLSearchParams(query));
 
 test('a profile link gets its own picture and address, and the page stays as it was', () => {
     const html = preview('/profile/Some_User', 'd=37');
@@ -40,6 +40,19 @@ test('a profile link gets its own picture and address, and the page stays as it 
     assert.doesNotMatch(html, /Player profile|Your profile|home\.jpg|Battle cards/);
 });
 
+test('a challenge link shows the score of its day, and stays Extreme Diff for a search engine', () => {
+    const html = preview('/beat/Some_User', 'd=37');
+    for (const tag of [
+        '<meta property="og:title" content="Can you beat this score?">',
+        '<meta property="og:image" content="https://animalbattlestats.com/player-card/Some_User/37.jpg">',
+        '<meta property="og:url" content="https://animalbattlestats.com/beat/Some_User?d=37">'
+    ]) assert.ok(html.includes(tag), tag);
+    assert.equal(html.match(/<link rel="canonical"[^>]*>/)[0], PAGE.match(/<link rel="canonical"[^>]*>/)[0]);
+    const plain = preview('/beat/Some_User');
+    assert.ok(plain.includes('/player-card/Some_User.jpg">') && plain.includes('/beat/Some_User">'));
+    assert.doesNotMatch(html.replace(/https:\/\/animalbattlestats\.com\/(?:beat|player-card)\/Some_User/g, ''), /Some_User/);
+});
+
 test('a name from the address never becomes words', () => {
     const html = preview('/profile/BuyMyStuffNow', 'd=1&title=BuyMyStuffNow');
     const addresses = /https:\/\/animalbattlestats\.com\/(?:profile\/BuyMyStuffNow|player-card\/BuyMyStuffNow\.jpg\?d=1)(?=")/g;
@@ -50,17 +63,24 @@ test('a name from the address never becomes words', () => {
     }
 });
 
-test('only an address that could be a username is a profile', () => {
+test('only an address that could be a username opens a page or a picture', () => {
     for (const name of ['abc', 'Otter_Power77', 'x'.repeat(20)]) {
-        assert.ok(isProfile(`/profile/${name}`), name);
-        assert.equal(picturePlayer(`/player-card/${name}.jpg`), name);
+        assert.equal(pageFor(`/profile/${name}`), '/profile', name);
+        assert.equal(pageFor(`/beat/${name}`), '/extreme-diff', name);
+        assert.deepEqual(pictureOf(`/player-card/${name}.jpg`), { username: name, day: null });
+        assert.deepEqual(pictureOf(`/player-card/${name}/1.jpg`), { username: name, day: 0 });
     }
     for (const name of ['', 'ab', 'x'.repeat(21), 'a/b', 'a.b', '%3Cb%3E', '<script>', 'a b', 'abc/', '.*.*', '__proto__/x']) {
-        assert.equal(isProfile(`/profile/${name}`), false, name);
-        assert.equal(picturePlayer(`/player-card/${name}.jpg`), null, name);
-        assert.equal(preview(`/profile/${name}`), PAGE, name);
+        for (const kind of ['profile', 'beat']) {
+            assert.equal(pageFor(`/${kind}/${name}`), null, name);
+            assert.equal(preview(`/${kind}/${name}`), PAGE, name);
+        }
+        assert.equal(pictureOf(`/player-card/${name}.jpg`), null, name);
     }
-    assert.equal(picturePlayer('/player-card/abc.png'), null);
+    for (const address of ['/player-card/abc.png', '/player-card/abc/0.jpg', '/player-card/abc/-1.jpg', '/player-card/abc/1e3.jpg', '/player-card/abc/123456.jpg', '/player-card/abc/.jpg', '/profile', '/beat', '/constructor/abc']) {
+        assert.equal(pictureOf(address), null, address);
+        assert.equal(pageFor(address), null, address);
+    }
 });
 
 /* ---- the picture */
@@ -110,6 +130,16 @@ test('every kind of player gets a full picture', async () => {
         assert.deepEqual([bytes[0], bytes[1]], [0xff, 0xd8], 'a JPEG');
         assert.ok(bytes.length < 300_000, `${bytes.length} bytes`);
     }
+});
+
+test('a challenge link gets the score of its day, or the usual picture when that day has none', async () => {
+    const { player } = await find({ username: 'Otter_Power', displayName: 'Big Cat Fan', level: 34, economy: economyWith([today - 1, today]) });
+    const lion = { image: '/images/animals/african-lion.png', sea: false };
+    const [plain, dared, unplayed] = await Promise.all([null, today, today - 5].map((day) => drawPlayer(root, player, lion, day)));
+    assert.ok(!plain.equals(dared), 'the score is on it');
+    assert.ok(plain.equals(unplayed));
+    const { width, height } = await loadImage(dared);
+    assert.deepEqual([width, height], [1200, 630]);
 });
 
 test('a fight has the same colour in the picture and on the page', () => {

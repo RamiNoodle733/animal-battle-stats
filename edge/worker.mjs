@@ -24,7 +24,7 @@ import router from './routing.cjs';
 import media from './media.cjs';
 import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
-import profiles from '../server/profile-preview.js';
+import players from '../server/player-links.js';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
 const HSTS = 'max-age=63072000';
@@ -193,13 +193,13 @@ export async function handle(request, env) {
 
     if (/^\/(api|matchup-card|player-card)\//.test(pathname)) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
-    const profile = profiles.isProfile(pathname);
-    if ((pathname === '/clip-quiz' || profile) && read) {
+    const playerPage = players.pageFor(pathname);
+    if ((pathname === '/clip-quiz' || playerPage) && read) {
         // Never reuse a conditional response, range or validator from another question or player.
-        const page = await env.ASSETS.fetch(new Request(new URL(profile ? '/profile' : '/clip-quiz', url)));
+        const page = await env.ASSETS.fetch(new Request(new URL(playerPage || '/clip-quiz', url)));
         if (!page.ok) return finish(page, url);
         const html = request.method === 'HEAD' ? null
-            : profile ? profiles.profilePreview(await page.text(), pathname, url.searchParams) : clips.clipPreview(await page.text(), url.searchParams);
+            : playerPage ? players.linkPreview(await page.text(), pathname, url.searchParams) : clips.clipPreview(await page.text(), url.searchParams);
         return finish(new Response(html, { headers: {
             'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, follow'
         } }), url, { cacheControl: 'private, no-store' });

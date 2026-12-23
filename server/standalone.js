@@ -38,7 +38,7 @@ const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
-const { isProfile, picturePlayer, profilePreview } = require('./profile-preview');
+const { linkPreview, pageFor, pictureOf } = require('./player-links');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -500,18 +500,19 @@ async function serveCard(req, res, pathname, search) {
     return sendPicture(req, res, pathname, draw, { cacheControl: 'public, max-age=86400, s-maxage=604800' });
 }
 
-// The picture for a link to someone's profile. It changes as they play, so it is only kept for ten minutes.
+// The picture for a link with a player's name in it. It changes as they play, so it is only kept for ten minutes.
 async function servePlayer(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
-    const username = matchupRoster() && picturePlayer(pathname);
-    if (!username) return res.writeHead(404).end();
+    const wanted = matchupRoster() && pictureOf(pathname);
+    if (!wanted) return res.writeHead(404).end();
+    const { username, day } = wanted;
     const { drawPlayer, findPlayer } = require('./player-card');
     const draw = async () => {
         const player = await findPlayer(username);
         const animal = player && [...roster.values()].find(({ name }) => name === player.animal);
-        return player && drawPlayer(STATIC_DIR, player, animal);
+        return player && drawPlayer(STATIC_DIR, player, animal, day);
     };
-    return sendPicture(req, res, `player/${username.toLowerCase()}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
+    return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
 }
 
 function serveFile(req, res, found, status = 200) {
@@ -714,7 +715,7 @@ async function handle(req, res) {
                     return;
                 }
                 if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
-                const preview = targetPath === '/clip-quiz' ? clipPreview : isProfile(pathname) ? (html, params) => profilePreview(html, pathname, params) : null;
+                const preview = targetPath === '/clip-quiz' ? clipPreview : pageFor(pathname) ? (html, params) => linkPreview(html, pathname, params) : null;
                 if (preview) {
                     res.setHeader('Content-Type', 'text/html; charset=utf-8');
                     res.setHeader('Cache-Control', 'private, no-store');

@@ -9,6 +9,7 @@ import AnimalImage from './AnimalImage.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
+import '../styles/rivals.css';
 
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 // The worked example on the opening screen, scored by the same battle model as the game.
@@ -29,8 +30,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     <div class="xd-intro" data-screen="intro">
         <h1><img class="xd-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
         <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
-        <p class="xd-friend" data-friend hidden></p>
-        <div class="xd-example">
+        <p class="xd-friend xd-dare" data-friend hidden></p>
+        <div class="xd-example" data-example>
             <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Say you’re fighting a <b>gray wolf</b></span></p>
             <ul>
                 {examples.map(({ animal, left, points, grade }) => (
@@ -45,10 +46,13 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 ))}
             </ul>
         </div>
+        <div class="xd-lobby" data-lobby hidden>
+            <h2>Your rivals today</h2>
+            <ul class="rv-list" data-lobby-rows></ul>
+        </div>
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
-        <p class="xd-run" data-run hidden></p>
         <div class="xd-foot">
-            <p class="xd-fine"><span data-day>New every day</span>: {ROUNDS} fights, {SECONDS} seconds each</p>
+            <p class="xd-fine" data-day>New every day: {ROUNDS} fights, {SECONDS} seconds each</p>
             <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
             <button class="xd-link" type="button" data-yesterday-first hidden>See yesterday’s answers</button>
         </div>
@@ -59,7 +63,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         <header class="xd-top">
             <p class="xd-mark">Extreme <b>Diff</b></p>
             <ol class="xd-pips" data-pips aria-label="Your fights">{Array.from({ length: ROUNDS }, () => <li></li>)}</ol>
-            <p class="xd-score"><b data-score>0</b><small>points</small></p>
+            <p class="xd-score"><b data-score>0</b><small data-chase>points</small></p>
         </header>
 
         <div class="xd-pit" data-pit>
@@ -147,6 +151,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
             </div>
             <p class="xd-status" role="status" data-status></p>
+            <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
+                <h3 id="xd-rivals-title" data-rivals-title></h3>
+                <p data-rivals-why>Add a friend and see who wins every day.</p>
+                <ul class="rv-list" data-rivals-rows></ul>
+                <div data-rivals-more></div>
+            </section>
             <textarea class="xd-copy" rows="4" readonly hidden data-copy aria-label="Your score to copy"></textarea>
             <ul class="xd-comments xd-pinned" data-pinned aria-label="Pinned comment"></ul>
             <ul class="xd-stats" data-stats></ul>
@@ -188,7 +198,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-fine { font-size: .88rem; color: var(--text-2); text-shadow: 0 1px 4px #000; }
     .xd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; }
     .xd-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font: 600 .92rem/1 var(--font-body, inherit); color: #ffe9ad; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
-    .xd-friend { padding: 7px 14px; font-weight: 700; color: #1d1400; background: var(--extreme); border-radius: 8px; }
+    .xd-friend { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 5px 14px; font-weight: 700; line-height: 1.2; color: #1d1400; background: var(--extreme); border-radius: 8px; }
+    .xd-friend img { width: 46px; height: 38px; margin: -3px 0 -3px -4px; object-fit: contain; }
+    .xd-dare { width: min(100%, 420px); min-height: 52px; gap: 12px; text-align: left; }
+    .xd-dare span { flex: 1; min-width: 0; font-size: .88rem; font-weight: 600; }
+    .xd-dare b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.35rem/1.1 var(--font-display); }
+    .xd-dare strong { font: 900 2.2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 
     /* the opening */
     .xd-intro { min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(9px, 1.7vh, 18px); padding: 12px 14px 16px; text-align: center; }
@@ -211,6 +226,9 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-example .g-loss .xd-mini i { transform: scaleX(0); }
     .xd-example small { font-size: .72rem; color: var(--text-2); }
     .xd-example strong { font: 900 1.55rem/1 var(--font-display); color: var(--g); }
+    .xd-lobby { display: grid; align-content: center; gap: 9px; width: min(100%, 600px); padding: 10px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
+    .xd-lobby h2 { font: 900 1.4rem/1 var(--font-display); letter-spacing: .015em; }
+    .xd-lobby .rv-row { min-height: 47px; padding-block: 3px; }
     .xd-play { min-width: min(100%, 320px); min-height: 58px; font-size: 1.45rem; }
     .xd-play:not(:disabled) { animation: xd-pulse 1.9s ease-in-out infinite; }
     @keyframes xd-pulse { 50% { transform: scale(1.035); filter: brightness(1.1); } }
@@ -224,7 +242,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-pips li[class*="g-"], .xd-strip li { background: var(--g); }
     .xd-score { justify-self: end; display: flex; align-items: baseline; gap: 5px; }
     .xd-score b { font: 900 1.6rem/1 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
-    .xd-score small { font-size: .74rem; color: var(--text-2); }
+    .xd-score small { font-size: .78rem; color: var(--text-2); }
+    .xd-score .chase { font-weight: 700; color: #fff; }
     .xd-pit { position: relative; overflow: hidden; min-height: 0; background: #17100b; }
     .xd-stage { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.3, 0, .3, 1); transform-origin: 50% 70%; }
     .xd-scene, .xd-scene img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -391,12 +410,18 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-rise.jump i { transition: none; }
     .xd-new { display: flex; min-height: 40px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 9px; font-weight: 700; }
     .xd-new .btn { gap: 9px; text-transform: none; }
+    .xd-new .xd-link { padding: 0 5px; }
     .xd-new .btn i { color: var(--extreme); }
     .xd-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
     .xd-join p { grid-column: 1 / -1; line-height: 1.3; text-wrap: balance; }
     .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .xd-join .xd-link { min-height: 32px; }
-    .xd-run { font-weight: 700; color: #ffe9ad; text-shadow: 0 1px 4px #000; }
+    .xd-run { font-weight: 700; color: #ffe9ad; }
+    .xd-rivals { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; width: 100%; margin: 8px 0 4px; }
+    .xd-rivals h3 { margin: 0; font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
+    .xd-rivals > p { margin-top: -2px; color: var(--text-2); }
+    .xd-rivals > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; width: 100%; }
+    .xd-rivals > div .btn:not(.btn-sm) { width: 100%; text-transform: none; }
     .xd-pinned { margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pinned b::after { content: "Pinned"; font-weight: 500; }
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
@@ -406,6 +431,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-stats { display: flex; gap: 26px; font-size: .82rem; color: var(--text-2); }
     .xd-stats b { display: block; font: 900 1.6rem/1.05 var(--font-display); color: #fff; }
     .xd-recap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; }
+    @media (min-width: 761px) { .xd-recap { align-self: start; } }
     .xd-recap > p { font-size: .92rem; color: var(--text-2); }
     .xd-rows { width: 100%; display: grid; gap: 5px; }
     .xd-rows > li > a, .xd-sheet .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px 44px; align-items: center; gap: 9px; min-height: 52px; padding: 4px 12px 4px 8px; color: #fff; text-align: left; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 8px; }

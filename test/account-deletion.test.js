@@ -68,7 +68,9 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
         assert.equal(deleted('SiteActivity')[0].username, 'tiger_fan', 'their visit records');
         assert.equal(deleted('Presence')[0].$or[0]._id, `user:${userId}`);
-        const updates = calls.filter(([, op]) => op === 'updateMany');
+        const all = calls.filter(([, op]) => op === 'updateMany');
+        assert.deepEqual(all.filter(([name]) => name === 'User').map(([, , filter, change]) => [filter, change]), [[{ rivals: userId }, { $pull: { rivals: userId } }]], 'off everyone else\'s list of rivals');
+        const updates = all.filter(([name]) => name !== 'User');
         assert.deepEqual(updates.map(([name]) => name).sort(), ['ChatMessage', 'Comment'], 'their votes on other posts are taken back');
         assert.ok(updates.every(([, , , , options]) => options.updatePipeline), 'pipeline updates are allowed explicitly');
         const last = calls.at(-1);

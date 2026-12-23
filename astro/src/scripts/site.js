@@ -444,7 +444,7 @@ export const visitor = new Promise((resolve) => {
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
 async function saveGames(user) {
-    if (location.pathname === '/extreme-diff' || !user.economy?.extreme) return;
+    if (/^\/(extreme-diff$|beat\/)/.test(location.pathname) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     if (!games.length) return;
     const result = await authApi('extreme', { method: 'POST', body: { games } });
@@ -479,7 +479,7 @@ if (chip) {
             }
             document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
             saveGames(user);
-            if (user.economy?.dailyReady && !/^\/(rewards|extreme-diff|profile)(\/|$)/.test(location.pathname)) setTimeout(openDaily, 900);
+            if (user.economy?.dailyReady && !/^\/(rewards|extreme-diff|beat|profile)(\/|$)/.test(location.pathname)) setTimeout(openDaily, 900);
         })
         .catch(guest);
 }

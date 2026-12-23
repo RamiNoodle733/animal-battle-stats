@@ -42,7 +42,7 @@ const updatedText = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-US',
     .legal-toc a { padding: 4px 10px; font-size: 0.8rem; font-weight: 700; color: var(--text-2); text-decoration: none; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 999px; }
     .legal-toc a:hover { color: #fff; border-color: rgba(255, 215, 0, 0.45); }
     .legal-text { display: grid; gap: 16px; }
-    .legal-text :global(section) { scroll-margin-top: calc(var(--hud-h) + 12px); }
+    .legal-text :global(:is(section, h3)) { scroll-margin-top: calc(var(--hud-h) + 12px); }
     .legal-text :global(h2) { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
     .legal-text :global(h3) { margin: 12px 0 4px; font-size: 1rem; font-weight: 800; }
     .legal-text :global(p), .legal-text :global(li) { color: var(--text-2); line-height: 1.6; }

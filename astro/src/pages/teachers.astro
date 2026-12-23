@@ -1,0 +1,116 @@
+---
+// /teachers: a free 45-minute class kit to print. The fights and their results come from
+// lib/class-kit.js, like the PDFs (scripts/teachers/build-class-kit.mjs draws them).
+// Nothing here links to a page with comments or chat: teachers may show it to a class.
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import Base from '../layouts/Base.astro';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { kit, fights: resolveFights } = createRequire(path.join(process.cwd(), 'package.json'))('./lib/class-kit.js');
+const fights = resolveFights();
+const ZIP = '/teachers/who-would-win-class-kit.zip';
+const megabytes = (fs.statSync(path.join(process.cwd(), 'astro', 'public', ZIP)).size / 1e6).toFixed(1);
+
+const pages = [
+    { src: '/images/teachers/student-sheet.webp', name: 'Student sheet', text: 'Print one each.', alt: 'The student sheet: seven animal matchups with a box to check, lines for evidence, and a claim to finish at the bottom' },
+    { src: '/images/teachers/notes.webp', name: 'Teacher notes', text: 'What to do and say, minute by minute.', alt: 'The teacher notes: what to print tonight, then a table of minutes, what to do and what to say' },
+    { src: '/images/teachers/answers.webp', name: 'Answers', text: 'Each winner and the reason.', alt: 'The answer page: a table of the seven winners with the reason for each' }
+];
+const slides = [
+    { src: '/images/teachers/slide-fight.webp', alt: 'A slide: mongoose or cobra, with the weight, body and life of each' },
+    { src: '/images/teachers/slide-answer.webp', alt: 'The next slide: the mongoose wins, with its win chance and the reason' }
+];
+const title = `Who Would Win? Free Animal Science Lesson, Grades 3-5 | ${SITE.name}`;
+const description = 'A free 45-minute class kit to print: students vote on seven animal matchups, back up each vote with evidence, then see the answer. Teacher notes, student sheet, answers and slides.';
+const jsonLd = [{
+    '@type': 'LearningResource',
+    '@id': `${absoluteUrl('/teachers')}#kit`,
+    name: 'Who would win? Class kit',
+    description,
+    url: absoluteUrl('/teachers'),
+    learningResourceType: 'Lesson plan',
+    educationalLevel: kit.grades,
+    timeRequired: `PT${kit.minutes}M`,
+    teaches: 'An animal\'s body fits how it lives, and a claim needs evidence.',
+    isAccessibleForFree: true,
+    inLanguage: 'en',
+    publisher: { '@id': `${SITE.url}/#organization` }
+}];
+---
+
+<Base title={title} description={description} path="/teachers" image={stamped('/images/teachers/preview.jpg')} imageAlt="Who would win? A free 45-minute class kit" jsonLd={jsonLd} active="teachers" biome="savanna" seed={23}>
+    <article class="tk screen-grid flow">
+        <header class="tk-head">
+            <h1 class="screen-title">Who would win? A free class kit</h1>
+            <p class="tk-lead">One {kit.minutes}-minute science lesson for {kit.grades.toLowerCase()}. Students vote on seven animal matchups, back up each vote with a fact about the animal’s body, then see the answer.</p>
+            <a class="btn btn-gold btn-lg" href={ZIP} download>Download the kit</a>
+            <p class="tk-small">Free, no sign-up. A {megabytes} MB zip with two PDFs. Or open them here: <a href="/teachers/class-kit.pdf">class-kit.pdf</a> (3 pages to print, black and white) and <a href="/teachers/slides.pdf">slides.pdf</a> (for the projector).</p>
+        </header>
+
+        <section aria-label="What is in the kit">
+            <ul class="tk-pages">
+                {pages.map((page, index) => <li><img src={stamped(page.src)} width="760" height="984" alt={page.alt} loading={index ? 'lazy' : 'eager'} decoding="async" /><h2>{page.name}</h2><p>{page.text}</p></li>)}
+            </ul>
+            <div class="tk-slides">
+                {slides.map((slide) => <img src={stamped(slide.src)} width="1000" height="563" alt={slide.alt} loading="lazy" decoding="async" />)}
+            </div>
+            <p class="tk-caption"><b>Slides.</b> One matchup on each slide, its answer on the next.</p>
+        </section>
+
+        <section class="tk-know">
+            <h2>Before you teach it</h2>
+            <ul>
+                <li><b>The winners come from our simulator, not from real fights.</b> In nature, animals like these mostly avoid each other.</li>
+                <li><b>Only your screen is used.</b> Students need no phone, account, name or email.</li>
+                <li><b>It practices NGSS <a href={kit.standard.url} rel="noopener" target="_blank">{kit.standard.code}</a> (grade 4).</b> {kit.standard.covers}</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Check the answers</h2>
+            <p>Click a fight to show who wins.</p>
+            <div class="faq tk-answers">
+                {fights.map((fight) => (
+                    <details>
+                        <summary>{fight.number}. {fight.left.label} or {fight.right.label}?</summary>
+                        <p><b>{fight.winner.label}, {fight.chance}% win chance.</b> {fight.why}</p>
+                    </details>
+                ))}
+            </div>
+        </section>
+    </article>
+</Base>
+
+<style>
+    .tk { max-width: 1040px; margin: 0 auto; gap: clamp(26px, 3.6vw, 42px); align-content: start; padding: clamp(6px, 2vw, 22px) clamp(2px, 1vw, 10px) 28px; }
+    .tk p { margin: 0; color: var(--text-2); max-width: 68ch; }
+    .tk a:not(.btn) { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .tk h2 { margin: 0 0 6px; font: 900 clamp(1.5rem, 2.6vw, 2rem)/1.05 var(--font-display); letter-spacing: 0.02em; }
+    .tk-head { display: grid; gap: 14px; justify-items: start; }
+    .tk-head .screen-title { font-size: clamp(2.1rem, 5vw, 3.6rem); text-wrap: balance; }
+    .tk .tk-lead { font-size: clamp(1.08rem, 1.7vw, 1.3rem); line-height: 1.5; color: #fff; }
+    .tk .tk-small { font-size: 0.92rem; }
+
+    .tk-pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+    .tk-pages img, .tk-slides img { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }
+    .tk-pages h2 { margin: 12px 0 2px; font-size: 1.35rem; }
+    .tk-slides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+    .tk-caption { margin-top: 10px !important; }
+    .tk-caption b, .tk-know b { color: #fff; }
+    .tk-know ul { display: grid; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .tk-know li { max-width: 76ch; color: var(--text-2); }
+    .tk-answers { margin-top: 8px; max-width: 76ch; }
+    .tk-answers summary { min-height: 44px; align-items: center; font-size: 1.02rem; }
+    .tk-answers details p { font-size: 1rem; }
+    .tk-answers b { color: var(--gold-2); }
+
+    @media (max-width: 760px) {
+        .tk-pages { gap: 10px; }
+        .tk-pages h2 { font-size: 1.05rem; }
+        .tk-pages p { font-size: 0.82rem; }
+        .tk-slides { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    }
+</style>

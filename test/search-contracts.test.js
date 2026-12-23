@@ -83,6 +83,11 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
                 assert.ok(game.includes(`<meta name="robots" content="noindex, ${quiz ? 'follow' : 'nofollow'}"`));
                 continue;
             }
+            // the class kit's downloads: files, which must be in the build
+            if (/^\/teachers\/[a-z-]+\.(pdf|zip)$/u.test(link.pathname)) {
+                assert.ok(fs.existsSync(path.join(dist, link.pathname)), `missing download ${link.pathname}`);
+                continue;
+            }
             assert.ok(
                 sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
                 `unknown internal destination ${link.pathname} on ${url}`

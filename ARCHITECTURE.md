@@ -96,6 +96,7 @@ Each route is an Astro page in `astro/src/pages/`. The build writes one HTML fil
 | `/login`, `/signup`, `/forgot-password`, `/reset-password` | `AuthScreen.astro` via the matching page |
 | `/about`, `/credits`, `/roblox`, `/404` | matching `.astro` page |
 | `/privacy`, `/terms` | `privacy.astro`, `terms.astro` on `components/LegalPage.astro`; the privacy policy describes what the code collects, so change it with any new collection, sharing or storage |
+| `/teachers` | `teachers.astro`: the printable class kit. Its words are in `data/class-kit.json`, its results come from the battle engine (`lib/class-kit.js`), and `node scripts/teachers/build-class-kit.mjs` redraws the PDFs after either changes |
 | `/llms.txt`, `/llms-full.txt`, `/data/*.json` | `.js` endpoints rendered at build time |
 
 `vercel.json` rewrites `/profile/<username>` and `/community/<tab>` to their pages and redirects retired URLs (`/battle`, `/methodology`, `/battlepoints`, `/app`).

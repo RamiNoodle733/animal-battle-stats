@@ -7,7 +7,8 @@ import RobloxMark from '../components/RobloxMark.astro';
 import RobloxMatchup from '../components/RobloxMatchup.astro';
 import HomeGames from '../components/HomeGames.astro';
 import DailyGame from '../components/DailyGame.astro';
-import { animals, gameAnimals, researchedCount, sourceCount } from '../lib/catalog.js';
+import midAward from '../../../data/most-mid.json';
+import { animals, gameAnimals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -125,11 +126,12 @@ const jsonLd = [
                     </a>
                     {ROBLOX_MATCHUPS.live && <div class="daily-rbx"><RobloxMatchup a={today.a} b={today.b} /></div>}
                 </div>
-                <a class="tile panel hot roblox" href="/social">
-                    <span class="tile-k"><Icon name="friends" size={16} />Social media</span>
-                    <strong>Follow Animal Battle Stats</strong>
-                    <small>Game updates, animal matchups and community posts on our social accounts.</small>
-                    <span class="btn btn-sm btn-white"><Icon name="friends" size={18} />Find our socials</span>
+                <a class="tile panel hot mid" href="/most-mid">
+                    <span class="tile-k"><Icon name="medal" size={16} />Most mid animal of {midAward.year}</span>
+                    <strong>The {midAward.winner.name}</strong>
+                    <small>Won {midAward.winner.won} fights.<br />Lost {midAward.winner.lost} fights.</small>
+                    <span class="btn btn-sm btn-white">How mid is yours?</span>
+                    <span class="mid-pic"><AnimalImage animal={getAnimal(midAward.winner.slug)} sizes="150px" alt="" class="animal-art" /></span>
                 </a>
             </div>
 
@@ -371,8 +373,13 @@ const jsonLd = [
     .daily-row :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
     .daily-row :global(.d-b) { transform: scaleX(-1); }
     .daily-row em { font-style: normal; font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--gold); }
-    .roblox .tile-k { color: var(--gold-2); }
-    .roblox .btn { margin-top: auto; align-self: flex-start; }
+    /* The Most Mid Animal (/most-mid): the words on the left, the winner standing at the right. */
+    .mid { position: relative; }
+    .mid .tile-k { color: var(--gold-2); }
+    .mid strong, .mid small { max-width: 56%; }
+    .mid .btn { margin-top: auto; align-self: flex-start; }
+    .mid-pic { position: absolute; right: 12px; bottom: 10px; width: 40%; height: calc(100% - 48px); display: grid; place-items: end center; container-type: size; }
+    .mid-pic :global(img) { --fit: 1.1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
 
     .ticker { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; background: rgba(9, 10, 12, 0.65); border: 1px solid var(--line); border-radius: 10px; }
     .tk-label { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-2); }
@@ -461,10 +468,7 @@ const jsonLd = [
         .tiles { gap: 8px; }
         /* TODAY'S MATCHUP and its button across the phone. */
         .tiles .daily { grid-column: 1 / -1; }
-        .tiles .roblox { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; }
-        .tiles .roblox small { display: none; }
-        .tiles .roblox strong { flex: 1; font-size: 1rem; }
-        .tiles .roblox .tile-k { flex-basis: 100%; }
         .tile { min-height: 0; }
+        .tiles .mid { grid-column: 1 / -1; min-height: 148px; }
     }
 </style>

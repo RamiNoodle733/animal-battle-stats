@@ -625,4 +625,26 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     @media (max-width: 380px) {
         .c-name small { display: none; }
     }
+    /* Phones: tight cells and three lines, so a whole name fits: Megalodon, Hippopotamus, Great White Shark.
+       The strongest-animals page keeps the old cells until January 6, 2027: visits to the animal pages are
+       being compared with visits to it. After that these can replace the ones above. */
+    @media (max-width: 760px) {
+        .dbp:not([data-default-sort="attack"]) .c-votes { width: 48px; }
+        .dbp:not([data-default-sort="attack"]) .c-rank { width: 30px; }
+        .dbp:not([data-default-sort="attack"]) .c-tier { width: 32px; }
+        .dbp:not([data-default-sort="attack"]) :is(.c-stat, .c-num) { width: 56px; }
+        .dbp:not([data-default-sort="attack"]) .c-pick { width: 38px; }
+        .dbp:not([data-default-sort="attack"]) .db-table :is(th, td) { padding: 0 2px; }
+        .dbp:not([data-default-sort="attack"]) .c-name img { width: 32px; height: 28px; }
+        .dbp:not([data-default-sort="attack"]) .c-name a { gap: 6px; }
+        .dbp:not([data-default-sort="attack"]) .c-name b { -webkit-line-clamp: 3; font-size: 0.82rem; }
+    }
+    @media (max-width: 380px) {
+        .dbp:not([data-default-sort="attack"]) .c-name img { width: 26px; height: 24px; }
+        .dbp:not([data-default-sort="attack"]) :is(.c-name b, .c-num) { font-size: 0.76rem; }
+    }
+    /* The narrowest phones: the name matters more than the tier, which the rating beside it already says. */
+    @media (max-width: 340px) {
+        .dbp:not([data-default-sort="attack"]) .c-tier { display: none; }
+    }
 </style>

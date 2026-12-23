@@ -188,7 +188,8 @@ const dots = Array.from({ length: WINS });
     .vc-heard img { width: 36px; height: 30px; object-fit: contain; }
 
     /* who is ahead, always on screen */
-    .vc-top { grid-template-columns: 1fr auto 1fr; min-height: 58px; }
+    /* .vc first: the daily game's own .xd-top must not win, whichever style sheet comes last */
+    .vc .vc-top { grid-template-columns: 1fr auto 1fr; min-height: 58px; }
     .vc-score { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 20px); }
     .vc-team { display: flex; align-items: center; gap: 10px; font: 900 clamp(1.05rem, 2.2vw, 1.6rem)/1 var(--font-display); text-transform: uppercase; }
     .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--you); }
@@ -231,7 +232,7 @@ const dots = Array.from({ length: WINS });
     .vc-votes .xd-link { position: absolute; left: 14px; bottom: 2px; min-height: 32px; font-size: .82rem; color: var(--text-2); }
     .vc .xd-pick { width: min(100%, 820px); }
     /* what the chat is sending, in sight for as long as the streamer thinks */
-    .vc-locked { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 28px); padding: 5px 16px 5px 9px; font-size: 1.02rem; translate: -50% 0; background: rgba(89, 200, 255, .16); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--them); }
+    .vc .vc-locked { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 28px); padding: 5px 16px 5px 9px; font-size: 1.02rem; translate: -50% 0; background: rgba(89, 200, 255, .16); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--them); }
     .vc-locked img { width: 58px; height: 46px; object-fit: contain; }
     .vc-locked b { color: var(--them); }
     .vc .xd-react { right: max(-72px, calc((min(100vw, 1120px) - 100vw) / 2 + 4px)); }
@@ -301,7 +302,8 @@ const dots = Array.from({ length: WINS });
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }
         .vc-time legend { width: 100%; padding: 0; text-align: center; }
-        .vc-top { grid-template-columns: 1fr; justify-items: center; min-height: 0; padding-block: 6px; }
+        .vc .vc-top { grid-template-columns: 1fr; justify-items: center; gap: 0; min-height: 0; padding-block: 5px 3px; }
+        .vc.typing .vc-top { padding-block: 0; }
         .vc-top .xd-mark { display: none; }
         .vc-site { justify-self: center; order: -1; font-size: .78rem; }
         .vc-count { font-size: 2.1rem; }
@@ -327,7 +329,7 @@ const dots = Array.from({ length: WINS });
         .vc-ends { grid-auto-flow: row; }
         .xd.vc.typing .vc-ask { margin-bottom: 7px !important; font-size: 1.2rem; }
         .xd.vc.typing .vc-who { display: none; }
-        .vc-locked { position: static; margin: 0 auto; translate: none; font-size: .92rem; }
+        .vc .vc-locked { position: static; margin: 10px auto 0; translate: none; font-size: .92rem; }
         .vc-locked img { width: 44px; height: 34px; }
         .vc .xd-react { right: 6px; }
     }

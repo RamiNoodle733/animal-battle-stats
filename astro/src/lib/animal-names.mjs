@@ -63,7 +63,8 @@ export function spelledLike(roster, query, count = 3) {
     const close = [];
     for (const animal of roster) {
         const words = plain(animal.n).split(' ');
-        const wrong = Math.min(...[words.join(''), words.at(-1)].map((name) => (name.length < 4 ? 9 : slips(typed, name, most) + (typed[0] === name[0] ? 0 : 0.5))));
+        const others = Object.keys(NICKNAMES).filter((name) => NICKNAMES[name] === animal.s).map(joined);
+        const wrong = Math.min(...[words.join(''), words.at(-1), ...others].map((name) => (name.length < 4 ? 9 : slips(typed, name, most) + (typed[0] === name[0] ? 0 : 0.5))));
         if (wrong <= most) close.push({ animal, wrong });
     }
     const least = Math.min(...close.map(({ wrong }) => wrong));

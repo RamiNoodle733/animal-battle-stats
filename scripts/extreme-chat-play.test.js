@@ -126,6 +126,23 @@ test('without Twitch, both sides are typed in and the match ends', ready, async 
     await page.context().close();
 });
 
+test('a phone shows both names whole, and the animal chat sent has room', ready, async () => {
+    const page = await visit({ size: { width: 360, height: 740 } });
+    await start(page);
+    await page.phase('chat picks');
+    await panic(page);
+    await page.phase('you picks');
+    assert.ok(await page.locator('[data-locked]').evaluate((box) => parseFloat(getComputedStyle(box).paddingRight) >= 8), 'the text doesn’t touch the edge');
+    await panic(page);
+    await fights(page);
+    for (const part of ['.vc-team:not(.chat)', '.vc-team.chat', '.vc-count', '.vc-site']) {
+        const { left, right, width } = await page.locator(part).evaluate((box) => box.getBoundingClientRect().toJSON());
+        assert.ok(width > 0 && left >= 0 && right <= 360, `${part} is on the screen (${left} to ${right})`);
+    }
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('with Twitch, the most typed animal fights and no viewer’s name leaves the browser', ready, async () => {
     const page = await visit({ id: 'pretend' });
     await connect(page);

@@ -38,7 +38,7 @@ test('the box puts the animal with that name first', built, async () => {
 test('a typing mistake finds up to three animals, and nonsense finds none', built, async () => {
     const { spelledLike } = await names;
     const roster = JSON.parse(fs.readFileSync(lite, 'utf8'));
-    for (const [query, slug] of Object.entries({ gorila: 'gorilla', chetah: 'cheetah', leopord: 'leopard', orangatang: 'orangutan', girafe: 'giraffe', hipopotamus: 'hippopotamus', crocidile: 'saltwater-crocodile' })) {
+    for (const [query, slug] of Object.entries({ gorila: 'gorilla', chetah: 'cheetah', leopord: 'leopard', orangatang: 'orangutan', girafe: 'giraffe', hipopotamus: 'hippopotamus', crocidile: 'saltwater-crocodile', grizly: 'grizzly-bear', 'german shepard': 'german-shepherd' })) {
         const close = spelledLike(roster, query);
         assert.ok(close.length <= 3 && close.some((animal) => animal.s === slug), `${query}: ${close.map((animal) => animal.s)}`);
     }

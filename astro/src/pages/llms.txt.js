@@ -6,6 +6,8 @@ import { PAIRS } from '../lib/matchups.js';
 import { SITE, SOCIAL } from '../lib/site.js';
 import { cardFiles, matchupPreview } from '../lib/card.js';
 import { GAMES, STATUS_LABEL } from '../lib/games.js';
+import award from '../../../data/most-mid.json';
+import { ordinal } from '../lib/most-mid.mjs';
 
 const pct = (value) => `${Math.round(value * 100)}%`;
 
@@ -36,6 +38,7 @@ export function GET() {
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);
     lines.push(`- [Extreme Diff](${SITE.url}/extreme-diff): a free daily browser game. Seven animals a day, the same for everyone; for each, name an animal that beats it as narrowly as possible. New fights at midnight UTC, no sign-up`);
     lines.push(`- [What extreme diff means](${SITE.url}/extreme-diff-meaning): the powerscaling words no diff, low diff, mid diff, high diff, extreme diff and neg diff explained with real animal fights`);
+    lines.push(`- [The Most Mid Animal of ${award.year}](${SITE.url}/most-mid): all ${award.animals} animals matched one on one by calculation, ${award.fights.toLocaleString('en-US')} fights; the ${award.winner.name.toLowerCase()} won ${award.winner.won}, lost ${award.winner.lost} and came ${ordinal(award.winner.rank)}, exactly in the middle. Has every animal's record and a printable certificate for alpacas`);
     lines.push(`- [Vote](${SITE.url}/vote): fans vote who would win each matchup and whether each animal is underrated or overrated at its rank; the fan rankings sit beside the stats on every animal page`);
     lines.push(`- [How ratings work](${SITE.url}/about): methodology, sources, FAQ`);
     lines.push(`- [Our Roblox games](${SITE.url}/games): games built on these animals and their stats`, ...GAMES.map((game) => `  - [${game.name}](${game.url}): ${game.tagline} ${STATUS_LABEL[game.status]}.`));

@@ -227,6 +227,14 @@ test('the home page opens on the right animal, even weeks after it was built', b
     }
 });
 
+test('Safari opens the game without the fade that crashed it, and other pages keep theirs', built, () => {
+    // The last rule a page loads is the one that counts.
+    const last = (name) => [...page(name).matchAll(/<link rel="stylesheet" href="\/(_astro\/[^"]+)">/g)]
+        .flatMap(([, file]) => page(file).match(/(?:@supports ?\(hanging-punctuation: ?first\) ?\{)?@view-transition ?\{[^}]*\}/g) || []).at(-1);
+    assert.match(last('extreme-diff.html'), /^@supports.*navigation: ?none/);
+    assert.match(last('index.html'), /^@view-transition.*navigation: ?auto/);
+});
+
 test('the site leads to the game, and the guide shows the same health the game does', built, async () => {
     const { fight, LABELS } = await rules;
     const { models } = await fighters();

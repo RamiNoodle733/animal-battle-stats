@@ -129,8 +129,9 @@ jobs:
           exit 1
 
       - name: Smoke test recovery API
+        # The new server has only just started, and its first answer can take longer than 20 seconds.
         run: |
-          curl --fail --silent --show-error --max-time 20 \
+          curl --fail --silent --show-error --max-time 20 --retry 5 --retry-delay 10 --retry-all-errors \
             'https://animalbattlestats.com/api/community?action=globe' \
             | node -e "let raw=''; process.stdin.on('data', c => raw += c); process.stdin.on('end', () => { const body=JSON.parse(raw); if (!body.success || body.schemaVersion !== 2 || !Array.isArray(body.data?.points)) process.exit(1); })"
 

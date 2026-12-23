@@ -180,6 +180,11 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
 </section>
 
 <style is:global>
+    /* No fade from the page before in Safari: its engine crashed on about 1 in 70 first visits to the game with the fade
+       (abs.css) and on none without it. Only Safari knows hanging-punctuation. */
+    @supports (hanging-punctuation: first) {
+        @view-transition { navigation: none; }
+    }
     .xd-page .screen { padding: 0; }
     .xd {
         --edge: rgba(255, 255, 255, .15);

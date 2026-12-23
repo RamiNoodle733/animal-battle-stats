@@ -44,17 +44,24 @@ test('what people type is the animal they mean', built, async () => {
         'hippo': 'hippopotamus', 'HIPPOOOOOO': 'hippopotamus', 'hippo hippo hippo': 'hippopotamus', 'Hippo!!!': 'hippopotamus', '!hippo': 'hippopotamus', '!vote polar bear': 'polar-bear',
         'bear': 'polar-bear', 'wolf': 'gray-wolf', 'wolves': 'gray-wolf', 'croc': 'saltwater-crocodile', 'gator': 'alligator', 'killer whale': 'orca', 'mountain lion': 'cougar',
         'pitbull': 'american-pit-bull-terrier', 'german shepard': 'german-shepherd', 'girrafe': 'giraffe', 'elefant': 'african-elephant', 'gorila': 'gorilla', 'honeybadger': 'honey-badger',
-        'i say moose': 'moose', 'definitely a moose lol': 'moose', 'an emu': 'emu', 'komodo': 'komodo-dragon', 'great white': 'great-white-shark', 'octopus': 'octopus', 'geese': 'goose', 'black mamba': 'black-mamba'
+        'i say moose': 'moose', 'definitely a moose lol': 'moose', 'an emu': 'emu', 'komodo': 'komodo-dragon', 'great white': 'great-white-shark', 'octopus': 'octopus', 'geese': 'goose', 'black mamba': 'black-mamba',
+        'hippos': 'hippopotamus', 'rhinos': 'rhinoceros', 'crocs': 'saltwater-crocodile', 'chimps': 'chimpanzee', 'grizzlies': 'grizzly-bear', 'great whites': 'great-white-shark', 'boa': 'boa-constrictor', 'ox': 'musk-ox',
+        'brown bear': 'grizzly-bear', 'panda bear': 'giant-panda', 'saltwater croc': 'saltwater-crocodile', 'orangatang': 'orangutan', 'elephents': 'african-elephant', 'snow leopord': 'snow-leopard',
+        // A word in front is not a part of the name, and a typo stays in its own word.
+        'send lion': 'african-lion', 'use lion': 'african-lion', 'hey lion': 'african-lion', 'send in the bear': 'polar-bear', 'lets go with hippo': 'hippopotamus', 'tigr shark': 'tiger-shark', 'great wite shark': 'great-white-shark'
     };
-    for (const [said, slug] of Object.entries(meant)) assert.deepEqual(find(said), { slug, sure: true }, said);
+    for (const [said, slug] of Object.entries(meant)) assert.deepEqual([find(said)?.slug, find(said)?.sure], [slug, true], said);
     // The last one named is the one they settled on.
-    assert.deepEqual(find('lion no wait hippo'), { slug: 'hippopotamus', sure: false });
+    assert.deepEqual(find('lion no wait hippo'), { slug: 'hippopotamus', sure: false, before: [{ slug: 'african-lion', also: [] }] });
+    assert.ok(find('bear').also.includes('grizzly-bear'));
+    assert.deepEqual(find('lion').also, [], 'nobody who types “lion” means the sea lion');
 });
 
 test('ordinary chat never votes', built, async () => {
     const find = await finder();
     const talk = ['lol', 'gg', 'W', 'L', 'no way', 'KEKW', 'chat is this real', 'how is that 1 hp', 'what is this game called', 'LETS GOOO', 'read chat', 'you are so washed', 'https://x.com/lion', '@streamer hi', '🦛', '', '???', '1',
-        'mouse', 'great', 'wild', 'king', 'money', 'house', 'ocean', 'storm', 'other', 'while', 'sharp', 'sleep', 'love', 'amazing', 'window', 'horn', 'group', 'north', 'butter', 'jack', 'sword', 'monster'];
+        'mouse', 'great', 'wild', 'king', 'money', 'house', 'ocean', 'storm', 'other', 'while', 'sharp', 'sleep', 'love', 'amazing', 'window', 'horn', 'group', 'north', 'butter', 'jack', 'sword', 'monster',
+        'what the hell', 'godzilla', 'timer', 'the timer is so short', 'salam', 'bald', 'youre the goat', 'hes the goat fr', 'slots', 'squad', 'badges', 'orange', 'whole', 'hotter', 'loose', 'coon', 'fish', 'bird', 'king kong', 'spiderman', 'monkaS', 'PogChamp', 'OMEGALUL'];
     for (const said of talk) assert.equal(find(said), null, said);
 });
 
@@ -81,6 +88,21 @@ test('one vote a person, the newest one, and never one that can’t fight', asyn
     assert.deepEqual(tally.turnedAway(), [{ slug: 'orca', why: 'Can’t fight on land', count: 2 }]);
     assert.equal(tally.people, 4);
     assert.equal(tally.ranking()[0].name, 'ANN', 'credited to whoever said it first');
+});
+
+test('a vote goes to the animal that can fight, not to the one it has to beat', built, async () => {
+    const { makeTally } = await rules;
+    const find = await finder();
+    const used = new Set(['polar-bear', 'moose']);
+    const tally = makeTally((slug) => (slug === 'raven' ? 'That’s who it has to beat' : used.has(slug) ? 'Chat already used it' : ''), 'raven');
+    assert.equal(tally.say('a', 'A', find('emu barely beats the raven')), 'emu');
+    assert.equal(tally.say('b', 'B', find('bear')), 'kodiak-bear', 'the next bear, when the first one already fought');
+    assert.equal(tally.say('c', 'C', find('moose')), '');
+    assert.equal(tally.say('d', 'D', find('raven')), '');
+    assert.deepEqual(tally.turnedAway().map(({ slug, why }) => [slug, why]), [['moose', 'Chat already used it'], ['raven', 'That’s who it has to beat']]);
+    // In a sentence about the opponent, "bear" is the opponent.
+    const kodiak = makeTally((slug) => (slug === 'kodiak-bear' ? 'That’s who it has to beat' : ''), 'kodiak-bear');
+    assert.equal(kodiak.say('a', 'A', find('can a lion beat a bear')), 'african-lion');
 });
 
 test('the best answer in chat is found even when nobody else voted for it', async () => {

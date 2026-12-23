@@ -74,6 +74,11 @@ async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 
     return page;
 }
 const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+// Right after a turn starts the button waits a moment, so a double press can't spend the next turn too.
+async function panic(page) {
+    await page.waitForTimeout(450);
+    await page.locator('[data-panic]').click();
+}
 async function connect(page) {
     await page.locator('[data-connect]').click();
     await page.waitForSelector('[data-ready]:not([hidden])');
@@ -102,10 +107,10 @@ test('without Twitch, both sides are typed in and the match ends', ready, async 
             await page.keyboard.press('Enter');
             assert.match(await page.shown('[data-list] li'), /Chat already used it|has to beat/, 'the same animal can’t enter twice');
         } else {
-            await page.locator('[data-panic]').click();
+            await panic(page);
             await page.phase('you picks');
         }
-        await page.locator('[data-panic]').click();
+        await panic(page);
         await fights(page);
         const last = /see who won/i.test(await page.shown('[data-next]'));
         await page.locator('[data-next]').click();
@@ -136,7 +141,7 @@ test('with Twitch, the most typed animal fights and no viewer’s name leaves th
     await page.phase('you picks');
     assert.match(await page.shown('[data-locked]'), /Emu, 2 votes/);
     page.say('viewer_five', 'moose'); // too late
-    await page.locator('[data-panic]').click();
+    await panic(page);
     await fights(page);
     assert.match(await page.shown('[data-card="chat"]'), /Emu/);
     assert.match(await page.shown('[data-name]'), /mossgames/i);
@@ -162,9 +167,9 @@ test('a dropped line comes back, and a match goes on by hand when Twitch signs o
     await page.waitForFunction(() => /signed you out/.test(document.querySelector('[data-people]').textContent));
     assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:twitch')), null);
     await page.locator('[data-typed]').click();
-    await page.locator('[data-panic]').click();
+    await panic(page);
     await page.phase('you picks');
-    await page.locator('[data-panic]').click();
+    await panic(page);
     await fights(page);
     await page.locator('[data-next]').click();
     await page.phase('chat picks');

@@ -214,6 +214,21 @@ test('a win nobody beats is never called a miss', ready, async () => {
     await page.context().close();
 });
 
+test('another name or a typing mistake still finds the animal', ready, async () => {
+    const page = await visit();
+    await play(page);
+    for (const [typed, animal] of [['mountain lion', 'Cougar'], ['pitbull', 'American Pit Bull Terrier'], ['gorila', 'Gorilla'], ['geese', 'Goose'], ['bunny', 'Rabbit']]) {
+        await page.locator('[data-input]').fill(typed);
+        assert.match(await text(page, '[data-list] li >> nth=0'), new RegExp(`^${animal}`), typed);
+    }
+    await page.locator('[data-input]').fill('killer whale');
+    assert.deepEqual((await page.locator('[data-list] li').allInnerTexts()).map((line) => line.split('\n')[0]).sort(), ['False Killer Whale', 'Orca']);
+    await page.locator('[data-input]').fill('goku');
+    assert.equal(await page.locator('[data-list] li').count(), 0, 'the joke stays a joke');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('plurals, missing hyphens and phone apostrophes still find the animal', ready, async () => {
     const page = await visit();
     await play(page);

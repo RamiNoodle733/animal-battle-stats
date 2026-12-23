@@ -3,7 +3,8 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares, weight, lookAgain } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares, weight } from '../lib/extreme-diff.mjs';
+import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/extreme-diff-comments.mjs';
@@ -216,17 +217,14 @@ function blocked(animal) {
     return '';
 }
 
-// The animals a player may mean, and the word that found them.
-function look(query) {
-    const found = searchAnimals(roster, query, 40);
-    return found.length ? [found, query.toLowerCase()] : lookAgain(roster, query);
-}
-
 function suggest() {
     const query = input.value.trim();
-    // Animals that can enter come first, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
-    const [found, word] = query ? look(query) : [[], ''];
-    const rank = (animal) => (blocked(animal) ? 2 : 0) + (animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 0 : 1);
+    let { found, word, sure } = query ? lookUp(roster, query, searchAnimals) : { found: [], word: '', sure: null };
+    const joke = query && !found.length ? notAnAnimal(query) : null;
+    if (query && !found.length && !joke) found = spelledLike(roster, query);
+    // Animals that can enter come first, then the one with that name ("killer whale" is the Orca), then whole words: "bear"
+    // means a Polar Bear before a Bearded Vulture.
+    const rank = (animal) => (blocked(animal) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
     matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
     active = 0;
     list.innerHTML = matches.map((animal, index) => {
@@ -236,7 +234,7 @@ function suggest() {
     }).join('');
     input.setAttribute('aria-expanded', String(matches.length > 0));
     $('[data-hint]').textContent = matches.length ? '' : query
-        ? notAnAnimal(query) || 'No animal by that name. Try another.'
+        ? joke || 'No animal by that name. Try another.'
         : game.picks.length ? 'Any animal you haven’t used today.' : `Too strong scores almost nothing. Too weak gets cooked.${weighed ? ' Weight is a good clue.' : ''}`;
     highlight();
 }

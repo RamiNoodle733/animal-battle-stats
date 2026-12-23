@@ -5,8 +5,9 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { LABELS, NOBODY, dayNumber, canFight, fight, blows, closest, weight, lookAgain } from '../lib/extreme-diff.mjs';
+import { LABELS, NOBODY, dayNumber, canFight, fight, blows, closest, weight } from '../lib/extreme-diff.mjs';
 import { YOUR_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText } from '../lib/extreme-chat.mjs';
+import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { notAnAnimal } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
 import { makeTwitch } from './twitch-chat.js';
@@ -149,8 +150,9 @@ function take(side, round, seconds, typed) {
     return new Promise((resolve) => {
         turn = {
             side, round, seconds,
+            began: Date.now(),
             ends: Date.now() + seconds * 1000,
-            votes: side === 'chat' && !typed ? makeTally(blocked) : null,
+            votes: side === 'chat' && !typed ? makeTally(blocked, round.slug) : null,
             finish(slug) {
                 clearInterval(ticking);
                 clearTimeout(drawing);
@@ -215,11 +217,12 @@ function heard({ person, login, name, text, streamer: own }) {
     const said = find(text);
     if (!said) return;
     if (turn?.votes) {
-        if (!turn.votes.say(person, name, said)) { drawSoon(); return; }
+        const slug = turn.votes.say(person, name, said);
+        if (!slug) { drawSoon(); return; }
         // A line for whoever just voted. A fast chat gets a handful a second, and every vote still counts.
         if (Date.now() - posted > 160) {
             posted = Date.now();
-            const animal = animals.get(said.slug);
+            const animal = animals.get(slug);
             show.post({ img: animal.i, name, text: animal.n });
         }
         drawSoon();
@@ -284,17 +287,14 @@ function askHere() {
     suggest();
     input.focus({ preventScroll: true });
 }
-// The animals someone may mean, and the word that found them.
-function look(query) {
-    const found = searchAnimals(roster, query, 40);
-    return found.length ? [found, query.toLowerCase()] : lookAgain(roster, query);
-}
 function suggest() {
     if (!turn) return;
     const query = input.value.trim();
-    const [found, word] = query ? look(query) : [[], ''];
-    // Animals that can enter come first, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
-    const rank = (animal) => (blocked(animal.s) ? 2 : 0) + (animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 0 : 1);
+    let { found, word, sure } = query ? lookUp(roster, query, searchAnimals) : { found: [], word: '', sure: null };
+    const joke = query && !found.length ? notAnAnimal(query) : null;
+    if (query && !found.length && !joke) found = spelledLike(roster, query);
+    // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
+    const rank = (animal) => (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
     matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
     active = 0;
     list.innerHTML = matches.map((animal, index) => {
@@ -302,7 +302,7 @@ function suggest() {
         return `<li role="option" id="vc-option-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}>${thumb(animal, 46, 40)}<span>${esc(animal.n)}<small>${esc(why || weight(animal.w))}</small></span></li>`;
     }).join('');
     input.setAttribute('aria-expanded', String(matches.length > 0));
-    $('[data-hint]').textContent = matches.length ? '' : query ? notAnAnimal(query) || 'No animal by that name. Try another.'
+    $('[data-hint]').textContent = matches.length ? '' : query ? joke || 'No animal by that name. Try another.'
         : turn.side === 'chat' ? 'Read your chat and send in the animal most people say.' : match.now.chat ? 'Win by less than chat does.' : 'Chat sent nobody. Any win takes the round.';
     highlight();
 }
@@ -392,7 +392,7 @@ async function brawl(result, words) {
 function drawCard(side, slug, result = null) {
     const card = $(`[data-card="${side}"]`);
     const animal = slug ? animals.get(slug) : null;
-    const how = !result ? weight(animal?.w) || '' : result.end === 'win' ? `${LABELS[result.grade]}, ${result.hp} HP left` : result.end === 'none' ? 'Nobody showed up' : result.end === 'draw' ? 'Double KO' : 'Cooked';
+    const how = !result ? (animal ? weight(animal.w) : '') : result.end === 'win' ? `${LABELS[result.grade]}, ${result.hp} HP left` : result.end === 'none' ? 'Nobody showed up' : result.end === 'draw' ? 'Double KO' : 'Cooked';
     card.className = `vc-card ${side}${result ? ` g-${result.grade}` : ''}`;
     card.innerHTML = `${animal ? thumb(animal, 112, 92) : '<i class="none">?</i>'}<div><em>${side === 'chat' ? 'Chat' : esc(streamer())}</em><b>${animal ? esc(animal.n) : 'Nobody'}</b><small>${how}</small></div><strong>${result ? (result.points ? `+${result.points}` : 0) : ''}</strong>`;
 }
@@ -460,7 +460,7 @@ function verdict(round, picks, results) {
     const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0);
     const small = [
         best && !ignored && (best.slug === picks.chat ? `<b>${esc(best.name)}</b> said ${esc(animals.get(best.slug).n)} first` : `Best in chat: <b>${esc(best.name)}</b> with ${esc(animals.get(best.slug).n)}, ${resultFor(best.slug, round).hp} HP left`),
-        closer && `Closest nobody said: ${esc(animals.get(nearest.slug).n)}, ${nearest.hp} HP left`
+        closer && `Closest possible: ${esc(animals.get(nearest.slug).n)}, ${nearest.hp} HP left`
     ].filter(Boolean).join('<br>');
     $('[data-best]').innerHTML = `${ignored ? `<b>${esc(best.name)}</b> said <strong>${esc(animals.get(best.slug).n)}</strong>, ${resultFor(best.slug, round).hp} HP left. ` : ''}${esc(lineFor(kind))}${small ? `<span>${small}</span>` : ''}`;
     const { over: finished } = score(match.played);
@@ -586,7 +586,11 @@ $('[data-connect]').addEventListener('click', () => twitch.signIn().catch(() => 
 $('[data-leave]').addEventListener('click', async () => { await twitch.leave(); twitchState = 'off'; channel = null; $('[data-heard]').replaceChildren(); drawIntro(); });
 $('[data-lock]').addEventListener('click', () => { if (turn?.votes?.people) lockIn(); });
 // Twitch is down, or the chat is on another site tonight: this turn is typed in by hand.
-$('[data-typed]').addEventListener('click', () => { if (turn?.votes) { turn.votes = null; askHere(); } });
+$('[data-typed]').addEventListener('click', () => {
+    if (!turn?.votes) return;
+    Object.assign(turn, { votes: null, seconds: YOUR_SECONDS, ends: Date.now() + YOUR_SECONDS * 1000 });
+    askHere();
+});
 $('[data-pick]').addEventListener('submit', (event) => {
     event.preventDefault();
     if (matches[active]) choose(matches[active].s, list.children[active]);
@@ -610,6 +614,8 @@ list.addEventListener('click', (event) => {
 });
 $('[data-panic]').addEventListener('mousedown', (event) => event.preventDefault());
 $('[data-panic]').addEventListener('click', () => {
+    // A second quick press was meant for the turn that just ended.
+    if (!turn || Date.now() - turn.began < 400) return;
     const open = roster.filter((animal) => !blocked(animal.s));
     choose(open[Math.floor(Math.random() * open.length)].s);
 });

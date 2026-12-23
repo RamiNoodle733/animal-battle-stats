@@ -145,7 +145,9 @@ test('a phone shows both names whole, and the animal chat sent has room', ready,
 
 test('with Twitch, the most typed animal fights and no viewer’s name leaves the browser', ready, async () => {
     const page = await visit({ id: 'pretend' });
+    assert.equal(await page.shown('[data-note]'), 'We only read your chat. We never post.', 'said before the streamer goes to Twitch');
     await connect(page);
+    assert.equal(await page.locator('[data-note]').textContent(), '');
     assert.equal(new URL(page.url()).search, '', 'the one-time code is gone from the address');
     page.say('MossGames', 'hippo');
     await page.waitForSelector('[data-heard] li');

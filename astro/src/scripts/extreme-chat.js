@@ -572,7 +572,8 @@ function drawIntro() {
     button.classList.toggle('btn-gold', !twitch || on);
     $('[data-play-text]').textContent = stuck ? 'Try again' : !ready ? 'Loading…' : on || !twitch ? 'Start' : 'My chat isn’t on Twitch';
     if (stuck) button.disabled = false;
-    $('[data-note]').textContent = NOTES[twitchState] || NOTES[note] || (twitch ? '' : 'Read your chat and type in what most people say. Works on any site, or in a room full of people.');
+    // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
+    $('[data-note]').textContent = NOTES[twitchState] || NOTES[note] || (on ? '' : twitch ? 'We only read your chat. We never post.' : 'Read your chat and type in what most people say. Works on any site, or in a room full of people.');
 }
 
 /* ---------------------------------------------------------------- starting */

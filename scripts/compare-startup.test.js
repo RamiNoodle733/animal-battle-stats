@@ -382,10 +382,10 @@ test('Copy link and native sharing give a second guest the exact fight shown to 
         Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared = data; } });
     });
     for (const [id, start, expected, names, counts] of [
-        ['two', pair, link, ['Grizzly Bear', 'Gorilla'], ['1', '2']],
-        ['reverse', reverse, reverse, ['Gorilla', 'Grizzly Bear'], ['2', '1']],
+        ['two', pair, link + '&challenge=1', ['Grizzly Bear', 'Gorilla'], ['1', '2']],
+        ['reverse', reverse, reverse + '&challenge=1', ['Gorilla', 'Grizzly Bear'], ['2', '1']],
         ['limit', cap, cap, ['Russian Tortoise', 'Megalodon'], ['1000000', '1']],
-        ['single', '/compare/grizzly-bear-vs-gorilla', pair, ['Grizzly Bear', 'Gorilla'], ['1', '1']]
+        ['single', '/compare/grizzly-bear-vs-gorilla', pair + '&challenge=1', ['Grizzly Bear', 'Gorilla'], ['1', '1']]
     ]) {
         await sender.goto(base + start);
         if (id === 'two') await sender.locator('[data-count-box=b] [data-count-step="1"]').tap();
@@ -439,13 +439,13 @@ test('Copy link and native sharing give a second guest the exact fight shown to 
     assert.equal(await sender.evaluate(() => window.copied), undefined);
     await sender.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => { throw new Error('Unavailable'); } }));
     await sender.locator('[data-ss-share]').tap();
-    assert.equal(await sender.evaluate(() => window.copied), base + link);
+    assert.equal(await sender.evaluate(() => window.copied), base + link + '&challenge=1');
     await sender.evaluate(() => {
         navigator.clipboard.writeText = async () => { throw new Error('Clipboard blocked'); };
         window.prompt = (_, value) => { window.manual = value; };
     });
     await sender.locator('[data-ss-copy]').tap();
-    assert.equal(await sender.evaluate(() => window.manual), base + link);
+    assert.equal(await sender.evaluate(() => window.manual), base + link + '&challenge=1');
     t.diagnostic('Image unavailable, native share cancellation, share fallback and blocked clipboard passed');
 });
 
@@ -566,7 +566,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     await page.locator('[data-fight]').filter({ hasText: 'Fight again' }).waitFor();
     await page.locator('[data-share-open]').click();
     await page.locator('[data-ss-copy]').click();
-    assert.equal(await page.evaluate(() => window.copied), base + pair);
+    assert.equal(await page.evaluate(() => window.copied), base + pair + '&challenge=1');
     await page.locator('[data-format="face-off"]').click();
     await page.locator('[data-ss-save][download]').waitFor();
     assert.equal(await page.locator('[data-ss-copy]').textContent(), 'Copy result');
@@ -575,7 +575,7 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     assert.doesNotMatch(await page.evaluate(() => window.copied), /challenge=1/);
     await page.locator('[data-format="link"]').click();
     await page.locator('[data-ss-copy]').click();
-    assert.equal(await page.evaluate(() => window.copied), base + pair);
+    assert.equal(await page.evaluate(() => window.copied), base + pair + '&challenge=1');
     await page.keyboard.press('Escape');
     await page.locator('[data-count-box=b] [data-count-step="1"]').click();
     assert.equal(page.url(), base + link);

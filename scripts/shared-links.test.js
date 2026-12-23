@@ -1,0 +1,75 @@
+'use strict';
+
+// After npm run build: node --test scripts/shared-links.test.js
+// Follows links from phone to phone as guests. Shares and clipboard writes are
+// intercepted, and nothing outside the local production handler is requested.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { handle } = require('../server/standalone');
+
+const proof = process.env.ABS_LINKS_PROOF;
+if (proof) fs.mkdirSync(proof, { recursive: true });
+const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + '.jpg'), quality: 84 });
+const sent = p => p.evaluate(() => window.sent);
+
+async function phones(t) {
+    const server = http.createServer(handle);
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(() => server.close());
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    t.after(() => browser.close());
+    const problems = [];
+    t.after(() => assert.deepEqual(problems, []));
+    async function guest(url, height = 664) {
+        const p = await browser.newPage({ viewport: { width: 390, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+        p.setDefaultTimeout(20000);
+        p.on('pageerror', error => problems.push(error.message));
+        await p.route('**/*', route => {
+            const { origin, pathname } = new URL(route.request().url());
+            return origin === base && !pathname.startsWith('/api/') ? route.continue() : route.fulfill({ status: 401, json: { success: false } });
+        });
+        await p.addInitScript(() => {
+            Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.sent = data; } });
+        });
+        await p.goto(url);
+        return p;
+    }
+    return { base, guest };
+}
+
+test('Share link on any fight lets a guest pick a winner and pass it on without an account', async t => {
+    const { base, guest } = await phones(t);
+    for (const [start, query, names] of [
+        ['/compare?a=grizzly-bear&b=gorilla', 'a=grizzly-bear&b=gorilla', 'Grizzly Bear vs Gorilla'],
+        ['/compare/grizzly-bear-vs-gorilla', 'a=grizzly-bear&b=gorilla', 'Grizzly Bear vs Gorilla'],
+        ['/compare?a=gray-wolf&b=hyena&na=5&nb=3&arena=land', 'a=gray-wolf&b=hyena&na=5&nb=3&arena=land', '5 Gray Wolves vs 3 Hyenas on land']
+    ]) {
+        const sender = await guest(base + start);
+        await sender.tap('[data-share-open]');
+        await sender.tap('[data-ss-share]');
+        const first = await sent(sender);
+        assert.equal(first.url, base + '/compare?' + query + '&challenge=1');
+        assert.equal(first.title, names);
+        assert.doesNotMatch(first.text, /%|won|winner|pick=/i);
+        await sender.close();
+
+        const friend = await guest(first.url);
+        const pick = friend.locator('[data-friend-side=b]');
+        await pick.waitFor();
+        await shot(friend, 'compare-received-' + names.split(' ')[0]);
+        assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
+        await pick.tap();
+        await friend.locator('[data-reply]:visible').waitFor();
+        assert.equal(await friend.locator('[data-vs] a[href^="/login"]:visible').count(), 0);
+        await shot(friend, 'compare-result-' + names.split(' ')[0]);
+        await friend.tap('[data-reply]');
+        assert.equal((await sent(friend)).url, first.url + '&pick=b');
+        await friend.close();
+        t.diagnostic(names + ' · picked, played and shared as a guest');
+    }
+});

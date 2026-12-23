@@ -990,6 +990,9 @@ shareButton?.addEventListener('click', async () => {
     const revealed = !challengeKey && !root.classList.contains('is-sealed');
     const result = revealed ? state.result : null;
     const url = challengeKey ? challengeUrl(replyPick || friendPick) : `${location.origin}/compare?${matchupParams(state)}`;
+    // The preview asks friends to pick a winner. Only a challenge lets a guest
+    // do that: on an ordinary fight the same tap asks them to log in.
+    const playUrl = challengeKey ? url : challengeUrl();
     const winner = result && result !== 'draw' ? label(result === 'a' ? a : b, result === 'a' ? state.na : state.nb) : null;
     try {
         const [{ shareMatchup }, { cardFromIndex }] = await Promise.all([import('./share-card.js'), import('./abs-card.js')]);
@@ -1004,6 +1007,7 @@ shareButton?.addEventListener('click', async () => {
             odds: revealed ? Math.round(probability(a, b) * 100) : null,
             result,
             url,
+            playUrl,
             preview: cardPath(state),
             text: result === 'draw' ? `${la} vs ${lb} ended in a draw: dead even on the stats. Who would you pick?` : result ? `${winner} won the fight. Who would you pick?` : `Who would win: ${la} or ${lb}? Make your call:`,
             challengeUrl: challengeUrl(),

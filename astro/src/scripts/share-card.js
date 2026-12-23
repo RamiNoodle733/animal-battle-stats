@@ -185,7 +185,7 @@ async function select(ui, format) {
     ui.copy.textContent = copyLabel;
     ui.copy.onclick = async () => {
         const caption = format.copyResult || config.contentType === 'animal_card';
-        const value = caption ? `${config.text} ${config.url}` : config.url;
+        const value = caption ? `${config.text} ${config.url}` : format.url || config.url;
         try {
             await navigator.clipboard.writeText(value);
             track('copy_link', config, format.id);
@@ -215,7 +215,7 @@ async function select(ui, format) {
         ui.share.hidden = !navigator.share;
         ui.share.onclick = async () => {
             try {
-                await navigator.share({ title: format.teams, text: `${format.teams}. Who wins?`, url: config.url });
+                await navigator.share({ title: format.teams, text: `${format.teams}. Who wins?`, url: format.url });
                 track('native_link', config, format.id);
             } catch (error) {
                 if (error.name !== 'AbortError' && !stale()) ui.copy.click();
@@ -362,7 +362,7 @@ export function shareAnimal(card, { url }) {
 
 // ---------------------------------------------------------------- a matchup
 
-// data: { a, b (cards), na, nb, labels, odds (left side, 0..100, or null while hidden), result ('a'|'b'|'draw'|null), url, preview, text, name }
+// data: { a, b (cards), na, nb, labels, odds (left side, 0..100, or null while hidden), result ('a'|'b'|'draw'|null), url, playUrl (the Link tab's), preview, text, name }
 export function shareMatchup(data) {
     const arena = { land: ' on land', water: ' in deep water' }[new URL(data.url).searchParams.get('arena')] || '';
     const note = data.result === 'draw'
@@ -371,7 +371,7 @@ export function shareMatchup(data) {
             ? 'The card shows who won and the win chance. The link opens this fight.'
             : 'The win chance stays hidden, so your friends have to make their call first.';
     const formats = [
-        { id: 'link', label: 'Link', icon: 'link', kind: 'link', preview: data.preview, teams: data.name + arena, note: 'The link keeps the result hidden.' },
+        { id: 'link', label: 'Link', icon: 'link', kind: 'link', url: data.playUrl, preview: data.preview, teams: data.name + arena, note: 'The link keeps the result hidden.' },
         { id: 'face-off', label: data.result ? 'Result' : 'Card', icon: 'versus', kind: 'image', copyResult: !!data.result, note, make: () => faceoffPicture(data) }
     ];
     if (canVideo()) formats.push({ id: 'video', label: 'Video', icon: 'video', kind: 'video', note: `${seconds(FACEOFF_REEL)} clip with sound: the cards square up, the VS slams in${data.result === 'draw' ? ' and it ends dead even' : data.result ? ' and the loser gets knocked out' : ''}.`, make: () => faceoffReel(data) });

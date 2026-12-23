@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand-in for Discord</title>
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; font: 15px/1.4 system-ui, sans-serif; color: #dbdee1; background: #313338; }
+    .fake { padding: 5px; font-size: 12px; text-align: center; color: #111; background: #ffd34d; }
+    header { padding: 11px 14px; font-weight: 700; color: #fff; border-bottom: 1px solid #232428; }
+    #messages { overflow-y: auto; padding: 12px 14px; }
+    article { margin-bottom: 18px; padding-left: 10px; }
+    article.whisper { background: #2b2d42; border-left: 3px solid #5865f2; padding-block: 6px; }
+    .who { font-weight: 700; color: #fff; } .who small { margin-left: 6px; padding: 1px 4px; font-size: 10px; background: #5865f2; border-radius: 3px; }
+    h2 { margin: 3px 0; font-size: 20px; color: #fff; } p { margin: 0; min-height: .6em; overflow-wrap: anywhere; } .small { margin-top: 4px; font-size: 12px; color: #949ba4; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+    button { min-height: 36px; padding: 0 15px; font: 600 14px/1 system-ui; color: #fff; background: #4e5058; border: 0; border-radius: 6px; } button.one { background: #5865f2; }
+    footer { display: flex; gap: 8px; padding: 10px; background: #2b2d31; } footer button { flex: 1; text-align: left; background: #383a40; color: #b5bac1; }
+    iframe { position: fixed; inset: 26px 0 0; width: 100%; height: calc(100% - 26px); border: 0; background: #000; }
+</style>
+</head>
+<body>
+<div class="fake">Stand-in for Discord, on a test computer</div>
+<header># animal-fights</header>
+<div id="messages"></div>
+<footer><button id="command">/extremediff</button></footer>
+<script type="module">
+    // What one player sees: the channel, their own private replies, and an Activity in a frame when it is asked
+    // for (?activity=<instance>), talked to the way Discord's client talks to the Embedded App SDK.
+    const params = new URLSearchParams(location.search);
+    const user = params.get('user');
+    const box = document.querySelector('#messages');
+    const tidy = (text) => text.replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char])
+        .replace(/&lt;t:(\d+):R&gt;/g, (_, time) => `in ${Math.round((time * 1000 - Date.now()) / 3600000)} hours`)
+        .replace(/https:\/\/discord\.com\/channels\/\S+/g, '#animal-fights')
+        .replace(/\*\*(.+?)\*\*(?!\*)/g, '<b>$1</b>').replace(/\\(.)/g, '$1');
+    const line = (text) => (text.startsWith('## ') ? `<h2>${tidy(text.slice(3))}</h2>` : text.startsWith('-# ') ? `<p class="small">${tidy(text.slice(3))}</p>` : `<p>${tidy(text)}</p>`);
+    const act = (what) => fetch(`/act?user=${user}`, { method: 'POST', body: JSON.stringify(what) }).then(draw);
+    let drawn = '';
+    async function draw() {
+        const messages = await (await fetch(`/messages?user=${user}`)).json();
+        if (JSON.stringify(messages) === drawn) return;
+        drawn = JSON.stringify(messages);
+        box.replaceChildren(...messages.map((message) => {
+            const node = document.createElement('article');
+            node.className = message.flags ? 'whisper' : 'board';
+            node.innerHTML = `<p class="who">Extreme Diff<small>APP</small></p>${message.content.split('\n').map(line).join('')}<div class="row"></div>${message.flags ? '<p class="small">Only you can see this</p>' : ''}`;
+            for (const { label, style, url, custom_id: button } of message.components.flatMap((row) => row.components)) {
+                const press = document.createElement('button');
+                press.textContent = label;
+                press.className = style === 1 || url ? 'one' : '';
+                press.onclick = () => (url ? location.assign(url) : act({ button, message: message.id }));
+                node.lastElementChild.closest('article').querySelector('.row').append(press);
+            }
+            return node;
+        }));
+        box.scrollTop = box.scrollHeight;
+    }
+    document.querySelector('#command').onclick = () => act({ command: 'extremediff' });
+    const instance = params.get('activity');
+    if (instance) {
+        const frame = document.createElement('iframe');
+        frame.src = `http://${params.get('app')}.discordsays.com/?frame_id=f1&platform=mobile&instance_id=${instance}`;
+        const say = (cmd, data, evt, nonce = null) => frame.contentWindow.postMessage([1, { cmd, data, evt, nonce }], '*');
+        addEventListener('message', async ({ data: [kind, payload] }) => {
+            if (kind === 0) say('DISPATCH', { v: 1, config: { cdn_host: 'cdn.discordapp.com', api_endpoint: '//discord.com/api', environment: 'production' } }, 'READY');
+            if (payload?.cmd === 'AUTHORIZE') say('AUTHORIZE', await (await fetch(`/code?user=${user}`)).json(), null, payload.nonce);
+        });
+        document.body.append(frame);
+    }
+    draw();
+    setInterval(draw, 400);
+</script>
+</body>
+</html>

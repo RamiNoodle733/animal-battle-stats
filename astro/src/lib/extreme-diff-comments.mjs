@@ -216,7 +216,7 @@ const NOT_ANIMALS = [
 /* ---------------------------------------------------------------- the last word */
 
 const PINNED = {
-    demon: ['honey-badger', 'ok fine. you can sit with us'],
+    menace: ['honey-badger', 'ok fine. you can sit with us'],
     scaler: ['crow', 'this one did the homework'],
     cooking: ['goose', 'not bad. id still fight you'],
     mid: ['house-cat', 'it was fine'],

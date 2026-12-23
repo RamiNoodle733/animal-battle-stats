@@ -42,7 +42,8 @@ function paintWallet(data) {
     $('[data-w-bp]').textContent = fmt(data.wallet);
     $('[data-w-level]').textContent = data.progression.level;
     $('[data-w-call]').textContent = data.call.streak;
-    $('[data-w-run]').textContent = data.login.claimable ? Math.max(0, data.login.run - 1) : data.login.run;
+    $('[data-w-run]').textContent = data.extreme.streak;
+    $('[data-earn-extreme]').textContent = data.extreme.game ? `Today paid ${fmt(data.extreme.game.coins)}` : 'Ready to play';
     const need = data.progression.xpToNext;
     const pct = Number.isFinite(need) && need > 0 ? Math.min(100, Math.round((data.progression.xp / need) * 100)) : 100;
     $('[data-w-xpbar]').style.width = `${pct}%`;

@@ -130,7 +130,7 @@ test('every way to finish has its own title and comment', async () => {
     const { pinned } = await jokes;
     const game = (grade, points, count = 7) => Array.from({ length: count }, () => ({ grade, points, end: grade === 'loss' ? 'loss' : grade === 'none' ? 'none' : 'win' }));
     const games = {
-        gone: game('none', 0), cooked: game('loss', 0), bully: game('no', 3), demon: game('extreme', 97),
+        gone: game('none', 0), cooked: game('loss', 0), bully: game('no', 3), menace: game('extreme', 97),
         scaler: game('extreme', 80), cooking: game('high', 65), mid: game('mid', 50), prep: [...game('extreme', 90, 3), ...game('loss', 0, 3), ...game('mid', 10, 1)]
     };
     const titles = new Set();
@@ -154,7 +154,7 @@ test('the jokes are short, clean and all said by real animals', built, async () 
         assert.doesNotMatch(line, /\b(damn|hell|crap|shit\w*|fuck\w*|ass|bitch\w*|wtf|omfg|stfu|kill yourself|kys|sexy?|drunk|beer|dumbass|retard\w*)\b/i, line);
     }
     for (const slug of Object.keys(REGULARS)) assert.ok(bySlug.has(slug), `${slug} comments but isn't on the roster`);
-    for (const key of ['demon', 'scaler', 'cooking', 'mid', 'prep', 'bully', 'cooked', 'gone']) assert.ok(bySlug.has(pinned(key, []).slug), key);
+    for (const key of ['menace', 'scaler', 'cooking', 'mid', 'prep', 'bully', 'cooked', 'gone']) assert.ok(bySlug.has(pinned(key, []).slug), key);
     assert.ok(notAnAnimal('Goku') && notAnAnimal('t-rex'));
     for (const animal of bySlug.values()) assert.equal(notAnAnimal(animal.n), null, `${animal.n} is on the roster`);
 });

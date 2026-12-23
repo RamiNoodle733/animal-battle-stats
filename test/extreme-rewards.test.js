@@ -1,0 +1,264 @@
+'use strict';
+
+// Getting paid for Extreme Diff (lib/extreme-pay.mjs, lib/extreme.js, lib/rewards.js): the server works the
+// score out itself from the picks, pays each day once, and keeps the streak.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
+process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/extreme-rewards-test';
+
+const mongoose = require('mongoose');
+const User = require('../lib/models/User');
+const RewardClaim = require('../lib/models/RewardClaim');
+const SaveBackup = require('../lib/models/SaveBackup');
+const siteEvents = require('../lib/site-events');
+const economy = require('../lib/economy');
+const rewards = require('../lib/rewards');
+const extreme = require('../lib/extreme');
+const pay = require('../lib/extreme-pay.mjs');
+const engine = require('../js/battle-engine.js');
+const pools = require('../data/extreme-diff-fighters.json');
+const rules = require('../astro/src/lib/extreme-diff.mjs');
+const { dayStart, unsaved, markSaved } = require('../astro/src/lib/extreme-diff-day.mjs');
+
+const built = fs.existsSync(path.join(__dirname, '..', 'dist', 'data', 'animals-lite.json')) && { skip: false } || { skip: 'dist/ not built' };
+const noon = (day) => dayStart(day) + 12 * 3600000;
+const grades = (grade, count = 7) => Array.from({ length: count }, () => grade);
+const game = (day, score = 400, kinds = grades('mid')) => ({ day, score, grades: kinds, picks: kinds.map((kind, index) => (kind === 'none' ? null : `animal-${index}`)) });
+
+function harness(fields = {}) {
+    const user = new User({ username: 'player', email: 'player@example.com', password: 'x'.repeat(12), level: 1, xp: 0, battlePoints: 0, ...fields });
+    const claims = new Map();
+    const backups = [];
+    const original = { backUp: SaveBackup.updateOne, startSession: mongoose.startSession, findById: User.findById, save: User.prototype.save, create: RewardClaim.create, event: siteEvents.recordSiteEvent };
+    mongoose.startSession = async () => ({ withTransaction: async (work) => work(), endSession: async () => {} });
+    User.findById = () => ({ session: async () => user, then: (resolve, reject) => Promise.resolve(user).then(resolve, reject) });
+    User.prototype.save = async function save() { return this; };
+    siteEvents.recordSiteEvent = async () => {};
+    SaveBackup.updateOne = async ({ _id }, { $setOnInsert: copy }, options) => { backups.push({ _id, copy, options }); };
+    RewardClaim.create = async (docs) => {
+        for (const doc of docs) {
+            if (claims.has(doc.claimKey)) throw Object.assign(new Error('duplicate'), { code: 11000 });
+            claims.set(doc.claimKey, doc);
+        }
+        return docs;
+    };
+    return {
+        user,
+        claims,
+        backups,
+        restore() {
+            SaveBackup.updateOne = original.backUp;
+            mongoose.startSession = original.startSession;
+            User.findById = original.findById;
+            User.prototype.save = original.save;
+            RewardClaim.create = original.create;
+            siteEvents.recordSiteEvent = original.event;
+        }
+    };
+}
+
+test('finishing pays, your score pays the same number, and each day in a row adds more', () => {
+    assert.deepEqual(pay.payFor(412, 1), { coins: 612, xp: 141, lines: [{ key: 'finish', coins: 200, xp: 100 }, { key: 'score', coins: 412, xp: 41 }] });
+    assert.deepEqual(pay.payFor(412, 3).lines.at(-1), { key: 'streak', coins: 40, xp: 10 });
+    assert.equal(pay.payFor(700, 11).coins, 1100);
+    assert.equal(pay.payFor(700, 500).coins, 1100, 'the streak stops adding after ten days');
+    let before = 0;
+    for (let streak = 1; streak < 20; streak += 1) {
+        const { coins, xp, lines } = pay.payFor(300, streak);
+        assert.ok(coins >= before);
+        assert.equal(coins, lines.reduce((sum, line) => sum + line.coins, 0));
+        assert.equal(xp, lines.reduce((sum, line) => sum + line.xp, 0));
+        before = coins;
+    }
+    // The biggest payout on the site, whatever the score: more than the best login day and the quest chest.
+    const login = economy.LOGIN.at(-1);
+    assert.ok(pay.payFor(60, 1).coins > login.coins && pay.payFor(0, 1).xp > login.xp);
+    assert.ok(pay.payFor(0, 1).coins > economy.QUEST_CHEST.coins && pay.payFor(0, 1).xp > economy.QUEST_CHEST.xp);
+});
+
+test('a streak grows a day at a time, one missed day a week is saved, two are not', () => {
+    let save = pay.newSave();
+    const play = (day) => pay.addGames(save, [game(day)], day)[0];
+    assert.equal(play(3).streak, 1);
+    assert.equal(play(4).streak, 2);
+    const saved = play(6);
+    assert.deepEqual([saved.streak, saved.shielded], [3, true]);
+    assert.deepEqual([play(8).streak, play(9).streak], [1, 2], 'the shield needs a week');
+    assert.equal(save.best, 3);
+    for (let day = 10; day < 14; day += 1) play(day);
+    assert.deepEqual([play(15).streak, save.shield], [7, 15], 'ready again');
+    assert.deepEqual(pay.streakNow(save, 16), { streak: 7, saving: false });
+    assert.deepEqual(pay.streakNow(save, 17), { streak: 0, saving: false }, 'used two days ago');
+    assert.deepEqual(pay.streakNow({ ...save, shield: null }, 17), { streak: 7, saving: true });
+    assert.deepEqual(pay.streakNow({ ...save, shield: null }, 18), { streak: 0, saving: false });
+    assert.deepEqual(pay.streakNow(pay.newSave(), 5), { streak: 0, saving: false });
+
+    save = pay.newSave();
+    assert.deepEqual(pay.addGames(save, [game(0, 0, [...grades('none', 4), ...grades('mid', 3)])], 0), [], 'three animals is not a game');
+    assert.equal(save.played, 0);
+    assert.equal(pay.addGames(save, [game(0, 90, [...grades('none', 3), ...grades('mid', 4)])], 0).length, 1);
+});
+
+test('records, results and the animals that won are kept, and stay small', () => {
+    const save = pay.newSave();
+    const kinds = ['extreme', 'high', 'mid', 'low', 'no', 'loss', 'draw'];
+    for (let day = 0; day < 100; day += 1) pay.addGames(save, [game(day, 100 + day, kinds)], day);
+    assert.deepEqual([save.played, save.top, save.topDay, save.first, save.last, save.streak], [100, 199, 99, 0, 99, 100]);
+    assert.equal(save.total, 100 * 100 + (99 * 100) / 2);
+    assert.equal(save.days.length, pay.KEPT_DAYS);
+    assert.deepEqual(save.days.at(-1), [99, 199, 'ehmlnxd']);
+    assert.deepEqual(pay.unpackGrades('ehmlnxda'), [...kinds, 'none']);
+    assert.deepEqual(save.wins, { 'animal-0': 100, 'animal-1': 100, 'animal-2': 100, 'animal-3': 100, 'animal-4': 100 });
+});
+
+test('the server deals the day and fights it again: a score nobody could get is refused', built, async () => {
+    const fighters = await extreme.loadFighters();
+    for (const day of [0, 1, 7, 40]) {
+        const rounds = rules.deal(day, pools);
+        const best = rules.answers(engine, fighters, rounds);
+        const picks = best.map((answer) => answer.slug);
+        const played = extreme.replay({ day, picks, score: 1, grades: ['none'] }, fighters);
+        assert.equal(played.score, best.reduce((sum, answer) => sum + answer.points, 0), 'the picks decide, not what the browser says');
+        assert.deepEqual(played.grades, best.map((answer) => answer.grade));
+        assert.deepEqual(extreme.replay({ day, picks: picks.map((slug, index) => (index ? slug : null)) }, fighters).grades[0], 'none');
+
+        const swap = (index, slug) => extreme.replay({ day, picks: picks.map((pick, at) => (at === index ? slug : pick)) }, fighters);
+        assert.equal(swap(0, picks[1]), null, 'no animal twice');
+        assert.equal(swap(0, rounds[0].slug), null, 'not the opponent itself');
+        assert.equal(swap(2, 'cheetah'), null, 'a cheetah in the water');
+        assert.equal(swap(0, 'blue-whale'), null, 'a whale on land');
+        for (const wrong of ['tyrannosaurus', '', 7, undefined, {}, ['lion']]) assert.equal(swap(0, wrong), null);
+        for (const wrong of [picks.slice(1), [...picks, 'lion'], 'lion', null, undefined]) assert.equal(extreme.replay({ day, picks: wrong }, fighters), null);
+        for (const wrong of [-1, 0.5, '0', null, NaN, Infinity]) assert.equal(extreme.replay({ day: wrong, picks }, fighters), null);
+    }
+    const day = (number) => ({ day: number, picks: rules.answers(engine, fighters, rules.deal(number, pools)).map((answer) => answer.slug) });
+    const checked = await extreme.checkGames([day(5), day(3), day(3), day(6), null, 'x', { day: 4 }], noon(5));
+    assert.deepEqual(checked.map((entry) => entry.day), [3, 5], 'oldest first, each day once, nothing from tomorrow');
+});
+
+test('a finished day is paid once and saved', async () => {
+    const h = harness();
+    try {
+        const first = await rewards.claimExtreme(h.user._id, [game(1, 412)], noon(1));
+        assert.equal(first.awarded, true);
+        assert.equal(first.coins, 612 + first.levelCoins);
+        assert.equal(first.xp, 141);
+        assert.deepEqual([h.user.battlePoints, first.wallet], [first.coins, first.coins]);
+        assert.equal(first.newLevel, 6);
+        assert.deepEqual(first.days.map(({ day, score, streak, coins }) => ({ day, score, streak, coins })), [{ day: 1, score: 412, streak: 1, coins: 612 }]);
+        assert.deepEqual(first.unlocked.map((item) => item.name), ['Day One']);
+        assert.deepEqual([first.economy.next.name, first.economy.next.price], ['Stat Card', 300]);
+        const state = first.economy.extreme;
+        assert.deepEqual([state.streak, state.best, state.played, state.top, state.average, state.last], [1, 1, 1, 412, 412, 1]);
+        assert.deepEqual([state.game.score, state.game.coins, state.game.picks.length], [412, 612, 7]);
+
+        const again = await rewards.claimExtreme(h.user._id, [game(1, 700)], noon(1));
+        assert.deepEqual([again.awarded, again.duplicate, again.coins, again.xp, again.days], [false, true, 0, 0, []]);
+        assert.equal(h.user.battlePoints, first.coins);
+        assert.equal(again.economy.extreme.game.score, 412, 'the first game stands');
+
+        const next = await rewards.claimExtreme(h.user._id, [game(2, 300)], noon(2));
+        assert.deepEqual([next.days[0].streak, next.days[0].coins], [2, 520]);
+        assert.equal(h.claims.size, 2);
+        assert.deepEqual([...h.claims.values()].map((claim) => [claim.action, claim.sourceId, claim.bpAwarded]), [['extreme_diff', '1', 612], ['extreme_diff', '2', 520]]);
+
+        const late = await rewards.claimExtreme(h.user._id, [game(1), game(2), game(4), game(5)], noon(6));
+        assert.deepEqual(late.days.map((day) => day.day), [5], 'after the first save only today and yesterday count');
+        assert.equal(economy.extremeState(economy.normalizeEconomy(h.user.economy), noon(6)).game, null, 'today is still to play');
+    } finally {
+        h.restore();
+    }
+});
+
+test('what was played before signing up comes along: every day for the streak, the last week paid', async () => {
+    const h = harness();
+    try {
+        const reward = await rewards.claimExtreme(h.user._id, Array.from({ length: 10 }, (_, day) => game(day, 200)), noon(9));
+        assert.equal(reward.days.length, 10);
+        assert.deepEqual(reward.days.map((day) => day.coins > 0), [false, false, false, true, true, true, true, true, true, true]);
+        assert.equal(reward.economy.extreme.streak, 10);
+        assert.equal(reward.economy.extreme.played, 10);
+        assert.equal(reward.coins, reward.levelCoins + reward.days.reduce((sum, day) => sum + day.coins, 0));
+        assert.ok(['Day One', 'Locked In', 'Regular'].every((name) => reward.unlocked.some((item) => item.name === name)));
+    } finally {
+        h.restore();
+    }
+});
+
+test('a login streak from before Extreme Diff carries into the one streak', async () => {
+    const today = economy.dayIndex(noon(3));
+    // The last day the login reward was taken, the run it shows before today's fights, and after them.
+    for (const [day, run, streak] of [[today - 1, 12, 13], [today, 11, 12], [today - 2, 0, 1]]) {
+        const before = harness({ economy: { login: { day, run: 12, best: 12 } } });
+        try {
+            assert.equal(economy.extremeState(economy.normalizeEconomy(before.user.economy), noon(3)).streak, run);
+            const reward = await rewards.claimExtreme(before.user._id, [game(3, 100)], noon(3));
+            assert.equal(reward.days[0].streak, streak);
+            assert.equal(reward.economy.extreme.best, Math.max(12, streak));
+            assert.equal(before.user.economy.login.run, 12, 'the login run itself is left alone');
+        } finally {
+            before.restore();
+        }
+    }
+});
+
+test('nothing else an account has is touched', async () => {
+    const saved = { owned: ['frame_gold'], frame: 'frame_gold', title: null, cards: { lion: { at: 1, from: 'starter' } }, lifetime: { vote: 12 }, pass: { season: 'S1', xp: 900, claimed: [1, 2] }, follows: ['youtube'] };
+    const h = harness({ level: 9, xp: 3, battlePoints: 777, lifetimeXp: 400, economy: saved });
+    try {
+        await rewards.claimExtreme(h.user._id, [game(30, 100)], noon(30));
+        const eco = h.user.economy;
+        assert.deepEqual([eco.frame, eco.cards, eco.follows, eco.pass.xp, eco.pass.claimed, eco.lifetime.vote], ['frame_gold', saved.cards, ['youtube'], 900, [1, 2], 12]);
+        assert.ok(eco.owned.includes('frame_gold'));
+        assert.equal(h.user.lifetimeXp, 510);
+        assert.ok(h.user.battlePoints >= 777 + 300);
+        assert.equal(eco.owned.includes('title_day_one'), false, 'too late for the first week');
+
+        // The save from before the first payout is kept, once, in the same transaction.
+        await rewards.claimExtreme(h.user._id, [game(31, 100)], noon(31));
+        assert.equal(h.backups.length, 1);
+        const { _id, copy, options } = h.backups[0];
+        assert.equal(String(_id), String(h.user._id));
+        assert.equal(options.upsert, true);
+        assert.ok('session' in options);
+        assert.deepEqual([copy.level, copy.xp, copy.battlePoints, copy.lifetimeXp, copy.takenAt.getTime()], [9, 3, 777, 400, noon(30)]);
+        assert.deepEqual(copy.economy, saved);
+    } finally {
+        h.restore();
+    }
+});
+
+test('a device only sends finished games no account has yet', () => {
+    const kept = new Map();
+    const original = globalThis.localStorage;
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) } });
+    try {
+        const put = (day, picks, more = {}) => kept.set(`abs-extreme-diff-${day}`, JSON.stringify({ picks, score: 1, ...more }));
+        const full = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+        put(2, full);
+        put(3, full.slice(1));
+        put(4, full);
+        put(5, [null, null, null, null, 'a', 'b', 'c']);
+        put(6, full);
+        assert.deepEqual(unsaved(null, 6).map((entry) => entry.day), [2, 4, 6]);
+        assert.deepEqual(unsaved(3, 6).map((entry) => entry.day), [6], 'an account that already has games: today and yesterday');
+        assert.deepEqual(unsaved(6, 6), []);
+        markSaved([{ day: 6 }]);
+        assert.deepEqual(unsaved(null, 6).map((entry) => entry.day), [2, 4]);
+        assert.deepEqual(JSON.parse(kept.get('abs-extreme-diff-6')), { picks: full, score: 1, saved: true });
+    } finally {
+        Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });
+    }
+});
+
+test('the live server has the rules it needs to check a game', () => {
+    const packaged = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'render', 'package-render.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'extreme.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'lib', 'economy.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'lib', 'rewards.js'), 'utf8');
+    const needed = new Set([...source.matchAll(/require\('\.\.\/(astro\/[^']+)'\)/g)].map((match) => match[1]));
+    assert.ok(needed.size >= 3);
+    for (const file of needed) assert.ok(packaged.includes(`'${file}'`), `${file} goes to Render`);
+});

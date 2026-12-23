@@ -5,6 +5,7 @@ import { toast } from './site.js';
 import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
+import { dayNumber, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -24,6 +25,13 @@ function show(message, error = false) {
 // Carry ?returnTo across the log in / sign up tabs and into Roblox and Google sign-in.
 if (returnTo !== '/') {
     root.querySelectorAll('[data-keep-return]').forEach((link) => { link.href = `${link.getAttribute('href')}?returnTo=${encodeURIComponent(returnTo)}`; });
+}
+// Someone who just finished Extreme Diff is here to keep it, so this page says so.
+const today = dayNumber(Date.now());
+const waiting = returnTo.startsWith('/extreme-diff') && unsaved(null, today).some(({ day }) => day === today);
+if (['login', 'signup'].includes(mode) && waiting) {
+    root.querySelector('#auth-title').textContent = 'Save your score';
+    root.querySelector('.auth-sub').textContent = `Your ${savedGame(today).score} is waiting. ${mode === 'signup' ? 'Make a free account' : 'Log in'} and it pays out right away.`;
 }
 // What the server has set up: Google and Roblox sign-in, and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })

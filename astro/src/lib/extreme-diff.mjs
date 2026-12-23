@@ -165,7 +165,7 @@ export function rankFor(results) {
     if (count('none') >= 4) return { key: 'gone', title: 'Left the chat' };
     if (count('loss', 'draw') >= 4) return { key: 'cooked', title: 'Got everyone cooked' };
     if (count('no', 'low') >= 4) return { key: 'bully', title: 'Professional bully' };
-    if (score >= 620) return { key: 'demon', title: '1 HP demon' };
+    if (score >= 620) return { key: 'menace', title: '1 HP menace' };
     if (score >= 520) return { key: 'scaler', title: 'Certified powerscaler' };
     if (score >= 420) return { key: 'cooking', title: 'Actually cooking' };
     if (score >= 300) return { key: 'mid', title: 'Mid diff merchant' };

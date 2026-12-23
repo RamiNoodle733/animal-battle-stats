@@ -7,6 +7,7 @@ import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal,
 import { saveKey, savedGame, finished } from '../lib/extreme-diff-day.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
+import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -47,6 +48,14 @@ function save() {
     } catch { /* private browsing: the game still plays, it just isn't kept */ }
 }
 const finishedOn = (day) => finished(savedGame(day));
+// A finished game on this device, fought again. The one on screen counts even when nothing can be kept.
+function scored(day) {
+    const picks = game?.day === day && !game.practice && game.picks.length === ROUNDS ? game.picks : finishedOn(day) ? savedGame(day).picks.slice(0, ROUNDS) : null;
+    const rounds = deal(day, pools);
+    if (!picks || picks.some((slug, index) => slug !== null && !models[rounds[index].arena].has(slug))) return null;
+    const results = picks.map((slug, index) => resultFor(slug, rounds[index]));
+    return { day, picks, score: totalOf(results), grades: results.map((result) => result.grade) };
+}
 function pastScores() {
     const scores = [];
     for (let day = today; day >= 0 && day > today - 60; day -= 1) {
@@ -417,11 +426,8 @@ function over({ replay = false } = {}) {
     $('[data-share]').hidden = game.practice;
     $('[data-again]').classList.toggle('btn-gold', game.practice);
     $('[data-yesterday]').hidden = today < 1;
-    const scores = pastScores();
-    const days = streak(today, finishedOn);
-    $('[data-stats]').innerHTML = scores.length < 2 ? '' : [['Best', Math.max(...scores)], ['Average', Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length)], ['Days in a row', days]]
-        .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
-    countdown();
+    drawRecord();
+    if (game.practice) pay.hide(); else pay.show(!replay);
     const number = $('[data-total]');
     if (still || replay) number.textContent = score;
     else {
@@ -436,7 +442,24 @@ function over({ replay = false } = {}) {
     }
     if (!replay) $('[data-title]').focus({ preventScroll: true });
 }
-const countdown = () => { $('[data-countdown]').textContent = `New fights in ${untilNext(Date.now())}`; };
+
+// The streak and the scores so far: this device's own, or the account's once it is known.
+let account = null;
+const dayRun = () => (account ? account.streak : streak(today, finishedOn));
+function drawRecord() {
+    const scores = pastScores();
+    const { played, top, average } = account?.played ? account : { played: scores.length, top: Math.max(...scores), average: Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) };
+    $('[data-stats]').innerHTML = played < 2 ? '' : [['Best', top], ['Average', average], ['Days played', played]]
+        .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
+    const run = $('[data-run]');
+    run.hidden = !dayRun();
+    run.textContent = account?.saving ? `You missed a day. Play now and your shield saves your ${dayRun()}-day streak.` : `${dayRun()}-day streak. Play today to make it ${dayRun() + 1}.`;
+    countdown();
+}
+function countdown() {
+    const days = finishedOn(today) ? dayRun() : 0;
+    $('[data-countdown]').textContent = `New fights in ${untilNext(Date.now())}${days ? `. ${days + 1} days in a row adds ${tomorrowAdds(days)} BP` : ''}`;
+}
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.
 function yesterday() {
@@ -496,6 +519,37 @@ function begin(day, practice) {
     game = { day, practice, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: seats };
 }
 
+// The way in: how far today's game is, and who is waiting.
+function intro() {
+    screen('intro');
+    const played = game.picks.length;
+    $('[data-day]').textContent = `Day ${today + 1}`;
+    const back = today > 0 && finishedOn(today - 1);
+    $('[data-yesterday-first]').hidden = !back;
+    $('[data-meaning]').hidden = back;
+    if (friend !== null) {
+        const note = $('[data-friend]');
+        note.textContent = `Your friend scored ${friend}${friendDay && friendDay !== today + 1 ? ` on day ${friendDay}` : ''}. Beat it.`;
+        note.hidden = false;
+    }
+    drawRecord();
+    $('[data-play]').disabled = false;
+    $('[data-play-text]').textContent = played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
+}
+function start() {
+    begin(today, false);
+    if (game.picks.length === ROUNDS) over({ replay: true });
+    else intro();
+}
+const pay = makePay({
+    root,
+    today,
+    still,
+    scored,
+    restart: () => { if (roster.length) start(); },
+    onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); }
+});
+
 function next() {
     if (game.picks.length < ROUNDS) return startRound();
     measure('puzzle_finish', { mode: game.practice ? 'practice' : friend === null ? 'daily' : 'friend', score: totalOf(game.results) });
@@ -552,21 +606,7 @@ loadAnimalIndex().then((loaded) => {
     for (const animal of roster) {
         for (const arena of ['land', 'water']) if (canFight(animal, arena)) models[arena].set(animal.s, toModel(animal));
     }
-    begin(today, false);
-    const played = game.picks.length;
-    if (played === ROUNDS) return over({ replay: true });
-    $('[data-day]').textContent = `Day ${today + 1}`;
-    const back = today > 0 && finishedOn(today - 1);
-    $('[data-yesterday-first]').hidden = !back;
-    $('[data-meaning]').hidden = back;
-    if (friend !== null) {
-        const note = $('[data-friend]');
-        note.textContent = `Your friend scored ${friend}${friendDay && friendDay !== today + 1 ? ` on day ${friendDay}` : ''}. Beat it.`;
-        note.hidden = false;
-    }
-    const play = $('[data-play]');
-    play.disabled = false;
-    $('[data-play-text]').textContent = played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
+    start();
 }).catch(() => {
     $('[data-play-text]').textContent = 'Try again';
     const play = $('[data-play]');

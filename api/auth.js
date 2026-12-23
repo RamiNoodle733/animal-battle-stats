@@ -22,6 +22,7 @@
  * POST /api/auth?action=claim - Claim { what: daily | quest (slot) | chest | pass }
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
+ * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
  * GET /api/auth?action=unsubscribe - Public signed-token email unsubscribe
  */
@@ -31,13 +32,15 @@ const User = require('../lib/models/User');
 const { canonicalProfileAnimal, randomProfileAnimal } = require('../lib/profile-animals');
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
-const { verifyToken, signToken, verifyPurposeToken } = require('../lib/auth');
+const { verifyToken, sessionAge, signToken, verifyPurposeToken } = require('../lib/auth');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { ITEM_BY_ID, economySummary, normalizeEconomy } = require('../lib/economy');
+const { checkGames } = require('../lib/extreme');
+const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/distributed-rate-limit');
@@ -61,6 +64,7 @@ const {
 const PASSWORD_MIN_LENGTH = 8;
 const AUTH_COOKIE_NAME = 'abs_auth_token';
 const TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+const TOKEN_RENEW_AFTER_MS = 24 * 60 * 60 * 1000;
 const VERIFICATION_TOKEN_HOURS = 24;
 const RESET_TOKEN_MINUTES = 60;
 const LOGIN_LIMIT = { windowMs: 15 * 60 * 1000, ipMax: 30, identifierMax: 6 };
@@ -448,6 +452,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleEconomyAction(req, res, action);
+
+            case 'extreme':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleExtreme(req, res);
 
             case 'verify-email':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1403,6 +1413,29 @@ async function handleHub(req, res) {
     return res.status(200).json({ success: true, data: economyForUser(user) });
 }
 
+// Extreme Diff (/extreme-diff): the picks from finished games on this device. lib/extreme.js fights them
+// again, so only a score the server worked out itself is ever paid, once for each day.
+async function handleExtreme(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your score.' });
+    }
+    const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-KEPT_DAYS) : [];
+    const games = sent.length ? await checkGames(sent) : [];
+    if (!games.length) {
+        return res.status(400).json({ success: false, error: 'Those picks don’t match the day’s fights.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimExtreme(authUser.id, games) });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
 async function handleEconomyAction(req, res, action) {
     res.setHeader('Cache-Control', 'private, no-store');
     const authUser = getAuthenticatedUserFromRequest(req);
@@ -1833,11 +1866,19 @@ async function handleMe(req, res) {
         console.warn('me: tracking settings unavailable:', error.message);
     }
 
+    // The seven days start over with each day's visit, so someone who plays every day is never signed out
+    // in the middle of a streak.
+    let session = token;
+    if (sessionAge(token) > TOKEN_RENEW_AFTER_MS) {
+        session = signSessionToken(user);
+        setAuthCookie(res, session);
+    }
+
     res.status(200).json({
         success: true,
         data: {
             user: { ...buildUserPayload(user), untracked },
-            token
+            token: session
         }
     });
 }

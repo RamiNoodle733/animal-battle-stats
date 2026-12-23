@@ -20,7 +20,7 @@ export function chooseName(user) {
         <p role="alert" class="small" hidden></p>
         <div class="btn-row"><button class="btn btn-gold" type="submit">Save my name</button>
         <button class="btn btn-sm" type="button" data-keep>Keep ${escapeHtml(user.username)}</button>
-        <button class="link-btn" type="button" data-later>Later</button></div>
+        <button class="btn btn-sm" type="button" data-later>Later</button></div>
     </form>`;
     const form = dialog.querySelector('form');
     const error = form.querySelector('[role="alert"]');
@@ -51,6 +51,7 @@ export function chooseName(user) {
     dialog.addEventListener('close', () => {
         try { sessionStorage.setItem(key, '1'); } catch { /* optional */ }
         dialog.remove();
+        document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
     });
     document.body.appendChild(dialog);
     dialog.showModal();

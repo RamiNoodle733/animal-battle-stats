@@ -192,9 +192,20 @@ Players collect the battle cards, one of each animal. Nothing is random and noth
 
 `GET /api/auth?action=collection` returns the player's own collection (with the card of the day and the starters left to pick); `&username=` returns anyone's (which cards and how they got them). Profiles include a summary (`collectionSummary`). A new card is stored as a `card_collected` site event.
 
+### Extreme Diff
+
+The daily game at `/extreme-diff`: seven fights dealt from the UTC date, the same for everyone. `astro/src/lib/extreme-diff.mjs` holds the rules (the deal, the fight, the score), `extreme-diff-day.mjs` the day number and the games kept on this device, `scripts/extreme-diff.js` runs the page, and `scripts/extreme-diff-pay.js` the payout on its score screen.
+
+- **What it pays** is `lib/extreme-pay.mjs`, one file for the browser (a guest sees what is waiting) and the server (which pays). The reasons and numbers are in `docs/ECONOMY.md`.
+- **Saving a game:** `POST /api/auth?action=extreme { games: [{ day, picks }] }`. `lib/extreme.js` deals those days again and fights the picks with the same rules and the animal list the page got (`dist/data/animals-lite.json`), so the score is the server's own. A pick that could not have been made that day refuses the game. `claimExtreme` in `lib/rewards.js` pays inside the economy transaction, one `RewardClaim` per account and day.
+- **Before an account:** finished games stay in the browser (`abs-extreme-diff-<day>`). An account's first save takes all of them for the streak and the history and pays the last seven days; after that only today's and yesterday's. A saved game is marked `saved` on the device, so a second account there can't use it.
+- **What is stored:** `user.economy.extreme` holds the streak, the shield, the records, sixty days of results, how often each animal has won, and the latest game. Deleting the account deletes it.
+- **Undoing it:** in the transaction of an account's first payout, `lib/models/SaveBackup.js` keeps a copy of its level, XP, BattlePoints and `economy` from just before (`savebackups`, one per account, under the account's id). Later payouts are in `rewardclaims`.
+- **One streak.** The login run from before Extreme Diff carries into an account's first saved game. One missed day is saved once a week.
+
 ### Deleting an account
 
-`POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.
+`POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, the copy of their save, tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.
 
 ### The Roblox link
 

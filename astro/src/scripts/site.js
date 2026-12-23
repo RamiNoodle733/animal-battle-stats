@@ -3,7 +3,7 @@
 import { sfx, isSoundOn, setSound } from './sfx.js';
 import './track.js';
 import './analytics.js';
-import { dayNumber, savedGame, finished } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, savedGame, finished, markSaved, unsaved } from '../lib/extreme-diff-day.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
 document.documentElement.classList.toggle('daily-new', !finished(savedGame(dayNumber(Date.now()))));
@@ -353,7 +353,8 @@ function rewardPill(from, text) {
 
 // Shows a reward from the API (lib/rewards.js payload): the gain above `from`,
 // BattlePoints flying into the counter, level-ups and new looks, and refreshes the HUD.
-export function showReward(reward, from = null) {
+// `quiet`: the page says it all itself, so only the coins fly and the HUD changes.
+export function showReward(reward, from = null, { quiet = false } = {}) {
     if (!reward) return;
     const user = window.ABS_USER;
     if (user) {
@@ -367,7 +368,7 @@ export function showReward(reward, from = null) {
     if (reward.xp) parts.push(`<b class="x">+${reward.xp} XP</b>`);
     if (reward.pass) parts.push(`<b class="p">+${reward.pass} Pass</b>`);
     if (parts.length) {
-        rewardPill(from, parts.join(''));
+        if (!quiet) rewardPill(from, parts.join(''));
         flyCoins(from, Math.min(8, Math.max(2, Math.ceil((reward.coins || 0) / 12))));
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
@@ -377,10 +378,10 @@ export function showReward(reward, from = null) {
         toast(`${label} complete! Bonus included · +${reward.activityBonus.xp} XP and +${reward.activityBonus.coins} BP`);
     }
     if (reward.dailyBonus) toast(`Daily calls complete! Bonus included · +${reward.dailyBonus.xp} XP and +${reward.dailyBonus.coins} BP`);
-    if (reward.leveledUp && reward.newLevel) {
+    if (reward.leveledUp && reward.newLevel && !quiet) {
         setTimeout(() => { sfx.win(); toast(`Level ${reward.newLevel}! Level-up BattlePoints added.`); }, 900);
     }
-    for (const [index, item] of (reward.unlocked || []).entries()) {
+    for (const [index, item] of (quiet ? [] : reward.unlocked || []).entries()) {
         setTimeout(() => { sfx.win(); toast(`New ${item.kind}: ${item.name}! Wear it from Rewards.`); }, 1600 + index * 2200);
     }
     document.dispatchEvent(new CustomEvent('abs:reward', { detail: reward }));
@@ -434,10 +435,29 @@ async function openDaily() {
     });
 }
 
+// Who is here, once it is known: the signed-in player with no dialog in the way, or null for a guest.
+export const visitor = new Promise((resolve) => {
+    document.addEventListener('abs:ready', ({ detail }) => resolve(detail), { once: true });
+    document.addEventListener('abs:guest', () => resolve(null), { once: true });
+});
+
+// Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
+// The game's own page does it on its score screen (extreme-diff-pay.js).
+async function saveGames(user) {
+    if (location.pathname === '/extreme-diff' || !user.economy?.extreme) return;
+    const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
+    if (!games.length) return;
+    const result = await authApi('extreme', { method: 'POST', body: { games } });
+    if (!result.ok) return;
+    markSaved(games);
+    showReward(result.body.data);
+    if (result.body.data.coins) toast('Your Extreme Diff score is saved to your account.');
+}
+
 if (chip) {
     chip.href = `/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
-    // or listen for abs:user / abs:guest.
+    // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
     const guest = () => {
         window.ABS_AUTH = 'guest';
         document.dispatchEvent(new CustomEvent('abs:guest'));
@@ -452,12 +472,14 @@ if (chip) {
             window.ABS_AUTH = 'user';
             document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
             paintChip(user);
-            // The daily reward greets a returning player once a day (not on Rewards, which shows it).
+            // The daily reward greets a returning player once a day (not on Rewards, which shows it, or over a game).
             if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
                 const { chooseName } = await import('./choose-name.js').catch(() => ({}));
                 if (chooseName?.(user)) return;
             }
-            if (user.economy?.dailyReady && location.pathname !== '/rewards') setTimeout(openDaily, 900);
+            document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+            saveGames(user);
+            if (user.economy?.dailyReady && !['/rewards', '/extreme-diff'].includes(location.pathname)) setTimeout(openDaily, 900);
         })
         .catch(guest);
 }

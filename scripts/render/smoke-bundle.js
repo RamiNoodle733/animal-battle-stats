@@ -188,6 +188,14 @@ async function main() {
             expect(response.status === 200, `status ${response.status}`);
             expect(/no-store/.test(response.headers.get('cache-control')), 'session answer must not be cached');
         });
+        await check('API: a guest cannot save an Extreme Diff game', async () => {
+            const response = await request('/api/auth?action=extreme', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Origin: 'https://animalbattlestats.com' },
+                body: JSON.stringify({ games: [{ day: 0, picks: [null, null, null, null, null, null, null] }] })
+            });
+            expect(response.status === 401, `status ${response.status}`);
+        });
         await check('API: invalid JSON is a 400', async () => {
             const response = await request('/api/auth?action=login', {
                 method: 'POST',

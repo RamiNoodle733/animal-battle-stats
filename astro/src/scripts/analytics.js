@@ -60,6 +60,11 @@ if (live && window.PerformanceObserver?.supportedEntryTypes?.includes('event')) 
 // claim keys, player names, profile paths or user-written text.
 document.addEventListener('abs:reward', ({ detail }) => {
     if (!detail?.awarded || detail.duplicate) return;
+    // `first`: this account's first Extreme Diff, most often from a guest who has just signed up.
+    if (detail.action === 'extreme_diff') {
+        const { played, streak } = detail.economy.extreme;
+        measure('extreme_diff_saved', { first: played === detail.days.length ? 1 : 0, streak });
+    }
     if (detail.action === 'matchup_call') measure('matchup_call', { correct: detail.call?.correct ? 1 : 0 });
     if (detail.activityBonus) measure(detail.action === 'vote' ? 'daily_votes_complete' : 'daily_reply_complete');
     if (detail.dailyBonus) measure('daily_calls_complete');

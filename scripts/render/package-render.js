@@ -32,6 +32,10 @@ const clientIpHeader = String(argument('client-ip-header', '') || '').toLowerCas
 const RUNTIME_DIRS = ['api', 'lib', 'js', 'config', 'data', 'server'];
 const RUNTIME_FILES = [
     'astro/src/scripts/clip-quiz/questions.json',
+    // Extreme Diff's rules: the server fights every game again before it pays (lib/extreme.js).
+    'astro/src/lib/extreme-diff.mjs',
+    'astro/src/lib/extreme-diff-day.mjs',
+    'astro/src/scripts/fighter.js',
     'animal_stats.json',
     'package.json',
     'package-lock.json',

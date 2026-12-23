@@ -7,6 +7,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import economy from '../../../lib/economy.js';
+import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { SITE } from '../lib/site.js';
 
 const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, DAILY_CALLS, QUEST_CHEST, passReward } = economy;
@@ -29,11 +30,11 @@ const EARN = [
     ['trophy', 'Ranked tournament', 'Tournament', ACTIONS.tournament_participate, 'tournament_participate', 'finish a bracket', '/tournament']
 ];
 const endDate = new Date(PASS.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
-const earnText = (item) => ({ callStreak: `Call ${item.earn.value} right in a row`, calls: `Call ${item.earn.value} fights`, votes: `Vote on ${item.earn.value} animals`, loginRun: `Log in ${item.earn.value} days running`, pass: `Pass tier ${item.earn.value}` }[item.earn.what]);
+const earnText = (item) => ({ callStreak: `Call ${item.earn.value} right in a row`, calls: `Call ${item.earn.value} fights`, votes: `Vote on ${item.earn.value} animals`, dayRun: `Come back ${item.earn.value} days in a row`, extremeTop: `Score ${item.earn.value} in Extreme Diff`, extremeFirstWeek: 'Finish Extreme Diff by Dec 28', pass: `Pass tier ${item.earn.value}` }[item.earn.what] || item.desc);
 const BP = '/images/ui/icons/coin.svg';
 ---
 
-<Base title={`Rewards: BattlePoints, Daily Reward, Quests & Season Pass | ${SITE.name}`} description="Earn BattlePoints and XP for calling fights, voting and playing: a daily login reward, daily quests, the Season 1 Pass and a shop of profile frames and titles." path="/rewards" noindex active="rewards" biome="savanna" seed={17}>
+<Base title={`Rewards: BattlePoints, Daily Reward, Quests & Season Pass | ${SITE.name}`} description="Earn BattlePoints and XP for finishing the daily Extreme Diff, calling fights and voting, then spend them on profile frames, titles and battle cards." path="/rewards" noindex active="rewards" biome="savanna" seed={17}>
     <h1 class="visually-hidden">Rewards</h1>
     <div class="rw screen-grid" data-rw data-state="loading">
         <aside class="rw-side">
@@ -48,7 +49,7 @@ const BP = '/images/ui/icons/coin.svg';
                 </div>
                 <div class="w-chips">
                     <span class="w-chip"><Icon name="target" size={22} /><b data-w-call>–</b><small>Call streak</small></span>
-                    <span class="w-chip"><Icon name="fire" size={22} /><b data-w-run>–</b><small>Days running</small></span>
+                    <span class="w-chip"><Icon name="fire" size={22} /><b data-w-run>–</b><small>Day streak</small></span>
                 </div>
             </div>
             <nav class="rw-menu enter-2" aria-label="Rewards">
@@ -186,6 +187,12 @@ const BP = '/images/ui/icons/coin.svg';
             <div class="pg" data-pg="earn" hidden>
                 <div class="panel-head"><Icon name="coin" size={28} /><h2 class="panel-title">How to earn</h2><span class="aside">Paid every time, up to a daily limit</span></div>
                 <div class="pg-body earn">
+                    <a class="earn-row top" href="/extreme-diff">
+                        <Icon name="fire" size={44} lazy />
+                        <span class="e-what"><b>Finish Extreme Diff</b><small>Plus your score in BattlePoints, and {STREAK.coins} more for each day in a row</small></span>
+                        <span class="e-pay"><em><img src={BP} alt="" width="20" height="20" />+{FINISH.coins}</em><em class="xp">+{FINISH.xp} XP</em></span>
+                        <span class="e-cap"><small data-earn-extreme>Once a day</small></span>
+                    </a>
                     {EARN.map(([icon, what, where, def, key, note, href]) => (
                         <a class="earn-row" href={href}>
                             <Icon name={icon} size={44} lazy />
@@ -202,7 +209,7 @@ const BP = '/images/ui/icons/coin.svg';
             <div class="guest-gate" data-guest hidden>
                 <Icon name="lock" size={56} />
                 <h2 class="panel-title">Log in to start earning</h2>
-                <p>Every fight call, vote and comment pays BattlePoints and XP. Claim a daily reward, finish quests and win a card for each correct call.</p>
+                <p>Finish the daily Extreme Diff for the biggest payout. Fight calls, votes, comments and quests pay too, and each correct call wins a card.</p>
                 <div class="btn-row"><a class="btn btn-gold btn-lg" href="/signup?returnTo=%2Frewards">Create account</a><a class="btn btn-lg" href="/login?returnTo=%2Frewards">Log in</a></div>
             </div>
         </section>
@@ -373,7 +380,8 @@ const BP = '/images/ui/icons/coin.svg';
     .item :global(.btn.short) { opacity: 0.55; }
 
     /* earn */
-    .earn { justify-content: center; }
+    .earn { justify-content: safe center; overflow-y: auto; }
+    .earn-row.top { border-color: rgba(246, 180, 0, 0.5); }
     .earn-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto minmax(150px, 210px); align-items: center; gap: 16px; padding: clamp(10px, 1.8vh, 16px) 18px; background: linear-gradient(180deg, rgba(44, 46, 52, 0.7), rgba(14, 15, 18, 0.85)); border: 1px solid var(--line-2); border-radius: 14px; transition: transform 0.15s var(--ease), border-color 0.15s; }
     .earn-row:hover { transform: translateX(4px); border-color: var(--cyan); }
     .e-what b { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; line-height: 1.05; }

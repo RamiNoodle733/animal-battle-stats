@@ -25,8 +25,8 @@ async function phones(t) {
     t.after(() => browser.close());
     const problems = [];
     t.after(() => assert.deepEqual(problems, []));
-    async function guest(url, height = 664) {
-        const p = await browser.newPage({ viewport: { width: 390, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    async function guest(url, height = 664, width = 390) {
+        const p = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
         p.setDefaultTimeout(20000);
         p.on('pageerror', error => problems.push(error.message));
         await p.route('**/*', route => {
@@ -72,4 +72,38 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
         await friend.close();
         t.diagnostic(names + ' · picked, played and shared as a guest');
     }
+});
+
+test('A friend’s challenge asks for a pick before anything can show the answer', async t => {
+    const { base, guest } = await phones(t);
+    const url = base + '/compare?a=gray-wolf&b=hyena&na=5&nb=3&challenge=1';
+    for (const height of [664, 540]) {
+        const p = await guest(url + '&pick=a', height);
+        const picks = p.locator('[data-friend-side]');
+        await picks.first().waitFor();
+        await shot(p, 'challenge-first-screen-' + height);
+        // Nothing on the first screen starts the fight without a pick.
+        assert.equal(await p.locator('[data-fight]').isVisible(), false);
+        assert.ok(await picks.evaluateAll(nodes => nodes.every(el => {
+            const r = el.getBoundingClientRect();
+            return r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 &&
+                el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })));
+        assert.doesNotMatch(await p.innerText('#main'), /%|\bwon\b/i);
+        await picks.nth(1).tap();
+        await p.locator('[data-reply]:visible').waitFor();
+        await shot(p, 'challenge-result-' + height);
+        assert.equal(await p.textContent('[data-challenge-note]'), 'You called it! 3 Hyenas won.');
+        assert.equal(await p.textContent('[data-fight] span'), 'Fight again');
+        assert.ok(await p.isVisible('[data-fight]'));
+        // Hiding the chance again must not take the replay away.
+        await p.tap('[data-hide-chance]');
+        assert.ok(await p.isVisible('[data-fight]'));
+        // The friend's own new matchup can be watched, picked or sent.
+        await p.tap('[data-add-one]');
+        assert.equal(await p.locator('[data-fight]:visible, [data-friend-side]:visible, [data-reply]:visible').count(), 4);
+        await p.close();
+    }
+    const ordinary = await guest(base + '/compare?a=gray-wolf&b=hyena&na=5&nb=3');
+    await ordinary.locator('[data-fight]').waitFor();
 });

@@ -43,6 +43,10 @@ const jsonLd = [
         #matchup-start .intro-team img:first-child:nth-last-child(3) { transform:translateY(18%) scale(.68); }
         #matchup-start strong { font:800 clamp(1.6rem, 4vw, 2.75rem)/1.1 var(--font-display); text-transform:uppercase; text-wrap:balance; }
         #matchup-start a { color:var(--gold); }
+        /* A friend's challenge asks one question. Either pick starts the fight. */
+        #main .pick-first .fight-btn { display:none; }
+        #main .pick-first .c-actions { grid-template-columns:minmax(0, 1fr); }
+        #main .pick-first .friend-picks .call-pick { min-height:50px; font-size:1.1rem; }
     </style>
     {/* server/challenge-preview.js fills this slot from the same validated pair as the card. */}
     <div id="matchup-start" hidden>

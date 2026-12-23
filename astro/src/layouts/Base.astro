@@ -14,7 +14,7 @@ import packageJson from '../../../package.json';
 import UiIcon from '../components/UiIcon.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import { SITE, SOCIAL, ROBLOX, BRAND, absoluteUrl } from '../lib/site.js';
+import { GA_ID, SITE, SOCIAL, ROBLOX, BRAND, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 
 const {
@@ -75,8 +75,6 @@ const PAGES = [
     { href: '/roblox', label: 'Roblox game', icon: 'roblox', key: 'roblox' },
     { href: '/about', label: 'How ratings work', icon: 'book', key: 'about' }
 ];
-// Google Analytics 4 (property "Animal Battle Stats", web stream animalbattlestats.com).
-const GA_ID = 'G-NQ328W18LX';
 const graph = [
     {
         '@type': 'Organization',

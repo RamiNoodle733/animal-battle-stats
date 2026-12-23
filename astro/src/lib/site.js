@@ -19,6 +19,9 @@ export const SITE = Object.freeze({
     repo: 'https://github.com/RamiNoodle733/animal-battle-stats'
 });
 
+// Google Analytics 4 (property "Animal Battle Stats", web stream animalbattlestats.com).
+export const GA_ID = 'G-NQ328W18LX';
+
 export const SOCIAL = Object.freeze([
     { name: 'YouTube', url: 'https://www.youtube.com/@AnimalBattleStats' },
     { name: 'TikTok', url: 'https://www.tiktok.com/@animalbattlestats' },

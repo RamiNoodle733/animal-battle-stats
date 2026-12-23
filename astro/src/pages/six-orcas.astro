@@ -5,7 +5,7 @@ import { version } from '../../../package.json';
 import { matchupParams } from '../../../lib/challenge.mjs';
 import { MODEL, getAnimal } from '../lib/catalog.js';
 import { creditFor } from '../lib/credits.js';
-import { SITE, absoluteUrl } from '../lib/site.js';
+import { GA_ID, SITE, absoluteUrl } from '../lib/site.js';
 import { stamped } from '../lib/games.js';
 import { images, thumbs, pack } from '../scripts/clip-quiz/questions.json';
 import { score } from '../scripts/clip-quiz/score.js';
@@ -86,6 +86,10 @@ const textures = {
 const start = wolves ? rounds[1] : rounds[0];
 const { path: route, title, description, preview, alt, url } = start.card;
 const [amount, animal] = start.title.split(' ');
+// Six Orcas stays a page with no requests. The team games count their steps with Google Analytics, on the live site only.
+const google = 'https://*.googletagmanager.com https://*.google-analytics.com';
+const policy = "default-src 'none'; img-src data:" + (team ? ' ' + google : '') + "; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'" +
+    (team ? ' https://*.googletagmanager.com; connect-src ' + google + ' https://*.analytics.google.com' : '') + "; base-uri 'none'; form-action 'none'";
 ---
 <!doctype html>
 <html lang="en" data-team={team ? 'split' : undefined} data-forest={wolves ? '' : undefined}>
@@ -96,7 +100,7 @@ const [amount, animal] = start.title.split(' ');
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#080e14" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content={policy} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -441,7 +445,7 @@ const [amount, animal] = start.title.split(' ');
             </details>
         </footer>
     </main>
-    <script is:inline define:vars={{ rounds, route }}>
+    <script is:inline define:vars={{ rounds, route, GA_ID }}>
         (() => {
             const byId = id => document.getElementById(id);
             const rows = Array.from(document.querySelectorAll('.fight'));
@@ -457,7 +461,33 @@ const [amount, animal] = start.title.split(' ');
             const page = document.documentElement.dataset;
             const team = 'team' in page;
             const games = byId('games'), message = byId('message'), manual = byId('copy-link');
-            let pendingShare;
+            let pendingShare, started = false;
+
+            // The site's own events (analytics.js, extreme-diff.js), so each step of a
+            // team round can be counted. Never the split, the pick or the link's moves.
+            const live = team && /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
+            function measure(name, parameters) {
+                if (live) window.gtag('event', name, {
+                    content_type: round.card.path.slice(1).replaceAll('-', '_'), page_location: location.origin + round.card.path, ...parameters
+                });
+            }
+            if (live) {
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function gtag() { window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                // The part after # holds the moves. It stays on this phone.
+                const address = new URL(location.href);
+                address.hash = '';
+                for (const key of Array.from(address.searchParams.keys())) if (!key.startsWith('utm_')) address.searchParams.delete(key);
+                window.gtag('config', GA_ID, { page_location: address.href, page_referrer: document.referrer ? new URL(document.referrer).origin : '' });
+                // Play first. The counter loads once the page is idle.
+                window.addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => {
+                    const script = document.createElement('script');
+                    script.async = true;
+                    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+                    document.head.append(script);
+                }, { timeout: 2500 }), { once: true });
+            }
 
             function clearShare() {
                 pendingShare = null;
@@ -520,6 +550,8 @@ const [amount, animal] = start.title.split(' ');
                     button.addEventListener('click', () => {
                         const step = Number(button.dataset.step);
                         if (finished || (step > 0 ? !remaining() : counts[i] === 1)) return;
+                        if (!started) measure('puzzle_start', { mode: 'team' });
+                        started = true;
                         counts[i] += step;
                         paint();
                         if (button.disabled) {
@@ -556,6 +588,7 @@ const [amount, animal] = start.title.split(' ');
                 function reset(player, puzzle, split) {
                     document.querySelectorAll('a.compare').forEach(link => link.remove());
                     delete page.invited;
+                    started = false;
                     lastTap = null;
                     round = puzzle;
                     first = player;
@@ -645,6 +678,7 @@ const [amount, animal] = start.title.split(' ');
                     next.textContent = 'Next up · ' + nextRound().title;
                     play.append(next);
                     show('result', 'title');
+                    return total;
                 }
 
                 // v1 keeps the original whale order. v2-w uses bear/boar/elk.
@@ -662,6 +696,7 @@ const [amount, animal] = start.title.split(' ');
                         return;
                     }
                     reset(Number(match[3]), puzzle, split);
+                    measure('challenge_open', { format: match[2] === 't' ? 'turn' : 'result' });
                     if (match[2] === 't') {
                         page.invited = '';
                         blindPick();
@@ -700,6 +735,7 @@ const [amount, animal] = start.title.split(' ');
                     status.textContent = 'Player ' + first + ' won ' + lockedWins + ' of 3';
                     byId('pass').textContent = 'I’m Player ' + (3 - first);
                     show('pass', 'pass-title');
+                    measure('challenge_play');
                 };
                 byId('pass').onclick = () => {
                     if (page.team === 'pass') blindPick();
@@ -709,7 +745,10 @@ const [amount, animal] = start.title.split(' ');
                         if (page.team !== 'pick') return;
                         lastTap = event.detail ? event : null;
                         syncPage();
-                        recap(i);
+                        const friend = 'invited' in page;
+                        const score = recap(i);
+                        if (friend) measure('challenge_response');
+                        measure('puzzle_finish', { mode: friend ? 'friend' : 'team', score });
                     };
                 });
             } else play.onclick = () => {
@@ -735,15 +774,18 @@ const [amount, animal] = start.title.split(' ');
                 clearShare();
                 const request = pendingShare = {};
                 const url = location.origin + round.card.path + fragment;
+                const format = !fragment ? 'new_round' : /-t/.test(fragment) ? 'turn' : 'result';
                 try {
                     if (navigator.share) {
                         try {
                             await navigator.share({ title: document.title, text, url });
+                            measure('share', { method: 'native', format });
                             return 'native';
                         } catch (err) { if (err.name === 'AbortError' || pendingShare !== request) return; }
                     }
                     try {
                         await navigator.clipboard.writeText(url);
+                        measure('share', { method: 'copy', format });
                         if (pendingShare === request) message.textContent = team ? label + ' copied.' : 'Puzzle link copied. Your split stays hidden.';
                         return 'copy';
                     } catch {

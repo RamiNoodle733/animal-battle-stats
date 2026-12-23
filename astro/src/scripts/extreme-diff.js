@@ -439,6 +439,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
 
 function over({ replay = false } = {}) {
     clearInterval(ticking);
+    const held = root.contains(document.activeElement); // on a button of the screen that closes now
     screen('over');
     toTop();
     root.dataset.arena = 'land';
@@ -477,7 +478,7 @@ function over({ replay = false } = {}) {
         requestAnimationFrame(frame);
         if (score >= 420) { sfx.win(); sfx.roar(); } else sfx.impact();
     }
-    if (!replay) $('[data-title]').focus({ preventScroll: true });
+    if (!replay || held) $('[data-title]').focus({ preventScroll: true });
 }
 
 // The streak and the scores so far: this device's own, or the account's once it is known.

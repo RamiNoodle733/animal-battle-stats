@@ -262,10 +262,11 @@ const chip = document.querySelector('[data-player-chip]');
 const badge = document.querySelector('[data-rewards-badge]');
 
 // Calls /api/auth?action=... as the signed-in player. Resolves { ok, status, body }.
-export function authApi(action, { method = 'GET', body } = {}) {
+// token: null leaves who it is to the cookie.
+export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
-    if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
+    if (token) headers.Authorization = `Bearer ${token}`;
     return fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined })
         .then(async (response) => ({ ok: response.ok, status: response.status, body: await response.json().catch(() => ({})) }))
         .catch(() => ({ ok: false, status: 0, body: {} }));
@@ -433,10 +434,11 @@ visitor.then((user) => { if (user) saveGames(user); });
 
 // Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a
 // dropped connection is asked again rather than taken for one. Null when nobody answers.
+// Only the cookie counts: a page brought back by Back still has its token from before a log-out or a new password.
 async function askWho() {
     for (const wait of [0, 1000, 3000, 6000]) {
         if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-        const { ok, status, body } = await authApi('me');
+        const { ok, status, body } = await authApi('me', { token: null });
         if (ok) return body.data || {};
         if (status >= 400 && status < 500 && status !== 429) return {};
     }
@@ -479,26 +481,38 @@ export function freshPage() {
     location.reload();
 }
 
+// Asks again who is here and what they have, and draws it in the header. Resolves the player. Null for a guest, when
+// nobody answers, and when it is somebody else by now: then the page starts over.
+export async function whoNow() {
+    const who = await askWho();
+    if (!who) return null;
+    if (who.user?.id !== window.ABS_USER?.id) {
+        freshPage();
+        return null;
+    }
+    if (!who.user) {
+        const today = dayNumber(Date.now());
+        paintStreak(onThisDevice(today));
+        freshFights(!finished(savedGame(today)));
+        return null;
+    }
+    window.ABS_TOKEN = who.token || null;
+    paintChip(Object.assign(window.ABS_USER, who.user));
+    paintAccountStreak(who.user.economy?.extreme);
+    return window.ABS_USER;
+}
+
 // Midnight UTC may have passed, and today's fights may have been played in another tab or on the page that Back
 // just left. A page about the day starts over. Anywhere else only the header is asked for again.
 const dayNow = () => { const day = dayNumber(Date.now()); return `${day}:${savedGame(day)?.picks.length || 0}`; };
 let shown = dayNow();
-async function catchUp(cameBack) {
+function catchUp(cameBack) {
     const moved = dayNow() !== shown;
     if (document.hidden || !window.ABS_AUTH || !(moved || cameBack)) return;
     shown = dayNow();
-    if (document.querySelector('[data-extreme]')) return; // Extreme Diff keeps itself up to date
+    if (!cameBack && document.querySelector('[data-extreme]')) return; // Extreme Diff keeps its own day up to date
     if (moved && document.querySelector('[data-daily-game], [data-rw], [data-profile]')) return freshPage();
-    const who = await askWho();
-    if (!who) return;
-    if (who.user?.id !== window.ABS_USER?.id) return freshPage();
-    const today = dayNumber(Date.now());
-    if (!who.user) {
-        paintStreak(onThisDevice(today));
-        return freshFights(!finished(savedGame(today)));
-    }
-    paintChip(Object.assign(window.ABS_USER, who.user));
-    paintAccountStreak(who.user.economy?.extreme);
+    whoNow();
 }
 document.addEventListener('visibilitychange', () => catchUp(false));
 window.addEventListener('pageshow', ({ persisted }) => { if (persisted) catchUp(true); });

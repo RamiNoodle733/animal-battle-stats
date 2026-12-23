@@ -3,7 +3,7 @@
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
-import { authApi, escapeHtml as esc, paintStreak, showReward, toast, visitor } from './site.js';
+import { authApi, escapeHtml as esc, paintStreak, showReward, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
 
 const count = (value) => Number(value || 0).toLocaleString('en-US');
@@ -155,6 +155,13 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         // A browser that keeps nothing still has the game that just ended.
         const now = savedGame(today) ? null : scored(today);
         if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks });
+        if (!games.length && !account.game && savedGame(today)?.saved) {
+            // Saved in another tab since this page was opened, so the account has to be asked what it paid.
+            say('Getting what it paid…');
+            const user = await whoNow();
+            if (!open) return;
+            return user?.economy?.extreme ? arrive(user) : say('This score is saved to your account.');
+        }
         if (!games.length) return account.game ? paidAlready(account.game) : say('Send in at least 4 animals and the day pays BattlePoints and XP.');
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         say('Saving your score…');
@@ -208,9 +215,9 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         const save = newSave();
         const paid = addGames(save, kept, today).filter(({ day, coins }) => coins && !savedGame(day).saved);
         if (!paid.length) {
-            if (kept.some(({ day }) => savedGame(day).saved)) say(`This score is on an account. <a class="link" href="${loginLink()}">Log in</a> to keep the streak going.`);
-            else say('Send in at least 4 animals and the day counts.');
-            return;
+            return say(!kept.length ? 'Your browser isn’t letting this site save anything, so this score can’t be kept.'
+                : kept.some(({ day }) => savedGame(day).saved) ? `This score is on an account. <a class="link" href="${loginLink()}">Log in</a> to keep the streak going.`
+                : 'Send in at least 4 animals and the day counts.');
         }
         const { streak, saving: missed } = streakNow(save, today);
         paintStreak({ streak, saving: missed, played: save.last === today }, fresh);
@@ -245,6 +252,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
     function draw(fresh = false) {
         if (!open || player === undefined) return;
         if (player) settle(fresh);
+        // Nobody answered, so this may be a player with an account already.
+        else if (window.ABS_UNSURE) say(`${savedGame(today) ? 'Your score is safe on this device, but the' : 'The'} server isn’t answering. <a class="link" href="${esc(location.pathname + location.search)}">Refresh</a> to see what it pays.`);
         else invite(fresh);
     }
 

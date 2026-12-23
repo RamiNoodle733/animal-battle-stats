@@ -144,6 +144,7 @@ export function makeRivals({ root, today, animalNamed }) {
         draw();
     }
     visitor.then((user) => {
+        if (window.ABS_UNSURE) return; // nobody answered, so it still isn't known
         account = user;
         // Your own link shows you the game as it always is.
         if (user && friend?.username === user.username) friend = dare = null;

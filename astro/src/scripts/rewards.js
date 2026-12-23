@@ -260,9 +260,19 @@ async function refresh() {
     if (turn !== asked) return; // asked again since, so this answer is old
     if (result.ok) return paint(result.body.data);
     if (result.status === 401) return guest();
-    if (hub) return; // what is on screen still stands
+    if (!hub) lost(); // otherwise what is on screen still stands
+}
+function lost() {
     $('[data-q-left]').textContent = '';
     $('[data-q-list]').innerHTML = '<li class="rw-row"><div><b>Your rewards didn’t load</b><small>The server may be busy.</small></div><button class="btn btn-gold" type="button" data-again>Try again</button></li>';
+    if (!me) paintHere();
+}
+
+// Today as this device knows it: for a guest, and while nobody says who this is.
+function paintHere() {
+    const fought = savedGame(today())?.picks.length || 0;
+    paintGo(fought, fought >= ROUNDS);
+    if (fought >= ROUNDS) $('[data-x-say]').textContent = waits(today()) && !window.ABS_UNSURE ? 'Today’s score is saved on this device. Make an account and it pays.' : `You finished today. New fights in ${untilNext(Date.now())}.`;
 }
 
 function guest() {
@@ -272,10 +282,7 @@ function guest() {
     $('[data-wallet]').hidden = true;
     for (const node of $$('[data-member]')) node.hidden = true;
     $('.rw-pays').open = matchMedia('(min-width: 1000px)').matches;
-    const fought = savedGame(today())?.picks.length || 0;
-    paintGo(fought, fought >= ROUNDS);
-    if (waits(today())) $('[data-x-say]').textContent = 'Today’s score is saved on this device. Make an account and it pays.';
-    else if (fought >= ROUNDS) $('[data-x-say]').textContent = `You finished today. New fights in ${untilNext(Date.now())}.`;
+    paintHere();
     picked ||= { kind: 'frame', id: 'frame_gold' };
     paintLooks();
     paintTry();
@@ -302,6 +309,7 @@ $('.rw-today').addEventListener('click', async (event) => {
     const again = event.target.closest('[data-again]');
     if (again) {
         again.disabled = true;
+        if (!me) return location.reload();
         await refresh();
         return (hub ? nextClaim() : $('[data-again]'))?.focus({ preventScroll: true });
     }
@@ -318,7 +326,7 @@ visitor.then(async (user) => {
     me = user;
     // Who this is already says how today went, so that card doesn't wait for the rest.
     if (user?.economy?.extreme) paintExtreme(user.economy.extreme);
-    const [index] = await Promise.all([loadAnimalIndex(), user ? refresh() : guest()]);
+    const [index] = await Promise.all([loadAnimalIndex(), user ? refresh() : window.ABS_UNSURE ? lost() : guest()]);
     animal = index.find(({ n }) => n === (user ? user.profileAnimal : 'Bengal Tiger')) || null;
     const mini = animal ? `<img class="animal-art" src="${animal.m}" alt="" style="${artVars(animal)}" decoding="async" />` : '';
     for (const node of $$('[data-mini]')) { node.innerHTML = mini; node.classList.toggle('is-water', animal?.g === 'sea'); }

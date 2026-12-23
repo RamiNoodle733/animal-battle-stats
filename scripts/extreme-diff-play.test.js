@@ -395,6 +395,105 @@ test('the game finished first on another device is the one that shows, with its 
     await page.context().close();
 });
 
+// What another tab leaves behind once its game is finished and paid.
+const paidElsewhere = (page) => page.evaluate((game) => localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true })), paidGame);
+const beforeAndAfter = (n) => [200, { user: n < 2 ? player() : { ...player({ last: 1, streak: 2, game: paidGame }), battlePoints: 1468 }, token: `token-${n}` }];
+
+test('a game paid in another tab shows its pay in this one, on the start screen and halfway through', ready, async () => {
+    for (const halfway of [false, true]) {
+        const page = await visit({ route: api({ 'GET me': beforeAndAfter, 'GET rivals': () => [200, { rivals: [], added: [] }] }) });
+        await page.waitForFunction(() => window.ABS_AUTH === 'user', null, { timeout: 5000 });
+        await page.waitForSelector('[data-play]:not([disabled])');
+        if (halfway) {
+            await play(page);
+            await pick(page, game.bySlug.get(PICKS[0]).n);
+            await page.clock.runFor(9000);
+            await phase(page, 'verdict');
+            await paidElsewhere(page);
+            await page.locator('[data-next]').focus();
+            await page.keyboard.press('Enter');
+        } else {
+            await paidElsewhere(page);
+            await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        }
+        await phase(page, 'over');
+        await page.waitForFunction(() => document.querySelector('[data-pay]').dataset.pay === 'paid', null, { timeout: 5000 });
+        const worth = game.deal(1, pools).reduce((sum, { slug, arena }, at) => sum + game.fight(engine, game.models[arena].get(paidGame.picks[at]), game.models[arena].get(slug), arena).points, 0);
+        assert.equal(await text(page, '[data-total]'), String(worth), 'it is the paid game');
+        assert.equal(await text(page, '[data-pay-coins]'), '568');
+        assert.equal(await text(page, '[data-wallet-n]'), '1,468', 'the header has the new BattlePoints');
+        assert.equal(await page.evaluate(() => window.ABS_TOKEN), 'token-2');
+        assert.ok(!page.asked.includes('POST extreme'), 'and it is not sent in again');
+        if (halfway) assert.equal(await page.evaluate(() => document.activeElement.matches('[data-title]')), true, 'a keyboard goes on from the score');
+        await page.evaluate(() => {
+            Object.defineProperty(navigator, 'share', { value: undefined });
+            navigator.clipboard.writeText = async (words) => { window.sent = words; };
+            document.querySelector('[data-share]').click();
+        });
+        assert.match(await page.evaluate(() => window.sent), /\/beat\/TestOtter\?d=2$/, 'the link to send is the player’s own');
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('a page brought back by Back follows the cookie, not its own old token', ready, async () => {
+    for (const link of ['/about', '/extreme-diff']) {
+        let who = { user: player(), token: 'old' };
+        const sent = [];
+        const page = await visit({ link, route: api({ 'GET me': () => [200, who] }) });
+        page.on('request', (request) => { if (request.url().includes('action=me')) sent.push(request.headers().authorization); });
+        await page.waitForFunction(() => window.ABS_TOKEN === 'old', null, { timeout: 5000 });
+        const back = () => page.evaluate(() => { window.same = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+        // A new password was set on the page after this one.
+        who = { user: player(), token: 'new' };
+        await back();
+        await page.waitForFunction(() => window.ABS_TOKEN === 'new', null, { timeout: 5000 });
+        assert.equal(await page.evaluate(() => window.same), true, `${link} stays as it was`);
+        // Then the player logged out.
+        who = { user: null };
+        await back();
+        await page.waitForFunction(() => !window.same && window.ABS_AUTH === 'guest', null, { timeout: 5000 });
+        assert.deepEqual(sent.filter(Boolean), [], 'the old token is never sent');
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('a browser that keeps nothing is told so, not that the day needs more animals', ready, async () => {
+    const page = await visit({
+        script: () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }),
+        route: api({ 'GET me': () => [200, { user: null }] })
+    });
+    await play(page);
+    for (const slug of PICKS) {
+        await phase(page, 'pick');
+        await pick(page, game.bySlug.get(slug).n);
+        await page.clock.runFor(9000);
+        await phase(page, 'verdict');
+        await page.locator('[data-next]').tap();
+    }
+    await page.clock.runFor(1500);
+    assert.match(await text(page, '[data-pay-part="say"]'), /can’t be kept/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('while the server is down nobody is told to make an account they may already have', ready, async () => {
+    for (const [link, selector, words, offer] of [
+        ['/extreme-diff', '[data-pay-part="say"]', /safe on this device, but the server isn’t answering/, '[data-pay-part="join"]'],
+        ['/rewards', '[data-q-list]', /didn’t load/, '[data-guest]']
+    ]) {
+        const page = await visit({ link, route: api({}), script: keep({ picks: PICKS, startedAt: null, score: 412 }) });
+        for (let second = 0; second < 12; second += 1) await page.clock.runFor(1000);
+        await page.waitForFunction(() => window.ABS_UNSURE, null, { timeout: 5000 });
+        await page.locator(selector).filter({ hasText: words }).waitFor({ timeout: 5000 });
+        assert.equal(await page.locator(offer).isVisible(), false);
+        if (link === '/rewards') assert.match(await text(page, '[data-x-go]'), /see your score/i);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     const none = [null, null, null, null, null];
     for (const [who, kept, go, note] of [

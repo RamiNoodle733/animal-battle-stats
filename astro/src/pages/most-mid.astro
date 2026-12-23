@@ -1,0 +1,243 @@
+---
+// /most-mid: the award for the animal in the exact middle of the table, its certificate, and how mid
+// every other animal is. The results are a dated record (data/most-mid.json, scripts/awards/most-mid.mjs).
+import Base from '../layouts/Base.astro';
+import AnimalImage from '../components/AnimalImage.astro';
+import DailyGame from '../components/DailyGame.astro';
+import UiIcon from '../components/UiIcon.astro';
+import award from '../../../data/most-mid.json';
+import { getAnimal } from '../lib/catalog.js';
+import { CERTIFICATE_CSS, certificate, countMids, seal } from '../lib/most-mid-certificate.mjs';
+import { NAME_MAX, midness, ordinal, record } from '../lib/most-mid.mjs';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { winner, animals, fights, table, doubles, year } = award;
+const count = fights.toLocaleString('en-US');
+const rows = table.map((row, index) => ({ row, place: index + 1, mid: midness(index + 1, animals), animal: getAnimal(row[0]) })).filter((entry) => entry.animal);
+const at = (place) => rows.find((entry) => entry.place === place);
+const alpaca = at(winner.rank);
+const [first, last] = [at(1), at(animals)];
+const closest = [...rows].sort((a, b) => Math.abs(a.place - winner.rank) - Math.abs(b.place - winner.rank) || a.place - b.place).slice(0, 10);
+const quick = ['goose', 'house-cat', 'capybara', 'sloth'].map((slug) => rows.find((entry) => entry.row[0] === slug)).filter(Boolean);
+// one mark per animal, the middle one taller
+const marks = table.map((_, index) => (index + 1 === winner.rank ? '' : `M${index + 0.5} 9V21`)).join('');
+
+const title = `The Most Mid Animal of ${year}: the Alpaca`;
+const description = `We matched all ${animals} animals against each other, ${count} fights, by calculation. The alpaca won ${winner.won} and lost ${winner.lost}. See how mid your animal is.`;
+const preview = stamped('/images/most-mid/preview.jpg');
+const jsonLd = [{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Animals', item: absoluteUrl('/stats') },
+        { '@type': 'ListItem', position: 3, name: 'The Most Mid Animal', item: absoluteUrl('/most-mid') }
+    ]
+}];
+---
+
+<Base title={title} description={description} path="/most-mid" image={preview} imageAlt="Certificate of Being Mid, awarded to the alpaca" jsonLd={jsonLd} type="article" biome="jungle">
+    <article class="mm screen-grid flow" data-mm>
+        <header class="mm-head">
+            <h1 class="screen-title" data-mm-title>The alpaca is the most mid animal</h1>
+            <p>We matched all {animals} animals on this site against each other, one on one. That’s {count} fights. The alpaca won {winner.won} of its fights and lost the other {winner.lost}. There are {winner.above} animals above it and {winner.below} below it.</p>
+        </header>
+
+        <section class="mm-line" aria-label={`The alpaca in the middle of all ${animals} animals`}>
+            <div class="mm-ends">
+                <p><span class="mm-pic"><AnimalImage animal={first.animal} sizes="140px" alt="" class="animal-art" /></span><b>{first.animal.name}</b><small>won all {animals - 1}</small></p>
+                <p class="mm-winner"><span class="mm-pic"><AnimalImage animal={alpaca.animal} sizes="(max-width: 760px) 46vw, 380px" alt="An alpaca" class="animal-art" priority /></span><svg class="mm-cert mm-medal" viewBox="0 0 150 150" aria-hidden="true" set:html={seal(award, { x: 75, y: 75, r: 74 }, 'mm-medal')} /></p>
+                <p><span class="mm-pic"><AnimalImage animal={last.animal} sizes="140px" alt="" class="animal-art" /></span><b>{last.animal.name}</b><small>lost all {animals - 1}</small></p>
+            </div>
+            <div class="mm-ruler" data-mm-ruler>
+                <svg viewBox={`0 0 ${animals} 30`} preserveAspectRatio="none" aria-hidden="true"><path d={marks} /><path class="mid" d={`M${winner.rank - 0.5} 0V30`} /></svg>
+                <span class="mm-pin" data-mm-pin hidden></span>
+            </div>
+
+            <form class="mm-ask" data-mm-ask autocomplete="off">
+                <label for="mm-animal">How mid is your animal?</label>
+                <div class="mm-field"><UiIcon name="search" /><input id="mm-animal" type="text" placeholder="Type any animal" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="mm-found" aria-autocomplete="list" /></div>
+                <ul class="mm-found" id="mm-found" role="listbox" aria-label="Animals"></ul>
+                <p class="mm-quick" data-mm-quick>{quick.map(({ row, animal }) => <button type="button" data-slug={row[0]}>{animal.name}</button>)}</p>
+            </form>
+            <div class="mm-answer" data-mm-answer aria-live="polite" hidden>
+                <span class="mm-pic" data-mm-face></span>
+                <p><b data-mm-score></b><span data-mm-remark></span><small data-mm-record></small></p>
+                <button class="btn btn-gold" type="button" data-mm-share>Send this to someone</button>
+            </div>
+        </section>
+
+        <section class="mm-award" id="certificate">
+            <div class="mm-words">
+                <h2 data-mm-ask-title>Do you know an alpaca?</h2>
+                <p data-mm-ask-why>Then it should have this. Type its name, print it and put it up where the alpaca can’t eat it.</p>
+                <form class="mm-name" data-mm-form autocomplete="off">
+                    <label for="mm-name">The alpaca’s name</label>
+                    <input id="mm-name" type="text" maxlength={NAME_MAX} placeholder="Leave empty to write it by hand" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+                    <div class="btn-row">
+                        <button class="btn btn-gold" type="button" data-mm-print>Print it</button>
+                        <button class="btn" type="button" data-mm-save>Save as a picture</button>
+                        <button class="btn" type="button" data-mm-link>Copy its link</button>
+                    </div>
+                </form>
+                <p class="mm-status" data-mm-status role="status"></p>
+            </div>
+            <div class="mm-frame" data-mm-frame set:html={certificate(award, '', 'your alpaca')} />
+        </section>
+
+        <DailyGame look="banner" />
+
+        <section class="mm-two">
+            <div>
+                <h2>The ten most mid animals</h2>
+                <ol class="mm-top">
+                    {closest.map(({ row, mid, place, animal }) => (
+                        <li><a href={`/stats/${row[0]}`}><AnimalImage animal={animal} sizes="60px" alt="" /><span><b>{animal.name}</b><small>{ordinal(place)}: {record(row)}</small></span><i>{mid}%</i></a></li>
+                    ))}
+                </ol>
+            </div>
+            <div class="mm-notes">
+                <h2>Alpacas that have accepted</h2>
+                <p class="mm-count"><b>0</b><span>We only just started asking. If yours accepts, send a photo of the alpaca with its certificate to <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('My alpaca accepts')}`}>{SITE.email}</a> and it goes here.</span></p>
+                <h2>How it was worked out</h2>
+                <p>No animals fought. Every animal here has <a href="/about">researched stats</a>, and the same battle model behind every <a href="/compare">matchup on this site</a> decided each fight on neutral ground. A win is one point and a draw is half.</p>
+                <p>100% mid means the exact middle. First and last place are both 0%. These are estimates, and the alpaca should not take them personally.</p>
+                <p>Our first count gave this award to the boa constrictor, which had it for 49 minutes. Then we noticed that two other snakes were on the list twice: the reticulated python is also there as Python, and the green anaconda as Anaconda. Counted once each, they left the boa half a point too good. We’re sorry, boa.</p>
+                <p>The certificate says “mid” {countMids(certificate(award))} times. Most of them are in the border.</p>
+            </div>
+        </section>
+
+        <details class="mm-all">
+            <summary>All {animals} animals, best record first</summary>
+            <ol>{rows.map(({ row, mid, place, animal }) => <li value={place}><a href={`/stats/${row[0]}`}>{animal.name}</a> <span>{row[1]}-{row[2]}{row[3] ? `-${row[3]}` : ''}</span> <b>{mid}%</b></li>)}</ol>
+        </details>
+    </article>
+    <script type="application/json" id="mm-table" set:html={JSON.stringify({ table, doubles })} is:inline />
+</Base>
+
+<style is:inline set:html={CERTIFICATE_CSS}></style>
+<style>
+    /* The certificate's own type, cut down to the letters it uses. All under the SIL Open Font License. */
+    @font-face { font-family: "MM Black"; font-weight: 700; font-display: swap; src: url("../assets/most-mid/black.woff2") format("woff2"); }
+    @font-face { font-family: "MM Caps"; font-weight: 700; font-display: swap; src: url("../assets/most-mid/caps.woff2") format("woff2"); }
+    @font-face { font-family: "MM Serif"; font-display: swap; src: url("../assets/most-mid/serif.woff2") format("woff2"); }
+    @font-face { font-family: "MM Serif"; font-display: swap; src: url("../assets/most-mid/numbers.woff2") format("woff2"); unicode-range: U+30-39; }
+    @font-face { font-family: "MM Serif"; font-style: italic; font-display: swap; src: url("../assets/most-mid/serif-lean.woff2") format("woff2"); }
+    @font-face { font-family: "MM Script"; font-display: swap; src: url("../assets/most-mid/script.woff2") format("woff2"); }
+
+    .mm { width: 100%; max-width: 1080px; margin: 0 auto; gap: clamp(26px, 4vw, 46px); align-content: start; padding: clamp(6px, 2vw, 22px) clamp(2px, 1vw, 10px) 28px; }
+    .mm p { margin: 0; color: var(--text-2); }
+    .mm h2 { font: 900 clamp(1.5rem, 2.6vw, 2rem)/1.05 var(--font-display); letter-spacing: 0.02em; text-wrap: balance; }
+    .mm p a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.4); overflow-wrap: anywhere; }
+
+    .mm-head { display: grid; gap: 10px; justify-items: center; text-align: center; }
+    .mm-head .screen-title { max-width: 26ch; font-size: clamp(2.3rem, 6vw, 4.2rem); text-wrap: balance; }
+    .mm-head p { max-width: 62ch; font-size: clamp(1rem, 1.5vw, 1.12rem); text-wrap: pretty; }
+
+    /* everyone in a row, best to worst, and one alpaca in the middle */
+    .mm-line { display: grid; }
+    .mm-ends { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1fr); align-items: end; gap: 8px; }
+    .mm-ends p { display: grid; justify-items: start; line-height: 1.2; }
+    .mm-ends p:last-child { justify-items: end; text-align: right; }
+    .mm-ends b { color: #fff; }
+    .mm-ends small { font-size: 0.82rem; }
+    .mm-pic { display: grid; place-items: center; width: 100%; height: clamp(46px, 8vw, 84px); container-type: size; }
+    .mm-ends p:first-child .mm-pic, .mm-ends p:last-child .mm-pic { max-width: 140px; margin-bottom: 6px; }
+    .mm-pic :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
+    .mm-ends .mm-winner { --tall: clamp(170px, 28vw, 270px); position: relative; justify-items: center; }
+    .mm-winner .mm-pic { height: var(--tall); }
+    /* the seal stands in front of the alpaca, in the space under its chin */
+    .mm .mm-medal { position: absolute; left: calc(50% - var(--tall) * 0.61); bottom: 2px; width: calc(var(--tall) * 0.42); filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.6)); rotate: -9deg; }
+    .mm-ruler { position: relative; margin: 10px 0 0; }
+    .mm-ruler svg { width: 100%; height: 34px; overflow: visible; }
+    .mm-ruler path { fill: none; stroke: rgba(255, 255, 255, 0.42); stroke-width: 0.42; }
+    .mm-ruler .mid { stroke: var(--gold-2); stroke-width: 1.5; }
+    .mm-pin { position: absolute; top: 3px; bottom: 3px; left: var(--at, 50%); width: 5px; margin-left: -2.5px; background: #fff; border-radius: 3px; box-shadow: 0 0 0 2px #0b0c0e, 0 0 14px 3px rgba(255, 255, 255, 0.45); transition: left 0.6s var(--ease); }
+
+    .mm-ask { position: relative; scroll-margin: 12px 0 calc(var(--dock-h) + 12px); display: grid; justify-items: center; gap: 10px; margin-top: clamp(16px, 2.4vw, 26px); }
+    .mm-ask label { font: 900 clamp(1.5rem, 2.6vw, 2rem)/1 var(--font-display); letter-spacing: 0.02em; }
+    .mm-field { position: relative; width: min(100%, 440px); }
+    .mm-field :global(svg) { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; translate: 0 -50%; color: #5c6068; }
+    .mm-field input, .mm-name input { width: 100%; height: 50px; padding: 0 14px; font: 700 1.1rem/1 var(--font-body); color: #111; background: #fff; border: 0; border-radius: 10px; }
+    .mm-field input { padding-left: 44px; }
+    .mm-field input::placeholder, .mm-name input::placeholder { color: #6d717a; font-weight: 600; }
+    .mm-found { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; width: min(100%, 640px); margin: 0; padding: 0; list-style: none; }
+    .mm-found:empty { display: none; }
+    .mm-found :global(li) { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 10px 4px 6px; font-weight: 700; line-height: 1.15; cursor: pointer; background: #22252b; border-radius: 8px; }
+    .mm-found :global(li:hover), .mm-found :global(li[aria-selected="true"]) { background: #353941; box-shadow: inset 0 0 0 2px var(--gold); }
+    .mm-found :global(img) { flex: none; width: 44px; height: 38px; object-fit: contain; }
+    .mm-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+    .mm-quick button { min-height: 44px; padding: 0 12px; font-weight: 700; color: #fff; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.4); }
+    .mm-quick button:hover { text-decoration-color: var(--gold); }
+    .mm-answer { scroll-margin: 12px 0 calc(var(--dock-h) + 12px); display: grid; grid-template-columns: 150px minmax(0, auto) auto; justify-content: center; align-items: center; gap: 8px 22px; margin-top: 14px; padding: 14px clamp(12px, 2vw, 22px); background: rgba(0, 0, 0, 0.45); border: 1px solid var(--line-2); border-radius: 12px; }
+    .mm-answer .mm-pic { height: 92px; }
+    .mm-answer p { display: grid; gap: 3px; color: #fff; }
+    .mm-answer b { font: 900 clamp(1.7rem, 3.4vw, 2.5rem)/1 var(--font-display); color: var(--gold-2); text-wrap: balance; }
+    .mm-answer span { font-size: 1.05rem; }
+    .mm-answer small { font-size: 0.88rem; color: var(--text-2); }
+
+    .mm-award { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); align-items: center; gap: clamp(18px, 3vw, 36px); scroll-margin-top: 12px; }
+    .mm-words { display: grid; gap: 12px; }
+    .mm-name { display: grid; gap: 8px; margin-top: 4px; }
+    .mm-name label { font-weight: 700; }
+    .mm-name .btn-row { margin-top: 6px; }
+    .mm-status { min-height: 1.5em; font-weight: 600; }
+    /* until there is a name, the line shows where it goes; it stays off paper and pictures */
+    .mm-frame :global(.mm-name:empty) { display: none; }
+    .mm-frame :global(.mm-hint) { opacity: 0.26; }
+    .mm-frame { border-radius: 2px; overflow: hidden; box-shadow: 0 2px 0 #fff4 inset, 0 18px 50px rgba(0, 0, 0, 0.65); }
+    /* sent one animal: how mid it is comes first */
+    .mm[data-for="animal"] .mm-answer { order: -1; margin: 0 0 clamp(16px, 2.4vw, 26px); }
+    /* sent to one alpaca: its certificate comes first */
+    .mm[data-for="name"] .mm-award { order: -1; grid-template-columns: minmax(0, 1fr); }
+    .mm[data-for="name"] .mm-head { order: -2; }
+    .mm[data-for="name"] .mm-frame { order: -1; width: 100%; max-width: 860px; margin: 0 auto; }
+    .mm[data-for="name"] .mm-words { width: min(100%, 560px); margin: 0 auto; }
+
+    .mm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 4vw, 48px); }
+    .mm-top { display: grid; margin: 12px 0 0; padding: 0; list-style: none; }
+    .mm-top a { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; padding: 5px 8px 5px 4px; border-top: 1px solid var(--line); }
+    .mm-top a:hover { background: rgba(255, 255, 255, 0.06); }
+    .mm-top :global(img) { width: 60px; height: 46px; object-fit: contain; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
+    .mm-top b { display: block; color: #fff; }
+    .mm-top small { color: var(--text-2); }
+    .mm-top i { font: 900 1.45rem/1 var(--font-display); color: #fff; }
+    .mm-top li:first-child i { color: var(--gold-2); }
+    .mm-notes { display: grid; align-content: start; gap: 12px; }
+    .mm-notes h2:not(:first-child) { margin-top: 14px; }
+    .mm-count { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; }
+    .mm-count b { font: 900 4.6rem/0.8 var(--font-display); color: #fff; }
+    .mm-all summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, 0.4); }
+    .mm-all ol { columns: 3 230px; column-gap: 28px; margin: 10px 0 0; padding: 0 0 0 2.6em; font-size: 0.9rem; color: var(--text-2); }
+    .mm-all li { padding: 3px 0; break-inside: avoid; }
+    .mm-all a { font-weight: 700; color: #fff; }
+    .mm-all b { color: var(--text-2); }
+
+    @media (max-width: 760px) {
+        .mm-award, .mm-two { grid-template-columns: minmax(0, 1fr); }
+        .mm-award .mm-frame { order: -1; }
+        .mm-ends { gap: 4px; }
+        .mm-ends b { font-size: 0.86rem; }
+        .mm-ends small { font-size: 0.74rem; }
+        .mm-answer { grid-template-columns: 104px minmax(0, 1fr); }
+        .mm-answer .btn { grid-column: 1 / -1; }
+        .mm-name .btn { flex: 1 1 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .mm-pin { transition: none; } }
+</style>
+<style is:global>
+    .mm-print { display: none; }
+    @media print {
+        @page { size: landscape; margin: 0; }
+        html, body.game { display: block; height: auto; min-height: 0; background: #fff; }
+        body > :not(.mm-print) { display: none !important; }
+        .mm-print { display: grid; place-items: center; width: 100vw; height: 99vh; overflow: hidden; }
+        .mm-print .mm-cert { width: 96vw; height: 96vh; }
+        .mm-print .mm-cert * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        .mm-print .mm-paper { fill: #fff; }
+        .mm-print .mm-hint { display: none; }
+    }
+</style>
+<script>
+    import '../scripts/most-mid.js';
+</script>

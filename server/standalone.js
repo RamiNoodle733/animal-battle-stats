@@ -406,6 +406,8 @@ const MIME_TYPES = {
     '.woff2': 'font/woff2',
     '.mp4': 'video/mp4',
     '.webm': 'video/webm',
+    '.pdf': 'application/pdf',
+    '.zip': 'application/zip',
     '.map': 'application/json; charset=utf-8'
 };
 

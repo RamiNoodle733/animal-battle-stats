@@ -105,6 +105,9 @@ const graph = [
 ];
 const ldJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 const year = new Date().getFullYear();
+// The class kit's footer link stays off animal and matchup pages while a search experiment
+// measures them, so their HTML does not change. After January 5, 2027 this can be `true`.
+const teachersLink = !/^\/(stats|compare)(\/|$)/.test(path);
 ---
 
 <!doctype html>
@@ -251,7 +254,7 @@ const year = new Date().getFullYear();
             <div class="sheet-row">
                 <button class="sheet-sound" type="button" data-sound-toggle aria-pressed="true"><UiIcon name="sound" /><span data-sound-text>Sound effects: on</span></button>
                 <a class="sheet-link" href="/games">Our Roblox games</a>
-                <a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a>
+                <a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a>{teachersLink && <a class="sheet-link" href="/teachers">For teachers: free class kit</a>}
                 <a class="sheet-link" href="/credits">Sources &amp; photo credits</a>
                 <a class="sheet-link" href="/llms.txt">Data for AI assistants</a>
                 <a class="sheet-link" href="/admin" data-staff-link hidden>Admin · manage players</a>

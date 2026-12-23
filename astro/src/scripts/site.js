@@ -3,10 +3,11 @@
 import { sfx, isSoundOn, setSound } from './sfx.js';
 import './track.js';
 import './analytics.js';
-import { dayNumber, savedGame, finished, markSaved, unsaved } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, savedGame, finished, markSaved, onThisDevice, unsaved } from '../lib/extreme-diff-day.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
-document.documentElement.classList.toggle('daily-new', !finished(savedGame(dayNumber(Date.now()))));
+const freshFights = (yes) => document.documentElement.classList.toggle('daily-new', yes);
+freshFights(!finished(savedGame(dayNumber(Date.now()))));
 
 let indexPromise = null;
 
@@ -291,6 +292,31 @@ function paintChip(user) {
     document.querySelectorAll('[data-owner-link]').forEach((link) => { link.hidden = user.role !== 'admin'; });
 }
 
+// The Extreme Diff streak: this browser's at first, then the account's.
+// streak, saving: lib/extreme-pay.mjs's streakNow. played: today's seven fights are done. now: just this moment.
+const flame = document.querySelector('[data-hud-streak]');
+export function paintStreak({ streak, saving, played }, now = false) {
+    if (!flame) return;
+    flame.hidden = !streak;
+    flame.classList.toggle('is-lit', played);
+    if (!streak) return;
+    const icon = flame.querySelector('img');
+    icon.src = icon.dataset.src;
+    flame.querySelector('[data-hud-streak-n]').textContent = streak;
+    flame.href = played && window.ABS_USER ? '/profile' : '/extreme-diff';
+    flame.title = `${streak}-day streak in Extreme Diff. ${played ? 'Today is done.' : saving ? 'You missed a day. Play today to save it.' : 'Play today to keep it.'}`;
+    flame.setAttribute('aria-label', flame.title);
+    if (now && !matchMedia('(prefers-reduced-motion: reduce)').matches) icon.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+}
+paintStreak(onThisDevice(dayNumber(Date.now())));
+function paintAccountStreak(extreme, now) {
+    if (!extreme) return;
+    // A game finished here and not saved yet is on its way to the account.
+    const waiting = unsaved(extreme.last, extreme.day).some(({ day }) => day === extreme.day);
+    paintStreak({ streak: extreme.streak, saving: extreme.saving, played: Boolean(extreme.game) }, now);
+    freshFights(!extreme.game && !waiting);
+}
+
 // Where flying coins land: the BattlePoints counter, or the Rewards button on narrow screens.
 function walletTarget() {
     const wallet = document.querySelector('[data-wallet]');
@@ -362,6 +388,7 @@ export function showReward(reward, from = null, { quiet = false } = {}) {
         if (reward.progression) Object.assign(user, { level: reward.progression.level, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext });
         if (reward.economy) user.economy = reward.economy;
         paintChip(user);
+        paintAccountStreak(reward.economy?.extreme, reward.action === 'extreme_diff' && reward.coins > 0);
     }
     const parts = [];
     if (reward.coins) parts.push(`<b class="c"><img src="${COIN}" alt="" width="18" height="18">+${reward.coins}</b>`);
@@ -418,6 +445,7 @@ if (chip) {
             window.ABS_AUTH = 'user';
             document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
             paintChip(user);
+            paintAccountStreak(user.economy?.extreme);
             if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
                 const { chooseName } = await import('./choose-name.js').catch(() => ({}));
                 if (chooseName?.(user)) return;

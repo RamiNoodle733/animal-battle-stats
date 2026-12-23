@@ -58,7 +58,7 @@ const MENU = [
     { key: 'community', href: '/community', label: 'Community', icon: 'users' }
 ];
 // Five direct destinations plus the full menu.
-const DOCK = ['animals', 'compare', 'vote', 'extreme-diff', 'community'].map((key) => MENU.find((item) => item.key === key));
+const DOCK = ['animals', 'compare', 'extreme-diff', 'vote', 'community'].map((key) => MENU.find((item) => item.key === key));
 // The menu sheet: every page as a big tile.
 const PAGES = [
     { href: '/', label: 'Home', icon: 'home', key: 'home' },
@@ -196,6 +196,7 @@ const year = new Date().getFullYear();
                 ))}
             </nav>
             <div class="hud-right">
+                <a class="hud-streak" href="/extreme-diff" data-hud-streak hidden><Icon name="fire" size={26} defer /><b data-hud-streak-n></b></a>
                 <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>
                 <button class="hud-btn" type="button" data-open-search aria-label="Search animals" title="Search (press /)">
                     <UiIcon name="search" />
@@ -222,9 +223,9 @@ const year = new Date().getFullYear();
 
         <nav class="dock" aria-label="Quick">
             {DOCK.map((item) => (
-                <a href={item.href} aria-label={item.label} data-dock={item.key} class={item.key === 'vote' ? 'dock-vote' : undefined} aria-current={active === item.key ? 'page' : undefined}>
+                <a href={item.href} aria-label={item.label} class={item.key === 'extreme-diff' ? 'dock-main' : undefined} aria-current={active === item.key ? 'page' : undefined}>
                     <UiIcon name={item.icon} size={22} />
-                    <span>{item.key === 'extreme-diff' ? 'Daily' : item.label}</span>
+                    <span>{item.label}</span>
                     {item.key === 'extreme-diff' && <i class="new-dot" aria-hidden="true"></i>}
                 </a>
             ))}

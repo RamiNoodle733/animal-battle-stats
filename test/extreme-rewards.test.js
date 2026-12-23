@@ -22,7 +22,7 @@ const pay = require('../lib/extreme-pay.mjs');
 const engine = require('../js/battle-engine.js');
 const pools = require('../data/extreme-diff-fighters.json');
 const rules = require('../astro/src/lib/extreme-diff.mjs');
-const { dayStart, unsaved, markSaved } = require('../astro/src/lib/extreme-diff-day.mjs');
+const { dayStart, unsaved, markSaved, onThisDevice } = require('../astro/src/lib/extreme-diff-day.mjs');
 
 const built = fs.existsSync(path.join(__dirname, '..', 'dist', 'data', 'animals-lite.json')) && { skip: false } || { skip: 'dist/ not built' };
 const noon = (day) => dayStart(day) + 12 * 3600000;
@@ -250,6 +250,27 @@ test('a device only sends finished games no account has yet', () => {
         markSaved([{ day: 6 }]);
         assert.deepEqual(unsaved(null, 6).map((entry) => entry.day), [2, 4]);
         assert.deepEqual(JSON.parse(kept.get('abs-extreme-diff-6')), { picks: full, score: 1, saved: true });
+
+        // What a guest sees on every page is what the score screen works out for them.
+        const played = ['high', 'high', 'high', 'high', 'high', 'high', 'high'];
+        const barely = ['none', 'none', 'none', 'none', 'high', 'high', 'high'];
+        for (const [days, today] of [[[], 9], [[9], 9], [[8], 9], [[7], 9], [[5], 9], [[1, 2, 3, 5, 6, 7, 8, 9], 9], [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 12], [[2, 4, 6], 7]]) {
+            kept.clear();
+            for (const day of days) put(day, full, { score: 100 + day });
+            put(today - 5, [null, null, null, null, 'a', 'b', 'c'], { score: 300 });
+            const save = pay.newSave();
+            const games = [...days.filter((day) => day !== today - 5).map((day) => ({ day, score: 100 + day, grades: played, picks: full })), { day: today - 5, score: 300, grades: barely, picks: [null, null, null, null, 'a', 'b', 'c'] }];
+            const coins = pay.addGames(save, games, today).reduce((sum, day) => sum + day.coins, 0);
+            assert.deepEqual(onThisDevice(today), { ...pay.streakNow(save, today), coins, played: save.last === today }, `days ${days} on day ${today}`);
+        }
+        kept.clear();
+        put(9, full, { score: 109, saved: true });
+        assert.equal(onThisDevice(9).coins, 0, 'a game an account already has pays nothing more');
+        for (const broken of ['7', '{"picks":"abcdefgh"}', '{"picks":{"length":9}}', '{oops']) {
+            kept.clear();
+            kept.set('abs-extreme-diff-9', broken);
+            assert.deepEqual(onThisDevice(9), { streak: 0, saving: false, coins: 0, played: false });
+        }
     } finally {
         Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });
     }

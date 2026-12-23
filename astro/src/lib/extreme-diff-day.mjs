@@ -1,5 +1,7 @@
 // Which day's Extreme Diff it is, and the game saved on this device. Kept apart from the rules
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
+import { FEWEST, KEPT_DAYS, PAID_DAYS, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
+
 export const ROUNDS = 7;
 const DAY = 86400000;
 const FIRST = Date.UTC(2026, 11, 22);
@@ -13,24 +15,41 @@ export function untilNext(now) {
     return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
 }
 
-// { picks, startedAt, score, saved }, or null when nothing is kept or storage is blocked. `saved`: an
+// { picks, startedAt, score, saved }, or null when nothing good is kept or storage is blocked. `saved`: an
 // account already has it.
 export const saveKey = (day) => `abs-extreme-diff-${day}`;
 export function savedGame(day) {
-    try { return JSON.parse(globalThis.localStorage.getItem(saveKey(day))); } catch { return null; }
+    try {
+        const game = JSON.parse(globalThis.localStorage.getItem(saveKey(day)));
+        return Array.isArray(game?.picks) ? game : null;
+    } catch { return null; }
 }
 export const finished = (game) => (game?.picks?.length || 0) >= ROUNDS;
+// Fewer animals sent in than this is not a game (lib/extreme-pay.mjs).
+const counts = (game) => finished(game) && game.picks.filter(Boolean).length >= FEWEST;
 
 // Finished games on this device that an account doesn't have yet, as the server wants them. An account's
 // first save takes everything kept here. After that only today's and yesterday's still count.
-// last: the last day the account has, or null. Fewer than four animals sent in is not a game (lib/extreme-pay.mjs).
+// last: the last day the account has, or null.
 export function unsaved(last, today) {
     const games = [];
     for (let day = Math.max(0, last === null ? today - 59 : Math.max(last + 1, today - 1)); day <= today; day += 1) {
         const game = savedGame(day);
-        if (finished(game) && !game.saved && game.picks.filter(Boolean).length >= 4) games.push({ day, picks: game.picks });
+        if (counts(game) && !game.saved) games.push({ day, picks: game.picks });
     }
     return games;
+}
+// Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
+export function onThisDevice(today) {
+    let save = {};
+    let coins = 0;
+    for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
+        const game = savedGame(day);
+        if (!counts(game)) continue;
+        save = { ...nextStreak(save, day), last: day };
+        if (!game.saved && day > today - PAID_DAYS) coins += payFor(Number(game.score) || 0, save.streak).coins;
+    }
+    return { ...streakNow(save, today), coins, played: save.last === today };
 }
 export function markSaved(games) {
     for (const { day } of games) {

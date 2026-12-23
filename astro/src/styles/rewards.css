@@ -87,7 +87,7 @@
 .rw-try .look-frame .pf-stage { border-radius: 14px; }
 .rw-try .pf-animal { inset: 5% 8% 32%; }
 .rw-try .pf-id { inset: auto 10px 10px; }
-.rw-try .pf-id [data-p-name] { font-size: clamp(1.3rem, calc((100cqw - 74px) / (var(--n, 10) * .47)), 2.1rem); }
+.rw-try .pf-id [data-p-name] { font-size: clamp(1.05rem, calc((100cqw - 74px) / var(--em, 5)), 2.1rem); }
 .rw-try .pf-level { width: 48px; height: 48px; font-size: 1.4rem; }
 .rw-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; min-height: 58px; }
 .rw-pick p { display: grid; gap: 4px; }

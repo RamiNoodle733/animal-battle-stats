@@ -3,7 +3,7 @@
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
-import { authApi, escapeHtml as esc, showReward, toast, visitor } from './site.js';
+import { authApi, escapeHtml as esc, paintStreak, showReward, toast, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
 const count = (value) => Number(value || 0).toLocaleString('en-US');
@@ -190,7 +190,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
             if (kept.some(({ day }) => savedGame(day).saved)) say(`This score is on an account. <a class="link" href="${loginLink()}">Log in</a> to keep the streak going.`);
             return;
         }
-        const { streak } = streakNow(save, today);
+        const { streak, saving: missed } = streakNow(save, today);
+        paintStreak({ streak, saving: missed, played: save.last === today }, fresh);
         const total = (key) => paid.reduce((sum, day) => sum + day[key], 0);
         const lines = linesOf(paid);
         clear('guest');

@@ -3,13 +3,24 @@ import { artVars, escapeHtml as esc } from './site.js';
 
 export const frameClass = (frame) => (/^frame_[a-z0-9]+$/.test(frame || '') ? ` look-frame ${frame}` : '');
 
+// The size of a name comes from how wide it really is (a W is three times an i), so it fills its line and never
+// breaks inside a word. A long name of several words takes two lines, so its letters stay big.
+const pen = document.createElement('canvas').getContext('2d');
+function fitName(node, name) {
+    pen.font = `900 100px ${getComputedStyle(node).fontFamily}`;
+    const wide = (words) => pen.measureText(words.join(' ')).width / 100;
+    const words = name.split(/\s+/);
+    const lines = name.length > 16 && words.length > 1 ? words.slice(1).map((_, i) => Math.max(wide(words.slice(0, i + 1)), wide(words.slice(i + 1)))) : [wide(words)];
+    node.style.setProperty('--em', (Math.min(...lines) * 1.02).toFixed(2));
+}
+
 // animal: a row of the animal index. nobody: what stands in the arena without one.
 export function drawStage(root, { name, title, frame, animal, level = 1, nobody = '' }) {
     const $ = (selector) => root.querySelector(selector);
-    $('[data-p-name]').textContent = name;
-    // A long name of several words takes two lines, so its letters stay big.
-    const words = name.split(/\s+/).map((word) => word.length);
-    $('.pf-id').style.setProperty('--n', Math.max(8, name.length > 16 && words.length > 1 ? Math.max(...words, Math.ceil(name.length / 2) + 2) : name.length));
+    const line = $('[data-p-name]');
+    line.textContent = name;
+    fitName(line, name);
+    document.fonts.load(pen.font).then(() => { if (line.textContent === name) fitName(line, name); });
     $('[data-p-title]').textContent = title || '';
     $('[data-p-title]').hidden = !title;
     $('[data-p-frame]').className = `pf-frame${frameClass(frame)}`;

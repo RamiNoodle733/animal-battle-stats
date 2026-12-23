@@ -204,6 +204,7 @@ body.game {
     transition: color 0.15s;
 }
 .menu a .ui-icon, .menu a .rbx-mark { flex: none; width: 18px; height: 18px; opacity: 0.85; }
+.menu a[href="/extreme-diff"] { color: var(--gold-2); }
 .menu a:hover { color: var(--text); }
 .menu a[aria-current="page"] { color: #fff; }
 .menu a[aria-current="page"] .ui-icon { color: var(--gold); opacity: 1; }
@@ -277,37 +278,40 @@ body.game {
 .play-btn { height: 40px; }
 
 /* Reserve the account slot before the session loads. Navigation never borrows
-   space from its icons when the login label becomes a name and wallet. */
+   space from its icons when the login label becomes a name and wallet. Every
+   step leaves room for a three-digit streak too. */
 @media (max-width: 1860px) {
     .menu a { padding: 0 9px; gap: 6px; font-size: 0.95rem; }
     .player-chip { width: 218px; }
 }
-@media (max-width: 1690px) {
+@media (max-width: 1720px) {
     .brand-word { display: none; }
 }
-@media (max-width: 1590px) {
+@media (max-width: 1605px) {
     .player-chip { width: 150px; }
     .player-chip .bp { display: none; }
 }
 @media (max-width: 1366px) {
     .play-btn .long { display: none; }
 }
-@media (max-width: 1500px) {
+@media (max-width: 1540px) {
     .menu a { padding: 0 9px; font-size: 0.95rem; }
     .menu a .ui-icon, .menu a .rbx-mark { display: none; }
 }
-@media (max-width: 1240px) {
+@media (max-width: 1250px) {
     .player-chip .who { display: none; }
     .player-chip { width: 50px; padding: 0 7px; }
-    .brand-word { display: none; }
 }
-@media (max-width: 1110px) {
+@media (max-width: 1150px) {
     .menu a { padding: 0 8px; }
     .menu a span { display: none; }
     .menu a .ui-icon, .menu a .rbx-mark { display: block; width: 22px; height: 22px; }
 }
-@media (max-width: 800px) {
+@media (max-width: 840px) {
     .menu a { padding: 0 6px; }
+}
+@media (max-width: 800px) {
+    .hud .hud-sound { display: none; }
 }
 @media (max-width: 760px) {
     :root { --hud-h: 52px; --dock-h: calc(60px + env(safe-area-inset-bottom)); }
@@ -331,7 +335,7 @@ body.game {
     .hud-btn { width: 38px; height: 38px; }
 }
 
-/* Social media: its own HUD button on phones (the dock holds Vote instead). */
+/* Social media: its own HUD button on phones. */
 .hud-social { display: none; }
 .hud-social[aria-current="page"] { color: var(--gold); }
 @media (max-width: 760px) {
@@ -342,7 +346,19 @@ body.game {
 .new-dot { position: absolute; display: none; width: 8px; height: 8px; border-radius: 50%; background: #ff4150; box-shadow: 0 0 0 2px #17181c; }
 .daily-new body:not(.xd-page) .new-dot { display: block; }
 .menu .new-dot { top: calc(50% - 16px); right: 1px; }
-.dock .new-dot { top: 9px; left: calc(50% + 9px); }
+.dock .new-dot { top: 4px; left: calc(50% + 9px); }
+
+/* Your streak in Extreme Diff: lit once today's is played (scripts/site.js). First in the row, so nothing
+   moves when it comes on. */
+.hud-streak { display: flex; flex: none; align-items: center; gap: 1px; height: 40px; padding: 0 6px 0 2px; font: 900 1.45rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.hud-streak[hidden] { display: none; }
+.hud-streak img { width: 26px; height: 26px; filter: grayscale(1) brightness(0.62); }
+.hud-streak:hover { color: #fff; }
+.hud-streak.is-lit { color: #fff; }
+.hud-streak.is-lit img { filter: drop-shadow(0 0 7px rgba(255, 158, 20, 0.6)); }
+@media (max-width: 420px) {
+    .hud-streak { padding-right: 2px; }
+}
 
 /* Mobile dock: the bottom tab bar of a phone game. */
 .dock { display: none; }
@@ -351,7 +367,7 @@ body.game {
         position: relative;
         z-index: 50;
         display: grid;
-        grid-template-columns: 1fr 1fr .85fr .85fr 1.22fr .83fr;
+        grid-template-columns: 1fr 1fr 1.3fr .7fr 1.22fr .83fr;
         background: linear-gradient(180deg, #16171b, #0c0d0f);
         border-top: 1px solid var(--frame);
         padding-bottom: env(safe-area-inset-bottom);
@@ -364,15 +380,14 @@ body.game {
         color: var(--muted);
         background: none; border: 0;
     }
-    .dock [data-dock="community"] .ui-icon { color: var(--cyan-2); }
     @media (max-width: 480px) {
         .dock a, .dock .dock-menu { font-size: clamp(.59rem, 2.97vw, .74rem); letter-spacing: .015em; }
     }
     .dock .ui-icon { width: 22px; height: 22px; color: var(--text-2); }
-    /* Vote, in the middle, is always lit: voting is what the site is about. */
-    .dock .dock-vote .ui-icon { width: 30px; height: 30px; padding: 4px; color: #1d1400; background: linear-gradient(165deg, var(--gold-2), var(--gold)); border-radius: 50%; box-shadow: 0 0 12px rgba(246, 180, 0, 0.45); }
-    .dock .dock-vote { color: var(--gold-2); gap: 1px; }
-    .dock .dock-vote[aria-current="page"] .ui-icon { color: #1d1400; box-shadow: 0 0 0 2px #fff, 0 0 16px rgba(246, 180, 0, 0.6); }
+    /* Extreme Diff, in the middle, is always lit: it is the game to come back for. */
+    .dock .dock-main .ui-icon { width: 30px; height: 30px; padding: 4px; color: #1d1400; background: linear-gradient(165deg, var(--gold-2), var(--gold)); border-radius: 50%; box-shadow: 0 0 12px rgba(246, 180, 0, 0.45); }
+    .dock .dock-main { color: var(--gold-2); gap: 1px; }
+    .dock .dock-main[aria-current="page"] .ui-icon { color: #1d1400; box-shadow: 0 0 0 2px #fff, 0 0 16px rgba(246, 180, 0, 0.6); }
     .dock a[aria-current="page"], .dock .dock-menu[aria-expanded="true"] { color: #fff; }
     .dock a[aria-current="page"] .ui-icon, .dock .dock-menu[aria-expanded="true"] .ui-icon { color: var(--gold); }
     .dock a[aria-current="page"]::before, .dock .dock-menu[aria-expanded="true"]::before { content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 3px; background: var(--gold); border-radius: 0 0 3px 3px; }

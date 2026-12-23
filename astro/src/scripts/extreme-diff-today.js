@@ -1,46 +1,91 @@
 // The ways into Extreme Diff from other pages (components/DailyGame.astro). The page opens on today's first
-// opponent by itself. This adds your own game once you've started it, and a word from whoever is waiting.
-import { ROUNDS, dayNumber, untilNext, savedGame, finished } from '../lib/extreme-diff-day.mjs';
+// opponent by itself. This adds what is yours: how far you are, your score, your streak, the BattlePoints
+// waiting for a guest, or the rival to beat. And a word from whoever is in the arena.
+import { ROUNDS, dayNumber, untilNext, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
+import { visitor } from './site.js';
 
 const TAUNTS = ['send whoever', 'who wants it', 'bring a friend', 'be so serious rn', 'you sure about this', 'anybody?? hello??', 'still undefeated btw', 'i woke up like this'];
+const taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
+const count = (value) => value.toLocaleString('en-US');
 
-const links = [...document.querySelectorAll('[data-daily-game]')];
+const links = [...document.querySelectorAll('[data-daily-game]')].map((node) => {
+    const ask = node.querySelector('[data-dg-ask]');
+    return { node, ask, question: [...ask.childNodes], note: node.querySelector('[data-dg-note]').textContent, go: node.querySelector('[data-dg-go]').textContent };
+});
 const today = dayNumber(Date.now());
-const game = savedGame(today);
-const fought = game?.picks?.length || 0;
-const done = finished(game);
+const here = savedGame(today);
+const fought = here?.picks?.length || 0;
 
-function show(link, texts) {
-    for (const [name, text] of Object.entries(texts)) {
-        const node = link.querySelector(`[data-dg-${name}]`);
-        if (node) node.textContent = text;
+/* ---- what the card says. Everything it knows is in here. */
+
+let { streak, saving, coins } = onThisDevice(today);
+let score = finished(here) ? here.score : null; // today's, once it is played
+let rivals = []; // the ones who played today, best first
+
+function lines({ note, go }) {
+    if (score !== null) {
+        const mine = { ask: `You got ${score} today`, note: `New fights in ${untilNext(Date.now())}`, go: 'See score', say: 'same time tomorrow?' };
+        const ahead = rivals.filter((rival) => rival.today.score > score).at(-1);
+        const [first] = rivals;
+        if (coins) return { ...mine, note: `${count(coins)} BattlePoints are waiting for you`, go: 'Claim them' };
+        if (ahead) return { ...mine, note: `${ahead.displayName} is ahead with ${ahead.today.score}` };
+        if (first) return { ...mine, note: first.today.score === score ? `Tied with ${first.displayName}` : `You’re ahead of ${rivals.length > 1 ? `${rivals.length} rivals` : first.displayName}` };
+        return mine;
+    }
+    if (fought) return { note: `Fight ${fought + 1} of ${ROUNDS} is waiting`, go: 'Keep going', say: 'you left me on read' };
+    const [best] = rivals;
+    if (best) return { note: `${best.displayName} got ${best.today.score} today`, go: best.today.score < ROUNDS * 100 ? `Beat ${best.today.score}` : go, say: taunt };
+    if (streak) return { note: saving ? `Play today to save your ${streak}-day streak` : `Make it ${streak + 1} days in a row`, go, say: taunt };
+    return { note, go, say: taunt };
+}
+function draw() {
+    for (const link of links) {
+        const { ask, ...texts } = lines(link);
+        link.ask.replaceChildren(...(ask ? [ask] : link.question));
+        for (const [name, text] of Object.entries(texts)) {
+            const node = link.node.querySelector(`[data-dg-${name}]`);
+            if (node) node.textContent = text;
+        }
+        link.node.querySelector('[data-dg-say]')?.removeAttribute('hidden');
     }
 }
-for (const link of links) {
-    show(link, { say: done ? 'same time tomorrow?' : fought ? 'you left me on read' : TAUNTS[Math.floor(Math.random() * TAUNTS.length)] });
-    link.querySelector('[data-dg-say]')?.removeAttribute('hidden');
-    if (done) show(link, { ask: Number.isFinite(game.score) ? `You got ${game.score} today` : 'You played today', note: `New fights in ${untilNext(Date.now())}`, go: 'See your score' });
-    else if (fought) show(link, { note: `Fight ${fought + 1} of ${ROUNDS} is waiting`, go: 'Keep going' });
-}
+draw();
+
+// The account knows the streak, and games finished on another device.
+visitor.then(async (user) => {
+    const account = user?.economy?.extreme;
+    if (!account) return;
+    ({ streak, saving } = account);
+    coins = 0;
+    // A game somebody else on this device has saved is not this player's.
+    score = account.game ? account.game.score : here?.saved ? null : score;
+    draw();
+    const { askRivals } = await import('./rivals.js');
+    rivals = (await askRivals())?.rivals.filter((rival) => rival.today) || [];
+    if (rivals.length) draw();
+}).catch(() => {});
+
+/* ---- who is in the arena */
 
 // Someone else is up when your game is half played, or when the page is too old to know today's opponent.
-const wrong = fought && !done ? links : links.filter((link) => Number(link.dataset.day) !== today);
+const halfway = fought && !finished(here);
+const wrong = halfway ? links : links.filter(({ node }) => Number(node.dataset.day) !== today);
 if (wrong.length) {
     Promise.all([import('../lib/extreme-diff.mjs'), import('../../../data/extreme-diff-fighters.json'), import('../../../data/art-facing.json'), import('./site.js').then(({ loadAnimalIndex }) => loadAnimalIndex())])
         .then(([{ deal }, { default: pools }, { default: facing }, animals]) => {
-            const { slug, arena } = deal(today, pools)[done ? 0 : fought];
+            const { slug, arena } = deal(today, pools)[halfway ? fought : 0];
             const animal = animals.find((item) => item.s === slug);
             if (!animal) return;
-            for (const link of wrong) {
-                const img = link.querySelector('[data-dg-art] img');
-                link.dataset.day = today;
-                link.dataset.slug = slug;
+            for (const { node, question } of wrong) {
+                const img = node.querySelector('[data-dg-art] img');
+                node.dataset.day = today;
+                node.dataset.slug = slug;
                 img.removeAttribute('srcset');
                 img.src = animal.m;
                 img.style.cssText = `--ar:${animal.ar || 1};--k:${animal.k || 1}`;
                 img.classList.toggle('turned', !facing.left.includes(slug));
-                show(link, { name: `${/^[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}` });
-                const back = link.querySelector('.dg-back');
+                question.find((part) => part.matches?.('[data-dg-name]')).textContent = `${/^[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}`;
+                const back = node.querySelector('.dg-back');
                 if (arena === 'water') back.src = back.dataset.water;
             }
         }).catch(() => {});

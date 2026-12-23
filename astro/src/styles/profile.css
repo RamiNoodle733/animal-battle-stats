@@ -30,7 +30,7 @@
 .pf-tools .btn { min-height: 40px; }
 .pf-id { position: absolute; inset: auto 12px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; container-type: inline-size; }
 .pf-id > div { min-width: 0; }
-.pf-id [data-p-name] { font: 900 clamp(1.4rem, calc((100cqw - 74px) / (var(--n, 10) * .47)), 3.1rem)/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 0 #0a0706, 0 0 14px #000; }
+.pf-id [data-p-name] { font: 900 clamp(1.05rem, calc((100cqw - 74px) / var(--em, 5)), 3.1rem)/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 0 #0a0706, 0 0 14px #000; }
 .pf-title { margin-top: 5px !important; font: 800 1.2rem/1 var(--font-display); letter-spacing: .015em; color: var(--extreme); text-shadow: 0 1px 4px #000; }
 .pf-level { flex: none; display: grid; place-items: center; width: 60px; height: 60px; font: 900 1.75rem/1 var(--font-display); text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .6); background: url("/images/ui/level.svg") center / contain no-repeat; }
 .pf-level.is-long { font-size: 1.4rem; }

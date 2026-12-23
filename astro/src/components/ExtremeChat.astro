@@ -176,8 +176,9 @@ const dots = Array.from({ length: WINS });
     .vc-time input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
     .vc-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
     .vc-start .btn { min-width: min(100%, 290px); min-height: 58px; font-size: 1.4rem; }
-    .vc-start .vc-twitch { color: #fff; background: #772ce8; border-color: #a970ff; text-shadow: none; }
-    .vc-start .vc-twitch:hover { background: #8a3ff0; }
+    /* Twitch's purple on the site's own metal plate (the red one, turned): a plate covers any background colour. */
+    .vc-start .vc-twitch { --plate: url("/images/ui/btn-red.png"); filter: hue-rotate(-86deg) saturate(1.25); }
+    .vc-start .vc-twitch:hover { filter: hue-rotate(-86deg) saturate(1.25) brightness(1.1); }
     .vc-note:empty { display: none; }
     .vc-note { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; text-wrap: balance; }
     .vc-ready { width: min(100%, 560px); padding: 10px 14px; background: rgba(12, 9, 7, .8); border-radius: 12px; }

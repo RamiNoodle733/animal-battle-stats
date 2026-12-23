@@ -3,6 +3,7 @@
 import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
@@ -25,26 +26,11 @@ let settings = null; // the owner's tools, once they are needed
 function paintWho() {
     const name = player.displayName || player.username;
     document.title = `${name} | Animal Battle Stats`;
-    $('[data-p-name]').textContent = name;
-    // A long name of several words takes two lines, so its letters stay big.
-    const words = name.split(/\s+/).map((word) => word.length);
-    $('.pf-id').style.setProperty('--n', Math.max(8, name.length > 16 && words.length > 1 ? Math.max(...words, Math.ceil(name.length / 2) + 2) : name.length));
     // Your own title and frame come with the economy; everyone else's are public fields.
     const { title, frame } = own ? player.economy : player;
-    $('[data-p-title]').textContent = title || '';
-    $('[data-p-title]').hidden = !title;
-    $('[data-p-frame]').className = `pf-frame${/^frame_[a-z0-9]+$/.test(frame || '') ? ` look-frame ${frame}` : ''}`;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
-    $('[data-p-stage]').dataset.arena = animal?.g === 'sea' ? 'water' : 'land';
-    $('[data-p-animal]').innerHTML = animal ? `<img class="animal-art" src="${animal.m}" alt="${esc(animal.n)}" style="${artVars(animal)}" decoding="async" />`
-        : own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '';
-    const level = player.level || 1;
-    $('[data-p-level]').textContent = level;
-    $('[data-p-level]').classList.toggle('is-long', level > 99);
-    const have = Number(player.xpProgress ?? player.xp) || 0;
-    const need = Number(player.xpNeeded || player.xpToNext) || 0;
-    $('[data-p-xpbar]').firstElementChild.style.setProperty('--full', need ? Math.min(1, have / need).toFixed(3) : 1);
-    $('[data-p-xptext]').textContent = need ? `${count(have)} / ${count(need)} XP` : 'Top level';
+    drawStage(root, { name, title, frame, animal, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');

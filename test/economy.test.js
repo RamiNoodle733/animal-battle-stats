@@ -12,8 +12,8 @@ const RewardClaim = require('../lib/models/RewardClaim');
 const economy = require('../lib/economy');
 const rewards = require('../lib/rewards');
 
-// The site economy (lib/economy.js, lib/rewards.js): the same rules as the Roblox
-// game's login streak, quests and Season Pass, decided on the server.
+// The site economy (lib/economy.js, lib/rewards.js, docs/ECONOMY.md): quests, the daily gift,
+// Season 1 and looks, decided on the server.
 
 const NOW = Date.UTC(2026, 9, 1, 12);
 const TODAY = economy.dayIndex(NOW);
@@ -196,51 +196,47 @@ test('a level-up is recorded as a site event once, after the reward commits', as
     }
 });
 
-test('third distinct daily prediction pays once even with no correct calls, then resets at UTC midnight', async () => {
+test('calls, votes and replies pay only for themselves: what the old daily goals paid is in the quests', async () => {
     const h = harness({ level: 73, xp: 0 });
-    const call = (sourceId, now = NOW) => rewards.awardUserReward({
-        userId: h.user._id, action: 'matchup_call', sourceId, call: { correct: false }, now
-    });
+    const act = (action, sourceId, more = {}) => rewards.awardUserReward({ userId: h.user._id, action, sourceId, now: NOW, ...more });
     try {
-        assert.equal(require('../lib/xpSystem').xpToNext(73), 205);
-        assert.equal((await call('A')).dailyBonus, null);
-        assert.equal((await call('B')).dailyBonus, null);
-        const third = await call('C');
-        assert.equal(third.xp, 50);
-        assert.equal(third.coins, 40);
-        assert.equal(third.dailyBonus.goal, 3);
-        assert.equal((await call('D')).dailyBonus, null);
-        const next = await call('E', NOW + 86400000);
-        assert.equal(next.dailyBonus, null);
-        assert.equal(next.xp, 10);
-        assert.equal(h.user.level, 73);
-        assert.equal(h.user.xp, 90);
-    } finally {
-        h.restore();
-    }
-});
-
-test('daily votes count distinct reward claims, pay one bonus, then reset', async () => {
-    const h = harness({ level: 73 });
-    const vote = (sourceId, now = NOW) => rewards.awardUserReward({ userId: h.user._id, action: 'vote', sourceId, now });
-    try {
-        assert.equal((await vote('otter')).economy.dailyVotes.progress, 1);
-        assert.equal((await vote('otter')).duplicate, true);
-        assert.equal((await vote('orca')).activityBonus, null);
-        const third = await vote('wolf');
-        assert.equal(third.xp, 30);
-        assert.equal(third.coins, 23);
-        assert.equal(third.economy.dailyVotes.complete, true);
-        assert.equal((await vote('fox')).activityBonus, null);
-        assert.equal((await vote('orca:tomorrow', NOW + economy.DAY_MS)).economy.dailyVotes.progress, 1);
+        for (const sourceId of ['A', 'B', 'C', 'D']) {
+            const paid = await act('matchup_call', sourceId, { call: { correct: false } });
+            assert.deepEqual([paid.coins, paid.xp], [10, 10]);
+        }
+        assert.equal((await act('vote', 'otter')).coins, 3);
+        assert.equal((await act('vote', 'otter')).duplicate, true);
+        for (const sourceId of ['orca', 'wolf', 'fox']) assert.equal((await act('vote', sourceId)).coins, 3);
+        assert.equal((await act('reply', 'arena:0', { qualifyingReply: true })).coins, 5);
+        // 60 BP and 80 XP a day moved into the first quest and the chest, so a full day pays the same as before.
+        const { chest, quests } = economy.economyState(h.user.economy, NOW);
+        assert.deepEqual([quests[0].coins, quests[0].xp, chest.coins, chest.xp], [90, 80, 150, 90]);
     } finally { h.restore(); }
 });
 
-test('the reply goal checks authors and text, pays once across both channels and unlocks a five-day title', async () => {
+test('every page can show how far along the first quest is', async () => {
+    const h = harness({ level: 73, xp: 0 });
+    const call = (sourceId, now = NOW) => rewards.awardUserReward({ userId: h.user._id, action: 'matchup_call', sourceId, call: { correct: false }, now });
+    const { goal, coins } = economy.questsFor(TODAY)[0];
+    try {
+        let quest;
+        for (let i = 1; i <= goal; i += 1) {
+            ({ callQuest: quest } = (await call(`fight ${i}`)).economy);
+            assert.deepEqual([quest.progress, quest.goal, quest.done, quest.claimed], [i, goal, i === goal, false]);
+        }
+        const claimed = await rewards.claimQuest(h.user._id, 0, NOW);
+        assert.equal(claimed.coins, coins);
+        assert.equal(claimed.economy.callQuest.claimed, true);
+        assert.equal((await call('tomorrow', NOW + economy.DAY_MS)).economy.callQuest.progress, 1, 'a new day starts again');
+    } finally { h.restore(); }
+});
+
+test('a real reply counts once a day, wherever it was posted, toward a five-day title', async () => {
     const h = harness({ level: 73 });
     const reply = (sourceId, qualifyingReply, day = 0) => rewards.awardUserReward({
         userId: h.user._id, action: 'reply', sourceId, qualifyingReply, now: NOW + day * economy.DAY_MS
     });
+    const counted = () => h.user.economy.lifetime.replyDays || 0;
     try {
         const eligible = economy.qualifiesForReplyGoal;
         const reason = 'The orca has more agility in water.';
@@ -250,17 +246,32 @@ test('the reply goal checks authors and text, pays once across both channels and
         assert.equal(eligible(parent, 'me', 'I agree!'), false);
         assert.equal(eligible(parent, 'me', 'win '.repeat(25)), false);
         assert.equal(eligible(parent, 'me', reason), true);
-        assert.equal((await reply('short', false)).activityBonus, null);
-        const one = await reply('arena:0', true);
-        assert.equal(one.xp, 20);
-        assert.equal(one.coins, 15);
-        assert.equal(one.economy.dailyReply.complete, true);
+        await reply('short', false);
+        assert.equal(counted(), 0);
+        await reply('arena:0', true);
+        assert.equal(counted(), 1);
         assert.equal((await reply('arena:0', true)).duplicate, true);
-        assert.equal((await reply('comment', true)).activityBonus, null);
+        await reply('comment', true);
+        assert.equal(counted(), 1);
         for (let day = 1; day <= 4; day++) {
             const result = await reply('thread:' + day, true, day);
-            assert.equal(result.economy.debateDays, day + 1);
+            assert.equal(counted(), day + 1);
             assert.equal(result.unlocked.some((item) => item.id === 'title_debate_club'), day === 4);
         }
     } finally { h.restore(); }
+});
+
+test('Extreme Diff earns frames people can see: 7 days in a row, and 450 in a day', () => {
+    const played = (streak, top) => economy.normalizeEconomy({ extreme: { last: 9, streak, best: streak, played: streak, total: top, top, days: [] } }, TODAY);
+    assert.equal(played(6, 449).owned.some((id) => ['frame_lowhp', 'frame_clutch'].includes(id)), false);
+    assert.ok(played(7, 100).owned.includes('frame_lowhp'));
+    assert.ok(played(1, 450).owned.includes('frame_clutch'));
+    // The Rewards page shows how far along each one is.
+    const { have } = economy.economyState(economy.normalizeEconomy({ extreme: { last: 9, streak: 3, best: 4, played: 6, total: 2000, top: 421, days: [] } }, TODAY), NOW);
+    assert.deepEqual([have.dayRun, have.extremeTop], [4, 421]);
+});
+
+test('Season 1 is one thing to tap, however many tiers are left', () => {
+    const { ready, login } = economy.economyState(economy.normalizeEconomy({ pass: { season: economy.PASS.season, xp: 7350, claimed: [] } }, TODAY), NOW);
+    assert.equal(ready, (login.claimable ? 1 : 0) + 1);
 });

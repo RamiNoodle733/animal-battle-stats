@@ -471,12 +471,13 @@ search.addEventListener('keydown', (event) => {
 
 // ---------------------------------------------------------------- call it
 
-function paintGoal(calls, next = false) {
-    if (!calls) return;
+// Calling fights is always the day's first quest (lib/economy.js).
+function paintGoal(quest, next = false) {
+    if (!quest) return;
     root.querySelector('[data-pick-goal]').hidden = false;
-    root.querySelector('[data-pick-label]').textContent = calls.complete
-        ? 'Daily calls complete ✓'
-        : `${calls.progress}/${calls.goal} today · +${calls.xp} XP & ${calls.coins} BP at ${calls.goal}`;
+    root.querySelector('[data-pick-label]').textContent = quest.claimed ? 'Today’s call quest is done ✓'
+        : quest.done ? `Quest done. Claim your ${quest.coins} BP`
+            : `Quest: ${quest.progress} of ${quest.goal} calls for ${quest.coins} BP`;
     root.querySelector('[data-pick-next]').hidden = !next;
 }
 root.querySelector('[data-pick-next]').addEventListener('click', randomMatchup);
@@ -493,7 +494,7 @@ function resetCall() {
     const draw = a && b && ending(a, b) === 'draw';
     const peeked = state.peeked === matchupKey();
     const elsewhere = state.arena !== 'neutral';
-    paintGoal(window.ABS_USER?.economy?.dailyCalls);
+    paintGoal(window.ABS_USER?.economy?.callQuest);
     callBox.dataset.state = crowd || elsewhere || draw || peeked ? 'off' : 'open';
     callBox.querySelectorAll('[data-vote-side]').forEach((button) => button.classList.remove('picked', 'right', 'wrong'));
     callNote.textContent = crowd ? 'Calls are for one animal against one animal. Fight to see who wins.'
@@ -524,7 +525,7 @@ function paintCall(call, a, reward = null, earlier = false) {
     } else {
         callNote.innerHTML = `<b>${winner}</b> won this one. Your streak starts again on the next call.`;
     }
-    paintGoal(reward?.economy?.dailyCalls || window.ABS_USER?.economy?.dailyCalls, true);
+    paintGoal(reward?.economy?.callQuest || window.ABS_USER?.economy?.callQuest, true);
     if (reward?.call) paintStreak(reward.call.streak);
 }
 
@@ -596,7 +597,7 @@ async function callFight(button) {
 
 root.querySelectorAll('[data-vote-side]').forEach((button) => button.addEventListener('click', () => callFight(button)));
 function onSession() {
-    paintGoal(window.ABS_USER?.economy?.dailyCalls);
+    paintGoal(window.ABS_USER?.economy?.callQuest);
     paintStreak(window.ABS_USER?.economy?.callStreak || 0);
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);

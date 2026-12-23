@@ -106,7 +106,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         const short = next && next.price - window.ABS_USER.battlePoints;
         const news = unlocked.length
             ? `<span>New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>Wear it</i></button>`).join('')}`
-            : next ? `<a class="xd-link" href="/rewards#shop">${short > 0 ? `${count(short)} BP to` : 'Get'} the ${esc(next.name)} ${next.kind}</a>` : '';
+            : next ? `<a class="xd-link" href="/rewards#${next.id}">${short > 0 ? `${count(short)} BP to` : 'Get'} the ${esc(next.name)} ${next.kind}</a>` : '';
         $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">Your profile</a>`;
     }
 

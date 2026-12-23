@@ -6,6 +6,7 @@ import { rosterSize, animals } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import PlayerStage from '../components/PlayerStage.astro';
 import UiIcon from '../components/UiIcon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import { SITE, ROBLOX } from '../lib/site.js';
@@ -24,24 +25,12 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
     <div class="pf" data-profile data-state="loading">
         <div class="pf-show" data-p-show>
             <section class="pf-who" aria-live="polite">
-                <div class="pf-frame" data-p-frame>
-                    <div class="pf-stage" data-p-stage data-arena="land">
-                        <img class="pf-scene pf-land" src={art('land')} srcset={`${art('land-800')} 800w, ${art('land')} 1600w`} sizes="(max-width: 999px) 100vw, 440px" width="1600" height="900" alt="" />
-                        <img class="pf-scene pf-water" src={art('water')} srcset={`${art('water-800')} 800w, ${art('water')} 1600w`} sizes="(max-width: 999px) 100vw, 440px" width="1600" height="900" alt="" loading="lazy" />
-                        <div class="pf-animal" data-p-animal></div>
-                        <div class="pf-tools">
-                            <button class="btn btn-sm" type="button" data-p-share hidden><UiIcon name="share" />Share</button>
-                            <button class="btn btn-sm" type="button" data-p-settings>Settings</button>
-                        </div>
-                        <div class="pf-id">
-                            <span class="pf-level" data-p-level title="Level">1</span>
-                            <div>
-                                <h1 data-p-name>Player</h1>
-                                <p class="pf-title" data-p-title hidden></p>
-                            </div>
-                        </div>
+                <PlayerStage>
+                    <div class="pf-tools">
+                        <button class="btn btn-sm" type="button" data-p-share hidden><UiIcon name="share" />Share</button>
+                        <button class="btn btn-sm" type="button" data-p-settings>Settings</button>
                     </div>
-                </div>
+                </PlayerStage>
                 <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
                 <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
                 <div class="pf-now" data-p-now></div>

@@ -304,11 +304,11 @@ no email, so these accounts have none (no email sign-in, reset or notifications)
 Google is linked. Linking stores the Roblox user id as a sign-in provider, so one
 Roblox account can belong to only one site account.
 
-### BattlePoints, quests and the Season Pass (the site economy)
+### BattlePoints, quests and looks (the site economy)
 
-The site pays **BattlePoints** (stored as `battlePoints`), XP and Season Pass XP the way the
-Roblox game pays its coins. Every number is in `lib/economy.js`; every payout goes through `lib/rewards.js` in a
-MongoDB transaction with a unique `RewardClaim`, so nothing can be paid twice.
+`docs/ECONOMY.md` has all of it on one page. The site pays **BattlePoints** (stored as `battlePoints`)
+and XP. Every number is in `lib/economy.js` and `lib/extreme-pay.mjs`; every payout goes through
+`lib/rewards.js` in a MongoDB transaction with a unique `RewardClaim`, so nothing can be paid twice.
 
 - **Paid actions**, each up to a daily cap (then they still count for quests): calling a fight
   on Versus (+10, plus a bonus for a right call that grows with the streak), voting on an animal,
@@ -316,9 +316,9 @@ MongoDB transaction with a unique `RewardClaim`, so nothing can be paid twice.
 - **Fight calls**: the player picks a winner, then watches the fight. Fights are not left to
   chance: the side the model's odds favour always wins (`outcome` in `js/battle-engine.js`), and a
   50-50 matchup is a draw, which can't be called. Calls close on a matchup once its odds were shown.
-- **Daily reward**: a 7-day ladder on the UTC day with a weekly streak shield.
-- **Daily quests**: three a day, the same for everyone, and a chest for finishing all three.
-- **Season 1 Pass**: 30 free tiers (the game's season and end date, 2026-12-01).
+- **Daily gift**: 20 to 250 BP over 7 days on the UTC day, with a weekly shield for a missed one.
+- **Quests**: three a day, the same for everyone, and a chest for finishing all three.
+- **Season 1 Pass**: ended 2026-12-01. Tiers reached before then can still be claimed.
 - **Looks**: profile card frames and titles, bought with BattlePoints or earned. Looks only.
 
 The site and the game keep separate wallets: Roblox does not allow in-game rewards for things

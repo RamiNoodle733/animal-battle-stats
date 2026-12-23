@@ -1,490 +1,156 @@
 ---
-// Rewards: one game screen, like the game's Rewards, Quests, Trainer Pass and Shop
-// menus. A wallet plate and a menu on the left, one stage on the right showing the
-// chosen page (daily reward, quests, Season Pass, shop, how to earn). Built from
-// lib/economy.js; scripts/rewards.js fills in the player's progress from
-// /api/auth?action=hub. Fits the screen: only the pass track scrolls (sideways).
+// Rewards is one page with two halves. Today: what there is to earn (Extreme Diff and its streak, three quests,
+// the daily gift). Shop: what to spend it on, tried on your own player card first. They stand side by side on a
+// laptop, with a switch between them on a phone. Built from lib/economy.js; scripts/rewards.js fills in the
+// player from /api/auth?action=hub. docs/ECONOMY.md says what each thing is for.
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import PlayerStage from '../components/PlayerStage.astro';
 import economy from '../../../lib/economy.js';
+import { PRICES } from '../../../lib/collection.js';
 import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
+import { rosterSize } from '../lib/catalog.js';
 import { SITE } from '../lib/site.js';
+import '../styles/profile.css';
+import '../styles/rewards.css';
 
-const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, DAILY_CALLS, DAILY_VOTES, DAILY_REPLY, DEBATE_DAYS, QUEST_CHEST, passReward } = economy;
-const itemName = new Map(ITEMS.map((item) => [item.id, item.name]));
-const itemKind = new Map(ITEMS.map((item) => [item.id, item.kind]));
-const tiers = Array.from({ length: PASS.tiers }, (_, index) => passReward(index + 1));
-const frames = ITEMS.filter((item) => item.kind === 'frame');
-const titles = ITEMS.filter((item) => item.kind === 'title');
-const MENU = [
-    ['daily', 'gift', 'Daily reward', 'Log in every day'],
-    ['quests', 'scroll', 'Quests', 'Three a day, plus a chest'],
-    ['pass', 'crown', 'Season Pass', `${PASS.tiers} free tiers`],
-    ['shop', 'cards', 'Shop', 'Card frames and titles'],
-    ['earn', 'coin', 'How to earn', 'BattlePoints and XP']
+const { ACTIONS, CALL_BONUS, ITEMS, QUEST_CHEST } = economy;
+const count = (value) => value.toLocaleString('en-US');
+const COIN = '/images/ui/icons/coin.svg';
+const art = (name) => `/images/games/extreme-diff/${name}.webp`;
+
+// What can be bought first, cheapest on top, then what is earned by playing. Season 1 looks (pass) can't be
+// earned any more: scripts/rewards.js shows them to the players who own one.
+const looks = ITEMS.filter((item) => !item.free);
+const inOrder = (kind) => looks.filter((item) => item.kind === kind).sort((a, b) => (a.price || Infinity) - (b.price || Infinity) || (a.earn?.what === 'pass') - (b.earn?.what === 'pass'));
+const frames = inOrder('frame');
+const titles = inOrder('title');
+const about = Object.fromEntries(looks.map(({ id, kind, name, price, earn, desc }) => [id, { kind, name, price, earn, desc }]));
+
+const PAYS = [
+    ['Finish Extreme Diff', '/extreme-diff', `${FINISH.coins} and your score`, `${FINISH.xp} and a tenth of it`, 'once a day'],
+    ['Each day in a row', '/extreme-diff', `${STREAK.coins} more`, `${STREAK.xp} more`, `up to ${STREAK.days} days`],
+    ['Call a fight', '/compare?random', ACTIONS.matchup_call.coins, ACTIONS.matchup_call.xp, `first ${ACTIONS.matchup_call.cap} a day`],
+    ['Call it right', '/compare?random', `${CALL_BONUS.coins} to ${CALL_BONUS.coins + CALL_BONUS.maxExtra}`, '', 'grows with every right call in a row'],
+    ['Vote on an animal', '/vote#rank', ACTIONS.vote.coins, ACTIONS.vote.xp, `first ${ACTIONS.vote.cap} a day`],
+    ['Comment', '/community#talk', ACTIONS.comment.coins, ACTIONS.comment.xp, `first ${ACTIONS.comment.cap} a day`],
+    ['Reply', '/community#talk', ACTIONS.reply.coins, ACTIONS.reply.xp, `first ${ACTIONS.reply.cap} a day`],
+    ['Ranked tournament', '/tournament', ACTIONS.tournament_participate.coins, ACTIONS.tournament_participate.xp, `first ${ACTIONS.tournament_participate.cap} a day`],
+    ['Watch an episode', '/shows', ACTIONS.episode_watch.coins, ACTIONS.episode_watch.xp, 'each one once'],
+    ['Follow us', '/shows', ACTIONS.social_follow.coins, ACTIONS.social_follow.xp, 'each account once']
 ];
-const EARN = [
-    ['target', 'Call a fight', 'Who Would Win?', ACTIONS.matchup_call, 'matchup_call', `a right call pays +${CALL_BONUS.coins} BP or more, growing with your streak`, '/compare'],
-    ['medal', 'Vote on an animal', 'Rankings', ACTIONS.vote, 'vote', 'each animal once a day', '/rankings'],
-    ['book', 'Comment', 'Animals and matchups', ACTIONS.comment, 'comment', `replies pay +${ACTIONS.reply.coins} BP`, '/community'],
-    ['trophy', 'Ranked tournament', 'Tournament', ACTIONS.tournament_participate, 'tournament_participate', 'finish a bracket', '/tournament']
-];
-const endDate = new Date(PASS.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
-const earnText = (item) => ({ callStreak: `Call ${item.earn.value} right in a row`, calls: `Call ${item.earn.value} fights`, votes: `Vote on ${item.earn.value} animals`, dayRun: `Come back ${item.earn.value} days in a row`, extremeTop: `Score ${item.earn.value} in Extreme Diff`, extremeFirstWeek: 'Finish Extreme Diff by Dec 28', pass: `Pass tier ${item.earn.value}` }[item.earn.what] || item.desc);
-const BP = '/images/ui/icons/coin.svg';
 ---
 
-<Base title={`Rewards: BattlePoints, Daily Reward, Quests & Season Pass | ${SITE.name}`} description="Earn BattlePoints and XP for finishing the daily Extreme Diff, calling fights and voting, then spend them on profile frames, titles and battle cards." path="/rewards" noindex active="rewards" biome="savanna" seed={17}>
-    <h1 class="visually-hidden">Rewards</h1>
-    <div class="rw screen-grid" data-rw data-state="loading">
-        <aside class="rw-side">
-            <div class="panel gold wallet enter">
-                <div class="w-bp">
-                    <img src={BP} alt="" width="56" height="56" />
-                    <span><small>BattlePoints</small><b data-w-bp>–</b></span>
-                </div>
-                <div class="w-level">
-                    <span class="w-lvl" data-w-level>–</span>
-                    <span class="w-xp"><span class="w-xpbar"><i data-w-xpbar></i></span><small data-w-xptext>Level</small></span>
-                </div>
-                <div class="w-chips">
-                    <span class="w-chip"><Icon name="target" size={22} /><b data-w-call>–</b><small>Call streak</small></span>
-                    <span class="w-chip"><Icon name="fire" size={22} /><b data-w-run>–</b><small>Day streak</small></span>
-                </div>
+<Base title={`Rewards and shop | ${SITE.name}`} description="Finish the daily Extreme Diff, keep your streak and spend your BattlePoints on frames, titles and battle cards." path="/rewards" noindex active="rewards" bodyClass="pf-page rw-page">
+    <h1 class="visually-hidden">Rewards and shop</h1>
+    <div class="rw" data-rw data-state="loading" data-view="today">
+        <div class="rw-top">
+            <div class="rw-wallet" data-wallet>
+                <p class="rw-bp"><img src={COIN} width="38" height="38" alt="" /><b data-w-bp>0</b><span>BattlePoints</span></p>
+                <div class="rw-level"><span class="pf-level" data-w-level title="Level">1</span><span class="rw-xp"><span class="pf-bar" data-w-bar><i></i></span><small data-w-xp>&nbsp;</small></span></div>
             </div>
-            <nav class="rw-menu enter-2" aria-label="Rewards">
-                {MENU.map(([page, icon, label, sub]) => (
-                    <button class="mm" type="button" data-go={page} aria-pressed={page === 'daily' ? 'true' : 'false'}>
-                        <Icon name={icon} size={36} />
-                        <span class="mm-t"><b>{label}</b><small>{sub}</small></span>
-                        <em class="mm-badge" data-badge={page} hidden></em>
-                    </button>
-                ))}
-            </nav>
-        </aside>
+            <div class="rw-switch" role="group" aria-label="Rewards">
+                <button type="button" data-view-to="today" aria-pressed="true">Today<em data-ready hidden></em></button>
+                <button type="button" data-view-to="shop" aria-pressed="false">Shop</button>
+            </div>
+        </div>
 
-        <section class="panel stage enter-2">
-            <div class="pg" data-pg="daily">
-                <div class="panel-head"><Icon name="gift" size={28} /><h2 class="panel-title">Daily reward</h2><span class="aside" data-d-aside>Day 7 pays the most</span></div>
-                <div class="pg-body daily">
-                    <a class="plate daily-calls" href="/compare?random" data-daily-calls>
-                        <Icon name="target" size={32} />
-                        <span><b data-call-progress>Call {DAILY_CALLS.goal} different matchups today</b>
-                        <small>Pick a winner before each fight. Right or wrong, all three count.</small></span>
-                        <strong>+{DAILY_CALLS.xp} XP · +{DAILY_CALLS.coins} BP ›</strong>
-                    </a>
-                    <a class="p-challenges" href="/vote#rank" data-goal="dailyVotes"><Icon name="medal" size={22} /><span>Vote underrated or overrated on {DAILY_VOTES.goal} animals</span><b>+{DAILY_VOTES.coins} BP</b></a>
-                    <a class="p-challenges" href="/community#talk" data-goal="dailyReply"><Icon name="friends" size={22} /><span>Reply to another player. {DEBATE_DAYS} days of it earns the Debate Club title</span><b>+{DAILY_REPLY.coins} BP</b></a>
-                    <ol class="d-ladder">
-                        {LOGIN.map((reward, index) => (
-                            <li data-day={index + 1} class={index === 6 ? 'big' : ''}>
-                                <small>Day {index + 1}</small>
-                                <img src={index === 6 ? '/images/ui/icons/chest.svg' : BP} alt="" width="52" height="52" />
-                                <b>{reward.coins}</b>
-                                <span class="d-xp">+{reward.xp} XP</span>
-                                <span class="d-tick"><Icon name="check" size={22} /></span>
-                            </li>
-                        ))}
-                    </ol>
-                    <div class="d-foot">
-                        <button class="btn btn-gold btn-lg d-claim" type="button" data-claim="daily" disabled><img src={BP} alt="" width="26" height="26" /><span data-d-label>Claim</span></button>
-                        <p class="plate"><Icon name="shield" size={24} /><span data-d-note>Miss a day and your streak shield saves it (once a week).</span></p>
-                    </div>
+        <section class="rw-today" aria-labelledby="rw-today">
+            <h2 class="visually-hidden" id="rw-today">Today</h2>
+            <div class="rw-xd">
+                <img class="rw-logo" src={art('logo-400')} width="400" height="265" alt="Extreme Diff" />
+                <p class="rw-run" data-x-run hidden><b>0</b><span>day streak</span></p>
+                <div class="rw-road" data-x-road hidden>
+                    <span class="rw-bar" role="img" data-x-bar></span>
+                    <span class="rw-goal" data-x-goal aria-hidden="true"></span>
+                    <p data-x-next></p>
+                </div>
+                <p class="rw-say" data-x-say>Finish today’s 7 fights for {FINISH.coins} BattlePoints, plus your score.</p>
+                <a class="btn btn-gold btn-lg" href="/extreme-diff" data-x-go>Play today’s 7 fights</a>
+            </div>
+
+            <div class="rw-join" data-guest hidden>
+                <h2>Make a free account</h2>
+                <p>Your scores, your streak and everything you earn stay yours.</p>
+                <div class="btn-row"><a class="btn btn-gold" href="/signup?returnTo=%2Frewards">Sign up</a><a class="btn" href="/login?returnTo=%2Frewards">Log in</a></div>
+            </div>
+
+            <div class="rw-part" data-member>
+                <h2>Quests <small data-q-left></small></h2>
+                <ul class="rw-list" data-q-list>
+                    {[0, 1, 2].map(() => <li class="rw-row is-empty"></li>)}
+                </ul>
+                <div class="rw-row rw-chest" data-chest>
+                    <Icon name="chest" size={44} />
+                    <div><b>Quest chest</b><small data-chest-say>Claim all three quests to open it.</small><small class="rw-pay">{QUEST_CHEST.coins} BP and {QUEST_CHEST.xp} XP</small></div>
+                    <button class="btn btn-gold" type="button" data-claim="chest" disabled>Open</button>
                 </div>
             </div>
 
-            <div class="pg" data-pg="quests" hidden>
-                <div class="panel-head"><Icon name="scroll" size={28} /><h2 class="panel-title">Today's quests</h2><span class="aside" data-q-reset>New quests every day</span></div>
-                <div class="pg-body quests">
-                    <div class="q-list" data-q-list>
-                        {[0, 1, 2].map(() => <div class="quest skeleton"></div>)}
-                    </div>
-                    <div class="chest" data-chest>
-                        <img src="/images/ui/icons/chest.svg" alt="" width="64" height="64" />
-                        <span><b>Quest chest</b><small>Claim all three quests to open it</small></span>
-                        <span class="c-pay"><em><img src={BP} alt="" width="20" height="20" />+{QUEST_CHEST.coins}</em><em class="xp">+{QUEST_CHEST.xp} XP</em></span>
-                        <button class="btn btn-gold" type="button" data-claim="chest" disabled>Open</button>
-                    </div>
-                </div>
+            <div class="rw-row rw-gift" data-member data-gift>
+                <Icon name="gift" size={44} />
+                <div><b>Daily gift</b><small data-g-say>&nbsp;</small><span class="rw-week" aria-hidden="true">{Array.from({ length: 7 }, () => <i></i>)}</span></div>
+                <button class="btn btn-gold" type="button" data-claim="daily" disabled>Claim</button>
             </div>
 
-            <div class="pg" data-pg="pass" hidden>
-                <div class="panel-head"><Icon name="crown" size={28} /><h2 class="panel-title">{PASS.name}</h2><span class="aside">Season end · {endDate}</span></div>
-                <div class="pg-body pass">
-                    <div class="p-top">
-                        <div class="p-tier"><small>Tier</small><b data-p-tier>0</b><small>of {PASS.tiers}</small></div>
-                        <div class="p-bar-wrap">
-                            <div class="p-bar"><i data-p-bar></i></div>
-                            <small data-p-text>Season rewards you earned remain available.</small>
-                        </div>
-                        <button class="btn btn-gold" type="button" data-claim="pass" disabled><span data-p-claim>Claim</span></button>
-                    </div>
-                    <ol class="p-track" data-p-track>
-                        {tiers.map((tier) => (
-                            <li data-tier={tier.tier} class={tier.item ? 'look' : ''}>
-                                <span class="t-n">{tier.tier}</span>
-                                <img class="t-img" src={tier.item ? '/images/ui/icons/chest.svg' : BP} alt="" width="44" height="44" loading="lazy" />
-                                <span class="t-bp"><img src={BP} alt="" width="16" height="16" />{tier.coins}</span>
-                                {tier.item && <em>{itemName.get(tier.item)}</em>}
-                                <span class="t-tick"><Icon name="check" size={20} lazy /></span>
-                            </li>
-                        ))}
-                    </ol>
-                    <div class="p-looks">
-                        {tiers.filter((tier) => tier.item).map((tier) => (
-                            <div class="pl" data-look-tier={tier.tier}>
-                                {itemKind.get(tier.item) === 'frame'
-                                    ? <div class={`look-frame ${tier.item}`}><div class="lf-card"><Icon name="paw" size={22} lazy /></div></div>
-                                    : <span class="title-chip">{itemName.get(tier.item)}</span>}
-                                <b>{itemKind.get(tier.item) === 'frame' ? `${itemName.get(tier.item)} frame` : 'Title'}</b>
-                                <small>Tier {tier.tier}</small>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+            <div class="rw-row" data-season hidden>
+                <Icon name="crown" size={44} lazy />
+                <div><b>Season 1 leftovers</b><small data-s-say></small></div>
+                <button class="btn btn-gold" type="button" data-claim="pass">Claim</button>
             </div>
 
-            <div class="pg" data-pg="shop" hidden>
-                <div class="panel-head">
-                    <Icon name="cards" size={28} /><h2 class="panel-title">Shop</h2>
-                    <div class="seg shop-seg">
-                        <button type="button" aria-pressed="true" data-shop-tab="frame">Card frames</button>
-                        <button type="button" aria-pressed="false" data-shop-tab="title">Titles</button>
-                    </div>
-                    <span class="aside">Looks only. Never random.</span>
-                </div>
-                <div class="pg-body shop">
-                    <div class="shop-grid" data-shop="frame">
-                        <article class="item" data-item="none" data-kind="frame">
-                            <div class="look-frame"><div class="lf-card"><Icon name="paw" size={28} lazy /></div></div>
-                            <b>No frame</b>
-                            <button class="btn btn-sm" type="button" data-equip="frame" data-id="">Wear</button>
-                        </article>
-                        {frames.map((item) => (
-                            <article class="item" data-item={item.id} data-kind="frame" title={item.desc}>
-                                <div class={`look-frame ${item.id}`}><div class="lf-card"><Icon name="paw" size={28} lazy /></div></div>
-                                <b>{item.name}</b>
-                                {item.price
-                                    ? <button class="btn btn-sm btn-gold" type="button" data-buy={item.id} data-price={item.price}><img src={BP} alt="" width="18" height="18" />{item.price.toLocaleString('en-US')}</button>
-                                    : <span class="lock" data-lock><Icon name="lock" size={16} lazy />{earnText(item)}</span>}
-                                <button class="btn btn-sm" type="button" data-equip="frame" data-id={item.id} hidden>Wear</button>
-                            </article>
-                        ))}
-                    </div>
-                    <div class="shop-grid titles" data-shop="title" hidden>
-                        {titles.map((item) => (
-                            <article class="item" data-item={item.id} data-kind="title">
-                                <span class="title-chip">{item.name}</span>
-                                {item.price
-                                    ? <button class="btn btn-sm btn-gold" type="button" data-buy={item.id} data-price={item.price}><img src={BP} alt="" width="18" height="18" />{item.price.toLocaleString('en-US')}</button>
-                                    : !item.free && <span class="lock" data-lock><Icon name="lock" size={16} lazy />{earnText(item)}</span>}
-                                <button class="btn btn-sm" type="button" data-equip="title" data-id={item.id} hidden={!item.free}>Wear</button>
-                            </article>
-                        ))}
-                    </div>
+            <details class="rw-pays">
+                <summary>Everything that pays</summary>
+                <table>
+                    <thead><tr><th scope="col">What</th><th scope="col">BattlePoints</th><th scope="col">XP</th></tr></thead>
+                    <tbody>
+                        {PAYS.map(([what, href, coins, xp, often]) => <tr><th scope="row"><a href={href}>{what}</a><small>{often}</small></th><td>{coins}</td><td>{xp}</td></tr>)}
+                    </tbody>
+                </table>
+                <p>Every new level pays BattlePoints too.</p>
+            </details>
+        </section>
+
+        <section class="rw-shop" aria-labelledby="rw-shop">
+            <h2 class="visually-hidden" id="rw-shop">Shop</h2>
+            <div class="rw-try" data-try>
+                <PlayerStage heading="p" />
+                <div class="rw-pick" aria-live="polite">
+                    <p><b data-t-name></b><span data-t-say></span></p>
+                    <span class="pf-mini" data-t-bar hidden><i></i></span>
+                    <div data-t-act></div>
                 </div>
             </div>
-
-            <div class="pg" data-pg="earn" hidden>
-                <div class="panel-head"><Icon name="coin" size={28} /><h2 class="panel-title">How to earn</h2><span class="aside">Paid every time, up to a daily limit</span></div>
-                <div class="pg-body earn">
-                    <a class="earn-row top" href="/extreme-diff">
-                        <Icon name="fire" size={44} lazy />
-                        <span class="e-what"><b>Finish Extreme Diff</b><small>Plus your score in BattlePoints, and {STREAK.coins} more for each day in a row</small></span>
-                        <span class="e-pay"><em><img src={BP} alt="" width="20" height="20" />+{FINISH.coins}</em><em class="xp">+{FINISH.xp} XP</em></span>
-                        <span class="e-cap"><small data-earn-extreme>Once a day</small></span>
-                    </a>
-                    {EARN.map(([icon, what, where, def, key, note, href]) => (
-                        <a class="earn-row" href={href}>
-                            <Icon name={icon} size={44} lazy />
-                            <span class="e-what"><b>{what}</b><small>{where}: {note}</small></span>
-                            <span class="e-pay"><em><img src={BP} alt="" width="20" height="20" />+{def.coins}</em><em class="xp">+{def.xp} XP</em></span>
-                            <span class="e-cap"><span class="e-bar"><i data-cap-bar={key}></i></span><small data-cap={key}>First {def.cap} a day</small></span>
-                        </a>
+            <div class="rw-looks">
+                <h2>Frames</h2>
+                <ul class="rw-frames">
+                    <li><button type="button" data-look="" data-kind="frame" aria-pressed="false"><span class="rw-mini"><span data-mini></span></span><b>No frame</b><small data-look-say>Free</small></button></li>
+                    {frames.map((item) => (
+                        <li hidden={item.earn?.what === 'pass'}><button type="button" data-look={item.id} data-kind="frame" aria-pressed="false">
+                            <span class={`rw-mini look-frame ${item.id}`}><span data-mini></span></span>
+                            <b>{item.name}</b>
+                            <small data-look-say>{item.price ? `${count(item.price)} BP` : 'Earn it'}</small>
+                        </button></li>
                     ))}
-                    <p class="plate"><Icon name="scroll" size={24} /><span>Call three different matchups a day for a bonus. Level-ups pay BattlePoints, with bigger rewards at milestones.</span></p>
-                    <a class="plate" href="/collection"><Icon name="cards" size={24} /><span>Spend BattlePoints on battle cards: pick any animal's card for your <b>collection</b>.</span></a>
-                </div>
-            </div>
-
-            <div class="guest-gate" data-guest hidden>
-                <Icon name="lock" size={56} />
-                <h2 class="panel-title">Log in to start earning</h2>
-                <p>Finish the daily Extreme Diff for the biggest payout. Fight calls, votes, comments and quests pay too, and each correct call wins a card.</p>
-                <div class="btn-row"><a class="btn btn-gold btn-lg" href="/signup?returnTo=%2Frewards">Create account</a><a class="btn btn-lg" href="/login?returnTo=%2Frewards">Log in</a></div>
+                </ul>
+                <h2>Titles</h2>
+                <ul class="pf-plates rw-titles">
+                    {titles.map((item) => (
+                        <li hidden={item.earn?.what === 'pass'}><button class="pf-plate" type="button" data-look={item.id} data-kind="title" aria-pressed="false"><b>{item.name}</b><small data-look-say>{item.price ? `${count(item.price)} BP` : item.desc}</small></button></li>
+                    ))}
+                </ul>
+                <a class="rw-row rw-cards" href="/collection">
+                    <Icon name="cards" size={44} lazy />
+                    <div><b>Animal cards</b><small>Pick any of {rosterSize} by name, from {Math.min(...Object.values(PRICES))} BP.</small></div>
+                    <span class="btn">Open</span>
+                </a>
+                <p class="rw-fair">Looks only. Nothing here is random, and nothing costs real money.</p>
             </div>
         </section>
     </div>
+    <script type="application/json" id="rw-looks" set:html={JSON.stringify(about)}></script>
 </Base>
 
 <script>
     import '../scripts/rewards.js';
 </script>
-
-<style>
-    .rw { grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); max-width: 1400px; margin: 0 auto; }
-    .rw-side { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-    .rw[data-state="loading"] .stage .pg-body { opacity: 0.6; }
-
-    /* wallet plate */
-    .wallet { padding: 14px 16px; gap: 12px; flex: none; }
-    .w-bp { display: flex; align-items: center; gap: 12px; }
-    .w-bp :global(img) { filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.5)); }
-    .w-bp small { display: block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-2); }
-    .w-bp b { display: block; font-family: var(--font-display); font-size: 2.6rem; font-weight: 900; line-height: 0.9; color: #fff; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
-    .w-level { display: flex; align-items: center; gap: 10px; }
-    .w-lvl { flex: none; display: grid; place-items: center; width: 42px; height: 42px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.6); background: url("/images/ui/level.svg") center / contain no-repeat; }
-    .w-xp { flex: 1; display: grid; gap: 4px; min-width: 0; }
-    .w-xpbar, .p-bar, .e-bar { display: block; height: 10px; background: rgba(255, 255, 255, 0.1); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); overflow: hidden; }
-    .w-xpbar i, .p-bar i, .e-bar i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan-2)); transition: width 0.8s var(--ease); }
-    .w-xp small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .w-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .w-chip { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 6px 8px; background: rgba(9, 10, 12, 0.55); border: 1px solid var(--line); border-radius: 8px; }
-    .w-chip :global(img) { grid-row: 1 / 3; }
-    .w-chip b { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; line-height: 1; }
-    .w-chip small { font-size: 0.58rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-
-    /* menu: the home screen's main-menu buttons */
-    .rw-menu { display: grid; gap: 8px; align-content: start; min-height: 0; }
-    .mm {
-        position: relative; display: flex; align-items: center; gap: 12px; width: 100%;
-        min-height: 54px;
-        padding: 8px 16px; color: var(--text); text-align: left; font: inherit;
-        background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #222429, #16171b);
-        border: 1px solid var(--frame);
-        border-radius: 10px;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-        cursor: pointer;
-        transition: border-color 0.15s;
-    }
-    .mm:hover { border-color: var(--frame-2); }
-    .mm[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(90deg, rgba(246, 180, 0, 0.16), rgba(246, 180, 0, 0.03)), linear-gradient(180deg, #222429, #16171b); box-shadow: inset 4px 0 0 var(--gold); }
-    .mm :global(img) { flex: none; }
-    .mm-t { min-width: 0; }
-    .mm b { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
-    .mm small { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mm-badge { margin-left: auto; flex: none; padding: 2px 9px; font-style: normal; font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; letter-spacing: 0.04em; color: #fff; background: var(--red); border-radius: 999px; box-shadow: 0 0 12px rgba(255, 77, 94, 0.5); }
-    .mm-badge[hidden] { display: none; }
-
-    /* stage */
-    .stage { min-height: 0; overflow: hidden; }
-    .pg { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .pg[hidden] { display: none; }
-    .pg-body { flex: 1; min-height: 0; padding: clamp(12px, 2.2vh, 24px) clamp(12px, 2vw, 24px); display: flex; flex-direction: column; gap: clamp(10px, 2vh, 18px); transition: opacity 0.2s; }
-    .plate { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 14px; font-size: 0.86rem; color: var(--text-2); background: rgba(9, 10, 12, 0.55); border: 1px solid var(--line); border-radius: 10px; }
-    .plate :global(img) { flex: none; }
-    a.plate { text-decoration: none; transition: border-color 0.15s; }
-    a.plate:hover { border-color: var(--gold); }
-    a.plate b { color: var(--gold); }
-
-    /* daily */
-    .daily { justify-content:safe center; overflow-y:auto; }
-    .p-challenges { display:flex; align-items:center; gap:8px; padding:9px 12px; background:#1236417a; border:1px solid var(--line); border-radius:10px; font-size:.83rem; }
-    .p-challenges b { margin-left:auto; white-space:nowrap; color:var(--cyan-2); }
-    .daily-calls { flex-wrap:wrap; border-color:rgba(246,180,0,.42); }
-    .daily-calls span { flex:1 1 180px; }
-    .daily-calls small { display:block; margin-top:4px; }
-    .daily-calls strong { font-size:.86rem; color:var(--cyan-2); }
-    .daily-calls.done { border-color:var(--green); }
-    .d-ladder { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(6px, 1vw, 12px); margin: 0; padding: 8px 0 0; list-style: none; }
-    .d-ladder li { position: relative; display: grid; justify-items: center; align-content: center; gap: clamp(4px, 1vh, 10px); min-height: clamp(150px, 30vh, 280px); padding: clamp(10px, 2.4vh, 22px) 4px; background: linear-gradient(180deg, rgba(44, 46, 52, 0.8), rgba(14, 15, 18, 0.9)); border: 1px solid var(--line-2); border-radius: 14px; transition: transform 0.2s var(--spring); }
-    .d-ladder small { font-family: var(--font-display); font-size: 0.95rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-    .d-ladder li > :global(img) { width: clamp(34px, 8vh, 80px); height: auto; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
-    .d-ladder b { font-family: var(--font-display); font-size: clamp(1.4rem, 4vh, 2.6rem); font-weight: 900; line-height: 1; color: var(--gold-2); }
-    .d-xp { font-size: 0.7rem; font-weight: 800; color: var(--cyan-2); }
-    .d-ladder .big { background: linear-gradient(180deg, rgba(255, 215, 0, 0.22), rgba(14, 15, 18, 0.9)); border-color: rgba(255, 215, 0, 0.5); }
-    .d-ladder .now { border-color: var(--gold); box-shadow: 0 0 22px rgba(255, 215, 0, 0.45); transform: translateY(-6px) scale(1.04); }
-    .d-ladder .done { opacity: 0.5; }
-    .d-tick { position: absolute; top: 6px; right: 6px; display: none; }
-    .d-ladder .done .d-tick { display: block; }
-    .d-foot { display: grid; justify-items: center; gap: 12px; }
-    .d-claim { min-width: 300px; justify-content: center; }
-
-    /* quests */
-    .quests { justify-content: center; }
-    .q-list { display: grid; gap: clamp(8px, 1.6vh, 14px); }
-    .rw :global(.quest) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; row-gap: 7px; padding: clamp(10px, 1.8vh, 16px) 16px; background: linear-gradient(180deg, rgba(44, 46, 52, 0.7), rgba(14, 15, 18, 0.85)); border: 1px solid var(--line-2); border-radius: 14px; }
-    .rw :global(.quest > img) { grid-row: 1 / 4; width: 48px; height: 48px; }
-    .rw :global(.quest b) { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.05; }
-    .rw :global(.quest.done) { border-color: rgba(53, 220, 143, 0.6); box-shadow: 0 0 18px rgba(53, 220, 143, 0.2); }
-    .rw :global(.quest.claimed) { opacity: 0.5; }
-    .rw :global(.q-bar) { display: block; height: 10px; background: rgba(255, 255, 255, 0.08); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); overflow: hidden; }
-    .rw :global(.q-bar i) { display: block; height: 100%; background: linear-gradient(90deg, var(--green), #9bf0c6); transition: width 0.6s var(--ease); }
-    .rw :global(.q-pay) { display: flex; flex-wrap: wrap; gap: 6px; }
-    .rw :global(.q-pay span) { display: inline-flex; align-items: center; gap: 4px; padding: 1px 9px; font-size: 0.74rem; font-weight: 800; color: var(--gold-2); background: rgba(9, 10, 12, 0.6); border-radius: 999px; }
-    .rw :global(.q-pay img) { width: 14px; height: 14px; }
-    .rw :global(.q-pay span.x) { color: var(--cyan-2); }
-    .rw :global(.q-pay span.p) { color: var(--orange-2); }
-    .rw :global(.q-end) { grid-column: 3; grid-row: 1 / 4; display: grid; justify-items: center; gap: 4px; }
-    .rw :global(.q-count) { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; line-height: 1; color: var(--text-2); }
-    .quest.skeleton { min-height: 96px; }
-    .chest { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 16px; background: linear-gradient(180deg, rgba(255, 215, 0, 0.12), rgba(9, 10, 12, 0.5)); border: 1px dashed rgba(255, 215, 0, 0.5); border-radius: 14px; }
-    .chest b { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
-    .chest small { font-size: 0.8rem; color: var(--text-2); }
-    .c-pay { display: flex; gap: 10px; }
-    .c-pay em, .e-pay em { display: inline-flex; align-items: center; gap: 4px; font-style: normal; font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: var(--gold-2); white-space: nowrap; }
-    .c-pay em.xp, .e-pay em.xp { color: var(--cyan-2); }
-    .chest.ready { border-style: solid; box-shadow: 0 0 22px rgba(255, 215, 0, 0.35); }
-    .chest.ready > :global(img) { animation: float 1.6s ease-in-out infinite; }
-    .chest.opened { opacity: 0.5; }
-
-    /* pass */
-    .p-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; }
-    .p-tier { display: grid; justify-items: center; line-height: 1; }
-    .p-tier b { font-family: var(--font-display); font-size: 3.2rem; font-weight: 900; color: var(--orange-2); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }
-    .p-tier small { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .p-bar-wrap { display: grid; gap: 6px; }
-    .p-bar { height: 14px; }
-    .p-bar i { background: linear-gradient(90deg, var(--orange), var(--gold)); }
-    .p-bar-wrap small { font-size: 0.8rem; color: var(--text-2); }
-    .p-track { flex: none; display: flex; gap: 8px; margin: 0; padding: 8px 2px 10px; list-style: none; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
-    .pass { justify-content: center; }
-    .p-track li { position: relative; flex: 0 0 clamp(92px, 8vw, 118px); display: grid; justify-items: center; align-content: start; gap: 6px; min-height: clamp(128px, 24vh, 200px); padding: 12px 6px; text-align: center; background: linear-gradient(180deg, rgba(44, 46, 52, 0.8), rgba(14, 15, 18, 0.9)); border: 1px solid var(--line-2); border-radius: 12px; }
-    .t-img { width: clamp(30px, 6vh, 52px); height: auto; margin: auto 0; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5)); }
-    .t-tick { position: absolute; top: 5px; right: 5px; display: none; }
-    .p-track li.claimed .t-tick { display: block; }
-    .p-track li.look { background: linear-gradient(180deg, rgba(255, 107, 0, 0.24), rgba(14, 15, 18, 0.9)); border-color: rgba(255, 140, 50, 0.45); }
-    .t-n { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; line-height: 1; color: var(--muted); }
-    .t-bp { display: inline-flex; align-items: center; gap: 3px; font-size: 0.8rem; font-weight: 800; color: var(--gold-2); }
-    .p-track em { font-style: normal; font-size: 0.64rem; font-weight: 800; line-height: 1.15; color: var(--orange-2); }
-    .p-track li.reached .t-n { color: #fff; }
-    .p-track li.reached:not(.claimed) { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 215, 0, 0.35); }
-    .p-track li.claimed { opacity: 0.45; }
-    .p-track li.next { border-color: var(--orange); }
-    .p-looks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-    .pl { display: grid; justify-items: center; align-content: end; gap: 5px; padding: 10px 6px; text-align: center; background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 12px; }
-    .pl .look-frame { width: 54px; padding: 4px; border-radius: 13px; }
-    .pl .lf-card { border-radius: 9px; }
-    .pl .title-chip { margin: 12px 0 10px; font-size: 0.78rem; padding: 3px 9px; }
-    .pl b { font-family: var(--font-display); font-size: 0.9rem; font-weight: 900; line-height: 1.05; text-transform: uppercase; }
-    .pl small { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .pl.got { border-color: rgba(53, 220, 143, 0.55); }
-    .pl.got small { color: var(--green); }
-
-    /* shop */
-    .shop-seg { margin-left: 10px; }
-    .shop { justify-content: center; }
-    .shop-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1vw, 12px); }
-    .shop-grid[hidden] { display: none; }
-    .shop-grid.titles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .item { display: grid; justify-items: center; align-content: start; gap: 7px; padding: 10px 6px; text-align: center; background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 12px; }
-    .item b { font-family: var(--font-display); font-size: 1rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
-    .item.owned { border-color: rgba(53, 220, 143, 0.45); }
-    .item.worn { border-color: var(--gold); box-shadow: 0 0 16px rgba(255, 215, 0, 0.35); }
-    .shop-grid:not(.titles) .look-frame { height: clamp(84px, 15vh, 128px); width: auto; aspect-ratio: 3 / 4; }
-    .lf-card { display: grid; place-items: center; height: 100%; aspect-ratio: 3 / 4; border-radius: 12px; background: radial-gradient(80% 60% at 50% 40%, rgba(246, 180, 0, 0.25), transparent 70%), linear-gradient(180deg, #2e3137, #101114); }
-    .title-chip { display: inline-block; padding: 5px 12px; font-family: var(--font-display); font-size: 1rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold-2); background: rgba(255, 215, 0, 0.08); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 999px; }
-    .shop-grid.titles .item { align-content: center; min-height: 104px; }
-    .lock { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 700; line-height: 1.2; color: var(--muted); }
-    .lock :global(img) { flex: none; }
-    .lock[hidden] { display: none; }
-    .item :global(.btn.short) { opacity: 0.55; }
-
-    /* earn */
-    .earn { justify-content: safe center; overflow-y: auto; }
-    .earn-row.top { border-color: rgba(246, 180, 0, 0.5); }
-    .earn-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto minmax(150px, 210px); align-items: center; gap: 16px; padding: clamp(10px, 1.8vh, 16px) 18px; background: linear-gradient(180deg, rgba(44, 46, 52, 0.7), rgba(14, 15, 18, 0.85)); border: 1px solid var(--line-2); border-radius: 14px; transition: transform 0.15s var(--ease), border-color 0.15s; }
-    .earn-row:hover { transform: translateX(4px); border-color: var(--cyan); }
-    .e-what b { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
-    .e-what small { font-size: 0.78rem; color: var(--text-2); }
-    .e-pay { display: flex; gap: 12px; }
-    .e-cap { display: grid; gap: 4px; }
-    .e-cap small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-    .e-bar i { background: linear-gradient(90deg, var(--orange), var(--gold)); }
-
-    .guest-gate { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; background: rgba(10, 11, 13, 0.86); backdrop-filter: blur(4px); }
-    .guest-gate[hidden] { display: none; }
-    .guest-gate p { max-width: 46ch; margin: 0; color: var(--text-2); }
-
-    /* shorter laptop screens */
-    @media (max-height: 820px) and (min-width: 901px) {
-        .mm { padding: 7px 16px; }
-        .mm b { font-size: 1.15rem; }
-        .mm :global(img) { width: 30px; height: 30px; }
-        .wallet { padding: 10px 14px; gap: 8px; }
-        .w-bp :global(img) { width: 44px; height: 44px; }
-        .w-bp b { font-size: 2.1rem; }
-        .rw :global(.quest) { padding: 8px 14px; }
-        .rw :global(.quest > img) { width: 40px; height: 40px; }
-        .quest.skeleton { min-height: 78px; }
-    }
-    @media (max-height: 720px) and (min-width: 901px) {
-        .p-looks { display: none; }
-        .mm small { display: none; }
-    }
-    @media (max-width: 1200px) and (min-width: 901px) {
-        .shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .shop-grid:not(.titles) .look-frame { height: clamp(64px, 10vh, 96px); }
-        .shop-grid.titles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .earn-row { grid-template-columns: 44px minmax(0, 1fr) auto; }
-        .e-cap { grid-column: 2 / -1; }
-        .p-looks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-    }
-
-    /* phones and tablets: wallet strip, menu as a tab row, the stage below */
-    @media (max-width: 900px) {
-        .rw { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-        .rw-side { gap: 8px; }
-        .wallet { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 8px 12px; gap: 6px 12px; }
-        .w-bp { gap: 8px; }
-        .w-bp :global(img) { width: 34px; height: 34px; }
-        .w-bp b { font-size: 1.6rem; }
-        .w-lvl { width: 34px; height: 34px; font-size: 1.05rem; }
-        .w-chips { display: flex; gap: 4px; }
-        .w-chip { display: flex; gap: 4px; padding: 4px 6px; }
-        .w-chip :global(img) { width: 18px; height: 18px; }
-        .w-chip b { font-size: 1.05rem; }
-        .w-chip small { display: none; }
-        .rw-menu { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-        .mm { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 9px; clip-path: none; border-radius: 10px; }
-        .mm:hover, .mm[aria-pressed="true"] { transform: none; }
-        .mm :global(img) { width: 28px; height: 28px; }
-        .mm b { font-size: 0.7rem; transform: none; text-align: center; letter-spacing: 0.02em; }
-        .mm small { display: none; }
-        .mm-badge { position: absolute; top: 3px; right: 3px; margin: 0; padding: 0 6px; font-size: 0.66rem; }
-        .panel-head .aside { display: none; }
-        .pg-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
-        .w-xp small { display: none; }
-        .d-ladder { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-        .d-ladder .big { grid-column: span 2; }
-        .d-ladder li { min-height: 0; padding: 8px 2px; gap: 3px; }
-        .d-ladder li > :global(img) { width: clamp(28px, 5vh, 44px); }
-        .d-ladder small { font-size: 0.78rem; }
-        .d-ladder b { font-size: 1.35rem; }
-        .d-ladder .now { transform: translateY(-3px); }
-        .daily .plate { font-size: 0.76rem; padding: 8px 10px; }
-        .p-track li { min-height: 0; flex-basis: 78px; }
-        .t-img { width: 30px; }
-        .shop-grid:not(.titles) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-        .shop-grid:not(.titles) .look-frame { height: 62px; }
-        .item { padding: 8px 4px; gap: 5px; }
-        .item b { font-size: 0.78rem; }
-        .item .btn-sm { padding: 0 8px; font-size: 0.8rem; }
-        .lock { font-size: 0.6rem; }
-        .d-claim { min-width: 0; width: 100%; }
-        .rw :global(.quest) { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; }
-        .rw :global(.quest > img) { display: none; }
-        .rw :global(.q-end) { grid-column: 2; }
-        .rw :global(.quest b) { font-size: 1.02rem; }
-        .chest { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; }
-        .chest > :global(img) { width: 44px; height: 44px; }
-        .chest .c-pay { display: none; }
-        .p-top { gap: 12px; }
-        .p-tier b { font-size: 2.4rem; }
-        .p-top .btn { grid-column: 1 / -1; }
-        .p-top { grid-template-columns: auto minmax(0, 1fr); }
-        .p-looks { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-        .pl { padding: 6px 2px; }
-        .pl .look-frame { width: 40px; }
-        .pl b { font-size: 0.66rem; }
-        .shop-grid.titles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .shop .panel-head, .pg .panel-head { flex-wrap: wrap; }
-        .earn-row { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; }
-        .earn-row > :global(img) { width: 34px; height: 34px; grid-row: 1 / 3; }
-        .e-pay, .e-cap { grid-column: 2; }
-        .e-what b { font-size: 1.05rem; }
-        .e-cap { display: none; }
-        .e-pay em { font-size: 1.1rem; }
-        .earn .plate { font-size: 0.78rem; }
-    }
-</style>

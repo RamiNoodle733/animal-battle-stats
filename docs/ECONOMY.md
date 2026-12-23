@@ -12,8 +12,10 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
 | **BattlePoints (BP)** | The only thing you spend | Everything you do | Frames, titles and cards, by name |
 | **Quests** | Three small jobs that show you the rest of the site | Dealt from the date, the same for everyone | BP, XP and a chest for all three |
+| **Rivals** | Somebody to beat today | Players you add by name, or whoever sent you a link | Their scores on your start and score screens |
+| **Daily gift** | A small thank you for turning up | One tap a day, 20 to 250 BP over 7 days | BP and a little XP |
 | **Titles** | What you did, in two words under your name | Earned by doing it, a few in the shop | Your profile and the rankings |
-| **Frames** | How your player card looks | The shop, and long streaks | Your profile |
+| **Frames** | How your player card looks | The shop, long streaks and one great day | Your profile |
 | **Cards** | Your collection, and your profile picture | Fights, tournaments, the card of the day, the shop | Your profile |
 
 ## What Extreme Diff pays
@@ -27,18 +29,36 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 | Each day in a row after the first, up to 10 | 20 | 5 |
 
 - A normal day (score 400, third day in a row) pays 640 BP and 150 XP. The most one day can pay is 1,100 BP and 220 XP.
-- For comparison, the best login day pays 250 BP and 50 XP, and the quest chest 120 BP and 60 XP. So even a bad day of Extreme Diff is about the biggest payout on the site.
+- For comparison, the best daily gift is 250 BP and 50 XP, and the quest chest pays 150 BP and 90 XP. So even a bad day of Extreme Diff is about the biggest payout on the site.
 - A first finish with a score of 100 or more pays for the first frame in the shop (300 BP) on the spot. The whole shop of looks (12,200 BP) is about three weeks of playing. Every card by name (about 51,000 BP more) takes about three and a half months.
 - A game with fewer than four animals sent in pays nothing and does not count for the streak.
 - One missed day a week is saved by the streak shield. Only accounts have it.
 - Each day pays once per account. The server deals the day's fights again, plays the picks it was sent and works out the score itself. The browser's score is never read.
 - A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. After that, only today's and yesterday's games are taken.
 
+## What a streak and a great day unlock
+
+| What | How |
+|---|---|
+| Locked In title | 3 days in a row |
+| Low HP frame, Regular title | 7 days in a row |
+| Streak Sparks frame | 14 days in a row |
+| Loyal Pack frame | 30 days in a row |
+| Clutch frame | 450 in one day |
+| Certified Powerscaler title | 520 in one day |
+| 1 HP Menace title | 620 in one day |
+
+The Rewards page shows the next one as a health bar that fills a piece a day.
+
+## One page for all of it
+
+`/rewards` has two halves: **Today** (Extreme Diff and the streak, three quests, the daily gift) and **Shop** (every look goes on your own card before you spend anything). They sit side by side on a laptop, with a switch between them on a phone. `/rewards#shop` opens the shop and `/rewards#frame_gold` tries that look on.
+
 ## Merged or cut
 
-- **The daily login ladder** has the same job as Extreme Diff's streak. Its run carries into the account's one streak the first time a player saves a game, so nobody starts over.
-- **The daily goals** (three calls, three votes, one reply) are quests under another name.
-- **The Season Pass** ended on December 1, 2026. Season 1 looks stay with the people who earned them.
+- **The daily login ladder** has the same job as Extreme Diff's streak, so it is one small row now, the daily gift, with the same numbers. Its run carries into the account's one streak the first time a player saves a game, so nobody starts over. The window that opened over other pages to claim it is gone.
+- **The daily goals** (three calls, three votes, one reply) were quests under another name. The 60 BP and 80 XP they paid are in the first quest and the chest, so a full day pays the same as before.
+- **The Season Pass** ended on December 1, 2026. Season 1 looks stay with the people who earned them, and tiers they reached can still be claimed.
 
 ## Never
 

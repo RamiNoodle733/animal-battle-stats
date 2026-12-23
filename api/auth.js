@@ -18,7 +18,7 @@
  * POST /api/auth?action=unlink-roblox - Unlink Roblox from the current user
  * GET /api/auth?action=roblox-player - The current user's linked Roblox account and in-game progress (&sync=1: read the save now)
  * POST /api/auth?action=roblox-settings - { showPublic }: whether the public profile names the Roblox account
- * GET /api/auth?action=hub - BattlePoints, daily streak, quests, Season Pass and looks (lib/economy.js)
+ * GET /api/auth?action=hub - BattlePoints, quests, the daily gift and looks (lib/economy.js)
  * POST /api/auth?action=claim - Claim { what: daily | quest (slot) | chest | pass }
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
@@ -1401,7 +1401,7 @@ async function handleRobloxSettings(req, res) {
 }
 
 // ==================== ECONOMY ====================
-// The Rewards screen: BattlePoints, daily streak, quests, Season Pass and looks.
+// The Rewards screen: BattlePoints, quests, the daily gift and looks.
 
 async function handleHub(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');

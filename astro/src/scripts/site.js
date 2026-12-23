@@ -366,18 +366,12 @@ export function showReward(reward, from = null, { quiet = false } = {}) {
     const parts = [];
     if (reward.coins) parts.push(`<b class="c"><img src="${COIN}" alt="" width="18" height="18">+${reward.coins}</b>`);
     if (reward.xp) parts.push(`<b class="x">+${reward.xp} XP</b>`);
-    if (reward.pass) parts.push(`<b class="p">+${reward.pass} Pass</b>`);
     if (parts.length) {
         if (!quiet) rewardPill(from, parts.join(''));
         flyCoins(from, Math.min(8, Math.max(2, Math.ceil((reward.coins || 0) / 12))));
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
     }
-    if (reward.activityBonus) {
-        const label = reward.action === 'vote' ? 'Daily votes' : 'Daily reply';
-        toast(`${label} complete! Bonus included · +${reward.activityBonus.xp} XP and +${reward.activityBonus.coins} BP`);
-    }
-    if (reward.dailyBonus) toast(`Daily calls complete! Bonus included · +${reward.dailyBonus.xp} XP and +${reward.dailyBonus.coins} BP`);
     if (reward.leveledUp && reward.newLevel && !quiet) {
         setTimeout(() => { sfx.win(); toast(`Level ${reward.newLevel}! Level-up BattlePoints added.`); }, 900);
     }
@@ -385,54 +379,6 @@ export function showReward(reward, from = null, { quiet = false } = {}) {
         setTimeout(() => { sfx.win(); toast(`New ${item.kind}: ${item.name}! Wear it from Rewards.`); }, 1600 + index * 2200);
     }
     document.dispatchEvent(new CustomEvent('abs:reward', { detail: reward }));
-}
-
-// ---------------------------------------------------------------- daily reward
-
-function dailyDismissKey(day) { return `abs-daily-later-${day}`; }
-
-async function openDaily() {
-    const hub = await authApi('hub');
-    if (!hub.ok || !hub.body.data?.login?.claimable) return;
-    const data = hub.body.data;
-    try { if (sessionStorage.getItem(dailyDismissKey(data.day))) return; } catch { /* private mode */ }
-    const login = data.login;
-    const dialog = document.createElement('dialog');
-    dialog.className = 'daily-dialog';
-    dialog.setAttribute('aria-labelledby', 'daily-title');
-    dialog.innerHTML = `
-        <div class="dd-head">
-            <img src="/images/ui/icons/gift.svg" alt="" width="64" height="64">
-            <div><p class="eyebrow">Daily reward</p><h2 id="daily-title" class="screen-title">Day ${login.step}</h2>
-            <p class="dd-sub">${login.run > 1 ? `${login.run} days in a row` : 'Come back every day: day 7 pays the most.'}${login.shielded ? ' · Your streak shield saved a missed day.' : ''}</p></div>
-        </div>
-        <ol class="dd-ladder">${login.rewards.map((reward) => `
-            <li class="${reward.day < login.step ? 'done' : reward.day === login.step ? 'now' : ''}${reward.day === 7 ? ' big' : ''}">
-                <small>Day ${reward.day}</small><img src="${reward.day === 7 ? '/images/ui/icons/chest.svg' : COIN}" alt="" width="34" height="34"><b>${reward.coins}</b>
-            </li>`).join('')}</ol>
-        <div class="dd-actions">
-            <button class="btn btn-gold btn-lg" type="button" data-dd-claim><img src="${COIN}" alt="" width="26" height="26">Claim ${login.reward.coins} BP + ${login.reward.xp} XP</button>
-            <button class="btn btn-sm" type="button" data-dd-later>Later</button>
-        </div>`;
-    document.body.appendChild(dialog);
-    dialog.showModal();
-    sfx.whoosh();
-    const close = () => { dialog.close(); setTimeout(() => dialog.remove(), 200); };
-    dialog.querySelector('[data-dd-later]').addEventListener('click', () => {
-        try { sessionStorage.setItem(dailyDismissKey(data.day), '1'); } catch { /* private mode */ }
-        close();
-    });
-    dialog.addEventListener('cancel', () => { try { sessionStorage.setItem(dailyDismissKey(data.day), '1'); } catch { /* private mode */ } });
-    const claim = dialog.querySelector('[data-dd-claim]');
-    claim.addEventListener('click', async () => {
-        claim.disabled = true;
-        const result = await authApi('claim', { method: 'POST', body: { what: 'daily' } });
-        if (!result.ok) { sfx.error(); toast(result.body.error || 'Could not claim. Try again.'); claim.disabled = false; return; }
-        dialog.querySelector('.dd-ladder .now')?.classList.add('done');
-        // The dialog sits above everything, so the BattlePoints fly once it has closed.
-        const spot = claim.getBoundingClientRect();
-        setTimeout(() => { close(); showReward(result.body.data, spot); }, 450);
-    });
 }
 
 // Who is here, once it is known: the signed-in player with no dialog in the way, or null for a guest.
@@ -472,14 +418,12 @@ if (chip) {
             window.ABS_AUTH = 'user';
             document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
             paintChip(user);
-            // The daily reward greets a returning player once a day (not on Rewards, which shows it, or over a game or a profile).
             if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
                 const { chooseName } = await import('./choose-name.js').catch(() => ({}));
                 if (chooseName?.(user)) return;
             }
             document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
             saveGames(user);
-            if (user.economy?.dailyReady && !/^\/(rewards|extreme-diff|beat|profile)(\/|$)/.test(location.pathname)) setTimeout(openDaily, 900);
         })
         .catch(guest);
 }

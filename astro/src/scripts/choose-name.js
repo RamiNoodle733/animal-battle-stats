@@ -5,7 +5,7 @@ export function chooseName(user) {
     const key = `abs-name-later-${user.id}`;
     try { if (sessionStorage.getItem(key)) return false; } catch { /* optional */ }
     const dialog = document.createElement('dialog');
-    dialog.className = 'daily-dialog';
+    dialog.className = 'name-dialog';
     dialog.setAttribute('aria-labelledby', 'name-title');
     const offer = user.hasEmail && !user.emailNotifications?.enabled && !user.emailNotifications?.unsubscribedAt;
     dialog.innerHTML = `<form style="display:grid;gap:14px">

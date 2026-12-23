@@ -1,10 +1,12 @@
 ---
+import { TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
 import LegalPage from '../components/LegalPage.astro';
 import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
 const UPDATED = '2026-12-23';
+// The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
     ['short', 'The short version'],
@@ -62,6 +64,13 @@ const SECTIONS = [
         <ul>
             <li>We read your save from the game, read only: trainer level, animals, team, trophies, island progress, Weekly Cup, Sky Trail and Photo Safari results, login streak, when you started, whether you're in a server now and when you last played, and your game wallet (Coins and Wild Tracks). We read it when you or someone else opens your profile or collection (at most once a minute for you, and once every 30 minutes for others). Nothing in the game is ever changed.</li>
         </ul>
+        {TWITCH_CLIENT_ID && <Fragment>
+            <h3 id="twitch">If you connect Twitch to play against your chat</h3>
+            <ul>
+                <li>On <a href="/vs-chat">You vs. your chat</a>, your browser asks Twitch for your channel name and reads your chat while the page is open, only to count which animals people type. The messages, your viewers' names and their votes stay in that browser tab. They're never sent to us or kept, and they're gone when you close it.</li>
+                <li>We can only read your chat, nothing else. Press Disconnect Twitch on the page to end it, or remove Animal Battle Stats under Connections in your Twitch settings.</li>
+            </ul>
+        </Fragment>}
         <h3 id="discord">If you play Extreme Diff in Discord</h3>
         <ul>
             <li>When someone has added our app to a Discord server and you play there, we keep your Discord user id, the name you use in that server, the server's id, your picks, your score and when your current fight began. We also keep which channel and message has that day's board. All of it is deleted after 30 days, and it isn't connected to an account on this site.</li>
@@ -106,6 +115,7 @@ const SECTIONS = [
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
                     <tr><td>Discord</td><td>Extreme Diff in Discord servers</td><td>The board, with players' names and scores, in the server they played in</td></tr>
+                    {TWITCH_CLIENT_ID && <tr><td>Twitch</td><td>Playing against your Twitch chat</td><td>Only if you connect it: your browser asks Twitch for your chat directly</td></tr>}
                     <tr><td>Our email service</td><td>Account emails and updates you request</td><td>Your email address and the message</td></tr>
                     <tr><td>Open-Meteo</td><td>Placing visits on the world map</td><td>Place names (city, region, country), never IP addresses</td></tr>
                     <tr><td>YouTube (youtube-nocookie.com)</td><td>Videos</td><td>Only when you press play on a video</td></tr>

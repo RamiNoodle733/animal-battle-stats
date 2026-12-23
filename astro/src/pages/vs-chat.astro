@@ -1,0 +1,44 @@
+---
+// /vs-chat: Extreme Diff for a stream. A streamer's chat types animals, the most typed one fights, and the
+// streamer tries to win by less (components/ExtremeChat.astro). Never the day's own seven fights.
+import Base from '../layouts/Base.astro';
+import ExtremeChat from '../components/ExtremeChat.astro';
+import { WINS, TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const title = `You vs. Your Chat: Animal Game for Streamers | ${SITE.name}`;
+const description = `${TWITCH_CLIENT_ID ? 'Connect Twitch and play' : 'Play'} Extreme Diff against your own chat. They type animals, the most typed one fights, and the closer win takes the round. First to ${WINS}. Free, no music.`;
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'You vs. your chat, an animal fight game for streams',
+        url: absoluteUrl('/vs-chat'),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Extreme Diff', item: absoluteUrl('/extreme-diff') },
+            { '@type': 'ListItem', position: 3, name: 'You vs. your chat', item: absoluteUrl('/vs-chat') }
+        ]
+    }
+];
+---
+<Base
+    title={title}
+    description={description}
+    path="/vs-chat"
+    image={stamped('/images/games/extreme-diff/preview.jpg')}
+    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    jsonLd={jsonLd}
+    active="extreme-diff"
+    biome="arena"
+    bodyClass="xd-page"
+>
+    <ExtremeChat />
+</Base>

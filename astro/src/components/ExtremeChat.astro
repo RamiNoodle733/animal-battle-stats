@@ -1,0 +1,336 @@
+---
+// You vs. your chat (/vs-chat): Extreme Diff on a stream. The animal most viewers type fights first, then the
+// streamer's, and the closer win takes the round. scripts/extreme-chat.js runs it; lib/extreme-chat.mjs holds
+// the rules. The arena is the daily game's: same class names, and its styles come along with this import.
+import './ExtremeDiff.astro';
+import engine from '../../../js/battle-engine.js';
+import UiIcon from './UiIcon.astro';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { fight } from '../lib/extreme-diff.mjs';
+import { WINS, CHAT_SECONDS, YOUR_SECONDS, TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
+
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+// The worked example on the opening screen, fought by the same battle model as the game.
+const model = engine || globalThis.ABSBattleEngine;
+const wolf = getAnimal('gray-wolf');
+const example = [['Chat says', 'leopard'], ['You say', 'ibex']].map(([who, slug]) => {
+    const animal = getAnimal(slug);
+    return { who, animal, ...fight(model, animal, wolf, 'land') };
+});
+const dots = Array.from({ length: WINS });
+---
+<section class="xd vc" data-extreme-chat data-twitch={TWITCH_CLIENT_ID} data-phase="intro" data-arena="land" aria-label="You vs. your chat, an animal fight game for streams">
+    <div class="xd-back" aria-hidden="true"><picture>
+        <source media="(max-width: 760px)" srcset={art('land-800')} />
+        <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
+    </picture></div>
+
+    <div class="xd-intro" data-screen="intro">
+        <img class="xd-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" fetchpriority="high" />
+        <h1 class="vc-title">You vs. your chat</h1>
+        <p class="vc-rule">Chat types animals, and the one they type most fights first. Then yours does.<br />The closer win takes the round. First to {WINS}.</p>
+        <div class="vc-how">
+            <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Who <b>barely</b> beats a gray wolf?</span></p>
+            <ul>
+                {example.map(({ who, animal, hp, grade }, index) => (
+                    <li class={`g-${grade}${index ? ' won' : ''}`}>
+                        <em>{who}</em>
+                        <span class="xd-pic"><AnimalImage animal={animal} sizes="96px" alt="" class="animal-art" priority /></span>
+                        <span><b>{animal.name}</b><small>won with {hp} HP left</small></span>
+                    </li>
+                ))}
+            </ul>
+            <p class="vc-point">You take the round</p>
+        </div>
+        <fieldset class="vc-time" data-time>
+            <legend>Chat gets</legend>
+            {CHAT_SECONDS.map((seconds, index) => <label><input type="radio" name="seconds" value={seconds} checked={index === 1} /><span>{seconds} seconds</span></label>)}
+        </fieldset>
+        <div class="vc-ready" data-ready hidden>
+            <p><b data-channel></b>’s chat is connected. Ask them to type an animal.</p>
+            <ol class="vc-heard" data-heard aria-live="off"></ol>
+        </div>
+        <div class="vc-start">
+            <button class="btn btn-lg vc-twitch" type="button" data-connect hidden>Connect Twitch</button>
+            <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
+        </div>
+        <p class="vc-note" role="status" data-note></p>
+        <p class="xd-fine">Free to play on any stream. No music, no sign-up.</p>
+        <button class="xd-link" type="button" data-leave hidden>Disconnect Twitch</button>
+        <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="xd-game" data-screen="game" hidden>
+        <header class="xd-top vc-top">
+            <p class="xd-mark">Extreme <b>Diff</b></p>
+            <div class="vc-score">
+                <p class="vc-team"><b data-name>You</b><i class="vc-dots" data-dots="you" aria-hidden="true">{dots.map(() => <i></i>)}</i></p>
+                <p class="vc-count" role="status"><b data-won="you">0</b><span class="visually-hidden">to</span><i aria-hidden="true">:</i><b data-won="chat">0</b></p>
+                <p class="vc-team chat"><i class="vc-dots" data-dots="chat" aria-hidden="true">{dots.map(() => <i></i>)}</i><b>Chat</b></p>
+            </div>
+            <p class="vc-site">animalbattlestats.com</p>
+        </header>
+
+        <div class="xd-pit" data-pit>
+            <div class="xd-stage" data-stage>
+                <picture class="xd-scene xd-land" aria-hidden="true">
+                    <source media="(max-width: 760px)" srcset={art('land-800')} />
+                    <img src={art('land')} width="1600" height="900" alt="" />
+                </picture>
+                <picture class="xd-scene xd-water" aria-hidden="true">
+                    <source media="(max-width: 760px)" srcset={art('water-800')} />
+                    <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
+                </picture>
+                <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
+                <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt="" /></div></div></div>
+                <div class="xd-fx" data-fx aria-hidden="true"></div>
+            </div>
+            <div class="xd-hud">
+                <div class="xd-health xd-yours">
+                    <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal" data-goal></i></div>
+                    <p class="xd-name" data-tag="you"><i class="vc-who" data-who></i><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-you>100</b> HP</p>
+                    <p class="xd-aim" data-aim>Finish here</p>
+                </div>
+                <p class="xd-clock" data-clock><b>{YOUR_SECONDS}</b><i></i></p>
+                <div class="xd-health xd-theirs">
+                    <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
+                    <p class="xd-name" data-tag="them"><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-them>100</b> HP</p>
+                </div>
+            </div>
+            <p class="xd-speech" data-speech hidden></p>
+            <p class="xd-stamp" data-stamp hidden></p>
+            <p class="xd-skip" aria-hidden="true">Tap to skip</p>
+        </div>
+
+        <div class="xd-panel">
+            <p class="vc-ask" id="vc-ask" data-ask></p>
+            <div class="vc-votes" data-votes hidden>
+                <ol class="vc-tally" data-tally></ol>
+                <ol class="xd-chat" data-chat aria-hidden="true"></ol>
+                <p class="vc-people"><b>Type an animal in chat</b> <span data-people></span> <span class="vc-away" data-away></span></p>
+                <button class="btn btn-gold btn-sm" type="button" data-lock disabled>Lock it in</button>
+                <button class="xd-link" type="button" data-typed>Type it in myself</button>
+            </div>
+            <form class="xd-pick" data-pick autocomplete="off" hidden>
+                <div class="xd-field">
+                    <UiIcon name="search" />
+                    <input id="vc-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="vc-list" aria-autocomplete="list" aria-labelledby="vc-ask" data-input />
+                    <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
+                </div>
+                <ul class="xd-list" id="vc-list" role="listbox" aria-label="Animals" data-list></ul>
+                <p class="xd-hint" role="status" data-hint></p>
+                <p class="vc-locked" data-locked hidden></p>
+            </form>
+            <div class="vc-duel" data-duel hidden>
+                <div class="vc-card chat" data-card="chat"></div>
+                <div class="vc-card you" data-card="you"></div>
+                <div class="vc-after" data-after hidden>
+                    <p class="vc-best" data-best></p>
+                    <button class="btn btn-gold btn-lg" type="button" data-next>Next round</button>
+                </div>
+            </div>
+            <div class="xd-react" data-react aria-hidden="true"></div>
+        </div>
+    </div>
+
+    <div class="vc-over" data-screen="over" hidden>
+        <p class="xd-mark">Extreme <b>Diff</b></p>
+        <h2 data-title tabindex="-1"></h2>
+        <p class="vc-final" data-final></p>
+        <div class="vc-ends">
+            <ol class="vc-top5" data-top hidden></ol>
+            <ol class="xd-rows" data-rows></ol>
+        </div>
+        <div class="xd-actions">
+            <button class="btn btn-gold btn-lg" type="button" data-again>Rematch</button>
+            <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Copy the score</span></button>
+        </div>
+        <p class="xd-status" role="status" data-status></p>
+        <a class="vc-daily" href="/extreme-diff"><span>Watching? Play today’s 7 fights yourself</span><b>animalbattlestats.com/extreme-diff</b></a>
+    </div>
+</section>
+
+<style is:global>
+    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .vc .xd-logo { width: min(46vw, 250px, 26vh); }
+    .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    .vc-how { width: min(100%, 560px); padding: 9px 12px 11px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
+    .vc-how ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vc-how li { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 0 8px 7px; overflow: hidden; text-align: left; background: rgba(255, 255, 255, .06); border-radius: 8px; }
+    .vc-how li em { grid-column: 1 / -1; margin: 0 -8px 4px; padding: 3px 10px 4px; font: 800 .95rem/1 var(--font-display); letter-spacing: .02em; color: #14100c; background: var(--g); }
+    .vc-how li.won { background: rgba(255, 201, 51, .17); box-shadow: 0 0 0 2px var(--extreme); }
+    .vc-how .xd-pic { height: 54px; }
+    .vc-how li b { display: block; font-size: 1rem; line-height: 1.1; }
+    .vc-how small { font-size: .8rem; color: var(--text-2); }
+    .vc-point { margin-top: 9px !important; font: 800 1.2rem/1 var(--font-display); color: var(--extreme); }
+    .vc-time { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: 0; border: 0; }
+    .vc-time legend { float: left; padding: 0 6px 0 0; font-weight: 700; text-shadow: 0 1px 4px #000; }
+    .vc-time span { display: grid; place-items: center; min-height: 40px; padding: 0 13px; font-weight: 700; background: rgba(12, 9, 7, .8); border-radius: 8px; cursor: pointer; }
+    .vc-time input { position: absolute; opacity: 0; pointer-events: none; }
+    .vc-time input:checked + span { color: #1d1400; background: var(--extreme); }
+    .vc-time input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+    .vc-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+    .vc-start .btn { min-width: min(100%, 290px); min-height: 58px; font-size: 1.4rem; }
+    .vc-start .vc-twitch { color: #fff; background: #772ce8; border-color: #a970ff; text-shadow: none; }
+    .vc-start .vc-twitch:hover { background: #8a3ff0; }
+    .vc-note:empty { display: none; }
+    .vc-note { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; text-wrap: balance; }
+    .vc-ready { width: min(100%, 560px); padding: 10px 14px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
+    .vc-ready b { color: var(--extreme); }
+    .vc-heard { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .vc-heard:not(:empty) { margin-top: 9px !important; }
+    .vc-heard li { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 3px 11px 3px 5px; font-size: .92rem; background: rgba(255, 255, 255, .1); border-radius: 8px; }
+    .vc-heard img { width: 36px; height: 30px; object-fit: contain; }
+
+    /* who is ahead, always on screen */
+    .vc-top { grid-template-columns: 1fr auto 1fr; min-height: 58px; }
+    .vc-score { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 20px); }
+    .vc-team { display: flex; align-items: center; gap: 10px; font: 900 clamp(1.05rem, 2.2vw, 1.6rem)/1 var(--font-display); text-transform: uppercase; }
+    .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--you); }
+    .vc-team.chat b { color: var(--them); }
+    .vc { --you: #ffc933; --them: #59c8ff; }
+    .vc-count { display: flex; align-items: center; gap: 8px; font: 900 2.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .vc-count b.up { animation: vc-up .6s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes vc-up { from { transform: scale(2.2); color: var(--extreme); } }
+    .vc-dots { display: flex; gap: 5px; }
+    .vc-dots i { width: 15px; height: 15px; background: rgba(255, 255, 255, .17); border-radius: 50%; }
+    .vc-dots .on { background: var(--you); } .chat .vc-dots .on { background: var(--them); }
+    .vc-site { justify-self: end; font-weight: 700; font-size: clamp(.8rem, 1.3vw, 1rem); color: #ffe9ad; }
+    .vc-who { display: inline-block; margin-bottom: 3px; padding: 2px 7px 3px; font: 900 .95rem/1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; text-shadow: none; color: #14100c; background: var(--you); border-radius: 4px; }
+    .vc[data-turn="chat"] .vc-who { background: var(--them); }
+    .vc[data-turn="chat"] .xd-you.maybe .xd-body img { filter: brightness(.7) drop-shadow(0 0 12px var(--them)); }
+
+    /* what is being asked, and the votes coming in */
+    .vc .xd-panel { width: min(100%, 1120px); height: 292px; }
+    .vc-ask { margin-bottom: 11px !important; font: 900 clamp(1.45rem, 3.6vw, 2.25rem)/1.05 var(--font-display); letter-spacing: .01em; text-align: center; }
+    .vc-ask b { color: var(--extreme); }
+    .vc-ask em { color: var(--them); } .vc[data-turn="you"] .vc-ask em { color: var(--you); }
+    .vc-votes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; grid-template-rows: 164px auto; gap: 10px 16px; align-items: center; }
+    .vc-tally { grid-column: 1 / 3; align-self: stretch; display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; }
+    .vc-tally li { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 4px 12px 8px 7px; overflow: hidden; background: rgba(255, 255, 255, .09); border-radius: 8px; }
+    .vc-tally li.first { background: rgba(89, 200, 255, .2); box-shadow: inset 0 0 0 2px var(--them); }
+    .vc-tally img { width: 62px; height: 54px; object-fit: contain; }
+    .vc-tally span { font-size: 1.02rem; font-weight: 700; line-height: 1.1; }
+    .vc-tally b { font: 900 2.1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .vc-tally i { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--them); transform: scaleX(var(--share, 0)); transform-origin: 0 50%; transition: transform .3s; }
+    .vc-tally .vc-none { grid-column: 1 / -1; grid-row: 1 / -1; grid-template-columns: 1fr; justify-items: center; padding: 10px; font-size: 1.2rem; font-weight: 700; text-align: center; color: var(--text-2); background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
+    .vc .xd-chat { position: relative; inset: auto; align-self: stretch; width: auto; margin: 0; padding: 0; gap: 7px; }
+    .vc .xd-chat li { font-size: .95rem; line-height: 1.15; }
+    .vc .xd-chat p { display: grid; min-width: 0; }
+    .vc .xd-chat b { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vc-people { grid-column: 1 / 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 1.4em; }
+    .vc-people b { font: 900 1.35rem/1 var(--font-display); color: var(--them); }
+    .vc-people span { font-size: .95rem; font-weight: 700; }
+    .vc-people .vc-away { font-weight: 500; color: #ffb0a8; }
+    .vc-votes .btn { justify-self: end; grid-column: 3; grid-row: 2; }
+    .vc-votes .xd-link { position: absolute; left: 14px; bottom: 2px; min-height: 32px; font-size: .82rem; color: var(--text-2); }
+    .vc .xd-pick { width: min(100%, 820px); }
+    /* what the chat is sending, in sight for as long as the streamer thinks */
+    .vc-locked { position: absolute; left: 50%; bottom: 12px; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 28px); padding: 5px 16px 5px 9px; font-size: 1.02rem; translate: -50% 0; background: rgba(89, 200, 255, .16); border-radius: 10px; box-shadow: inset 0 0 0 2px var(--them); }
+    .vc-locked img { width: 58px; height: 46px; object-fit: contain; }
+    .vc-locked b { color: var(--them); }
+    .vc .xd-react { right: max(-72px, calc((min(100vw, 1120px) - 100vw) / 2 + 4px)); }
+    .vc.chasing .xd-aim { display: block; grid-column: 1 / -1; justify-self: end; background: var(--them); }
+    .vc.chasing .xd-aim::before { border-bottom-color: var(--them); }
+    .vc.chasing .xd-goal { border-left-color: var(--them); border-left-style: solid; border-left-width: 4px; }
+
+    /* both answers, side by side */
+    .vc-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .vc-card { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 0 14px; min-height: 112px; padding: 9px 18px 9px 10px; background: rgba(255, 255, 255, .08); border-radius: 12px; transition: opacity .3s, box-shadow .3s; }
+    .vc-card img { width: 112px; height: 92px; object-fit: contain; }
+    .vc-card .none { display: grid; place-items: center; width: 112px; height: 92px; font: 900 4rem/1 var(--font-display); color: rgba(255, 255, 255, .3); }
+    .vc-card em { display: block; margin-bottom: 4px; font: 900 1.05rem/1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; color: var(--you); }
+    .vc-card.chat em { color: var(--them); }
+    .vc-card b { display: block; font: 900 clamp(1.3rem, 2.5vw, 1.85rem)/1 var(--font-display); }
+    .vc-card small { display: block; margin-top: 4px; font-size: .98rem; color: var(--text-2); }
+    .vc-card strong { font: 900 2.9rem/1 var(--font-display); color: var(--g, #fff); font-variant-numeric: tabular-nums; }
+    .vc-card.won { background: rgba(255, 201, 51, .17); box-shadow: inset 0 0 0 3px var(--extreme); }
+    .vc-card.lost { opacity: .6; }
+    .vc-after { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; animation: xd-up .3s var(--ease) both; }
+    .vc-after .btn { min-width: 230px; }
+    .vc-best { font-size: 1.22rem; font-weight: 600; line-height: 1.3; }
+    .vc-best b { color: var(--them); } .vc-best strong { color: var(--extreme); }
+    .vc-best span { display: block; color: var(--text-2); font-size: .98rem; font-weight: 500; }
+
+    /* the end */
+    .vc-over { min-height: inherit; display: grid; align-content: center; justify-items: center; gap: 13px; width: min(100%, 1060px); margin: 0 auto; padding: 18px 16px 24px; text-align: center; }
+    .vc-over h2 { font: 900 clamp(2.8rem, 9vw, 5.4rem)/.9 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; overflow-wrap: anywhere; }
+    .vc-final { font: 900 clamp(2.4rem, 6vw, 3.6rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .vc-final .you { color: var(--you); } .vc-final .chat { color: var(--them); } .vc-final small { font-size: .42em; color: var(--text-2); text-transform: uppercase; }
+    .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
+    .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
+    .vc-top5 { display: grid; gap: 5px; text-align: left; }
+    .vc-top5::before { content: "Best in chat"; font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
+    .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
+    .vc-top5 li:first-child { min-height: 58px; font-size: 1.25rem; background: rgba(20, 74, 104, .92); }
+    .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }
+    .vc-top5 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vc-top5 b { font: 900 1.6rem/1 var(--font-display); }
+    .vc-over .xd-rows > li > span { min-width: 0; }
+    .vc-over .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 3px 12px 3px 8px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 8px; }
+    .vc-over .xd-rows span { font-size: .9rem; font-weight: 600; line-height: 1.15; color: var(--text-2); }
+    .vc-over .xd-rows .took { font-weight: 800; color: #fff; }
+    .vc-over .xd-rows .took small { color: var(--extreme); }
+    .vc-over .xd-rows small { color: inherit; }
+    .vc-daily { display: grid; gap: 3px; padding: 11px 22px 12px; color: #fff; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 12px; }
+    .vc-daily b { font: 900 clamp(1.3rem, 4.4vw, 2rem)/1.05 var(--font-display); letter-spacing: .01em; color: var(--extreme); }
+    .vc-daily:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+    /* a long match on a laptop: every round and the address viewers need, on one screen */
+    @media (min-width: 761px) and (max-height: 860px) {
+        .vc-over { gap: 8px; padding-block: 8px 12px; }
+        .vc-over h2 { font-size: 4.4rem; }
+        .vc-over .xd-rows > li { min-height: 40px; padding-block: 1px; }
+        .vc-over .xd-status:empty { display: none; }
+        .vc-top5 li { min-height: 40px; } .vc-top5 li:first-child { min-height: 50px; }
+    }
+    /* connected: they know the rules by now, so the start button comes into view */
+    @media (max-height: 960px) { .vc.connected .vc-how, .vc.connected .vc-rule { display: none; } }
+    @media (min-width: 761px) and (max-height: 760px) {
+        .vc:not(.connected) .xd-logo { display: none; }
+        .vc .xd-intro { gap: 11px; }
+    }
+    @media (max-width: 760px) {
+        .vc .xd-logo { width: min(42vw, 22vh); }
+        .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
+        .vc-time { flex-wrap: wrap; }
+        .vc-time legend { width: 100%; padding: 0; text-align: center; }
+        .vc-top { grid-template-columns: 1fr; justify-items: center; min-height: 0; padding-block: 6px; }
+        .vc-top .xd-mark { display: none; }
+        .vc-site { justify-self: center; order: -1; font-size: .78rem; }
+        .vc-count { font-size: 2.1rem; }
+        .vc-dots i { width: 10px; height: 10px; }
+        .vc-team b { max-width: 6.5em; }
+        .vc .xd-panel { height: auto; min-height: 292px; }
+        .vc-votes { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; }
+        .vc-tally { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 56px); gap: 6px; }
+        .vc-tally li { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 2px 8px 6px 4px; gap: 6px; }
+        .vc-tally img { width: 44px; height: 40px; }
+        .vc-tally span { font-size: .88rem; }
+        .vc-tally b { font-size: 1.6rem; }
+        .vc .xd-chat { display: none; }
+        .vc-people { grid-column: 1; }
+        .vc-votes .btn { grid-column: 2; }
+        .vc-votes .xd-link { position: static; grid-column: 1 / -1; }
+        .vc-duel { gap: 8px; }
+        .vc-card { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 3px; min-height: 176px; padding: 9px 8px; text-align: center; }
+        .vc-card img, .vc-card .none { width: 92px; height: 68px; }
+        .vc-card small { font-size: .85rem; }
+        .vc-after { grid-template-columns: minmax(0, 1fr); }
+        .vc-after .btn { order: -1; }
+        .vc-ends { grid-auto-flow: row; }
+        .xd.vc.typing .vc-ask { margin-bottom: 7px !important; font-size: 1.2rem; }
+        .xd.vc.typing .vc-who { display: none; }
+        .vc-locked { position: static; margin: 0 auto; translate: none; font-size: .92rem; }
+        .vc-locked img { width: 44px; height: 34px; }
+        .vc .xd-react { right: 6px; }
+    }
+</style>
+
+<script>
+    import '../scripts/extreme-chat.js';
+</script>

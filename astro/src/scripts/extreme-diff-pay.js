@@ -99,16 +99,14 @@ export function makePay({ root, today, still, scored, restart, onStreak }) {
         level(progression);
     }
 
-    // What was just earned, one tap to wear. With nothing new, the next look to play for.
+    // What was just earned, one tap to wear. With nothing new, the next look to play for. Then where it all shows.
     function unlocks(unlocked = []) {
         const { next } = player.economy;
-        const row = $('[data-pay-part="new"]');
-        if (unlocked.length) {
-            row.innerHTML = `<span>New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>Wear it</i></button>`).join('')}`;
-        } else if (next) {
-            const short = next.price - window.ABS_USER.battlePoints;
-            row.innerHTML = `<a class="xd-link" href="/rewards#shop">${short > 0 ? `${count(short)} BP to go for` : 'You can get'} the ${esc(next.name)} ${next.kind}</a>`;
-        }
+        const short = next && next.price - window.ABS_USER.battlePoints;
+        const news = unlocked.length
+            ? `<span>New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>Wear it</i></button>`).join('')}`
+            : next ? `<a class="xd-link" href="/rewards#shop">${short > 0 ? `${count(short)} BP to go for` : 'You can get'} the ${esc(next.name)} ${next.kind}</a>` : '';
+        $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">See your profile</a>`;
     }
 
     /* ---------------------------------------------------------------- a signed-in player */

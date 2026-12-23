@@ -1,116 +1,110 @@
 ---
-// Player profile: /profile (your own, editable) and /profile/<username>
-// (public, read-only; vercel.json rewrites it here and the script reads the path).
+// A player's profile: /profile is your own, /profile/<username> is anyone's (vercel.json sends it here and
+// scripts/profile.js reads the name). Your animal stands in the Extreme Diff arena with your frame around it,
+// then every day you played, the titles you earned, the animals you win with and your cards.
 import { rosterSize, animals } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import UiIcon from '../components/UiIcon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import economy from '../../../lib/economy.js';
 import { SITE, ROBLOX } from '../lib/site.js';
 import '../styles/trainer.css';
+import '../styles/profile.css';
 
 // Same boards as lib/roblox-game.js; /api/auth?action=roblox-player fills them.
 const RB_STATS = [['POWER', 'Team power'], ['COLLECTION', 'Animals collected'], ['WINS', 'Battles won'], ['SHOW', 'Best show streak']];
-
-const { ACTIONS, DAILY_CALLS, DAILY_VOTES, DAILY_REPLY, DEBATE_DAYS } = economy;
-const GOALS = [
-    ['dailyCalls', 'target', 'Call 3 matchups', 'Pick a winner in three different 1v1 animal fights on neutral ground.', '/compare?random', DAILY_CALLS],
-    ['dailyVotes', 'medal', 'Rank 3 animals', 'Vote underrated or overrated on three different animals.', '/vote#rank', DAILY_VOTES],
-    ['dailyReply', 'friends', 'Join a debate', 'Reply to another player in Talk or Comments. Give a reason in 3+ different words and 20+ characters.', '/community#talk', DAILY_REPLY]
-];
-// The card thumbnails' versions, for the collection strip on the card (slug -> v).
+// The card thumbnails' versions, for the row of cards (slug -> v).
 const thumbVersions = Object.fromEntries(animals.map((animal) => [animal.slug, cardFiles(animal).thumb.split('?v=')[1]]));
-const pay = (def) => `+${def.coins} BP · +${def.xp} XP`;
-const EARN = [
-    ['target', 'Call a fight', pay(ACTIONS.matchup_call), 'Bonus BattlePoints when you call it right'],
-    ['medal', 'Vote on an animal', pay(ACTIONS.vote), 'Each animal, once a day'],
-    ['book', 'Comment on an animal', pay(ACTIONS.comment), `Replies earn ${pay(ACTIONS.reply)}`],
-    ['trophy', 'Finish a ranked tournament', pay(ACTIONS.tournament_participate), 'Once a day'],
-    ['gift', 'Daily reward and quests', 'Up to 250 BP', 'Claim them on the Rewards page'],
-    ['crown', 'Level up', 'BattlePoints', 'Bigger payouts at milestone levels']
-];
+const art = (name) => `/images/games/extreme-diff/${name}.webp`;
 ---
 
-<Base title={`Player profile | ${SITE.name}`} description="Your Animal Battle Stats player profile: level, XP, BattlePoints and profile animal." path="/profile" noindex active="" biome="mountains" seed={9}>
-    <div class="prof" data-profile data-state="loading">
-        <section class="panel gold p-card enter" aria-live="polite">
-            <div class="p-art" data-p-art><div class="p-pick-hint" data-p-hint hidden><Icon name="paw" size={40} /><span>Pick a profile animal</span></div></div>
-            <div class="p-id">
-                <span class="p-lvl" data-p-level title="Level">1</span>
-                <div class="p-names">
-                    <h1 class="p-name" data-p-name>Player</h1>
-                    <span class="p-title" data-p-title hidden></span>
-                    <span class="p-handle"><span data-p-handle></span><span class="p-rbx" data-p-rbx hidden title="Roblox account connected"><RobloxMark size={11} />Roblox</span></span>
+<Base title={`Player profile | ${SITE.name}`} description="An Animal Battle Stats player: Extreme Diff scores and streak, titles, best animals and cards." path="/profile" noindex active="" bodyClass="pf-page">
+    <div class="pf" data-profile data-state="loading">
+        <div class="pf-show" data-p-show>
+            <section class="pf-who" aria-live="polite">
+                <div class="pf-frame" data-p-frame>
+                    <div class="pf-stage" data-p-stage data-arena="land">
+                        <img class="pf-scene pf-land" src={art('land')} srcset={`${art('land-800')} 800w, ${art('land')} 1600w`} sizes="(max-width: 999px) 100vw, 440px" width="1600" height="900" alt="" />
+                        <img class="pf-scene pf-water" src={art('water')} srcset={`${art('water-800')} 800w, ${art('water')} 1600w`} sizes="(max-width: 999px) 100vw, 440px" width="1600" height="900" alt="" loading="lazy" />
+                        <div class="pf-animal" data-p-animal></div>
+                        <div class="pf-tools">
+                            <button class="btn btn-sm" type="button" data-p-share hidden><UiIcon name="share" />Share</button>
+                            <button class="btn btn-sm" type="button" data-p-settings>Settings</button>
+                        </div>
+                        <div class="pf-id">
+                            <span class="pf-level" data-p-level title="Level">1</span>
+                            <div>
+                                <h1 data-p-name>Player</h1>
+                                <p class="pf-title" data-p-title hidden></p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <div class="p-xp"><div class="p-xpbar"><i data-p-xpbar></i></div><span data-p-xptext>0 / 0 XP</span></div>
-            <div class="p-nums">
-                <div><b data-p-bp>0</b><span>BattlePoints</span></div>
-                <div><b data-p-life>0</b><span>Lifetime XP</span></div>
-                <div><b data-p-prestige>0</b><span>Prestige</span></div>
-            </div>
-            <p class="p-since small" data-p-since></p>
-            <a class="p-cards" href="/collection" data-p-cards hidden>
-                <span class="p-cards-n"><b data-p-cards-n>0</b><small>/ {rosterSize} cards</small></span>
-                <span class="p-cards-best" data-p-cards-best></span>
-                <span class="p-cards-go">Collection ›</span>
-            </a>
-            <script type="application/json" id="card-thumbs" set:html={JSON.stringify(thumbVersions)}></script>
-        </section>
+                <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
+                <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
+                <div class="pf-now" data-p-now></div>
+            </section>
 
-        <aside class="panel gold p-staff scroll keep-scroll" data-p-staff hidden aria-label="Player moderation">
-            <h2 class="panel-title">Admin view</h2>
-            <p class="small" data-p-staff-summary></p>
-            <p class="small" data-p-staff-status></p>
-            <nav class="btn-row">
-                <a class="btn btn-sm" data-p-manage href="/admin">Manage player</a>
-                <a class="btn btn-sm" data-p-events hidden>All events</a>
-            </nav>
-            <div data-p-private></div>
-        </aside>
-        <section class="panel p-game enter-2" data-p-game hidden>
-            <div class="panel-head"><RobloxMark size={26} /><h2 class="panel-title">In the Roblox game</h2></div>
-            <div class="p-game-body scroll" data-p-game-body></div>
-        </section>
+            <div class="pf-rest">
+                <section class="pf-days" aria-labelledby="pf-days-title">
+                    <div class="pf-top">
+                        <h2 id="pf-days-title"><img src={art('logo-400')} width="400" height="265" alt="Extreme Diff" /></h2>
+                        <dl class="pf-nums" data-p-nums hidden></dl>
+                        <p class="pf-none" data-p-none hidden></p>
+                    </div>
+                    <div class="pf-weeks" data-p-weeks></div>
+                    <div class="pf-day-is" data-p-day aria-live="polite"></div>
+                    <p class="pf-all" data-p-all hidden></p>
+                </section>
 
-        <section class="panel p-main enter-2" data-p-owner-only>
+                <section data-p-titles hidden>
+                    <h2>Titles</h2>
+                    <ul class="pf-plates" data-p-plates></ul>
+                </section>
+
+                <section data-p-mains hidden>
+                    <h2>Mains</h2>
+                    <ol class="pf-mains" data-p-mains-list></ol>
+                </section>
+
+                <section data-p-cards hidden>
+                    <h2>Cards <small><span data-p-cards-n>0</span> of {rosterSize}</small></h2>
+                    <a class="pf-cards" href="/collection" data-p-cards-link aria-label="See every card"></a>
+                    <script type="application/json" id="card-thumbs" set:html={JSON.stringify(thumbVersions)}></script>
+                </section>
+
+                <section class="p-game" data-p-game hidden>
+                    <h2><RobloxMark size={22} />In the Roblox game</h2>
+                    <div data-p-game-body></div>
+                </section>
+
+                <aside class="panel gold p-staff scroll keep-scroll" data-p-staff hidden aria-label="Player moderation">
+                    <h2 class="panel-title">Admin view</h2>
+                    <p class="small" data-p-staff-summary></p>
+                    <p class="small" data-p-staff-status></p>
+                    <nav class="btn-row">
+                        <a class="btn btn-sm" data-p-manage href="/admin">Manage player</a>
+                        <a class="btn btn-sm" data-p-events hidden>All events</a>
+                    </nav>
+                    <div data-p-private></div>
+                </aside>
+            </div>
+        </div>
+
+        <section class="panel p-main pf-settings" data-p-settings-view hidden aria-labelledby="pf-settings-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="pf-settings-title" tabindex="-1">Settings</h2>
+                <button class="btn btn-sm aside" type="button" data-p-back><UiIcon name="back" />Your profile</button>
+            </div>
             <div class="tabs" role="tablist">
-                <button type="button" role="tab" aria-selected="true" data-p-tab="today"><Icon name="target" size={20} />Today</button>
-                <button type="button" role="tab" aria-selected="false" data-p-tab="edit"><Icon name="gear" size={20} />Edit</button>
+                <button type="button" role="tab" aria-selected="true" data-p-tab="edit"><Icon name="gear" size={20} />Name</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="animal"><Icon name="paw" size={20} />Animal</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="roblox" hidden><RobloxMark size={16} />Roblox</button>
                 <button type="button" role="tab" aria-selected="false" data-p-tab="account"><Icon name="lock" size={20} />Account</button>
             </div>
 
-            <div class="p-pane p-today scroll" data-p-pane="today">
-                <div class="p-daily-head">
-                    <h2 class="panel-title">Daily goals</h2>
-                    <span class="small muted" data-goals-reset>Resets at midnight UTC</span>
-                </div>
-                <div class="p-goals">
-                    {GOALS.map(([key, icon, title, hint, url, def]) => (
-                        <a class="p-goal" href={url} data-goal={key}>
-                            <span class="p-emblem"><Icon name={icon} size={28} /></span>
-                            <span class="p-task"><b>{title}</b><small>{hint}</small>
-                                <span class="p-steps" aria-hidden="true">{Array.from({ length: def.goal }, () => <i />)}</span>
-                            </span>
-                            <span class="p-payout"><b data-progress>– / {def.goal}</b><small>+{def.xp} XP</small><small>+{def.coins} BP</small></span>
-                        </a>
-                    ))}
-                </div>
-                <a class="p-debate" href="/rewards#shop">
-                    <Icon name="crown" size={26} />
-                    <span><b>Debate Club</b><small data-debate-note>Earn this title with {DEBATE_DAYS} days of replies.</small></span>
-                    <b data-debate-days data-limit={DEBATE_DAYS}></b>
-                </a>
-                <div class="p-shortcuts">
-                    <a href="/rewards" class="btn btn-sm btn-gold" data-p-rewards><Icon name="gift" size={20} />Rewards</a>
-                    <a href="/collection" class="btn btn-sm">My cards</a>
-                    <a class="btn btn-sm" href="/admin" data-p-admin hidden>Admin tools</a>
-                </div>
-            </div>
-            <form class="p-pane scroll" data-p-pane="edit" data-p-form hidden>
+            <form class="p-pane" data-p-pane="edit" data-p-form>
                 <p class="p-flag" data-p-flag hidden>Your name needs a change before it can show on leaderboards. Pick a new one below.</p>
                 <a class="btn btn-gold btn-sm" href="/admin" data-p-admin hidden><img src="/images/ui/icons/shield.svg" alt="" width="22" height="22" />Admin tools</a>
                 <label class="fld"><span>Display name</span><input name="displayName" maxlength="30" autocomplete="nickname" /><small>Shown on leaderboards and posts. Change it any time.</small></label>
@@ -121,7 +115,7 @@ const EARN = [
             <div class="p-pane p-animal" data-p-pane="animal" hidden>
                 <div class="p-collect-note"><p class="small muted" data-p-owned-count>Choose a card from your collection.</p><a class="btn btn-sm btn-gold" href="/collection">Collect more cards</a></div>
                 <div class="field p-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg><input type="search" placeholder="Search your collected cards" aria-label="Search collected animals" data-p-q /></div>
-                <div class="p-grid scroll" data-p-grid aria-busy="true"></div>
+                <div class="p-grid" data-p-grid aria-busy="true"></div>
             </div>
 
             <div class="p-pane scroll p-roblox" data-p-pane="roblox" hidden>
@@ -162,7 +156,7 @@ const EARN = [
                 </div>
             </div>
 
-            <div class="p-pane scroll" data-p-pane="account" hidden>
+            <div class="p-pane" data-p-pane="account" hidden>
                 <div class="p-row"><span><b>Email</b><span data-p-email>–</span></span><span class="chip" data-p-verified>–</span></div>
                 <h3 class="sub-h" data-p-notify-head>Email notifications</h3>
                 <div class="p-toggles" data-p-notify>
@@ -207,24 +201,11 @@ const EARN = [
             </div>
         </section>
 
-        <aside class="panel hot p-earn enter-3" aria-labelledby="earn-title">
-            <div class="panel-head"><Icon name="xp" size={28} /><h2 id="earn-title" class="panel-title">Earn BP &amp; XP</h2></div>
-            <ul class="p-earn-list panel-body">
-                {EARN.map(([icon, title, value, note]) => <li><Icon name={icon} size={30} lazy /><span><b>{title}</b><small>{note}</small></span><em>{value}</em></li>)}
-            </ul>
-            <div class="p-links">
-                <a class="btn btn-sm btn-gold" href="/rewards"><Icon name="gift" size={20} />Rewards</a>
-                <a class="btn btn-sm" href="/vote"><Icon name="medal" size={20} />Vote</a>
-                <a class="btn btn-sm" href="/tournament"><Icon name="trophy" size={20} />Tournament</a>
-                <a class="btn btn-sm" href="/community"><Icon name="friends" size={20} />Community</a>
-            </div>
-        </aside>
-
         <div class="p-empty panel" data-p-empty hidden>
             <Icon name="alert" size={48} />
             <h2 class="panel-title" data-p-empty-title>Player not found</h2>
             <p data-p-empty-text>No player has that username.</p>
-            <a class="btn btn-hot" href="/community">Community</a>
+            <a class="btn btn-gold" href="/extreme-diff">Play Extreme Diff</a>
         </div>
     </div>
 </Base>
@@ -234,12 +215,10 @@ const EARN = [
 </script>
 
 <style>
-    .prof { height: 100%; display: grid; grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.2fr) minmax(260px, 0.8fr); gap: 12px; max-width: 1500px; margin: 0 auto; }
-    .prof[data-state="loading"] > .panel { opacity: 0.55; }
-    .prof[data-state="public"].has-staff { height:auto; min-height:min(70dvh,620px); grid-template-columns:minmax(260px,.84fr) minmax(320px,1.3fr) minmax(240px,.85fr); }
-    .has-staff .p-card { min-height:490px; max-height:750px; }
-    .has-staff .p-staff { max-height: min(78dvh,820px); overflow:auto; }
-    .has-staff .p-staff .panel-title { color:var(--gold-2); font-size:1.35rem; }
+    /* The owner's settings. Everything else on the page: styles/profile.css. */
+    .pf-settings { width: min(100%, 720px); margin: 14px auto 30px; }
+    .pf-settings .aside { display: inline-flex; gap: 6px; }
+    .pf-settings h2:focus { outline: 0; }
     .p-staff :global(.private-grid) { display:grid; gap:8px; margin-top:12px; font-size:.84rem; }
     .p-staff :global(.private-grid section) { background:#090a0c80; border:1px solid var(--line); border-radius:10px; padding:12px; overflow-wrap:anywhere; }
     .p-staff :global(.private-grid small) { font-size:.78rem; display:block; color:var(--text-2); margin-top:4px; }
@@ -250,33 +229,13 @@ const EARN = [
     .p-staff :global(.private-grid form) { display:grid; gap:8px; }
     .p-staff :global(.private-grid .field) { display:block; width:100%; margin-top:4px; }
     .p-staff :global(.private-grid button) { margin-top:6px; }
-    .p-staff { padding: 12px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(246, 180, 0, 0.06); }
+    .p-staff { padding: 14px; border: 1px solid var(--gold); border-radius: 10px; background: rgba(246, 180, 0, 0.06); }
     .p-staff[hidden] { display: none; }
     .p-staff .panel-title { font-size: 1.05rem; }
     .p-staff p { margin: 8px 0; overflow-wrap: anywhere; }
-    .prof[data-state="public"] [data-p-owner-only] { display: none; }
-    .prof[data-state="public"] { grid-template-columns: minmax(280px, 420px) minmax(260px, 380px); justify-content: center; }
-    .prof[data-state="missing"] > .panel:not(.p-empty) { display: none; }
-    .prof[data-state="missing"] { display: grid; place-items: center; grid-template-columns: 1fr; }
     .small { font-size: 0.8rem; }
     .sub-h { margin: 6px 0 2px; font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
-
-    .p-card { min-height: 0; padding: 16px; gap: 12px; }
-    .p-art { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
-    .p-art :global(.card) { height: 100%; max-height: 420px; max-width: 100%; aspect-ratio: 3 / 4; width: auto; }
-    .p-pick-hint { display: grid; justify-items: center; gap: 8px; padding: 22px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; text-transform: uppercase; color: var(--muted); border: 2px dashed var(--line-2); border-radius: 14px; cursor: pointer; }
-    .p-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .p-lvl { flex: none; display: grid; place-items: center; width: 54px; height: 54px; font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.6); background: url("/images/ui/level.svg") center / contain no-repeat; }
-    .p-names { min-width: 0; display: flex; flex-direction: column; }
-    .p-name { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 2.1rem); font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; transform: skewX(-6deg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .p-handle { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 0.82rem; color: var(--muted); }
-    .p-title { align-self: flex-start; margin-top: 3px; padding: 1px 9px; font-family: var(--font-display); font-size: 0.82rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold-2); background: rgba(255, 215, 0, 0.08); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 999px; }
-    .p-title[hidden] { display: none; }
-    .p-art :global(.look-frame) { display: flex; height: 100%; max-height: 432px; aspect-ratio: 3 / 4; }
-    .p-art :global(.look-frame .card) { height: 100%; max-height: none; width: 100%; }
-    .p-rbx { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: #1c1d20; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; }
     .tabs :global(.rbx-mark) { width: 16px; height: 16px; }
-
     .rb-linked, .rb-empty { display: grid; gap: 12px; align-content: start; }
     .rb-linked[hidden], .rb-empty[hidden] { display: none; }
     .rb-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -300,57 +259,12 @@ const EARN = [
     .rb-public input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--cyan); }
     .rb-public span { display: grid; gap: 2px; font-size: 0.84rem; }
     .rb-public small { font-size: 0.72rem; color: var(--dim); }
-    .p-game { min-height: 0; }
-    .p-game[hidden] { display: none; }
-    .p-game-body { flex: 1; min-height: 0; padding: 12px 16px 16px; }
-    .prof[data-state="public"][data-game] { grid-template-columns: minmax(280px, 400px) minmax(0, 680px); }
-    .prof[data-state="public"][data-game] .p-earn { display: none; }
     .rb-empty { justify-items: start; }
     .rb-empty p { margin: 0; max-width: 52ch; color: var(--text-2); }
     .rb-tile { display: grid; place-items: center; width: 72px; height: 72px; color: #fff; background: linear-gradient(160deg, #3a3d44, #0d0e10); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 18px; }
-    .p-xp { display: grid; gap: 4px; }
-    .p-xpbar { height: 12px; background: rgba(255, 255, 255, 0.1); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); overflow: hidden; }
-    .p-xpbar i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan-2)); transition: width 0.8s var(--ease); }
-    .p-xp span { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-    .p-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .p-nums div { display: flex; flex-direction: column; padding: 7px 8px; background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 8px; }
-    .p-nums b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; line-height: 1; color: var(--gold-2); }
-    .p-nums span { font-size: 0.56rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.p-since { margin: 0; color: var(--dim); }
-    .p-cards { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(9, 10, 12, 0.5); border: 1px solid rgba(246, 180, 0, 0.4); border-radius: 10px; transition: border-color 0.15s; }
-    .p-cards:hover { border-color: var(--gold); }
-    .p-cards[hidden] { display: none; }
-    .p-cards-n { display: grid; line-height: 1; }
-    .p-cards-n b { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; color: var(--gold-2); }
-    .p-cards-n small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
-    .p-cards-best { display: flex; min-width: 0; overflow: hidden; }
-    .p-cards-best :global(img) { flex: none; width: 34px; height: auto; margin-right: -8px; border-radius: 3px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); }
-    .p-cards-go { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); white-space: nowrap; }
-
     .p-main { min-height: 0; }
     .p-pane { flex: 1; min-height: 0; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
     .p-main > .tabs button { min-width:0; padding-inline:clamp(5px, .8vw, 14px); }
-    .p-today { gap:10px; }
-    .p-daily-head, .p-shortcuts { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .p-daily-head .panel-title { font-size:1.25rem; }
-    .p-shortcuts .btn { flex:1 0 auto; min-height:40px; }
-    .p-goals { display:grid; gap:7px; }
-    .p-goal, .p-debate { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:12px; border:1px solid var(--line-2); border-radius:12px; background:linear-gradient(104deg,#15414a70,#0a1119b3 62%); }
-    .p-emblem { display:grid; place-items:center; width:44px; height:50px; clip-path:polygon(50% 0,100% 23%,100% 77%,50% 100%,0 77%,0 23%); background:linear-gradient(#23616d,#103241); }
-    .p-task, .p-payout, .p-debate span { display:grid; gap:3px; }
-    .p-task b, .p-debate b, .p-payout b { font:900 1.12rem/1.05 var(--font-display); letter-spacing:.025em; text-transform:uppercase; }
-    .p-task small, .p-debate small { color:var(--text-2); font-size:.8rem; line-height:1.35; }
-    .p-steps { display:flex; gap:4px; margin-top:4px; transform:skewX(-20deg); }
-    .p-steps i { background:#ffffff21; height:5px; flex:1; }
-    .p-steps i.lit { background:var(--cyan-2); }
-    .p-payout { justify-items:end; color:var(--cyan-2); font-weight:800; white-space:nowrap; }
-    .p-payout small { font-size:.74rem; }
-    .p-payout small:last-child { color:var(--gold-2); }
-    .p-goal.done { border-color:#6bea9c69; background:#12453055; }
-    .p-goal.done .p-steps i { background:var(--green); }
-    .p-goal.done .p-payout b { color:var(--green); }
-    .p-debate { padding:10px 14px; background:linear-gradient(110deg,#583f165e,#130e07a6); border-color:#ffc53d52; color:var(--gold-2); }
-    .p-goal:hover, .p-debate:hover { border-color:var(--cyan); }
     .p-pane[hidden] { display: none; }
     .fld { display: grid; gap: 4px; }
     .fld > span { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
@@ -358,14 +272,13 @@ const EARN = [
     .fld input:focus { outline: none; border-color: var(--cyan); }
     .fld small { font-size: 0.72rem; color: var(--dim); }
     .p-flag { margin: 0; padding: 9px 12px; font-size: 0.86rem; border-radius: 8px; border: 1px solid rgba(255, 197, 61, 0.5); background: rgba(255, 197, 61, 0.1); color: var(--gold-2); }
-    .p-animal { grid-template-rows: auto auto minmax(0, 1fr); }
     .p-collect-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .p-collect-note p { margin: 0; }
     .p-grid { min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; align-content: start; padding: 2px; }
-    .prof :global(.p-opt) { padding: 0; background: none; border: 0; cursor: pointer; }
-    .prof :global(.p-opt[hidden]) { display: none; }
-    .prof :global(.p-opt .card) { pointer-events: none; }
-    .prof :global(.p-opt[aria-pressed="true"] .card) { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(255, 215, 0, 0.5); }
+    .pf :global(.p-opt) { padding: 0; background: none; border: 0; cursor: pointer; }
+    .pf :global(.p-opt[hidden]) { display: none; }
+    .pf :global(.p-opt .card) { pointer-events: none; }
+    .pf :global(.p-opt[aria-pressed="true"] .card) { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(255, 215, 0, 0.5); }
     .p-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: rgba(9, 10, 12, 0.45); border: 1px solid var(--line); border-radius: 10px; }
     .p-row > span { display: flex; flex-direction: column; min-width: 0; font-size: 0.84rem; color: var(--text-2); }
     .p-row b { font-family: var(--font-display); font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; }
@@ -392,66 +305,15 @@ const EARN = [
     .p-delete .p-delete-note { color: #ff8a8a; }
     .p-google { display: grid; gap: 12px; }
     .p-google[hidden] { display: none; }
-
-    .p-earn { min-height: 0; }
-    .p-earn-list { flex: 1; min-height: 0; margin: 0; list-style: none; display: grid; gap: 8px; align-content: start; overflow-y: auto; }
-    .p-earn-list li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-    .p-earn-list b { display: block; font-size: 0.88rem; }
-    .p-earn-list small { font-size: 0.72rem; color: var(--muted); }
-    .p-earn-list em { font-style: normal; font-family: var(--font-display); font-size: 0.95rem; font-weight: 900; color: var(--gold-2); white-space: nowrap; }
-    .p-links { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
     .p-empty { grid-column: 1 / -1; max-width: 420px; padding: 28px; display: grid; justify-items: center; gap: 12px; text-align: center; }
     .p-empty[hidden] { display: none; }
-
-    @media (max-width: 1100px) {
-        .prof { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-        .p-earn { display: none; }
-        .prof[data-state="public"] .p-earn { display: flex; }
-        .prof[data-state="public"][data-game] .p-earn { display: none; }
-    }
-    @media (max-width: 1310px) {
-        .p-main > .tabs button :global(img), .p-main > .tabs button :global(.rbx-mark) { display:none; }
-        .p-main > .tabs button { flex:1 1 auto; padding:10px 4px; font-size:clamp(.76rem,3.8vw,1rem); }
-        .p-main > .tabs { gap:3px; }
-    }
+    .p-game :global(h2) { align-items: center; }
     @media (max-width: 760px) {
-        .p-main .p-pane { padding:10px; gap:8px; }
-        .p-main button, .p-main summary { touch-action:manipulation; }
-        .p-main .fld input { font-size:16px; }
-        .p-goal, .p-debate { padding:9px; gap:9px; }
-        .p-emblem { width:34px; height:40px; }
-        .p-task b, .p-debate b, .p-payout b { font-size:1rem; }
-        .p-task small, .p-debate small { font-size:.75rem; }
-        .p-daily-head .small { font-size:.73rem; }
-        .p-main > .tabs button { min-height:42px; }
-        .p-main .p-delete { margin-top:2px; }
-        .prof[data-state="own"] .p-cards { display:none; }
-        .prof { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-        .p-card { padding: 10px 12px; gap: 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "art id" "art xp" "nums nums"; }
-        .p-art { grid-area: art; }
-        .p-art :global(.card) { max-height: 128px; }
-        .p-art :global(.card-plate), .p-art :global(.card-power), .p-art :global(.tier-badge) { display: none; }
-        .p-art :global(.card-art) { inset: 6% 4% 4%; }
-        .p-pick-hint { padding: 10px; font-size: 0.72rem; }
-        .p-id { grid-area: id; }
-        .p-xp { grid-area: xp; }
-        .p-nums { grid-area: nums; }
-        .p-since { display: none; }
-        .p-staff { grid-column: 1 / -1; }
-        .p-lvl { width: 40px; height: 40px; font-size: 1.2rem; }
-        .prof[data-state="public"] { grid-template-columns: minmax(0, 1fr); }
-        /* someone's game progress on a phone: the page scrolls instead of the panel */
-        .prof[data-state="public"][data-game] { display: flex; flex-direction: column; overflow-y: auto; }
-        .prof[data-state="public"][data-game] > .panel { flex: none; }
-        .prof[data-state="public"][data-game] .p-game-body { overflow: visible; }
-    }
-    @media (max-width: 1100px) {
-        .prof[data-state="public"].has-staff { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); grid-template-rows:auto auto; }
-        .has-staff .p-earn, .has-staff .p-game { grid-column:1 / -1; }
-    }
-    @media (max-width: 760px) {
-        .prof[data-state="public"].has-staff { display:flex; flex-direction:column; height:auto; }
-        .has-staff .p-card { min-height:0; }
-        .has-staff .p-staff { max-height:none; overflow:visible; }
+        .pf-settings { margin: 0; border-radius: 0; }
+        .p-main .p-pane { padding: 14px 12px 24px; gap: 12px; }
+        .p-main button, .p-main summary { touch-action: manipulation; }
+        .p-main > .tabs { gap: 3px; }
+        .p-main > .tabs button { flex: 1 1 auto; justify-content: center; min-height: 44px; padding: 10px 4px; }
+        .p-main > .tabs button :global(img), .p-main > .tabs button :global(.rbx-mark) { display: none; }
     }
 </style>

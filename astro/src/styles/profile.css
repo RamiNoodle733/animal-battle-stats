@@ -1,0 +1,133 @@
+/* A player's profile (pages/profile.astro, drawn by scripts/profile.js). It belongs to Extreme Diff: dark sand,
+   no boxes, the arena on top. The owner's settings are styled in the page itself. */
+.pf-page .screen { padding: 0; background: #0f0c0a; }
+.pf { --pad: 14px; --gap: 5px; min-height: 100%; color: #fff; }
+.pf [hidden] { display: none !important; }
+.pf-show { display: grid; gap: 28px; padding-bottom: 34px; }
+.pf-rest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 0 var(--pad); }
+.pf-show :where(h1, h2, p, dl, dd, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.pf-rest h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
+.pf-rest h2 small { font: 600 .9rem/1 var(--font-body); letter-spacing: 0; color: var(--text-2); }
+.pf[data-state="loading"] :is(.pf-id, .pf-tools, .pf-xp, .pf-meta, .pf-rest) { visibility: hidden; }
+.pf[data-state="missing"] .pf-show { display: none; }
+
+/* ---- who it is */
+.pf-who { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.pf-frame { width: 100%; }
+.pf-frame.look-frame { width: calc(100% - 20px); margin-top: 10px; }
+.pf-stage { position: relative; isolation: isolate; overflow: hidden; height: clamp(300px, 88vw, 400px); background: #17100b; }
+.look-frame .pf-stage { border-radius: 15px; }
+.pf-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.pf-stage[data-arena="water"] .pf-land, .pf-stage[data-arena="land"] .pf-water { display: none; }
+.pf-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 7, 5, .5), transparent 24%, transparent 56%, rgba(10, 7, 5, .9) 88%, #0f0c0a); }
+.pf-animal { position: absolute; inset: 14% 8% 28%; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
+.pf-animal::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -4%; height: 12%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); }
+.pf-stage[data-arena="water"] .pf-animal { align-items: center; }
+.pf-stage[data-arena="water"] .pf-animal::before { opacity: .4; }
+.pf-animal img { --fit: .86; position: relative; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .65)); }
+.pf-animal .btn { position: relative; margin-bottom: 18%; }
+.pf-tools { position: absolute; z-index: 1; top: 10px; right: 10px; display: flex; gap: 8px; }
+.pf-tools .btn { min-height: 40px; }
+.pf-id { position: absolute; inset: auto 12px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; container-type: inline-size; }
+.pf-id > div { min-width: 0; }
+.pf-id h1 { font: 900 clamp(1.4rem, calc((100cqw - 74px) / (var(--n, 10) * .47)), 3.1rem)/1 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 2px 0 #0a0706, 0 0 14px #000; }
+.pf-title { margin-top: 5px !important; font: 800 1.2rem/1 var(--font-display); letter-spacing: .015em; color: var(--extreme); text-shadow: 0 1px 4px #000; }
+.pf-level { flex: none; display: grid; place-items: center; width: 60px; height: 60px; font: 900 1.75rem/1 var(--font-display); text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .6); background: url("/images/ui/level.svg") center / contain no-repeat; }
+.pf-level.is-long { font-size: 1.4rem; }
+.pf-xp { display: flex; align-items: center; gap: 12px; width: min(100% - 2 * var(--pad), 420px); font-size: .86rem; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-bar { flex: 1; height: 14px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; }
+.pf-bar i { display: block; height: 100%; background: linear-gradient(180deg, #ffe49a, var(--extreme) 45%, #c7930f); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform .8s var(--ease); }
+.pf-meta { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; padding: 0 var(--pad) !important; font-size: .9rem; color: var(--text-2); }
+.pf-rbx { display: inline-flex; align-items: center; gap: 5px; color: #fff; }
+.pf-now { display: grid; justify-items: center; gap: 9px; width: min(100% - 2 * var(--pad), 420px); margin-top: 4px; }
+.pf-now p { font-weight: 600; text-wrap: balance; }
+.pf-now .btn { width: 100%; min-height: 56px; font-size: 1.4rem; }
+
+/* ---- every day they played */
+.pf-top { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.pf-days .pf-top h2 { flex: none; margin: 0; line-height: 0; }
+.pf-top h2 img { width: 112px; height: auto; }
+.pf-nums { flex: 1; display: grid; grid-template-columns: repeat(2, auto); justify-content: space-evenly; gap: 14px; }
+.pf-nums div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
+.pf-nums dt { font-size: .84rem; line-height: 1.15; color: var(--text-2); }
+.pf-nums dd { font: 900 3.1rem/.86 var(--font-display); font-variant-numeric: tabular-nums; }
+.pf-nums div:first-child dd { color: var(--extreme); }
+.pf-none { flex: 1; font-size: .95rem; line-height: 1.4; color: var(--text-2); text-wrap: balance; }
+.pf-weeks { display: grid; gap: 13px; }
+.pf-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap); }
+.pf-day { position: relative; display: grid; align-content: space-between; justify-items: center; height: clamp(60px, 17.6vw, 82px); padding: 7px 3px 5px; font: inherit; color: inherit; text-decoration: none; background: #17130f; border: 0; border-radius: 6px; }
+.pf-day b { font: 900 1.36rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.pf-day.is-played { cursor: pointer; background: #241d17; }
+.pf-day.is-played:hover { background: #31281f; }
+.pf-day[aria-pressed="true"] { background: #3d3226; box-shadow: 0 0 0 2px #f4ecdc; }
+.pf-day:is(.is-closed, .is-missed, .is-saved) { align-content: center; color: #8a8278; }
+.pf-day:is(.is-closed, .is-missed, .is-saved) b { font-size: 1.05rem; font-weight: 800; }
+.pf-day.is-closed { background: none; box-shadow: inset 0 0 0 1px #2c2620; }
+.pf-day.is-today { align-content: center; gap: 3px; background: none; box-shadow: inset 0 0 0 2px var(--extreme); }
+.pf-day.is-today b { color: var(--extreme); }
+.pf-day small { font: 700 clamp(.66rem, 3.2vw, .76rem)/1 var(--font-body); }
+.pf-day img { width: 20px; height: 20px; }
+.pf-bars { display: flex; align-items: flex-end; gap: 1.5px; width: 100%; height: clamp(24px, 7.4vw, 34px); }
+.pf-bars i { flex: 1; height: calc(var(--tall) * 100%); background: var(--g); border-radius: 1px 1px 0 0; }
+/* The streak: one gold line under every day in it. */
+.pf-day.is-run::after { content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 3px; background: var(--extreme); }
+.pf-day.is-link:not(:last-child)::after { right: calc(-1 * var(--gap)); }
+.pf-day-is { margin-top: 20px; }
+.pf-day-is:empty { display: none; }
+.pf-day-is p { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pf-day-is p b { font: 900 1.5rem/1.05 var(--font-display); }
+.pf-day-is p span { flex: none; font-size: .88rem; color: var(--text-2); }
+.pf-day-is ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--gap); margin-top: 9px; }
+.pf-day-is li { padding: 6px 0 7px; font: 800 clamp(.76rem, 3.8vw, .92rem)/1 var(--font-display); text-align: center; color: #14100c; background: var(--g); border-radius: 4px; }
+.pf-all { margin-top: 14px !important; font-size: .9rem; color: var(--text-2); }
+
+/* ---- titles, mains and cards */
+.pf-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr)); gap: 8px; }
+.pf-plates li { display: flex; }
+.pf-plate { flex: 1; display: grid; align-content: start; gap: 5px; padding: 11px 12px 12px; font: inherit; text-align: left; color: inherit; background: linear-gradient(100deg, #3a2a08, #1d1710 70%); border: 0; border-left: 4px solid var(--extreme); border-radius: 4px; }
+button.pf-plate { cursor: pointer; }
+button.pf-plate:hover { background: linear-gradient(100deg, #54400f, #2a2117 70%); }
+.pf-plate b { font: 900 1.22rem/1 var(--font-display); letter-spacing: .01em; color: #ffd76a; }
+.pf-plate small { font-size: .8rem; line-height: 1.35; color: var(--text-2); }
+.pf-plate em { font: 700 .8rem/1.2 var(--font-body); color: var(--extreme); }
+.pf-plate.is-next { background: none; box-shadow: inset 0 0 0 1px #3a332a; border-left-color: #57503f; }
+.pf-plate.is-next b { color: #b9b1a4; }
+.pf-mini { height: 7px; margin-top: 2px; overflow: hidden; background: #2b251e; border-radius: 2px; }
+.pf-mini i { display: block; height: 100%; background: var(--extreme); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; }
+.pf-mains { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.pf-mains a { position: relative; isolation: isolate; display: grid; justify-items: center; gap: 2px; height: 100%; align-content: start; padding: 12px 6px 11px; overflow: hidden; color: inherit; text-align: center; text-decoration: none; border-radius: 6px; }
+.pf-mains a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(15, 12, 10, .45), rgba(15, 12, 10, .1) 40%, rgba(15, 12, 10, .92) 84%), url("/images/games/extreme-diff/land-800.webp") 50% 60% / auto 130%; }
+.pf-mains .is-water::before { background-image: linear-gradient(180deg, rgba(6, 14, 18, .3), transparent 40%, rgba(8, 12, 14, .92) 84%), url("/images/games/extreme-diff/water-800.webp"); }
+.pf-box { container-type: size; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 92px; margin-bottom: 9px; }
+.is-water .pf-box { align-items: center; }
+.pf-box img { --fit: .95; filter: drop-shadow(0 6px 7px rgba(0, 0, 0, .65)); }
+.pf-mains b { font: 900 1.12rem/1.02 var(--font-display); text-shadow: 0 1px 4px #000; }
+.pf-mains small { font-size: .82rem; color: var(--text-2); text-shadow: 0 1px 4px #000; }
+.pf-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.pf-cards img { width: 100%; height: auto; border-radius: 5px; box-shadow: 0 5px 12px rgba(0, 0, 0, .55); transition: transform .2s var(--ease); }
+.pf-cards:hover img { transform: translateY(-3px); }
+
+@media (min-width: 640px) {
+    .pf { --pad: 24px; --gap: 8px; }
+    .pf-stage { height: 420px; }
+    .pf-top { gap: 34px; margin-bottom: 20px; }
+    .pf-top h2 img { width: 170px; }
+    .pf-nums { justify-content: start; gap: 40px; }
+    .pf-nums dd { font-size: 4.6rem; }
+    .pf-nums dt { font-size: 1rem; }
+    .pf-none { font-size: 1.1rem; }
+    .pf-day { height: 88px; }
+    .pf-day b { font-size: 1.7rem; }
+    .pf-bars { width: 84%; height: 38px; gap: 3px; }
+    .pf-day small { font-size: .84rem; }
+    .pf-day-is li { font-size: 1.05rem; }
+    .pf-box { height: 150px; }
+    .pf-mains b { font-size: 1.4rem; }
+}
+@media (min-width: 1000px) {
+    .pf-show { grid-template-columns: 440px minmax(0, 700px); justify-content: center; align-items: start; gap: 40px; padding: 26px 24px 40px; }
+    .pf-who { position: sticky; top: 26px; }
+    .pf-stage { height: 470px; border-radius: 15px; }
+    .pf-frame.look-frame { width: 100%; margin-top: 0; }
+    .pf-rest { padding: 0; }
+}

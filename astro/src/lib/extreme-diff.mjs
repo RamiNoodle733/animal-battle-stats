@@ -159,9 +159,9 @@ export function streak(today, finishedOn) {
 export const totalOf = (results) => results.reduce((sum, result) => sum + result.points, 0);
 
 // What a finished game earns you: first how you played, then how much you scored.
-export function rankFor(results) {
-    const score = totalOf(results);
-    const count = (...grades) => results.filter((result) => grades.includes(result.grade)).length;
+export const rankFor = (results) => rankOf(totalOf(results), results.map((result) => result.grade));
+export function rankOf(score, grades) {
+    const count = (...wanted) => grades.filter((grade) => wanted.includes(grade)).length;
     if (count('none') >= 4) return { key: 'gone', title: 'Left the chat' };
     if (count('loss', 'draw') >= 4) return { key: 'cooked', title: 'Got everyone cooked' };
     if (count('no', 'low') >= 4) return { key: 'bully', title: 'Professional bully' };

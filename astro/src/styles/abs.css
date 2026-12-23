@@ -52,6 +52,7 @@
     --bar-1: var(--gold-d);
     --bar-2: var(--gold);
 
+    --extreme: #ffc933;
     --tier-s: #ffc933;
     --tier-a: #ff7a1a;
     --tier-b: #2fa8ff;
@@ -1163,8 +1164,12 @@ body.game {
     .dd-head .screen-title { font-size: 1.9rem; }
 }
 
-/* Profile card frames (bought or earned looks; lib/economy.js ITEMS). A frame
-   wraps a holo card: .look-frame.frame_<name>. */
+/* How a fight of Extreme Diff went, closest win first: the game and the profile. */
+.g-extreme { --g: var(--extreme); } .g-high { --g: #45d86a; } .g-mid { --g: #4aa8ff; } .g-low { --g: #ab8dff; } .g-no { --g: #dfe3ea; }
+.g-loss { --g: #ff4150; } .g-draw { --g: #ff8a3d; } .g-none { --g: #8b8f99; }
+
+/* Profile frames (bought or earned looks; lib/economy.js ITEMS). A frame wraps
+   the top of the profile or a holo card: .look-frame.frame_<name>. */
 .look-frame {
     --lf: linear-gradient(160deg, #2e3137, #17181c);
     --lf-glow: transparent;

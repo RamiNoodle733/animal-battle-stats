@@ -8,7 +8,7 @@ const site = 'https://animalbattlestats.com';
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function previewRoster(animals) {
-    const roster = new Map(animals.map(({ s, n, m }) => [s, { name: n, image: m }]));
+    const roster = new Map(animals.map(({ s, n, m, g }) => [s, { name: n, image: m, sea: g === 'sea' }]));
     roster.set('human', { name: 'Human', image: '/images/human/human.svg' });
     return roster;
 }

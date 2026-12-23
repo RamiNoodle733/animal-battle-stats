@@ -10,7 +10,7 @@ import economy from '../../../lib/economy.js';
 import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { SITE } from '../lib/site.js';
 
-const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, DAILY_CALLS, QUEST_CHEST, passReward } = economy;
+const { ACTIONS, ITEMS, LOGIN, PASS, CALL_BONUS, DAILY_CALLS, DAILY_VOTES, DAILY_REPLY, DEBATE_DAYS, QUEST_CHEST, passReward } = economy;
 const itemName = new Map(ITEMS.map((item) => [item.id, item.name]));
 const itemKind = new Map(ITEMS.map((item) => [item.id, item.kind]));
 const tiers = Array.from({ length: PASS.tiers }, (_, index) => passReward(index + 1));
@@ -73,7 +73,8 @@ const BP = '/images/ui/icons/coin.svg';
                         <small>Pick a winner before each fight. Right or wrong, all three count.</small></span>
                         <strong>+{DAILY_CALLS.xp} XP · +{DAILY_CALLS.coins} BP ›</strong>
                     </a>
-                    <a class="p-challenges" href="/profile"><Icon name="friends" size={22} /><span>Vote, reply and unlock the Debate Club title</span><b data-goal-count>Daily goals ›</b></a>
+                    <a class="p-challenges" href="/vote#rank" data-goal="dailyVotes"><Icon name="medal" size={22} /><span>Vote underrated or overrated on {DAILY_VOTES.goal} animals</span><b>+{DAILY_VOTES.coins} BP</b></a>
+                    <a class="p-challenges" href="/community#talk" data-goal="dailyReply"><Icon name="friends" size={22} /><span>Reply to another player. {DEBATE_DAYS} days of it earns the Debate Club title</span><b>+{DAILY_REPLY.coins} BP</b></a>
                     <ol class="d-ladder">
                         {LOGIN.map((reward, index) => (
                             <li data-day={index + 1} class={index === 6 ? 'big' : ''}>

@@ -34,6 +34,7 @@ const RUNTIME_FILES = [
     'astro/src/scripts/clip-quiz/questions.json',
     // Extreme Diff's rules: the server fights every game again before it pays (lib/extreme.js).
     'astro/src/lib/extreme-diff.mjs',
+    'astro/src/lib/extreme-diff-calendar.mjs',
     'astro/src/lib/extreme-diff-day.mjs',
     'astro/src/scripts/fighter.js',
     'animal_stats.json',
@@ -94,7 +95,7 @@ copyFile(path.join(repoRoot, 'server', 'render.yaml'), path.join(outDir, 'render
 const cardAssets = new Set();
 if (mediaOrigin) {
     const { previewRoster } = require('../../server/challenge-preview');
-    const { artwork } = require('../../server/matchup-card');
+    const artwork = ['matchup-card', 'player-card'].flatMap((name) => require(`../../server/${name}`).artwork);
     const roster = previewRoster(JSON.parse(fs.readFileSync(path.join(distDir, 'data/animals-lite.json'), 'utf8')));
     for (const asset of [...artwork, ...Array.from(roster.values(), animal => animal.image)]) {
         if (!asset || !fs.existsSync(path.join(distDir, asset))) throw new Error(`Missing matchup artwork: ${asset}`);

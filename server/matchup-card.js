@@ -2,13 +2,13 @@
 
 const path = require('node:path');
 const { readFile } = require('node:fs/promises');
-const { GlobalFonts, createCanvas, loadImage } = require('@napi-rs/canvas');
+const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { mark } = require('../data/brand.json');
 const { plural } = require('../lib/animal-label.mjs');
 const { mirrorArt, portraitCount } = require('../lib/challenge.mjs');
+require('./card-font');
 
 const artwork = [mark, '/images/ui/hex-bg.webp', '/images/ui/vs.svg'];
-GlobalFonts.registerFromPath(require.resolve('@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2'), 'ABS');
 
 async function loadArt(file) {
     if (!file.endsWith('.svg')) return loadImage(file);

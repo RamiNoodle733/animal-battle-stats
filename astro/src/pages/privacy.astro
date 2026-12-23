@@ -4,7 +4,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-14';
+const UPDATED = '2026-12-22';
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
     ['short', 'The short version'],
@@ -31,7 +31,7 @@ const SECTIONS = [
             <li>We don't sell your data, and there are no ads.</li>
             <li>Your email address and your visits' locations are never shown to other players.</li>
             <li>We never store your IP address.</li>
-            <li>Delete your account and its data any time from your profile (Account → Delete account). Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> for a copy of your data.</li>
+            <li>Delete your account and its data any time from your profile (Settings → Account → Delete account). Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> for a copy of your data.</li>
         </ul>
     </section>
 
@@ -52,7 +52,7 @@ const SECTIONS = [
             <li><strong>Sign in with Google:</strong> your Google account id and email address. We never get your Google password.</li>
             <li><strong>Sign in with Roblox</strong> or connect Roblox: your Roblox user id, username and display name. Roblox doesn't share your email or password with us.</li>
             <li>When you joined and when you last logged in, and your recent username changes.</li>
-            <li>The site owner can view your account email, notification choices, approximate location and recent activity together to support your account. Email updates are optional. You can change your choices under Profile → Account.</li>
+            <li>The site owner can view your account email, notification choices, approximate location and recent activity together to support your account. Email updates are optional. You can change your choices under Profile → Settings → Account.</li>
         </ul>
         <h3>What you do here</h3>
         <ul>
@@ -77,7 +77,7 @@ const SECTIONS = [
     <section id="public">
         <h2>What other people can see</h2>
         <ul>
-            <li><strong>Your profile:</strong> username, display name, profile animal, level, XP, prestige, title and frame, the year you joined, and your cards. Leaderboards also show BattlePoints.</li>
+            <li><strong>Your profile:</strong> username, display name, profile animal, level, XP, prestige, title and frame, the month you joined, your cards, and how you do in Extreme Diff: each day's score and how close each fight was, your streak, the titles you've earned and the animals you win with most. The animals you picked today don't show. A link to your profile can show some of this as a picture. Leaderboards also show BattlePoints.</li>
             <li><strong>Your posts:</strong> comments and chat messages, with your name. If you post as Anonymous, other players don't see your name, but moderators can.</li>
             <li><strong>Online now:</strong> while you're signed in, your name and the page you're on can appear in the list of who's online.</li>
             <li><strong>Roblox:</strong> if you connect Roblox, your game progress shows on your profile. Your Coins and Wild Tracks don't show, and neither does whether you're playing right now. Your Roblox name shows only if you turn on "Show my Roblox name". Your Roblox avatar and user id are never shown.</li>
@@ -132,12 +132,12 @@ const SECTIONS = [
     <section id="choices">
         <h2>Your choices</h2>
         <ul>
-            <li>Change your username and display name on your profile.</li>
+            <li>Change your username and display name under Profile → Settings.</li>
             <li>Turn email notifications on or off at any time (they start off). Every notification email has an unsubscribe link.</li>
             <li>Disconnect Google, GitHub or Roblox when another sign-in method or a password is available. Cards you got from the game stay in your collection.</li>
             <li>Hide or show your Roblox name on your public profile.</li>
             <li>Delete your own comments and chat messages.</li>
-            <li><strong>Delete your account:</strong> Profile → Account → Delete account, with your password (or your username typed out, for an account that signs in with Google or Roblox). It deletes your account, cards, BattlePoints, level, votes, fight calls, comments and chat messages (with the replies under them), your votes on other people's posts and your visit records, straight away. Fight-call totals keep your picks only as anonymous counts, and messages already sent to our team's activity feed stay there.</li>
+            <li><strong>Delete your account:</strong> Profile → Settings → Account → Delete account, with your password (or your username typed out, for an account that signs in with Google or Roblox). It deletes your account, cards, BattlePoints, level, votes, fight calls, comments and chat messages (with the replies under them), your votes on other people's posts and your visit records, straight away. Fight-call totals keep your picks only as anonymous counts, and messages already sent to our team's activity feed stay there.</li>
             <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
         </ul>
         <p>Depending on where you live (for example the EU, the UK or California), you may have more rights over your data, such as objecting to how it's used or complaining to a data protection authority. Email us and we'll help.</p>
@@ -145,7 +145,7 @@ const SECTIONS = [
 
     <section id="children">
         <h2>Children</h2>
-        <p>Anyone can use the site, and there's no minimum age for an account. We ask for as little as possible: a username, and an email address for verification, password resets and any notifications you choose (or Google or Roblox sign-in instead). We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
+        <p>Anyone can use the site, and there's no minimum age for an account. We ask for as little as possible: a username, and an email address for verification, password resets and any notifications you choose (or Google or Roblox sign-in instead). We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Settings → Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
     </section>
 
     <section id="security">

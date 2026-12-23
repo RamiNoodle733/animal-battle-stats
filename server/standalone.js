@@ -38,6 +38,7 @@ const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
+const { isProfile, picturePlayer, profilePreview } = require('./profile-preview');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -467,30 +468,50 @@ async function serveCompare(req, res, file, search) {
     return true;
 }
 
-// Only canonical, finite roster paths reach the renderer. Coalesce concurrent
-// requests and bound both in-flight renders and resident JPEG bytes.
-const cards = new Map();
+// Pictures drawn when somebody asks. Coalesce concurrent requests for the same one,
+// and bound both in-flight renders and resident JPEG bytes.
+const pictures = new Map();
 const pending = new Map();
+// draw(): the JPEG, or null when there is nothing to show. lasts: how many seconds it stays right here.
+async function sendPicture(req, res, key, draw, { lasts = Infinity, cacheControl }) {
+    let picture = pictures.get(key);
+    if (!picture || picture.until < Date.now()) {
+        if (!pending.has(key)) {
+            if (pending.size >= 4) return res.writeHead(503, { 'Retry-After': '2' }).end();
+            pending.set(key, draw().finally(() => pending.delete(key)));
+        }
+        const bytes = await pending.get(key);
+        if (!bytes) return res.writeHead(404).end();
+        picture = { bytes, until: Date.now() + lasts * 1000 };
+        pictures.delete(key);
+        pictures.set(key, picture);
+        if (pictures.size > 32) pictures.delete(pictures.keys().next().value);
+    }
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': picture.bytes.length, 'Cache-Control': cacheControl });
+    res.end(req.method === 'HEAD' ? null : picture.bytes);
+}
+
+// Only canonical, finite roster paths reach the renderer.
 async function serveCard(req, res, pathname, search) {
     res.setHeader('Cache-Control', 'no-store');
     const round = !search && matchupRoster() && cardRound(pathname, roster);
     if (!round) return res.writeHead(404).end();
-    let bytes = cards.get(pathname);
-    if (!bytes) {
-        if (!pending.has(pathname)) {
-            if (pending.size >= 4) return res.writeHead(503, { 'Retry-After': '2' }).end();
-            const { renderCard } = require('./matchup-card');
-            pending.set(pathname, renderCard(STATIC_DIR, roster, round).finally(() => pending.delete(pathname)));
-        }
-        bytes = await pending.get(pathname);
-        cards.set(pathname, bytes);
-        if (cards.size > 32) cards.delete(cards.keys().next().value);
-    }
-    res.writeHead(200, {
-        'Content-Type': 'image/jpeg', 'Content-Length': bytes.length,
-        'Cache-Control': 'public, max-age=86400, s-maxage=604800'
-    });
-    res.end(req.method === 'HEAD' ? null : bytes);
+    const draw = () => require('./matchup-card').renderCard(STATIC_DIR, roster, round);
+    return sendPicture(req, res, pathname, draw, { cacheControl: 'public, max-age=86400, s-maxage=604800' });
+}
+
+// The picture for a link to someone's profile. It changes as they play, so it is only kept for ten minutes.
+async function servePlayer(req, res, pathname) {
+    res.setHeader('Cache-Control', 'no-store');
+    const username = matchupRoster() && picturePlayer(pathname);
+    if (!username) return res.writeHead(404).end();
+    const { drawPlayer, findPlayer } = require('./player-card');
+    const draw = async () => {
+        const player = await findPlayer(username);
+        const animal = player && [...roster.values()].find(({ name }) => name === player.animal);
+        return player && drawPlayer(STATIC_DIR, player, animal);
+    };
+    return sendPicture(req, res, `player/${username.toLowerCase()}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
 }
 
 function serveFile(req, res, found, status = 200) {
@@ -664,6 +685,10 @@ async function handle(req, res) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return serveCard(req, res, pathname, search);
     }
+    if (pathname.startsWith('/player-card/')) {
+        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return servePlayer(req, res, pathname);
+    }
 
     let targetPath = pathname;
     let query = parseQuery(search);
@@ -689,11 +714,12 @@ async function handle(req, res) {
                     return;
                 }
                 if (targetPath === '/compare' && await serveCompare(req, res, found.file, search)) return;
-                if (targetPath === '/clip-quiz') {
+                const preview = targetPath === '/clip-quiz' ? clipPreview : isProfile(pathname) ? (html, params) => profilePreview(html, pathname, params) : null;
+                if (preview) {
                     res.setHeader('Content-Type', 'text/html; charset=utf-8');
                     res.setHeader('Cache-Control', 'private, no-store');
                     res.setHeader('X-Robots-Tag', 'noindex, follow');
-                    res.end(req.method === 'HEAD' ? null : clipPreview(await fs.promises.readFile(found.file, 'utf8'), new URLSearchParams('?' + search)));
+                    res.end(req.method === 'HEAD' ? null : preview(await fs.promises.readFile(found.file, 'utf8'), new URLSearchParams('?' + search)));
                     return;
                 }
                 serveFile(req, res, found);

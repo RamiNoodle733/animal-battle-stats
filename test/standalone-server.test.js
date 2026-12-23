@@ -64,7 +64,8 @@ test('standalone server routes a built site', async (t) => {
     write('index.html', '<h1>home</h1>');
     write('stats.html', '<h1>stats</h1>');
     write('stats/orca.html', '<h1>orca</h1>');
-    write('profile.html', '<h1>profile</h1>');
+    const profilePage = '<head><title>Player profile</title></head><h1>profile</h1>';
+    write('profile.html', profilePage);
     const compare = '<html lang="en"><head><title>Compare</title><meta property="og:title" content="Compare"><meta property="og:url" content="/compare"><meta property="og:image" content="default"><meta name="twitter:image" content="default"><meta name="twitter:description" content="Compare"></head><body><strong>Compare</strong></body></html>';
     write('compare.html', compare);
     write('data/animals-lite.json', JSON.stringify([
@@ -148,7 +149,17 @@ test('standalone server routes a built site', async (t) => {
     }
     assert.equal((await get(port, '/stats/orca')).body, '<h1>orca</h1>');
     assert.equal((await get(port, '/stats')).body, '<h1>stats</h1>');
-    assert.equal((await get(port, '/profile/somebody')).body, '<h1>profile</h1>');
+    const profile = await get(port, '/profile/somebody?d=3');
+    assert.match(profile.body, /property="og:image" content="https:\/\/animalbattlestats\.com\/player-card\/somebody\.jpg\?d=3"/);
+    assert.ok(profile.body.endsWith('</head><h1>profile</h1>'));
+    assert.match(profile.headers['cache-control'], /no-store/);
+    assert.equal((await get(port, '/profile')).body, profilePage);
+    for (const invalid of ['/player-card/ab.jpg', '/player-card/a.b.jpg', '/player-card/some_user.png', '/player-card/%2e%2e.jpg']) {
+        const response = await get(port, invalid);
+        assert.equal(response.status, 404, invalid);
+        assert.match(response.headers['cache-control'], /no-store/);
+    }
+    assert.equal((await get(port, '/player-card/somebody.jpg', { method: 'POST' })).status, 405);
 
     const html = await get(port, '/stats/orca.html?ref=x');
     assert.equal(html.status, 308);

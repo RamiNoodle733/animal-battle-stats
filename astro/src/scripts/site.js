@@ -472,14 +472,14 @@ if (chip) {
             window.ABS_AUTH = 'user';
             document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
             paintChip(user);
-            // The daily reward greets a returning player once a day (not on Rewards, which shows it, or over a game).
+            // The daily reward greets a returning player once a day (not on Rewards, which shows it, or over a game or a profile).
             if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
                 const { chooseName } = await import('./choose-name.js').catch(() => ({}));
                 if (chooseName?.(user)) return;
             }
             document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
             saveGames(user);
-            if (user.economy?.dailyReady && !['/rewards', '/extreme-diff'].includes(location.pathname)) setTimeout(openDaily, 900);
+            if (user.economy?.dailyReady && !/^\/(rewards|extreme-diff|profile)(\/|$)/.test(location.pathname)) setTimeout(openDaily, 900);
         })
         .catch(guest);
 }

@@ -38,7 +38,7 @@ const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../li
 const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
-const { ITEM_BY_ID, economySummary, normalizeEconomy } = require('../lib/economy');
+const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const { setCorsHeaders } = require('../lib/cors');
@@ -47,7 +47,7 @@ const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/dist
 const { hiddenName, isNameHidden, validatePublicName } = require('../lib/moderation');
 const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, playerDetails, sendPlayerUpdate, runAction, summary: adminSummary } = require('../lib/admin');
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
-const { needsPublicName } = require('../lib/player-profile');
+const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -1395,11 +1395,6 @@ async function handleRobloxSettings(req, res) {
 // ==================== ECONOMY ====================
 // The Rewards screen: BattlePoints, daily streak, quests, Season Pass and looks.
 
-function publicLooks(user) {
-    const eco = normalizeEconomy(user.economy);
-    return { title: eco.title ? ITEM_BY_ID.get(eco.title)?.name || null : null, frame: eco.frame || null };
-}
-
 async function handleHub(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const authUser = getAuthenticatedUserFromRequest(req);
@@ -1911,7 +1906,7 @@ async function handleGetProfile(req, res) {
         data: {
             user: {
                 ...buildUserPayload(user),
-                collection: collectionSummary(user.economy),
+                ...showcase(user.economy, { own: true }),
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,
@@ -2341,10 +2336,9 @@ async function handleGetPublicProfile(req, res) {
                 // the player chose to show it (never its id or avatar).
                 robloxLinked: Boolean(user.roblox?.userId),
                 roblox: publicRoblox(user),
-                title: publicLooks(user).title,
-                frame: publicLooks(user).frame,
-                // the card collection: how many, by tier, and the best few
-                collection: collectionSummary(user.economy),
+                ...publicLooks(user),
+                // Extreme Diff, earned titles, and the card collection
+                ...showcase(user.economy),
                 createdAt: user.createdAt
             }
         }

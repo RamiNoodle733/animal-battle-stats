@@ -1,263 +1,258 @@
-// Player profile. /profile shows and edits your own account (Bearer token from
-// the shared session check); /profile/<username> shows anyone's public card.
-import { loadAnimalIndex, escapeHtml, toast, artVars } from './site.js';
-import { sfx } from './sfx.js';
+// A player's profile (pages/profile.astro). /profile is your own, with Settings (profile-settings.js) and
+// titles to wear. /profile/<username> is anyone's, drawn from public data.
+import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
+import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
+import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
-import { trackLogout } from './track.js';
-import { ago, loadGame, trainerHtml } from './roblox-trainer.js';
+import { loadGame, trainerHtml } from './roblox-trainer.js';
+import { sfx } from './sfx.js';
 
 const root = document.querySelector('[data-profile]');
 const $ = (selector) => root.querySelector(selector);
-const $$ = (selector) => [...root.querySelectorAll(selector)];
 const publicName = decodeURIComponent(location.pathname.split('/')[2] || '');
-const fmt = (value) => Number(value || 0).toLocaleString('en-US');
-let me = null;
-let viewedPlayer = null;
-let staffRequested = false;
-// False once the server says it sends no email (then nothing can be verified).
-let emailOn = true;
-let picked = null;
-let byName = new Map();
+const own = !publicName;
+const count = (value) => Number(value || 0).toLocaleString('en-US');
+const touch = matchMedia('(pointer: coarse)');
+const thumbs = JSON.parse(document.getElementById('card-thumbs').textContent);
+let player = null; // whose profile it is, as the server sent it
+let animals = new Map(); // by slug, and by name in small letters
+let settings = null; // the owner's tools, once they are needed
 
-function api(action, { method = 'GET', body, auth = true } = {}) {
-    const headers = { Accept: 'application/json' };
-    if (body) headers['Content-Type'] = 'application/json';
-    if (auth && window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
-    return fetch(`/api/auth?${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined })
-        .then(async (response) => ({ ok: response.ok, status: response.status, body: await response.json().catch(() => ({})) }))
-        .catch(() => ({ ok: false, status: 0, body: {} }));
-}
+/* ---------------------------------------------------------------- who it is */
 
-function cardHtml(animal, big = false, asLink = true) {
-    const tier = animal.tier.toLowerCase();
-    const tag = asLink ? 'a' : 'span';
-    return `<${tag} class="card tier-${tier} bio-${animal.b}"${asLink ? ` href="/stats/${animal.s}"${big ? '' : ' tabindex="-1"'}` : ''}>
-        <span class="card-inner">
-            <span class="card-power"><b>${animal.p}</b><small>PWR</small></span>
-            <span class="tier-badge tier-${tier}">${animal.tier}</span>
-            <span class="card-art"><img src="${big ? animal.m : animal.i}" alt="" style="${artVars(animal)}" decoding="async"></span>
-            <span class="card-plate"><span class="card-name">${escapeHtml(animal.n)}</span><span class="card-meta">${escapeHtml(animal.cls)}</span></span>
-            <span class="card-glare"></span>
-        </span></${tag}>`;
-}
-
-function paintCard(user, own) {
-    const animal = user.profileAnimal ? byName.get(user.profileAnimal.toLowerCase()) : null;
-    const art = $('[data-p-art]');
-    art.querySelectorAll('.card, .look-frame').forEach((node) => node.remove());
-    $('[data-p-hint]').hidden = Boolean(animal) || !own;
-    // A frame look (Rewards shop) wraps the card; own profiles read it from the economy summary.
-    const frame = own ? user.economy?.frame : user.frame;
-    const title = own ? user.economy?.title : user.title;
-    if (animal) art.insertAdjacentHTML('beforeend', /^frame_[a-z0-9]+$/.test(frame || '') ? `<div class="look-frame ${frame}">${cardHtml(animal, true)}</div>` : cardHtml(animal, true));
+function paintWho() {
+    const name = player.displayName || player.username;
+    document.title = `${name} | Animal Battle Stats`;
+    $('[data-p-name]').textContent = name;
+    // A long name of several words takes two lines, so its letters stay big.
+    const words = name.split(/\s+/).map((word) => word.length);
+    $('.pf-id').style.setProperty('--n', Math.max(8, name.length > 16 && words.length > 1 ? Math.max(...words, Math.ceil(name.length / 2) + 2) : name.length));
+    // Your own title and frame come with the economy; everyone else's are public fields.
+    const { title, frame } = own ? player.economy : player;
     $('[data-p-title]').textContent = title || '';
     $('[data-p-title]').hidden = !title;
-    const name = user.displayName || user.username;
-    $('[data-p-name]').textContent = name;
-    $('[data-p-handle]').textContent = `@${user.username}${user.role === 'admin' ? ' · Admin' : user.role === 'moderator' ? ' · Moderator' : ''}`;
-    $('[data-p-rbx]').hidden = !user.robloxLinked;
-    $('[data-p-level]').textContent = user.level || 1;
-    const need = Number(user.xpToNext || user.xpNeeded) || 0;
-    const have = Number(user.xpProgress ?? user.xp) || 0;
-    $('[data-p-xpbar]').style.width = `${need ? Math.min(100, Math.round((have / need) * 100)) : 100}%`;
-    $('[data-p-xptext]').textContent = need ? `${fmt(have)} / ${fmt(need)} XP to level ${(user.level || 1) + 1}` : 'Max level';
-    // Public profiles have no BattlePoints or lifetime XP; show level instead.
-    const nums = own
-        ? [[fmt(user.battlePoints), 'BattlePoints'], [fmt(user.lifetimeXp), 'Lifetime XP'], [fmt(user.prestige), 'Prestige']]
-        : [[fmt(user.level || 1), 'Level'], [fmt(user.prestige), 'Prestige'], [user.createdAt ? new Date(user.createdAt).getFullYear() : '–', 'Joined']];
-    $$('.p-nums > div').forEach((cell, index) => {
-        cell.querySelector('b').textContent = nums[index][0];
-        cell.querySelector('span').textContent = nums[index][1];
-    });
-    $('[data-p-since]').textContent = user.createdAt ? `Playing since ${new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
-    paintCards(user, own);
-    document.title = `${name} | Animal Battle Stats`;
+    $('[data-p-frame]').className = `pf-frame${/^frame_[a-z0-9]+$/.test(frame || '') ? ` look-frame ${frame}` : ''}`;
+    const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
+    $('[data-p-stage]').dataset.arena = animal?.g === 'sea' ? 'water' : 'land';
+    $('[data-p-animal]').innerHTML = animal ? `<img class="animal-art" src="${animal.m}" alt="${esc(animal.n)}" style="${artVars(animal)}" decoding="async" />`
+        : own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '';
+    const level = player.level || 1;
+    $('[data-p-level]').textContent = level;
+    $('[data-p-level]').classList.toggle('is-long', level > 99);
+    const have = Number(player.xpProgress ?? player.xp) || 0;
+    const need = Number(player.xpNeeded || player.xpToNext) || 0;
+    $('[data-p-xpbar]').firstElementChild.style.setProperty('--full', need ? Math.min(1, have / need).toFixed(3) : 1);
+    $('[data-p-xptext]').textContent = need ? `${count(have)} / ${count(need)} XP` : 'Top level';
+    const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
+    const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
+    const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
+    $('[data-p-meta]').textContent = about[0]?.toUpperCase() + about.slice(1);
+    $('[data-p-rbx]').hidden = !player.robloxLinked;
 }
 
-// The card collection: how many, the best few, and a link to the binder.
-let thumbVersions = null;
-function paintCards(user, own) {
-    const link = $('[data-p-cards]');
-    const cards = user.collection;
-    link.hidden = !cards || (!own && user.hidden);
-    if (link.hidden) return;
-    thumbVersions ||= JSON.parse(document.getElementById('card-thumbs')?.textContent || '{}');
-    link.href = own ? '/collection' : `/collection?u=${encodeURIComponent(user.username)}`;
-    $('[data-p-cards-n]').textContent = fmt(cards.count);
-    $('[data-p-cards-best]').innerHTML = (cards.best || []).map((card) => (thumbVersions[card.slug]
-        ? `<img src="/images/cards/${encodeURIComponent(card.slug)}-thumb.webp?v=${encodeURIComponent(thumbVersions[card.slug])}" alt="${escapeHtml(card.name)} card" width="360" height="504" loading="lazy" />`
-        : '')).join('');
-}
+/* ---------------------------------------------------------------- what to do next */
 
-function paintToday(economy) {
-    if (!economy) return;
-    for (const row of $$('[data-goal]')) {
-        const goal = economy[row.dataset.goal];
-        if (!goal) continue;
-        row.classList.toggle('done', Boolean(goal.complete));
-        row.querySelector('[data-progress]').textContent = goal.complete ? '✓ Done' : `${goal.progress} / ${goal.goal}`;
-        row.querySelectorAll('i').forEach((step, i) => step.classList.toggle('lit', i < goal.progress));
+const link = (path, values) => `${path}?${new URLSearchParams(values)}`;
+const scoreOn = (day) => player.extreme.days.find(([played]) => played === day)?.[1] ?? null;
+// The looking player's own score today: their account's, or the game finished on this device.
+let mine = null;
+
+function paintNow() {
+    const { day, streak, saving, best, played } = player.extreme;
+    const theirs = scoreOn(day);
+    const name = player.displayName;
+    const go = (words, href = '/extreme-diff') => `<a class="btn btn-gold btn-lg" href="${esc(href)}">${words}</a>`;
+    let say = '';
+    let act = '';
+    if (own && theirs !== null) {
+        act = '<button class="btn btn-gold btn-lg" type="button" data-p-dare>Challenge a friend</button>';
+        say = `New fights in ${untilNext(Date.now())}.`;
+    } else if (own) {
+        act = go('Play today’s 7 fights');
+        say = saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
+            : streak ? `Play today to make it ${streak + 1} days in a row.` : best > 1 ? `Your best streak is ${best} days. Start a new one.` : '';
+    } else if (theirs === null) {
+        if (mine === null) act = go('Play today’s 7 fights');
+        say = mine !== null ? `You got ${mine} today. ${name} hasn’t played yet.` : played ? `${name} hasn’t played today. Set the score to beat.` : '';
+    } else if (mine === null) {
+        act = go(`Beat ${theirs}`, link('/extreme-diff', { beat: theirs, day: day + 1 }));
+        say = `${name} got ${theirs} today. You get the same 7 fights.`;
+    } else {
+        say = `You got ${mine}, ${name} got ${theirs}. ${mine > theirs ? 'You’re up today.' : mine < theirs ? `${name} is up today.` : 'Dead even.'}`;
     }
-    const days = $('[data-debate-days]');
-    const earned = economy.debateDays >= Number(days.dataset.limit);
-    days.textContent = earned ? '✓' : `${economy.debateDays || 0} / ${days.dataset.limit}`;
-    if (earned) $('[data-debate-note]').textContent = 'Title unlocked. Equip it in Rewards ›';
-    const reset = new Date();
-    reset.setUTCHours(24, 0, 0, 0);
-    $('[data-goals-reset]').textContent = `Resets at ${reset.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-}
-$$('[data-goal]').forEach((row) => row.addEventListener('click', () => measure('daily_goal_click', { goal: row.dataset.goal })));
-document.addEventListener('abs:reward', ({ detail }) => { if (!publicName && detail?.economy) paintToday(detail.economy); });
-
-function paintOwner(user) {
-    const form = $('[data-p-form]');
-    form.elements.displayName.value = user.displayName || user.username;
-    form.elements.username.value = user.username;
-    const flag = $('[data-p-flag]');
-    flag.hidden = !user.requiresUsernameChange;
-    if (user.requiresUsernameChange) flag.textContent = `${user.moderationReason || 'Your name needs a change before it can show to other players.'} Until then everyone else sees you as "Player ${String(user.id).slice(-4)}".`;
-    for (const adminLink of $$('[data-p-admin]')) adminLink.hidden = !['admin', 'moderator'].includes(user.role);
-    paintToday(user.economy || window.ABS_USER?.economy);
-    if (typeof user.usernameChangesRemaining === 'number') $('[data-p-rename]').textContent = `Your login name. ${user.usernameChangesRemaining} of 3 changes left this week.`;
-    // Accounts made by Roblox sign-in have no email, so nothing to verify or notify.
-    const hasEmail = user.hasEmail !== false;
-    $('[data-p-email]').textContent = hasEmail ? (user.email || '–') : 'None (you sign in with Roblox)';
-    const verified = $('[data-p-verified]');
-    verified.hidden = !hasEmail || (!emailOn && !user.emailVerified);
-    verified.textContent = user.emailVerified ? 'Verified' : 'Not verified';
-    verified.className = `chip ${user.emailVerified ? 'chip-green' : 'chip-gold'}`;
-    $('[data-p-notify-head]').hidden = !hasEmail;
-    $('[data-p-notify]').hidden = !hasEmail;
-    const prefs = user.emailNotifications || {};
-    $$('[data-n]').forEach((box) => { box.checked = Boolean(prefs[box.dataset.n]); box.disabled = box.dataset.n !== 'enabled' && !prefs.enabled; });
-    paintProviders(user);
-    $('[data-p-prestige-row]').hidden = !user.isPrestigeReady;
-    paintRoblox(user);
-    picked = user.profileAnimal || null;
-    $$('.p-opt').forEach((option) => option.setAttribute('aria-pressed', String(option.dataset.name === picked)));
+    $('[data-p-now]').innerHTML = `${say ? `<p>${esc(say)}</p>` : ''}${act}`;
 }
 
-// ---------------------------------------------------------------- roblox tab
+/* ---------------------------------------------------------------- Extreme Diff, day by day */
 
-let robloxCardFor = null;
+const SHORT = { extreme: 'Extreme', high: 'High', mid: 'Mid', low: 'Low', no: 'No', draw: 'Draw', loss: 'Lost', none: 'AFK' };
 
-function paintRoblox(user) {
-    const account = user.robloxLinked ? user.roblox : null;
-    if (account) $('[data-p-tab="roblox"]').hidden = false;
-    $('[data-rb-linked]').hidden = !account;
-    $('[data-rb-empty]').hidden = Boolean(account);
-    if (!account) {
-        robloxCardFor = null;
-        return;
+function dayHtml({ day, state, score, grades, run, link: linked }) {
+    const at = `class="pf-day is-${state}${run ? ' is-run' : ''}${linked ? ' is-link' : ''}"`;
+    const number = `<b>${day + 1}</b>`;
+    if (state === 'played') {
+        const bars = grades.map((grade) => `<i class="g-${grade}" style="--tall:${BARS[grade]}"></i>`).join('');
+        return `<button ${at} type="button" data-day="${day}" aria-pressed="false" aria-label="Day ${day + 1}, ${score} points"><b>${score}</b><span class="pf-bars" aria-hidden="true">${bars}</span></button>`;
     }
-    $('[data-rb-display]').textContent = account.displayName || account.username || 'Roblox player';
-    $('[data-rb-user]').textContent = account.username ? `@${account.username}` : '';
-    $('[data-rb-profile]').href = account.profileUrl;
-    $('[data-rb-public]').checked = Boolean(account.showPublic);
-    if (robloxCardFor !== account.userId) loadRobloxCard(account.userId);
+    if (state === 'today') return own ? `<a ${at} href="/extreme-diff" aria-label="Play day ${day + 1}">${number}<small>Play</small></a>` : `<span ${at} title="Not played yet">${number}<small>Today</small></span>`;
+    if (state === 'saved') return `<span ${at} title="Missed. The shield saved the streak."><img src="/images/ui/icons/shield.svg" width="20" height="20" alt="Streak saved" />${number}</span>`;
+    return `<span ${at}>${number}</span>`;
 }
 
-// Why there is no fresh game progress, in words.
-const SYNC_ERRORS = {
-    not_configured: 'Game progress isn\'t switched on yet.',
-    no_access: 'Game progress isn\'t switched on yet.',
-    busy: 'Roblox is busy right now.',
-    unavailable: 'Roblox didn\'t answer just now.'
-};
+function showDay(day) {
+    const { extreme } = player;
+    for (const button of root.querySelectorAll('[data-day]')) button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day));
+    const cell = weeksOf(extreme.days, extreme.day).flat().find((each) => each.day === day);
+    const when = day === extreme.day ? ', today' : day === extreme.day - 1 ? ', yesterday' : '';
+    $('[data-p-day]').innerHTML = `<p><b>${rankOf(cell.score, cell.grades).title}</b><span>Day ${day + 1}${when}</span></p>
+        <ol aria-label="The seven fights">${cell.grades.map((grade) => `<li class="g-${grade}" title="${LABELS[grade]}">${SHORT[grade]}</li>`).join('')}</ol>`;
+}
 
-async function loadRobloxCard(userId, { sync = false } = {}) {
-    robloxCardFor = userId;
-    const button = $('[data-rb-sync]');
+function paintDays() {
+    const { day, days, streak, best, played, top, average } = player.extreme;
+    const numbers = [[top, `Best of ${MAX_SCORE}`], streak ? [streak, 'Day streak'] : [best, 'Best streak']];
+    $('[data-p-nums]').hidden = !played;
+    $('[data-p-nums]').innerHTML = numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${count(value)}</dd></div>`).join('');
+    $('[data-p-none]').hidden = Boolean(played);
+    $('[data-p-none]').textContent = own ? 'Win seven fights by as little as you can. Every day you play fills a square.' : `${player.displayName} hasn’t played yet.`;
+    $('[data-p-weeks]').innerHTML = weeksOf(days, day, streak).map((week) => `<div class="pf-week">${week.map(dayHtml).join('')}</div>`).join('');
+    if (days.length) showDay(days.at(-1)[0]);
+    $('[data-p-all]').hidden = played < 2;
+    $('[data-p-all]').textContent = `${count(played)} days played, ${average} on average.${streak && best > streak ? ` Best streak: ${best} days.` : ''}`;
+}
+
+/* ---------------------------------------------------------------- titles, mains and cards */
+
+function paintTitles() {
+    const { titles, nextTitle: next } = player;
+    const worn = own ? player.economy.title : player.title;
+    $('[data-p-titles]').hidden = !titles.length && !next;
+    const plate = ({ id, name, desc }) => (own
+        ? `<li><button class="pf-plate" type="button" data-wear="${id}" aria-pressed="${name === worn}"><b>${esc(name)}</b><small>${esc(desc)}</small><em>${name === worn ? 'Wearing it' : 'Wear it'}</em></button></li>`
+        : `<li><span class="pf-plate"><b>${esc(name)}</b><small>${esc(desc)}</small></span></li>`);
+    const locked = next && `<li><span class="pf-plate is-next"><b>${esc(next.name)}</b><small>${esc(next.desc)}</small>${next.need > 1 ? `<span class="pf-mini" role="img" aria-label="${next.have} of ${next.need}"><i style="--full:${Math.min(1, next.have / next.need).toFixed(3)}"></i></span><small>${count(next.have)} of ${count(next.need)}</small>` : ''}</span></li>`;
+    $('[data-p-plates]').innerHTML = titles.map(plate).join('') + (locked || '');
+}
+
+$('[data-p-plates]').addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-wear]');
+    if (!button) return;
+    const off = button.getAttribute('aria-pressed') === 'true';
     button.disabled = true;
-    const [result, game] = await Promise.all([api(`action=roblox-player${sync ? '&sync=1' : ''}`), loadGame().catch(() => null)]);
+    const result = await authApi('equip', { method: 'POST', body: { kind: 'title', item: off ? null : button.dataset.wear } });
     button.disabled = false;
-    const card = result.ok ? result.body.data : null;
-    if (!card?.linked || robloxCardFor !== userId) return;
-    const head = $('[data-rb-head]');
-    if (card.headshot) {
-        head.src = card.headshot;
-        head.hidden = false;
+    if (!result.ok) { sfx.error(); toast(result.body.error || 'That did not work. Try again.'); return; }
+    sfx.select();
+    player.economy = result.body.data.economy;
+    paintWho();
+    paintTitles();
+});
+
+function paintMains() {
+    const mains = player.mains.map((main) => ({ ...main, animal: animals.get(main.slug) })).filter((main) => main.animal);
+    $('[data-p-mains]').hidden = !mains.length;
+    $('[data-p-mains-list]').innerHTML = mains.map(({ animal, count: won }) => `<li><a href="/stats/${animal.s}"${animal.g === 'sea' ? ' class="is-water"' : ''}><span class="pf-box"><img class="animal-art" src="${animal.m}" alt="" style="${artVars(animal)}" loading="lazy" decoding="async" /></span><b>${esc(animal.n)}</b><small>Won ${won}</small></a></li>`).join('');
+}
+
+function paintCards() {
+    const { collection } = player;
+    const best = collection.best.filter((card) => thumbs[card.slug]);
+    $('[data-p-cards]').hidden = player.hidden || !best.length;
+    $('[data-p-cards-n]').textContent = count(collection.count);
+    $('[data-p-cards-link]').href = own ? '/collection' : `/collection?u=${encodeURIComponent(player.username)}`;
+    $('[data-p-cards-link]').innerHTML = best.map((card) => `<img src="/images/cards/${card.slug}-thumb.webp?v=${thumbs[card.slug]}" alt="${esc(card.name)}" width="360" height="504" loading="lazy" />`).join('');
+}
+
+// Progress in the Roblox game, and the Roblox name if they chose to show it.
+async function paintGame() {
+    const { roblox } = player;
+    if (own || !roblox?.game || player.hidden) return;
+    const game = await loadGame().catch(() => null);
+    if (!game) return;
+    const who = roblox.account ? { name: roblox.account.displayName || roblox.account.username, username: roblox.account.username } : null;
+    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, at: roblox.at });
+    $('[data-p-game]').hidden = false;
+}
+
+/* ---------------------------------------------------------------- sharing */
+
+async function send(words, url, what) {
+    if (navigator.share && touch.matches) {
+        try {
+            await navigator.share({ text: words, url });
+            measure('share', { method: 'native', content_type: what });
+            return;
+        } catch (error) { if (error?.name === 'AbortError') return; }
     }
-    const values = new Map((card.stats || []).map((stat) => [stat.id, stat.value]));
-    $$('[data-rb-stat]').forEach((cell) => {
-        const value = values.get(cell.dataset.rbStat);
-        cell.textContent = value == null ? '–' : fmt(value);
-    });
-    $('[data-rb-note]').textContent = !card.live
-        ? 'Your stats show up here once the game is live.'
-        : card.stats ? 'From the game\'s global leaderboards.' : 'In-game stats are unavailable right now.';
-
-    // The game progress, read from your save.
-    const progress = card.game || {};
-    const snap = progress.snapshot;
-    $('[data-rb-trainer]').innerHTML = snap && game ? trainerHtml(game, snap, { own: true }) : '';
-    button.hidden = !card.live;
-    const error = progress.error ? SYNC_ERRORS[progress.error] || 'Your game progress couldn\'t be read just now.' : '';
-    $('[data-rb-sync-note]').textContent = !card.live
-        ? 'Your game progress shows up here once the game is live.'
-        : snap ? `${snap.playing ? 'You\'re in the game right now. ' : ''}From the game ${ago(progress.at)}.${error ? ` ${error} This is the last one we got.` : ''}`
-            : error || 'No game save yet: play once and your trainer, animals and trophies show up here.';
-    const fresh = $('[data-rb-fresh]');
-    const added = progress.added || [];
-    fresh.hidden = !added.length;
-    if (added.length) {
-        fresh.textContent = `${added.length} card${added.length === 1 ? '' : 's'} from the game joined your collection: ${added.slice(0, 5).map((cardItem) => cardItem.name).join(', ')}${added.length > 5 ? ` and ${added.length - 5} more` : ''}.`;
-        sfx.win();
-    }
+    try {
+        await navigator.clipboard.writeText(`${words}\n${url}`);
+        toast('Copied. Paste it to a friend.');
+        measure('share', { method: 'copy', content_type: what });
+    } catch { prompt('Copy this link', url); }
 }
-
-function paintRobloxAvailability(enabled) {
-    const link = $('[data-rb-link]');
-    if (enabled) $('[data-p-tab="roblox"]').hidden = false;
-    $('[data-rb-off]').hidden = enabled;
-    if (enabled) link.removeAttribute('aria-disabled');
-    else link.setAttribute('aria-disabled', 'true');
+function shareProfile() {
+    const { days, streak, top, played } = player.extreme;
+    // The day of the newest score, so a chat app draws a new picture when there is one (server/profile-preview.js).
+    const url = `${location.origin}/profile/${player.username}${days.length ? `?d=${days.at(-1)[0] + 1}` : ''}`;
+    const whose = own ? 'My' : `${player.displayName}’s`;
+    send(streak > 1 ? `${own ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
+        : played ? `${whose} best Extreme Diff score is ${top} of ${MAX_SCORE}. Beat it.` : `${whose} Animal Battle Stats profile`, url, 'profile');
 }
-
-async function saveProfile(changes, message) {
-    const result = await api('action=profile', { method: 'PUT', body: changes });
-    if (!result.ok) {
-        sfx.error();
-        toast(result.body.error || 'Could not save. Try again.');
-        return false;
-    }
-    if (result.body.data.token) window.ABS_TOKEN = result.body.data.token;
-    me = { ...me, ...result.body.data.user };
-    paintCard(me, true);
-    paintOwner(me);
-    sfx.coin();
-    toast(message);
-    return true;
+function shareToday() {
+    const { day } = player.extreme;
+    const score = scoreOn(day);
+    send(`I got ${score}/${MAX_SCORE} on EXTREME DIFF day ${day + 1}. Same 7 fights, beat me.`, location.origin + link('/extreme-diff', { beat: score, day: day + 1 }), 'extreme_diff');
 }
+$('[data-p-share]').addEventListener('click', shareProfile);
+$('[data-p-show]').addEventListener('click', (event) => {
+    if (event.target.closest('[data-p-dare]')) shareToday();
+    if (event.target.closest('[data-p-pick]')) openSettings('animal', { push: true });
+});
 
-async function buildPicker() {
-    const list = await loadAnimalIndex();
-    const owned = new Set(me.ownedProfileAnimals || []);
-    const choices = list.filter((animal) => owned.has(animal.s));
-    const grid = $('[data-p-grid]');
-    $('[data-p-owned-count]').textContent = `${choices.length} owned card${choices.length === 1 ? '' : 's'} available as your profile picture.`;
-    grid.innerHTML = choices.map((animal) => `<button type="button" class="p-opt" data-name="${escapeHtml(animal.n)}" data-q="${escapeHtml(`${animal.n} ${animal.sci} ${animal.t}`.toLowerCase())}" aria-pressed="${animal.n === picked}" title="${escapeHtml(animal.n)}">${cardHtml(animal, false, false)}</button>`).join('') || '<p class="small muted">Collect your first card to choose a profile picture.</p>';
-    grid.removeAttribute('aria-busy');
-    let savingAnimal = false;
-    grid.addEventListener('click', async (event) => {
-        const option = event.target.closest('.p-opt');
-        if (!option) return;
-        event.preventDefault();
-        if (option.dataset.name === picked || savingAnimal) return;
-        savingAnimal = true; option.disabled = true;
-        try { await saveProfile({ profileAnimal: option.dataset.name }, `${option.dataset.name} is your profile animal`); }
-        finally { savingAnimal = false; option.disabled = false; }
-    });
-    $('[data-p-q]').addEventListener('input', (event) => {
-        const needle = event.target.value.trim().toLowerCase();
-        grid.querySelectorAll('.p-opt').forEach((option) => { option.hidden = Boolean(needle) && !option.dataset.q.includes(needle); });
-    });
-}
+/* ---------------------------------------------------------------- settings, the owner's only */
 
-function showTab(name) {
-    $$('[data-p-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.pTab === name)));
-    $$('[data-p-pane]').forEach((pane) => { pane.hidden = pane.dataset.pPane !== name; });
+async function openSettings(tab, { push = false } = {}) {
+    const { makeSettings } = await import('./profile-settings.js');
+    settings ||= makeSettings({ root, player, reload: loadOwn, onChange(fields) { player = { ...player, ...fields }; paint(); } });
+    if (push) history.pushState({ settings: true }, '', location.pathname);
+    settings.show(tab);
+    $('[data-p-show]').hidden = true;
+    $('[data-p-settings-view]').hidden = false;
+    scrollTo(0, 0);
+    $('#pf-settings-title').focus({ preventScroll: true });
 }
+function closeSettings() {
+    $('[data-p-settings-view]').hidden = true;
+    $('[data-p-show]').hidden = false;
+    scrollTo(0, 0);
+}
+const TABS = ['edit', 'animal', 'roblox', 'account'];
+const tabInAddress = () => TABS.find((tab) => tab === new URLSearchParams(location.search).get('tab'));
+$('[data-p-settings]').addEventListener('click', () => openSettings('edit', { push: true }));
+$('[data-p-back]').addEventListener('click', () => {
+    if (history.state?.settings) return history.back();
+    history.replaceState(null, '', '/profile');
+    closeSettings();
+});
+if (own) window.addEventListener('popstate', () => (tabInAddress() ? openSettings(tabInAddress()) : closeSettings()));
+
+/* ---------------------------------------------------------------- loading */
+
+function paint() {
+    paintWho();
+    paintNow();
+    paintDays();
+    paintTitles();
+    paintMains();
+    paintCards();
+    $('[data-p-share]').hidden = Boolean(player.hidden || player.requiresUsernameChange);
+    $('[data-p-settings]').hidden = !own;
+}
+$('[data-p-weeks]').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-day]');
+    if (button) showDay(Number(button.dataset.day));
+});
 
 function missing(title, text) {
     root.dataset.state = 'missing';
@@ -266,256 +261,73 @@ function missing(title, text) {
     $('[data-p-empty-text]').textContent = text;
 }
 
-async function loadOwn() {
-    const result = await api('action=profile');
-    if (!result.ok) {
-        if (result.status === 401) location.replace('/login?returnTo=%2Fprofile');
-        else missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
-        return;
+// Private moderation data comes from the role-checked admin API, apart from the public profile.
+async function loadStaffView(role) {
+    if (!['admin', 'moderator'].includes(role)) return;
+    const result = await authApi(`admin&op=player&name=${encodeURIComponent(player.hidden ? publicName : player.username)}`);
+    const about = result.ok && result.body.data;
+    if (!about) return;
+    const date = (value) => (value ? new Date(value).toLocaleString() : 'Not recorded');
+    $('[data-p-staff-summary]').textContent = `@${about.username} · ${about.role || 'user'}${about.owner ? ' · Owner' : ''} · Joined ${date(about.createdAt)} · Last login ${date(about.lastLogin)}`;
+    $('[data-p-staff-status]').textContent = [about.hidden ? `Name hidden (${about.shownAs})` : 'Name visible', about.mutedUntil ? `Muted until ${date(about.mutedUntil)}` : 'Not muted', about.reason, about.mutedReason].filter(Boolean).join(' · ');
+    $('[data-p-manage]').href = `/admin?filter=all&q=${encodeURIComponent(about.username)}`;
+    $('[data-p-staff]').hidden = false;
+    if (role === 'admin') {
+        $('[data-p-events]').href = `/community#events/${encodeURIComponent(about.username)}`;
+        $('[data-p-events]').hidden = false;
     }
-    me = result.body.data.user;
-    root.dataset.state = 'own';
-    if (me.requiresUsernameChange && !startTab) showTab('edit');
-    paintCard(me, true);
-    paintOwner(me);
-    buildPicker();
-    // Google linking shows once the server has Google sign-in configured
-    // (or the account already has Google linked, so it can be unlinked).
-    api('action=providers', { auth: false }).then((providers) => {
-        providerAvailability = providers.body?.data || {};
-        paintProviders(me);
-        paintRobloxAvailability(Boolean(providers.body?.data?.roblox));
-        if (providers.body?.data?.email === false) {
-            emailOn = false;
-            if (!me.emailVerified) $('[data-p-verified]').hidden = true;
-        }
-    });
+    if (about.private) {
+        const { showOwnerDetails } = await import('./owner-profile.js');
+        showOwnerDetails($('[data-p-private]'), about);
+    }
 }
 
 async function loadPublic() {
-    const result = await api(`action=user&username=${encodeURIComponent(publicName)}`, { auth: false });
-    if (!result.ok) {
-        missing('Player not found', `No player is called ${publicName}.`);
-        return;
-    }
+    const result = await authApi(`user&username=${encodeURIComponent(publicName)}`);
+    if (!result.ok) return result.status === 404 ? missing('Player not found', `No player is called ${publicName}.`) : missing('Profile unavailable', 'This profile could not load. Refresh the page to try again.');
+    player = result.body.data.user;
     root.dataset.state = 'public';
-    const user = result.body.data.user;
-    viewedPlayer = user;
-    paintCard(user, false);
-    paintPublicGame(user);
-    loadStaffView();
+    const today = player.extreme.day;
+    mine = savedGame(today)?.score ?? null;
+    paint();
+    paintGame();
+    const looking = await visitor;
+    const saved = looking?.economy?.extreme?.game;
+    if (saved?.day === today) mine = saved.score;
+    paintNow();
+    loadStaffView(looking?.role);
 }
 
-// Private moderation data comes from the existing role-checked admin API,
-// separately from the public card. Nothing private is added to public responses.
-async function loadStaffView() {
-    const role = window.ABS_USER?.role;
-    if (!viewedPlayer || staffRequested || !['admin', 'moderator'].includes(role)) return;
-    staffRequested = true;
-    const result = await api(`action=admin&op=player&name=${encodeURIComponent(viewedPlayer.hidden ? publicName : viewedPlayer.username)}`);
-    if (!result.ok) { staffRequested = false; return; }
-    const player = result.body.data;
-    if (!player) return;
-    const date = (value) => value ? new Date(value).toLocaleString() : 'Not recorded';
-    $('[data-p-staff-summary]').textContent = `@${player.username} · ${player.role || 'user'}${player.owner ? ' · Owner' : ''} · Joined ${date(player.createdAt)} · Last login ${date(player.lastLogin)}`;
-    $('[data-p-staff-status]').textContent = [player.hidden ? `Name hidden (${player.shownAs})` : 'Name visible', player.mutedUntil ? `Muted until ${date(player.mutedUntil)}` : 'Not muted', player.reason, player.mutedReason].filter(Boolean).join(' · ');
-    $('[data-p-manage]').href = `/admin?filter=all&q=${encodeURIComponent(player.username)}`;
-    root.classList.add('has-staff');
-    $('[data-p-staff]').hidden = false;
-    if (role === 'admin') {
-        $('[data-p-events]').href = `/community#events/${encodeURIComponent(player.username)}`;
-        $('[data-p-events]').hidden = false;
+async function loadOwn() {
+    const result = await authApi('profile');
+    if (!result.ok) return result.status === 401 ? location.replace('/login?returnTo=%2Fprofile') : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
+    player = result.body.data.user;
+    root.dataset.state = 'own';
+    paint();
+    if (settings) return settings.update(player);
+    // Sign-in providers come back here with what happened. An account whose name must change goes straight to it.
+    const params = new URLSearchParams(location.search);
+    for (const [name, label] of [['google', 'Google'], ['github', 'GitHub'], ['roblox', 'Roblox']]) {
+        if (params.get(`${name}_error`)) toast(params.get('message') || `${label} linking failed.`);
+        else if (params.get(`${name}_linked`) === '1') toast(`${label} account connected`);
     }
-    if (player.private) {
-        const { showOwnerDetails } = await import('./owner-profile.js');
-        showOwnerDetails($('[data-p-private]'), player);
-    }
+    const welcome = params.get('roblox_welcome') === '1';
+    if (welcome) toast('Welcome! Your account is ready. Pick a profile animal.');
+    const tab = welcome ? 'animal' : tabInAddress() || (player.requiresUsernameChange ? 'edit' : null);
+    if (location.search) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
+    if (tab) openSettings(tab);
 }
-document.addEventListener('abs:user', loadStaffView);
-
-// Someone else's progress in the Roblox game (and their Roblox name, if they chose to show it).
-async function paintPublicGame(user) {
-    const roblox = user.roblox;
-    if (!roblox?.game || user.hidden) return;
-    const game = await loadGame().catch(() => null);
-    if (!game) return;
-    const who = roblox.account ? { name: roblox.account.displayName || roblox.account.username, username: roblox.account.username } : null;
-    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, at: roblox.at });
-    $('[data-p-game]').hidden = false;
-    root.dataset.game = '';
-}
-
-// ---------------------------------------------------------------- wiring
-
-$$('[data-p-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.pTab)));
-$('[data-p-hint]').addEventListener('click', () => showTab('animal'));
-$('[data-p-form]').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const changes = {};
-    const displayName = form.elements.displayName.value.trim();
-    const username = form.elements.username.value.trim();
-    if (displayName !== (me.displayName || me.username)) changes.displayName = displayName;
-    if (username !== me.username) {
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) { sfx.error(); toast('Usernames are 3 to 20 letters, numbers or underscores.'); return; }
-        changes.username = username;
-    }
-    if (!Object.keys(changes).length) { toast('Nothing changed'); return; }
-    await saveProfile(changes, 'Profile saved');
-});
-$$('[data-n]').forEach((box) => box.addEventListener('change', async () => {
-    const result = await api('action=notification-preferences', { method: 'PUT', body: { [box.dataset.n]: box.checked } });
-    if (!result.ok) { box.checked = !box.checked; sfx.error(); toast(result.body.error || 'Could not save that setting.'); return; }
-    me.emailNotifications = result.body.data.emailNotifications;
-    paintOwner(me);
-    sfx.tick();
-}));
-let providerAvailability = {};
-function paintProviders(user) {
-    $$('[data-account-provider]').forEach((row) => {
-        const name = row.dataset.accountProvider;
-        const provider = (user.authProviders || []).find((entry) => entry.provider === name);
-        row.querySelector('[data-provider-detail]').textContent = provider ? `Connected${provider.email ? ` · ${provider.email}` : ''}` : providerAvailability[name] ? 'Not connected' : 'Sign-in coming soon';
-        const button = row.querySelector('[data-provider-button]');
-        button.textContent = provider ? 'Disconnect' : 'Connect';
-        button.disabled = !provider && !providerAvailability[name];
-    });
-    $('[data-p-roblox-detail]').textContent = user.robloxLinked ? `Connected · ${user.roblox?.username || 'Roblox player'}` : providerAvailability.roblox ? 'Not connected' : 'Sign-in coming soon';
-    $('[data-p-roblox-account]').disabled = !user.robloxLinked && !providerAvailability.roblox;
-    $('[data-current-password]').hidden = user.hasPassword === false;
-    $('[data-password-title]').textContent = user.hasPassword === false ? 'Add a password' : 'Change password';
-}
-$$('[data-provider-button]').forEach((button) => button.addEventListener('click', async () => {
-    const name = button.closest('[data-account-provider]').dataset.accountProvider;
-    if (!(me.authProviders || []).some((entry) => entry.provider === name)) { location.href = `/api/auth?action=link-${name}`; return; }
-    button.disabled = true;
-    const result = await api(`action=unlink-${name}`, { method: 'POST', body: {} });
-    button.disabled = false;
-    if (!result.ok) { toast(result.body.error || 'Could not disconnect that account.'); return; }
-    me = { ...me, ...result.body.data.user };
-    paintOwner(me);
-    toast('Account disconnected');
-}));
-$('[data-p-roblox-account]').addEventListener('click', () => { $('[data-p-tab="roblox"]').hidden = false; showTab('roblox'); });
-$('[data-password-form]').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form));
-    const note = $('[data-password-note]');
-    note.hidden = false;
-    if (values.password.length < 8) { note.textContent = 'Use at least 8 characters.'; return; }
-    if (values.password !== values.confirm) { note.textContent = 'The two passwords do not match.'; return; }
-    const button = form.querySelector('button');
-    button.disabled = true;
-    const result = await api('action=password', { method: 'POST', body: { password: values.password, currentPassword: values.currentPassword } });
-    button.disabled = false;
-    note.textContent = result.ok ? 'Password saved.' : result.body.error || 'Could not save your password.';
-    if (result.ok) { form.reset(); me = { ...me, ...result.body.data.user }; paintOwner(me); }
-});
-$('[data-rb-unlink]').addEventListener('click', async () => {
-    if (!confirm('Disconnect your Roblox account from this profile? Cards it brought over stay in your collection. You can connect it again any time.')) return;
-    const result = await api('action=unlink-roblox', { method: 'POST', body: {} });
-    if (!result.ok) { sfx.error(); toast(result.body.error || 'Could not disconnect Roblox.'); return; }
-    me = { ...me, ...result.body.data.user };
-    paintCard(me, true);
-    paintOwner(me);
-    toast('Roblox account disconnected');
-});
-$('[data-rb-sync]').addEventListener('click', () => {
-    if (me?.roblox?.userId) loadRobloxCard(me.roblox.userId, { sync: true });
-});
-$('[data-rb-public]').addEventListener('change', async (event) => {
-    const showPublic = event.target.checked;
-    const result = await api('action=roblox-settings', { method: 'POST', body: { showPublic } });
-    if (!result.ok) {
-        event.target.checked = !showPublic;
-        sfx.error();
-        toast(result.body.error || 'Could not save that.');
-        return;
-    }
-    if (me?.roblox) me.roblox.showPublic = showPublic;
-    toast(showPublic ? 'Your public profile now shows your Roblox name' : 'Your Roblox name is hidden on your public profile');
-});
-$('[data-p-prestige-btn]').addEventListener('click', async () => {
-    if (!confirm('Prestige resets you to level 1 and awards a prestige star plus BattlePoints. Continue?')) return;
-    const result = await api('action=prestige', { method: 'POST', body: {} });
-    if (!result.ok) { sfx.error(); toast(result.body.error || 'Prestige failed.'); return; }
-    sfx.win();
-    toast(result.body.message || 'Prestiged!');
-    loadOwn();
-});
-$('[data-p-logout]').addEventListener('click', async () => {
-    await trackLogout();
-    await api('action=logout', { method: 'POST', body: {} });
-    try { localStorage.removeItem('auth_token'); localStorage.removeItem('user'); } catch { /* private mode */ }
-    location.href = '/';
-});
-
-// Delete account: the password, or for a Google- or Roblox-only account the username typed out.
-const deleteForm = $('[data-p-delete-form]');
-const deleteNote = $('[data-p-delete-note]');
-$('[data-p-delete-open]').addEventListener('click', () => {
-    const passwordless = me?.hasPassword === false;
-    $('[data-p-delete-pass]').hidden = passwordless;
-    $('[data-p-delete-name]').hidden = !passwordless;
-    $('[data-p-delete-username]').textContent = me?.username || '';
-    deleteNote.hidden = true;
-    deleteForm.hidden = false;
-    $('[data-p-delete-open]').hidden = true;
-    deleteForm.querySelector(passwordless ? '[name="confirm"]' : '[name="password"]').focus();
-});
-$('[data-p-delete-cancel]').addEventListener('click', () => {
-    deleteForm.reset();
-    deleteForm.hidden = true;
-    $('[data-p-delete-open]').hidden = false;
-});
-deleteForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const go = $('[data-p-delete-go]');
-    go.disabled = true;
-    const values = Object.fromEntries(new FormData(deleteForm).entries());
-    const result = await api('action=delete-account', { method: 'POST', body: { password: values.password || '', confirm: values.confirm || '' } });
-    go.disabled = false;
-    if (!result.ok) {
-        sfx.error();
-        deleteNote.textContent = result.body.error || 'The account could not be deleted. Please try again.';
-        deleteNote.hidden = false;
-        return;
-    }
-    try { localStorage.removeItem('auth_token'); localStorage.removeItem('user'); localStorage.removeItem('abs-pending-votes'); } catch { /* private mode */ }
-    toast('Your account is deleted.');
-    setTimeout(() => { location.href = '/'; }, 900);
-});
-
-// Old links: /profile?tab=... and /battlepoints land here. Roblox sign-in
-// comes back with ?roblox_welcome, ?roblox_linked or ?roblox_error.
-const params = new URLSearchParams(location.search);
-if (params.get('google_error')) toast(params.get('message') || 'Google linking failed.');
-if (params.get('google_linked') === '1') toast('Google account connected');
-if (params.get('github_error')) toast(params.get('message') || 'GitHub linking failed.');
-if (params.get('github_linked') === '1') toast('GitHub account connected');
-if (params.get('roblox_welcome') === '1') toast('Welcome! Your account is ready. Pick a profile animal.');
-else if (params.get('roblox_linked') === '1') toast('Roblox account connected');
-else if (params.get('roblox_error')) toast(params.get('message') || 'Roblox linking failed.');
-const startTab = params.get('roblox_welcome') === '1' ? 'animal' : params.get('tab');
-if (!publicName && ['today', 'edit', 'animal', 'roblox', 'account'].includes(startTab)) {
-    if (startTab === 'roblox') $('[data-p-tab="roblox"]').hidden = false;
-    showTab(startTab);
-}
-    if (['roblox_welcome', 'roblox_linked', 'roblox_error', 'google_error', 'google_linked', 'github_error', 'github_linked'].some((key) => params.has(key))) {
-    history.replaceState(null, '', location.pathname + (startTab ? `?tab=${startTab}` : ''));
-}
+// Games finished before signing in are being saved while this page opens (site.js): draw it again with them.
+if (own) document.addEventListener('abs:reward', ({ detail }) => { if (player && detail?.action === 'extreme_diff') loadOwn(); });
 
 loadAnimalIndex().then((list) => {
-    byName = new Map(list.map((animal) => [animal.n.toLowerCase(), animal]));
-    if (publicName) {
-        loadPublic();
-        return;
-    }
+    animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
+    if (!own) return loadPublic();
+    const guest = () => location.replace('/login?returnTo=%2Fprofile');
     if (window.ABS_AUTH === 'user') loadOwn();
-    else if (window.ABS_AUTH === 'guest') location.replace('/login?returnTo=%2Fprofile');
+    else if (window.ABS_AUTH === 'guest') guest();
     else {
         document.addEventListener('abs:user', loadOwn, { once: true });
-        document.addEventListener('abs:guest', () => location.replace('/login?returnTo=%2Fprofile'), { once: true });
+        document.addEventListener('abs:guest', guest, { once: true });
     }
 });

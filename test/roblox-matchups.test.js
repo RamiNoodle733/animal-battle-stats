@@ -88,6 +88,15 @@ test('Compare results offer a separate live Animal Quiz, never a fabricated quiz
     }
 });
 
+test('Compare results offer today\'s Extreme Diff too', { skip: !built && 'dist/ not built' }, () => {
+    for (const file of ['compare.html', 'compare/siberian-tiger-vs-african-lion.html', 'compare/human-vs-gorilla.html']) {
+        const links = read(file).match(/<a [^>]*class="[^"]*\bresult-daily\b[^"]*"[^>]*>.*?<\/a>/gs) || [];
+        assert.equal(links.length, 1, file);
+        assert.match(links[0], /href="\/extreme-diff"/);
+        assert.match(links[0], /Your turn.*Name an animal that barely wins/s);
+    }
+});
+
 test('the home shows TODAY\'S MATCHUP with the game\'s pairs and the same button', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
     assert.match(home, /Today's matchup/);

@@ -9,7 +9,7 @@
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
-import { getGame } from '../lib/games.js';
+import { getGame, stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
@@ -25,6 +25,8 @@ const roblox = ROBLOX_MATCHUPS.live && !a.human && !b.human;
 // The quiz starts its own rounds. Only RobloxMatchup can launch a specific pair.
 const quiz = getGame('who-would-win-animal-quiz');
 const quizUrl = quiz?.status === 'live' && quiz.playUrl;
+// Behind the way into Extreme Diff, like the card on the home page.
+const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')})`;
 const result = verdict(a, b);
 // What each part of the model was worth (scripts/versus.js redraws it when the matchup changes).
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
@@ -239,8 +241,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 </div>
                 <p class="call-note" data-call-note>Pick who wins, then watch the fight. Right calls build a streak.</p>
             </div>
+            {/* What comes after a fight: today's Extreme Diff until it is played, then the quiz.
+                scripts/versus-next.js says who is up today. */}
+            <a class="btn result-next result-daily" href="/extreme-diff" style={arena} data-next-daily>
+                <img width="128" height="128" alt="" hidden />
+                <span><b>Your turn</b><small>Name an animal that barely wins</small></span>
+            </a>
             {quizUrl && (
-                <a class="btn result-quiz" href={quizUrl} target="_blank" rel="noopener noreferrer" title={quiz.name}>
+                <a class="btn result-next result-quiz" href={quizUrl} target="_blank" rel="noopener noreferrer" title={quiz.name}>
                     {quiz.icon && <img src={quiz.icon.src} srcset={quiz.icon.srcset} sizes="32px" width="32" height="32" alt="" loading="lazy" />}
                     <span>Play Animal Quiz<small>7 rounds on Roblox</small></span>
                 </a>
@@ -781,6 +789,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-share, .c-random { padding-inline:7px !important; }
         .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
         .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
+        /* A long name stays clear of Hide, and 1% fits in its end of the bar. */
+        .verdict-line { gap:4px; padding-right:46px; }
+        .verdict-line strong { font-size:1rem; }
+        .win-chance span { padding-inline:5px; }
     }
     /* A shared crowd can reach 1,000,000. Keep every digit editable and
        leave the full name beside the count badge on narrow screens. */
@@ -812,15 +824,30 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs.with-rbx { grid-template-rows: clamp(120px, 22vh, 180px) auto auto; }
     }
 
-    /* Keep the quiz beside the replay action, including in the phone's pinned footer. */
-    .result-quiz { display: none; min-width: 0; padding: 0 4px; gap: 6px; line-height: 1.05; letter-spacing: .03em; }
+    /* What comes after a fight sits beside the replay action, including in the phone's pinned footer.
+       .daily-new (scripts/site.js): today's Extreme Diff is still to play. */
+    .result-next { display: none; min-width: 0; padding: 0 4px; gap: 6px; line-height: 1.05; letter-spacing: .03em; }
+    .result-next small { display: block; margin-top: 2px; font: 700 .69rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--gold-2); }
     .result-quiz img { width: 32px; height: 32px; margin: 0; border-radius: 5px; }
-    .result-quiz small { display: block; margin-top: 2px; font: 700 .69rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--gold-2); }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz { grid-template-columns: minmax(0, 1fr) 40%; }
-    .vs:not(.is-sealed, .is-fighting) .result-quiz { display: inline-flex; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz :is(.friend-picks, .call) { grid-column: 1 / -1; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn { grid-column: auto; padding-inline: 4px; }
+    .result-daily {
+        justify-content: flex-start; padding: 3px 8px 3px 5px; white-space: normal; text-shadow: 0 1px 4px #000;
+        background: radial-gradient(44px 30px at 33px 66%, rgba(255, 205, 110, .5), transparent), linear-gradient(90deg, rgba(12, 8, 5, .2), rgba(12, 8, 5, .86) 40%), var(--arena) 50% 82% / cover;
+        border: 1px solid rgba(246, 180, 0, .6); border-image: none;
+    }
+    .result-daily:hover { border-color: var(--gold-2); }
+    .result-daily b { font-size: 1.12rem; font-weight: 900; }
+    .result-daily small { text-wrap: balance; }
+    .result-daily img { flex: none; width: 57px; height: 42px; margin: 0; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); animation: up-next .34s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+    .result-daily img[hidden] { display: none; }
+    .result-daily .turned { scale: -1 1; }
+    @keyframes up-next { from { opacity: 0; transform: translateY(45%) scale(.6); } }
+    .vs:not(.is-sealed, .is-fighting) .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-quiz { display: none; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-actions { grid-template-columns: minmax(0, 1fr) 40%; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz :is(.friend-picks, .call), :global(.daily-new) .vs:not(.is-sealed, .is-fighting) :is(.friend-picks, .call) { grid-column: 1 / -1; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
     @media (max-width: 380px) {
-        .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn { gap: 4px; font-size: .96rem; }
+        .vs:not(.is-sealed, .is-fighting) .fight-btn { gap: 4px; font-size: .96rem; }
+        .result-daily img { width: 44px; }
     }
 </style>

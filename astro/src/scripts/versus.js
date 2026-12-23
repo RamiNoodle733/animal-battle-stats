@@ -91,8 +91,11 @@ function seal() {
     state.sealedKey = matchupKey();
     root.classList.add('is-sealed');
 }
+// The link beside Fight again once the result is out: who is up in today's Extreme Diff.
+const nextUp = () => import('./versus-next.js').then(({ paintNext }) => paintNext(root.querySelector('[data-next-daily]'), state.index)).catch(() => {});
 function reveal() {
     root.classList.remove('is-sealed');
+    nextUp();
     // Seen the odds (Show, or a fight without a call)? Then the result is known: no call.
     if (!challengeKey && callBox.dataset.state === 'open') {
         state.peeked = matchupKey();
@@ -781,6 +784,7 @@ async function fight(forced = null) {
     if (!a || !b) return;
     clearResultBanner();
     setFighting(true);
+    nextUp();
     trackFight(label(a, state.na), label(b, state.nb));
     if (challengeKey) {
         rematchReady = false;

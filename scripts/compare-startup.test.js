@@ -238,7 +238,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
                 assert.deepEqual(await counts(), rounds[i + 1].slice(0, 2));
                 assert.equal(await page.evaluate(() => window.changes), i + 1);
                 assert.equal(await page.textContent('[data-announcer]'), '');
-                assert.equal(await page.locator('.winner,.ko,[data-add-one]:visible,.result-quiz:visible').count(), 0);
+                assert.equal(await page.locator('.winner,.ko,[data-add-one]:visible,.result-next:visible').count(), 0);
                 assert.equal(await page.textContent('[data-fight] span'), 'Fight');
                 t.diagnostic(pick + ' · ' + a + ' vs ' + b + ' · ' + result.odds.join('–') + ' · changed once in ' + ms + ' ms');
                 if (pick === 'a') await shot(page, 'bench-' + (i + 1));
@@ -511,7 +511,11 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
         await friend.locator('[data-friend-side=a]').click();
         await friend.locator('[data-add-one]').waitFor();
+        await friend.locator('.result-daily').filter({ hasText: /Who barely beats an? .+\?/ }).waitFor();
+        assert.equal(await friend.locator('.result-quiz').isVisible(), false);
+        await friend.evaluate(() => document.documentElement.classList.remove('daily-new')); // today's is played
         await friend.locator('.result-quiz').waitFor();
+        assert.equal(await friend.locator('.result-daily').isVisible(), false);
         await shot(friend, 'result-' + width);
         await friend.locator('[data-reply]').click();
         assert.equal(await friend.evaluate(() => window.copied), base + link + '&challenge=1&pick=a');

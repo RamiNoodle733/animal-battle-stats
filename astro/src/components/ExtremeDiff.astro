@@ -429,6 +429,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-pinned { margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pinned b::after { content: "Pinned"; font-weight: 500; }
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
+    .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }

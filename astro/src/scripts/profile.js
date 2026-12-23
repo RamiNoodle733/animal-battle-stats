@@ -14,6 +14,7 @@ const root = document.querySelector('[data-profile]');
 const $ = (selector) => root.querySelector(selector);
 const publicName = decodeURIComponent(location.pathname.split('/')[2] || '');
 const own = !publicName;
+let yours = own; // whoever is looking is the player it's about: also on their own public link
 const count = (value) => Number(value || 0).toLocaleString('en-US');
 const touch = matchMedia('(pointer: coarse)');
 const thumbs = JSON.parse(document.getElementById('card-thumbs').textContent);
@@ -41,20 +42,22 @@ function paintWho() {
 /* ---------------------------------------------------------------- what to do next */
 
 const scoreOn = (day) => player.extreme.days.find(([played]) => played === day)?.[1] ?? null;
-// The looking player's own score today: their account's, or the game finished on this device.
+// The looking player's own score today: their account's, or the game finished on this device. Undefined while the
+// game here is on an account and it isn't known yet whose.
 let mine = null;
 
 function paintNow() {
+    if (mine === undefined) return;
     const { day, streak, saving, best, played } = player.extreme;
     const theirs = scoreOn(day);
     const name = player.displayName;
     const go = (words, href = '/extreme-diff') => `<a class="btn btn-gold btn-lg" href="${esc(href)}">${words}</a>`;
     let say = '';
     let act = '';
-    if (own && theirs !== null) {
+    if (yours && theirs !== null) {
         act = '<button class="btn btn-gold btn-lg" type="button" data-p-dare>Challenge a friend</button>';
         say = `New fights in ${untilNext(Date.now())}.`;
-    } else if (own) {
+    } else if (yours) {
         act = go('Play today’s 7 fights');
         say = saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
             : streak ? `Play today to make it ${streak + 1} days in a row.` : best > 1 ? `Your best streak is ${best} days. Start a new one.` : '';
@@ -224,8 +227,8 @@ function shareProfile() {
     const { days, streak, top, played } = player.extreme;
     // The day of the newest score, so a chat app draws a new picture when there is one (server/player-links.js).
     const url = `${location.origin}/profile/${player.username}${days.length ? `?d=${days.at(-1)[0] + 1}` : ''}`;
-    const whose = own ? 'My' : `${player.displayName}’s`;
-    send(streak > 1 ? `${own ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
+    const whose = yours ? 'My' : `${player.displayName}’s`;
+    send(streak > 1 ? `${yours ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
         : played ? `${whose} best Extreme Diff score is ${top} of ${MAX_SCORE}. Beat it.` : `${whose} Animal Battle Stats profile`, url, 'profile');
 }
 function shareToday() {
@@ -318,13 +321,14 @@ async function loadPublic() {
     root.dataset.state = 'public';
     const today = player.extreme.day;
     const here = savedGame(today);
-    mine = here?.score ?? null;
+    mine = here?.saved ? undefined : here?.score ?? null;
     paint();
     paintGame();
     const looking = await visitor;
+    yours = looking?.username === player.username;
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;
-    else if (looking && here?.saved) mine = null; // somebody else's, played on this device
+    else mine = looking && here?.saved ? null : here?.score ?? null; // null: somebody else's, played on this device
     paintNow();
     paintVersus(looking);
     loadStaffView(looking?.role);

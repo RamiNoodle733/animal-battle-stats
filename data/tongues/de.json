@@ -480,7 +480,7 @@
 "lines":{
 "You vs. your chat":"Du gegen deinen Chat",
 "{who} vs. chat":"{who} gegen den Chat",
-"Chat types animals, and the one they type most fights first. Then yours does.<br>The closer win takes the round. First to {n}.":"Der Chat schreibt Tiere, und das meistgenannte kämpft zuerst. Dann kommt deins.<br>Der knappere Sieg holt die Runde. Wer zuerst {n} hat, gewinnt.",
+"Chat types animals, and the one they type most fights first. Then yours does.<br>The closer win takes the round. First to {n}.":"Der Chat schreibt Tiernamen, und das meistgenannte Tier kämpft zuerst. Dann kommt deins.<br>Der knappere Sieg holt die Runde. Wer zuerst {n} Runden holt, gewinnt.",
 "Who <b>barely</b> beats a gray wolf?":"Wer schlägt einen Wolf nur <b>ganz knapp</b>?",
 "Chat says":"Der Chat sagt",
 "You say":"Du sagst",
@@ -753,7 +753,7 @@
 "Looks wrong? Tell us":"Klingt etwas falsch? Sag es uns",
 "The language of your chat:":"Sprache deines Chats:",
 "You vs. the computer":"Du gegen den Computer",
-"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Der Computer nennt ein Tier, dann du.<br>Der knappere Sieg holt die Runde. Wer zuerst {n} hat, gewinnt.",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Der Computer nennt ein Tier, dann du.<br>Der knappere Sieg holt die Runde. Wer zuerst {n} Runden holt, gewinnt.",
 "Win by less than the computer does.":"Gewinn knapper als der Computer.",
 "Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Gleich viele Runden, also zählen die Punkte: {who} {you}, Computer {chat}",
 "Play with friends":"Mit Freunden spielen",

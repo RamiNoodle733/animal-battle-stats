@@ -479,9 +479,9 @@ test('a streamer’s own link says their name and brings their opponents, also a
 
 test('a streamer’s own link in their language stays that way after Twitch’s sign-in, and when the computer takes over', ready, async () => {
     const page = await visit({ id: 'pretend', link: '/vs-chat?lang=pt#danilskinem' });
-    const theirs = async (title) => {
-        await page.waitForFunction((words) => document.querySelector('.xd').lang === 'pt' && document.querySelector('.vc-title').textContent.toLowerCase() === words, title);
-        assert.match(await page.shown('[data-set]'), /Todo adversário vive no Brasil/i);
+    const theirs = async (title, lang = 'pt') => {
+        await page.waitForFunction(([code, words]) => document.querySelector('.xd')?.lang === code && document.querySelector('.vc-title').textContent.toLowerCase() === words, [lang, title]);
+        assert.match(await page.shown('[data-set]'), lang === 'pt' ? /Todo adversário vive no Brasil/i : /Every opponent lives in Brazil/i);
     };
     await theirs('danilskinem x chat');
     await connect(page);
@@ -505,8 +505,7 @@ test('a streamer’s own link in their language stays that way after Twitch’s 
     // Another language from the list, on a link that has one of its own.
     await page.locator('[data-tongue] summary').click();
     await page.locator('[data-tongues] [lang="de"]').click();
-    await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
-    assert.match(await page.shown('.vc-title'), /^danilskinem gegen den chat$/i);
+    await theirs('danilskinem gegen den chat', 'de');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

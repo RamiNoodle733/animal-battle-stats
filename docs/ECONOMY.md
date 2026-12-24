@@ -15,6 +15,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Rivals** | Somebody to beat today | Players you add by name, or whoever sent you a link | Their scores on your start and score screens |
 | **Daily gift** | A small thank you for turning up | One tap a day, 20 to 250 BP over 7 days | BP and a little XP |
 | **Titles** | What you did, in two words under your name | Earned by doing it, a few in the shop | Your profile and the rankings |
+| **Player number** | Having been here first | The first 100 people to finish a day with an account, in that order | An ear tag on your profile and in the ten best |
 | **Frames** | How your player card looks | The shop, long streaks and one great day | Your profile |
 | **Cards** | Your collection, and your profile picture | Fights, tournaments, the card of the day, the shop | Your profile |
 

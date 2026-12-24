@@ -5,7 +5,7 @@ import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
@@ -37,6 +37,8 @@ function paintWho() {
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
     $('[data-p-meta]').textContent = about[0]?.toUpperCase() + about.slice(1);
     $('[data-p-rbx]').hidden = !player.robloxLinked;
+    $('[data-p-number]').hidden = !player.number;
+    if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);
 }
 
 /* ---------------------------------------------------------------- what to do next */

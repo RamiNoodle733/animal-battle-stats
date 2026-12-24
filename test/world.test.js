@@ -10,6 +10,7 @@ process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verificatio
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/world-test';
 
 const ExtremeFinish = require('../lib/models/ExtremeFinish');
+const PlayerNumbers = require('../lib/models/PlayerNumbers');
 const User = require('../lib/models/User');
 const world = require('../lib/world');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
@@ -20,14 +21,15 @@ const TOKEN = 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8';
 
 // The one question lib/world.js asks about a day, answered from a list.
 async function withFinishers(rows, users, work) {
-    const before = [ExtremeFinish.aggregate, User.find];
+    const before = [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById];
+    PlayerNumbers.findById = () => ({ lean: async () => ({ players: [null, ...users.map(({ _id }) => _id)] }) });
     ExtremeFinish.aggregate = async ([{ $match: { day } }, { $facet: { all: [{ $group: group }] } }]) => {
         const all = rows.filter((row) => row.day === day).sort((a, b) => b.score - a.score || a.at - b.at);
         const mine = group.above.$sum.$cond[0].$gt[1];
         return [{ all: all.length ? [{ finished: all.length, best: all[0].score, above: all.filter(({ score }) => score > mine).length, below: all.filter(({ score }) => score < mine).length }] : [], top: all.slice(0, 10) }];
     };
     User.find = () => ({ select: () => ({ lean: async () => users }) });
-    try { return await work(); } finally { [ExtremeFinish.aggregate, User.find] = before; }
+    try { return await work(); } finally { [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById] = before; }
 }
 
 test('a day can be finished while it is on and for 30 minutes after, and no other day', () => {
@@ -65,9 +67,10 @@ test('a name that is hidden stays hidden, and nothing else about anybody goes ou
     const rows = [[someone._id, 600], [open._id, 500], [null, 400]].map(([userId, score], at) => ({ _id: `${DAY}:x:${at}`, day: DAY, score, at, userId }));
     await withFinishers(rows, [someone, open], async () => {
         const answer = await world.standing(DAY);
-        assert.deepEqual(answer.top.map(({ username, animal }) => [username, animal]), [[null, 'Gorilla'], ['MossGames', 'Otter'], [null, null]]);
+        assert.deepEqual(answer.top.map(({ username, animal, number }) => [username, animal, number]), [[null, 'Gorilla', null], ['MossGames', 'Otter', 3], [null, null, null]]);
+        assert.equal(answer.next, 4, 'the number a new player gets');
         assert.equal(answer.top[2].name, null, 'a guest has no name');
-        assert.deepEqual(Object.keys(answer.top[0]).sort(), ['animal', 'name', 'place', 'score', 'username', 'you']);
+        assert.deepEqual(Object.keys(answer.top[0]).sort(), ['animal', 'name', 'number', 'place', 'score', 'username', 'you']);
         assert.doesNotMatch(JSON.stringify(answer), /rude|example\.test|64f0a1b2|:x:/i);
     });
 });

@@ -3,7 +3,7 @@
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
-import { authApi, escapeHtml as esc, paintStreak, showReward, toast, visitor, whoNow } from './site.js';
+import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
 
 const count = (value) => Number(value || 0).toLocaleString('en-US');
@@ -15,14 +15,17 @@ export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.c
 // scored(day): a finished game on this device as { day, picks, score, grades }, or null.
 // restart(): show the game kept on this device again, once it is no longer the one on screen.
 // onStreak(account): the player's streak and records, whenever they are known or change.
+// onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
-export function makePay({ root, today, still, scored, restart, onStreak, friendName }) {
+export function makePay({ root, today, still, scored, restart, onStreak, onNumber, friendName }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
     let saving = null; // a save on its way to the server
     let offers = null; // which sign-ins are set up
+    let next = null; // the player number a new account gets, while there are any
+    let why = ''; // what an account keeps for this guest
 
     /* ---------------------------------------------------------------- drawing */
 
@@ -114,6 +117,34 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">Your profile</a>`;
     }
 
+    /* ---------------------------------------------------------------- "Player 37" */
+
+    // One of the first 100 (lib/player-numbers.js). Said once on a device, and after that it's on their profile.
+    const TOLD = 'abs-player-number';
+    const numberHtml = (number, words) => `${tagHtml(number)}<p><strong>${words[0]}</strong>${words[1]}</p>`;
+    function isNews(number) {
+        try { return Boolean(number) && localStorage.getItem(TOLD) !== String(number); } catch { return false; }
+    }
+    function tellNumber(number) {
+        const node = part('number');
+        node.innerHTML = numberHtml(number, [`You’re Player ${number}`, 'One of the first 100 to finish with an account. It’s yours for good.']);
+        node.classList.toggle('wait', !still);
+        return node;
+    }
+    async function landNumber(node, number) {
+        node.classList.remove('wait');
+        try { localStorage.setItem(TOLD, number); } catch { /* storage is blocked */ }
+        if (still) return;
+        sfx.crit();
+        node.lastElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 120, fill: 'backwards' });
+        await node.firstElementChild.animate([{ transform: 'scale(3.4) rotate(-16deg)', opacity: 0 }, { transform: 'scale(.94) rotate(3deg)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 340, easing: 'ease-in' }).finished;
+    }
+    function drawJoin() {
+        const node = $('[data-join-why]');
+        node.classList.toggle('xd-number', Boolean(next));
+        node.innerHTML = next ? numberHtml(next, [`You’d be Player ${next}`, `${esc(why)} Only the first 100 people get a number.`]) : esc(why);
+    }
+
     /* ---------------------------------------------------------------- a signed-in player */
 
     async function send(games, fresh) {
@@ -126,6 +157,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
             markSaved(games);
             player.economy = reward.economy;
             onStreak(reward.economy.extreme);
+            onNumber(reward.number);
         }
         return { reward, status: result.status };
     }
@@ -183,13 +215,15 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         numbers(lines, reward.xp, reward.coins);
         part('levels');
         level(before);
+        const tag = isNews(reward.number) && tellNumber(reward.number);
         part('new').innerHTML = '';
         if (!still) await land(lines, reward.coins);
         showReward(reward, $('[data-pay-coins]'), { quiet: true });
         if (still) level(reward.progression);
         else await climb(reward);
+        if (tag) await landNumber(tag, reward.number);
         unlocks(reward.unlocked);
-        tell(`You earned ${count(reward.coins)} BattlePoints and ${count(reward.xp)} XP. You are level ${reward.progression.level}.`);
+        tell(`You earned ${count(reward.coins)} BattlePoints and ${count(reward.xp)} XP. You are level ${reward.progression.level}.${tag ? ` You’re Player ${reward.number}, one of the first 100.` : ''}`);
     }
 
     function paidAlready(game) {
@@ -226,10 +260,11 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         part('join');
-        $('[data-join-why]').textContent = (streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
+        why = (streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
             : friendName() ? `Make a free account to keep it and take on ${friendName()} every day.` : 'Make a free account to keep it and start your streak.')
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (paid.some(({ day }) => day < today - 1) ? ' An account you already have takes today’s and yesterday’s scores.' : '');
+        drawJoin();
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();
         for (const link of panel.querySelectorAll('[data-join-with]')) {
@@ -314,6 +349,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, friendN
     return {
         // The score screen is up. `fresh`: the last fight just ended, so everything lands one by one.
         show(fresh) { open = true; hide(); draw(fresh); },
-        hide() { open = false; hide(); }
+        hide() { open = false; hide(); },
+        next(number) { next = number; if (why) drawJoin(); }
     };
 }

@@ -612,7 +612,7 @@ test('the place among everybody who finished today, and the ten best', ready, as
 
     // After the last fight, and again later that day.
     const bodies = [];
-    const page = await visit({ now, script: kept, route: api({ ...guest, 'POST world': (nth) => [200, { day, finished: nth === 1 ? 31 : 40, best: 700, mine: { place: nth === 1 ? 9 : 12, score: 348, below: 3, staff: false }, top: nth === 1 ? [row(1, 700), row(9, 348, { you: true })] : [row(1, 700)] }] }) });
+    const page = await visit({ now, script: kept, route: api({ ...guest, 'POST world': (nth) => [200, { day, next: 5, finished: nth === 1 ? 31 : 40, best: 700, mine: { place: nth === 1 ? 9 : 12, score: 348, below: 3, staff: false }, top: nth === 1 ? [row(1, 700), row(9, 348, { you: true })] : [row(1, 700)] }] }) });
     page.on('request', (request) => { if (request.method() === 'POST' && /action=world/.test(request.url())) bodies.push(request.postDataJSON()); });
     await phase(page, 'over');
     await page.waitForFunction(() => /world/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
@@ -650,6 +650,41 @@ test('the place among everybody who finished today, and the ten best', ready, as
         assert.deepEqual(quiet.broken, []);
         await quiet.context().close();
     }
+});
+
+test('one of the first hundred: what a guest would get, and the number landing once', ready, async () => {
+    const world = (next, top = []) => [200, { day: 2, finished: 9, best: 455, mine: { place: 2, score: 348, below: 7, staff: false }, top, next }];
+    const now = NOON + 24 * 60 * MINUTE;
+    const kept = `if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', 1); localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks: ${JSON.stringify(PICKS)} })); }`;
+    for (const [next, said] of [[5, /^5You’d be Player 5Make a free account to keep it and start your streak\. Only the first 100 people get a number\.$/], [null, /^Make a free account to keep it and start your streak\.$/]]) {
+        const page = await visit({ now, script: kept, route: api({ 'GET me': () => [200, { user: null }], 'POST world': () => world(next) }) });
+        await phase(page, 'over');
+        await page.waitForFunction(() => /world/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+        await page.clock.runFor(2500);
+        assert.match((await page.locator('[data-join-why]').innerText()).replace(/\s*\n\s*/g, '').replace(/^Player/i, ''), said);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+
+    const paid = { day: 2, picks: PICKS, score: 348, coins: 548, xp: 135, streak: 1, shielded: false, lines: [{ key: 'finish', coins: 200, xp: 100 }, { key: 'score', coins: 348, xp: 35 }] };
+    const saved = extreme({ day: 2, last: 2, streak: 1, game: paid });
+    const answer = { action: 'extreme_diff', coins: 548, xp: 135, days: [paid], levelsGained: [], progression: { level: 3, xp: 5, xpToNext: 15 }, wallet: 1548, economy: { ...player().economy, extreme: saved }, number: 37 };
+    const page = await visit({ now, script: kept, route: api({
+        'GET me': (nth) => [200, { user: player(nth === 1 ? { day: 2, last: null, streak: 0, game: null } : saved) }],
+        'POST extreme': () => [200, answer],
+        'POST world': () => world(38, [{ place: 1, score: 455, name: 'Moss', username: 'Moss', animal: null, number: 4, you: false }, { place: 2, score: 348, name: 'Me', username: 'Me', animal: null, number: null, you: true }])
+    }) });
+    await phase(page, 'over');
+    for (let turn = 0; turn < 12; turn += 1) { await page.clock.runFor(500); await page.waitForTimeout(40); }
+    assert.match(await text(page, '[data-pay-part="number"]'), /37You’re Player 37One of the first 100 to finish with an account\. It’s yours for good\.$/);
+    assert.equal(await page.locator('[data-pay-part="number"]').evaluate((node) => getComputedStyle(node).visibility), 'visible');
+    assert.deepEqual(await page.locator('[data-best-rows] .p-tag').evaluateAll((tags) => tags.map((tag) => tag.getAttribute('aria-label'))), ['Player 4', 'Player 37'], 'their own row has it too, though the list came first');
+    await page.reload();
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    assert.equal(await page.locator('[data-pay-part="number"]').isVisible(), false, 'it is said once');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
 });
 
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {

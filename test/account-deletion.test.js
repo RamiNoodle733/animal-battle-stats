@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity'];
+const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity'];
 
 function response() {
     return {
@@ -42,7 +42,7 @@ test('deleting an account removes its data, the replies under its posts and its 
     const ownMessage = new mongoose.Types.ObjectId();
     const calls = [];
     const models = Object.fromEntries(MODELS.map((name) => [name, require(`../lib/models/${name}`)]));
-    const OPS = ['find', 'findById', 'deleteMany', 'deleteOne', 'updateMany'];
+    const OPS = ['find', 'findById', 'deleteMany', 'deleteOne', 'updateMany', 'updateOne'];
     // Each model's own overrides before the test (none, normally): restored, or removed, afterwards.
     const saved = MODELS.flatMap((name) => OPS.map((op) => [name, op, Object.prototype.hasOwnProperty.call(models[name], op) ? models[name][op] : undefined]));
     const record = (name, op) => async (...args) => {
@@ -66,6 +66,8 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('Vote')[0].votedBy), String(userId));
         for (const name of ['MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'TournamentSubmission']) assert.equal(String(deleted(name)[0].userId), String(userId), name);
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
+        const [, , { players }, left] = calls.find(([name]) => name === 'PlayerNumbers');
+        assert.deepEqual([String(players), left], [String(userId), { $set: { 'players.$': null } }], 'their player number, which nobody else ever gets');
         assert.equal(deleted('SiteActivity')[0].username, 'tiger_fan', 'their visit records');
         assert.equal(deleted('Presence')[0].$or[0]._id, `user:${userId}`);
         const all = calls.filter(([, op]) => op === 'updateMany');

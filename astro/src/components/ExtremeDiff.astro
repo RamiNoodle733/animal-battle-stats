@@ -142,9 +142,10 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                     <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
                 </div>
                 <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+                <div class="xd-number" data-pay-part="number" hidden></div>
                 <p class="xd-new" data-pay-part="new" hidden></p>
                 <div class="xd-join" data-pay-part="join" hidden>
-                    <p data-join-why></p>
+                    <div data-join-why></div>
                     <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} />Continue with Google</a>
                     <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} />Continue with Roblox</a>
                     <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
@@ -433,12 +434,17 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-rise { height: 15px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; }
     .xd-rise i { display: block; height: 100%; background: linear-gradient(180deg, #ffe79a, var(--extreme) 45%, #c98f00); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform var(--pace, 600ms) cubic-bezier(.3, 0, .2, 1); }
     .xd-rise.jump i { transition: none; }
+    .xd-number { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; text-align: left; line-height: 1.3; }
+    .xd-number .p-tag { font-size: 50px; }
+    .xd-number small { display: none; }
+    .xd-number.wait { visibility: hidden; }
+    .xd-number strong { display: block; font: 900 1.62rem/1.04 var(--font-display); }
     .xd-new { display: flex; min-height: 40px; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px 9px; font-weight: 700; }
     .xd-new .btn { gap: 9px; text-transform: none; }
     .xd-new .xd-link { padding: 0 5px; }
     .xd-new .btn i { color: var(--extreme); }
     .xd-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
-    .xd-join p { grid-column: 1 / -1; line-height: 1.3; text-wrap: balance; }
+    .xd-join > :is(p, div) { grid-column: 1 / -1; line-height: 1.3; text-wrap: balance; }
     .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .xd-join .xd-link { min-height: 32px; }
     .xd-run { font-weight: 700; color: #ffe9ad; }

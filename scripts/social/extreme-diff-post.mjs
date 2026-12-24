@@ -3,11 +3,12 @@
 //
 //   node scripts/social/extreme-diff-post.mjs                       makes both, posts nothing
 //   node scripts/social/extreme-diff-post.mjs --day 12              the same for an earlier day
-//   node scripts/social/extreme-diff-post.mjs --check discord,x     asks each place whose keys these are
-//   node scripts/social/extreme-diff-post.mjs --post discord,x --log posted.json
+//   node scripts/social/extreme-diff-post.mjs --check discord       asks whose key this is
+//   node scripts/social/extreme-diff-post.mjs --post discord --log posted.json
 //                                                                   posts, once per day and place
 //
-// RamiNoodle733/ABS-PostBot holds the keys and runs the last one every evening.
+// RamiNoodle733/ABS-PostBot holds the key and runs the last one every evening. X gets the same posts from its own
+// scheduler, set up by hand two weeks at a time, because that is free.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -16,7 +17,7 @@ import { parseArgs } from 'node:util';
 import { answers, canFight, dayNumber, deal } from '../../astro/src/lib/extreme-diff.mjs';
 import { toModel } from '../../astro/src/scripts/fighter.js';
 import { drawCard } from './extreme-diff-card.mjs';
-import { X_ACCOUNT, discordCheck, toDiscord, toX, xCheck } from './send.mjs';
+import { discordCheck, toDiscord } from './send.mjs';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -34,7 +35,7 @@ const OPENERS = [
     ({ winner, loser }) => `${winner} beats ${loser}, extreme diff.`,
     ({ health }) => `Seven winners. ${health} HP between them.`,
     ({ winner, loser }) => `${winner} vs ${loser} goes to ${winner}, extreme diff.`,
-    () => 'Everyone in this picture won. None of them are okay.',
+    () => 'Everyone on the left won. None of them are okay.',
     ({ winner, loser }) => `${loser} loses to ${winner}, extreme diff.`,
     ({ winner, loser, hp }) => `${winner} walks away from ${loser} with ${hp} HP.`,
     () => 'A win is a win.'
@@ -61,8 +62,7 @@ export function makePost(day, animals) {
 }
 
 const PLACES = {
-    discord: { keys: ['DISCORD_WEBHOOK_URL'], check: discordCheck, send: toDiscord },
-    x: { keys: ['TWITTER_API_KEY', 'TWITTER_API_SECRET', 'TWITTER_ACCESS_TOKEN', 'TWITTER_ACCESS_SECRET'], check: xCheck, send: toX }
+    discord: { keys: ['DISCORD_WEBHOOK_URL'], check: discordCheck, send: toDiscord }
 };
 
 // Sends one post to one place, at most once. The record is saved before anything is sent, so a run
@@ -73,7 +73,6 @@ export async function postOnce(name, post, { record, save, env, request }) {
     if (record.days?.[day]?.[name]) return `day ${day} is already on ${name}`;
     const missing = place.keys.filter((key) => !env[key]);
     if (missing.length) throw new Error(`${name} needs ${missing.join(', ')}`);
-    if (name === 'x' && record.x?.account !== X_ACCOUNT) throw new Error(`run --check x first: these keys have not been confirmed as @${X_ACCOUNT}`);
     record.days ??= {};
     record.days[day] ??= {};
     record.days[day][name] = { started: new Date().toISOString() };
@@ -81,7 +80,7 @@ export async function postOnce(name, post, { record, save, env, request }) {
     const sent = await place.send(post, env, request);
     Object.assign(record.days[day][name], sent);
     await save(record);
-    return `day ${day} is on ${name}${sent.url ? `: ${sent.url}` : ''}`;
+    return `day ${day} is on ${name}`;
 }
 
 async function main() {
@@ -99,15 +98,7 @@ async function main() {
     const record = values.log ? JSON.parse(await readFile(values.log, 'utf8').catch(() => '{}')) : {};
     const save = async (now) => { if (values.log) await writeFile(values.log, `${JSON.stringify(now, null, 2)}\n`); };
 
-    for (const name of checks) {
-        const owner = await PLACES[name].check(process.env);
-        console.log(`${name}: ${owner}`);
-        if (name === 'x') {
-            if (owner !== X_ACCOUNT) throw new Error(`these X keys belong to @${owner}, not @${X_ACCOUNT}`);
-            record.x = { account: owner, checked: new Date().toISOString().slice(0, 10) };
-            await save(record);
-        }
-    }
+    for (const name of checks) console.log(`${name}: ${await PLACES[name].check(process.env)}`);
     if (checks.length && !places.length) return;
 
     const last = lastDay(Date.now());

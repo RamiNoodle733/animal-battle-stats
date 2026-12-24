@@ -597,7 +597,7 @@ function restart() {
 }
 const animalNamed = (name) => roster.find((animal) => animal.n === name);
 const rivals = makeRivals({ root, today, animalNamed });
-const world = makeWorld({ root, today, animalNamed });
+const world = makeWorld({ root, today, animalNamed, onNext: (number) => pay.next(number) });
 const mode = () => (game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
 const pay = makePay({
     root,
@@ -606,7 +606,8 @@ const pay = makePay({
     scored,
     friendName: rivals.friendName,
     restart,
-    onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); }
+    onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); },
+    onNumber: (number) => world.numbered(number)
 });
 
 function next() {

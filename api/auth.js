@@ -44,6 +44,7 @@ const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
+const { giveNumber, playerNumbers } = require('../lib/player-numbers');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/distributed-rate-limit');
@@ -1446,7 +1447,10 @@ async function handleExtreme(req, res) {
         return res.status(400).json({ success: false, error: 'Those picks don’t match the day’s fights.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimExtreme(authUser.id, games) });
+        const data = await claimExtreme(authUser.id, games);
+        // The score is saved by now, so nothing that goes wrong here may look like it isn't.
+        const number = await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; });
+        return res.status(200).json({ success: true, data: { ...data, number } });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });
@@ -1938,6 +1942,9 @@ async function handleMe(req, res) {
 }
 
 // ==================== GET PROFILE ====================
+// "Player 37", or null. A profile never fails over it.
+const numberOf = (userId) => playerNumbers().then(({ of }) => of(userId)).catch(() => null);
+
 async function handleGetProfile(req, res) {
     const token = getRequestToken(req);
     if (!token) {
@@ -1966,6 +1973,7 @@ async function handleGetProfile(req, res) {
             user: {
                 ...buildUserPayload(user),
                 ...showcase(user.economy, { own: true }),
+                number: await numberOf(user._id),
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,
@@ -2400,6 +2408,7 @@ async function handleGetPublicProfile(req, res) {
                 ...publicLooks(user),
                 // Extreme Diff, earned titles, and the card collection
                 ...showcase(user.economy),
+                number: await numberOf(user._id),
                 // Only for the player looking: is this one of their rivals, and who is ahead.
                 you: viewer && !hidden ? await betweenUs(viewer.id, user) : null,
                 createdAt: user.createdAt

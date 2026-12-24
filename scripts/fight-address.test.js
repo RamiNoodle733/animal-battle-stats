@@ -27,6 +27,14 @@ test('every bot gets one line, for the chatter and for a fight', async () => {
     }
 });
 
+test('the bot speaks the chat’s language', async () => {
+    const lions = { de: ['Löwe', 'Löwe gewinnt'], es: ['león', 'Gana León'], fr: ['lion', 'Vainqueur'], it: ['leone', 'Vince Leone'], ja: ['ライオン', 'ライオンの勝ち'], pl: ['lew', 'Wygrywa Lew'], pt: ['leão', 'Venceu Leão'], ru: ['лев', 'Побеждает'] };
+    for (const [code, [lion, wins]] of Object.entries(lions)) {
+        const { said } = await ask(`?lang=${code}&q=${encodeURIComponent(`gorilla vs ${lion}`)}`, BOTS.Nightbot[1]);
+        assert.ok(said.includes(wins) && said.endsWith(' animalbattlestats.com/fight'), `${code}: ${said}`);
+    }
+});
+
 test('a hundred in a row, and not one of them is an error', async () => {
     const took = [];
     for (let left = 100; left > 0; left -= 5) took.push(...(await Promise.all(Array.from({ length: 5 }, (_, at) => ask(`?q=${left + at}+wolves+vs+polar+baer`, BOTS.Nightbot[1])))).map(({ ms }) => ms));

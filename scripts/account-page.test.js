@@ -55,7 +55,17 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
 }
 const fill = async (page, values) => { for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value); };
 const send = (page) => page.locator('[data-submit]').click({ force: true });
-const note = async (page) => { await page.waitForSelector('[data-note]:not([hidden])', { timeout: 10000 }); return (await page.locator('[data-note]').textContent()).trim(); };
+// What the page says, and that somebody on a phone sees it without scrolling: under the site's bar, over the one at the bottom.
+async function note(page) {
+    await page.waitForSelector('[data-note]:not([hidden])', { timeout: 10000 });
+    const { text, top, bottom, over, under } = await page.locator('[data-note]').evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const at = (y) => node.contains(document.elementFromPoint(innerWidth / 2, y));
+        return { text: node.textContent.trim(), top: box.top, bottom: box.bottom, over: at(box.top + 3), under: at(box.bottom - 3) };
+    });
+    assert.ok(over && under, `"${text}" is out of sight: ${Math.round(top)} to ${Math.round(bottom)} of 844`);
+    return text;
+}
 
 test('a new account: mistakes are said, the server gets what was typed, and the player lands where they came from', { timeout: 90000 }, async () => {
     const page = await visit('/signup?returnTo=/extreme-diff', { answers: { signup: [200, { success: true, data: {} }] } });
@@ -68,6 +78,8 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
         await fill(page, wrong);
         await send(page);
         assert.equal(await note(page), said);
+        assert.equal(await page.locator('[aria-invalid="true"]').count(), 1);
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-invalid')), 'true', 'the field to change has the cursor');
     }
     assert.deepEqual(page.sent, []);
     await fill(page, NEW);
@@ -120,6 +132,8 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
         await fill(page, NEW);
         await send(page);
         await page.waitForFunction((said) => document.querySelector('[data-note]').textContent === said, lines[taken], { timeout: 10000 });
+        assert.equal(await note(page), lines[taken]);
+        assert.equal(await page.evaluate(() => document.activeElement.name), 'username');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing sticks out on a phone');
         // Log in keeps the language.
         await page.locator('.auth-seg a').first().click();

@@ -105,24 +105,42 @@ async function post(action, body) {
     }).catch(() => null);
     const data = await response?.json().catch(() => ({}));
     if (response?.status === 429) return { ok: false, error: say('Too many attempts. Wait a few minutes and try again.') };
-    return { ok: Boolean(response?.ok && data?.success), error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), data };
+    return { ok: Boolean(response?.ok && data?.success), error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), about: FIELD_OF[data?.error], data };
 }
 
 function fields() {
     return Object.fromEntries(new FormData(form).entries());
 }
 
-function invalid(name, message) {
-    const input = form.elements[name];
-    input?.setAttribute('aria-invalid', 'true');
-    input?.focus();
+// What went wrong stands where the player is looking: above the field it is about, above the one they are typing in, or
+// above the button. At the top of the page nobody on a phone saw it.
+function wrong(message, name) {
+    const field = form.elements[name];
+    const input = field || (document.activeElement?.closest('.fld') ? document.activeElement : null);
+    (input?.closest('.fld') || submit).before(note);
     show(message, true);
+    if (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', note.id);
+        field.focus();
+    }
+    note.scrollIntoView({ block: 'nearest' });
     sfx.error();
+}
+function invalid(name, message) {
+    wrong(message, name);
     return false;
 }
+// Which field an answer from the server is about.
+const FIELD_OF = {
+    'An account with this email already exists': 'email',
+    'Please provide a valid email address': 'email',
+    'An account with this username already exists': 'username',
+    'That name isn\'t allowed here. Please choose another one.': 'username'
+};
 
 function validate(values) {
-    form.querySelectorAll('[aria-invalid]').forEach((input) => input.removeAttribute('aria-invalid'));
+    form.querySelectorAll('[aria-invalid]').forEach((input) => { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); });
     if (mode === 'login') {
         if (!values.login?.trim()) return invalid('login', say('Enter your email or username.'));
         if (!values.password) return invalid('password', say('Enter your password.'));
@@ -157,10 +175,10 @@ form.addEventListener('submit', async (event) => {
     submitting = false; submit.disabled = false; form.removeAttribute('aria-busy');
 
     if (!result.ok) {
-        show(result.error, true);
-        sfx.error();
+        wrong(result.error, result.about);
         return;
     }
+    submit.before(note);
     sfx.win();
     if (mode === 'login') {
         toast(say('Welcome back!'));

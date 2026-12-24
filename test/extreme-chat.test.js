@@ -72,7 +72,7 @@ test('ordinary chat never votes', built, async () => {
     const find = await finder();
     const talk = ['lol', 'gg', 'W', 'L', 'no way', 'KEKW', 'chat is this real', 'how is that 1 hp', 'what is this game called', 'LETS GOOO', 'read chat', 'you are so washed', 'https://x.com/lion', '@streamer hi', '🦛', '', '???', '1',
         'mouse', 'great', 'wild', 'king', 'money', 'house', 'ocean', 'storm', 'other', 'while', 'sharp', 'sleep', 'love', 'amazing', 'window', 'horn', 'group', 'north', 'butter', 'jack', 'sword', 'monster',
-        'what the hell', 'godzilla', 'timer', 'the timer is so short', 'salam', 'bald', 'youre the goat', 'hes the goat fr', 'slots', 'squad', 'badges', 'orange', 'whole', 'hotter', 'loose', 'coon', 'fish', 'bird', 'king kong', 'spiderman', 'monkaS', 'PogChamp', 'OMEGALUL'];
+        'what the hell', 'godzilla', 'banger', 'what a banger', 'timer', 'the timer is so short', 'salam', 'bald', 'youre the goat', 'hes the goat fr', 'slots', 'squad', 'badges', 'orange', 'whole', 'hotter', 'loose', 'coon', 'fish', 'bird', 'king kong', 'spiderman', 'monkaS', 'PogChamp', 'OMEGALUL'];
     for (const said of talk) assert.equal(find(said), null, said);
 });
 

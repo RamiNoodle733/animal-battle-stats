@@ -13,7 +13,7 @@
 },
 "it": {
 "votes": {"leone": "african-lion", "il leone": "african-lion", "voto leone": "african-lion", "scelgo la tigre": "siberian-tiger", "orso polare": "polar-bear", "orso": "polar-bear", "l'elefante": "african-elephant", "squalo bianco": "great-white-shark", "squalo": "great-white-shark", "ippopotamo": "hippopotamus", "coccodrillo": "saltwater-crocodile", "un gorilla": "gorilla", "lupo": "gray-wolf", "gatto": "house-cat", "cane": "caucasian-shepherd-dog", "procione": "raccoon", "volpe": "red-fox", "giraffa": "giraffe", "ornitorinco": "platypus", "canguro": "kangaroo", "aquila": "harpy-eagle", "cavallo": "wild-horse", "struzzo": "ostrich", "bradipo": "sloth"},
-"talk": ["in bocca al lupo", "consiglio", "che cavolo", "ciao", "ahahah", "dai", "forza", "troppo difficile", "bella", "non lo so", "che figata", "boh", "bravo", "ancora", "niente", "ma come", "oddio", "vai", "pazzesco", "no"]
+"talk": ["in bocca al lupo", "consiglio", "che cavolo", "ciao", "ahahah", "dai", "forza", "troppo difficile", "bella", "non lo so", "che figata", "boh", "bravo", "ancora", "niente", "ma come", "oddio", "vai", "pazzesco", "che razza di partita", "no"]
 },
 "pl": {
 "votes": {"lew": "african-lion", "LEW": "african-lion", "wybieram słonia": "african-elephant", "slon": "african-elephant", "niedźwiedź polarny": "polar-bear", "niedzwiedz": "polar-bear", "tygrys": "siberian-tiger", "biorę tygrysa": "siberian-tiger", "rekin": "great-white-shark", "żarłacz biały": "great-white-shark", "hipopotam": "hippopotamus", "krokodyl": "saltwater-crocodile", "goryl": "gorilla", "wilk": "gray-wolf", "wilka": "gray-wolf", "kot": "house-cat", "pies": "caucasian-shepherd-dog", "szop": "raccoon", "lis": "red-fox", "żyrafa": "giraffe", "dziobak": "platypus", "kangur": "kangaroo", "orzeł": "harpy-eagle", "nosorożec": "rhinoceros"},
@@ -21,7 +21,7 @@
 },
 "pt": {
 "votes": {"leão": "african-lion", "leao": "african-lion", "voto no leão": "african-lion", "o tigre": "siberian-tiger", "urso polar": "polar-bear", "urso": "polar-bear", "elefante": "african-elephant", "tubarão branco": "great-white-shark", "tubarao": "great-white-shark", "hipopótamo": "hippopotamus", "crocodilo": "saltwater-crocodile", "jacaré": "black-caiman", "gorila": "gorilla", "lobo": "gray-wolf", "gato": "house-cat", "cachorro": "caucasian-shepherd-dog", "guaxinim": "raccoon", "raposa": "red-fox", "girafa": "giraffe", "ornitorrinco": "platypus", "canguru": "kangaroo", "águia": "harpy-eagle", "onça": "jaguar", "vai de capivara": "capybara"},
-"talk": ["boa!", "boa noite", "boa sorte", "foca no jogo", "kkkkkk", "bora", "difícil demais", "não sei", "vamo", "que isso", "caramba", "mano", "vai perder", "oi", "tá maluco", "nossa", "sério", "de novo", "ué", "valeu"]
+"talk": ["boa!", "boa noite", "boa sorte", "foca no jogo", "kkkkkk", "bora", "difícil demais", "não sei", "vamo", "que isso", "caramba", "mano", "vai perder", "oi", "tá maluco", "nossa", "sério", "de novo", "ué", "caraca", "valeu"]
 },
 "ru": {
 "votes": {"лев": "african-lion", "ЛЕВ": "african-lion", "голосую за слона": "african-elephant", "слон": "african-elephant", "белый медведь": "polar-bear", "медведь": "polar-bear", "тигр": "siberian-tiger", "выбираю тигра": "siberian-tiger", "акула": "great-white-shark", "белая акула": "great-white-shark", "бегемот": "hippopotamus", "крокодил": "saltwater-crocodile", "горилла": "gorilla", "давай гориллу": "gorilla", "волк": "gray-wolf", "кот": "house-cat", "собака": "caucasian-shepherd-dog", "енот": "raccoon", "лиса": "red-fox", "жираф": "giraffe", "утконос": "platypus", "кенгуру": "kangaroo", "орёл": "harpy-eagle", "орел": "harpy-eagle", "лось": "moose"},
@@ -29,6 +29,6 @@
 },
 "ja": {
 "votes": {"ライオン": "african-lion", "ライオンかな": "african-lion", "らいおん": "african-lion", "トラ": "siberian-tiger", "虎": "siberian-tiger", "シロクマに一票": "polar-bear", "ホッキョクグマ": "polar-bear", "クマ": "polar-bear", "くま": "polar-bear", "ゾウ": "african-elephant", "象": "african-elephant", "サメ": "great-white-shark", "ホホジロザメ": "great-white-shark", "カバ": "hippopotamus", "ワニ": "saltwater-crocodile", "ゴリラで": "gorilla", "オオカミ": "gray-wolf", "狼": "gray-wolf", "猫": "house-cat", "犬": "caucasian-shepherd-dog", "アライグマ": "raccoon", "キツネ": "red-fox", "キリン": "giraffe", "カモノハシ": "platypus", "カンガルー": "kangaroo", "ダチョウ": "ostrich"},
-"talk": ["うま！", "うまい", "しかし", "ありがとう", "トラック", "トラブル", "カメラ", "カバン", "サイコー", "草", "www", "ナイス", "がんばれ", "むずい", "わからん", "まじか", "すごい", "かわいい", "いいね", "そうかな"]
+"talk": ["うま！", "うまい", "しかし", "ありがとう", "トラック", "トラブル", "カメラ", "カバン", "サイコー", "草", "www", "ナイス", "がんばれ", "むずい", "わからん", "まじか", "すごい", "かわいい", "いいね", "カバー", "そうかな"]
 }
 }

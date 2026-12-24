@@ -1,8 +1,8 @@
 name: Pictures of every language
 
+# After a change to a page or a line: gh workflow run tongue-pictures.yml --ref <branch>
 on:
-  push:
-    branches: ['claude/abs-tongues']
+  workflow_dispatch:
 
 permissions:
   contents: read

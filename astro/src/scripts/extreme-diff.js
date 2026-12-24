@@ -9,7 +9,7 @@ import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal } from '../lib/extreme-diff-comments.mjs';
-import { makeShow, still } from './extreme-diff-show.js';
+import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
 import { makeRivals } from './extreme-diff-rivals.js';
 import { makeWorld } from './extreme-diff-world.js';
@@ -113,10 +113,7 @@ function setFighter(side, animal, { maybe = false } = {}) {
         img.style.cssText = artVars(animal);
         node.querySelector('.xd-body').classList.toggle('mirror', facesLeft.has(animal.s) === (side === 'you'));
     }
-    const tag = $(`[data-tag="${side}"]`);
-    tag.querySelector('b').textContent = animal ? animal.n : 'Your animal';
-    tag.querySelector('small').textContent = animal ? weight(animal.w) : '';
-    tag.classList.toggle('long', animal?.n.length > 15);
+    drawName($(`[data-tag="${side}"]`), animal, 'Your animal', weight);
 }
 
 // The heavier animal stands taller, softened so a meerkat facing an elephant can still be seen.

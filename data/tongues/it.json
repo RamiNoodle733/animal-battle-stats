@@ -557,7 +557,7 @@
 "Chat is sending the <b>{animal}</b>":"La chat sceglie: <b>{animal}</b>",
 "Chat is sending the <b>{animal}</b>, {n} votes":"La chat sceglie: <b>{animal}</b> · Voti: {n}",
 "What does chat say?":"Che dice la chat?",
-"Type any animal":"Scrivi il nome di un animale",
+"Type any animal":"Scrivi un animale",
 "Panic!":"Panico!",
 "Send in a random animal":"Manda un animale a caso",
 "No animal by that name. Try another.":"Nessun animale con questo nome. Provane un altro.",

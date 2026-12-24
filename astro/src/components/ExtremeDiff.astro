@@ -328,9 +328,10 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd:not([data-phase="pick"]) .xd-goal { background: none; border-left: 2px dashed var(--extreme); }
     .xd-bar.hit { border-color: var(--extreme); animation: xd-hit .5s ease-out 3; }
     @keyframes xd-hit { 40% { box-shadow: 0 0 0 5px var(--extreme), 0 0 30px var(--extreme); } }
-    .xd-name { min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-    .xd-name b { display: block; font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; color: #fff; }
-    .xd-name.long b { font-size: clamp(.86rem, 3.5vw, 1.5rem); }
+    /* --word: how wide the name's widest word is (drawName in scripts/extreme-diff-show.js) */
+    .xd-name { container-type: inline-size; min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    .xd-name b { --most: clamp(1.02rem, 4.4vw, 1.5rem); display: block; font: 900 max(.62rem, min(var(--most), 100cqw / var(--word, 1)))/1 var(--font-display); overflow-wrap: anywhere; letter-spacing: .015em; text-transform: uppercase; color: #fff; }
+    .xd-name.long b { --most: clamp(.86rem, 3.5vw, 1.5rem); }
     .xd-name small { font-size: inherit; }
     .xd-hp { font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
     .xd-theirs { text-align: right; }
@@ -502,6 +503,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-actions .ui-icon { display: none; }
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
         .xd-list li { height: 46px; }
+        .xd:not(:lang(en)) .xd-list li { height: auto; min-height: 46px; padding-block: 2px; }
+        .xd:not(:lang(en)) .xd-list span { font-size: .88rem; line-height: 1.05; }
         .weighed .xd-list li { height: auto; min-height: 48px; padding-block: 2px; }
         .weighed .xd-list span { font-size: .88rem; line-height: 1.05; }
         .xd-list img { width: 40px; height: 36px; }

@@ -139,10 +139,11 @@ const dots = Array.from({ length: WINS });
 </section>
 
 <style is:global>
-    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
     .vc-set { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); text-shadow: 0 2px 8px #000; text-wrap: balance; }
     .vc .xd-logo { width: min(46vw, 250px, 26vh); }
     .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    .vc:not(:lang(en)) .vc-rule { max-width: 56rem; }
     .vc-how { width: min(100%, 560px); padding: 9px 12px 11px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
     .vc-how ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vc-how li { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 0 8px 7px; overflow: hidden; text-align: left; background: rgba(255, 255, 255, .06); border-radius: 8px; }
@@ -202,7 +203,7 @@ const dots = Array.from({ length: WINS });
     .vc .vc-top { grid-template-columns: 1fr auto 1fr; min-height: 58px; }
     .vc-score { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 20px); }
     .vc-team { display: flex; align-items: center; gap: 10px; font: 900 clamp(1.05rem, 2.2vw, 1.6rem)/1 var(--font-display); text-transform: uppercase; }
-    .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--you); }
+    .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; color: var(--you); }
     .vc-team.chat b { color: var(--them); }
     .vc { --you: #ffc933; --them: #59c8ff; }
     .vc-count { display: flex; align-items: center; gap: 8px; font: 900 2.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
@@ -220,6 +221,9 @@ const dots = Array.from({ length: WINS });
     /* what is being asked, and the votes coming in */
     .vc .xd-panel { width: min(100%, 1120px); height: 292px; }
     .vc-ask { margin-bottom: 11px !important; font: 900 clamp(1.45rem, 3.6vw, 2.25rem)/1.05 var(--font-display); letter-spacing: .01em; text-align: center; }
+    /* Most languages need more words for it, and Russian borrows wider letters (scripts/tongue-ru.js) */
+    .vc:not(:lang(en)) .vc-ask { font-size: clamp(1.3rem, 2.6vw, 1.9rem); text-wrap: balance; }
+    .vc:lang(ru) .vc-ask { font-size: clamp(1.15rem, 2.5vw, 1.66rem); }
     .vc-ask b { color: var(--extreme); }
     .vc-ask em { color: var(--them); } .vc[data-turn="you"] .vc-ask em { color: var(--you); }
     .vc-votes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; grid-template-rows: 164px auto; gap: 10px 16px; align-items: center; }
@@ -280,7 +284,7 @@ const dots = Array.from({ length: WINS });
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }
-    .vc-top5::before { content: attr(data-heading); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
+    .vc-top5::before { content: attr(data-caption); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
     .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-top5 li:first-child { min-height: 58px; font-size: 1.25rem; background: rgba(20, 74, 104, .92); }
     .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }
@@ -313,6 +317,10 @@ const dots = Array.from({ length: WINS });
         .vc .xd-intro { gap: 11px; }
     }
     @media (max-width: 760px) {
+        .vc:not(:lang(en)) .vc-how li { grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; }
+        .vc:not(:lang(en)) .vc-how li b { font-size: .84rem; hyphens: auto; overflow-wrap: anywhere; }
+        .vc:lang(ru) .vc-how li { grid-template-columns: 46px minmax(0, 1fr); }
+        .vc:lang(ru) .vc-how li b { font-size: .76rem; }
         .vc .xd-logo { width: min(42vw, 22vh); }
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }

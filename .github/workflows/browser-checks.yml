@@ -4,7 +4,7 @@ name: Browser checks
 
 on:
   push:
-    branches: ['claude/abs-room-release', 'claude/abs-tongues']
+    branches: ['claude/abs-room-release']
   workflow_dispatch:
 
 permissions:

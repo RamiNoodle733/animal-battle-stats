@@ -237,6 +237,28 @@ test('a phone that drops or reloads comes back by itself, and so does the stream
     await close(laptop, one);
 });
 
+test('a stranger at the door: no code, half a code, a wrong one, and one whose room has closed', slow, async () => {
+    const one = await open('/join', PHONE);
+    await one.on_('intro');
+    await one.locator('[data-door] button').first().tap({ force: true });
+    await one.says('[data-door]', /The code has five numbers/);
+    await one.locator('[data-code]').fill('123');
+    await one.locator('[data-door] button').first().tap({ force: true });
+    await one.says('[data-door]', /The code has five numbers/);
+    await one.locator('[data-code]').fill('10001'); // five of them are enough, without the button
+    await one.says('[data-door]', /There’s no room with that code/);
+    const laptop = await streamer();
+    await one.locator('[data-code]').fill(laptop.code);
+    await one.on_('lobby');
+    await laptop.locator('[data-close]').click();
+    await one.on_('intro');
+    await one.says('[data-door]', /That room is closed now/);
+    await one.locator('[data-code]').fill('');
+    await one.locator('[data-code]').fill(laptop.code);
+    await one.says('[data-door]', /There’s no room with that code|That room is closed now/);
+    await close(laptop, one);
+});
+
 test('what is typed when the time runs out goes in by itself', slow, async () => {
     const laptop = await streamer();
     const [one, two] = [await phone(laptop.code), await phone(laptop.code)];

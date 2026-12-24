@@ -15,7 +15,7 @@ const SETS = {
     brawl: ['Every opponent is out of Brawl Stars', [
         ['crow'], ['emperor-penguin', 'Mr. P, an Emperor Penguin'], ['grizzly-bear', 'Nita’s bear, a Grizzly Bear'], ['alligator', 'Alli, an Alligator'],
         ['lobster', 'Clancy, a Lobster', 'water'], ['mantis-shrimp', 'Hank, a Mantis Shrimp', 'water'], ['house-cat', 'Kit, a House Cat'], ['capuchin-monkey', 'Mico, a Capuchin Monkey']]],
-    monkeys: ['Every opponent is a monkey', [
+    monkeys: ['Every opponent is a monkey. None of them throw darts', [
         ['capuchin-monkey'], ['howler-monkey'], ['spider-monkey'], ['proboscis-monkey'], ['japanese-macaque'], ['mandrill'], ['baboon']]],
     minecraft: ['Every opponent lives in Minecraft', [
         ['gray-wolf', 'a Wolf'], ['polar-bear'], ['giant-panda', 'a Panda'], ['llama'], ['ocelot'], ['red-fox', 'a Fox'], ['mountain-goat', 'a Goat'], ['donkey'], ['armadillo'],

@@ -514,7 +514,8 @@ if (chip) {
 
 // Starts the page over, unless that would close a box or throw away something half typed.
 export function freshPage() {
-    const typed = (field) => field.offsetParent && (field.value !== field.defaultValue || field.checked !== field.defaultChecked);
+    // A box to tick says "on" as its value from the start, so only the tick counts there.
+    const typed = (field) => field.offsetParent && (/^(checkbox|radio)$/.test(field.type) ? field.checked !== field.defaultChecked : field.value !== field.defaultValue);
     if (document.querySelector('dialog[open]') || [...document.querySelectorAll('input, textarea')].some(typed)) return;
     location.reload();
 }

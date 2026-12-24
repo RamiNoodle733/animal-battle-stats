@@ -219,6 +219,12 @@ export function makeBoard() {
             }
         },
         get size() { return players.size; },
+        // Everybody who played, best first. The same points share a place.
+        all() {
+            const list = [...players].map(([person, player]) => ({ person, ...player })).sort((a, b) => b.points - a.points || a.rounds - b.rounds);
+            list.forEach((player, index) => { player.place = index && list[index - 1].points === player.points ? list[index - 1].place : index + 1; });
+            return list;
+        },
         top: (count = 5) => [...players.values()].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points || a.rounds - b.rounds).slice(0, count)
     };
 }
@@ -234,6 +240,9 @@ export function bestVoter(voters, pointsOf) {
 }
 
 /* ---------------------------------------------------------------- the match */
+
+// "a gray wolf", "an ibex"
+export const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
 
 // Whoever wins the fight by less takes the round. Same points, or two losses, and nobody gets it.
 export const roundWinner = (yours, chats) => (yours.points > chats.points ? 'you' : chats.points > yours.points ? 'chat' : 'tie');

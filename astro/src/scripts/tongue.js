@@ -4,6 +4,7 @@ import { TONGUES, tongueFor, tongue, speak, speaks, say, localName } from '../li
 
 const KEPT = 'abs:tongue';
 const FILES = import.meta.glob('../../../data/tongues/??.json');
+const LETTERS = { pl: () => import('../styles/tongue-pl.css'), ru: () => import('../styles/tongue-ru.css') }; // the others have all of theirs already
 const kept = () => { try { return localStorage.getItem(KEPT); } catch { return ''; } };
 const keep = (code) => { try { localStorage.setItem(KEPT, code); } catch { /* storage is blocked, so it lasts as long as this page */ } };
 
@@ -18,6 +19,7 @@ export async function learn() {
     try {
         const [{ default: file }, { makeTongue }] = await Promise.all([load(), import('../lib/tongue-finder.mjs')]);
         speak(code, file);
+        LETTERS[code]?.().catch(() => { /* the phone's own letters do */ });
         return (roster) => makeTongue(roster, file, code);
     } catch { return null; } // no connection: English works without a file
 }

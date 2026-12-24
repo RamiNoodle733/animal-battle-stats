@@ -1,0 +1,46 @@
+name: Pictures of every language
+
+on:
+  push:
+    branches: ['claude/abs-tongues']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tongue-pictures
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Files an English page loads
+        run: |
+          ls -la dist/_astro | grep -iE 'tongue|inter|shoulders|extreme|join' | awk '{print $5, $9}'
+          grep -oE '(href|src)="/_astro/[^"]+"' dist/vs-chat.html | sort -u
+          grep -oE '(href|src)="/_astro/[^"]+"' dist/join.html | sort -u
+      - name: Serve the site with its rooms
+        run: |
+          sudo apt-get install -y -q fonts-noto-cjk > /dev/null
+          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
+          for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/site.txt"
+          exit 1
+      - run: node scripts/tongue-pictures.cjs pictures
+        env:
+          CHROME_CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+          retention-days: 3

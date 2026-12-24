@@ -10,6 +10,7 @@ import { CODE } from '../lib/room.mjs';
 import { joinRoom } from './room-link.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
+import { keepAwake } from './awake.js';
 import { learn, translate, chooser } from './tongue.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, searchAnimals, escapeHtml as esc } from './site.js';
@@ -370,17 +371,7 @@ function out(why, same = false) {
     if (!picker.touch()) $('[data-code]').focus();
 }
 
-// A phone that falls asleep between two rounds misses the next one.
-let awake = null;
-async function stayAwake() {
-    if (!link) { awake?.release(); awake = null; return; }
-    if (document.hidden || awake || !navigator.wakeLock) return;
-    try {
-        awake = await navigator.wakeLock.request('screen');
-        awake.addEventListener('release', () => { awake = null; });
-    } catch { /* the battery is almost empty */ }
-}
-document.addEventListener('visibilitychange', stayAwake);
+const stayAwake = keepAwake(() => Boolean(link));
 
 /* ---------------------------------------------------------------- starting */
 

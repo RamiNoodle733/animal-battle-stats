@@ -172,7 +172,17 @@ async function match(browser, code) {
         await page.locator('.cf-bots').first().evaluate((box) => box.scrollIntoView({ block: 'start' }));
         await shoot(page, kind, '!fight, the lines to copy');
     }
-    for (const page of [laptop, phone, small, show, bot, thumb]) await page.context().close();
+    // A version made for somebody: their name, their theme, and the first opponent by the name the theme gives it.
+    const theirs = { de: 'gleggmire', es: 'heikki360es', fr: 'keola', pt: 'eudinha' }[code];
+    const made = theirs && await open(`/vs-chat?lang=${code}#${theirs}`, { viewport: { width: 1366, height: 768 } });
+    if (made) {
+        await made.waitForSelector('[data-play]:not([disabled])');
+        await shoot(made, 'laptop', `#${theirs}`);
+        await made.locator('[data-typed]').click();
+        await on(made, 'pick', 'chat');
+        await shoot(made, 'laptop', `#${theirs}, the first opponent`);
+    }
+    for (const page of [laptop, phone, small, show, bot, thumb, made]) await page?.context().close();
 
     for (const [kind, columns, width] of [['laptop', 3, 700], ['phone', 6, 390]]) {
         const cells = await Promise.all(shots[kind].map((shot) => sharp(shot).resize({ width }).toBuffer({ resolveWithObject: true })));

@@ -84,13 +84,14 @@ function tongue(code) {
     };
 }
 
-// The data is lib/chat-fight-data.mjs's: `names` in English, and `ways` and `lines` in another language.
-export function makeChatFight({ animals: list, names = {}, ways, code = 'en', lines = {} }, engine) {
+// The data is lib/chat-fight-data.mjs's. `ways` are the names people type, each in one word, and `lines` what the bot
+// says in another language.
+export function makeChatFight({ animals: list, ways, code = 'en', lines = {} }, engine) {
     const there = code === 'en' ? null : tongue(code);
     const animals = new Map(list.map((animal) => [animal.s, animal]));
-    const slugOf = new Map(ways ? [] : Object.entries(names));
+    const slugOf = new Map();
     for (const slug in ways) for (const way of ways[slug].split('|')) slugOf.set(way, slug);
-    // The names by first letter and length, for a misspelled one: five thousand of them take too long to go through.
+    // The names by first letter and length, for a misspelled one: thousands of them take too long to go through.
     let shelves = null;
     const shelf = (letter, length) => {
         if (!shelves) {
@@ -110,11 +111,8 @@ export function makeChatFight({ animals: list, names = {}, ways, code = 'en', li
 
     // An animal by any of its names, one wrong letter allowed in a longer one.
     function named(text) {
-        const word = there ? text : plain(text);
-        for (const way of singles(word)) {
-            const slug = slugOf.get(way) || slugOf.get(joined(way));
-            if (slug) return animals.get(slug);
-        }
+        const word = joined(there ? text : plain(text));
+        for (const way of singles(word)) if (slugOf.has(way)) return animals.get(slugOf.get(way));
         if (word.length < 6) return null;
         const slugs = new Set();
         for (const length of [word.length - 1, word.length, word.length + 1]) {

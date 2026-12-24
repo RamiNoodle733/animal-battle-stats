@@ -43,10 +43,12 @@ const look = () => ({
                 const answer = await page.goto(SITE + address, { waitUntil: 'load', timeout: 45000 });
                 await page.waitForTimeout(1500);
                 // A signed-out /profile moves on to /login, sometimes while we look.
-                const seen = await page.evaluate(look).catch(async () => { await page.waitForLoadState('load'); await page.waitForTimeout(1000); return page.evaluate(look); });
-                const ok = answer.status() === 200 && seen.version === version && (!lang || seen.lang === lang) && seen.wide <= 1 && !seen.broken.length && !errors.length;
+                const right = (seen) => seen?.version === version && (!lang || seen.lang === lang) && seen.wide <= 1 && !seen.broken.length;
+                let seen = await page.evaluate(look).catch(() => null);
+                for (let again = 0; again < 3 && !right(seen); again += 1) { await page.waitForTimeout(1500); seen = await page.evaluate(look).catch(() => seen); }
+                const ok = answer.status() === 200 && right(seen) && !errors.length;
                 if (!ok) bad += 1;
-                console.log(`${ok ? 'ok ' : 'BAD'} ${name} ${size.viewport.width} ${address} ${answer.status()} ${seen.version}${ok ? '' : ` ${JSON.stringify({ ...seen, errors })}`}`);
+                console.log(`${ok ? 'ok ' : 'BAD'} ${name} ${size.viewport.width} ${address} ${answer.status()} ${seen?.version}${ok ? '' : ` ${JSON.stringify({ ...seen, errors })}`}`);
                 await (lang ? page.context() : page).close();
             }
         }));

@@ -747,5 +747,7 @@
 "Play against your whole chat":"リスナー全員と対戦する",
 "Today’s 7 fights":"今日の7戦",
 "The arena didn’t load. Check your connection and open this page again.":"アリーナを読み込めなかったよ。接続を確認して、もう一度ページを開いてね。",
-"{left} vs {right}:":"{left} vs {right}："
+"{left} vs {right}:":"{left} vs {right}：",
+"Looks wrong? Tell us":"変な日本語を見つけたら教えてね",
+"The language of your chat:":"チャットの言語："
 }}

@@ -43,6 +43,23 @@ test('every opponent of every theme can be beaten, and closely', built, async ()
     }
 });
 
+test('a theme in another language says so in that language, and its animals never go by an English name there', async () => {
+    const { THEMES, setFrom } = await sets;
+    const { TONGUES } = await import('../astro/src/lib/tongue.mjs');
+    const said = new Set();
+    for (const theme of THEMES) {
+        const english = setFrom(theme);
+        for (const code of Object.keys(TONGUES).filter((name) => name !== 'en')) {
+            const made = setFrom(theme, code);
+            assert.deepEqual(made.foes.map(({ slug }) => slug), english.foes.map(({ slug }) => slug));
+            assert.doesNotMatch(made.line, /[.—]/, `${theme} in ${code}`);
+            if (made.line !== english.line) said.add(code);
+            for (const [index, { slug, say }] of made.foes.entries()) assert.ok(!say || say !== english.foes[index].say, `${theme}: ${slug} is "${say}" in ${code}`);
+        }
+    }
+    assert.deepEqual([...said].sort(), ['de', 'es', 'fr', 'pt']);
+});
+
 test('a link is a theme or somebody’s name, and anything else is an ordinary visit', async () => {
     const { NAMES, THEMES, setFrom } = await sets;
     for (const key of [...THEMES, ...NAMES]) assert.ok(setFrom(`#${key.toUpperCase()}`).foes.length >= 6, key);

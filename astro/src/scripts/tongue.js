@@ -50,7 +50,12 @@ export function translate(root) {
 // The list of languages. It writes itself when it is opened (components/Tongues.astro).
 export function chooser(root, learned) {
     const list = root.querySelector('[data-tongues]');
-    learned.then(() => { root.querySelector('[data-tongue] summary').textContent = TONGUES[tongue()]; });
+    learned.then((reader) => {
+        const name = TONGUES[tongue()];
+        root.querySelector('[data-tongue] summary').textContent = name;
+        root.querySelector('[data-wrong]').hidden = !reader;
+        root.querySelector('[data-wrong] a').search = `?subject=${encodeURIComponent(`Animal Battle Stats: ${name}`)}`;
+    });
     list.parentNode.addEventListener('toggle', () => {
         if (list.children.length) return;
         for (const [code, name] of Object.entries(TONGUES)) {

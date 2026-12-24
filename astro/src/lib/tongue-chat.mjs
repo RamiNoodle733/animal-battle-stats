@@ -22,7 +22,7 @@ export const NEVER = {
     pl: 'jak jaka jaki jakie rak raki raka suka suki',
     pt: 'boa boas gata gatas cadela cadelas viado viados macaca caraca',
     ru: 'рак раки рака раков уж сука суки',
-    ja: 'うま うまうま あり ありあり いるか わし えい か カバー'
+    ja: 'うま うまうま あり ありあり いるか わし えい か カバー ひひ かえる'
 };
 // An animal when it is the whole message, and something else in the middle of a sentence: "le chat" is where they are
 // writing, "in bocca al lupo" is good luck, "se llama" is a name.

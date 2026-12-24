@@ -49,6 +49,7 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
 
         <h2>Put it in your chat</h2>
         <p class="cf-how">Copy the line for your bot and send it in your own chat, once. A mod can do it too.</p>
+        <div class="cf-tongue"><p>The language of your chat:</p><Tongues /></div>
         {bots.map(({ name, line }) => (
             <div class="cf-bots">
                 <h3>{name}</h3>
@@ -61,13 +62,12 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
             <li>Nobody wins or loses points. Free, no account, and we don’t keep anybody’s name.</li>
         </ul>
         <p class="cf-more"><a class="btn btn-lg" href="/vs-chat">Play against your whole chat</a><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
-        <Tongues />
         <noscript><p class="xd-fine">Trying it here needs JavaScript. The lines above work without.</p></noscript>
     </div>
 </section>
 
 <style is:global>
-    .cf-page { display: grid; justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
+    .cf-page { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
     .cf h1 { font: 900 clamp(2.6rem, 11vw, 4.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
     .cf h2 { margin-top: 20px; font: 900 clamp(1.8rem, 7vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 14px #000; }
     .cf-rule, .cf-how { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
@@ -96,6 +96,10 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
     .cf-bots code { grid-column: 1; font-size: .86rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
     .cf-bots .btn { grid-area: 1 / 2 / 3 / 3; min-width: 92px; min-height: 48px; }
     .cf-safe { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; max-width: 60ch; list-style: none; text-wrap: balance; text-shadow: 0 1px 6px #000; }
-    .cf-more { display: grid; justify-items: center; gap: 6px; margin-top: 10px; }
+    .cf-more { display: grid; justify-items: center; gap: 6px; max-width: 100%; margin-top: 10px; }
+    .cf-more .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
+    .cf-tongue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; color: var(--text-2); }
+    .cf-tongue p { margin: 0; }
+    @media (max-width: 480px) { .cf-bots .btn { min-width: 0; padding-inline: 12px; font-size: 1rem; } }
 </style>
 <script src="../scripts/chat-fight.js"></script>

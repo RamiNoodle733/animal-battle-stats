@@ -747,5 +747,7 @@
 "Play against your whole chat":"Joue contre tout ton tchat",
 "Today’s 7 fights":"Les 7 combats du jour",
 "The arena didn’t load. Check your connection and open this page again.":"L'arène ne s'est pas chargée. Vérifie ta connexion et rouvre la page.",
-"{left} vs {right}:":"{left} vs {right}."
+"{left} vs {right}:":"{left} vs {right}.",
+"Looks wrong? Tell us":"Une phrase sonne faux ? Dis-le-nous",
+"The language of your chat:":"Langue de ton tchat :"
 }}

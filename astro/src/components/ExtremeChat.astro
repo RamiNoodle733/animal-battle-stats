@@ -33,6 +33,7 @@ const dots = Array.from({ length: WINS });
     <div class="xd-intro" data-screen="intro">
         <img class="xd-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" fetchpriority="high" />
         <h1 class="vc-title">You vs. your chat</h1>
+        <p class="vc-set" data-set hidden></p>
         <p class="vc-rule">Chat types animals, and the one they type most fights first. Then yours does.<br />The closer win takes the round. First to {WINS}.</p>
         <div class="vc-how">
             <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Who <b>barely</b> beats a gray wolf?</span></p>
@@ -136,6 +137,7 @@ const dots = Array.from({ length: WINS });
 
 <style is:global>
     .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .vc-set { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); text-shadow: 0 2px 8px #000; text-wrap: balance; }
     .vc .xd-logo { width: min(46vw, 250px, 26vh); }
     .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
     .vc-how { width: min(100%, 560px); padding: 9px 12px 11px; background: rgba(12, 9, 7, .8); border-radius: 12px; }

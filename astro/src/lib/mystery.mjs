@@ -19,7 +19,7 @@ export const homeOf = (animal) => (canFight(animal, 'land') ? 'land' : 'water');
 /* ------------------------------------------------------------------ what a fight tells */
 
 // Every "Invertebrate" of ours is a squid, a crab or one of their relatives.
-const KIND = { Marsupial: 'mammal', Insect: 'bug', Arachnid: 'bug', Cephalopod: 'sea', Crustacean: 'sea', Cnidarian: 'sea', Invertebrate: 'sea' };
+const KIND = { Marsupial: 'mammal', Insect: 'bug', Arachnid: 'bug', Arthropod: 'bug', Cephalopod: 'sea', Crustacean: 'sea', Cnidarian: 'sea', Invertebrate: 'sea' };
 export const KINDS = Object.freeze({ mammal: 'Mammal', bird: 'Bird', reptile: 'Reptile', amphibian: 'Amphibian', fish: 'Fish', bug: 'Bug', sea: 'Sea creature' });
 export const kindOf = ({ t }) => KIND[t] || t.toLowerCase();
 

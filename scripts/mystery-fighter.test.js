@@ -35,7 +35,7 @@ const photo = async (page, called) => { if (process.env.SHOTS) await page.screen
 // Animals that can go where the hidden one is and aren't it
 const others = (hidden, count) => {
     const land = homeOf(animals.get(hidden)) === 'land';
-    return (land ? ['african-lion', 'house-cat', 'moose', 'goose', 'gray-wolf', 'king-cobra', 'ostrich', 'zebra', 'bald-eagle', 'raccoon'] : ['orca', 'octopus', 'great-white-shark', 'walrus', 'bull-shark', 'saltwater-crocodile', 'tiger-shark', 'sea-lion', 'bottlenose-dolphin', 'penguin'])
+    return (land ? ['giant-centipede', 'african-lion', 'house-cat', 'moose', 'goose', 'gray-wolf', 'king-cobra', 'ostrich', 'zebra', 'bald-eagle', 'raccoon'] : ['orca', 'octopus', 'great-white-shark', 'walrus', 'bull-shark', 'saltwater-crocodile', 'tiger-shark', 'sea-lion', 'bottlenose-dolphin', 'penguin'])
         .filter((slug) => slug !== hidden && animals.has(slug)).slice(0, count);
 };
 
@@ -128,7 +128,19 @@ test('a guest finds it on a phone, sees what it pays, and a reload keeps the gam
     await page.locator('[data-another]').click();
     assert.equal(await phase(page), 'pick');
     assert.equal(await page.locator('.mf-row').count(), 0);
-    assert.equal(await text(page, '[data-which]'), 'An extra one');
+    // An extra one is still there after a reload, and the way back leads to today's.
+    await send(page, 'giant-centipede');
+    await page.reload();
+    await page.waitForFunction(() => document.querySelectorAll('.mf-row').length === 1);
+    assert.equal(await phase(page), 'pick');
+    await fits(page);
+    // Green and yellow are what the whole game is read by.
+    const shades = await page.evaluate(() => ['.mf-row > span.yes', '.mf-row > span.part', '.mf-key .yes', '.mf-key .part'].map((each) => { const node = document.querySelector(each); return node && getComputedStyle(node).backgroundColor; }));
+    assert.deepEqual(shades.filter(Boolean).map((shade) => ['rgb(31, 122, 55)', 'rgb(255, 201, 51)'].includes(shade)), shades.filter(Boolean).map(() => true), shades.join(' '));
+    await photo(page, 'phone-extra');
+    await page.locator('[data-back]').click();
+    assert.equal(await text(page, '[data-end-title]'), name(hidden));
+    assert.equal(await page.locator('.mf-row').count(), 3);
     assert.deepEqual(page.asked.filter(([action]) => action === 'POST mystery'), []);
     assert.deepEqual(page.wrong, []);
 });
@@ -227,6 +239,26 @@ test('midnight brings the next animal to a page that is still open', async (t) =
     await page.locator('[data-today]').click();
     assert.equal(await text(page, '[data-which]'), `Today, No. ${numberOf(day + 1, plan)}`);
     assert.equal(await phase(page), 'pick');
+    assert.deepEqual(page.wrong, []);
+});
+
+test('a signed-in player leaves the page open over midnight and is paid for the new day too', async (t) => {
+    const day = plan.first + 2;
+    const save = { day, streak: 0, saving: false, best: 0, played: 0, found: 0, last: null, game: null };
+    const player = (mystery) => ({ id: 'p1', username: 'TestOtter', displayName: 'TestOtter', level: 3, xp: 5, xpToNext: 15, battlePoints: 900, economy: { mystery: { ...save, ...mystery }, ready: 0, next: null } });
+    const answers = { 'POST mystery': ({ games: [{ day: on, tries }] }) => {
+        const pays = payFor(pointsFor(1, true), on - day + 1);
+        const game = { day: on, tries, found: true, points: 800, streak: on - day + 1, shielded: false, ...pays };
+        return [200, { action: 'mystery_fighter', coins: pays.coins, xp: pays.xp, levelCoins: 0, levelsGained: [], days: [game], progression: { level: 3, xp: 9, xpToNext: 15 }, wallet: 1800, economy: player({ streak: game.streak, last: on, game }).economy }];
+    } };
+    const page = await open(t, { day, hour: 23.99, ticking: true, size: LAPTOP, user: player(), answers });
+    await send(page, hiddenOn(day, plan));
+    await page.waitForFunction(() => /Playing today/.test(document.querySelector('[data-pay-lines]').textContent));
+    await page.clock.runFor(70000);
+    await page.locator('[data-today]').click();
+    await send(page, hiddenOn(day + 1, plan));
+    await page.waitForFunction(() => /2 days in a row/.test(document.querySelector('[data-pay-lines]').textContent));
+    assert.deepEqual(page.asked.filter(([action]) => action === 'POST mystery').map(([, body]) => body.games.map((game) => game.day)), [[day], [day + 1]]);
     assert.deepEqual(page.wrong, []);
 });
 

@@ -21,6 +21,9 @@ const fought = finished(here) ? 0 : here?.picks.length || 0; // of a game still 
 let { streak, saving, coins } = onThisDevice(today);
 let score = finished(here) ? here.score : null; // today's, once it is played
 let rivals = []; // the ones who played today, best first
+// Whoever is done here goes on to the day's hidden animal (/mystery-fighter), unless they have been there today.
+let guessed = false;
+try { guessed = JSON.parse(localStorage.getItem(`abs-mystery-${today}`)).tries.length > 0; } catch { /* not yet, or storage is blocked */ }
 
 function lines({ note, go }) {
     if (score !== null) {
@@ -28,6 +31,7 @@ function lines({ note, go }) {
         const ahead = rivals.filter((rival) => rival.today.score > score).at(-1);
         const [first] = rivals;
         if (coins) return { ...mine, note: `${count(coins)} BattlePoints are waiting for you`, go: 'Claim them' };
+        if (!guessed) return { ...mine, note: 'Now guess today’s hidden animal', go: 'Guess', say: 'someones hiding btw', to: '/mystery-fighter' };
         if (ahead) return { ...mine, note: `${ahead.displayName} is ahead with ${ahead.today.score}` };
         if (first) return { ...mine, note: first.today.score === score ? `Tied with ${first.displayName}` : `You’re ahead of ${rivals.length > 1 ? `${rivals.length} rivals` : first.displayName}` };
         return mine;
@@ -40,7 +44,8 @@ function lines({ note, go }) {
 }
 function draw() {
     for (const link of links) {
-        const { ask, ...texts } = lines(link);
+        const { ask, to = '/extreme-diff', ...texts } = lines(link);
+        link.node.setAttribute('href', to);
         link.ask.replaceChildren(...(ask ? [ask] : link.question));
         for (const [name, text] of Object.entries(texts)) {
             const node = link.node.querySelector(`[data-dg-${name}]`);
@@ -57,6 +62,7 @@ visitor.then(async (user) => {
     if (!account) return;
     ({ streak, saving } = account);
     coins = 0;
+    guessed ||= Boolean(user.economy.mystery?.game);
     // A game somebody else on this device has saved is not this player's.
     score = account.game ? account.game.score : here?.saved ? null : score;
     draw();

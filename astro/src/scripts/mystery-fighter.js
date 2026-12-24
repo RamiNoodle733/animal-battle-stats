@@ -43,9 +43,12 @@ const PLACES = {
 };
 const FOOD = { animals: ['Animals', 'eats animals'], plants: ['Plants', 'eats plants'], both: ['Both', 'eats animals and plants'] };
 const list = (items, word) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`);
+// An animal that lives nearly everywhere: how many continents, instead of all their names.
+const continents = (names) => { const { length } = names.filter((name) => !['people', 'sea'].includes(name)); return length > 4 ? length : 0; };
 function places(names, word) {
     const lands = names.filter((name) => name !== 'people').map((name) => PLACES[name].at(-1));
-    return list([...(lands.length ? [`in ${list(lands, word)}`] : []), ...(names.includes('people') ? ['with people'] : [])], word);
+    const many = word === 'and' && continents(names);
+    return list([...(many ? [`on ${many} continents`] : lands.length ? [`in ${list(lands, word)}`] : []), ...(names.includes('people') ? ['with people'] : [])], word);
 }
 const an = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`;
 
@@ -63,7 +66,8 @@ function factsOf({ weight, kind, in: home, eats }) {
     // Last, because it can get long.
     if (home.is) facts.push(['yes', `lives ${places(home.is, 'and')}`]);
     else if (home.sure.length) facts.push(['part', `lives ${places(home.sure, 'and')} for sure`]);
-    else if (home.some.length) facts.push(['part', `lives ${places(home.some, 'or')}`]);
+    // One of four or more places says next to nothing.
+    else if (home.some.length && home.some.length < 4) facts.push(['part', `lives ${places(home.some, 'or')}`]);
     else if (home.not.length) facts.push(['no', `not ${places(home.not, 'or')}`]);
     return facts;
 }
@@ -81,7 +85,7 @@ const over = () => found() || game.tries.length >= TRIES;
 const ARROW = { heavier: ['▲', 'heavier'], lighter: ['▼', 'lighter'], same: ['', 'about the same'] };
 function rowOf(slug) {
     const animal = animals.get(slug);
-    const who = `<span><img src="${animal.i}" width="48" height="32" alt=""><b>${esc(animal.n)}</b></span>`;
+    const who = `<span><img src="${animal.i}" width="48" height="32" alt=""><b${/\S{11}/.test(animal.n) ? ' class="long"' : ''}>${esc(animal.n)}</b></span>`;
     if (animal === game.hidden) return `<li class="mf-row">${who}<span class="yes"><b>Found</b></span><span class="yes"><b>${heavy(animal.w)}</b></span>${['kind', 'in', 'eats'].map((name) => `<span class="yes">${wordOf(name, animal)}</span>`).join('')}</li>`;
     const { end, hp, clues: match } = told(slug);
     const [arrow, words] = ARROW[match.weight];
@@ -92,13 +96,15 @@ function rowOf(slug) {
 // Smaller letters for more than one place, or a word that wouldn't fit a phone's column.
 function wordOf(name, animal) {
     const where = about[animal.s].in;
-    const words = name === 'kind' ? [KINDS[kindOf(animal)]] : name === 'eats' ? [FOOD[about[animal.s].eats][0]] : where.length > 4 ? ['Worldwide'] : where.map((place) => PLACES[place][0]);
-    return `<b${words.length > 1 || (words[0].length > 8 && !words[0].includes(' ')) ? ' class="many"' : ''}>${words.join('<br>')}</b>`;
+    const many = continents(where);
+    const words = name === 'kind' ? [KINDS[kindOf(animal)]] : name === 'eats' ? [FOOD[about[animal.s].eats][0]]
+        : many ? [`${many} continents`, ...(where.includes('people') ? [PLACES.people[0]] : [])] : where.map((place) => PLACES[place][0]);
+    return `<b${words.length > 1 || (words[0].length > 8 && !words[0].includes(' ')) || many ? ' class="many"' : ''}>${words.join('<br>')}</b>`;
 }
 function drawFacts(before = []) {
     const facts = factsOf(known(missed().map((slug) => ({ animal: animals.get(slug), clues: clues(animals.get(slug), game.hidden, about) })), about));
     const node = $('[data-facts]');
-    node.innerHTML = facts.map(([sure, words]) => `<li class="${sure}${before.length && !before.includes(words) ? ' fresh' : ''}">${esc(words)}</li>`).join('');
+    node.innerHTML = facts.map(([, words]) => `<li${before.length && !before.includes(words) ? ' class="fresh"' : ''}>${esc(words)}</li>`).join('');
     node.hidden = !facts.length || over();
     $('[data-ask]').hidden = facts.length > 0;
     return facts.map(([, words]) => words);
@@ -171,7 +177,7 @@ const picker = makePicker(root, {
         root.classList.toggle('alone', !animal);
     },
     pick: (slug) => (hiding ? hideIt(slug) : send(slug)),
-    hint: () => (hiding ? 'Pick a hard one.' : game.tries.length ? '' : 'Any animal will do for a start.')
+    hint: () => (hiding ? 'Make it tricky.' : game.tries.length ? '' : 'Start with one you know well.')
 });
 
 function ask(focus = !picker.touch()) {
@@ -185,7 +191,7 @@ async function send(slug) {
     const mine = animals.get(slug);
     if (!game.tries.length) measure('mystery_start', { game: game.kind });
     game.tries.push(slug);
-    if (game.kind === 'day') keepGame(game.day, game.tries);
+    if (game.kind === 'day') keepGame(game.day, game.tries); else keepExtra();
     $('[data-pick]').hidden = picker.touch();
     $('[data-input]').value = '';
     $('[data-list]').replaceChildren();
@@ -194,9 +200,11 @@ async function send(slug) {
     root.dataset.phase = 'fight';
     if (found()) return itsYou(now);
     const how = told(slug);
-    await arena.brawl(how, `${game.hidden.s}:${slug}`, { quick: true });
+    // Two blows in the first two fights, one in the others.
+    await arena.brawl(how, `${game.hidden.s}:${slug}`, { quick: game.tries.length > 2 ? 1 : 2 });
     if (now !== turn) return;
-    show.stamp(how.end === 'win' ? 'Won' : how.end === 'draw' ? 'Both fell' : 'Lost', how.end === 'win' ? 'won' : 'loss');
+    // Who won is there to see. What counts is that it isn't this one.
+    show.stamp('Not it', 'loss');
     if (how.end === 'win') sfx.impact(); else sfx.lose();
     result = true;
     await addRow(slug);
@@ -262,7 +270,7 @@ async function finish(fresh) {
     $('[data-end]').hidden = false;
     $('[data-end-title]').textContent = animal.n;
     $('[data-end-line]').textContent = found() ? (tries === 1 ? 'Found on the first try. how' : `Found on try ${tries}`) : `${TRIES} tries and it got away`;
-    $('[data-share-word]').textContent = kind === 'day' ? 'Challenge a friend' : 'Hide one yourself';
+    $('[data-share-word]').textContent = kind === 'day' ? 'Send to a friend' : 'Hide one yourself';
     $('[data-said]').textContent = '';
     drawUntil();
     if (kind === 'day') pay.show(fresh); else pay.hide();
@@ -284,6 +292,7 @@ function drawUntil() {
     const open = dayNow() > today || (game.kind !== 'day' && !finishedOn(today, plan));
     $('[data-until]').hidden = open;
     $('[data-today]').hidden = !open;
+    $('[data-back]').hidden = open || game.kind !== 'more';
     $('[data-until]').textContent = `The next one hides in ${untilNext(Date.now())}.`;
 }
 
@@ -318,6 +327,7 @@ function startHiding() {
     show.sides.them.classList.remove('shape', 'back');
     for (const side of ['you', 'them']) arena.setFighter(side, null);
     $('[data-which]').textContent = '';
+    $('[data-back]').hidden = true;
     $('[data-end]').hidden = true;
     $('[data-board]').hidden = true;
     $('[data-ask]').hidden = false;
@@ -341,17 +351,36 @@ function hideIt(slug) {
 
 /* ---------------------------------------------------------------- which game */
 
+// An extra game, or a friend's, goes on after a reload in this tab. Not on another day, and not once it is over.
+const EXTRA = 'abs-mystery-extra';
+function keepExtra() {
+    try {
+        if (game.kind === 'day' || over()) sessionStorage.removeItem(EXTRA);
+        else sessionStorage.setItem(EXTRA, JSON.stringify({ day: today, kind: game.kind, code: hide(game.hidden.s), tries: game.tries }));
+    } catch { /* storage is blocked */ }
+}
+function extra() {
+    try {
+        const { day, kind, code, tries } = JSON.parse(sessionStorage.getItem(EXTRA));
+        const animal = animals.get(unhide(code));
+        if (day === today && animal) return { kind, animal, tries: tries.filter((slug) => animals.has(slug)) };
+    } catch { /* there is none, or storage is blocked */ }
+    return null;
+}
+
 function begin(kind, animal, tries = []) {
     turn += 1;
     hiding = false;
     root.classList.remove('hiding');
     game = { kind, hidden: animal, tries: [...tries], day: today };
     root.dataset.arena = homeOf(animal);
-    $('[data-which]').textContent = kind === 'day' ? `Today, No. ${numberOf(today, plan)}` : kind === 'friend' ? 'From a friend' : 'An extra one';
+    $('[data-which]').textContent = kind === 'day' ? `Today, No. ${numberOf(today, plan)}` : kind === 'friend' ? 'From a friend' : '';
+    $('[data-back]').hidden = kind !== 'more';
     $('[data-ask]').textContent = `${kind === 'friend' ? 'Guess the animal a friend hid' : 'Guess the hidden animal'}${root.dataset.arena === 'water' ? ' underwater' : ''}. Send others to fight it, and every fight tells you more.`;
     $('[data-end]').hidden = true;
     $('[data-end-fact]').hidden = true;
     $('[data-board]').hidden = false;
+    keepExtra();
     drawBoard();
     if (over()) return finish(false);
     stand();
@@ -366,16 +395,21 @@ function another() {
 function open() {
     today = dayNow();
     const theirs = animals.get(unhide(/^#hidden-([a-z-]+)$/.exec(location.hash)?.[1]));
-    if (theirs) return begin('friend', theirs);
+    const left = extra();
+    if (theirs) return begin('friend', theirs, left?.kind === 'friend' && left.animal === theirs ? left.tries : []);
+    if (left?.kind === 'more') return begin('more', left.animal, left.tries);
     begin('day', animals.get(hiddenOn(today, plan)), savedGame(today).tries.filter((slug) => animals.has(slug)));
 }
 $('[data-another]').addEventListener('click', another);
 $('[data-hide]').addEventListener('click', startHiding);
-$('[data-today]').addEventListener('click', () => {
-    history.replaceState(null, '', location.pathname);
-    picker.toTop();
-    open();
-});
+for (const button of ['[data-today]', '[data-back]']) {
+    $(button).addEventListener('click', () => {
+        try { sessionStorage.removeItem(EXTRA); } catch { /* storage is blocked */ }
+        history.replaceState(null, '', location.pathname);
+        picker.toTop();
+        open();
+    });
+}
 addEventListener('hashchange', open);
 setInterval(drawUntil, 20000);
 

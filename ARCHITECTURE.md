@@ -213,6 +213,8 @@ The daily game at `/extreme-diff`: seven fights dealt from the UTC date, the sam
 
 The second daily game at `/mystery-fighter`: one hidden animal a day, found by sending others to fight it. The day changes together with the seven fights.
 
+People get there from the seven fights: the score screen has a tile, and the card on the home page (`scripts/extreme-diff-today.js`) leads to it once today's fights are done and nothing waits to be claimed. After the first animal sent there the card shows the score again.
+
 - **Who hides:** `data/mystery-fighters.json`, `{ first, order }`. `first` is the day number of No. 1. A day that has been must never change, so new animals go to the end of `order`. The order keeps two days in a row from being alike and stays away from the Animal of the day.
 - **What a try tells:** `astro/src/lib/mystery.mjs` compares weight, kind, home and food. Homes and food are in `data/animal-clues.json`, one line for every animal of the site: a new animal needs one too (`test/mystery-fighter.test.js` says so).
 - **The page:** `MysteryFighter.astro` and `scripts/mystery-fighter.js`, with the arena and the box to type in of You vs. your chat. Three games on one page: today's, one a friend hid (`#hidden-<code>`, the name mixed up so nobody reads it off the link) and as many extra ones as somebody wants.

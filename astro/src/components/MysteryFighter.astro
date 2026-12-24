@@ -14,6 +14,7 @@ import { TRIES } from '../lib/mystery.mjs';
     <header class="mf-head">
         <h1>Mystery Fighter</h1>
         <p data-which></p>
+        <button class="xd-link" type="button" data-back hidden>Back to today’s</button>
     </header>
     <ExtremeArena secret>
         <p class="mf-left" data-left>{TRIES} tries</p>
@@ -27,7 +28,7 @@ import { TRIES } from '../lib/mystery.mjs';
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>
             <div class="mf-press">
-                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Challenge a friend</span></button>
+                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Send to a friend</span></button>
                 <button class="btn btn-lg" type="button" data-another>Play another</button>
             </div>
             <p class="mf-said" role="status" data-said></p>
@@ -54,7 +55,7 @@ import { TRIES } from '../lib/mystery.mjs';
             <p class="mf-cols" aria-hidden="true"><span></span><span>Fight</span><span>Weight</span><span>Kind</span><span>Lives</span><span>Eats</span></p>
             <ol class="mf-rows" data-rows></ol>
             <ul class="mf-key" data-key>
-                <li><i class="yes"></i>The same</li>
+                <li><i class="yes"></i>Same as the hidden one</li>
                 <li><i class="part"></i>Partly the same</li>
                 <li><b aria-hidden="true">▲</b>The hidden one is heavier</li>
                 <li><b aria-hidden="true">▼</b>The hidden one is lighter</li>
@@ -71,11 +72,12 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 14px 8px; }
     .mf-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
     .mf-head p { overflow: hidden; text-overflow: ellipsis; font-size: .88rem; font-weight: 700; white-space: nowrap; color: var(--text-2); }
+    .mf-head .xd-link { padding: 0; font-size: .88rem; white-space: nowrap; }
     .mf .xd-pit { height: clamp(180px, 31vh, 330px); }
     .mf[data-phase] :is(.xd-clock, .xd-aim, .xd-goal, .xd-you .xd-ask) { display: none; }
     .mf :is(.xd-list, .xd-hint, .mf-said):empty { display: none; }
     .mf .g-won { --g: #59d37c; }
-    .mf .xd-react { inset: 40% 4px 0 auto; z-index: 4; }
+    .mf :is(.xd-react, .xd-emoji) { display: none; }
     /* nobody has come to fight it yet: the "?" has the arena to itself */
     .mf .xd-them { transition: translate .38s cubic-bezier(.3, 1.3, .5, 1); }
     .mf.alone .xd-them { translate: -54% 0; }
@@ -94,12 +96,14 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-side { position: relative; width: min(100%, 720px); margin: 0 auto; padding: 11px 10px 22px; }
     .mf-ask { margin-bottom: 10px !important; font: 800 clamp(1.18rem, 5vw, 1.5rem)/1.12 var(--font-display); letter-spacing: .01em; text-align: center; text-wrap: balance; }
     .mf-facts { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px 6px; min-height: 58px; margin-bottom: 10px !important; }
-    .mf-facts li { padding: 4px 9px 5px; font-size: .9rem; font-weight: 700; line-height: 1.15; background: rgba(255, 255, 255, .13); border-radius: 7px; }
-    .mf :is(.yes, .mf-facts .yes) { color: #fff; background: var(--yes); }
-    .mf :is(.part, .mf-facts .part) { color: #1d1400; background: var(--extreme); }
+    /* One colour: green and yellow say how one try compares, and this is what all of them together say. */
+    .mf-facts::before { content: "So far:"; align-self: center; font-size: .9rem; font-weight: 700; color: var(--text-2); }
+    .mf-facts li { padding: 4px 9px 5px; font-size: .9rem; font-weight: 700; line-height: 1.15; background: rgba(255, 255, 255, .16); border-radius: 7px; }
     .mf-facts .fresh { animation: mf-fresh .5s cubic-bezier(.2, 1.6, .4, 1); }
     @keyframes mf-fresh { from { transform: scale(1.35); } }
     .mf .xd-pick { margin-bottom: 12px; }
+    .mf .xd-list li { height: auto; min-height: 48px; }
+    .mf .xd-list span { font-size: .88rem; line-height: 1.06; }
 
     .mf-board { margin: 0 auto; }
     .mf-cols, .mf-row { display: grid; grid-template-columns: minmax(64px, 1.25fr) repeat(5, minmax(0, 1fr)); gap: 4px; }
@@ -107,11 +111,12 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-rows { display: grid; gap: 4px; }
     .mf-row > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 54px; padding: 3px 2px; text-align: center; border-radius: 6px; }
     .mf-row > span:not(:first-child) { background: rgba(255, 255, 255, .11); }
-    .mf-row > .yes { background: var(--yes); }
-    .mf-row > .part { background: var(--extreme); }
+    .mf-row > span.yes, .mf-key .yes { color: #fff; background: var(--yes); }
+    .mf-row > span.part, .mf-key .part { color: #1d1400; background: var(--extreme); }
     .mf-row img { width: 48px; height: 32px; object-fit: contain; }
     .mf-row b { font: 800 .92rem/1.02 var(--font-display); letter-spacing: .01em; }
     .mf-row span:first-child b { font-size: .8rem; line-height: 1; overflow-wrap: anywhere; }
+    .mf-row span:first-child .long { font-size: .68rem; }
     .mf-row small { font-size: .7rem; line-height: 1.1; color: inherit; opacity: .85; }
     .mf-row .many { font-size: .76rem; line-height: 1.08; }
     .mf-row i { font-size: 1rem; line-height: 1; color: var(--extreme); }
@@ -121,8 +126,7 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-key li { display: flex; align-items: center; gap: 6px; }
     .mf-key i { width: 15px; height: 15px; border-radius: 4px; }
     .mf-key b { color: var(--extreme); }
-    .mf-rows:empty { display: none; }
-    .mf-board:has(.mf-rows:empty) .mf-cols { display: none; }
+    .mf-rows:empty, .mf-board:has(.mf-rows:empty) { display: none; }
 
     /* it's out */
     .mf[data-phase="over"] :is(.xd-hud, .xd-you, .mf-left) { display: none; }
@@ -149,6 +153,7 @@ import { TRIES } from '../lib/mystery.mjs';
         .mf-row .many { font-size: min(.74rem, 2.75vw); }
         .mf-row small { font-size: min(.7rem, 2.75vw); }
         .mf-row span:first-child b { font-size: min(.78rem, 3vw); }
+        .mf-row span:first-child .long { font-size: min(.64rem, 2.45vw); }
         /* the keyboard is up */
         .mf.typing .mf-head { display: none; }
         .mf.typing .xd-pit { height: 128px; }
@@ -161,14 +166,19 @@ import { TRIES } from '../lib/mystery.mjs';
     @media (max-width: 350px) {
         .mf-press { grid-template-columns: minmax(0, 1fr); }
         .mf-press .btn { min-height: 50px; }
+        .mf .xd-list span { font-size: .8rem; }
+        .mf-head { gap: 8px; padding-inline: 10px; }
+        .mf-head h1 { font-size: 1.45rem; }
+        .mf-head .xd-link { font-size: .8rem; }
     }
     @media (min-width: 1000px) {
-        .mf { grid-template: auto 1fr / minmax(0, 1fr) minmax(430px, 540px); height: calc(100vh - var(--hud-h)); height: calc(100dvh - var(--hud-h)); }
+        .mf { grid-template: auto 1fr / minmax(0, 1fr) minmax(430px, 540px); min-height: 0; height: calc(100vh - var(--hud-h) - 18px); height: calc(100dvh - var(--hud-h) - 18px); }
         .mf-head { grid-column: 2; padding: 16px 22px 0; }
         .mf .xd-pit { grid-area: 1 / 1 / 3 / 2; height: 100%; }
         .mf .xd-you { left: 2%; width: 46%; } .mf .xd-them { right: 2%; width: 46%; }
         .mf-side { grid-column: 2; min-height: 0; overflow-y: auto; padding: 12px 22px 22px; }
         .mf-row > * { min-height: 50px; }
+        .mf-row span:first-child .long { font-size: .74rem; }
         .mf-row > span:first-child { flex-direction: row; justify-content: flex-start; gap: 7px; text-align: left; }
         .mf-cols, .mf-row { grid-template-columns: minmax(112px, 1.9fr) repeat(5, minmax(0, 1fr)); }
         .mf-end h2 { font-size: 3rem; }

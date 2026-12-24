@@ -13,12 +13,12 @@ const path = '/mystery-fighter';
 const title = 'Guess the Animal: a Daily Guessing Game | Mystery Fighter';
 const description = `A daily animal guessing game, like Wordle but with fights. Send animals at the hidden one and work out who it is in ${TRIES} tries. Free, no sign-up.`;
 const questions = [
-    { q: 'How does this animal guessing game work?', a: `Type any animal and it fights the hidden one. Every fight tells you who won, whether the hidden animal is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Green is the same, yellow is partly the same. You have ${TRIES} tries.` },
+    { q: 'How does this animal guessing game work?', a: `Type an animal and it fights the hidden one. Every fight tells you who won and how much health (HP) the winner had left out of 100, whether the hidden animal is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Green is the same, yellow is partly the same. You have ${TRIES} tries.` },
     { q: 'Is it like Wordle, only with animals?', a: 'That’s the idea: one secret a day, the same for everybody, and every try tells you more. You can send your result to a friend without giving the animal away. It’s our own game and has nothing to do with The New York Times, who own Wordle.' },
-    { q: 'Can I play more than one a day?', a: 'Yes, as many as you like, all free. After today’s animal, “Play another” hides a new one each time.' },
+    { q: 'Can I play more than one a day?', a: 'Yes, it’s unlimited and free. After today’s animal, “Play another” hides a new one each time.' },
     { q: 'Is it for kids or for adults?', a: `Both. There’s no clock and no sign-up, and the animals are real photos. You only need to know some animals by name. Every miss tells you something, and after ${SHAPE_AFTER} of them you see the hidden animal’s shape.` },
-    { q: 'Which animals can hide?', a: `${plan.order.length} well-known ones, from the ladybug to the blue whale. If it’s one that can’t live on land, the arena is underwater. You can send any animal we have.` },
-    { q: 'When does the next one hide?', a: 'Once a day, at midnight UTC. That’s 7 PM in New York in winter. The seven fights of Extreme Diff change at the same moment.', link: { href: '/extreme-diff', text: 'Play them too' } },
+    { q: 'Which animals can hide?', a: `${plan.order.length} well-known ones, from the ladybug to the blue whale. If it’s one that can’t live on land, the arena is underwater. You can send any animal we have that can fight there.` },
+    { q: 'When does the next one hide?', a: 'Once a day, at midnight UTC. That’s 7 PM in New York in winter. Our other daily game, Extreme Diff, gets seven new fights at the same moment.', link: { href: '/extreme-diff', text: 'Play Extreme Diff' } },
     { q: 'Can I hide an animal for a friend?', a: 'Yes, as often as you like. Finish a game, press “Hide an animal for a friend”, pick one and send the link. They get the same number of tries as you.' },
     { q: 'Who decides the fights?', a: 'The same numbers as everywhere on Animal Battle Stats: weight, attack, defense, agility and the rest, compared the same way every time. Nothing is random.', link: { href: '/compare', text: 'Compare any two' } }
 ];

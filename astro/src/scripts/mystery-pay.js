@@ -82,9 +82,11 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
         if (sending) await sending;
         const account = player.economy.mystery;
         if (!account) return hide();
-        if (account.game && account.game.tries.join() !== finishedOn(today())?.tries.join()) return take(account.game);
+        // The account's own game of this day. A page left open over midnight still has yesterday's here.
+        const theirs = account.game?.day === today() ? account.game : null;
+        if (theirs && theirs.tries.join() !== finishedOn(today())?.tries.join()) return take(theirs);
         const games = waiting(account.last);
-        if (!games.length) return account.game ? paid([account.game], account.game, window.ABS_USER, false) : hide();
+        if (!games.length) return theirs ? paid([theirs], theirs, window.ABS_USER, false) : hide();
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         note('Saving it to your account…');
         sending = authApi('mystery', { method: 'POST', body: { games: games.map(({ day, tries }) => ({ day, tries })) } });
@@ -100,8 +102,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
         player.economy = reward.economy;
         showReward(reward, $('[data-pay-coins]'), { quiet: true });
         if (!open) return;
-        const theirs = reward.economy.mystery.game;
-        if (!reward.days?.length) return theirs ? settle(false) : hide();
+        if (!reward.days?.length) return reward.economy.mystery.game ? settle(false) : hide();
         await paid(reward.days, reward, before, fresh);
         level(reward.progression);
         if (reward.levelsGained?.length) sfx.win();
@@ -138,7 +139,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
     function draw(fresh = false) {
         if (!open || player === undefined) return;
         if (player) settle(fresh);
-        else if (window.ABS_UNSURE) note('It’s safe on this device, but the server isn’t answering. Refresh the page to see what it pays.');
+        else if (window.ABS_UNSURE) note('It’s safe on this device, but the server isn’t answering. Refresh the page to see your BattlePoints.');
         else invite(fresh);
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });

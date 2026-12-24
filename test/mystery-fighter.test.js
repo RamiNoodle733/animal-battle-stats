@@ -28,6 +28,8 @@ test('every animal that hides is known, only once, and never two days in a row o
         const alike = kindOf({ t: type.get(slug) }) === kindOf({ t: type.get(next) }) && about[slug].in.some((place) => about[next].in.includes(place));
         assert.ok(!alike || index === plan.order.length - 1, `${slug} and then ${next}`);
     }
+    // Whatever somebody sends has a word for its kind: without one the page broke on the giant centipede.
+    for (const one of require('../animal_stats.json')) assert.ok(KINDS[kindOf({ t: one.type })], `${one.name}: ${one.type}`);
     for (const [slug, { in: places, eats }] of Object.entries(about)) {
         assert.ok(places.length && new Set(places).size === places.length, slug);
         assert.ok(['animals', 'plants', 'both'].includes(eats), slug);

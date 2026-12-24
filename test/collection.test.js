@@ -70,6 +70,21 @@ test('a save keeps only real cards', () => {
     assert.equal(state.starter, null);
 });
 
+test('the one free starter is never spent on a card that is already there', async () => {
+    const h = harness();
+    try {
+        const [first, second] = collection.STARTERS;
+        h.user.economy = { ...h.user.economy, cards: { [first]: { at: 1, from: 'shop' } } };
+        assert.deepEqual(collection.collectionState(h.user.economy, NOW).starters.map(({ slug }) => slug), collection.STARTERS.filter((slug) => slug !== first));
+        await assert.rejects(rewards.claimStarter(h.user._id, first, NOW), /already have that card/);
+        const result = await rewards.claimStarter(h.user._id, second, NOW);
+        assert.equal(result.added, true);
+        assert.deepEqual(result.collection.starters, []);
+    } finally {
+        h.restore();
+    }
+});
+
 test('the starter: one of three, once', async () => {
     const h = harness();
     try {

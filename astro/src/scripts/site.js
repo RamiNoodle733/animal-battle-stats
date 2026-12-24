@@ -435,6 +435,16 @@ export const visitor = new Promise((resolve) => {
     document.addEventListener('abs:guest', () => resolve(null), { once: true });
 });
 
+// What a guest writes before logging in waits in this tab: { text, anonymous, replyTo, to }. It's there until somebody is
+// logged in with nothing left to ask them, because choosing a name loads the page again.
+export function draft(key) {
+    const at = `abs:draft:${key}`;
+    let kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(at)); } catch { /* storage is blocked */ }
+    visitor.then((user) => { try { if (user) sessionStorage.removeItem(at); } catch { /* storage is blocked */ } });
+    return { kept, keep(words) { try { sessionStorage.setItem(at, JSON.stringify(words)); return true; } catch { return false; } } };
+}
+
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
 async function saveGames(user) {

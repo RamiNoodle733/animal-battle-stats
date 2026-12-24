@@ -2,7 +2,7 @@
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { loadAnimalIndex, escapeHtml, loginHere, toast, showReward } from './site.js';
+import { draft, loadAnimalIndex, escapeHtml, loginHere, toast, showReward } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
@@ -121,12 +121,18 @@ let talkLoad = 0;
 const cancelTalk = hub.querySelector('[data-talk-cancel]');
 function resetTalkReply() { replyTo = null; cancelTalk.hidden = true; textarea.placeholder = 'Who wins, and what changes your pick?'; }
 cancelTalk.addEventListener('click', resetTalkReply);
-// What a guest wrote waits in this tab while they log in.
-const DRAFT = 'abs:talk-draft';
-try {
-    textarea.value ||= sessionStorage.getItem(DRAFT) || '';
-    sessionStorage.removeItem(DRAFT);
-} catch { /* storage blocked */ }
+const unnamed = composer.querySelector('[data-talk-anonymous]');
+function replyIn(id, name) {
+    replyTo = id;
+    cancelTalk.hidden = false;
+    textarea.placeholder = `Reply to ${name}…`;
+}
+const before = draft('talk');
+if (before.kept) {
+    textarea.value ||= before.kept.text;
+    unnamed.checked = before.kept.anonymous;
+    if (before.kept.replyTo) replyIn(before.kept.replyTo, before.kept.to);
+}
 
 async function messageHtml(message, depth = 0) {
     const replies = await Promise.all((message.replies || []).map((reply) => messageHtml(reply, depth + 1)));
@@ -161,15 +167,17 @@ composer.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (postingTalk) return;
     if (!window.ABS_USER) {
-        try { sessionStorage.setItem(DRAFT, textarea.value.trim()); } catch { /* storage blocked */ }
-        toast(textarea.value.trim() ? 'Log in to post. Your words will be here' : 'Log in to post');
+        const text = textarea.value.trim();
+        const kept = before.keep({ text, anonymous: unnamed.checked, replyTo, to: textarea.placeholder.replace(/^Reply to |…$/g, '') });
+        if (text && !kept) return toast('Log in to post. Copy your words first, this browser can’t keep them.');
+        toast(text ? 'Log in to post. Your words will be here' : 'Log in to post');
         setTimeout(() => { location.href = loginHere(); }, 800);
         return;
     }
     const content = textarea.value.trim();
     if (!content) return;
     postingTalk = true; composer.querySelector('[data-post]').disabled = true;
-    const response = await fetch('/api/chat', { method: 'POST', credentials: 'same-origin', headers: headers(true), body: JSON.stringify({ content, ...(replyTo ? { parentId: replyTo } : {}), isAnonymous: composer.querySelector('[data-talk-anonymous]').checked }) }).catch(() => null);
+    const response = await fetch('/api/chat', { method: 'POST', credentials: 'same-origin', headers: headers(true), body: JSON.stringify({ content, ...(replyTo ? { parentId: replyTo } : {}), isAnonymous: unnamed.checked }) }).catch(() => null);
     const body = await response?.json().catch(() => ({}));
     postingTalk = false; composer.querySelector('[data-post]').disabled = false;
     if (!response?.ok || !body?.success) { sfx.error(); toast(body?.error || 'Could not post. Try again.'); return; }
@@ -208,9 +216,7 @@ talkFeed.addEventListener('click', async (event) => {
         return;
     }
     if (event.target.closest('[data-reply]')) {
-        replyTo = post.dataset.id;
-        cancelTalk.hidden = false;
-        textarea.placeholder = `Reply to ${post.querySelector('b').textContent}…`;
+        replyIn(post.dataset.id, post.querySelector('b').textContent);
         textarea.focus();
         return;
     }

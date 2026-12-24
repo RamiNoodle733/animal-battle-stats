@@ -1,7 +1,7 @@
 // Comment thread for an animal (or a matchup), mounted into any container:
 //   mountComments(element, { animalName }) or mountComments(element, { comparisonKey })
 // Loads on first call and posts roots or nested replies with the session cookie.
-import { escapeHtml, toast, loadAnimalIndex, showReward } from './site.js';
+import { draft, escapeHtml, toast, loadAnimalIndex, showReward, loginHere } from './site.js';
 import { sfx } from './sfx.js';
 import { playerLink } from './player-link.js';
 
@@ -42,6 +42,18 @@ export function mountComments(root, target) {
     const cancel = root.querySelector('[data-cm-cancel]');
     function resetReply() { replyTo = target.threadId || null; cancel.hidden = true; text.placeholder = target.threadId ? 'Reply to this thread…' : `What do you think about ${label}?`; }
     cancel.addEventListener('click', resetReply);
+    function replyIn(id, name) {
+        replyTo = id;
+        cancel.hidden = false;
+        text.placeholder = `Reply to ${name}…`;
+    }
+    const unnamed = root.querySelector('[data-cm-anonymous]');
+    const before = draft([target.threadId, target.animalName, target.comparisonKey].filter(Boolean).join(':'));
+    if (before.kept) {
+        text.value = before.kept.text;
+        unnamed.checked = before.kept.anonymous;
+        if (before.kept.to) replyIn(before.kept.replyTo, before.kept.to);
+    }
     const avatars = loadAnimalIndex().then((animals) => new Map(animals.map((animal) => [animal.n.toLowerCase(), animal.i])));
 
     async function item(comment, depth, icons) {
@@ -80,11 +92,17 @@ export function mountComments(root, target) {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (posting) return;
-        if (!window.ABS_USER) { toast('Log in to comment'); setTimeout(() => { location.href = `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}`; }, 700); return; }
         const content = text.value.trim();
+        if (!window.ABS_USER) {
+            const kept = before.keep({ text: content, anonymous: unnamed.checked, replyTo, to: cancel.hidden ? '' : text.placeholder.replace(/^Reply to |…$/g, '') });
+            if (content && !kept) return toast('Log in to comment. Copy your words first, this browser can’t keep them.');
+            toast(content ? 'Log in to comment. Your words will be here' : 'Log in to comment');
+            setTimeout(() => { location.href = loginHere(); }, 700);
+            return;
+        }
         if (!content) return;
         const body = replyTo ? { content, parentId: replyTo } : { content, ...(target.animalName ? { targetType: 'animal', animalName: target.animalName } : { targetType: 'comparison', comparisonKey: target.comparisonKey }) };
-        body.isAnonymous = root.querySelector('[data-cm-anonymous]').checked;
+        body.isAnonymous = unnamed.checked;
         posting = true; form.querySelector('[type="submit"]').disabled = true;
         const response = await fetch('/api/comments', { method: 'POST', credentials: 'same-origin', headers: headers(true), body: JSON.stringify(body) }).catch(() => null);
         const result = await response?.json().catch(() => ({}));
@@ -103,9 +121,7 @@ export function mountComments(root, target) {
         const comment = event.target.closest('.cm');
         if (!comment) return;
         if (event.target.closest('[data-reply]')) {
-            replyTo = comment.dataset.id;
-            cancel.hidden = false;
-            text.placeholder = `Reply to ${comment.querySelector('b').textContent}…`;
+            replyIn(comment.dataset.id, comment.querySelector('b').textContent);
             text.focus();
             return;
         }

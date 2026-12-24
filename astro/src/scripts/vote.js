@@ -2,7 +2,7 @@
 // the Versus screen's call and the rankings' arrows (scripts/votes.js), so it moves the same fan
 // numbers; a guest's picks are kept on the device and cast once they log in. ?m=<a>-vs-<b> opens on a
 // shared matchup, ?mode=rank&a=<slug> on a shared animal, and ?ch=<code> plays a friend's challenge.
-import { loadAnimalIndex, escapeHtml, toast, showReward } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, showReward, visitor } from './site.js';
 import { loadVotes, castVote, matchupCrowd, callFight, fanRanking, rememberVote, flushPendingVotes, pendingCount } from './votes.js';
 import { sfx } from './sfx.js';
 
@@ -473,6 +473,14 @@ function whoIsPlaying() {
     });
 }
 
+// Somebody is logged in: the votes they made as a guest count now.
+async function countKept() {
+    const counted = await flushPendingVotes(votes);
+    if (!counted) return;
+    toast(`${counted} vote${counted === 1 ? '' : 's'} you made before logging in now count.`);
+    paintFans();
+}
+
 async function start() {
     const list = await loadAnimalIndex();
     if (!list.length) {
@@ -494,13 +502,15 @@ async function start() {
     user = await whoIsPlaying();
     votes = await loadVotes().catch(() => new Map());
     paintFans();
-    if (user) {
-        const counted = await flushPendingVotes(votes);
-        if (counted) {
-            toast(`${counted} vote${counted === 1 ? '' : 's'} you made before logging in now count.`);
-            paintFans();
-        }
-    }
+    if (user) await countKept();
+    // The session check can take longer than this page waits for it. From then on the votes are the player's.
+    else visitor.then(async (player) => {
+        if (!player) return;
+        user = player;
+        votes = await loadVotes().catch(() => votes);
+        await countKept();
+        paintStats();
+    });
     paintStats();
 }
 

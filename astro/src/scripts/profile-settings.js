@@ -261,7 +261,7 @@ export function makeSettings({ root, player, onChange, reload }) {
     const forget = (...keys) => { try { for (const key of keys) localStorage.removeItem(key); } catch { /* private mode */ } };
     $('[data-p-logout]').addEventListener('click', async () => {
         await trackLogout();
-        await post('logout');
+        if (!worked(await post('logout'), 'That didn’t log you out. Try again.')) return;
         forget('auth_token', 'user');
         location.href = '/';
     });

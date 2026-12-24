@@ -215,3 +215,59 @@ test('logging in leads back to the very view somebody came from, also past a los
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });
+
+const OTTER = { id: 'p1', username: 'TestOtter', displayName: 'TestOtter', publicNameChosen: true, level: 3, xp: 5, xpToNext: 15, battlePoints: 900, economy: { extreme: { day: 1, streak: 0, saving: false, last: 1, played: 1, top: 400, average: 400, game: null }, ready: 0, next: null } };
+const signedIn = (page, late = 0) => page.route(/action=me$/, async (route) => {
+    if (late) await new Promise((resolve) => setTimeout(resolve, late));
+    await route.fulfill({ json: { success: true, data: { user: OTTER } } });
+});
+
+test('what a guest writes is still there after logging in: the words, the reply and the hidden name', async () => {
+    const page = await visit('/login');
+    const talk = { success: true, data: [{ _id: '665f1f77bcf86cd799439011', content: 'orca clears', authorUsername: 'Heron', createdAt: new Date().toISOString(), replies: [] }] };
+    await page.route('**/api/chat**', (route) => route.fulfill({ json: talk }));
+    await page.goto(`${site}/community`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+    await page.locator('.msg [data-reply]').first().click();
+    await page.fill('[data-msg]', 'not on land it does not');
+    await page.locator('[data-talk-anonymous]').check({ force: true });
+    await page.locator('[data-composer] [data-post]').click();
+    await page.waitForURL((url) => url.pathname === '/login');
+    const now = () => page.evaluate(() => [document.querySelector('[data-msg]').value, document.querySelector('[data-talk-anonymous]').checked, document.querySelector('[data-msg]').placeholder, document.querySelector('[data-talk-cancel]').hidden]);
+    const kept = ['not on land it does not', true, 'Reply to Heron…', false];
+    await page.goto(`${site}/community`);
+    assert.deepEqual(await now(), kept);
+    await signedIn(page);
+    await page.goto(`${site}/community`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'user', null, { timeout: 15000 });
+    assert.deepEqual(await now(), kept);
+    let sent = null;
+    await page.route('**/api/chat', (route) => { sent = route.request().postDataJSON(); return route.fulfill({ json: { success: true, data: {} } }); });
+    await page.locator('[data-composer] [data-post]').click();
+    await page.waitForFunction(() => !document.querySelector('[data-msg]').value);
+    assert.deepEqual(sent, { content: kept[0], parentId: talk.data[0]._id, isAnonymous: true });
+    await page.goto(`${site}/community`);
+    assert.equal((await now())[0], '', 'and it does not come back');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a slow session check does not make a guest of a player who votes', async () => {
+    const page = await visit('/login');
+    const sent = [];
+    await signedIn(page, 5200);
+    await page.route('**/api/rankings', (route) => route.fulfill({ json: { success: true, data: [] } }));
+    await page.route('**/api/battles**', (route) => {
+        if (route.request().method() === 'POST') sent.push(route.request().postDataJSON());
+        return route.fulfill({ json: { success: true, data: { animal1Votes: 1, animal2Votes: 0 } } });
+    });
+    await page.goto(`${site}/vote`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'user', null, { timeout: 20000 });
+    await page.waitForTimeout(700);
+    await page.keyboard.press('ArrowLeft');
+    for (let tries = 0; !sent.length && tries < 40; tries += 1) await page.waitForTimeout(100);
+    assert.equal(sent.length, 1, 'the vote went to the server');
+    assert.equal(await page.evaluate(() => localStorage.getItem('abs-pending-votes')), null);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});

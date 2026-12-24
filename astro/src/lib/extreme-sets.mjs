@@ -48,9 +48,9 @@ const SETS = {
         ['red-panda'], ['giant-panda'], ['snow-leopard'], ['clouded-leopard'], ['takin'], ['yak'], ['dhole'], ['bearded-vulture'], ['leopard']]],
     cars: [{ en: 'Every opponent is also a car', es: 'Todos los rivales también son un coche' }, [
         ['jaguar'], ['impala'], ['cougar', { en: 'the Ford Puma, a Cougar', es: 'Ford Puma' }], ['giant-panda', { en: 'the Fiat Panda, a Giant Panda', es: 'Fiat Panda' }],
-        ['wild-horse', { en: 'the Mustang, a Wild Horse', es: 'Ford Mustang, un caballo salvaje' }], ['king-cobra', { en: 'the Shelby Cobra, a King Cobra', es: 'Shelby Cobra, una cobra real' }],
-        ['gaboon-viper', { en: 'the Dodge Viper, a Gaboon Viper', es: 'Dodge Viper, una víbora de Gabón' }],
-        ['stingray', { en: 'the Corvette Stingray', es: 'Corvette Stingray, una raya' }, 'water'], ['barracuda', { en: 'the Plymouth Barracuda', es: 'Plymouth Barracuda' }, 'water']]],
+        ['wild-horse', { en: 'the Mustang, a Wild Horse', es: 'Ford Mustang' }], ['king-cobra', { en: 'the Shelby Cobra, a King Cobra', es: 'Shelby Cobra' }],
+        ['gaboon-viper', { en: 'the Dodge Viper, a Gaboon Viper', es: 'Dodge Viper' }],
+        ['stingray', { en: 'the Corvette Stingray', es: 'Corvette Stingray' }, 'water'], ['barracuda', { en: 'the Plymouth Barracuda', es: 'Plymouth Barracuda' }, 'water']]],
     florida: [{ en: 'Every opponent lives in Florida', es: 'Todos los rivales viven en Florida' }, [
         ['alligator'], ['black-bear'], ['bobcat'], ['raccoon'], ['osprey'], ['pelican'], ['armadillo'], ['bald-eagle'], ['bull-shark', '', 'water']]],
     brazil: [{ en: 'Every opponent lives in Brazil', pt: 'Todo adversário vive no Brasil' }, [

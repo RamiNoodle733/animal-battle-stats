@@ -15,6 +15,10 @@ The streamer's page runs the match and counts the votes. A room checks what is s
 everything when it closes: when the streamer closes it, 15 minutes after the streamer left, or after an hour in
 which nothing happened.
 
+The match itself stays in the streamer's tab (`abs:match` in its session storage), at every step. After a reload the page
+offers to continue it: the room is still there with everybody in it, and says again what was answered in this round.
+Every match has a number (`NOW.match`), so a phone that was away knows that another one has begun.
+
 ## Try it here
 
 After `npm run build`, the whole site with real rooms, and no way to reach the live backend:

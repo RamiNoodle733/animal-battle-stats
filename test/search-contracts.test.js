@@ -66,53 +66,57 @@ test('every sitemap page has consistent social, canonical and structured metadat
 
 test('internal links point to real pages or preserved app routes', { skip: !built && 'dist/ not built' }, () => {
     const appRoutes = new Set(['/profile', '/admin', '/rewards', '/login', '/signup', '/forgot-password', '/battlepoints', '/join', '/llms.txt', '/llms-full.txt', '/robots.txt', '/animal_stats.json']);
+    const follow = (link, url) => {
+        assert.ok(link, `invalid link on ${url}`);
+        assert.equal(link.origin, SITE_ORIGIN);
+        // Only the intended game entry points. The games remain
+        // out of the sitemap and arbitrary query combinations stay blocked.
+        if (['/clip-quiz', '/six-orcas', '/pass-the-phone', '/nine-wolves'].includes(link.pathname)) {
+            const quiz = link.pathname === '/clip-quiz';
+            assert.ok(url === SITE_ORIGIN + '/games' || (quiz && url === SITE_ORIGIN + '/games/who-would-win-animal-quiz'));
+            assert.equal(link.href, SITE_ORIGIN + (quiz ? '/clip-quiz?clip=04' : link.pathname));
+            assert.equal(sitemapPaths.has(link.pathname), false);
+            const game = fs.readFileSync(fileFor(link.href), 'utf8');
+            assert.equal(canonicalFrom(game), SITE_ORIGIN + link.pathname);
+            assert.ok(game.includes(`<meta name="robots" content="noindex, ${quiz ? 'follow' : 'nofollow'}"`));
+            return;
+        }
+        // the class kit's downloads: files, which must be in the build
+        if (/^\/teachers\/[a-z-]+\.(pdf|zip)$/u.test(link.pathname)) {
+            assert.ok(fs.existsSync(path.join(dist, link.pathname)), `missing download ${link.pathname}`);
+            return;
+        }
+        assert.ok(
+            sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
+            `unknown internal destination ${link.pathname} on ${url}`
+        );
+        // a versioned image (the battle card files) is one file, not a crawl trap
+        const versionedImage = link.pathname.startsWith('/images/') && [...link.searchParams.keys()].join() === 'v';
+        if (link.search && !versionedImage) {
+            // The two games and the chat bot's fights in another language, and You vs. the computer: a handful of addresses, and each page names the plain one as its own.
+            const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'], '/fight': ['lang'] }[link.pathname];
+            if (game) {
+                assert.ok([...link.searchParams.keys()].every((key) => game.includes(key)), `query trap ${link.href}`);
+                const lang = link.searchParams.get('lang');
+                assert.ok(!lang || fs.existsSync(path.join(root, 'data', 'tongues', `${lang}.json`)), `no such language ${link.href}`);
+                assert.equal(canonicalFrom(fs.readFileSync(fileFor(link.href), 'utf8')), SITE_ORIGIN + link.pathname);
+                return;
+            }
+            assert.ok(['/compare', '/stats', '/login', '/signup', '/collection'].includes(link.pathname), `query trap ${link.href}`);
+            if (link.pathname === '/collection') {
+                assert.deepEqual([...link.searchParams.keys()], ['animal']);
+                assert.ok(animals.some((animal) => slug(animal.name) === link.searchParams.get('animal')), `unknown collection animal ${link.href}`);
+            }
+            assert.ok(link.searchParams.size <= 3, `unbounded query shape ${link.href}`);
+        }
+    };
+    // Every problem at once, so nobody has to run the checks again for the next one.
+    const wrong = new Set();
     for (const url of sitemapUrls.filter((value, index) => index % 7 === 0 || !/\/compare\//u.test(value))) {
         const html = fs.readFileSync(fileFor(url), 'utf8');
-        for (const link of internalLinks(html)) {
-            assert.ok(link, `invalid link on ${url}`);
-            assert.equal(link.origin, SITE_ORIGIN);
-            // Only the intended game entry points. The games remain
-            // out of the sitemap and arbitrary query combinations stay blocked.
-            if (['/clip-quiz', '/six-orcas', '/pass-the-phone', '/nine-wolves'].includes(link.pathname)) {
-                const quiz = link.pathname === '/clip-quiz';
-                assert.ok(url === SITE_ORIGIN + '/games' || (quiz && url === SITE_ORIGIN + '/games/who-would-win-animal-quiz'));
-                assert.equal(link.href, SITE_ORIGIN + (quiz ? '/clip-quiz?clip=04' : link.pathname));
-                assert.equal(sitemapPaths.has(link.pathname), false);
-                const game = fs.readFileSync(fileFor(link.href), 'utf8');
-                assert.equal(canonicalFrom(game), SITE_ORIGIN + link.pathname);
-                assert.ok(game.includes(`<meta name="robots" content="noindex, ${quiz ? 'follow' : 'nofollow'}"`));
-                continue;
-            }
-            // the class kit's downloads: files, which must be in the build
-            if (/^\/teachers\/[a-z-]+\.(pdf|zip)$/u.test(link.pathname)) {
-                assert.ok(fs.existsSync(path.join(dist, link.pathname)), `missing download ${link.pathname}`);
-                continue;
-            }
-            assert.ok(
-                sitemapPaths.has(link.pathname) || appRoutes.has(link.pathname) || SECOND_ADDRESSES.has(link.pathname) || /^\/(community|profile)\/[^/]+$/u.test(link.pathname) || link.pathname.startsWith('/images/'),
-                `unknown internal destination ${link.pathname} on ${url}`
-            );
-            // a versioned image (the battle card files) is one file, not a crawl trap
-            const versionedImage = link.pathname.startsWith('/images/') && [...link.searchParams.keys()].join() === 'v';
-            if (link.search && !versionedImage) {
-                // The two games in another language, and You vs. the computer: a handful of addresses, and each page names the plain one as its own.
-                const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'] }[link.pathname];
-                if (game) {
-                    assert.ok([...link.searchParams.keys()].every((key) => game.includes(key)), `query trap ${link.href}`);
-                    const lang = link.searchParams.get('lang');
-                    assert.ok(!lang || fs.existsSync(path.join(root, 'data', 'tongues', `${lang}.json`)), `no such language ${link.href}`);
-                    assert.equal(canonicalFrom(fs.readFileSync(fileFor(link.href), 'utf8')), SITE_ORIGIN + link.pathname);
-                    continue;
-                }
-                assert.ok(['/compare', '/stats', '/login', '/signup', '/collection'].includes(link.pathname), `query trap ${link.href}`);
-                if (link.pathname === '/collection') {
-                    assert.deepEqual([...link.searchParams.keys()], ['animal']);
-                    assert.ok(animals.some((animal) => slug(animal.name) === link.searchParams.get('animal')), `unknown collection animal ${link.href}`);
-                }
-                assert.ok(link.searchParams.size <= 3, `unbounded query shape ${link.href}`);
-            }
-        }
+        for (const link of internalLinks(html)) try { follow(link, url); } catch (error) { wrong.add(error.message); }
     }
+    assert.deepEqual([...wrong], []);
 });
 
 test('robots welcomes search engines and AI assistants and points at the sitemap', () => {

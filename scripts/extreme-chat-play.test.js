@@ -73,7 +73,8 @@ async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 
     await page.waitForSelector('[data-play]:not([disabled])');
     return page;
 }
-const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+// The gold button never stops pulsing, so nobody could wait until it holds still. The link it is at first does.
+const start = async (page) => page.locator('[data-play]').click({ force: await page.locator('[data-play].btn').count() > 0 });
 // Right after a turn starts the button waits a moment, so a double press can't spend the next turn too.
 async function panic(page) {
     await page.waitForTimeout(450);

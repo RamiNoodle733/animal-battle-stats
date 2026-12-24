@@ -185,7 +185,7 @@ function theEnd() {
     screen('over');
     const { you, chat } = now.won;
     $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? 'The streamer wins' : 'Nobody wins';
-    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> Streamer`;
+    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> Streamer${you === chat && now.winner !== 'tie' ? '<small>Tied on rounds, so points decided it</small>' : ''}`;
     const [points, place] = mine || [];
     $('[data-place]').innerHTML = place
         ? `<span>You came</span><b>${nth(place)}</b><span>${now.people > 1 ? `of ${now.people}, with` : 'with'} ${points} ${points === 1 ? 'point' : 'points'}</span>`
@@ -267,7 +267,9 @@ function outcome() {
     const side = (who, slug, took) => `<li class="${took ? 'won' : ''}">${slug ? thumb(animals.get(slug)) : '<i></i>'}<span><em>${who}</em><b>${slug ? esc(animals.get(slug).n) : 'Nobody'}</b><small>${slug ? left(slug) : 'Sent no animal'}</small></span></li>`;
     card([
         how && `<p class="jr-won g-${how.grade}"><b>+${how.points}</b><span>${how.end === 'win' ? `Your ${esc(animals.get(had.slug).n)} won with ${how.hp} HP left` : how.end === 'draw' ? `Your ${esc(animals.get(had.slug).n)} took them both out` : `Your ${esc(animals.get(had.slug).n)} got cooked`}</span></p>`,
-        first ? '<p class="jr-star"><b>The closest answer in the whole room.</b></p>' : best && animals.has(best.slug) ? `<p class="jr-star">Closest in the room: <b>${esc(best.name)}</b> with ${named(best.slug)}, ${left(best.slug)}</p>` : '',
+        first ? '<p class="jr-star"><b>The closest answer in the whole room.</b></p>'
+            : had && had.slug === best?.slug ? '<p class="jr-star"><b>Nobody in the room got closer.</b></p>'
+            : best && animals.has(best.slug) ? `<p class="jr-star">Closest in the room: <b>${esc(best.name)}</b> with ${named(best.slug)}, ${left(best.slug)}</p>` : '',
         `<ul class="jr-both">${side('Chat', picks.chat, winner === 'chat')}${side('Streamer', picks.you, winner === 'you')}</ul>`,
         `<p class="jr-soft">${winner === 'chat' ? 'Chat takes the round.' : winner === 'you' ? 'The streamer takes the round.' : 'Nobody takes the round.'} Chat ${won.chat}, streamer ${won.you}.</p>`
     ].filter(Boolean).join(''));

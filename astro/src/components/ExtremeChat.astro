@@ -177,9 +177,9 @@ const dots = Array.from({ length: WINS });
     .vc.roomy :is(.vc-how, .vc-rule, .xd-fine) { display: none; }
     .vc-scan { display: none; }
     @media (min-width: 1180px) and (min-height: 640px) {
-        .vc[data-turn="chat"][data-phase="pick"] .vc-scan { position: absolute; left: 50%; bottom: 14px; z-index: 5; display: grid; justify-items: center; width: 168px; padding: 0 0 7px; translate: -50% 0; background: #fff; border-radius: 10px; }
-        .vc-scan svg { display: block; width: 168px; height: 168px; }
-        .vc-scan b { margin-top: -4px; font: 900 2.5rem/.9 var(--font-display); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: #14100c; }
+        .vc[data-turn="chat"][data-phase="pick"] .vc-scan { position: absolute; left: 50%; bottom: 14px; z-index: 5; display: grid; justify-items: center; width: clamp(176px, 13vw, 260px); padding: 0 0 7px; translate: -50% 0; background: #fff; border-radius: 10px; }
+        .vc-scan svg { display: block; width: 100%; height: auto; }
+        .vc-scan b { margin-top: -4px; font: 900 clamp(2.6rem, 2.9vw, 3.7rem)/.9 var(--font-display); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: #14100c; }
     }
 
     /* who is ahead, always on screen */

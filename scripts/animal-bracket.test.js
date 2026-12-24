@@ -10,7 +10,7 @@ const path = require('node:path');
 const playwright = require('playwright');
 const engine = require('../js/battle-engine.js');
 const { brackets, themes } = require('../data/animal-brackets.json');
-const { ROUNDS, encode, payFor, play, score, winnersOf } = require('../astro/src/lib/bracket.mjs');
+const { PAY, ROUNDS, encode, factsOf, play, score, whyOf, winnersOf } = require('../astro/src/lib/bracket.mjs');
 const { fightersOf } = require('../lib/extreme.js');
 
 const safari = process.env.BROWSER === 'webkit';
@@ -92,7 +92,13 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     const page = await open(t);
     assert.equal(await text(page, '[data-title]'), `No. 1: ${themes[brackets[0].theme].name}`);
     assert.equal(await text(page, '[data-where]'), 'Round 1, fight 1 of 8');
-    assert.equal(await text(page, '[data-side-pick="0"]'), name(brackets[0].animals[0]));
+    assert.equal(await text(page, '[data-line]'), 'Who’s stronger?');
+    // Both answers come with what there is to go by.
+    const facts = factsOf(brackets[0].animals.slice(0, 2).map((slug) => animals.get(slug)));
+    for (const side of [0, 1]) {
+        assert.equal(await text(page, `[data-side-pick="${side}"] b`), name(brackets[0].animals[side]));
+        assert.equal((await text(page, `[data-side-pick="${side}"] small`)).replaceAll('\u00a0', ' '), [facts[side].weight, facts[side].size, facts[side].speed].filter(Boolean).join(', '));
+    }
     await fits(page);
     await photo(page, 'phone-start');
     const picks = perfect(1).map((side, index) => ([2, 9].includes(index) ? 1 - side : side));
@@ -124,9 +130,8 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     for (const wanted of ['rest', 'rest', 'over']) { const was = await text(page, '[data-go]'); await page.locator('[data-go]').click({ force: true }); await page.waitForFunction(([before, now]) => document.querySelector('[data-bracket]').dataset.phase === now && (now === 'over' || document.querySelector('[data-go]').textContent !== before), [was, wanted]); }
     assert.equal(await text(page, '[data-where]'), `${count} of 15 right, ${points} of 32 points`);
     assert.equal(await text(page, '[data-line]'), `${name(really(1).fights[14].winner)} wins the bracket`);
-    const pays = payFor(points);
-    await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), pays.coins);
-    assert.equal(await text(page, '[data-pay-xp]'), `${pays.xp} XP`);
+    await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), PAY.coins);
+    assert.equal(await text(page, '[data-pay-xp]'), `${PAY.xp} XP`);
     for (const how of ['google', 'roblox']) assert.match(await page.locator(`[data-join-with="${how}"]`).getAttribute('href'), /returnTo=%2Fanimal-bracket/);
     await fits(page);
     await photo(page, 'phone-end');
@@ -139,6 +144,8 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
     // One fight again, by tapping its winner.
     await slot(page, 16).click();
     await page.waitForFunction(() => /health left/.test(document.querySelector('[data-said]').textContent));
+    const { fights } = really(1);
+    assert.ok((await text(page, '[data-said]')).endsWith(whyOf(engine, models[themes[brackets[0].theme].arena], fights[0], themes[brackets[0].theme].arena)));
     await phase(page, 'over');
     await page.reload();
     await phase(page, 'over');
@@ -168,7 +175,7 @@ test('a friend’s link: the same 16 animals, their answers stay hidden until th
     await fight(page);
     const friend = result(5, theirs);
     assert.equal(await text(page, '[data-where]'), '15 of 15 right, 32 of 32 points');
-    assert.equal(await text(page, '[data-small]'), `Your friend got ${friend.count} right and ${friend.points} points. You win.`);
+    assert.equal(await text(page, '[data-small]'), `Your friend got ${friend.count} right and ${friend.points} points. You knew more.`);
     assert.equal(await page.locator('.ab-slot.yes').count(), 15);
     await photo(page, 'laptop-end');
     await fits(page);
@@ -205,23 +212,23 @@ test('a class only watches: nothing to fill in, nothing paid, and it can stop af
 const player = (bracket) => ({ id: 'u1', username: 'player', displayName: 'player', level: 4, xp: 20, xpToNext: 300, battlePoints: 1000, economy: { bracket, extreme: { day: 0, game: null }, quests: [] } });
 test('a signed-in player gets paid by the server, once a day', async (t) => {
     const picks = perfect(1);
-    const paid = payFor(32);
+    const paid = PAY;
     const sent = [];
     const answers = { 'POST bracket': (body, times) => {
         sent.push(body);
         const first = times === 1;
-        return [200, { ...(first ? paid : { coins: 0, xp: 0 }), levelCoins: 0, levelsGained: [], wallet: 1740, progression: { level: 4, xp: 144, xpToNext: 300 }, bracket: first ? { id: 1, count: 15, points: 32, ...paid } : null, economy: player({ paid: true, played: times, best: 32, done: first ? [1] : [1, 2] }).economy }];
+        return [200, { ...(first ? paid : { coins: 0, xp: 0 }), levelCoins: 0, levelsGained: [], wallet: 1740, progression: { level: 4, xp: 144, xpToNext: 300 }, bracket: first ? paid : null, economy: player({ paid: true, done: first ? [1] : [1, 2] }).economy }];
     } };
-    const page = await open(t, { user: player({ paid: false, played: 0, best: 0, done: [] }), answers });
+    const page = await open(t, { user: player({ paid: false, done: [] }), answers });
     await fill(page, picks);
     await fight(page);
-    await page.waitForFunction(() => document.querySelector('[data-pay-coins]').textContent === '740');
+    await page.waitForFunction(() => document.querySelector('[data-pay-coins]').textContent === '400');
     assert.deepEqual(sent, [{ brackets: [{ id: 1, picks: encode(picks) }] }]);
     assert.ok(await page.locator('[data-pay-part="levels"]').isVisible() && await page.locator('[data-pay-part="join"]').isHidden());
     await page.locator('[data-next]').click();
     await fill(page, perfect(2));
     await fight(page);
-    await page.waitForFunction(() => /Only the first bracket of a day pays/.test(document.querySelector('[data-pay-part="say"]').textContent));
+    await page.waitForFunction(() => /Only your first bracket each day earns BattlePoints/.test(document.querySelector('[data-pay-part="say"]').textContent));
     assert.equal(sent.length, 2);
     assert.deepEqual(sent[1].brackets.map(({ id }) => id), [2]);
     assert.deepEqual(page.wrong, []);
@@ -233,9 +240,9 @@ test('somebody who makes an account after the bracket still gets it, whichever o
     await fight(page);
     const saved = await page.evaluate(() => ({ ...localStorage }));
     const sent = [];
-    const paid = payFor(32);
+    const paid = PAY;
     // Here the account answers long before the animals are there.
-    const next = await open(t, { slow: 900, user: player({ paid: false, played: 0, best: 0, done: [] }), answers: { 'POST bracket': (body) => { sent.push(body); return [200, { ...paid, levelCoins: 0, levelsGained: [], wallet: 1740, progression: { level: 4, xp: 144, xpToNext: 300 }, bracket: { id: 1, count: 15, points: 32, ...paid }, economy: player({ paid: true, played: 1, best: 32, done: [1] }).economy }]; } } });
+    const next = await open(t, { slow: 900, user: player({ paid: false, done: [] }), answers: { 'POST bracket': (body) => { sent.push(body); return [200, { ...paid, levelCoins: 0, levelsGained: [], wallet: 1740, progression: { level: 4, xp: 144, xpToNext: 300 }, bracket: paid, economy: player({ paid: true, done: [1] }).economy }]; } } });
     assert.deepEqual(sent, []);
     await next.evaluate((all) => { for (const [key, value] of Object.entries(all)) localStorage.setItem(key, value); }, saved);
     // Back from the sign-up, without a number in the address.
@@ -266,6 +273,22 @@ test('the paper: one page, words only, with the names of the bracket on screen',
     assert.equal(seen.pictures, 0);
     assert.ok(seen.paper.bottom <= 964, `ends at ${seen.paper.bottom}`);
     assert.ok(seen.paper.right <= 703);
+    // Every name of every bracket has one line, and its weight under it.
+    const tall = await page.evaluate(async (many) => {
+        const found = [];
+        for (let id = 1; id <= many; id += 1) {
+            window.location.hash = `#${id}`;
+            await new Promise((done) => { setTimeout(done, 40); });
+            for (const line of document.querySelectorAll('[data-paper-weight]')) {
+                const label = document.querySelector(`[data-paper-place="${line.dataset.paperWeight}"]`);
+                if (label.getBoundingClientRect().height > 22 || !/^[\d.,]+ (lb|oz|g)$/.test(line.textContent)) found.push(`${id}: ${label.textContent}, ${line.textContent}`);
+            }
+        }
+        return found;
+    }, brackets.length);
+    assert.deepEqual(tall, []);
+    await page.evaluate(() => { window.location.hash = '#8'; });
+    await page.waitForFunction(() => /^No\. 8:/.test(document.querySelector('[data-paper-title]').textContent));
     if (!safari) assert.equal((await page.pdf({ format: 'Letter' })).toString('latin1').match(/\/Type\s*\/Page[^s]/g).length, 1);
     await photo(page, 'paper');
     assert.deepEqual(page.wrong, []);

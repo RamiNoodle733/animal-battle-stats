@@ -12,9 +12,9 @@ process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/animal-bracket-test';
 
 const engine = require('../js/battle-engine.js');
 const { brackets, themes } = require('../data/animal-brackets.json');
-const { FIGHTS, MOST, ROUNDS, after, before, decode, encode, pairOf, payFor, pick, play, readLink, roundOf, score, winnersOf } = require('../astro/src/lib/bracket.mjs');
+const { FIGHTS, MOST, PAY, ROUNDS, after, before, decode, encode, factsOf, pairOf, pick, play, readLink, roundOf, score, whyOf, winnersOf } = require('../astro/src/lib/bracket.mjs');
 const { fightersOf } = require('../lib/extreme.js');
-const { check } = require('../lib/bracket.js');
+const { finished } = require('../lib/bracket.js');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -34,7 +34,7 @@ test('a bracket has 16 different animals, and one that was printed never changes
     for (const { face } of Object.values(themes)) assert.ok(known.has(face), face);
     assert.equal(new Set(brackets.map(({ animals }) => [...animals].sort().join())).size, brackets.length);
     // People have these on paper and in their chats. New ones go to the end of data/animal-brackets.json.
-    assert.equal(crypto.createHash('sha256').update(JSON.stringify(brackets.slice(0, 61))).digest('hex').slice(0, 16), '922ddbaf2eca1722');
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify(brackets.slice(0, 61))).digest('hex').slice(0, 16), '9e7e78abe0f2642c');
 });
 
 test('who is left out: pigs, dogs people keep, and the three animals whose photo shows another one', () => {
@@ -85,14 +85,38 @@ test('a changed answer throws the old winner out of every later round, and nobod
     assert.deepEqual(pick(sixteen, all, 0, 0), all);
 });
 
-test('points, and what they pay', () => {
+test('points: 1, 2, 4 and 8 for a right answer, 32 in all', () => {
     const fights = winnersOf(sixteen, Array(FIGHTS).fill(0)).map((winner) => ({ winner }));
     assert.deepEqual([score(winnersOf(sixteen, Array(FIGHTS).fill(0)), fights).points, score([], fights).points], [32, 0]);
     const first = winnersOf(sixteen, [1, ...Array(14).fill(0)]);
     // a1 instead of a0: wrong in all four rounds.
     assert.deepEqual([score(first, fights).count, score(first, fights).points], [11, 17]);
-    assert.deepEqual([payFor(0).coins, payFor(0).xp, payFor(32).coins, payFor(32).xp], [100, 60, 740, 124]);
-    assert.equal(payFor(17).lines.reduce((sum, { coins }) => sum + coins, 0), payFor(17).coins);
+});
+
+test('a question shows the weight and size of both animals, and speed only when it is known of both', () => {
+    const lion = { w: 190, len: 250, ht: 120, v: 22.2 };
+    const gorilla = { w: 195, len: 150, ht: 150, v: 11.1 };
+    assert.deepEqual(factsOf([lion, gorilla]), [{ weight: '419 lb', size: '8.2 ft long', speed: '50 mph' }, { weight: '430 lb', size: '4.9 ft tall', speed: '25 mph' }]);
+    assert.deepEqual(factsOf([lion, { w: 6, len: 360 }]).map(({ weight, speed }) => [weight, speed]), [['419 lb', ''], ['13 lb', '']]);
+    // Two bugs are in grams, a small one next to a big animal in ounces.
+    assert.deepEqual(factsOf([{ w: 0.15, len: 25 }, { w: 0.00007, len: 1.2 }]).map(({ weight, size }) => [weight, size]), [['150 g', '9.8 in long'], ['0.07 g', '0.5 in long']]);
+    assert.equal(factsOf([{ w: 6, len: 360 }, { w: 0.004, len: 3.5 }])[1].weight, '0.14 oz');
+    assert.deepEqual(factsOf([{ w: 0.03, len: 20 }, { w: 0.034, len: 7.8 }]).map(({ weight }) => weight), ['30 g', '34 g']);
+});
+
+test('every question has facts about both, and every fight says why it ended like that', built, () => {
+    const models = fightersOf(roster());
+    const animalOf = new Map(roster().map((animal) => [animal.s, animal]));
+    for (const [index, { theme, animals }] of brackets.entries()) {
+        const { arena } = themes[theme];
+        for (const fight of play(engine, models[arena], animals, arena)) {
+            const [left, right] = factsOf(fight.pair.map((slug) => animalOf.get(slug)));
+            for (const { weight, size } of [left, right]) assert.ok(/^(0\.\d+|[1-9][\d.,]*) (lb|oz|g)$/.test(weight) && /^(0\.\d|[1-9][\d.,]*) (ft|in) (long|tall)$/.test(size), `No. ${index + 1}: ${fight.pair}: ${weight}, ${size}`);
+            assert.equal(Boolean(left.speed), Boolean(right.speed));
+            const why = whyOf(engine, models[arena], fight, arena);
+            assert.ok(/^[A-Z].{8,130}\.$/.test(why) && !/undefined|NaN|Infinity|It’s .* is /.test(why), `No. ${index + 1}: ${fight.pair}: ${why}`);
+        }
+    }
 });
 
 test('a link names the bracket and carries a friend’s answers', () => {
@@ -106,20 +130,12 @@ test('a link names the bracket and carries a friend’s answers', () => {
     for (const bad of ['', 'ffff', '8000', '12', null]) assert.equal(decode(bad), null, String(bad));
 });
 
-test('the server fights a bracket itself, and only takes a finished one', built, () => {
-    const fighters = fightersOf(roster());
-    const { theme, animals } = brackets[4];
-    const fights = play(engine, fighters[themes[theme].arena], animals, themes[theme].arena);
-    const perfect = fights.map(({ pair, winner }) => pair.indexOf(winner));
-    assert.deepEqual(check({ id: 5, picks: encode(perfect) }, fighters), { id: 5, count: 15, points: 32 });
-    const other = check({ id: 5, picks: encode(perfect.map((side) => 1 - side)) }, fighters);
-    assert.ok(other.points < 32 && other.count < 15);
-    // What a browser says about its points isn't looked at.
-    assert.deepEqual(check({ id: 5, picks: encode(perfect), points: 999, count: 99 }, fighters), { id: 5, count: 15, points: 32 });
-    for (const bad of [{}, { id: 5 }, { id: 0, picks: '0000' }, { id: brackets.length + 1, picks: '0000' }, { id: '5', picks: '0000' }, { id: 5, picks: 'ffff' }, { id: 5, picks: [0, 1] }, { id: 1.5, picks: '0000' }]) assert.equal(check(bad, fighters), null, JSON.stringify(bad));
+test('the server only takes finished brackets that exist, and doesn’t look at anything else', () => {
+    assert.deepEqual(finished([{ id: 5, picks: '2f0a' }, { id: 1, picks: '0000', points: 999 }, { id: 5, picks: '7fff' }]), [5, 1]);
+    for (const bad of [null, 7, 'x', {}, [], { id: 5 }, { id: 0, picks: '0000' }, { id: brackets.length + 1, picks: '0000' }, { id: '5', picks: '0000' }, { id: 5, picks: 'ffff' }, { id: 5, picks: [0, 1] }, { id: 1.5, picks: '0000' }]) assert.deepEqual(finished([bad]), [], JSON.stringify(bad));
 });
 
-test('an account is paid once a day, for its best bracket, and each bracket counts once', async () => {
+test('an account is paid the same for every bracket, once a day, and each bracket counts once', async () => {
     const mongoose = require('mongoose');
     const User = require('../lib/models/User');
     const RewardClaim = require('../lib/models/RewardClaim');
@@ -137,22 +153,27 @@ test('an account is paid once a day, for its best bracket, and each bracket coun
     siteEvents.recordSiteEvent = async () => {};
     try {
         const now = Date.UTC(2026, 11, 28, 12);
-        const first = await claimBracket('one', [{ id: 3, count: 9, points: 11 }, { id: 1, count: 12, points: 20 }], now);
-        assert.deepEqual([first.coins - first.levelCoins, first.xp, first.bracket.id], [500, 100, 1]);
-        assert.deepEqual(first.economy.bracket, { paid: true, played: 2, best: 20, done: [3, 1] });
+        const first = await claimBracket('one', [3, 1], now);
+        assert.deepEqual([first.coins - first.levelCoins, first.xp, first.bracket], [PAY.coins, PAY.xp, PAY]);
+        assert.deepEqual(first.economy.bracket, { paid: true, done: [3, 1] });
         assert.equal(user.battlePoints, 900 + first.coins);
         const before = user.battlePoints;
         // Another one on the same day counts, but pays nothing. The same one again does nothing at all.
-        const second = await claimBracket('one', [{ id: 7, count: 15, points: 32 }], now + 3600000);
-        assert.deepEqual([second.bracket, second.economy.bracket.played, second.economy.bracket.best], [null, 3, 32]);
-        assert.equal((await claimBracket('one', [{ id: 7, count: 15, points: 32 }], now + 90000000)).duplicate, true);
+        const second = await claimBracket('one', [7], now + 3600000);
+        assert.deepEqual([second.bracket, second.economy.bracket.done], [null, [3, 1, 7]]);
+        assert.equal((await claimBracket('one', [7], now + 90000000)).duplicate, true);
         assert.equal(user.battlePoints, before);
-        const next = await claimBracket('one', [{ id: 8, count: 8, points: 8 }], now + 86400000);
-        assert.equal(next.coins - next.levelCoins, 260);
+        const next = await claimBracket('one', [8], now + 86400000);
+        assert.equal(next.coins - next.levelCoins, PAY.coins);
         assert.equal(claims.length, 2);
         assert.equal(new Set(claims).size, 2);
         assert.equal(next.economy.extreme.played, 0);
     } finally { for (const [owner, name, was] of kept) owner[name] = was; }
+});
+
+test('a right answer never pays: it is a quiz, and nobody is asked to say what will happen for a reward', () => {
+    assert.deepEqual(Object.keys(PAY), ['coins', 'xp']);
+    for (const file of ['astro/src/pages/animal-bracket.astro', 'astro/src/components/AnimalBracket.astro', 'astro/src/scripts/animal-bracket.js', 'astro/src/scripts/bracket-pay.js']) assert.doesNotMatch(read(file).replace(/^\s*\/\/.*$/gm, ''), /\bpredict|\bguess (who|the|which)/i, file);
 });
 
 test('the paper is words only, and nothing on the page borrows another tournament’s name', () => {

@@ -1,16 +1,19 @@
 ---
-// The animal bracket on paper: 16 names and empty lines for everybody who goes on. Words only, no animals (HALAL.md: printables). It is
+// The animal bracket on paper: 16 names with their weights, and empty lines for everybody who goes on. Words only, no animals (HALAL.md: printables). It is
 // always in the page and only ever printed, so the browser's own Print works too. scripts/animal-bracket.js puts in the names of the
-// bracket on screen, and for the results sheet the winners.
-const { title, names } = Astro.props;
+// bracket on screen, and for the sheet with the answers the winners.
+import { factsOf } from '../lib/bracket.mjs';
+const { title, animals } = Astro.props;
+const weights = factsOf(animals.map(({ weight_kg: w }) => ({ w }))).map(({ weight }) => weight);
 const ROUNDS = [['Round 1', ''], ['Quarterfinals', '1 point each'], ['Semifinals', '2 points each'], ['Final', '4 points each'], ['Champion', '8 points']];
 const FROM = [0, 16, 24, 28, 30, 31];
 ---
 <section class="ab-paper" data-paper aria-hidden="true">
     <header><h2><span data-paper-kind>Animal Bracket</span> <b data-paper-title>{title}</b></h2><p data-paper-name>Name</p></header>
+    <p class="ab-how">Who’s stronger? Write the winner of each pair on the next line, all the way to the champion.</p>
     <div class="ab-heads">{ROUNDS.map(([name, points]) => <p><b>{name}</b>{points}</p>)}</div>
     <div class="ab-lines">
-        {ROUNDS.map((_, round) => <ol>{Array.from({ length: FROM[round + 1] - FROM[round] }, (_, index) => <li><span data-paper-place={FROM[round] + index}>{names[FROM[round] + index] || ''}</span></li>)}</ol>)}
+        {ROUNDS.map((_, round) => <ol>{Array.from({ length: FROM[round + 1] - FROM[round] }, (_, index) => <li><span data-paper-place={FROM[round] + index}>{round ? '' : animals[index].name}</span>{round === 0 && <small data-paper-weight={index}>{weights[index]}</small>}</li>)}</ol>)}
     </div>
     <footer><p>See the fights: <b data-paper-link>animalbattlestats.com/animal-bracket#1</b></p><p data-paper-points>Points: <i></i> of 32</p></footer>
 </section>
@@ -28,9 +31,10 @@ const FROM = [0, 16, 24, 28, 30, 31];
         .ab-paper h2 { font: 700 17pt/1.1 Arial, Helvetica, sans-serif; }
         .ab-paper h2 b { display: block; font-size: 12pt; font-weight: 400; }
         .ab-paper header p { flex: 0 0 68mm; border-bottom: 1pt solid #000; }
-        .ab-heads { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); margin: 6mm 0 1mm; font-size: 8.5pt; }
+        .ab-how { margin-top: 4mm !important; }
+        .ab-heads { display: grid; grid-template-columns: 1.62fr repeat(4, 1fr); margin: 4mm 0 1mm; font-size: 8.5pt; }
         .ab-heads p { padding-right: 2mm; } .ab-heads b { display: block; font-size: 10pt; }
-        .ab-lines { display: grid; grid-template-columns: 1.3fr repeat(4, 1fr); height: 200mm; }
+        .ab-lines { display: grid; grid-template-columns: 1.62fr repeat(4, 1fr); height: 200mm; }
         .ab-lines ol { display: flex; flex-direction: column; list-style: none; }
         .ab-lines li { position: relative; flex: 1 1 0; }
         .ab-lines li::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1pt solid #000; }
@@ -38,9 +42,10 @@ const FROM = [0, 16, 24, 28, 30, 31];
         .ab-lines ol:not(:last-child) li:nth-child(odd)::after { top: 50%; bottom: 0; }
         .ab-lines ol:not(:last-child) li:nth-child(even)::after { top: 0; bottom: 50%; }
         .ab-lines span { position: absolute; bottom: calc(50% + 1mm); left: 1.5mm; right: 1.5mm; }
+        .ab-lines small { position: absolute; top: calc(50% + .7mm); left: 1.5mm; font-size: 8pt; }
         .ab-paper footer { display: flex; justify-content: space-between; margin-top: 5mm; }
         /* The sheet a teacher keeps needs no name and no score. */
-        .ab-paper.results :is([data-paper-name], [data-paper-points]) { display: none; }
+        .ab-paper.results :is([data-paper-name], [data-paper-points], .ab-how) { display: none; }
         .ab-paper footer i { display: inline-block; width: 18mm; border-bottom: 1pt solid #000; }
     }
 </style>

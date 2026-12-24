@@ -29,7 +29,7 @@ const PICTURES = [
     ['random/facts', 'capybara', ['Random', 'animal', 'facts'], 'Press the button. Get a true one.'],
     ['animal-of-the-day/preview', 'giraffe', ['Animal', 'of the', 'day'], 'A new one at midnight', true],
     ['mystery-fighter/preview', 'african-lion', ['Mystery', 'Fighter'], 'Guess the animal in 8 tries', true, '?'],
-    ['animal-bracket/preview', 'grizzly-bear', ['Animal bracket'], '16 animals. Pick every winner.', false, '', 'bengal-tiger']
+    ['animal-bracket/preview', 'grizzly-bear', ['Animal bracket'], '16 animals. Who’s the strongest?', false, '', 'bengal-tiger']
 ];
 
 const only = PICTURES.filter(([file]) => file.includes(process.argv[3] || ''));

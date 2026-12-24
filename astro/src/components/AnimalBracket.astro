@@ -1,5 +1,5 @@
 ---
-// The animal bracket (/animal-bracket): 16 animals, you say who wins all 15 fights, then the fights happen. scripts/animal-bracket.js runs
+// The animal bracket (/animal-bracket): 16 animals, you say who's stronger in all 15 fights, then they happen. scripts/animal-bracket.js runs
 // it and lib/bracket.mjs has the rules. The arena is the daily fights': same class names, and their styles come along with this import.
 //
 // A place is where an animal stands: 0 to 15 are the animals themselves, 16 + n is the winner of fight n, 30 is the champion.
@@ -9,10 +9,12 @@ import UiIcon from './UiIcon.astro';
 import GoogleMark from './GoogleMark.astro';
 import RobloxMark from './RobloxMark.astro';
 import data from '../../../data/animal-brackets.json';
+import { factsOf, roomFor } from '../lib/bracket.mjs';
 import { getAnimal } from '../lib/catalog.js';
 
 const [first] = data.brackets;
 const animals = first.animals.map(getAnimal);
+const facts = factsOf(animals.slice(0, 2).map((animal) => ({ w: animal.weight_kg, len: animal.length_cm, ht: animal.height_cm, v: animal.speed_mps })));
 const HALVES = [
     { side: 'left', rounds: [[0, 8], [16, 20], [24, 26]] },
     { side: 'right', rounds: [[8, 16], [20, 24], [26, 28]] }
@@ -29,11 +31,10 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     </ExtremeArena>
     <div class="ab-side">
         <p class="ab-where" data-where>Round 1, fight 1 of 8</p>
-        <h2 class="ab-line" data-line tabindex="-1">Who wins?</h2>
+        <h2 class="ab-line" data-line tabindex="-1">Who’s stronger?</h2>
         <p class="ab-small" data-small hidden></p>
         <div class="ab-two" data-two>
-            <button class="btn btn-lg btn-white" type="button" data-side-pick="0">{animals[0].name}</button>
-            <button class="btn btn-lg btn-white" type="button" data-side-pick="1">{animals[1].name}</button>
+            {facts.map(({ weight, size, speed }, side) => <button class="btn btn-lg btn-white" type="button" data-side-pick={side}><b>{animals[side].name}</b><small>{[weight, size, speed].filter(Boolean).map((fact) => fact.replaceAll(' ', '\u00a0')).join(', ')}</small></button>)}
         </div>
         <p class="ab-press" data-press hidden><button class="btn btn-gold btn-lg" type="button" data-go></button></p>
         <div class="ab-end" data-end hidden>
@@ -49,7 +50,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
                 </div>
                 <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
                 <div class="xd-join" data-pay-part="join" hidden>
-                    <p data-pay-why>Make a free account to keep it.</p>
+                    <p data-pay-why>Make a free account to keep them.</p>
                     <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
                     <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
                     <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
@@ -62,7 +63,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     </div>
     <p class="ab-links">
         <button class="xd-link" type="button" data-print="blank">Print it</button>
-        <button class="xd-link" type="button" data-print="results" hidden>Print the results</button>
+        <button class="xd-link" type="button" data-print="results" hidden>Print the answers</button>
         <button class="xd-link" type="button" data-copy>Copy the link</button>
         <button class="xd-link" type="button" data-watch>Just watch the fights</button>
         <button class="xd-link" type="button" data-again hidden>Start over</button>
@@ -72,7 +73,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
             {rounds.map((round, index) => (
                 <ol class="ab-col" aria-label={['Round 1', 'Quarterfinals', 'Semifinals'][index]}>
                     {places(round).map((place) => (
-                        <li><button class="ab-slot" type="button" data-place={place} disabled={place > 15}>{place < 16 ? <><img src={animals[place].img.thumb} width="48" height="36" alt="" /><b>{animals[place].name}</b></> : <><img width="48" height="36" alt="" hidden /><b></b></>}</button></li>
+                        <li><button class="ab-slot" type="button" data-place={place} disabled={place > 15}>{place < 16 ? <><img src={animals[place].img.thumb} width="48" height="36" alt="" /><b style={`--n:${roomFor(animals[place].name)}`}>{animals[place].name}</b></> : <><img width="48" height="36" alt="" hidden /><b></b></>}</button></li>
                     ))}
                 </ol>
             ))}
@@ -95,6 +96,8 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     .ab:is([data-phase="pick"], [data-phase="ready"]) :is(.xd-bar, .xd-hp) { display: none; }
     .ab:is([data-phase="pick"], [data-phase="ready"]) .xd-theirs .xd-name { grid-row: 1; padding-left: 0; }
     .ab .xd-side.tired::after { content: none; }
+    /* the weight is on the buttons then */
+    .ab[data-phase="pick"] .xd-name small { display: none; }
     .ab[data-phase="pick"] .xd-side { cursor: pointer; }
     .ab .g-won { --g: #59d37c; }
 
@@ -104,7 +107,9 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
     .ab-line { margin: 1px 0 8px; font: 900 clamp(1.5rem, 6.4vw, 2rem)/1.05 var(--font-display); letter-spacing: .01em; text-wrap: balance; outline: 0; }
     .ab-small { margin: -3px auto 9px !important; max-width: 46ch; font-size: .95rem; line-height: 1.35; text-wrap: balance; color: var(--text-2); }
     .ab-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; max-width: 560px; margin: 0 auto; }
-    .ab-two .btn { min-width: 0; min-height: 52px; padding: 3px 8px; line-height: 1.02; white-space: normal; text-wrap: balance; }
+    .ab-two .btn { flex-direction: column; gap: 3px; min-width: 0; min-height: 52px; padding: 6px 8px; line-height: 1.02; white-space: normal; text-wrap: balance; }
+    .ab-two b { font-weight: inherit; }
+    .ab-two small { font: 600 .86rem/1.22 var(--font-body); letter-spacing: 0; text-transform: none; text-wrap: balance; }
     .ab-press { display: flex; justify-content: center; gap: 9px; }
     .ab-end .btn { min-width: 0; padding: 0 clamp(8px, 3vw, 24px); font-size: clamp(1.05rem, 4.6vw, 1.25rem); white-space: nowrap; }
     .ab-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 0 12px 12px !important; }
@@ -144,26 +149,31 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         .ab { --gap: 14px; }
         .ab-col li { min-height: 54px; }
         .ab-col:first-child { flex-grow: 1.55; }
-        .ab-slot { justify-content: flex-start; height: min(100% - 6px, 60px); padding: 3px 7px 3px 4px; }
-        .ab-slot img { width: 36px; }
-        .ab-slot b { position: static; overflow: visible; width: auto; height: auto; clip-path: none; min-width: 0; overflow-wrap: anywhere; }
-        .ab-slot b.long { font-size: .84rem; }
+        .ab-slot { --pic: 36px; --size: .98rem; --used: calc(var(--pic) + 7px); container-type: inline-size; justify-content: flex-start; height: min(100% - 6px, 60px); padding: 3px 7px 3px 4px; }
+        .ab-slot img { width: var(--pic); }
+        .ab-slot b { position: static; overflow: visible; width: auto; height: auto; clip-path: none; min-width: 0; }
+        /* as big as its longest word allows (roomFor in lib/bracket.mjs) */
+        .ab .ab-slot b { font-size: min(var(--size), calc((100cqi - var(--used)) / var(--n, 8) * 2)); }
         .ab-right .ab-slot { flex-direction: row-reverse; padding: 3px 4px 3px 7px; text-align: right; }
         /* the further an animal gets, the bigger it's shown */
-        .ab .ab-col + .ab-col .ab-slot, .ab .ab-mid .ab-slot { flex-direction: column; justify-content: center; gap: 3px; height: min(100% - 8px, 82px); padding: 5px 4px; text-align: center; }
+        .ab .ab-col + .ab-col .ab-slot, .ab .ab-mid .ab-slot { --used: 0px; flex-direction: column; justify-content: center; gap: 3px; height: min(100% - 8px, 82px); padding: 5px 4px; text-align: center; }
         .ab .ab-col + .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 98px); }
         .ab .ab-col + .ab-col .ab-slot img, .ab .ab-mid .ab-slot img { flex: 1 1 0; width: 100%; min-height: 0; }
         .ab .ab-mid .ab-slot:not(.ab-champ) { height: 98px; }
         .ab .ab-mid .ab-champ { height: 132px; }
-        .ab .ab-champ img:not([hidden]) + b { display: block; font-size: 1.15em; color: #fff; }
+        .ab .ab-mid .ab-champ { --size: 1.13rem; }
+        .ab .ab-champ img:not([hidden]) + b { display: block; color: #fff; }
     }
     @media (min-width: 1000px) {
         .ab { grid-template-columns: minmax(0, 1fr) minmax(400px, 36vw) minmax(0, 1fr); grid-template-rows: auto minmax(190px, 1fr) auto auto auto; grid-template-areas: "left head right" "left pit right" "left side right" "left mid right" "left links right"; min-height: max(580px, calc(100dvh - var(--hud-h))); }
         .ab > .xd-pit { height: auto; border-radius: 10px; }
+        /* A tall one that falls over still has to fit. */
+        .ab .xd-side { height: min(calc(93% - 74px), 19vw, 290px); }
         .ab-head { padding: 6px 2px; }
         .ab-side { min-height: 150px; }
         .ab-col:first-child { flex-grow: 1.2; }
-        .ab-slot img { width: 44px; }
+        .ab-slot { --pic: 44px; --size: 1.08rem; }
+        .ab .ab-mid .ab-champ { --size: 1.24rem; }
         /* The halves keep their height when the middle grows at the end. */
         .ab-half { align-self: start; height: max(580px, calc(100dvh - var(--hud-h))); padding: 8px 16px 8px 14px; }
         .ab-right { padding: 8px 14px 8px 16px; }
@@ -171,19 +181,19 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         .ab .ab-mid .ab-slot:not(.ab-champ) { flex: 1 1 0; height: 84px; }
         .ab .ab-mid .ab-champ { flex: 1.3 1 0; height: 110px; }
         .ab-links { padding-bottom: 6px !important; }
-        .ab-slot { font-size: 1.08rem; }
-        .ab-slot b.long { font-size: .92rem; }
+    }
+    /* A tablet on its side: too narrow for a picture next to the name. */
+    @media (min-width: 1000px) and (max-width: 1279px) {
+        .ab .ab-col:first-child .ab-slot { --used: 0px; flex-direction: column; justify-content: center; gap: 2px; padding: 3px; text-align: center; }
+        .ab .ab-col:first-child .ab-slot img { flex: 1 1 0; width: 100%; min-height: 0; }
     }
     @media (min-width: 1500px) {
-        .ab-slot { height: min(100% - 8px, 78px); font-size: 1.3rem; }
-        .ab-slot b.long { font-size: 1.1rem; }
-        .ab-slot img { width: 74px; }
+        .ab-slot { --pic: clamp(52px, 3.9vw, 74px); --size: 1.3rem; height: min(100% - 8px, 78px); }
+        .ab .ab-mid .ab-champ { --size: 1.5rem; }
         .ab .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 116px); }
         .ab .ab-col + .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 140px); }
         .ab .ab-mid .ab-slot:not(.ab-champ) { height: 122px; }
         .ab .ab-mid .ab-champ { height: 164px; }
-        /* A tall one that falls over still has to fit. */
-        .ab .xd-side { height: min(calc(93% - 74px), 290px); }
     }
 </style>
 

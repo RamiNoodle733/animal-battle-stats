@@ -33,7 +33,7 @@ const { loadFighters } = require('../lib/extreme');
 const { ITEMS, normalizeEconomy, dayIndex } = require('../lib/economy');
 const { addGames, newSave: newExtreme } = require('../lib/extreme-pay.mjs');
 const { brackets, themes } = require('../data/animal-brackets.json');
-const { encode, payFor, play, score, winnersOf } = require('../astro/src/lib/bracket.mjs');
+const { PAY, encode, play } = require('../astro/src/lib/bracket.mjs');
 const { handle } = require('../server/standalone');
 
 let done = 0;
@@ -48,12 +48,12 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const origin = `http://127.0.0.1:${server.address().port}`;
     const fighters = await loadFighters();
 
-    // A finished bracket where `wrong` of the first answers are wrong, and what it is worth.
+    // A finished bracket where `wrong` of the first answers are wrong.
     const filled = (id, wrong = 0) => {
         const { theme, animals } = brackets[id - 1];
         const fights = play(engine, fighters[themes[theme].arena], animals, themes[theme].arena);
         const picks = fights.map(({ pair, winner }, index) => (index < wrong ? 1 - pair.indexOf(winner) : pair.indexOf(winner)));
-        return { send: { id, picks: encode(picks) }, points: score(winnersOf(animals, picks), fights).points };
+        return { id, picks: encode(picks) };
     };
     const ask = async (user, body, method = 'POST') => {
         const response = await fetch(`${origin}/api/auth?action=bracket`, {
@@ -76,7 +76,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const old = await newUser('OldPlayer', { economy: normalizeEconomy(eco, dayIndex(Date.now())), battlePoints: 5000, xp: 7, level: 12, lifetimeXp: 4000, profileAnimal: 'moose' });
     const start = await raw(old);
 
-    const good = filled(1).send;
+    const good = filled(1);
     for (const [what, body] of [
         ['nothing', {}], ['no list', { brackets: 'all' }], ['odd things', { brackets: [null, 7, 'x', {}, []] }],
         ['no such bracket', { brackets: [{ id: brackets.length + 1, picks: good.picks }] }], ['number 0', { brackets: [{ id: 0, picks: good.picks }] }],
@@ -88,41 +88,40 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     assert.deepEqual(await raw(old), start);
     ok('brackets that aren’t finished or don’t exist, guests and other questions change nothing');
 
-    const first = filled(1, 3);
-    const hoped = payFor(first.points);
-    let answer = await ask(old, { brackets: [{ ...first.send, points: 32, count: 15 }] });
+    const first = filled(1, 15);
+    let answer = await ask(old, { brackets: [{ ...first, points: 32, coins: 9999 }] });
     assert.equal(answer.status, 200);
-    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.bracket.points], [hoped.coins, hoped.xp, first.points]);
+    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.bracket], [PAY.coins, PAY.xp, { ...PAY }]);
     let now = await raw(old);
     assert.equal(now.battlePoints, start.battlePoints + answer.data.coins);
     assert.equal(answer.data.wallet, now.battlePoints);
     assert.deepEqual(rest(now), rest(start));
-    assert.deepEqual(now.economy.bracket, { last: today, played: 1, best: first.points, done: [1] });
+    assert.deepEqual(now.economy.bracket, { last: today, done: [1] });
     assert.equal(await SaveBackup.countDocuments({}), 1);
-    ok(`${first.points} points: ${hoped.coins} BattlePoints and ${hoped.xp} XP, what the page had promised, a copy of the save before it, and nothing else in the save moved`);
+    ok(`everything wrong: ${PAY.coins} BattlePoints and ${PAY.xp} XP, what the page had promised, a copy of the save before it, and nothing else in the save moved`);
 
     for (const again of [filled(1), first]) {
-        answer = await ask(old, { brackets: [again.send] });
+        answer = await ask(old, { brackets: [again] });
         assert.deepEqual([answer.status, answer.data.bracket], [200, null]);
     }
     assert.deepEqual({ ...await raw(old), updatedAt: 0, __v: 0 }, { ...now, updatedAt: 0, __v: 0 });
     ok('the same bracket again, with better answers: paid nothing, and nothing changes');
 
-    answer = await ask(old, { brackets: [filled(2).send] });
+    answer = await ask(old, { brackets: [filled(2)] });
     assert.deepEqual([answer.status, answer.data.bracket], [200, null]);
-    assert.deepEqual((await raw(old)).economy.bracket, { last: today, played: 2, best: 32, done: [1, 2] });
+    assert.deepEqual((await raw(old)).economy.bracket, { last: today, done: [1, 2] });
     assert.equal((await raw(old)).battlePoints, now.battlePoints);
     ahead += 86400000;
-    answer = await ask(old, { brackets: [filled(2).send] });
+    answer = await ask(old, { brackets: [filled(2)] });
     assert.equal(answer.data.bracket, null);
-    answer = await ask(old, { brackets: [filled(3).send] });
-    assert.equal(answer.data.coins - answer.data.levelCoins, 740);
+    answer = await ask(old, { brackets: [filled(3)] });
+    assert.equal(answer.data.coins - answer.data.levelCoins, PAY.coins);
     assert.equal((await raw(old)).economy.bracket.last, today + 1);
-    ok('a second one on the same day counts without pay, and the next day pays again');
+    ok('a second one on the same day counts without pay, and the next day everything right pays the same as everything wrong');
 
     /* ---------------- eight taps at once */
     const quick = await newUser('QuickTap');
-    const answers = await Promise.all(Array.from({ length: 8 }, (_, index) => ask(quick, { brackets: [filled(1 + index % 4).send] })));
+    const answers = await Promise.all(Array.from({ length: 8 }, (_, index) => ask(quick, { brackets: [filled(1 + index % 4)] })));
     const paid = answers.filter(({ data }) => data?.bracket);
     now = await raw(quick);
     assert.equal(paid.length, 1, JSON.stringify(answers.map(({ status, data }) => [status, data?.bracket])));
@@ -133,12 +132,11 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     /* ---------------- somebody who finished five as a guest */
     const guest = await newUser('FiveBrackets');
     const five = [4, 1, 6, 2, 8].map((wrong, index) => filled(index + 1, wrong));
-    const best = Math.max(...five.map(({ points }) => points));
-    answer = await ask(guest, { brackets: five.map(({ send }) => send) });
-    assert.deepEqual([answer.status, answer.data.bracket.points, answer.data.coins - answer.data.levelCoins], [200, best, payFor(best).coins]);
+    answer = await ask(guest, { brackets: five });
+    assert.deepEqual([answer.status, answer.data.coins - answer.data.levelCoins], [200, PAY.coins]);
     now = await raw(guest);
-    assert.deepEqual(now.economy.bracket, { last: today + 1, played: 5, best, done: [1, 2, 3, 4, 5] });
-    ok(`a new account brings five along: the best one pays (${payFor(best).coins}), all five count as done`);
+    assert.deepEqual(now.economy.bracket, { last: today + 1, done: [1, 2, 3, 4, 5] });
+    ok(`a new account brings five along: one payment (${PAY.coins}), all five count as done`);
 
     const seen = await (await fetch(`${origin}/api/auth?action=user&username=FiveBrackets`)).text();
     assert.match(seen, /FiveBrackets/);

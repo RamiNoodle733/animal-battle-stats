@@ -45,7 +45,7 @@ const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
-const { checkBrackets } = require('../lib/bracket');
+const { finished } = require('../lib/bracket');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
 const { giveNumber, playerNumbers } = require('../lib/player-numbers');
@@ -1475,7 +1475,7 @@ async function handleExtreme(req, res) {
     }
 }
 
-// The animal bracket (/animal-bracket): the answers of finished brackets on this device. lib/bracket.js fights them again.
+// The animal bracket (/animal-bracket): the brackets finished on this device.
 async function handleBracket(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const authUser = getAuthenticatedUserFromRequest(req);
@@ -1483,12 +1483,12 @@ async function handleBracket(req, res) {
         return res.status(401).json({ success: false, error: 'Log in to save your bracket.' });
     }
     const sent = Array.isArray(req.body?.brackets) ? req.body.brackets.slice(0, 200) : [];
-    const brackets = sent.length ? await checkBrackets(sent) : [];
-    if (!brackets.length) {
+    const ids = finished(sent);
+    if (!ids.length) {
         return res.status(400).json({ success: false, error: 'That isn’t a finished bracket.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, brackets) });
+        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

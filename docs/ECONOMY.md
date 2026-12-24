@@ -8,7 +8,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 |---|---|---|---|
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
-| **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | About as much as an Extreme Diff day, for the first one of a day |
+| **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
@@ -58,17 +58,12 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 
 ## What the Animal Bracket pays
 
-Rules: `payFor` in `astro/src/lib/bracket.mjs`, used by the browser and the server like the ones above.
+**400 BattlePoints and 100 XP for finishing one, the same for everybody** (`PAY` in `astro/src/lib/bracket.mjs`).
 
-| | BattlePoints | XP |
-| --- | ---: | ---: |
-| Finishing a bracket | 100 | 60 |
-| Each point (1, 2, 4 and 8 for a right winner, round by round, 32 at most) | 20 | 2 |
-| A perfect one | 740 | 124 |
-
-- Only the first bracket of a UTC day pays, and each bracket counts once. If several come in together, say after somebody made an account, the best one pays and all of them count as done.
-- The server fights all 15 fights itself (`lib/bracket.js`) and never reads points from the browser.
-- "Just watch the fights" pays nothing, because nobody guessed anything.
+- **A right answer never pays anything, and neither does beating a friend.** Owner rule: a prize for whoever says right who will win isn't allowed, even when taking part is free ([IslamQA 177510](https://islamqa.info/en/answers/177510), [334296](https://islamqa.info/en/answers/334296)). A free contest about what somebody knows is fine ([89746](https://islamqa.info/en/answers/89746)). So this is a quiz: every question shows the facts, every fight has one right answer that is there already, nothing is random, and the points are only for the score.
+- Only the first bracket of a UTC day pays, and each bracket counts once. If several come in together, say after somebody made an account, there is one payment and all of them count as done.
+- The server looks whether the bracket exists and all 15 answers are there (`lib/bracket.js`). It never reads points or amounts from the browser.
+- "Just watch the fights" pays nothing, because nothing was filled in.
 - The first payment makes a copy of the save (`savebackups`), like the first one of every other game.
 
 ## What a streak and a great day unlock

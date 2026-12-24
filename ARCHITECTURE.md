@@ -223,14 +223,14 @@ People get there from the seven fights: the score screen has a tile, and the car
 
 ### Animal Bracket
 
-`/animal-bracket`: 16 animals, first you say who wins all 15 fights, then they happen round by round. No day and no clock, so it works for friends, a class and paper.
+`/animal-bracket`: a quiz with 16 animals. First you say who's stronger in all 15 fights, then they happen round by round. No day and no clock, so it works for friends, a class and paper.
 
 - **The brackets:** `data/animal-brackets.json`, a numbered list that `scripts/brackets/make.mjs` draws from the themes in `scripts/brackets/themes.mjs`. **A bracket that was released never changes**, because people have it on paper and in their chats: new ones go to the end (`test/animal-bracket.test.js` holds a fingerprint of the first 61). The script looks for brackets without a draw where "the heavier one wins" and "the meat eater wins" are both right only about 9 times out of 15.
 - **Changing an animal's numbers or the fight rules can change who wins a bracket.** Printed results would be wrong then. Look at `scripts/brackets/make.mjs` before doing that.
 - **Links:** `#7` is bracket 7 for everybody. `#7-2f0a` also carries a friend's 15 answers, one bit each, and the end says who knew more. Nobody sees them before.
-- **The page:** `AnimalBracket.astro` and `scripts/animal-bracket.js` with the arena of the seven fights. After each round it stops, so a class can go on the next day (`abs-bracket-<number>` in the browser). "Just watch the fights" needs no answers.
-- **Paper:** `BracketPaper.astro` is in the page all the time and is the only thing a browser prints: one page, words only. The buttons fill in either nothing or the results.
-- **Saving:** `POST /api/auth?action=bracket { brackets: [{ id, picks }] }`. `lib/bracket.js` fights them again; `claimBracket` in `lib/rewards.js` pays the first one of a day and keeps `{ last, played, best, done }` in `user.economy.bracket`.
+- **The page:** `AnimalBracket.astro` and `scripts/animal-bracket.js` with the arena of the seven fights. Every question shows the weight and size of both animals (`factsOf`), and every fight says why it ended like that (`whyOf`, the one or two things that counted most in `js/battle-engine.js`). After each round it stops, so a class can continue the next day (`abs-bracket-<number>` in the browser). "Just watch the fights" needs no answers.
+- **Paper:** `BracketPaper.astro` is in the page all the time and is the only thing a browser prints: one page, words only. The buttons fill in either nothing or the answers.
+- **Saving:** `POST /api/auth?action=bracket { brackets: [{ id, picks }] }`. `claimBracket` in `lib/rewards.js` pays the first one of a day, the same whatever the answers are (docs/ECONOMY.md says why), and keeps `{ last, done }` in `user.economy.bracket`.
 - **Checked by** `test/animal-bracket.test.js`, `scripts/animal-bracket.test.js` in a browser, and `scripts/animal-bracket.proof.cjs` with real accounts in a MongoDB on your own computer.
 
 ### Deleting an account

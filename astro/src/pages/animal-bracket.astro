@@ -14,13 +14,13 @@ import { stamped } from '../lib/games.js';
 const path = '/animal-bracket';
 const many = data.brackets.length;
 const title = 'Animal Bracket Challenge: Who Would Win? Play or Print';
-const description = `Fill in a bracket of 16 animals, then watch all 15 fights and see how many you got right. ${many} free brackets to play, send to a friend or print for a class.`;
+const description = `16 animals, 15 fights: who’s stronger? Fill in the bracket, watch the fights and see how many you got right. ${many} free brackets to play, send or print for a class.`;
 const [first] = data.brackets;
 const themes = Object.entries(data.themes).map(([key, theme]) => ({ ...theme, key, numbers: data.brackets.flatMap((one, index) => (one.theme === key ? [index + 1] : [])) }));
 const questions = [
-    { q: 'How does the animal bracket work?', a: 'There are 16 animals. First you say who wins every fight, all the way to the final. Then the fights happen, round by round, and you see how many you got right. A right winner counts 1 point in round 1, 2 in the quarterfinals, 4 in the semifinals and 8 in the final, so 32 points is a perfect bracket.' },
-    { q: 'Who decides which animal wins?', a: 'The numbers do. Every animal here has six battle stats and a weight, and it matters how well it gets around on land or in the water. Nothing is random, so the same two animals always end the same way, for you and for everybody else.', link: { href: '/about', text: 'How the ratings work' } },
-    { q: 'Can my friends fill in the same bracket?', a: 'Yes. Every bracket has a number that never changes, and it’s at the end of the address. When you challenge a friend, the link also carries your answers, and the end shows who knew more. Nobody can see your answers before that.' }
+    { q: 'How does the animal bracket work?', a: 'There are 16 animals. You see how heavy and how big two of them are, and say who’s stronger, all the way to the final. Then the fights happen, round by round, and you see how many you got right. A right answer is worth 1 point in round 1, 2 in the quarterfinals, 4 in the semifinals and 8 in the final, so a perfect bracket has 32 points.' },
+    { q: 'Who decides which animal wins?', a: 'The numbers do. Every animal here has six battle stats and a weight, and it matters how well it gets around on land or in the water. Nothing is random, so every fight has one right answer, the same for everybody.', link: { href: '/about', text: 'How the ratings work' } },
+    { q: 'Can my friends fill in the same bracket?', a: 'Yes. Every bracket has a number that never changes, and it’s at the end of the address. When you challenge a friend, the link also carries your answers, and at the end your friend sees who knew more. Nobody can see your answers before that.' }
 ];
 const jsonLd = [
     {
@@ -43,7 +43,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} image={stamped('/images/games/animal-bracket/preview.jpg')} imageAlt="A bracket of 16 animals with a tiger and a grizzly bear facing each other in the arena" active="tournament" biome="arena" bodyClass="xd-page ab-page" jsonLd={jsonLd}>
+<Base title={title} description={description} path={path} image={stamped('/images/games/animal-bracket/preview.jpg')} imageAlt="Animal bracket: a grizzly bear and a tiger facing each other in an arena" active="tournament" biome="arena" bodyClass="xd-page ab-page" jsonLd={jsonLd}>
     <AnimalBracket />
     <div class="ab-more">
         <section id="all" class="ab-all">
@@ -60,16 +60,17 @@ const jsonLd = [
         </section>
         <section>
             <h2>Print an animal bracket</h2>
-            <p>One page with the 16 names and empty lines for the winners. It’s black on white with no pictures, so it’s quick to print, and it fits Letter and A4. You get the bracket that’s open above.</p>
-            <p class="ab-print"><button class="btn btn-gold" type="button" data-print="blank">Print the bracket</button><button class="btn" type="button" data-print="results">Print the results</button></p>
+            <p>One page with the 16 animals, what they weigh and empty lines for the winners. It’s black on white with no pictures, so it’s quick to print, and it fits Letter and A4. You get the bracket that’s open above.</p>
+            <p class="ab-print"><button class="btn btn-gold" type="button" data-print="blank">Print the bracket</button><button class="btn" type="button" data-print="results">Print the answers</button></p>
+            <p>The answers are a second page for whoever checks them: every winner, up to the champion.</p>
         </section>
         <section>
             <h2>For a class</h2>
             <ol>
-                <li>Print one for everybody. Each student writes down all 15 winners.</li>
+                <li>Print one for everybody. Each student decides who’s stronger, 15 times.</li>
                 <li>Put this page on the big screen and tap “Just watch the fights”.</li>
-                <li>Play one round a day, or all of them at once. The page remembers where you stopped.</li>
-                <li>Count the points: 1, 2, 4 and 8 for each right winner, round by round.</li>
+                <li>Play one round a day, or all of them at once. The page says why each animal won, and remembers where you stopped.</li>
+                <li>Count the points. A right answer is worth 1 in round 1, then 2, 4 and 8.</li>
             </ol>
             <p>There’s also a free <a class="link" href="/teachers">45-minute lesson</a>.</p>
         </section>
@@ -82,13 +83,13 @@ const jsonLd = [
         <section>
             <h2>More of these</h2>
             <ul>
-                <li><a class="link" href="/tournament">Animal tournament</a>: 8 to 64 random animals, you pick the winner of every fight</li>
+                <li><a class="link" href="/tournament">Animal tournament</a>: 8 to 64 random animals, and you say who wins every fight</li>
                 <li><a class="link" href="/extreme-diff">Extreme Diff</a>: name an animal that wins, but only barely</li>
                 <li><a class="link" href="/mystery-fighter">Mystery Fighter</a>: work out which animal is hiding</li>
             </ul>
         </section>
     </div>
-    <BracketPaper title={`No. 1: ${data.themes[first.theme].name}`} names={first.animals.map((slug) => getAnimal(slug).name)} />
+    <BracketPaper title={`No. 1: ${data.themes[first.theme].name}`} animals={first.animals.map(getAnimal)} />
 </Base>
 
 <style>

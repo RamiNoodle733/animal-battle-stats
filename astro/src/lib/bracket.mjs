@@ -1,7 +1,7 @@
 // The animal bracket (/animal-bracket): 16 animals, 15 fights, one champion. You say who wins every fight, then the fights happen. Pure
 // rules only: scripts/animal-bracket.js draws them, lib/bracket.js pays for them on the server, test/animal-bracket.test.js checks every
 // bracket of data/animal-brackets.json.
-import { fight } from './extreme-diff.mjs';
+import { fight, weight } from './extreme-diff.mjs';
 
 // The fights are numbered from the top: 0 to 7 are the first round, 8 to 11 the quarterfinals, 12 and 13 the semifinals, 14 is the final.
 export const FIGHTS = 15;
@@ -75,15 +75,54 @@ export function readLink(hash, count) {
     return id >= 1 && id <= count ? { id, friend: decode(code?.toLowerCase()) } : { id: null, friend: null };
 }
 
+/* ------------------------------------------------------------------ what to go by */
+
+// What a question shows of its two animals (data/animals-lite.json): weight and size of both, and how fast they are when that is known of
+// both. So there is something to think about before somebody answers.
+const tidy = (value) => value.toLocaleString('en-US', { maximumFractionDigits: 1 });
+const OUNCE = 0.0283495; // in kg
+// Bugs weigh too little for ounces, so small ones that stand next to each other are all in grams.
+function heavy(kg, grams) {
+    if (grams) return `${kg >= 0.001 ? tidy(kg * 1000) : Number((kg * 1000).toPrecision(1))} g`;
+    return kg >= OUNCE ? weight(kg) : `${Number((kg / OUNCE).toPrecision(2))} oz`;
+}
+function big({ len = 0, ht = 0 }) {
+    const cm = Math.max(len, ht);
+    return `${cm >= 61 ? `${tidy(cm / 30.48)} ft` : `${tidy(cm / 2.54)} in`} ${len > ht ? 'long' : 'tall'}`;
+}
+// `list`: the two of a question, or all 16 for the paper.
+export function factsOf(list) {
+    const fast = list.every(({ v }) => v > 0);
+    const grams = list.some(({ w }) => w < OUNCE * 10) && list.every(({ w }) => w < 1);
+    return list.map((animal) => ({ weight: heavy(animal.w, grams), size: big(animal), speed: fast ? `${Math.round(animal.v * 2.23694)} mph` : '' }));
+}
+
+// Why the winner of a fight won it, in one short sentence: the one or two things that counted most for it in js/battle-engine.js.
+const BETTER = { attack: 'hits harder', defense: 'is tougher', agility: 'is quicker', stamina: 'lasts longer', intelligence: 'is smarter', special: 'has better special moves' };
+export function whyOf(engine, models, { pair, winner }, arena) {
+    const loser = pair.find((slug) => slug !== winner);
+    const [mine, theirs] = [models.get(winner), models.get(loser)];
+    const { size, factors, adjustments, arena: ground } = engine.compareGroups(mine, theirs, 1, 1, { arena });
+    const special = adjustments.find(({ key, side }) => key === 'specialist' && side === 'left');
+    if (special?.why) return special.why.replaceAll("'", '’');
+    const times = mine.weight_kg / theirs.weight_kg;
+    const reasons = [
+        { points: size, words: times < 1.95 ? 'is heavier' : `is ${times < 2.5 ? 'twice' : `${times < 1000 ? Math.round(times) : 'over 1,000'} times`} as heavy` },
+        { points: ground, words: arena === 'water' ? 'gets around better in the water' : 'gets around better on land' },
+        ...factors.map(({ key, contribution }) => ({ points: contribution, words: BETTER[key] }))
+    ].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points);
+    const [first, second] = reasons.filter(({ points }) => points >= reasons[0].points * 0.4).map(({ words }) => words);
+    // "It’s tougher and heavier", "It’s quicker and hits harder"
+    const more = second && ` and ${first.startsWith('is ') ? second.replace(/^is /, '') : second}`;
+    return `It ${first}${more || ''}.`.replace('It is ', 'It’s ');
+}
+
+// How much room a name needs in a box of the bracket, in letters: its longest word, or more when it takes several lines.
+export const roomFor = (name) => Math.max(name.length / 2.4, ...name.split(/[ -]/).map((word) => word.length)).toFixed(1);
+
 /* ------------------------------------------------------------------ what it pays */
 
-// The first bracket of a day pays, and every bracket only once (docs/ECONOMY.md): something for finishing, and 20 BattlePoints for each of
-// the 32 points, with a tenth of them as XP. The browser shows it, the server works out the points and pays.
-export const FINISH = Object.freeze({ coins: 100, xp: 60 });
-export function payFor(points) {
-    const lines = [{ key: 'finish', ...FINISH }];
-    if (points) lines.push({ key: 'right', coins: points * 20, xp: points * 2 });
-    const sum = (key) => lines.reduce((total, line) => total + line[key], 0);
-    return { coins: sum('coins'), xp: sum('xp'), lines };
-}
-export const newSave = () => ({ last: null, played: 0, best: 0, done: [] });
+// The same for everybody who finishes one, whatever they answered: the first bracket of a day, and every bracket only once
+// (docs/ECONOMY.md). A right answer never pays, because a prize for saying who will win is a betting game. This is a quiz.
+export const PAY = Object.freeze({ coins: 400, xp: 100 });
+export const newSave = () => ({ last: null, done: [] });

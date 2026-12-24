@@ -1,10 +1,10 @@
-// The animal bracket (/animal-bracket, components/AnimalBracket.astro): you say who wins all 15 fights, then the fights happen, round by
-// round. The rules are in lib/bracket.mjs, every bracket is in data/animal-brackets.json, and the arena is the one of You vs. your chat.
+// The animal bracket (/animal-bracket, components/AnimalBracket.astro): you say who's stronger in all 15 fights, then they happen, round
+// by round. The rules are in lib/bracket.mjs, every bracket is in data/animal-brackets.json, and the arena is the one of You vs. your chat.
 //
 // The animal on place p fights next in fight p >> 1, on side p & 1. Place 16 + n is the winner of fight n, so 30 is the champion.
 import engineModule from '../../../js/battle-engine.js';
 import data from '../../../data/animal-brackets.json';
-import { FIGHTS, MOST, ROUNDS, encode, pairOf, pick, play, readLink, roundOf, score, winnersOf } from '../lib/bracket.mjs';
+import { FIGHTS, MOST, ROUNDS, encode, factsOf, pairOf, pick, play, readLink, roomFor, roundOf, score, whyOf, winnersOf } from '../lib/bracket.mjs';
 import { makeArena } from './extreme-diff-arena.js';
 import { still } from './extreme-diff-show.js';
 import { makeBracketPay } from './bracket-pay.js';
@@ -67,10 +67,7 @@ function playOf(number) {
     return { animals: list, arena: place, name, fights: play(engine, models, list, place) };
 }
 // Finished with answers of one's own, and not on an account yet.
-const pending = () => numbers.map((number) => [number, read(number)]).filter(([, one]) => seen(one) && !one.watch && !one.saved && filled(one)).map(([number, one]) => {
-    const { animals: list, fights: real } = playOf(number);
-    return { id: number, picks: encode(one.picks), points: score(winnersOf(list, one.picks), real).points };
-});
+const pending = () => numbers.map((number) => [number, read(number)]).filter(([, one]) => seen(one) && !one.watch && !one.saved && filled(one)).map(([number, one]) => ({ id: number, picks: encode(one.picks) }));
 
 /* ---------------------------------------------------------------- the bracket */
 
@@ -96,7 +93,7 @@ function draw() {
         img.hidden = !animal;
         if (animal && img.getAttribute('src') !== animal.i) img.src = animal.i;
         name.textContent = animal ? animal.n : place === 30 ? 'Champion' : '';
-        name.classList.toggle('long', name.textContent.length > 15 || /[^ -]{11}/.test(name.textContent));
+        name.style.setProperty('--n', roomFor(name.textContent));
         // Beaten already, or you said it won't get any further.
         node.classList.toggle('off', Boolean(animal) && ((index >= 0 && !truth[index] && lost.has(slug)) || (Boolean(up) && up !== slug)));
         node.classList.toggle('now', place >> 1 === at && place < 30 && during('pick', 'fight'));
@@ -141,6 +138,7 @@ const nth = (index) => {
 
 /* ---------------------------------------------------------------- filling it in */
 
+const lineOf = ({ weight, size, speed }) => [weight, size, speed].filter(Boolean).map((fact) => fact.replaceAll(' ', '\u00a0')).join(', ');
 const pairAt = (index, winners) => pairOf(bracket.animals, winners, index).map((slug) => animals.get(slug));
 
 function ask() {
@@ -149,8 +147,13 @@ function ask() {
     phase('pick');
     const pair = pairAt(at, mine());
     arena.faceOff(...pair);
-    say(nth(at), 'Who wins?', friend && at === 0 ? 'A friend filled this one in too. Do yours, then see who was right.' : '');
-    for (const button of root.querySelectorAll('[data-side-pick]')) button.textContent = pair[button.dataset.sidePick].n;
+    say(nth(at), 'Who’s stronger?', friend && at === 0 ? 'A friend filled this one in too. Do yours, then see who knew more.' : '');
+    const facts = factsOf(pair);
+    for (const button of root.querySelectorAll('[data-side-pick]')) {
+        const side = button.dataset.sidePick;
+        button.querySelector('b').textContent = pair[side].n;
+        button.querySelector('small').textContent = lineOf(facts[side]);
+    }
     buttons({ two: true });
     draw();
 }
@@ -160,7 +163,7 @@ function ready() {
     const champion = animals.get(mine()[14]);
     arena.faceOff(...pairAt(14, mine()));
     show.won(SIDES[game.picks[14]]);
-    say('All filled in', `Your champion: ${champion.n}`, 'Tap any animal to change it.');
+    say('All filled in', `Your champion: ${champion.n}`, 'Tap an animal to change your answer.');
     buttons({ go: 'Start the fights' });
     draw();
 }
@@ -190,11 +193,12 @@ function goOn() {
 
 /* ---------------------------------------------------------------- the fights */
 
+const why = (index) => whyOf(engine, models, fights[index], bracket.arena);
 const sums = (from, to) => { const { right } = score(mine(), fights); return right.slice(from, to).filter(Boolean).length; };
 
 async function round() {
     const now = turn;
-    const { from, to } = ROUNDS[roundOf(game.shown)];
+    const { to } = ROUNDS[roundOf(game.shown)];
     phase('fight');
     buttons({});
     toTop();
@@ -219,22 +223,23 @@ async function round() {
         if (!game.watch) show.stamp(right ? 'Right' : 'Wrong', right ? 'won' : 'loss');
         if (right) sfx.impact();
         $('[data-line]').textContent = `${animals.get(winner).n} wins`;
-        if (!game.watch) $('[data-small]').textContent = `${sums(from, index + 1)} of ${index + 1 - from} right`;
+        $('[data-small]').textContent = why(index);
+        $('[data-small]').hidden = false;
         draw();
         pop(16 + index);
-        await arena.wait(index === to - 1 ? 700 : 950);
+        await arena.wait(1500);
         if (now !== turn) return;
     }
     if (seen(game)) finish(true); else rest();
 }
-// Between two rounds: here a class can stop and go on tomorrow.
+// Between two rounds: here a class can stop and continue tomorrow.
 function rest() {
     phase('rest');
     at = FIGHTS;
     $('[data-stamp]').hidden = true;
     const last = ROUNDS[roundOf(game.shown) - 1];
     const next = ROUNDS[roundOf(game.shown)];
-    say(`${last.name} done`, game.watch ? `${next.to - next.from === 1 ? 'Two are' : `${(next.to - next.from) * 2} are`} left` : `${sums(last.from, last.to)} of ${last.to - last.from} right`, 'You can also stop here and go on another day.');
+    say(`${last.name} done`, game.watch ? `${next.to - next.from === 1 ? 'Two are' : `${(next.to - next.from) * 2} are`} left` : `${sums(last.from, last.to)} of ${last.to - last.from} right`, 'You can also stop here and continue another day.');
     buttons({ go: next.name === 'Final' ? 'Play the final' : `Play the ${next.name.toLowerCase()}` });
     draw();
 }
@@ -264,8 +269,8 @@ function finish(first) {
     const champion = animals.get(fights[14].winner);
     const { count, points } = score(mine(), fights);
     const theirs = friend && !game.watch ? score(winnersOf(bracket.animals, friend), fights) : null;
-    const who = theirs && (points === theirs.points ? 'That’s a tie.' : points > theirs.points ? 'You win.' : 'Your friend wins.');
-    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : '');
+    const who = theirs && (points === theirs.points ? 'That’s a tie.' : points > theirs.points ? 'You knew more.' : 'Your friend knew more.');
+    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
     buttons({ end: true });
     draw();
     if (game.watch) pay.hide(); else pay.show(first);
@@ -289,16 +294,15 @@ async function replay(index) {
     await arena.brawl({ hp, end }, `bracket:${id}:${index}`, { quick: 2 });
     if (now !== turn) return;
     phase(back);
-    $('[data-said]').textContent = `${animals.get(winner).n} won with ${hp} of 100 health left.`;
+    $('[data-said]').textContent = `${animals.get(winner).n} won with ${hp} of 100 health left. ${why(index)}`;
 }
 
 /* ---------------------------------------------------------------- which bracket */
 
 const pay = makeBracketPay({
     root,
-    loaded,
     pending,
-    here: () => (id && seen(game) && !game.watch ? { id, saved: game.saved, points: score(mine(), fights).points } : null),
+    here: () => (id && seen(game) && !game.watch ? { id, saved: game.saved } : null),
     markSaved(ids) {
         for (const number of ids) { const one = read(number); if (seen(one)) write(number, { ...one, saved: true }); }
         if (ids.includes(id)) game.saved = true;
@@ -336,7 +340,7 @@ function mark() {
 function fillPaper(kind) {
     const results = kind === 'results';
     const put = (name, text) => { paper.querySelector(`[data-paper-${name}]`).textContent = text; };
-    put('kind', results ? 'Animal Bracket: the results' : 'Animal Bracket');
+    put('kind', results ? 'Animal Bracket: the answers' : 'Animal Bracket');
     put('title', `No. ${id}: ${bracket.name}`);
     put('link', `animalbattlestats.com/animal-bracket#${id}`);
     paper.classList.toggle('results', results);
@@ -345,6 +349,8 @@ function fillPaper(kind) {
         const slug = place < 16 ? bracket.animals[place] : results ? fights[place - 16].winner : null;
         line.textContent = slug ? animals.get(slug).n : '';
     }
+    const facts = factsOf(bracket.animals.map((slug) => animals.get(slug)));
+    for (const line of paper.querySelectorAll('[data-paper-weight]')) line.textContent = facts[line.dataset.paperWeight].weight;
 }
 for (const button of document.querySelectorAll('[data-print]')) button.addEventListener('click', () => {
     if (!bracket) return window.print();

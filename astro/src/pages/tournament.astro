@@ -41,7 +41,7 @@ const jsonLd = [
         <!-- 1. setup -->
         <div class="t-setup" data-pane="setup" data-info="ratings">
             <section class="panel hot t-config enter" aria-labelledby="t-config-title">
-                <div class="panel-head"><Icon name="trophy" size={28} /><h2 id="t-config-title" class="panel-title">Tournament</h2><span class="aside">Pick every winner</span></div>
+                <div class="panel-head"><Icon name="trophy" size={28} /><h2 id="t-config-title" class="panel-title">Tournament</h2><a class="aside link" href="/animal-bracket">Fill in or print a bracket</a></div>
                 <div class="panel-body t-config-body">
                     <h3 class="sub-h">Bracket size</h3>
                     <div class="t-sizes" role="group" aria-label="Bracket size">
@@ -61,7 +61,6 @@ const jsonLd = [
                         <p data-mode-text><b>Casual</b> <a class="link" href="/login?returnTo=%2Ftournament">Log in</a> to play ranked: your picks move the battle ratings and a finished bracket earns XP and BattlePoints once a day.</p>
                     </div>
                     <button class="btn btn-hot btn-lg t-start" type="button" data-start><Icon name="swords" size={30} />Start tournament</button>
-                    <p class="small muted">Want to fill in the whole bracket first, send it to a friend or print it? <a class="link" href="/animal-bracket">Animal Bracket</a></p>
                     <div class="t-recent" data-recent hidden>
                         <h3 class="sub-h">Your recent champions</h3>
                         <div class="t-recent-list" data-recent-list></div>

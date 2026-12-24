@@ -172,7 +172,9 @@ export function makeShow(root) {
         node.classList.add('down');
         if (how === 'fall' && wet()) how = 'sink';
         if (how === 'flat' && wet()) how = 'sink';
-        // It tips over around its own middle, then drops until its side rests on the sand.
+        // It tips over around its own middle, then drops until its side rests on the sand. One that is wider than tall would stand on its
+        // nose then, so it rolls over onto its back.
+        const rolls = img.offsetWidth > img.offsetHeight;
         const height = (img.offsetHeight - img.offsetWidth) / 2;
         if (how === 'fall') body.style.transformOrigin = `50% calc(100% - ${img.offsetHeight / 2}px)`;
         if (how === 'sink') body.style.transformOrigin = '50% 50%';
@@ -181,7 +183,7 @@ export function makeShow(root) {
             launch: [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.88 }, { transform: `translate(${115 * back}%, -190%) rotate(${1080 * back}deg) scale(.08)`, opacity: 0 }],
             sink: [{ transform: 'none' }, { transform: `translateY(-10%) rotate(${180 * back}deg)` }],
             flat: [{ transform: 'none' }, { transform: 'scale(1.32, .07)', offset: 0.3 }, { transform: 'scale(1.2, .2)', offset: 0.55 }, { transform: 'scale(1.28, .1)' }],
-            fall: [{ transform: 'none' }, { transform: `translate(${5 * back}%, ${height * 0.4 - 26}px) rotate(${42 * back}deg)`, offset: 0.42 }, { transform: `translate(${8 * back}%, ${height}px) rotate(${90 * back}deg)` }]
+            fall: rolls ? [{ transform: 'none' }, { transform: `translate(${5 * back}%, -16%) rotate(${100 * back}deg)`, offset: 0.5 }, { transform: `translate(${8 * back}%, 0) rotate(${180 * back}deg)` }] : [{ transform: 'none' }, { transform: `translate(${5 * back}%, ${height * 0.4 - 26}px) rotate(${42 * back}deg)`, offset: 0.42 }, { transform: `translate(${8 * back}%, ${height}px) rotate(${90 * back}deg)` }]
         }[how];
         const duration = { launch: 850, sink: 620, flat: 420, fall: 620 }[how];
         body.animate(frames, { duration: still ? 1 : duration, easing: 'cubic-bezier(.3,.1,.5,1)', fill: 'forwards' });

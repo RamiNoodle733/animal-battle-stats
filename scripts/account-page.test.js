@@ -40,7 +40,7 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     const page = await context.newPage();
     page.broken = [];
     page.sent = [];
-    page.on('pageerror', (error) => page.broken.push(String(error)));
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(String(error))) page.broken.push(String(error)); }); // Chrome's own note about its page switch
     await page.route('**/api/**', (route) => {
         const action = new URL(route.request().url()).searchParams.get('action');
         const reply = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
@@ -54,6 +54,8 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     return page;
 }
 const fill = async (page, values) => { for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value); };
+// After a tap on a link the old page fades out on top of the new one for a moment, and takes the taps.
+const faded = (page) => page.waitForFunction(() => !CSS.supports('selector(:active-view-transition)') || !document.documentElement.matches(':active-view-transition'), null, { timeout: 15000 });
 // In the middle of the screen first: at the edge the site's bottom bar takes the tap.
 async function send(page) {
     const button = page.locator('[data-submit]');
@@ -291,6 +293,7 @@ test('a guest picks the first card, makes the account, and the card is in the co
     await page.locator('[data-first="harpy-eagle"]').click();
     await page.waitForURL((url) => url.pathname === '/signup' && url.searchParams.get('returnTo') === '/collection');
     await page.waitForFunction(() => document.querySelector('#auth-title').textContent === 'Keep your card');
+    await faded(page);
     assert.equal(await page.locator('.auth-sub').textContent(), 'Make a free account and it goes straight into your collection.');
     assert.deepEqual(await page.locator('.auth-why img').evaluateAll((all) => all.filter((img) => !img.hidden).map((img) => img.dataset.first)), ['harpy-eagle']);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-signup.png` });

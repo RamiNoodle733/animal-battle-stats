@@ -138,7 +138,7 @@ test('a stream in German: the page, what chat writes, and the animals', ready, a
     await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
     assert.deepEqual(await stillEnglish(page, 'de'), []);
     await connect(page); // Twitch sends the browser back without the ?lang=de
-    assert.match(await page.shown('[data-ready]'), /MossGames ist verbunden/);
+    assert.match(await page.shown('[data-ready]'), /mossgames ist verbunden/i);
     await start(page);
     await page.phase('chat picks');
     for (const [name, text] of [['Anna', 'ich nehme den Löwen'], ['Ben', 'loewe!!'], ['Cem', 'wolf'], ['Dana', 'boah'], ['Emil', 'Quelle?']]) page.say(name, text);

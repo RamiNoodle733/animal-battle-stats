@@ -11,6 +11,9 @@ name: Standalone host bundle (Render)
 #
 # With DISCORD_BOT_TOKEN set too (discord/SETUP.md), Extreme Diff goes live in
 # Discord: a Worker of its own, in a job of its own, so neither can hold up the other.
+#
+# The rooms for You vs. your chat (docs/rooms.md) are a Worker of their own too. The
+# site's Worker names it, so that job goes first.
 
 on:
   push:
@@ -19,6 +22,10 @@ on:
     inputs:
       only_discord:
         description: Put only the Discord version live, and leave the site as it is
+        type: boolean
+        default: false
+      only_rooms:
+        description: Put only the rooms for You vs. your chat live, and leave the site as it is
         type: boolean
         default: false
 
@@ -30,8 +37,41 @@ permissions:
   contents: read
 
 jobs:
-  bundle:
+  # A new version drops every line that is open, so it only goes up when something in it changed.
+  rooms:
     if: ${{ !inputs.only_discord }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EDGE_ENABLED: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.ABS_EDGE_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.EDGE_ENABLED == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: env.EDGE_ENABLED == 'true'
+        with:
+          node-version: 24
+
+      - name: Deploy the rooms to Cloudflare
+        if: env.EDGE_ENABLED == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          build="$(cat edge/rooms.mjs edge/rooms.wrangler.jsonc astro/src/lib/room.mjs | sha256sum | cut -c1-12)"
+          if curl -s -m 10 https://animalbattlestats.com/api/room | grep -q "\"build\":\"$build\""; then
+            echo "The rooms didn't change, so they stay as they are ($build)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes wrangler@4.172.1 deploy --config edge/rooms.wrangler.jsonc --var "BUILD:$build"
+          echo "The rooms are deployed ($build)." >> "$GITHUB_STEP_SUMMARY"
+
+  bundle:
+    needs: rooms
+    if: ${{ !inputs.only_discord && !inputs.only_rooms }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -139,6 +179,7 @@ jobs:
   # Asleep until the bot's token is saved as DISCORD_BOT_TOKEN. Everything else it
   # needs comes from Discord, or is here for the site already.
   discord:
+    if: ${{ !inputs.only_rooms }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:

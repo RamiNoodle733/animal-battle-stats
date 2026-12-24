@@ -903,6 +903,84 @@ test('the reminder is not offered to somebody who has it, and its link leaves no
     }
 });
 
+test('the warm-up: after a fight on Versus somebody new meets the winner, the clock waits, and then come today’s seven', ready, async () => {
+    const page = await visit({ link: '/compare', route: guest });
+    await page.locator('[data-fight]').tap({ force: true });
+    const tile = page.locator('[data-next-daily]');
+    await tile.filter({ hasText: /Who barely beats/ }).waitFor({ timeout: 60000 });
+    const winner = await page.evaluate(() => document.querySelector('.fighter.winner, [data-side].winner, .winner').textContent.match(/African Lion|Siberian Tiger/i)[0].toLowerCase().replace(' ', '-'));
+    assert.equal(await tile.getAttribute('href'), `/extreme-diff#${winner}`);
+    assert.ok((await tile.innerText()).toLowerCase().includes(winner.replace('-', ' ')), 'it is about the animal that won');
+    await tile.tap();
+    await phase(page, 'pick');
+    assert.equal((await text(page, '[data-ask]')).toLowerCase(), `who barely beats a${winner[0] === 'a' ? 'n' : ''} ${winner.replace('-', ' ')}?`);
+    assert.equal(await page.locator('[data-warm]').isVisible(), true);
+    assert.equal(await page.locator('.xd-pips, .xd-score').filter({ visible: true }).count(), 0);
+    await page.clock.fastForward(45000);
+    await page.clock.runFor(1000);
+    assert.equal(await text(page, '[data-clock] b'), '30', 'nobody has typed yet');
+    await page.fill('[data-input]', 'po');
+    await page.clock.runFor(3500);
+    assert.ok(Number(await text(page, '[data-clock] b')) < 30, 'now it runs');
+    await pick(page, 'polar bear');
+    await phase(page, 'verdict');
+    assert.deepEqual(await save(page, 1), { picks: [], startedAt: null }, 'nothing counts yet');
+    assert.equal(await text(page, '[data-next]'), 'Play today’s 7');
+    await page.locator('[data-next]').tap();
+    await phase(page, 'pick');
+    const [first] = game.deal(1, pools);
+    assert.ok((await text(page, '[data-ask]')).includes(game.bySlug.get(first.slug).n), 'today’s first opponent');
+    assert.equal(await page.locator('[data-warm]').isVisible(), false);
+    assert.equal(await page.locator('.xd-pips').isVisible(), true);
+    assert.equal(new URL(page.url()).hash, '', 'a reload stays in today’s game');
+    const saved = await save(page, 1);
+    assert.deepEqual(saved.picks, []);
+    assert.ok(saved.startedAt > 0, 'its clock runs');
+    assert.deepEqual(page.broken, []);
+
+    // Whoever knows the game is asked about today's own fight.
+    await page.goto(`${site}/compare`);
+    await page.locator('[data-fight]').tap({ force: true });
+    await tile.filter({ hasText: /Who barely beats/ }).waitFor({ timeout: 60000 });
+    assert.equal(await tile.getAttribute('href'), '/extreme-diff');
+    assert.ok((await tile.innerText()).includes(game.bySlug.get(first.slug).n));
+    await page.context().close();
+});
+
+test('the warm-up: the link works with another name, halfway through the day and after it, and never gives an answer away', ready, async () => {
+    const gorilla = async (options) => {
+        const page = await visit({ link: '/extreme-diff#silverback', route: guest, ...options });
+        await phase(page, 'pick');
+        assert.equal(await text(page, '[data-ask]'), 'Who barely beats a Gorilla?');
+        await pick(page, 'polar bear');
+        await phase(page, 'verdict');
+        return page;
+    };
+    const halfway = await gorilla({ script: keep({ picks: PICKS.slice(0, 3) }) });
+    assert.equal(await text(halfway, '[data-next]'), 'Keep going: fight 4');
+    await halfway.locator('[data-next]').tap();
+    await phase(halfway, 'pick');
+    assert.equal((await save(halfway, 1)).picks.length, 3);
+    assert.ok((await text(halfway, '[data-ask]')).includes(game.bySlug.get(game.deal(1, pools)[3].slug).n));
+    await halfway.context().close();
+
+    const done = await gorilla({ script: keep({ picks: PICKS }) });
+    assert.equal(await text(done, '[data-next]'), 'Next fight', 'an extra round for whoever has played today');
+    await done.locator('[data-next]').tap();
+    await phase(done, 'pick');
+    assert.equal(await done.locator('.xd-pips li[class*="g-"]').count(), 1);
+    assert.equal((await save(done, 1)).picks.length, 7);
+    await done.context().close();
+
+    for (const name of [game.deal(1, pools)[2].slug, game.deal(2, pools)[0].slug, 'orca', 'nobody', '%F0%9F']) {
+        const page = await visit({ link: `/extreme-diff#${name}`, route: guest });
+        await page.waitForSelector('[data-play]:not([disabled])');
+        assert.equal(await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase), 'intro', name);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     const none = [null, null, null, null, null];
     for (const [who, kept, go, note] of [

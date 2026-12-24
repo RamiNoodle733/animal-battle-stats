@@ -180,6 +180,7 @@
 "You beat your friend’s {score} from day {n}":"{n}日目の相手の{score}点を超えたよ",
 "You got {n} less than your friend’s {score} from day {day}":"{day}日目の相手の{score}点まで、あと{n}点",
 "Not counted":"記録なし",
+"Warm-up, not counted":"ウォームアップ、記録なし",
 "Pinned":"固定"
 },
 "jokes":{

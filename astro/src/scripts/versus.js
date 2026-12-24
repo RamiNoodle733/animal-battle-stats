@@ -92,8 +92,12 @@ function seal() {
     state.sealedKey = matchupKey();
     root.classList.add('is-sealed');
 }
-// The link beside Fight again once the result is out: who is up in today's Extreme Diff.
-const nextUp = () => import('./versus-next.js').then(({ paintNext }) => paintNext(root.querySelector('[data-next-daily]'), state.index)).catch(() => {});
+// The link beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
+const nextUp = () => import('./versus-next.js').then(({ paintNext }) => {
+    const both = [state.a, state.b];
+    if ((state.result || ending(...both.map((slug) => state.index.get(slug)))) === 'b') both.reverse();
+    paintNext(root.querySelector('[data-next-daily]'), state.index, both);
+}).catch(() => {});
 function reveal() {
     root.classList.remove('is-sealed');
     nextUp();

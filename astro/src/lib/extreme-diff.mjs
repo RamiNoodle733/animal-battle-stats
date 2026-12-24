@@ -54,6 +54,16 @@ function take(pool, count, day, name, chosen = []) {
 export const deal = (day, pools) => shuffle(day, pools, 'contender');
 // Extra rounds after the day's seven, from their own shuffle.
 export const dealExtra = (round, pools) => shuffle(round, pools, 'practice');
+
+// Today's and tomorrow's opponents, so nobody sees an answer to a day they haven't played yet.
+export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((day) => deal(day, pools)).map(({ slug }) => slug));
+
+// One fight that doesn't count, against the animal somebody is here for: /extreme-diff#komodo-dragon. Versus offers it
+// after a fight. It ends with the answers, so never one of those opponents, and only an animal that can lose by a little.
+export function warmUp(slug, today, pools) {
+    const arena = ['land', 'water'].find((place) => pools[place].includes(slug));
+    return arena && !secretOn(today, pools).has(slug) ? { slug, arena } : null;
+}
 function shuffle(day, { land, water }, set) {
     const order = (pool, slugs) => slugs.sort((x, y) => pool.indexOf(x) - pool.indexOf(y));
     const sea = order(water, take(water, 2, day, `${set}-water`));

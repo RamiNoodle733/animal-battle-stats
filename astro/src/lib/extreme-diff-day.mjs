@@ -25,6 +25,8 @@ export function savedGame(day) {
     } catch { return null; }
 }
 export const finished = (game) => (game?.picks?.length || 0) >= ROUNDS;
+// Has this device seen the game? A warm-up leaves an empty one for its day.
+export const knowsIt = (today) => Array.from({ length: Math.min(KEPT_DAYS, today + 1) }, (_, back) => savedGame(today - back)).some(Boolean);
 // Fewer animals sent in than this is not a game (lib/extreme-pay.mjs).
 const counts = (game) => finished(game) && game.picks.filter(Boolean).length >= FEWEST;
 

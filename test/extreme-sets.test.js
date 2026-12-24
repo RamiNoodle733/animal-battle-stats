@@ -91,3 +91,14 @@ test('seven different fights, the theme first and the day’s own opponents last
         }
     }
 });
+
+test('a warm-up: any animal that can lose by a little, but never one of today’s or tomorrow’s opponents', async () => {
+    const { warmUp, deal } = await daily;
+    for (let day = 0; day < 400; day += 1) for (const { slug } of [...deal(day, pools), ...deal(day + 1, pools)]) assert.equal(warmUp(slug, day, pools), null, `${slug} on day ${day}`);
+    for (const slug of new Set([...pools.land, ...pools.water])) {
+        const foe = [0, 2, 4, 6].map((day) => warmUp(slug, day, pools)).find(Boolean);
+        assert.equal(foe.slug, slug);
+        assert.ok(pools[foe.arena].includes(slug), `${slug} fights where it can`);
+    }
+    for (const nothing of ['orca', 'nobody', '__proto__', '', undefined]) assert.equal(warmUp(nothing, 0, pools), null, String(nothing));
+});

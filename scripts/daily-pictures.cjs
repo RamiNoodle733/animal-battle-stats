@@ -92,7 +92,7 @@ const look = () => {
             });
             await page.goto(`${SITE}${address}`);
             if (code !== 'en') await page.waitForFunction((lang) => document.querySelector('.xd, .auth').lang === lang, code);
-            await page.waitForFunction(() => document.querySelector('.auth') || document.querySelector('.xd').dataset.phase === 'over' || document.querySelector('[data-play]:not([disabled])')); // a finished day opens on its score
+            await page.waitForFunction(() => document.querySelector('.auth') || ['over', 'pick'].includes(document.querySelector('.xd').dataset.phase) || document.querySelector('[data-play]:not([disabled])')); // a finished day opens on its score, a warm-up in its fight
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(500);
             return page;
@@ -157,6 +157,9 @@ const look = () => {
         await player.waitForSelector('[data-lobby]:not([hidden])');
         await shoot(player, 'phone', 'player start');
         await player.context().close();
+        const warm = await open('/extreme-diff#african-lion', PHONE, GUEST);
+        await shoot(warm, 'phone', 'warm-up');
+        await warm.context().close();
         const kept = `localStorage.setItem('abs-extreme-diff-${DAY}', JSON.stringify(${JSON.stringify({ picks, startedAt: null, score })}))`;
         const scored = await open('/extreme-diff', PHONE, PLAYER, kept);
         await phase(scored, 'over');

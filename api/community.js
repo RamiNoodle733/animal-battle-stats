@@ -65,6 +65,7 @@ const PAGE_LABELS = Object.freeze({
     '/tier-list': 'Tier List',
     '/extreme-diff': 'Extreme Diff',
     '/mystery-fighter': 'Mystery Fighter',
+    '/animal-bracket': 'Animal Bracket',
     '/vote': 'Vote',
     '/collection': 'Animal Cards',
     '/games': 'Games',

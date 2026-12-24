@@ -11,6 +11,7 @@ import { PRICES } from '../../../lib/collection.js';
 import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { rosterSize } from '../lib/catalog.js';
 import { FINISH as MYSTERY, TRIES } from '../lib/mystery.mjs';
+import { FINISH as BRACKET, MOST, payFor as bracketPay } from '../lib/bracket.mjs';
 import { SITE } from '../lib/site.js';
 import '../styles/profile.css';
 import '../styles/rewards.css';
@@ -32,6 +33,7 @@ const PAYS = [
     ['Finish Extreme Diff', '/extreme-diff', `${FINISH.coins} and your score`, `${FINISH.xp} and a tenth of it`, 'once a day'],
     ['Each day in a row', '/extreme-diff', `${STREAK.coins} more`, `${STREAK.xp} more`, `up to ${STREAK.days} days`],
     ['Finish Mystery Fighter', '/mystery-fighter', `${MYSTERY.coins} and up to ${TRIES * 100}`, `${MYSTERY.xp} and up to ${TRIES * 10}`, 'once a day'],
+    ['Finish an animal bracket', '/animal-bracket', `${BRACKET.coins} and up to ${bracketPay(MOST).coins - BRACKET.coins}`, `${BRACKET.xp} and up to ${bracketPay(MOST).xp - BRACKET.xp}`, 'once a day'],
     ['Call a fight', '/compare?random', ACTIONS.matchup_call.coins, ACTIONS.matchup_call.xp, `first ${ACTIONS.matchup_call.cap} a day`],
     ['Call it right', '/compare?random', `${CALL_BONUS.coins} to ${CALL_BONUS.coins + CALL_BONUS.maxExtra}`, '', 'grows with every right call in a row'],
     ['Vote on an animal', '/vote#rank', ACTIONS.vote.coins, ACTIONS.vote.xp, `first ${ACTIONS.vote.cap} a day`],

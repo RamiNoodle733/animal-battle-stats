@@ -24,6 +24,7 @@
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
+ * POST /api/auth?action=bracket - Save finished animal brackets { brackets: [{ id, picks }] }; the first of a day pays
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
  * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
@@ -38,12 +39,13 @@ const { recordSiteEvent } = require('../lib/site-events');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
+const { checkBrackets } = require('../lib/bracket');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
 const { giveNumber, playerNumbers } = require('../lib/player-numbers');
@@ -477,6 +479,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleMystery(req, res);
+
+            case 'bracket':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleBracket(req, res);
 
             case 'world':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1459,6 +1467,28 @@ async function handleExtreme(req, res) {
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
         const number = await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; });
         return res.status(200).json({ success: true, data: { ...data, number } });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
+// The animal bracket (/animal-bracket): the answers of finished brackets on this device. lib/bracket.js fights them again.
+async function handleBracket(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your bracket.' });
+    }
+    const sent = Array.isArray(req.body?.brackets) ? req.body.brackets.slice(0, 200) : [];
+    const brackets = sent.length ? await checkBrackets(sent) : [];
+    if (!brackets.length) {
+        return res.status(400).json({ success: false, error: 'That isn’t a finished bracket.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, brackets) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

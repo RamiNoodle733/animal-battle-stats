@@ -221,6 +221,18 @@ People get there from the seven fights: the score screen has a tile, and the car
 - **Saving a game:** `POST /api/auth?action=mystery { games: [{ day, tries }] }`. `lib/mystery.js` looks up who was hiding and refuses what couldn't have been played; `claimMystery` in `lib/rewards.js` pays each day once and keeps it in `user.economy.mystery`. Before an account the games stay in the browser (`abs-mystery-<day>`).
 - **Checked by** `test/mystery-fighter.test.js`, `scripts/mystery-fighter.test.js` in a browser, and `scripts/mystery-fighter.proof.cjs` with a real account in a MongoDB on your own computer.
 
+### Animal Bracket
+
+`/animal-bracket`: 16 animals, first you say who wins all 15 fights, then they happen round by round. No day and no clock, so it works for friends, a class and paper.
+
+- **The brackets:** `data/animal-brackets.json`, a numbered list that `scripts/brackets/make.mjs` draws from the themes in `scripts/brackets/themes.mjs`. **A bracket that was released never changes**, because people have it on paper and in their chats: new ones go to the end (`test/animal-bracket.test.js` holds a fingerprint of the first 61). The script looks for brackets without a draw where "the heavier one wins" and "the meat eater wins" are both right only about 9 times out of 15.
+- **Changing an animal's numbers or the fight rules can change who wins a bracket.** Printed results would be wrong then. Look at `scripts/brackets/make.mjs` before doing that.
+- **Links:** `#7` is bracket 7 for everybody. `#7-2f0a` also carries a friend's 15 answers, one bit each, and the end says who knew more. Nobody sees them before.
+- **The page:** `AnimalBracket.astro` and `scripts/animal-bracket.js` with the arena of the seven fights. After each round it stops, so a class can go on the next day (`abs-bracket-<number>` in the browser). "Just watch the fights" needs no answers.
+- **Paper:** `BracketPaper.astro` is in the page all the time and is the only thing a browser prints: one page, words only. The buttons fill in either nothing or the results.
+- **Saving:** `POST /api/auth?action=bracket { brackets: [{ id, picks }] }`. `lib/bracket.js` fights them again; `claimBracket` in `lib/rewards.js` pays the first one of a day and keeps `{ last, played, best, done }` in `user.economy.bracket`.
+- **Checked by** `test/animal-bracket.test.js`, `scripts/animal-bracket.test.js` in a browser, and `scripts/animal-bracket.proof.cjs` with real accounts in a MongoDB on your own computer.
+
 ### Deleting an account
 
 `POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, the copy of their save, tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.

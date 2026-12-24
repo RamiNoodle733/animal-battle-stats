@@ -9,6 +9,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 import { cardFiles, matchupPreview } from '../lib/card.js';
 import { GAMES, STATUS_LABEL } from '../lib/games.js';
 import award from '../../../data/most-mid.json';
+import { brackets } from '../../../data/animal-brackets.json';
 import { ordinal } from '../lib/most-mid.mjs';
 import { FACTS, KINDS, pathOf as kindPath } from '../lib/random-animals.js';
 
@@ -45,6 +46,7 @@ export function GET() {
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);
     lines.push(`- [Extreme Diff](${SITE.url}/extreme-diff): a free daily browser game. Seven animals a day, the same for everyone; for each, name an animal that beats it as narrowly as possible. New fights at midnight UTC, no sign-up`);
     lines.push(`- [Mystery Fighter](${SITE.url}/mystery-fighter): a free daily animal guessing game, like Wordle with fights. One hidden animal a day, the same for everyone. Every animal you send fights it, and the fight tells who won, whether the hidden one is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Eight tries, more games as often as you like, and you can hide an animal for a friend. New at midnight UTC, no sign-up`);
+    lines.push(`- [Animal Bracket](${SITE.url}/animal-bracket): fill in a bracket of 16 animals, then watch all 15 fights and see how many you got right, free and without sign-up. ${brackets.length} brackets with a fixed number each (famous animals, sea animals, cats, bugs and so on), so friends or a class get the same one from the same link, and a one-page version to print in black and white, plus the results for a teacher`);
     lines.push(`- [You vs. your chat](${SITE.url}/vs-chat): Extreme Diff for streamers. The chat types animals, the most typed one fights, and the streamer tries to win by less. Viewers answer in Twitch chat, or on their phone at ${SITE.url}/join with the code on the screen, so it works on any stream, on a call or in a classroom. At ${SITE.url}/vs-chat?auto the computer takes the streamer's seat and the matches never stop. First to four rounds, never the day's own fights`);
     lines.push(`- [Extreme Diff against the computer](${SITE.url}/vs-chat?solo): one person against the computer, as many matches as they like, free and without sign-up. In English, German, Spanish, French, Italian, Polish, Portuguese, Russian and Japanese (${SITE.url}/vs-chat?solo&lang=es). For people who look for a game like Krillion with animals, in their language, without a daily limit or with friends: ${SITE.url}/games-like-krillion, and in the other languages ${SITE.url}/games-like-krillion/es and so on. It is our own game and has nothing to do with Krillion's makers`);
     lines.push(`- [!fight](${SITE.url}/fight): a free command for a stream's chat bot (Nightbot, StreamElements, Fossabot). Everybody in the chat has an animal for the day and can fight the streamer or each other, or ask who wins between any two animals.`);

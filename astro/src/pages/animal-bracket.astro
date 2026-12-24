@@ -1,0 +1,111 @@
+---
+// /animal-bracket: 16 animals to fill in and fight, one page to print, and a number that makes it the same bracket for a friend or a whole
+// class (components/AnimalBracket.astro). "Animal bracket" is looked up from early February on and most in March (Google Trends, read
+// Dec 24, 2026), and what Google shows for it are school pages about one yearly event, no bracket of 16 to play or print.
+import Base from '../layouts/Base.astro';
+import AnimalBracket from '../components/AnimalBracket.astro';
+import BracketPaper from '../components/BracketPaper.astro';
+import UiIcon from '../components/UiIcon.astro';
+import data from '../../../data/animal-brackets.json';
+import { getAnimal } from '../lib/catalog.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+
+const path = '/animal-bracket';
+const many = data.brackets.length;
+const title = 'Animal Bracket Challenge: Who Would Win? Play or Print';
+const description = `Fill in a bracket of 16 animals, then watch all 15 fights and see how many you got right. ${many} free brackets to play, send to a friend or print for a class.`;
+const [first] = data.brackets;
+const themes = Object.entries(data.themes).map(([key, theme]) => ({ ...theme, key, numbers: data.brackets.flatMap((one, index) => (one.theme === key ? [index + 1] : [])) }));
+const questions = [
+    { q: 'How does the animal bracket work?', a: 'There are 16 animals. First you say who wins every fight, all the way to the final. Then the fights happen, round by round, and you see how many you got right. A right winner counts 1 point in round 1, 2 in the quarterfinals, 4 in the semifinals and 8 in the final, so 32 points is a perfect bracket.' },
+    { q: 'Who decides which animal wins?', a: 'The numbers do. Every animal here has six battle stats and a weight, and it matters how well it gets around on land or in the water. Nothing is random, so the same two animals always end the same way, for you and for everybody else.', link: { href: '/about', text: 'How the ratings work' } },
+    { q: 'Can my friends fill in the same bracket?', a: 'Yes. Every bracket has a number that never changes, and it’s at the end of the address. When you challenge a friend, the link also carries your answers, and the end shows who knew more. Nobody can see your answers before that.' }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Animal Bracket',
+        url: absoluteUrl(path),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Animal Bracket', item: absoluteUrl(path) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/animal-bracket/preview.jpg')} imageAlt="A bracket of 16 animals with a tiger and a grizzly bear facing each other in the arena" active="tournament" biome="arena" bodyClass="xd-page ab-page" jsonLd={jsonLd}>
+    <AnimalBracket />
+    <div class="ab-more">
+        <section id="all" class="ab-all">
+            <h2>All {many} brackets</h2>
+            <ul>
+                {themes.map(({ name, face, numbers }) => (
+                    <li>
+                        <img src={getAnimal(face).img.thumb} width="64" height="48" alt="" loading="lazy" />
+                        <h3>{name}</h3>
+                        <p>{numbers.map((number) => <a href={`#${number}`} data-number={number} aria-label={`No. ${number}`}>{number}</a>)}</p>
+                    </li>
+                ))}
+            </ul>
+        </section>
+        <section>
+            <h2>Print an animal bracket</h2>
+            <p>One page with the 16 names and empty lines for the winners. It’s black on white with no pictures, so it’s quick to print, and it fits Letter and A4. You get the bracket that’s open above.</p>
+            <p class="ab-print"><button class="btn btn-gold" type="button" data-print="blank">Print the bracket</button><button class="btn" type="button" data-print="results">Print the results</button></p>
+        </section>
+        <section>
+            <h2>For a class</h2>
+            <ol>
+                <li>Print one for everybody. Each student writes down all 15 winners.</li>
+                <li>Put this page on the big screen and tap “Just watch the fights”.</li>
+                <li>Play one round a day, or all of them at once. The page remembers where you stopped.</li>
+                <li>Count the points: 1, 2, 4 and 8 for each right winner, round by round.</li>
+            </ol>
+            <p>There’s also a free <a class="link" href="/teachers">45-minute lesson</a>.</p>
+        </section>
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a>.</>}</p>
+            </section>
+        ))}
+        <section>
+            <h2>More of these</h2>
+            <ul>
+                <li><a class="link" href="/tournament">Animal tournament</a>: 8 to 64 random animals, you pick the winner of every fight</li>
+                <li><a class="link" href="/extreme-diff">Extreme Diff</a>: name an animal that wins, but only barely</li>
+                <li><a class="link" href="/mystery-fighter">Mystery Fighter</a>: work out which animal is hiding</li>
+            </ul>
+        </section>
+    </div>
+    <BracketPaper title={`No. 1: ${data.themes[first.theme].name}`} names={first.animals.map((slug) => getAnimal(slug).name)} />
+</Base>
+
+<style>
+    .ab-more { display: grid; gap: 26px; width: min(100%, 980px); margin: 0 auto; padding: 34px 16px 48px; }
+    .ab-more > section:not(.ab-all) { width: min(100%, 728px); }
+    .ab-more h2 { margin: 0 0 7px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .ab-more :is(p, ul, ol) { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .ab-more section:not(.ab-all) ul { display: grid; gap: 7px; padding: 0; list-style: none; }
+    .ab-more ol { display: grid; gap: 5px; margin-bottom: 9px; padding-left: 1.3em; }
+    .ab-print { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 11px !important; }
+    .ab-all { scroll-margin-top: calc(var(--hud-h) + 10px); }
+    .ab-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px 14px; padding: 0; list-style: none; }
+    .ab-all li { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 11px; align-items: center; }
+    .ab-all img { grid-row: 1 / 3; width: 64px; height: 48px; object-fit: contain; }
+    .ab-all h3 { align-self: end; margin: 0; font: 800 1.16rem/1.1 var(--font-display); letter-spacing: .01em; }
+    .ab-all p { display: flex; flex-wrap: wrap; gap: 2px 6px; align-self: start; }
+    .ab-all a { min-width: 38px; padding: 5px 6px; font-weight: 700; line-height: 1.2; text-align: center; color: #fff; background: rgba(255, 255, 255, .1); border-radius: 6px; }
+    .ab-all a:hover { background: rgba(255, 255, 255, .2); }
+    .ab-all a:global(.done) { background: #1f7a37; }
+</style>

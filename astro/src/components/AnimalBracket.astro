@@ -1,0 +1,192 @@
+---
+// The animal bracket (/animal-bracket): 16 animals, you say who wins all 15 fights, then the fights happen. scripts/animal-bracket.js runs
+// it and lib/bracket.mjs has the rules. The arena is the daily fights': same class names, and their styles come along with this import.
+//
+// A place is where an animal stands: 0 to 15 are the animals themselves, 16 + n is the winner of fight n, 30 is the champion.
+import './ExtremeDiff.astro';
+import ExtremeArena from './ExtremeArena.astro';
+import UiIcon from './UiIcon.astro';
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import data from '../../../data/animal-brackets.json';
+import { getAnimal } from '../lib/catalog.js';
+
+const [first] = data.brackets;
+const animals = first.animals.map(getAnimal);
+const HALVES = [
+    { side: 'left', rounds: [[0, 8], [16, 20], [24, 26]] },
+    { side: 'right', rounds: [[8, 16], [20, 24], [26, 28]] }
+];
+const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => from + index);
+---
+<section class="xd ab" data-bracket data-phase="wait" data-arena="land" aria-label="Animal Bracket">
+    <header class="ab-head">
+        <h1>Animal Bracket</h1>
+        <a class="xd-link" href="#all" data-title>No. 1: {data.themes[first.theme].name}</a>
+    </header>
+    <ExtremeArena>
+        <div class="xd-react" data-react aria-hidden="true"></div>
+    </ExtremeArena>
+    <div class="ab-side">
+        <p class="ab-where" data-where>Round 1, fight 1 of 8</p>
+        <h2 class="ab-line" data-line tabindex="-1">Who wins?</h2>
+        <p class="ab-small" data-small hidden></p>
+        <div class="ab-two" data-two>
+            <button class="btn btn-lg btn-white" type="button" data-side-pick="0">{animals[0].name}</button>
+            <button class="btn btn-lg btn-white" type="button" data-side-pick="1">{animals[1].name}</button>
+        </div>
+        <p class="ab-press" data-press hidden><button class="btn btn-gold btn-lg" type="button" data-go></button></p>
+        <div class="ab-end" data-end hidden>
+            <p class="ab-press">
+                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
+                <button class="btn btn-lg" type="button" data-next>Next bracket</button>
+            </p>
+            <div class="xd-pay ab-pay" data-pay hidden>
+                <p class="xd-say" data-pay-part="say" role="status" hidden></p>
+                <div class="xd-sum" data-pay-part="sum" hidden>
+                    <ol class="xd-adds" data-pay-lines></ol>
+                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                </div>
+                <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+                <div class="xd-join" data-pay-part="join" hidden>
+                    <p data-pay-why>Make a free account to keep it.</p>
+                    <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                    <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
+                </div>
+            </div>
+        </div>
+        <p class="ab-said" role="status" data-said></p>
+        <ol data-chat hidden></ol>
+        <noscript><p class="xd-fine">The fights need JavaScript. The bracket to print works without it.</p></noscript>
+    </div>
+    <p class="ab-links">
+        <button class="xd-link" type="button" data-print="blank">Print it</button>
+        <button class="xd-link" type="button" data-print="results" hidden>Print the results</button>
+        <button class="xd-link" type="button" data-copy>Copy the link</button>
+        <button class="xd-link" type="button" data-watch>Just watch the fights</button>
+        <button class="xd-link" type="button" data-again hidden>Start over</button>
+    </p>
+    {HALVES.map(({ side, rounds }) => (
+        <div class={`ab-half ab-${side}`}>
+            {rounds.map((round, index) => (
+                <ol class="ab-col" aria-label={['Round 1', 'Quarterfinals', 'Semifinals'][index]}>
+                    {places(round).map((place) => (
+                        <li><button class="ab-slot" type="button" data-place={place} disabled={place > 15}>{place < 16 ? <><img src={animals[place].img.thumb} width="48" height="36" alt="" /><b>{animals[place].name}</b></> : <><img width="48" height="36" alt="" hidden /><b></b></>}</button></li>
+                    ))}
+                </ol>
+            ))}
+        </div>
+    ))}
+    <div class="ab-mid" aria-label="Final">
+        {[28, 30, 29].map((place) => <button class:list={['ab-slot', place === 30 && 'ab-champ']} type="button" data-place={place} disabled><img width="96" height="72" alt="" hidden /><b>{place === 30 ? 'Champion' : ''}</b></button>)}
+    </div>
+</section>
+
+<style is:global>
+    .ab { --right: #1f7a37; --wrong: #922f2f; --gap: 8px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(66px, 20vw, 120px) minmax(0, 1fr); grid-template-areas: "head head head" "pit pit pit" "side side side" "left mid right" "links links links"; align-content: start; }
+    .ab-head { grid-area: head; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 14px; }
+    .ab-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
+    .ab-head .xd-link { display: block; overflow: hidden; min-height: 0; padding: 5px 0; line-height: 1.25; font-size: .92rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .ab > .xd-pit { grid-area: pit; height: clamp(158px, 25.5vh, 330px); }
+    .ab[data-phase] :is(.xd-clock, .xd-aim, .xd-goal), .ab :is(.xd-react, .xd-emoji) { display: none; }
+    .ab .xd-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
+    .ab[data-phase="wait"] .xd-hud { visibility: hidden; }
+    .ab:is([data-phase="pick"], [data-phase="ready"]) :is(.xd-bar, .xd-hp) { display: none; }
+    .ab:is([data-phase="pick"], [data-phase="ready"]) .xd-theirs .xd-name { grid-row: 1; padding-left: 0; }
+    .ab .xd-side.tired::after { content: none; }
+    .ab[data-phase="pick"] .xd-side { cursor: pointer; }
+    .ab .g-won { --g: #59d37c; }
+
+    /* as high as it is with its two buttons, so nothing jumps while the fights are on */
+    .ab-side { grid-area: side; min-width: 0; min-height: 126px; padding: 8px 12px; text-align: center; }
+    .ab-where { font-size: .92rem; font-weight: 700; color: var(--text-2); }
+    .ab-line { margin: 1px 0 8px; font: 900 clamp(1.5rem, 6.4vw, 2rem)/1.05 var(--font-display); letter-spacing: .01em; text-wrap: balance; outline: 0; }
+    .ab-small { margin: -3px auto 9px !important; max-width: 46ch; font-size: .95rem; line-height: 1.35; text-wrap: balance; color: var(--text-2); }
+    .ab-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; max-width: 560px; margin: 0 auto; }
+    .ab-two .btn { min-width: 0; min-height: 52px; padding: 3px 8px; line-height: 1.02; white-space: normal; text-wrap: balance; }
+    .ab-press { display: flex; justify-content: center; gap: 9px; }
+    .ab-end .btn { min-width: 0; padding: 0 clamp(8px, 3vw, 24px); font-size: clamp(1.05rem, 4.6vw, 1.25rem); white-space: nowrap; }
+    .ab-links { grid-area: links; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 0 12px 12px !important; }
+    .ab-links .xd-link { min-height: 34px; padding: 0; font-size: .92rem; }
+    .ab-said:not(:empty) { margin-top: 7px !important; font-weight: 700; overflow-wrap: anywhere; }
+    .ab-pay { margin: 12px auto 0; }
+
+    /* the bracket: lines from two animals to the one that goes on */
+    .ab-half { grid-area: left; display: flex; gap: var(--gap); min-width: 0; padding: 2px 0 10px 8px; }
+    .ab-right { grid-area: right; flex-direction: row-reverse; padding: 2px 8px 10px 0; }
+    .ab-col { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; margin: 0; padding: 0; list-style: none; }
+    .ab-col li { position: relative; display: flex; flex: 1 1 0; align-items: center; min-height: 29px; }
+    .ab-col + .ab-col li::before, .ab-col + .ab-col li::after { content: ""; position: absolute; right: 100%; width: calc(var(--gap) / 2); border: 0 solid rgba(255, 255, 255, .34); }
+    .ab-col + .ab-col li::before { top: 25%; bottom: 25%; margin-right: calc(var(--gap) / 2); border-width: 2px 2px 2px 0; }
+    .ab-col + .ab-col li::after { top: calc(50% - 1px); border-top-width: 2px; }
+    .ab-right .ab-col + .ab-col li::before, .ab-right .ab-col + .ab-col li::after { right: auto; left: 100%; }
+    .ab-right .ab-col + .ab-col li::before { margin: 0 0 0 calc(var(--gap) / 2); border-width: 2px 0 2px 2px; }
+    .ab-slot { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 26px; padding: 1px 2px; font: 800 .98rem/1 var(--font-display); letter-spacing: .01em; color: #fff; text-align: left; background: rgba(255, 255, 255, .12); border: 0; border-radius: 6px; cursor: pointer; }
+    .ab-slot:disabled { background: rgba(255, 255, 255, .06); cursor: default; }
+    .ab-slot img { flex: none; width: 100%; height: 100%; object-fit: contain; }
+    .ab-slot b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); font: inherit; }
+    .ab-slot.off :is(img, b) { opacity: .4; }
+    .ab-slot.off img { filter: grayscale(.7); }
+    .ab-slot:is(.yes, .no) :is(img, b) { opacity: 1; filter: none; }
+    .ab-slot.now { box-shadow: 0 0 0 2px var(--extreme); }
+    .ab-slot.yes { background: var(--right); }
+    .ab-slot.no { background: var(--wrong); }
+    .ab-slot:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+    .ab-mid { grid-area: mid; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 2px var(--gap) 10px; }
+    .ab-mid .ab-slot { height: 36px; }
+    .ab-mid .ab-champ { flex-direction: column; gap: 2px; height: 78px; padding: 4px; }
+    .ab-champ b { position: static; overflow: visible; width: auto; height: auto; clip-path: none; font-size: .86rem; text-align: center; color: var(--text-2); }
+    .ab-champ img { flex: 1 1 0; min-height: 0; }
+    .ab-champ img:not([hidden]) + b { display: none; }
+
+    @media (min-width: 700px) {
+        .ab { --gap: 14px; }
+        .ab-col li { min-height: 54px; }
+        .ab-col:first-child { flex-grow: 1.55; }
+        .ab-slot { justify-content: flex-start; height: min(100% - 6px, 60px); padding: 3px 7px 3px 4px; }
+        .ab-slot img { width: 36px; }
+        .ab-slot b { position: static; overflow: visible; width: auto; height: auto; clip-path: none; min-width: 0; overflow-wrap: anywhere; }
+        .ab-slot b.long { font-size: .84rem; }
+        .ab-right .ab-slot { flex-direction: row-reverse; padding: 3px 4px 3px 7px; text-align: right; }
+        /* the further an animal gets, the bigger it's shown */
+        .ab .ab-col + .ab-col .ab-slot, .ab .ab-mid .ab-slot { flex-direction: column; justify-content: center; gap: 3px; height: min(100% - 8px, 82px); padding: 5px 4px; text-align: center; }
+        .ab .ab-col + .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 98px); }
+        .ab .ab-col + .ab-col .ab-slot img, .ab .ab-mid .ab-slot img { flex: 1 1 0; width: 100%; min-height: 0; }
+        .ab .ab-mid .ab-slot:not(.ab-champ) { height: 98px; }
+        .ab .ab-mid .ab-champ { height: 132px; }
+        .ab .ab-champ img:not([hidden]) + b { display: block; font-size: 1.15em; color: #fff; }
+    }
+    @media (min-width: 1000px) {
+        .ab { grid-template-columns: minmax(0, 1fr) minmax(400px, 36vw) minmax(0, 1fr); grid-template-rows: auto minmax(190px, 1fr) auto auto auto; grid-template-areas: "left head right" "left pit right" "left side right" "left mid right" "left links right"; min-height: max(580px, calc(100dvh - var(--hud-h))); }
+        .ab > .xd-pit { height: auto; border-radius: 10px; }
+        .ab-head { padding: 6px 2px; }
+        .ab-side { min-height: 150px; }
+        .ab-col:first-child { flex-grow: 1.2; }
+        .ab-slot img { width: 44px; }
+        /* The halves keep their height when the middle grows at the end. */
+        .ab-half { align-self: start; height: max(580px, calc(100dvh - var(--hud-h))); padding: 8px 16px 8px 14px; }
+        .ab-right { padding: 8px 14px 8px 16px; }
+        .ab-mid { flex-direction: row; align-items: flex-end; gap: 10px; padding: 0 0 6px; }
+        .ab .ab-mid .ab-slot:not(.ab-champ) { flex: 1 1 0; height: 84px; }
+        .ab .ab-mid .ab-champ { flex: 1.3 1 0; height: 110px; }
+        .ab-links { padding-bottom: 6px !important; }
+        .ab-slot { font-size: 1.08rem; }
+        .ab-slot b.long { font-size: .92rem; }
+    }
+    @media (min-width: 1500px) {
+        .ab-slot { height: min(100% - 8px, 78px); font-size: 1.3rem; }
+        .ab-slot b.long { font-size: 1.1rem; }
+        .ab-slot img { width: 74px; }
+        .ab .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 116px); }
+        .ab .ab-col + .ab-col + .ab-col .ab-slot { height: min(100% - 8px, 140px); }
+        .ab .ab-mid .ab-slot:not(.ab-champ) { height: 122px; }
+        .ab .ab-mid .ab-champ { height: 164px; }
+        /* A tall one that falls over still has to fit. */
+        .ab .xd-side { height: min(calc(93% - 74px), 290px); }
+    }
+</style>
+
+<script>
+    import '../scripts/animal-bracket.js';
+</script>

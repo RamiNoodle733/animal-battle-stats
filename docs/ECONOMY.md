@@ -8,6 +8,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 |---|---|---|---|
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
+| **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | About as much as an Extreme Diff day, for the first one of a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
@@ -54,6 +55,21 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 - It has a streak of its own. Missing it never costs the Extreme Diff streak.
 - Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
 - Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+
+## What the Animal Bracket pays
+
+Rules: `payFor` in `astro/src/lib/bracket.mjs`, used by the browser and the server like the ones above.
+
+| | BattlePoints | XP |
+| --- | ---: | ---: |
+| Finishing a bracket | 100 | 60 |
+| Each point (1, 2, 4 and 8 for a right winner, round by round, 32 at most) | 20 | 2 |
+| A perfect one | 740 | 124 |
+
+- Only the first bracket of a UTC day pays, and each bracket counts once. If several come in together, say after somebody made an account, the best one pays and all of them count as done.
+- The server fights all 15 fights itself (`lib/bracket.js`) and never reads points from the browser.
+- "Just watch the fights" pays nothing, because nobody guessed anything.
+- The first payment makes a copy of the save (`savebackups`), like the first one of every other game.
 
 ## What a streak and a great day unlock
 

@@ -76,7 +76,8 @@ export function makeArena(root) {
     }
 
     // The fight itself. The same words give the same blows. `quick`: only that many, the last ones.
-    async function brawl(result, words, { quick = 0 } = {}) {
+    // `hush: false` leaves out the silence before a close one is settled, for many fights in a row.
+    async function brawl(result, words, { quick = 0, hush = true } = {}) {
         const steps = blows(result, words).slice(-quick);
         const tight = result.hp <= 15;
         const rout = result.hp > 70;
@@ -88,7 +89,7 @@ export function makeArena(root) {
         await wait(rout ? 520 : 460);
         for (const [index, after] of steps.entries()) {
             const last = index === steps.length - 1;
-            if (last && tight) {
+            if (last && tight && hush) {
                 // Everything goes quiet before the hit that settles it.
                 show.hush(true);
                 crowd('hush', 3);
@@ -102,7 +103,7 @@ export function makeArena(root) {
             await wait(rout && winner === 'them' ? 440 : 325);
             if (!skip) {
                 if (last) sfx.crit(); else sfx.hit();
-                if (last && tight) show.freeze();
+                if (last && tight && hush) show.freeze();
                 show.impact(last ? 1.5 : 0.8, rout ? (winner === 'you' ? 68 : 32) : 50);
                 for (const side of ['you', 'them']) if (now[side] > after[side]) show.damage(side, now[side] - after[side]);
             }

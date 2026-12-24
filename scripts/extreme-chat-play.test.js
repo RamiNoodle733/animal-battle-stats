@@ -331,6 +331,7 @@ test('while the streamer is away their Twitch chat plays the computer, without a
     await page.clock.runFor(60000);
     assert.equal(new URL(page.url()).search, '?auto');
     assert.ok(!page.sent.some((line) => /\/api\/room/.test(line)), 'no room is opened');
+    assert.equal(await page.locator('[data-title]').count(), 1, 'the winner’s name has one place to go, also after the list of the night');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

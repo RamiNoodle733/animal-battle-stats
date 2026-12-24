@@ -280,7 +280,7 @@ const dots = Array.from({ length: WINS });
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }
-    .vc-top5::before { content: attr(data-title); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
+    .vc-top5::before { content: attr(data-heading); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
     .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-top5 li:first-child { min-height: 58px; font-size: 1.25rem; background: rgba(20, 74, 104, .92); }
     .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }

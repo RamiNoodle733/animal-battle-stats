@@ -325,7 +325,7 @@ const dots = Array.from({ length: WINS });
         .vc:not(:lang(en)) .vc-how li { grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; }
         .vc:not(:lang(en)) .vc-how li b { font-size: .84rem; hyphens: auto; overflow-wrap: anywhere; }
         .vc:lang(ru) .vc-how li { grid-template-columns: 46px minmax(0, 1fr); }
-        .vc:lang(ru) .vc-how li b { font-size: .76rem; }
+        .vc:is(:lang(ru), :lang(ja)) .vc-how li b { font-size: .76rem; } /* アイベックス in one piece */
         .vc .xd-logo { width: min(42vw, 22vh); }
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }

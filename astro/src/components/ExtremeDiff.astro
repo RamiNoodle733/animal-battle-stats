@@ -508,6 +508,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
         .xd-list li { height: 46px; }
         .xd:not(:lang(en)) .xd-list li { height: auto; min-height: 46px; padding-block: 2px; }
+        .xd:lang(ja) .xd-example li b { font-size: clamp(.6rem, 2.9vw, .8rem); } /* ホッキョクグマ in one piece */
+        .xd:lang(ru) .xd-example small { font-size: .64rem; white-space: nowrap; }
         .xd:not(:lang(en)) .xd-list span { font-size: .88rem; line-height: 1.05; }
         .weighed .xd-list li { height: auto; min-height: 48px; padding-block: 2px; }
         .weighed .xd-list span { font-size: .88rem; line-height: 1.05; }

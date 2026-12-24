@@ -15,7 +15,7 @@ function wide(text) {
 }
 
 // An animal's name beside its health bar. --word is its widest word, and the style sheet makes the letters as small as
-// that needs, so "Hippopotamus" doesn't run under the label next to it. Japanese has no spaces and can break anywhere.
+// that needs, so "Hippopotamus" doesn't run under the label next to it. A long Japanese name breaks, a short one stays whole.
 export function drawName(tag, animal, nobody, weight) {
     const name = tag.querySelector('b');
     name.textContent = animal ? animal.n : nobody;
@@ -23,7 +23,7 @@ export function drawName(tag, animal, nobody, weight) {
     tag.classList.toggle('long', name.textContent.length > 15);
     const fit = () => {
         const words = name.textContent;
-        const most = /[\u3040-\u30ff\u4e00-\u9fff]/.test(words) ? Math.min(5.1, wide(words)) : Math.max(...words.replace(/-/g, '- ').split(' ').map(wide));
+        const most = /[\u3040-\u30ff\u4e00-\u9fff]/.test(words) ? Math.min(words.length > 8 ? 5.1 : 9, wide(words)) : Math.max(...words.replace(/-/g, '- ').split(' ').map(wide));
         tag.style.setProperty('--word', Math.max(1, most).toFixed(2));
     };
     fit();

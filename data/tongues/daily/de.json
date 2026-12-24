@@ -42,7 +42,7 @@
 "Day {day}: {n} fights, {seconds} seconds each":"Tag {day}: {n} Kämpfe, je {seconds} Sekunden",
 "New fights are ready":"Neue Kämpfe sind da",
 "New fights in {time}":"Neue Kämpfe in {time}",
-"{n} days in a row adds {bp} BP":"{n} Tage in Folge bringen {bp} BP extra",
+"{n} days in a row adds {bp} BP":"{n} Tage in Folge bringen {bp} BP extra",
 "{animal} beats {them}":"{animal} schlägt {them}",
 "You: {animal}, {n} HP":"Du: {animal}, {n} HP",
 "You: {animal}, {label}":"Du: {animal}, {label}",

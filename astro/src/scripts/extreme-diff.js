@@ -507,7 +507,7 @@ function countdown() {
     }
     const days = finishedOn(today) ? dayRun().streak : 0;
     const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
-    node.textContent = soon + (days ? `. ${say('{n} days in a row adds {bp} BP', { n: days + 1, bp: tomorrowAdds(days) })}` : '');
+    node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${say('{n} days in a row adds {bp} BP', { n: days + 1, bp: tomorrowAdds(days) })}` : '');
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.

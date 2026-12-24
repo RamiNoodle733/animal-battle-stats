@@ -136,6 +136,16 @@ test('a fight call pays the same right or wrong: BattlePoints, XP, quests and lo
     assert.ok(economy.ITEMS.every(({ earn, desc }) => !/^callStreak|correct/.test(earn?.what || '') && !/right/i.test(desc || '')));
 });
 
+test('the day the quest for right calls became one for all calls takes nothing from whoever had finished it', () => {
+    const day = Date.UTC(2026, 11, 25) / economy.DAY_MS;
+    const slot = economy.questsFor(day).findIndex(({ text }) => /^Call [23] fights today$/.test(text));
+    assert.ok(slot > 0, 'it is dealt on that day, with the small number of that morning');
+    const { goal } = economy.questsFor(day)[slot];
+    const eco = economy.normalizeEconomy({ today: { day, n: { matchup_call: goal, call_correct: goal } } }, day);
+    assert.equal(economy.questBoard(eco, day)[slot].done, true);
+    for (let next = day + 1; next < day + 60; next += 1) assert.ok(economy.questsFor(next).every(({ text, goal: many }) => !/fights today/.test(text) || many > 5));
+});
+
 test('looks from the time when right calls in a row counted stay with whoever had them', () => {
     const eco = economy.normalizeEconomy({ owned: ['title_sharpeye', 'title_oracle', 'frame_oracle'], title: 'title_oracle', frame: 'frame_oracle', call: { streak: 2, best: 15 }, lifetime: { matchup_call: 16 } }, TODAY);
     assert.deepEqual(eco.owned, ['title_sharpeye', 'title_oracle', 'frame_oracle']);

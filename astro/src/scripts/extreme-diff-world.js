@@ -60,6 +60,10 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     root.addEventListener('click', (event) => {
         if (!event.target.closest('[data-best-open]')) return;
         $('[data-best-all]').innerHTML = rows();
+        // What the tags beside the names are, for as long as there are numbers left.
+        const [next, node] = [world.next, $('[data-best-next]')];
+        node.hidden = !next;
+        if (next) node.innerHTML = `${tagHtml(next)}<div><strong>Player ${next} is next</strong>The first 100 people to finish with a free account keep their number for good.</div>`;
         $('[data-best-sheet]').showModal();
     });
 

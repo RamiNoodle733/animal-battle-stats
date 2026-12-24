@@ -28,6 +28,7 @@ async function open(path, options = {}, prepare = () => {}) {
     page.shown = async (selector) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
     page.on_ = (phase, turn) => page.waitForFunction(([want, whose]) => { const { phase: is, turn: who } = document.querySelector('.xd').dataset; return is === want && (!whose || who === whose); }, [phase, turn]);
     page.says = (selector, pattern) => page.waitForFunction(([at, source]) => new RegExp(source, 'i').test(document.querySelector(at)?.innerText.replace(/\s+/g, ' ')), [selector, pattern.source]);
+    await page.route(/googletagmanager|google-analytics/, (route) => route.abort()); // a check is not a visit
     await prepare(page);
     await page.goto(`${SITE}${path}`);
     return page;

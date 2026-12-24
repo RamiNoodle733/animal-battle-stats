@@ -601,11 +601,12 @@ test('the place among everybody who finished today, and the ten best', ready, as
     };
 
     // Before playing: how many, the score to beat, and who has it.
-    const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, finished: 4, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300)] }] }) });
+    const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, next: 5, finished: 4, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300)] }] }) });
     await before.waitForFunction(() => /finished today/.test(document.querySelector('[data-world]').textContent), null, { timeout: 5000 });
     assert.match(await text(before, '[data-world]'), /^4 people in the world have finished today\.The best is 455\./);
     await before.locator('[data-best-open]').tap();
     assert.deepEqual(await before.locator('[data-best-all] b').allInnerTexts(), ['<b>Moss</b>', 'a guest'], 'a name is only ever text');
+    assert.match(await text(before, '[data-best-next]'), /Player 5 is next/, 'what the number tags are');
     await before.locator('[data-best-sheet] [data-close]').tap();
     assert.deepEqual(before.broken, []);
     await before.context().close();

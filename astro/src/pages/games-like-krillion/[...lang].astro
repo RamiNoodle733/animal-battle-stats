@@ -11,6 +11,7 @@ import { stamped } from '../../lib/games.js';
 import { fight } from '../../lib/extreme-diff.mjs';
 import { TONGUES } from '../../lib/tongue.mjs';
 import { LIKE, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 
 export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: code === 'en' ? undefined : code }, props: { code } }));
@@ -101,8 +102,14 @@ const jsonLd = [
         <section>
             <h2>{said.daily[0]}</h2>
             <p>{said.daily[1]}{!daily && `${code === 'ja' ? '' : ' '}${said.daily[3]}`}</p>
-            <a class="lk-link" href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
+            <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
         </section>
+        {ABROAD[code] && (
+            <section>
+                <h2>{ABROAD[code].front.heading}</h2>
+                <a class="lk-link" href={pathOf(code)}>{ABROAD[code].all}</a>
+            </section>
+        )}
         <p class="lk-ours">{said.ours}</p>
         <nav aria-label="Language">
             {Object.keys(LIKE).map((other) => <a href={pathFor(other)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}

@@ -1,0 +1,313 @@
+---
+// The animal fights people type into Google, in eight languages: /es/leon-vs-tigre and so on, and /es with all of them.
+// It makes these languages' pages and nothing else. The words and the addresses are in lib/fights-abroad.mjs, the numbers
+// come from the model, and the gold button leads to You vs. the computer (/vs-chat?solo).
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import AnimalImage from '../../components/AnimalImage.astro';
+import { MODEL, STATS, animals, getAnimal, matchup, rosterSize } from '../../lib/catalog.js';
+import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
+import { fight as clash } from '../../lib/extreme-diff.mjs';
+import { ABROAD, FIGHTS, LENGTHS, known, pathOf, sentence, strengths } from '../../lib/fights-abroad.mjs';
+import { stamped } from '../../lib/games.js';
+import { LIKE, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { findPair, pairSlug } from '../../lib/matchups.js';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+import { TONGUES } from '../../lib/tongue.mjs';
+
+export function getStaticPaths() {
+    // The game asks who beats an animal but only barely, so its question is about one that somebody does barely beat.
+    const beatable = (foe) => animals.some((animal) => { const { end, hp } = clash(MODEL, animal, foe, 'land'); return end === 'win' && hp <= 10; });
+    const fights = FIGHTS.map((slugs) => {
+        const [a, b] = slugs.map((slug) => getAnimal(slug));
+        const { winner, loser, draw, odds, raw } = matchup(a, b);
+        const need = Array.from({ length: 500 }, (_, index) => index + 1).find((n) => MODEL.compareGroups(loser, winner, n, 1).probability > 0.5);
+        return { slugs, a, b, winner, loser, draw, odds, need, factors: raw.factors, foe: [winner, loser].find(beatable) || winner };
+    });
+    return Object.keys(ABROAD).flatMap((code) => [undefined, ...fights].map((fight) => ({
+        params: { tongue: code, fight: fight && pathOf(code, fight.slugs).split('/')[2] },
+        props: { code, fight, fights }
+    })));
+}
+
+const { code, fight, fights } = Astro.props;
+const said = ABROAD[code];
+const like = LIKE[code]; // the game's own words
+const daily = fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the seven fights of the day speak it too
+const read = (...file) => JSON.parse(fs.readFileSync(path.resolve('data', ...file), 'utf8'));
+const { names, lines } = read('tongues', `${code}.json`);
+const facing = read('art-facing.json');
+const turned = (animal, index) => facing.left.includes(animal.slug) === !index; // so the two look at each other
+const cap = (text) => sentence(code, text);
+const named = (animal) => said.animals[animal.slug];
+const exact = (animal) => cap(said.exact[animal.slug] || names[animal.slug].name);
+const alt = (animal) => exact(animal).replace(/[\u00AD\u200B]/, '');
+const pairOf = ({ a, b }) => cap(said.pair(named(a), named(b)));
+const shortOf = ({ draw, winner, odds }) => cap(draw ? said.shortEven : said.short(named(winner), odds)).replace(/\d.*/, (end) => end.replaceAll(' ', '\u00A0')); // "58 of 100" stays on one line
+const others = fight && fights.filter((other) => other !== fight && other.slugs.some((slug) => fight.slugs.includes(slug)));
+
+const heading = cap(fight ? said.question(named(fight.a), named(fight.b)) : said.front.heading);
+const title = cap(fight ? said.title(named(fight.a), named(fight.b)) : said.front.title);
+const answer = fight && cap(fight.draw ? said.even : said.answer(named(fight.winner), named(fight.loser), fight.odds));
+const takes = fight && !fight.draw && fight.need ? cap(said.takes(named(fight.loser), named(fight.winner), fight.need)) : '';
+const told = [answer, takes].filter(Boolean).join(code === 'ja' ? '' : ' ');
+const description = fight ? [...said.rest.map((end) => `${told}${code === 'ja' ? '' : ' '}${end}`), told].find((text) => text.length <= 160) : cap(said.front.description);
+const honest = said.honest.replace('{animals}', rosterSize.toLocaleString(code));
+
+const unit = (value, name, digits = 0) => value.toLocaleString(code, { style: 'unit', unit: name, maximumFractionDigits: digits }).replace('km/godz.', 'km/h');
+const facts = fight && [
+    { row: 'weight', key: 'weight_kg', write: (kg) => unit(kg, 'kilogram') },
+    { row: 'length', key: 'length_cm', write: (cm) => unit(cm / 100, 'meter', 2), note: ({ slug }) => said.measured[LENGTHS[slug]] },
+    { row: 'speed', key: 'speed_mps', write: (mps) => unit(mps * 3.6, 'kilometer-per-hour') }
+].filter(({ key }) => known(fight.a, key) && known(fight.b, key));
+const ratings = STATS.map(({ key }) => ({ row: key, key, write: (score) => score.toLocaleString(code, { maximumFractionDigits: 1 }) }));
+
+const here = pathOf(code, fight?.slugs);
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+// The picture of the English page (/compare/…) when there is one, otherwise the game's.
+const english = fight && findPair(pairSlug(fight.a, fight.b));
+const image = english ? matchupPreview(`vs/${english.slug}`, english.a, english.b) : stamped('/images/games/extreme-diff/preview.jpg');
+const imageAlt = english ? `${heading} ${answer}` : said.picture;
+const jsonLd = [
+    {
+        '@type': fight ? 'WebPage' : 'CollectionPage',
+        url: absoluteUrl(here),
+        name: heading,
+        description,
+        inLanguage: code,
+        isPartOf: { '@id': `${SITE.url}/#website` },
+        primaryImageOfPage: { '@type': 'ImageObject', contentUrl: absoluteUrl(image), url: absoluteUrl(image), caption: imageAlt, width: PREVIEW_FILE.width, height: PREVIEW_FILE.height, creator: { '@id': `${SITE.url}/#organization` } },
+        image: absoluteUrl(image),
+        ...(fight
+            ? { about: [fight.a, fight.b].map((animal) => ({ '@type': 'Taxon', name: alt(animal), scientificName: animal.scientific_name })) }
+            : { mainEntity: { '@type': 'ItemList', itemListElement: fights.map((other, index) => ({ '@type': 'ListItem', position: index + 1, name: pairOf(other), url: absoluteUrl(pathOf(code, other.slugs)) })) } })
+    },
+    ...(fight ? [{ '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: heading, acceptedAnswer: { '@type': 'Answer', text: told } }] }] : []),
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: cap(said.front.heading), item: absoluteUrl(pathOf(code)) },
+            ...(fight ? [{ '@type': 'ListItem', position: 3, name: pairOf(fight), item: absoluteUrl(here) }] : [])
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={here} lang={code} image={image} imageAlt={imageAlt} jsonLd={jsonLd} active="compare" biome="arena">
+    <Fragment slot="head">
+        {Object.keys(ABROAD).map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathOf(other, fight?.slugs))} />)}
+    </Fragment>
+    <article class="fq" lang={code}>
+        <header>
+            <h1>{heading.replace(/(\d) /, '$1\u00A0')}</h1>
+            <p class="fq-lead">{fight ? answer : said.front.lead}</p>
+        </header>
+
+        {fight ? (
+            <Fragment>
+                <div class="fq-arena">
+                    <picture aria-hidden="true">
+                        <source media="(max-width: 760px)" srcset={art('land-800')} />
+                        <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
+                    </picture>
+                    <ul class="fq-two">
+                        {[fight.a, fight.b].map((animal, index) => (
+                            <li class:list={[{ won: !fight.draw && animal === fight.winner }]}>
+                                <span class:list={['fq-pic', { turned: turned(animal, index) }]}><AnimalImage animal={animal} sizes="(max-width: 760px) 44vw, 340px" alt={alt(animal)} priority /></span>
+                                <b>{cap(named(animal).name)}</b>{' '}
+                                <strong>{animal === fight.winner ? fight.odds : 100 - fight.odds}</strong>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
+                {takes && (
+                    <section class="fq-takes" style={`--across:${Math.ceil(Math.sqrt(fight.need))}`}>
+                        <h2 set:html={takes.replace(new RegExp(`(?<!\\d)${fight.need}(?!\\d)`), '<b>$&</b>')} />
+                        <div aria-hidden="true">
+                            <span class:list={['fq-many', { turned: turned(fight.loser, 0) }]}>
+                                {Array.from({ length: fight.need }, () => fight.need > 6
+                                    ? <img src={fight.loser.img.thumb} width={fight.loser.img.width} height={fight.loser.img.height} alt="" loading="lazy" decoding="async" />
+                                    : <AnimalImage animal={fight.loser} sizes="(max-width: 760px) 28vw, 210px" alt="" />)}
+                            </span>
+                            <span class:list={['fq-one', { turned: turned(fight.winner, 1) }]}><AnimalImage animal={fight.winner} sizes="(max-width: 760px) 40vw, 290px" alt="" /></span>
+                        </div>
+                    </section>
+                )}
+
+                <section>
+                    <h2 id="numbers">{said.numbers}</h2>
+                    <table aria-labelledby="numbers">
+                        <thead><tr><td></td>{[fight.a, fight.b].map((animal) => <th scope="col">{exact(animal)}</th>)}</tr></thead>
+                        {[facts, ratings].map((rows, index) => (
+                            <tbody>
+                                {index === 1 && <tr><th scope="rowgroup" colspan="3">{said.rows.scores}</th></tr>}
+                                {rows.map(({ row, key, write, note }) => (
+                                    <tr>
+                                        <th scope="row">{said.rows[row]}</th>
+                                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => <td class:list={[{ more: !note && animal[key] > other[key] }]}>{write(animal[key])}{note?.(animal) && <small> {note(animal)}</small>}</td>)}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        ))}
+                    </table>
+                </section>
+
+                <section>
+                    <h2>{said.strengths}</h2>
+                    <div class="fq-why">
+                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => (
+                            <div>
+                                <h3>{cap(named(animal).name)}</h3>
+                                <ul>{strengths(code, animal, other, fight.factors).map((reason) => <li>{reason}</li>)}</ul>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            </Fragment>
+        ) : (
+            <ul class="fq-list">
+                {fights.map((other) => (
+                    <li><a href={pathOf(code, other.slugs)}>
+                        {[other.a, other.b].map((animal, index) => <img class:list={[{ turned: turned(animal, index), lost: !other.draw && animal === other.loser }]} src={animal.img.thumb} width={animal.img.width} height={animal.img.height} alt="" loading="lazy" decoding="async" />)}
+                        <span><b>{pairOf(other)}</b> <small>{shortOf(other)}</small></span>
+                    </a></li>
+                ))}
+            </ul>
+        )}
+        <p class="fq-honest">{honest}</p>
+
+        <div class="fq-arena fq-game">
+            <picture aria-hidden="true"><img src={art('land-800')} width="800" height="450" alt="" loading="lazy" /></picture>
+            {fight && <AnimalImage animal={fight.foe} sizes="200px" alt="" />}
+            <h2>{cap(fight ? said.barely(named(fight.foe)) : said.front.turn)}</h2>
+            <p>{like.lead}</p>
+            <a class="btn btn-gold btn-lg" href={playFor(code)}>{like.play}</a>
+            <p class="fq-note">{like.note}</p>
+        </div>
+        {daily && (
+            <section>
+                <h2>{like.daily[0]}</h2>
+                <p>{like.daily[1]}</p>
+                <a class="btn btn-lg" href={`/extreme-diff?lang=${code}`}>{like.daily[2]}</a>
+            </section>
+        )}
+
+        {fight ? (
+            <section>
+                <h2>{said.more}</h2>
+                <ul class="fq-list fq-few">
+                    {others.map((other) => (
+                        <li><a href={pathOf(code, other.slugs)}>
+                            {[other.a, other.b].map((animal, index) => <img class:list={[{ turned: turned(animal, index) }]} src={animal.img.thumb} width={animal.img.width} height={animal.img.height} alt="" loading="lazy" decoding="async" />)}
+                            <span><b>{pairOf(other)}</b></span>
+                        </a></li>
+                    ))}
+                </ul>
+                <a class="fq-link" href={pathOf(code)}>{said.all}</a>
+            </section>
+        ) : (
+            <Fragment>
+                <section>
+                    <h2>{like.friends[0]}</h2>
+                    <p>{like.friends[1]}</p>
+                    <a class="btn btn-lg" href={roomFor(code)}>{like.friends[2]}</a>
+                </section>
+                <section>
+                    <h2>{cap(lines['Let your chat fight'])}</h2>
+                    <p>{cap(lines['Everybody in chat gets an animal for the day. They fight you, they fight each other, or they settle who beats who. It all happens in the chat, so you can keep playing whatever you play.'])}</p>
+                    <a class="btn btn-lg" href={`/fight?lang=${code}`}>{cap(lines['Put it in your chat'])}</a>
+                </section>
+            </Fragment>
+        )}
+        <nav aria-label={lines.Language}>
+            {Object.keys(ABROAD).map((other) => <a href={pathOf(other, fight?.slugs)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}
+        </nav>
+    </article>
+</Base>
+
+<script>
+    // Letters the site's fonts don't bring along, the way the game loads them (scripts/tongue.js).
+    if (document.documentElement.lang === 'pl') import('../../scripts/tongue-pl.js');
+    if (document.documentElement.lang === 'ru') import('../../scripts/tongue-ru.js');
+</script>
+
+<style>
+    .fq { display: grid; gap: clamp(28px, 4.4vw, 46px); max-width: 760px; margin: 0 auto; padding: clamp(6px, 2vw, 24px) clamp(2px, 1vw, 10px) 32px; }
+    .fq > *, .fq section { min-width: 0; }
+    .fq p { margin: 0; color: var(--text-2); line-height: 1.55; }
+    .fq h1 { margin: 0 0 10px; font: 900 clamp(2.1rem, 7vw, 3.6rem)/1 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+    .fq .fq-lead { font-size: clamp(1.12rem, 2.8vw, 1.35rem); color: #fff; text-wrap: balance; }
+    .fq h2 { margin: 0 0 12px; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .fq ul { margin: 0; padding: 0; list-style: none; }
+    .fq section .btn { margin-top: 14px; }
+    .fq:lang(ja) { word-break: auto-phrase; }
+    .fq:lang(ru) h1 { font-size: clamp(1.75rem, 5.6vw, 2.9rem); line-height: 1.08; } /* its letters are wider */
+    .fq:lang(ru) h2 { font-size: clamp(1.3rem, 3.4vw, 1.7rem); }
+    .turned :global(img), img.turned { transform: scaleX(-1); }
+
+    .fq-arena { position: relative; overflow: hidden; text-align: center; border-radius: 16px; isolation: isolate; }
+    .fq-arena picture { position: absolute; inset: 0; z-index: -1; }
+    .fq-arena picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; filter: brightness(.62); }
+    .fq .fq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 26px 12px 16px; }
+    .fq-two li { display: grid; justify-items: center; align-content: end; min-width: 0; }
+    .fq-pic { width: 100%; height: clamp(124px, 36vw, 250px); }
+    .fq-pic :global(img) { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .7)); }
+    .fq-two b { margin-top: 10px; font: 800 clamp(1.3rem, 4.8vw, 2rem)/1.05 var(--font-display); color: #fff; text-shadow: 0 2px 8px #000; }
+    .fq-two strong { font: 900 clamp(3.6rem, 18vw, 6.6rem)/1 var(--font-display); color: #dfe3ea; text-shadow: 0 3px 12px rgba(0, 0, 0, .8); }
+    .fq-two .won strong { color: #ffc933; }
+    .fq:lang(ru) .fq-two b { font-size: clamp(1.1rem, 4vw, 1.6rem); }
+
+    .fq .fq-takes h2 { margin-bottom: 16px; font-size: clamp(1.8rem, 6.4vw, 3rem); text-wrap: balance; }
+    .fq:lang(ru) .fq-takes h2 { font-size: clamp(1.5rem, 5.2vw, 2.4rem); }
+    .fq-takes h2 :global(b) { color: #ffc933; }
+    .fq-takes div { display: grid; grid-template-columns: 1.5fr 1fr; align-items: end; gap: 14px; }
+    .fq-many { display: flex; flex-wrap: wrap; justify-content: center; align-items: end; }
+    .fq-many :global(img) { width: calc(100% / var(--across)); height: auto; }
+    .fq-one :global(img) { display: block; width: 100%; height: auto; }
+
+    .fq table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .fq thead th { width: 33%; padding: 0 2px 8px; font: 800 clamp(.9rem, 4.4vw, 1.08rem)/1.1 var(--font-display); vertical-align: bottom; color: #fff; overflow-wrap: anywhere; }
+    .fq:lang(ru) thead th { font-size: clamp(.76rem, 3.7vw, .94rem); }
+    .fq tbody th { padding: 7px 8px 7px 0; font-weight: 400; line-height: 1.25; text-align: left; color: var(--text-2); }
+    .fq tbody th[colspan] { padding-top: 20px; font-weight: 700; color: #fff; }
+    .fq tbody td { padding: 7px 4px; font-size: 1.12rem; text-align: center; color: var(--text-2); }
+    .fq tbody .more { font-weight: 800; color: #fff; }
+    .fq td small { display: block; font-size: .8rem; }
+
+    .fq-why { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fq-why h3 { margin: 0 0 8px; font: 800 clamp(1.2rem, 4.4vw, 1.5rem)/1.1 var(--font-display); }
+    .fq-why li { position: relative; padding: 4px 0 4px 18px; line-height: 1.35; color: var(--text-2); text-wrap: balance; }
+    .fq-why li::before { content: "+" / ""; position: absolute; left: 0; font-weight: 800; color: #ffc933; }
+    .fq .fq-honest { font-size: .95rem; }
+
+    .fq-game { display: grid; justify-items: center; gap: 12px; padding: 20px 16px 22px; }
+    .fq-game > :global(img) { width: auto; max-width: 78%; height: 120px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .7)); }
+    .fq .fq-game h2 { margin: 0; font-size: clamp(1.6rem, 5.8vw, 2.4rem); text-shadow: 0 2px 8px #000; text-wrap: balance; }
+    .fq:lang(ru) .fq-game h2 { font-size: clamp(1.35rem, 4.8vw, 2rem); }
+    .fq-game p { max-width: 34em; color: #fff; text-shadow: 0 1px 5px #000; text-wrap: balance; }
+    .fq-game .btn { min-width: min(100%, 320px); min-height: 62px; margin-top: 4px; font-size: 1.6rem; }
+    .fq .fq-note { font-size: .95rem; }
+
+    .fq-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 6px 26px; }
+    .fq-list a { display: grid; grid-template-columns: 76px minmax(0, 1fr) 76px; align-items: center; gap: 10px; min-height: 74px; text-align: center; color: #fff; }
+    .fq-list img { grid-row: 1; width: 76px; height: 60px; object-fit: contain; }
+    .fq-list img + img { grid-column: 3; }
+    .fq-list .lost { opacity: .6; }
+    .fq-list span { grid-row: 1; grid-column: 2; }
+    .fq:lang(ja) .fq-list small { word-break: keep-all; }
+    .fq-list b { display: block; font: 800 1.3rem/1.1 var(--font-display); }
+    .fq-list small { display: block; margin-top: 3px; font-size: .92rem; color: var(--gold-2); }
+    .fq-few { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; }
+    .fq-few a { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .fq-few img { width: 100%; height: 54px; }
+    .fq-few img + img { grid-column: 2; }
+    .fq-few span { grid-row: 2; grid-column: 1 / -1; }
+    .fq-few b { font-size: 1.12rem; }
+    .fq-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+
+    .fq nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .fq nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .fq nav [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+</style>

@@ -3,6 +3,8 @@ import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, 
 import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { PAIRS } from '../lib/matchups.js';
+import { ABROAD, FIGHTS, pathOf } from '../lib/fights-abroad.mjs';
+import { TONGUES } from '../lib/tongue.mjs';
 import { SITE, SOCIAL } from '../lib/site.js';
 import { cardFiles, matchupPreview } from '../lib/card.js';
 import { GAMES, STATUS_LABEL } from '../lib/games.js';
@@ -34,6 +36,7 @@ export function GET() {
     lines.push(`- [Strongest animals / power rankings](${SITE.url}/rankings): ranked by power index`);
     for (const category of CATEGORIES) lines.push(`- [${category.label}](${SITE.url}/rankings/${category.slug}): ${category.intro}`);
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);
+    lines.push(`- Who would win, in other languages: ${FIGHTS.length} animal fights people look up (lion vs tiger, gorilla vs lion, gorilla vs bear and so on), each with the winner, how many of the loser it would take and both animals' numbers. ${Object.keys(ABROAD).map((code) => `[${TONGUES[code]}](${SITE.url}${pathOf(code)})`).join(', ')}`);
     lines.push(`- [All animals](${SITE.url}/stats): searchable database`);
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);
     lines.push(`- [Extreme Diff](${SITE.url}/extreme-diff): a free daily browser game. Seven animals a day, the same for everyone; for each, name an animal that beats it as narrowly as possible. New fights at midnight UTC, no sign-up`);

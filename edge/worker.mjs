@@ -26,6 +26,7 @@ import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
 import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
+import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
 const HSTS = 'max-age=63072000';
@@ -196,6 +197,13 @@ export async function handle(request, env) {
     if (/^\/api\/room(\/|$)/.test(pathname)) return env.ROOMS ? env.ROOMS.fetch(request) : unavailable(503, 'Rooms aren’t open right now.');
     // !fight in a stream's chat (chat-fight.mjs). A bot waits a few seconds at most, so the backend, which may be asleep, isn't asked.
     if (pathname === '/api/fight' && read) return chatFight(request, env, url);
+    // "Remind me every day" on an iPhone or a Mac (lib/reminder.mjs). A link that's broken or old leads to the game.
+    if (pathname === CALENDAR && read) {
+        const file = calendarFile(url.searchParams.get('at'), url.searchParams.get('lang'), Date.now());
+        if (!file) return redirect(url, 302, '/extreme-diff');
+        const headers = { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="extreme-diff.ics"', 'X-Robots-Tag': 'noindex' };
+        return finish(new Response(request.method === 'HEAD' ? null : file, { headers }), url, { cacheControl: 'private, no-store' });
+    }
     if (/^\/(api|matchup-card|player-card)\//.test(pathname)) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
     const playerPage = players.pageFor(pathname);

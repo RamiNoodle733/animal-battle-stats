@@ -42,6 +42,7 @@
 "Day {day}: {n} fights, {seconds} seconds each":"Jour {day} : {n} combats de {seconds} secondes",
 "New fights are ready":"De nouveaux combats sont là",
 "New fights in {time}":"Nouveaux combats dans {time}",
+"Remind me every day": "Me le rappeler chaque jour",
 "{n} days in a row adds {bp} BP":"{n} jours d'affilée : +{bp} BP",
 "{animal} beats {them}":"{animal} bat {them}",
 "You: {animal}, {n} HP":"Toi : {animal}, {n} HP",

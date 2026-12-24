@@ -42,6 +42,7 @@
 "Day {day}: {n} fights, {seconds} seconds each":"{day}日目：{n}バトル、各{seconds}秒",
 "New fights are ready":"新しいバトルが届いたよ",
 "New fights in {time}":"次のバトルまで{time}",
+"Remind me every day": "毎日リマインドする",
 "{n} days in a row adds {bp} BP":"{n}日連続で+{bp} BP",
 "{animal} beats {them}":"{animal}が{them}に勝利",
 "You: {animal}, {n} HP":"あなた：{animal}、{n} HP",

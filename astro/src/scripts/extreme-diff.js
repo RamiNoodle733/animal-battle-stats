@@ -14,6 +14,7 @@ import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
 import { makeRivals } from './extreme-diff-rivals.js';
 import { makeWorld } from './extreme-diff-world.js';
+import { makeReminder } from './extreme-diff-remind.js';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
@@ -67,6 +68,7 @@ function save() {
     } catch { /* private browsing: the game still plays, it just isn't kept */ }
 }
 const finishedOn = (day) => finished(savedGame(day));
+const remind = makeReminder({ link: $('[data-remind]'), today, back: finishedOn(today - 1) });
 // A finished game on this device, fought again. The one on screen counts even when nothing can be kept.
 function scored(day) {
     const picks = game?.day === day && !game.practice && game.picks.length === ROUNDS ? game.picks : finishedOn(day) ? savedGame(day).picks.slice(0, ROUNDS) : null;
@@ -511,6 +513,7 @@ function drawRecord() {
 }
 function countdown() {
     const node = $('[data-countdown]');
+    remind(finishedOn(today) && !newDay());
     if (newDay()) {
         if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
         return;

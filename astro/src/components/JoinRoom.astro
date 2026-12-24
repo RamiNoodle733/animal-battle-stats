@@ -75,7 +75,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
     .jr .jr-top { grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; min-height: 48px; }
     .jr-me { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .jr-me img { flex: none; width: 40px; height: 34px; object-fit: contain; }
-    .jr-me b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.3rem/1 var(--font-display); letter-spacing: .01em; }
+    .jr-me b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.3rem/1.25 var(--font-display); letter-spacing: .01em; }
     .jr-round { font-weight: 700; color: var(--text-2); }
     .jr-top .xd-score b { display: inline-block; }
     .jr-top .xd-score b.up { animation: jr-up .7s cubic-bezier(.2, 1.6, .4, 1); }
@@ -100,11 +100,11 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
     .jr-star { font-weight: 700; }
     .jr-star b { color: var(--extreme); }
     .jr-both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-    .jr-both li { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 0 9px; min-height: 66px; padding: 6px 10px 6px 6px; text-align: left; background: rgba(255, 255, 255, .08); border-radius: 10px; }
+    .jr-both li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 0 7px; min-height: 66px; padding: 6px 7px 6px 5px; text-align: left; background: rgba(255, 255, 255, .08); border-radius: 10px; }
     .jr-both li.won { background: rgba(255, 201, 51, .17); box-shadow: inset 0 0 0 2px var(--extreme); }
-    .jr-both img { width: 56px; height: 48px; object-fit: contain; }
+    .jr-both img { width: 48px; height: 44px; object-fit: contain; }
     .jr-both em { display: block; font-size: .82rem; font-weight: 700; color: var(--text-2); }
-    .jr-both b { display: block; font-size: 1rem; line-height: 1.1; }
+    .jr-both b { display: block; font-size: min(1rem, 3.9vw); line-height: 1.1; hyphens: auto; overflow-wrap: anywhere; }
     .jr-both small { font-size: .85rem; color: var(--text-2); }
 
     .jr-over { min-height: inherit; display: grid; align-content: center; justify-items: center; gap: 13px; width: min(100%, 520px); margin: 0 auto; padding: 18px 16px 26px; text-align: center; }

@@ -557,7 +557,7 @@
 "Chat is sending the <b>{animal}</b>":"От чата в бой идёт <b>{animal}</b>",
 "Chat is sending the <b>{animal}</b>, {n} votes":"От чата в бой идёт <b>{animal}</b>. Голосов: {n}",
 "What does chat say?":"Что пишет чат?",
-"Type any animal":"Введи название животного",
+"Type any animal":"Введи животное",
 "Panic!":"Паника!",
 "Send in a random animal":"Отправить в бой случайное животное",
 "No animal by that name. Try another.":"Такого животного нет в игре. Попробуй другое.",

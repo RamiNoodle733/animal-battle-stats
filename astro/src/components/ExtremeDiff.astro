@@ -250,8 +250,9 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-dare strong { font: 900 2.2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
 
     /* the opening */
-    /* six seconds without the game's script, and the opening screen is back with its "Try again" */
-    .xd[data-coming] .xd-intro { animation: xd-coming 6s step-end; }
+    /* six seconds without the game's script, and the opening screen is back with its "Try again" (nothing moves here, so
+       it also holds for people who switched motion off: abs.css cuts every other animation short for them) */
+    .xd[data-coming] .xd-intro { animation: xd-coming 6s step-end !important; }
     @keyframes xd-coming { from { visibility: hidden; } }
     .xd-intro { min-height: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(9px, 1.7vh, 18px); padding: 12px 14px 16px; text-align: center; }
     .xd-logo { display: block; width: min(66vw, 400px, 42vh); height: auto; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, .7)); animation: xd-drop .6s cubic-bezier(.2, 1.5, .4, 1) both; }

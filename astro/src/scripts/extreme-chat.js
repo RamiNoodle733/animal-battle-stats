@@ -6,7 +6,7 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest, weight } from '../lib/extreme-diff.mjs';
-import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText, computerPicks } from '../lib/extreme-chat.mjs';
+import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText, computerPicks, NEVER_OURS } from '../lib/extreme-chat.mjs';
 import { setFrom, dealSet, secretOn, whom } from '../lib/extreme-sets.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
@@ -538,7 +538,7 @@ const byChat = () => Boolean(twitch?.signedIn); // Twitch's chat answers, so the
 const night = new Map(); // everybody's points since the computer took over, for as long as this page is open
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
-const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug)));
+const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug) && !NEVER_OURS.includes(slug)));
 
 // It types its answer like anybody else would.
 async function computerPlays() {

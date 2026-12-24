@@ -171,7 +171,10 @@ test('Twitch can only be asked to read chat, and its key never reaches our serve
     const source = fs.readFileSync(path.join(root, 'astro', 'src', 'scripts', 'twitch-chat.js'), 'utf8');
     assert.deepEqual([...source.matchAll(/scope: '([^']+)'/g)].map(([, scope]) => scope), ['user:read:chat']);
     assert.deepEqual([...new Set([...source.matchAll(/(?:https|wss):\/\/([^/'`]+)/g)].map(([, host]) => host))].sort(), ['api.twitch.tv', 'eventsub.wss.twitch.tv', 'id.twitch.tv']);
-    assert.doesNotMatch(source, /localStorage|client_secret|refresh_token|\/api\//);
+    assert.doesNotMatch(source, /localStorage|client_secret|\/api\//);
+    // The key that renews it goes to Twitch's sign-in and nowhere else, and it's gone with the tab.
+    assert.deepEqual(source.split('\n').filter((line) => /grant_type: 'refresh_token'/.test(line)).map((line) => line.includes('fetch(`${ID}/token`')), [true]);
+    assert.match(source, /sessionStorage\.setItem/);
 });
 
 test('the built page explains itself and is in the sitemap', { skip: !fs.existsSync(page) && 'dist/ not built' }, async () => {
@@ -186,4 +189,11 @@ test('the built page explains itself and is in the sitemap', { skip: !fs.existsS
     }
     assert.ok(fs.readFileSync(path.join(root, 'dist', 'sitemap.xml'), 'utf8').includes('https://animalbattlestats.com/vs-chat<'));
     assert.ok(fs.readFileSync(path.join(root, 'dist', 'llms.txt'), 'utf8').includes('/vs-chat'));
+});
+
+test('the computer never sends in a pig by itself', async () => {
+    const { computerPicks, NEVER_OURS } = await rules;
+    const nearest = ['warthog', 'wild-boar', 'lion', 'giant-forest-hog', 'tiger', 'moose'].map((slug) => ({ slug }));
+    for (const ahead of [-3, 0, 2]) for (let roll = 0; roll < 1; roll += 0.05) assert.ok(!NEVER_OURS.includes(computerPicks(nearest, ahead, () => roll)));
+    assert.equal(computerPicks([{ slug: 'warthog' }]), null);
 });

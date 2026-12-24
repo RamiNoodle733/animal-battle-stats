@@ -286,6 +286,7 @@ const dots = Array.from({ length: WINS });
     .vc-top5 b { font: 900 1.6rem/1 var(--font-display); }
     .vc-night { width: min(100%, 460px); }
     .vc-night .vc-top5::before { content: "Best so far"; }
+    @media (max-height: 900px) { .vc-night li:nth-child(n + 4), .vc.auto .vc-heard li:nth-child(n + 5) { display: none; } }
     .vc-over .xd-rows > li > span { min-width: 0; }
     .vc-over .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 3px 12px 3px 8px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-over .xd-rows span { font-size: .9rem; font-weight: 600; line-height: 1.15; color: var(--text-2); }

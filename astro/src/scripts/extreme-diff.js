@@ -4,6 +4,7 @@ import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, untilNext, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares, weight } from '../lib/extreme-diff.mjs';
+import { setFrom, dealSet, secretOn, whom } from '../lib/extreme-sets.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { packGrades } from '../../../lib/extreme-pay.mjs';
@@ -23,6 +24,8 @@ const $ = (selector) => root.querySelector(selector);
 const show = makeShow(root);
 const touch = matchMedia('(pointer: coarse)');
 const today = dayNumber(Date.now());
+const made = setFrom(location.hash); // /extreme-diff#siege: seven fights with a theme come first, and don't count
+let wanted = Boolean(made);
 const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.
 const weighed = today >= 2;
@@ -162,7 +165,7 @@ function startRound() {
     $('[data-verdict]').hidden = true;
     $('[data-chat]').hidden = true;
     $('[data-pick]').hidden = false;
-    $('[data-ask]').innerHTML = `Who <b>barely</b> beats a${/^[aeiou]/i.test(them.n) ? 'n' : ''} ${esc(them.n)}${wet ? ' underwater' : ''}?`;
+    $('[data-ask]').innerHTML = `Who <b>barely</b> beats ${esc(whom(round, them))}${wet ? ' underwater' : ''}?`;
     show.reset();
     setFighter('you', null);
     setFighter('them', them);
@@ -437,7 +440,7 @@ function over({ replay = false } = {}) {
     const score = totalOf(game.results);
     const rank = rankFor(game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-kind]').textContent = game.practice ? 'Extra round, not counted' : `Day ${game.day + 1}`;
+    $('[data-kind]').textContent = game.themed ? `${made.line}. Not counted` : game.practice ? 'Extra round, not counted' : `Day ${game.day + 1}`;
     $('[data-title]').textContent = rank.title;
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));
@@ -455,6 +458,7 @@ function over({ replay = false } = {}) {
     $('[data-copy]').hidden = true;
     $('[data-share]').hidden = game.practice;
     $('[data-again]').classList.toggle('btn-gold', game.practice);
+    $('[data-again]').textContent = game.themed && !finishedOn(today) ? 'Play today’s 7' : 'Play 7 more';
     $('[data-yesterday]').hidden = today < 1;
     drawRecord();
     if (game.practice) pay.hide(); else pay.show(!replay);
@@ -482,9 +486,9 @@ function drawRecord() {
     $('[data-stats]').innerHTML = played < 2 ? '' : [['Best', top], ['Average', average], ['Days played', played]]
         .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
     const { streak: run, saving, ended } = dayRun();
-    $('[data-day]').textContent = `Day ${today + 1}: ${saving ? `play now and your shield saves your ${run}-day streak` : run ? `play today for a ${run + 1}-day streak`
+    $('[data-day]').textContent = wanted ? made.line : `Day ${today + 1}: ${saving ? `play now and your shield saves your ${run}-day streak` : run ? `play today for a ${run + 1}-day streak`
         : ended ? `your ${ended}-day streak ended. Start a new one` : `${ROUNDS} fights, ${SECONDS} seconds each`}`;
-    $('[data-day]').classList.toggle('xd-run', run > 0);
+    $('[data-day]').classList.toggle('xd-run', run > 0 && !wanted);
     countdown();
 }
 function countdown() {
@@ -544,9 +548,10 @@ async function share() {
 
 /* ---------------------------------------------------------------- starting */
 
-function begin(day, practice) {
+function begin(day, practice, themed = false) {
     const saved = practice ? null : savedGame(day);
-    const rounds = practice ? dealExtra(day, pools) : deal(day, pools);
+    const ordinary = practice ? dealExtra(day, pools) : deal(day, pools);
+    const rounds = themed ? dealSet(made, day, { secret: secretOn(today, pools), ordinary }) : ordinary;
     // A saved pick from an older version of the game that can't fight any more ends the saved run there.
     const kept = Array.isArray(saved?.picks) ? saved.picks.slice(0, ROUNDS) : [];
     const bad = kept.findIndex((slug, index) => slug !== null && !models[rounds[index].arena].has(slug));
@@ -556,12 +561,13 @@ function begin(day, practice) {
     // A dozen animals take their seats, and their faces load before anyone needs them.
     const seats = Object.keys(REGULARS).filter((slug) => animals.has(slug)).sort(() => Math.random() - 0.5).slice(0, 14);
     for (const slug of seats) new Image().src = animals.get(slug).i;
-    game = { day, practice, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: seats };
+    game = { day, practice, themed, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: seats };
 }
 
 // The way in: how far today's game is, and who is waiting.
 function intro() {
     screen('intro');
+    root.classList.toggle('themed', wanted);
     const played = game.picks.length;
     const back = today > 0 && finishedOn(today - 1);
     $('[data-yesterday-first]').hidden = !back;
@@ -570,7 +576,7 @@ function intro() {
     world.intro();
     drawRecord();
     $('[data-play]').disabled = false;
-    $('[data-play-text]').textContent = played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
+    $('[data-play-text]').textContent = wanted ? 'Play' : played || game.startedAt ? `Keep going: fight ${played + 1}` : 'Play';
     clearInterval(ticking);
     if (game.startedAt) ticking = setInterval(running, 500);
     running();
@@ -584,7 +590,7 @@ function running() {
 }
 function start() {
     begin(today, false);
-    if (game.picks.length === ROUNDS) over({ replay: true });
+    if (game.picks.length === ROUNDS && !wanted) over({ replay: true });
     else intro();
 }
 // The game kept for today has changed under this page. An extra round goes on, and a fight is seen through first:
@@ -598,7 +604,7 @@ function restart() {
 const animalNamed = (name) => roster.find((animal) => animal.n === name);
 const rivals = makeRivals({ root, today, animalNamed });
 const world = makeWorld({ root, today, animalNamed, onNext: (number) => pay.next(number) });
-const mode = () => (game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
+const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
 const pay = makePay({
     root,
     today,
@@ -627,6 +633,7 @@ function retry() {
 }
 $('[data-play]').addEventListener('click', () => {
     if (stuck || newDay()) return location.reload();
+    if (wanted) { wanted = false; return extra(true); }
     start(); // another tab may have played on
     if (root.dataset.phase === 'over') return toast('You already finished today.');
     sfx.go();
@@ -634,7 +641,8 @@ $('[data-play]').addEventListener('click', () => {
 });
 $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', share);
-$('[data-again]').addEventListener('click', () => { sfx.go(); begin(Math.floor(Math.random() * 100000), true); startRound(); });
+const extra = (themed = false) => { sfx.go(); begin(Math.floor(Math.random() * 100000), true, themed); startRound(); };
+$('[data-again]').addEventListener('click', () => { if (game.themed && !finishedOn(today)) { sfx.go(); start(); } else extra(); });
 for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-first]')) button.addEventListener('click', yesterday);
 for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
 $('[data-pick]').addEventListener('submit', (event) => {

@@ -39,7 +39,7 @@ after(async () => {
 /* ---------------------------------------------------------------- a streamer's browser */
 
 // `id`: the page's Twitch client id. Empty means the page can't connect and everything is typed in by hand.
-async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 } } = {}) {
+async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 }, link = '/vs-chat' } = {}) {
     client = id;
     const page = await (await browser.newContext({ viewport: size })).newPage();
     page.setDefaultTimeout(12000);
@@ -69,7 +69,7 @@ async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 
     page.say = (name, text) => page.line.send(JSON.stringify({ metadata: { message_type: 'notification', subscription_type: 'channel.chat.message' }, payload: { event: { broadcaster_user_name: 'MossGames', chatter_user_id: name === 'MossGames' ? '1' : `id-${name}`, chatter_user_login: name.toLowerCase(), chatter_user_name: name, message: { text, fragments: [{ type: 'text', text }] } } } }));
     page.shown = (selector) => page.locator(selector).innerText();
     page.phase = (want) => page.waitForFunction((wanted) => { const { phase, turn } = document.querySelector('[data-extreme-chat]').dataset; return wanted === phase || wanted === `${turn} picks` && phase === 'pick'; }, want);
-    await page.goto(`${site}/vs-chat`);
+    await page.goto(site + link);
     await page.waitForSelector('[data-play]:not([disabled])');
     return page;
 }
@@ -247,15 +247,87 @@ test('with nobody at the keyboard and no phone for hours, the page gives its roo
         heard.push(JSON.parse(text).t);
         if (heard.at(-1) === 'host') line.send(JSON.stringify({ t: 'room', people: 0, now: null }));
     }));
-    await page.goto(`${site}/vs-chat?auto`);
+    await page.goto(`${site}/vs-chat?auto#thaqil`);
     await page.waitForFunction(() => /^Starts in/.test(document.querySelector('[data-note]').textContent));
     assert.equal(heard.includes('close'), false);
+    assert.match(await page.locator('.vc-title').innerText(), /^chat vs\. the computer$/i);
+    assert.match(await page.locator('[data-set]').innerText(), /Siege operator/);
     await page.clock.fastForward('03:01:00');
-    await page.waitForURL(/\/vs-chat$/);
+    await page.waitForURL(/\/vs-chat#thaqil$/);
     assert.equal(heard.at(-1), 'close');
     await page.waitForSelector('[data-connect]:not([hidden])');
     await page.clock.runFor(1000);
     assert.match(await page.locator('[data-note]').innerText(), /Nobody joined for three hours/);
     assert.equal(await page.locator('[data-open]').isVisible(), true);
-    assert.equal(await page.locator('[data-auto]').isVisible(), true);
+    assert.match(await page.locator('.vc-title').innerText(), /^thaqil vs\. chat$/i);
+    await page.locator('[data-auto]').click();
+    await page.waitForURL(/\/vs-chat\?auto#thaqil$/);
+    await page.context().close();
+});
+
+/* ---------------------------------------------------------------- a streamer's own link (lib/extreme-sets.mjs) */
+
+// What the question may call the opponents of a theme.
+async function called(key) {
+    const { setFrom, whom } = await import('../astro/src/lib/extreme-sets.mjs');
+    const names = new Map(JSON.parse(fs.readFileSync(path.join(dist, 'data', 'animals-lite.json'), 'utf8')).map((animal) => [animal.s, animal]));
+    return setFrom(key).foes.map((foe) => whom(foe, names.get(foe.slug)));
+}
+const asked = async (page) => (await page.locator('[data-ask]').textContent()).match(/barely beats (.+?)( underwater)?\?$/)[1];
+
+test('a streamer’s own link says their name and brings their opponents, also after Twitch’s sign-in', ready, async () => {
+    const page = await visit({ id: 'pretend', link: '/vs-chat#thaqil' });
+    assert.match(await page.shown('.vc-title'), /^thaqil vs\. chat$/i);
+    assert.match(await page.shown('[data-set]'), /Siege operator/);
+    await connect(page);
+    assert.equal(new URL(page.url()).hash, '', 'Twitch’s sign-in comes back without the end of the address');
+    assert.match(await page.shown('[data-set]'), /Siege operator/);
+    await start(page);
+    const theirs = await called('siege');
+    for (let round = 1; round <= 2; round += 1) {
+        await page.phase('chat picks');
+        assert.ok(theirs.includes(await asked(page)), await asked(page));
+        await page.locator('[data-typed]').click();
+        await panic(page);
+        await page.phase('you picks');
+        await panic(page);
+        await fights(page);
+        await page.locator('[data-next]').click();
+    }
+    assert.ok(!page.sent.some((request) => /thaqil/i.test(request)), 'the name stays in the browser');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('the same link on the daily game plays the seven alone, and leaves the day as it was', ready, async () => {
+    const page = await visit({ link: '/extreme-diff#brawl' });
+    const phase = (want) => page.waitForFunction((wanted) => document.querySelector('[data-extreme]').dataset.phase === wanted, want);
+    assert.match(await page.shown('[data-day]'), /Brawl Stars/);
+    await page.locator('[data-play]').click({ force: true });
+    const theirs = await called('brawl');
+    const met = new Set();
+    for (let fight = 1; fight <= 7; fight += 1) {
+        await phase('pick');
+        met.add(await asked(page));
+        await panic(page);
+        await phase('fight');
+        while (await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase === 'fight')) {
+            await page.locator('[data-pit]').click({ force: true, timeout: 1000 }).catch(() => { /* the fight was over first */ });
+            await page.waitForTimeout(60);
+        }
+        await page.locator('[data-next]').click();
+    }
+    await phase('over');
+    assert.equal(met.size, 7);
+    for (const name of met) assert.ok(theirs.includes(name), name);
+    assert.match(await page.shown('[data-kind]'), /Brawl Stars\. Not counted/);
+    assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('abs-extreme-diff-'))), [], 'nothing is saved for the day');
+    await page.locator('[data-again]').click();
+    await phase('intro');
+    assert.doesNotMatch(await page.shown('[data-day]'), /Brawl Stars/);
+    await page.locator('[data-play]').click({ force: true });
+    await phase('pick');
+    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('abs-extreme-diff-')).length), 1, 'now the day’s own seven');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
 });

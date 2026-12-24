@@ -60,16 +60,15 @@ const fights = [...pairs.slice(0, 2), ...human, ...pairs.slice(2)].slice(0, 3);
     .quick-fights a { display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 44px; padding: 6px 4px 7px; font-size: 0.8rem; font-weight: 800; line-height: 1.15; text-align: center; background: rgba(246, 180, 0, 0.08); border: 1px solid rgba(246, 180, 0, 0.42); border-radius: 10px; overflow-wrap: anywhere; }
     .quick-fights a:hover { border-color: var(--gold); background: rgba(246, 180, 0, 0.16); }
     .quick-fights :global(img) { width: 58px; height: 40px; object-fit: contain; }
-    /* On a phone all four stand in one row, so the question under them is on the first screen too. */
+    /* On a phone they all stand in one row, so the question under them is on the first screen too. */
     @media (max-width: 520px) {
-        .quick-facts:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+        .quick-facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
         .quick-facts:has(> :nth-child(4)) div { padding: 5px 4px 6px 7px; }
-        .quick-facts:has(> :nth-child(4)) dt { font-size: 0.6rem; letter-spacing: 0.03em; white-space: nowrap; }
+        .quick-facts:has(> :nth-child(4)) dt { font-size: 0.64rem; letter-spacing: 0; white-space: nowrap; }
         .quick-facts:has(> :nth-child(4)) b { font-size: 1.18rem; }
         .quick-facts:has(> :nth-child(4)) small { font-size: 0.72rem; }
     }
-    @media (max-width: 380px) { .quick-facts:has(> :nth-child(4)) dt { font-size: 0.55rem; letter-spacing: 0; } }
-    @media (max-width: 345px) { .quick-facts:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick-facts:has(> :nth-child(4)) dt { font-size: 0.66rem; } }
+    @media (max-width: 345px) { .quick-facts:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; } }
     .quick.phone { display: none; }
     .quick:not(.phone) { margin-bottom: 10px; }
     .quick:not(.phone) .quick-fights a { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 10px; text-align: left; }

@@ -9,6 +9,7 @@ import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { fight } from '../lib/extreme-diff.mjs';
@@ -53,7 +54,7 @@ const dots = Array.from({ length: WINS });
             {CHAT_SECONDS.map((seconds, index) => <label><input type="radio" name="seconds" value={seconds} checked={index === 1} /><span>{seconds} seconds</span></label>)}
         </fieldset>
         <div class="vc-ready" data-ready hidden>
-            <p><b data-channel></b>’s chat is connected. Ask them to type an animal.</p>
+            <p data-linked></p>
             <ol class="vc-heard" data-heard aria-live="off"></ol>
         </div>
         <div class="vc-room" data-room hidden>
@@ -78,6 +79,7 @@ const dots = Array.from({ length: WINS });
             <button class="xd-link" type="button" data-auto>Nobody at the keyboard? Let the computer play</button>
             <a class="xd-link" href="/fight">Playing something else? Let your chat fight with !fight</a>
         </p>
+        <Tongues />
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </div>
 
@@ -278,14 +280,13 @@ const dots = Array.from({ length: WINS });
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }
-    .vc-top5::before { content: "Best in chat"; font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
+    .vc-top5::before { content: attr(data-title); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
     .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-top5 li:first-child { min-height: 58px; font-size: 1.25rem; background: rgba(20, 74, 104, .92); }
     .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }
     .vc-top5 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .vc-top5 b { font: 900 1.6rem/1 var(--font-display); }
     .vc-night { width: min(100%, 460px); }
-    .vc-night .vc-top5::before { content: "Best so far"; }
     @media (max-height: 900px) { .vc-night li:nth-child(n + 4), .vc.auto .vc-heard li:nth-child(n + 5) { display: none; } }
     .vc-over .xd-rows > li > span { min-width: 0; }
     .vc-over .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 3px 12px 3px 8px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 8px; }

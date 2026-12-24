@@ -1,6 +1,6 @@
 // The box where an animal is typed: up to six suggestions, the arrow keys, and a shake for one that can't enter.
 // For You vs. your chat (extreme-chat.js) and a viewer's phone (join-room.js). components/ExtremePick.astro is its page.
-import { weight } from '../lib/extreme-diff.mjs';
+import { say, tongue, heavy } from '../lib/tongue.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { notAnAnimal } from '../lib/extreme-diff-comments.mjs';
 import { searchAnimals, escapeHtml as esc } from './site.js';
@@ -13,6 +13,7 @@ export function makePicker(root, { blocked, look, pick, hint }) {
     const [input, list] = [$('[data-input]'), $('[data-list]')];
     const touch = matchMedia('(pointer: coarse)');
     let roster = [];
+    let search = null; // another language's own search (lib/tongue-finder.mjs)
     let matches = [];
     let active = 0;
     let opened = 0; // since when somebody can type, or 0
@@ -20,19 +21,19 @@ export function makePicker(root, { blocked, look, pick, hint }) {
     function suggest() {
         if (!opened) return;
         const query = input.value.trim();
-        let { found, word, sure } = query ? lookUp(roster, query, searchAnimals) : { found: [], word: '', sure: null };
-        const joke = query && !found.length ? notAnAnimal(query) : null;
-        if (query && !found.length && !joke) found = spelledLike(roster, query);
+        let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
+        const joke = query && !found.length && tongue() === 'en' ? notAnAnimal(query) : null;
+        if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
         // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
         const rank = (animal) => (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
         matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
         active = 0;
         list.innerHTML = matches.map((animal, index) => {
             const why = blocked(animal.s);
-            return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || weight(animal.w))}</small></span></li>`;
+            return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || heavy(animal.w))}</small></span></li>`;
         }).join('');
         input.setAttribute('aria-expanded', String(matches.length > 0));
-        $('[data-hint]').textContent = matches.length ? '' : query ? joke || 'No animal by that name. Try another.' : hint();
+        $('[data-hint]').textContent = matches.length ? '' : query ? joke || say('No animal by that name. Try another.') : hint();
         highlight();
     }
     function highlight() {
@@ -93,7 +94,7 @@ export function makePicker(root, { blocked, look, pick, hint }) {
     });
 
     return {
-        load(animals) { roster = animals; },
+        load(animals, theirs = null) { [roster, search] = [animals, theirs]; },
         open(placeholder, { focus = true } = {}) {
             opened = Date.now();
             input.value = '';

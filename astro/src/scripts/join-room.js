@@ -4,12 +4,13 @@
 // runs some seconds behind, and nobody wants to hear who won before they see it.
 import engineModule from '../../../js/battle-engine.js';
 import { canFight, fight } from '../lib/extreme-diff.mjs';
-import { article } from '../lib/extreme-chat.mjs';
+import { say, tongue, named, guest, one, whenBack } from '../lib/tongue.mjs';
 import { lookUp } from '../lib/animal-names.mjs';
-import { opensAgain, CODE } from '../lib/room.mjs';
+import { CODE } from '../lib/room.mjs';
 import { joinRoom } from './room-link.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
+import { learn, translate, chooser } from './tongue.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, searchAnimals, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -27,7 +28,7 @@ const models = { land: new Map(), water: new Map() };
 
 let code = '';
 let link = null;
-let me = null; // { name, animal }: what this phone is called in the room
+let me = null; // { name, animal }: what this phone is called in the room, always in English. guest() is how it reads here
 let now = null; // where the match stands (NOW in lib/room.mjs)
 let ends = 0; // when the round's clock runs out, by this phone's own clock
 let mine = null; // at the end: [points, place]
@@ -39,13 +40,14 @@ let ticking = 0;
 let playing = null; // this phone's own fight, while it is on
 
 const resultOf = (slug) => fight(engine, models[now.arena].get(slug), models[now.arena].get(now.slug), now.arena);
-const named = (slug) => `${article(animals.get(slug).n)} <b>${esc(animals.get(slug).n)}</b>`;
+const bold = (slug) => one(esc(animals.get(slug).n), 'b');
 const keyOf = (at) => `${at?.step || 'wait'}:${at?.round}:${at?.slug}`;
 const thumb = ({ i }) => `<img src="${i}" width="56" height="48" alt="">`;
 // Who the viewers play against: a streamer, or the computer in their seat.
 const rival = () => (now?.computer ? 'computer' : 'streamer');
-const Rival = () => (now?.computer ? 'Computer' : 'Streamer');
-const nth = (number) => `${number}${{ 1: 'st', 2: 'nd', 3: 'rd' }[number % 100 > 10 && number % 100 < 14 ? 0 : number % 10] || 'th'}`;
+const Rival = () => say(now?.computer ? 'Computer' : 'Streamer');
+const nth = (number) => (tongue() !== 'en' ? number : `${number}${{ 1: 'st', 2: 'nd', 3: 'rd' }[number % 100 > 10 && number % 100 < 14 ? 0 : number % 10] || 'th'}`);
+const animalOf = (name) => { const word = name.replace(/ \d+$/, ''); return roster.find(({ n, en = n }) => en === word) || lookUp(roster.map((animal) => ({ ...animal, n: animal.en || animal.n })), word, searchAnimals).found[0] || null; };
 
 function screen(name, phase = name) {
     for (const node of root.querySelectorAll('[data-screen]')) node.hidden = node.dataset.screen !== name;
@@ -80,15 +82,15 @@ function newMatch() {
 // The points of every fight this phone has shown, and of the ones that are over anyway.
 const pointsSoFar = () => [...answers].reduce((sum, [round, { points, sent, seen }]) => sum + (sent && (seen || round < (now?.round ?? 0)) ? points : 0), 0);
 function drawTop() {
-    $('[data-me]').textContent = me.name;
+    $('[data-me]').textContent = guest(me.name);
     $('[data-me-pic]').hidden = !me.animal;
     if (me.animal) $('[data-me-pic]').src = me.animal.i;
-    $('[data-round]').textContent = now && now.step !== 'wait' ? `Round ${now.round + 1}` : '';
+    $('[data-round]').textContent = now && now.step !== 'wait' ? say('Round {n}', { n: now.round + 1 }) : '';
     const [points, number] = [String(pointsSoFar()), $('[data-points]')];
     if (number.textContent === points) return;
     number.classList.toggle('up', Number(points) > Number(number.textContent));
     number.textContent = points;
-    $('[data-points-word]').textContent = points === '1' ? 'point' : 'points';
+    $('[data-points-word]').textContent = points === '1' && tongue() === 'en' ? 'point' : say('points');
 }
 // This round's answer. One that the room never confirmed came in too late, and counts for nothing.
 function given() {
@@ -115,10 +117,10 @@ function answer(slug) {
 
 const picker = makePicker(root, {
     blocked(slug) {
-        if (slug === now.slug) return 'That’s who it has to beat';
-        if (now.used.chat.includes(slug)) return 'Chat already used it';
-        if (now.used.you.includes(slug)) return `The ${rival()} already used it`;
-        if (!models[now.arena].has(slug)) return now.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land';
+        if (slug === now.slug) return say('That’s who it has to beat');
+        if (now.used.chat.includes(slug)) return say('Chat already used it');
+        if (now.used.you.includes(slug)) return say(`The ${rival()} already used it`);
+        if (!models[now.arena].has(slug)) return say(now.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land');
         return '';
     },
     look(animal) {
@@ -126,7 +128,7 @@ const picker = makePicker(root, {
         arena.setSizes(animal, animals.get(now.slug));
     },
     pick: answer,
-    hint: () => 'It has to win, but only just.'
+    hint: () => say('It has to win, but only just.')
 });
 
 const STEPS = {
@@ -138,7 +140,7 @@ const STEPS = {
         show.reset();
         arena.setFighter('you', me.animal);
         show.sides.you.style.setProperty('--s', 1);
-        card(`<p class="jr-big">You’re <b>${esc(me.name)}</b></p><p>Stay on this page and watch the stream. When the first fight comes up, you answer right here.</p><button class="xd-link" type="button" data-leave>Wrong room? Leave</button>`);
+        card(`<p class="jr-big">${say('You’re <b>{name}</b>', { name: esc(guest(me.name)) })}</p><p>${say('Stay on this page and watch the stream. When the first fight comes up, you answer right here.')}</p><button class="xd-link" type="button" data-leave>${say('Wrong room? Leave')}</button>`);
     },
 
     // Everybody answers at the same time.
@@ -152,7 +154,7 @@ const STEPS = {
         root.dataset.arena = now.arena;
         arena.faceOff(had ? animals.get(had.slug) : null, them);
         $('[data-ask]').hidden = false;
-        $('[data-ask]').innerHTML = `Who barely beats ${named(now.slug)}${now.arena === 'water' ? ' underwater' : ''}?`;
+        $('[data-ask]').innerHTML = say(`Who barely beats {them}${now.arena === 'water' ? ' underwater' : ''}?`, { them: bold(now.slug) });
         if (had) {
             if (!had.sent) link.vote(now.round, had.slug); // the page was reloaded before the room had it
             said();
@@ -177,14 +179,14 @@ const STEPS = {
         watch();
         if (!slug || had?.seen) { outcome(); return; }
         const { n: name } = animals.get(slug);
-        card(`<p class="jr-big">${had ? `How did your <b>${esc(name)}</b> do?` : 'How did it go?'}</p><button class="btn btn-gold btn-lg" type="button" data-see>${had ? 'Watch my fight' : 'Show me'}</button><p class="jr-soft">Let the stream show it first.</p>`);
+        card(`<p class="jr-big">${had ? say('How did your <b>{animal}</b> do?', { animal: esc(name) }) : say('How did it go?')}</p><button class="btn btn-gold btn-lg" type="button" data-see>${say(had ? 'Watch my fight' : 'Show me')}</button><p class="jr-soft">${say('Let the stream show it first.')}</p>`);
     },
 
     over() {
         // Somebody who hasn't seen the last fight yet shouldn't read here who won.
         if (told !== now.round) {
             watch();
-            card('<p class="jr-big">That was the last round</p><button class="btn btn-gold btn-lg" type="button" data-end>See who won</button><p class="jr-soft">Let the stream show it first.</p>');
+            card(`<p class="jr-big">${say('That was the last round')}</p><button class="btn btn-gold btn-lg" type="button" data-end>${say('See who won')}</button><p class="jr-soft">${say('Let the stream show it first.')}</p>`);
         } else theEnd();
     }
 };
@@ -192,13 +194,13 @@ const STEPS = {
 function theEnd() {
     screen('over');
     const { you, chat } = now.won;
-    $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? `The ${rival()} wins` : 'Nobody wins';
-    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> ${Rival()}${you === chat && now.winner !== 'tie' ? '<small>Tied on rounds, so points decided it</small>' : ''}`;
+    $('[data-title]').textContent = say(now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? `The ${rival()} wins` : 'Nobody wins');
+    $('[data-final]').innerHTML = `${say('Chat')} <b>${chat}</b> : <b>${you}</b> ${Rival()}${you === chat && now.winner !== 'tie' ? `<small>${say('Tied on rounds, so points decided it')}</small>` : ''}`;
     const [points, place] = mine || [];
     $('[data-place]').innerHTML = place
-        ? `<span>You came</span><b>${nth(place)}</b><span>${now.people > 1 ? `of ${now.people}, with` : 'with'} ${points} ${points === 1 ? 'point' : 'points'}</span>`
-        : '<span>You didn’t answer this time. Next match is yours.</span>';
-    $('[data-stay]').textContent = 'Stay here for the next match.';
+        ? say(`<span>You came</span><b>{place}</b><span>${now.people > 1 ? 'of {all}, with' : 'with'} {points} points</span>`, { place: nth(place), all: now.people, points })
+        : say('<span>You didn’t answer this time. Next match is yours.</span>');
+    $('[data-stay]').textContent = say('Stay here for the next match.');
     if (place) {
         sfx.win();
         measure('room_finish', { rounds: answers.size });
@@ -209,7 +211,7 @@ function theEnd() {
 function type(byTap = false) {
     card('');
     // Without a tap, a phone keeps its keyboard closed anyway.
-    picker.open('Type any animal', { focus: byTap || !picker.touch() });
+    picker.open(say('Type any animal'), { focus: byTap || !picker.touch() });
 }
 // The answer is in, and can still change. Until another one is sent, this one stands.
 function said() {
@@ -217,8 +219,8 @@ function said() {
     const animal = had ? animals.get(had.slug) : null;
     arena.setFighter('you', animal);
     arena.setSizes(animal, animals.get(now.slug));
-    if (!had) { card('<p class="jr-big">Time’s up</p><p>You get the next one.</p>'); return; }
-    card(`<p class="jr-big">You said <b>${esc(animal.n)}</b></p><p>${!had.sent ? 'Sending…' : timeUp ? 'Time’s up. Watch the stream.' : 'It’s in. Watch the stream.'}</p>${timeUp ? '' : '<button class="btn" type="button" data-change>Change it</button>'}`);
+    if (!had) { card(`<p class="jr-big">${say('Time’s up')}</p><p>${say('You get the next one.')}</p>`); return; }
+    card(`<p class="jr-big">${say('You said <b>{animal}</b>', { animal: esc(animal.n) })}</p><p>${say(!had.sent ? 'Sending…' : timeUp ? 'Time’s up. Watch the stream.' : 'It’s in. Watch the stream.')}</p>${timeUp ? '' : `<button class="btn" type="button" data-change>${say('Change it')}</button>`}`);
 }
 function tick() {
     if (now?.step !== 'vote') { clearInterval(ticking); return; }
@@ -240,8 +242,8 @@ function watch() {
     root.dataset.arena = now.arena;
     $('[data-ask]').hidden = true;
     arena.faceOff(animals.get(had?.slug) || chats || null, animals.get(now.slug));
-    const about = had ? (had.slug === now.picks.chat ? 'That’s yours.' : `You said ${named(had.slug)}.`) : late ? 'Yours came in too late.' : '';
-    card(`<p class="jr-big">${chats ? `Chat sends in ${named(chats.s)}` : 'Chat sent nobody'}</p><p>${chats && now.people ? `${now.count} of ${now.people} said it. ` : ''}${about}</p><p class="jr-soft">${now.step === 'turn' ? `Now the ${rival()} has to win by less.` : 'They’re fighting. Watch the stream.'}</p>`);
+    const about = had ? (had.slug === now.picks.chat ? say('That’s yours.') : say('You said {animal}.', { animal: bold(had.slug) })) : late ? say('Yours came in too late.') : '';
+    card(`<p class="jr-big">${chats ? say('Chat sends in {animal}', { animal: bold(chats.s) }) : say('Chat sent nobody')}</p><p>${chats && now.people ? `${say('{n} of {all} said it.', { n: now.count, all: now.people })} ` : ''}${about}</p><p class="jr-soft">${say(now.step === 'turn' ? `Now the ${rival()} has to win by less.` : 'They’re fighting. Watch the stream.')}</p>`);
 }
 
 // This phone's own fight, with everything the stream's fights have.
@@ -251,7 +253,7 @@ async function see() {
     const slug = had?.slug || now.picks.chat;
     const how = resultOf(slug);
     root.dataset.phase = 'fight';
-    card('<p class="jr-soft">Tap the fight to skip it.</p>');
+    card(`<p class="jr-soft">${say('Tap the fight to skip it.')}</p>`);
     arena.calm();
     arena.faceOff(animals.get(slug), animals.get(now.slug));
     playing = arena.brawl(how, `${code}:${now.round}:${slug}:${now.slug}`);
@@ -271,15 +273,15 @@ function outcome() {
     const how = had && resultOf(had.slug);
     const { best, winner, picks, won } = now;
     const first = Boolean(had && best && best.name === me.name);
-    const left = (slug) => { const { end, hp } = resultOf(slug); return end === 'win' ? `${hp} HP left` : end === 'draw' ? 'Double KO' : 'Lost'; };
-    const side = (who, slug, took) => `<li class="${took ? 'won' : ''}">${slug ? thumb(animals.get(slug)) : '<i></i>'}<span><em>${who}</em><b>${slug ? esc(animals.get(slug).n) : 'Nobody'}</b><small>${slug ? left(slug) : 'Sent no animal'}</small></span></li>`;
+    const left = (slug) => { const { end, hp } = resultOf(slug); return end === 'win' ? say('{n} HP left', { n: hp }) : say(end === 'draw' ? 'Double KO' : 'Lost'); };
+    const side = (who, slug, took) => `<li class="${took ? 'won' : ''}">${slug ? thumb(animals.get(slug)) : '<i></i>'}<span><em>${who}</em><b>${slug ? esc(animals.get(slug).n) : say('Nobody')}</b><small>${slug ? left(slug) : say('Sent no animal')}</small></span></li>`;
     card([
-        how && `<p class="jr-won g-${how.grade}"><b>+${how.points}</b><span>${how.end === 'win' ? `Your ${esc(animals.get(had.slug).n)} won with ${how.hp} HP left` : how.end === 'draw' ? `Your ${esc(animals.get(had.slug).n)} took them both out` : `Your ${esc(animals.get(had.slug).n)} got cooked`}</span></p>`,
-        first ? '<p class="jr-star"><b>The closest answer in the whole room.</b></p>'
-            : had && had.slug === best?.slug ? '<p class="jr-star"><b>Nobody in the room got closer.</b></p>'
-            : best && animals.has(best.slug) ? `<p class="jr-star">Closest in the room: <b>${esc(best.name)}</b> with ${named(best.slug)}, ${left(best.slug)}</p>` : '',
-        `<ul class="jr-both">${side('Chat', picks.chat, winner === 'chat')}${side(Rival(), picks.you, winner === 'you')}</ul>`,
-        `<p class="jr-soft">${winner === 'chat' ? 'Chat takes the round.' : winner === 'you' ? `The ${rival()} takes the round.` : 'Nobody takes the round.'} Chat ${won.chat}, ${rival()} ${won.you}.</p>`
+        how && `<p class="jr-won g-${how.grade}"><b>+${how.points}</b><span>${say(how.end === 'win' ? 'Your {animal} won with {n} HP left' : how.end === 'draw' ? 'Your {animal} took them both out' : 'Your {animal} got cooked', { animal: esc(animals.get(had.slug).n), n: how.hp })}</span></p>`,
+        first ? `<p class="jr-star"><b>${say('The closest answer in the whole room.')}</b></p>`
+            : had && had.slug === best?.slug ? `<p class="jr-star"><b>${say('Nobody in the room got closer.')}</b></p>`
+            : best && animals.has(best.slug) ? `<p class="jr-star">${say('Closest in the room: <b>{name}</b> with {animal}, {left}', { name: esc(guest(best.name)), animal: bold(best.slug), left: left(best.slug) })}</p>` : '',
+        `<ul class="jr-both">${side(say('Chat'), picks.chat, winner === 'chat')}${side(Rival(), picks.you, winner === 'you')}</ul>`,
+        `<p class="jr-soft">${say(winner === 'chat' ? 'Chat takes the round.' : winner === 'you' ? `The ${rival()} takes the round.` : 'Nobody takes the round.')} ${say(`Chat {chat}, ${rival()} {you}.`, won)}</p>`
     ].filter(Boolean).join(''));
     drawTop();
     if (first) { show.confetti(60); sfx.win(); }
@@ -306,12 +308,11 @@ function enter(typed) {
     screen('game', 'watch');
     $('[data-ask]').hidden = true;
     $('[data-line]').hidden = true;
-    card(`<p class="jr-big">Joining <b>${code}</b></p>`);
+    card(`<p class="jr-big">${say('Joining <b>{code}</b>', { code })}</p>`);
     let counted = false;
     link = joinRoom(code, {
         onYou(name) {
-            const [animal] = lookUp(roster, name.replace(/ \d+$/, ''), searchAnimals).found;
-            me = { name, animal: animal || null };
+            me = { name, animal: animalOf(name) };
             if (!counted) measure('room_join');
             counted = true;
             draw();
@@ -340,7 +341,7 @@ function enter(typed) {
             link = null;
             stayAwake();
             // The match is over and they are reading how they did.
-            if (now?.step === 'over' && (why === 'closed' || why === 'spent')) { $('[data-stay]').textContent = why === 'closed' ? 'The streamer closed the room.' : WHY.spent; return; }
+            if (now?.step === 'over' && (why === 'closed' || why === 'spent')) { $('[data-stay]').textContent = why === 'closed' ? say('The streamer closed the room.') : WHY.spent; return; }
             out(WHY[why] || WHY.odd, why === 'moved');
         }
     });
@@ -351,20 +352,20 @@ let [hosted, online] = [true, true];
 function drawLine() {
     const words = !online ? 'Reconnecting…' : !hosted ? 'The streamer’s page dropped out. Stay here.' : '';
     $('[data-line]').hidden = !words;
-    $('[data-line]').textContent = words;
+    $('[data-line]').textContent = say(words);
 }
 
 // Back to the code, with a line that says why.
 const WHY = {
     gone: 'There’s no room with that code. Look at the stream and try again.', closed: 'That room is closed now. If the stream goes on, type its new code.',
-    full: 'That room is full. Try again in a minute.', get spent() { return `We’re out of rooms for now. They’re back ${opensAgain()}.`; },
+    full: 'That room is full. Try again in a minute.', get spent() { return say('We’re out of rooms for now. They’re back {when}.', { when: whenBack() }); },
     moved: 'You opened this room in another tab.', odd: 'That didn’t work. Try the code again.', down: 'Can’t reach the room. Check your connection and try again.'
 };
 function out(why, same = false) {
     clearInterval(ticking);
     screen('door', 'intro');
     history.replaceState(null, '', '/join');
-    $('[data-note]').textContent = why;
+    $('[data-note]').textContent = say(why);
     $('[data-code]').value = same ? code : '';
     if (!picker.touch()) $('[data-code]').focus();
 }
@@ -397,15 +398,20 @@ $('[data-card]').addEventListener('click', ({ target }) => {
     else if (target.closest('[data-change]')) type(true);
 });
 
-loadAnimalIndex().then((loaded) => {
+const learned = learn();
+Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     if (!loaded.length) { out('The animals didn’t load. Check your connection and open the page again.'); return; }
-    roster = loaded;
+    roster = named(loaded);
     animals = new Map(roster.map((animal) => [animal.s, animal]));
     for (const animal of roster) for (const where of ['land', 'water']) if (canFight(animal, where)) models[where].set(animal.s, toModel(animal));
-    picker.load(roster);
-    if (me) me.animal ||= lookUp(roster, me.name.replace(/ \d+$/, ''), searchAnimals).found[0] || null;
+    picker.load(roster, reader?.(roster).lookUp);
+    if (me) me.animal ||= animalOf(me.name);
     draw();
 });
 const asked = new URLSearchParams(location.search).get('c');
-if (asked) enter(asked);
-else if (!picker.touch()) $('[data-code]').focus({ preventScroll: true });
+chooser(root, learned);
+learned.then((reader) => {
+    if (reader) translate(root);
+    if (asked) enter(asked);
+    else if (!picker.touch()) $('[data-code]').focus({ preventScroll: true });
+});

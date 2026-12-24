@@ -5,18 +5,19 @@
 // With /vs-chat?auto nobody has to be there at all: see "nobody at the keyboard" at the end.
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
-import { LABELS, NOBODY, dayNumber, canFight, fight, closest, weight } from '../lib/extreme-diff.mjs';
-import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText, computerPicks, NEVER_OURS } from '../lib/extreme-chat.mjs';
-import { setFrom, dealSet, secretOn, whom } from '../lib/extreme-sets.mjs';
+import { LABELS, NOBODY, dayNumber, canFight, fight, closest } from '../lib/extreme-diff.mjs';
+import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, NEVER_OURS } from '../lib/extreme-chat.mjs';
+import { setFrom, dealSet, secretOn } from '../lib/extreme-sets.mjs';
+import { say, named, guest, one, heavy, whenBack } from '../lib/tongue.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
+import { learn, translate, chooser } from './tongue.js';
 import { still } from './extreme-diff-show.js';
 import { makeTwitch } from './twitch-chat.js';
 import { openRoom, roomFromBefore, hostRoom } from './room-link.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml as esc } from './site.js';
-import { opensAgain } from '../lib/room.mjs';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 
@@ -54,7 +55,6 @@ let ticking = 0;
 /* ---------------------------------------------------------------- small helpers */
 
 const thumb = (animal, width, height) => `<img src="${animal.i}" width="${width}" height="${height}" alt="">`;
-const count = (number, one, many = `${one}s`) => `${number} ${number === 1 ? one : many}`;
 const resultFor = (slug, { slug: opponent, arena }) => (slug ? fight(engine, models[arena].get(slug), models[arena].get(opponent), arena) : NOBODY);
 
 function screen(name, phase = name) {
@@ -62,9 +62,10 @@ function screen(name, phase = name) {
     root.dataset.phase = phase;
 }
 const panel = (name) => { for (const part of ['votes', 'pick', 'duel']) $(`[data-${part}]`).hidden = part !== name; };
-// Who is playing against the chat, as the screen says it.
+// Who is playing against the chat. Without a name the screen says "You".
 let channel = null;
-const streamer = () => (auto ? 'The computer' : match?.typed === false && channel ? channel.name : made?.name || 'You');
+const called = () => (auto ? say('The computer') : match?.typed === false && channel ? channel.name : made?.name || '');
+const streamer = () => called() || say('You');
 
 function drawScore() {
     const now = score(match.played);
@@ -82,9 +83,9 @@ function drawScore() {
 // Why an animal can't enter this fight, or nothing when it can.
 function blocked(slug) {
     const { round } = turn;
-    if (slug === round.slug) return 'That’s who it has to beat';
-    if (match.used.has(slug)) return match.used.get(slug) === 'chat' ? 'Chat already used it' : `${streamer()} already used it`;
-    if (!models[round.arena].has(slug)) return round.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land';
+    if (slug === round.slug) return say('That’s who it has to beat');
+    if (match.used.has(slug)) return match.used.get(slug) === 'chat' ? say('Chat already used it') : say('{who} already used it', { who: streamer() });
+    if (!models[round.arena].has(slug)) return say(round.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land');
     return '';
 }
 
@@ -96,12 +97,12 @@ function take(side, round, seconds, byHand) {
     root.dataset.arena = round.arena;
     screen('game', 'pick');
     faceOff(null, them);
-    $('[data-who]').textContent = side === 'chat' ? 'Chat' : streamer();
-    $('[data-aim]').textContent = 'Finish here';
+    $('[data-who]').textContent = side === 'chat' ? say('Chat') : streamer();
+    $('[data-aim]').textContent = say('Finish here');
     $('[data-goal]').style.width = '';
     $('[data-react]').replaceChildren();
-    const who = side === 'chat' ? 'Chat' : streamer() === 'You' ? 'Your turn' : streamer();
-    $('[data-ask]').innerHTML = `<em>${esc(who)}</em>: who barely beats ${round.say ? `<b>${esc(round.say)}</b>` : `${article(them.n)} <b>${esc(them.n)}</b>`}${round.arena === 'water' ? ' underwater' : ''}?`;
+    const who = side === 'chat' ? say('Chat') : called() || say('Your turn');
+    $('[data-ask]').innerHTML = say(`<em>{who}</em>: who barely beats {them}${round.arena === 'water' ? ' underwater' : ''}?`, { who: esc(who), them: round.say ? `<b>${esc(round.say)}</b>` : one(esc(them.n), 'b') });
     drawScore();
     picker.toTop();
     return new Promise((resolve) => {
@@ -141,21 +142,21 @@ function tick() {
     if (left > 0) return;
     if (!turn.votes) turn.finish(picker.typed);
     else if (Date.now() - turn.ends >= (turn.closing ?? late())) lockIn();
-    else $('[data-lock]').textContent = 'Last ones in…';
+    else $('[data-lock]').textContent = say('Last ones in…');
 }
 
 /* ---------------------------------------------------------------- the chat answers */
 
 // What viewers have to do, on the screen for as long as they can do it.
-const how = () => (!room ? 'Type an animal in chat' : twitchState === 'on' ? 'Type an animal in chat, or answer on your phone' : 'Answer on your phone');
+const how = () => say(!room ? 'Type an animal in chat' : twitchState === 'on' ? 'Type an animal in chat, or answer on your phone' : 'Answer on your phone');
 function askChat() {
     panel('votes');
     rows.clear();
-    $('[data-tally]').innerHTML = `<li class="vc-none">${room && twitchState !== 'on' ? `<span>Go to <b>${esc(location.host)}/join</b> and type <b>${room.code}</b></span>` : how()}</li>`;
+    $('[data-tally]').innerHTML = `<li class="vc-none">${room && twitchState !== 'on' ? `<span>${say('Go to <b>{site}/join</b> and type <b>{code}</b>', { site: esc(location.host), code: room.code })}</span>` : how()}</li>`;
     $('[data-how]').textContent = how();
     $('[data-people]').textContent = '';
     $('[data-away]').textContent = '';
-    $('[data-lock]').textContent = 'Lock it in';
+    $('[data-lock]').textContent = say('Lock it in');
     $('[data-lock]').disabled = true;
     drawVotes();
 }
@@ -199,7 +200,7 @@ function vote(person, name, said) {
     if (slug && Date.now() - posted > 160) {
         posted = Date.now();
         const animal = animals.get(slug);
-        show.post({ img: animal.i, name, text: animal.n });
+        show.post({ img: animal.i, name: guest(name), text: animal.n });
     }
     drawSoon();
 }
@@ -207,12 +208,12 @@ function vote(person, name, said) {
 // How many have answered, or why nobody can.
 function peopleText({ people }) {
     if (!chatAnswers()) {
-        if (auto) return note === 'spent' ? NOTES.spent : 'Lost the room. A new one opens after this match.';
-        return `${twitchState === 'ended' ? 'Twitch signed you out' : note === 'spent' ? 'We’re out of rooms for now' : 'The room closed'}. Press “Type it in myself”.`;
+        if (auto) return note === 'spent' ? NOTES.spent : say('Lost the room. A new one opens after this match.');
+        return say(`${twitchState === 'ended' ? 'Twitch signed you out' : note === 'spent' ? 'We’re out of rooms for now' : 'The room closed'}. Press “Type it in myself”.`);
     }
-    if (room && twitchState !== 'on') return !room.on ? NOTES.away : people ? `${people} of ${Math.max(people, room.people)} answered` : inside();
-    if (twitchState !== 'on') return NOTES.lost;
-    return people ? `${count(people, 'viewer')} answered` : '';
+    if (room && twitchState !== 'on') return !room.on ? say(NOTES.away) : people ? say('{n} of {all} answered', { n: people, all: Math.max(people, room.people) }) : inside();
+    if (twitchState !== 'on') return say(NOTES.lost);
+    return people ? say('{n} viewers answered', { n: people }) : '';
 }
 
 let drawing = 0;
@@ -248,10 +249,10 @@ function drawVotes() {
     }
     $('[data-people]').textContent = peopleText(votes);
     const [away] = votes.turnedAway();
-    $('[data-away]').textContent = away ? `${away.count} said ${animals.get(away.slug).n}. ${away.why}.` : '';
+    $('[data-away]').textContent = away ? say('{n} said {animal}. {why}.', { n: away.count, animal: animals.get(away.slug).n, why: away.why }) : '';
     $('[data-lock]').disabled = !votes.people;
     // In a small room the last answer is in long before the clock is.
-    if (turn.closing === undefined && turn.ends > Date.now()) $('[data-lock]').textContent = room?.on && twitchState !== 'on' && votes.people && votes.people >= room.people ? 'Everyone’s in' : 'Lock it in';
+    if (turn.closing === undefined && turn.ends > Date.now()) $('[data-lock]').textContent = room?.on && twitchState !== 'on' && votes.people && votes.people >= room.people ? say('Everyone’s in') : say('Lock it in');
     const leader = top[0] ? animals.get(top[0].slug) : null;
     setFighter('you', leader, { maybe: Boolean(leader) });
     setSizes(leader, animals.get(round.slug));
@@ -263,8 +264,8 @@ function askHere() {
     panel('pick');
     const chats = turn.side === 'you' ? animals.get(match.now.chat) : null;
     $('[data-locked]').hidden = !chats;
-    if (chats) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>Chat is sending the <b>${esc(chats.n)}</b>${match.top ? `, ${count(match.top.count, 'vote')}` : ''}</span>`;
-    picker.open(turn.side === 'chat' ? 'What does chat say?' : auto ? 'The computer is looking' : 'Type any animal');
+    if (chats) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>${say(`Chat is sending the <b>{animal}</b>${match.top ? ', {n} votes' : ''}`, { animal: esc(chats.n), n: match.top?.count })}</span>`;
+    picker.open(say(turn.side === 'chat' ? 'What does chat say?' : auto ? 'The computer is looking' : 'Type any animal'));
 }
 const picker = makePicker(root, {
     blocked,
@@ -273,7 +274,7 @@ const picker = makePicker(root, {
         setSizes(animal, animals.get(turn.round.slug));
     },
     pick: (slug) => turn.finish(slug),
-    hint: () => (turn.side === 'chat' ? 'Read your chat and send in the animal most people say.' : match.now.chat ? 'Win by less than chat does.' : 'Chat sent nobody. Any win takes the round.')
+    hint: () => say(turn.side === 'chat' ? 'Read your chat and send in the animal most people say.' : match.now.chat ? 'Win by less than chat does.' : 'Chat sent nobody. Any win takes the round.')
 });
 
 /* ---------------------------------------------------------------- the fights */
@@ -281,9 +282,9 @@ const picker = makePicker(root, {
 function drawCard(side, slug, result = null) {
     const card = $(`[data-card="${side}"]`);
     const animal = slug ? animals.get(slug) : null;
-    const how = !result ? (animal ? weight(animal.w) : '') : result.end === 'win' ? `${LABELS[result.grade]}, ${result.hp} HP left` : result.end === 'none' ? 'Nobody showed up' : result.end === 'draw' ? 'Double KO' : 'Cooked';
+    const how = !result ? (animal ? heavy(animal.w) : '') : result.end === 'win' ? say('{label}, {n} HP left', { label: LABELS[result.grade], n: result.hp }) : say(result.end === 'none' ? 'Nobody showed up' : result.end === 'draw' ? 'Double KO' : 'Cooked');
     card.className = `vc-card ${side}${result ? ` g-${result.grade}` : ''}`;
-    card.innerHTML = `${animal ? thumb(animal, 112, 92) : '<i class="none">?</i>'}<div><em>${side === 'chat' ? 'Chat' : esc(streamer())}</em><b>${animal ? esc(animal.n) : 'Nobody'}</b><small>${how}</small></div><strong>${result ? (result.points ? `+${result.points}` : 0) : ''}</strong>`;
+    card.innerHTML = `${animal ? thumb(animal, 112, 92) : '<i class="none">?</i>'}<div><em>${side === 'chat' ? say('Chat') : esc(streamer())}</em><b>${animal ? esc(animal.n) : say('Nobody')}</b><small>${how}</small></div><strong>${result ? (result.points ? `+${result.points}` : 0) : ''}</strong>`;
 }
 
 // One side's animal against the round's opponent. The second fight shows the number it has to stay under.
@@ -294,10 +295,10 @@ async function bout(side, slug, round, toBeat = null) {
     root.dataset.turn = side;
     root.dataset.phase = 'fight';
     faceOff(mine, animals.get(round.slug));
-    $('[data-who]').textContent = side === 'chat' ? 'Chat' : streamer();
+    $('[data-who]').textContent = side === 'chat' ? say('Chat') : streamer();
     const line = toBeat?.end === 'win' ? toBeat.hp : null;
     $('[data-goal]').style.width = line ? `${line}%` : '';
-    $('[data-aim]').textContent = line ? `Chat: ${line} HP` : 'Any win takes it';
+    $('[data-aim]').textContent = line ? say('Chat: {n} HP', { n: line }) : say('Any win takes it');
     root.classList.toggle('chasing', Boolean(toBeat));
     if (mine) await brawl(result, `${match.seed}:${match.played.length}:${side}:${slug}:${round.slug}`);
     else {
@@ -325,7 +326,7 @@ function verdict(round, picks, results) {
     root.dataset.phase = 'verdict';
     drawScore();
     for (const side of ['you', 'chat']) $(`[data-card="${side}"]`).classList.add(winner === side ? 'won' : winner === 'tie' ? 'even' : 'lost');
-    show.stamp(winner === 'tie' ? 'Nobody takes it' : winner === 'chat' ? 'Chat takes it' : `${streamer() === 'You' ? 'You take' : `${streamer()} takes`} it`, winner === 'tie' ? 'no' : 'extreme');
+    show.stamp(winner === 'tie' ? say('Nobody takes it') : winner === 'chat' ? say('Chat takes it') : called() ? say('{who} takes it', { who: called() }) : say('You take it'), winner === 'tie' ? 'no' : 'extreme');
     if (winner !== 'tie') {
         sfx.win();
         sfx.roar();
@@ -337,14 +338,15 @@ function verdict(round, picks, results) {
     const kind = ignored ? 'ignored' : match.random ? 'random' : !picks.chat ? 'silent' : winner !== 'tie' ? (auto ? { you: 'computer', chat: 'people' }[winner] : winner) : results.you.points ? 'tie' : 'cooked';
     const [nearest] = closest(engine, models[round.arena], round.slug, round.arena, match.before, 1);
     const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0);
+    const theirs = best && { name: esc(guest(best.name)), animal: esc(animals.get(best.slug).n), n: resultFor(best.slug, round).hp };
     const small = [
-        best && !ignored && (best.slug === picks.chat ? `<b>${esc(best.name)}</b> said ${esc(animals.get(best.slug).n)} first` : `Best in chat: <b>${esc(best.name)}</b> with ${esc(animals.get(best.slug).n)}, ${resultFor(best.slug, round).hp} HP left`),
-        closer && `Closest possible: ${esc(animals.get(nearest.slug).n)}, ${nearest.hp} HP left`
+        best && !ignored && say(best.slug === picks.chat ? '<b>{name}</b> said {animal} first' : 'Best in chat: <b>{name}</b> with {animal}, {n} HP left', theirs),
+        closer && say('Closest possible: {animal}, {n} HP left', { animal: esc(animals.get(nearest.slug).n), n: nearest.hp })
     ].filter(Boolean).join('<br>');
-    $('[data-best]').innerHTML = `${ignored ? `<b>${esc(best.name)}</b> said <strong>${esc(animals.get(best.slug).n)}</strong>, ${resultFor(best.slug, round).hp} HP left. ` : ''}${esc(lineFor(kind))}${small ? `<span>${small}</span>` : ''}`;
+    $('[data-best]').innerHTML = `${ignored ? `${say('<b>{name}</b> said <strong>{animal}</strong>, {n} HP left.', theirs)} ` : ''}${esc(lineFor(kind))}${small ? `<span>${small}</span>` : ''}`;
     const { over: finished } = score(match.played);
     const next = $('[data-next]');
-    next.textContent = finished ? 'See who won' : 'Next round';
+    next.textContent = say(finished ? 'See who won' : 'Next round');
     $('[data-after]').hidden = false;
     next.focus({ preventScroll: true });
 }
@@ -382,7 +384,7 @@ async function play(typed) {
         tellRoom('fight', { picks: { chat, you } });
         panel('duel');
         const them = animals.get(round.slug);
-        $('[data-ask]').innerHTML = `Who <b>barely</b> beats ${esc(whom(round, them))}${round.arena === 'water' ? ' underwater' : ''}?`;
+        $('[data-ask]').innerHTML = say(`Who <b>barely</b> beats {them}${round.arena === 'water' ? ' underwater' : ''}?`, { them: esc(round.say || one(them.n)) });
         $('[data-after]').hidden = true;
         drawCard('chat', chat);
         drawCard('you', you);
@@ -402,8 +404,8 @@ function over(end) {
     root.dataset.arena = 'land';
     picker.toTop();
     const name = streamer();
-    $('[data-title]').textContent = end.winner === 'tie' ? 'Nobody wins' : end.winner === 'chat' ? 'Chat wins' : name === 'You' ? 'You win' : `${name} wins`;
-    $('[data-final]').innerHTML = `<small>${esc(name)}</small> <span class="you">${end.you}</span> : <span class="chat">${end.chat}</span> <small>Chat</small>`;
+    $('[data-title]').textContent = end.winner === 'tie' ? say('Nobody wins') : end.winner === 'chat' ? say('Chat wins') : called() ? say('{who} wins', { who: name }) : say('You win');
+    $('[data-final]').innerHTML = `<small>${esc(name)}</small> <span class="you">${end.you}</span> : <span class="chat">${end.chat}</span> <small>${say('Chat')}</small>`;
     const why = whyText(end, name);
     $('[data-why]').hidden = !why;
     $('[data-why]').textContent = why;
@@ -411,8 +413,9 @@ function over(end) {
     const everybody = match.board.all();
     tellRoom('over', { winner: end.winner, top, people: everybody.length }, everybody.filter(({ person }) => person.startsWith(PHONE)).map(({ person, points, place }) => [person.slice(PHONE.length), points, place]));
     $('[data-top]').hidden = !top.length;
-    $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(player.name)}</span><b>${player.points}</b></li>`).join('');
-    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? 'Chat' : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : 'nobody'}<small>${result.end === 'win' ? `${result.hp} HP left` : LABELS[result.grade]}</small></span>`;
+    $('[data-top]').dataset.title = say('Best in chat');
+    $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(guest(player.name))}</span><b>${player.points}</b></li>`).join('');
+    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? say('Chat') : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : LABELS[result.grade]}</small></span>`;
     $('[data-rows]').innerHTML = match.played.map((played) => `<li>${thumb(animals.get(played.round.slug), 46, 38)}${cell('you', played)}${cell('chat', played)}</li>`).join('');
     $('[data-status]').textContent = '';
     sfx.win();
@@ -422,10 +425,10 @@ function over(end) {
 
 async function share() {
     const [top] = match.board.top(1);
-    const words = `${shareText(score(match.played), streamer() === 'You' ? 'me' : streamer(), top)}\n${location.origin}/vs-chat`;
+    const words = `${shareText(score(match.played), called() || 'me', top && { ...top, name: guest(top.name) })}\n${location.origin}/vs-chat`;
     try {
         await navigator.clipboard.writeText(words);
-        $('[data-status]').textContent = 'Copied. Paste it anywhere.';
+        $('[data-status]').textContent = say('Copied. Paste it anywhere.');
         measure('share', { method: 'copy', content_type: 'vs_chat' });
     } catch { $('[data-status]').textContent = words; }
 }
@@ -436,7 +439,7 @@ async function share() {
 let room = null; // { code, people, on, link }
 const PHONE = 'room:'; // so a phone and a Twitch account are never taken for the same person
 const chatAnswers = () => Boolean(room) || !['off', 'ended'].includes(twitchState);
-const inside = () => (room.people ? `${count(room.people, 'person', 'people')} ${room.people === 1 ? 'is' : 'are'} in` : 'Waiting for the first phone…');
+const inside = () => (room.people ? say('{n} people are in', { n: room.people }) : say('Waiting for the first phone…'));
 
 function hostIt({ code, key }) {
     const link = hostRoom({ code, key }, {
@@ -456,7 +459,7 @@ function hostIt({ code, key }) {
     room = { code, people: 0, on: false, link };
     link.tell({ step: 'wait' });
     const address = `${location.origin}/join?c=${code}`;
-    for (const node of all('[data-qr]')) node.innerHTML = qrSvg(address, `QR code for ${location.host}/join, room ${code}`);
+    for (const node of all('[data-qr]')) node.innerHTML = qrSvg(address, say('QR code for {site}/join, room {code}', { site: location.host, code }));
     for (const node of all('[data-code]')) node.textContent = code;
     note = '';
     drawIntro();
@@ -464,7 +467,7 @@ function hostIt({ code, key }) {
 }
 function drawRoom() {
     for (const node of all('[data-room]')) node.hidden = !room;
-    if (room) $('[data-inside]').textContent = room.on ? inside() : 'Connecting…';
+    if (room) $('[data-inside]').textContent = room.on ? inside() : say('Connecting…');
     drawSoon();
 }
 // Where the match stands, for the phones (NOW in lib/room.mjs).
@@ -499,7 +502,7 @@ const NOTES = {
     no: 'You said no on Twitch, so nothing is connected.', failed: 'Twitch didn’t answer. Try again.',
     away: 'Lost the room for a moment. Trying again…', shut: 'The room closed. Open a new one.', moved: 'Your room is open in another tab.',
     down: 'Rooms can’t be reached right now. You can still type in what chat says.',
-    get spent() { return `We’re out of rooms for now. They’re back ${opensAgain()}.${auto ? '' : ' Until then you can type in what chat says.'}`; },
+    get spent() { return say('We’re out of rooms for now. They’re back {when}.', { when: whenBack() }) + (auto ? '' : ` ${say('Until then you can type in what chat says.')}`); },
     rested: 'Nobody joined for three hours, so the computer closed its room. Press a button for a new one.'
 };
 let note = '';
@@ -510,7 +513,7 @@ function drawIntro() {
     $('[data-ready]').hidden = !on;
     root.classList.toggle('connected', set);
     root.classList.toggle('roomy', Boolean(room));
-    if (on) $('[data-channel]').textContent = channel.name;
+    if (on) $('[data-linked]').innerHTML = say('<b>{name}</b>’s chat is connected. Ask them to type an animal.', { name: esc(channel.name) });
     $('[data-connect]').hidden = !twitch || on || twitchState === 'connecting' || twitchState === 'lost';
     $('[data-open]').hidden = Boolean(room);
     $('[data-open]').disabled = opening;
@@ -520,9 +523,9 @@ function drawIntro() {
     const button = $('[data-play]');
     button.className = set || stuck ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
     button.disabled = !ready && !stuck;
-    $('[data-play-text]').textContent = stuck ? 'Try again' : !ready ? 'Loading…' : set ? 'Start' : 'Or type in what chat says yourself';
+    $('[data-play-text]').textContent = say(stuck ? 'Try again' : !ready ? 'Loading…' : set ? 'Start' : 'Or type in what chat says yourself');
     // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
-    $('[data-note]').textContent = auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.');
+    $('[data-note]').textContent = say(auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.'));
 }
 
 /* ---------------------------------------------------------------- nobody at the keyboard */
@@ -575,8 +578,8 @@ async function playByItself() {
     document.body.classList.add('on-air');
     dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
     let refused = 0;
-    $('.vc-title').textContent = 'Chat vs. the computer';
-    $('.vc-rule').innerHTML = `${byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.' : 'The animal most of you send fights first. Then the computer’s does.'}<br>The closer win takes the round.`;
+    $('.vc-title').textContent = say('Chat vs. the computer');
+    $('.vc-rule').innerHTML = say(byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.<br>The closer win takes the round.' : 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.');
     for (;;) {
         if (!room && !byChat()) {
             const opened = await openRoom();
@@ -588,7 +591,7 @@ async function playByItself() {
         for (let left = PACE.lobby; left > 0; left -= 1000) {
             if (byChat() || room?.people) company = Date.now();
             else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
-            note = `${match ? 'Next match' : 'Starts'} in ${left / 1000}`;
+            note = say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 });
             drawIntro();
             await rest(1000);
         }
@@ -604,6 +607,7 @@ function drawNight() {
     for (const { person, name, points } of match.board.all()) night.set(person, { name, points: points + (night.get(person)?.points || 0) });
     const best = [...night.values()].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
     $('[data-night]').hidden = !best.length;
+    $('[data-night] ol').dataset.title = say('Best so far');
     $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(name)}</span><b>${points.toLocaleString('en-US')}</b></li>`).join('');
 }
 const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
@@ -611,7 +615,7 @@ const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() 
 /* ---------------------------------------------------------------- starting */
 
 if (made) {
-    if (made.name && !auto) $('.vc-title').textContent = `${made.name} vs. chat`;
+    if (made.name && !auto) $('.vc-title').textContent = say('{who} vs. chat', { who: made.name });
     $('[data-set]').textContent = made.line;
     $('[data-set]').hidden = false;
 }
@@ -643,16 +647,22 @@ $('[data-typed]').addEventListener('click', () => {
 });
 // A stalled connection never fails, it just never answers.
 const patience = setTimeout(retry, 15000);
-loadAnimalIndex().then((loaded) => {
+// The streamer's own language. A theme's opponents have English names, so its page is English unless the address says otherwise.
+const learned = made && !asked.has('lang') ? Promise.resolve(null) : learn();
+learned.then((reader) => { if (reader) { translate(root); drawIntro(); drawRoom(); } });
+chooser(root, learned);
+Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     clearTimeout(patience);
     if (!loaded.length) throw new Error('No animals');
-    roster = loaded;
+    roster = named(loaded);
     animals = new Map(roster.map((animal) => [animal.s, animal]));
     for (const animal of roster) {
         for (const arena of ['land', 'water']) if (canFight(animal, arena)) models[arena].set(animal.s, toModel(animal));
     }
-    find = makeFinder(roster);
-    picker.load(roster);
+    const theirs = reader?.(roster);
+    find = theirs?.find || makeFinder(roster);
+    picker.load(roster, theirs?.lookUp);
+    translate(root); // the animals of the example
     stuck = false;
     drawIntro();
 }).catch(retry);

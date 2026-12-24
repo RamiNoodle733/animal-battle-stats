@@ -39,9 +39,9 @@ after(async () => {
 /* ---------------------------------------------------------------- a streamer's browser */
 
 // `id`: the page's Twitch client id. Empty means the page can't connect and everything is typed in by hand.
-async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 }, link = '/vs-chat' } = {}) {
+async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 }, link = '/vs-chat', locale } = {}) {
     client = id;
-    const page = await (await browser.newContext({ viewport: size })).newPage();
+    const page = await (await browser.newContext({ viewport: size, locale })).newPage();
     page.setDefaultTimeout(12000);
     page.broken = [];
     page.sent = [];
@@ -123,6 +123,50 @@ test('without Twitch, both sides are typed in and the match ends', ready, async 
     assert.match(await page.shown('[data-why]') || '', you === chat ? /^(Tied on rounds, so points decide it|Same rounds, same points)/ : /^$/);
     assert.ok(await page.locator('[data-rows] li').count() >= 4);
     assert.equal(await page.locator('.vc-daily').getAttribute('href'), '/extreme-diff');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+// The lines on the screen that are still English while the page speaks another language.
+const stillEnglish = (page, code) => page.evaluate((lines) => [...document.querySelectorAll('.xd *')]
+    .filter((box) => box.checkVisibility() && !box.closest('noscript'))
+    .map((box) => [...box.childNodes].filter((node) => node.nodeType === 3).map((node) => node.data.trim()).join(''))
+    .filter((words) => lines.includes(words)), Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tongues', `${code}.json`), 'utf8')).lines).filter(([line, said]) => line !== said).map(([line]) => line));
+
+test('a stream in German: the page, what chat writes, and the animals', ready, async () => {
+    const page = await visit({ id: 'pretend', link: '/vs-chat?lang=de' });
+    await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
+    assert.deepEqual(await stillEnglish(page, 'de'), []);
+    await connect(page); // Twitch sends the browser back without the ?lang=de
+    assert.match(await page.shown('[data-ready]'), /mossgames ist verbunden/i);
+    await start(page);
+    await page.phase('chat picks');
+    for (const [name, text] of [['Anna', 'ich nehme den Löwen'], ['Ben', 'loewe!!'], ['Cem', 'wolf'], ['Dana', 'boah'], ['Emil', 'Quelle?']]) page.say(name, text);
+    await page.waitForFunction(() => /Löwe\s*2/.test(document.querySelector('[data-tally] li.first')?.innerText));
+    assert.deepEqual(await stillEnglish(page, 'de'), []);
+    await page.locator('[data-lock]').click();
+    await page.phase('you picks');
+    assert.match(await page.shown('[data-locked]'), /Der Chat schickt: Löwe, Stimmen: 2/);
+    await page.fill('[data-input]', 'nilpf');
+    assert.match(await page.shown('[data-list] li'), /Nilpferd/);
+    await panic(page);
+    await fights(page);
+    assert.deepEqual(await stillEnglish(page, 'de'), []);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('the page starts in the browser’s language, the list changes it, and English loads no other', ready, async () => {
+    const page = await visit({ locale: 'de-AT' });
+    await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
+    await page.locator('[data-tongue] summary').click();
+    await page.locator('[data-tongues] [lang="en"]').click();
+    await page.waitForFunction(() => /type in what chat says/i.test(document.querySelector('[data-play]:not([disabled])')?.innerText));
+    page.sent.length = 0;
+    await page.reload();
+    await page.waitForSelector('[data-play]:not([disabled])');
+    assert.equal(await page.locator('[data-tongue] summary').innerText(), 'English');
+    assert.deepEqual(page.sent.filter((one) => /tongue-finder|tongue-(pl|ru)|latin-ext|cyrillic|\/(de|es|fr|it|ja|pl|pt|ru)\./.test(one)), []);
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

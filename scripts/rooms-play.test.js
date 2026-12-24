@@ -133,6 +133,22 @@ test('a wrong code, and a room that closes, say so on the phone', slow, async ()
     await close(laptop, lost);
 });
 
+test('a phone in German plays along with a stream in English', slow, async () => {
+    const laptop = await streamer();
+    const phone = await open(`/join?c=${laptop.code}`, { ...PHONE, locale: 'de-DE' });
+    await phone.on_('lobby');
+    await phone.says('[data-card]', /^Du bist .+ \d+/);
+    await start(laptop);
+    await phone.on_('pick');
+    await phone.locator('[data-input]').fill('eisbaer');
+    await phone.locator('[data-list] li:not([aria-disabled])').first().tap();
+    await phone.says('[data-card]', /Deine Antwort: Eisbär/);
+    await laptop.says('[data-tally] li.first', /Polar Bear/);
+    await laptop.locator('[data-lock]').click();
+    await phone.says('[data-card]', /Der Chat schickt: Eisbär/);
+    await close(laptop, phone);
+});
+
 test('a whole match with a laptop and two phones', slow, async () => {
     const laptop = await streamer();
     const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
@@ -165,7 +181,7 @@ test('a whole match with a laptop and two phones', slow, async () => {
         rounds += 1;
         for (const page of [one, two]) {
             await page.on_('pick');
-            assert.equal(await page.shown('[data-round]'), `Round ${rounds}`, 'two seems to be reading an old fight');
+            await page.says('[data-round]', new RegExp(`^Round ${rounds}$`)); // not still the fight before
             await panic(page);
         }
         await laptop.says('[data-people]', /^2 of 2 answered/);

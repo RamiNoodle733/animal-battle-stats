@@ -50,7 +50,8 @@ async function open(t, address, { now, width = 390, height = 664, script = '', m
     });
     const page = await context.newPage();
     page.wrong = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    // Safari's engine calls a request that was cut off (nobody answers for the accounts here) an error of the page.
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) page.wrong.push(error.message); });
     page.setDefaultTimeout(20000);
     await page.clock.install({ time: now });
     await page.addInitScript(SEEN + script);
@@ -62,6 +63,8 @@ const photo = async (page, name) => {
     await page.waitForTimeout(500); // whatever comes in is in
     await page.screenshot({ path: path.join(process.env.SHOTS, `barely-${name}.png`) });
 };
+// Whatever slides in has arrived.
+const settled = (page) => page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getComputedTiming().iterations === Infinity));
 const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name);
 
 // Taps one of the three. The fight plays at once, ends the way the engine says, and leads to today's seven.
@@ -88,6 +91,7 @@ test('an animal page: the question stands after the facts, seen without scrollin
         const page = await open(t, '/stats/african-lion', { now, motion: which ? 'reduce' : 'no-preference' });
         const card = page.locator('.wb').filter({ visible: true }).first();
         assert.equal(await card.locator('p.wb-q').textContent(), 'Who barely beats an African Lion?');
+        await settled(page);
         const [facts, box, bar] = [await page.locator('.quick-strength').filter({ visible: true }).first().boundingBox(), await card.locator('.wb-ask').boundingBox(), await page.locator('.dock').boundingBox().catch(() => null)];
         assert.ok(box.y >= facts.y + facts.height, 'after the facts they searched for');
         const names = await card.locator('.wb-three').boundingBox();

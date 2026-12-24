@@ -1642,7 +1642,13 @@ async function handleSignup(req, res) {
     await user.save();
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 
-    await sendVerificationEmail(req, user, verificationToken);
+    // The account exists from here on, so a mail service that fails or hangs must not turn this into an error.
+    let patience;
+    const mailed = await Promise.race([
+        sendVerificationEmail(req, user, verificationToken).then(() => true),
+        new Promise((resolve) => { patience = setTimeout(resolve, 6000, false); })
+    ]).catch((error) => { console.error('Verification email not sent:', error.message); return false; });
+    clearTimeout(patience);
 
     const token = signSessionToken(user);
     setAuthCookie(res, token);
@@ -1651,10 +1657,11 @@ async function handleSignup(req, res) {
 
     res.status(201).json({
         success: true,
-        message: 'Account created successfully. Please check your email to verify your account.',
+        message: `Account created successfully.${mailed ? ' Please check your email to verify your account.' : ''}`,
         data: {
             user: buildUserPayload(user),
-            token
+            token,
+            mailed
         }
     });
 }

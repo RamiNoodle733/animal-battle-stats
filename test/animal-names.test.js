@@ -32,6 +32,7 @@ test('the box puts the animal with that name first', built, async () => {
         if (query !== 'wolves') assert.equal(first(query), slug, query);
         else assert.ok(lookUp(roster, query, search).found.some((animal) => animal.s === slug));
     }
+    for (const query of ['wolves!', 'ｗｏｌｖｅｓ', '"Wolves"']) assert.ok(lookUp(roster, query, search).found.some(({ s }) => s === 'gray-wolf'), query);
     assert.deepEqual(lookUp(roster, 'xyzzy', search), { found: [], word: 'xyzzy', sure: null });
 });
 

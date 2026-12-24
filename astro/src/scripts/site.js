@@ -270,13 +270,17 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
-    return fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined })
+    // A stalled connection never fails, it just never answers.
+    const stop = new AbortController();
+    const patience = setTimeout(() => stop.abort(), 20000);
+    return fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal })
         .then(async (response) => {
             // An answer that can't be read is no answer. A broken page sent as 200 must not pass for a saved score or a guest.
             const answer = await response.json().catch(() => null);
             return { ok: response.ok && answer !== null, status: response.status, body: answer || {} };
         })
-        .catch(() => ({ ok: false, status: 0, body: {} }));
+        .catch(() => ({ ok: false, status: 0, body: {} }))
+        .finally(() => clearTimeout(patience));
 }
 
 function paintBadge(ready) {

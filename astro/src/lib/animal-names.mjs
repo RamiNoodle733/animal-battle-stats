@@ -48,7 +48,7 @@ export function lookUp(roster, query, search) {
     const slug = singles(typed).map((word) => NICKNAMES[word] || ALONE[word] || NICKNAMES[Object.keys(NICKNAMES).find((name) => name.includes(' ') && joined(name) === word)]).find(Boolean);
     const sure = roster.find(({ s }) => s === slug) || null;
     let [found, word] = [search(roster, query, 40), query.toLowerCase()];
-    if (!found.length) [found, word] = lookAgain(roster, query);
+    if (!found.length) [found, word] = lookAgain(roster, typed || query); // "wolves!", and the wide letters of a Japanese keyboard
     // On the way to another name: "bunn" already finds the rabbit.
     const coming = typed.length > 3 ? Object.keys(NICKNAMES).filter((name) => name.startsWith(typed)).map((name) => NICKNAMES[name]) : [];
     const more = [...new Set(coming)].map((each) => roster.find(({ s }) => s === each)).filter((animal) => animal && animal !== sure && !found.includes(animal));

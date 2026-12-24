@@ -110,7 +110,7 @@ async function post(action, body) {
     }).catch(() => null);
     const data = await response?.json().catch(() => ({}));
     if (response?.status === 429) return { ok: false, error: say('Too many attempts. Wait a few minutes and try again.') };
-    return { ok: Boolean(response?.ok && data?.success), error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), about: FIELD_OF[data?.error], data };
+    return { ok: Boolean(response?.ok && data?.success), mailed: data?.data?.mailed !== false, error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), about: FIELD_OF[data?.error], data };
 }
 
 function fields() {
@@ -190,7 +190,7 @@ form.addEventListener('submit', async (event) => {
         location.href = returnTo;
     } else if (mode === 'signup') {
         measure('sign_up', { method: 'password' });
-        toast(say(emailOn ? 'Account created. Check your email to verify it.' : 'Account created.'));
+        toast(say(emailOn && result.mailed ? 'Account created. Check your email to verify it.' : 'Account created.'));
         setTimeout(() => { location.href = returnTo === '/' ? '/collection' : returnTo; }, 900);
     } else if (mode === 'forgot') {
         form.reset();

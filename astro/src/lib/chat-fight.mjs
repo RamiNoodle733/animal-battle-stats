@@ -82,32 +82,38 @@ export function makeChatFight({ animals: list, names }, engine) {
         return null;
     }
 
-    // Who wins, in words. One on one that's the health the winner has left, as in Extreme Diff. A crowd has no health
+    // Who wins (0 is the left one, 1 the right one), and that in words. One on one that's the health the winner has left, as in Extreme Diff. A crowd has no health
     // bar, so there it's the chance, as on the Versus page.
     function result(left, right) {
         const { probability } = engine.compareGroups(toModel(left.animal), toModel(right.animal), left.count, right.count);
         const outcome = engine.outcome(probability);
-        if (outcome === 'draw') return `It’s a tie. ${LABELS.draw}.`;
-        const winner = outcome === 'left' ? left : right;
+        if (outcome === 'draw') return { won: null, words: `It’s a tie. ${LABELS.draw}.` };
+        const won = outcome === 'left' ? 0 : 1;
+        const winner = [left, right][won];
         const percent = Math.min(99, Math.round(100 * (outcome === 'left' ? probability : 1 - probability)));
-        if (left.count > 1 || right.count > 1) return `The ${called(winner)} ${winner.count > 1 ? 'win' : 'wins'} ${percent} times out of 100.`;
+        if (left.count > 1 || right.count > 1) return { won, words: `The ${called(winner)} ${winner.count > 1 ? 'win' : 'wins'} ${percent} times out of 100.` };
         const hp = healthLeft(percent);
-        return `The ${winner.animal.n} wins with ${hp} HP left. ${LABELS[gradeFor(hp)]}.`;
+        return { won, words: `The ${winner.animal.n} wins with ${hp} HP left. ${LABELS[gradeFor(hp)]}.` };
     }
 
     // `text`: what came after !fight. `user`: who typed it. `channel`: the streamer. `day`: "2026-12-24".
-    // Gives back what the bot says, and the animals in it for a page that can show them.
+    // Gives back what the bot says, and the animals in it and which one won for a page that can show them.
     return function answer({ text = '', user = '', channel = '', day = new Date().toISOString().slice(0, 10) } = {}) {
         const [me, host] = [clean(user), clean(channel)];
         const same = (one, other) => Boolean(one) && clean(one).toLowerCase() === other.toLowerCase();
         // With nothing after !fight, StreamElements sends its own unfilled "$(queryescape )".
         const typed = /\$[({]/.test(text) ? '' : String(text).normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, TEXT);
         const mine = dealtTo(me, day);
-        const say = (line, ...shown) => ({ line: `${line} ${PAGE}`, animals: shown.map(({ s }) => s) });
+        const say = (line, ...shown) => ({ line: `${line} ${PAGE}`, animals: shown.map(({ s }) => s), won: null });
+        const fought = (words, left, right) => {
+            const end = result(left, right);
+            return { ...say(`${words} ${end.words}`, left.animal, right.animal), won: end.won };
+        };
+        const mySide = { animal: mine, count: 1 };
         const has = `${me ? `@${me} has` : 'You have'} the ${mine.n} today`;
         const against = (name, whose) => {
             const theirs = dealtTo(name, day);
-            return say(`${has}, ${whose} the ${theirs.n}${theirs === mine ? ' too' : ''}. ${result({ animal: mine, count: 1 }, { animal: theirs, count: 1 })}`, mine, theirs);
+            return fought(`${has}, ${whose} the ${theirs.n}${theirs === mine ? ' too' : ''}.`, mySide, { animal: theirs, count: 1 });
         };
 
         if (!typed) {
@@ -115,9 +121,9 @@ export function makeChatFight({ animals: list, names }, engine) {
             return same(me, host) ? say(`${has}. Who in chat can beat ${an(mine.n)}?`, mine) : against(host, `${host} has`);
         }
         const pair = both(typed, mine);
-        if (pair) return pair[0] && pair[1] ? say(`${called(pair[0])} vs ${called(pair[1])}: ${result(...pair)}`, ...pair.map(({ animal }) => animal)) : say(`I don’t know one of those animals. ${HELP}`);
+        if (pair) return pair[0] && pair[1] ? fought(`${called(pair[0])} vs ${called(pair[1])}:`, ...pair) : say(`I don’t know one of those animals. ${HELP}`);
         const other = !typed.includes('@') && side(typed, mine);
-        if (other && other.animal !== mine) return say(`${has}. Against ${other.count > 1 ? called(other) : an(other.animal.n)}: ${result({ animal: mine, count: 1 }, other)}`, mine, other.animal);
+        if (other && other.animal !== mine) return fought(`${has}. Against ${other.count > 1 ? called(other) : an(other.animal.n)}:`, mySide, other);
         // Somebody's name. It isn't repeated, because anything can be typed there.
         const words = typed.split(' ');
         const handle = words.find((word) => word.startsWith('@')) || (words.length === 1 && words[0]) || '';

@@ -1,0 +1,99 @@
+---
+// !fight for a stream's chat (/fight): try it, then copy the line for your chat bot. What the bot says comes from
+// lib/chat-fight.mjs, here and in the chat alike. scripts/chat-fight.js runs the page.
+// The backdrop and the type are the daily game's: its styles come along with this import.
+import './ExtremeDiff.astro';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import facing from '../../../data/art-facing.json';
+
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+const API = 'https://animalbattlestats.com/api/fight';
+// Each line is written the way the bot's own help pages say. A mod may type it too.
+const bots = [
+    { name: 'Nightbot', line: `!commands add !fight $(urlfetch ${API}?q=$(querystring))` },
+    { name: 'StreamElements', line: `!command add !fight $(customapi ${API}?c=$(channel)&u=$(sender)&q=$(queryescape \${1:}))` },
+    { name: 'Fossabot', line: `!addcmd !fight $(customapi ${API}?q=$(querystring))` }
+];
+const examples = ['100 men vs 1 gorilla', 'gorilla vs lion'];
+const tries = ['!fight', '!fight @friend', '!fight polar bear vs hippo', '!fight 50 wolves vs elephant'];
+const start = [getAnimal('gorilla'), getAnimal('african-lion')];
+const looksLeft = (animal) => facing.left.includes(animal.slug);
+---
+<section class="xd cf" data-chat-fight data-arena="land" data-phase="intro" aria-label="!fight, animal fights in a stream chat">
+    <div class="xd-back" aria-hidden="true"><picture>
+        <source media="(max-width: 760px)" srcset={art('land-800')} />
+        <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
+    </picture></div>
+
+    <div class="cf-page">
+        <h1>Let your chat fight</h1>
+        <p class="cf-rule">Everybody in chat gets an animal for the day. They fight you, they fight each other, or they settle who beats who. It all happens in the chat, so you can keep playing whatever you play.</p>
+
+        <div class="cf-try">
+            <div class="cf-two" data-two>
+                {start.map((animal, index) => <span class:list={[{ mirror: looksLeft(animal) === !index }]} data-side><AnimalImage animal={animal} sizes="(max-width: 760px) 44vw, 260px" alt="" class="animal-art" priority /></span>)}
+            </div>
+            <div class="cf-chat" data-lines aria-live="polite">
+                {examples.map((words) => <Fragment><p><b>you</b>!fight {words}</p><p class="cf-bot"><b>your bot</b><span data-example={words}>…</span></p></Fragment>)}
+            </div>
+            <form class="cf-say" data-say autocomplete="off">
+                <label class="visually-hidden" for="cf-text">Type a command</label>
+                <input id="cf-text" type="text" value="!fight " maxlength="120" enterkeyhint="send" autocapitalize="off" spellcheck="false" data-text />
+                <button class="btn btn-gold" type="submit">Chat</button>
+            </form>
+            <p class="cf-tries">{tries.map((words) => <button type="button" data-try={words}>{words}</button>)}</p>
+        </div>
+
+        <h2>Put it in your chat</h2>
+        <p class="cf-how">Copy the line for your bot and send it in your own chat, once. A mod can do it too.</p>
+        {bots.map(({ name, line }) => (
+            <div class="cf-bots">
+                <h3>{name}</h3>
+                <code data-line>{line}</code>
+                <button class="btn btn-gold" type="button" data-copy={name}>Copy</button>
+            </div>
+        ))}
+        <ul class="cf-safe">
+            <li>The bot never repeats what somebody typed, so nobody can make it say something.</li>
+            <li>No points and nothing to bet. Free, no account, and we don’t keep anybody’s name.</li>
+        </ul>
+        <p class="cf-more"><a class="btn btn-lg" href="/vs-chat">Play against your whole chat</a><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
+        <noscript><p class="xd-fine">Trying it here needs JavaScript. The lines above work without.</p></noscript>
+    </div>
+</section>
+
+<style is:global>
+    .cf-page { display: grid; justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
+    .cf h1 { font: 900 clamp(2.6rem, 11vw, 4.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
+    .cf h2 { margin-top: 20px; font: 900 clamp(1.8rem, 7vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .cf-rule, .cf-how { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+
+    .cf-try { width: min(100%, 560px); }
+    .cf-two { display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: clamp(120px, 34vw, 200px); }
+    .cf-two > span { display: grid; align-items: end; justify-items: center; height: 100%; min-height: 0; }
+    .cf-two img { max-width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
+    .cf-two .mirror img { scale: -1 1; }
+    .cf-two .lost img { filter: grayscale(1) brightness(.55); }
+    .cf-two .in img { animation: cf-in .34s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes cf-in { from { translate: 0 26px; opacity: 0; } }
+
+    /* the chat, as a viewer sees it */
+    .cf-chat { display: flex; flex-direction: column; justify-content: end; gap: 7px; height: 208px; padding: 12px 14px; overflow: hidden; text-align: left; line-height: 1.35; background: #18181b; border-radius: 12px 12px 0 0; }
+    .cf-chat p { margin: 0; overflow-wrap: anywhere; }
+    .cf-chat b { margin-right: 8px; color: #8fd3ff; }
+    .cf-chat .cf-bot b { color: var(--extreme); }
+    .cf-say { display: flex; gap: 8px; padding: 0 10px 10px; background: #18181b; border-radius: 0 0 12px 12px; }
+    .cf-say input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: inherit; font-size: 1rem; color: #fff; background: #2b2b31; border: 0; border-radius: 8px; }
+    .cf-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    .cf-tries button { min-height: 44px; padding: 0 13px; font: 600 .95rem/1 var(--font-body, inherit); color: #ffe9ad; background: rgba(12, 9, 7, .82); border: 0; border-radius: 22px; cursor: pointer; }
+
+    .cf-bots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; padding: 13px 14px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 12px; }
+    .cf-bots h3 { font: 800 1.35rem/1 var(--font-display); }
+    .cf-bots code { grid-column: 1; font-size: .86rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
+    .cf-bots .btn { grid-area: 1 / 2 / 3 / 3; min-width: 92px; min-height: 48px; }
+    .cf-safe { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; max-width: 60ch; list-style: none; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    .cf-more { display: grid; justify-items: center; gap: 6px; margin-top: 10px; }
+</style>
+<script src="../scripts/chat-fight.js"></script>

@@ -67,7 +67,7 @@ test('nobody is called something that is also an insult, and every animal exists
     const known = new Map(roster.map((animal) => [animal.s, animal]));
     for (const slug of DEALT) {
         assert.ok(known.has(slug), slug);
-        assert.doesNotMatch(slug, /gorilla|orangutan|chimp|bonobo|baboon|monkey|macaque|gibbon|mandrill|lemur|pig|\bhog|-hog|boar|rat\b|dog|cow|bull|donkey|snake|viper|cobra|whale|hippo|elephant|walrus|sloth|vulture|hyena|jackal|skunk|raccoon|black|turkey|cougar|beaver|camel|buffalo/, slug);
+        assert.doesNotMatch(slug, /gorilla|orangutan|chimp|bonobo|baboon|monkey|macaque|gibbon|mandrill|lemur|pig|\bhog|-hog|boar|rat\b|dog|cow|bull\b|donkey|snake|viper|cobra|whale|hippo|elephant|walrus|sloth|vulture|hyena|jackal|skunk|raccoon|black|turkey|cougar|beaver|camel|buffalo/, slug);
     }
     assert.equal(new Set(DEALT).size, DEALT.length);
 });

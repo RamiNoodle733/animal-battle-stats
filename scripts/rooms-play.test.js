@@ -75,7 +75,8 @@ async function close(...pages) {
 const letters = () => Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString('base64url');
 let dialled = 0;
 function pretend(code, pick) {
-    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, { headers: { 'cf-connecting-ip': `10.1.${(dialled += 1) >> 8}.${dialled & 255}` } });
+    const from = LOCAL ? { headers: { 'cf-connecting-ip': `10.1.${(dialled += 1) >> 8}.${dialled & 255}` } } : {}; // Cloudflare refuses this header on the live site
+    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, from);
     const one = { line, name: '', took: null, mine: null, now: null };
     one.in = new Promise((resolve, reject) => {
         line.addEventListener('open', () => line.send(JSON.stringify({ t: 'in', me: letters() })));
@@ -271,6 +272,34 @@ test('Twitch chat and phones answer the same question', slow, async () => {
     say('viewer_two', 'goose!!');
     await laptop.says('[data-people]', /^3 viewers answered/);
     assert.match(await laptop.shown('[data-tally] li.first'), /Moose 2/);
+    await close(laptop, one);
+});
+
+test('the page plays by itself, with nobody in the room and with somebody', slow, async () => {
+    const laptop = await open('/vs-chat?auto', { viewport: { width: 1280, height: 720 } });
+    await laptop.says('.vc-room .vc-code', /^[1-9]\d{4}$/);
+    const code = await laptop.shown('.vc-room .vc-code');
+    await laptop.says('[data-note]', /^Starts in \d+$/);
+    assert.equal(await laptop.locator('.hud').isVisible(), false, 'no menu in the picture');
+
+    // Nobody comes: a random animal goes in, the computer types its own, and there is a fight to watch.
+    await laptop.on_('pick', 'chat');
+    await laptop.on_('pick', 'you');
+    await laptop.says('[data-locked]', /^Chat is sending the \w/);
+    await laptop.on_('verdict');
+    const cards = await laptop.shown('[data-duel]');
+    assert.match(cards, /Chat .* The computer /i);
+    assert.doesNotMatch(cards, /Nobody showed up/);
+    const chatsAnimal = await laptop.shown('[data-card="chat"] b');
+
+    // Somebody comes in. Once everybody has answered, it doesn't wait for the clock.
+    const one = await open(`/join?c=${code}`, PHONE);
+    await laptop.on_('pick', 'chat');
+    await send(one, chatsAnimal === 'Tiger' ? 'lion' : 'tiger');
+    const answered = Date.now();
+    await laptop.on_('pick', 'you');
+    assert.ok(Date.now() - answered < 9000, 'the round goes on when everybody is done');
+    await one.says('[data-card]', /Chat sends in .* 1 of 1 said it.* Now the computer has to win by less/);
     await close(laptop, one);
 });
 

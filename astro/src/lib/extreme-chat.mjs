@@ -263,8 +263,21 @@ const LINES = {
     tie: ['same points. nobody gets it', 'a perfect tie. everyone go home', 'we have learned nothing'],
     cooked: ['two went in. none came out', 'they got cooked together', 'neither of you should own a pet'],
     silent: ['chat sent nobody. bold', 'an empty corner from chat', 'chat brought no animal to an animal fight'],
-    ignored: ['it was right there in the chat', 'nobody listened', 'and you all just scrolled past it', 'chat had the answer and voted for something else']
+    ignored: ['it was right there in the chat', 'nobody listened', 'and you all just scrolled past it', 'chat had the answer and voted for something else'],
+    // when the computer has the streamer's seat
+    computer: ['the computer has never met an animal. it won anyway', 'all those people and not one of them is a computer', 'it doesn’t even know what fur is', 'the computer took that one'],
+    people: ['people: still got it', 'the computer had every number and lost', 'chat understood the assignment', 'chat is actually cooking'],
+    random: ['nobody answered, so this one was random', 'nobody said anything, so we just sent somebody', 'this is what you get when nobody answers']
 };
+
+// The computer's own answer: one of the closest, but far from always the very closest, so people have a chance.
+// `ahead` is how many rounds it leads by. The further ahead it is, the worse it picks.
+export const COMPUTER_SECONDS = 12;
+export function computerPicks(nearest, ahead = 0, roll = Math.random) {
+    const [first, last] = ahead > 0 ? [6, 34] : ahead < -1 ? [0, 9] : [2, 20];
+    const open = nearest.slice(Math.min(first, Math.max(0, nearest.length - 4)), last);
+    return open[Math.floor(roll() * open.length)]?.slug || null;
+}
 export const lineFor = (kind, roll = Math.random) => LINES[kind][Math.floor(roll() * LINES[kind].length)];
 export const ALL_LINES = Object.freeze(Object.values(LINES).flat());
 

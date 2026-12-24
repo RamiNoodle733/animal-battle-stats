@@ -42,6 +42,9 @@ const resultOf = (slug) => fight(engine, models[now.arena].get(slug), models[now
 const named = (slug) => `${article(animals.get(slug).n)} <b>${esc(animals.get(slug).n)}</b>`;
 const keyOf = (at) => `${at?.step || 'wait'}:${at?.round}:${at?.slug}`;
 const thumb = ({ i }) => `<img src="${i}" width="56" height="48" alt="">`;
+// Who the viewers play against: a streamer, or the computer in their seat.
+const rival = () => (now?.computer ? 'computer' : 'streamer');
+const Rival = () => (now?.computer ? 'Computer' : 'Streamer');
 const nth = (number) => `${number}${{ 1: 'st', 2: 'nd', 3: 'rd' }[number % 100 > 10 && number % 100 < 14 ? 0 : number % 10] || 'th'}`;
 
 function screen(name, phase = name) {
@@ -114,7 +117,7 @@ const picker = makePicker(root, {
     blocked(slug) {
         if (slug === now.slug) return 'That’s who it has to beat';
         if (now.used.chat.includes(slug)) return 'Chat already used it';
-        if (now.used.you.includes(slug)) return 'The streamer already used it';
+        if (now.used.you.includes(slug)) return `The ${rival()} already used it`;
         if (!models[now.arena].has(slug)) return now.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land';
         return '';
     },
@@ -189,8 +192,8 @@ const STEPS = {
 function theEnd() {
     screen('over');
     const { you, chat } = now.won;
-    $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? 'The streamer wins' : 'Nobody wins';
-    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> Streamer${you === chat && now.winner !== 'tie' ? '<small>Tied on rounds, so points decided it</small>' : ''}`;
+    $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? `The ${rival()} wins` : 'Nobody wins';
+    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> ${Rival()}${you === chat && now.winner !== 'tie' ? '<small>Tied on rounds, so points decided it</small>' : ''}`;
     const [points, place] = mine || [];
     $('[data-place]').innerHTML = place
         ? `<span>You came</span><b>${nth(place)}</b><span>${now.people > 1 ? `of ${now.people}, with` : 'with'} ${points} ${points === 1 ? 'point' : 'points'}</span>`
@@ -238,7 +241,7 @@ function watch() {
     $('[data-ask]').hidden = true;
     arena.faceOff(animals.get(had?.slug) || chats || null, animals.get(now.slug));
     const about = had ? (had.slug === now.picks.chat ? 'That’s yours.' : `You said ${named(had.slug)}.`) : late ? 'Yours came in too late.' : '';
-    card(`<p class="jr-big">${chats ? `Chat sends in ${named(chats.s)}` : 'Chat sent nobody'}</p><p>${chats && now.people ? `${now.count} of ${now.people} said it. ` : ''}${about}</p><p class="jr-soft">${now.step === 'turn' ? 'Now the streamer has to win by less.' : 'They’re fighting. Watch the stream.'}</p>`);
+    card(`<p class="jr-big">${chats ? `Chat sends in ${named(chats.s)}` : 'Chat sent nobody'}</p><p>${chats && now.people ? `${now.count} of ${now.people} said it. ` : ''}${about}</p><p class="jr-soft">${now.step === 'turn' ? `Now the ${rival()} has to win by less.` : 'They’re fighting. Watch the stream.'}</p>`);
 }
 
 // This phone's own fight, with everything the stream's fights have.
@@ -275,8 +278,8 @@ function outcome() {
         first ? '<p class="jr-star"><b>The closest answer in the whole room.</b></p>'
             : had && had.slug === best?.slug ? '<p class="jr-star"><b>Nobody in the room got closer.</b></p>'
             : best && animals.has(best.slug) ? `<p class="jr-star">Closest in the room: <b>${esc(best.name)}</b> with ${named(best.slug)}, ${left(best.slug)}</p>` : '',
-        `<ul class="jr-both">${side('Chat', picks.chat, winner === 'chat')}${side('Streamer', picks.you, winner === 'you')}</ul>`,
-        `<p class="jr-soft">${winner === 'chat' ? 'Chat takes the round.' : winner === 'you' ? 'The streamer takes the round.' : 'Nobody takes the round.'} Chat ${won.chat}, streamer ${won.you}.</p>`
+        `<ul class="jr-both">${side('Chat', picks.chat, winner === 'chat')}${side(Rival(), picks.you, winner === 'you')}</ul>`,
+        `<p class="jr-soft">${winner === 'chat' ? 'Chat takes the round.' : winner === 'you' ? `The ${rival()} takes the round.` : 'Nobody takes the round.'} Chat ${won.chat}, ${rival()} ${won.you}.</p>`
     ].filter(Boolean).join(''));
     drawTop();
     if (first) { show.confetti(60); sfx.win(); }

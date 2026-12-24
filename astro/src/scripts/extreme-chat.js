@@ -2,10 +2,11 @@
 // then both animals fight the same opponent and the closer win takes the round. The rules are in
 // lib/extreme-chat.mjs. Chat answers in Twitch's chat (twitch-chat.js), on its phones (room-link.js), or the streamer
 // types in what it says. The arena and the answer box: extreme-diff-arena.js and extreme-diff-picker.js.
+// With /vs-chat?auto nobody has to be there at all: see "nobody at the keyboard" at the end.
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest, weight } from '../lib/extreme-diff.mjs';
-import { YOUR_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText } from '../lib/extreme-chat.mjs';
+import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText, computerPicks } from '../lib/extreme-chat.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -23,6 +24,7 @@ const $ = (selector) => root.querySelector(selector);
 const all = (selector) => root.querySelectorAll(selector);
 const arena = makeArena(root);
 const { show, crowd, wait, setFighter, setSizes, faceOff, brawl } = arena;
+const auto = new URLSearchParams(location.search).has('auto'); // the computer has the streamer's seat
 
 // Programs that answer in chat. They have no opinion about animals.
 const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
@@ -48,7 +50,7 @@ function screen(name, phase = name) {
 const panel = (name) => { for (const part of ['votes', 'pick', 'duel']) $(`[data-${part}]`).hidden = part !== name; };
 // Who is playing against the chat, as the screen says it.
 let channel = null;
-const streamer = () => (match?.typed === false && channel ? channel.name : 'You');
+const streamer = () => (auto ? 'The computer' : match?.typed === false && channel ? channel.name : 'You');
 
 function drawScore() {
     const now = score(match.played);
@@ -106,6 +108,7 @@ function take(side, round, seconds, byHand) {
             }
         };
         if (tally) askChat(); else askHere();
+        if (auto && side === 'you') computerPlays();
         if (tally) tellRoom('vote', { seconds, left: seconds * 1000 });
         clearInterval(ticking);
         ticking = setInterval(tick, 200);
@@ -120,6 +123,7 @@ const late = () => (twitchState === 'on' ? 4000 : room ? 1500 : 0);
 function tick() {
     const left = Math.max(0, turn.ends - Date.now());
     drawClock($('[data-clock]'), left, turn.seconds);
+    if (auto) hurryChat(left);
     if (left > 0) return;
     if (!turn.votes) turn.finish(picker.typed);
     else if (Date.now() - turn.ends >= (turn.closing ?? late())) lockIn();
@@ -143,7 +147,8 @@ function askChat() {
 }
 function lockIn() {
     match.top = turn.votes.ranking()[0] || null;
-    turn.finish(match.top?.slug || null);
+    match.random = auto && !match.top; // the show goes on without anybody
+    turn.finish(match.top?.slug || (match.random ? anyAnimal() : null));
 }
 // The streamer has seen enough. What the phones have just sent still counts.
 function lockEarly() {
@@ -242,7 +247,7 @@ function askHere() {
     const chats = turn.side === 'you' ? animals.get(match.now.chat) : null;
     $('[data-locked]').hidden = !chats;
     if (chats) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>Chat is sending the <b>${esc(chats.n)}</b>${match.top ? `, ${count(match.top.count, 'vote')}` : ''}</span>`;
-    picker.open(turn.side === 'chat' ? 'What does chat say?' : 'Type any animal');
+    picker.open(turn.side === 'chat' ? 'What does chat say?' : auto ? 'The computer is looking' : 'Type any animal');
 }
 const picker = makePicker(root, {
     blocked,
@@ -312,7 +317,7 @@ function verdict(round, picks, results) {
     }
     // The viewer who had the best answer, and whether anybody listened.
     const ignored = best && best.points > Math.max(results.chat.points, results.you.points);
-    const kind = ignored ? 'ignored' : !picks.chat ? 'silent' : winner !== 'tie' ? winner : results.you.points ? 'tie' : 'cooked';
+    const kind = ignored ? 'ignored' : match.random ? 'random' : !picks.chat ? 'silent' : winner !== 'tie' ? (auto ? { you: 'computer', chat: 'people' }[winner] : winner) : results.you.points ? 'tie' : 'cooked';
     const [nearest] = closest(engine, models[round.arena], round.slug, round.arena, match.before, 1);
     const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0);
     const small = [
@@ -329,26 +334,29 @@ function verdict(round, picks, results) {
 
 /* ---------------------------------------------------------------- the match */
 
-const pressed = () => new Promise((resolve) => $('[data-next]').addEventListener('click', () => { sfx.select(); resolve(); }, { once: true }));
+const pressed = () => new Promise((resolve) => {
+    $('[data-next]').addEventListener('click', () => { sfx.select(); resolve(); }, { once: true });
+    if (auto) setTimeout(() => $('[data-next]').click(), PACE.next);
+});
 
 async function play(typed) {
     const seed = Math.floor(Math.random() * 1e6);
     match = { seed, typed, rounds: dealForChat(seed, pools, dayNumber(Date.now())), at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
-    const from = typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
-    measure('vs_chat_start', { chat: from });
+    const from = auto ? 'computer' : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
+    if (!auto || room?.people) measure('vs_chat_start', { chat: from }); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
     do {
         match.at = match.played.length;
         const round = match.rounds[match.at];
-        Object.assign(match, { voters: null, top: null, now: {}, before: [...match.used.keys()] });
+        Object.assign(match, { voters: null, top: null, random: false, now: {}, before: [...match.used.keys()] });
         const chat = await take('chat', round, seconds, typed || !chatAnswers());
         match.now.chat = chat;
         if (chat) match.used.set(chat, 'chat');
         tellRoom('turn', { picks: { chat } });
-        const you = await take('you', round, YOUR_SECONDS, true);
+        const you = await take('you', round, auto ? COMPUTER_SECONDS : YOUR_SECONDS, true);
         if (you) match.used.set(you, 'you');
         tellRoom('fight', { picks: { chat, you } });
         panel('duel');
@@ -364,7 +372,7 @@ async function play(typed) {
         await pressed();
     } while (!score(match.played).over);
     const end = score(match.played);
-    measure('vs_chat_finish', { chat: from, winner: end.winner, rounds: match.played.length, people: size() });
+    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 
@@ -445,7 +453,7 @@ function tellRoom(step, more = {}, each = null) {
     const { you, chat } = score(match.played);
     const used = { chat: [], you: [] };
     for (const [animal, side] of match.used) used[side].push(animal);
-    room.link.tell({ step, round: match.at, slug, arena: where, used, won: { you, chat }, count: match.top?.count || 0, people: match.voters?.length || 0, ...more }, each);
+    room.link.tell({ step, round: match.at, slug, arena: where, used, won: { you, chat }, count: match.top?.count || 0, people: match.voters?.length || 0, computer: auto, ...more }, each);
 }
 
 /* ---------------------------------------------------------------- Twitch */
@@ -485,21 +493,91 @@ function drawIntro() {
     $('[data-open]').disabled = opening;
     $('[data-leave]').hidden = !twitch?.signedIn;
     $('[data-close]').hidden = !room;
+    $('[data-auto]').hidden = Boolean(room || twitch?.signedIn);
     const button = $('[data-play]');
     button.className = set || stuck ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
     button.disabled = !ready && !stuck;
     $('[data-play-text]').textContent = stuck ? 'Try again' : !ready ? 'Loading…' : set ? 'Start' : 'Or type in what chat says yourself';
     // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
-    $('[data-note]').textContent = NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.');
+    $('[data-note]').textContent = auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.');
 }
+
+/* ---------------------------------------------------------------- nobody at the keyboard */
+
+// /vs-chat?auto: the computer has the streamer's seat, a room opens by itself, and one match follows the other.
+// For a stream that never stops, or for while a streamer is away. How long things stay on the screen:
+const PACE = { empty: 14000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
+const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
+const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug)));
+
+// It types its answer like anybody else would.
+async function computerPlays() {
+    const mine = turn;
+    const { slug, arena: where } = mine.round;
+    const { you, chat } = score(match.played);
+    const choice = computerPicks(closest(engine, models[where], slug, where, [...match.used.keys()], 40), you - chat) || anyAnimal();
+    await rest(2200);
+    const { n: name } = animals.get(choice);
+    const input = $('[data-input]');
+    for (let letters = 1; letters <= name.length && turn === mine; letters += 1) {
+        input.value = name.slice(0, letters);
+        picker.suggest();
+        await rest(70 + Math.random() * 110);
+    }
+    await rest(900);
+    if (turn === mine) mine.finish(choice);
+}
+
+// Nobody here: a random animal goes in, so there is always a fight to watch. Everybody answered: no need to wait.
+function hurryChat(left) {
+    if (!turn.votes || turn.closing !== undefined || twitchState === 'on') return;
+    const { people } = turn.votes;
+    if (!people && !room?.people) {
+        if (turn.seconds * 1000 - left >= PACE.empty) { turn.ends = Date.now(); turn.closing = 0; }
+    } else if (room?.people && people >= room.people && left > PACE.everyone) {
+        turn.ends = Date.now() + PACE.everyone;
+        tellRoom('vote', { seconds: turn.seconds, left: PACE.everyone });
+    }
+}
+
+async function playByItself() {
+    root.classList.add('auto');
+    document.body.classList.add('on-air');
+    dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
+    let refused = 0;
+    $('.vc-title').textContent = 'Chat vs. the computer';
+    $('.vc-rule').innerHTML = 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.';
+    for (;;) {
+        if (!room) {
+            const opened = await openRoom();
+            if (opened.error) { note = opened.error; drawIntro(); await rest(PACE.down * 2 ** Math.min(refused += 1, 5)); continue; }
+            refused = 0;
+            hostIt(opened);
+        }
+        screen('intro');
+        for (let left = PACE.lobby; left > 0; left -= 1000) {
+            note = `${match ? 'Next match' : 'Starts'} in ${left / 1000}`;
+            drawIntro();
+            await rest(1000);
+        }
+        note = '';
+        await play(false);
+        await rest(PACE.over);
+        if (performance.now() > FRESH) location.reload();
+    }
+}
+const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
 
 /* ---------------------------------------------------------------- starting */
 
 let stuck = false; // the animals could not be loaded, or are taking too long
-const retry = () => { stuck = true; drawIntro(); };
+const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
 $('[data-again]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-share]').addEventListener('click', share);
+$('[data-auto]').addEventListener('click', () => location.assign('?auto')); // not a link: a search engine would open rooms
 $('[data-connect]').addEventListener('click', () => twitch.signIn().catch(() => { note = 'failed'; drawIntro(); }));
 $('[data-leave]').addEventListener('click', async () => { await twitch.leave(); twitchState = 'off'; channel = null; $('[data-heard]').replaceChildren(); drawIntro(); });
 let opening = false;
@@ -538,6 +616,13 @@ loadAnimalIndex().then((loaded) => {
 // The tab was reloaded: the room is still there, with everybody in it.
 const before = roomFromBefore();
 if (before) hostIt(before);
+if (auto) {
+    const ready = setInterval(() => {
+        if (!roster.length) return;
+        clearInterval(ready);
+        playByItself().catch(startOver);
+    }, 200);
+}
 if (twitch) twitch.arrive().then((answer) => {
     note = answer === 'no' || answer === 'failed' ? answer : '';
     if (twitch.signedIn) twitch.connect();

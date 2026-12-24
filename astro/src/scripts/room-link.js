@@ -6,8 +6,9 @@ const HOST = 'abs:room'; // sessionStorage: the streamer's { code, key }, so a r
 const SEAT = 'abs:seat'; // localStorage: a viewer's { code, me }. Another room gets another `me`
 const BEAT = 20000; // how often a quiet line is tried
 const PATIENCE = 6000; // and how long the answer may take
+const WAKES = [[document, 'visibilitychange'], [window, 'online'], [window, 'pageshow']]; // when a phone may be back from a pocket
 const letters = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
-const kept = {
+export const kept = {
     get(store, key) { try { return JSON.parse(window[store].getItem(key)); } catch { return null; } },
     set(store, key, value) { try { if (value) window[store].setItem(key, JSON.stringify(value)); else window[store].removeItem(key); } catch { /* storage is blocked, so a reload starts over */ } }
 };
@@ -50,9 +51,13 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
             if (why && !ended && !on) end(why);
         } catch { /* offline */ }
     }
-    function end(why) {
+    function stop() {
         ended = true;
         drop();
+        for (const [target, name] of WAKES) target.removeEventListener(name, back);
+    }
+    function end(why) {
+        stop();
         onEnd(why);
     }
     // A phone that was in a pocket has a line that looks open and isn't. So it is tried, and dropped without an answer.
@@ -89,7 +94,7 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
         if (line?.readyState === 1) knock();
         else if (line?.readyState !== 0) { tries = 0; dial(); }
     };
-    for (const [target, name] of [[document, 'visibilitychange'], [window, 'online'], [window, 'pageshow']]) target.addEventListener(name, back);
+    for (const [target, name] of WAKES) target.addEventListener(name, back);
     dial();
     return {
         say(message) {
@@ -97,11 +102,7 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
             line.send(JSON.stringify(message));
             return true;
         },
-        stop() {
-            ended = true;
-            drop();
-            for (const [target, name] of [[document, 'visibilitychange'], [window, 'online'], [window, 'pageshow']]) target.removeEventListener(name, back);
-        }
+        stop
     };
 }
 
@@ -110,7 +111,7 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
 // Opens a room: { code, key }, or { error } with a line for the screen, or with 'spent'.
 export async function openRoom() {
     try {
-        const response = await fetch('/api/room', { method: 'POST' });
+        const response = await fetch('/api/room', { method: 'POST', signal: AbortSignal.timeout?.(12000) });
         const body = await response.json();
         if (!response.ok || !CODE.test(body.code)) return { error: body.spent ? 'spent' : body.error || 'Rooms aren’t open right now.' };
         kept.set('sessionStorage', HOST, body);

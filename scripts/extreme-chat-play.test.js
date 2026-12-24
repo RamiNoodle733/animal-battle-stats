@@ -187,6 +187,15 @@ test('alone against the computer: it answers first and by itself, and the match 
     await page.waitForURL(/\/vs-chat/);
     await page.phase('chat picks');
     assert.equal(new URL(page.url()).search, '?solo&lang=es');
+    await page.phase('you picks');
+    const [against, sent] = [await page.shown('[data-ask]'), await page.shown('[data-locked]')];
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('[data-play-text]').textContent === 'Seguir con la partida');
+    assert.match(await page.shown('[data-note]'), /^Tú 0 : 0 La máquina$/i);
+    assert.deepEqual(await stillEnglish(page, 'es'), []);
+    await start(page);
+    await page.phase('you picks');
+    assert.deepEqual([await page.shown('[data-ask]'), await page.shown('[data-locked]')], [against, sent], 'the same round goes on');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

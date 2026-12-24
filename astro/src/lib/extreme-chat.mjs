@@ -209,9 +209,11 @@ export function makeTally(refuse = () => '', opponent = null) {
 }
 
 // Everybody in the chat also plays for themselves: the points their own animal would have made.
-export function makeBoard() {
-    const players = new Map();
+export function makeBoard(before = []) {
+    const players = new Map(before);
     return {
+        // As it goes into the browser's storage. makeBoard() takes it back.
+        entries: () => [...players],
         add(voters, pointsOf) {
             for (const { person, name, slug } of voters) {
                 const player = players.get(person) || { name, points: 0, rounds: 0, best: 0 };

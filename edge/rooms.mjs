@@ -116,7 +116,7 @@ export class Room {
         if (before) this.stand(had);
         else if (this.seats.size >= MOST_PEOPLE || (this.nets.get(net) || 0) >= Math.max(ONE_ADDRESS, this.seats.size * SHARE)) return hangUp(line, 'full');
         // Back on a new line: the same name, and the answer they already gave.
-        const seat = { person, net, name: had?.name || nameFor(person, this.names), turn: had?.turn || 0, slug: had?.slug || null, changes: had?.changes || 0 };
+        const seat = { person, net, name: had?.name || nameFor(person, this.names), turn: had?.turn || 0, slug: had?.slug || null, changes: had?.changes || 0, at: had?.at || 0 };
         this.sit(line, seat);
         if (before) hangUp(before, 'moved');
         say(line, { t: 'you', name: seat.name, host: Boolean(this.streamer) });
@@ -134,8 +134,8 @@ export class Room {
         else this.everybody({ t: 'host', on: true });
         this.told = this.seats.size;
         say(line, { t: 'room', people: this.told, now: this.last?.now || null });
-        // Votes from while the line was down.
-        this.votes = [...this.seats.values()].map((seat) => seat.deserializeAttachment()).filter((seat) => this.voted(seat)).map(({ person, name, slug }) => [person, name, slug]);
+        // Votes from while the line was down, in the order they came in: the first one wins a tie.
+        this.votes = [...this.seats.values()].map((seat) => seat.deserializeAttachment()).filter((seat) => this.voted(seat)).sort((a, b) => a.at - b.at).map(({ person, name, slug }) => [person, name, slug]);
         this.flush();
         if (!this.room.away) return;
         this.room.away = 0;
@@ -172,7 +172,7 @@ export class Room {
         if (seat.turn !== this.last.turn) Object.assign(seat, { turn: this.last.turn, slug: null, changes: 0 });
         if (seat.slug !== slug) {
             if (seat.changes >= CHANGES) return;
-            Object.assign(seat, { slug, changes: seat.changes + 1 });
+            Object.assign(seat, { slug, changes: seat.changes + 1, at: Date.now() });
             line.serializeAttachment(seat);
             this.votes.push([seat.person, seat.name, slug]);
             this.soon();
@@ -184,7 +184,7 @@ export class Room {
         const now = cleanNow(raw);
         if (!now) return hangUp(this.streamer, 'odd');
         const was = this.last?.now;
-        const same = now.step === 'vote' && was?.step === 'vote' && now.round === was.round && now.slug === was.slug;
+        const same = now.step === 'vote' && was?.step === 'vote' && now.match === was.match && now.round === was.round && now.slug === was.slug;
         // A vote for the turn that just ended would be counted in the next one.
         if (!same) this.votes = [];
         const quietSince = this.last?.at || this.room.made;

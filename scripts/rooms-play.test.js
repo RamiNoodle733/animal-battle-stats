@@ -49,6 +49,16 @@ async function phone(code, prepare) {
     return page;
 }
 const start = (page) => page.locator('[data-play]:not([disabled])').click({ force: true }); // the button never stops pulsing
+// Starts a match whose first fight is on land, where every animal sent in here can go.
+async function onLand(page) {
+    await start(page);
+    for (;;) {
+        await page.on_('pick', 'chat');
+        if (await page.evaluate(() => document.querySelector('.xd').dataset.arena === 'land')) return;
+        await page.reload();
+        await page.locator('[data-fresh]').click();
+    }
+}
 async function send(page, words) {
     await page.on_('pick');
     await page.locator('[data-input]').fill(words);
@@ -87,7 +97,7 @@ function pretend(code, pick) {
             if (said.t === 'you') { one.name = said.name; resolve(); }
             if (said.t === 'took') one.took = said.slug;
             if (said.t !== 'now') return;
-            const fresh = said.now.step === 'vote' && !(one.now?.step === 'vote' && one.now.round === said.now.round);
+            const fresh = said.now.step === 'vote' && !(one.now?.step === 'vote' && one.now.round === said.now.round && one.now.match === said.now.match);
             [one.now, one.mine] = [said.now, said.mine];
             const slug = fresh && pick(said.now, one);
             if (slug) setTimeout(() => line.send(JSON.stringify({ t: 'vote', round: said.now.round, slug })), Math.random() * 1500);
@@ -215,7 +225,7 @@ test('a phone that drops or reloads comes back by itself, and so does the stream
     const lines = [];
     const laptop = await streamer();
     const one = await phone(laptop.code, (page) => page.routeWebSocket(/\/api\/room\//, (socket) => { lines.push([socket, socket.connectToServer()]); }));
-    await start(laptop);
+    await onLand(laptop);
     await send(one, 'ibex');
     for (const end of lines.at(-1)) await end.close();
     await one.says('[data-line]', /Reconnecting/);
@@ -227,13 +237,67 @@ test('a phone that drops or reloads comes back by itself, and so does the stream
     await one.says('[data-card]', /You said Ibex It’s in/);
     assert.equal(await one.shown('[data-me]'), one.name, 'the same animal after a reload');
     await laptop.says('[data-people]', /^1 of 1 answered/);
+    // The streamer's page goes on where it was, whenever it is reloaded.
+    const question = await laptop.shown('[data-ask]');
+    const goOn = async (standing) => {
+        await laptop.reload();
+        await laptop.says('[data-inside]', /1 person is in/);
+        assert.equal(await laptop.shown('.vc-code'), laptop.code, 'the same room after a reload');
+        await laptop.says('[data-play-text]', /^Continue the match$/);
+        assert.equal(await laptop.shown('[data-note]'), standing);
+        await start(laptop);
+    };
+    await goOn('You 0 : 0 Chat'); // while chat is answering: the same question, and the answer is still in
+    await laptop.on_('pick', 'chat');
+    assert.equal(await laptop.shown('[data-ask]'), question);
+    await laptop.says('[data-people]', /^1 of 1 answered/);
+    await one.says('[data-card]', /You said Ibex It’s in/);
+    await laptop.locator('[data-lock]').click();
+    await laptop.on_('pick', 'you');
+    await goOn('You 0 : 0 Chat'); // in the streamer's own turn: chat has sent its animal
+    await laptop.on_('pick', 'you');
+    assert.match(await laptop.shown('[data-locked]'), /Ibex, 1 vote/);
+    await panic(laptop);
+    await laptop.on_('fight');
+    await goOn('You 0 : 0 Chat'); // in the middle of the fights
+    await laptop.on_('fight');
+    await skip(laptop, 'verdict');
+    const won = await laptop.shown('.vc-count');
+    await one.says('[data-card]', /How did your Ibex do\?/);
+    await one.locator('[data-see]').tap();
+    await one.on_('fight');
+    await skip(one, 'verdict');
+    const points = await one.shown('[data-points]');
+    await goOn(`You ${won.replace(/ to /, ' ')} Chat`.replace(/\s+/g, ' ')); // after a round: it still counts
+    await laptop.on_('pick', 'chat');
+    assert.equal(await laptop.shown('.vc-count'), won);
+    await one.says('[data-round]', /^Round 2$/);
+    assert.equal(await one.shown('[data-points]'), points);
     await laptop.reload();
-    await laptop.says('[data-inside]', /1 person is in/);
-    assert.equal(await laptop.shown('.vc-code'), laptop.code, 'the same room after a reload');
-    await one.on_('lobby');
-    await start(laptop);
-    await one.on_('pick');
+    await laptop.locator('[data-fresh]').click();
+    await one.says('[data-round]', /^Round 1$/);
+    assert.equal(await one.shown('[data-points]'), '0');
     assert.equal(await one.locator('[data-pick]').isVisible(), true, 'a new match, so a new answer');
+    await close(laptop, one);
+});
+
+test('answers count that came in while the streamer’s page was cut off', slow, async () => {
+    const lines = [];
+    let cut = false;
+    const laptop = await streamer((page) => page.routeWebSocket(/\/api\/room\//, (socket) => { if (cut) socket.close(); else lines.push([socket, socket.connectToServer()]); }));
+    const one = await phone(laptop.code);
+    await laptop.evaluate(() => { document.querySelector('[name="seconds"][value="30"]').checked = true; });
+    await onLand(laptop);
+    cut = true;
+    for (const end of lines.at(-1)) await end.close();
+    await laptop.says('[data-people]', /Lost the room for a moment/);
+    await send(one, 'ibex');
+    await laptop.waitForFunction(() => /^Last ones in/.test(document.querySelector('[data-lock]').textContent), null, { timeout: 40000 });
+    await laptop.waitForTimeout(2500);
+    assert.equal(await laptop.evaluate(() => document.querySelector('.xd').dataset.turn), 'chat', 'it waits for the room');
+    cut = false;
+    await laptop.on_('pick', 'you');
+    assert.match(await laptop.shown('[data-locked]'), /Ibex, 1 vote/);
     await close(laptop, one);
 });
 
@@ -356,16 +420,7 @@ test(`${CROWD} people vote in one round, and the streamer’s page counts every 
     }
     await laptop.says('[data-inside]', new RegExp(`^${CROWD} people are in`));
     t.diagnostic(`${CROWD} are in`);
-    // Whatever comes up first has to be a fight on land, or nobody here could enter it.
-    let arena = 'water';
-    for (let tries = 0; tries < 12 && arena === 'water'; tries += 1) {
-        if (tries) { await laptop.reload(); await laptop.says('[data-inside]', new RegExp(`^${CROWD} people are in`)); }
-        for (const one of crowd) one.took = null;
-        await start(laptop);
-        await laptop.on_('pick', 'chat');
-        arena = await laptop.evaluate(() => document.querySelector('.xd').dataset.arena);
-    }
-    assert.equal(arena, 'land');
+    await onLand(laptop);
     const began = Date.now();
     await laptop.says('[data-people]', new RegExp(`^${CROWD} of ${CROWD} answered`));
     t.diagnostic(`all counted ${Date.now() - began} ms after the question, answers spread over 1500 ms`);

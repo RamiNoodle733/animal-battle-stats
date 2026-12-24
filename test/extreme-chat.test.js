@@ -147,6 +147,8 @@ test('the best answer in chat is found even when nobody else voted for it', asyn
     assert.equal(board.size, 4);
     // Everybody on a phone is told how they did: A has 98, B and C share second, D's orca lost.
     assert.deepEqual(board.all().map(({ person, points: total, place }) => [person, total, place]), [['a', 98, 1], ['b', 97, 2], ['c', 97, 2], ['d', 0, 4]]);
+    // Through the browser's storage and back, when the streamer reloads the page.
+    assert.deepEqual(makeBoard(JSON.parse(JSON.stringify(board.entries()))).all(), board.all());
 });
 
 test('first to four, and seven rounds always end it', async () => {

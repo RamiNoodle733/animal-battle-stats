@@ -33,7 +33,8 @@ let me = null; // { name, animal }: what this phone is called in the room, alway
 let now = null; // where the match stands (NOW in lib/room.mjs)
 let ends = 0; // when the round's clock runs out, by this phone's own clock
 let mine = null; // at the end: [points, place]
-let answers = new Map(); // round -> { foe, slug, points, sent, seen }
+let answers = new Map(); // round -> { foe, slug, points, sent, seen, first }. first: the one the room has, while another is on its way
+let which = 0; // the match they are from (NOW.match in lib/room.mjs)
 let shown = ''; // the step that is on the screen
 let timeUp = false;
 let told = -1; // the last round whose outcome has been on this screen
@@ -42,7 +43,7 @@ let playing = null; // this phone's own fight, while it is on
 
 const resultOf = (slug) => fight(engine, models[now.arena].get(slug), models[now.arena].get(now.slug), now.arena);
 const bold = (slug) => one(esc(animals.get(slug).n), 'b');
-const keyOf = (at) => `${at?.step || 'wait'}:${at?.round}:${at?.slug}`;
+const keyOf = (at) => `${at?.match || 0}:${at?.step || 'wait'}:${at?.round}:${at?.slug}`;
 const thumb = ({ i }) => `<img src="${i}" width="56" height="48" alt="">`;
 // Who the viewers play against: a streamer, or the computer in their seat.
 const rival = () => (now?.computer ? 'computer' : 'streamer');
@@ -67,17 +68,18 @@ function card(html) {
 // Kept in this tab, so a reload in the middle of a match still knows them.
 const KEPT = 'abs:room-answers';
 function keep() {
-    try { sessionStorage.setItem(KEPT, JSON.stringify({ code, answers: [...answers] })); } catch { /* storage is blocked, so a reload forgets them */ }
+    try { sessionStorage.setItem(KEPT, JSON.stringify({ code, which, answers: [...answers] })); } catch { /* storage is blocked, so a reload forgets them */ }
 }
 function remember() {
     try {
         const kept = JSON.parse(sessionStorage.getItem(KEPT));
-        answers = new Map(kept?.code === code ? kept.answers : []);
-    } catch { answers = new Map(); }
+        [answers, which] = kept?.code === code ? [new Map(kept.answers), kept.which || 0] : [new Map(), 0];
+    } catch { [answers, which] = [new Map(), 0]; }
 }
-function newMatch() {
+function newMatch(match = 0) {
     answers.clear();
     told = -1;
+    which = match;
     keep();
 }
 // The points of every fight this phone has shown, and of the ones that are over anyway.
@@ -98,15 +100,16 @@ function given() {
     const answer = answers.get(now.round);
     if (!answer || answer.foe !== now.slug) return null;
     if (now.step === 'vote' || answer.sent) return answer;
-    answers.delete(now.round);
+    if (answer.first) answers.set(now.round, answer.first); else answers.delete(now.round);
     keep();
-    return null;
+    return answer.first || null;
 }
 
 function answer(slug) {
     timeUp = false;
     const { points } = resultOf(slug);
-    answers.set(now.round, { foe: now.slug, slug, points, sent: false, seen: false });
+    const had = given();
+    answers.set(now.round, { foe: now.slug, slug, points, sent: false, seen: false, first: had?.sent ? had : had?.first });
     keep();
     link.vote(now.round, slug);
     said();
@@ -321,7 +324,8 @@ function enter(typed) {
         async onNow(next, people, result) {
             const before = now;
             [now, mine, ends] = [next, result, Date.now() + next.left];
-            if (before?.step === 'over' && next.step !== 'over') newMatch();
+            // Another match, also for a phone that was away when the last one ended.
+            if (next.match ? next.match !== which : before?.step === 'over' && next.step !== 'over') newMatch(next.match);
             // The clock was started again, because the streamer types it in this time.
             if (timeUp && next.step === 'vote' && next.left > 0) shown = '';
             if (playing && keyOf(before) !== keyOf(next)) { arena.hurryUp(); await playing; }
@@ -331,7 +335,7 @@ function enter(typed) {
             // After a reload the room still knows the answer, even if this phone doesn't.
             if (now?.round !== round || !animals.has(slug)) return;
             const had = answers.get(round);
-            answers.set(round, { foe: now.slug, slug, points: resultOf(slug).points, seen: false, ...(had?.slug === slug && had), sent: true });
+            answers.set(round, { foe: now.slug, slug, points: resultOf(slug).points, seen: false, ...(had?.slug === slug && had), sent: true, first: undefined });
             keep();
             const changing = had?.slug === slug && !$('[data-pick]').hidden;
             if (now.step === 'vote' && shown === keyOf(now) && !changing) said();

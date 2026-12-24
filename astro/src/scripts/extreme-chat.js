@@ -17,7 +17,7 @@ import { keepAwake } from './awake.js';
 import { learn, translate, chooser } from './tongue.js';
 import { still } from './extreme-diff-show.js';
 import { makeTwitch } from './twitch-chat.js';
-import { openRoom, roomFromBefore, hostRoom } from './room-link.js';
+import { openRoom, roomFromBefore, hostRoom, kept } from './room-link.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -45,6 +45,27 @@ let made = (() => {
 })();
 const met = new Set(); // the theme's opponents that already had their fight
 
+// The match so far stays in this tab, so a reload in the middle of it goes on where it was. It is kept at every step:
+// `now` has who is already sent in this round. Nobody comes back to one that is hours old, or has other opponents.
+const MATCH = 'abs:match'; // sessionStorage
+const KIND = auto ? 'auto' : solo ? 'solo' : 'chat';
+let unfinished = (() => {
+    const saved = kept.get('sessionStorage', MATCH);
+    return saved?.kind === KIND && saved.set === (made?.key || '') && Date.now() - saved.kept < 6 * 3600000 ? saved : null;
+})();
+function keepMatch() {
+    const { used, board, played, voters, ...rest } = match;
+    kept.set('sessionStorage', MATCH, {
+        ...rest, kind: KIND, set: made?.key || '', kept: Date.now(), won: score(played), met: [...met],
+        used: [...used], players: board.entries(), picks: played.map(({ picks }) => picks), voters: 'chat' in match.now ? voters : null
+    });
+}
+const fought = (round, picks, you = resultFor(picks.you, round), chat = resultFor(picks.chat, round)) => ({ round, picks, you, chat, winner: roundWinner(you, chat) });
+function fromBefore({ used, players, picks, met: seen, ...rest }) {
+    for (const slug of seen) met.add(slug);
+    return { ...rest, used: new Map(used), board: makeBoard(players), played: picks.map((pair, index) => fought(rest.rounds[index], pair)) };
+}
+
 // Programs that answer in chat. They have no opinion about animals.
 const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
 
@@ -52,7 +73,7 @@ let roster = [];
 let animals = new Map();
 const models = { land: new Map(), water: new Map() };
 let find = () => null;
-let match = null; // { seed, typed, rounds, at, used: slug -> side, board, played: [{ round, picks, you, chat, winner }] }
+let match = null; // { seed, typed, seconds, rounds, at, used: slug -> side, board, played: [{ round, picks, you, chat, winner }], now: { chat, you } }
 let turn = null; // whose turn it is: { side, round, seconds, ends, tally, votes, closing, finish(slug) }
 let ticking = 0;
 
@@ -102,6 +123,7 @@ function take(side, round, seconds, byHand) {
     root.dataset.turn = side;
     root.dataset.arena = round.arena;
     screen('game', 'pick');
+    stayAwake();
     faceOff(null, them);
     $('[data-who]').textContent = side === 'chat' ? say(solo ? 'Computer' : 'Chat') : streamer();
     $('[data-aim]').textContent = say('Finish here');
@@ -131,6 +153,7 @@ function take(side, round, seconds, byHand) {
         if (tally) askChat(); else askHere();
         if (byComputer(side)) computerPlays();
         if (tally) tellRoom('vote', { seconds, left: seconds * 1000 });
+        for (const [asked, votes] of early.splice(0)) fromPhones(asked, votes);
         clearInterval(ticking);
         ticking = setInterval(tick, 200);
         tick();
@@ -141,13 +164,15 @@ function take(side, round, seconds, byHand) {
 // How long the last answers can still be on their way when the clock says 0. A stream runs a few seconds behind,
 // a phone in the room hardly at all.
 const late = () => (twitchState === 'on' ? 4000 : room ? 1500 : 0);
+// The room went on taking answers while this page had lost it. They come in with the line, so it waits for that.
+const missing = () => Boolean(room?.people) && turn.closing === undefined && (room.on ? Date.now() - room.since < 1200 : Date.now() - turn.ends < 40000);
 function tick() {
     const left = Math.max(0, turn.ends - Date.now());
     drawClock($('[data-clock]'), left, turn.seconds);
     if (auto) hurryChat(left);
     if (left > 0) return;
     if (!turn.votes) turn.finish(picker.typed);
-    else if (Date.now() - turn.ends >= (turn.closing ?? late())) lockIn();
+    else if (Date.now() - turn.ends >= (turn.closing ?? late()) && !missing()) lockIn();
     else $('[data-lock]').textContent = say('Last ones in…');
 }
 
@@ -185,6 +210,7 @@ let posted = 0;
 function heard({ person, login, name, text, streamer: own }) {
     // The streamer has their own turn. On the start screen their words count too: that's how they try it out.
     if ((own && root.dataset.phase !== 'intro') || BOTS.has(login)) return;
+    if (!turn?.tally && root.dataset.phase !== 'intro') return; // nobody asked
     const said = find(text);
     if (!said) return;
     if (turn?.tally) {
@@ -325,11 +351,15 @@ async function bout(side, slug, round, toBeat = null) {
 }
 
 function verdict(round, picks, results) {
-    const winner = roundWinner(results.you, results.chat);
-    const pointsOf = (slug) => resultFor(slug, round).points;
+    const done = fought(round, picks, results.you, results.chat);
+    const { winner } = done;
+    const worth = new Map(); // a big chat says the same few animals thousands of times
+    const pointsOf = (slug) => { if (!worth.has(slug)) worth.set(slug, resultFor(slug, round).points); return worth.get(slug); };
     const best = match.voters ? bestVoter(match.voters, pointsOf) : null;
     if (match.voters) match.board.add(match.voters, pointsOf);
-    match.played.push({ round, picks, ...results, winner });
+    match.played.push(done);
+    match.now = {};
+    keepMatch();
     tellRoom('result', { picks, winner, best });
     root.dataset.phase = 'verdict';
     drawScore();
@@ -370,33 +400,50 @@ const pressed = () => new Promise((resolve) => {
 // Nobody touches the mouse for a long time here, when phones answer or the computer plays.
 const stayAwake = keepAwake(() => auto || !['intro', 'over'].includes(root.dataset.phase));
 
-async function play(typed) {
-    const seed = Math.floor(Math.random() * 1e6);
-    const today = dayNumber(Date.now());
-    const ordinary = dealForChat(seed, pools, today);
-    const rounds = made ? dealSet(made, seed, { secret: secretOn(today, pools), ordinary, met }) : ordinary;
-    match = { seed, typed, rounds, at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
-    const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
+// An animal goes in for one side, or nobody does.
+function sent(side, slug) {
+    match.now[side] = slug;
+    if (slug) match.used.set(slug, side);
+    keepMatch();
+}
+
+// `saved`: the match from before a reload. It goes on with the turn it was in, and with a full clock.
+async function play(typed, saved = null) {
+    unfinished = null;
+    if (saved) match = { ...fromBefore(saved), typed };
+    else {
+        early = [];
+        const seed = Math.floor(Math.random() * 1e6);
+        const today = dayNumber(Date.now());
+        const ordinary = dealForChat(seed, pools, today);
+        const rounds = made ? dealSet(made, seed, { secret: secretOn(today, pools), ordinary, met }) : ordinary;
+        match = { seed, typed, rounds, seconds: Number(root.querySelector('[name="seconds"]:checked').value), at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
+    }
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
     const from = solo ? 'solo' : auto ? (byChat() ? 'computer+twitch' : 'computer') : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
     const about = { chat: from, ...(made && { set: made.theme }), ...(tongue() !== 'en' && { lang: tongue() }) };
-    if (!auto || room?.people) measure('vs_chat_start', about); // a page playing to an empty room is nobody
+    if (!saved && (!auto || room?.people)) measure('vs_chat_start', about); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
-    do {
+    while (!score(match.played).over) {
         match.at = match.played.length;
         const round = match.rounds[match.at];
         met.add(round.slug);
-        Object.assign(match, { voters: null, top: null, random: false, now: {}, before: [...match.used.keys()] });
-        const asked = take('chat', round, solo ? COMPUTER_SECONDS : seconds, typed || !chatAnswers());
-        stayAwake();
-        const chat = await asked;
-        match.now.chat = chat;
-        if (chat) match.used.set(chat, 'chat');
-        tellRoom('turn', { picks: { chat } });
-        const you = await take('you', round, auto ? COMPUTER_SECONDS : YOUR_SECONDS, true);
-        if (you) match.used.set(you, 'you');
+        if (!('chat' in match.now)) {
+            Object.assign(match, { voters: null, top: null, random: false, before: [...match.used.keys()] });
+            keepMatch();
+            sent('chat', await take('chat', round, solo ? COMPUTER_SECONDS : match.seconds, typed || !chatAnswers()));
+        }
+        if (!('you' in match.now)) {
+            tellRoom('turn', { picks: { chat: match.now.chat } });
+            sent('you', await take('you', round, auto ? COMPUTER_SECONDS : YOUR_SECONDS, true));
+        }
+        const { chat, you } = match.now;
         tellRoom('fight', { picks: { chat, you } });
+        screen('game', 'fight');
+        stayAwake();
+        root.dataset.arena = round.arena;
+        drawScore();
         panel('duel');
         const them = animals.get(round.slug);
         $('[data-ask]').innerHTML = say(`Who <b>barely</b> beats {them}${round.arena === 'water' ? ' underwater' : ''}?`, { them: esc(round.say || one(them.n)) });
@@ -408,13 +455,14 @@ async function play(typed) {
         const yours = await bout('you', you, round, chats);
         verdict(round, { chat, you }, { chat: chats, you: yours });
         await pressed();
-    } while (!score(match.played).over);
+    }
     const end = score(match.played);
     if (!auto || match.board.size) measure('vs_chat_finish', { ...about, winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 
 function over(end) {
+    kept.set('sessionStorage', MATCH, null);
     screen('over');
     stayAwake();
     root.dataset.arena = 'land';
@@ -455,19 +503,22 @@ async function share() {
 /* ---------------------------------------------------------------- the room */
 
 // Viewers who answer on their own phone (/join). It works on any site, next to Twitch or without it.
-let room = null; // { code, people, on, link }
+let room = null; // { code, people, on, since, link }. since: when its line last came up
 const PHONE = 'room:'; // so a phone and a Twitch account are never taken for the same person
 const chatAnswers = () => Boolean(room) || !['off', 'ended'].includes(twitchState);
+let early = []; // answers from before a reload, which are here before the match goes on
+function fromPhones(round, votes) {
+    if (unfinished) early.push([round, votes]);
+    if (!turn?.tally || round !== match.at) return;
+    for (const [person, name, slug] of votes) vote(PHONE + person, name, { slug, sure: true });
+}
 const inside = () => (room.people ? say('{n} people are in', { n: room.people }) : say('Waiting for the first phone…'));
 
 function hostIt({ code, key }) {
     const link = hostRoom({ code, key }, {
         onPeople(people) { room.people = people; if (people) company = Date.now(); drawRoom(); },
-        onVotes(round, votes) {
-            if (!turn?.tally || round !== match.at) return;
-            for (const [person, name, slug] of votes) vote(PHONE + person, name, { slug, sure: true });
-        },
-        onLine(on) { room.on = on; drawRoom(); },
+        onVotes: fromPhones,
+        onLine(on) { Object.assign(room, { on, since: Date.now() }); drawRoom(); },
         onEnd(why) {
             room = null;
             note = why === 'moved' || why === 'spent' ? why : why === 'closed' || why === 'gone' ? 'shut' : 'down';
@@ -475,8 +526,8 @@ function hostIt({ code, key }) {
             drawRoom();
         }
     });
-    room = { code, people: 0, on: false, link };
-    link.tell({ step: 'wait' });
+    room = { code, people: 0, on: false, since: 0, link };
+    if (!unfinished) link.tell({ step: 'wait' }); // else the phones keep what they see until it goes on
     const address = `${location.origin}/join?c=${code}`;
     for (const node of all('[data-qr]')) node.innerHTML = qrSvg(address, say('QR code for {site}/join, room {code}', { site: location.host, code }));
     for (const node of all('[data-code]')) node.textContent = code;
@@ -496,7 +547,7 @@ function tellRoom(step, more = {}, each = null) {
     const { you, chat } = score(match.played);
     const used = { chat: [], you: [] };
     for (const [animal, side] of match.used) used[side].push(animal);
-    room.link.tell({ step, round: match.at, slug, arena: where, used, won: { you, chat }, count: match.top?.count || 0, people: match.voters?.length || 0, computer: auto, ...more }, each);
+    room.link.tell({ match: match.seed + 1, step, round: match.at, slug, arena: where, used, won: { you, chat }, count: match.top?.count || 0, people: match.voters?.length || 0, computer: auto, ...more }, each);
 }
 
 /* ---------------------------------------------------------------- Twitch */
@@ -540,11 +591,12 @@ function drawIntro() {
     $('[data-close]').hidden = !room;
     $('[data-auto]').hidden = Boolean(room);
     const button = $('[data-play]');
-    button.className = set || stuck || solo ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
-    button.disabled = !ready && !stuck;
-    $('[data-play-text]').textContent = say(stuck ? 'Try again' : !ready ? 'Loading…' : set || solo ? 'Start' : 'Or type in what chat says yourself');
+    button.className = set || stuck || solo || unfinished ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
+    button.disabled = opening || (!ready && !stuck);
+    $('[data-fresh]').hidden = !unfinished || !ready;
+    $('[data-play-text]').textContent = say(stuck ? 'Try again' : !ready ? 'Loading…' : unfinished ? (unfinished.won.over ? 'See who won' : 'Continue the match') : set || solo ? 'Start' : 'Or type in what chat says yourself');
     // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
-    $('[data-note]').textContent = say(auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.'));
+    $('[data-note]').textContent = say(auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (unfinished && `${streamer()} ${unfinished.won.you} : ${unfinished.won.chat} ${rival()}`) || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.'));
 }
 
 /* ---------------------------------------------------------------- nobody at the keyboard */
@@ -609,7 +661,7 @@ async function playByItself() {
             hostIt(opened);
         }
         screen('intro');
-        for (let left = PACE.lobby; left > 0; left -= 1000) {
+        for (let left = unfinished ? 0 : PACE.lobby; left > 0; left -= 1000) {
             if (byChat() || room?.people) company = Date.now();
             else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
             note = say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 });
@@ -617,7 +669,7 @@ async function playByItself() {
             await rest(1000);
         }
         note = '';
-        await play(false);
+        await play(false, unfinished);
         drawNight();
         await rest(PACE.over);
         if (performance.now() > FRESH) location.reload();
@@ -631,7 +683,7 @@ function drawNight() {
     $('[data-night] ol').dataset.caption = say('Best so far');
     $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(guest(name))}</span><b>${points}</b></li>`).join('');
 }
-const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
+const startOver = (error) => { console.error('[vs-chat]', error); kept.set('sessionStorage', MATCH, null); setTimeout(() => location.reload(), PACE.down); };
 
 /* ---------------------------------------------------------------- starting */
 
@@ -659,7 +711,8 @@ function drawSolo() {
 drawSolo();
 let stuck = false; // the animals could not be loaded, or are taking too long
 const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
-$('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
+$('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else if (unfinished) play(!chatAnswers(), unfinished); else play(twitchState !== 'on' && !room); });
+$('[data-fresh]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-again]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-share]').addEventListener('click', share);
 $('[data-auto]').addEventListener('click', () => location.assign(`?auto${location.hash}`)); // not a link: a search engine would open rooms
@@ -709,6 +762,11 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     find = theirs?.find || makeFinder(roster);
     picker.load(roster, theirs?.lookUp);
     translate(root); // the animals of the example
+    // An animal of that match is gone from the site, so it can't go on.
+    if (unfinished && ![...unfinished.rounds, ...unfinished.used.map(([slug]) => ({ slug }))].every(({ slug }) => animals.has(slug))) {
+        unfinished = null;
+        room?.link.tell({ step: 'wait' });
+    }
     stuck = false;
     drawIntro();
     if (solo && asked.has('go')) {

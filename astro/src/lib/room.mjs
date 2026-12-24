@@ -38,7 +38,8 @@ export function opensAgain(now = new Date()) {
     return `${then.toDateString() === now.toDateString() ? 'today' : 'tomorrow'} at ${clock}`;
 }
 
-// NOW: { step, round, slug, arena, seconds, left, used, picks, count, people, won, winner, best, top, computer }
+// NOW: { match, step, round, slug, arena, seconds, left, used, picks, count, people, won, winner, best, top, computer }
+//   match    a number for this match, so a phone that was away knows that another one has begun. 0 before the first
 //   step     'wait'    the match hasn't started
 //            'vote'    the viewers' turn, the only step that takes votes
 //            'turn'    the streamer's turn: picks.chat is known, and how many said it (count, of people)
@@ -102,6 +103,7 @@ export function cleanNow(raw) {
     if (!raw || typeof raw !== 'object' || !STEPS.includes(raw.step)) return null;
     const { step, used, picks, won, best, top } = raw;
     return {
+        match: upTo(raw.match, 1e6),
         step,
         round: upTo(raw.round, 6),
         slug: slugOf(raw.slug),

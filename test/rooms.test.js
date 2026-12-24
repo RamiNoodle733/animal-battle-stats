@@ -167,11 +167,14 @@ test('a streamer who comes back gets every vote of the turn', async (t) => {
     await at.vote(viewers[0], 0, 'moose');
     await at.hangUp(streamer);
     assert.ok(viewers.every((line) => line.last('host').on === false));
+    await at.later(5);
     await at.vote(viewers[1], 0, 'ibex');
+    await at.later(5);
+    await at.vote(viewers[0], 0, 'leopard');
     at.soon();
     assert.equal((await at.viewer()).last('you').host, false);
     const back = await at.streamer();
-    assert.deepEqual(slugs(back).sort(), ['ibex', 'moose']);
+    assert.deepEqual(slugs(back), ['ibex', 'leopard'], 'in the order they came in: the first one wins a tie');
     assert.equal(back.last('room').now.step, 'vote');
     assert.ok(viewers.every((line) => line.last('host').on === true));
 });
@@ -194,6 +197,19 @@ test('the next match starts clean', async (t) => {
     await at.vote(again, 0, 'moose');
     at.soon();
     assert.deepEqual(slugs(streamer), ['moose', 'moose']);
+    // A streamer who starts another match in the middle of one gets nobody's old answer either.
+    const other = { ...round(0), now: { ...round(0).now, match: 8 } };
+    await at.say(streamer, other);
+    assert.equal(again.last('now').now.match, 8);
+    await at.hangUp(streamer);
+    const back = await at.streamer();
+    assert.deepEqual(slugs(back), []);
+    // The same match said again, after a reload: the answer is still in.
+    await at.say(back, other);
+    await at.vote(again, 0, 'ibex');
+    await at.say(back, other);
+    await at.hangUp(back);
+    assert.deepEqual(slugs(await at.streamer()), ['ibex']);
 });
 
 test('nobody can write words on a stream or on a phone', async (t) => {

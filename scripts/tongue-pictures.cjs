@@ -161,9 +161,20 @@ async function match(browser, code) {
     const show = await open('/vs-chat?auto', { viewport: { width: 1366, height: 768 } });
     await show.waitForSelector('.vc-room:not([hidden])');
     await shoot(show, 'laptop', 'computer');
-    for (const page of [laptop, phone, small, show]) await page.context().close();
+    // !fight: what the bot says, and the lines to copy.
+    const bot = await open('/fight', { viewport: { width: 1366, height: 768 } });
+    const thumb = await open('/fight', PHONE);
+    for (const [page, kind] of [[bot, 'laptop'], [thumb, 'phone']]) {
+        await page.waitForFunction(() => [...document.querySelectorAll('[data-example]')].every((line) => line.textContent.length > 20));
+        await page.locator('[data-try]').nth(3).click();
+        await page.waitForTimeout(700);
+        await shoot(page, kind, '!fight');
+        await page.locator('.cf-bots').first().evaluate((box) => box.scrollIntoView({ block: 'start' }));
+        await shoot(page, kind, '!fight, the lines to copy');
+    }
+    for (const page of [laptop, phone, small, show, bot, thumb]) await page.context().close();
 
-    for (const [kind, columns, width] of [['laptop', 3, 700], ['phone', 5, 390]]) {
+    for (const [kind, columns, width] of [['laptop', 3, 700], ['phone', 6, 390]]) {
         const cells = await Promise.all(shots[kind].map((shot) => sharp(shot).resize({ width }).toBuffer({ resolveWithObject: true })));
         const height = cells[0].info.height;
         await sharp({ create: { width: columns * (width + 10) - 10, height: Math.ceil(cells.length / columns) * (height + 10) - 10, channels: 3, background: '#777' } })

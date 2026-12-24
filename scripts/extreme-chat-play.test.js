@@ -148,7 +148,7 @@ test('a stream in German: the page, what chat writes, and the animals', ready, a
     await page.phase('you picks');
     assert.match(await page.shown('[data-locked]'), /Der Chat schickt: Löwe, Stimmen: 2/);
     await page.fill('[data-input]', 'nilpf');
-    assert.match(await page.shown('[data-list] li'), /Nilpferd/);
+    assert.match(await page.shown('[data-list] li:first-child'), /Nilpferd/);
     await panic(page);
     await fights(page);
     assert.deepEqual(await stillEnglish(page, 'de'), []);

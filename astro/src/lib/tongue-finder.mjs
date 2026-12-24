@@ -15,12 +15,15 @@ export const folded = (text) => String(text ?? '').normalize('NFKC').toLowerCase
 export const kana = (text) => text.replace(/[ぁ-ゖ]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 96));
 const ONLY_HIRAGANA = /^[ぁ-ゖー]+$/;
 
-// roster: the animals, strongest first or not, with their English name in `en`. file: { names, general }.
-export function makeTongue(roster, { names, general = {} }, code) {
+// roster: the animals, strongest first or not, with their English name in `en`. The file's other lists: general, the words
+// English has too ("bear"); kinds, words for several animals that English has no word for; never, insults that are also an
+// animal. Nobody can send in an animal with one of those.
+export function makeTongue(roster, { names, general = {}, kinds = {}, never: insults = [] }, code) {
     const japanese = code === 'ja';
     const sorted = roster.slice().sort((a, b) => a.r - b.r);
     const english = makeFinder(roster.map((animal) => ({ ...animal, n: animal.en || animal.n })));
     const [filler, never, passing] = [FILLER, NEVER, IN_PASSING].map((lists) => new Set(folded(lists[code]).split(' ')));
+    for (const word of insults) never.add(folded(word));
     // Every way to type a name: as it is, in one word, and in German with ae for ä and with the endings of "den Weißen Hai".
     const ways = (name) => {
         const all = [name];
@@ -37,9 +40,10 @@ export function makeTongue(roster, { names, general = {} }, code) {
     for (const { s } of sorted) for (const name of names[s]?.also || []) learn(name, { slug: s });
     // "Hai" is every shark "shark" can mean, the strongest first. A mouse is nobody here, so it isn't a moose with a typo.
     const absent = new Set();
-    const kinds = Object.entries(general).map(([word, { name, also = [] }]) => ({ said: english(word), all: [name, ...also] }));
-    for (const { said, all } of kinds) if (said) for (const each of all) learn(each, { slug: said.slug, also: said.also });
-    for (const { said, all } of kinds) if (!said) for (const way of all.flatMap(ways)) if (!words.has(way)) absent.add(way);
+    const groups = Object.entries(general).map(([word, { name, also = [] }]) => ({ said: english(word), all: [name, ...also] }));
+    for (const { said, all } of groups) if (said) for (const each of all) learn(each, { slug: said.slug, also: said.also });
+    for (const [word, [slug, ...also]] of Object.entries(kinds)) learn(word, { slug, ...(also.length && { also }) });
+    for (const { said, all } of groups) if (!said) for (const way of all.flatMap(ways)) if (!words.has(way)) absent.add(way);
     // They mix English into it: "I pick den Löwen".
     for (const word of ENGLISH_FILLER) if (!words.has(word)) filler.add(word);
     const theirs = new Set([...roster.map(({ en, n }) => folded(en || n)), ...Object.keys(NICKNAMES), ...Object.keys(ALONE)].flatMap((name) => [name, joined(name)]));
@@ -72,6 +76,9 @@ export function makeTongue(roster, { names, general = {} }, code) {
         for (const loud of [folded(text).replace(/(.)\1{2,}/gu, '$1'), folded(text).replace(/(.)\1{2,}/gu, '$1$1')]) {
             let list = loud.split(' ').filter(Boolean);
             if (!list.length) return null;
+            // A name can be long, and it can say a word twice: "mola mola".
+            const name = !never.has(loud) && !filler.has(loud) && !absent.has(loud) && known(loud);
+            if (name) return { slug: name.slug, ...(name.also && { also: name.also }), sure: true };
             for (let size = 1; size <= list.length / 2; size += 1) {
                 if (list.length % size === 0 && list.every((word, index) => word === list[index % size])) { list = list.slice(0, size); break; }
             }
@@ -81,8 +88,8 @@ export function makeTongue(roster, { names, general = {} }, code) {
             while (core.length > 1 && filler.has(core.at(-1))) core.pop();
             const bare = core.join(' ');
             if (never.has(bare) || absent.has(bare)) return null;
-            if (core.length <= 5 && !(core.length === 1 && filler.has(bare))) {
-                const said = known(all) || known(bare) || inEnglish(bare) || misspelled(bare);
+            if (!(core.length === 1 && filler.has(bare))) {
+                const said = known(all) || known(bare) || (core.length <= 5 && (inEnglish(bare) || misspelled(bare)));
                 if (said) return { slug: said.slug, ...(said.also && { also: said.also }), sure: true };
             }
             // Somewhere in a short sentence. The last one counts: "Löwe, nein warte, Nilpferd".
@@ -107,7 +114,7 @@ export function makeTongue(roster, { names, general = {} }, code) {
     const inJapanese = (text) => {
         const whole = folded(text).replaceAll(' ', '').replace(/(.)\1{2,}/gu, '$1');
         if (!whole || whole.length > 40) return null;
-        for (const each of [whole, whole.replace(/w+$/, ''), whole.replace(/ー+$/, ''), whole.replace(TAIL, '')]) {
+        for (const each of [whole, whole.replace(/^(.{2,}?)\1+$/, '$1'), whole.replace(/w+$/, ''), whole.replace(/ー+$/, ''), whole.replace(TAIL, '')]) {
             if (!each || never.has(each) || absent.has(kana(each))) continue;
             const said = known(kana(each)) || inEnglish(each);
             if (said) return { slug: said.slug, ...(said.also && { also: said.also }), sure: true };

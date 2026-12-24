@@ -5,7 +5,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-23';
+const UPDATED = '2026-12-24';
 // The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
@@ -72,6 +72,10 @@ const SECTIONS = [
                 <li>We can only read your chat, nothing else. Press Disconnect Twitch on the page to end it, or remove Animal Battle Stats under Connections in your Twitch settings.</li>
             </ul>
         </Fragment>}
+        <h3 id="fight">If a stream's chat bot has our !fight command</h3>
+        <ul>
+            <li>When somebody types <a href="/fight">!fight</a>, the bot sends us their name on that site, the streamer's name and what came after the command. We work out one line for the bot to say and keep none of it.</li>
+        </ul>
         <h3 id="room">If you join a stream's room</h3>
         <ul>
             <li>When you type a streamer's code on <a href="/join">our join page</a>, the room calls you by an animal, like Puffin 25. The streamer's page gets that name and the animals you answer with. We don't ask who you are, and nobody in the room can see it.</li>

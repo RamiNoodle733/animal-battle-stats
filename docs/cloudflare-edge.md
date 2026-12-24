@@ -88,6 +88,11 @@ and releases work as before.
    fails the run. (By then the new version is already uploaded; roll back with
    `npx wrangler rollback` or by releasing a fix.)
 
+A page somebody still has open asks for the later pieces of the build it came from (`/_astro/share-card.<hash>.js`). So each
+release first runs `scripts/edge/keep-pieces.js`: it reads `/pieces.json` from the live site, fetches the pieces that went out
+of use less than three days ago, and puts them next to the new ones. If the live site doesn't answer, the release goes on
+without them.
+
 ## One-time owner setup (owner approval required for every step)
 
 Renew the domain first. A nameserver change on a domain that then expires helps nobody.

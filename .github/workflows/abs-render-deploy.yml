@@ -137,6 +137,11 @@ jobs:
         if: env.EDGE_ENABLED == 'true'
         run: node scripts/edge/wait-for-backend.js --url "$ABS_BACKEND_URL" --commit "$GITHUB_SHA" --minutes 12
 
+      # A page somebody still has open asks for the later pieces of the build it came from.
+      - name: Keep the pieces of the last three days
+        if: env.EDGE_ENABLED == 'true'
+        run: node scripts/edge/keep-pieces.js --dist dist --from https://animalbattlestats.com
+
       - name: Prepare edge assets
         if: env.EDGE_ENABLED == 'true'
         run: node scripts/edge/prepare-assets.js --dist dist

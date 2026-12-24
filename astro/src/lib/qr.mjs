@@ -50,9 +50,9 @@ function trouble(grid) {
     return sum + 10 * Math.floor(Math.abs((dark * 20) / (size * size) - 10));
 }
 
-// Rows of true (dark) and false, or null when the text is too long.
+// Rows of true (dark) and false, or null when the text is too long. An address has plain letters only.
 export function makeQr(text) {
-    const bytes = [...new TextEncoder().encode(text)];
+    const bytes = [...text].map((letter) => letter.charCodeAt(0));
     const version = VERSIONS.find(({ data }) => bytes.length <= data - 2);
     if (!version) return null;
     const { size, data, spare, dot } = version;

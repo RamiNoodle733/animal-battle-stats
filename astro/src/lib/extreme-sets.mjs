@@ -33,6 +33,10 @@ const SETS = {
     emotes: ['Six of the opponents are Twitch emotes', [
         ['komodo-dragon', 'PogChamp, a Komodo Dragon'], ['sloth', 'SeriousSloth, a Sloth'], ['raccoon', 'RaccAttack, a Raccoon'], ['house-cat', 'CoolCat, a House Cat'],
         ['red-eyed-tree-frog', 'OSFrog, a Red-Eyed Tree Frog'], ['giant-squid', 'Squid1 to Squid4, a Giant Squid', 'water']]],
+    chickens: ['Every opponent steals chickens', [
+        ['red-fox'], ['raccoon'], ['coyote'], ['bobcat'], ['opossum'], ['skunk'], ['great-horned-owl'], ['stoat'], ['fisher']]],
+    catsandfoxes: ['Every opponent is a cat or a fox', [
+        ['house-cat'], ['sand-cat'], ['black-footed-cat'], ['pallas-s-cat'], ['bobcat'], ['lynx'], ['ocelot'], ['red-fox'], ['arctic-fox'], ['fennec-fox']]],
     // For streams in other languages, so most of these go by the animals' own names.
     named: [{ en: 'Every opponent’s German name says what it is', de: 'Jeder Gegner heißt genau so, wie er ist' }, [
         ['sloth'], ['skunk'], ['wolverine'], ['platypus'], ['raccoon'], ['armadillo'], ['anteater'], ['polar-bear'], ['flying-fox']]],
@@ -67,7 +71,7 @@ const FOR = {
     gleggmire: ['Gleggmire', 'named'], lennli: ['lennli', 'countries'], lesleybunny: ['LesleyBunny', 'rabbits'], netami: ['Netami', 'stubborn'], arikate: ['ARIKATE', 'minecraft'],
     lease: ['Lease', 'night'], keola: ['Keola', 'redpanda'], amir19k: ['Amir19k', 'florida'], heikki360es: ['Heikki360ES', 'cars'],
     jotta: ['jotta', 'night'], tocadoscoelhos: ['TocaDosCoelhos', 'rabbits'], eudinha: ['eudinha', 'brazil'], africaalbion: ['AfricaAlbion', 'africa'], danilskinem: ['Danilskinem', 'brazil'],
-    turtlesandgaming: ['TurtlesAndGaming', 'shells']
+    turtlesandgaming: ['TurtlesAndGaming', 'shells'], jynxzi: ['Jynxzi', 'siege'], lospollostv: ['LosPollosTV', 'chickens'], mikestrosity: ['Mikestrosity', 'catsandfoxes']
 };
 export const THEMES = Object.freeze(Object.keys(SETS));
 export const NAMES = Object.freeze(Object.keys(FOR));

@@ -6,7 +6,7 @@ import engineModule from '../../../js/battle-engine.js';
 import { canFight, fight } from '../lib/extreme-diff.mjs';
 import { article } from '../lib/extreme-chat.mjs';
 import { lookUp } from '../lib/animal-names.mjs';
-import { CODE } from '../lib/room.mjs';
+import { opensAgain, CODE } from '../lib/room.mjs';
 import { joinRoom } from './room-link.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -340,7 +340,7 @@ function enter(typed) {
             link = null;
             stayAwake();
             // The match is over and they are reading how they did.
-            if (now?.step === 'over' && why === 'closed') { $('[data-stay]').textContent = 'The streamer closed the room.'; return; }
+            if (now?.step === 'over' && (why === 'closed' || why === 'spent')) { $('[data-stay]').textContent = why === 'closed' ? 'The streamer closed the room.' : WHY.spent; return; }
             out(WHY[why] || WHY.odd, why === 'moved');
         }
     });
@@ -356,7 +356,8 @@ function drawLine() {
 
 // Back to the code, with a line that says why.
 const WHY = {
-    gone: 'There’s no room with that code. Look at the stream and try again.', closed: 'That room is closed now.', full: 'That room is full.',
+    gone: 'There’s no room with that code. Look at the stream and try again.', closed: 'That room is closed now. If the stream goes on, type its new code.',
+    full: 'That room is full. Try again in a minute.', get spent() { return `We’re out of rooms for now. They’re back ${opensAgain()}.`; },
     moved: 'You opened this room in another tab.', odd: 'That didn’t work. Try the code again.', down: 'Can’t reach the room. Check your connection and try again.'
 };
 function out(why, same = false) {

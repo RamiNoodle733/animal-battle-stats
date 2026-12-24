@@ -22,3 +22,13 @@ After `npm run build`, the whole site with real rooms, and no way to reach the l
     npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9
 
 Then open http://127.0.0.1:8799/vs-chat, and /join in a second window.
+
+`node --test scripts/rooms-play.test.js` plays it all in a browser against that site, and with
+`SITE=https://animalbattlestats.com` on the live one.
+
+## What it costs
+
+Nothing: it runs on Cloudflare's free plan, and when a day's share is used up the rooms stop until midnight UTC. The
+pages say so and when they are back. The first thing to run out is the 100,000 rows a day that may be written. Every step
+of a match writes one, so a page that never stops (`/vs-chat?auto`) needs about 8,000 a day. It gives its room back when
+no phone has joined for three hours.

@@ -29,12 +29,12 @@ async function place(t, { opened = true } = {}) {
     const [{ Room }] = await loaded;
     const store = new Map();
     const lines = [];
-    const cloud = { alarm: null, writes: 0 };
+    const cloud = { alarm: null, writes: 0, spent: false };
     let starting;
     const ctx = {
         storage: {
             get: async (keys) => new Map(keys.filter((key) => store.has(key)).map((key) => [key, structuredClone(store.get(key))])),
-            put: async (key, value) => { cloud.writes += 1; store.set(key, structuredClone(value)); },
+            put: async (key, value) => { if (cloud.spent) throw new Error('Exceeded allowed rows written in Durable Objects free tier.'); cloud.writes += 1; store.set(key, structuredClone(value)); },
             setAlarm: async (at) => { cloud.alarm = at; },
             deleteAlarm: async () => { cloud.alarm = null; },
             deleteAll: async () => store.clear()
@@ -274,6 +274,32 @@ test('a match costs a handful of writes, however many people vote', async (t) =>
     assert.equal(at.cloud.writes, 28);
 });
 
+test('when the free share of the day is used up, everybody hears why', async (t) => {
+    const at = await place(t);
+    const [streamer, viewer] = [await at.streamer(), await at.viewer()];
+    await at.say(streamer, round(0));
+    at.cloud.spent = true;
+    await at.say(streamer, round(1));
+    assert.deepEqual([streamer.ended, viewer.ended], [4503, 4503]);
+    // Cloudflare still tells the room that they left, and nothing breaks when that can't be written down either.
+    await at.hangUp(viewer);
+    await at.hangUp(streamer);
+});
+
+test('rooms are back at midnight UTC, on the clock of whoever reads it', async () => {
+    const [, { opensAgain }] = await loaded;
+    const zone = process.env.TZ;
+    try {
+        for (const [place, now, words] of [
+            ['America/Chicago', '2026-12-23T20:00:00Z', 'today at 6:00 PM'], ['America/Chicago', '2026-12-24T03:00:00Z', 'tomorrow at 6:00 PM'],
+            ['UTC', '2026-12-23T20:00:00Z', 'tomorrow at 12:00 AM'], ['Europe/Berlin', '2026-12-23T23:30:00Z', 'today at 1:00 AM']
+        ]) {
+            process.env.TZ = place;
+            assert.equal(opensAgain(new Date(now)), words, `${place} ${now}`);
+        }
+    } finally { if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone; }
+});
+
 /* ---------------------------------------------------------------- the door */
 
 test('the door: our own pages only, a free code, and a plain answer when Cloudflare says no', async () => {
@@ -288,7 +314,7 @@ test('the door: our own pages only, a free code, and a plain answer when Cloudfl
     const into = { headers: { Upgrade: 'websocket', Origin: 'https://animalbattlestats.com' } };
     assert.equal(await (await visit('/api/room/40721', into)).text(), 'into 40721');
     for (const [path, init, status] of [
-        ['/api/room/40721', {}, 404], ['/api/room/4072', into, 404], ['/api/room/abcde', into, 404], ['/api/room/40721/x', into, 404],
+        ['/api/room/40721', {}, 200], ['/api/room/4072', into, 404], ['/api/room/abcde', into, 404], ['/api/room/40721/x', into, 404],
         ['/api/room/40721', { headers: { Upgrade: 'websocket', Origin: 'https://example.com' } }, 403],
         ['/api/room', { method: 'POST', headers: { Origin: 'https://example.com' } }, 403],
         ['/api/room', {}, 200]
@@ -300,9 +326,17 @@ test('the door: our own pages only, a free code, and a plain answer when Cloudfl
         env.ROOMS.get = () => ({ fetch: async () => { throw new Error('Exceeded allowed duration in Durable Objects free tier.'); } });
         const full = await visit('/api/room', { method: 'POST' });
         assert.equal(full.status, 503);
-        assert.match((await full.json()).error, /full for today/);
+        assert.deepEqual(await full.json(), { error: 'We’re out of rooms for now.', spent: true });
+        // The phone's line was refused, so it asks why.
+        assert.equal((await (await visit('/api/room/40721')).json()).spent, true);
+        env.ROOMS.get = () => ({ fetch: async () => { throw new Error('Network connection lost.'); } });
+        const down = await visit('/api/room/40721');
+        assert.equal(down.status, 503);
+        assert.equal((await down.json()).spent, undefined);
     } finally { console.error = log; }
-    assert.equal(shown.length, 1);
+    assert.equal(shown.length, 3);
+    env.ROOMS.get = () => ({ fetch: async () => new Response('', { status: 404 }) });
+    assert.equal((await visit('/api/room/40721')).status, 404, 'a room that has closed');
     env.OPENS = { limit: async () => ({ success: false }) };
     assert.equal((await visit('/api/room', { method: 'POST' })).status, 429);
 });

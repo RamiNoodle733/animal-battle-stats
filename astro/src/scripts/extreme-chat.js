@@ -15,6 +15,7 @@ import { makeTwitch } from './twitch-chat.js';
 import { openRoom, roomFromBefore, hostRoom } from './room-link.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml as esc } from './site.js';
+import { opensAgain } from '../lib/room.mjs';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 
@@ -24,7 +25,8 @@ const $ = (selector) => root.querySelector(selector);
 const all = (selector) => root.querySelectorAll(selector);
 const arena = makeArena(root);
 const { show, crowd, wait, setFighter, setSizes, faceOff, brawl } = arena;
-const auto = new URLSearchParams(location.search).has('auto'); // the computer has the streamer's seat
+const asked = new URLSearchParams(location.search);
+const auto = asked.has('auto'); // the computer has the streamer's seat
 
 // Programs that answer in chat. They have no opinion about animals.
 const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
@@ -192,7 +194,10 @@ function vote(person, name, said) {
 
 // How many have answered, or why nobody can.
 function peopleText({ people }) {
-    if (!chatAnswers()) return `${twitchState === 'ended' ? 'Twitch signed you out' : 'The room closed'}. Press “Type it in myself”.`;
+    if (!chatAnswers()) {
+        if (auto) return note === 'spent' ? NOTES.spent : 'Lost the room. A new one opens after this match.';
+        return `${twitchState === 'ended' ? 'Twitch signed you out' : note === 'spent' ? 'We’re out of rooms for now' : 'The room closed'}. Press “Type it in myself”.`;
+    }
     if (room && twitchState !== 'on') return !room.on ? NOTES.away : people ? `${people} of ${Math.max(people, room.people)} answered` : inside();
     if (twitchState !== 'on') return NOTES.lost;
     return people ? `${count(people, 'viewer')} answered` : '';
@@ -419,7 +424,7 @@ const inside = () => (room.people ? `${count(room.people, 'person', 'people')} $
 
 function hostIt({ code, key }) {
     const link = hostRoom({ code, key }, {
-        onPeople(people) { room.people = people; drawRoom(); },
+        onPeople(people) { room.people = people; if (people) company = Date.now(); drawRoom(); },
         onVotes(round, votes) {
             if (!turn?.tally || round !== match.at) return;
             for (const [person, name, slug] of votes) vote(PHONE + person, name, { slug, sure: true });
@@ -427,7 +432,7 @@ function hostIt({ code, key }) {
         onLine(on) { room.on = on; drawRoom(); },
         onEnd(why) {
             room = null;
-            note = why === 'moved' ? 'moved' : why === 'closed' || why === 'gone' ? 'shut' : 'down';
+            note = why === 'moved' || why === 'spent' ? why : why === 'closed' || why === 'gone' ? 'shut' : 'down';
             drawIntro();
             drawRoom();
         }
@@ -477,7 +482,9 @@ const NOTES = {
     connecting: 'Connecting to Twitch…', lost: 'Lost Twitch for a moment. Trying again…', ended: 'Twitch signed you out. Connect again.',
     no: 'You said no on Twitch, so nothing is connected.', failed: 'Twitch didn’t answer. Try again.',
     away: 'Lost the room for a moment. Trying again…', shut: 'The room closed. Open a new one.', moved: 'Your room is open in another tab.',
-    down: 'Rooms can’t be reached right now. You can still type in what chat says.'
+    down: 'Rooms can’t be reached right now. You can still type in what chat says.',
+    get spent() { return `We’re out of rooms for now. They’re back ${opensAgain()}.${auto ? '' : ' Until then you can type in what chat says.'}`; },
+    rested: 'Nobody joined for three hours, so the computer closed its room. Press a button for a new one.'
 };
 let note = '';
 function drawIntro() {
@@ -508,6 +515,8 @@ function drawIntro() {
 // For a stream that never stops, or for while a streamer is away. How long things stay on the screen:
 const PACE = { empty: 14000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
 const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
+const ALONE = 3 * 3600000; // without a single phone for this long, the page gives its room back and waits for a button
+let company = Date.now(); // when a phone was last there
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug)));
@@ -558,6 +567,8 @@ async function playByItself() {
         }
         screen('intro');
         for (let left = PACE.lobby; left > 0; left -= 1000) {
+            if (room?.people) company = Date.now();
+            else if (Date.now() - company > ALONE) { room?.link.close(); location.replace('/vs-chat?rested'); return; }
             note = `${match ? 'Next match' : 'Starts'} in ${left / 1000}`;
             drawIntro();
             await rest(1000);
@@ -616,6 +627,7 @@ loadAnimalIndex().then((loaded) => {
 // The tab was reloaded: the room is still there, with everybody in it.
 const before = roomFromBefore();
 if (before) hostIt(before);
+if (asked.has('rested')) { note = 'rested'; history.replaceState(null, '', location.pathname); drawIntro(); }
 if (auto) {
     const ready = setInterval(() => {
         if (!roster.length) return;
@@ -624,7 +636,7 @@ if (auto) {
     }, 200);
 }
 if (twitch) twitch.arrive().then((answer) => {
-    note = answer === 'no' || answer === 'failed' ? answer : '';
+    if (answer === 'no' || answer === 'failed') note = answer;
     if (twitch.signedIn) twitch.connect();
     drawIntro();
 });

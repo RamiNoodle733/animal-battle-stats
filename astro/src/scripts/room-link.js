@@ -14,8 +14,8 @@ const kept = {
 
 // Calls until somebody answers, and again whenever the line drops. `hello` is the first thing it says, `onMessage`
 // gets everything the room says. onLine(false) while there is no line, onLine(true) once there is one again.
-// onEnd(why) when it is over for good: 'gone', 'moved', 'closed', 'full', 'odd' (lib/room.mjs), or 'down' when
-// nobody ever answered.
+// onEnd(why) when it is over for good: 'gone', 'moved', 'closed', 'full', 'spent', 'odd' (lib/room.mjs), or 'down'
+// when nobody ever answered.
 function call({ code, hello, onMessage, onLine, onEnd }) {
     let line = null;
     let tries = 0;
@@ -38,8 +38,17 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
         tell(false);
         tries += 1;
         if (!met && tries > 5) { end('down'); return; }
+        if (tries === 2 || tries % 10 === 0) ask();
         // Everybody in the room can lose their line in the same second, so nobody calls back at the same moment.
         again = setTimeout(dial, Math.min(8000, 400 * 2 ** Math.min(tries, 5)) * (0.4 + Math.random() * 0.8));
+    }
+    // Refused, and a browser doesn't say why. Without any connection there is no answer here either, and it goes on trying.
+    async function ask() {
+        try {
+            const response = await fetch(`/api/room/${code}`);
+            const why = (await response.json()).spent ? 'spent' : response.status === 404 ? 'gone' : '';
+            if (why && !ended && !on) end(why);
+        } catch { /* offline */ }
     }
     function end(why) {
         ended = true;
@@ -98,12 +107,12 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
 
 /* ---------------------------------------------------------------- the streamer */
 
-// Opens a room: { code, key }, or { error } with a line for the screen.
+// Opens a room: { code, key }, or { error } with a line for the screen, or with 'spent'.
 export async function openRoom() {
     try {
         const response = await fetch('/api/room', { method: 'POST' });
         const body = await response.json();
-        if (!response.ok || !CODE.test(body.code)) return { error: body.error || 'Rooms aren’t open right now.' };
+        if (!response.ok || !CODE.test(body.code)) return { error: body.spent ? 'spent' : body.error || 'Rooms aren’t open right now.' };
         kept.set('sessionStorage', HOST, body);
         return body;
     } catch { return { error: 'That didn’t work. Check your connection and try again.' }; }

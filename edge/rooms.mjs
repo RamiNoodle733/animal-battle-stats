@@ -25,6 +25,8 @@ const FROM_STREAMER = 2000000;
 const CLOSE = Object.fromEntries(Object.entries(ENDS).map(([code, why]) => [why, Number(code)]));
 const letters = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
 const say = (line, message) => { try { line.send(typeof message === 'string' ? message : JSON.stringify(message)); } catch { /* it just closed */ } };
+// How Cloudflare says no when the free share of the day is used up.
+const spent = (error) => /free tier|exceeded allowed/i.test(String(error?.message || error));
 const hangUp = (line, why) => { try { line.close(CLOSE[why], why); } catch { /* it just closed */ } };
 
 export class Room {
@@ -57,6 +59,7 @@ export class Room {
     async fetch(request) {
         const { pathname } = new URL(request.url);
         if (pathname === '/open') return this.open(await request.text());
+        if (pathname === '/there') return new Response('', { status: this.room ? 200 : 404 });
         const { 0: theirs, 1: line } = new WebSocketPair();
         this.pickUp(line, request.headers.get('cf-connecting-ip') || '');
         return new Response(null, { status: 101, webSocket: theirs });
@@ -79,6 +82,16 @@ export class Room {
         await this.ctx.storage.put('room', this.room);
         await this.ctx.storage.setAlarm(Date.now() + AWAY);
         return new Response('open');
+    }
+
+    // Once nothing more is written for us today, everybody hears why. Otherwise their lines would drop again and again.
+    async keep(what, value) {
+        try { await this.ctx.storage.put(what, value); } catch (error) {
+            if (!spent(error)) throw error;
+            for (const line of this.ctx.getWebSockets()) hangUp(line, 'spent');
+            return false;
+        }
+        return true;
     }
 
     /* ------------------------------------------------------------ who is here */
@@ -126,8 +139,7 @@ export class Room {
         this.flush();
         if (!this.room.away) return;
         this.room.away = 0;
-        await this.ctx.storage.put('room', this.room);
-        await this.ctx.storage.setAlarm(Date.now() + QUIET);
+        if (await this.keep('room', this.room)) await this.ctx.storage.setAlarm(Date.now() + QUIET);
     }
     // Whether this seat's answer is one for the turn that is on now.
     voted(seat) { return Boolean(seat.slug) && this.last?.now.step === 'vote' && seat.turn === this.last.turn; }
@@ -180,7 +192,7 @@ export class Room {
         this.results = null;
         if (this.last.each) for (const [person, line] of this.seats) say(line, this.standing(person));
         else this.everybody(this.standing());
-        await this.ctx.storage.put('last', this.last);
+        if (!await this.keep('last', this.last)) return;
         // Moving the alarm on every step would be a write for nothing.
         if (this.last.at - quietSince > MINUTE) await this.ctx.storage.setAlarm(this.last.at + QUIET);
     }
@@ -228,8 +240,7 @@ export class Room {
         this.streamer = null;
         this.everybody({ t: 'host', on: false });
         this.room.away = Date.now();
-        await this.ctx.storage.put('room', this.room);
-        await this.ctx.storage.setAlarm(Date.now() + AWAY);
+        if (await this.keep('room', this.room)) await this.ctx.storage.setAlarm(Date.now() + AWAY);
     }
     webSocketError(line) { return this.webSocketClose(line); }
 
@@ -277,13 +288,16 @@ export default {
         try {
             if (!ours(request, url)) return json({ error: 'Rooms open from our own pages.' }, 403);
             if (!code) return request.method === 'POST' ? await open(request, env) : json({ rooms: true, build: env.BUILD || '' });
-            if (more !== undefined || !CODE.test(code) || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return json({ error: 'There is no such room.' }, 404);
+            const nobody = () => json({ error: 'There is no such room.' }, 404);
+            if (more !== undefined || !CODE.test(code)) return nobody();
             if (await tooOften(env.KNOCKS, request)) return json({ error: 'Too many people on this connection. Try again in a minute.' }, 429);
-            return await roomAt(env, code).fetch(request);
+            const room = roomAt(env, code);
+            if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket') return await room.fetch(request);
+            // A browser never says why a line was refused, so a page that can't get in asks here.
+            return (await room.fetch('https://room/there')).ok ? json({ there: true }) : nobody();
         } catch (error) {
-            // The free plan's share for today is used up, or Cloudflare has a problem.
             console.error('[rooms]', error?.stack || error);
-            return json({ error: 'Rooms are full for today. The streamer can still type in what chat says.' }, 503);
+            return spent(error) ? json({ error: 'We’re out of rooms for now.', spent: true }, 503) : json({ error: 'Rooms can’t be reached right now. Try again in a few minutes.' }, 503);
         }
     }
 };

@@ -210,3 +210,52 @@ test('saying no on Twitch leaves everything working', ready, async () => {
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });
+
+/* ---------------------------------------------------------------- when rooms run out, or nobody comes */
+
+const spent = (route) => route.fulfill({ status: 503, json: { error: 'We’re out of rooms for now.', spent: true } });
+const BACK = /out of rooms for now\. They’re back (today|tomorrow) at \d{1,2}:\d\d [AP]M/;
+
+test('out of rooms: the streamer and the phones hear when they are back', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await page.route('**/api/room', spent);
+    await page.locator('[data-open]').click();
+    await page.waitForFunction(() => /out of rooms/.test(document.querySelector('[data-note]').textContent));
+    assert.match(await page.shown('[data-note]'), BACK);
+    assert.equal(await page.locator('[data-open]').isEnabled(), true);
+    // A phone that comes with a code can't get a line, and never hears why. So it asks.
+    const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    phone.setDefaultTimeout(20000);
+    await phone.routeWebSocket(/\/api\/room\//, (line) => line.close());
+    await phone.route('**/api/room/*', spent);
+    await phone.goto(`${site}/join?c=40721`);
+    await phone.waitForFunction(() => /out of rooms/.test(document.querySelector('[data-note]')?.textContent));
+    assert.match(await phone.locator('[data-note]').innerText(), BACK);
+    assert.equal(await phone.locator('[data-code]').isVisible(), true);
+    assert.deepEqual(page.broken, []);
+});
+
+test('with nobody at the keyboard and no phone for hours, the page gives its room back', ready, async () => {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+    page.setDefaultTimeout(20000);
+    const heard = [];
+    client = 'pretend'; // Twitch is on, as on the real page: it must not wipe the line this ends with
+    await page.clock.install();
+    await page.route('**/api/room', (route) => route.fulfill({ json: { code: '40721', key: 'letters-of-nobody-at-all' } }));
+    await page.routeWebSocket(/\/api\/room\//, (line) => line.onMessage((text) => {
+        if (text === 'ping') { line.send('pong'); return; }
+        heard.push(JSON.parse(text).t);
+        if (heard.at(-1) === 'host') line.send(JSON.stringify({ t: 'room', people: 0, now: null }));
+    }));
+    await page.goto(`${site}/vs-chat?auto`);
+    await page.waitForFunction(() => /^Starts in/.test(document.querySelector('[data-note]').textContent));
+    assert.equal(heard.includes('close'), false);
+    await page.clock.fastForward('03:01:00');
+    await page.waitForURL(/\/vs-chat$/);
+    assert.equal(heard.at(-1), 'close');
+    await page.waitForSelector('[data-connect]:not([hidden])');
+    await page.clock.runFor(1000);
+    assert.match(await page.locator('[data-note]').innerText(), /Nobody joined for three hours/);
+    assert.equal(await page.locator('[data-open]').isVisible(), true);
+    assert.equal(await page.locator('[data-auto]').isVisible(), true);
+});

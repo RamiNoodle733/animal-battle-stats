@@ -28,8 +28,15 @@ export const ENDS = Object.freeze({
     4404: 'gone', // no room has this code
     4409: 'moved', // the same person came in again, on another tab or a new line
     4410: 'closed', // the streamer closed it, or nobody has been there for a while
-    4429: 'full'
+    4429: 'full',
+    4503: 'spent' // Cloudflare's free share of the day is used up
 });
+// That share comes back at midnight UTC. On this clock: "tomorrow at 6:00 PM".
+export function opensAgain(now = new Date()) {
+    const then = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+    const clock = then.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ');
+    return `${then.toDateString() === now.toDateString() ? 'today' : 'tomorrow'} at ${clock}`;
+}
 
 // NOW: { step, round, slug, arena, seconds, left, used, picks, count, people, won, winner, best, top, computer }
 //   step     'wait'    the match hasn't started

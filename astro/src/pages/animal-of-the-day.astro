@@ -115,15 +115,16 @@ const jsonLd = [
     .ad [hidden] { display: none; }
     .ad-head .screen-title { margin: 0; font-size: clamp(1.9rem, 8.4vw, 3rem); line-height: 1; }
     .ad-head p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 4px 0 0; font-weight: 700; font-size: 1.08rem; line-height: 1.3; color: var(--gold-2); }
-    .ad-head button { min-height: 44px; padding: 0; font: inherit; color: #fff; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+    .ad-head button { min-height: 44px; margin-block: -10px; padding: 0; font: inherit; color: #fff; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
 
-    .ad-day { position: relative; display: grid; grid-template: clamp(130px, calc(100svh - 468px), 340px) auto auto auto / minmax(0, 1fr); isolation: isolate; container-type: inline-size; }
-    .ad-ground { position: relative; z-index: -1; grid-area: 1 / 1 / 3 / -1; min-height: 0; overflow: hidden; border-radius: 16px; background: #17100b; }
+    /* On a phone the animal gets the room its words leave, so that the gold button always stands above the bottom bar. */
+    .ad-day { position: relative; display: grid; grid-template: 1fr auto auto auto / minmax(0, 1fr); isolation: isolate; container-type: inline-size; }
+    .ad-ground { position: relative; z-index: -1; grid-area: 1 / 1 / 3 / -1; min-height: clamp(240px, calc(100svh - 268px), 540px); overflow: hidden; border-radius: 16px; background: #17100b; }
     .ad-day[data-at="water"] .ad-ground, [data-at="water"] .ad-shape .ad-ground { background: #071720; }
     .ad-ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: brightness(.74); }
     .ad-ground::after { content: ""; position: absolute; inset: auto 0 0; height: 66%; background: linear-gradient(transparent, rgba(8, 6, 5, .88) 58%); }
-    .ad-pic { grid-area: 1 / 1; display: grid; place-items: end center; min-width: 0; min-height: 0; padding: 14px 4% 0; background: none; border: 0; cursor: pointer; }
-    .ad-pic img { min-height: 0; max-width: min(100%, var(--most)); width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .55)); }
+    .ad-pic { position: relative; grid-area: 1 / 1; min-width: 0; min-height: 108px; padding: 0; background: none; border: 0; cursor: pointer; }
+    .ad-pic img { position: absolute; inset: 12px 0 0; width: min(92%, var(--most)); height: calc(100% - 12px); margin-inline: auto; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .55)); }
     .ad-day[data-at="water"] .ad-pic img { object-position: 50% 50%; }
     .ad-words { grid-area: 2 / 1; display: grid; gap: 2px; padding: 4px 16px 14px; text-align: center; }
     .ad-words p { margin: 0; }
@@ -173,13 +174,20 @@ const jsonLd = [
         .ad-fact { font-size: 1rem; }
         .ad-press .btn-gold { min-height: 54px; }
     }
+    @media (max-width: 374px) {
+        .ad-name { font-size: clamp(1.12rem, calc(176cqw / var(--letters, 12)), 2.5rem); }
+        .ad-words { gap: 1px; padding: 2px 10px 8px; }
+        .ad-weight { font-size: .95rem; line-height: 1.3; }
+        .ad-fact { font-size: 1rem; line-height: 1.28; }
+        .ad-pic { min-height: 92px; }
+    }
     @media (min-width: 761px) {
         /* The animal big on the left, everything about it beside it. */
         .ad-day { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.1fr) minmax(0, 1fr); min-height: clamp(330px, 58svh, 620px); }
-        .ad-ground { grid-area: 1 / 1 / 3 / -1; }
+        .ad-ground { grid-area: 1 / 1 / 3 / -1; min-height: 0; }
         .ad-ground::after { inset: 0; height: auto; background: linear-gradient(90deg, transparent 34%, rgba(8, 6, 5, .86) 66%); }
-        .ad-pic { position: relative; grid-area: 1 / 1 / 3 / 2; padding: 0; }
-        .ad-pic img { position: absolute; inset: 22px auto auto 5%; width: 95%; height: calc(100% - 42px); }
+        .ad-pic { grid-area: 1 / 1 / 3 / 2; }
+        .ad-pic img { inset: 22px 0 auto 5%; width: min(95%, var(--most)); height: calc(100% - 42px); }
         .ad-words { grid-area: 1 / 2; gap: 6px; padding: 26px 8% 0 7%; text-align: left; }
         .ad-name { font-size: clamp(2rem, calc(72cqw / var(--letters, 12)), 5rem); line-height: .96; }
         .ad-fact { justify-self: start; font-size: 1.16rem; line-height: 1.42; text-wrap: pretty; }
@@ -195,7 +203,7 @@ const jsonLd = [
     .ad-day:fullscreen { grid-template: 1fr auto auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); padding: 0; background: #17100b; }
     .ad-day:fullscreen .ad-ground { grid-area: 1 / 1 / -1 / -1; border-radius: 0; }
     .ad-day:fullscreen .ad-pic { grid-area: 1 / 1 / -1 / 2; }
-    .ad-day:fullscreen .ad-pic img { inset: 6vh auto auto 5%; max-width: none; height: 88vh; }
+    .ad-day:fullscreen .ad-pic img { inset: 6vh 0 auto 5%; width: 95%; height: 88vh; }
     .ad-day:fullscreen .ad-words { grid-area: 2 / 2; gap: 1.2vh; padding: 0 5vw 0 3vw; }
     .ad-day:fullscreen .ad-when { display: block; font: 900 3.4vh/1 var(--font-display); color: var(--gold-2); }
     .ad-day:fullscreen .ad-name { font-size: clamp(2rem, calc(74cqw / var(--letters, 12)), 13vh); }

@@ -118,12 +118,14 @@ test('the button is on the first screen of every phone, whatever comes', async (
 test('the facts page puts the fact in front, one animal at a time', async (t) => {
     const page = await open(t, '/random-animal-facts');
     const all = new Map((await list()).map((animal) => [animal.s, animal]));
+    const more = await (await fetch(`${origin}/data/more-facts.json`)).json();
     const chosen = await page.locator('.ra-kinds [aria-current]').evaluate((link) => { const box = link.getBoundingClientRect(); return [link.textContent, box.left >= 0 && box.right <= innerWidth]; });
     assert.deepEqual(chosen, ['Facts', true], 'the chosen page is in view in the row');
     await photo(page, 'facts-open');
     for (let turn = 0; turn < 4; turn += 1) {
         const [slug] = await press(page);
-        assert.equal(await page.locator('.ra-fact').textContent(), all.get(slug).f);
+        const fact = await page.locator('.ra-fact').textContent();
+        assert.ok([all.get(slug).f, ...more[slug]].includes(fact), `${slug}: ${fact}`);
         const size = (name) => page.locator(name).evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
         assert.ok(await size('.ra-fact') >= 19, 'the fact is easy to read');
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);

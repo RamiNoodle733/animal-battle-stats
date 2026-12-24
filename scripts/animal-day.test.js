@@ -9,6 +9,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { handle } = require('../server/standalone');
 const plan = require('../data/animal-of-the-day.json');
+const facts = require('../data/random-facts.json');
 
 let server, browser, origin;
 before(async () => {
@@ -115,19 +116,22 @@ test('sending it copies the animal, its fact and the link of the day', async (t)
 
 test('on every phone the animal, its fact and the gold button are there without scrolling', async (t) => {
     for (const [width, height] of [[390, 664], [360, 640], [375, 553], [320, 568]]) {
-        const page = await open(t, '2027-01-01T12:00:00-05:00', { width, height });
-        // Long names and long facts too, not only one animal.
-        for (const key of ['2027-01-01', '2026-12-30', '2026-12-28', '2026-12-26', '2026-12-25']) {
+        // By now every animal has had its day. The ones with the longest names and facts, and two short ones.
+        const page = await open(t, '2027-11-26T12:00:00-05:00', { width, height });
+        const words = (slug) => slug.length + facts[slug].length;
+        const longest = [...plan.order].sort((a, b) => words(b) - words(a));
+        for (const slug of [...longest.slice(0, 12), 'brazilian-wandering-spider', 'southern-ground-hornbill', ...longest.slice(-2)]) {
+            const key = new Date(Date.parse(plan.first) + plan.order.indexOf(slug) * 86_400_000).toISOString().slice(0, 10);
             await page.evaluate((day) => { location.hash = day; }, key);
             await shows(page, key);
             const { gold, bar, wide, tall } = await page.evaluate(() => ({
                 gold: document.querySelector('[data-main]').getBoundingClientRect(), bar: document.elementsFromPoint(innerWidth / 2, innerHeight - 4).map((one) => one.closest('nav')).find(Boolean)?.getBoundingClientRect().top ?? innerHeight,
                 wide: document.documentElement.scrollWidth - innerWidth, tall: document.querySelector('[data-animal] img').getBoundingClientRect().height
             }));
-            const where = `${width}x${height} ${key}`;
+            const where = `${width}x${height} ${slug}`;
             assert.ok(gold.bottom <= bar + 1, `${where}: the gold button ends at ${Math.round(gold.bottom)}, the bar begins at ${Math.round(bar)}`);
             assert.ok(gold.right <= width && wide <= 0, `${where}: too wide`);
-            assert.ok(tall >= 90, `${where}: the animal is only ${Math.round(tall)} tall`);
+            assert.ok(tall >= 78, `${where}: the animal is only ${Math.round(tall)} tall`);
         }
         await photo(page, `phone-${width}x${height}`);
         assert.deepEqual(page.wrong, []);

@@ -116,6 +116,8 @@ test('the best answer in chat is found even when nobody else voted for it', asyn
     board.add([{ person: 'a', name: 'A2', slug: 'elk' }], (slug) => points[slug]);
     assert.deepEqual(board.top(2).map(({ name, points: total }) => [name, total]), [['A2', 98], ['B', 97]]);
     assert.equal(board.size, 4);
+    // Everybody on a phone is told how they did: A has 98, B and C share second, D's orca lost.
+    assert.deepEqual(board.all().map(({ person, points: total, place }) => [person, total, place]), [['a', 98, 1], ['b', 97, 2], ['c', 97, 2], ['d', 0, 4]]);
 });
 
 test('first to four, and seven rounds always end it', async () => {

@@ -122,8 +122,9 @@ const picker = makePicker(root, {
 });
 
 const STEPS = {
-    // The match hasn't started.
+    // The match hasn't started. Whatever was answered here belongs to one that is gone.
     wait() {
+        if (now) { answers.clear(); keep(); }
         screen('game', 'lobby');
         $('[data-ask]').hidden = true;
         show.reset();
@@ -281,8 +282,8 @@ function draw() {
     const key = keyOf(now);
     if (key === shown) return;
     shown = key;
-    drawTop();
     STEPS[now?.step || 'wait']();
+    drawTop();
 }
 
 function enter(typed) {

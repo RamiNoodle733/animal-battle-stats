@@ -56,6 +56,43 @@ function get(port, pathname, { method = 'GET', headers = {}, body } = {}) {
     });
 }
 
+test('a restart finishes what is still being answered, and only then stops', async (t) => {
+    const site = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-restart-'));
+    fs.writeFileSync(path.join(site, 'index.html'), '<h1>home</h1>');
+    t.after(() => fs.rmSync(site, { recursive: true, force: true }));
+    const port = await freePort();
+    // Windows has no SIGTERM to catch, so the server gets the signal from its own process.
+    const child = spawn(process.execPath, ['-e', "require('./server/standalone.js').start(); process.stdin.once('data', () => process.emit('SIGTERM'));"], {
+        cwd: path.join(__dirname, '..'),
+        env: { ...process.env, PORT: String(port), ABS_STATIC_DIR: site, MONGODB_URI: 'mongodb://127.0.0.1:1/abs-synthetic', JWT_SECRET: 'synthetic-test-secret-0123456789abcdef' },
+        stdio: ['pipe', 'ignore', 'inherit']
+    });
+    t.after(() => child.kill());
+    const stopped = new Promise((resolve) => child.once('exit', (code) => resolve([code, Date.now()])));
+    for (let attempt = 0; attempt < 100 && !await get(port, '/healthz').catch(() => null); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+
+    // Somebody on a slow phone: half of what they send is on its way when the restart comes.
+    const body = JSON.stringify({ q: 'lion vs tiger' });
+    const answered = new Promise((resolve, reject) => {
+        const request = http.request({ host: '127.0.0.1', port, path: '/api/search', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': body.length } }, (response) => {
+            response.resume();
+            response.on('end', () => resolve([response.statusCode, response.headers.connection, Date.now()]));
+        });
+        request.on('error', reject);
+        request.write(body.slice(0, 5));
+        setTimeout(() => child.stdin.write('stop'), 300);
+        setTimeout(() => request.end(body.slice(5)), 1300);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    assert.equal(child.exitCode, null, 'it waits');
+    await assert.rejects(get(port, '/healthz'), 'nobody new comes in');
+    const [status, , at] = await answered;
+    assert.ok(status >= 200 && status < 500, `a whole answer, not a broken one: ${status}`);
+    const [code, end] = await stopped;
+    assert.equal(code, 0);
+    assert.ok(end - at < 3000, `and it stops right after: ${end - at} ms`);
+});
+
 test('standalone server routes a built site', async (t) => {
     const site = fs.mkdtempSync(path.join(os.tmpdir(), 'abs-standalone-'));
     const write = (relative, content) => {

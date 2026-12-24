@@ -798,24 +798,53 @@ function warmActivity() {
     timer.unref();
 }
 
+// Once a start: the database stops throwing finished tournaments away (lib/kept-tournaments.js).
+function keepRecords(tries = 10) {
+    if (!process.env.MONGODB_URI) return;
+    const { connectToDatabase } = require('../lib/mongodb');
+    const { keepFinishedTournaments } = require('../lib/kept-tournaments');
+    connectToDatabase().then(keepFinishedTournaments).then(
+        (said) => console.log(`[records] finished tournaments stay: ${said}`),
+        (error) => {
+            console.error('[records]', error.message);
+            if (tries > 1) setTimeout(keepRecords, 60 * 1000, tries - 1).unref();
+        }
+    );
+}
+
 // ---------------------------------------------------------------------------
+// Stopping. A release starts the new version and then stops this one. Whatever somebody is saving at that moment is
+// finished first: every request until its answer is out, and the background work.
+
+const DRAIN_MS = 15 * 1000;
+const answering = new Set();
+let stopping = false;
+
+function answer(req, res) {
+    if (stopping) res.setHeader('Connection', 'close');
+    const handled = handle(req, res).catch((error) => {
+        console.error('[server]', error);
+        if (!res.headersSent) {
+            res.statusCode = 500;
+            res.end('Internal server error');
+        } else {
+            res.destroy();
+        }
+    });
+    const answered = Promise.all([handled, new Promise((resolve) => res.once('close', resolve))]).finally(() => answering.delete(answered));
+    answering.add(answered);
+}
+
+async function everythingDone() {
+    while (answering.size || pendingWork.size) await Promise.allSettled([...answering, ...pendingWork]);
+}
 
 function start() {
     if (!statFile(path.join(STATIC_DIR, 'index.html'))) {
         console.error(`No built site at ${STATIC_DIR} (run npm run build first)`);
         process.exit(1);
     }
-    const server = http.createServer((req, res) => {
-        handle(req, res).catch((error) => {
-            console.error('[server]', error);
-            if (!res.headersSent) {
-                res.statusCode = 500;
-                res.end('Internal server error');
-            } else {
-                res.destroy();
-            }
-        });
-    });
+    const server = http.createServer(answer);
     // Longer than the proxy's idle timeout, so it never reuses a closed socket.
     server.keepAliveTimeout = 120 * 1000;
     server.headersTimeout = 125 * 1000;
@@ -828,14 +857,19 @@ function start() {
         }
         scheduleCron();
         warmActivity();
+        keepRecords();
     });
 
     const shutdown = (signal) => {
-        console.log(`[server] ${signal}: draining`);
+        if (stopping) return;
+        stopping = true;
+        console.log(`[server] ${signal}: ${answering.size} requests and ${pendingWork.size} jobs to finish`);
         server.close();
-        const deadline = setTimeout(() => process.exit(0), 15 * 1000);
-        deadline.unref();
-        Promise.allSettled([...pendingWork]).then(() => process.exit(0));
+        setTimeout(() => {
+            console.warn(`[server] ${answering.size} requests and ${pendingWork.size} jobs cut off`);
+            process.exit(0);
+        }, DRAIN_MS);
+        everythingDone().then(() => process.exit(0));
     };
     process.on('SIGTERM', () => shutdown('SIGTERM'));
     process.on('SIGINT', () => shutdown('SIGINT'));

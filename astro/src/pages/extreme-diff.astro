@@ -16,7 +16,7 @@ const questions = [
     { q: 'How is a fight scored?', a: `By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s ${pointsFor(40)}, and with 90 left it’s ${pointsFor(90)}. Losing or drawing scores nothing. A perfect day is ${MAX_SCORE}.` },
     { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight UTC.', local: true },
     { q: 'Is it free?', a: 'Yes. The seven fights are free every day, and you don’t need an account. A free account keeps your streak, XP and BattlePoints on every device.' },
-    { q: 'Is it like Krillion?', onlyHere: true, a: 'It has the same shape: seven rounds, a timer, and the same ones for everybody each day. The question is different. In Krillion, rare answers score best. Here it’s the closest win, and every answer is a real animal. Extreme Diff is made by Animal Battle Stats and isn’t connected to Krillion.' },
+    { q: 'Is it like Krillion?', onlyHere: true, a: 'It has the same shape: seven rounds, a timer, and the same ones for everybody each day. The question is different. In Krillion, rare answers score best. Here it’s the closest win, and every answer is a real animal. Extreme Diff is made by Animal Battle Stats and isn’t connected to Krillion.', link: { href: '/games-like-krillion', text: 'As many rounds as you like, against the computer' } },
     { q: 'Can I play it on stream?', a: 'Yes. Your viewers type animals, the most typed one fights for them, and you try to win by less.', link: { href: '/vs-chat', text: 'You vs. your chat' } }
 ];
 const jsonLd = [

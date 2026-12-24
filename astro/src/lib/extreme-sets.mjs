@@ -18,9 +18,9 @@ const SETS = {
         ['lobster', 'Clancy, a Lobster', 'water'], ['mantis-shrimp', 'Hank, a Mantis Shrimp', 'water'], ['house-cat', 'Kit, a House Cat'], ['capuchin-monkey', 'Mico, a Capuchin Monkey']]],
     monkeys: ['Every opponent is a monkey, and none of them throw darts', [
         ['capuchin-monkey'], ['howler-monkey'], ['spider-monkey'], ['proboscis-monkey'], ['japanese-macaque'], ['mandrill'], ['baboon']]],
-    minecraft: ['Every opponent lives in Minecraft', [
-        ['gray-wolf', 'a Wolf'], ['polar-bear'], ['giant-panda', 'a Panda'], ['llama'], ['ocelot'], ['red-fox', 'a Fox'], ['mountain-goat', 'a Goat'], ['donkey'], ['armadillo'],
-        ['axolotl', '', 'water'], ['bottlenose-dolphin', 'a Dolphin', 'water'], ['pufferfish', '', 'water']]],
+    minecraft: [{ en: 'Every opponent lives in Minecraft', de: 'Jeder Gegner lebt in Minecraft', fr: 'Tous les adversaires vivent dans Minecraft', es: 'Todos los rivales viven en Minecraft', pt: 'Todo adversário vive no Minecraft' }, [
+        ['gray-wolf', 'a Wolf'], ['polar-bear'], ['giant-panda', 'a Panda'], ['llama'], ['ocelot'], ['red-fox', { en: 'a Fox', de: 'Fuchs' }], ['mountain-goat', { en: 'a Goat', de: 'Ziege' }], ['donkey'], ['armadillo'],
+        ['axolotl', '', 'water'], ['bottlenose-dolphin', { en: 'a Dolphin', de: 'Delfin' }, 'water'], ['pufferfish', '', 'water']]],
     onepiece: ['Every opponent is somebody from One Piece', [
         ['reindeer', 'Chopper, a Reindeer'], ['leopard', 'Lucci, a Leopard'], ['giraffe', 'Kaku, a Giraffe'], ['gray-wolf', 'Jabra, a Wolf'], ['jackal', 'Chaka, a Jackal'],
         ['peregrine-falcon', 'Pell, a Falcon'], ['bison', 'Dalton, a Bison'], ['polar-bear', 'Bepo, a Polar Bear']]],
@@ -36,7 +36,7 @@ const SETS = {
     // For streams in other languages, so most of these go by the animals' own names.
     named: [{ en: 'Every opponent’s German name says what it is', de: 'Jeder Gegner heißt genau so, wie er ist' }, [
         ['sloth'], ['skunk'], ['wolverine'], ['platypus'], ['raccoon'], ['armadillo'], ['anteater'], ['polar-bear'], ['flying-fox']]],
-    countries: [{ en: 'Every opponent comes from just one country', de: 'Jeder Gegner kommt aus nur einem einzigen Land' }, [
+    countries: [{ en: 'Every opponent lives wild in just one country', de: 'Jeder Gegner lebt wild nur in einem einzigen Land' }, [
         ['kangaroo'], ['kiwi'], ['giant-panda'], ['komodo-dragon'], ['okapi'], ['ring-tailed-lemur'], ['ethiopian-wolf'], ['philippine-eagle'], ['galapagos-tortoise']]],
     stubborn: [{ en: 'You can’t skip any of these opponents', de: 'Keinen dieser Gegner kannst du skippen' }, [
         ['honey-badger'], ['wolverine'], ['goose'], ['cassowary'], ['cape-buffalo'], ['snapping-turtle'], ['tasmanian-devil'], ['moose']]],

@@ -31,4 +31,4 @@ Then open http://127.0.0.1:8799/vs-chat, and /join in a second window.
 Nothing: it runs on Cloudflare's free plan, and when a day's share is used up the rooms stop until midnight UTC. The
 pages say so and when they are back. The first thing to run out is the 100,000 rows a day that may be written. Every step
 of a match writes one, so a page that never stops (`/vs-chat?auto`) needs about 8,000 a day. It gives its room back when
-no phone has joined for three hours.
+no phone has joined for three hours. With Twitch connected it opens no room at all: the answers come from the chat.

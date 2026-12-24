@@ -26,7 +26,7 @@ jobs:
           - { name: Versus, run: node --test scripts/compare-startup.test.js }
           - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js }
           - { name: You vs. your chat, run: node --test scripts/extreme-chat-play.test.js }
-          - { name: Rooms, run: node --test scripts/rooms-play.test.js, rooms: true }
+          - { name: Rooms, run: node --test scripts/rooms-play.test.js scripts/fight-address.test.js, rooms: true }
           - name: Render bundle
             run: >-
               node scripts/render/package-render.js --dist dist --out render-bundle

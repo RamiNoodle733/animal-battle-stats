@@ -151,26 +151,28 @@ export function joinRoom(code, { onYou = () => {}, onNow = () => {}, onTook = ()
     let seat = kept.get('localStorage', SEAT);
     if (seat?.code !== code || !seat.me) kept.set('localStorage', SEAT, seat = { code, me: letters() });
     let step = null;
-    let vote = null; // the last one asked for, until the room has it
-    const send = () => { if (vote && step?.step === 'vote' && step.round === vote.round) line.say({ t: 'vote', ...vote }); };
+    let vote = null; // the last one asked for, for as long as this question is open
+    let has = false; // whether the room has it. A line that dropped took it along, so on a new one it is said again
+    const open = () => step?.step === 'vote' && step.round === vote.round && step.match === vote.match && step.slug === vote.foe;
+    const send = () => { if (vote && !has && open()) line.say({ t: 'vote', round: vote.round, slug: vote.slug }); };
     const line = call({
         code, hello: { t: 'in', me: seat.me }, onLine, onEnd,
         onMessage(said) {
-            if (said.t === 'you' && isName(said.name)) { onYou(said.name); onHost(Boolean(said.host)); }
+            if (said.t === 'you' && isName(said.name)) { has = false; onYou(said.name); onHost(Boolean(said.host)); }
             else if (said.t === 'host') onHost(Boolean(said.on));
             else if (said.t === 'now' && (step = cleanNow(said.now))) {
-                if (step.step !== 'vote' || step.round !== vote?.round) vote = null;
+                if (vote && !open()) vote = null;
                 onNow(step, Number(said.people) || 0, Array.isArray(said.mine) ? said.mine.map(Number) : null);
                 send();
             } else if (said.t === 'took') {
-                if (vote?.round === said.round && vote.slug === said.slug) vote = null;
+                if (vote?.round === said.round && vote.slug === said.slug) has = true;
                 onTook(said.round, said.slug);
             }
         }
     });
     return {
-        // The last one counts. Said again by itself when the line drops before the room has it.
-        vote(round, slug) { vote = { round, slug }; send(); },
+        // The last one counts. Said again by itself on every new line, for as long as the question is open.
+        vote(round, slug) { [vote, has] = [{ round, slug, match: step?.match, foe: step?.slug }, false]; send(); },
         leave() { line.stop(); }
     };
 }

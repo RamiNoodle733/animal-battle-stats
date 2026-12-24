@@ -287,6 +287,7 @@ test('answers count that came in while the streamer’s page was cut off', slow,
     const laptop = await streamer((page) => page.routeWebSocket(/\/api\/room\//, (socket) => { if (cut) socket.close(); else lines.push([socket, socket.connectToServer()]); }));
     const one = await phone(laptop.code);
     await laptop.evaluate(() => { document.querySelector('[name="seconds"][value="30"]').checked = true; });
+    await laptop.says('[data-inside]', /1 person is in/); // it only waits for people it knows about
     await onLand(laptop);
     cut = true;
     for (const end of lines.at(-1)) await end.close();

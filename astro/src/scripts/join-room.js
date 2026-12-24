@@ -160,7 +160,7 @@ const STEPS = {
         $('[data-ask]').hidden = false;
         $('[data-ask]').innerHTML = say(`Who barely beats {them}${now.arena === 'water' ? ' underwater' : ''}?`, { them: bold(now.slug) });
         if (had) {
-            if (!had.sent) link.vote(now.round, had.slug); // the page was reloaded before the room had it
+            link.vote(now.round, had.slug); // after a reload the room may not have it: the seat went with the old line
             said();
         } else {
             type();

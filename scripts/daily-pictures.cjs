@@ -18,8 +18,7 @@ const all = fs.readdirSync(path.join(folder, 'daily')).map((name) => name.slice(
 const codes = process.argv[3] ? process.argv[3].split(',') : all;
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true };
 const LAPTOP = { viewport: { width: 1366, height: 768 } };
-const NOW = Date.UTC(2026, 11, 24, 12); // day 3
-const DAY = 3;
+const NOW = Date.UTC(2026, 11, 24, 12);
 
 // Everything somebody can read now, with what sticks out of its box or off the screen.
 const look = () => {
@@ -41,6 +40,7 @@ const look = () => {
     const rules = await import('../astro/src/lib/extreme-diff.mjs');
     const { packGrades } = await import('../lib/extreme-pay.mjs');
     const { toModel } = await import('../astro/src/scripts/fighter.js');
+    const DAY = rules.dayNumber(NOW);
     const animals = await (await fetch(`${SITE}/data/animals-lite.json`)).json();
     const models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new Map(animals.filter((animal) => rules.canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
     // Today's seven: the closest win, one that is far too strong, one that is far too weak, and four ordinary ones.
@@ -91,7 +91,7 @@ const look = () => {
             });
             await page.goto(`${SITE}${address}`);
             if (code !== 'en') await page.waitForFunction((lang) => document.querySelector('.xd').lang === lang, code);
-            await page.waitForSelector('[data-play]:not([disabled])');
+            await page.waitForFunction(() => document.querySelector('.xd').dataset.phase === 'over' || document.querySelector('[data-play]:not([disabled])')); // a finished day opens on its score
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(500);
             return page;

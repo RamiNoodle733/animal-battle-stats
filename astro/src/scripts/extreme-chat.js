@@ -344,8 +344,8 @@ async function play(typed) {
     match = { seed, typed, rounds: dealForChat(seed, pools, dayNumber(Date.now())), at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
-    const from = typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
-    measure('vs_chat_start', { chat: from });
+    const from = auto ? 'computer' : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
+    if (!auto || room?.people) measure('vs_chat_start', { chat: from }); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
     do {
@@ -372,7 +372,7 @@ async function play(typed) {
         await pressed();
     } while (!score(match.played).over);
     const end = score(match.played);
-    measure('vs_chat_finish', { chat: from, winner: end.winner, rounds: match.played.length, people: size() });
+    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 
@@ -493,6 +493,7 @@ function drawIntro() {
     $('[data-open]').disabled = opening;
     $('[data-leave]').hidden = !twitch?.signedIn;
     $('[data-close]').hidden = !room;
+    $('[data-auto]').hidden = Boolean(room || twitch?.signedIn);
     const button = $('[data-play]');
     button.className = set || stuck ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
     button.disabled = !ready && !stuck;
@@ -506,6 +507,7 @@ function drawIntro() {
 // /vs-chat?auto: the computer has the streamer's seat, a room opens by itself, and one match follows the other.
 // For a stream that never stops, or for while a streamer is away. How long things stay on the screen:
 const PACE = { empty: 14000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
+const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug)));
@@ -543,12 +545,15 @@ function hurryChat(left) {
 async function playByItself() {
     root.classList.add('auto');
     document.body.classList.add('on-air');
+    dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
+    let refused = 0;
     $('.vc-title').textContent = 'Chat vs. the computer';
     $('.vc-rule').innerHTML = 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.';
     for (;;) {
         if (!room) {
             const opened = await openRoom();
-            if (opened.error) { note = opened.error; drawIntro(); await rest(PACE.down); continue; }
+            if (opened.error) { note = opened.error; drawIntro(); await rest(PACE.down * 2 ** Math.min(refused += 1, 5)); continue; }
+            refused = 0;
             hostIt(opened);
         }
         screen('intro');
@@ -560,13 +565,15 @@ async function playByItself() {
         note = '';
         await play(false);
         await rest(PACE.over);
+        if (performance.now() > FRESH) location.reload();
     }
 }
+const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
 
 /* ---------------------------------------------------------------- starting */
 
 let stuck = false; // the animals could not be loaded, or are taking too long
-const retry = () => { stuck = true; drawIntro(); };
+const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
 $('[data-again]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-share]').addEventListener('click', share);
@@ -612,7 +619,7 @@ if (auto) {
     const ready = setInterval(() => {
         if (!roster.length) return;
         clearInterval(ready);
-        playByItself();
+        playByItself().catch(startOver);
     }, 200);
 }
 if (twitch) twitch.arrive().then((answer) => {

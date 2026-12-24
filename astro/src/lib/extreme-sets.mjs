@@ -26,6 +26,9 @@ const SETS = {
     flags: ['Every opponent is on a flag', [
         ['african-lion', 'the lion of Sri Lanka'], ['golden-eagle', 'Mexico’s Golden Eagle'], ['condor', 'Ecuador’s Condor'], ['grizzly-bear', 'California’s Grizzly Bear'],
         ['bison', 'Wyoming’s Bison'], ['bald-eagle', 'American Samoa’s Bald Eagle'], ['pelican', 'Louisiana’s Pelican'], ['moose', 'Maine’s Moose']]],
+    overwatch: ['Every opponent is out of Overwatch', [
+        ['gorilla', 'Winston, a Gorilla'], ['syrian-hamster', 'Hammond, a Hamster'], ['house-cat', 'Jetpack Cat, a House Cat'], ['black-widow', 'Widowmaker’s spider, a Black Widow'],
+        ['african-lion', 'Reinhardt’s lion'], ['rabbit', 'D.Va’s bunny, a Rabbit'], ['fancy-rat', 'Junkrat, a Rat']]],
     emotes: ['Six of the opponents are Twitch emotes', [
         ['komodo-dragon', 'PogChamp, a Komodo Dragon'], ['sloth', 'SeriousSloth, a Sloth'], ['raccoon', 'RaccAttack, a Raccoon'], ['house-cat', 'CoolCat, a House Cat'],
         ['red-eyed-tree-frog', 'OSFrog, a Red-Eyed Tree Frog'], ['giant-squid', 'Squid1 to Squid4, a Giant Squid', 'water']]]
@@ -33,7 +36,7 @@ const SETS = {
 // Made for somebody: the name as they write it, and their theme.
 const FOR = {
     thaqil: ['thaqil', 'siege'], ohnepixel: ['ohnePixel', 'cs'], reckers: ['Reckers', 'brawl'], isab: ['ISAB', 'monkeys'],
-    kingsammelot: ['KingSammelot', 'minecraft'], jackthebus: ['JackTheBus', 'onepiece'], jackbing: ['Jack Bing', 'flags'], nymn: ['NymN', 'emotes']
+    kingsammelot: ['KingSammelot', 'minecraft'], jackthebus: ['JackTheBus', 'onepiece'], jackbing: ['Jack Bing', 'flags'], nymn: ['NymN', 'emotes'], supertf: ['supertf', 'overwatch']
 };
 export const THEMES = Object.freeze(Object.keys(SETS));
 export const NAMES = Object.freeze(Object.keys(FOR));

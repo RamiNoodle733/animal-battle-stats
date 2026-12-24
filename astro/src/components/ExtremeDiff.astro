@@ -328,9 +328,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd:not([data-phase="pick"]) .xd-goal { background: none; border-left: 2px dashed var(--extreme); }
     .xd-bar.hit { border-color: var(--extreme); animation: xd-hit .5s ease-out 3; }
     @keyframes xd-hit { 40% { box-shadow: 0 0 0 5px var(--extreme), 0 0 30px var(--extreme); } }
-    .xd-name { min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-    .xd-name b { display: block; font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; color: #fff; }
-    .xd-name.long b { font-size: clamp(.86rem, 3.5vw, 1.5rem); }
+    /* --word: the letters of the longest word. --per: how wide a letter is, measured in its own height. */
+    .xd-name { container-type: inline-size; min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    .xd-name b { --most: clamp(1.02rem, 4.4vw, 1.5rem); display: block; font: 900 min(var(--most), 100cqw / (var(--word, 1) * var(--per, .51)))/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; color: #fff; }
+    .xd-name.long b { --most: clamp(.86rem, 3.5vw, 1.5rem); }
+    .xd:lang(ru) { --per: .77; }
+    .xd:lang(ja) { --per: 1.05; }
     .xd-name small { font-size: inherit; }
     .xd-hp { font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
     .xd-theirs { text-align: right; }
@@ -351,7 +354,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-speech::after { content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); translate: -50% -1px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
     .xd-speech.beside { width: max-content; max-width: 48%; white-space: normal; text-wrap: balance; transform-origin: 100% 50%; }
     .xd-speech.beside::after { top: 50%; left: 100%; translate: -1px -50%; border: 8px solid transparent; border-right: 0; border-left-color: #fff; }
-    .xd-stamp { --size: min(8.4rem, 88vw / (var(--n) * .47)); position: absolute; top: 60%; left: 50%; z-index: 6; translate: -50% -50%; rotate: -5deg; font: 900 var(--size)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: var(--g); -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #100b07) drop-shadow(0 .12em .16em rgba(0, 0, 0, .7)); pointer-events: none; transition: scale .35s cubic-bezier(.5, 0, .2, 1), top .35s cubic-bezier(.5, 0, .2, 1); }
+    .xd-stamp { --size: min(8.4rem, 88vw / (var(--n) * var(--per, .47))); position: absolute; top: 60%; left: 50%; z-index: 6; translate: -50% -50%; rotate: -5deg; font: 900 var(--size)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: var(--g); -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #100b07) drop-shadow(0 .12em .16em rgba(0, 0, 0, .7)); pointer-events: none; transition: scale .35s cubic-bezier(.5, 0, .2, 1), top .35s cubic-bezier(.5, 0, .2, 1); }
     .xd-stamp.settle { top: calc(86px + var(--size) * .3); scale: .58; }
     .xd-skip { display: none; position: absolute; right: 12px; bottom: 8px; z-index: 4; font-size: .78rem; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 3px #000; }
     .xd[data-phase="fight"] .xd-skip { display: block; }
@@ -494,7 +497,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-game { height: auto; min-height: inherit; grid-template-rows: auto clamp(224px, 37vh, 390px) 1fr; }
         .xd-side { width: 50%; }
         .xd-you { left: 0; } .xd-them { right: 0; }
-        .xd-stamp { --size: min(6.6rem, 88vw / (var(--n) * .47)); }
+        .xd-stamp { --size: min(6.6rem, 88vw / (var(--n) * var(--per, .47))); }
         .xd-panel { height: auto; min-height: 262px; padding: 12px 14px 14px; }
         .xd[data-phase="fight"] .xd-panel { min-height: 0; }
         .xd-actions { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); width: 100%; gap: 8px; }
@@ -502,6 +505,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-actions .ui-icon { display: none; }
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
         .xd-list li { height: 46px; }
+        .xd:not(:lang(en)) .xd-list li { height: auto; min-height: 46px; padding-block: 2px; }
+        .xd:not(:lang(en)) .xd-list span { font-size: .88rem; line-height: 1.05; }
         .weighed .xd-list li { height: auto; min-height: 48px; padding-block: 2px; }
         .weighed .xd-list span { font-size: .88rem; line-height: 1.05; }
         .xd-list img { width: 40px; height: 36px; }

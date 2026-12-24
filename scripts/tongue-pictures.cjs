@@ -30,6 +30,38 @@ const look = (english) => {
     return wrong;
 };
 
+// Every animal's name beside its health bar, and every stamp across the arena.
+const STAMPS = ['Cooked', 'Double KO', 'AFK', 'Extreme diff', 'Chat takes it', 'You take it', '{who} takes it', 'Nobody takes it'];
+const fits = ({ all, stamps }) => {
+    const root = document.querySelector('.xd');
+    const wrong = [];
+    root.classList.remove('typing');
+    for (const side of ['you', 'them']) {
+        const tag = root.querySelector(`[data-tag="${side}"]`);
+        const b = tag.querySelector('b');
+        const small = [];
+        const out = [];
+        for (const name of all) {
+            b.textContent = name;
+            tag.classList.toggle('long', name.length > 15);
+            tag.style.setProperty('--word', /[\u3040-\u30ff\u4e00-\u9fff]/.test(name) ? Math.min(name.length, 5) : Math.max(1, ...name.split(/[\s-]+/).map((word) => word.length)));
+            if (b.scrollWidth > b.clientWidth + 1) out.push(`${name} ${b.scrollWidth - b.clientWidth}`);
+            if (parseFloat(getComputedStyle(b).fontSize) < 9.5) small.push(`${name} ${parseFloat(getComputedStyle(b).fontSize).toFixed(1)}`);
+        }
+        if (out.length) wrong.push(`names under the label (${side}): ${out.length}: ${out.slice(0, 8).join(', ')}`);
+        if (small.length) wrong.push(`tiny names (${side}): ${small.length}: ${small.slice(0, 8).join(', ')}`);
+    }
+    const stamp = root.querySelector('[data-stamp]');
+    stamp.hidden = false;
+    for (const text of stamps) {
+        stamp.textContent = text;
+        stamp.style.setProperty('--n', text.length);
+        if (stamp.scrollWidth > innerWidth || stamp.offsetWidth > innerWidth) wrong.push(`stamp ${stamp.offsetWidth} wide: ${text}`);
+    }
+    stamp.hidden = true;
+    return wrong;
+};
+
 async function match(browser, code) {
     const { names, lines } = file(code);
     const english = Object.entries(lines).filter(([line, said]) => line !== said).map(([line]) => line);
@@ -118,9 +150,11 @@ async function match(browser, code) {
     const small = await open('/vs-chat', PHONE);
     await small.waitForSelector('[data-play]:not([disabled])');
     await shoot(small, 'phone', 'streamer start');
+    await small.locator('[data-play]').evaluate((button) => button.scrollIntoView({ block: 'center' }));
     await small.locator('[data-play]').click({ force: true });
     await on(small, 'pick', 'chat');
     await shoot(small, 'phone', 'streamer picks');
+    for (const wrong of await small.evaluate(fits, { all: Object.values(names).map(({ name }) => name), stamps: STAMPS.map((line) => (lines[line] || line).replace('{who}', 'Kestrel')) })) notes.add(`phone: ${wrong}`);
     const show = await open('/vs-chat?auto', { viewport: { width: 1366, height: 768 } });
     await show.waitForSelector('.vc-room:not([hidden])');
     await shoot(show, 'laptop', 'computer');

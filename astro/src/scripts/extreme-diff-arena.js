@@ -3,8 +3,8 @@
 // stamp. It follows scripts/extreme-diff.js, whose own copy also carries comments, days and rivals.
 import facing from '../../../data/art-facing.json';
 import { LABELS, blows } from '../lib/extreme-diff.mjs';
-import { heavy } from '../lib/tongue.mjs';
-import { makeShow, still } from './extreme-diff-show.js';
+import { heavy, say } from '../lib/tongue.mjs';
+import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { artVars } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -56,10 +56,7 @@ export function makeArena(root) {
             img.style.cssText = artVars(animal);
             node.querySelector('.xd-body').classList.toggle('mirror', facesLeft.has(animal.s) === (side === 'you'));
         }
-        const tag = $(`[data-tag="${side}"]`);
-        tag.querySelector('b').textContent = animal ? animal.n : '';
-        tag.querySelector('small').textContent = animal ? heavy(animal.w) : '';
-        tag.classList.toggle('long', animal?.n.length > 15);
+        drawName($(`[data-tag="${side}"]`), animal, '', heavy);
     }
     // The heavier animal stands taller, softened so a meerkat facing an elephant can still be seen.
     function setSizes(mine, theirs) {
@@ -135,7 +132,7 @@ export function makeArena(root) {
     }
     // What kind of win that was, in big letters.
     function announce({ grade, end }) {
-        show.stamp(LABELS[grade], grade);
+        show.stamp(say(LABELS[grade]), grade);
         if (grade === 'extreme') {
             show.goal(true);
             sfx.win();

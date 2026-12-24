@@ -415,7 +415,7 @@ function over(end) {
     $('[data-top]').hidden = !top.length;
     $('[data-top]').dataset.caption = say('Best in chat');
     $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(guest(player.name))}</span><b>${player.points}</b></li>`).join('');
-    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? say('Chat') : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : LABELS[result.grade]}</small></span>`;
+    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? say('Chat') : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : say(LABELS[result.grade])}</small></span>`;
     $('[data-rows]').innerHTML = match.played.map((played) => `<li>${thumb(animals.get(played.round.slug), 46, 38)}${cell('you', played)}${cell('chat', played)}</li>`).join('');
     $('[data-status]').textContent = '';
     sfx.win();

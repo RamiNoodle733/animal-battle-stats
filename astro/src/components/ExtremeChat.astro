@@ -139,7 +139,7 @@ const dots = Array.from({ length: WINS });
 </section>
 
 <style is:global>
-    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
     .vc-set { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); text-shadow: 0 2px 8px #000; text-wrap: balance; }
     .vc .xd-logo { width: min(46vw, 250px, 26vh); }
     .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
@@ -220,6 +220,8 @@ const dots = Array.from({ length: WINS });
     /* what is being asked, and the votes coming in */
     .vc .xd-panel { width: min(100%, 1120px); height: 292px; }
     .vc-ask { margin-bottom: 11px !important; font: 900 clamp(1.45rem, 3.6vw, 2.25rem)/1.05 var(--font-display); letter-spacing: .01em; text-align: center; }
+    /* Russian borrows wider letters than the site's own (scripts/tongue-ru.js) */
+    .vc:lang(ru) .vc-ask { font-size: clamp(1.15rem, 2.5vw, 1.66rem); }
     .vc-ask b { color: var(--extreme); }
     .vc-ask em { color: var(--them); } .vc[data-turn="you"] .vc-ask em { color: var(--you); }
     .vc-votes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; grid-template-rows: 164px auto; gap: 10px 16px; align-items: center; }
@@ -313,6 +315,8 @@ const dots = Array.from({ length: WINS });
         .vc .xd-intro { gap: 11px; }
     }
     @media (max-width: 760px) {
+        .vc:not(:lang(en)) .vc-how li { grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; }
+        .vc:not(:lang(en)) .vc-how li b { font-size: .84rem; hyphens: auto; overflow-wrap: anywhere; }
         .vc .xd-logo { width: min(42vw, 22vh); }
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }

@@ -6,6 +6,16 @@ import { shake } from './sfx.js';
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand = (min, max) => min + Math.random() * (max - min);
 
+// An animal's name beside its health bar. The style sheet makes the letters as small as its longest word needs (--word),
+// so "Hippopotamus" doesn't run under the label next to it. Japanese has no spaces and can break anywhere.
+export function drawName(tag, animal, nobody, weight) {
+    const name = animal ? animal.n : nobody;
+    tag.querySelector('b').textContent = name;
+    tag.querySelector('small').textContent = animal ? weight(animal.w) : '';
+    tag.classList.toggle('long', name.length > 15);
+    tag.style.setProperty('--word', /[\u3040-\u30ff\u4e00-\u9fff]/.test(name) ? Math.min(name.length, 5) : Math.max(1, ...name.split(/[\s-]+/).map((word) => word.length)));
+}
+
 export function makeShow(root) {
     const $ = (selector) => root.querySelector(selector);
     const pit = $('[data-pit]');

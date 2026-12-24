@@ -2,7 +2,7 @@
 
 // "Who barely beats an African Lion?" on the animal pages, the tier list, the rankings and Versus, tapped in a real browser:
 // after npm run build, CHROME_CHANNEL=chrome node --test scripts/who-barely.test.js (BROWSER=webkit for Safari's engine).
-// SHOTS=<folder> keeps photos. test/who-barely.test.js checks the rules.
+// ORIGIN=https://animalbattlestats.com plays it there (nothing is sent). SHOTS=<folder> keeps photos. test/who-barely.test.js checks the rules.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -17,16 +17,20 @@ const dist = path.join(__dirname, '..', 'dist');
 const DAY = 86400000;
 let server, browser, origin, rules, animals, models, midnight;
 before(async () => {
-    server = http.createServer(pagesOnly);
-    await new Promise((done) => server.listen(0, '127.0.0.1', done));
-    origin = `http://127.0.0.1:${server.address().port}`;
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(pagesOnly);
+        await new Promise((done) => server.listen(0, '127.0.0.1', done));
+        origin = `http://127.0.0.1:${server.address().port}`;
+    }
+    const read = async (file) => (process.env.ORIGIN ? (await fetch(`${origin}/${file.replace(/\.html$/, '')}`)).text() : fs.readFileSync(path.join(dist, file), 'utf8'));
     browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
         : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
     rules = { ...await import('../astro/src/lib/extreme-diff.mjs'), ...await import('../astro/src/lib/barely.mjs') };
     const { toModel } = await import('../astro/src/scripts/fighter.js');
-    animals = new Map(JSON.parse(fs.readFileSync(path.join(dist, 'data', 'animals-lite.json'), 'utf8')).map((animal) => [animal.s, animal]));
+    animals = new Map(JSON.parse(await read('data/animals-lite.json')).map((animal) => [animal.s, animal]));
     models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new Map([...animals.values()].filter((animal) => rules.canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
-    midnight = Number(fs.readFileSync(path.join(dist, 'stats', 'african-lion.html'), 'utf8').match(/midnight = (\d+)/)[1]);
+    midnight = Number((await read('stats/african-lion.html')).match(/midnight = (\d+)/)[1]);
 });
 after(async () => { await browser?.close(); server?.close(); });
 

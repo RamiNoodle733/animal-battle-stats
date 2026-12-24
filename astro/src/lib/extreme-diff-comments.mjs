@@ -236,7 +236,7 @@ const oneOf = (lines, roll = Math.random) => lines[Math.floor(roll() * lines.len
 
 /* ---------------------------------------------------------------- choosing */
 
-const article = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+const article = (name) => `${/^(?!eu)[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 const fill = (text, speaker, other, hp) => text
     .replaceAll('{a me}', article(speaker.n.toLowerCase()))
     .replaceAll('{foe lb}', weight(other.w).toLowerCase())

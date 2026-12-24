@@ -88,6 +88,8 @@ async function idle(page, fights) {
     }
     await page.clock.runFor(1500);
 }
+// Every screen of the game a visitor sees, from the first one on.
+const SEEN = `window.phases = []; new MutationObserver(() => { const now = document.querySelector('[data-extreme]'); const phase = now && !('coming' in now.dataset) && now.dataset.phase; if (phase && phase !== window.phases.at(-1)) window.phases.push(phase); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase', 'data-coming'] });`;
 const save = (page, day) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), `abs-extreme-diff-${day}`);
 // The first day whose opening fight passes a check, from day 1 on.
 function dayWhere(check) {
@@ -907,15 +909,31 @@ test('the reminder is not offered to somebody who has it, and its link leaves no
     }
 });
 
-test('the warm-up: after a fight on Versus somebody new meets the winner, the clock waits, and then come today’s seven', ready, async () => {
-    const page = await visit({ link: '/compare', route: guest });
+test('the warm-up: after a fight on Versus somebody new taps who meets the winner, that fight plays at once, and then come today’s seven', ready, async () => {
+    const page = await visit({ link: '/compare', route: guest, script: SEEN });
     await page.locator('[data-fight]').tap({ force: true });
-    const tile = page.locator('[data-next-daily]');
-    await tile.filter({ hasText: /Who barely beats/ }).waitFor({ timeout: 60000 });
-    const winner = await page.evaluate(() => document.querySelector('.fighter.winner, [data-side].winner, .winner').textContent.match(/African Lion|Siberian Tiger/i)[0].toLowerCase().replace(' ', '-'));
-    assert.equal(await tile.getAttribute('href'), `/extreme-diff#${winner}`);
-    assert.ok((await tile.innerText()).toLowerCase().includes(winner.replace('-', ' ')), 'it is about the animal that won');
-    await tile.tap();
+    const card = page.locator('[data-next-three]');
+    await card.filter({ hasText: /Who barely beats/, visible: true }).waitFor({ timeout: 60000 });
+    const winner = await page.evaluate(() => document.querySelector('.fighter.winner').textContent.match(/African Lion|Siberian Tiger/i)[0].toLowerCase().replace(' ', '-'));
+    assert.equal((await card.locator('.wb-q').textContent()).toLowerCase(), `who barely beats a${winner[0] === 'a' ? 'n' : ''} ${winner.replace('-', ' ')}?`, 'it is about the animal that won');
+    assert.equal(await page.locator('[data-next-daily]').isVisible(), false);
+    const link = card.locator('a').nth(1);
+    const [, foe, mine] = (await link.getAttribute('href')).match(/^\/extreme-diff#([a-z-]+)\/([a-z-]+)$/);
+    assert.equal(foe, winner);
+    await link.tap();
+    await phase(page, 'verdict');
+    assert.deepEqual(await page.evaluate(() => window.phases), ['fight', 'verdict'], 'no opening screen and nothing to type in between');
+    const fought = game.fight(engine, game.models.land.get(mine), game.models.land.get(foe), 'land');
+    assert.match(await text(page, '[data-line]'), fought.end === 'win' ? new RegExp(`won with ${fought.hp} HP left`) : /won|lost|beat/);
+    assert.deepEqual(await save(page, 1), { picks: [], startedAt: null }, 'nothing counts yet');
+    assert.equal(await text(page, '[data-next]'), 'Play today’s 7');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('the warm-up: whoever types an animal has all the time in the world, until the first letter', ready, async () => {
+    const winner = 'siberian-tiger';
+    const page = await visit({ link: `/extreme-diff#${winner}`, route: guest });
     await phase(page, 'pick');
     assert.equal((await text(page, '[data-ask]')).toLowerCase(), `who barely beats a${winner[0] === 'a' ? 'n' : ''} ${winner.replace('-', ' ')}?`);
     assert.equal(await page.locator('[data-warm]').isVisible(), true);
@@ -945,7 +963,9 @@ test('the warm-up: after a fight on Versus somebody new meets the winner, the cl
     // Whoever knows the game is asked about today's own fight.
     await page.goto(`${site}/compare`);
     await page.locator('[data-fight]').tap({ force: true });
-    await tile.filter({ hasText: /Who barely beats/ }).waitFor({ timeout: 60000 });
+    const tile = page.locator('[data-next-daily]');
+    await tile.filter({ hasText: /Who barely beats/, visible: true }).waitFor({ timeout: 60000 });
+    assert.equal(await page.locator('[data-next-three]').isVisible(), false);
     assert.equal(await tile.getAttribute('href'), '/extreme-diff');
     assert.ok((await tile.innerText()).includes(game.bySlug.get(first.slug).n));
     await page.context().close();
@@ -976,7 +996,7 @@ test('the warm-up: the link works with another name, halfway through the day and
     assert.equal((await save(done, 1)).picks.length, 7);
     await done.context().close();
 
-    for (const name of [game.deal(1, pools)[2].slug, game.deal(2, pools)[0].slug, 'orca', 'nobody', '%F0%9F']) {
+    for (const name of [game.deal(1, pools)[2].slug, game.deal(2, pools)[0].slug, 'african-elephant', 'nobody', '%F0%9F', 'nobody/gorilla']) {
         const page = await visit({ link: `/extreme-diff#${name}`, route: guest });
         await page.waitForSelector('[data-play]:not([disabled])');
         assert.equal(await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase), 'intro', name);

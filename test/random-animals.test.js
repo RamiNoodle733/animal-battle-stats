@@ -83,6 +83,5 @@ test('every page says its own thing, opens with an animal and lists the rest', {
     assert.equal(covers.size, pages.length);
     assert.ok(read('llms.txt').includes('/random-animal-generator/predators'));
     assert.match(read('games.html'), /href="\/random-animal-generator"/);
-    // The pages of the search test stay as they are until January 5, 2027.
-    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(!read(name).includes('/random-animal-generator'), name);
+    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(read(name).includes('href="/random-animal-generator"'), name);
 });

@@ -511,11 +511,11 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
         assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
         await friend.locator('[data-friend-side=a]').click();
         await friend.locator('[data-add-one]').waitFor();
-        await friend.locator('.result-daily').filter({ hasText: /Who barely beats an? .+\?/ }).waitFor();
+        await friend.locator('.wb-vs, .result-daily').filter({ hasText: /Who barely beats an? .+\?/, visible: true }).first().waitFor();
         assert.equal(await friend.locator('.result-quiz').isVisible(), false);
         await friend.evaluate(() => document.documentElement.classList.remove('daily-new')); // today's is played
         await friend.locator('.result-quiz').waitFor();
-        assert.equal(await friend.locator('.result-daily').isVisible(), false);
+        assert.equal(await friend.locator('.wb-vs, .result-daily').filter({ visible: true }).count(), 0);
         await shot(friend, 'result-' + width);
         await friend.locator('[data-reply]').click();
         assert.equal(await friend.evaluate(() => window.copied), base + link + '&challenge=1&pick=a');

@@ -92,11 +92,11 @@ function seal() {
     state.sealedKey = matchupKey();
     root.classList.add('is-sealed');
 }
-// The link beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
+// Beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
 const nextUp = () => import('./versus-next.js').then(({ paintNext }) => {
     const both = [state.a, state.b];
     if ((state.result || ending(...both.map((slug) => state.index.get(slug)))) === 'b') both.reverse();
-    paintNext(root.querySelector('[data-next-daily]'), state.index, both);
+    paintNext(root.querySelector('[data-next-daily]'), root.querySelector('[data-next-three]'), state.index, both);
 }).catch(() => {});
 function reveal() {
     root.classList.remove('is-sealed');
@@ -229,6 +229,7 @@ function paintMatchup() {
             setHp(side, 100);
         }
         fightButton.querySelector('span').textContent = 'Fight';
+        root.classList.remove('has-fought');
         shareButton?.classList.remove('ready');
     }
     paintChallenge(a, b);
@@ -291,6 +292,8 @@ function paintMatchup() {
     // written verdict of its own for it; the open Versus screen writes one for every fight.
     const ownPage = a.s === root.dataset.a && b.s === root.dataset.b && state.na === 1 && state.nb === 1 && !elsewhere;
     const ownMatchup = ownPage && builtVerdict.trim() !== '';
+    // The question under the fight screen is about one of the page's own two.
+    document.querySelector('.vs-under')?.toggleAttribute('hidden', !ownPage);
     if (verdict && ownMatchup && verdict.dataset.rewritten) {
         // Back on the page's own matchup: its written verdict, questions and links return.
         verdict.innerHTML = builtVerdict;
@@ -872,6 +875,7 @@ async function fight(forced = null) {
     reveal();
     setFighting(false);
     fightButton.querySelector('span').textContent = 'Fight again';
+    root.classList.add('has-fought');
     if (challengeKey) paintChallenge(a, b);
     shareButton?.classList.add('ready');
     resultBannerTimer = setTimeout(clearResultBanner, reduced ? 600 : 1800);

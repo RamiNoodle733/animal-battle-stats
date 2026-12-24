@@ -17,6 +17,7 @@ import { makeWorld } from './extreme-diff-world.js';
 import { makeReminder } from './extreme-diff-remind.js';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
+import { arenaOf } from '../lib/barely.mjs';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
@@ -657,11 +658,16 @@ function goOn() {
 // One fight against the animal somebody came for (lib/extreme-diff.mjs), and then today's. Whoever has played today goes on
 // with an extra round.
 const warming = () => Boolean(game.warm) && !finishedOn(today);
-function warm(foe) {
+function warm(foe, tapped) {
     made = { theme: 'warm-up', line: '', foes: [foe] };
     begin(Math.floor(Math.random() * 100000), true, true);
     game.warm = true;
     startRound();
+    // Tapped on another page (components/WhoBarely.astro): it walks in right behind its opponent.
+    if (tapped !== foe.slug && models[foe.arena].has(tapped)) {
+        $('[data-pick]').hidden = true;
+        setTimeout(() => send(tapped), still ? 0 : 420);
+    }
 }
 
 function next() {
@@ -680,6 +686,7 @@ function next() {
 let stuck = false; // the animals could not be loaded, or are taking too long
 function retry() {
     stuck = true;
+    delete root.dataset.coming;
     $('[data-play-text]').textContent = say('Try again');
     $('[data-play]').disabled = false;
 }
@@ -782,10 +789,12 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
         for (const arena of ['land', 'water']) if (canFight(animal, arena)) models[arena].set(animal.s, toModel(animal));
     }
     stuck = false;
-    // #komodo-dragon, or another name that means one animal for sure.
-    const asked = made ? '' : location.hash.slice(1).toLowerCase();
-    const foe = asked && warmUp(animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s, today, pools);
-    if (foe) warm(foe); else start();
+    // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
+    const [asked, tapped] = made ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
+    const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
+    delete root.dataset.coming;
+    if (foe) warm(foe, tapped); else start();
 }).catch(retry);
 
 // A page left open past midnight UTC opens on the new day, or offers it under the score. The start screen also

@@ -50,7 +50,7 @@ function places(names, word) {
     const many = word === 'and' && continents(names);
     return list([...(many ? [`on ${many} continents`] : lands.length ? [`in ${list(lands, word)}`] : []), ...(names.includes('people') ? ['with people'] : [])], word);
 }
-const an = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`;
+const an = (name) => `${/^(?!eu)[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`;
 
 // What is known by now, as [how sure, words].
 function factsOf({ weight, kind, in: home, eats }) {

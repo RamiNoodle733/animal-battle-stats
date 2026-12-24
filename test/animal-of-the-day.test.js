@@ -87,9 +87,7 @@ test('the page has its own words, the animal of its release day and nothing unfi
         assert.ok(one.includes(`data-slug="${slug}"`), key);
     }
     assert.ok(read('llms.txt').includes('/animal-of-the-day)'));
-    for (const name of ['games.html', 'random-animal-facts.html', 'random-animal-generator.html']) assert.ok(read(name).includes('href="/animal-of-the-day"'), name);
-    // The pages of the search test stay as they are until January 5, 2027.
-    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(!read(name).includes('/animal-of-the-day'), name);
+    for (const name of ['games.html', 'random-animal-facts.html', 'random-animal-generator.html', 'tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(read(name).includes('href="/animal-of-the-day"'), name);
 });
 
 test('the facts page has three facts for every animal it draws', { skip }, () => {

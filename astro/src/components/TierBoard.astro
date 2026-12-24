@@ -1,12 +1,21 @@
 ---
 import AnimalImage from './AnimalImage.astro';
+import WhoBarely from './WhoBarely.astro';
+import { barely } from '../lib/barely.js';
 import { TIERS, fmtScore } from '../lib/catalog.js';
 
 const { list } = Astro.props;
 const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => animal.tier === tier.id) }));
+// After a tier: who barely beats one of the last animals in it? A short tier leaves the question to the next one.
+let seen = 0;
+for (const tier of tiers) {
+    seen += tier.animals.length;
+    tier.ask = seen >= 12 ? tier.animals.findLast((animal) => barely(animal.slug)) : null;
+    if (tier.ask) seen = 0;
+}
 ---
 <div class="tier-board">
-    {tiers.map((tier) => (
+    {tiers.map((tier) => (<>
         <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id} tier: ${tier.name}`}>
             <header class="tier-label">
                 <i class={`tier-badge lg tier-${tier.id.toLowerCase()}`}>{tier.id}</i>
@@ -27,7 +36,8 @@ const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => a
                 </ol>
             ) : <p class="tier-empty">None in this group</p>}
         </section>
-    ))}
+        {tier.ask && <WhoBarely animal={tier.ask} />}
+    </>))}
 </div>
 
 <style>

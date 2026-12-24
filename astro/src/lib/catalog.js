@@ -261,7 +261,7 @@ export function ordinal(value) {
 }
 
 export function article(word) {
-    return /^[aeiou]/i.test(String(word)) ? 'an' : 'a';
+    return /^(?!eu)[aeiou]/i.test(String(word)) ? 'an' : 'a';
 }
 
 export function tierInfo(id) {

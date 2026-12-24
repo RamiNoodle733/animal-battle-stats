@@ -196,7 +196,5 @@ test('Google and the rest of the site know the page', { skip: !fs.existsSync(pat
     for (let number = 1; number <= brackets.length; number += 1) assert.ok(page.includes(`href="#${number}"`), `No. ${number}`);
     assert.ok(html('sitemap.xml').includes('https://animalbattlestats.com/animal-bracket<'));
     assert.ok(html('llms.txt').includes('/animal-bracket)'));
-    for (const name of ['tournament.html', 'games.html', 'mystery-fighter.html', 'rewards.html']) assert.ok(html(name).includes('href="/animal-bracket"'), name);
-    // These four wait for the end of a search test on January 5, 2027.
-    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(!html(name).includes('/animal-bracket'), name);
+    for (const name of ['tournament.html', 'games.html', 'mystery-fighter.html', 'rewards.html', 'tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(html(name).includes('href="/animal-bracket"'), name);
 });

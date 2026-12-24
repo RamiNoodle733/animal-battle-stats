@@ -1,24 +1,49 @@
-// After a fight on the Versus screen (components/VsScreen.astro), the next thing to do is today's Extreme Diff.
-// This says who is up in it: the first opponent, or the one you stopped at. Somebody new is asked about an animal they
-// have just watched, the winner first, and starts with a warm-up against it. Loaded once a fight starts.
+// After a fight on the Versus screen (components/VsScreen.astro), the next thing to do is a fight of your own. Somebody new
+// is asked who barely beats an animal they have just watched, the winner first: three to tap, and that fight plays at once
+// as a warm-up. Whoever knows the daily game reads who is up in today's: the first opponent, or the one they stopped at.
+// Loaded once a fight starts.
+import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
+import names from '../../../data/known-animals.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, dayNumber, deal, warmUp } from '../lib/extreme-diff.mjs';
+import { arenaOf, askAbout, three } from '../lib/barely.mjs';
+import { ROUNDS, canFight, dayNumber, deal, warmUp } from '../lib/extreme-diff.mjs';
 import { finished, knowsIt, savedGame } from '../lib/extreme-diff-day.mjs';
+import { toModel } from './fighter.js';
+import { artVars, escapeHtml as esc } from './site.js';
 
-export function paintNext(link, animals, watched = []) {
+const engine = engineModule || globalThis.ABSBattleEngine;
+const known = new Set(names);
+let models = null;
+
+// { slug, arena, picks } for the first of them that can be asked about today, or null.
+function question(animals, watched, today) {
+    models ||= Object.fromEntries(['land', 'water'].map((arena) => [arena, new Map([...animals.values()].filter((animal) => !animal.h && canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
+    for (const slug of watched) {
+        const foe = warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
+        const picks = foe && three(engine, models, slug, foe.arena, known);
+        if (picks) return { ...foe, picks: picks.map((pick) => animals.get(pick)) };
+    }
+    return null;
+}
+
+export function paintNext(link, box, animals, watched = []) {
     const today = dayNumber(Date.now());
+    const asked = knowsIt(today) ? null : question(animals, watched, today);
+    box.hidden = !asked;
+    box.parentElement.classList.toggle('has-three', Boolean(asked));
+    if (asked) {
+        // the same card as components/WhoBarely.astro
+        box.innerHTML = `<div class="wb-ask"><p class="wb-q">${esc(askAbout(animals.get(asked.slug).n, asked.arena))}</p><div class="wb-three">${asked.picks.map((animal) => `<a href="/extreme-diff#${asked.slug}/${animal.s}" data-sfx><span class="wb-art"><img class="animal-art" src="${animal.i}" srcset="${animal.i} 128w, ${animal.m} 512w" sizes="88px" style="${artVars(animal)}" alt="" /></span><b>${esc(animal.n)}</b></a>`).join('')}</div></div>`;
+        return;
+    }
     const here = savedGame(today);
     const fought = finished(here) ? 0 : here?.picks.length || 0;
-    const warm = knowsIt(today) ? null : watched.map((slug) => warmUp(slug, today, pools)).find(Boolean);
-    const { slug, arena } = warm || deal(today, pools)[fought];
+    const { slug, arena } = deal(today, pools)[fought];
     const animal = animals.get(slug);
     if (!animal) return;
-    link.setAttribute('href', `/extreme-diff${warm ? `#${slug}` : ''}`);
     link.querySelector('b').textContent = fought ? 'Keep going' : 'Your turn';
-    link.querySelector('small').textContent = fought
-        ? `Fight ${fought + 1} of ${ROUNDS} is waiting`
-        : `Who barely beats ${/^[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}${arena === 'water' ? ' underwater' : ''}?`;
+    link.querySelector('small').textContent = fought ? `Fight ${fought + 1} of ${ROUNDS} is waiting` : askAbout(animal.n, arena);
     const img = link.querySelector('img');
     img.src = animal.i;
     img.hidden = false;

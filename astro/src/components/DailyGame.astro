@@ -12,7 +12,7 @@ const { look = 'banner' } = Astro.props;
 const stage = look === 'stage';
 const built = dayNumber(Date.now());
 const opener = (day) => getAnimal(deal(day, pools)[0].slug);
-const named = (animal) => `${/^[aeiou]/i.test(animal.name) ? 'an' : 'a'} ${animal.name}`;
+const named = (animal) => `${/^(?!eu)[aeiou]/i.test(animal.name) ? 'an' : 'a'} ${animal.name}`;
 const turned = (animal) => !facing.left.includes(animal.slug);
 const them = opener(built);
 // The first opponents of the next six weeks travel with the page, so it opens on today's animal

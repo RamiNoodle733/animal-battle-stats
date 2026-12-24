@@ -49,7 +49,7 @@ export function guest(name) {
 // "a gray wolf", "an ibex". Elsewhere a line is built so that the bare name fits.
 export function one(name, tag = '') {
     const word = tag ? `<${tag}>${name}</${tag}>` : name;
-    return spoken.code === 'en' ? `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${word}` : word;
+    return spoken.code === 'en' ? `${/^(?!eu)[aeiou]/i.test(name) ? 'an' : 'a'} ${word}` : word;
 }
 // Pounds in English, kilos everywhere else.
 export function heavy(kg) {

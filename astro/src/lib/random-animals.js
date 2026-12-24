@@ -159,7 +159,7 @@ export function entry(animal) {
         w: animal.img.variants.map((variant) => variant.width),
         kg: Number(animal.weight_kg) || 0,
         l: facing.left.includes(animal.slug) ? 1 : 0, // looks to the left in its picture
-        t: weight ? [weight.value.metric, weight.value.imperial, weight.line.replace(/^1 of them weighs? as much as/, 'About as heavy as')] : [],
+        t: weight ? [weight.value.metric, weight.value.imperial, weight.line] : [],
         f: typeset(facts[animal.slug]),
         d: daily.land.includes(animal.slug) || daily.water.includes(animal.slug) ? 1 : 0, // the daily game can ask who barely beats it
         at: inSea(animal) || FRESHWATER.has(animal.slug) ? 'water' : animal.group === 'birds' && !['ostrich', 'emu', 'kiwi', 'cassowary', 'emperor-penguin'].includes(animal.slug) ? 'air' : 'land',

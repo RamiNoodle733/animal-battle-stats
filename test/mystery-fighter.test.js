@@ -155,9 +155,7 @@ test('Google and the rest of the site know the page', { skip: !fs.existsSync(pat
     assert.ok(picture && fs.existsSync(path.join(root, picture[1])));
     assert.ok(html('sitemap.xml').includes('https://animalbattlestats.com/mystery-fighter<'));
     assert.ok(html('llms.txt').includes('/mystery-fighter)'));
-    for (const name of ['extreme-diff.html', 'games.html', 'animal-of-the-day.html', 'random-animal-generator.html', 'rewards.html', 'index.html']) assert.ok(html(name).includes('href="/mystery-fighter"'), name);
-    // These four wait for the end of a search test on January 5, 2027.
-    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(!html(name).includes('/mystery-fighter'), name);
+    for (const name of ['extreme-diff.html', 'games.html', 'animal-of-the-day.html', 'random-animal-generator.html', 'rewards.html', 'index.html', 'tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(html(name).includes('href="/mystery-fighter"'), name);
 });
 
 test('the page says how it works and shows nothing of today', () => {

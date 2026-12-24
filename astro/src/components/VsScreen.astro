@@ -9,6 +9,8 @@
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
+import WhoBarely from './WhoBarely.astro';
+import { barely } from '../lib/barely.js';
 import { getGame, stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
@@ -35,6 +37,7 @@ const result = verdict(a, b);
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
 const oddsA = result.winner.slug === a.slug ? result.odds : 100 - result.odds;
 const oddsB = 100 - oddsA;
+const under = [result.winner.slug === a.slug ? b : a, result.winner].find((animal) => !animal.human && barely(animal.slug));
 const Heading = pageLevel;
 const SHORT = { attack: 'ATK', defense: 'DEF', agility: 'AGI', stamina: 'STA', intelligence: 'INT', special: 'SPL' };
 const ratio = (x, y) => {
@@ -244,8 +247,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 </div>
                 <p class="call-note" data-call-note>Pick who wins, then watch the fight.</p>
             </div>
-            {/* What comes after a fight: today's Extreme Diff until it is played, then the quiz.
-                scripts/versus-next.js says who is up today. */}
+            {/* What comes after a fight: somebody new is asked who barely beats the winner, everybody else goes on to
+                today's Extreme Diff until it is played, then to the quiz (scripts/versus-next.js). */}
+            <div class="wb wb-vs" style={arena} data-next-three hidden></div>
             <a class="btn result-next result-daily" href="/extreme-diff" style={arena} data-next-daily>
                 <img width="128" height="128" alt="" hidden />
                 <span><b>Your turn</b><small>Name an animal that barely wins</small></span>
@@ -282,6 +286,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
 </div>
+{/* The same question for whoever looks further down without a fight, about the one the model has losing. */}
+{under && <WhoBarely animal={under} class="vs-under" />}
 {/* Under the fight screen on a matchup page, shown without a tap: how each animal fights, and the other
     matchups each one has a page for. It names no winner, so it is not part of the sealed verdict. It used to
     sit inside the Verdict tab, which is hidden until it is opened: search engines give hidden text and links
@@ -857,6 +863,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .result-daily img { flex: none; width: 57px; height: 42px; margin: 0; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); animation: up-next .34s cubic-bezier(.2, 1.4, .4, 1) backwards; }
     .result-daily img[hidden] { display: none; }
     .result-daily .turned { scale: -1 1; }
+    .wb-vs { display: none; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .wb-vs:not([hidden]) { display: block; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > :is(.wb-vs, .fight-btn) { grid-column: 1 / -1; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > :is(.result-daily, .result-quiz, .call[data-state="off"]) { display: none; }
+    /* The same fight again is the smaller offer now. */
+    :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
+    .vs-under { max-width: 1560px; margin: 14px auto 0; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting):has(.has-three) ~ :global(.vs-under) { display: none; }
     @keyframes up-next { from { opacity: 0; transform: translateY(45%) scale(.6); } }
     .vs:not(.is-sealed, .is-fighting) .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-quiz { display: none; }

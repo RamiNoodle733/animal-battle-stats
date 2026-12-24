@@ -1,0 +1,29 @@
+---
+// "Who barely beats an African Lion?" after the facts about an animal: three animals to tap, and that fight plays at once
+// (lib/barely.js picks them, scripts/extreme-diff.js plays it). Nobody barely beats an elephant, and today's and
+// tomorrow's opponents stay secret: then it is the way into the day's seven fights.
+import AnimalImage from './AnimalImage.astro';
+import { barely, midnight } from '../lib/barely.js';
+import { stamped } from '../lib/games.js';
+import '../styles/barely.css';
+
+const { animal, class: className } = Astro.props;
+const card = barely(animal.slug);
+const arena = `--arena:url(${stamped(`/images/games/extreme-diff/${card?.arena || 'land'}-800.webp`)})`;
+const game = `/extreme-diff#${animal.slug}`;
+---
+<div class:list={['wb', className]} data-barely={animal.slug} data-hide={card?.hide.join(' ')} style={arena}>
+    {card && (
+        <div class="wb-ask">
+            <p class="wb-q">{card.ask}</p>
+            <div class="wb-three">
+                {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt="" class="animal-art" /></span><b>{pick.name}</b></a>)}
+            </div>
+            <a class="wb-any" href={game}>or type any other animal</a>
+        </div>
+    )}
+    <a class="wb-day" href="/extreme-diff" hidden={Boolean(card)}><span><b class="wb-q">Name an animal that barely wins</b><small>7 new fights every day, 30 seconds each</small></span><span class="btn btn-gold">Play</span></a>
+</div>
+{card && card.hide.length > 0 && (
+    <script is:inline define:vars={{ midnight }}>{`{ const box = document.currentScript.previousElementSibling; if (box.dataset.hide.split(' ').includes(String(Math.floor((Date.now() - midnight) / 864e5)))) { box.firstElementChild.remove(); box.lastElementChild.hidden = false; } }`}</script>
+)}

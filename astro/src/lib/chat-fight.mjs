@@ -41,7 +41,7 @@ const HANDLE = /^@?[\p{L}\p{N}_]{2,30}$/u;
 
 // A name goes into the bot's message, so only the letters Twitch, YouTube and Kick allow in one.
 export const clean = (name) => String(name || '').replace(/[^\p{L}\p{N}_]/gu, '').slice(0, 25);
-const an = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
+const an = (name) => `${/^(?!eu)[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 const thousands = (number) => String(number).replace(/\B(?=(\d{3})+$)/g, ',');
 
 // How a chat in another language is read, and how the bot answers there.

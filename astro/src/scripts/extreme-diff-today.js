@@ -90,7 +90,7 @@ if (wrong.length) {
                 img.src = animal.m;
                 img.style.cssText = `--ar:${animal.ar || 1};--k:${animal.k || 1}`;
                 img.classList.toggle('turned', !facing.left.includes(slug));
-                question.find((part) => part.matches?.('[data-dg-name]')).textContent = `${/^[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}`;
+                question.find((part) => part.matches?.('[data-dg-name]')).textContent = `${/^(?!eu)[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}`;
                 const back = node.querySelector('.dg-back');
                 if (arena === 'water') back.src = back.dataset.water;
             }

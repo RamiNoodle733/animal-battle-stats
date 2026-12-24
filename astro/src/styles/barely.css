@@ -1,0 +1,37 @@
+/* "Who barely beats an African Lion?" (components/WhoBarely.astro, scripts/versus-next.js): three fighters in the daily
+   game's arena, each on the gold plate you tap. */
+.wb { container: barely / inline-size; }
+.wb-ask, .wb-day {
+    background: linear-gradient(180deg, rgba(10, 7, 5, .82), rgba(10, 7, 5, .28) 58%, rgba(10, 7, 5, .78)), var(--arena) 50% 74% / cover, #17100b;
+    border: 1px solid rgba(246, 180, 0, .6); border-radius: 10px;
+}
+.wb-ask { display: grid; gap: 4px 14px; padding: 9px 9px 0; }
+.wb-q { margin: 0; font: 900 1.28rem/1.05 var(--font-display); color: #fff; text-shadow: 0 2px 6px #000; text-wrap: balance; }
+.wb-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.wb-three a { display: grid; grid-template-rows: auto 1fr; min-width: 0; color: #17110a; text-decoration: none; transition: transform .12s; }
+.wb-art { position: relative; display: grid; place-items: end center; height: 62px; container-type: size; }
+.wb-art::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -4px; height: 11px; background: radial-gradient(closest-side, rgba(0, 0, 0, .8), transparent); }
+.wb-art img { --fit: .94; position: relative; display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+.wb-three b { display: grid; place-items: center; min-height: 34px; padding: 3px 5px; font: 800 .95rem/1.02 var(--font-display); letter-spacing: .01em; text-align: center; text-wrap: balance; overflow-wrap: anywhere; background: linear-gradient(180deg, #ffd34d, #f0a800); border-radius: 6px; box-shadow: 0 2px 0 #8a5c00; }
+.wb-three a:active { transform: translateY(2px) scale(.98); }
+.wb-any { justify-self: center; padding: 9px 12px 10px; font-size: .84rem; font-weight: 700; color: #ffe39a; text-shadow: 0 1px 4px #000; }
+.wb-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 11px; color: #fff; text-decoration: none; }
+.wb-day[hidden] { display: none; }
+.wb-day small { display: block; margin-top: 2px; color: #efe6d6; text-shadow: 0 1px 4px #000; }
+@media (hover: hover) {
+    .wb-three a:hover b { background: linear-gradient(180deg, #ffe07a, #ffbe1f); }
+    .wb-three a:hover .wb-art img { scale: 1.07; }
+}
+@container barely (min-width: 560px) {
+    .wb-ask { grid-template: auto auto / minmax(150px, 1fr) minmax(0, 2.4fr); padding: 9px 10px 11px 13px; }
+    .wb-q { align-self: end; }
+    .wb-three { grid-area: 1 / 2 / 3 / 3; }
+    .wb-any { justify-self: start; align-self: start; padding: 4px 0 0; }
+}
+
+/* In the Versus console after a fight it stays low, so the result and the stats keep their place. */
+.wb-vs .wb-ask { grid-template: none; gap: 3px; padding: 6px 7px 9px; }
+.wb-vs .wb-q { font-size: 1.04rem; }
+.wb-vs .wb-three { grid-area: auto; gap: 6px; }
+.wb-vs .wb-art { height: 46px; }
+.wb-vs .wb-three b { min-height: 28px; font-size: .88rem; }

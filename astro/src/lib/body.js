@@ -45,7 +45,8 @@ function weightLine(kg) {
     if (kg >= 3) return kg / 4.5 < 1.3 ? 'About as heavy as a house cat' : `As heavy as ${times(kg / 4.5)} house cats`;
     if (kg >= 0.1) return kg / 0.2 < 1.3 ? 'About as heavy as a smartphone' : `As heavy as ${times(kg / 0.2)} smartphones`;
     if (kg >= 0.001) return `As heavy as ${times(kg * 1000)} paperclips`;
-    return `${nf(Math.round(1 / (kg * 1000)))} of them weigh as much as a paperclip`;
+    const many = Math.round(1 / (kg * 1000));
+    return many > 1 ? `${nf(many)} of them weigh as much as a paperclip` : 'About as heavy as a paperclip';
 }
 
 function sizeLine({ cm, word }) {

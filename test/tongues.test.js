@@ -81,7 +81,7 @@ test('every line of the game is in every language, with its gaps and its tags', 
 
 // The words that stand in the page itself, without the ones a script writes over.
 function standing(source) {
-    const page = source.slice(source.indexOf('---', 3) + 3).replace(/<style[\s\S]*|<script[\s\S]*|<noscript[\s\S]*?<\/noscript>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    const page = source.slice(source.indexOf('---', 3) + 3).replace(/<(style|script|noscript)\b[\s\S]*?<\/\1>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
     const words = [...page.matchAll(/>([^<>{}]+)</g)].map(([, said]) => said).concat([...page.matchAll(/(?:placeholder|title|aria-label)="([^"{]+)"/g)].map(([, said]) => said));
     return words.map((said) => said.replace(/\s+/g, ' ').trim()).filter((said) => /[a-z]{2}/i.test(said));
 }

@@ -106,4 +106,4 @@ export function dealSet({ foes, always = false }, seed, { secret, ordinary, met 
 }
 
 // Who the question is about: "a Jackal", or "Buck, a Red Deer".
-export const whom = ({ say } = {}, { n: name }) => say || `a${/^[aeiou]/i.test(name) ? 'n' : ''} ${name}`;
+export const whom = ({ say } = {}, { n: name }) => say || `a${/^(?!eu)[aeiou]/i.test(name) ? 'n' : ''} ${name}`;

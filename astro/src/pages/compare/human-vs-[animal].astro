@@ -26,7 +26,7 @@ const theirs = humanWins ? animalsNeeded(animal, 0.5) : null;
 const num = (value) => Number(value).toLocaleString('en-US');
 const aName = animal.name;
 const lower = aName.toLowerCase();
-const an = /^[aeiou]/i.test(aName) ? 'an' : 'a';
+const an = /^(?!eu)[aeiou]/i.test(aName) ? 'an' : 'a';
 const path = `/compare/${humanPairSlug(animal)}`;
 const weight = fmtWeight(animal.weight_kg);
 

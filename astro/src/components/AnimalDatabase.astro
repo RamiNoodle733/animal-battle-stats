@@ -6,6 +6,8 @@
 // with its own heading and FAQ. The table is plain HTML, so search engines
 // and AI assistants read every rating without running scripts.
 import UiIcon from './UiIcon.astro';
+import WhoBarely from './WhoBarely.astro';
+import { barely } from '../lib/barely.js';
 import { animals, GROUPS, TIERS, STATS, researchedCount, fmtScore, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/catalog.js';
 import { CATEGORIES } from '../lib/categories.js';
 
@@ -19,6 +21,10 @@ const SORTS = [
 ];
 const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]));
 const short = (value) => (value ? value.metric.replace(/\s*\(.*\)$/, '') : '—');
+// Under the first five: who barely beats the last of them? If nobody barely beats any of the five, it waits for the first
+// animal further down that can be asked about.
+const asked = list.slice(0, 5).findLast((animal) => barely(animal.slug)) || list.find((animal) => barely(animal.slug));
+const askAt = asked ? Math.max(4, list.indexOf(asked)) : -1;
 // Stat grades: 90+ elite (gold), 80s high, 60s-70s solid, 40s-50s low, under 40 weak.
 const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 'm' : value >= 40 ? 'l' : 'x');
 ---
@@ -77,7 +83,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                     </tr>
                 </thead>
                 <tbody data-rows>
-                    {list.map((animal, index) => (
+                    {list.map((animal, index) => (<>
                         <tr
                             data-slug={animal.slug}
                             data-name={animal.name.toLowerCase()}
@@ -118,7 +124,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             <td class="c-votes" data-col="votes"><span class="vt"><button type="button" class="vt-b up" data-vote="up" aria-label={`Upvote ${animal.name}: stronger than its rank`}><span data-total="up">·</span></button><button type="button" class="vt-b down" data-vote="down" aria-label={`Downvote ${animal.name}: weaker than its rank`}><span data-total="down">·</span></button><b data-net>Net ·</b></span></td>
                             <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`VS: pick ${animal.name} to fight`}>VS</button></td>
                         </tr>
-                    ))}
+                        {index === askAt && <tr class="ask-row" data-ask-row data-about={asked.slug}><td colspan="14"><WhoBarely animal={asked} /></td></tr>}
+                    </>))}
                 </tbody>
             </table>
             <div class="db-cards" data-cards hidden></div>
@@ -156,7 +163,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     const db = document.querySelector('[data-db]');
     const tbody = db.querySelector('[data-rows]');
-    const rows = [...tbody.rows];
+    const rows = [...tbody.querySelectorAll('[data-slug]')];
+    const askRow = tbody.querySelector('[data-ask-row]'); // "Who barely beats an Orca?", under the first five
     const bySlug = new Map(rows.map((row) => [row.dataset.slug, row]));
     const q = db.querySelector('[data-q]');
     const chips = [...db.querySelectorAll('[data-rank-by]')];
@@ -191,6 +199,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     let limit = WINDOW;
     const setHidden = (row, hidden) => {
         row.hidden = hidden;
+        if (askRow && row.dataset.slug === askRow.dataset.about) askRow.hidden = hidden;
         const card = cards.get(row.dataset.slug);
         if (card) card.hidden = hidden;
     };
@@ -236,6 +245,12 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
             if (card) { card.hidden = row.hidden; cardFragment.appendChild(card); }
         }
         tbody.appendChild(fragment);
+        if (askRow) {
+            // It stays under the first five, or right under its own animal when that one stands further down.
+            const at = matched.findIndex((row) => row.dataset.slug === askRow.dataset.about);
+            askRow.hidden = at < 0 || matched[at].hidden;
+            if (at >= 0) matched[Math.min(matched.length - 1, Math.max(at, 4))].after(askRow);
+        }
         if (cards.size) cardsBox.appendChild(cardFragment);
         count.textContent = shown === rows.length ? `${rows.length} animals` : `${shown} of ${rows.length}`;
         empty.hidden = shown > 0;
@@ -380,7 +395,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
             return;
         }
         if (event.target.closest('a, button')) return;
-        const row = event.target.closest('tr');
+        const row = event.target.closest('[data-slug]');
         if (row) location.href = `/stats/${row.dataset.slug}`;
     });
 
@@ -442,6 +457,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-table thead .c-name button { justify-content: flex-start; padding-left: 8px; }
 
     .db-table tbody tr { cursor: pointer; }
+    .db-table tbody .ask-row { cursor: default; }
+    .db-table tbody .ask-row td, .db-table tbody .ask-row:hover td { height: auto; padding: 8px 6px 9px; text-align: left; font-weight: 400; background: none; }
     /* Until the script takes over (data-win is set by the inline script in the section), only the first rows are laid out. */
     .dbp[data-win] .db-table tbody tr:nth-child(n+61) { display: none; }
     /* The marker that asks for more rows: it overlaps the last 900px of the list, so the next rows are in place before the end is reached, whichever box does the scrolling (the list on a computer, the page on a phone). */
@@ -626,25 +643,24 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         .c-name small { display: none; }
     }
     /* Phones: tight cells and three lines, so a whole name fits: Megalodon, Hippopotamus, Great White Shark.
-       The strongest-animals page keeps the old cells until January 6, 2027: visits to the animal pages are
-       being compared with visits to it. After that these can replace the ones above. */
+       .dbp[data-db] puts these above the plain cells. */
     @media (max-width: 760px) {
-        .dbp:not([data-default-sort="attack"]) .c-votes { width: 48px; }
-        .dbp:not([data-default-sort="attack"]) .c-rank { width: 30px; }
-        .dbp:not([data-default-sort="attack"]) .c-tier { width: 32px; }
-        .dbp:not([data-default-sort="attack"]) :is(.c-stat, .c-num) { width: 56px; }
-        .dbp:not([data-default-sort="attack"]) .c-pick { width: 38px; }
-        .dbp:not([data-default-sort="attack"]) .db-table :is(th, td) { padding: 0 2px; }
-        .dbp:not([data-default-sort="attack"]) .c-name img { width: 32px; height: 28px; }
-        .dbp:not([data-default-sort="attack"]) .c-name a { gap: 6px; }
-        .dbp:not([data-default-sort="attack"]) .c-name b { -webkit-line-clamp: 3; font-size: 0.82rem; }
+        .dbp[data-db] .c-votes { width: 48px; }
+        .dbp[data-db] .c-rank { width: 30px; }
+        .dbp[data-db] .c-tier { width: 32px; }
+        .dbp[data-db] :is(.c-stat, .c-num) { width: 56px; }
+        .dbp[data-db] .c-pick { width: 38px; }
+        .dbp[data-db] .db-table :is(th, td) { padding: 0 2px; }
+        .dbp[data-db] .c-name img { width: 32px; height: 28px; }
+        .dbp[data-db] .c-name a { gap: 6px; }
+        .dbp[data-db] .c-name b { -webkit-line-clamp: 3; font-size: 0.82rem; }
     }
     @media (max-width: 380px) {
-        .dbp:not([data-default-sort="attack"]) .c-name img { width: 26px; height: 24px; }
-        .dbp:not([data-default-sort="attack"]) :is(.c-name b, .c-num) { font-size: 0.76rem; }
+        .dbp[data-db] .c-name img { width: 26px; height: 24px; }
+        .dbp[data-db] :is(.c-name b, .c-num) { font-size: 0.76rem; }
     }
     /* The narrowest phones: the name matters more than the tier, which the rating beside it already says. */
     @media (max-width: 340px) {
-        .dbp:not([data-default-sort="attack"]) .c-tier { display: none; }
+        .dbp[data-db] .c-tier { display: none; }
     }
 </style>

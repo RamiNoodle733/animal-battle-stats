@@ -27,7 +27,9 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : m
 
 let animals = new Map();
 let models = new Map();
-let today = dayNumber(Date.now());
+// A clock that runs days behind gets the first one.
+const dayNow = () => Math.max(plan.first, dayNumber(Date.now()));
+let today = dayNow();
 let game = null; // { kind: 'day' | 'friend' | 'more', hidden, tries: [slug], day }
 let hiding = false; // the box is for an animal to hide, not for one to send
 let result = false; // the arena still shows how the last fight ended
@@ -276,10 +278,10 @@ async function finish(fresh) {
     $('[data-end-fact]').innerHTML = `${esc(fact)} <a class="link" href="/stats/${animal.s}">More about it</a>`;
     $('[data-end-fact]').hidden = false;
 }
-// Today's animal, when it is still out there, or how long until the next one.
+// Today's animal, when it is still out there (or a new day has begun meanwhile), or how long until the next one.
 function drawUntil() {
     if (root.dataset.phase !== 'over') return;
-    const open = game.kind !== 'day' && !finishedOn(today, plan);
+    const open = dayNow() > today || (game.kind !== 'day' && !finishedOn(today, plan));
     $('[data-until]').hidden = open;
     $('[data-today]').hidden = !open;
     $('[data-until]').textContent = `The next one hides in ${untilNext(Date.now())}.`;
@@ -346,7 +348,7 @@ function begin(kind, animal, tries = []) {
     game = { kind, hidden: animal, tries: [...tries], day: today };
     root.dataset.arena = homeOf(animal);
     $('[data-which]').textContent = kind === 'day' ? `Today, No. ${numberOf(today, plan)}` : kind === 'friend' ? 'From a friend' : 'An extra one';
-    $('[data-ask]').textContent = `${kind === 'friend' ? 'A friend hid an animal' : 'An animal is hiding'}${root.dataset.arena === 'water' ? ' underwater' : ''}. Send others to fight it and work out who it is.`;
+    $('[data-ask]').textContent = `${kind === 'friend' ? 'Guess the animal a friend hid' : 'Guess the hidden animal'}${root.dataset.arena === 'water' ? ' underwater' : ''}. Send others to fight it, and every fight tells you more.`;
     $('[data-end]').hidden = true;
     $('[data-end-fact]').hidden = true;
     $('[data-board]').hidden = false;
@@ -362,7 +364,7 @@ function another() {
     picker.toTop();
 }
 function open() {
-    today = dayNumber(Date.now());
+    today = dayNow();
     const theirs = animals.get(unhide(/^#hidden-([a-z-]+)$/.exec(location.hash)?.[1]));
     if (theirs) return begin('friend', theirs);
     begin('day', animals.get(hiddenOn(today, plan)), savedGame(today).tries.filter((slug) => animals.has(slug)));

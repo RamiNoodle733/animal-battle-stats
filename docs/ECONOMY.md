@@ -7,6 +7,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | Thing | Its one job | Where it comes from | Where it goes |
 |---|---|---|---|
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
+| **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
@@ -37,6 +38,22 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 - Each day pays once per account. The server deals the day's fights again, plays the picks it was sent and works out the score itself. The browser's score is never read.
 - A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. The server checks that each game could have been played, but only the device knows when it was, so it brings 60 days at most.
 - After that, only today's and yesterday's games are taken, in order: once today's is saved, yesterday's can't be added.
+
+## What Mystery Fighter pays
+
+Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the server like the ones above.
+
+| For | BattlePoints | XP |
+|---|---|---|
+| Finishing the day's game | 100 | 60 |
+| Finding the animal on the first try | 800 | 80 |
+| Each try more | 100 less | 10 less |
+| Each day in a row after the first, up to 10 | 20 | 5 |
+
+- Found on the fourth try, third day in a row: 640 BP and 120 XP, the same as a normal day of Extreme Diff.
+- It has a streak of its own. Missing it never costs the Extreme Diff streak.
+- Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
+- Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`). A first save brings the last seven days from the device; after that only today and yesterday.
 
 ## What a streak and a great day unlock
 

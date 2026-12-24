@@ -158,6 +158,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
             </div>
             <p class="xd-status" role="status" data-status></p>
+            <a class="xd-other" href="/mystery-fighter"><img src={art('land-800')} width="800" height="450" alt="" loading="lazy" /><i aria-hidden="true">?</i><span><b>Mystery Fighter</b><small>Now guess today’s hidden animal</small></span></a>
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
                 <h3 id="xd-rivals-title" data-rivals-title></h3>
                 <p data-rivals-why>Add a friend and see who wins every day.</p>
@@ -474,6 +475,14 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .xd-join .xd-link { min-height: 32px; }
     .xd-run { font-weight: 700; color: #ffe9ad; }
+    /* the other daily game, in English like its page */
+    .xd-other { position: relative; display: flex; align-items: center; gap: 14px; width: min(100%, 430px); min-height: 78px; padding: 8px 18px; overflow: hidden; isolation: isolate; border-radius: 14px; color: #fff; text-align: left; text-decoration: none; text-shadow: 0 2px 5px #000; background: #17100b; }
+    .xd-other img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 74%; filter: brightness(.72); transition: transform .25s ease-out; }
+    .xd-other:is(:hover, :focus-visible) img { transform: scale(1.05); }
+    .xd-other i { font: 900 3.9rem/.8 var(--font-display); color: var(--gold-2); }
+    .xd-other b { display: block; font: 900 1.65rem/1 var(--font-display); letter-spacing: .01em; }
+    .xd-other small { display: block; margin-top: 4px; font-size: .95rem; line-height: 1.2; }
+    .xd:not(:lang(en)) .xd-other { display: none; }
     .xd-rivals { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; width: 100%; margin: 8px 0 4px; }
     .xd-rivals h3 { margin: 0; font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
     .xd-rivals > p { margin-top: -2px; color: var(--text-2); }

@@ -20,7 +20,7 @@ import { TRIES } from '../lib/mystery.mjs';
         <div class="xd-react" data-react aria-hidden="true"></div>
     </ExtremeArena>
     <div class="mf-side">
-        <p class="mf-ask" id="mf-ask" data-ask>An animal is hiding. Send others to fight it and work out who it is.</p>
+        <p class="mf-ask" id="mf-ask" data-ask>Guess the hidden animal. Send others to fight it, and every fight tells you more.</p>
         <ul class="mf-facts" data-facts aria-label="What you know so far" hidden></ul>
         <ExtremePick id="mf" label="mf-ask" panic="Random" />
         <div class="mf-end" data-end hidden>
@@ -87,7 +87,7 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf.alone .mf-left { top: 11px; bottom: auto; }
     .mf.hiding .mf-left { display: none; }
     /* five misses: its black shape instead of the "?" */
-    .mf .xd-them.shape .xd-body img { filter: brightness(0) drop-shadow(0 0 1.5px #ffd76a) drop-shadow(0 0 12px rgba(255, 201, 51, .75)); }
+    .mf .xd-them.shape .xd-body img { filter: brightness(0) drop-shadow(0 0 1px #ffd76a) drop-shadow(0 0 1px #ffd76a); }
     .mf .xd-them.back .xd-body img { animation: mf-back .55s cubic-bezier(.2, 1.4, .4, 1) both; }
     @keyframes mf-back { from { transform: scale(.3) rotate(-14deg); filter: brightness(0); } 45% { filter: brightness(0); } }
 

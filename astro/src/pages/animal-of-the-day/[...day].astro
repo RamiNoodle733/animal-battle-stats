@@ -113,7 +113,7 @@ const jsonLd = [
                 <p>{a}{link && <> <a href={link.href}>{link.text}</a></>}</p>
             </section>
         ))}
-        <p class="ad-others"><a href={FACTS.path}>{FACTS.heading}</a><a href={pathOf('')}>Random animal generator</a><a href="/extreme-diff">Extreme Diff, the daily game</a></p>
+        <p class="ad-others"><a href={FACTS.path}>{FACTS.heading}</a><a href={pathOf('')}>Random animal generator</a><a href="/mystery-fighter">Guess the animal, a daily game</a><a href="/extreme-diff">Extreme Diff, the other daily game</a></p>
     </div>
     <script is:inline type="application/json" data-plan set:html={JSON.stringify(days).replaceAll('<', '\\u003c')}></script>
 </Base>

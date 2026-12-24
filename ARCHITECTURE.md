@@ -209,6 +209,16 @@ The daily game at `/extreme-diff`: seven fights dealt from the UTC date, the sam
 - **The warm-up.** `/extreme-diff#siberian-tiger` is one fight against that animal before today's seven. It doesn't count, and its clock waits for the first letter. After a fight on Versus, somebody who has never played is asked about the animal that won (`scripts/versus-next.js`). Today's and tomorrow's opponents are left out, because the fight ends with the answers. GA4 counts it as `warmup_play`.
 - **One streak.** The login run from before Extreme Diff carries into an account's first saved game. One missed day is saved once a week.
 
+### Mystery Fighter
+
+The second daily game at `/mystery-fighter`: one hidden animal a day, found by sending others to fight it. The day changes together with the seven fights.
+
+- **Who hides:** `data/mystery-fighters.json`, `{ first, order }`. `first` is the day number of No. 1. A day that has been must never change, so new animals go to the end of `order`. The order keeps two days in a row from being alike and stays away from the Animal of the day.
+- **What a try tells:** `astro/src/lib/mystery.mjs` compares weight, kind, home and food. Homes and food are in `data/animal-clues.json`, one line for every animal of the site: a new animal needs one too (`test/mystery-fighter.test.js` says so).
+- **The page:** `MysteryFighter.astro` and `scripts/mystery-fighter.js`, with the arena and the box to type in of You vs. your chat. Three games on one page: today's, one a friend hid (`#hidden-<code>`, the name mixed up so nobody reads it off the link) and as many extra ones as somebody wants.
+- **Saving a game:** `POST /api/auth?action=mystery { games: [{ day, tries }] }`. `lib/mystery.js` looks up who was hiding and refuses what couldn't have been played; `claimMystery` in `lib/rewards.js` pays each day once and keeps it in `user.economy.mystery`. Before an account the games stay in the browser (`abs-mystery-<day>`).
+- **Checked by** `test/mystery-fighter.test.js`, `scripts/mystery-fighter.test.js` in a browser, and `scripts/mystery-fighter.proof.cjs` with a real account in a MongoDB on your own computer.
+
 ### Deleting an account
 
 `POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, the copy of their save, tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.

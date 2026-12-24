@@ -39,11 +39,14 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
         $('[data-pay-left]').textContent = top ? 'Top level' : `${count(xp)} / ${count(xpToNext)} XP`;
     }
     // Several days at once are added up. Each number drops in, and the total counts up with it.
-    async function numbers(days, coins, xp, fresh) {
+    // A level gained on the way pays a little too, and has a line of its own.
+    async function numbers(days, { coins, xp, levelCoins, newLevel }, fresh) {
         const sum = {};
         for (const { lines } of days) for (const line of lines) sum[line.key] = (sum[line.key] || 0) + line.coins;
+        const rows = Object.entries(sum).map(([key, paid]) => [paid, labelOf({ key }, days.at(-1).streak)]);
+        if (levelCoins) rows.push([levelCoins, `Level ${newLevel}`]);
         const list = $('[data-pay-lines]');
-        list.innerHTML = Object.entries(sum).map(([key, paid]) => `<li><b>${count(paid)}</b>${esc(labelOf({ key }, days.at(-1).streak))}</li>`).join('');
+        list.innerHTML = rows.map(([paid, label]) => `<li><b>${count(paid)}</b>${esc(label)}</li>`).join('');
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
         const total = $('[data-pay-coins]');
         total.textContent = count(coins);
@@ -56,7 +59,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
             await pause(index ? 380 : 250);
             item.classList.remove('wait');
             item.animate([{ transform: 'translateY(-22px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-in' });
-            so += Object.values(sum)[index];
+            so += rows[index][0];
             await pause(170);
             sfx.coin();
             total.textContent = count(index === items.length - 1 ? coins : so);
@@ -103,10 +106,10 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
         level(reward.progression);
         if (reward.levelsGained?.length) sfx.win();
     }
-    async function paid(days, { coins, xp }, now, fresh) {
+    async function paid(days, sums, now, fresh) {
         part('sum', 'levels');
         level(now);
-        await numbers(days, coins, xp, fresh);
+        await numbers(days, sums, fresh);
     }
 
     /* ---------------------------------------------------------------- a guest */
@@ -128,7 +131,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
             link.href = `/api/auth?action=${link.dataset.joinWith}-start&returnTo=${back()}`;
             offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith] || (inside && link.dataset.joinWith === 'google'); });
         }
-        await numbers(days, total('coins'), total('xp'), fresh);
+        await numbers(days, { coins: total('coins'), xp: total('xp') }, fresh);
     }
 
     function hide() { panel.hidden = true; }

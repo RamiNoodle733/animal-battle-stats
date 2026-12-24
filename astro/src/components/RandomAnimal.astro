@@ -69,7 +69,7 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     </section>
     <section>
         <h2>More of these</h2>
-        <p class="ra-others">{KINDS.filter((item) => kind.facts || item.key !== key).map((item) => <a href={pathOf(item.key)}>{item.heading}</a>)}{!kind.facts && <a href={FACTS.path}>{FACTS.heading}</a>}<a href="/animal-of-the-day">Animal of the day</a></p>
+        <p class="ra-others">{KINDS.filter((item) => kind.facts || item.key !== key).map((item) => <a href={pathOf(item.key)}>{item.heading}</a>)}{!kind.facts && <a href={FACTS.path}>{FACTS.heading}</a>}<a href="/animal-of-the-day">Animal of the day</a><a href="/mystery-fighter">Guess the animal, a daily game</a></p>
     </section>
     <section>
         <h2>{fill(kind, kind.all)}</h2>

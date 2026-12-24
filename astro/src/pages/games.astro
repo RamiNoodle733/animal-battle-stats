@@ -87,23 +87,25 @@ const jsonLd = [
             <nav class="gh-rounds" aria-label="Browser games">
                 <a href="/extreme-diff" class="gh-daily">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
-                    <span><img src={stamped('/images/games/extreme-diff/logo-400.webp')} width="400" height="265" alt="Extreme Diff" /><small>New daily</small></span>
-                    <Icon name="chevronRight" size={18} />
+                    <img class="gh-logo" src={stamped('/images/games/extreme-diff/logo-400.webp')} width="400" height="265" alt="Extreme Diff" />
+                    <small>New daily</small>
+                </a>
+                <a href="/mystery-fighter" class="gh-daily gh-mystery">
+                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
+                    <i aria-hidden="true">?</i>
+                    <span><b>Mystery Fighter</b><small>Guess the animal</small></span>
                 </a>
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
                     <span><b>Six Orcas</b><small>Win all 3 fights</small></span>
-                    <Icon name="chevronRight" size={18} />
                 </a>
                 <a href="/nine-wolves" class="gh-wolves" aria-label="Nine Wolves, 2 players">
                     <img src={getAnimal('gray-wolf').img.thumb} width="76" height="54" alt="" />
                     <span><b>Nine Wolves</b><small>2 players</small></span>
-                    <Icon name="chevronRight" size={18} />
                 </a>
                 <a href="/clip-quiz?clip=04">
                     <img src={'/clip-quiz/' + thumbs.goose} width="76" height="54" alt="" />
                     <span><b>6 geese vs 1 tuna</b><small>Pick the winner</small></span>
-                    <Icon name="chevronRight" size={18} />
                 </a>
             </nav>
         </header>
@@ -164,23 +166,22 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.2fr; gap: 8px; }
+    .gh-rounds { display: grid; grid-template-columns: 1.15fr 1.15fr 1fr 1fr 1.1fr; gap: 8px; }
     .gh-rounds a {
-        display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 12px;
-        border: 1px solid var(--line-2); color: var(--text-2); font-size: .88rem;
-        background: linear-gradient(105deg, #164e6ac9, #11151be8 60%);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 100px; padding: 5px 8px;
+        border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
+        background: linear-gradient(160deg, #164e6ac9, #11151be8 70%);
     }
-    .gh-rounds a:last-child { background: linear-gradient(105deg, #624020c9, #11151be8 60%); }
-    .gh-rounds a.gh-wolves { background: linear-gradient(105deg, #205a3fc9, #11151be8 70%); }
-    .gh-rounds a.gh-daily { position: relative; overflow: hidden; isolation: isolate; background: #17100b; border-color: rgba(246, 180, 0, .6); }
+    .gh-rounds a:last-child { background: linear-gradient(160deg, #624020c9, #11151be8 70%); }
+    .gh-rounds a.gh-wolves { background: linear-gradient(160deg, #205a3fc9, #11151be8 76%); }
+    .gh-rounds a.gh-daily { position: relative; overflow: hidden; isolation: isolate; background: #17100b; border-color: rgba(246, 180, 0, .6); color: #f3ead9; text-shadow: 0 1px 4px #000; }
     .gh-rounds a.gh-daily .gh-arena { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: brightness(.8); }
-    .gh-daily span { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; color: #f3ead9; text-shadow: 0 1px 4px #000; }
-    .gh-daily span img { width: min(104px, 62%); height: auto; filter: drop-shadow(0 4px 6px #000a); }
+    .gh-daily .gh-logo { width: min(96px, 88%); height: auto; filter: drop-shadow(0 4px 6px #000a); }
+    .gh-mystery i { height: 38px; font: 900 3rem/.82 var(--font-display); color: var(--gold-2); }
     .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
-    .gh-rounds a > img { width: clamp(44px, 5vw, 76px); height: 54px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
-    .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.7vw, 1.7rem)/1.1 var(--font-display); text-transform: uppercase; }
-    .gh-rounds small { font-size: inherit; }
-    .gh-rounds :global(img:last-child) { margin-left: auto; }
+    .gh-rounds a:not(.gh-daily) > img { width: 76px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
+    .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.5vw, 1.45rem)/1 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+    .gh-rounds small { font-size: .84rem; line-height: 1.2; }
     .gh-roblox { margin: 0; }
     .gh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: clamp(10px, 1.4vw, 18px); }
     .gh-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
@@ -222,24 +223,20 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    @media (min-width: 1041px) and (max-width: 1340px) {
-        .gh-rounds :global(img:last-child) { display: none; }
-        .gh-rounds a > img { width: 46px; }
-        .gh-rounds a { font-size: .78rem; }
-        .gh-rounds b { font-size: 1.15rem; }
-    }
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
         .gh-rounds { grid-column: 1 / -1; }
+        .gh-rounds a { min-height: 84px; }
         .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }
         .gh-team small { font-size: .68rem; }
         .gh-head .screen-title { font-size: clamp(1.25rem, 6.3vw, 1.9rem); }
         .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
-        .gh-rounds :global(img:last-child) { display: none; }
-        .gh-rounds a { padding-block: 2px; font-size: .75rem; }
-        .gh-rounds a > img { height: 40px; }
+        .gh-rounds a { min-height: 66px; padding-block: 2px; }
+        .gh-rounds small { display: none; }
+        .gh-rounds a:not(.gh-daily) > img { height: 34px; }
+        .gh-mystery i { height: 34px; font-size: 2.6rem; }
         .gh-body { gap: 8px; padding: 10px; }
         .gh-cta .btn { flex: 1 1 auto; font-size: 1rem; padding: 0 6px; }
         .gh-icon { width: 56px; height: 56px; border-radius: 14px; }
@@ -250,13 +247,11 @@ const jsonLd = [
         .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
     }
     @media (max-width: 560px) {
-        .gh-rounds { gap: 5px; }
-        .gh-rounds a { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px; min-height: 48px; }
-        .gh-rounds small { display: none; }
-        .gh-rounds a > img { width: 60px; height: 26px; }
-        .gh-rounds b { font-size: clamp(.9rem, 4.2vw, 1.25rem); text-align: center; text-wrap: balance; }
-        .gh-daily span { justify-content: center; width: 100%; }
-        .gh-daily span img { width: 86%; max-width: 104px; }
+        .gh-rounds { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+        .gh-rounds a { gap: 1px; min-height: 48px; padding: 3px 1px; }
+        .gh-rounds a:not(.gh-daily) > img { width: 56px; height: 26px; }
+        .gh-rounds b { font-size: clamp(.82rem, 3.9vw, 1.2rem); }
+        .gh-mystery i { height: 27px; font-size: 2.05rem; }
     }
     @media (max-width: 360px) {
         .gh-team :global(img) { display: none; }

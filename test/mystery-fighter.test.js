@@ -6,6 +6,9 @@ const test = require('node:test');
 const fs = require('node:fs');
 const path = require('node:path');
 
+process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
+process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/mystery-fighter-test';
+
 const plan = require('../data/mystery-fighters.json');
 const about = require('../data/animal-clues.json');
 const { FOUND, KINDS, TRIES, addDays, clues, hiddenOn, hide, homeOf, kindOf, known, newSave, numberOf, payFor, pointsFor, signs, unhide, weightOf } = require('../astro/src/lib/mystery.mjs');
@@ -99,6 +102,60 @@ test('the server only takes a game that could have been played', () => {
     assert.equal(check([...others, secret]), null); // a ninth try
     assert.equal(check([secret], day - 1), null); // before the game existed
     for (const bad of [null, 'a', [], [7], [null]]) assert.equal(check(bad), null);
+});
+
+test('an account is paid once for a day, and nothing else in its save moves', async () => {
+    const mongoose = require('mongoose');
+    const User = require('../lib/models/User');
+    const RewardClaim = require('../lib/models/RewardClaim');
+    const SaveBackup = require('../lib/models/SaveBackup');
+    const siteEvents = require('../lib/site-events');
+    const { claimMystery } = require('../lib/rewards');
+    const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
+    const user = new User({ username: 'player', email: 'player@example.com', password: 'x'.repeat(12), level: 5, xp: 3, battlePoints: 900 });
+    const kept = [[mongoose, 'startSession'], [User, 'findById'], [User.prototype, 'save'], [RewardClaim, 'create'], [SaveBackup, 'updateOne'], [siteEvents, 'recordSiteEvent']].map(([owner, name]) => [owner, name, owner[name]]);
+    const claims = [];
+    mongoose.startSession = async () => ({ withTransaction: async (work) => work(), endSession: async () => {} });
+    User.findById = () => ({ session: async () => user, then: (resolve, reject) => Promise.resolve(user).then(resolve, reject) });
+    User.prototype.save = async function save() { return this; };
+    RewardClaim.create = async (docs) => { claims.push(...docs.map((doc) => doc.claimKey)); return docs; };
+    SaveBackup.updateOne = async () => {};
+    siteEvents.recordSiteEvent = async () => {};
+    try {
+        const day = plan.first + 9;
+        const now = dayStart(day) + 5 * 3600000;
+        const game = (on, tries) => ({ day: on, tries: [...tries, hiddenOn(on, plan)], found: true });
+        const first = await claimMystery('one', [game(day - 1, ['moose']), game(day, ['moose', 'goose'])], now);
+        // 100 + 700, then 100 + 600 and 20 for the second day in a row
+        assert.equal(first.coins - first.levelCoins, 1520);
+        assert.equal(user.battlePoints, 900 + first.coins);
+        assert.deepEqual([user.economy.mystery.streak, user.economy.mystery.found, user.economy.mystery.days], [2, 2, [[day - 1, 2], [day, 3]]]);
+        const before = user.battlePoints;
+        for (const again of [game(day, []), game(day - 1, [])]) assert.deepEqual((await claimMystery('one', [again], now)).days, []);
+        assert.equal(user.battlePoints, before);
+        // Two days later: the day in between can still be added, the one before it can't.
+        const later = await claimMystery('one', [game(day + 1, []), game(day + 2, [])], now + 2 * 86400000);
+        assert.equal(later.days.length, 2);
+        assert.equal(claims.length, 4);
+        assert.equal(new Set(claims).size, 4);
+        assert.equal(later.economy.extreme.played, 0);
+    } finally { for (const [owner, name, was] of kept) owner[name] = was; }
+});
+
+const root = path.join(__dirname, '..');
+const dist = path.join(root, 'dist');
+test('Google and the rest of the site know the page', { skip: !fs.existsSync(path.join(dist, 'mystery-fighter.html')) && 'dist/ isn’t built' }, () => {
+    const html = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
+    const page = html('mystery-fighter.html');
+    assert.match(page, /<title>Guess the Animal: a Daily Guessing Game \| Mystery Fighter<\/title>/);
+    assert.ok(page.includes('<link rel="canonical" href="https://animalbattlestats.com/mystery-fighter"') && !/content="noindex/.test(page));
+    const picture = /<meta property="og:image" content="https:\/\/animalbattlestats\.com(\/images\/games\/mystery-fighter\/preview\.jpg)/.exec(page);
+    assert.ok(picture && fs.existsSync(path.join(root, picture[1])));
+    assert.ok(html('sitemap.xml').includes('https://animalbattlestats.com/mystery-fighter<'));
+    assert.ok(html('llms.txt').includes('/mystery-fighter)'));
+    for (const name of ['extreme-diff.html', 'games.html', 'animal-of-the-day.html', 'random-animal-generator.html', 'rewards.html', 'index.html']) assert.ok(html(name).includes('href="/mystery-fighter"'), name);
+    // These four wait for the end of a search test on January 5, 2027.
+    for (const name of ['tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(!html(name).includes('/mystery-fighter'), name);
 });
 
 test('the page says how it works and shows nothing of today', () => {

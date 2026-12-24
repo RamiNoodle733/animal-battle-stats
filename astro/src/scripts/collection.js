@@ -213,8 +213,16 @@ $('[data-search]').addEventListener('input', (event) => {
 
 // ---------------------------------------------------------------- collecting
 
-async function collect(body, button) {
+// One after the other: an older answer arriving late would hide the newer card again.
+let before = Promise.resolve();
+function collect(body, button) {
     if (button) button.disabled = true;
+    const mine = before.then(() => collectOne(body, button));
+    before = mine.catch(() => {});
+    return mine;
+}
+
+async function collectOne(body, button) {
     const result = await authApi('collect', { method: 'POST', body });
     if (button) button.disabled = false;
     if (!result.ok) {

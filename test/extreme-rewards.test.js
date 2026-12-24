@@ -302,6 +302,10 @@ test('a device only sends finished games no account has yet', () => {
         kept.clear();
         put(9, full, { score: 109, saved: true });
         assert.equal(onThisDevice(9).coins, 0, 'a game an account already has pays nothing more');
+        put(8, full, { score: 108, saved: true });
+        put(9, full, { score: 109 });
+        assert.equal(onThisDevice(9).streak, 2, 'both days were played here');
+        assert.equal(onThisDevice(9).coins, pay.payFor(109, 1).coins, 'but a new account starts at one day');
         for (const broken of ['7', '{"picks":"abcdefgh"}', '{"picks":{"length":9}}', '{oops']) {
             kept.clear();
             kept.set('abs-extreme-diff-9', broken);

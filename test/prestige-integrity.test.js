@@ -75,6 +75,11 @@ test('prestige reward is guarded by the exact eligible state', async () => {
         assert.equal(res.code, 409);
         assert.equal(res.body.success, false);
         assert.match(res.body.error, /state changed/i);
+
+        // An older account may not have these two fields, and to the database a missing number isn't zero.
+        Object.assign(eligibleUser, { prestige: 0, xp: 0 });
+        await handler({ method: 'POST', query: { action: 'prestige' }, headers: { authorization: `Bearer ${token}` }, body: {} }, response());
+        assert.deepEqual([updateFilter.prestige, updateFilter.xp], [{ $in: [0, null] }, { $in: [0, null] }]);
     } finally {
         User.findById = originalFindById;
         User.findOneAndUpdate = originalFindOneAndUpdate;

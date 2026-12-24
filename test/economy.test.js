@@ -18,6 +18,13 @@ const rewards = require('../lib/rewards');
 const NOW = Date.UTC(2026, 9, 1, 12);
 const TODAY = economy.dayIndex(NOW);
 
+test('a save from before a best was kept does not lose it with the next claim', () => {
+    const eco = economy.normalizeEconomy({ login: { day: TODAY - 4, step: 7, run: 14 }, call: { streak: 6 } }, TODAY);
+    assert.deepEqual([eco.login.best, eco.call.best], [14, 6]);
+    assert.equal(economy.normalizeEconomy({ login: { day: TODAY, step: 1, run: 1, best: 14 } }, TODAY).login.best, 14);
+    assert.deepEqual(economy.normalizeEconomy({}, TODAY).login, {}, 'a new save stays as it was');
+});
+
 test('quests are dealt from the date: the same for everyone, a fight-call quest first', () => {
     for (let day = TODAY; day < TODAY + 30; day += 1) {
         const quests = economy.questsFor(day);

@@ -786,6 +786,17 @@ test('one of the first hundred: what a guest would get, and the number landing o
     await page.context().close();
 });
 
+test('a guest is not promised a streak that is on an account already', ready, async () => {
+    const script = `if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', 1); for (const [day, saved] of [[1, true], [2, false]]) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks: ${JSON.stringify(PICKS)}, saved })); }`;
+    const page = await visit({ now: NOON + 24 * 60 * MINUTE, script, route: api({ 'GET me': () => [200, { user: null }] }) });
+    await phase(page, 'over');
+    for (let turn = 0; turn < 12; turn += 1) { await page.clock.runFor(500); await page.waitForTimeout(40); }
+    assert.match(await text(page, '[data-join-why]'), /^Make a free account to keep it and start your streak\. An account you already have takes today’s and yesterday’s scores\.$/);
+    assert.doesNotMatch(await text(page, '[data-pay-lines]'), /days in a row/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     const none = [null, null, null, null, null];
     for (const [who, kept, go, note] of [

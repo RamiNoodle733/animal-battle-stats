@@ -251,14 +251,19 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             if (game) kept.push(game);
         }
         const save = newSave();
-        const paid = addGames(save, kept, today).filter(({ day, coins }) => coins && !savedGame(day).saved);
+        addGames(save, kept, today);
+        // A game that is on an account already gives a new one nothing, no longer streak either.
+        const free = newSave();
+        const own = kept.filter(({ day }) => !savedGame(day).saved);
+        const paid = addGames(free, own, today).filter(({ coins }) => coins);
         if (!paid.length) {
             return note(!kept.length ? say('Your browser isn’t letting this site save anything, so this score can’t be kept.')
                 : kept.some(({ day }) => savedGame(day).saved) ? linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), loginLink())
                 : say('Send in at least 4 animals and the day counts.'));
         }
-        const { streak, saving: missed } = streakNow(save, today);
-        paintStreak({ streak, saving: missed, played: save.last === today }, fresh);
+        const { streak: here, saving: missed } = streakNow(save, today);
+        paintStreak({ streak: here, saving: missed, played: save.last === today }, fresh);
+        const { streak } = streakNow(free, today);
         const total = (key) => paid.reduce((sum, day) => sum + day[key], 0);
         const lines = linesOf(paid);
         clear('guest');
@@ -267,7 +272,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         why = (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
             : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
-            + (paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
+            + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         drawJoin();
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();

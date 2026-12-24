@@ -44,12 +44,15 @@ export const waits = (today) => unsaved(null, today).some(({ day }) => day === t
 // Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
 export function onThisDevice(today) {
     let save = {};
+    let own = {}; // without the games an account already has: that's what a new account starts with
     let coins = 0;
     for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
         const game = savedGame(day);
         if (!counts(game)) continue;
         save = { ...nextStreak(save, day), last: day };
-        if (!game.saved && day > today - PAID_DAYS) coins += payFor(Number(game.score) || 0, save.streak).coins;
+        if (game.saved) continue;
+        own = { ...nextStreak(own, day), last: day };
+        if (day > today - PAID_DAYS) coins += payFor(Number(game.score) || 0, own.streak).coins;
     }
     return { ...streakNow(save, today), ended: endedStreak(save, today), coins, played: save.last === today };
 }

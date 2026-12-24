@@ -111,7 +111,7 @@ function paintVersus(looking) {
     }
     const met = you.won + you.lost + you.tied;
     box.innerHTML = `${met ? `<p class="pf-line"><span>You</span><b>${you.won}–${you.lost}</b><span>${esc(name)}</span><small>${met} day${met === 1 ? '' : 's'} you both played${you.tied ? `, ${you.tied} tied` : ''}</small></p>` : ''}
-        ${you.rival ? `<button class="pf-drop" type="button" data-rival-drop="${username}">Remove from your rivals</button>` : `<button class="btn" type="button" data-rival-add="${username}">Add as a rival</button>`}`;
+        ${you.rival ? `<button class="pf-drop" type="button" data-rival-drop="${esc(username)}">Remove from your rivals</button>` : `<button class="btn" type="button" data-rival-add="${esc(username)}">Add as a rival</button>`}`;
 }
 if (!own) listen($('[data-p-versus]'), ({ rivals }) => {
     player.you.rival = rivals.some(({ username }) => username === player.username);

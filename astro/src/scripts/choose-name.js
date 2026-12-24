@@ -5,6 +5,8 @@ export function chooseName(user) {
     const key = `abs-name-later-${user.id}`;
     try { if (sessionStorage.getItem(key)) return false; } catch { /* optional */ }
     const dialog = document.createElement('dialog');
+    // An iPhone from before 2022 can't open it. The player keeps the name they have, and the page goes on.
+    if (!dialog.showModal) return false;
     dialog.className = 'name-dialog';
     dialog.setAttribute('aria-labelledby', 'name-title');
     const offer = user.hasEmail && !user.emailNotifications?.enabled && !user.emailNotifications?.unsubscribedAt;

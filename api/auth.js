@@ -1984,7 +1984,7 @@ async function handleGetProfile(req, res) {
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,
-                xpPercentage: Math.min(100, Math.round((xpProgress / xpNeeded) * 100))
+                xpPercentage: xpNeeded === Infinity ? 100 : Math.min(100, Math.round((xpProgress / xpNeeded) * 100))
             }
         }
     });
@@ -2188,7 +2188,7 @@ async function handleUpdateProfile(req, res) {
                 usernameChangesRemaining,
                 xpProgress,
                 xpNeeded,
-                xpPercentage: Math.min(100, Math.round((xpProgress / xpNeeded) * 100))
+                xpPercentage: xpNeeded === Infinity ? 100 : Math.min(100, Math.round((xpProgress / xpNeeded) * 100))
             }
         }
     });
@@ -2326,12 +2326,14 @@ async function handlePrestige(req, res) {
 
     // Apply prestige only if the exact eligibility state we inspected is still
     // current. Concurrent requests can otherwise each award the prestige BP.
+    // An older account may not have these two fields at all, and to the database a missing number isn't zero.
+    const same = (value) => value || { $in: [0, null] };
     const updatedUser = await User.findOneAndUpdate(
         {
             _id: user.id,
             level: dbUser.level,
-            prestige: dbUser.prestige || 0,
-            xp: dbUser.xp || 0
+            prestige: same(dbUser.prestige),
+            xp: same(dbUser.xp)
         },
         {
             $set: {
@@ -2406,7 +2408,7 @@ async function handleGetPublicProfile(req, res) {
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,
-                xpPercentage: Math.min(100, Math.round((xpProgress / xpNeeded) * 100)),
+                xpPercentage: xpNeeded === Infinity ? 100 : Math.min(100, Math.round((xpProgress / xpNeeded) * 100)),
                 role: user.role,
                 // Whether a Roblox account is connected and its game progress; its name only if
                 // the player chose to show it (never its id or avatar).

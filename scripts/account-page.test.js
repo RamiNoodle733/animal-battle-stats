@@ -271,3 +271,40 @@ test('a slow session check does not make a guest of a player who votes', async (
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });
+
+test('two cards bought in a row both stay, even when the first answer is slow', async () => {
+    const { collectionState } = require('../lib/collection');
+    const page = await visit('/login');
+    await signedIn(page);
+    page.on('dialog', (dialog) => dialog.accept());
+    const cards = {};
+    const state = () => ({ ...collectionState({ cards: { ...cards } }), wallet: 90000 - 100 * Object.keys(cards).length });
+    await page.route(/action=collection$/, (route) => route.fulfill({ json: { success: true, data: state() } }));
+    await page.route(/action=collect$/, async (route) => {
+        cards[route.request().postDataJSON().slug] = { at: 1, from: 'shop' };
+        const now = state();
+        await new Promise((resolve) => setTimeout(resolve, Object.keys(cards).length === 1 ? 1200 : 10));
+        await route.fulfill({ json: { success: true, data: { collection: now, wallet: now.wallet, added: false } } });
+    });
+    await page.goto(`${site}/collection`);
+    await page.waitForFunction(() => document.querySelector('[data-slug="orca"] [data-get]')?.hidden === false, null, { timeout: 15000 });
+    for (const slug of ['orca', 'wombat']) await page.locator(`[data-slug="${slug}"] [data-get]`).evaluate((button) => button.click());
+    await page.waitForTimeout(2200);
+    assert.deepEqual(await page.evaluate(() => ['orca', 'wombat'].map((slug) => document.querySelector(`[data-slug="${slug}"]`).classList.contains('owned'))), [true, true]);
+    assert.equal(await page.locator('[data-col-bp]').textContent(), '89,800');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a phone that cannot open the name window still gets its page', async () => {
+    for (const old of [false, true]) {
+        const page = await visit('/login');
+        await page.addInitScript(`document.addEventListener('abs:ready', () => { window.isReady = true; });${old ? ' delete HTMLDialogElement.prototype.showModal;' : ''}`);
+        await page.route(/action=me$/, (route) => route.fulfill({ json: { success: true, data: { user: { ...OTTER, publicNameChosen: false, needsPublicName: true } } } }));
+        await page.goto(`${site}/community`);
+        if (old) await page.waitForFunction(() => window.isReady, null, { timeout: 15000 });
+        else await page.waitForSelector('dialog[open]', { timeout: 15000 });
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});

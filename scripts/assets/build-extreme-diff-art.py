@@ -312,21 +312,11 @@ def arena():
         ring_ledge(r - 0.5, r + 0.7, base + height, base + height + 0.32, trim)
         ring_wall(r + 2.4, base, base + height, void)
 
-    # the crowd: dark shoulders in the lower arches, a few of them carrying lights
+    # Nobody stands in the arches: no modelled people, ever (Rami's rules). 330 dim onlookers used to. Their random numbers are
+    # still drawn, five each, so the rocks and flames that come after them stay where they were.
     if not water:
-        shade = stone('crowd', (0.012, 0.01, 0.01), (0.05, 0.035, 0.03), 3)
-        spark = glow('spark', (1.0, 0.55, 0.2), 5)
-        for _ in range(330):
-            angle, tier = random.uniform(0.02, math.pi - 0.02), random.random() < 0.4
-            r = radius + (1.65 if tier else 1.1) + random.uniform(0, 0.8)
-            z = (7.1 if tier else 3.45) + random.uniform(0.9, 1.35)
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.17, location=(r * math.cos(angle), r * math.sin(angle), z))
-            bpy.context.object.data.materials.append(shade)
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=0.36, location=(r * math.cos(angle), r * math.sin(angle), z - 0.48))
-            bpy.context.object.data.materials.append(shade)
-            if random.random() < 0.1:
-                bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=5, radius=0.035, location=((r - 0.4) * math.cos(angle), (r - 0.4) * math.sin(angle), z + 0.2))
-                bpy.context.object.data.materials.append(spark)
+        for _ in range(330 * 5):
+            random.random()
 
     # the gate, dead centre
     gate = arch_panel(4.4, 3.35, 2.7, 1.55, 0.7, trim)

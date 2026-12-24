@@ -4,8 +4,11 @@
 
 Colours the torch flames (Blender's film look washes them out), sizes the scenes and the
 logo, and draws the link preview with one of the site's own animal cutouts (needs dist/).
+A render that isn't in the folder stays as it is. After a new land.png also run
+scripts/assets/build-share-pictures.cjs: those pictures show the arena too.
 """
 import json
+import os
 import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
@@ -47,18 +50,26 @@ def light_flames(image):
     return ImageChops.screen(lit, halo.point(lambda v: min(255, int(v * 1.5))))
 
 
-land = light_flames(Image.open(f'{source}/land.png').convert('RGB'))
-water = Image.open(f'{source}/water.png').convert('RGB')
-for name, image in (('land', land), ('water', water)):
-    image.save(f'{out}{name}.webp', quality=80, method=6)
-    image.resize((800, 450), Image.LANCZOS).save(f'{out}{name}-800.webp', quality=78, method=6)
+def rendered(name):
+    return Image.open(f'{source}/{name}.png') if os.path.exists(f'{source}/{name}.png') else None
 
-logo = Image.open(f'{source}/logo.png')
-logo = logo.crop(logo.getbbox())
-logo = logo.resize((900, round(logo.height * 900 / logo.width)), Image.LANCZOS)
-logo.save(f'{out}logo.webp', quality=88, method=6)
-logo.resize((400, round(logo.height * 400 / 900)), Image.LANCZOS).save(f'{out}logo-400.webp', quality=78, method=6)
-print('logo', logo.size)
+
+land, water, logo = (rendered(name) for name in ('land', 'water', 'logo'))
+land = light_flames(land.convert('RGB')) if land else None
+for name, image in (('land', land), ('water', water and water.convert('RGB'))):
+    if image:
+        image.save(f'{out}{name}.webp', quality=80, method=6)
+        image.resize((800, 450), Image.LANCZOS).save(f'{out}{name}-800.webp', quality=78, method=6)
+land = land or Image.open(f'{out}land.webp').convert('RGB')
+
+if logo:
+    logo = logo.crop(logo.getbbox())
+    logo = logo.resize((900, round(logo.height * 900 / logo.width)), Image.LANCZOS)
+    logo.save(f'{out}logo.webp', quality=88, method=6)
+    logo.resize((400, round(logo.height * 400 / 900)), Image.LANCZOS).save(f'{out}logo-400.webp', quality=78, method=6)
+    print('logo', logo.size)
+else:
+    logo = Image.open(f'{out}logo.webp').convert('RGBA')
 
 # The 1200 x 630 link preview: a wolf is waiting, and the other corner is empty.
 with open('dist/data/animals-lite.json', encoding='utf8') as file:

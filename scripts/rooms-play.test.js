@@ -75,7 +75,8 @@ async function close(...pages) {
 const letters = () => Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString('base64url');
 let dialled = 0;
 function pretend(code, pick) {
-    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, { headers: { 'cf-connecting-ip': `10.1.${(dialled += 1) >> 8}.${dialled & 255}` } });
+    const from = LOCAL ? { headers: { 'cf-connecting-ip': `10.1.${(dialled += 1) >> 8}.${dialled & 255}` } } : {}; // Cloudflare refuses this header on the live site
+    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, from);
     const one = { line, name: '', took: null, mine: null, now: null };
     one.in = new Promise((resolve, reject) => {
         line.addEventListener('open', () => line.send(JSON.stringify({ t: 'in', me: letters() })));

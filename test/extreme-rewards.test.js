@@ -114,7 +114,7 @@ test('records, results and the animals that won are kept, and stay small', () =>
     for (let day = 0; day < 100; day += 1) pay.addGames(save, [game(day, 100 + day, kinds)], day);
     assert.deepEqual([save.played, save.top, save.topDay, save.first, save.last, save.streak], [100, 199, 99, 0, 99, 100]);
     assert.equal(save.total, 100 * 100 + (99 * 100) / 2);
-    assert.equal(save.days.length, pay.KEPT_DAYS);
+    assert.deepEqual(save.days.map(([day]) => day), [...Array(100).keys()], 'an account keeps every day it finished');
     assert.deepEqual(save.days.at(-1), [99, 199, 'ehmlnxd']);
     assert.deepEqual(pay.unpackGrades('ehmlnxda'), [...kinds, 'none']);
     assert.deepEqual(save.wins, { 'animal-0': 100, 'animal-1': 100, 'animal-2': 100, 'animal-3': 100, 'animal-4': 100 });

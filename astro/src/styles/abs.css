@@ -902,6 +902,8 @@ body.game {
 
 /* Registered so the value can animate: bars fill on load and glide between animals. */
 @property --v { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* How full one segment of a bar is, 0 to 1. */
+@property --f { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 .meters { display: grid; gap: 10px; }
 .meter { --seg: var(--stat, var(--gold)); display: grid; grid-template-columns: 20px minmax(76px, 104px) minmax(0, 1fr) 50px; align-items: center; gap: 10px; }
@@ -917,18 +919,19 @@ body.game {
    Versus tape. --v = 0..100; --seg = the lit colour; .rev fills right to left. */
 .sbar { display: flex; gap: 3px; height: 15px; }
 .sbar i {
+    --f: clamp(0, (var(--v) - var(--i) * 10) / 10, 1);
     flex: 1;
     transform: skewX(-24deg);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.22)),
-        linear-gradient(90deg, var(--seg, var(--bar-2)) calc(clamp(0, (var(--v) - var(--i) * 10) / 10, 1) * 100%), rgba(255, 255, 255, 0.08) 0);
+        linear-gradient(90deg, var(--seg, var(--bar-2)) calc(var(--f) * 100%), rgba(255, 255, 255, 0.08) 0);
 }
 .sbar.rev { flex-direction: row-reverse; }
 .sbar.rev i {
     transform: skewX(24deg);
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.22)),
-        linear-gradient(270deg, var(--seg, var(--bar-2)) calc(clamp(0, (var(--v) - var(--i) * 10) / 10, 1) * 100%), rgba(255, 255, 255, 0.08) 0);
+        linear-gradient(270deg, var(--seg, var(--bar-2)) calc(var(--f) * 100%), rgba(255, 255, 255, 0.08) 0);
 }
 .m-bar { transition: --v 0.55s var(--ease); animation: bar-fill 0.9s 0.1s var(--ease) both; }
 @keyframes bar-fill { from { --v: 0; } }
@@ -1050,6 +1053,9 @@ body.game {
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
 /* ---------------------------------------------------------------- search dialog */
+
+/* A phone opens its windows as popovers (over-page.js). This catches a tap beside one, so nothing under it is pressed. */
+dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -1; }
 
 .search-dialog {
     width: min(620px, calc(100vw - 20px));

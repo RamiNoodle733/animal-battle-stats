@@ -1,6 +1,7 @@
 // Behaviour shared by every screen: HUD menus, quick search, sound effects,
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
 import { sfx, isSoundOn, setSound } from './sfx.js';
+import { overPage } from './over-page.js';
 import './track.js';
 import './analytics.js';
 import { dayNumber, savedGame, finished, markSaved, onThisDevice, unsaved } from '../lib/extreme-diff-day.mjs';
@@ -165,6 +166,7 @@ document.addEventListener('click', (event) => {
 // ---------------------------------------------------------------- quick search
 
 const dialog = document.getElementById('search-dialog');
+const searchWindow = dialog && overPage(dialog);
 const input = dialog?.querySelector('[data-search-input]');
 const resultList = dialog?.querySelector('[data-search-results]');
 let activeIndex = 0;
@@ -230,7 +232,7 @@ function moveSelection(step) {
 
 async function openSearch() {
     if (!dialog) return;
-    dialog.showModal();
+    searchWindow.show();
     sfx.whoosh();
     input.value = '';
     input.focus();
@@ -249,10 +251,9 @@ if (dialog) {
         const link = resultList.querySelectorAll('a')[activeIndex];
         if (event.key === 'Enter' && link) { event.preventDefault(); location.href = link.href; }
     });
-    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
     document.addEventListener('keydown', (event) => {
         const typing = /input|textarea|select/i.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable;
-        if (event.key === '/' && !typing && !dialog.open) { event.preventDefault(); openSearch(); }
+        if (event.key === '/' && !typing && !searchWindow.open) { event.preventDefault(); openSearch(); }
     });
 }
 

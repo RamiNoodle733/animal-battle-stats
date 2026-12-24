@@ -632,3 +632,65 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
     await page.goto(base + '/compare');
     assert.deepEqual(await page.locator('[data-f-name]:visible').allTextContents(), ['African Lion', 'Siberian Tiger']);
 });
+
+// Google measures how long a phone takes to answer a tap here (Interaction to Next Paint, 414 ms in December 2026, when
+// 200 is good). It was slow because single taps restyled every element on the screen. This counts elements and not
+// milliseconds, so a busy computer can't fail it.
+test('a tap on a phone restyles only what it changes', async t => {
+    const { base, guest } = await guests(t);
+    const page = await guest(390);
+    const cdp = await page.context().newCDPSession(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(base + '/compare/siberian-tiger-vs-african-lion');
+    await page.waitForFunction(() => document.querySelector('[data-pk-grid]').getAttribute('aria-busy') !== 'true');
+    await page.waitForTimeout(1200);
+    const all = await page.evaluate(() => document.querySelectorAll('.vs *').length);
+    const most = async (name, act, wait = 350) => {
+        const events = [];
+        const collect = ({ value }) => events.push(...value);
+        cdp.on('Tracing.dataCollected', collect);
+        await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline'], excludedCategories: ['*'] } });
+        await act();
+        await page.waitForTimeout(wait);
+        const done = new Promise(resolve => cdp.once('Tracing.tracingComplete', resolve));
+        await cdp.send('Tracing.end');
+        await done;
+        cdp.off('Tracing.dataCollected', collect);
+        const counts = events.filter(event => event.name === 'UpdateLayoutTree').map(event => event.args?.elementCount || 0);
+        const top = Math.max(0, ...counts);
+        t.diagnostic(name + ': ' + top + ' of ' + all + ' elements');
+        return top;
+    };
+    const list = page.locator('[data-picker]');
+    assert.ok(await most('open the list', async () => { await page.tap('[data-pick=a]'); await list.waitFor(); }) < 260);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.pk-card').length), 36, 'the rest of the cards follow');
+    const chosen = await list.locator('.pk-card b').nth(4).textContent();
+    // The bars have ten segments each, and all of them are looked at once when an animal changes.
+    assert.ok(await most('choose', () => list.locator('.pk-card').nth(4).tap()) < 330);
+    assert.equal(await list.isVisible(), false);
+    assert.equal(await page.textContent('[data-side=a] [data-f-name]'), chosen);
+    assert.ok(await most('fight', () => page.tap('[data-fight]')) < 120);
+    const cdpHold = async type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: 195, y: 250 }] : [] });
+    assert.ok(await most('hold to speed up', () => cdpHold('touchStart')) < 60);
+    assert.equal(await page.locator('.vs.is-fast').count(), 1);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.hp i')).transitionDuration.split(',')[0]), '0.1125s');
+    assert.ok(await most('let go', () => cdpHold('touchEnd')) < 60);
+    assert.equal(await page.locator('.vs.is-fast').count(), 0);
+    await page.locator('.fighter.winner, .fighter.draw').first().waitFor({ timeout: 30000 });
+    await page.waitForTimeout(600);
+    assert.ok(await most('hide the chance', () => page.tap('[data-hide-chance]')) < 60);
+    assert.ok(await most('show it', () => page.tap('[data-reveal-btn]')) < 90);
+    const search = page.locator('#search-dialog');
+    assert.ok(await most('open the search', async () => { await page.tap('[data-open-search]'); await search.waitFor(); }) < 160);
+    // A tap beside the window closes it, and what lies under that spot isn't pressed.
+    const under = await page.locator('.dock a').first().boundingBox();
+    const address = page.url();
+    await page.touchscreen.tap(under.x + under.width / 2, under.y + under.height / 2);
+    await search.waitFor({ state: 'hidden' });
+    await page.waitForTimeout(400);
+    assert.equal(page.url(), address);
+    await page.tap('[data-open-search]');
+    await search.waitFor();
+    await page.keyboard.press('Escape');
+    await search.waitFor({ state: 'hidden' });
+});

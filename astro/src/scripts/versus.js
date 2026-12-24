@@ -15,6 +15,7 @@
 import engine from '../../../js/battle-engine.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
 import { sfx, shake } from './sfx.js';
+import { overPage } from './over-page.js';
 import { mountComments } from './comments.js';
 import { measure } from './analytics.js';
 import { trackFight } from './track.js';
@@ -160,7 +161,7 @@ function paintFighter(side, animal) {
     node.classList.toggle('is-human', Boolean(animal.h));
     node.querySelector('[data-f-name]').textContent = animal.n;
     const tier = node.querySelector('[data-f-tier]');
-    tier.className = `tier-badge tier-${tierClass}`;
+    tier.className = `f-tier tier-badge tier-${tierClass}`;
     tier.textContent = animal.h ? 'H' : animal.tier;
     tier.title = animal.h ? 'Human: not ranked with animals' : `${animal.tier} tier`;
     node.querySelector('[data-f-meta]').textContent = animal.h ? 'Human · not ranked with animals' : `${animal.cls} · ${BIOME[animal.b] || ''}`;
@@ -191,8 +192,18 @@ function paintRow(row, va, vb, ta, tb, pa = va, pb = vb) {
     right.textContent = tb;
     left.className = va > vb ? 'lead' : '';
     right.className = vb > va ? 'lead' : '';
-    row.querySelector('[data-ba]').style.setProperty('--v', String(pa));
-    row.querySelector('[data-bb]').style.setProperty('--v', String(pb));
+    glide(row.querySelector('[data-ba]'), pa);
+    glide(row.querySelector('[data-bb]'), pb);
+}
+
+// The bars set off once the new animal is on the screen: all of them in the same moment would hold up its picture.
+const waiting = new Map();
+function glide(bar, value) {
+    if (!waiting.size) requestAnimationFrame(() => setTimeout(() => {
+        for (const [each, to] of waiting) each.style.setProperty('--v', String(to));
+        waiting.clear();
+    }));
+    waiting.set(bar, value);
 }
 
 function paintMatchup() {
@@ -380,11 +391,15 @@ function cardHtml(animal) {
 
 // Search the complete roster, but build the cards only while a player is choosing.
 const batchSize = 36;
+// A phone shows this many at first, and gets the rest once they are on the screen.
+const firstCards = 18;
+const phone = matchMedia('(pointer: coarse)').matches;
 let matches = [];
 let shown = 0;
-function moreCards() {
+let filled = 0;
+function moreCards(count = batchSize) {
     grid.querySelector('[data-pk-more]')?.remove();
-    const batch = matches.slice(shown, shown + batchSize);
+    const batch = matches.slice(shown, shown + count);
     shown += batch.length;
     grid.insertAdjacentHTML('beforeend', batch.map(cardHtml).join(''));
     if (shown < matches.length) {
@@ -423,12 +438,16 @@ function filterCards() {
     shown = 0;
     grid.replaceChildren();
     grid.scrollTop = 0;
-    moreCards();
+    moreCards(phone ? firstCards : batchSize);
+    const now = ++filled;
+    if (phone) requestAnimationFrame(() => setTimeout(() => { if (now === filled && shown === firstCards) moreCards(batchSize - firstCards); }));
     if (!matches.length) grid.innerHTML = '<p role="status">No matching animals</p>';
 }
 grid.addEventListener('scroll', () => {
     if (shown < matches.length && grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 240) moreCards();
 }, { passive: true });
+
+const pickerWindow = overPage(picker);
 
 function openPicker(side) {
     if (state.fighting) return;
@@ -437,7 +456,7 @@ function openPicker(side) {
     search.value = '';
     filterCards();
     sfx.whoosh();
-    picker.showModal();
+    pickerWindow.show();
     // Phones keep the keyboard closed until the search box is tapped.
     if (matchMedia('(pointer: fine)').matches) search.focus({ preventScroll: true });
     grid.scrollTop = 0;
@@ -452,14 +471,13 @@ function choose(slug) {
     state[state.picking] = slug;
     paintFighter(state.picking, animal);
     sfx.flip();
-    picker.close();
+    pickerWindow.close();
     paintMatchup();
 }
 
 root.querySelectorAll('[data-pick]').forEach((button) => button.addEventListener('click', () => openPicker(button.dataset.pick)));
 root.querySelectorAll('[data-f-art]').forEach((art) => art.addEventListener('click', () => openPicker(art.closest('[data-side]').dataset.side)));
-root.querySelector('[data-pk-close]').addEventListener('click', () => picker.close());
-picker.addEventListener('click', (event) => { if (event.target === picker) picker.close(); });
+root.querySelector('[data-pk-close]').addEventListener('click', () => pickerWindow.close());
 grid.addEventListener('click', (event) => {
     if (event.target.closest('[data-pk-more]')) { moreCards(); return; }
     const card = event.target.closest('[data-pk-slug]');
@@ -749,6 +767,7 @@ function setFighting(active) {
     root.classList.toggle('is-fighting', active);
     fightButton.disabled = active;
     for (const box of countBoxes) box.inert = active;
+    root[active ? 'addEventListener' : 'removeEventListener']('touchmove', holdStill, { passive: false });
     if (!active) setSpeed(false);
 }
 
@@ -756,7 +775,6 @@ function setSpeed(fast) {
     const speed = fast && state.fighting ? FAST : 1;
     if (state.speed === speed) return;
     state.speed = speed;
-    root.style.setProperty('--fs', String(speed));
     root.classList.toggle('is-fast', speed > 1);
     fastButton?.setAttribute('aria-pressed', String(speed > 1));
 }
@@ -765,7 +783,9 @@ root.addEventListener('pointerdown', (event) => {
     setSpeed(true);
 });
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) document.addEventListener(type, () => setSpeed(false));
-root.addEventListener('contextmenu', (event) => { if (state.fighting) event.preventDefault(); });
+for (const type of ['contextmenu', 'selectstart']) root.addEventListener(type, (event) => { if (state.fighting) event.preventDefault(); });
+// Holding a finger on the fight speeds it up, and must not scroll the page.
+const holdStill = (event) => { if (event.cancelable) event.preventDefault(); };
 const typing = (target) => target?.closest?.('input, textarea, select, [contenteditable="true"]');
 document.addEventListener('keydown', (event) => {
     if (!state.fighting || ![' ', 'Enter'].includes(event.key) || typing(event.target)) return;
@@ -1086,7 +1106,7 @@ loadAnimalIndex().then((list) => {
     if (!list.length) return startupError(false);
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
     shuffleRoster();
-    if (picker.open) filterCards();
+    if (pickerWindow.open) filterCards();
     grid.removeAttribute('aria-busy');
     const params = new URLSearchParams(location.search);
     const wantA = params.get('a') || params.get('animal');

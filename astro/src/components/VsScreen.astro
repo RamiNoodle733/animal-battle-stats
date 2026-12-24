@@ -104,13 +104,13 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     {[['a', a], ['b', b]].map(([side, animal]) => (
         <section class={`fighter side-${side} tier-${animal.tier.toLowerCase()} bio-${animal.biome}`} data-side={side} aria-label={`Fighter ${side === 'a' ? 1 : 2}`}>
             <header class="f-head">
-                <span class={`tier-badge tier-${animal.tier.toLowerCase()}`} data-f-tier>{animal.tier}</span>
+                <span class={`f-tier tier-badge tier-${animal.tier.toLowerCase()}`} data-f-tier>{animal.tier}</span>
                 <div class="f-title">
                     {/* The name links to the animal's page; the Human has no page, so its name is plain text. */}
                     {animal.human
                         ? <span class="f-name" data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></span>
                         : <a class="f-name" href={`/stats/${animal.slug}`} data-f-link><span data-f-count-label></span><span data-f-name>{animal.name}</span></a>}
-                    <small><span data-f-meta>{metaLine(animal)}</span><span data-f-rank>{animal.human ? '' : ` · #${animal.rank}`}</span></small>
+                    <small><span data-f-meta>{metaLine(animal)}</span><span class="f-rank" data-f-rank>{animal.human ? '' : ` · #${animal.rank}`}</span></small>
                 </div>
             </header>
             <div class="hp"><i data-hp></i></div>
@@ -151,9 +151,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="challenge-note" data-challenge-note aria-live="polite" hidden>Friend challenge · Who wins?</div>
         <div class="arena-pick" role="group" aria-label="Arena">
             <span class="arena-pick-label">Arena</span>
-            <button type="button" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
-            <button type="button" data-arena="land" aria-pressed="false" title="On dry land: animals that live in water are slowed or cannot fight">Land</button>
-            <button type="button" data-arena="water" aria-pressed="false" title="In deep open water: poor swimmers are slowed or cannot fight">Water</button>
+            <button type="button" class="arena-btn" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
+            <button type="button" class="arena-btn" data-arena="land" aria-pressed="false" title="On dry land: animals that live in water are slowed or cannot fight">Land</button>
+            <button type="button" class="arena-btn" data-arena="water" aria-pressed="false" title="In deep open water: poor swimmers are slowed or cannot fight">Water</button>
         </div>
         {/* Says who is out of its element once Land or Water is picked. */}
         <p class="arena-note" data-arena-note aria-live="polite" hidden></p>
@@ -212,7 +212,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <span class="o-b" style={`--p:${oddsB}%`} data-chance-b>{oddsB}%</span>
             </div>
             <p class="verdict-line"><UiIcon name="crown" size={18} /><strong data-winner>{result.draw ? 'Draw' : result.winner.name}</strong> <span data-strength>{result.strength.toLowerCase()}</span></p>
-            <button class="reveal-btn" type="button" data-reveal-btn><span>Win chance hidden until the fight</span><b>Show</b></button>
+            <button class="reveal-btn" type="button" data-reveal-btn><span class="rv-why">Win chance hidden until the fight</span><b class="rv-show">Show</b></button>
             <button class="rehide-btn" type="button" data-hide-chance>Hide</button>
         </div>
 
@@ -271,7 +271,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <button class="hud-btn pk-close" type="button" data-pk-close aria-label="Close"><UiIcon name="close" /></button>
         </div>
         <div class="pk-classics" aria-label="Roster order and popular matchups">
-            <button class="chip chip-cyan" type="button" data-pk-shuffle title="Mix the animals again">↻ Shuffle</button>
+            <button class="chip chip-cyan" type="button" data-pk-shuffle title="Mix the animals again"><UiIcon name="random" size={15} />Shuffle</button>
             <button class="chip" type="button" data-pk-alpha aria-pressed="false">A–Z</button>
             {classics.map((pair) => <a class="chip" href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a>)}
             <a class="chip" href="/compare/human-vs-gorilla">Human vs Gorilla</a>
@@ -359,7 +359,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     a.f-name:hover { color: var(--cyan-2); }
     .f-name [data-f-count-label]:not(:empty) { margin-right: 6px; color: var(--gold-2); }
     .f-title small { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .vs.is-sealed [data-f-tier], .vs.is-sealed [data-f-rank] { display:none; }
+    .vs.is-sealed .f-tier, .vs.is-sealed .f-rank { display:none; }
     .tier-badge.tier-h { --tier: #aab4d6; }
     .hp { position: relative; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
     .hp i { position: absolute; top: 0; bottom: 0; width: 100%; border-radius: inherit; transition: width calc(0.45s / var(--fs, 1)) var(--ease), background 0.3s; }
@@ -468,7 +468,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .t-row[data-stat="special"] { --stat: var(--spl); }
     .t-row.fact .t-label { font-size: 0.82rem; color: var(--text-2); }
     .t-label .short { display: none; }
-    .t-row .sbar { height: 14px; transition: --v 0.5s var(--ease); }
+    .t-row .sbar { height: 14px; }
+    /* Every segment glides by itself, so only the ones that change are drawn again. */
+    .t-row .sbar i { transition: --f 0.45s var(--ease); }
     .ta, .tb { --seg: var(--stat, #b9bec8); }
     /* The side that leads a row keeps full colour; the other side dims. */
     .t-row .sbar { filter: saturate(0.4) brightness(0.72); }
@@ -504,7 +506,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .arena-note { margin: 4px 14px 0; text-align: center; font-size: 0.78rem; line-height: 1.3; color: var(--text-2); }
     /* The terrain explanation can give away a stranded team before a guest picks. */
     .arena-note[hidden], .vs.friend-round.is-sealed .arena-note { display: none; }
-    .vs.is-fighting .arena-pick button { pointer-events: none; opacity: 0.5; }
+    .vs.is-fighting .arena-btn { pointer-events: none; opacity: 0.5; }
     .math { margin: 12px 0 4px; }
     .math :global(h3) { margin: 0 0 4px; }
     .math :global(ul) { list-style: none; margin: 0; padding: 0; }
@@ -525,7 +527,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .rehide-btn { position: absolute; right: 14px; bottom: 2px; height: 24px; padding: 0 9px; border: 1px solid var(--line-2); border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
     .rehide-btn:hover { color: #fff; border-color: var(--text-2); }
     .vs.is-sealed .rehide-btn { display: none; }
-    .vs.is-sealed .win-chance span { flex-basis: 50%; color: transparent; user-select: none; }
+    .vs.is-sealed .o-a, .vs.is-sealed .o-b { flex-basis: 50%; color: transparent; user-select: none; }
     .vs.is-sealed .o-a { background: color-mix(in srgb, var(--fa) 18%, #17181c); }
     .vs.is-sealed .o-b { background: color-mix(in srgb, var(--fb) 14%, #17181c); }
     .vs.is-sealed .verdict-line { visibility: hidden; }
@@ -544,7 +546,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .fight-btn { width: 100%; min-height: 50px; font-size: 1.3rem; }
     .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
     .call { display: grid; gap: 6px; }
-    .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed :is(.reveal, .verdict-body) { display:none; }
+    .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal, .vs.friend-round.is-sealed .verdict-body { display:none; }
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
     .friend-picks .call-pick { flex:1; min-width:0; align-items:center; overflow-wrap:anywhere; }
     .friend-picks :is([data-reply], [data-include-pick]) { text-wrap: balance; }
@@ -598,7 +600,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     /* ---------------------------------------------------------------- picker */
     .picker { width: min(960px, 94vw); max-height: min(760px, 88vh); padding: 0; color: var(--text); background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #1c1d21, #131417); border: 1px solid var(--frame-2); border-radius: 14px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); overflow: hidden; }
     /* The column can't grow with the row of matchups, which scrolls: that pushed the close button off a phone's screen. */
-    .picker[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+    .picker:is([open], :popover-open) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
     .picker::backdrop { background: rgba(4, 4, 6, 0.72); }
     .pk-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
     .pk-title { flex: none; font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -606,13 +608,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .pk-close { flex: none; }
     .pk-classics { display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
     .pk-classics::-webkit-scrollbar { display: none; }
-    .pk-classics .chip { white-space: nowrap; }
+    .pk-classics .chip { flex: none; white-space: nowrap; }
+    .pk-classics .chip :global(svg) { flex: none; width: 15px; height: 15px; }
     .pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); align-content: start; gap: 8px; padding: 12px 14px 16px; overflow-y: auto; overscroll-behavior: contain; }
-    :global(.pk-card) { position: relative; display: grid; grid-template-rows: 78px auto; gap: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: inherit; text-align: center; cursor: pointer; }
+    :global(.pk-card) { --h: 78px; position: relative; display: grid; grid-template-rows: var(--h) auto; gap: 4px; padding: 8px 6px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.04); color: inherit; text-align: center; cursor: pointer; }
     :global(.pk-card:hover), :global(.pk-card:focus-visible) { border-color: var(--cyan); background: rgba(246, 180, 0, 0.08); outline: none; }
     :global(.pk-card[hidden]) { display: none; }
-    :global(.pk-card .pk-art) { display: grid; place-items: center; min-height: 0; container-type: size; }
-    :global(.pk-card .pk-art img) { --fit: 0.95; width: min(100cqw, calc(var(--fit) * var(--k, 1) * 100cqh), calc(100cqh * var(--ar, 1))); height: auto; aspect-ratio: var(--ar, auto); object-fit: contain; }
+    :global(.pk-card .pk-art) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 0; }
+    :global(.pk-card .pk-art img) { --fit: 0.95; width: min(100%, calc(var(--fit) * var(--k, 1) * var(--h)), calc(var(--h) * var(--ar, 1))); height: auto; aspect-ratio: var(--ar, auto); object-fit: contain; }
     :global(.pk-card b) { font-size: 0.8rem; font-weight: 750; line-height: 1.15; }
     .pk-classics button { font:inherit; font-size:.85rem; cursor:pointer; min-height:34px; }
     .pk-classics button[aria-pressed="true"] { color:var(--cyan-2); border-color:var(--cyan); }
@@ -649,8 +652,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @keyframes burst { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(1.4); } }
 
     /* Hold to speed up: the button shows while a fight runs (holding anywhere works too). */
-    .vs.is-fighting { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    .vs.is-fighting .fighter, .vs.is-fighting .console { touch-action: none; }
+    /* The classes on .vs (is-sealed, is-fighting, is-fast) change right after a tap, so their rules only name classes and
+       never something that passes down to everything inside: a slow phone needs 100 ms and more to restyle it all.
+       scripts/versus.js stops the page from scrolling and selecting text under the finger; only iPhones need this too. */
+    @supports (-webkit-touch-callout: none) {
+        .vs.is-fighting { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    }
+    /* FAST in scripts/versus.js, for what moves in a fight. */
+    .vs.is-fast .hp, .vs.is-fast .f-art, .vs.is-fast .fx, .vs.is-fast .announcer { --fs: 4; }
     .ff {
         position: fixed;
         left: 50%;
@@ -759,8 +768,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs.is-sealed .verdict-line { display: none; }
         .vs.is-sealed .win-chance { height: 32px; }
         .vs.is-sealed .reveal-btn { flex-direction: row; justify-content: center; align-items: center; inset: 0 10px; height: 32px; }
-        .vs.is-sealed .reveal-btn span { height: 32px; }
-        .vs.is-sealed .reveal-btn b { padding: 5px 12px; }
+        .vs.is-sealed .rv-why { height: 32px; }
+        .vs.is-sealed .rv-show { padding: 5px 12px; }
         .rehide-btn { right: 10px; height: 22px; font-size: 0.68rem; }
         .c-foot { position: sticky; bottom: -8px; z-index: 6; padding-top: 6px; padding-bottom: 8px; margin-bottom: -8px; background: linear-gradient(180deg, #1a1b1f, #141518); border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); box-shadow: 0 -12px 18px -12px rgba(0, 0, 0, 0.85); }
         /* The call and the Fight button share one row, so the pinned footer stays short. */
@@ -774,7 +783,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .fight-btn { min-height: 44px; padding: 0 10px; font-size: 1.1rem; }
         .picker { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; }
         .pk-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 10px; }
-        :global(.pk-card) { grid-template-rows: 64px auto; }
+        :global(.pk-card) { --h: 64px; }
     }
     /* Phones: the page scrolls (abs.css), so the pinned call and Fight row sits just above the dock. */
     @media (max-width: 760px) {
@@ -849,7 +858,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .vs:not(.is-sealed, .is-fighting) .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-quiz { display: none; }
     .vs:not(.is-sealed, .is-fighting) .with-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-actions { grid-template-columns: minmax(0, 1fr) 40%; }
-    .vs:not(.is-sealed, .is-fighting) .with-quiz :is(.friend-picks, .call), :global(.daily-new) .vs:not(.is-sealed, .is-fighting) :is(.friend-picks, .call) { grid-column: 1 / -1; }
+    .vs:not(.is-sealed, .is-fighting) .with-quiz .friend-picks, .vs:not(.is-sealed, .is-fighting) .with-quiz .call, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .friend-picks, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .call { grid-column: 1 / -1; }
     .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
     @media (max-width: 380px) {
         .vs:not(.is-sealed, .is-fighting) .fight-btn { gap: 4px; font-size: .96rem; }

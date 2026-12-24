@@ -695,6 +695,37 @@ test('a tap on a phone restyles only what it changes', async t => {
     await search.waitFor({ state: 'hidden' });
 });
 
+// Building the sound engine holds a phone up for 30 to 400 ms. It once began while the finger was still down, so the tap
+// itself waited for it, and scrolling a page was enough to start it.
+test('the sound engine waits until the first tap is over, and a scroll never starts it', async t => {
+    const { base, guest } = await guests(t);
+    const page = await guest(390);
+    const cdp = await page.context().newCDPSession(page);
+    await page.addInitScript(() => {
+        window.engines = 0;
+        const Real = window.AudioContext;
+        window.AudioContext = class extends Real { constructor(...all) { super(...all); window.engines += 1; } };
+    });
+    await page.goto(base + '/collection');
+    await page.waitForTimeout(600);
+    const finger = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const engines = () => page.evaluate(() => window.engines);
+    await finger('touchStart', 380, 700);
+    for (let y = 660; y >= 260; y -= 40) await finger('touchMove', 380, y);
+    await finger('touchEnd');
+    await page.waitForFunction(() => scrollY > 150);
+    await page.waitForTimeout(700);
+    assert.equal(await engines(), 0, 'a scroll');
+    const button = await page.locator('.hud [data-open-search]').boundingBox();
+    await finger('touchStart', button.x + button.width / 2, button.y + button.height / 2);
+    await page.waitForTimeout(250);
+    assert.equal(await engines(), 0, 'while the finger is down');
+    await finger('touchEnd');
+    await page.waitForFunction(() => window.engines === 1);
+    assert.ok(await page.locator('#search-dialog').isVisible());
+    await page.waitForFunction(() => document.querySelectorAll('[data-search-results] a').length === 12);
+});
+
 // With long names and big groups, on narrow phones, the result line once ran under the Hide button.
 test('the result line never runs under Hide', async t => {
     const base = await serve(t);

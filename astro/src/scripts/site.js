@@ -236,7 +236,9 @@ async function openSearch() {
     sfx.whoosh();
     input.value = '';
     input.focus();
-    renderResults(searchAnimals(await loadAnimalIndex(), ''));
+    // The window is on screen first. The list comes a moment later, unless somebody typed in the meantime.
+    const list = await loadAnimalIndex();
+    requestAnimationFrame(() => setTimeout(() => { if (!input.value) renderResults(searchAnimals(list, '')); }, 0));
 }
 
 if (dialog) {

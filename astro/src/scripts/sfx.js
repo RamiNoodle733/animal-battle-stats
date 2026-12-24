@@ -18,16 +18,16 @@ function audio() {
     return context;
 }
 
-// Starting the audio engine takes long enough on a phone to make a tap feel late, so it never
-// happens inside one: the first tap asks for it, and it is built once that tap is on screen.
-// The price is that the very first tap of a page is silent.
+// Starting the audio engine takes long enough on a phone to make a tap feel late (up to 0.4 seconds on the first page
+// of a visit), so it never happens inside one: the first tap asks for it once the finger is up again, and it is built
+// when that tap is on screen and the page has a moment. The price is that the very first tap of a page is silent.
 let warming = false;
 function warm() {
     if (warming || context || !enabled) return;
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     warming = true;
-    requestAnimationFrame(() => setTimeout(() => {
+    const build = () => {
         context = new AudioContextClass();
         master = context.createGain();
         master.gain.value = 0.32;
@@ -35,7 +35,8 @@ function warm() {
         master.connect(compressor);
         compressor.connect(context.destination);
         warming = false;
-    }, 0));
+    };
+    requestAnimationFrame(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(build, { timeout: 300 }) : build()), 0));
 }
 
 // A falling sine over a fraction of a second: the body of a knock, punch or footstep, never a held note.
@@ -189,8 +190,9 @@ function unlock() {
     unlocked = true;
     warm();
 }
-window.addEventListener('pointerdown', unlock, { once: true, capture: true });
-window.addEventListener('keydown', unlock, { once: true, capture: true });
+// Not when the finger goes down: its click comes up to a tenth of a second later and would wait for the engine.
+window.addEventListener('click', unlock, { once: true, capture: true });
+window.addEventListener('keyup', unlock, { once: true, capture: true });
 
 export function shake(element = document.querySelector('.screen'), strength = 1) {
     if (!element || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

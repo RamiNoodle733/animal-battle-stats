@@ -68,7 +68,7 @@ async function visit({ now = NOON, link = '/extreme-diff', device = {}, script =
     return page;
 }
 const text = async (page, selector) => (await page.locator(selector).textContent()).trim();
-const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]').dataset.phase === want, name, { timeout: 15000 });
+const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name, { timeout: 15000 });
 async function play(page) {
     await page.waitForSelector('[data-play]:not([disabled])');
     await page.locator('[data-play]').tap({ force: true }); // the button never stops pulsing
@@ -77,9 +77,10 @@ async function pick(page, words) {
     await page.fill('[data-input]', words);
     await page.keyboard.press('Enter');
 }
-// Nobody is picked and the clock runs out.
+// Nobody is picked and the clock runs out. It has to run first: a jump before the fight is on screen changes nothing.
 async function idle(page, fights) {
     for (let fight = 0; fight < fights; fight += 1) {
+        await phase(page, 'pick');
         await page.clock.fastForward(31000);
         await page.clock.runFor(1500);
         await phase(page, 'verdict');

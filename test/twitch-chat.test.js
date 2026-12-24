@@ -18,7 +18,9 @@ async function streamer(t, { good = [], keys = {}, kept = { access: 'old', renew
     const calls = [];
     const lines = [];
     const states = [];
+    const turns = {}; // what the page does when it is left and shown again
     const world = {
+        addEventListener: (type, act) => { turns[type] = act; },
         sessionStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: (key) => store.delete(key) },
         WebSocket: class extends EventTarget {
             constructor(url) { super(); this.url = url; lines.push(this); }
@@ -43,8 +45,29 @@ async function streamer(t, { good = [], keys = {}, kept = { access: 'old', renew
     const { makeTwitch } = await load();
     const twitch = makeTwitch({ clientId: 'ours', page: 'https://example.test/vs-chat', onMessage() {}, onState: (state) => states.push(state) });
     const welcome = () => lines.at(-1).say({ metadata: { message_type: 'session_welcome' }, payload: { session: { id: 'session' } } });
-    return { twitch, calls, lines, states, store, good, keys, welcome, saved: () => JSON.parse(store.get('abs:twitch') || 'null'), renewals: () => calls.filter(({ step }) => step === 'token') };
+    return { twitch, calls, lines, states, turns, store, good, keys, welcome, saved: () => JSON.parse(store.get('abs:twitch') || 'null'), renewals: () => calls.filter(({ step }) => step === 'token') };
 }
+
+test('a page that was left holds no line, and coming back to it dials again', async (t) => {
+    const here = await streamer(t, { good: ['old'] });
+    here.turns.pageshow({ persisted: false }); // every page is shown once when it opens
+    await settle();
+    assert.equal(here.lines.length, 0);
+    await here.twitch.connect();
+    here.welcome();
+    await settle();
+    here.turns.pagehide();
+    assert.equal(here.lines[0].closed, true, 'Twitch allows a streamer three lines at a time');
+    t.mock.timers.tick(2 * 3600000);
+    await settle();
+    assert.equal(here.lines.length, 1, 'it does not dial by itself');
+    here.turns.pageshow({ persisted: true });
+    await settle();
+    here.welcome();
+    await settle();
+    assert.equal(here.lines.length, 2);
+    assert.equal(here.states.at(-1), 'on');
+});
 
 test('access that has run out is renewed without asking the streamer again', async (t) => {
     const here = await streamer(t, { good: ['new'], keys: { 'key-1': { access_token: 'new', refresh_token: 'key-2' } } });

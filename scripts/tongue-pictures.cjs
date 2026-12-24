@@ -9,7 +9,7 @@ const sharp = require('sharp');
 const SITE = process.env.SITE || 'http://127.0.0.1:8799';
 const out = process.argv[2];
 fs.mkdirSync(out, { recursive: true });
-const all = fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).map((name) => name.slice(0, 2));
+const all = fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, 2));
 const codes = process.argv[3] ? process.argv[3].split(',') : all;
 const file = (code) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tongues', `${code}.json`), 'utf8'));
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true };
@@ -178,7 +178,7 @@ async function match(browser, code) {
     if (made) {
         await made.waitForSelector('[data-play]:not([disabled])');
         await shoot(made, 'laptop', `#${theirs}`);
-        await made.locator('[data-typed]').click();
+        await made.locator('[data-play]').click({ force: true });
         await on(made, 'pick', 'chat');
         await shoot(made, 'laptop', `#${theirs}, the first opponent`);
     }

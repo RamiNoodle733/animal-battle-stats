@@ -24,7 +24,7 @@ test('the lines to copy are the ones each bot’s help pages describe', { skip }
 
 test('the Worker’s files hold every animal, and the names people type', { skip }, () => {
     const everybody = JSON.parse(read('data/animals-lite.json')).map(({ s }) => s).sort();
-    const bears = { '': 'polarbear', '-de': 'eisbar', '-es': 'osopolar', '-fr': 'ourspolaire', '-it': 'orsopolare', '-ja': 'ホッキョククマ', '-pl': 'niedzwiedzpolarny', '-pt': 'ursopolar', '-ru': 'белыимедведь' };
+    const bears = { '': 'polarbear', '-de': 'eisbar', '-es': 'osopolar', '-fr': 'ourspolaire', '-it': 'orsopolare', '-ja': 'ホッキョクグマ', '-pl': 'niedzwiedzpolarny', '-pt': 'ursopolar', '-ru': 'белыимедведь' };
     for (const [file, bear] of Object.entries(bears)) {
         const { animals, ways } = JSON.parse(read(`data/chat-fight${file}.json`));
         assert.deepEqual(animals.map(({ s }) => s).sort(), everybody, file);

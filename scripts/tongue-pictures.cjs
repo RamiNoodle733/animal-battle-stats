@@ -108,6 +108,7 @@ async function match(browser, code) {
     }
     if (await laptop.evaluate(() => document.querySelector('.xd').dataset.phase === 'verdict')) await laptop.locator('[data-next]').click();
     await on(laptop, 'over');
+    await phone.locator('[data-end]').click();
     await on(phone, 'over');
     await phone.waitForTimeout(1200);
     await shoot(laptop, 'laptop', 'over');

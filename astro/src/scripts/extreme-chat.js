@@ -608,7 +608,7 @@ function drawNight() {
     const best = [...night.values()].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
     $('[data-night]').hidden = !best.length;
     $('[data-night] ol').dataset.title = say('Best so far');
-    $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(name)}</span><b>${points.toLocaleString('en-US')}</b></li>`).join('');
+    $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(guest(name))}</span><b>${points}</b></li>`).join('');
 }
 const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
 

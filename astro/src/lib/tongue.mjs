@@ -51,8 +51,8 @@ export function one(name, tag = '') {
 // Pounds in English, kilos everywhere else.
 export function heavy(kg) {
     if (spoken.code === 'en') return weight(kg);
-    const [number, unit, digits] = kg >= 10 ? [kg, 'kg', 0] : kg >= 1 ? [kg, 'kg', 1] : [Math.max(1, kg * 1000), 'g', 0];
-    return `${number.toLocaleString(spoken.code, { maximumFractionDigits: digits })} ${unit}`;
+    const [number, unit, digits] = kg >= 10 ? [kg, 'kilogram', 0] : kg >= 1 ? [kg, 'kilogram', 1] : [Math.max(1, kg * 1000), 'gram', 0];
+    return number.toLocaleString(spoken.code, { style: 'unit', unit, maximumFractionDigits: digits });
 }
 // When Cloudflare's free share of the day is back: "tomorrow at 6:00 PM", "Donnerstag, 01:00".
 export function whenBack(now = new Date()) {

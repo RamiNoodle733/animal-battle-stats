@@ -48,7 +48,7 @@ async function phone(code, prepare) {
     page.name = await page.shown('[data-me]');
     return page;
 }
-const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+const start = (page) => page.locator('[data-play]:not([disabled])').click({ force: true }); // the button never stops pulsing
 async function send(page, words) {
     await page.on_('pick');
     await page.locator('[data-input]').fill(words);

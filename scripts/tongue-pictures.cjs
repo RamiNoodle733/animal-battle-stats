@@ -34,6 +34,9 @@ const look = (english) => {
 const STAMPS = ['Cooked', 'Double KO', 'AFK', 'Extreme diff', 'Chat takes it', 'You take it', '{who} takes it', 'Nobody takes it'];
 const fits = ({ all, stamps }) => {
     const root = document.querySelector('.xd');
+    const ruler = document.createElement('canvas').getContext('2d');
+    ruler.font = `900 100px ${getComputedStyle(document.documentElement).getPropertyValue('--font-display')}`;
+    const wide = (text) => ruler.measureText(text.toUpperCase()).width / 100 + text.length * 0.015;
     const wrong = [];
     root.classList.remove('typing');
     for (const side of ['you', 'them']) {
@@ -44,18 +47,18 @@ const fits = ({ all, stamps }) => {
         for (const name of all) {
             b.textContent = name;
             tag.classList.toggle('long', name.length > 15);
-            tag.style.setProperty('--word', /[\u3040-\u30ff\u4e00-\u9fff]/.test(name) ? Math.min(name.length, 5) : Math.max(1, ...name.split(/[\s-]+/).map((word) => word.length)));
+            tag.style.setProperty('--word', Math.max(1, /[\u3040-\u30ff\u4e00-\u9fff]/.test(name) ? Math.min(5.1, wide(name)) : Math.max(...name.replace(/-/g, '- ').split(' ').map(wide))));
             if (b.scrollWidth > b.clientWidth + 1) out.push(`${name} ${b.scrollWidth - b.clientWidth}`);
-            if (parseFloat(getComputedStyle(b).fontSize) < 9.5) small.push(`${name} ${parseFloat(getComputedStyle(b).fontSize).toFixed(1)}`);
+            if (parseFloat(getComputedStyle(b).fontSize) < 10) small.push(name);
         }
         if (out.length) wrong.push(`names under the label (${side}): ${out.length}: ${out.slice(0, 8).join(', ')}`);
-        if (small.length) wrong.push(`tiny names (${side}): ${small.length}: ${small.slice(0, 8).join(', ')}`);
+        if (small.length) wrong.push(`names in the smallest letters (${side}): ${small.length}: ${small.slice(0, 8).join(', ')}`);
     }
     const stamp = root.querySelector('[data-stamp]');
     stamp.hidden = false;
     for (const text of stamps) {
         stamp.textContent = text;
-        stamp.style.setProperty('--n', text.length);
+        stamp.style.setProperty('--n', Math.max(text.length, wide(text) / 0.47));
         if (stamp.scrollWidth > innerWidth || stamp.offsetWidth > innerWidth) wrong.push(`stamp ${stamp.offsetWidth} wide: ${text}`);
     }
     stamp.hidden = true;

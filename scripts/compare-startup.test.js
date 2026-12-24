@@ -712,6 +712,8 @@ test('the sound engine waits until the first tap is over, and a scroll never sta
     const engines = () => page.evaluate(() => window.engines);
     await finger('touchStart', 380, 700);
     for (let y = 660; y >= 260; y -= 40) await finger('touchMove', 380, y);
+    await page.waitForTimeout(150); // the finger rests before it lets go: while a page still rolls, a tap only stops it
+    await finger('touchMove', 380, 259);
     await finger('touchEnd');
     await page.waitForFunction(() => scrollY > 150);
     await page.waitForTimeout(700);

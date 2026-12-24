@@ -210,7 +210,8 @@ test('logging in leads back to the very view somebody came from, also past a los
         if (door === '/login') await page.evaluate(() => localStorage.setItem('abs:been', '1'));
         await page.goto(`${site}/vote`);
         await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
-        await page.evaluate(() => history.replaceState(null, '', '/vote#rank'));
+        await page.locator('[data-mode-btn="rank"]').click();
+        await page.waitForFunction(() => location.hash === '#rank');
         await page.locator('[data-player-chip]').click();
         await page.waitForURL((url) => url.pathname === door);
         assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/vote#rank');

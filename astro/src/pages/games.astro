@@ -251,7 +251,7 @@ const jsonLd = [
         .gh-rounds a { flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px; min-height: 48px; }
         .gh-rounds small { display: none; }
         .gh-rounds a > img { width: 60px; height: 26px; }
-        .gh-rounds b { font-size: clamp(.9rem, 4.2vw, 1.25rem); }
+        .gh-rounds b { font-size: clamp(.9rem, 4.2vw, 1.25rem); text-align: center; text-wrap: balance; }
         .gh-daily span { justify-content: center; width: 100%; }
         .gh-daily span img { width: 86%; max-width: 104px; }
     }
@@ -264,6 +264,6 @@ const jsonLd = [
         .gh-id { gap: 8px; }
         .gh-id-text { gap: 3px; }
         .gh-name { font-size: 1.28rem; }
-        .gh-kind { font-size: .7rem; gap: 4px; }
+        .gh-kind { display: none; } /* says the name again, and pushed Play under the bar at the bottom */
     }
 </style>

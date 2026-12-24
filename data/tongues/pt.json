@@ -714,5 +714,13 @@
 "You vs. your chat, an animal fight game for streams":"Você x seu chat, um jogo de luta de bichos para lives",
 "Play along with a stream":"Jogue junto com uma live",
 "Language":"Idioma",
-"Playing something else? Let your chat fight with !fight":"Jogando outra coisa? Bote seu chat pra lutar com !fight"
+"Playing something else? Let your chat fight with !fight":"Jogando outra coisa? Bote seu chat pra lutar com !fight",
+"You vs. the computer":"Você x bot",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"O bot escolhe um bicho, depois é você.<br>Ganha a rodada quem vencer com menos HP. Quem chegar a {n} leva a partida.",
+"Win by less than the computer does.":"Vença com menos HP que o bot.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Empate nas rodadas. Desempate por pontos: {who} {you} x {chat} bot",
+"Play with friends":"Jogar com amigos",
+"On your own? Play against the computer":"Jogando sem ninguém? Desafie o bot",
+"You already used it":"Você já usou esse bicho",
+"Today’s 7 fights, the same for everybody":"As 7 lutas de hoje, iguais para todo mundo"
 }}

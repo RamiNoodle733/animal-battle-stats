@@ -714,5 +714,13 @@
 "You vs. your chat, an animal fight game for streams":"Toi contre ton tchat, un jeu de combats d'animaux pour les streams",
 "Play along with a stream":"Joue avec un stream",
 "Language":"Langue",
-"Playing something else? Let your chat fight with !fight":"Tu joues à autre chose ? Fais combattre ton tchat avec !fight"
+"Playing something else? Let your chat fight with !fight":"Tu joues à autre chose ? Fais combattre ton tchat avec !fight",
+"You vs. the computer":"Toi contre l'ordi",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"L'ordi choisit un animal, puis c'est à toi.<br>Le camp qui gagne avec le moins de HP restants remporte la manche. Manches à gagner : {n}.",
+"Win by less than the computer does.":"Gagne avec moins de HP restants que l'ordi.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Égalité en manches. Ça se joue aux points : {who} {you}, ordi {chat}",
+"Play with friends":"Jouer entre amis",
+"On your own? Play against the computer":"Tu joues en solo ? Affronte l'ordi",
+"You already used it":"Tu as déjà joué cet animal",
+"Today’s 7 fights, the same for everybody":"Les 7 combats du jour, les mêmes pour tout le monde"
 }}

@@ -2,11 +2,12 @@
 // then both animals fight the same opponent and the closer win takes the round. The rules are in
 // lib/extreme-chat.mjs. Chat answers in Twitch's chat (twitch-chat.js), on its phones (room-link.js), or the streamer
 // types in what it says. The arena and the answer box: extreme-diff-arena.js and extreme-diff-picker.js.
-// With /vs-chat?auto nobody has to be there at all: see "nobody at the keyboard" at the end.
+// With /vs-chat?auto nobody has to be there at all: see "nobody at the keyboard" at the end. With /vs-chat?solo one
+// person plays alone, and the computer has the chat's corner. `&go` starts at once (pages/games-like-krillion).
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest } from '../lib/extreme-diff.mjs';
-import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, NEVER_OURS } from '../lib/extreme-chat.mjs';
+import { WINS, YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, computerAlone, NEVER_OURS } from '../lib/extreme-chat.mjs';
 import { setFrom, dealSet, secretOn } from '../lib/extreme-sets.mjs';
 import { say, named, guest, one, heavy, whenBack, tongue } from '../lib/tongue.mjs';
 import { qrSvg } from '../lib/qr.mjs';
@@ -30,6 +31,8 @@ const arena = makeArena(root);
 const { show, crowd, wait, setFighter, setSizes, faceOff, brawl } = arena;
 const asked = new URLSearchParams(location.search);
 const auto = asked.has('auto'); // the computer has the streamer's seat
+const solo = !auto && asked.has('solo'); // the computer has the chat's
+const byComputer = (side) => (side === 'you' ? auto : solo);
 // A theme for the first fights, and maybe the streamer's name (lib/extreme-sets.mjs). Twitch's sign-in comes back without
 // the end of the address, so this tab remembers it for that.
 let made = (() => {
@@ -65,8 +68,9 @@ function screen(name, phase = name) {
 const panel = (name) => { for (const part of ['votes', 'pick', 'duel']) $(`[data-${part}]`).hidden = part !== name; };
 // Who is playing against the chat. Without a name the screen says "You".
 let channel = null;
-const called = () => (auto ? say('The computer') : match?.typed === false && channel ? channel.name : made?.name || '');
+const called = () => (auto ? say('The computer') : match?.typed === false && channel ? channel.name : (!solo && made?.name) || '');
 const streamer = () => called() || say('You');
+const rival = () => say(solo ? 'The computer' : 'Chat');
 
 function drawScore() {
     const now = score(match.played);
@@ -85,7 +89,8 @@ function drawScore() {
 function blocked(slug) {
     const { round } = turn;
     if (slug === round.slug) return say('That’s who it has to beat');
-    if (match.used.has(slug)) return match.used.get(slug) === 'chat' ? say('Chat already used it') : say('{who} already used it', { who: streamer() });
+    if (match.used.get(slug) === 'chat') return say(solo ? 'The computer already used it' : 'Chat already used it');
+    if (match.used.has(slug)) return called() ? say('{who} already used it', { who: called() }) : say('You already used it');
     if (!models[round.arena].has(slug)) return say(round.arena === 'water' ? 'Can’t fight underwater' : 'Can’t fight on land');
     return '';
 }
@@ -98,11 +103,11 @@ function take(side, round, seconds, byHand) {
     root.dataset.arena = round.arena;
     screen('game', 'pick');
     faceOff(null, them);
-    $('[data-who]').textContent = side === 'chat' ? say('Chat') : streamer();
+    $('[data-who]').textContent = side === 'chat' ? say(solo ? 'Computer' : 'Chat') : streamer();
     $('[data-aim]').textContent = say('Finish here');
     $('[data-goal]').style.width = '';
     $('[data-react]').replaceChildren();
-    const who = side === 'chat' ? say('Chat') : called() || say('Your turn');
+    const who = side === 'chat' ? rival() : called() || say('Your turn');
     $('[data-ask]').innerHTML = say(`<em>{who}</em>: who barely beats {them}${round.arena === 'water' ? ' underwater' : ''}?`, { who: esc(who), them: round.say ? `<b>${esc(round.say)}</b>` : one(esc(them.n), 'b') });
     drawScore();
     picker.toTop();
@@ -124,7 +129,7 @@ function take(side, round, seconds, byHand) {
             }
         };
         if (tally) askChat(); else askHere();
-        if (auto && side === 'you') computerPlays();
+        if (byComputer(side)) computerPlays();
         if (tally) tellRoom('vote', { seconds, left: seconds * 1000 });
         clearInterval(ticking);
         ticking = setInterval(tick, 200);
@@ -265,8 +270,10 @@ function askHere() {
     panel('pick');
     const chats = turn.side === 'you' ? animals.get(match.now.chat) : null;
     $('[data-locked]').hidden = !chats;
-    if (chats) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>${say(`Chat is sending the <b>{animal}</b>${match.top ? ', {n} votes' : ''}`, { animal: esc(chats.n), n: match.top?.count })}</span>`;
-    picker.open(say(turn.side === 'chat' ? 'What does chat say?' : auto ? 'The computer is looking' : 'Type any animal'));
+    $('[data-pick]').inert = byComputer(turn.side); // nobody types for it
+    if (chats && solo) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>${rival()}: <b>${esc(chats.n)}</b></span>`;
+    else if (chats) $('[data-locked]').innerHTML = `${thumb(chats, 58, 46)}<span>${say(`Chat is sending the <b>{animal}</b>${match.top ? ', {n} votes' : ''}`, { animal: esc(chats.n), n: match.top?.count })}</span>`;
+    picker.open(say(byComputer(turn.side) ? 'The computer is looking' : turn.side === 'chat' ? 'What does chat say?' : 'Type any animal'));
 }
 const picker = makePicker(root, {
     blocked,
@@ -275,7 +282,7 @@ const picker = makePicker(root, {
         setSizes(animal, animals.get(turn.round.slug));
     },
     pick: (slug) => turn.finish(slug),
-    hint: () => say(turn.side === 'chat' ? 'Read your chat and send in the animal most people say.' : match.now.chat ? 'Win by less than chat does.' : 'Chat sent nobody. Any win takes the round.')
+    hint: () => (solo ? (turn.side === 'chat' ? '' : say('Win by less than the computer does.')) : say(turn.side === 'chat' ? 'Read your chat and send in the animal most people say.' : match.now.chat ? 'Win by less than chat does.' : 'Chat sent nobody. Any win takes the round.'))
 });
 
 /* ---------------------------------------------------------------- the fights */
@@ -285,7 +292,7 @@ function drawCard(side, slug, result = null) {
     const animal = slug ? animals.get(slug) : null;
     const how = !result ? (animal ? heavy(animal.w) : '') : result.end === 'win' ? say('{label}, {n} HP left', { label: LABELS[result.grade], n: result.hp }) : say(result.end === 'none' ? 'Nobody showed up' : result.end === 'draw' ? 'Double KO' : 'Cooked');
     card.className = `vc-card ${side}${result ? ` g-${result.grade}` : ''}`;
-    card.innerHTML = `${animal ? thumb(animal, 112, 92) : '<i class="none">?</i>'}<div><em>${side === 'chat' ? say('Chat') : esc(streamer())}</em><b>${animal ? esc(animal.n) : say('Nobody')}</b><small>${how}</small></div><strong>${result ? (result.points ? `+${result.points}` : 0) : ''}</strong>`;
+    card.innerHTML = `${animal ? thumb(animal, 112, 92) : '<i class="none">?</i>'}<div><em>${side === 'chat' ? rival() : esc(streamer())}</em><b>${animal ? esc(animal.n) : say('Nobody')}</b><small>${how}</small></div><strong>${result ? (result.points ? `+${result.points}` : 0) : ''}</strong>`;
 }
 
 // One side's animal against the round's opponent. The second fight shows the number it has to stay under.
@@ -296,10 +303,10 @@ async function bout(side, slug, round, toBeat = null) {
     root.dataset.turn = side;
     root.dataset.phase = 'fight';
     faceOff(mine, animals.get(round.slug));
-    $('[data-who]').textContent = side === 'chat' ? say('Chat') : streamer();
+    $('[data-who]').textContent = side === 'chat' ? say(solo ? 'Computer' : 'Chat') : streamer();
     const line = toBeat?.end === 'win' ? toBeat.hp : null;
     $('[data-goal]').style.width = line ? `${line}%` : '';
-    $('[data-aim]').textContent = line ? say('Chat: {n} HP', { n: line }) : say('Any win takes it');
+    $('[data-aim]').textContent = !line ? say('Any win takes it') : solo ? say('{label}, {n} HP left', { label: rival(), n: line }) : say('Chat: {n} HP', { n: line });
     root.classList.toggle('chasing', Boolean(toBeat));
     if (mine) await brawl(result, `${match.seed}:${match.played.length}:${side}:${slug}:${round.slug}`);
     else {
@@ -327,8 +334,9 @@ function verdict(round, picks, results) {
     root.dataset.phase = 'verdict';
     drawScore();
     for (const side of ['you', 'chat']) $(`[data-card="${side}"]`).classList.add(winner === side ? 'won' : winner === 'tie' ? 'even' : 'lost');
-    show.stamp(winner === 'tie' ? say('Nobody takes it') : winner === 'chat' ? say('Chat takes it') : called() ? say('{who} takes it', { who: called() }) : say('You take it'), winner === 'tie' ? 'no' : 'extreme');
-    if (winner !== 'tie') {
+    show.stamp(winner === 'tie' ? say('Nobody takes it') : winner === 'chat' ? (solo ? say('{who} takes it', { who: rival() }) : say('Chat takes it')) : called() ? say('{who} takes it', { who: called() }) : say('You take it'), winner === 'tie' ? 'no' : 'extreme');
+    if (solo && winner === 'chat') sfx.lose();
+    else if (winner !== 'tie') {
         sfx.win();
         sfx.roar();
         show.confetti(70);
@@ -336,7 +344,7 @@ function verdict(round, picks, results) {
     }
     // The viewer who had the best answer, and whether anybody listened.
     const ignored = best && best.points > Math.max(results.chat.points, results.you.points);
-    const kind = ignored ? 'ignored' : match.random ? 'random' : !picks.chat ? 'silent' : winner !== 'tie' ? (auto ? { you: 'computer', chat: 'people' }[winner] : winner) : results.you.points ? 'tie' : 'cooked';
+    const kind = ignored ? 'ignored' : match.random ? 'random' : !picks.chat ? 'silent' : winner !== 'tie' ? (auto ? { you: 'computer', chat: 'people' }[winner] : solo ? { you: 'beaten', chat: 'beat' }[winner] : winner) : results.you.points ? 'tie' : 'cooked';
     const [nearest] = closest(engine, models[round.arena], round.slug, round.arena, match.before, 1);
     const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0);
     const theirs = best && { name: esc(guest(best.name)), animal: esc(animals.get(best.slug).n), n: resultFor(best.slug, round).hp };
@@ -370,8 +378,9 @@ async function play(typed) {
     match = { seed, typed, rounds, at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
-    const from = auto ? (byChat() ? 'computer+twitch' : 'computer') : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
-    if (!auto || room?.people) measure('vs_chat_start', { chat: from, ...(made && { set: made.theme }) }); // a page playing to an empty room is nobody
+    const from = solo ? 'solo' : auto ? (byChat() ? 'computer+twitch' : 'computer') : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
+    const about = { chat: from, ...(made && { set: made.theme }), ...(tongue() !== 'en' && { lang: tongue() }) };
+    if (!auto || room?.people) measure('vs_chat_start', about); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
     do {
@@ -379,7 +388,7 @@ async function play(typed) {
         const round = match.rounds[match.at];
         met.add(round.slug);
         Object.assign(match, { voters: null, top: null, random: false, now: {}, before: [...match.used.keys()] });
-        const asked = take('chat', round, seconds, typed || !chatAnswers());
+        const asked = take('chat', round, solo ? COMPUTER_SECONDS : seconds, typed || !chatAnswers());
         stayAwake();
         const chat = await asked;
         match.now.chat = chat;
@@ -401,7 +410,7 @@ async function play(typed) {
         await pressed();
     } while (!score(match.played).over);
     const end = score(match.played);
-    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, ...(made && { set: made.theme }), winner: end.winner, rounds: match.played.length, people: size() });
+    if (!auto || match.board.size) measure('vs_chat_finish', { ...about, winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 
@@ -411,9 +420,9 @@ function over(end) {
     root.dataset.arena = 'land';
     picker.toTop();
     const name = streamer();
-    $('[data-title]').textContent = end.winner === 'tie' ? say('Nobody wins') : end.winner === 'chat' ? say('Chat wins') : called() ? say('{who} wins', { who: name }) : say('You win');
-    $('[data-final]').innerHTML = `<small>${esc(name)}</small> <span class="you">${end.you}</span> : <span class="chat">${end.chat}</span> <small>${say('Chat')}</small>`;
-    const why = whyText(end, name);
+    $('[data-title]').textContent = end.winner === 'tie' ? say('Nobody wins') : end.winner === 'chat' ? say(solo ? 'The computer wins' : 'Chat wins') : called() ? say('{who} wins', { who: name }) : say('You win');
+    $('[data-final]').innerHTML = `<small>${esc(name)}</small> <span class="you">${end.you}</span> : <span class="chat">${end.chat}</span> <small>${rival()}</small>`;
+    const why = whyText(end, name, solo);
     $('[data-why]').hidden = !why;
     $('[data-why]').textContent = why;
     const top = match.board.top(5);
@@ -422,17 +431,20 @@ function over(end) {
     $('[data-top]').hidden = !top.length;
     $('[data-top]').dataset.caption = say('Best in chat');
     $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(guest(player.name))}</span><b>${player.points}</b></li>`).join('');
-    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? say('Chat') : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : say(LABELS[result.grade])}</small></span>`;
+    const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? rival() : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : say(LABELS[result.grade])}</small></span>`;
     $('[data-rows]').innerHTML = match.played.map((played) => `<li>${thumb(animals.get(played.round.slug), 46, 38)}${cell('you', played)}${cell('chat', played)}</li>`).join('');
     $('[data-status]').textContent = '';
-    sfx.win();
-    sfx.roar();
+    if (solo && end.winner === 'chat') sfx.lose();
+    else { sfx.win(); sfx.roar(); }
     $('[data-title]').focus({ preventScroll: true });
 }
 
 async function share() {
     const [top] = match.board.top(1);
-    const words = `${shareText(score(match.played), called() || 'me', top && { ...top, name: guest(top.name) })}\n${location.origin}/vs-chat`;
+    const now = score(match.played);
+    // Alone, a friend gets the same game in the same language.
+    const words = solo ? `EXTREME DIFF: ${say('me')} ${now.you} - ${now.chat} ${say('Computer').toLocaleLowerCase(tongue())}\n${location.origin}/vs-chat?solo${tongue() === 'en' ? '' : `&lang=${tongue()}`}`
+        : `${shareText(now, called() || 'me', top && { ...top, name: guest(top.name) })}\n${location.origin}/vs-chat`;
     try {
         await navigator.clipboard.writeText(words);
         $('[data-status]').textContent = say('Copied. Paste it anywhere.');
@@ -491,7 +503,7 @@ function tellRoom(step, more = {}, each = null) {
 
 let twitchState = 'off';
 const clientId = root.dataset.twitch;
-const twitch = clientId ? makeTwitch({
+const twitch = clientId && !solo ? makeTwitch({
     clientId,
     page: `${location.origin}/vs-chat`,
     onMessage: heard,
@@ -528,9 +540,9 @@ function drawIntro() {
     $('[data-close]').hidden = !room;
     $('[data-auto]').hidden = Boolean(room);
     const button = $('[data-play]');
-    button.className = set || stuck ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
+    button.className = set || stuck || solo ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
     button.disabled = !ready && !stuck;
-    $('[data-play-text]').textContent = say(stuck ? 'Try again' : !ready ? 'Loading…' : set ? 'Start' : 'Or type in what chat says yourself');
+    $('[data-play-text]').textContent = say(stuck ? 'Try again' : !ready ? 'Loading…' : set || solo ? 'Start' : 'Or type in what chat says yourself');
     // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
     $('[data-note]').textContent = say(auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.'));
 }
@@ -555,16 +567,18 @@ async function computerPlays() {
     const mine = turn;
     const { slug, arena: where } = mine.round;
     const { you, chat } = score(match.played);
-    const choice = computerPicks(closest(engine, models[where], slug, where, [...match.used.keys()], 40), you - chat) || anyAnimal();
-    await rest(2200);
+    const near = (count) => closest(engine, models[where], slug, where, [...match.used.keys()], count);
+    const choice = (solo ? computerAlone(near(400), chat - you) : computerPicks(near(40), you - chat)) || anyAnimal();
+    const pace = solo ? .4 : 1; // a stream wants to see it think. Somebody alone wants their turn
+    await rest(2200 * pace);
     const { n: name } = animals.get(choice);
     const input = $('[data-input]');
     for (let letters = 1; letters <= name.length && turn === mine; letters += 1) {
         input.value = name.slice(0, letters);
         picker.suggest();
-        await rest(70 + Math.random() * 110);
+        await rest((70 + Math.random() * 110) * pace);
     }
-    await rest(900);
+    await rest(900 * pace);
     if (turn === mine) mine.finish(choice);
 }
 
@@ -623,11 +637,26 @@ const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() 
 
 function drawMade() {
     if (!made) return;
-    if (made.name && !auto) $('.vc-title').textContent = say('{who} vs. chat', { who: made.name });
+    if (made.name && !auto && !solo) $('.vc-title').textContent = say('{who} vs. chat', { who: made.name });
     $('[data-set]').textContent = made.line;
     $('[data-set]').hidden = false;
 }
 drawMade();
+function drawSolo() {
+    const lang = tongue() === 'en' ? '' : `lang=${tongue()}`; // it comes along from one game to the other
+    all('[data-friends]').forEach((link) => { link.href = `/vs-chat${lang && `?${lang}`}`; });
+    $('[data-alone]').href = `/vs-chat?solo${lang && `&${lang}`}`;
+    if (!solo) return;
+    root.classList.add('solo');
+    root.setAttribute('aria-label', say('You vs. the computer'));
+    document.title = `${say('You vs. the computer')} | Extreme Diff`;
+    $('.vc-title').textContent = say('You vs. the computer');
+    $('.vc-rule').innerHTML = say('The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.', { n: WINS });
+    [say('The computer'), say('You')].forEach((name, index) => { all('.vc-how em')[index].textContent = name; });
+    $('.vc-team.chat b').textContent = say('Computer');
+    $('.vc-daily span').textContent = say('Today’s 7 fights, the same for everybody');
+}
+drawSolo();
 let stuck = false; // the animals could not be loaded, or are taking too long
 const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
@@ -663,6 +692,7 @@ learned.then((reader) => {
     if (made) made = setFrom(made.key, tongue());
     drawMade();
     translate(root);
+    drawSolo();
     drawIntro();
     drawRoom();
 });
@@ -681,9 +711,14 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     translate(root); // the animals of the example
     stuck = false;
     drawIntro();
+    if (solo && asked.has('go')) {
+        asked.delete('go');
+        history.replaceState(null, '', `${location.pathname}?${asked}${location.hash}`.replace('solo=', 'solo')); // a reload starts at the start
+        play(true);
+    }
 }).catch(retry);
 // The tab was reloaded: the room is still there, with everybody in it.
-const before = roomFromBefore();
+const before = solo ? null : roomFromBefore();
 if (before) hostIt(before);
 if (asked.has('rested')) { note = 'rested'; history.replaceState(null, '', location.pathname + location.hash); drawIntro(); }
 if (auto) {

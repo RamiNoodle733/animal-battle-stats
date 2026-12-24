@@ -27,6 +27,24 @@ test('the computer picks a close win, and a worse one the further ahead it is', 
     for (const ahead of [-3, 0, 3]) assert.equal(computerPicks(nearest.slice(0, 1), ahead), 'animal-0', 'only one animal can win');
 });
 
+test('alone, the computer is easy to beat most of the time, and never when it’s far behind', async () => {
+    const { computerAlone, NEVER_OURS } = await rules;
+    const wins = Array.from({ length: 300 }, (_, place) => ({ slug: place % 7 ? `animal-${place}` : NEVER_OURS[0] }));
+    const close = (ahead) => {
+        let sharp = 0;
+        for (let first = 0; first < 20; first += 1) for (let second = 0; second < 20; second += 1) {
+            const rolls = [first / 20, second / 20];
+            const slug = computerAlone(wins, ahead, () => rolls.shift());
+            assert.ok(slug && !NEVER_OURS.includes(slug));
+            if (Number(slug.slice(7)) < 20) sharp += 1;
+        }
+        return sharp / 400;
+    };
+    assert.deepEqual([close(1), close(0), close(-2)], [0, .15, .45]);
+    for (const few of [1, 3, 20]) assert.ok(computerAlone(wins.slice(1, 1 + few), 0, () => .9), `${few} animals can win`);
+    assert.equal(computerAlone([]), null);
+});
+
 test('today’s and tomorrow’s opponents never show up on a stream', async () => {
     const { dealForChat, ROUNDS } = await rules;
     const { deal, canFight } = await daily;

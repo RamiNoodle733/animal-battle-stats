@@ -714,5 +714,13 @@
 "You vs. your chat, an animal fight game for streams":"Du gegen deinen Chat, ein Tierkampfspiel für Streams",
 "Play along with a stream":"Spiel bei einem Stream mit",
 "Language":"Sprache",
-"Playing something else? Let your chat fight with !fight":"Du spielst was anderes? Lass deinen Chat mit !fight kämpfen"
+"Playing something else? Let your chat fight with !fight":"Du spielst was anderes? Lass deinen Chat mit !fight kämpfen",
+"You vs. the computer":"Du gegen den Computer",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Der Computer nennt ein Tier, dann du.<br>Der knappere Sieg holt die Runde. Wer zuerst {n} hat, gewinnt.",
+"Win by less than the computer does.":"Gewinn knapper als der Computer.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Gleich viele Runden, also zählen die Punkte: {who} {you}, Computer {chat}",
+"Play with friends":"Mit Freunden spielen",
+"On your own? Play against the computer":"Allein hier? Spiel gegen den Computer",
+"You already used it":"Hattest du schon",
+"Today’s 7 fights, the same for everybody":"Die 7 Kämpfe von heute, für alle dieselben"
 }}

@@ -16,6 +16,17 @@ const rules = import('../astro/src/lib/extreme-chat.mjs');
 const daily = import('../astro/src/lib/extreme-diff.mjs');
 const finder = async () => (await rules).makeFinder(JSON.parse(fs.readFileSync(lite, 'utf8')));
 
+test('the computer picks a close win, and a worse one the further ahead it is', async () => {
+    const { computerPicks } = await rules;
+    const nearest = Array.from({ length: 40 }, (_, place) => ({ slug: `animal-${place}` }));
+    const places = (ahead) => Array.from({ length: 200 }, (_, roll) => Number(computerPicks(nearest, ahead, () => roll / 200).slice(7)));
+    const middle = (list) => list.sort((a, b) => a - b)[list.length >> 1];
+    const [behind, level, leading] = [-2, 0, 2].map((ahead) => middle(places(ahead)));
+    assert.ok(behind < level && level < leading, `${behind} ${level} ${leading}`);
+    assert.equal(computerPicks([]), null);
+    for (const ahead of [-3, 0, 3]) assert.equal(computerPicks(nearest.slice(0, 1), ahead), 'animal-0', 'only one animal can win');
+});
+
 test('today’s and tomorrow’s opponents never show up on a stream', async () => {
     const { dealForChat, ROUNDS } = await rules;
     const { deal, canFight } = await daily;

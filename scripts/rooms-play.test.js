@@ -274,6 +274,34 @@ test('Twitch chat and phones answer the same question', slow, async () => {
     await close(laptop, one);
 });
 
+test('the page plays by itself, with nobody in the room and with somebody', slow, async () => {
+    const laptop = await open('/vs-chat?auto', { viewport: { width: 1280, height: 720 } });
+    await laptop.says('.vc-room .vc-code', /^[1-9]\d{4}$/);
+    const code = await laptop.shown('.vc-room .vc-code');
+    await laptop.says('[data-note]', /^Starts in \d+$/);
+    assert.equal(await laptop.locator('.hud').isVisible(), false, 'no menu in the picture');
+
+    // Nobody comes: a random animal goes in, the computer types its own, and there is a fight to watch.
+    await laptop.on_('pick', 'chat');
+    await laptop.on_('pick', 'you');
+    await laptop.says('[data-locked]', /^Chat is sending the \w/);
+    await laptop.on_('verdict');
+    const cards = await laptop.shown('[data-duel]');
+    assert.match(cards, /Chat .* The computer /i);
+    assert.doesNotMatch(cards, /Nobody showed up/);
+    const chatsAnimal = await laptop.shown('[data-card="chat"] b');
+
+    // Somebody comes in. Once everybody has answered, it doesn't wait for the clock.
+    const one = await open(`/join?c=${code}`, PHONE);
+    await laptop.on_('pick', 'chat');
+    await send(one, chatsAnimal === 'Tiger' ? 'lion' : 'tiger');
+    const answered = Date.now();
+    await laptop.on_('pick', 'you');
+    assert.ok(Date.now() - answered < 9000, 'the round goes on when everybody is done');
+    await one.says('[data-card]', /Chat sends in .* 1 of 1 said it.* Now the computer has to win by less/);
+    await close(laptop, one);
+});
+
 test(`${CROWD} people vote in one round, and the streamer’s page counts every one`, slow, async (t) => {
     const laptop = await streamer();
     const ANIMALS = ['moose', 'ibex', 'leopard', 'polar-bear', 'raccoon', 'gray-wolf'];

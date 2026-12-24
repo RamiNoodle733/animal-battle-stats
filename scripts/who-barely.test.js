@@ -57,7 +57,11 @@ async function open(t, address, { now, width = 390, height = 664, script = '', m
     await page.goto(origin + address);
     return page;
 }
-const photo = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `barely-${name}.png`) }); };
+const photo = async (page, name) => {
+    if (!process.env.SHOTS) return;
+    await page.waitForTimeout(500); // whatever comes in is in
+    await page.screenshot({ path: path.join(process.env.SHOTS, `barely-${name}.png`) });
+};
 const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name);
 
 // Taps one of the three. The fight plays at once, ends the way the engine says, and leads to today's seven.
@@ -70,9 +74,9 @@ async function tapAndWatch(page, link) {
     assert.deepEqual(await page.evaluate(() => [...window.seen]), [], `${foe}/${mine}: neither on the way to the fight`);
     const fought = rules.fight(engine, models[arena].get(mine), models[arena].get(foe), arena);
     const said = await page.locator('[data-line]').textContent();
-    if (fought.end === 'win') assert.match(said, new RegExp(`${animals.get(mine).n} won with ${fought.hp} HP left`));
-    else assert.doesNotMatch(said, /HP left/, said);
-    assert.equal(await page.locator('[data-next]').textContent(), 'Play today’s 7');
+    if (fought.end !== 'draw') assert.match(said, new RegExp(`${animals.get(fought.end === 'win' ? mine : foe).n} won with ${fought.hp} HP left`));
+    assert.match(said, new RegExp(`^${fought.points ? `\\+${fought.points}` : 0} points`));
+    assert.equal(await page.locator('[data-next]').textContent(), 'Play today’s 7 fights');
     assert.deepEqual(page.wrong, []);
     return fought;
 }
@@ -86,7 +90,8 @@ test('an animal page: the question stands after the facts, seen without scrollin
         assert.equal(await card.locator('p.wb-q').textContent(), 'Who barely beats an African Lion?');
         const [facts, box, bar] = [await page.locator('.quick-strength').filter({ visible: true }).first().boundingBox(), await card.locator('.wb-ask').boundingBox(), await page.locator('.dock').boundingBox().catch(() => null)];
         assert.ok(box.y >= facts.y + facts.height, 'after the facts they searched for');
-        assert.ok(box.y < 560, `on a small phone the question starts at ${Math.round(box.y)}, over the bar at ${Math.round(bar?.y || 0)}`);
+        const names = await card.locator('.wb-three').boundingBox();
+        assert.ok(bar && names.y + names.height <= bar.y, `on a small phone the three end at ${Math.round(names.y + names.height)}, the bar begins at ${Math.round(bar?.y || 0)}`);
         if (!which) await photo(page, 'lion-phone');
         const fought = await tapAndWatch(page, card.locator('.wb-three a').nth(which));
         grades.push(fought.grade);

@@ -18,6 +18,7 @@
 .wb-day { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 11px; color: #fff; text-decoration: none; }
 .wb-day[hidden] { display: none; }
 .wb-day small { display: block; margin-top: 2px; color: #efe6d6; text-shadow: 0 1px 4px #000; }
+@media (max-width: 760px) { .wb-q { font-size: min(1.28rem, 4.7vw); } }
 @media (hover: hover) {
     .wb-three a:hover b { background: linear-gradient(180deg, #ffe07a, #ffbe1f); }
     .wb-three a:hover .wb-art img { scale: 1.07; }

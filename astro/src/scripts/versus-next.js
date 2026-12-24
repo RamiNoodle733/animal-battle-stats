@@ -27,9 +27,12 @@ function question(animals, watched, today) {
     return null;
 }
 
+// A friend's challenge has a row more. On a short phone that leaves no room for three.
+const tight = matchMedia('(max-width: 760px) and (max-height: 600px)');
+
 export function paintNext(link, box, animals, watched = []) {
     const today = dayNumber(Date.now());
-    const asked = knowsIt(today) ? null : question(animals, watched, today);
+    const asked = knowsIt(today) || (tight.matches && box.closest('.friend-round')) ? null : question(animals, watched, today);
     box.hidden = !asked;
     box.parentElement.classList.toggle('has-three', Boolean(asked));
     if (asked) {

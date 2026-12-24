@@ -428,6 +428,9 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-verdict { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px 40px; animation: xd-up .3s var(--ease) both; }
     .xd-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; font: 800 clamp(1.2rem, 5vw, 1.6rem)/1.08 var(--font-display); letter-spacing: .01em; }
     .xd-line > b { font-weight: 900; font-size: 1.75em; line-height: .9; color: var(--g); }
+    .xd-line > b { white-space: nowrap; }
+    .xd-line small { font-weight: 800; font-size: .5em; letter-spacing: .02em; }
+    @media (max-width: 345px) { .xd-line small { display: none; } }
     .xd-line em { color: var(--extreme); }
     .xd-verdict .xd-comments { grid-row: 2 / 4; align-content: start; }
     .xd-verdict .btn { width: 100%; }

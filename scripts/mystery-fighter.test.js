@@ -124,12 +124,15 @@ test('a guest finds it on a phone, sees what it pays, and a reload keeps the gam
     await page.waitForFunction(() => document.querySelector('[data-mystery]').dataset.phase === 'over');
     assert.equal(await page.locator('.mf-row').count(), 3);
     assert.equal(await text(page, '[data-end-title]'), name(hidden));
-    // More of them, as often as somebody wants. They pay nothing.
+    // More of them, as often as somebody wants. They pay nothing. (Any of them may come. Here it is the first of the plan,
+    // because an animal of the land can't be sent to one that hides in the water.)
+    await page.evaluate(() => { window.any = Math.random; Math.random = () => 0; });
     await page.locator('[data-another]').click();
+    await page.evaluate(() => { Math.random = window.any; });
     assert.equal(await phase(page), 'pick');
     assert.equal(await page.locator('.mf-row').count(), 0);
     // An extra one is still there after a reload, and the way back leads to today's.
-    await send(page, 'giant-centipede');
+    await send(page, others(plan.order.find((slug) => slug !== hidden), 1)[0]);
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('.mf-row').length === 1);
     assert.equal(await phase(page), 'pick');

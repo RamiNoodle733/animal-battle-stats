@@ -899,6 +899,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .vital .v-v b { font-size: 1.35rem; }
         .v-line { font-size: 0.78rem; }
     }
+    /* A phone whose browser takes its share: the facts and the question under them still fit the first screen. */
+    @media (max-width: 760px) and (max-height: 700px) {
+        .cb-field { height: min(44vw, 220px); }
+    }
     @media(max-width:365px) {
         .vb { font-size:.88rem; letter-spacing:.02em; }
         .vb b { font-size:.93rem; min-width:0; }

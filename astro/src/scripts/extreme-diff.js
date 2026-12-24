@@ -436,7 +436,8 @@ function verdict(result, { mine, them, missed, words, wet }) {
     const panel = $('[data-verdict]');
     panel.hidden = false;
     panel.className = `xd-verdict g-${result.grade}`;
-    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
+    // Somebody new hasn't seen what a fight counts yet.
+    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
     $('[data-comments]').innerHTML = comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join('');
     const beaten = result.end === 'win' && (!missed.length || result.hp <= missed[0].hp);
     $('[data-missed-title]').textContent = say(beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
@@ -446,7 +447,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
     }).join('');
     const next = $('[data-next]');
     const kept = savedGame(today)?.picks.length;
-    next.textContent = warming() ? (kept ? say('Keep going: fight {n}', { n: kept + 1 }) : say('Play today’s 7')) : say(game.picks.length === ROUNDS ? 'See your score' : 'Next fight');
+    next.textContent = warming() ? (kept ? say('Keep going: fight {n}', { n: kept + 1 }) : say('Play today’s 7 fights')) : say(game.picks.length === ROUNDS ? 'See your score' : 'Next fight');
     next.focus({ preventScroll: true });
 }
 

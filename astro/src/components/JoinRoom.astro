@@ -31,7 +31,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         <header class="xd-top jr-top">
             <p class="jr-me"><img width="40" height="34" alt="" data-me-pic hidden /><b data-me></b></p>
             <p class="jr-round" data-round></p>
-            <p class="xd-score"><b data-points>0</b><small>points</small></p>
+            <p class="xd-score"><b data-points>0</b><small data-points-word>points</small></p>
         </header>
         <ExtremeArena seconds={45} />
         <div class="xd-panel">
@@ -49,7 +49,6 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         <h2 data-title tabindex="-1"></h2>
         <p class="jr-final" data-final></p>
         <div class="jr-place" data-place></div>
-        <div class="jr-prize" data-prize hidden></div>
         <a class="btn btn-gold btn-lg" href="/extreme-diff">Play today’s 7 fights</a>
         <p class="xd-fine">The same game on your own. Everybody gets the same seven.</p>
         <p class="jr-stay" role="status" data-stay></p>
@@ -118,7 +117,10 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
     @media (max-width: 760px) {
         .jr.typing .jr-ask { margin-bottom: 7px !important; font-size: 1.2rem; }
         .jr.typing .jr-line { margin-bottom: 5px !important; padding: 3px 9px; font-size: .85rem; }
-        .jr[data-phase="lobby"] .xd-game { grid-template-rows: auto clamp(240px, 46vh, 460px) 1fr; }
+        /* The arena takes what the words leave, and stays the same size from step to step. */
+        .jr .xd-game { height: calc(100vh - var(--hud-h) - var(--dock-h)); height: calc(100dvh - var(--hud-h) - var(--dock-h)); min-height: 500px; grid-template-rows: auto minmax(200px, 1fr) auto; }
+        .jr[data-phase] .xd-panel { min-height: 268px; }
+        .jr .jr-card { min-height: 0; }
     }
 </style>
 

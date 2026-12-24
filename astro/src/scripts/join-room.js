@@ -34,6 +34,7 @@ let mine = null; // at the end: [points, place]
 let answers = new Map(); // round -> { foe, slug, points, sent, seen }
 let shown = ''; // the step that is on the screen
 let timeUp = false;
+let told = -1; // the last round whose outcome has been on this screen
 let ticking = 0;
 let playing = null; // this phone's own fight, while it is on
 
@@ -79,6 +80,7 @@ function drawTop() {
     if (number.textContent === points) return;
     number.classList.toggle('up', Number(points) > Number(number.textContent));
     number.textContent = points;
+    $('[data-points-word]').textContent = points === '1' ? 'point' : 'points';
 }
 // This round's answer. One that the room never confirmed came in too late, and counts for nothing.
 function given() {
@@ -142,8 +144,10 @@ const STEPS = {
         arena.faceOff(had ? animals.get(had.slug) : null, them);
         $('[data-ask]').hidden = false;
         $('[data-ask]').innerHTML = `Who barely beats ${named(now.slug)}${now.arena === 'water' ? ' underwater' : ''}?`;
-        if (had) said();
-        else {
+        if (had) {
+            if (!had.sent) link.vote(now.round, had.slug); // the page was reloaded before the room had it
+            said();
+        } else {
             type();
             show.enter('them');
             sfx.go();
@@ -162,28 +166,36 @@ const STEPS = {
         const had = given();
         const slug = had?.slug || now.picks.chat;
         watch();
-        if (!slug || had?.seen) { told(); return; }
+        if (!slug || had?.seen) { outcome(); return; }
         const { n: name } = animals.get(slug);
         card(`<p class="jr-big">${had ? `How did your <b>${esc(name)}</b> do?` : 'How did it go?'}</p><button class="btn btn-gold btn-lg" type="button" data-see>${had ? 'Watch my fight' : 'Show me'}</button><p class="jr-soft">Let the stream show it first.</p>`);
     },
 
     over() {
-        screen('over');
-        const { you, chat } = now.won;
-        $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? 'The streamer wins' : 'Nobody wins';
-        $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> Streamer`;
-        const [points, place] = mine || [];
-        $('[data-place]').innerHTML = place
-            ? `<span>You came</span><b>${nth(place)}</b><span>${now.people > 1 ? `of ${now.people}, with` : 'with'} ${points} ${points === 1 ? 'point' : 'points'}</span>`
-            : '<span>You didn’t answer this time. Next match is yours.</span>';
-        $('[data-stay]').textContent = 'Stay here for the next match.';
-        if (place) {
-            sfx.win();
-            measure('room_finish', { rounds: answers.size });
-        }
-        $('[data-title]').focus({ preventScroll: true });
+        // Somebody who hasn't seen the last fight yet shouldn't read here who won.
+        if (told !== now.round) {
+            watch();
+            card('<p class="jr-big">That was the last round</p><button class="btn btn-gold btn-lg" type="button" data-end>See who won</button><p class="jr-soft">Let the stream show it first.</p>');
+        } else theEnd();
     }
 };
+
+function theEnd() {
+    screen('over');
+    const { you, chat } = now.won;
+    $('[data-title]').textContent = now.winner === 'chat' ? 'Chat wins' : now.winner === 'you' ? 'The streamer wins' : 'Nobody wins';
+    $('[data-final]').innerHTML = `Chat <b>${chat}</b> : <b>${you}</b> Streamer`;
+    const [points, place] = mine || [];
+    $('[data-place]').innerHTML = place
+        ? `<span>You came</span><b>${nth(place)}</b><span>${now.people > 1 ? `of ${now.people}, with` : 'with'} ${points} ${points === 1 ? 'point' : 'points'}</span>`
+        : '<span>You didn’t answer this time. Next match is yours.</span>';
+    $('[data-stay]').textContent = 'Stay here for the next match.';
+    if (place) {
+        sfx.win();
+        measure('room_finish', { rounds: answers.size });
+    }
+    $('[data-title]').focus({ preventScroll: true });
+}
 
 function type(byTap = false) {
     card('');
@@ -202,7 +214,7 @@ function said() {
 function tick() {
     if (now?.step !== 'vote') { clearInterval(ticking); return; }
     const left = Math.max(0, ends - Date.now());
-    drawClock($('[data-clock]'), left, now.seconds || 45);
+    drawClock($('[data-clock]'), left, now.seconds || 45, { quiet: answers.has(now.round) });
     if (left > 0 || timeUp) return;
     // What was typed and not sent yet goes in by itself, as in the daily game.
     if (picker.typed) answer(picker.typed);
@@ -239,11 +251,12 @@ async function see() {
     if (had) { had.seen = true; keep(); }
     if (keyOf(now) !== key) return; // the next round didn't wait
     arena.announce(how);
-    told();
+    outcome();
 }
 
 // How it went: this phone's animal, the best one in the room, and who took the round.
-function told() {
+function outcome() {
+    told = now.round;
     root.dataset.phase = 'verdict';
     const had = given();
     const how = had && resultOf(had.slug);
@@ -276,7 +289,7 @@ function enter(typed) {
     code = typed.trim();
     if (!CODE.test(code)) { out(code.length < 5 ? 'The code has five numbers.' : WHY.gone); return; }
     link?.leave();
-    [me, now, mine, shown, timeUp, hosted, online] = [null, null, null, '', false, true, true];
+    [me, now, mine, shown, timeUp, told, hosted, online] = [null, null, null, '', false, -1, true, true];
     remember();
     history.replaceState(null, '', `/join?c=${code}`);
     screen('game', 'watch');
@@ -366,6 +379,7 @@ $('[data-code]').addEventListener('input', ({ target }) => {
 });
 $('[data-card]').addEventListener('click', ({ target }) => {
     if (target.closest('[data-see]')) see();
+    else if (target.closest('[data-end]')) theEnd();
     else if (target.closest('[data-leave]')) { link.leave(); link = null; stayAwake(); out(''); }
     else if (target.closest('[data-change]')) type(true);
 });
@@ -381,3 +395,4 @@ loadAnimalIndex().then((loaded) => {
 });
 const asked = new URLSearchParams(location.search).get('c');
 if (asked) enter(asked);
+else if (!picker.touch()) $('[data-code]').focus({ preventScroll: true });

@@ -146,15 +146,14 @@ export function makeArena(root) {
     return { show, crowd, wait, calm, hurryUp, setFighter, setSizes, faceOff, brawl, announce };
 }
 
-// The round's clock. Gives back the whole seconds that are left.
-export function drawClock(node, left, seconds) {
+// The round's clock. It ticks out loud at the end, unless there is nothing left to do (`quiet`).
+export function drawClock(node, left, seconds, { quiet = false } = {}) {
     const whole = Math.ceil(left / 1000);
     node.style.setProperty('--left', Math.min(1, left / (seconds * 1000)).toFixed(3));
     node.classList.toggle('low', whole <= 5);
     const number = node.querySelector('b');
     if (number.textContent !== String(whole)) {
-        if (whole <= 5 && whole > 0) sfx.countdown();
+        if (!quiet && whole <= 5 && whole > 0) sfx.countdown();
         number.textContent = whole;
     }
-    return whole;
 }

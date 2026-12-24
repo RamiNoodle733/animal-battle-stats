@@ -63,8 +63,8 @@ const photo = async (page, name) => {
     await page.waitForTimeout(500); // whatever comes in is in
     await page.screenshot({ path: path.join(process.env.SHOTS, `barely-${name}.png`) });
 };
-// Whatever slides in has arrived.
-const settled = (page) => page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getComputedTiming().iterations === Infinity));
+// The site's own letters are there, and whatever slides in has arrived.
+const settled = (page) => page.waitForFunction(() => document.fonts.status === 'loaded' && document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getComputedTiming().iterations === Infinity));
 const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name);
 
 // Taps one of the three. The fight plays at once, ends the way the engine says, and leads to today's seven.

@@ -189,6 +189,7 @@ test('a whole match with a laptop and two phones', slow, async () => {
     await one.on_('pick');
     assert.equal(await one.shown('[data-points]'), '0');
     assert.equal(await one.shown('[data-round]'), 'Round 1');
+    assert.equal(await one.locator('[data-pick]').isVisible(), true);
     await close(laptop, one, two);
 });
 

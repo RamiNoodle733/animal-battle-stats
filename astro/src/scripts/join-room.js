@@ -69,8 +69,13 @@ function remember() {
         answers = new Map(kept?.code === code ? kept.answers : []);
     } catch { answers = new Map(); }
 }
+function newMatch() {
+    answers.clear();
+    told = -1;
+    keep();
+}
 // The points of every fight this phone has shown, and of the ones that are over anyway.
-const pointsSoFar = () => [...answers].reduce((sum, [round, { points, seen }]) => sum + (seen || round < (now?.round ?? 0) ? points : 0), 0);
+const pointsSoFar = () => [...answers].reduce((sum, [round, { points, sent, seen }]) => sum + (sent && (seen || round < (now?.round ?? 0)) ? points : 0), 0);
 function drawTop() {
     $('[data-me]').textContent = me.name;
     $('[data-me-pic]').hidden = !me.animal;
@@ -124,7 +129,7 @@ const picker = makePicker(root, {
 const STEPS = {
     // The match hasn't started. Whatever was answered here belongs to one that is gone.
     wait() {
-        if (now) { answers.clear(); keep(); }
+        if (now) newMatch();
         screen('game', 'lobby');
         $('[data-ask]').hidden = true;
         show.reset();
@@ -311,6 +316,7 @@ function enter(typed) {
         async onNow(next, people, result) {
             const before = now;
             [now, mine, ends] = [next, result, Date.now() + next.left];
+            if (before?.step === 'over' && next.step !== 'over') newMatch();
             // The clock was started again, because the streamer types it in this time.
             if (timeUp && next.step === 'vote' && next.left > 0) shown = '';
             if (playing && keyOf(before) !== keyOf(next)) { arena.hurryUp(); await playing; }

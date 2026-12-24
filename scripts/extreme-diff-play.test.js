@@ -616,7 +616,7 @@ test('the place among everybody who finished today, and the ten best', ready, as
     const page = await visit({ now, script: kept, route: api({ ...guest, 'POST world': (nth) => [200, { day, next: 5, finished: nth === 1 ? 31 : 40, best: 700, mine: { place: nth === 1 ? 9 : 12, score: 348, below: 3, staff: false }, top: nth === 1 ? [row(1, 700), row(9, 348, { you: true })] : [row(1, 700)] }] }) });
     page.on('request', (request) => { if (request.method() === 'POST' && /action=world/.test(request.url())) bodies.push(request.postDataJSON()); });
     await phase(page, 'over');
-    await page.waitForFunction(() => /world/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+    await page.waitForFunction(() => /on the site/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
     assert.equal(await text(page, '[data-place]'), '9th on the site todayof 31 people so far');
     assert.match(await sent(page), /^9th on Animal Battle Stats today\nEXTREME DIFF day 3/);
     assert.match(await page.locator('[data-best-rows] .is-me').innerText(), /You, no name yet\s+Sign up/i, 'a guest among the ten best is asked to sign up');
@@ -660,7 +660,7 @@ test('one of the first hundred: what a guest would get, and the number landing o
     for (const [next, said] of [[5, /^5You’d be Player 5Make a free account to keep it and start your streak\. Only the first 100 people get a number\.$/], [null, /^Make a free account to keep it and start your streak\.$/]]) {
         const page = await visit({ now, script: kept, route: api({ 'GET me': () => [200, { user: null }], 'POST world': () => world(next) }) });
         await phase(page, 'over');
-        await page.waitForFunction(() => /world/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+        await page.waitForFunction(() => /on the site/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
         await page.clock.runFor(2500);
         assert.match((await page.locator('[data-join-why]').innerText()).replace(/\s*\n\s*/g, '').replace(/^Player/i, ''), said);
         assert.deepEqual(page.broken, []);

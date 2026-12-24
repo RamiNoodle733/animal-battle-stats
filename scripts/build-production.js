@@ -16,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { GAMES, earlyModules } = require('./performance/early-modules');
 
 const repoRoot = path.resolve(__dirname, '..');
 const outputRoot = path.join(repoRoot, 'dist');
@@ -101,6 +102,10 @@ fs.rmSync(path.join(astroOut, 'data', 'card-jobs.json'), { force: true });
 fs.rmSync(outputRoot, { recursive: true, force: true });
 fs.mkdirSync(outputRoot, { recursive: true });
 copyTree(astroOut, '.');
+walk(outputRoot, (file) => {
+    if (!GAMES.test(path.relative(outputRoot, file).replace(/\\/g, '/'))) return;
+    fs.writeFileSync(file, earlyModules(fs.readFileSync(file, 'utf8'), (name) => fs.readFileSync(path.join(outputRoot, '_astro', name), 'utf8')));
+});
 run('scripts/images/build-clip-cards.js');
 copyTree(path.join(repoRoot, 'images'), 'images', IMAGE_EXTENSIONS);
 copyTree(variantsOut, path.join('images', 'animals', 'v'), new Set(['.webp']));

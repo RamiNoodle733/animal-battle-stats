@@ -14,7 +14,8 @@ let indexPromise = null;
 
 export function loadAnimalIndex() {
     if (!indexPromise) {
-        const get = () => fetch('/data/animals-lite.json', { credentials: 'omit' }).then((response) => {
+        // Asked for just like the <link rel="preload"> in the games' pages, so that the one it brought is used.
+        const get = () => fetch('/data/animals-lite.json').then((response) => {
             if (!response.ok) throw new Error(`animals-lite ${response.status}`);
             return response.json();
         });

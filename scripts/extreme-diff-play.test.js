@@ -355,6 +355,18 @@ test('on a slow connection each fighter is the right animal, not the last one', 
     await page.context().close();
 });
 
+test('all the game needs is named in the page, so nothing waits for another file, and nothing comes twice', ready, async () => {
+    const asked = [];
+    const page = await visit({ route: (at) => { at.on('request', (request) => asked.push(new URL(request.url()).pathname)); } });
+    await page.waitForSelector('[data-play]:not([disabled])');
+    const named = await page.evaluate(() => [...document.querySelectorAll('link[rel="modulepreload"], link[rel="preload"], script[src]')].map((node) => new URL(node.href || node.src).pathname));
+    const needed = asked.filter((path) => /^\/_astro\/.*\.js$|animals-lite/.test(path));
+    assert.ok(needed.length > 10 && needed.includes('/data/animals-lite.json'), needed.join(' '));
+    assert.deepEqual(needed.filter((path) => !named.includes(path)), [], 'only asked for by another file');
+    assert.deepEqual(needed.filter((path, at) => needed.indexOf(path) !== at), [], 'asked for twice');
+    await page.context().close();
+});
+
 test('a stalled download can be tried again, and still starts if it arrives late', ready, async () => {
     let arrive;
     const page = await visit({ route: (at) => at.route('**/animals-lite.json', (request) => { arrive = () => request.continue(); }) });

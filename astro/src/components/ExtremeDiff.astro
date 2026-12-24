@@ -31,7 +31,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     <script is:inline>if (location.hash.length > 1) document.currentScript.parentElement.dataset.coming = '';</script>
 
     <div class="xd-intro" data-screen="intro">
-        <h1><img class="xd-logo" src={art('logo')} width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
+        <h1><img class="xd-logo" src={art('logo')} srcset={`${art('logo-400')} 400w, ${art('logo-640')} 640w, ${art('logo')} 900w`} sizes="(max-width: 760px) 213px, 400px" width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
         <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
         <p class="xd-friend xd-dare" data-friend hidden></p>
         <div class="xd-example" data-example>

@@ -44,6 +44,7 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path={path} image={stamped('/images/games/mystery-fighter/preview.jpg')} imageAlt="Mystery Fighter: a question mark stands in the arena, ready to fight" active="extreme-diff" biome="arena" bodyClass="xd-page" jsonLd={jsonLd}>
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
     <MysteryFighter />
     <div class="mf-more">
         {questions.map(({ q, a, link }) => (

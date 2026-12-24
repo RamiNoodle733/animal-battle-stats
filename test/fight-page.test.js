@@ -31,7 +31,7 @@ test('the Worker’s file holds every animal, and the finder’s names for them'
     assert.ok(read('data/chat-fight.json').length < 120000, 'a free Worker reads it in 10 ms');
 });
 
-test('people can find the page', { skip: skip || (!read('sitemap.xml').includes('/fight') && !process.env.CI && 'dist/ is older than the page') }, () => {
+test('people can find the page', { skip }, () => {
     assert.ok(read('sitemap.xml').includes('https://animalbattlestats.com/fight<'));
     assert.ok(read('llms.txt').includes('/fight'));
     assert.ok(read('vs-chat.html').includes('href="/fight"'));

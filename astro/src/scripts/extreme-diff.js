@@ -80,6 +80,7 @@ function pastScores() {
 
 /* ---------------------------------------------------------------- small helpers */
 
+const labelOf = (grade) => say(LABELS[grade]);
 const resultFor = (slug, round) => (slug ? fight(engine, models[round.arena].get(slug), models[round.arena].get(round.slug), round.arena) : NOBODY);
 const thumb = (animal, width, height) => `<img src="${animal.i}" width="${width}" height="${height}" alt="">`;
 
@@ -131,7 +132,7 @@ function drawScore() {
     [...$('[data-pips]').children].forEach((pip, index) => {
         const result = game.results[index];
         pip.className = result ? `g-${result.grade}` : index === game.results.length ? 'now' : '';
-        pip.setAttribute('aria-label', result ? say('Fight {n}: {label}, {points} points', { n: index + 1, label: LABELS[result.grade], points: result.points }) : say('Fight {n}', { n: index + 1 }));
+        pip.setAttribute('aria-label', result ? say('Fight {n}: {label}, {points} points', { n: index + 1, label: labelOf(result.grade), points: result.points }) : say('Fight {n}', { n: index + 1 }));
     });
     const total = totalOf(game.results);
     const chase = game.practice ? null : rivals.chase(total);
@@ -381,7 +382,7 @@ async function send(slug) {
         show.emoji('them', '🥱', { rise: 46, duration: 1900, y: -16 });
         await wait(900);
     }
-    show.stamp(LABELS[result.grade], result.grade);
+    show.stamp(labelOf(result.grade), result.grade);
     if (result.grade === 'extreme') {
         show.goal(true);
         sfx.win();
@@ -418,7 +419,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
     const panel = $('[data-verdict]');
     panel.hidden = false;
     panel.className = `xd-verdict g-${result.grade}`;
-    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}</b><span><span class="visually-hidden">${LABELS[result.grade]}. </span>${headline(result, mine, them)}</span>`;
+    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
     $('[data-comments]').innerHTML = comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join('');
     const beaten = result.end === 'win' && (!missed.length || result.hp <= missed[0].hp);
     $('[data-missed-title]').textContent = say(beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
@@ -445,13 +446,14 @@ function over({ replay = false } = {}) {
     $('[data-kind]').textContent = game.themed ? `${made.line}. ${say('Not counted')}` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
+    $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
     $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
         const result = game.results[index];
         const mine = animals.get(game.picks[index]);
         const them = animals.get(round.slug);
         const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
-        const how = result.end === 'win' ? say('{label}, {n} HP left', { label: LABELS[result.grade], n: result.hp }) : LABELS[result.grade];
+        const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38) : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38)}<strong>${result.points}</strong></a></li>`;
     }).join('');
     world.over(game.practice ? null : { day: game.day, picks: game.picks });
@@ -504,11 +506,12 @@ function countdown() {
         return;
     }
     const days = finishedOn(today) ? dayRun().streak : 0;
-    node.textContent = say('New fights in {time}', { time: until(Date.now()) }) + (days ? `. ${say('{n} days in a row adds {bp} BP', { n: days + 1, bp: tomorrowAdds(days) })}` : '');
+    const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
+    node.textContent = soon + (days ? `. ${say('{n} days in a row adds {bp} BP', { n: days + 1, bp: tomorrowAdds(days) })}` : '');
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.
-const was = ({ end, hp, grade }, animal) => (end === 'win' ? say('You: {animal}, {n} HP', { animal, n: hp }) : say('You: {animal}, {label}', { animal, label: LABELS[grade].toLowerCase() }));
+const was = ({ end, hp, grade }, animal) => (end === 'win' ? say('You: {animal}, {n} HP', { animal, n: hp }) : say('You: {animal}, {label}', { animal, label: tongue() === 'en' ? LABELS[grade].toLowerCase() : labelOf(grade) }));
 function yesterday() {
     const day = today - 1;
     const rounds = deal(day, pools);

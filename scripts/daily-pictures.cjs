@@ -1,7 +1,7 @@
 'use strict';
 // The seven fights of the day in every language: a picture of each step on a phone and a laptop, and a list of what doesn't
 // fit, what is still English and what reads the same as on the English page. The server's answers are made up here, so nobody
-// is counted. Needs the built site on 8799 (or SITE=http://…). node scripts/daily-pictures.cjs <folder> [languages]
+// is counted. The page to make an account comes last. Needs the built site on 8799 (or SITE=http://…). node scripts/daily-pictures.cjs <folder> [languages]
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -25,7 +25,7 @@ const look = () => {
     const seen = (box) => { const { width, height } = box.getBoundingClientRect(); return width > 2 && height > 2 && box.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
     const [words, wrong] = [[], []];
     if (document.documentElement.scrollWidth > innerWidth + 1) wrong.push(`the page is ${document.documentElement.scrollWidth} wide`);
-    for (const box of document.querySelectorAll('.xd *, .about *')) {
+    for (const box of document.querySelectorAll('.xd *, .about *, .auth *')) {
         const own = [...box.childNodes].filter((node) => node.nodeType === 3 && node.data.trim()).map((node) => node.data.trim().replace(/\s+/g, ' ')).join(' ');
         if (!own || !seen(box) || box.closest('[aria-hidden="true"], .visually-hidden, noscript, .xd-chat, [data-tongues]')) continue;
         words.push(own);
@@ -72,9 +72,10 @@ const look = () => {
     async function run(browser, code) {
         const names = code === 'en' ? Object.fromEntries(animals.map(({ s, n }) => [s, { name: n }])) : read(`${code}.json`).names;
         const ours = new Set(Object.values(names).map(({ name }) => name.toLowerCase()));
-        const lines = code === 'en' ? {} : { ...read(`${code}.json`).lines, ...read('daily', `${code}.json`).lines };
+        const account = code === 'en' || fs.existsSync(path.join(folder, 'account', `${code}.json`));
+        const lines = code === 'en' ? {} : { ...read(`${code}.json`).lines, ...read('daily', `${code}.json`).lines, ...(account ? read('account', `${code}.json`).lines : {}) };
         const english = new Set(Object.entries(lines).filter(([line, said]) => line !== said).map(([line]) => line));
-        const same = (text) => spoken.has(text) && /\p{L}{3}/u.test(text) && !ours.has(text.toLowerCase()) && !/^(extreme|high|mid|low|no|double|cooked|afk|battlepoints|level|moss|pebble|fern|birch|vs)\b/i.test(text) && lines[text] !== text;
+        const same = (text) => spoken.has(text) && /\p{L}{3}/u.test(text) && !ours.has(text.toLowerCase()) && !/^(extreme|diff|high|mid|low|no|double|afk|battlepoints|community|level|moss|pebble|fern|birch|vs)\b/i.test(text) && lines[text] !== text;
         const shots = { phone: [], laptop: [] };
         const notes = new Set();
         const open = async (address, options, answers, script) => {
@@ -90,8 +91,8 @@ const look = () => {
                 route.fulfill({ status: data ? 200 : 503, json: { success: Boolean(data), data: data || null } });
             });
             await page.goto(`${SITE}${address}`);
-            if (code !== 'en') await page.waitForFunction((lang) => document.querySelector('.xd').lang === lang, code);
-            await page.waitForFunction(() => document.querySelector('.xd').dataset.phase === 'over' || document.querySelector('[data-play]:not([disabled])')); // a finished day opens on its score
+            if (code !== 'en') await page.waitForFunction((lang) => document.querySelector('.xd, .auth').lang === lang, code);
+            await page.waitForFunction(() => document.querySelector('.auth') || document.querySelector('.xd').dataset.phase === 'over' || document.querySelector('[data-play]:not([disabled])')); // a finished day opens on its score
             await page.evaluate(() => document.fonts.ready);
             await page.waitForTimeout(500);
             return page;
@@ -111,7 +112,7 @@ const look = () => {
         const down = async (page, kind, step, screens) => {
             for (let screen = 0; screen < screens; screen += 1) {
                 await shoot(page, kind, `${step} ${screen + 1}`);
-                const more = await page.evaluate(() => { const box = document.querySelector('.screen') || document.scrollingElement; const scroller = box.scrollHeight > box.clientHeight + 4 ? box : document.scrollingElement; const before = scroller.scrollTop; scroller.scrollBy({ top: innerHeight * 0.86, behavior: 'instant' }); return scroller.scrollTop > before + 4; });
+                const more = await page.evaluate(() => { const box = document.querySelector('.auth-body') || document.querySelector('.screen') || document.scrollingElement; const scroller = box.scrollHeight > box.clientHeight + 4 ? box : document.scrollingElement; const before = scroller.scrollTop; scroller.scrollBy({ top: innerHeight * 0.86, behavior: 'instant' }); return scroller.scrollTop > before + 4; });
                 if (!more) break;
             }
         };
@@ -167,6 +168,20 @@ const look = () => {
         await play(wide, 'laptop');
         await down(wide, 'laptop', 'score', 2);
         for (const page of [start, guest, scored, wide]) await page.context().close();
+        // The page to make an account, with today's score waiting, and what it says when something is wrong.
+        for (const [kind, size] of account ? [['phone', PHONE], ['laptop', LAPTOP]] : []) {
+            const page = await open('/signup?returnTo=/extreme-diff', size, GUEST, kept);
+            await shoot(page, kind, 'sign up');
+            await page.locator('[name="username"]').fill('ab');
+            await page.locator('[data-submit]').click();
+            await down(page, kind, 'sign up, wrong name', 2);
+            if (kind === 'phone') {
+                await page.goto(`${SITE}/login`);
+                await page.waitForTimeout(1200);
+                await shoot(page, kind, 'log in');
+            }
+            await page.context().close();
+        }
 
         for (const [kind, columns, width] of [['laptop', 3, 700], ['phone', 6, 390]]) {
             const cells = await Promise.all(shots[kind].map((shot) => sharp(shot).resize({ width }).toBuffer({ resolveWithObject: true })));

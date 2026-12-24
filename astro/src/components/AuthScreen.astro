@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import RobloxMark from './RobloxMark.astro';
 import GoogleMark from './GoogleMark.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { SITE, SOCIAL } from '../lib/site.js';
 
@@ -33,7 +34,7 @@ const PERKS = [
                 {lineup.map((animal, index) => <HoloCard animal={animal} tag="span" sizes="220px" priority={index === 1} />)}
             </div>
             <ul class="perks">
-                {PERKS.map(([icon, title, text]) => <li><Icon name={icon} size={30} /><span><b>{title}</b>{text}</span></li>)}
+                {PERKS.map(([icon, title, text]) => <li><Icon name={icon} size={30} /><span><b>{title}</b><span>{text}</span></span></li>)}
             </ul>
         </section>
 
@@ -52,10 +53,10 @@ const PERKS = [
                 {(mode === 'login' || mode === 'signup') && (
                     <div class="provider-row" data-providers-row hidden>
                     <div class="provider-choices">
-                    <a class="btn btn-roblox provider" href="/api/auth?action=roblox-start" data-roblox hidden><RobloxMark size={22} />Continue with Roblox</a>
+                    <a class="btn btn-roblox provider" href="/api/auth?action=roblox-start" data-roblox hidden><RobloxMark size={22} /><span>Continue with Roblox</span></a>
                     <a class="btn btn-white provider" href="/api/auth?action=google-start" data-google hidden>
                         <GoogleMark size={22} />
-                        Continue with Google
+                        <span>Continue with Google</span>
                     </a>
                     <a class="btn provider" href="/api/auth?action=github-start" data-github hidden>Continue with GitHub</a>
                     </div>
@@ -76,7 +77,7 @@ const PERKS = [
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
                         <label class="fld"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
                     </>)}
-                    {mode === 'signup' && <label class="small"><input type="checkbox" name="updates" /> Email me about new features and game updates. Optional, unsubscribe anytime.</label>}
+                    {mode === 'signup' && <label class="small"><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>}
                     {mode === 'forgot' && (
                         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
                     )}
@@ -89,13 +90,14 @@ const PERKS = [
                         <span>{mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Save password'}</span>
                     </button>
                 </form>
-                {(mode === 'login' || mode === 'signup' || mode === 'reset') && <label class="small"><input type="checkbox" data-show-password /> Show passwords</label>}
+                {(mode === 'login' || mode === 'signup' || mode === 'reset') && <label class="small"><input type="checkbox" data-show-password /> <span>Show passwords</span></label>}
 
                 {(mode === 'login' || mode === 'signup') && (<>
                     <p class="small muted">Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.</p>
                     <p class="legal small">By continuing you agree to the <a class="link" href="/terms">terms</a> and to play nice. We never sell your data (<a class="link" href="/privacy">privacy</a>).</p>
                 </>)}
                 {(mode === 'forgot' || mode === 'reset') && <p class="small back"><a class="link" href="/login">Back to log in</a></p>}
+                <Tongues />
             </div>
         </section>
     </div>
@@ -146,6 +148,8 @@ const PERKS = [
     .provider-row p:empty { display: none; }
     @media (max-width: 520px) { .provider-choices { grid-template-columns: minmax(0, 1fr); } }
     .legal, .back { margin: 0; text-align: center; color: var(--dim); }
+    .auth-body :global(:is(.xd-tongue, .xd-wrong)) { justify-self: center; margin: 0; }
+    .auth-body :global(.xd-link) { min-height: 40px; padding: 0 8px; font: inherit; color: var(--text); text-decoration: underline; background: none; border: 0; cursor: pointer; }
 
     @media (max-width: 900px) {
         .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: start; gap: 10px; }

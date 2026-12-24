@@ -6,6 +6,8 @@ import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
 import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
+import { say, speaks, tongue } from '../lib/tongue.mjs';
+import { learn, translate, chooser } from './tongue.js';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -15,6 +17,11 @@ const note = root.querySelector('[data-note]');
 const params = new URLSearchParams(location.search);
 
 const returnTo = authReturn.safeReturnPath(params.get('returnTo'));
+
+// The player's own language, when we have the words (data/tongues/account).
+const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'));
+learned.then((reader) => { if (reader) translate(root); });
+chooser(root, learned);
 
 function show(message, error = false) {
     note.textContent = message;
@@ -31,7 +38,7 @@ const today = dayNumber(Date.now());
 const waiting = /^\/(extreme-diff|beat\/|rewards)/.test(returnTo) && waits(today);
 if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = 'Save your score';
-    root.querySelector('.auth-sub').textContent = `Your ${savedGame(today).score} is waiting. ${mode === 'signup' ? 'Make a free account' : 'Log in'} and it pays out right away.`;
+    root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
 // What the server has set up: Google and Roblox sign-in, and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
@@ -48,7 +55,10 @@ if (providerRow) {
         providerRow.hidden = false;
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
         const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
-        root.querySelector('[data-provider-status]').textContent = data ? (unavailable.length ? `${unavailable.join(', ')} sign-in is not available yet.${anyAvailable ? ' Choose another option above or use email and password.' : ' Use email and password.'}` : '') : 'Other sign-in options could not load. Email and password are available.';
+        const names = unavailable.join(', ');
+        root.querySelector('[data-provider-status]').textContent = !data ? say('Other sign-in options could not load. Email and password are available.')
+            : !unavailable.length ? ''
+            : say(anyAvailable ? '{names} sign-in is not available yet. Choose another option above or use email and password.' : '{names} sign-in is not available yet. Use email and password.', { names });
         providerRow.querySelector('.or').hidden = !['google', 'roblox', 'github'].some((name) => data?.[name]);
     });
 }
@@ -66,16 +76,18 @@ providers.then((data) => {
     note.hidden = false;
 });
 
-if (params.get('verified') === '1') show('Email verified. You can log in now.');
-if (params.get('google_error')) show(params.get('message') || 'Google sign-in failed. Please try again.', true);
-if (params.get('roblox_error')) show(params.get('message') || 'Roblox sign-in failed. Please try again.', true);
-if (params.get('github_error')) show(params.get('message') || 'GitHub sign-in failed. Please try again.', true);
+// What the page before this one has to say, once the language is known.
+learned.then(() => {
+    if (params.get('verified') === '1') show(say('Email verified. You can log in now.'));
+    for (const [key, name] of [['google_error', 'Google'], ['roblox_error', 'Roblox'], ['github_error', 'GitHub']]) {
+        const told = params.get('message');
+        if (params.get(key)) show(told && (tongue() === 'en' || speaks(told)) ? say(told) : say('{name} sign-in failed. Please try again.', { name }), true);
+    }
+    if (mode === 'reset' && (!params.get('email') || !params.get('token'))) show(say('This reset link is incomplete. Request a new one from the forgot password page.'), true);
+});
 root.querySelector('[data-show-password]')?.addEventListener('change', (event) => {
     ['password', 'confirm'].forEach((name) => { if (form.elements[name]) form.elements[name].type = event.target.checked ? 'text' : 'password'; });
 });
-if (mode === 'reset' && (!params.get('email') || !params.get('token'))) {
-    show('This reset link is incomplete. Request a new one from the forgot password page.', true);
-}
 // The link's email and token are read above; keep them out of the address bar and history.
 if (mode === 'reset' && location.search) history.replaceState(null, '', location.pathname);
 
@@ -92,8 +104,8 @@ async function post(action, body) {
         body: JSON.stringify(body)
     }).catch(() => null);
     const data = await response?.json().catch(() => ({}));
-    if (response?.status === 429) return { ok: false, error: 'Too many attempts. Wait a few minutes and try again.' };
-    return { ok: Boolean(response?.ok && data?.success), error: data?.error || (response ? 'Something went wrong. Please try again.' : 'You appear to be offline.'), data };
+    if (response?.status === 429) return { ok: false, error: say('Too many attempts. Wait a few minutes and try again.') };
+    return { ok: Boolean(response?.ok && data?.success), error: data?.error ? say(data.error) : response ? say('Something went wrong. Please try again.') : say('You appear to be offline.'), data };
 }
 
 function fields() {
@@ -112,19 +124,19 @@ function invalid(name, message) {
 function validate(values) {
     form.querySelectorAll('[aria-invalid]').forEach((input) => input.removeAttribute('aria-invalid'));
     if (mode === 'login') {
-        if (!values.login?.trim()) return invalid('login', 'Enter your email or username.');
-        if (!values.password) return invalid('password', 'Enter your password.');
+        if (!values.login?.trim()) return invalid('login', say('Enter your email or username.'));
+        if (!values.password) return invalid('password', say('Enter your password.'));
     }
     if (mode === 'signup') {
-        if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username || '')) return invalid('username', 'Usernames are 3 to 20 letters, numbers or underscores.');
-        if (!/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', 'Enter a valid email address.');
-        if ((values.password || '').length < 8) return invalid('password', 'Passwords need at least 8 characters.');
-        if (values.password !== values.confirm) return invalid('confirm', 'The two passwords do not match.');
+        if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username || '')) return invalid('username', say('Usernames are 3 to 20 letters, numbers or underscores.'));
+        if (!/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
+        if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
+        if (values.password !== values.confirm) return invalid('confirm', say('The two passwords do not match.'));
     }
-    if (mode === 'forgot' && !/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', 'Enter a valid email address.');
+    if (mode === 'forgot' && !/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
     if (mode === 'reset') {
-        if ((values.password || '').length < 8) return invalid('password', 'Passwords need at least 8 characters.');
-        if (values.password !== values.confirm) return invalid('confirm', 'The two passwords do not match.');
+        if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
+        if (values.password !== values.confirm) return invalid('confirm', say('The two passwords do not match.'));
     }
     return true;
 }
@@ -151,19 +163,19 @@ form.addEventListener('submit', async (event) => {
     }
     sfx.win();
     if (mode === 'login') {
-        toast('Welcome back!');
+        toast(say('Welcome back!'));
         measure('login', { method: 'password' });
         location.href = returnTo;
     } else if (mode === 'signup') {
         measure('sign_up', { method: 'password' });
-        toast(emailOn ? 'Account created. Check your email to verify it.' : 'Account created.');
+        toast(say(emailOn ? 'Account created. Check your email to verify it.' : 'Account created.'));
         setTimeout(() => { location.href = returnTo === '/' ? '/collection' : returnTo; }, 900);
     } else if (mode === 'forgot') {
         form.reset();
-        show(result.data?.message || 'If an account matches that email, a reset link is on its way.');
+        show(say(result.data?.message || 'If an account matches that email, a password reset link has been sent.'));
     } else {
         form.reset();
-        show('Password saved. Log in with your new password.');
+        show(say('Password saved. Log in with your new password.'));
         setTimeout(() => { location.href = '/login'; }, 1400);
     }
 });

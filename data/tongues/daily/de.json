@@ -1,6 +1,6 @@
 {"lines":{
 "Name an animal that wins the fight,<br>but only barely.":"Nenn ein Tier, das den Kampf gewinnt,<br>aber nur ganz knapp.",
-"Say you’re fighting a <b>gray wolf</b>":"Angenommen, dein Gegner ist ein <b>Wolf</b>",
+"Say you’re fighting a <b>gray wolf</b>":"Dein Gegner ist ein <b>Wolf</b>",
 "Play":"Spielen",
 "New every day: {n} fights, {seconds} seconds each":"Jeden Tag neu: {n} Kämpfe, je {seconds} Sekunden",
 "What’s extreme diff?":"Was heißt Extreme Diff?",
@@ -53,7 +53,7 @@
 "Copied. Paste it to a friend. Your picks stay secret.":"Kopiert. Schick es jemandem. Deine Tiere bleiben geheim.",
 "Copy your score below.":"Kopier dein Ergebnis hier unten.",
 "Your score to copy":"Dein Ergebnis zum Kopieren",
-"Challenge a friend":"Freunde herausfordern",
+"Challenge a friend":"Herausfordern",
 "Keep going: fight {n}":"Weiter mit Kampf {n}",
 "Its clock is still running: {n} seconds left":"Die Uhr läuft noch: {n} Sekunden",
 "Time ran out on fight {n} while you were away":"Kampf {n}: Die Zeit lief ab, während du weg warst",
@@ -61,9 +61,9 @@
 "You already finished today.":"Du bist für heute schon fertig.",
 "Watch a streamer? Their chat can play against them":"Du schaust gern Streams? Dort kann der ganze Chat mitspielen",
 "The best today":"Die Besten heute",
-"Tap one to compare the two animals.":"Tippe auf einen Kampf, um beide Tiere zu vergleichen.",
+"Tap one to compare the two animals.":"Antippen zum Vergleichen",
 "See the best":"Zu den Besten",
-"You, no name yet":"Du, noch ohne Namen",
+"You, no name yet":"Du, namenlos",
 "a guest":"Gast",
 "Sign up":"Registrieren",
 "Player {n} is next":"Player {n} ist als Nächstes dran",
@@ -178,7 +178,8 @@
 "Your friend is ahead by {n}":"Dir fehlen noch {n} Punkte",
 "You beat your friend’s {score} from day {n}":"Mehr als die {score} im Link von Tag {n}",
 "You got {n} less than your friend’s {score} from day {day}":"{n} weniger als die {score} im Link von Tag {day}",
-"Not counted":"Zählt nicht"
+"Not counted":"Zählt nicht",
+"Pinned":"Angepinnt"
 },
 "jokes":{
 "me.extreme":["war nie in gefahr","ganz entspannt. kann mich wer nach hause tragen","tippe das aus dem krankenhaus","wer hat gewonnen","alles gut. dreht sich der boden bei euch auch","{hp} hp reichen doch","mein ganzes leben lief vorbei. war viel schlafen","gewonnen. wo bin ich","hab mich kaum angestrengt (hab ich)","sagt meiner mama dass ich gewonnen hab"],

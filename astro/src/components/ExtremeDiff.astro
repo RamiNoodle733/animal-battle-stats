@@ -270,7 +270,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-pips li[class*="g-"], .xd-strip li { background: var(--g); }
     .xd-score { justify-self: end; display: flex; align-items: baseline; gap: 5px; }
     .xd-score b { font: 900 1.6rem/1 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
-    .xd-score small { font-size: .78rem; color: var(--text-2); }
+    .xd-score small { font-size: .78rem; color: var(--text-2); white-space: nowrap; }
     .xd-score .chase { font-weight: 700; color: #fff; }
     .xd-pit { position: relative; overflow: hidden; min-height: 0; background: #17100b; }
     .xd-stage { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.3, 0, .3, 1); transform-origin: 50% 70%; }
@@ -410,6 +410,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-missed li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 7px; text-align: left; background: rgba(255, 255, 255, .08); border-radius: 8px; }
     .xd-missed img { flex: none; width: 44px; height: 40px; object-fit: contain; }
     .xd-missed span { min-width: 0; font-size: .82rem; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+    .xd:not(:lang(en)) :is(.xd-missed, .xd-list) span { hyphens: auto; } /* Stachel-schwein, not Stachelschw-ein */
+    .xd:not(:lang(en)) .xd-missed span { font-size: .78rem; }
     .xd-missed small { display: block; font: 900 1rem/1.15 var(--font-display); color: var(--g); }
 
     /* the final score */
@@ -459,7 +461,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-rivals > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; width: 100%; }
     .xd-rivals > div .btn:not(.btn-sm) { width: 100%; text-transform: none; }
     .xd-pinned { margin: 4px 0; padding: 10px 6px 10px 12px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
-    .xd-pinned b::after { content: "Pinned"; font-weight: 500; }
+    .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
@@ -469,7 +471,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-stats b { display: block; font: 900 1.6rem/1.05 var(--font-display); color: #fff; }
     .xd-recap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; }
     @media (min-width: 761px) { .xd-recap { align-self: start; } }
-    .xd-recap > p { font-size: .92rem; color: var(--text-2); }
+    .xd-recap > p { font-size: .92rem; text-align: center; color: var(--text-2); }
     .xd-rows { width: 100%; display: grid; gap: 5px; }
     .xd-rows > li > a, .xd-sheet .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px 44px; align-items: center; gap: 9px; min-height: 52px; padding: 4px 12px 4px 8px; color: #fff; text-align: left; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .xd-rows > li > a { box-shadow: inset 5px 0 0 var(--g); padding-left: 13px; }
@@ -487,7 +489,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-sheet h2 { font: 900 2rem/1 var(--font-display); text-transform: uppercase; }
     .xd-sheet p { margin: 5px 0 12px; font-size: .92rem; color: var(--text-2); }
     .xd-sheet .xd-rows > li { grid-template-columns: 46px minmax(0, 1fr) 46px; background: rgba(255, 255, 255, .07); }
-    .xd-sheet .btn { width: 100%; margin-top: 12px; }
+    .xd-sheet .btn:not(.btn-sm) { width: 100%; margin-top: 12px; }
     .xd-sheet .xd-number { margin: 16px 4px 4px; }
 
     @media (max-width: 760px) {
@@ -498,6 +500,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-stamp { --size: min(6.6rem, 88vw / (var(--n) * .47)); }
         .xd-panel { height: auto; min-height: 262px; padding: 12px 14px 14px; }
         .xd[data-phase="fight"] .xd-panel { min-height: 0; }
+        .xd-top { grid-template-columns: auto 1fr auto; } /* room for "133 to beat 612" */
+        .xd-pips { justify-content: center; }
         .xd-actions { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); width: 100%; gap: 8px; }
         .xd-actions .btn { padding: 0 8px; font-size: 1.12rem; }
         .xd-actions .ui-icon { display: none; }

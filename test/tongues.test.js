@@ -121,6 +121,35 @@ test('the seven fights of the day: every line in every language, and jokes for e
     }
 });
 
+test('the page to make an account: every line, in each language that has them', () => {
+    const wanted = new Set(linesIn(read('astro', 'src', 'scripts', 'auth.js')));
+    const page = read('astro', 'src', 'components', 'AuthScreen.astro');
+    for (const [, heading, sub] of page.matchAll(/heading: '([^']+)', sub: '([^']+)'/g)) for (const line of [heading, sub]) wanted.add(line);
+    for (const [, title, about] of page.matchAll(/\['\w+', '([^']+)', '([^']+)'\]/g)) for (const line of [title, about]) wanted.add(line);
+    const legal = 'By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).';
+    assert.ok(page.includes(legal.replace('<a>terms', '<a class="link" href="/terms">terms').replace('<a>privacy', '<a class="link" href="/privacy">privacy')), 'the first link is the terms, the second the privacy page');
+    for (const line of standing(page).filter((said) => !['Account', ','].includes(said))) if (!legal.replace(/<\/?a>/g, '|').split('|').some((part) => part.trim() === line)) wanted.add(line);
+    for (const line of [legal, 'Save your score', 'Create account', 'Send reset link', 'Save password']) wanted.add(line);
+    const server = read('api', 'auth.js') + read('lib', 'moderation.js');
+    for (const line of ['Unable to complete this request. Please check your details and try again later.', 'That name, email or password is wrong. If you use Google sign-in, Roblox sign-in or GitHub sign-in, continue with that button.',
+        'That name isn\\\'t allowed here. Please choose another one.', 'Please provide a valid email address', 'Reset link is invalid or expired.']) {
+        assert.ok(server.includes(line), `the server doesn't say it like this any more: ${line}`);
+        wanted.add(line.replace('\\', ''));
+    }
+    assert.ok(server.includes('`An account with this ${field} already exists`'));
+    for (const field of ['email', 'username']) wanted.add(`An account with this ${field} already exists`);
+    const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
+    for (const [code, { lines }] of Object.entries(load('account'))) {
+        assert.deepEqual([...wanted].filter((line) => !Object.hasOwn(lines, line)), [], `${code}: missing`);
+        assert.deepEqual(Object.keys(lines).filter((line) => !wanted.has(line)), [], `${code}: said nowhere`);
+        for (const [line, said] of Object.entries(lines)) {
+            assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
+            assert.doesNotMatch(said, /—/, `${code}: ${line}`);
+            assert.equal(DAILY[code].lines[line] ?? said, said, `${code}: the daily game says it differently: ${line}`);
+        }
+    }
+});
+
 test('a finished fight has something to say in every language', async () => {
     const { comments, shout, taunt, pinned, notAnAnimal, speakAs } = await import('../astro/src/lib/extreme-diff-comments.mjs');
     const [mine, them] = [{ s: 'gorilla', n: 'Gorilla', w: 160 }, { s: 'gray-wolf', n: 'Wolf', w: 45 }];

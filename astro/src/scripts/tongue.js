@@ -29,6 +29,14 @@ export async function learn(more = {}) {
 
 // What stands in the page itself. A line is looked up by its English words, and `{n}` is a number in it.
 const lineOf = (node) => node.innerHTML.replace(/<(\w+)[^>]*>/g, '<$1>').replace(/\s+/g, ' ').trim();
+// The words change and the tags around them stay: the first <a> of the new line is the first <a> of the old one.
+function reword(node, line) {
+    const tags = node.innerHTML.match(/<\w+[^>]*>/g) || [];
+    node.innerHTML = line.replace(/<\w+>/g, (bare) => {
+        const at = tags.findIndex((tag) => tag.replace(/^<(\w+)[^>]*>$/, '<$1>') === bare);
+        return at < 0 ? bare : tags.splice(at, 1)[0];
+    });
+}
 export function translate(root) {
     if (tongue() === 'en') return;
     root.lang = tongue();
@@ -41,8 +49,8 @@ export function translate(root) {
             if (child.matches('script, style, svg, picture, details')) continue;
             const line = lineOf(child);
             const [number] = line.match(/\d+/) || [];
-            if (speaks(line)) child.innerHTML = say(line);
-            else if (number && speaks(line.replace(number, '{n}'))) child.innerHTML = say(line.replace(number, '{n}'), { n: number });
+            if (speaks(line)) reword(child, say(line));
+            else if (number && speaks(line.replace(number, '{n}'))) reword(child, say(line.replace(number, '{n}'), { n: number }));
             else if (localName(line)) child.textContent = localName(line);
             else walk(child);
         }

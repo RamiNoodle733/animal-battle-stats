@@ -75,5 +75,9 @@ const jsonLd = [
     .about h3 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: #fff; }
     .about p { margin: 6px 0 0; line-height: 1.55; }
     .about a { font-weight: 700; color: #ffe9ad; text-underline-offset: 3px; }
+    .about > :global(.xd-tongue) { max-width: 940px; margin-top: 20px; text-align: left; }
+    .about > :global(.xd-wrong) { margin-top: 0; }
+    .about :global(.xd-tongue p) { justify-content: flex-start; }
+    .about :global(:is(.xd-tongue summary, .xd-tongue .xd-link, .xd-wrong .xd-link)) { padding: 0 18px 0 0; }
 </style>
 

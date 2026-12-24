@@ -386,28 +386,40 @@ test('without a room the computer plays on and says why, and the next match has 
 });
 
 test('with nobody at the keyboard and no phone for hours, the page gives its room back', ready, async () => {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
-    page.setDefaultTimeout(20000);
     const heard = [];
     client = 'pretend'; // Twitch is on, as on the real page: it must not wipe the line this ends with
-    await page.clock.install();
-    await page.route('**/api/room', (route) => route.fulfill({ json: { code: '40721', key: 'letters-of-nobody-at-all' } }));
-    await page.routeWebSocket(/\/api\/room\//, (line) => line.onMessage((text) => {
-        if (text === 'ping') { line.send('pong'); return; }
-        heard.push(JSON.parse(text).t);
-        if (heard.at(-1) === 'host') line.send(JSON.stringify({ t: 'room', people: 0, now: null }));
-    }));
-    await page.goto(`${site}/vs-chat?auto#thaqil`);
-    await page.waitForFunction(() => /^Starts in/.test(document.querySelector('[data-note]').textContent));
+    const open = async () => {
+        const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+        page.setDefaultTimeout(20000);
+        await page.clock.install();
+        await page.route('**/api/room', (route) => route.fulfill({ json: { code: '40721', key: 'letters-of-nobody-at-all' } }));
+        await page.routeWebSocket(/\/api\/room\//, (line) => line.onMessage((text) => {
+            if (text === 'ping') { line.send('pong'); return; }
+            heard.push(JSON.parse(text).t);
+            if (heard.at(-1) === 'host') line.send(JSON.stringify({ t: 'room', people: 0, now: null }));
+        }));
+        await page.goto(`${site}/vs-chat?auto#thaqil`);
+        await page.waitForFunction(() => /^Starts in/.test(document.querySelector('[data-note]').textContent));
+        return page;
+    };
+    // A stream of a whole evening goes on without anybody.
+    const evening = await open();
+    await evening.clock.fastForward('05:20:00');
+    await evening.clock.runFor(2000);
+    assert.equal(heard.includes('close'), false);
+    assert.match(evening.url(), /\/vs-chat\?auto#thaqil$/);
+    await evening.context().close();
+    // A page that somebody forgot doesn't.
+    const page = await open();
     assert.equal(heard.includes('close'), false);
     assert.match(await page.locator('.vc-title').innerText(), /^chat vs\. the computer$/i);
     assert.match(await page.locator('[data-set]').innerText(), /Siege operator/);
-    await page.clock.fastForward('03:01:00');
+    await page.clock.fastForward('05:46:00');
     await page.waitForURL(/\/vs-chat#thaqil$/);
     assert.equal(heard.at(-1), 'close');
     await page.waitForSelector('[data-connect]:not([hidden])');
     await page.clock.runFor(1000);
-    assert.match(await page.locator('[data-note]').innerText(), /Nobody joined for three hours/);
+    assert.match(await page.locator('[data-note]').innerText(), /Nobody joined for hours/);
     assert.equal(await page.locator('[data-open]').isVisible(), true);
     assert.match(await page.locator('.vc-title').innerText(), /^thaqil vs\. chat$/i);
     await page.locator('[data-auto]').click();

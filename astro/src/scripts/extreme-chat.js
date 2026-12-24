@@ -571,7 +571,7 @@ const NOTES = {
     away: 'Lost the room for a moment. Trying again…', shut: 'The room closed. Open a new one.', moved: 'Your room is open in another tab.',
     down: 'Rooms can’t be reached right now. You can still type in what chat says.', none: 'Rooms aren’t open right now.',
     get spent() { return say('We’re out of rooms for now. They’re back {when}.', { when: whenBack() }) + (auto ? '' : ` ${say('Until then you can type in what chat says.')}`); },
-    rested: 'Nobody joined for three hours, so the computer closed its room. Press a button for a new one.'
+    rested: 'Nobody joined for hours, so the computer closed its room. Press a button for a new one.'
 };
 let note = '';
 function drawIntro() {
@@ -604,7 +604,7 @@ function drawIntro() {
 // a room opens by itself. How long things stay on the screen:
 const PACE = { empty: 14000, alone: 7000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
 const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
-const ALONE = 3 * 3600000; // without a single phone for this long, the page gives its room back and waits for a button
+const ALONE = 5.75 * 3600000; // without a single phone for this long, the page gives its room back and waits for a button. An evening's stream is shorter
 let company = Date.now(); // when a phone was last there
 let noRoom = 'none'; // why there is no room (NOTES)
 const byChat = () => Boolean(twitch?.signedIn); // Twitch's chat answers, so there is no room to pay for or to close

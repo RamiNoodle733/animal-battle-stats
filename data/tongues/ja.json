@@ -515,7 +515,7 @@
 "Rooms can’t be reached right now. You can still type in what chat says.":"今はルームに接続できないよ。リスナーの答えを手入力すれば遊べるよ。",
 "We’re out of rooms for now. They’re back {when}.":"今はルームの上限に達してるよ。{when}からまた作れるよ。",
 "Until then you can type in what chat says.":"それまではリスナーの答えを手入力して遊べるよ。",
-"Nobody joined for three hours, so the computer closed its room. Press a button for a new one.":"3時間誰も来なかったので、CPUがルームを閉じたよ。ボタンを押すと新しく作れるよ。",
+"Nobody joined for hours, so the computer closed its room. Press a button for a new one.":"何時間も誰も来なかったので、CPUがルームを閉じたよ。ボタンを押すと新しく作れるよ。",
 "That was a lot of rooms. Wait a minute, then try again.":"短時間にルームを作りすぎたみたい。1分待ってからもう一度試してね。",
 "No free room right now. Try again in a minute.":"今はルームに空きがないよ。1分後にもう一度試してね。",
 "Rooms can’t be reached right now. Try again in a few minutes.":"今はルームに接続できないよ。数分後にもう一度試してね。",

@@ -515,7 +515,7 @@
 "Rooms can’t be reached right now. You can still type in what chat says.":"Räume sind gerade nicht erreichbar. Du kannst trotzdem eintippen, was der Chat sagt.",
 "We’re out of rooms for now. They’re back {when}.":"Gerade sind keine Räume mehr frei. Neue gibt es wieder ab {when}.",
 "Until then you can type in what chat says.":"Bis dahin kannst du eintippen, was der Chat sagt.",
-"Nobody joined for three hours, so the computer closed its room. Press a button for a new one.":"Drei Stunden lang war niemand da, also hat der Computer seinen Raum geschlossen. Drück einen Knopf für einen neuen.",
+"Nobody joined for hours, so the computer closed its room. Press a button for a new one.":"Stundenlang war niemand da, also hat der Computer seinen Raum geschlossen. Drück einen Knopf für einen neuen.",
 "That was a lot of rooms. Wait a minute, then try again.":"Das waren viele Räume. Warte eine Minute und versuch es dann nochmal.",
 "No free room right now. Try again in a minute.":"Gerade ist kein Raum frei. Versuch es in einer Minute nochmal.",
 "Rooms can’t be reached right now. Try again in a few minutes.":"Räume sind gerade nicht erreichbar. Versuch es in ein paar Minuten nochmal.",

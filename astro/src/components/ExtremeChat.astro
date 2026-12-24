@@ -240,7 +240,9 @@ const dots = Array.from({ length: WINS });
     .vc-tally b { font: 900 2.1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
     .vc-tally i { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--them); transform: scaleX(var(--share, 0)); transform-origin: 0 50%; transition: transform .3s; }
     .vc-none b { font: 900 1.5em/1.1 var(--font-display); letter-spacing: .02em; color: var(--extreme); }
-    .vc.roomy .vc-none { font-size: clamp(1.1rem, 2vw, 1.6rem) !important; }
+    .vc.roomy .vc-none { font-size: clamp(1.1rem, 2.3vw, 1.85rem) !important; }
+    /* the address and the code: a viewer reads them off a stream on a phone, at a third of this size */
+    .vc-tally .vc-none span { font-size: inherit; line-height: 1.3; }
     .vc-tally .vc-none { grid-column: 1 / -1; grid-row: 1 / -1; grid-template-columns: 1fr; justify-items: center; padding: 10px; font-size: 1.2rem; font-weight: 700; text-align: center; color: var(--text-2); background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
     .vc .xd-chat { position: relative; inset: auto; align-self: stretch; width: auto; margin: 0; padding: 0; gap: 7px; }
     .vc .xd-chat li { font-size: .95rem; line-height: 1.15; }

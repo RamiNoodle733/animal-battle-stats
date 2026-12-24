@@ -37,6 +37,10 @@ pages say so and when they are back. The first thing to run out is the 100,000 r
 of a match writes one, so a page that never stops (`/vs-chat?auto`) needs about 8,000 a day. It gives its room back when
 no phone has joined for three hours. With Twitch connected it opens no room at all: the answers come from the chat.
 
+A very big room runs out of the 100,000 requests a day first. Twenty messages from phones count as one, so 5,000 phones
+that all answer use 250 a round: about 380 rounds a day. A quiet phone asks every 45 seconds whether its line still
+works, in case Cloudflare counts that too (its pages don't say).
+
 When the whole site's share is gone (100,000 requests a day), Cloudflare answers for us with its error 1027. The pages
 read that as well, and they notice a line that stays open while nobody answers on it: the room says something back to
 every vote and every step. A match never waits for a room that is gone. The streamer types in what chat says, and

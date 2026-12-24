@@ -34,7 +34,7 @@ export function reminderLink(agent, now, language) {
     const code = known(language);
     const start = sameTimeTomorrow(now);
     if (opensFiles(agent)) return `${FILE}?at=${start}&lang=${code}`;
-    const entry = { action: 'TEMPLATE', text: TITLE, dates: `${start}/${fiveMinutesOn(start)}`, details: `${LINES[code]}\n${game(code)}`, recur: 'RRULE:FREQ=DAILY', trp: 'false' };
+    const entry = { action: 'TEMPLATE', text: TITLE, dates: `${start}/${fiveMinutesOn(start)}`, details: `${LINES[code]}\n${game(code)}`, recur: 'RRULE:FREQ=DAILY', crm: 'AVAILABLE' }; // still free at that time
     return `https://calendar.google.com/calendar/render?${new globalThis.URLSearchParams(entry)}`;
 }
 

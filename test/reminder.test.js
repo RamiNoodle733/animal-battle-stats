@@ -31,7 +31,7 @@ test('an iPhone and a Mac get the file, everybody else Google Calendar’s link'
     const link = new URL(lib.reminderLink(ANDROID, now, 'ja'));
     assert.equal(link.origin + link.pathname, 'https://calendar.google.com/calendar/render');
     const { details, ...rest } = Object.fromEntries(link.searchParams);
-    assert.deepEqual(rest, { action: 'TEMPLATE', text: 'Extreme Diff', dates: '20261225T193000/20261225T193500', recur: 'RRULE:FREQ=DAILY', trp: 'false' });
+    assert.deepEqual(rest, { action: 'TEMPLATE', text: 'Extreme Diff', dates: '20261225T193000/20261225T193500', recur: 'RRULE:FREQ=DAILY', crm: 'AVAILABLE' });
     assert.match(details, /^新しい7バトル。.+\nhttps:\/\/animalbattlestats\.com\/extreme-diff\?from=calendar&lang=ja$/);
 });
 

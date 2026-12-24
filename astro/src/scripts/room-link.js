@@ -5,6 +5,7 @@ import { CODE, ENDS, cleanNow, cleanVotes, isName } from '../lib/room.mjs';
 const HOST = 'abs:room'; // sessionStorage: the streamer's { code, key }, so a reload stays in the room
 const SEAT = 'abs:seat'; // localStorage: a viewer's { code, me }. Another room gets another `me`
 const BEAT = 20000; // how often a quiet line is tried
+const CALM = 45000; // a phone's. There can be thousands, and every message may count against the free share of the day
 const PATIENCE = 6000; // and how long the answer may take
 const WAKES = [[document, 'visibilitychange'], [window, 'online'], [window, 'pageshow']]; // when a phone may be back from a pocket
 const letters = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
@@ -21,7 +22,7 @@ const usedUp = (text) => /"spent":true|\b1027\b/.test(text);
 // gets everything the room says. onLine(false) while there is no line, onLine(true) once there is one again.
 // onEnd(why) when it is over for good: 'gone', 'moved', 'closed', 'full', 'spent', 'odd' (lib/room.mjs), or 'down'
 // when nobody ever answered.
-function call({ code, hello, onMessage, onLine, onEnd }) {
+function call({ code, hello, every = BEAT, onMessage, onLine, onEnd }) {
     let line = null;
     let tries = 0;
     let met = false; // it has worked before
@@ -68,7 +69,7 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
     function listen() {
         clearTimeout(beat);
         clearTimeout(slow);
-        beat = setTimeout(knock, BEAT);
+        beat = setTimeout(knock, every);
     }
     function knock() {
         if (line?.readyState !== 1) return;
@@ -167,7 +168,7 @@ export function joinRoom(code, { onYou = () => {}, onNow = () => {}, onTook = ()
     const open = () => step?.step === 'vote' && step.round === vote.round && step.match === vote.match && step.slug === vote.foe;
     const send = () => { if (vote && !has && open()) line.say({ t: 'vote', round: vote.round, slug: vote.slug }, true); };
     const line = call({
-        code, hello: { t: 'in', me: seat.me }, onLine, onEnd,
+        code, hello: { t: 'in', me: seat.me }, every: CALM, onLine, onEnd,
         onMessage(said) {
             if (said.t === 'you' && isName(said.name)) { has = false; onYou(said.name); onHost(Boolean(said.host)); }
             else if (said.t === 'host') onHost(Boolean(said.on));

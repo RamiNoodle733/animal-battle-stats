@@ -8,7 +8,7 @@ import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest } from '../lib/extreme-diff.mjs';
 import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, NEVER_OURS } from '../lib/extreme-chat.mjs';
 import { setFrom, dealSet, secretOn } from '../lib/extreme-sets.mjs';
-import { say, named, guest, one, heavy, whenBack } from '../lib/tongue.mjs';
+import { say, named, guest, one, heavy, whenBack, tongue } from '../lib/tongue.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -31,7 +31,7 @@ const asked = new URLSearchParams(location.search);
 const auto = asked.has('auto'); // the computer has the streamer's seat
 // A theme for the first fights, and maybe the streamer's name (lib/extreme-sets.mjs). Twitch's sign-in comes back without
 // the end of the address, so this tab remembers it for that.
-const made = (() => {
+let made = (() => {
     const theirs = setFrom(location.hash);
     try {
         if (theirs) sessionStorage.setItem('abs:set', theirs.key);
@@ -614,11 +614,13 @@ const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() 
 
 /* ---------------------------------------------------------------- starting */
 
-if (made) {
+function drawMade() {
+    if (!made) return;
     if (made.name && !auto) $('.vc-title').textContent = say('{who} vs. chat', { who: made.name });
     $('[data-set]').textContent = made.line;
     $('[data-set]').hidden = false;
 }
+drawMade();
 let stuck = false; // the animals could not be loaded, or are taking too long
 const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
@@ -647,9 +649,16 @@ $('[data-typed]').addEventListener('click', () => {
 });
 // A stalled connection never fails, it just never answers.
 const patience = setTimeout(retry, 15000);
-// The streamer's own language. A theme's opponents have English names, so its page is English unless the address says otherwise.
+// The streamer's own language. A theme is English unless its link says otherwise (?lang=).
 const learned = made && !asked.has('lang') ? Promise.resolve(null) : learn();
-learned.then((reader) => { if (reader) { translate(root); drawIntro(); drawRoom(); } });
+learned.then((reader) => {
+    if (!reader) return;
+    if (made) made = setFrom(made.key, tongue());
+    drawMade();
+    translate(root);
+    drawIntro();
+    drawRoom();
+});
 chooser(root, learned);
 Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     clearTimeout(patience);

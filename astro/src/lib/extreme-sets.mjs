@@ -4,6 +4,7 @@
 import { ROUNDS, deal, shuffled } from './extreme-diff.mjs';
 
 // [animal, how the question names it when that isn't its own name, 'water' when it fights there]
+// Words are English, or { en, fr, … }: what isn't said in the page's language falls back to the animal's own name there.
 const SETS = {
     siege: ['Every opponent is a Siege operator', [
         ['jackal'], ['oryx'], ['african-lion', 'Lion, an African Lion'], ['red-deer', 'Buck, a Red Deer'], ['bighorn-sheep', 'Ram, a Bighorn Sheep'],
@@ -31,23 +32,54 @@ const SETS = {
         ['african-lion', 'Reinhardt’s lion'], ['rabbit', 'D.Va’s bunny, a Rabbit'], ['fancy-rat', 'Junkrat, a Rat']]],
     emotes: ['Six of the opponents are Twitch emotes', [
         ['komodo-dragon', 'PogChamp, a Komodo Dragon'], ['sloth', 'SeriousSloth, a Sloth'], ['raccoon', 'RaccAttack, a Raccoon'], ['house-cat', 'CoolCat, a House Cat'],
-        ['red-eyed-tree-frog', 'OSFrog, a Red-Eyed Tree Frog'], ['giant-squid', 'Squid1 to Squid4, a Giant Squid', 'water']]]
+        ['red-eyed-tree-frog', 'OSFrog, a Red-Eyed Tree Frog'], ['giant-squid', 'Squid1 to Squid4, a Giant Squid', 'water']]],
+    // For streams in other languages, so most of these go by the animals' own names.
+    named: [{ en: 'Every opponent’s German name says what it is', de: 'Jeder Gegner heißt genau so, wie er ist' }, [
+        ['sloth'], ['skunk'], ['wolverine'], ['platypus'], ['raccoon'], ['armadillo'], ['anteater'], ['polar-bear'], ['flying-fox']]],
+    countries: [{ en: 'Every opponent comes from just one country', de: 'Jeder Gegner kommt aus nur einem einzigen Land' }, [
+        ['kangaroo'], ['kiwi'], ['giant-panda'], ['komodo-dragon'], ['okapi'], ['ring-tailed-lemur'], ['ethiopian-wolf'], ['philippine-eagle'], ['galapagos-tortoise']]],
+    stubborn: [{ en: 'You can’t skip any of these opponents', de: 'Keinen dieser Gegner kannst du skippen' }, [
+        ['honey-badger'], ['wolverine'], ['goose'], ['cassowary'], ['cape-buffalo'], ['snapping-turtle'], ['tasmanian-devil'], ['moose']]],
+    rabbits: [{ en: 'Every opponent hunts rabbits', de: 'Jeder Gegner jagt Kaninchen', pt: 'Todo adversário caça coelho' }, [
+        ['red-fox'], ['stoat'], ['bobcat'], ['golden-eagle'], ['great-horned-owl'], ['lynx'], ['coyote'], ['eurasian-eagle-owl'], ['ferret']]],
+    night: [{ en: 'Every opponent comes out at night', fr: 'Tous les adversaires sortent la nuit', pt: 'Todos os adversários saem à noite' }, [
+        ['barn-owl'], ['great-horned-owl'], ['brown-hyena'], ['aardwolf'], ['fennec-fox'], ['tasmanian-devil'], ['flying-fox'], ['hedgehog'], ['aardvark']]],
+    redpanda: [{ en: 'The red panda and its neighbors', fr: 'Le panda roux et ses voisins' }, [
+        ['red-panda'], ['giant-panda'], ['snow-leopard'], ['clouded-leopard'], ['takin'], ['yak'], ['dhole'], ['bearded-vulture'], ['leopard']]],
+    cars: [{ en: 'Every opponent is also a car', es: 'Todos los rivales también son un coche' }, [
+        ['jaguar'], ['impala'], ['cougar', { en: 'the Ford Puma, a Cougar', es: 'Ford Puma' }], ['giant-panda', { en: 'the Fiat Panda, a Giant Panda', es: 'Fiat Panda' }],
+        ['wild-horse', { en: 'the Mustang, a Wild Horse', es: 'Ford Mustang, un caballo salvaje' }], ['king-cobra', { en: 'the Shelby Cobra, a King Cobra', es: 'Shelby Cobra, una cobra real' }],
+        ['gaboon-viper', { en: 'the Dodge Viper, a Gaboon Viper', es: 'Dodge Viper, una víbora de Gabón' }],
+        ['stingray', { en: 'the Corvette Stingray', es: 'Corvette Stingray, una raya' }, 'water'], ['barracuda', { en: 'the Plymouth Barracuda', es: 'Plymouth Barracuda' }, 'water']]],
+    florida: [{ en: 'Every opponent lives in Florida', es: 'Todos los rivales viven en Florida' }, [
+        ['alligator'], ['black-bear'], ['bobcat'], ['raccoon'], ['osprey'], ['pelican'], ['armadillo'], ['bald-eagle'], ['bull-shark', '', 'water']]],
+    brazil: [{ en: 'Every opponent lives in Brazil', pt: 'Todo adversário vive no Brasil' }, [
+        ['jaguar'], ['capybara'], ['maned-wolf'], ['harpy-eagle'], ['tapir'], ['green-anaconda'], ['black-caiman'], ['anteater'], ['toucan'], ['ocelot']]],
+    africa: [{ en: 'Every opponent lives in Africa', pt: 'Todo adversário vive na África' }, [
+        ['african-lion'], ['nile-crocodile'], ['cape-buffalo'], ['giraffe'], ['zebra'], ['ostrich'], ['hyena'], ['black-mamba']]],
+    shells: ['Every opponent has a shell, and most of them are turtles', [
+        ['snapping-turtle'], ['alligator-snapping-turtle'], ['galapagos-tortoise'], ['red-eared-slider'], ['russian-tortoise'], ['armadillo'], ['king-crab', '', 'water']]]
 };
-// Made for somebody: the name as they write it, and their theme.
+// Made for somebody: the name as they write it, and their theme. Their link says the language: /vs-chat?lang=de#lennli
 const FOR = {
     thaqil: ['thaqil', 'siege'], ohnepixel: ['ohnePixel', 'cs'], reckers: ['Reckers', 'brawl'], isab: ['ISAB', 'monkeys'],
-    kingsammelot: ['KingSammelot', 'minecraft'], jackthebus: ['JackTheBus', 'onepiece'], jackbing: ['Jack Bing', 'flags'], nymn: ['NymN', 'emotes'], supertf: ['supertf', 'overwatch']
+    kingsammelot: ['KingSammelot', 'minecraft'], jackthebus: ['JackTheBus', 'onepiece'], jackbing: ['Jack Bing', 'flags'], nymn: ['NymN', 'emotes'], supertf: ['supertf', 'overwatch'],
+    gleggmire: ['Gleggmire', 'named'], lennli: ['lennli', 'countries'], lesleybunny: ['LesleyBunny', 'rabbits'], netami: ['Netami', 'stubborn'], arikate: ['ARIKATE', 'minecraft'],
+    lease: ['Lease', 'night'], keola: ['Keola', 'redpanda'], amir19k: ['Amir19k', 'florida'], heikki360es: ['Heikki360ES', 'cars'],
+    jotta: ['jotta', 'night'], tocadoscoelhos: ['TocaDosCoelhos', 'rabbits'], eudinha: ['eudinha', 'brazil'], africaalbion: ['AfricaAlbion', 'africa'], danilskinem: ['Danilskinem', 'brazil'],
+    turtlesandgaming: ['TurtlesAndGaming', 'shells']
 };
 export const THEMES = Object.freeze(Object.keys(SETS));
 export const NAMES = Object.freeze(Object.keys(FOR));
 
-// What the end of the address asks for: { theme, name, line, foes }, or null.
-export function setFrom(hash) {
+// What the end of the address asks for, in the page's language: { theme, name, line, foes }, or null.
+export function setFrom(hash, code = 'en') {
     const key = String(hash || '').replace(/^#/, '').toLowerCase();
     const [name, theme] = Object.hasOwn(FOR, key) ? FOR[key] : ['', key];
     if (!Object.hasOwn(SETS, theme)) return null;
     const [line, foes] = SETS[theme];
-    return { key, theme, name, line, foes: foes.map(([slug, say = '', arena = 'land']) => ({ slug, arena, say })) };
+    const words = (said) => (typeof said === 'string' ? { en: said } : said);
+    return { key, theme, name, line: words(line)[code] || words(line).en, foes: foes.map(([slug, say = '', arena = 'land']) => ({ slug, arena, say: words(say)[code] || '' })) };
 }
 
 // Today's and tomorrow's opponents, so nobody sees an answer to a day they haven't played yet.

@@ -272,6 +272,76 @@ test('a slow session check does not make a guest of a player who votes', async (
     await page.context().close();
 });
 
+test('a guest picks the first card, makes the account, and the card is in the collection', { timeout: 90000 }, async () => {
+    const { collectionState } = require('../lib/collection');
+    const page = await visit('/login', { answers: { signup: [200, { success: true, data: {} }] } });
+    await page.goto(`${site}/collection`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+    const look = (selector, what) => page.locator(selector).evaluate((node, name) => getComputedStyle(node)[name], what);
+    assert.equal(await look('[data-slug="orca"] .slot-card img', 'filter'), 'none', 'what there is to get is shown in its colours');
+    assert.equal(await page.locator('[data-slug="orca"] .slot-lock').isVisible(), false);
+    assert.equal(await page.locator('.col-count').innerText(), '347 cards');
+    const first = await page.locator('[data-col-first]').boundingBox();
+    assert.ok(first.y < 80 && first.y + first.height < 480, 'the three cards are on the first screen of a phone');
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-guest.png` });
+    await page.locator('[data-first="harpy-eagle"]').click();
+    await page.waitForURL((url) => url.pathname === '/signup' && url.searchParams.get('returnTo') === '/collection');
+    await page.waitForFunction(() => document.querySelector('#auth-title').textContent === 'Keep your card');
+    assert.equal(await page.locator('.auth-sub').textContent(), 'Make a free account and it goes straight into your collection.');
+    assert.deepEqual(await page.locator('.auth-why img').evaluateAll((all) => all.filter((img) => !img.hidden).map((img) => img.dataset.first)), ['harpy-eagle']);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-signup.png` });
+    await fill(page, NEW);
+
+    // From here on there is an account.
+    const cards = { gorilla: { at: 1, from: 'welcome' } };
+    const asked = [];
+    const eco = () => ({ cards: { ...cards }, starter: asked.length ? 'harpy-eagle' : null });
+    await page.route(/action=me$/, (route) => (page.sent.length ? route.fulfill({ json: { success: true, data: { user: OTTER } } }) : route.fallback()));
+    await page.route(/action=collection$/, (route) => route.fulfill({ json: { success: true, data: { ...collectionState(eco()), wallet: 100 } } }));
+    await page.route(/action=collect$/, async (route) => {
+        asked.push(route.request().postDataJSON());
+        cards['harpy-eagle'] = { at: 2, from: 'starter' };
+        await route.fulfill({ json: { success: true, data: { collection: collectionState(eco()), wallet: 100, added: true, from: 'starter', card: { slug: 'harpy-eagle', name: 'Harpy Eagle' } } } });
+    });
+    await send(page);
+    await page.waitForURL((url) => url.pathname === '/collection', { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"]').classList.contains('owned'), null, { timeout: 15000 });
+    assert.equal(await page.locator('[data-col-count]').textContent(), '2');
+    assert.equal(await page.locator('[data-col-first]').isVisible(), false);
+    assert.equal(await page.locator('[data-col-starter]').isVisible(), false);
+    assert.notEqual(await look('[data-slug="orca"] .slot-card img', 'filter'), 'none', 'a player sees what is still to get');
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('[data-col-count]').textContent === '2', null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    assert.deepEqual(asked, [{ op: 'starter', slug: 'harpy-eagle' }], 'asked for once');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('whoever was signed in here never sees the guest\u2019s cards page, and a pick never replaces a first card', { timeout: 60000 }, async () => {
+    const { collectionState } = require('../lib/collection');
+    const page = await visit('/login');
+    await page.evaluate(() => { localStorage.setItem('abs:in', '1'); sessionStorage.setItem('abs:first-card', 'african-lion'); });
+    await signedIn(page, 1500);
+    const asked = [];
+    await page.route(/action=collect$/, (route) => { asked.push(1); return route.fulfill({ json: { success: false } }); });
+    await page.route(/action=collection$/, (route) => route.fulfill({ json: { success: true, data: { ...collectionState({ cards: { 'komodo-dragon': { at: 1, from: 'starter' } }, starter: 'komodo-dragon' }), wallet: 5 } } }));
+    await page.goto(`${site}/collection`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('[data-col-first]').isVisible(), false, 'nor for a moment');
+    await page.waitForFunction(() => document.querySelector('[data-slug="komodo-dragon"]').classList.contains('owned'), null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    assert.deepEqual(asked, []);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:first-card')), null);
+    await page.goto(`${site}/collection?u=TestHeron`, { waitUntil: 'domcontentloaded' });
+    assert.equal(await page.locator('[data-col-first]').isVisible(), false, 'nor on somebody else\u2019s');
+    await page.route(/action=me$/, (route) => route.fulfill({ status: 503, json: { success: false } }));
+    await page.goto(`${site}/collection`);
+    await page.waitForSelector('[data-col-error]:not([hidden])', { timeout: 20000 });
+    assert.equal(await page.locator('[data-col-first]').isVisible(), false, 'nor while the server can\u2019t say who this is');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('two cards bought in a row both stay, even when the first answer is slow', async () => {
     const { collectionState } = require('../lib/collection');
     const page = await visit('/login');

@@ -8,6 +8,7 @@ import { playerLink } from './player-link.js';
 import { sfx } from './sfx.js';
 import { ago } from './roblox-trainer.js';
 import { measure } from './analytics.js';
+import { firstCard, keepFirst } from '../lib/first-card.mjs';
 
 const root = document.querySelector('[data-col]');
 const $ = (selector) => root.querySelector(selector);
@@ -32,12 +33,23 @@ if (focusSlug) {
     const note = $('[data-col-focus]');
     note.hidden = false;
     note.append(`The ${nameOf(focusSlug)} card. `, Object.assign(document.createElement('a'), { href: '/collection', textContent: 'Browse every card' }));
-    root.querySelectorAll('[data-col-login] a').forEach((link) => {
+    root.querySelectorAll('[data-col-first] a').forEach((link) => {
         const url = new URL(link.href);
         url.searchParams.set('returnTo', `/collection?animal=${focusSlug}`);
         link.href = url.href;
     });
 }
+// A guest picks the first card before there is an account. The sign-up page shows it, and loadMine() puts it in.
+root.querySelectorAll('[data-first]').forEach((link) => link.addEventListener('click', () => {
+    keepFirst(link.dataset.first);
+    measure('first_card_pick', { animal_slug: link.dataset.first });
+}));
+if (root.dataset.visitor === 'guest' && window.matchMedia('(min-width: 901px)').matches) $('.col-how').open = true; // there is room
+// Nobody sees a card flip in behind the window that asks for a name.
+const ready = new Promise((resolve) => {
+    if (window.ABS_USER && !window.ABS_USER.needsPublicName) resolve();
+    document.addEventListener('abs:ready', resolve, { once: true });
+});
 fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
     .then((response) => response.ok ? response.json() : null)
     .then((body) => { robloxAvailable = Boolean(body?.data?.roblox); paintGame(); })
@@ -167,6 +179,13 @@ function celebrate(card, from) {
 
 // ---------------------------------------------------------------- filters
 
+// No longer only the one animal somebody came for.
+function showAll() {
+    view.slug = '';
+    delete root.dataset.focus;
+    $('[data-col-focus]').hidden = true;
+}
+
 function filter() {
     let shown = 0;
     for (const [slug, slot] of slots) {
@@ -205,9 +224,7 @@ $('[data-game-filter]').addEventListener('click', (event) => {
 $('[data-group-filter]').addEventListener('change', (event) => { view.group = event.target.value; filter(); });
 $('[data-search]').addEventListener('input', (event) => {
     view.q = event.target.value.trim().toLowerCase();
-    view.slug = '';
-    delete root.dataset.focus;
-    $('[data-col-focus]').hidden = true;
+    showAll();
     filter();
 });
 
@@ -278,22 +295,39 @@ async function loadOther(name) {
     apply(data);
 }
 
+const NOT_LOADED = 'Your collection could not load. Your cards have not been changed. Please try again.';
+function guest() {
+    // The server didn't say who this is. Whoever was signed in here before is most likely still a player.
+    if (window.ABS_UNSURE && root.dataset.visitor === 'player') {
+        showLoadError(NOT_LOADED);
+        return;
+    }
+    mine = false;
+    root.dataset.visitor = 'guest';
+    apply({ cards: {} });
+}
+
 async function loadMine() {
+    root.dataset.visitor = 'player';
     const result = await authApi('collection');
     if (!result.ok) {
-        if (result.status === 401) {
-            mine = false;
-            $('[data-col-login]').hidden = false;
-            apply({ cards: {} });
-        } else {
-            showLoadError('Your collection could not load. Your cards have not been changed. Please try again.');
-        }
+        if (result.status === 401) guest();
+        else showLoadError(NOT_LOADED);
         return;
     }
     $('[data-col-error]').hidden = true;
-    $('[data-col-login]').hidden = true;
     mine = true;
     apply(result.body.data);
+    const picked = firstCard();
+    const { starters = [] } = result.body.data;
+    if (picked) ready.then(async () => {
+        keepFirst();
+        // An account that has its first card already keeps that one.
+        if (!starters.some(({ slug }) => slug === picked)) return;
+        showAll();
+        paintStarter([]);
+        if (!await collect({ op: 'starter', slug: picked })) paintStarter(starters);
+    });
     // Cards the game just brought over flip in.
     const added = (result.body.data.roblox?.added || []).filter((slug) => slots.has(slug));
     if (added.length) {
@@ -333,9 +367,8 @@ if (other) {
 } else if (window.ABS_AUTH === 'user') {
     loadMine();
 } else if (window.ABS_AUTH === 'guest') {
-    $('[data-col-login]').hidden = false;
-    apply({ cards: {} });
+    guest();
 } else {
     document.addEventListener('abs:user', loadMine, { once: true });
-    document.addEventListener('abs:guest', () => { $('[data-col-login]').hidden = false; apply({ cards: {} }); }, { once: true });
+    document.addEventListener('abs:guest', guest, { once: true });
 }

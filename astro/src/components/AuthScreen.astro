@@ -6,7 +6,9 @@ import HoloCard from './HoloCard.astro';
 import RobloxMark from './RobloxMark.astro';
 import GoogleMark from './GoogleMark.astro';
 import Tongues from './Tongues.astro';
+import collection from '../../../lib/collection.js';
 import { getAnimal } from '../lib/catalog.js';
+import { cardFiles } from '../lib/card.js';
 import { SITE, SOCIAL } from '../lib/site.js';
 
 const { mode } = Astro.props;
@@ -47,7 +49,11 @@ const PERKS = [
                         <a href="/signup" aria-current={mode === 'signup' ? 'page' : undefined} data-keep-return>Sign up</a>
                     </nav>
                 )}
-                <p class="auth-sub">{copy.sub}</p>
+                <div class="auth-why">
+                    {/* auth.js shows the one that was picked on the cards page. */}
+                    {mode === 'signup' && collection.STARTERS.map((slug) => <img src={cardFiles(getAnimal(slug)).thumb} width="360" height="504" loading="lazy" alt="" data-first={slug} hidden />)}
+                    <p class="auth-sub">{copy.sub}</p>
+                </div>
                 <p class="auth-note" id="auth-note" data-note role="status" hidden></p>
 
                 {(mode === 'login' || mode === 'signup') && (
@@ -125,6 +131,9 @@ const PERKS = [
     .auth-body { display: grid; gap: 12px; overflow-y: auto; }
     .auth-seg { display: grid; grid-template-columns: 1fr 1fr; }
     .auth-seg a { text-align: center; }
+    .auth-why { display: flex; align-items: center; gap: 14px; }
+    .auth-why img { flex: none; width: 92px; height: auto; border-radius: 7px; }
+    .auth-why img[hidden] { display: none; }
     .auth-sub { margin: 0; font-size: 0.9rem; color: var(--text-2); }
     .auth-note { scroll-margin: calc(var(--hud-h) + 14px) 0 calc(var(--dock-h) + 40px); margin: 0; padding: 9px 12px; font-size: 0.86rem; border-radius: 8px; border: 1px solid rgba(53, 220, 143, 0.45); background: rgba(53, 220, 143, 0.08); color: #b8f5d8; }
     .auth-note.error { border-color: rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.1); color: #ffc2c8; }

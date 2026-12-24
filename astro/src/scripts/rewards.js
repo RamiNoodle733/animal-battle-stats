@@ -16,7 +16,7 @@ const plural = (value, word) => `${count(value)} ${word}${value === 1 ? '' : 's'
 const LOOKS = new Map(Object.entries(JSON.parse(document.getElementById('rw-looks').textContent)).map(([id, look]) => [id, { id, ...look }]));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Where each kind of quest is done.
-const QUEST_AT = { matchup_call: '/compare?random', call_correct: '/compare?random', vote: '/vote#rank', talk: '/community#talk', tournament: '/tournament' };
+const QUEST_AT = { matchup_call: '/compare?random', vote: '/vote#rank', talk: '/community#talk', tournament: '/tournament' };
 
 let hub = null; // the player's economy, null for a guest
 let me = null; // who is signed in
@@ -134,7 +134,7 @@ const worn = (kind) => (kind === 'frame' ? hub?.frame || '' : hub?.title || '');
 // Season 1 can't be earned any more, and Day One only in the game's first week.
 const gone = ({ id, earn }) => (earn?.what === 'pass' || (earn?.what === 'extremeFirstWeek' && today() > 6)) && !owns(id);
 const have = ({ earn }) => Math.min(earn.value, hub?.have[earn.what] || 0);
-const UNIT = { dayRun: 'days', extremeTop: '', extremeFirstWeek: null, callStreak: 'in a row', calls: 'calls', votes: 'votes', replyDays: 'days', watched: 'episodes', follows: 'accounts' };
+const UNIT = { dayRun: 'days', extremeTop: '', extremeFirstWeek: null, calls: 'calls', votes: 'votes', replyDays: 'days', watched: 'episodes', follows: 'accounts' };
 
 // The few words under a look: what it costs, or how far along you are.
 function short(look) {

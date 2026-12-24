@@ -189,7 +189,7 @@ Players collect the battle cards, one of each animal. Nothing is random and noth
 |-----|------|------|
 | Starter | one of three, once | `claimStarter`, `POST /api/auth?action=collect {op:'starter'}` |
 | Card of the day | once a UTC day; BattlePoints instead if already collected | `claimDailyCard`, `{op:'daily'}` |
-| Calling a fight right | the card of the animal backed | `grantCard(..., 'call')` in `api/battles.js` |
+| Calling a fight | the card of the animal backed, right or wrong | `grantCard(..., 'call')` in `api/battles.js` |
 | Finishing a ranked tournament | the champion's card | `grantCard(..., 'tournament')` in `api/battles.js` |
 | Buying by name | S 500, A 300, B 160, C 100, D 60, F 40 BattlePoints | `buyCard`, `{op:'buy'}` |
 

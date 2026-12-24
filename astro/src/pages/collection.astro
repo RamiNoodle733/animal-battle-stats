@@ -2,7 +2,7 @@
 // /collection: the card collection, like the Roblox game's photo cards. Every
 // animal's battle card in one binder: the ones a player has, the ones still to
 // get. The rules are lib/collection.js (no packs, nothing random): a starter,
-// the free card of the day, fights called right, tournament champions, and the
+// the free card of the day, fights called, tournament champions, and the
 // shop, and the Roblox game (a linked player's game animals join the binder,
 // lib/roblox-sync.js). scripts/collection.js fills in the player's cards from
 // /api/auth?action=collection; ?u=<name> shows someone else's. Somebody without
@@ -39,7 +39,7 @@ const WAYS = [
     ['cards', 'Welcome card', 'Your free profile animal card comes with your account.', '/profile'],
     ['cards', 'Pick a starter', 'One of three, to begin.'],
     ['star', 'Card of the day', 'Free every day, the same animal for everyone.'],
-    ['target', 'Call a fight right', 'Win the card of the animal you backed.', '/compare'],
+    ['target', 'Call a fight', 'Get the card of the animal you backed, right or wrong.', '/compare'],
     ['trophy', 'Finish a tournament', "Win your champion's card.", '/tournament'],
     ['coin', 'Buy one by name', `With BattlePoints: ${TIER_ORDER.map((tier) => `${tier} ${PRICES[tier]}`).join(' · ')}.`, '/rewards'],
     ['roblox', 'Play the Roblox game', `Connect Roblox and every animal you collect in the game (${inGame.size} of them) joins your binder.`, '/roblox']

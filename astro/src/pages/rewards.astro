@@ -16,7 +16,7 @@ import { SITE } from '../lib/site.js';
 import '../styles/profile.css';
 import '../styles/rewards.css';
 
-const { ACTIONS, CALL_BONUS, ITEMS, QUEST_CHEST } = economy;
+const { ACTIONS, ITEMS, QUEST_CHEST } = economy;
 const count = (value) => value.toLocaleString('en-US');
 const COIN = '/images/ui/icons/coin.svg';
 const art = (name) => `/images/games/extreme-diff/${name}.webp`;
@@ -34,8 +34,7 @@ const PAYS = [
     ['Each day in a row', '/extreme-diff', `${STREAK.coins} more`, `${STREAK.xp} more`, `up to ${STREAK.days} days`],
     ['Finish Mystery Fighter', '/mystery-fighter', `${MYSTERY.coins} and up to ${TRIES * 100}`, `${MYSTERY.xp} and up to ${TRIES * 10}`, 'once a day'],
     ['Finish an animal bracket', '/animal-bracket', BRACKET.coins, BRACKET.xp, 'once a day'],
-    ['Call a fight', '/compare?random', ACTIONS.matchup_call.coins, ACTIONS.matchup_call.xp, `first ${ACTIONS.matchup_call.cap} a day`],
-    ['Call it right', '/compare?random', `${CALL_BONUS.coins} to ${CALL_BONUS.coins + CALL_BONUS.maxExtra}`, '', 'grows with every right call in a row'],
+    ['Call a fight', '/compare?random', ACTIONS.matchup_call.coins, ACTIONS.matchup_call.xp, `first ${ACTIONS.matchup_call.cap} a day, right or wrong`],
     ['Vote on an animal', '/vote#rank', ACTIONS.vote.coins, ACTIONS.vote.xp, `first ${ACTIONS.vote.cap} a day`],
     ['Comment', '/community#talk', ACTIONS.comment.coins, ACTIONS.comment.xp, `first ${ACTIONS.comment.cap} a day`],
     ['Reply', '/community#talk', ACTIONS.reply.coins, ACTIONS.reply.xp, `first ${ACTIONS.reply.cap} a day`],

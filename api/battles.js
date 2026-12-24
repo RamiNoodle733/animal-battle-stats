@@ -310,14 +310,12 @@ async function recordMatchupVote(req, res) {
             voteType: votedFor
         }, req);
 
-        // A fight called right wins the card of the animal backed (lib/collection.js).
+        // Every call brings the card of the animal backed, right or wrong (lib/collection.js).
         let card = null;
-        if (correct) {
-            try {
-                card = await grantCard(user.id, votedFor, 'call');
-            } catch (cardError) {
-                console.error('Call card failed:', cardError.message);
-            }
+        try {
+            card = await grantCard(user.id, votedFor, 'call');
+        } catch (cardError) {
+            console.error('Call card failed:', cardError.message);
         }
 
         return res.status(200).json({

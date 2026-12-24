@@ -10,8 +10,8 @@
 // The fight is on neutral ground with both sides at full ability; the Arena
 // switch moves it onto land or into deep water for fun (never the default).
 // CALL IT (signed in, 1 vs 1 only): pick the winner first. The server settles the
-// call (once per matchup a day), pays BattlePoints and XP, and a right call
-// builds a streak with a bonus, like the game's Who Would Win? show.
+// call (once per matchup a day). Every call pays the same BattlePoints and XP and
+// brings that animal's card, right or wrong. The streak of right calls is only shown.
 import engine from '../../../js/battle-engine.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
 import { sfx, shake } from './sfx.js';
@@ -56,7 +56,7 @@ const callNote = root.querySelector('[data-call-note]');
 const callStreak = root.querySelector('[data-call-streak]');
 const goalBox = root.querySelector('[data-pick-goal]');
 const robloxButton = root.querySelector('[data-rbx-play]');
-const CALL_NOTE = 'Pick who wins, then watch the fight. Right calls build a streak.';
+const CALL_NOTE = 'Pick who wins, then watch the fight.';
 
 const label = (animal, count) => (count > 1 ? `${num(count)} ${plural(animal.n)}` : animal.n);
 
@@ -529,7 +529,7 @@ function resetCall() {
         : elsewhere ? 'Calls are for neutral ground. Fight to see who wins here.'
         : draw ? 'Dead even: this one ends in a draw, so there is no winner to call.'
             : peeked ? 'You have seen how this one ends, so it can\'t be called. Pick another matchup to call.'
-                : CALL_NOTE;
+                : window.ABS_USER ? `${CALL_NOTE} You get that animal’s card either way.` : CALL_NOTE;
     paintStreak(window.ABS_USER?.economy?.callStreak || 0);
 }
 
@@ -611,7 +611,7 @@ async function callFight(button) {
         const correct = end === button.dataset.voteSide;
         const winner = end === 'a' ? a.n : b.n;
         paintCall({ votedFor, winner, correct }, a);
-        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="${loginHere(location.pathname + location.search)}">${wayIn()}</a> and every call pays BattlePoints and XP.`}`;
+        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="${loginHere(location.pathname + location.search)}">${wayIn()}</a> and every call pays BattlePoints and brings that animal’s card.`}`;
         callBox.classList.add('is-told');
         goalBox.hidden = false;
         goalBox.querySelector('[data-pick-label]').hidden = true; // quests are for accounts
@@ -641,8 +641,8 @@ async function callFight(button) {
     await fight(body.call.winner === a.n ? 'a' : 'b');
     paintCall(body.call, a, body.reward);
     if (body.reward) showReward(body.reward, button);
-    // a fight called right wins the backed animal's card (lib/collection.js)
-    if (body.card) setTimeout(() => { sfx.win(); toast(`You won the ${body.card.name} card! See it in your collection.`); }, 1400);
+    // every call brings the backed animal's card (lib/collection.js)
+    if (body.card) setTimeout(() => { sfx.win(); toast(`You got the ${body.card.name} card! See it in your collection.`); }, 1400);
     if (window.ABS_USER && body.reward?.call) window.ABS_USER.economy = { ...window.ABS_USER.economy, callStreak: body.reward.call.streak };
 }
 

@@ -263,7 +263,7 @@ async function pickFight(side) {
             counted = !result.duplicate;
             if (result.duplicate) note = ' You already voted on this one today, so it counts once.';
             if (result.reward?.awarded) showReward(result.reward, card);
-            if (result.card) setTimeout(() => toast(`You won the ${result.card.name} card! See it in your collection.`), 1200);
+            if (result.card) setTimeout(() => toast(`You got the ${result.card.name} card! See it in your collection.`), 1200);
         } else if (result.needsLogin) {
             user = null;
         } else if (result.error) {

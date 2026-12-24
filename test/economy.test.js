@@ -64,7 +64,7 @@ test('the Season Pass matches the game: 30 tiers, 7,350 XP, looks at 5, 10, 20, 
 test('the save rolls over each UTC day and hands out milestone looks', () => {
     const eco = economy.normalizeEconomy({
         today: { day: TODAY - 1, n: { matchup_call: 9 } },
-        call: { streak: 2, best: 11 },
+        lifetime: { matchup_call: 30 },
         owned: ['frame_gold', 'not_a_real_item'],
         frame: 'frame_prism'
     }, TODAY);
@@ -110,14 +110,44 @@ function harness(fields = {}) {
     };
 }
 
-test('fight calls pay BattlePoints, XP and pass XP up to the daily cap, and correct calls build a streak', async () => {
-    const h = harness();
+test('a fight call pays the same right or wrong: BattlePoints, XP, quests and looks', async () => {
+    const saves = [];
+    for (const correct of [true, false]) {
+        const h = harness({ level: 60 }); // high enough that 52 calls don't bring a level, which would be told to a database
+        try {
+            const paid = [];
+            for (let index = 0; index < 52; index += 1) {
+                const call = await rewards.awardUserReward({ userId: h.user._id, action: 'matchup_call', sourceId: `M${index}`, call: { correct }, now: NOW });
+                paid.push([call.coins, call.xp, call.pass, call.unlocked.map(({ id }) => id)]);
+                assert.deepEqual(call.call, { correct, streak: correct ? index + 1 : 0, best: correct ? index + 1 : 0 });
+            }
+            const { call, today, lifetime, ...eco } = h.user.economy;
+            delete today.n.call_correct;
+            delete lifetime.call_correct;
+            saves.push({ paid, bp: h.user.battlePoints, xp: h.user.xp, level: h.user.level, today, lifetime, eco });
+        } finally {
+            h.restore();
+        }
+    }
+    assert.deepEqual(saves[0], saves[1]);
+    assert.deepEqual(saves[1].paid.flatMap(([, , , looks], index) => looks.map((id) => [index + 1, id])), [[5, 'title_sharpeye'], [25, 'title_oracle'], [50, 'frame_oracle']]);
+    // No quest and no look asks for a right call, on any day.
+    for (let day = TODAY; day < TODAY + 400; day += 1) assert.ok(economy.questsFor(day).every(({ kind, text }) => ['matchup_call', 'vote', 'talk', 'tournament'].includes(kind) && !/right/i.test(text)));
+    assert.ok(economy.ITEMS.every(({ earn, desc }) => !/^callStreak|correct/.test(earn?.what || '') && !/right/i.test(desc || '')));
+});
+
+test('looks from the time when right calls in a row counted stay with whoever had them', () => {
+    const eco = economy.normalizeEconomy({ owned: ['title_sharpeye', 'title_oracle', 'frame_oracle'], title: 'title_oracle', frame: 'frame_oracle', call: { streak: 2, best: 15 }, lifetime: { matchup_call: 16 } }, TODAY);
+    assert.deepEqual(eco.owned, ['title_sharpeye', 'title_oracle', 'frame_oracle']);
+    assert.deepEqual([eco.title, eco.frame, eco.call], ['title_oracle', 'frame_oracle', { streak: 2, best: 15 }]);
+});
+
+test('fight calls pay BattlePoints, XP and pass XP up to the daily cap, and right calls are counted', async () => {
+    const h = harness({ level: 60 });
     try {
         const first = await rewards.awardUserReward({ userId: h.user._id, action: 'matchup_call', sourceId: 'A::B:2026-10-01', call: { correct: true }, now: NOW });
-        assert.equal(first.coins, 10 + economy.callBonus(1));
-        assert.equal(first.xp, 10);
+        assert.deepEqual([first.coins, first.xp, first.pass], [25, 10, 8]);
         assert.equal(first.call.streak, 1);
-        assert.equal(first.pass, 5 + economy.CALL_BONUS.pass);
 
         const repeat = await rewards.awardUserReward({ userId: h.user._id, action: 'matchup_call', sourceId: 'A::B:2026-10-01', call: { correct: true }, now: NOW });
         assert.equal(repeat.duplicate, true, 'one reward per matchup per day');
@@ -146,7 +176,7 @@ test('the daily reward, quests, the chest and the pass are each claimable once, 
 
         await assert.rejects(rewards.claimQuest(h.user._id, 0, NOW), { status: 409 }, 'an unfinished quest');
         const board = economy.questsFor(TODAY);
-        h.user.economy.today.n = { matchup_call: 20, call_correct: 5, vote: 10, talk: 5, tournament: 1 };
+        h.user.economy.today.n = { matchup_call: 20, vote: 10, talk: 5, tournament: 1 };
         for (const quest of board) await rewards.claimQuest(h.user._id, quest.slot, NOW);
         await assert.rejects(rewards.claimQuest(h.user._id, 0, NOW), { status: 409 });
         const chest = await rewards.claimChest(h.user._id, NOW);
@@ -209,7 +239,7 @@ test('calls, votes and replies pay only for themselves: what the old daily goals
     try {
         for (const sourceId of ['A', 'B', 'C', 'D']) {
             const paid = await act('matchup_call', sourceId, { call: { correct: false } });
-            assert.deepEqual([paid.coins, paid.xp], [10, 10]);
+            assert.deepEqual([paid.coins, paid.xp], [25, 10]);
         }
         assert.equal((await act('vote', 'otter')).coins, 3);
         assert.equal((await act('vote', 'otter')).duplicate, true);

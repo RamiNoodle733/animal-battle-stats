@@ -66,6 +66,16 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 - "Just watch the fights" pays nothing, because nothing was filled in.
 - The first payment makes a copy of the save (`savebackups`), like the first one of every other game.
 
+## What calling a fight pays
+
+**25 BattlePoints, 10 XP and the card of the animal you backed, the same right or wrong** (`matchup_call` in `lib/economy.js`), for the first 25 calls of a day. The card comes with every call, also after that.
+
+- Until December 2026 a wrong call paid 10 and a right one 15 to 35, growing with every right call in a row. Somebody who is right three times out of four got 18 on average, nine times out of ten 25. So 25 is the middle of the old amounts, and only somebody who is nearly always right gets less now.
+- The reason is the one above: no prize for saying right who will win.
+- "You called it!", the number of right calls and the streak are still counted and shown. Nothing is paid or unlocked for them.
+- Three looks that came with 5, 10 and 15 right calls in a row come with 5, 25 and 50 calls now. Whoever had one keeps it: it has always been written into the save in the same moment it was earned.
+- To go back to the old way, revert the one commit that brought this. The saves need nothing: right calls and streaks were counted the whole time.
+
 ## What a streak and a great day unlock
 
 | What | How |
@@ -92,4 +102,4 @@ The Rewards page shows the next one as a health bar that fills a piece a day.
 
 ## Never
 
-Nothing random, nothing sold for real money, nothing that changes a fight. Everyone keeps the XP, BP, cards, looks and streaks they have.
+Nothing random, nothing sold for real money, nothing that changes a fight, no prize for saying right who will win. Everyone keeps the XP, BP, cards, looks and streaks they have.

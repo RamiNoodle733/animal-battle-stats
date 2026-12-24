@@ -16,6 +16,9 @@ import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
+import economy from '../../../lib/economy.js';
+
+const { ACTIONS } = economy;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
@@ -227,7 +230,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <div class="call" data-call data-state="open">
                 <div class="call-head">
                     <b>Call it</b>
-                    <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+10 · bonus if right</span>
+                    <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+{ACTIONS.matchup_call.coins} and its card</span>
                     <span class="call-streak" data-call-streak hidden></span>
                 </div>
                 <div class="call-picks">
@@ -239,7 +242,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <a href="/rewards" data-pick-label></a>
                     <button class="link-btn" type="button" data-pick-next hidden>Next matchup ›</button>
                 </div>
-                <p class="call-note" data-call-note>Pick who wins, then watch the fight. Right calls build a streak.</p>
+                <p class="call-note" data-call-note>Pick who wins, then watch the fight.</p>
             </div>
             {/* What comes after a fight: today's Extreme Diff until it is played, then the quiz.
                 scripts/versus-next.js says who is up today. */}

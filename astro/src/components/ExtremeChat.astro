@@ -143,6 +143,7 @@ const dots = Array.from({ length: WINS });
     .vc-set { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); text-shadow: 0 2px 8px #000; text-wrap: balance; }
     .vc .xd-logo { width: min(46vw, 250px, 26vh); }
     .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    .vc:not(:lang(en)) .vc-rule { max-width: 56rem; }
     .vc-how { width: min(100%, 560px); padding: 9px 12px 11px; background: rgba(12, 9, 7, .8); border-radius: 12px; }
     .vc-how ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vc-how li { position: relative; display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 0 8px 7px; overflow: hidden; text-align: left; background: rgba(255, 255, 255, .06); border-radius: 8px; }
@@ -202,7 +203,7 @@ const dots = Array.from({ length: WINS });
     .vc .vc-top { grid-template-columns: 1fr auto 1fr; min-height: 58px; }
     .vc-score { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 20px); }
     .vc-team { display: flex; align-items: center; gap: 10px; font: 900 clamp(1.05rem, 2.2vw, 1.6rem)/1 var(--font-display); text-transform: uppercase; }
-    .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--you); }
+    .vc-team b { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; color: var(--you); }
     .vc-team.chat b { color: var(--them); }
     .vc { --you: #ffc933; --them: #59c8ff; }
     .vc-count { display: flex; align-items: center; gap: 8px; font: 900 2.7rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
@@ -220,7 +221,8 @@ const dots = Array.from({ length: WINS });
     /* what is being asked, and the votes coming in */
     .vc .xd-panel { width: min(100%, 1120px); height: 292px; }
     .vc-ask { margin-bottom: 11px !important; font: 900 clamp(1.45rem, 3.6vw, 2.25rem)/1.05 var(--font-display); letter-spacing: .01em; text-align: center; }
-    /* Russian borrows wider letters than the site's own (scripts/tongue-ru.js) */
+    /* Most languages need more words for it, and Russian borrows wider letters (scripts/tongue-ru.js) */
+    .vc:not(:lang(en)) .vc-ask { font-size: clamp(1.3rem, 2.6vw, 1.9rem); text-wrap: balance; }
     .vc:lang(ru) .vc-ask { font-size: clamp(1.15rem, 2.5vw, 1.66rem); }
     .vc-ask b { color: var(--extreme); }
     .vc-ask em { color: var(--them); } .vc[data-turn="you"] .vc-ask em { color: var(--you); }

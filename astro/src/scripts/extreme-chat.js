@@ -360,7 +360,7 @@ async function play(typed) {
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
     const from = auto ? 'computer' : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
-    if (!auto || room?.people) measure('vs_chat_start', { chat: from, ...(made && { set: made.key }) }); // a page playing to an empty room is nobody
+    if (!auto || room?.people) measure('vs_chat_start', { chat: from, ...(made && { set: made.theme }) }); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
     do {
@@ -388,7 +388,7 @@ async function play(typed) {
         await pressed();
     } while (!score(match.played).over);
     const end = score(match.played);
-    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, ...(made && { set: made.key }), winner: end.winner, rounds: match.played.length, people: size() });
+    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, ...(made && { set: made.theme }), winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 

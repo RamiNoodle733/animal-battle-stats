@@ -604,7 +604,7 @@ function restart() {
 const animalNamed = (name) => roster.find((animal) => animal.n === name);
 const rivals = makeRivals({ root, today, animalNamed });
 const world = makeWorld({ root, today, animalNamed, onNext: (number) => pay.next(number) });
-const mode = () => (game.themed ? `set-${made.key}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
+const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
 const pay = makePay({
     root,
     today,

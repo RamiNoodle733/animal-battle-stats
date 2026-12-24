@@ -1,6 +1,7 @@
 // Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
 // rivals on the player's account, on the start screen and the score screen.
 import { MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
 import { authApi, escapeHtml as esc, visitor } from './site.js';
 
@@ -38,24 +39,28 @@ export function makeRivals({ root, today, animalNamed }) {
         node.hidden = !friend && !dare && !asking;
         if (node.hidden) return;
         if (asking) {
-            node.innerHTML = '<span><b>Your friend</b>Getting their score…</span>';
+            node.innerHTML = `<span><b>${say('Your friend')}</b>${say('Getting their score…')}</span>`;
             return;
         }
-        const what = !dare ? 'Hasn’t played today. Go first.' : dare.day === today ? 'Beat this score today' : `Beat this score from day ${dare.day + 1}`;
-        node.innerHTML = `${face()}<span><b>${esc(friend?.displayName || 'Your friend')}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
+        const what = !dare ? say('Hasn’t played today. Go first.') : dare.day === today ? say('Beat this score today') : say('Beat this score from day {n}', { n: dare.day + 1 });
+        node.innerHTML = `${face()}<span><b>${esc(friend?.displayName || say('Your friend'))}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
     }
     // After playing: how it went.
     function drawOutcome() {
         const node = $('[data-friend-result]');
         node.hidden = !mine || (!friend && !dare);
         if (node.hidden) return;
-        const [Name, name] = friend ? [friend.displayName, friend.displayName] : ['Your friend', 'your friend'];
+        const name = friend?.displayName;
         const gap = dare && mine.score - dare.score;
-        const old = dare && dare.day !== today ? ` from day ${dare.day + 1}` : '';
-        const words = !dare ? `${Name} hasn’t played today. Send your score over.`
-            : !gap ? `You tied with ${name}${old && `’s score${old}`}`
-            : old ? `You ${gap > 0 ? 'beat' : 'got'} ${gap > 0 ? `${name}’s ${dare.score}` : `${-gap} less than ${name}’s ${dare.score}`}${old}`
-            : gap > 0 ? `You beat ${name} by ${gap}` : `${Name} is ahead by ${-gap}`;
+        const score = dare?.score;
+        const day = dare && dare.day + 1;
+        const words = !dare ? say('{name} hasn’t played today. Send your score over.', { name })
+            : dare.day === today ? (!gap ? (name ? say('You tied with {name}', { name }) : say('You tied with your friend'))
+                : gap > 0 ? (name ? say('You beat {name} by {n}', { name, n: gap }) : say('You beat your friend by {n}', { n: gap }))
+                : name ? say('{name} is ahead by {n}', { name, n: -gap }) : say('Your friend is ahead by {n}', { n: -gap }))
+            : !gap ? (name ? say('You tied with {name}’s score from day {n}', { name, n: day }) : say('You tied with your friend’s score from day {n}', { n: day }))
+            : gap > 0 ? (name ? say('You beat {name}’s {score} from day {n}', { name, score, n: day }) : say('You beat your friend’s {score} from day {n}', { score, n: day }))
+            : name ? say('You got {n} less than {name}’s {score} from day {day}', { n: -gap, name, score, day }) : say('You got {n} less than your friend’s {score} from day {day}', { n: -gap, score, day });
         node.innerHTML = `${face()}<span>${esc(words)}</span>`;
     }
 
@@ -96,8 +101,8 @@ export function makeRivals({ root, today, animalNamed }) {
         if (!rivals.length) return;
         // As many as fit above the Play button.
         const room = Math.max(1, (innerHeight < 600 ? 1 : innerHeight < 720 ? 2 : 3) - (friend || dare ? 1 : 0));
-        $('[data-lobby-rows]').innerHTML = rivals.slice(0, room).map((person) => row(person, { wait: list ? 'Not yet' : '…' })).join('')
-            + row({ me: true }, playing ? { wait: `Fight ${playing + 1}` } : {});
+        $('[data-lobby-rows]').innerHTML = rivals.slice(0, room).map((person) => row(person, { wait: list ? say('Not yet') : '…' })).join('')
+            + row({ me: true }, playing ? { wait: say('Fight {n}', { n: playing + 1 }) } : {});
     }
 
     function drawOver() {
@@ -112,15 +117,15 @@ export function makeRivals({ root, today, animalNamed }) {
         const shown = everyone.slice(0, ROWS);
         if (!shown.some(({ me }) => me)) shown.splice(-1, 1, everyone.find(({ me }) => me));
         const left = everyone.length - shown.length;
-        $('[data-rivals-title]').textContent = rivals.length ? 'Your rivals today' : guest ? `You and ${guest.displayName}` : 'Got a rival?';
+        $('[data-rivals-title]').textContent = rivals.length ? say('Your rivals today') : guest ? say('You and {name}', { name: guest.displayName }) : say('Got a rival?');
         $('[data-rivals-why]').hidden = others.length > 0;
         $('[data-rivals-rows]').innerHTML = (others.length ? shown.map((person) => row(person)).join('') : '')
             + waiting(list?.added || []).map((person) => addedHtml(person, animalNamed(person.animal))).join('');
         // One way to add somebody at a time: the friend who sent the link, or anyone by name.
         $('[data-rivals-more]').innerHTML = !list ? ''
-            : guest ? `<button class="btn" type="button" data-rival-add="${esc(guest.username)}">Add ${esc(guest.displayName)} as a rival</button>`
-            : rivals.length ? `<button class="xd-link" type="button" data-rival-open>Add a rival</button>${left > 0 ? `<a class="xd-link" href="/profile#rivals">See ${left} more</a>` : ''}`
-            : formHtml;
+            : guest ? `<button class="btn" type="button" data-rival-add="${esc(guest.username)}">${say('Add {name} as a rival', { name: esc(guest.displayName) })}</button>`
+            : rivals.length ? `<button class="xd-link" type="button" data-rival-open>${say('Add a rival')}</button>${left > 0 ? `<a class="xd-link" href="/profile#rivals">${say('See {n} more', { n: left })}</a>` : ''}`
+            : formHtml();
     }
 
     const draw = () => (root.dataset.phase === 'intro' ? drawIntro() : root.dataset.phase === 'over' && drawOver());
@@ -180,7 +185,7 @@ export function makeRivals({ root, today, animalNamed }) {
     listen($('[data-rivals]'), changed);
     $('[data-rivals]').addEventListener('click', (event) => {
         if (!event.target.closest('[data-rival-open]')) return;
-        $('[data-rivals-more]').innerHTML = formHtml;
+        $('[data-rivals-more]').innerHTML = formHtml();
         $('[data-rival-form] input').focus();
     });
 
@@ -193,7 +198,7 @@ export function makeRivals({ root, today, animalNamed }) {
         chase(total) {
             const scores = [dare?.score, ...(list?.rivals || []).map((rival) => rival.today?.score)].filter(Number.isFinite);
             const above = scores.filter((score) => score >= total);
-            return !scores.length ? null : above.length ? `to beat ${Math.min(...above)}` : 'in the lead';
+            return !scores.length ? null : above.length ? say('to beat {n}', { n: Math.min(...above) }) : say('in the lead');
         },
         dared: () => Boolean(friend || dare),
         friendName: () => friend?.displayName || null

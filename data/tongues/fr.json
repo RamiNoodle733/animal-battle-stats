@@ -748,6 +748,8 @@
 "Today’s 7 fights":"Les 7 combats du jour",
 "The arena didn’t load. Check your connection and open this page again.":"L'arène ne s'est pas chargée. Vérifie ta connexion et rouvre la page.",
 "{left} vs {right}:":"{left} vs {right}.",
+"Looks wrong? Tell us":"Une phrase sonne faux ? Dis-le-nous",
+"The language of your chat:":"Langue de ton tchat :",
 "You vs. the computer":"Toi contre l'ordi",
 "The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"L'ordi choisit un animal, puis c'est à toi.<br>Le camp qui gagne avec le moins de HP restants remporte la manche. Manches à gagner : {n}.",
 "Win by less than the computer does.":"Gagne avec moins de HP restants que l'ordi.",

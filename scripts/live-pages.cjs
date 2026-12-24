@@ -11,7 +11,7 @@ const { version } = require('../package.json');
 const SITE = process.env.SITE || 'https://animalbattlestats.com';
 const PAGES = ['/', '/extreme-diff', '/vs-chat', '/join', '/fight', '/extreme-diff-meaning', '/powerscaling', '/games', '/compare', '/collection', '/roblox', '/stats/gorilla', '/stats/dhole',
     '/compare/bull-shark-vs-african-lion', '/community', '/rewards', '/login', '/signup', '/profile', '/privacy', '/vote', '/pass-the-phone', '/nine-wolves', '/tournament', '/most-mid', '/teachers',
-    ...fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).flatMap((name) => ['/vs-chat', '/join', '/fight'].map((page) => `${page}?lang=${name.slice(0, 2)}`))];
+    ...fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).filter((name) => name.endsWith('.json')).flatMap((name) => ['/vs-chat', '/join', '/fight', '/extreme-diff'].map((page) => `${page}?lang=${name.slice(0, 2)}`))];
 const SIZES = [{ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, { viewport: { width: 1440, height: 900 } }];
 const look = () => ({
     lang: document.querySelector('.xd')?.lang,
@@ -43,10 +43,12 @@ const look = () => ({
                 const answer = await page.goto(SITE + address, { waitUntil: 'load', timeout: 45000 });
                 await page.waitForTimeout(1500);
                 // A signed-out /profile moves on to /login, sometimes while we look.
-                const seen = await page.evaluate(look).catch(async () => { await page.waitForLoadState('load'); await page.waitForTimeout(1000); return page.evaluate(look); });
-                const ok = answer.status() === 200 && seen.version === version && (!lang || seen.lang === lang) && seen.wide <= 1 && !seen.broken.length && !errors.length;
+                const right = (seen) => seen?.version === version && (!lang || seen.lang === lang) && seen.wide <= 1 && !seen.broken.length;
+                let seen = await page.evaluate(look).catch(() => null);
+                for (let again = 0; again < 3 && !right(seen); again += 1) { await page.waitForTimeout(1500); seen = await page.evaluate(look).catch(() => seen); }
+                const ok = answer.status() === 200 && right(seen) && !errors.length;
                 if (!ok) bad += 1;
-                console.log(`${ok ? 'ok ' : 'BAD'} ${name} ${size.viewport.width} ${address} ${answer.status()} ${seen.version}${ok ? '' : ` ${JSON.stringify({ ...seen, errors })}`}`);
+                console.log(`${ok ? 'ok ' : 'BAD'} ${name} ${size.viewport.width} ${address} ${answer.status()} ${seen?.version}${ok ? '' : ` ${JSON.stringify({ ...seen, errors })}`}`);
                 await (lang ? page.context() : page).close();
             }
         }));

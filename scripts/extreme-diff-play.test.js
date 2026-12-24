@@ -706,3 +706,39 @@ test('Rewards and the home card never say fight 8 of 7', ready, async () => {
         }
     }
 });
+
+test('the seven fights speak the browser’s language, save the same game, and turn English when somebody asks', ready, async () => {
+    const { names, lines: shared } = require('../data/tongues/de.json');
+    const { lines: own, jokes } = require('../data/tongues/daily/de.json');
+    const lines = { ...shared, ...own };
+    const [round] = game.deal(1, pools);
+    const [best] = game.closest(engine, game.models[round.arena], round.slug, round.arena, [], 1);
+    const context = await browser.newContext({ ...PHONE, locale: 'de-DE' });
+    const page = await visit({ context });
+    await page.waitForFunction(() => document.querySelector('[data-extreme]').lang === 'de');
+    await page.waitForSelector('[data-play]:not([disabled])');
+    assert.equal(await text(page, '[data-play-text]'), lines.Play);
+    assert.equal(await page.getByRole('heading', { name: 'Is it like Krillion?' }).isVisible(), false, 'only in English');
+    await play(page);
+    await page.fill('[data-input]', names[best.slug].name);
+    assert.equal(await page.locator('[data-list] li').first().getAttribute('data-slug'), best.slug, 'found by its German name');
+    await pick(page, game.bySlug.get(best.slug).n); // the English name finds it too
+    await page.clock.runFor(9000);
+    await phase(page, 'verdict');
+    const said = lines[best.hp === 1 ? '{animal} won with {n} HP left. Perfect' : '{animal} won with {n} HP left'].replace('{animal}', names[best.slug].name).replace('{n}', best.hp);
+    assert.ok((await text(page, '[data-line]')).endsWith(said), await text(page, '[data-line]'));
+    const comments = await page.locator('[data-comments] li p span').allTextContents();
+    const ours = new Set(Object.values(jokes).flat());
+    assert.ok(comments.length);
+    for (const comment of comments) assert.ok(ours.has(comment) || ours.has(comment.replaceAll(String(best.hp), '{hp}')), comment);
+    assert.deepEqual((await save(page, 1)).picks, [best.slug]);
+    // The list under the questions; the choice stays, and the game goes on where it was.
+    await page.goto(`${site}/extreme-diff?lang=en`);
+    await page.waitForSelector('[data-play]:not([disabled])');
+    assert.equal(await text(page, '[data-play-text]'), 'Keep going: fight 2');
+    await page.goto(`${site}/extreme-diff`);
+    await page.waitForSelector('[data-play]:not([disabled])');
+    assert.equal(await text(page, '[data-play-text]'), 'Keep going: fight 2', 'the choice was kept');
+    assert.deepEqual(page.broken, []);
+    await context.close();
+});

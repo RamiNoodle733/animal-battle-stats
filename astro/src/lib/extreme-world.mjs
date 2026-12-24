@@ -1,15 +1,14 @@
 // The words for how many finished today's Extreme Diff and where you stand among them (lib/world.js counts them).
+import { count, say, tongue } from './tongue.mjs';
 
-// Not 'in the world': since December 23, 2026 people can also play inside Reddit posts, and those aren't counted here.
-export const WHERE = 'on the site';
+// It says "on the site", not "in the world": since December 23, 2026 people can also play inside Reddit posts, and those
+// aren't counted here.
 // The first day that was counted from its first minute. Before it a place would leave people out, so none is shown.
 export const FIRST_DAY = 2;
 // With this many people, a place past the hundredth says less than how many of them you beat.
 export const SHARE_FROM = 1000;
 const PLACES = 100;
 
-const count = (value) => Number(value).toLocaleString('en-US');
-const people = (value) => `${count(value)} ${value === 1 ? 'person' : 'people'}`;
 export function nth(number) {
     const [tens, ones] = [number % 100, number % 10];
     return `${count(number)}${tens > 10 && tens < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[ones] || 'th'}`;
@@ -19,8 +18,8 @@ const beaten = ({ finished, mine }) => (finished >= SHARE_FROM && mine.place > P
 
 // Before playing: two short lines.
 export function startWords({ finished, best }) {
-    if (!finished) return [`Nobody ${WHERE} has finished today yet.`, 'Finish now and you’re number 1.'];
-    return [`${people(finished)} ${WHERE} ${finished === 1 ? 'has' : 'have'} finished today.`, `The best is ${best}.`];
+    if (!finished) return [say('Nobody on the site has finished today yet.'), say('Finish now and you’re number 1.')];
+    return [say('{n} people on the site have finished today.', { n: count(finished) }), say('The best is {n}.', { n: best })];
 }
 
 // After playing: the place, and what it is a place among. `before`: how many were ahead when they last looked.
@@ -29,11 +28,14 @@ export function placeWords(world, before = null) {
     const ahead = mine.place - 1;
     const passed = before === null ? 0 : Math.max(0, ahead - before);
     const share = beaten(world);
-    const place = share ? `You beat ${share}% of today’s players` : `${mine.staff ? 'You’d be ' : ''}${nth(mine.place)} ${WHERE} ${passed ? 'now' : 'today'}`;
-    const among = mine.staff ? `of ${people(finished)} so far. Staff don’t count`
-        : passed ? `${people(passed)} passed you. ${people(finished)} so far`
-        : share ? `${people(finished)} have finished so far`
-        : finished === 1 ? 'and the only one so far' : `of ${people(finished)} so far`;
+    const n = count(finished);
+    const place = share ? say('You beat {n}% of today’s players', { n: share })
+        : tongue() === 'en' ? `${mine.staff ? 'You’d be ' : ''}${nth(mine.place)} on the site ${passed ? 'now' : 'today'}`
+        : say(passed ? 'Place {n} on the site now' : 'Place {n} on the site today', { n: count(mine.place) });
+    const among = mine.staff ? `${say('of {n} people so far', { n })}. Staff don’t count`
+        : passed ? say('{passed} people passed you. {n} people so far', { passed: count(passed), n })
+        : share ? say('{n} people have finished so far', { n })
+        : finished === 1 ? say('and the only one so far') : say('of {n} people so far', { n });
     return [place, among];
 }
 
@@ -41,5 +43,6 @@ export function placeWords(world, before = null) {
 export function shareWords(world) {
     if (!world?.mine || world.mine.staff) return '';
     const share = beaten(world);
-    return share ? `I beat ${share}% of today’s players at this` : `${nth(world.mine.place)} on Animal Battle Stats today`;
+    return share ? say('I beat {n}% of today’s players at this', { n: share })
+        : tongue() === 'en' ? `${nth(world.mine.place)} on Animal Battle Stats today` : say('Place {n} on Animal Battle Stats today', { n: count(world.mine.place) });
 }

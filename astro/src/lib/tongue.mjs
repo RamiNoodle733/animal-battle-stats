@@ -1,7 +1,9 @@
-// You vs. your chat (/vs-chat) and a viewer's phone (/join) in other languages. English stands in the code itself:
-// say('Next round') looks the line up in data/tongues/<language>.json, and comes back as it is while none is loaded.
+// You vs. your chat (/vs-chat), a viewer's phone (/join) and the seven fights of the day (/extreme-diff) in other languages.
+// English stands in the code itself: say('Next round') looks the line up in data/tongues/<language>.json, and comes back as
+// it is while none is loaded.
 // scripts/tongue.js picks the language. test/tongues.test.js checks that every language has every line and every animal.
 import { weight } from './extreme-diff.mjs';
+import { untilNext } from './extreme-diff-day.mjs';
 import { opensAgain } from './room.mjs';
 
 export const TONGUES = Object.freeze({ en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français', it: 'Italiano', pl: 'Polski', pt: 'Português', ru: 'Русский', ja: '日本語' });
@@ -19,11 +21,12 @@ export function speak(code = 'en', file = {}) {
     locals = new Map();
 }
 
-// A line in this language, with its {gaps} filled in. The other languages word their lines so that any number fits;
-// in English one of something loses its s.
+// In English one of something loses its s. The other languages word their lines so that any number fits.
+const ONE = [[/\b1 (point|vote|viewer|second|day)s\b/, '1 $1'], [/^1 people are/, '1 person is'], [/^1 people (on the site )?have/, (_, where = '') => `1 person ${where}has`], [/\b1 people\b/, '1 person']];
+// A line in this language, with its {gaps} filled in.
 export function say(line, values = {}) {
     const said = (Object.hasOwn(spoken.lines, line) ? spoken.lines[line] : line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
-    return spoken.code === 'en' ? said.replace(/\b1 (point|vote|viewer)s\b/, '1 $1').replace(/^1 people are/, '1 person is') : said;
+    return spoken.code === 'en' ? ONE.reduce((line, [from, to]) => line.replace(from, to), said) : said;
 }
 export const speaks = (line) => Object.hasOwn(spoken.lines, line);
 
@@ -53,6 +56,15 @@ export function heavy(kg) {
     if (spoken.code === 'en') return weight(kg);
     const [number, unit, digits] = kg >= 10 ? [kg, 'kilogram', 0] : kg >= 1 ? [kg, 'kilogram', 1] : [Math.max(1, kg * 1000), 'gram', 0];
     return number.toLocaleString(spoken.code, { style: 'unit', unit, maximumFractionDigits: digits });
+}
+// 1,250 in English, 1.250 in German.
+export const count = (value) => Number(value || 0).toLocaleString(spoken.code === 'en' ? 'en-US' : spoken.code);
+// How long until the next seven fights: "5h 12m", "5 Std., 12 Min.".
+export function until(now) {
+    const short = untilNext(now);
+    if (spoken.code === 'en') return short;
+    const [, hours, minutes] = /^(?:(\d+)h )?(\d+)m$/.exec(short);
+    return [[hours, 'hour'], [minutes, 'minute']].filter(([value]) => value).map(([value, unit]) => Number(value).toLocaleString(spoken.code, { style: 'unit', unit, unitDisplay: 'short' })).join(' ');
 }
 // When Cloudflare's free share of the day is back: "tomorrow at 6:00 PM", "Donnerstag, 01:00".
 export function whenBack(now = new Date()) {

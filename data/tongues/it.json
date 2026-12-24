@@ -748,6 +748,8 @@
 "Today’s 7 fights":"I 7 scontri di oggi",
 "The arena didn’t load. Check your connection and open this page again.":"L'arena non si è caricata. Controlla la connessione e riapri la pagina.",
 "{left} vs {right}:":"{left} vs {right}.",
+"Looks wrong? Tell us":"Qualcosa suona male? Scrivici",
+"The language of your chat:":"Lingua della tua chat:",
 "You vs. the computer":"Tu vs il computer",
 "The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Il computer sceglie un animale, poi tocca a te.<br>Il round va a chi vince con meno HP rimasti. Vince la partita chi arriva a {n}.",
 "Win by less than the computer does.":"Vinci con meno HP rimasti del computer.",

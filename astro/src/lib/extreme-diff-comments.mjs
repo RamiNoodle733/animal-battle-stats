@@ -226,6 +226,14 @@ const PINNED = {
     gone: ['ostrich', 'i didnt look either']
 };
 
+/* ---------------------------------------------------------------- another language */
+
+// What they say in German is written in German (data/tongues/daily/de.json), by the same moments: "me.extreme", "crowd.hit",
+// "taunt.late". Those lines fit any animal, so the regulars only lend their faces there, and nobody's mother calls.
+let theirs = null;
+export const speakAs = (jokes = null) => { theirs = jokes; };
+const oneOf = (lines, roll = Math.random) => lines[Math.floor(roll() * lines.length)];
+
 /* ---------------------------------------------------------------- choosing */
 
 const article = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
@@ -240,6 +248,7 @@ const keyFor = (result) => (result.end !== 'loss' ? result.grade : result.hp <= 
 
 function linesFor(side, result, speaker, other, wet) {
     const key = keyFor(result);
+    if (theirs) return theirs[`${side}.${key}`] || [];
     const lines = [...((side === 'me' ? ME : THEM)[key] || [])];
     const extra = [wet ? WHEN.wet : WHEN.dry, speaker.w * 4 <= other.w ? WHEN.tiny : null];
     for (const set of extra) lines.push(...(set?.[side]?.[key] || []));
@@ -266,7 +275,7 @@ export function comments({ words, result, mine, them, wet = false, said = new Se
     speak(first);
     const then = roll();
     if (mine && then < 0.14) speak(first === 'me' ? 'them' : 'me');
-    else if (mine && then < 0.26) {
+    else if (mine && then < 0.26 && !theirs) {
         const line = fresh(MOM[result.end === 'win' ? (mood === 'good' ? 'win' : mood) : 'loss'], 'mom');
         if (line) { said.add(line); out.push({ slug: mine.s, name: `${mine.n}’s mom`, text: line, hp: null }); }
     }
@@ -274,9 +283,11 @@ export function comments({ words, result, mine, them, wet = false, said = new Se
         for (const slug of shuffled(Object.keys(REGULARS), `${words}:regulars`)) {
             if (slug === mine?.s || slug === them.s || said.has(slug)) continue;
             // A line made for this kind of fight beats one that fits any.
-            const line = fresh(REGULARS[slug][mood] || REGULARS[slug].any || [], slug);
+            const echo = REGULARS[slug].any?.[0] === '{echo}';
+            const line = theirs && !echo ? fresh(theirs['crowd.any'], slug) : fresh(REGULARS[slug][mood] || REGULARS[slug].any || [], slug);
             if (!line || (mood === 'none' && !REGULARS[slug].none)) continue;
             said.add(slug);
+            if (theirs && !echo) said.add(line);
             out.push({ slug, name: null, text: line === '{echo}' ? out[0].text : line, hp: null });
             break;
         }
@@ -285,21 +296,26 @@ export function comments({ words, result, mine, them, wet = false, said = new Se
 }
 
 // One line from the stands. `beat` is where the fight is: start, hit, hush, end, stomp or none.
-export const shout = (beat, roll = Math.random) => SHOUTS[beat][Math.floor(roll() * SHOUTS[beat].length)];
+export const shout = (beat, roll = Math.random) => oneOf(theirs ? theirs[`crowd.${beat}`] : SHOUTS[beat], roll);
 
 // The opponent's trash talk: one line when it walks in, another when you're nearly out of time.
 export function taunt(when, { them, wet = false, final = false }, roll = Math.random) {
+    if (theirs) return oneOf(when === 'late' ? theirs['taunt.late'] : final ? theirs['taunt.final'] : [...theirs['taunt.start'], ...(wet ? theirs['taunt.wet'] : [])], roll);
     const lines = when === 'late' ? TAUNTS.late : final ? TAUNTS.final
         : [...TAUNTS.start, ...(wet ? [...TAUNTS.wet, ...TAUNTS.wet] : []), ...(them.w < 3 ? [...TAUNTS.small, ...TAUNTS.small] : them.w > 600 ? TAUNTS.huge : [])];
-    return lines[Math.floor(roll() * lines.length)];
+    return oneOf(lines, roll);
 }
 
 // What to say when someone looks for a fighter who isn't an animal.
-export const notAnAnimal = (query) => NOT_ANIMALS.find(([words]) => words.test(query.toLowerCase()))?.[1] ?? null;
+export function notAnAnimal(query) {
+    const joke = NOT_ANIMALS.find(([words]) => words.test(query.toLowerCase()))?.[1] ?? null;
+    return joke && theirs ? oneOf(theirs.empty, random(query)) : joke;
+}
 
 // The comment pinned under the final score.
 export function pinned(key, results) {
-    const [slug, text] = PINNED[key];
+    const [slug, english] = PINNED[key];
+    const text = theirs ? oneOf(theirs[`pinned.${key}`]) : english;
     const lost = results.filter((result) => result.end === 'loss' || result.end === 'draw').length;
     return { slug, text: text.replace('{n}', String(lost)) };
 }

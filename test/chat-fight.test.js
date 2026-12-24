@@ -111,7 +111,7 @@ test('the address, asked the way each bot asks', { skip }, async () => {
 });
 
 // The other languages: data/tongues and lib/tongue-fight.mjs.
-const CODES = fs.readdirSync(path.join(root, 'data', 'tongues')).map((name) => name.slice(0, 2));
+const CODES = fs.readdirSync(path.join(root, 'data', 'tongues')).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, 2));
 const file = (code) => JSON.parse(fs.readFileSync(path.join(root, 'data', 'tongues', `${code}.json`), 'utf8'));
 let there;
 const loadAll = () => (there ??= (async () => {
@@ -183,4 +183,8 @@ test('?lang= picks the bot’s language, and anything else is English', { skip }
     for (const code of CODES) for (const lang of [code, code.toUpperCase(), `${code}-XX`]) assert.equal(await get(`?lang=${lang}&q=gorilla+vs+lion`), all[code].says('gorilla vs lion').line);
     for (const query of ['?', '?lang=en&', '?lang=xx&', '?lang=__proto__&', '?lang=../../secret&']) assert.equal(await get(`${query}q=gorilla+vs+lion`), says('gorilla vs lion'));
     assert.equal(asked.length, CODES.length + 1, 'each language is read once');
+    // Nothing to read: the bot says so in the chat's language, too.
+    const { FIGHT } = await import('../astro/src/lib/tongue-fight.mjs');
+    const closed = { ASSETS: { fetch: async () => new Response('no') } };
+    for (const code of CODES) assert.equal(await (await handle(new Request(`https://animalbattlestats.com/api/fight?lang=${code}`), closed)).text(), FIGHT[code].busy);
 });

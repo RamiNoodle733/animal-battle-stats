@@ -748,6 +748,8 @@
 "Today’s 7 fights":"今日の7戦",
 "The arena didn’t load. Check your connection and open this page again.":"アリーナを読み込めなかったよ。接続を確認して、もう一度ページを開いてね。",
 "{left} vs {right}:":"{left} vs {right}：",
+"Looks wrong? Tell us":"変な日本語を見つけたら教えてね",
+"The language of your chat:":"チャットの言語：",
 "You vs. the computer":"あなた vs CPU",
 "The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"CPUが先に動物を選んで、次はあなたの番。<br>勝ったときの残りHPが少ない方に1本。{n}本先取！",
 "Win by less than the computer does.":"CPUよりギリギリで勝とう！",

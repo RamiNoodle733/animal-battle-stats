@@ -1,6 +1,7 @@
 // Rivals: the players someone wants to beat in Extreme Diff (lib/rivals.js). The same rows show on the game's
 // start and score screens (extreme-diff-rivals.js) and on a profile (profile.js). Looks: styles/rivals.css.
 import { unpackGrades } from '../../../lib/extreme-pay.mjs';
+import { say as inWords } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { authApi, escapeHtml as esc, toast } from './site.js';
 import { sfx } from './sfx.js';
@@ -13,18 +14,18 @@ export const askRivals = async () => {
 // Who has scored more on the days they both finished.
 export function record({ won = 0, lost = 0 }) {
     if (!won && !lost) return '';
-    return won === lost ? `Even, ${won}–${lost}` : won > lost ? `You lead ${won}–${lost}` : `They lead ${lost}–${won}`;
+    return won === lost ? inWords('Even, {won}–{lost}', { won, lost }) : won > lost ? inWords('You lead {won}–{lost}', { won, lost }) : inWords('They lead {lost}–{won}', { won, lost });
 }
 
 const strip = (grades) => `<i class="rv-strip" aria-hidden="true">${unpackGrades(grades).map((grade) => `<i class="g-${grade}"></i>`).join('')}</i>`;
 const picture = (animal, none = '') => `<span class="rv-pic">${animal ? `<img src="${animal.i}" width="46" height="38" alt="" />` : none}</span>`;
 
 // person: a rival as the server sends one, or the player as { me: true, today }. wait: what to show without a score.
-export function rowHtml(person, animal, { wait = person.me ? 'Your turn' : 'Not yet' } = {}) {
+export function rowHtml(person, animal, { wait = inWords(person.me ? 'Your turn' : 'Not yet') } = {}) {
     const { me, username, displayName, today, streak } = person;
-    const about = me ? '' : record(person) || (streak > 1 ? `${streak}-day streak` : '');
+    const about = me ? '' : record(person) || (streak > 1 ? inWords('{n}-day streak', { n: streak }) : '');
     const under = `${today ? strip(today.grades) : ''}${about}`;
-    const inside = `${picture(animal, me ? '?' : '')}<span class="rv-who"><b>${me ? 'You' : esc(displayName)}</b>${under ? `<small>${under}</small>` : ''}</span>${today ? `<strong>${today.score}</strong>` : `<em>${wait}</em>`}`;
+    const inside = `${picture(animal, me ? '?' : '')}<span class="rv-who"><b>${me ? inWords('You') : esc(displayName)}</b>${under ? `<small>${under}</small>` : ''}</span>${today ? `<strong>${today.score}</strong>` : `<em>${wait}</em>`}`;
     return `<li class="${me ? 'is-me' : ''}">${me ? `<span class="rv-row">${inside}</span>` : `<a class="rv-row" href="/profile/${encodeURIComponent(username)}">${inside}</a>`}</li>`;
 }
 
@@ -38,14 +39,14 @@ const putAway = () => { try { return JSON.parse(localStorage.getItem(HIDDEN)) ||
 export const waiting = (added) => added.filter(({ username }) => !putAway().includes(username));
 export const addedHtml = (person, animal) => `<li class="rv-row rv-new">
         ${picture(animal)}
-        <span class="rv-who"><b><a href="/profile/${encodeURIComponent(person.username)}">${esc(person.displayName)}</a></b><small>Added you as a rival</small></span>
-        <button class="btn btn-sm" type="button" data-rival-add="${esc(person.username)}">Add back</button>
-        <button class="rv-away" type="button" data-rival-away="${esc(person.username)}" aria-label="Not now" title="Not now">×</button>
+        <span class="rv-who"><b><a href="/profile/${encodeURIComponent(person.username)}">${esc(person.displayName)}</a></b><small>${inWords('Added you as a rival')}</small></span>
+        <button class="btn btn-sm" type="button" data-rival-add="${esc(person.username)}">${inWords('Add back')}</button>
+        <button class="rv-away" type="button" data-rival-away="${esc(person.username)}" aria-label="${inWords('Not now')}" title="${inWords('Not now')}">×</button>
     </li>`;
 
-export const formHtml = `<form class="rv-add" data-rival-form>
-        <input name="name" aria-label="Your friend’s username" placeholder="Friend’s username" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
-        <button class="btn btn-sm" type="submit">Add rival</button>
+export const formHtml = () => `<form class="rv-add" data-rival-form>
+        <input name="name" aria-label="${inWords('Your friend’s username')}" placeholder="${inWords('Friend’s username')}" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required />
+        <button class="btn btn-sm" type="submit">${inWords('Add rival')}</button>
         <p role="status" data-rival-say></p>
     </form>`;
 
@@ -53,10 +54,10 @@ export const formHtml = `<form class="rv-add" data-rival-form>
 // method: which way of adding was used, for counting them. Never who.
 export async function setRival(name, on = true, method = 'button') {
     const result = await authApi('rivals', { method: 'POST', body: { name, on } });
-    if (!result.ok) return { error: result.body.error || 'That did not work. Try again.' };
+    if (!result.ok) return { error: result.body.error || inWords('That did not work. Try again.') };
     if (on) measure('rival_add', { method });
     sfx.select();
-    toast(on ? `${result.body.data.name} is your rival now.` : `${result.body.data.name} is off your list.`);
+    toast(on ? inWords('{name} is your rival now.', { name: result.body.data.name }) : `${result.body.data.name} is off your list.`);
     return { list: result.body.data };
 }
 

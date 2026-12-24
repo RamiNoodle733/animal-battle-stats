@@ -5,6 +5,7 @@
 import engine from '../js/battle-engine.js';
 import { makeChatFight } from '../astro/src/lib/chat-fight.mjs';
 import { tongueFor } from '../astro/src/lib/tongue.mjs';
+import { FIGHT } from '../astro/src/lib/tongue-fight.mjs';
 
 const HEADERS = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const BUSY = 'The arena is closed for a minute. Try again soon.';
@@ -24,9 +25,9 @@ function whoAndWhere(headers, asked) {
 const made = new WeakMap(); // by site, and there by language: ?lang=de is a chat that types German
 export async function chatFight(request, env, url) {
     // A bot shows whatever comes back, or an ugly error when the status isn't 200. So this always answers in words.
-    let said = BUSY;
+    const code = tongueFor(url.searchParams.get('lang'));
+    let said = FIGHT[code]?.busy || BUSY;
     try {
-        const code = tongueFor(url.searchParams.get('lang'));
         if (!made.has(env.ASSETS)) made.set(env.ASSETS, new Map());
         let answer = made.get(env.ASSETS).get(code);
         if (!answer) {

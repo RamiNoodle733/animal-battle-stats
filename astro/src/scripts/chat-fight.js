@@ -92,5 +92,5 @@ page.addEventListener('click', async ({ target }) => {
         button.textContent = say('Press Ctrl+C');
     }
     setTimeout(() => { button.textContent = say('Copy'); }, 2500);
-    measure('chat_fight_copy', { bot: button.dataset.copy });
+    measure('chat_fight_copy', { bot: button.dataset.copy, lang: tongue() });
 });

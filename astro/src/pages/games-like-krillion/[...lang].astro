@@ -19,6 +19,7 @@ const said = LIKE[code];
 // The animals and the short lines are the ones of the game itself (data/tongues).
 const file = code === 'en' ? { names: {}, lines: {} } : JSON.parse(fs.readFileSync(path.resolve('data/tongues', `${code}.json`), 'utf8'));
 const say = (line, n) => (file.lines[line] || line).replace('{n}', n);
+const daily = code === 'en' || fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the daily game speaks it too
 const nameOf = (animal) => { const name = file.names[animal.slug]?.name || animal.name; return name[0].toLocaleUpperCase(code) + name.slice(1); };
 
 const wolf = getAnimal('gray-wolf');
@@ -99,8 +100,8 @@ const jsonLd = [
         </section>
         <section>
             <h2>{said.daily[0]}</h2>
-            <p>{said.daily[1]}</p>
-            <a class="lk-link" href="/extreme-diff" hreflang="en">{said.daily[2]}</a>
+            <p>{said.daily[1]}{!daily && `${code === 'ja' ? '' : ' '}${said.daily[3]}`}</p>
+            <a class="lk-link" href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
         </section>
         <p class="lk-ours">{said.ours}</p>
         <nav aria-label="Language">

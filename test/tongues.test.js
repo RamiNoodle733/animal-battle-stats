@@ -11,7 +11,9 @@ const root = path.join(__dirname, '..');
 const read = (...file) => fs.readFileSync(path.join(root, ...file), 'utf8');
 const lite = path.join(root, 'dist', 'data', 'animals-lite.json');
 const built = { skip: !fs.existsSync(lite) && 'dist/ not built' };
-const FILES = Object.fromEntries(fs.readdirSync(path.join(root, 'data', 'tongues')).map((name) => [name.slice(0, 2), JSON.parse(read('data', 'tongues', name))]));
+const load = (...folder) => Object.fromEntries(fs.readdirSync(path.join(root, 'data', 'tongues', ...folder)).filter((name) => name.endsWith('.json')).map((name) => [name.slice(0, 2), JSON.parse(read('data', 'tongues', ...folder, name))]));
+const FILES = load();
+const DAILY = load('daily'); // the seven fights of the day: their lines, and the jokes under a fight
 const CHAT = JSON.parse(read('test', 'fixtures', 'tongues-chat.json'));
 const speaking = import('../astro/src/lib/tongue.mjs');
 const finding = import('../astro/src/lib/tongue-finder.mjs');
@@ -75,6 +77,71 @@ test('every line of the game is in every language, with its gaps and its tags', 
             assert.doesNotMatch(said, /—/, `${code}: ${line} => ${said}`);
         }
     }
+});
+
+// The words that stand in the page itself, without the ones a script writes over.
+function standing(source) {
+    const page = source.slice(source.indexOf('---', 3) + 3).replace(/<style[\s\S]*|<script[\s\S]*|<noscript[\s\S]*?<\/noscript>/g, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
+    const words = [...page.matchAll(/>([^<>{}]+)</g)].map(([, said]) => said).concat([...page.matchAll(/(?:placeholder|title|aria-label)="([^"{]+)"/g)].map(([, said]) => said));
+    return words.map((said) => said.replace(/\s+/g, ' ').trim()).filter((said) => /[a-z]{2}/i.test(said));
+}
+
+test('the seven fights of the day: every line in every language, and jokes for every moment', async () => {
+    assert.deepEqual(Object.keys(DAILY).sort(), Object.keys(FILES).sort());
+    const wanted = new Set();
+    for (const file of ['scripts/extreme-diff.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
+    for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
+    const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
+    for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);
+    const english = ['Extreme', 'Diff', 'HP', 'BattlePoints', 'Extreme Diff', 'Extreme Diff, the daily animal fight game', // names
+        'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.']; // written by a script, or part of a line
+    for (const line of standing(read('astro', 'src', 'components', 'ExtremeDiff.astro'))) if (!english.includes(line)) wanted.add(line);
+    for (const line of ['Name an animal that wins the fight,<br>but only barely.', 'Say you’re fighting a <b>gray wolf</b>', 'How Extreme Diff works']) wanted.add(line);
+    const page = read('astro', 'src', 'pages', 'extreme-diff.astro');
+    for (const [line] of page.matchAll(/^ {4}\{ q: .*$/gm)) if (!line.includes('onlyHere')) for (const [, , said] of line.matchAll(/\b(q|a|text): '([^']+)'/g)) wanted.add(said);
+    wanted.add('By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.');
+    assert.ok(wanted.size > 170, `only ${wanted.size} lines found in the code`);
+    const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
+    const moments = Object.keys(DAILY.de.jokes).sort();
+    for (const [code, { lines, jokes }] of Object.entries(DAILY)) {
+        assert.deepEqual([...wanted].filter((line) => !Object.hasOwn(lines, line) && !Object.hasOwn(FILES[code].lines, line)), [], `${code}: missing`);
+        assert.deepEqual(Object.keys(lines).filter((line) => !wanted.has(line)), [], `${code}: said nowhere`);
+        for (const [line, said] of Object.entries(lines)) {
+            assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
+            assert.ok(said.trim() === said && said, `${code}: ${line}`);
+            assert.doesNotMatch(said, /—/, `${code}: ${line} => ${said}`);
+        }
+        assert.deepEqual(Object.keys(jokes).sort(), moments, code);
+        const all = Object.entries(jokes).flatMap(([moment, said]) => said.map((joke) => [moment, joke]));
+        assert.equal(new Set(all.map(([, joke]) => joke)).size, all.length, `${code}: a joke that is there twice`);
+        for (const [moment, joke] of all) {
+            assert.ok(joke.length <= (/^(crowd\.(?!any)|taunt)/.test(moment) ? 32 : 70), `${code} ${moment}: too long: ${joke}`);
+            assert.doesNotMatch(joke, /—|\{(?!hp\})/, `${code} ${moment}: ${joke}`);
+        }
+    }
+});
+
+test('a finished fight has something to say in every language', async () => {
+    const { comments, shout, taunt, pinned, notAnAnimal, speakAs } = await import('../astro/src/lib/extreme-diff-comments.mjs');
+    const [mine, them] = [{ s: 'gorilla', n: 'Gorilla', w: 160 }, { s: 'gray-wolf', n: 'Wolf', w: 45 }];
+    const ends = [...['extreme', 'high', 'mid', 'low', 'no'].map((grade, index) => ({ end: 'win', grade, hp: [8, 30, 50, 65, 90][index] })), ...[10, 50, 90].map((hp) => ({ end: 'loss', grade: 'loss', hp })), { end: 'draw', grade: 'draw', hp: 0 }, { end: 'none', grade: 'none', hp: 0 }];
+    try {
+        for (const [code, { jokes }] of Object.entries(DAILY)) {
+            speakAs(jokes);
+            const ours = new Set(Object.values(jokes).flat());
+            for (const result of ends) for (let day = 0; day < 40; day += 1) {
+                const said = comments({ words: `${day}:${result.end}${result.hp}`, result, mine: result.end === 'none' ? null : mine, them });
+                assert.ok(said.length >= 1, `${code}: nobody says anything`);
+                for (const { text } of said) assert.ok(ours.has(text) || ours.has(text.replaceAll(String(result.hp), '{hp}')), `${code}: ${text}`);
+            }
+            for (const beat of ['start', 'hit', 'hush', 'end', 'stomp', 'none']) assert.ok(ours.has(shout(beat)), `${code} ${beat}`);
+            for (const [when, more] of [['start', {}], ['start', { wet: true }], ['start', { final: true }], ['late', {}]]) assert.ok(ours.has(taunt(when, { them, ...more })), `${code} ${when}`);
+            for (const key of ['menace', 'scaler', 'cooking', 'mid', 'prep', 'bully', 'cooked', 'gone']) assert.ok(ours.has(pinned(key, []).text), `${code} ${key}`);
+            assert.ok(jokes.empty.includes(notAnAnimal('goku')));
+            assert.equal(notAnAnimal('gorilla'), null);
+        }
+    } finally { speakAs(); }
+    assert.equal(notAnAnimal('batman'), 'only with prep time', 'English is what it was');
 });
 
 test('every animal has a name of its own, and every way to say it finds that animal', built, async () => {

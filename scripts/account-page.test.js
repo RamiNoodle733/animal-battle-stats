@@ -307,9 +307,11 @@ test('a guest picks the first card, makes the account, and the card is in the co
         cards['harpy-eagle'] = { at: 2, from: 'starter' };
         await route.fulfill({ json: { success: true, data: { collection: collectionState(eco()), wallet: 100, added: true, from: 'starter', card: { slug: 'harpy-eagle', name: 'Harpy Eagle' } } } });
     });
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.atFirst = document.querySelector('[data-col]')?.dataset.visitor; }));
     await send(page);
     await page.waitForURL((url) => url.pathname === '/collection', { timeout: 15000 });
     await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"]').classList.contains('owned'), null, { timeout: 15000 });
+    assert.equal(await page.evaluate(() => window.atFirst), 'player', 'a new player never sees the guest\u2019s page again');
     assert.equal(await page.locator('[data-col-count]').textContent(), '2');
     assert.equal(await page.locator('[data-col-first]').isVisible(), false);
     assert.equal(await page.locator('[data-col-starter]').isVisible(), false);

@@ -51,7 +51,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
 <Base title={title} description={description} path="/collection" image={sectionPreview('animals')} active="collection" biome="mountains" seed={23}>
     <div class="col screen-grid flow" data-col data-state="loading" data-visitor="guest">
         {/* Whoever was signed in here before, and somebody else's collection, never start as a guest's page. */}
-        <script is:inline>try { if (localStorage.getItem('abs:in') || /[?&]u=/.test(location.search)) document.currentScript.parentElement.dataset.visitor = 'player'; } catch (e) { /* storage is blocked */ }</script>
+        <script is:inline>try { if (localStorage.getItem('abs:in') || /[?&](u|auth_event)=/.test(location.search)) document.currentScript.parentElement.dataset.visitor = 'player'; } catch (e) { /* storage is blocked */ }</script>
         <aside class="col-side">
             <div class="panel gold col-progress enter">
                 <p class="eyebrow" data-col-owner>Your collection</p>

@@ -290,7 +290,7 @@ function paintBadge(ready) {
 }
 
 // abs:in: somebody was logged in here last time, for the header's first moment on the next page (Base.astro). abs:been: somebody ever was.
-function keepAsking(yes) {
+export function keepAsking(yes) {
     try {
         if (yes || localStorage.getItem('abs:in')) localStorage.setItem('abs:been', '1');
         if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in');

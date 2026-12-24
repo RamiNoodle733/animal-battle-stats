@@ -1,7 +1,7 @@
 // Log in, sign up, forgot and reset password. The server sets the session
 // cookie; this page only posts the form and sends the player back where they
 // came from (?returnTo=, same-origin paths only).
-import { toast } from './site.js';
+import { keepAsking, toast } from './site.js';
 import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
@@ -192,6 +192,7 @@ form.addEventListener('submit', async (event) => {
     }
     submit.before(note);
     sfx.win();
+    if (mode === 'login' || mode === 'signup') keepAsking(true); // the next page is a player's from its first moment
     if (mode === 'login') {
         toast(say('Welcome back!'));
         measure('login', { method: 'password' });

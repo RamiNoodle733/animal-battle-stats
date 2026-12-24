@@ -88,7 +88,21 @@ function tongue(code) {
 export function makeChatFight({ animals: list, names = {}, ways, code = 'en', lines = {} }, engine) {
     const there = code === 'en' ? null : tongue(code);
     const animals = new Map(list.map((animal) => [animal.s, animal]));
-    const slugOf = new Map(ways ? Object.entries(ways).flatMap(([slug, all]) => all.split('|').map((way) => [way, slug])) : Object.entries(names));
+    const slugOf = new Map(ways ? [] : Object.entries(names));
+    for (const slug in ways) for (const way of ways[slug].split('|')) slugOf.set(way, slug);
+    // The names by first letter and length, for a misspelled one: five thousand of them take too long to go through.
+    let shelves = null;
+    const shelf = (letter, length) => {
+        if (!shelves) {
+            shelves = new Map();
+            for (const way of slugOf.keys()) {
+                const key = way[0] + way.length;
+                if (shelves.has(key)) shelves.get(key).push(way);
+                else shelves.set(key, [way]);
+            }
+        }
+        return shelves.get(letter + length) || [];
+    };
     const dealt = DEALT.filter((slug) => animals.has(slug) && (!there || there.gets(slug)));
     const dealtTo = (name, day) => animals.get(dealt[mix(`${clean(name).toLowerCase()} ${day}`)[0] % dealt.length]);
     const called = (one) => (one.count < 2 ? one.animal.n : there ? there.called(one) : `${thousands(one.count)} ${plural(one.animal.n)}`);
@@ -103,7 +117,9 @@ export function makeChatFight({ animals: list, names = {}, ways, code = 'en', li
         }
         if (word.length < 6) return null;
         const slugs = new Set();
-        for (const [way, slug] of slugOf) if (way[0] === word[0] && Math.abs(way.length - word.length) < 2 && slips(word, way, 1) < 2) slugs.add(slug);
+        for (const length of [word.length - 1, word.length, word.length + 1]) {
+            for (const way of shelf(word[0], length)) if (slips(word, way, 1) < 2) slugs.add(slugOf.get(way));
+        }
         return slugs.size === 1 ? animals.get([...slugs][0]) : null;
     }
     // One side of a fight: "gorilla", "100 men", "5 wolves", "me".

@@ -2,6 +2,7 @@
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
 import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
+import { say } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, tagHtml, visitor } from './site.js';
 
 // The day's token, and how many were ahead when the score was new. On this device only, and another one every day.
@@ -35,15 +36,15 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     function row({ place: at, score, name, username, animal, number, you }) {
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
-        const who = guest ? 'You, no name yet' : you ? 'You' : name ? esc(name) : 'a guest';
+        const who = guest ? say('You, no name yet') : you ? say('You') : name ? esc(name) : say('a guest');
         const back = encodeURIComponent(location.pathname + location.search);
-        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">Sign up</a>` : ''}<strong>${score}</strong></li>`;
+        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
     const rows = () => world.top.map(row).join('');
 
     function drawStart() {
         const [first, second] = startWords(world);
-        line.innerHTML = `<span>${first}</span><span>${second}${world.finished ? ' <button class="xd-link" type="button" data-best-open>See the best</button>' : ''}</span>`;
+        line.innerHTML = `<span>${first}</span><span>${second}${world.finished ? ` <button class="xd-link" type="button" data-best-open>${say('See the best')}</button>` : ''}</span>`;
     }
     function drawOver() {
         const { mine } = world;
@@ -63,7 +64,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         // What the tags beside the names are, for as long as there are numbers left.
         const [next, node] = [world.next, $('[data-best-next]')];
         node.hidden = !next;
-        if (next) node.innerHTML = `${tagHtml(next)}<div><strong>Player ${next} is next</strong>The first 100 people to finish with a free account keep their number for good.</div>`;
+        if (next) node.innerHTML = `${tagHtml(next)}<div><strong>${say('Player {n} is next', { n: next })}</strong>${say('The first 100 people to finish with a free account keep their number for good.')}</div>`;
         $('[data-best-sheet]').showModal();
     });
 

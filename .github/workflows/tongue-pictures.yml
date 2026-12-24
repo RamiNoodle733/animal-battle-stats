@@ -1,8 +1,12 @@
 name: Pictures of every language
 
-# After a change to a page or a line: gh workflow run tongue-pictures.yml --ref <branch>
+# After a change to a page or a line: gh workflow run tongue-pictures.yml --ref <branch> [-f only=daily]
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "chat (You vs. your chat, /fight), daily (Extreme Diff) or both"
+        default: both
 
 permissions:
   contents: read
@@ -35,8 +39,16 @@ jobs:
           for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/site.txt"
           exit 1
-      - run: node scripts/tongue-pictures.cjs pictures
+      - run: |
+          chat=0; daily=0
+          if [ "$ONLY" != daily ]; then node scripts/tongue-pictures.cjs pictures & fi
+          if [ "$ONLY" != chat ]; then node scripts/daily-pictures.cjs pictures > daily.txt 2>&1; daily=$?; fi
+          if [ "$ONLY" != daily ]; then wait $!; chat=$?; fi
+          cat daily.txt
+          exit $((chat + daily))
+        shell: bash {0}
         env:
+          ONLY: ${{ inputs.only }}
           CHROME_CHANNEL: chrome
       - uses: actions/upload-artifact@v4
         if: always()

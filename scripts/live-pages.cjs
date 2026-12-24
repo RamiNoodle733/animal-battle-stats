@@ -11,7 +11,7 @@ const { version } = require('../package.json');
 const SITE = process.env.SITE || 'https://animalbattlestats.com';
 const PAGES = ['/', '/extreme-diff', '/vs-chat', '/join', '/fight', '/extreme-diff-meaning', '/powerscaling', '/games', '/compare', '/collection', '/roblox', '/stats/gorilla', '/stats/dhole',
     '/compare/bull-shark-vs-african-lion', '/community', '/rewards', '/login', '/signup', '/profile', '/privacy', '/vote', '/pass-the-phone', '/nine-wolves', '/tournament', '/most-mid', '/teachers',
-    ...fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).flatMap((name) => ['/vs-chat', '/join', '/fight'].map((page) => `${page}?lang=${name.slice(0, 2)}`))];
+    ...fs.readdirSync(path.join(__dirname, '..', 'data', 'tongues')).filter((name) => name.endsWith('.json')).flatMap((name) => ['/vs-chat', '/join', '/fight', '/extreme-diff'].map((page) => `${page}?lang=${name.slice(0, 2)}`))];
 const SIZES = [{ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, { viewport: { width: 1440, height: 900 } }];
 const look = () => ({
     lang: document.querySelector('.xd')?.lang,

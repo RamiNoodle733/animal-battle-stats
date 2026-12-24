@@ -3,11 +3,11 @@
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
+import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
 
-const count = (value) => Number(value || 0).toLocaleString('en-US');
-const days = (value) => `${value} day${value === 1 ? '' : 's'}`;
+const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // What the streak adds the day after a day that made it `streak` long.
 export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.coins;
@@ -29,22 +29,24 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     /* ---------------------------------------------------------------- drawing */
 
-    const LINES = { finish: 'All 7 fights', score: 'Your score', streak: '' };
+    const LINES = ['finish', 'score', 'streak'];
     // One number for each thing that paid, added up over every day being paid at once.
     function linesOf(paid) {
         const sum = {};
         for (const { lines } of paid) for (const { key, coins } of lines) sum[key] = (sum[key] || 0) + coins;
         const last = paid.at(-1);
-        return Object.keys(LINES).filter((key) => sum[key]).map((key) => ({
-            coins: sum[key],
-            label: key === 'streak' ? `${days(last.streak)} in a row` : paid.length === 1 ? LINES[key] : key === 'finish' ? `${days(paid.length)} finished` : 'Your scores'
-        }));
+        const label = {
+            finish: paid.length === 1 ? say('All 7 fights') : say('{n} days finished', { n: paid.length }),
+            score: say(paid.length === 1 ? 'Your score' : 'Your scores'),
+            streak: say('{n} days in a row', { n: last.streak })
+        };
+        return LINES.filter((key) => sum[key]).map((key) => ({ coins: sum[key], label: label[key] }));
     }
     function level({ level: at, xp, xpToNext }) {
         const top = !Number.isFinite(xpToNext);
-        $('[data-pay-level]').textContent = `Level ${at}`;
+        $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
-        $('[data-pay-left]').textContent = top ? 'Top level' : `${count(xp)} / ${count(xpToNext)} XP`;
+        $('[data-pay-left]').textContent = top ? say('Top level') : `${count(xp)} / ${count(xpToNext)} XP`;
     }
     const part = (name) => { const node = $(`[data-pay-part="${name}"]`); node.hidden = false; return node; };
     function clear(state) {
@@ -60,7 +62,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
     // For a screen reader. The panel may only just have appeared, so this comes a moment later.
     const tell = (words) => setTimeout(() => { $('[data-pay-status]').textContent = words; }, 100);
-    function say(html) {
+    function note(html) {
         clear('say');
         const node = part('say');
         node.innerHTML = html;
@@ -97,7 +99,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             await pause(pace + 20);
             bar.classList.add('jump');
             bar.style.setProperty('--full', 0);
-            name.textContent = `Level ${at}`;
+            name.textContent = say('Level {n}', { n: at });
             if (index === gained.length - 1) sfx.win(); else sfx.select();
             name.animate([{ transform: 'scale(1.35)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
             await pause(40);
@@ -111,10 +113,11 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     function unlocks(unlocked = []) {
         const { next } = player.economy;
         const short = next && next.price - window.ABS_USER.battlePoints;
+        const thing = next && (tongue() === 'en' ? `${next.name} ${next.kind}` : next.name);
         const news = unlocked.length
-            ? `<span>New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>Wear it</i></button>`).join('')}`
-            : next ? `<a class="xd-link" href="/rewards#${next.id}">${short > 0 ? `${count(short)} BP to` : 'Get'} the ${esc(next.name)} ${next.kind}</a>` : '';
-        $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">Your profile</a>`;
+            ? `<span>${tongue() === 'en' ? `New ${unlocked.length > 1 ? 'looks' : unlocked[0].kind}` : say('New')}</span>${unlocked.map((item) => `<button class="btn btn-sm" type="button" data-wear="${item.id}" data-kind-of="${item.kind}">${esc(item.name)}<i>${say('Wear it')}</i></button>`).join('')}`
+            : next ? `<a class="xd-link" href="/rewards#${next.id}">${short > 0 ? say('{bp} BP to the {thing}', { bp: count(short), thing: esc(thing) }) : say('Get the {thing}', { thing: esc(thing) })}</a>` : '';
+        $('[data-pay-part="new"]').innerHTML = `${news}<a class="xd-link" href="/profile">${say('Your profile')}</a>`;
     }
 
     /* ---------------------------------------------------------------- "Player 37" */
@@ -127,7 +130,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
     function tellNumber(number) {
         const node = part('number');
-        node.innerHTML = numberHtml(number, [`You’re Player ${number}`, 'One of the first 100 to finish with an account. It’s yours for good.']);
+        node.innerHTML = numberHtml(number, [say('You’re Player {n}', { n: number }), say('One of the first 100 to finish with an account. It’s yours for good.')]);
         node.classList.toggle('wait', !still);
         return node;
     }
@@ -142,7 +145,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     function drawJoin() {
         const node = $('[data-join-why]');
         node.classList.toggle('xd-number', Boolean(next));
-        node.innerHTML = next ? numberHtml(next, [`You’d be Player ${next}`, `${esc(why)} Only the first 100 people get a number.`]) : esc(why);
+        node.innerHTML = next ? numberHtml(next, [say('You’d be Player {n}', { n: next }), `${esc(why)} ${say('Only the first 100 people get a number.')}`]) : esc(why);
     }
 
     /* ---------------------------------------------------------------- a signed-in player */
@@ -189,28 +192,28 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks });
         if (!games.length && !account.game && savedGame(today)?.saved) {
             // Saved in another tab since this page was opened, so the account has to be asked what it paid.
-            say('Getting what it paid…');
+            note(say('Getting what it paid…'));
             const user = await whoNow();
             if (!open) return;
-            return user?.economy?.extreme ? arrive(user) : say('This score is saved to your account.');
+            return user?.economy?.extreme ? arrive(user) : note(say('This score is saved to your account.'));
         }
-        if (!games.length) return account.game ? paidAlready(account.game) : say('Send in at least 4 animals and the day pays BattlePoints and XP.');
+        if (!games.length) return account.game ? paidAlready(account.game) : note(say('Send in at least 4 animals and the day pays BattlePoints and XP.'));
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
-        say('Saving your score…');
+        note(say('Saving your score…'));
         panel.dataset.pay = 'saving';
         const { reward, status } = await send(games, fresh);
         if (!open) return;
         if (!reward) {
-            return say(status === 401
-                ? `You’ve been logged out. <a class="link" href="${loginLink()}">Log in</a> and this score gets saved.`
-                : `${savedGame(today) ? 'Your score is safe on this device, but it couldn’t be saved to your account.' : 'Your score couldn’t be saved to your account.'} <button class="xd-link" type="button" data-retry>Try again</button>`);
+            return note(status === 401
+                ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), loginLink())
+                : `${say(savedGame(today) ? 'Your score is safe on this device, but it couldn’t be saved to your account.' : 'Your score couldn’t be saved to your account.')} <button class="xd-link" type="button" data-retry>${say('Try again')}</button>`);
         }
         if (theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
         if (!paid.length) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
-            : say(`These fights are from an earlier day, so they don’t pay any more. <a class="link" href="${esc(location.pathname)}">Play today’s</a>`);
+            : note(linked(say('These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>'), location.pathname));
         const lines = linesOf(paid);
-        if (reward.levelCoins) lines.push({ coins: reward.levelCoins, label: `Level ${reward.newLevel}` });
+        if (reward.levelCoins) lines.push({ coins: reward.levelCoins, label: say('Level {n}', { n: reward.newLevel }) });
         clear('paid');
         numbers(lines, reward.xp, reward.coins);
         part('levels');
@@ -223,7 +226,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         else await climb(reward);
         if (tag) await landNumber(tag, reward.number);
         unlocks(reward.unlocked);
-        tell(`You earned ${count(reward.coins)} BattlePoints and ${count(reward.xp)} XP. You are level ${reward.progression.level}.${tag ? ` You’re Player ${reward.number}, one of the first 100.` : ''}`);
+        tell(say('You earned {bp} BattlePoints and {xp} XP. You are level {n}.', { bp: count(reward.coins), xp: count(reward.xp), n: reward.progression.level }) + (tag ? ` ${say('You’re Player {n}', { n: reward.number })}.` : ''));
     }
 
     function paidAlready(game) {
@@ -249,9 +252,9 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const save = newSave();
         const paid = addGames(save, kept, today).filter(({ day, coins }) => coins && !savedGame(day).saved);
         if (!paid.length) {
-            return say(!kept.length ? 'Your browser isn’t letting this site save anything, so this score can’t be kept.'
-                : kept.some(({ day }) => savedGame(day).saved) ? `This score is on an account. <a class="link" href="${loginLink()}">Log in</a> to keep the streak going.`
-                : 'Send in at least 4 animals and the day counts.');
+            return note(!kept.length ? say('Your browser isn’t letting this site save anything, so this score can’t be kept.')
+                : kept.some(({ day }) => savedGame(day).saved) ? linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), loginLink())
+                : say('Send in at least 4 animals and the day counts.'));
         }
         const { streak, saving: missed } = streakNow(save, today);
         paintStreak({ streak, saving: missed, played: save.last === today }, fresh);
@@ -260,10 +263,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         part('join');
-        why = (streak > 1 ? `Make a free account to keep it, and your ${streak}-day streak.`
-            : friendName() ? `Make a free account to keep it and take on ${friendName()} every day.` : 'Make a free account to keep it and start your streak.')
+        why = (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
+            : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
-            + (paid.some(({ day }) => day < today - 1) ? ' An account you already have takes today’s and yesterday’s scores.' : '');
+            + (paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         drawJoin();
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();
@@ -277,7 +280,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             await pause(1000);
             await land(lines, total('coins'));
         }
-        tell(`${count(total('coins'))} BattlePoints and ${count(total('xp'))} XP are waiting for you.`);
+        tell(say('{bp} BattlePoints and {xp} XP are waiting for you.', { bp: count(total('coins')), xp: count(total('xp')) }));
     }
 
     /* ---------------------------------------------------------------- the page */
@@ -288,7 +291,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (!open || player === undefined) return;
         if (player) settle(fresh);
         // Nobody answered, so this may be a player with an account already.
-        else if (window.ABS_UNSURE) say(`${savedGame(today) ? 'Your score is safe on this device, but the' : 'The'} server isn’t answering. <a class="link" href="${esc(location.pathname + location.search)}">Refresh</a> to see what it pays.`);
+        else if (window.ABS_UNSURE) note(linked(say(savedGame(today) ? 'Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.' : 'The server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname + location.search));
         else invite(fresh);
     }
 
@@ -337,12 +340,12 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (!result.ok) {
             wear.disabled = false;
             sfx.error();
-            return toast(result.body.error || 'That did not work. Try again.');
+            return toast(result.body.error || say('That did not work. Try again.'));
         }
         sfx.select();
         for (const other of panel.querySelectorAll(`[data-kind-of="${wear.dataset.kindOf}"]`)) {
             other.disabled = other === wear;
-            other.querySelector('i').textContent = other === wear ? 'Wearing it' : 'Wear it';
+            other.querySelector('i').textContent = say(other === wear ? 'Wearing it' : 'Wear it');
         }
     });
 

@@ -1,5 +1,5 @@
-// Which language You vs. your chat and a viewer's phone speak, and the list to choose another one from. The words are
-// data/tongues/<language>.json, a file of their own for each, so an English page loads none of them.
+// Which language You vs. your chat, a viewer's phone and the seven fights of the day speak, and the list to choose another
+// one from. The words are data/tongues/<language>.json, a file of their own for each, so an English page loads none of them.
 import { TONGUES, tongueFor, tongue, speak, speaks, say, localName } from '../lib/tongue.mjs';
 
 const KEPT = 'abs:tongue';
@@ -9,18 +9,20 @@ const kept = () => { try { return localStorage.getItem(KEPT); } catch { return '
 const keep = (code) => { try { localStorage.setItem(KEPT, code); } catch { /* storage is blocked, so it lasts as long as this page */ } };
 
 // /vs-chat?lang=de, what was chosen here before, or the browser's own language. Null is English. In another one it gives
-// back what reads the chat and searches the animals: (roster) => ({ find, lookUp }).
-export async function learn() {
+// back what reads the chat and searches the animals: (roster) => ({ find, lookUp }). `more`: files with a page's own lines
+// and jokes, which come back as `jokes`.
+export async function learn(more = {}) {
     const asked = String(new URLSearchParams(location.search).get('lang') || '').toLowerCase().split('-')[0];
     if (Object.hasOwn(TONGUES, asked)) keep(asked); // Twitch's sign-in comes back without the end of the address
     const code = tongueFor(asked, kept(), navigator.languages || navigator.language);
     const load = FILES[`../../../data/tongues/${code}.json`];
     if (code === 'en' || !load) return null;
     try {
-        const [{ default: file }, { makeTongue }] = await Promise.all([load(), import('../lib/tongue-finder.mjs')]);
-        speak(code, file);
+        const [{ default: file }, { makeTongue }, own] = await Promise.all([load(), import('../lib/tongue-finder.mjs'), Object.entries(more).find(([path]) => path.endsWith(`/${code}.json`))?.[1]()]);
+        const { lines = {}, jokes = null } = own?.default || {};
+        speak(code, { ...file, lines: { ...file.lines, ...lines } });
         LETTERS[code]?.().catch(() => { /* the phone's own letters do */ });
-        return (roster) => makeTongue(roster, file, code);
+        return Object.assign((roster) => makeTongue(roster, file, code), { jokes });
     } catch { return null; } // no connection: English works without a file
 }
 

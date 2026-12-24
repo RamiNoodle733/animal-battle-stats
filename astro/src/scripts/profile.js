@@ -88,7 +88,7 @@ function paintRivals() {
     $('[data-p-rivals-why]').hidden = rivals.length > 0;
     $('[data-p-rivals-rows]').innerHTML = (rivals.length ? ranked([me, ...rivals]).map((person) => rowHtml(person, named(person.me ? player.profileAnimal : person.animal))).join('') : '')
         + waiting(added).map((person) => addedHtml(person, named(person.animal))).join('');
-    $('[data-p-rivals-form]').innerHTML = formHtml;
+    $('[data-p-rivals-form]').innerHTML = formHtml();
 }
 async function loadRivals() {
     list = await askRivals();

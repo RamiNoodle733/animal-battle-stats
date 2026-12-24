@@ -111,7 +111,7 @@ test('the address, asked the way each bot asks', { skip }, async () => {
 });
 
 // The other languages: data/tongues and lib/tongue-fight.mjs.
-const CODES = fs.readdirSync(path.join(root, 'data', 'tongues')).map((name) => name.slice(0, 2));
+const CODES = fs.readdirSync(path.join(root, 'data', 'tongues')).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, 2));
 const file = (code) => JSON.parse(fs.readFileSync(path.join(root, 'data', 'tongues', `${code}.json`), 'utf8'));
 let there;
 const loadAll = () => (there ??= (async () => {

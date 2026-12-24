@@ -102,3 +102,22 @@ test('a warm-up: any animal that can lose by a little, but never one of today’
     }
     for (const nothing of ['orca', 'nobody', '__proto__', '', undefined]) assert.equal(warmUp(nothing, 0, pools), null, String(nothing));
 });
+
+test('the famous animals last a whole evening: nobody else turns up, everybody does, and never the day’s own', async () => {
+    const { setFrom, dealSet, secretOn } = await sets;
+    const { dealForChat } = await chat;
+    const made = setFrom('#famous');
+    const theirs = new Set(made.foes.map(({ slug }) => slug));
+    for (const day of [0, 45, 300]) {
+        const secret = secretOn(day, pools);
+        const met = new Set();
+        const seen = new Set();
+        for (let match = 0; match < 120; match += 1) {
+            const rounds = dealSet(made, match * 977, { secret, ordinary: dealForChat(match, pools, day), met });
+            assert.equal(new Set(rounds.map(({ slug }) => slug)).size, 7);
+            for (const { slug } of rounds) { assert.ok(theirs.has(slug), `match ${match}: ${slug}`); assert.ok(!secret.has(slug), `${slug} is one of the day's`); met.add(slug); seen.add(slug); }
+        }
+        assert.equal(seen.size, [...theirs].filter((slug) => !secret.has(slug)).length);
+    }
+    assert.equal(setFrom('#siege').always, false);
+});

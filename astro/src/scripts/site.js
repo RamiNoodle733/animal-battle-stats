@@ -301,6 +301,9 @@ function paintChip(user) {
     document.querySelectorAll('[data-owner-link]').forEach((link) => { link.hidden = user.role !== 'admin'; });
 }
 
+// "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
+export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
+
 // The Extreme Diff streak: this browser's at first, then the account's.
 // streak, saving: lib/extreme-pay.mjs's streakNow. played: today's seven fights are done. now: just this moment.
 const flame = document.querySelector('[data-hud-streak]');
@@ -433,7 +436,7 @@ async function saveGames(user) {
     if (!result.ok) return;
     markSaved(games);
     showReward(result.body.data);
-    if (result.body.data.coins) toast('Your Extreme Diff score is saved to your account.');
+    if (result.body.data.coins) toast(`Your Extreme Diff score is saved to your account.${result.body.data.number ? ` You’re Player ${result.body.data.number}.` : ''}`);
 }
 
 visitor.then((user) => { if (user) saveGames(user); });

@@ -2,20 +2,21 @@
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
 import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
-import { authApi, escapeHtml as esc, visitor } from './site.js';
+import { authApi, escapeHtml as esc, tagHtml, visitor } from './site.js';
 
 // The day's token, and how many were ahead when the score was new. On this device only, and another one every day.
 const KEPT = 'abs-extreme-world';
 const letters = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
-// animalNamed(name): an animal's row in the roster.
-export function makeWorld({ root, today, animalNamed }) {
+// animalNamed(name): an animal's row in the roster. onNext(number): the player number a new account gets, once known.
+export function makeWorld({ root, today, animalNamed, onNext }) {
     const $ = (selector) => root.querySelector(selector);
     const line = $('[data-world]');
     const place = $('[data-place]');
     const open = today >= FIRST_DAY;
     let world = null; // what the server said last
     let before = null; // how many were ahead when this score was new
+    let own = null; // this player's number, which the save may bring after the ten best are up
     let asked = 0;
 
     line.hidden = !open;
@@ -31,11 +32,12 @@ export function makeWorld({ root, today, animalNamed }) {
     function keep(mine) { localStorage.setItem(KEPT, JSON.stringify(mine)); return mine; }
 
     const face = (animal) => { const found = animal && animalNamed(animal); return `<span class="wb-face">${found ? `<img src="${found.i}" width="40" height="33" alt="" loading="lazy" />` : ''}</span>`; };
-    function row({ place: at, score, name, username, animal, you }) {
+    function row({ place: at, score, name, username, animal, number, you }) {
         const guest = you && window.ABS_AUTH !== 'user';
+        const tag = you ? number || own : number;
         const who = guest ? 'You, no name yet' : you ? 'You' : name ? esc(name) : 'a guest';
         const back = encodeURIComponent(location.pathname + location.search);
-        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">Sign up</a>` : ''}<strong>${score}</strong></li>`;
+        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">Sign up</a>` : ''}<strong>${score}</strong></li>`;
     }
     const rows = () => world.top.map(row).join('');
 
@@ -83,10 +85,16 @@ export function makeWorld({ root, today, animalNamed }) {
             if (turn !== asked || !open) return;
             if (!ok) { place.hidden = true; return; }
             world = body.data;
+            onNext(world.next);
             const { place: at, score } = world.mine || {};
             before = at && mine?.score === score ? mine.ahead : null;
             if (at && mine && before === null) try { keep({ ...mine, score, ahead: at - 1 }); } catch { /* storage is blocked */ }
             drawOver();
+        },
+        // Their number, as soon as the save has answered.
+        numbered(number) {
+            own = number;
+            if (world) $('[data-best-rows]').innerHTML = rows();
         },
         // What goes on top of a shared score.
         line: () => { const words = shareWords(world); return words && `${words}\n`; }

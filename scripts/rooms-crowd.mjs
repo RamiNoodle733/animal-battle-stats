@@ -17,8 +17,9 @@ const said = (what) => console.log(`${((Date.now() - began) / 1000).toFixed(1).p
 let dialled = 0;
 // One line, and what came over it. until(test) waits for a message that fits.
 function dial(code, hello) {
-    // Everybody on a connection of their own. Only a room on this computer believes that: Cloudflare fills this in itself.
-    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, { headers: { 'cf-connecting-ip': `10.0.${(dialled += 1) >> 8}.${dialled & 255}` } });
+    // On this computer everybody gets a connection of their own. On the live site Cloudflare fills this in itself.
+    const from = /\/\/(127\.0\.0\.1|localhost)[:/]?/.test(SITE) ? { headers: { 'cf-connecting-ip': `10.0.${(dialled += 1) >> 8}.${dialled & 255}` } } : undefined;
+    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, from);
     const got = [];
     const waiting = new Set();
     const one = {

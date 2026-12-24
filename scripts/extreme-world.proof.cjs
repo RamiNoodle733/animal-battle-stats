@@ -20,6 +20,8 @@ const world = require('../lib/world');
 const Finish = require('../lib/models/ExtremeFinish');
 const User = require('../lib/models/User');
 const Bucket = require('../lib/models/RateLimitBucket');
+const PlayerNumbers = require('../lib/models/PlayerNumbers');
+const { MOST, giveNumber, playerNumbers } = require('../lib/player-numbers');
 const { claimExtreme } = require('../lib/rewards');
 const { checkGames, dayNumber, loadFighters } = require('../lib/extreme');
 const { deleteAccount } = require('../lib/account-deletion');
@@ -208,6 +210,38 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     d = await world.finish({ userId: eve._id, day, picks: some(201), token: token(), address: '10.7.0.1' }, now);
     assert.ok(d.mine);
     ok('40 guests a day from one network, and accounts there still count');
+
+    // Player numbers (lib/player-numbers.js): whoever finished before there were any comes first, in that order
+    await Promise.all([User.deleteMany({}), PlayerNumbers.deleteMany({}), mongoose.connection.collection('rewardclaims').deleteMany({})]);
+    const early = [];
+    for (const name of ['first', 'second', 'gone', 'third']) {
+        early.push(await newUser(`${name}_test`));
+        await claimExtreme(early.at(-1)._id, await checkGames([{ day, picks: some(300 + early.length) }], now), now + early.length * 1000);
+    }
+    const boss = await newUser('boss_test', { role: 'admin' });
+    await claimExtreme(boss._id, await checkGames([{ day, picks: some(310) }], now), now);
+    await User.deleteOne({ _id: early[2]._id });
+    await Promise.all(Array.from({ length: 8 }, () => playerNumbers()));
+    let numbers = await playerNumbers();
+    assert.deepEqual([numbers.next, ...[early[0], early[1], early[3], boss].map(({ _id }) => numbers.of(_id))], [4, 1, 2, 3, null]);
+    assert.equal(await PlayerNumbers.countDocuments(), 1);
+    ok('whoever finished before there were numbers has the lowest ones, without staff and without deleted accounts');
+    // A hundred and twenty people finish at the same moment, each of them on two devices
+    const many = await User.insertMany(Array.from({ length: 120 }, (_, i) => ({ username: `many_${i}`, displayName: `many_${i}`, email: `many_${i}@example.test`, password: 'x'.repeat(60), economy: { extreme: { first: day } } })));
+    const given = (await Promise.all([...many, ...many].map(({ _id }) => giveNumber(_id)))).slice(0, 120);
+    const got = given.filter(Boolean).sort((a, b) => a - b);
+    assert.deepEqual(got, Array.from({ length: MOST - 3 }, (_, i) => i + 4));
+    numbers = await playerNumbers();
+    assert.equal(numbers.next, null);
+    assert.ok(many.every(({ _id }, i) => numbers.of(_id) === given[i]));
+    ok(`120 people at once on two devices each: numbers 4 to ${MOST}, every one of them once, and 23 people too late`);
+    // A deleted account leaves its number empty, and nobody else's changes
+    const [seven, eight] = [7, 8].map((number) => many[given.indexOf(number)]);
+    await deleteAccount(seven._id);
+    numbers = await playerNumbers();
+    assert.deepEqual([numbers.of(seven._id), numbers.of(eight._id), numbers.next], [null, 8, null]);
+    assert.equal(await giveNumber(many[given.indexOf(null)]._id), null);
+    ok('a deleted account’s number is never given again');
 
     // The start screen's answer is worked out once for everybody who opens it together
     const before = await world.today(now + 1000);

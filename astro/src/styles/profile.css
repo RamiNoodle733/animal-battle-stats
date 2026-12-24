@@ -8,7 +8,7 @@
 .pf-show :where(h1, h2, p, dl, dd, ul, ol) { margin: 0; padding: 0; list-style: none; }
 .pf-rest h2 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; font: 900 1.6rem/1 var(--font-display); letter-spacing: .01em; }
 .pf-rest h2 small { font: 600 .9rem/1 var(--font-body); letter-spacing: 0; color: var(--text-2); }
-.pf[data-state="loading"] :is(.pf-id, .pf-tools, .pf-xp, .pf-meta, .pf-rest) { visibility: hidden; }
+.pf[data-state="loading"] :is(.pf-id, .pf-tools, .pf-tag, .pf-xp, .pf-meta, .pf-rest) { visibility: hidden; }
 .pf[data-state="missing"] .pf-show { display: none; }
 /* Said only when it takes a while. */
 .pf-wait { position: absolute; inset: 42% 0 auto; visibility: hidden; font: 800 1.4rem/1 var(--font-display); color: var(--text-2); animation: pf-wait 0s 1.2s forwards; }
@@ -31,6 +31,7 @@
 .pf-animal img { --fit: .86; position: relative; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .65)); }
 .pf-animal .btn { position: relative; margin-bottom: 18%; }
 .pf-tools { position: absolute; z-index: 1; top: 10px; right: 10px; display: flex; gap: 8px; }
+.pf-tag { position: absolute; z-index: 1; top: 10px; left: 12px; font-size: 76px; line-height: 0; transform: rotate(-4deg); }
 .pf-tools .btn { min-height: 40px; }
 .pf-id { position: absolute; inset: auto 12px 14px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; container-type: inline-size; }
 .pf-id > div { min-width: 0; }

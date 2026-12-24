@@ -20,7 +20,9 @@
 .wb-list li:first-child i { color: var(--extreme); }
 .wb-face { width: 40px; height: 33px; }
 .wb-face img { width: 40px; height: 33px; object-fit: contain; }
-.wb-list b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .98rem; }
+.wb-list .p-tag { flex: none; margin: -3px 0; font-size: 28px; }
+.wb-list .p-tag small { display: none; }
+.wb-list li > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .98rem; }
 .wb-list b a { color: inherit; }
 .wb-list .is-guest b { font-weight: 500; color: var(--text-2); }
 .wb-list strong { font: 900 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; }

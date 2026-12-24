@@ -1033,6 +1033,11 @@ body.game {
 .cm-vote.down.on { color: var(--red); border-color: rgba(255, 77, 94, 0.5); }
 .cm-score { min-width: 20px; text-align: center; font-family: var(--font-display); font-weight: 900; }
 .cm-link { margin-left: 6px; padding: 0 4px; font: inherit; font-size: 0.76rem; font-weight: 800; color: var(--cyan-2); background: none; border: 0; cursor: pointer; }
+/* "Player 37": an ear tag with the number typed on it (site.js). As wide as its font-size. */
+.p-tag { position: relative; display: inline-block; width: 1em; height: 1.4286em; line-height: 1; text-align: center; color: #1a1003; background: url("/images/ui/player-tag.webp") center / contain no-repeat; filter: drop-shadow(0 .03em .06em rgba(0, 0, 0, .65)); }
+.p-tag b { position: absolute; inset: 58% 0 auto; font: 900 .6em/.7 var(--font-display); font-variant-numeric: lining-nums; }
+.p-tag small { position: absolute; inset: 41% 0 auto; font: 800 .17em/1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; }
+
 .toast {
     position: fixed; left: 50%; bottom: calc(var(--dock-h) + 18px); z-index: 90;
     transform: translate(-50%, 20px); opacity: 0;

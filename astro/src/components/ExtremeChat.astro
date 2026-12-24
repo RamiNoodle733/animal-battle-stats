@@ -175,6 +175,13 @@ const dots = Array.from({ length: WINS });
     .vc-room p b { display: block; margin-top: 3px; font: 900 clamp(1.3rem, 3.4vw, 2rem)/1 var(--font-display); letter-spacing: .01em; }
     .vc-room .vc-code { margin: 6px 0 8px; font: 900 clamp(4.4rem, 14vw, 7rem)/.86 var(--font-display); letter-spacing: .05em; font-variant-numeric: tabular-nums; color: var(--extreme); }
     .vc.roomy :is(.vc-how, .vc-rule, .xd-fine) { display: none; }
+    /* nobody at the keyboard: no menu and nothing to press, only the code and when it goes on */
+    body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; }
+    body.on-air > :is(.hud, .dock, .site-footer) { display: none; }
+    .vc.auto :is(.vc-start > .btn, .vc-start > .xd-link, .vc-time, .xd-foot, .xd-fine, .vc-how, [data-lock], [data-typed], [data-next], [data-panic], .xd-actions) { display: none; }
+    .vc.auto .vc-rule { display: block; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; }
+    .vc.auto .vc-note { font: 900 clamp(1.8rem, 4vw, 2.8rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .vc.auto .vc-room { width: min(100%, 860px); }
     .vc-scan { display: none; }
     @media (min-width: 1180px) and (min-height: 640px) {
         .vc[data-turn="chat"][data-phase="pick"] .vc-scan { position: absolute; left: 50%; bottom: 14px; z-index: 5; display: grid; justify-items: center; width: clamp(176px, 13vw, 260px); padding: 0 0 7px; translate: -50% 0; background: #fff; border-radius: 10px; }

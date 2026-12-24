@@ -31,7 +31,7 @@ export const ENDS = Object.freeze({
     4429: 'full'
 });
 
-// NOW: { step, round, slug, arena, seconds, left, used, picks, count, people, won, winner, best, top }
+// NOW: { step, round, slug, arena, seconds, left, used, picks, count, people, won, winner, best, top, computer }
 //   step     'wait'    the match hasn't started
 //            'vote'    the viewers' turn, the only step that takes votes
 //            'turn'    the streamer's turn: picks.chat is known, and how many said it (count, of people)
@@ -45,6 +45,7 @@ export const ENDS = Object.freeze({
 //   won      { chat, you }                   rounds so far
 //   best     { name, slug }
 //   top      [{ name, points }]
+//   computer whether a computer has the streamer's seat (/vs-chat?auto)
 export const STEPS = Object.freeze(['wait', 'vote', 'turn', 'fight', 'result', 'over']);
 
 // What a viewer is called: one of these and a number, "Goose 41". Each is an animal of ours, so it comes with a picture. No apes, pigs, snakes, rats, dogs or donkeys, and
@@ -107,7 +108,8 @@ export function cleanNow(raw) {
         won: { chat: upTo(won?.chat, 7), you: upTo(won?.you, 7) },
         winner: side(raw.winner),
         best: isName(best?.name) && slugOf(best.slug) ? { name: best.name, slug: best.slug } : null,
-        top: (Array.isArray(top) ? top.slice(0, 5) : []).filter((one) => isName(one?.name)).map(({ name, points }) => ({ name, points: upTo(points, 700) }))
+        top: (Array.isArray(top) ? top.slice(0, 5) : []).filter((one) => isName(one?.name)).map(({ name, points }) => ({ name, points: upTo(points, 700) })),
+        computer: raw.computer === true
     };
 }
 

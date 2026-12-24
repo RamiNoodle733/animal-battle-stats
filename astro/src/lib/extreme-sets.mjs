@@ -8,6 +8,13 @@ export { secretOn } from './extreme-diff.mjs';
 // [animal, how the question names it when that isn't its own name, 'water' when it fights there]
 // Words are English, or { en, fr, … }: what isn't said in the page's language falls back to the animal's own name there.
 const SETS = {
+    // For our own streams: strangers drop in at any minute, and each of them should know who is standing there.
+    famous: ['Every opponent is an animal everybody knows', [
+        ['gorilla'], ['african-lion'], ['bengal-tiger'], ['siberian-tiger'], ['grizzly-bear'], ['polar-bear'], ['black-bear'], ['gray-wolf'], ['nile-crocodile'],
+        ['saltwater-crocodile'], ['leopard'], ['jaguar'], ['cheetah'], ['cougar'], ['snow-leopard'], ['hyena'], ['cape-buffalo'], ['moose'], ['bison'], ['giraffe'], ['zebra'], ['camel'], ['kangaroo'], ['ostrich'],
+        ['wild-horse'], ['giant-panda'], ['chimpanzee'], ['orangutan'], ['honey-badger'], ['wolverine'], ['komodo-dragon'], ['king-cobra'], ['bald-eagle'], ['golden-eagle'],
+        ['red-fox'], ['raccoon'], ['house-cat'], ['goose'], ['swan'], ['baboon'], ['walrus'], ['emperor-penguin'],
+        ['hammerhead-shark', '', 'water'], ['tiger-shark', '', 'water'], ['bull-shark', '', 'water'], ['sea-lion', '', 'water'], ['bottlenose-dolphin', '', 'water'], ['octopus', '', 'water']], 'round and round'],
     siege: ['Every opponent is a Siege operator', [
         ['jackal'], ['oryx'], ['african-lion', 'Lion, an African Lion'], ['red-deer', 'Buck, a Red Deer'], ['bighorn-sheep', 'Ram, a Bighorn Sheep'],
         ['tiger-shark', 'Tubarão, a Tiger Shark', 'water'], ['rattlesnake', 'Snake, a Rattlesnake'], ['hornet', 'Osa, a Hornet']]],
@@ -83,14 +90,16 @@ export function setFrom(hash, code = 'en') {
     const key = String(hash || '').replace(/^#/, '').toLowerCase();
     const [name, theme] = Object.hasOwn(FOR, key) ? FOR[key] : ['', key];
     if (!Object.hasOwn(SETS, theme)) return null;
-    const [line, foes] = SETS[theme];
+    const [line, foes, always] = SETS[theme];
     const words = (said) => (typeof said === 'string' ? { en: said } : said);
-    return { key, theme, name, line: words(line)[code] || words(line).en, foes: foes.map(([slug, say = '', arena = 'land']) => ({ slug, arena, say: words(say)[code] || '' })) };
+    return { key, theme, name, always: Boolean(always), line: words(line)[code] || words(line).en, foes: foes.map(([slug, say = '', arena = 'land']) => ({ slug, arena, say: words(say)[code] || '' })) };
 }
 
 // Seven fights: the theme's in a new order each time, without the ones already `met`, and ordinary ones when it runs out.
 // The secret ones go last, where a match rarely gets.
-export function dealSet({ foes }, seed, { secret, ordinary, met = new Set() }) {
+export function dealSet({ foes, always = false }, seed, { secret, ordinary, met = new Set() }) {
+    // An evening is longer than any list. One that goes round and round starts over when it can't fill a match any more.
+    if (always && foes.filter(({ slug }) => !met.has(slug) && !secret.has(slug)).length < ROUNDS) for (const { slug } of foes) met.delete(slug);
     const theirs = shuffled(foes, `set:${seed}`).filter(({ slug }) => !met.has(slug));
     const others = ordinary.filter(({ slug }) => !foes.some((foe) => foe.slug === slug));
     return [...theirs.filter(({ slug }) => !secret.has(slug)), ...theirs.filter(({ slug }) => secret.has(slug)), ...others].slice(0, ROUNDS);

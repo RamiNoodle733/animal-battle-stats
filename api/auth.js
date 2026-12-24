@@ -2021,7 +2021,7 @@ async function handleUpdateProfile(req, res) {
     }
 
     // Handle username change (login credential) - 3/week limit
-    if (username !== undefined && username !== user.username) {
+    if (username !== undefined && username.trim() !== user.username) {
         const newUsername = username.trim();
         
         // Validate username format

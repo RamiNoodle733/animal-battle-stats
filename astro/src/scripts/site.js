@@ -292,6 +292,9 @@ function paintBadge(ready) {
 // Whether somebody was logged in here last time, for the header's first moment on the next page (Base.astro).
 const keepAsking = (yes) => { try { if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in'); } catch { /* storage is blocked */ } };
 
+// Somebody logged out or in, in another tab: this page may show the wrong player.
+let elsewhere = false;
+
 function paintChip(user) {
     if (!chip) return;
     const level = Number(user.level) || 1;
@@ -522,7 +525,9 @@ export async function whoNow() {
     const who = await askWho();
     if (!who) return null;
     if (who.user?.id !== window.ABS_USER?.id) {
-        freshPage();
+        // One player's page never waits for another. What a guest has half typed does count.
+        if (window.ABS_USER && (who.user || elsewhere)) location.reload();
+        else freshPage();
         return null;
     }
     if (!who.user) {
@@ -543,11 +548,16 @@ const dayNow = () => { const day = dayNumber(Date.now()); return `${day}:${saved
 let shown = dayNow();
 function catchUp(cameBack) {
     const moved = dayNow() !== shown;
-    if (document.hidden || !window.ABS_AUTH || !(moved || cameBack)) return;
+    if (document.hidden || !window.ABS_AUTH || !(moved || cameBack || elsewhere)) return;
     shown = dayNow();
     if (!cameBack && document.querySelector('[data-extreme]')) return; // Extreme Diff keeps its own day up to date
     if (moved && document.querySelector('[data-daily-game], [data-rw], [data-profile]')) return freshPage();
-    whoNow();
+    whoNow().then((player) => { if (player) elsewhere = false; });
 }
 document.addEventListener('visibilitychange', () => catchUp(false));
+window.addEventListener('storage', ({ key }) => {
+    if (key !== 'abs:in') return;
+    elsewhere = true;
+    catchUp(false);
+});
 window.addEventListener('pageshow', ({ persisted }) => { if (persisted) catchUp(true); });

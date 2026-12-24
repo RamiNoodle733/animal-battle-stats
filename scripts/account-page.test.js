@@ -308,3 +308,22 @@ test('a phone that cannot open the name window still gets its page', async () =>
         await page.context().close();
     }
 });
+
+test('a page left open shows the right player after another tab logged out, and in as somebody else', async () => {
+    const page = await visit('/login');
+    const other = await page.context().newPage();
+    await other.route('**/api/**', (route) => route.fulfill({ status: 401, json: { success: false } }));
+    let who = OTTER;
+    for (const tab of [page, other]) await tab.route(/action=me$/, (route) => route.fulfill({ json: { success: true, data: { user: who } } }));
+    await page.goto(`${site}/community`);
+    await page.waitForFunction(() => window.ABS_USER?.username === 'TestOtter', null, { timeout: 15000 });
+    await page.fill('[data-msg]', 'half a thought');
+    who = null;
+    await other.goto(`${site}/community`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+    who = { ...OTTER, id: 'p2', username: 'TestHeron', displayName: 'TestHeron' };
+    await other.goto(`${site}/community`);
+    await page.waitForFunction(() => window.ABS_USER?.username === 'TestHeron', null, { timeout: 15000 });
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});

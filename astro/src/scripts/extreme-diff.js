@@ -478,7 +478,9 @@ function over({ replay = false } = {}) {
     if (still || replay) number.textContent = score;
     else {
         const from = performance.now();
+        const counting = game;
         const frame = (now) => {
+            if (game !== counting) return; // the game on their account came in and has the screen now
             const t = Math.min(1, (now - from) / 900);
             number.textContent = Math.round(score * (1 - (1 - t) ** 3));
             if (t < 1) requestAnimationFrame(frame);

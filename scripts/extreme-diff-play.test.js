@@ -797,6 +797,46 @@ test('a guest is not promised a streak that is on an account already', ready, as
     await page.context().close();
 });
 
+test('a game the account has already is marked here too, though the answer got lost', ready, async () => {
+    const page = await visit({ script: keep({ picks: paidGame.picks }), route: api({ 'GET me': () => [200, { user: player({ day: 1, last: 1, streak: 2, game: paidGame }) }] }) });
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs-extreme-diff-1')).saved === true, null, { timeout: 5000, polling: 100 });
+    assert.equal(page.asked.includes('POST extreme'), false, 'and it is not sent again');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a score still counting up gives way to the game on the account', ready, async () => {
+    let answer;
+    const held = new Promise((resolve) => { answer = resolve; });
+    const page = await visit({ script: keep({ picks: PICKS.slice(0, 6) }), route: async (tab) => {
+        await api({})(tab);
+        await tab.route(/action=me$/, async (route) => { await held; await route.fulfill({ json: { success: true, data: { user: player({ day: 1, last: 1, streak: 2, game: paidGame }) } } }).catch(() => {}); });
+    } });
+    await play(page);
+    await phase(page, 'pick');
+    await pick(page, game.bySlug.get(PICKS[6]).n);
+    await page.clock.runFor(9000);
+    await phase(page, 'verdict');
+    await page.locator('[data-next]').tap({ force: true });
+    await phase(page, 'over');
+    await page.clock.runFor(200);
+    const answered = page.waitForResponse(/action=me$/);
+    answer();
+    await answered;
+    await page.waitForTimeout(300);
+    await page.clock.runFor(1500);
+    const shown = await text(page, '[data-total]');
+    assert.equal(page.asked.filter((each) => each === 'POST world').length, 1, 'only the game that counts goes to the world list');
+    await page.reload();
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    assert.equal(shown, await text(page, '[data-total]'), 'the big number is the score of the game under it');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     const none = [null, null, null, null, null];
     for (const [who, kept, go, note] of [

@@ -316,7 +316,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const playing = !['intro', 'over'].includes(root.dataset.phase);
         player = user;
         onStreak(user.economy.extreme);
-        if (game?.day === today && here?.picks.join() !== game.picks.join()) {
+        const same = here?.picks.join() === game?.picks.join();
+        // The server has this very game, only its answer got lost on the way here. It isn't free for another account.
+        if (game?.day === today && same && !here.saved) keep(game);
+        if (game?.day === today && !same) {
             keep(game);
             // A fight or a verdict on screen is left alone: the next button finds the game that counts.
             return root.dataset.phase === 'verdict' ? undefined : restart();

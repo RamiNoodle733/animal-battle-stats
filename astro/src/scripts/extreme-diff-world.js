@@ -85,6 +85,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
             if (!game) return;
             place.innerHTML = '';
             await visitor; // an account counts as itself on every device
+            if (turn !== asked) return; // and it had another game for today, which is on screen now
             const mine = kept();
             const { ok, body } = await authApi('world', { method: 'POST', body: { ...game, token: mine?.token } });
             if (turn !== asked || !open) return;

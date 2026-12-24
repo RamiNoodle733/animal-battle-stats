@@ -504,3 +504,18 @@ test('a short edge secret is no secret: the host ignores it', async (t) => {
     const answer = await get(port, '/healthz?edge=1', { headers: { 'X-ABS-Edge-Secret': 'too-short', 'X-ABS-Client-IP': '192.0.2.1' } });
     assert.deepEqual(JSON.parse(answer.body), { edge: false });
 });
+
+test('a room for You vs. your chat never reaches the backend', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const passed = [];
+    const env = { ABS_ORIGIN: backend.origin, ASSETS: builtSite(), ROOMS: { fetch: async (request) => { passed.push(`${request.method} ${new URL(request.url).pathname}`); return new Response('room'); } } };
+    assert.equal(await (await handle(visit('/api/room', { method: 'POST' }), env)).text(), 'room');
+    assert.equal(await (await handle(visit('/api/room/40721', { headers: { Upgrade: 'websocket' } }), env)).text(), 'room');
+    assert.deepEqual(passed, ['POST /api/room', 'GET /api/room/40721']);
+    // Without the rooms' Worker the page hears no, and the site goes on.
+    assert.equal((await handle(visit('/api/room', { method: 'POST' }), { ...env, ROOMS: undefined })).status, 503);
+    assert.equal(backend.seen.length, 0);
+    await handle(visit('/api/rooms-of-something-else'), env);
+    assert.equal(backend.seen.length, 1);
+});

@@ -16,8 +16,8 @@ const AWAY = 15 * MINUTE; // a room without its streamer
 const QUIET = 60 * MINUTE; // a room where nothing happens
 const FLUSH = 200; // votes go to the streamer's page a few times a second, not one by one
 const MOST_PEOPLE = 30000; // Cloudflare holds 32,768 lines in one object
-const ONE_ADDRESS = 60; // people behind one connection: a classroom, a family, a phone company in a big crowd
-const SHARE = 0.05;
+const ONE_ADDRESS = 250; // people behind one connection: a classroom or a whole school hall. A phone company has more
+const SHARE = 0.05; // of them in a big crowd, so there it may be this much of everybody
 const CHANGES = 40; // how often one person can change their mind in a turn
 const FROM_VIEWER = 200; // letters in a message
 const FROM_STREAMER = 2000000;
@@ -58,15 +58,19 @@ export class Room {
         const { pathname } = new URL(request.url);
         if (pathname === '/open') return this.open(await request.text());
         const { 0: theirs, 1: line } = new WebSocketPair();
-        if (this.room) {
-            this.ctx.acceptWebSocket(line);
-            line.serializeAttachment({ net: idOf(`${this.room.salt}:${request.headers.get('cf-connecting-ip') || ''}`) });
-        } else {
+        this.pickUp(line, request.headers.get('cf-connecting-ip') || '');
+        return new Response(null, { status: 101, webSocket: theirs });
+    }
+    pickUp(line, address) {
+        if (!this.room) {
             // A page can't see why a line was refused, so it is answered and then told.
             line.accept();
             hangUp(line, 'gone');
+            return;
         }
-        return new Response(null, { status: 101, webSocket: theirs });
+        this.ctx.acceptWebSocket(line);
+        // Only a mark that means nothing outside this room, never the address.
+        line.serializeAttachment({ net: idOf(`${this.room.salt}:${address}`) });
     }
 
     async open(key) {
@@ -212,6 +216,7 @@ export class Room {
     /* ------------------------------------------------------------ leaving */
 
     async webSocketClose(line) {
+        try { line.close(1000); } catch { /* closed on both ends already */ }
         const seat = line.deserializeAttachment() || {};
         if (!this.room) return;
         if (seat.person) {

@@ -7,6 +7,7 @@ import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest, weight } from '../lib/extreme-diff.mjs';
 import { YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, article, lineFor, whyText, shareText, computerPicks } from '../lib/extreme-chat.mjs';
+import { setFrom, dealSet, secretOn, whom } from '../lib/extreme-sets.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -25,6 +26,17 @@ const all = (selector) => root.querySelectorAll(selector);
 const arena = makeArena(root);
 const { show, crowd, wait, setFighter, setSizes, faceOff, brawl } = arena;
 const auto = new URLSearchParams(location.search).has('auto'); // the computer has the streamer's seat
+// A theme for the first fights, and maybe the streamer's name (lib/extreme-sets.mjs). Twitch's sign-in comes back without
+// the end of the address, so this tab remembers it for that.
+const made = (() => {
+    const asked = setFrom(location.hash);
+    try {
+        if (asked) sessionStorage.setItem('abs:set', asked.key);
+        else if (new URLSearchParams(location.search).has('state')) return setFrom(sessionStorage.getItem('abs:set'));
+    } catch { /* storage is blocked, so it is only in the address */ }
+    return asked;
+})();
+const met = new Set(); // the theme's opponents that already had their fight
 
 // Programs that answer in chat. They have no opinion about animals.
 const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
@@ -50,7 +62,7 @@ function screen(name, phase = name) {
 const panel = (name) => { for (const part of ['votes', 'pick', 'duel']) $(`[data-${part}]`).hidden = part !== name; };
 // Who is playing against the chat, as the screen says it.
 let channel = null;
-const streamer = () => (auto ? 'The computer' : match?.typed === false && channel ? channel.name : 'You');
+const streamer = () => (auto ? 'The computer' : match?.typed === false && channel ? channel.name : made?.name || 'You');
 
 function drawScore() {
     const now = score(match.played);
@@ -87,7 +99,7 @@ function take(side, round, seconds, byHand) {
     $('[data-goal]').style.width = '';
     $('[data-react]').replaceChildren();
     const who = side === 'chat' ? 'Chat' : streamer() === 'You' ? 'Your turn' : streamer();
-    $('[data-ask]').innerHTML = `<em>${esc(who)}</em>: who barely beats ${article(them.n)} <b>${esc(them.n)}</b>${round.arena === 'water' ? ' underwater' : ''}?`;
+    $('[data-ask]').innerHTML = `<em>${esc(who)}</em>: who barely beats ${round.say ? `<b>${esc(round.say)}</b>` : `${article(them.n)} <b>${esc(them.n)}</b>`}${round.arena === 'water' ? ' underwater' : ''}?`;
     drawScore();
     picker.toTop();
     return new Promise((resolve) => {
@@ -341,16 +353,20 @@ const pressed = () => new Promise((resolve) => {
 
 async function play(typed) {
     const seed = Math.floor(Math.random() * 1e6);
-    match = { seed, typed, rounds: dealForChat(seed, pools, dayNumber(Date.now())), at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
+    const today = dayNumber(Date.now());
+    const ordinary = dealForChat(seed, pools, today);
+    const rounds = made ? dealSet(made, seed, { secret: secretOn(today, pools), ordinary, met }) : ordinary;
+    match = { seed, typed, rounds, at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
     const from = auto ? 'computer' : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
-    if (!auto || room?.people) measure('vs_chat_start', { chat: from }); // a page playing to an empty room is nobody
+    if (!auto || room?.people) measure('vs_chat_start', { chat: from, ...(made && { set: made.key }) }); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
     do {
         match.at = match.played.length;
         const round = match.rounds[match.at];
+        met.add(round.slug);
         Object.assign(match, { voters: null, top: null, random: false, now: {}, before: [...match.used.keys()] });
         const chat = await take('chat', round, seconds, typed || !chatAnswers());
         match.now.chat = chat;
@@ -361,7 +377,7 @@ async function play(typed) {
         tellRoom('fight', { picks: { chat, you } });
         panel('duel');
         const them = animals.get(round.slug);
-        $('[data-ask]').innerHTML = `Who <b>barely</b> beats ${article(them.n)} ${esc(them.n)}${round.arena === 'water' ? ' underwater' : ''}?`;
+        $('[data-ask]').innerHTML = `Who <b>barely</b> beats ${esc(whom(round, them))}${round.arena === 'water' ? ' underwater' : ''}?`;
         $('[data-after]').hidden = true;
         drawCard('chat', chat);
         drawCard('you', you);
@@ -372,7 +388,7 @@ async function play(typed) {
         await pressed();
     } while (!score(match.played).over);
     const end = score(match.played);
-    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, winner: end.winner, rounds: match.played.length, people: size() });
+    if (!auto || match.board.size) measure('vs_chat_finish', { chat: from, ...(made && { set: made.key }), winner: end.winner, rounds: match.played.length, people: size() });
     over(end);
 }
 
@@ -572,6 +588,11 @@ const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() 
 
 /* ---------------------------------------------------------------- starting */
 
+if (made) {
+    if (made.name) $('.vc-title').textContent = `${made.name} vs. chat`;
+    $('[data-set]').textContent = made.line;
+    $('[data-set]').hidden = false;
+}
 let stuck = false; // the animals could not be loaded, or are taking too long
 const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if (stuck) location.reload(); }, PACE.down); };
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });

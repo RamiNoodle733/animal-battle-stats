@@ -1,7 +1,8 @@
 // You vs your chat (/vs-chat): viewers type animals in a stream's chat, the animal most of them typed
 // fights, and whoever wins by less takes the round. Pure rules only: scripts/extreme-chat.js draws them and
 // test/extreme-chat.test.js checks them. The fights are the daily game's own (lib/extreme-diff.mjs).
-import { deal, dealExtra } from './extreme-diff.mjs';
+import { dealExtra } from './extreme-diff.mjs';
+import { secretOn } from './extreme-sets.mjs';
 import { NICKNAMES, ALONE, plain, joined, singles, slips } from './animal-names.mjs';
 
 export const WINS = 4; // first to four rounds
@@ -16,7 +17,7 @@ export const TWITCH_CLIENT_ID = '1l6d5tzljzndaflipqbkbgrzovq0n0';
 // Seven fights that are nobody's daily ones. Today's and tomorrow's opponents never come up, so a viewer who
 // hasn't played yet can't see an answer on a stream.
 export function dealForChat(seed, pools, today) {
-    const taken = new Set([today, today + 1].flatMap((day) => deal(day, pools)).map(({ slug }) => slug));
+    const taken = secretOn(today, pools);
     const open = (pool) => pool.filter((slug) => !taken.has(slug));
     return dealExtra(seed, { land: open(pools.land), water: open(pools.water) });
 }

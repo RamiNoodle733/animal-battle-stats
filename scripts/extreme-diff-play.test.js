@@ -603,7 +603,7 @@ test('the place among everybody who finished today, and the ten best', ready, as
     // Before playing: how many, the score to beat, and who has it.
     const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, next: 5, finished: 4, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300)] }] }) });
     await before.waitForFunction(() => /finished today/.test(document.querySelector('[data-world]').textContent), null, { timeout: 5000 });
-    assert.match(await text(before, '[data-world]'), /^4 people in the world have finished today\.The best is 455\./);
+    assert.match(await text(before, '[data-world]'), /^4 people on the site have finished today\.The best is 455\./);
     await before.locator('[data-best-open]').tap();
     assert.deepEqual(await before.locator('[data-best-all] b').allInnerTexts(), ['<b>Moss</b>', 'a guest'], 'a name is only ever text');
     assert.match(await text(before, '[data-best-next]'), /Player 5 is next/, 'what the number tags are');
@@ -617,15 +617,15 @@ test('the place among everybody who finished today, and the ten best', ready, as
     page.on('request', (request) => { if (request.method() === 'POST' && /action=world/.test(request.url())) bodies.push(request.postDataJSON()); });
     await phase(page, 'over');
     await page.waitForFunction(() => /world/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
-    assert.equal(await text(page, '[data-place]'), '9th in the world todayof 31 people so far');
-    assert.match(await sent(page), /^9th in the world at this today\nEXTREME DIFF day 3/);
+    assert.equal(await text(page, '[data-place]'), '9th on the site todayof 31 people so far');
+    assert.match(await sent(page), /^9th on Animal Battle Stats today\nEXTREME DIFF day 3/);
     assert.match(await page.locator('[data-best-rows] .is-me').innerText(), /You, no name yet\s+Sign up/i, 'a guest among the ten best is asked to sign up');
     const share = await page.locator('[data-share]').boundingBox();
     assert.ok(share.y + share.height < page.viewportSize().height, 'the share button is still on the first screen');
     await page.reload();
     await phase(page, 'over');
     await page.waitForFunction(() => /passed/.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
-    assert.equal(await text(page, '[data-place]'), '12th in the world now3 people passed you. 40 people so far');
+    assert.equal(await text(page, '[data-place]'), '12th on the site now3 people passed you. 40 people so far');
     assert.equal(new Set(bodies.map(({ token }) => token)).size, 1, 'a reload is the same person');
     assert.deepEqual(Object.keys(bodies[0]).sort(), ['day', 'picks', 'token'], 'no score is ever sent');
     assert.match(bodies[0].token, /^[0-9a-f]{32}$/);

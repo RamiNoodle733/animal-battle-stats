@@ -1,7 +1,7 @@
 // The words for how many finished today's Extreme Diff and where you stand among them (lib/world.js counts them).
 
-// True for as long as this site is the only place to play. Once the game opens anywhere else: 'on the site'.
-export const WHERE = 'in the world';
+// Not 'in the world': since December 23, 2026 people can also play inside Reddit posts, and those aren't counted here.
+export const WHERE = 'on the site';
 // The first day that was counted from its first minute. Before it a place would leave people out, so none is shown.
 export const FIRST_DAY = 2;
 // With this many people, a place past the hundredth says less than how many of them you beat.
@@ -41,5 +41,5 @@ export function placeWords(world, before = null) {
 export function shareWords(world) {
     if (!world?.mine || world.mine.staff) return '';
     const share = beaten(world);
-    return share ? `I beat ${share}% of today’s players at this` : `${nth(world.mine.place)} ${WHERE} at this today`;
+    return share ? `I beat ${share}% of today’s players at this` : `${nth(world.mine.place)} on Animal Battle Stats today`;
 }

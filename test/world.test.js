@@ -1,6 +1,6 @@
 'use strict';
 
-// "14th in the world today" (lib/world.js), with a list in place of the database. scripts/extreme-world.proof.cjs does
+// "14th on the site today" (lib/world.js), with a list in place of the database. scripts/extreme-world.proof.cjs does
 // the same against a real MongoDB: fifty people in one second, a guest who signs up, two devices, a thousand people.
 
 const test = require('node:test');

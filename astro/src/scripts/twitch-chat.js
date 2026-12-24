@@ -20,6 +20,20 @@ const letters = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-
 const secret = () => letters(crypto.getRandomValues(new Uint8Array(32)));
 const form = (values) => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(values) });
 
+// Twitch sends the streamer back to the bare page, with its answer in the address. The answer leaves the address before
+// anyone can screenshot it, and what was there when they left, their theme and their language, comes back. So this goes
+// before anything that reads the address. Null when this is an ordinary visit.
+export function backFromTwitch() {
+    const query = new URLSearchParams(location.search);
+    const [code, state, error] = ['code', 'state', 'error'].map((key) => query.get(key));
+    if (!state || !(code || error)) return null;
+    const asked = kept.get(ASKED);
+    kept.drop(ASKED);
+    const ours = asked?.state === state;
+    history.replaceState(null, '', location.pathname + ((ours && asked.from) || ''));
+    return { code, error, verifier: ours ? asked.verifier : null };
+}
+
 // `onMessage({ person, name, text })` gets what each viewer wrote, without emotes, links to people or GIFs.
 // `onState(state, channel)`: 'connecting', 'on', 'lost' (it is trying again) or 'ended' (sign in again).
 export function makeTwitch({ clientId, page, onMessage, onState }) {
@@ -46,25 +60,20 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
     };
 
     async function signIn() {
-        const asked = { verifier: secret(), state: secret() };
+        const asked = { verifier: secret(), state: secret(), from: location.search + location.hash };
         if (!kept.set(ASKED, asked)) throw new Error('storage');
         const challenge = letters(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(asked.verifier))));
         location.assign(`${ID}/authorize?${new URLSearchParams({ response_type: 'code', client_id: clientId, redirect_uri: page, scope: 'user:read:chat', state: asked.state, code_challenge: challenge, code_challenge_method: 'S256' })}`);
     }
 
-    // Back from Twitch: 'yes', 'no' (they said no), 'failed', or null when this is an ordinary visit.
-    async function arrive() {
-        const query = new URLSearchParams(location.search);
-        const [code, state, error] = ['code', 'state', 'error'].map((key) => query.get(key));
-        if (!state || !(code || error)) return null;
-        // The one-time code leaves the address before anyone can screenshot it.
-        history.replaceState(null, '', location.pathname);
-        const asked = kept.get(ASKED);
-        kept.drop(ASKED);
-        if (!asked || asked.state !== state) return 'failed';
+    // What backFromTwitch() found: 'yes', 'no' (they said no), 'failed', or null when this is an ordinary visit.
+    async function arrive(back) {
+        if (!back) return null;
+        const { code, error, verifier } = back;
+        if (!verifier) return 'failed';
         if (error) return 'no';
         try {
-            const response = await fetch(`${ID}/token`, form({ client_id: clientId, code, code_verifier: asked.verifier, grant_type: 'authorization_code', redirect_uri: page }));
+            const response = await fetch(`${ID}/token`, form({ client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: page }));
             if (!response.ok) return 'failed';
             keep(await response.json());
             return 'yes';
@@ -111,6 +120,11 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
         socket = null;
         old?.close();
     }
+
+    // Twitch allows a streamer three lines at a time. The browser keeps a page they left for two minutes, with its line
+    // open, in case they press Back, so a few quick steps would leave the next page without one.
+    addEventListener('pagehide', stop);
+    addEventListener('pageshow', ({ persisted }) => { if (persisted) connect(); });
 
     async function connect() {
         if (!access) return false;

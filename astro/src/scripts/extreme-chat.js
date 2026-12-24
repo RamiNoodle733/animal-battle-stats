@@ -16,7 +16,7 @@ import { makePicker } from './extreme-diff-picker.js';
 import { keepAwake } from './awake.js';
 import { learn, translate, chooser } from './tongue.js';
 import { still } from './extreme-diff-show.js';
-import { makeTwitch } from './twitch-chat.js';
+import { makeTwitch, backFromTwitch } from './twitch-chat.js';
 import { openRoom, roomFromBefore, hostRoom, kept } from './room-link.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml as esc } from './site.js';
@@ -29,20 +29,12 @@ const $ = (selector) => root.querySelector(selector);
 const all = (selector) => root.querySelectorAll(selector);
 const arena = makeArena(root);
 const { show, crowd, wait, setFighter, setSizes, faceOff, brawl } = arena;
+const fromTwitch = backFromTwitch(); // first, because it brings back the address the streamer left from
 const asked = new URLSearchParams(location.search);
 const auto = asked.has('auto'); // the computer has the streamer's seat
 const solo = !auto && asked.has('solo'); // the computer has the chat's
 const byComputer = (side) => (side === 'you' ? auto : solo);
-// A theme for the first fights, and maybe the streamer's name (lib/extreme-sets.mjs). Twitch's sign-in comes back without
-// the end of the address, so this tab remembers it for that.
-let made = (() => {
-    const theirs = setFrom(location.hash);
-    try {
-        if (theirs) sessionStorage.setItem('abs:set', theirs.key);
-        else if (asked.has('state')) return setFrom(sessionStorage.getItem('abs:set'));
-    } catch { /* storage is blocked, so it is only in the address */ }
-    return theirs;
-})();
+let made = setFrom(location.hash); // a theme for the first fights, and maybe the streamer's name (lib/extreme-sets.mjs)
 const met = new Set(); // the theme's opponents that already had their fight
 
 // The match so far stays in this tab, so a reload in the middle of it goes on where it was. It is kept at every step:
@@ -493,7 +485,7 @@ async function share() {
     const [top] = match.board.top(1);
     const now = score(match.played);
     // Alone, a friend gets the same game in the same language.
-    const words = solo ? `EXTREME DIFF: ${say('me')} ${now.you} - ${now.chat} ${say('Computer').toLocaleLowerCase(tongue())}\n${location.origin}/vs-chat?solo${tongue() === 'en' ? '' : `&lang=${tongue()}`}`
+    const words = solo ? `EXTREME DIFF: ${say('me')} ${now.you} - ${now.chat} ${say('Computer').toLocaleLowerCase(tongue())}\n${location.origin}${here('solo')}`
         : `${shareText(now, called() || 'me', top && { ...top, name: guest(top.name) })}\n${location.origin}/vs-chat`;
     try {
         await navigator.clipboard.writeText(words);
@@ -664,7 +656,7 @@ async function playByItself() {
         screen('intro');
         for (let left = unfinished ? 0 : PACE.lobby; left > 0; left -= 1000) {
             if (byChat() || !room || room.people) company = Date.now(); // without a room nobody could have come
-            else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
+            else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(here('rested') + location.hash); return; }
             $('.vc-rule').innerHTML = byChat() || room ? rule : say(NOTES[noRoom]); // nobody can send anything then
             note = say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 });
             drawIntro();
@@ -696,10 +688,14 @@ function drawMade() {
     $('[data-set]').hidden = false;
 }
 drawMade();
+// This page in another way of playing: the language comes along.
+function here(way) {
+    const query = [way, tongue() !== 'en' && `lang=${tongue()}`].filter(Boolean).join('&');
+    return `/vs-chat${query && `?${query}`}`;
+}
 function drawSolo() {
-    const lang = tongue() === 'en' ? '' : `lang=${tongue()}`; // it comes along from one game to the other
-    all('[data-friends]').forEach((link) => { link.href = `/vs-chat${lang && `?${lang}`}`; });
-    $('[data-alone]').href = `/vs-chat?solo${lang && `&${lang}`}`;
+    all('[data-friends]').forEach((link) => { link.href = here(''); });
+    $('[data-alone]').href = here('solo');
     if (!solo) return;
     root.classList.add('solo');
     root.setAttribute('aria-label', say('You vs. the computer'));
@@ -717,7 +713,7 @@ $('[data-play]').addEventListener('click', () => { if (stuck) location.reload();
 $('[data-fresh]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-again]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-share]').addEventListener('click', share);
-$('[data-auto]').addEventListener('click', () => location.assign(`?auto${location.hash}`)); // not a link: a search engine would open rooms
+$('[data-auto]').addEventListener('click', () => location.assign(here('auto') + location.hash)); // not a link: a search engine would open rooms
 $('[data-connect]').addEventListener('click', () => twitch.signIn().catch(() => { note = 'failed'; drawIntro(); }));
 $('[data-leave]').addEventListener('click', async () => { await twitch.leave(); twitchState = 'off'; channel = null; $('[data-heard]').replaceChildren(); drawIntro(); });
 let opening = false;
@@ -780,7 +776,12 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
 // The tab was reloaded: the room is still there, with everybody in it.
 const before = solo ? null : roomFromBefore();
 if (before) hostIt(before);
-if (asked.has('rested')) { note = 'rested'; history.replaceState(null, '', location.pathname + location.hash); drawIntro(); }
+if (asked.has('rested')) {
+    note = 'rested';
+    asked.delete('rested');
+    history.replaceState(null, '', location.pathname + (String(asked) && `?${asked}`) + location.hash);
+    drawIntro();
+}
 if (auto) {
     const ready = setInterval(() => {
         if (!roster.length) return;
@@ -788,7 +789,7 @@ if (auto) {
         playByItself().catch(startOver);
     }, 200);
 }
-if (twitch) twitch.arrive().then((answer) => {
+if (twitch) twitch.arrive(fromTwitch).then((answer) => {
     if (answer === 'no' || answer === 'failed') note = answer;
     if (twitch.signedIn) twitch.connect();
     drawIntro();

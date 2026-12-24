@@ -13,7 +13,7 @@ const keep = (code) => { try { localStorage.setItem(KEPT, code); } catch { /* st
 // and jokes, which come back as `jokes`. A page like that stays English in a language it has no file for.
 export async function learn(more = {}) {
     const asked = String(new URLSearchParams(location.search).get('lang') || '').toLowerCase().split('-')[0];
-    if (Object.hasOwn(TONGUES, asked)) keep(asked); // Twitch's sign-in comes back without the end of the address
+    if (Object.hasOwn(TONGUES, asked)) keep(asked); // the next page may come without it
     const code = tongueFor(asked, kept(), navigator.languages || navigator.language);
     const load = FILES[`../../../data/tongues/${code}.json`];
     const own = Object.entries(more).find(([path]) => path.endsWith(`/${code}.json`))?.[1];
@@ -75,7 +75,8 @@ export function chooser(root, learned) {
             button.addEventListener('click', () => {
                 keep(code);
                 const url = new URL(location.href);
-                url.searchParams.delete('lang');
+                if (url.hash) url.searchParams.set('lang', code); // a streamer's own link is English unless it says otherwise
+                else url.searchParams.delete('lang');
                 history.replaceState(null, '', url);
                 location.reload();
             });

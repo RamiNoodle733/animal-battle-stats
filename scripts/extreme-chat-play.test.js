@@ -64,6 +64,7 @@ async function visit({ id = '', says = 'yes', size = { width: 1366, height: 768 
     await page.route('https://api.twitch.tv/**', (route) => route.fulfill({ status: 202, headers: open, json: { data: [] } }));
     await page.routeWebSocket(/eventsub\.wss\.twitch\.tv/, (socket) => {
         page.line = socket;
+        socket.onClose(() => { socket.over = true; socket.close(); });
         socket.send(JSON.stringify({ metadata: { message_type: 'session_welcome' }, payload: { session: { id: 'session', status: 'connected' } } }));
     });
     page.say = (name, text) => page.line.send(JSON.stringify({ metadata: { message_type: 'notification', subscription_type: 'channel.chat.message' }, payload: { event: { broadcaster_user_name: 'MossGames', chatter_user_id: name === 'MossGames' ? '1' : `id-${name}`, chatter_user_login: name.toLowerCase(), chatter_user_name: name, message: { text, fragments: [{ type: 'text', text }] } } } }));
@@ -137,7 +138,8 @@ test('a stream in German: the page, what chat writes, and the animals', ready, a
     const page = await visit({ id: 'pretend', link: '/vs-chat?lang=de' });
     await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
     assert.deepEqual(await stillEnglish(page, 'de'), []);
-    await connect(page); // Twitch sends the browser back without the ?lang=de
+    await connect(page);
+    assert.equal(page.url(), `${site}/vs-chat?lang=de`, 'Twitch’s answer is gone from the address, and what was there before is back');
     assert.match(await page.shown('[data-ready]'), /mossgames ist verbunden/i);
     await start(page);
     await page.phase('chat picks');
@@ -437,7 +439,7 @@ test('a streamer’s own link says their name and brings their opponents, also a
     assert.match(await page.shown('.vc-title'), /^thaqil vs\. chat$/i);
     assert.match(await page.shown('[data-set]'), /Siege operator/);
     await connect(page);
-    assert.equal(new URL(page.url()).hash, '', 'Twitch’s sign-in comes back without the end of the address');
+    assert.equal(page.url(), `${site}/vs-chat#thaqil`, 'back from Twitch at the same address');
     assert.match(await page.shown('[data-set]'), /Siege operator/);
     await start(page);
     const theirs = await called('siege');
@@ -452,6 +454,60 @@ test('a streamer’s own link says their name and brings their opponents, also a
         await page.locator('[data-next]').click();
     }
     assert.ok(!page.sent.some((request) => /thaqil/i.test(request)), 'the name stays in the browser');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a streamer’s own link in their language stays that way after Twitch’s sign-in, and when the computer takes over', ready, async () => {
+    const page = await visit({ id: 'pretend', link: '/vs-chat?lang=pt#danilskinem' });
+    const theirs = async (title) => {
+        await page.waitForFunction(() => document.querySelector('.xd').lang === 'pt');
+        assert.match(await page.shown('.vc-title'), title);
+        assert.match(await page.shown('[data-set]'), /Todo adversário vive no Brasil/i);
+    };
+    await theirs(/^danilskinem x chat$/i);
+    await connect(page);
+    assert.equal(page.url(), `${site}/vs-chat?lang=pt#danilskinem`);
+    await theirs(/^danilskinem x chat$/i);
+    page.say('MossGames', 'onça');
+    await page.waitForFunction(() => /Onça-pintada/i.test(document.querySelector('[data-heard] li')?.innerText));
+    await page.locator('[data-auto]').click();
+    await page.waitForURL(`${site}/vs-chat?auto&lang=pt#danilskinem`);
+    await theirs(/^chat x bot$/i);
+    await page.waitForFunction(() => /\d/.test(document.querySelector('[data-note]').textContent));
+    await page.clock.runFor(16000);
+    await page.phase('chat picks');
+    for (const [name, text] of [['Mika', 'tamanduá kkkk'], ['Sam', 'O TAMANDUÁ'], ['Jo', 'onça']]) page.say(name, text);
+    await page.waitForFunction(() => /Tamanduá-bandeira\s*2/i.test(document.querySelector('[data-tally] li.first')?.innerText));
+    assert.deepEqual(await stillEnglish(page, 'pt'), []);
+    // Hours later nobody came: the note goes from the address, the streamer's own part stays.
+    await page.goto(`${site}/vs-chat?rested&lang=pt#danilskinem`);
+    await theirs(/^danilskinem x chat$/i);
+    assert.equal(page.url(), `${site}/vs-chat?lang=pt#danilskinem`);
+    // Another language from the list, on a link that has one of its own.
+    await page.locator('[data-tongue] summary').click();
+    await page.locator('[data-tongues] [lang="de"]').click();
+    await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');
+    assert.match(await page.shown('.vc-title'), /^danilskinem gegen den chat$/i);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a page the streamer has left lets go of Twitch, and coming back to it brings the chat back', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await connect(page);
+    const { line } = page;
+    const turn = (event) => page.evaluate((name) => { dispatchEvent(new PageTransitionEvent(name, { persisted: true })); }, event);
+    await turn('pagehide');
+    for (let wait = 0; !line.over && wait < 50; wait += 1) await page.waitForTimeout(100);
+    assert.equal(line.over, true, 'Twitch allows three lines at a time, so a page nobody sees may not hold one');
+    await page.clock.runFor(60000);
+    assert.equal(page.line, line, 'and it does not dial again by itself');
+    await turn('pageshow');
+    for (let wait = 0; page.line === line && wait < 50; wait += 1) await page.waitForTimeout(100);
+    await page.waitForSelector('[data-ready]:not([hidden])');
+    page.say('MossGames', 'hippo');
+    await page.waitForSelector('[data-heard] li');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

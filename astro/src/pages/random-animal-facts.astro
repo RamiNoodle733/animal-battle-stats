@@ -1,0 +1,32 @@
+---
+// /random-animal-facts: the random animal tool with the fact in front.
+import Base from '../layouts/Base.astro';
+import RandomAnimal from '../components/RandomAnimal.astro';
+import { FACTS as kind, drawnFrom } from '../lib/random-animals.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { path } = kind;
+const fill = (text) => text.replace('{count}', drawnFrom(kind).length);
+const title = fill(kind.title), description = fill(kind.description);
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: kind.heading,
+        url: absoluteUrl(path),
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: kind.heading, item: absoluteUrl(path) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={path} jsonLd={jsonLd} active="games" biome="arena">
+    <RandomAnimal kind={kind} />
+</Base>

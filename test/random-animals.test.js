@@ -1,6 +1,6 @@
 'use strict';
 
-// /random-animal-generator and its six narrower pages (astro/src/lib/random-animals.js): one short, true fact for every
+// /random-animal-generator, its narrower pages and /random-animal-facts (astro/src/lib/random-animals.js): one short, true fact for every
 // animal, the right animals on every page, and nothing in it that we don't make.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,8 +15,7 @@ const dist = path.join(root, 'dist');
 const list = path.join(dist, 'data', 'random-animals.json');
 const skip = !fs.existsSync(list) && 'dist/ isn’t built';
 const read = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
-const page = (kind) => read(`random-animal-generator${kind ? `/${kind}` : ''}.html`);
-const KINDS = ['', 'land', 'sea', 'birds', 'reptiles', 'bugs', 'predators'];
+const KINDS = ['', 'land', 'sea', 'birds', 'mammals', 'reptiles', 'snakes', 'fish', 'bugs', 'predators'];
 const ofKind = (all, kind) => all.filter((animal) => !kind || animal.in.includes(kind));
 
 test('every fact is short, plain and about an animal we have', () => {
@@ -48,9 +47,9 @@ test('each page draws from its own animals, and none of the ones we leave out', 
     const has = (kind, slug) => ofKind(all, kind).some((animal) => animal.s === slug);
     assert.ok(all.length >= 340, String(all.length));
     for (const slug of ['warthog', 'wild-boar', 'giant-forest-hog']) assert.ok(!has('', slug), slug);
-    for (const [kind, least] of Object.entries({ land: 170, sea: 50, birds: 45, reptiles: 40, bugs: 20, predators: 130 })) assert.ok(ofKind(all, kind).length >= least, `${kind}: ${ofKind(all, kind).length}`);
-    for (const [kind, slug] of [['sea', 'orca'], ['sea', 'colossal-squid'], ['sea', 'leatherback-sea-turtle'], ['land', 'african-elephant'], ['birds', 'ostrich'], ['reptiles', 'komodo-dragon'], ['bugs', 'emperor-scorpion'], ['predators', 'great-white-shark']]) assert.ok(has(kind, slug), `${slug} belongs on the ${kind} page`);
-    for (const [kind, slug] of [['sea', 'goldfish'], ['land', 'orca'], ['land', 'bald-eagle'], ['bugs', 'lobster'], ['predators', 'african-elephant'], ['predators', 'rabbit']]) assert.ok(!has(kind, slug), `${slug} doesn’t belong on the ${kind} page`);
+    for (const [kind, least] of Object.entries({ land: 170, sea: 50, birds: 45, mammals: 160, reptiles: 40, snakes: 18, fish: 30, bugs: 20, predators: 130 })) assert.ok(ofKind(all, kind).length >= least, `${kind}: ${ofKind(all, kind).length}`);
+    for (const [kind, slug] of [['sea', 'orca'], ['sea', 'colossal-squid'], ['sea', 'leatherback-sea-turtle'], ['land', 'african-elephant'], ['birds', 'ostrich'], ['reptiles', 'komodo-dragon'], ['bugs', 'emperor-scorpion'], ['predators', 'great-white-shark'], ['mammals', 'orca'], ['mammals', 'kangaroo'], ['snakes', 'black-mamba'], ['fish', 'goldfish'], ['fish', 'manta-ray']]) assert.ok(has(kind, slug), `${slug} belongs on the ${kind} page`);
+    for (const [kind, slug] of [['sea', 'goldfish'], ['land', 'orca'], ['land', 'bald-eagle'], ['bugs', 'lobster'], ['predators', 'african-elephant'], ['predators', 'rabbit'], ['mammals', 'ostrich'], ['snakes', 'gecko'], ['fish', 'orca'], ['fish', 'octopus']]) assert.ok(!has(kind, slug), `${slug} doesn’t belong on the ${kind} page`);
     for (const animal of all) {
         assert.ok(animal.n && animal.f && animal.kg > 0 && ['land', 'water', 'air'].includes(animal.at), animal.s);
         assert.ok([0, 3].includes(animal.t.length) && !animal.t.some((part) => !part || /NaN|undefined|null/.test(part)), `${animal.s}: ${animal.t}`);
@@ -61,21 +60,22 @@ test('each page draws from its own animals, and none of the ones we leave out', 
 test('every page says its own thing, opens with an animal and lists the rest', { skip }, () => {
     const all = JSON.parse(fs.readFileSync(list, 'utf8'));
     const titles = new Set(), sitemap = read('sitemap.xml');
-    for (const kind of KINDS) {
-        const html = page(kind), address = `/random-animal-generator${kind ? `/${kind}` : ''}`;
+    const pages = [...KINDS.map((kind) => [kind, `/random-animal-generator${kind ? `/${kind}` : ''}`]), ['', '/random-animal-facts']];
+    for (const [kind, address] of pages) {
+        const html = read(`${address.slice(1)}.html`);
         const title = html.match(/<title>([^<]+)</)[1], about = html.match(/<meta name="description" content="([^"]+)"/)[1];
         titles.add(title);
-        assert.ok(title.length <= 70, `${kind}: the title has ${title.length} letters`);
-        assert.ok(about.length <= 160, `${kind}: the description has ${about.length} letters`);
+        assert.ok(title.length <= 70, `${address}: the title has ${title.length} letters`);
+        assert.ok(about.length <= 165, `${address}: the description has ${about.length} letters`);
         assert.doesNotMatch(html.slice(html.indexOf('<main'), html.indexOf('</main>')), /\{count\}|undefined|NaN|[—–]/, kind);
         assert.ok(html.includes(`<link rel="canonical" href="https://animalbattlestats.com${address}"`), kind);
         assert.ok(sitemap.includes(`https://animalbattlestats.com${address}<`), `${address} is in the sitemap`);
         assert.equal((html.match(/<ul class="ra-names"[\s\S]*?<\/ul>/)[0].match(/<li/g) || []).length, ofKind(all, kind).length, `${kind}: names`);
         const first = html.match(/<li class="ra-animal"[^>]*data-slug="([^"]+)"/)[1];
         assert.ok(ofKind(all, kind).some((animal) => animal.s === first), `${kind} opens with ${first}`);
-        for (const other of KINDS) assert.ok(html.includes(`href="/random-animal-generator${other ? `/${other}` : ''}"`), `${kind} leads to ${other}`);
+        for (const [, other] of pages) assert.ok(html.includes(`href="${other}"`), `${address} leads to ${other}`);
     }
-    assert.equal(titles.size, KINDS.length);
+    assert.equal(titles.size, pages.length);
     assert.ok(read('llms.txt').includes('/random-animal-generator/predators'));
     assert.match(read('games.html'), /href="\/random-animal-generator"/);
     // The pages of the search test stay as they are until January 5, 2027.

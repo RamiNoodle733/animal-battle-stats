@@ -1,4 +1,4 @@
-// The button of /random-animal-generator. An animal arrives the way it moves: birds glide in, sea animals swim in, both head
+// The button of /random-animal-generator and /random-animal-facts. An animal arrives the way it moves: birds glide in, sea animals swim in, both head
 // first, and the rest drop onto the sand as heavily as they are, so an elephant shakes the place and a ladybug doesn't.
 // Its name comes when it lands.
 import { sfx, shake } from './sfx.js';
@@ -155,7 +155,7 @@ async function next() {
     items.forEach((li, index) => arrive(li, now[index].animal, index, mine));
     say(hide ? (count === 1 ? 'A new animal. Its name is hidden.' : `${count} new animals. Their names are hidden.`) : now.map(({ animal }) => animal.n).join(', '));
     lead(now.map(({ animal }) => animal));
-    if (!counted) { counted = true; measure('random_animal', { kind: kind || 'all', how_many: count }); }
+    if (!counted) { counted = true; measure('random_animal', { kind: 'facts' in root.dataset ? 'facts' : kind || 'all', how_many: count }); }
     prepare(all);
 }
 // Where to from here: two animals can fight, one has its numbers and the daily game's question.
@@ -181,6 +181,10 @@ for (const choice of root.querySelectorAll('[data-count-btn]')) {
     });
 }
 $('[data-hide]').addEventListener('change', (event) => { hide = event.target.checked; next(); });
+
+// On a phone the row of kinds is wider than the screen: the chosen one is moved into view.
+const row = $('.ra-kinds'), chosen = $('.ra-kinds [aria-current]');
+row.scrollLeft = chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
 
 // The list and the first pictures come once the page has settled, long before most people press.
 (window.requestIdleCallback || ((act) => setTimeout(act, 600)))(() => load().then((all) => { if (!coming && !turn) prepare(all); }).catch(() => {}));

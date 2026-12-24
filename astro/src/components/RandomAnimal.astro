@@ -1,0 +1,183 @@
+---
+// The tool on /random-animal-generator, its narrower pages and /random-animal-facts (lib/random-animals.js). It opens with one
+// animal already there; the button draws the next ones (scripts/random-animal.js).
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { FACTS, KINDS, drawnFrom, entry, pathOf } from '../lib/random-animals.js';
+
+const { kind } = Astro.props;
+const key = kind.key || '';
+const list = drawnFrom(kind);
+const fill = (text) => text.replace('{count}', list.length);
+const names = list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b, 'en'));
+const cover = entry(getAnimal(kind.first));
+if (!list.some((animal) => animal.slug === kind.first)) throw new Error(`${kind.first} opens "${kind.heading}" but isn't in it`);
+const picture = (width) => `/images/animals/v/${cover.s}-${cover.h}-${width}.webp`;
+const ground = (name) => ({ small: stamped(`/images/games/extreme-diff/${name}-800.webp`), wide: stamped(`/images/games/extreme-diff/${name}.webp`) });
+const grounds = { land: ground('land'), water: ground('water') };
+const under = grounds[cover.at === 'water' ? 'water' : 'land'];
+---
+<div class="ra" data-random={key} data-facts={kind.facts} data-grounds={JSON.stringify(grounds)}>
+    <header class="ra-head">
+        <h1 class="screen-title">{kind.heading}</h1>
+        <p class="screen-sub">{fill(kind.lead)}</p>
+    </header>
+    <nav class="ra-kinds" aria-label="Kind of animal">
+        {KINDS.map((item) => <a href={pathOf(item.key)} aria-current={!kind.facts && item.key === key ? 'page' : undefined}>{item.label}</a>)}
+        <a href={FACTS.path} aria-current={kind.facts ? 'page' : undefined}>Facts</a>
+    </nav>
+
+    <ul class="ra-stage" data-animals data-count="1">
+        <li class="ra-animal" data-slug={cover.s} data-at={cover.at}>
+            <picture class="ra-ground"><source media="(max-width: 760px)" srcset={under.small} /><img src={under.wide} width="1600" height="900" alt="" fetchpriority="high" /></picture>
+            <span class="ra-pic"><img src={picture(cover.w.at(-1))} srcset={cover.w.map((width) => `${picture(width)} ${width}w`).join(', ')} sizes="(max-width: 760px) 92vw, 620px" alt={cover.n} style={`--most: ${cover.w.at(-1)}px`} fetchpriority="high" /></span>
+            <div class="ra-words">
+                <b class="ra-name" style={`--letters: ${cover.n.length}`}>{cover.n}</b>
+                {cover.t.length > 0 && <span class="ra-weight">{cover.t[0]} ({cover.t[1]}). {cover.t[2]}.</span>}
+                <p class="ra-fact">{cover.f}</p>
+            </div>
+        </li>
+    </ul>
+    <p class="visually-hidden" role="status" data-said></p>
+
+    <div class="ra-press">
+        <button class="btn btn-gold btn-lg" type="button" data-new>{kind.facts ? 'New fact' : 'New animal'}</button>
+        <p class="ra-oops" role="alert" data-oops hidden>That didn’t load. Check your connection and press again.</p>
+        <div class="ra-set">
+            {!kind.facts && <div class="ra-count" role="group" aria-label="How many animals">
+                {[1, 2, 4, 6].map((count) => <button type="button" data-count-btn={count} aria-pressed={String(count === 1)}>{count}</button>)}
+            </div>}
+            <label class="ra-hide"><input type="checkbox" data-hide autocomplete="off" /><span>Hide the name</span></label>
+        </div>
+        <div class="ra-on">
+            <a class="btn" href="/compare" data-fight hidden>Who would win?</a>
+            <a href={`/extreme-diff#${cover.s}`} data-barely hidden={!cover.d}>Which animal barely beats it?</a>
+            <a href={`/stats/${cover.s}`} data-stats>{kind.facts ? 'Its page, with the sources' : 'All its stats'}</a>
+        </div>
+    </div>
+
+    <section>
+        <h2>Guess the animal</h2>
+        <p>Switch on “Hide the name” and let everybody guess from the picture, the weight and the fact. Tap the animal to show its name.</p>
+    </section>
+    {!kind.facts && <section>
+        <h2>Two animals, one fight</h2>
+        <p>Take two and press “Who would win?”. You get both animals’ numbers side by side and a fight to watch.</p>
+    </section>}
+    <section>
+        <h2>Where it all comes from</h2>
+        <p>These are real animals with looked-up weights and facts. The sources are on each animal’s page and the pictures are on the <a href="/credits">credits page</a>. An animal only comes back after all the others have had their turn.</p>
+    </section>
+    <section>
+        <h2>More of these</h2>
+        <p class="ra-others">{KINDS.filter((item) => kind.facts || item.key !== key).map((item) => <a href={pathOf(item.key)}>{item.heading}</a>)}{!kind.facts && <a href={FACTS.path}>{FACTS.heading}</a>}</p>
+    </section>
+    <section>
+        <h2>{fill(kind.all)}</h2>
+        <ul class="ra-names">{names.map((name) => <li>{name}</li>)}</ul>
+    </section>
+</div>
+
+<script>
+    import '../scripts/random-animal.js';
+</script>
+
+<style is:global>
+    /* Global, because the script brings most of the animals. Every name in here starts with .ra */
+    .ra { display: grid; gap: clamp(8px, 1.4vh, 14px); max-width: 1080px; margin: 0 auto; padding: 0 0 28px; }
+    .ra-head .screen-title { margin: 0; font-size: clamp(1.75rem, 7.4vw, 2.9rem); line-height: 1; }
+    .ra-head .screen-sub { margin: 5px 0 0; font-size: clamp(.92rem, 2.4vw, 1.05rem); line-height: 1.35; }
+
+    .ra-kinds { display: flex; gap: 6px; margin-inline: calc(-1 * var(--gutter, 0px)); padding-inline: var(--gutter, 0px); overflow-x: auto; scrollbar-width: none; }
+    .ra-kinds::-webkit-scrollbar { display: none; }
+    .ra-kinds a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; }
+    .ra-kinds a:hover { color: #fff; }
+    .ra-kinds a[aria-current] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+
+    .ra-stage { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 6px; height: clamp(236px, calc(100svh - 342px), 405px); margin: 0; padding: 0; list-style: none; } /* the button stays above the bar at the bottom */
+    .ra-stage[data-count="4"], .ra-stage[data-count="6"] { grid-template-columns: 1fr 1fr; }
+    .ra-animal { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; overflow: hidden; border-radius: 16px; background: #17100b; isolation: isolate; container-type: inline-size; }
+    .ra-animal[data-at="water"] { background: #071720; }
+    .ra-ground { position: absolute; inset: 0; z-index: -1; }
+    .ra-ground img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: brightness(.74); }
+    .ra-animal::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 62%; background: linear-gradient(transparent, rgba(8, 6, 5, .88) 62%); }
+
+    .ra-pic { position: relative; display: grid; place-items: end center; min-height: 0; padding: 14px 4% 0; }
+    .ra-pic img { min-height: 0; max-width: min(100%, var(--most)); width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .55)); }
+    .ra-animal[data-at="water"] .ra-pic img { object-position: 50% 50%; }
+
+    .ra-words { display: grid; gap: 2px; padding: 4px 16px 14px; text-align: center; }
+    /* One line for every name, from "Orca" to "Sydney Funnel-web Spider". */
+    .ra-name { font: 900 clamp(1.35rem, calc(176cqw / var(--letters, 12)), 4rem)/1.02 var(--font-display); letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px #000; }
+    .ra-weight { font-weight: 700; color: var(--gold-2); text-wrap: balance; text-shadow: 0 1px 5px #000; }
+    .ra-fact { min-height: 2.7em; margin: 0 auto; max-width: 56ch; line-height: 1.35; color: #fff; text-wrap: balance; text-shadow: 0 1px 5px #000; }
+    .ra-stage:not([data-count="1"]) .ra-fact, .ra-stage:not([data-count="1"]) .ra-weight { display: none; }
+    .ra-stage:not([data-count="1"]) .ra-words { padding: 2px 8px 9px; }
+    .ra-stage:not([data-count="1"]) .ra-name { font-size: clamp(1.05rem, calc(176cqw / var(--letters, 12)), 2.1rem); }
+    .ra-show { justify-self: center; min-height: 44px; padding: 0 18px; font: 900 1.35rem/1 var(--font-display); letter-spacing: .02em; color: #fff; background: rgba(255, 255, 255, .14); border: 0; border-radius: 10px; cursor: pointer; }
+    .ra-stage:not([data-count="1"]) .ra-show { padding: 0 12px; font-size: 1.1rem; }
+
+    .ra-press { display: grid; gap: 10px; }
+    .ra-press > .btn { width: 100%; min-height: 62px; font-size: 1.7rem; }
+    .ra-oops { margin: 0; font-weight: 700; color: #ff8f7a; }
+    .ra-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+    .ra-count { display: flex; gap: 6px; }
+    .ra-count button { width: 48px; min-height: 44px; font: 900 1.3rem/1 var(--font-display); color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; }
+    .ra-count [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .ra-hide { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 700; cursor: pointer; }
+    .ra-hide input { width: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
+    .ra-on { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; }
+    .ra-on a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .ra-on .btn { flex: 1 1 100%; min-height: 54px; margin-bottom: 4px; font-size: 1.35rem; }
+    .ra [hidden] { display: none; }
+    /* The fact in front. */
+    .ra[data-facts] .ra-name { font-size: clamp(1.35rem, calc(120cqw / var(--letters, 12)), 2.1rem); color: var(--gold-2); }
+    .ra[data-facts] .ra-weight { display: none; }
+    .ra[data-facts] .ra-fact { min-height: 3.9em; font-size: clamp(1.2rem, 5.2vw, 1.4rem); font-weight: 700; line-height: 1.3; }
+    .ra[data-facts] .ra-set { justify-content: flex-start; }
+
+    .ra section { max-width: 68ch; margin-top: 12px; }
+    .ra section:last-child { max-width: none; }
+    .ra section h2 { margin: 0 0 5px; font: 900 clamp(1.45rem, 4vw, 1.9rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .ra section p { margin: 0; line-height: 1.55; color: var(--text-2); }
+    .ra section a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .ra-others { display: flex; flex-wrap: wrap; gap: 0 20px; }
+    .ra-others a { display: inline-flex; align-items: center; min-height: 44px; }
+    .ra-names { columns: 150px; margin: 0; padding: 0; list-style: none; line-height: 1.75; color: var(--text-2); }
+
+    @media (max-width: 760px) and (max-height: 740px) {
+        .ra-stage[data-count="6"] { grid-template-columns: repeat(3, 1fr); }
+        .ra-stage[data-count="6"] .ra-pic { padding-top: 8px; }
+        .ra-stage[data-count="6"] .ra-words { padding: 2px 5px 7px; }
+        .ra-stage[data-count="6"] .ra-name { font-size: clamp(.92rem, calc(176cqw / var(--letters, 12)), 1.3rem); }
+        .ra-stage[data-count="6"] .ra-show { padding: 0 8px; font-size: .95rem; }
+    }
+    @media (max-width: 760px) and (max-height: 620px) {
+        .ra-head .screen-sub { display: none; }
+        .ra-stage[data-count="1"] .ra-name { font-size: clamp(1.35rem, calc(176cqw / var(--letters, 12)), 2.5rem); }
+        .ra-stage[data-count="1"] .ra-words { padding-bottom: 9px; font-size: .94rem; }
+    }
+    @media (min-width: 761px) {
+        /* One animal: big on the left, its words beside it. */
+        .ra-stage[data-count="1"] { height: clamp(300px, 53svh, 560px); }
+        .ra-stage[data-count="1"] .ra-animal { grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+        .ra-stage[data-count="1"] .ra-animal::after { inset: 0; height: auto; background: linear-gradient(90deg, transparent 38%, rgba(8, 6, 5, .84) 72%); }
+        .ra-stage[data-count="1"] .ra-pic { height: 100%; padding: 22px 0 20px 5%; }
+        .ra-stage[data-count="1"] .ra-words { gap: 8px; padding: 20px 7% 20px 9%; text-align: left; }
+        .ra-stage[data-count="1"] .ra-name { font-size: clamp(2.1rem, calc(76cqw / var(--letters, 12)), 5.4rem); line-height: .96; }
+        .ra-stage[data-count="1"] .ra-weight { font-size: 1.1rem; }
+        .ra-stage[data-count="1"] .ra-fact { min-height: 0; margin: 0; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty; }
+        .ra-stage[data-count="1"] .ra-show { justify-self: start; min-height: 52px; font-size: 1.6rem; }
+        .ra[data-facts] .ra-stage .ra-name { font-size: clamp(1.7rem, calc(56cqw / var(--letters, 12)), 2.8rem); }
+        .ra[data-facts] .ra-stage .ra-fact { font-size: clamp(1.4rem, 2.1vw, 1.8rem); line-height: 1.32; }
+        .ra-stage[data-count="2"] { grid-template-columns: 1fr 1fr; height: clamp(300px, 53svh, 560px); }
+        .ra-turned .ra-pic { transform: scaleX(-1); }
+        .ra-stage[data-count="4"] { grid-template-columns: repeat(4, 1fr); height: clamp(300px, 46svh, 460px); }
+        .ra-stage[data-count="6"] { grid-template-columns: repeat(3, 1fr); height: clamp(420px, 60svh, 640px); }
+        .ra-kinds { flex-wrap: wrap; overflow: visible; }
+        .ra-press { grid-template-columns: minmax(260px, 340px) auto 1fr; align-items: center; gap: 10px 22px; }
+        .ra-set { gap: 8px 20px; }
+        .ra-on { justify-content: flex-end; }
+        .ra-on .btn { flex: 0 1 auto; margin: 0; }
+    }
+</style>

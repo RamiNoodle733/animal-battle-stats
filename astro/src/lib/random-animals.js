@@ -1,4 +1,4 @@
-// /random-animal-generator and its six narrower pages (/random-animal-generator/sea and so on): which animals each one
+// /random-animal-generator, its narrower pages (/random-animal-generator/sea and so on) and /random-animal-facts: which animals each one
 // draws from, what it says, and the list the page picks from (/data/random-animals.json). People look for these tools by
 // name ("random sea animal generator with pictures"), and they come for something to press, not for an answer.
 // The one fact per animal is a plain-words version of one of its researched facts (data/animal-profiles.json).
@@ -35,6 +35,12 @@ const PREDATORS = new Set(`
     goliath-birdeater hornet huntsman-spider ladybug mexican-red-knee-tarantula praying-mantis sydney-funnel-web-spider
 `.trim().split(/\s+/));
 
+const SNAKES = new Set(`
+    anaconda ball-python black-mamba black-necked-spitting-cobra boa-constrictor boomslang bushmaster common-death-adder corn-snake
+    eastern-brown-snake gaboon-viper green-anaconda indian-cobra inland-taipan king-cobra python rattlesnake reticulated-python
+    russell-s-viper saw-scaled-viper
+`.trim().split(/\s+/));
+
 const inSea = (animal) => (animal.group === 'sea' && !FRESHWATER.has(animal.slug)) || SEA_TOO.has(animal.slug);
 // The order of the buttons. `first` is the animal the page opens with.
 export const KINDS = [
@@ -54,10 +60,10 @@ export const KINDS = [
     },
     {
         key: 'sea', label: 'Sea', first: 'orca', holds: inSea,
-        heading: 'Random sea animal generator', title: 'Random Sea Animal Generator with Pictures and Facts',
+        heading: 'Random sea creature generator', title: 'Random Sea Creature Generator with Pictures and Facts',
         lead: '{count} sharks, whales, fish, squid and more.',
-        description: 'Get a random sea animal with a picture, its weight and a true fact: {count} real sharks, whales, fish, squid, seals and more. Up to six at once. Free.',
-        all: 'All {count} sea animals in it'
+        description: 'Get a random sea creature with a picture, its weight and a true fact: {count} real sea animals, from sharks and whales to squid. Up to six at once. Free.',
+        all: 'All {count} sea creatures in it'
     },
     {
         key: 'birds', label: 'Birds', first: 'bald-eagle', holds: (animal) => animal.group === 'birds',
@@ -67,11 +73,32 @@ export const KINDS = [
         all: 'All {count} birds in it'
     },
     {
+        key: 'mammals', label: 'Mammals', first: 'red-panda', holds: (animal) => ['Mammal', 'Marsupial'].includes(animal.type),
+        heading: 'Random mammal generator', title: 'Random Mammal Generator with Pictures and Facts',
+        lead: '{count} mammals, from bats and hamsters to whales.',
+        description: 'Get a random mammal with a picture, its weight and a true fact: {count} real ones, from cats, bears and monkeys to bats and whales. Up to six at once. Free.',
+        all: 'All {count} mammals in it'
+    },
+    {
         key: 'reptiles', label: 'Reptiles', first: 'komodo-dragon', holds: (animal) => ['reptiles', 'amphibians'].includes(animal.group),
         heading: 'Random reptile generator', title: 'Random Reptile Generator with Pictures and Facts',
         lead: '{count} snakes, lizards, crocodiles and turtles, with a few frogs and salamanders.',
         description: 'Get a random reptile with a picture, its weight and a true fact: {count} real snakes, lizards, crocodiles and turtles, plus frogs and salamanders. Free.',
         all: 'All {count} reptiles and amphibians in it'
+    },
+    {
+        key: 'snakes', label: 'Snakes', first: 'corn-snake', holds: (animal) => SNAKES.has(animal.slug),
+        heading: 'Random snake generator', title: 'Random Snake Generator with Pictures and Facts',
+        lead: '{count} snakes: cobras, vipers, pythons and more.',
+        description: 'Get a random snake with a picture, its weight and a true fact: {count} real cobras, vipers, mambas, pythons and boas. Hide the name to guess it. Free.',
+        all: 'All {count} snakes in it'
+    },
+    {
+        key: 'fish', label: 'Fish', first: 'great-white-shark', holds: (animal) => animal.type === 'Fish',
+        heading: 'Random fish generator', title: 'Random Fish Generator with Pictures and Facts',
+        lead: '{count} fish from sea and river, sharks and rays too.',
+        description: 'Get a random fish with a picture, its weight and a true fact: {count} real ones from sea and river, with sharks and rays. Up to six at once. Free.',
+        all: 'All {count} fish in it'
     },
     {
         key: 'bugs', label: 'Bugs', first: 'praying-mantis', holds: (animal) => animal.group === 'bugs' && !inSea(animal) && animal.slug !== 'coconut-crab',
@@ -88,6 +115,15 @@ export const KINDS = [
         all: 'All {count} predators in it'
     }
 ];
+
+// The same tool with the fact in front.
+export const FACTS = {
+    path: '/random-animal-facts', first: 'russian-tortoise', holds: () => true, facts: true,
+    heading: 'Random animal facts', title: 'Random Animal Facts: {count} True Ones with Pictures',
+    lead: 'One true fact about each of {count} animals.',
+    description: 'Tap for a random animal fact with a picture. {count} true ones from real research, like the tortoises that flew around the Moon before any person did. Free.',
+    all: 'All {count} animals with a fact in it'
+};
 
 export const pathOf = (key) => `/random-animal-generator${key ? `/${key}` : ''}`;
 export const pool = animals.filter((animal) => !LEFT_OUT.has(animal.slug) && facts[animal.slug]);

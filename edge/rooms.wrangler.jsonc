@@ -11,7 +11,7 @@
     // How often one connection may knock, in each of Cloudflare's locations. A classroom comes in through one.
     "ratelimits": [
         { "name": "OPENS", "namespace_id": "7311", "simple": { "limit": 10, "period": 60 } },
-        { "name": "KNOCKS", "namespace_id": "7312", "simple": { "limit": 300, "period": 60 } }
+        { "name": "KNOCKS", "namespace_id": "7312", "simple": { "limit": 900, "period": 60 } }
     ],
 
     // Only the site's Worker calls this one. Cloudflare's free workers.dev address has the name of the account's

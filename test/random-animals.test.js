@@ -46,7 +46,7 @@ test('each page draws from its own animals, and none of the ones we leave out', 
     const all = JSON.parse(fs.readFileSync(list, 'utf8'));
     const has = (kind, slug) => ofKind(all, kind).some((animal) => animal.s === slug);
     assert.ok(all.length >= 335, String(all.length));
-    for (const slug of ['warthog', 'wild-boar', 'giant-forest-hog', 'iguana', 'great-horned-owl', 'anaconda']) assert.ok(!has('', slug), slug);
+    for (const slug of ['warthog', 'wild-boar', 'giant-forest-hog', 'anaconda', 'python']) assert.ok(!has('', slug), slug);
     for (const [kind, least] of Object.entries({ land: 170, sea: 50, birds: 45, mammals: 160, reptiles: 40, snakes: 18, fish: 30, bugs: 20, predators: 130 })) assert.ok(ofKind(all, kind).length >= least, `${kind}: ${ofKind(all, kind).length}`);
     for (const [kind, slug] of [['sea', 'orca'], ['sea', 'colossal-squid'], ['sea', 'leatherback-sea-turtle'], ['land', 'african-elephant'], ['birds', 'ostrich'], ['reptiles', 'komodo-dragon'], ['bugs', 'emperor-scorpion'], ['predators', 'great-white-shark'], ['mammals', 'orca'], ['mammals', 'kangaroo'], ['snakes', 'black-mamba'], ['fish', 'goldfish'], ['fish', 'manta-ray']]) assert.ok(has(kind, slug), `${slug} belongs on the ${kind} page`);
     for (const [kind, slug] of [['sea', 'goldfish'], ['land', 'orca'], ['land', 'bald-eagle'], ['bugs', 'lobster'], ['predators', 'african-elephant'], ['predators', 'rabbit'], ['mammals', 'ostrich'], ['snakes', 'gecko'], ['fish', 'orca'], ['fish', 'octopus']]) assert.ok(!has(kind, slug), `${slug} doesn’t belong on the ${kind} page`);

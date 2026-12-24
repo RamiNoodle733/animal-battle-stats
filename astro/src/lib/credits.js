@@ -54,17 +54,19 @@ for (const [slug, credit] of bySlug) {
 // The photo the Roblox game's card uses, when it is not the site's own photo of
 // that animal (null when it is the same photo, or the animal isn't in the game).
 // `sameAs`: the site animal whose photo it is (the game's Megalodon wears the
-// great white's); sourcePage falls back to that animal's.
+// great white's); sourcePage falls back to that animal's, then to the photo the
+// site showed before it got a new one (stillInGame in data/image-credits.json).
 export function gamePhotoFor(slug) {
     const game = gameBySlug.get(slug);
     if (!game) return null;
     const site = bySlug.get(slug);
     if (site && fileTitle(site.title) === game.title) return null;
     const match = siteByTitle.get(game.title);
+    const before = creditsFile.stillInGame?.[slug];
     return {
         ...game,
         sameAs: match ? match.slug : null,
-        sourcePage: game.sourcePage || (match ? match.credit.sourcePage : null),
-        licenseUrl: game.licenseUrl || (match ? match.credit.licenseUrl : null)
+        sourcePage: game.sourcePage || match?.credit.sourcePage || before?.sourcePage || null,
+        licenseUrl: game.licenseUrl || match?.credit.licenseUrl || before?.licenseUrl || null
     };
 }

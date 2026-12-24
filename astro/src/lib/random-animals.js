@@ -11,9 +11,7 @@ import facing from '../../../data/art-facing.json';
 
 const LEFT_OUT = new Set([
     'warthog', 'wild-boar', 'giant-forest-hog', 'megalodon', // no pigs, and nothing that is only a drawing
-    // Their photos show another animal (an eagle-owl, an Australian water dragon, a brown snake without spots). They come
-    // back with the right photo. Python is the reticulated python again; both big snakes are here under their full names.
-    'great-horned-owl', 'iguana', 'anaconda', 'python'
+    'anaconda', 'python' // listed twice: both are here under their full names, green anaconda and reticulated python
 ]);
 // Our "Sea creatures" group holds every fish, and the whales and squid sit in other groups.
 const FRESHWATER = new Set(['arapaima', 'betta-fish', 'electric-eel', 'goldfish', 'goliath-tigerfish', 'piranha', 'wels-catfish']);

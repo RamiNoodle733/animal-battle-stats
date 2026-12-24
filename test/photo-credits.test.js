@@ -13,7 +13,7 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const game = require('../data/roblox-game-data.json');
-const siteCredits = require('../data/image-credits.json').animals;
+const { animals: siteCredits, stillInGame } = require('../data/image-credits.json');
 const legacy = require('../data/animal-image-sources.json').entries;
 const { listAnimals } = require('../lib/canonical-animals');
 
@@ -42,7 +42,7 @@ test('every game photo credit is a site animal and links to its original', () =>
         assert.ok(slugs.has(credit.id), `${credit.id} is not a site animal`);
         const own = site.get(credit.id);
         if (own && fileTitle(own.title) === credit.title) continue; // the site's own photo, credited as the site has it
-        const linked = credit.sourcePage || site.get(siteTitles.get(credit.title))?.sourcePage;
+        const linked = credit.sourcePage || site.get(siteTitles.get(credit.title))?.sourcePage || stillInGame[credit.id]?.sourcePage;
         assert.ok(linked, `${credit.id}: the game's photo "${credit.title}" has no source page for /credits`);
     }
 });

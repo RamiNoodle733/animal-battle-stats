@@ -42,11 +42,11 @@
       "modified": "Background removed and cropped"
     },
     "anaconda": {
-      "title": "Gioconda, Anaconda verde (Eunectes murinus) en Zoológico de Paraguaná, Punto fijo.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gioconda%2C_Anaconda_verde_(Eunectes_murinus)_en_Zool%C3%B3gico_de_Paraguan%C3%A1%2C_Punto_fijo.jpg",
-      "artist": "Faunaram",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "title": "Euncetes murinus Guaraira OAVM.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Euncetes_murinus_Guaraira_OAVM.jpg",
+      "artist": "Otavio A Marques",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "modified": "Background removed and cropped"
     },
     "anglerfish": {
@@ -618,9 +618,9 @@
       "modified": "Background removed and cropped"
     },
     "great-horned-owl": {
-      "title": "Bubo bubo sibiricus - 01.JPG",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_sibiricus_-_01.JPG",
-      "artist": "Carlos Delgado",
+      "title": "Great horned owl at ACES (11799).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Great_horned_owl_at_ACES_(11799).jpg",
+      "artist": "Rhododendrites",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "modified": "Background removed and cropped"
@@ -754,9 +754,9 @@
       "modified": "Background removed and cropped"
     },
     "iguana": {
-      "title": "Intellagama Lesueurii andrewmercer img30828.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File:Intellagama_Lesueurii_andrewmercer_img30828.jpg",
-      "artist": "Andrew Mercer (www.baldwhiteguy.co.nz)",
+      "title": "Iguana iguana on Sanibel Island.JPG",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_on_Sanibel_Island.JPG",
+      "artist": "Grendelkhan",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "modified": "Background removed and cropped"
@@ -2722,11 +2722,11 @@
       "modified": "Background removed and cropped"
     },
     "vampire-squid": {
-      "title": "Vampire squid off Socorro Island",
-      "sourcePage": "https://nautiluslive.org/video/2017/11/13/close-encounter-vampire-squid",
-      "artist": "Ocean Exploration Trust / Nautilus Live",
-      "license": "All rights reserved",
-      "licenseUrl": "https://nautiluslive.org/video/2017/11/13/close-encounter-vampire-squid",
+      "title": "MBNMS juvenile vampire squid (49041024167).jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MBNMS_juvenile_vampire_squid_(49041024167).jpg",
+      "artist": "NOAA/MBARI",
+      "license": "Public domain",
+      "licenseUrl": "https://en.wikipedia.org/wiki/Public_domain",
       "modified": "Background removed and cropped"
     },
     "ladybug": {
@@ -2736,6 +2736,36 @@
       "license": "CC0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "modified": "Background removed and cropped"
+    },
+    "siberian-tiger": {
+      "title": "P.t.altaica Tomak Male.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:P.t.altaica_Tomak_Male.jpg",
+      "artist": "Appaloosa",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "modified": "Background removed and cropped"
+    },
+    "colossal-squid": {
+      "title": "NZ070415 Colossal Squid 01.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:NZ070415_Colossal_Squid_01.jpg",
+      "artist": "Oren Rozen",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "modified": "Background removed, cropped, lamp glare removed and colours warmed"
+    }
+  },
+  "stillInGame": {
+    "anaconda": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gioconda%2C_Anaconda_verde_(Eunectes_murinus)_en_Zool%C3%B3gico_de_Paraguan%C3%A1%2C_Punto_fijo.jpg",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "great-horned-owl": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_sibiricus_-_01.JPG",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "iguana": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Intellagama_Lesueurii_andrewmercer_img30828.jpg",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
     }
   }
 }

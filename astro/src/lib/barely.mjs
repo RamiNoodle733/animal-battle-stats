@@ -5,6 +5,9 @@ import { NEVER_OURS, closest, fight, random, shuffled } from './extreme-diff.mjs
 
 // No pigs, and nobody whose only picture is a drawing.
 const NEVER = new Set([...NEVER_OURS, 'megalodon']);
+// Listed twice, so one is no answer to the other.
+const TWINS = [['anaconda', 'green-anaconda'], ['python', 'reticulated-python']];
+const same = (one, other) => one === other || TWINS.some((pair) => pair.includes(one) && pair.includes(other));
 const ARENAS = ['land', 'water'];
 
 // The arena an animal is asked about in: where it stands in the daily game, or else the first one where somebody barely
@@ -22,7 +25,7 @@ export function arenaOf(engine, models, slug, pools) {
 export function three(engine, models, slug, arena, known) {
     const them = models[arena].get(slug);
     const dice = random(`three:${slug}`);
-    const all = [...models[arena]].filter(([other]) => other !== slug && !NEVER.has(other)).map(([other, model]) => ({
+    const all = [...models[arena]].filter(([other]) => !same(other, slug) && !NEVER.has(other)).map(([other, model]) => ({
         slug: other, ...fight(engine, model, them, arena), roll: dice(),
         strange: (known.has(other) ? 0 : 20) + (arena === 'water' && model.traits.water < 3 ? 10 : 0) + (model.weight_kg * 12 < them.weight_kg ? 5 : 0)
     }));

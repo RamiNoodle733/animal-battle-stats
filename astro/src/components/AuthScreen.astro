@@ -69,13 +69,13 @@ const PERKS = [
                     {mode === 'login' && (<>
                         <label class="fld"><span>Email or username</span><input name="login" type="text" autocomplete="username" required maxlength="120" /></label>
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="200" /></label>
-                        <a class="link small forgot" href="/forgot-password">Forgot password?</a>
+                        <div class="under"><label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label><a class="link small" href="/forgot-password">Forgot password?</a></div>
                     </>)}
                     {mode === 'signup' && (<>
                         <label class="fld"><span>Username</span><input name="username" type="text" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" /><small>3 to 20 letters, numbers or underscores. Shown on leaderboards.</small></label>
                         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /><small>Used to verify your account and reset your password. Never shown publicly.</small></label>
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
-                        <label class="fld"><span>Confirm password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
+                        <label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label>
                     </>)}
                     {mode === 'signup' && <label class="small"><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>}
                     {mode === 'forgot' && (
@@ -84,13 +84,13 @@ const PERKS = [
                     {mode === 'reset' && (<>
                         <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
                         <label class="fld"><span>Repeat password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
+                        <label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label>
                     </>)}
                     <button class="btn btn-hot btn-lg auth-submit" type="submit" data-submit>
                         <Icon name={mode === 'signup' ? 'plus' : mode === 'login' ? 'arrow' : 'check'} size={26} />
                         <span>{mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Save password'}</span>
                     </button>
                 </form>
-                {(mode === 'login' || mode === 'signup' || mode === 'reset') && <label class="small"><input type="checkbox" data-show-password /> <span>Show passwords</span></label>}
 
                 {(mode === 'login' || mode === 'signup') && (<>
                     <p class="small muted">Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.</p>
@@ -134,7 +134,9 @@ const PERKS = [
     .fld input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(246, 180, 0, 0.18); }
     .fld input[aria-invalid="true"] { border-color: var(--red); }
     .fld small { font-size: 0.72rem; color: var(--dim); }
-    .forgot { justify-self: end; margin-top: -4px; }
+    .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; }
+    .show { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; margin-top: -4px; cursor: pointer; }
+    .under .link { margin-top: -4px; padding-block: 6px; }
     .small { font-size: 0.8rem; }
     .auth-submit { width: 100%; margin-top: 4px; }
     .auth-submit[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }

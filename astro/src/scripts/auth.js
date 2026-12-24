@@ -149,7 +149,6 @@ function validate(values) {
         if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username || '')) return invalid('username', say('Usernames are 3 to 20 letters, numbers or underscores.'));
         if (!/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
         if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
-        if (values.password !== values.confirm) return invalid('confirm', say('The two passwords do not match.'));
     }
     if (mode === 'forgot' && !/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
     if (mode === 'reset') {

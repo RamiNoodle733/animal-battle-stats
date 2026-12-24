@@ -14,7 +14,7 @@ const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
 const words = path.join(root, 'data', 'tongues', 'account');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
-const NEW = { username: 'quiet_heron', email: 'quiet.heron@example.com', password: 'three-long-words', confirm: 'three-long-words' };
+const NEW = { username: 'quiet_heron', email: 'quiet.heron@example.com', password: 'three-long-words' };
 let server;
 let browser;
 let site;
@@ -73,7 +73,7 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     for (const [wrong, said] of [
         [{ ...NEW, username: 'ab' }, 'Usernames are 3 to 20 letters, numbers or underscores.'],
         [{ ...NEW, email: 'quiet@heron' }, 'Enter a valid email address.'],
-        [{ ...NEW, confirm: 'three-long-word' }, 'The two passwords do not match.']
+        [{ ...NEW, password: 'short' }, 'Passwords need at least 8 characters.']
     ]) {
         await fill(page, wrong);
         await send(page);
@@ -83,6 +83,9 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     }
     assert.deepEqual(page.sent, []);
     await fill(page, NEW);
+    assert.equal(await page.getAttribute('[name="password"]', 'type'), 'password');
+    await page.locator('[data-show-password]').check();
+    assert.equal(await page.getAttribute('[name="password"]', 'type'), 'text', 'typed once, so it can be looked at');
     await send(page);
     await page.waitForURL('**/extreme-diff', { timeout: 15000 });
     assert.deepEqual(page.sent, [['signup', { username: NEW.username, email: NEW.email, password: NEW.password, updates: false }]]);
@@ -107,6 +110,18 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     await send(lost);
     assert.equal(await note(lost), 'If an account matches that email, a password reset link has been sent.');
     await lost.context().close();
+
+    const reset = await visit('/reset-password?email=quiet.heron%40example.com&token=t0ken', { answers: { 'reset-password': [200, { success: true }] } });
+    assert.equal(new URL(reset.url()).search, '', 'the token is not left in the address');
+    await fill(reset, { password: 'three-long-words', confirm: 'three-long-word' });
+    await send(reset);
+    assert.equal(await note(reset), 'The two passwords do not match.');
+    await fill(reset, { confirm: 'three-long-words' });
+    await send(reset);
+    await reset.waitForURL('**/login', { timeout: 15000 });
+    assert.deepEqual(reset.sent, [['reset-password', { email: 'quiet.heron@example.com', token: 't0ken', password: 'three-long-words' }]]);
+    assert.deepEqual([...lost.broken, ...reset.broken], []);
+    await reset.context().close();
 });
 
 for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {

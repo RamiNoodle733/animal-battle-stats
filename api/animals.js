@@ -20,6 +20,7 @@ const { recordSiteEvent } = require('../lib/site-events');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
+const { finishedTournaments } = require('../lib/kept-tournaments');
 
 const ANIMAL_WRITE_FIELDS = Object.freeze([
     'name', 'scientific_name', 'description', 'type', 'class', 'habitat', 'size',
@@ -113,6 +114,7 @@ async function handleHealthCheck(req, res) {
             status: 'healthy',
             timestamp: new Date().toISOString(),
             database: { connected: true, latencyMs: dbLatency, animalCount: count },
+            finishedTournaments: finishedTournaments(),
             environment: process.env.NODE_ENV || 'development'
         });
     } catch (error) {

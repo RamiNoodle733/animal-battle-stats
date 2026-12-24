@@ -423,11 +423,8 @@ async function handleTournamentComplete(req, res) {
                     status: 'completed',
                     champion: tournament.champion,
                     completedAt: new Date(),
-                    rankingKey: `${authenticatedUser.id}:${new Date().toISOString().split('T')[0]}`,
-                    // Active sessions expire quickly; completed daily ranking
-                    // claims must remain beyond the guarded UTC day.
-                    expiresAt: new Date(Date.now() + (8 * 24 * 60 * 60 * 1000))
-                } },
+                    rankingKey: `${authenticatedUser.id}:${new Date().toISOString().split('T')[0]}`
+                }, $unset: { expiresAt: 1 } }, // finished, so it stays for good
                 { session, returnDocument: 'after' }
             );
             if (!consumed) throw new TournamentValidationError('Tournament was already consumed');

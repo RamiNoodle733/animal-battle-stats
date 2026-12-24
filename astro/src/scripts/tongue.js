@@ -10,16 +10,17 @@ const keep = (code) => { try { localStorage.setItem(KEPT, code); } catch { /* st
 
 // /vs-chat?lang=de, what was chosen here before, or the browser's own language. Null is English. In another one it gives
 // back what reads the chat and searches the animals: (roster) => ({ find, lookUp }). `more`: files with a page's own lines
-// and jokes, which come back as `jokes`.
+// and jokes, which come back as `jokes`. A page like that stays English in a language it has no file for.
 export async function learn(more = {}) {
     const asked = String(new URLSearchParams(location.search).get('lang') || '').toLowerCase().split('-')[0];
     if (Object.hasOwn(TONGUES, asked)) keep(asked); // Twitch's sign-in comes back without the end of the address
     const code = tongueFor(asked, kept(), navigator.languages || navigator.language);
     const load = FILES[`../../../data/tongues/${code}.json`];
-    if (code === 'en' || !load) return null;
+    const own = Object.entries(more).find(([path]) => path.endsWith(`/${code}.json`))?.[1];
+    if (code === 'en' || !load || (!own && Object.keys(more).length)) return null;
     try {
-        const [{ default: file }, { makeTongue }, own] = await Promise.all([load(), import('../lib/tongue-finder.mjs'), Object.entries(more).find(([path]) => path.endsWith(`/${code}.json`))?.[1]()]);
-        const { lines = {}, jokes = null } = own?.default || {};
+        const [{ default: file }, { makeTongue }, page] = await Promise.all([load(), import('../lib/tongue-finder.mjs'), own?.()]);
+        const { lines = {}, jokes = null } = page?.default || {};
         speak(code, { ...file, lines: { ...file.lines, ...lines } });
         LETTERS[code]?.().catch(() => { /* the phone's own letters do */ });
         return Object.assign((roster) => makeTongue(roster, file, code), { jokes });

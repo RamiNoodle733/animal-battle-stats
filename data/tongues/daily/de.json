@@ -177,7 +177,8 @@
 "You beat your friend by {n}":"{n} Punkte mehr als im Link",
 "Your friend is ahead by {n}":"Dir fehlen noch {n} Punkte",
 "You beat your friend’s {score} from day {n}":"Mehr als die {score} im Link von Tag {n}",
-"You got {n} less than your friend’s {score} from day {day}":"{n} weniger als die {score} im Link von Tag {day}"
+"You got {n} less than your friend’s {score} from day {day}":"{n} weniger als die {score} im Link von Tag {day}",
+"Not counted":"Zählt nicht"
 },
 "jokes":{
 "me.extreme":["war nie in gefahr","ganz entspannt. kann mich wer nach hause tragen","tippe das aus dem krankenhaus","wer hat gewonnen","alles gut. dreht sich der boden bei euch auch","{hp} hp reichen doch","mein ganzes leben lief vorbei. war viel schlafen","gewonnen. wo bin ich","hab mich kaum angestrengt (hab ich)","sagt meiner mama dass ich gewonnen hab"],

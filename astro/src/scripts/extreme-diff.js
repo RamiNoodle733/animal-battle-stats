@@ -442,7 +442,7 @@ function over({ replay = false } = {}) {
     const score = totalOf(game.results);
     const rank = rankFor(game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-kind]').textContent = game.themed ? `${made.line}. Not counted` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
+    $('[data-kind]').textContent = game.themed ? `${made.line}. ${say('Not counted')}` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));

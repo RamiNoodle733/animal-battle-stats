@@ -56,6 +56,7 @@ test('the button brings a new animal every time, and never one that was just the
         seen.add(slug);
         const animal = all.get(slug);
         assert.equal(await page.locator('.ra-name').textContent(), animal.n);
+        assert.equal(await page.locator('.ra-animal').evaluate((one) => getComputedStyle(one).borderRadius), '16px', 'it looks like the first one');
         assert.equal(await page.locator('.ra-fact').textContent(), animal.f);
         assert.ok(await page.locator('.ra-pic img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), `${slug} has its picture`);
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);

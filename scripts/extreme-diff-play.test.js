@@ -59,7 +59,8 @@ async function visit({ now = NOON, link = '/extreme-diff', device = {}, script =
     const visitor = context || await browser.newContext({ ...PHONE, ...device });
     const page = await visitor.newPage();
     page.broken = [];
-    page.on('pageerror', (error) => page.broken.push(String(error)));
+    // Chrome says so by itself when a page has no moving switch from the one before, as this game's hasn't.
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(String(error))) page.broken.push(String(error)); });
     await page.clock.install({ time: now });
     if (script) await page.addInitScript(script);
     if (route) await route(page);

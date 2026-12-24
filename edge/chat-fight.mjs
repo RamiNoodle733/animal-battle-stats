@@ -1,0 +1,39 @@
+// /api/fight: one line of plain text for a stream's chat bot. What it says: astro/src/lib/chat-fight.mjs.
+//
+// Nightbot and Fossabot say in headers who typed the command and where. StreamElements can't send headers, so its
+// line puts both in the address. Nothing is stored or logged, and it never reaches the backend.
+import engine from '../js/battle-engine.js';
+import { makeChatFight } from '../astro/src/lib/chat-fight.mjs';
+
+const HEADERS = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+const BUSY = 'The arena is closed for a minute. Try again soon.';
+
+function whoAndWhere(headers, asked) {
+    const nightbot = (name) => {
+        const said = new URLSearchParams(headers.get(name) || '');
+        return said.get('displayName') || said.get('name');
+    };
+    const fossabot = (name) => headers.get(`x-fossabot-${name}`);
+    return {
+        user: asked.get('u') || nightbot('nightbot-user') || fossabot('message-userdisplayname') || fossabot('message-userlogin') || '',
+        channel: asked.get('c') || nightbot('nightbot-channel') || fossabot('channeldisplayname') || fossabot('channellogin') || ''
+    };
+}
+
+const made = new WeakMap();
+export async function chatFight(request, env, url) {
+    // A bot shows whatever comes back, or an ugly error when the status isn't 200. So this always answers in words.
+    let said = BUSY;
+    try {
+        let answer = made.get(env.ASSETS);
+        if (!answer) {
+            const data = await env.ASSETS.fetch(new Request(new URL('/data/chat-fight.json', url)));
+            answer = makeChatFight(await data.json(), engine);
+            made.set(env.ASSETS, answer);
+        }
+        said = answer({ text: url.searchParams.get('q') || '', ...whoAndWhere(request.headers, url.searchParams) }).line;
+    } catch (error) {
+        console.error('[edge] !fight:', error.message);
+    }
+    return new Response(request.method === 'HEAD' ? null : said, { headers: HEADERS });
+}

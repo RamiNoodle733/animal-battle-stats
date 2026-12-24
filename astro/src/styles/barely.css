@@ -35,3 +35,8 @@
 .wb-vs .wb-three { grid-area: auto; gap: 6px; }
 .wb-vs .wb-art { height: 46px; }
 .wb-vs .wb-three b { min-height: 28px; font-size: .88rem; }
+/* A short phone: the share button right above the console's foot stays in reach. */
+@media (max-width: 760px) and (max-height: 600px) {
+    .wb-vs .wb-ask { padding-block: 5px 6px; }
+    .wb-vs .wb-art { height: 32px; }
+}

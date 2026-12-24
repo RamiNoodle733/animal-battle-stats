@@ -865,8 +865,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .result-daily .turned { scale: -1 1; }
     .wb-vs { display: none; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .wb-vs:not([hidden]) { display: block; }
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > :is(.wb-vs, .fight-btn) { grid-column: 1 / -1; }
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > :is(.result-daily, .result-quiz, .call[data-state="off"]) { display: none; }
+    /* Written out one by one: with :is() here every tap on Fight would restyle the whole screen. */
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .fight-btn { grid-column: 1 / -1; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .call[data-state="off"] { display: none; }
     /* The same fight again is the smaller offer now. */
     :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     .vs-under { max-width: 1560px; margin: 14px auto 0; }

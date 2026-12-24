@@ -25,5 +25,9 @@ const game = `/extreme-diff#${animal.slug}`;
     <a class="wb-day" href="/extreme-diff" hidden={Boolean(card)}><span><b class="wb-q">Name an animal that barely wins</b><small>7 new fights every day, 30 seconds each</small></span><span class="btn btn-gold">Play</span></a>
 </div>
 {card && card.hide.length > 0 && (
-    <script is:inline define:vars={{ midnight }}>{`{ const box = document.currentScript.previousElementSibling; if (box.dataset.hide.split(' ').includes(String(Math.floor((Date.now() - midnight) / 864e5)))) { box.firstElementChild.remove(); box.lastElementChild.hidden = false; } }`}</script>
+    <script is:inline define:vars={{ midnight }}>
+        const box = document.currentScript.previousElementSibling;
+        const day = String(Math.floor((Date.now() - midnight) / 86400000));
+        if (box.dataset.hide.split(' ').includes(day)) { box.firstElementChild.remove(); box.lastElementChild.hidden = false; }
+    </script>
 )}

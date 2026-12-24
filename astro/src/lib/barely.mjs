@@ -1,10 +1,10 @@
 // "Who barely beats an African Lion?" on the animal pages, the tier list, the rankings and Versus: three animals to tap,
 // and that fight plays at once in the daily game, as a warm-up that doesn't count (/extreme-diff#african-lion/grizzly-bear).
 // Pure rules: lib/barely.js asks them while the site is built, scripts/versus-next.js after a fight.
-import { closest, fight, random, shuffled } from './extreme-diff.mjs';
+import { NEVER_OURS, closest, fight, random, shuffled } from './extreme-diff.mjs';
 
 // No pigs, and nobody whose only picture is a drawing.
-const NEVER = new Set(['warthog', 'wild-boar', 'giant-forest-hog', 'megalodon']);
+const NEVER = new Set([...NEVER_OURS, 'megalodon']);
 const ARENAS = ['land', 'water'];
 
 // The arena an animal is asked about in: where it stands in the daily game, or else the first one where somebody barely

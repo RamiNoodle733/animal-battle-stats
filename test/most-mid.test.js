@@ -119,12 +119,11 @@ test('the built page has the certificate, every animal and a picture to share', 
     assert.ok(removed.includes("'alpaca'"));
 });
 
-test('the home page and the menu lead to it, and the pages in the search experiment do not', { skip: !built && 'dist/ not built' }, () => {
+test('the home page and the menu of every page lead to it', { skip: !built && 'dist/ not built' }, () => {
     const read = (file) => fs.readFileSync(path.join(root, 'dist', file), 'utf8');
     const tile = read('index.html').match(/<a class="tile panel hot mid" href="\/most-mid"[^]*?<\/a>/)?.[0];
     assert.ok(tile, 'the tile on the home page');
     const words = tile.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
     assert.ok(words.includes(`The ${award.winner.name} Won ${award.winner.won} fights. Lost ${award.winner.lost} fights.`), words);
-    for (const file of ['index.html', 'about.html', 'extreme-diff.html']) assert.match(read(file), /class="sheet-link" href="\/most-mid"/, file);
-    for (const file of ['stats/alpaca.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.doesNotMatch(read(file), /href="\/most-mid"/, file);
+    for (const file of ['index.html', 'about.html', 'extreme-diff.html', 'stats/alpaca.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.match(read(file), /class="sheet-link" href="\/most-mid"/, file);
 });

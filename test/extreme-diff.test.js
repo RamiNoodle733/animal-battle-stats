@@ -49,11 +49,12 @@ test('each day deals seven different opponents, the same for everyone', async ()
 });
 
 test('every opponent can be beaten by a hair, by an animal that belongs in that arena', built, async () => {
-    const { canFight, closest, fight } = await rules;
+    const { NEVER_OURS, canFight, closest, fight } = await rules;
     const { models, bySlug } = await fighters();
     for (const arena of ['land', 'water']) {
         assert.equal(new Set(pools[arena]).size, pools[arena].length);
         for (const slug of pools[arena]) {
+            assert.ok(!NEVER_OURS.includes(slug), slug);
             assert.ok(models[arena].has(slug), `${slug} fights ${arena}`);
             const wins = closest(engine, models[arena], slug, arena, [], 400);
             assert.ok(wins.length >= 8, `${slug}: only ${wins.length} winners`);

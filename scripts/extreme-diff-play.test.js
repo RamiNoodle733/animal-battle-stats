@@ -88,8 +88,8 @@ async function idle(page, fights) {
     }
     await page.clock.runFor(1500);
 }
-// Every screen of the game a visitor sees, from the first one on.
-const SEEN = `window.phases = []; new MutationObserver(() => { const now = document.querySelector('[data-extreme]'); const phase = now && !('coming' in now.dataset) && now.dataset.phase; if (phase && phase !== window.phases.at(-1)) window.phases.push(phase); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase', 'data-coming'] });`;
+// What a visitor would see of the game before the tapped animal walks in: the opening screen, or the box to type in.
+const SEEN = `window.seen = new Set(); (function look() { for (const [name, what] of [['.xd-intro', 'the opening screen'], ['[data-pick]', 'the box to type in']]) if (document.querySelector(name)?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) window.seen.add(what); requestAnimationFrame(look); })();`;
 const save = (page, day) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), `abs-extreme-diff-${day}`);
 // The first day whose opening fight passes a check, from day 1 on.
 function dayWhere(check) {
@@ -922,7 +922,7 @@ test('the warm-up: after a fight on Versus somebody new taps who meets the winne
     assert.equal(foe, winner);
     await link.tap();
     await phase(page, 'verdict');
-    assert.deepEqual(await page.evaluate(() => window.phases), ['fight', 'verdict'], 'no opening screen and nothing to type in between');
+    assert.deepEqual(await page.evaluate(() => [...window.seen]), [], 'neither on the way to the fight');
     const fought = game.fight(engine, game.models.land.get(mine), game.models.land.get(foe), 'land');
     assert.match(await text(page, '[data-line]'), fought.end === 'win' ? new RegExp(`won with ${fought.hp} HP left`) : /won|lost|beat/);
     assert.deepEqual(await save(page, 1), { picks: [], startedAt: null }, 'nothing counts yet');

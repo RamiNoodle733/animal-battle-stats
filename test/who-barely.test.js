@@ -45,7 +45,7 @@ test('every animal of the daily game has its question, and exactly one of the th
         const arena = arenaOf(engine, models, slug, pools);
         const picks = arena && three(engine, models, slug, arena, known);
         if (!picks) {
-            assert.ok(['wild-boar', 'warthog'].includes(slug) || ![...pools.land, ...pools.water].includes(slug), `${slug} is in the daily game and has no question`);
+            assert.ok(![...pools.land, ...pools.water].includes(slug), `${slug} is in the daily game and has no question`);
             continue;
         }
         asked += 1;

@@ -50,7 +50,7 @@ test('the kit is seven fights, two won by the smaller animal and one with a grou
     assert.doesNotMatch(JSON.stringify(kit.fights) + JSON.stringify(kit.animals), /\b(human|man|men|people|blood\w*|kill\w*|dead|death|die[sd]?)\b/i);
 });
 
-test('/teachers has one download, no way into comments or chat, and leaves the search experiment alone', { skip: !built && 'dist/ not built' }, () => {
+test('/teachers has one download, no way into comments or chat, and the menu of every page leads to it', { skip: !built && 'dist/ not built' }, () => {
     const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');
     const page = read('teachers.html');
     const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
@@ -61,7 +61,5 @@ test('/teachers has one download, no way into comments or chat, and leaves the s
         assert.ok(fs.existsSync(path.join(dist, href)) || fs.existsSync(path.join(dist, `${href}.html`)), href);
     }
     for (const fight of fights()) assert.ok(main.includes(`${fight.chance}% win chance`), `fight ${fight.number}`);
-    // The link is in the menu's footer, except on the pages the search experiment compares (see Base.astro).
-    for (const file of ['index.html', 'about.html', 'teachers.html']) assert.match(read(file), /href="\/teachers"/, file);
-    for (const file of ['stats/african-lion.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.doesNotMatch(read(file), /href="\/teachers"/, file);
+    for (const file of ['index.html', 'about.html', 'teachers.html', 'stats/african-lion.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.match(read(file), /href="\/teachers"/, file);
 });

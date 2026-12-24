@@ -1,11 +1,12 @@
 // You vs your chat (/vs-chat): viewers type animals in a stream's chat, the animal most of them typed
 // fights, and whoever wins by less takes the round. Pure rules only: scripts/extreme-chat.js draws them and
 // test/extreme-chat.test.js checks them. The fights are the daily game's own (lib/extreme-diff.mjs).
-import { dealExtra } from './extreme-diff.mjs';
+import { NEVER_OURS, dealExtra } from './extreme-diff.mjs';
 import { secretOn } from './extreme-sets.mjs';
 import { NICKNAMES, ALONE, plain, joined, singles, slips } from './animal-names.mjs';
 import { say, tongue } from './tongue.mjs';
 
+export { NEVER_OURS };
 export const WINS = 4; // first to four rounds
 export const ROUNDS = 7;
 export const YOUR_SECONDS = 30;
@@ -277,8 +278,6 @@ const LINES = {
 // The computer's own answer: one of the closest, but far from always the very closest, so people have a chance.
 // `ahead` is how many rounds it leads by. The further ahead it is, the worse it picks.
 export const COMPUTER_SECONDS = 12;
-// People may name any animal. These the computer never sends in by itself: no pigs in what we put on a screen.
-export const NEVER_OURS = Object.freeze(['wild-boar', 'warthog', 'giant-forest-hog']);
 export function computerPicks(all, ahead = 0, roll = Math.random) {
     const nearest = all.filter(({ slug }) => !NEVER_OURS.includes(slug));
     const [first, last] = ahead > 0 ? [6, 34] : ahead < -1 ? [0, 9] : [2, 20];

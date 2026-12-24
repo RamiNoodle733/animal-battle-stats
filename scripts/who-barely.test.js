@@ -34,7 +34,8 @@ after(async () => { await browser?.close(); server?.close(); });
 function noon(...slugs) {
     for (let day = rules.dayNumber(midnight); ; day += 1) if (!slugs.some((slug) => rules.secretOn(day, pools).has(slug))) return rules.dayStart(day) + DAY / 2;
 }
-const SEEN = `window.phases = []; new MutationObserver(() => { const now = document.querySelector('[data-extreme]'); const phase = now && !('coming' in now.dataset) && now.dataset.phase; if (phase && phase !== window.phases.at(-1)) window.phases.push(phase); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase', 'data-coming'] });`;
+// What a visitor would see of the game before the tapped animal walks in: the opening screen, or the box to type in.
+const SEEN = `window.seen = new Set(); (function look() { for (const [name, what] of [['.xd-intro', 'the opening screen'], ['[data-pick]', 'the box to type in']]) if (document.querySelector(name)?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) window.seen.add(what); requestAnimationFrame(look); })();`;
 async function open(t, address, { now, width = 390, height = 664, script = '', motion = 'reduce' } = {}) {
     const touch = width < 760;
     const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
@@ -62,7 +63,7 @@ async function tapAndWatch(page, link) {
     assert.match(await link.textContent(), new RegExp(`${animals.get(mine).n}$`));
     await link.click();
     await phase(page, 'verdict');
-    assert.deepEqual(await page.evaluate(() => window.phases), ['fight', 'verdict'], `${foe}/${mine}: no opening screen and nothing to type in between`);
+    assert.deepEqual(await page.evaluate(() => [...window.seen]), [], `${foe}/${mine}: neither on the way to the fight`);
     const fought = rules.fight(engine, models[arena].get(mine), models[arena].get(foe), arena);
     const said = await page.locator('[data-line]').textContent();
     if (fought.end === 'win') assert.match(said, new RegExp(`${animals.get(mine).n} won with ${fought.hp} HP left`));
@@ -78,7 +79,7 @@ test('an animal page: the question stands after the facts, seen without scrollin
     for (let which = 0; which < 3; which += 1) {
         const page = await open(t, '/stats/african-lion', { now, motion: which ? 'reduce' : 'no-preference' });
         const card = page.locator('.wb').filter({ visible: true }).first();
-        assert.equal(await card.locator('.wb-q').textContent(), 'Who barely beats an African Lion?');
+        assert.equal(await card.locator('p.wb-q').textContent(), 'Who barely beats an African Lion?');
         const [facts, box, bar] = [await page.locator('.quick-strength').filter({ visible: true }).first().boundingBox(), await card.locator('.wb-ask').boundingBox(), await page.locator('.dock').boundingBox().catch(() => null)];
         assert.ok(box.y >= facts.y + facts.height, 'after the facts they searched for');
         assert.ok(box.y < 560, `on a small phone the question starts at ${Math.round(box.y)}, over the bar at ${Math.round(bar?.y || 0)}`);
@@ -151,7 +152,7 @@ test('a ranking asks under its first five, and the card follows sorting, filters
     assert.ok(start.before.includes(start.about), 'about one of the five above it');
     await page.locator('[data-ask-row]').scrollIntoViewIfNeeded();
     await photo(page, 'strongest-phone');
-    await page.locator('[data-ask-row] .wb-q').click();
+    await page.locator('[data-ask-row] p.wb-q').click();
     assert.match(page.url(), /rankings\/strongest$/, 'the row itself leads nowhere');
     for (const what of ['name', 'speed', 'attack']) {
         await page.locator(`[data-rank-by="${what}"]`).click();
@@ -176,7 +177,7 @@ test('Versus: somebody new gets the three under the result, whoever knows the ga
     for (const [width, height] of [[390, 664], [320, 568], [768, 1024], [1366, 650]]) {
         const page = await open(t, '/compare', { now, width, height });
         assert.equal(await page.locator('[data-next-three]').isVisible(), false, 'not before the fight');
-        assert.equal(await page.locator('.vs-under .wb-q').textContent(), 'Who barely beats an African Lion?');
+        assert.equal(await page.locator('.vs-under p.wb-q').textContent(), 'Who barely beats an African Lion?');
         await page.locator('[data-fight]').click({ force: true });
         const card = page.locator('[data-next-three]');
         await card.filter({ visible: true }).waitFor({ timeout: 60000 });
@@ -197,7 +198,7 @@ test('Versus: somebody new gets the three under the result, whoever knows the ga
 });
 
 test('a matchup page and a human page have it too', async (t) => {
-    for (const [address, about] of [['/compare/gorilla-vs-grizzly-bear', ['gorilla', 'grizzly-bear']], ['/compare/human-vs-gorilla', ['gorilla']]]) {
+    for (const [address, about] of [['/compare/grizzly-bear-vs-gorilla', ['gorilla', 'grizzly-bear']], ['/compare/human-vs-gorilla', ['gorilla']]]) {
         const page = await open(t, address, { now: noon('gorilla', 'grizzly-bear') });
         assert.ok(about.includes(await page.locator('.vs-under').getAttribute('data-barely')), address);
         await page.locator('[data-fight]').click({ force: true });

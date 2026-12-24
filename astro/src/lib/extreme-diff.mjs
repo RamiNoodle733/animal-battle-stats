@@ -130,12 +130,14 @@ export function blows({ end, hp }, words) {
     return winner.map((value, index) => (end === 'loss' ? { you: loser[index], them: value } : { you: value, them: loser[index] }));
 }
 
+// People may name any animal. These we never name ourselves: no pigs in what we put on a screen.
+export const NEVER_OURS = Object.freeze(['wild-boar', 'warthog', 'giant-forest-hog']);
 // The narrowest wins still open, closest first: `used` animals have already fought today.
 // `models` maps each slug to its fighter, holding only the animals allowed in this arena.
 export function closest(engine, models, opponent, arena, used = [], count = 3) {
     const wins = [];
     for (const [slug, model] of models) {
-        if (slug === opponent || used.includes(slug)) continue;
+        if (slug === opponent || used.includes(slug) || NEVER_OURS.includes(slug)) continue;
         const result = fight(engine, model, models.get(opponent), arena);
         if (result.end === 'win') wins.push({ slug, ...result });
     }

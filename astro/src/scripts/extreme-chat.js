@@ -12,6 +12,7 @@ import { say, named, guest, one, heavy, whenBack, tongue } from '../lib/tongue.m
 import { qrSvg } from '../lib/qr.mjs';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
+import { keepAwake } from './awake.js';
 import { learn, translate, chooser } from './tongue.js';
 import { still } from './extreme-diff-show.js';
 import { makeTwitch } from './twitch-chat.js';
@@ -358,6 +359,9 @@ const pressed = () => new Promise((resolve) => {
     if (auto) setTimeout(() => $('[data-next]').click(), PACE.next);
 });
 
+// Nobody touches the mouse for a long time here, when phones answer or the computer plays.
+const stayAwake = keepAwake(() => auto || !['intro', 'over'].includes(root.dataset.phase));
+
 async function play(typed) {
     const seed = Math.floor(Math.random() * 1e6);
     const today = dayNumber(Date.now());
@@ -375,7 +379,9 @@ async function play(typed) {
         const round = match.rounds[match.at];
         met.add(round.slug);
         Object.assign(match, { voters: null, top: null, random: false, now: {}, before: [...match.used.keys()] });
-        const chat = await take('chat', round, seconds, typed || !chatAnswers());
+        const asked = take('chat', round, seconds, typed || !chatAnswers());
+        stayAwake();
+        const chat = await asked;
         match.now.chat = chat;
         if (chat) match.used.set(chat, 'chat');
         tellRoom('turn', { picks: { chat } });
@@ -401,6 +407,7 @@ async function play(typed) {
 
 function over(end) {
     screen('over');
+    stayAwake();
     root.dataset.arena = 'land';
     picker.toTop();
     const name = streamer();

@@ -9,12 +9,14 @@
 // A bot speaks as a moderator, so the answer never repeats what was typed: only our own animal names, the chatter's
 // own name and the streamer's. Nothing is stored: who has which animal comes out of the name and the date.
 // The names are worked out when the site is built (lib/chat-fight-data.mjs), because a free Worker has 10 ms.
+// In another language (lib/chat-fight-tongues.mjs) the lines are built differently, and the English names work there too.
 import { singles, joined, plain, slips } from './animal-names.mjs';
 import { healthLeft, gradeFor, LABELS } from './extreme-diff.mjs';
 import { mix } from './room.mjs';
 import { HUMAN } from '../scripts/human.js';
 import { toModel } from '../scripts/fighter.js';
 import { plural } from '../../../lib/animal-label.mjs';
+import { fightWords } from './chat-fight-tongues.mjs';
 
 export const PAGE = 'animalbattlestats.com/fight';
 export const MOST = 1000000; // the same limit as on the Versus page
@@ -41,15 +43,25 @@ export const clean = (name) => String(name || '').replace(/[^\p{L}\p{N}_]/gu, ''
 const an = (name) => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`;
 const thousands = (number) => String(number).replace(/\B(?=(\d{3})+$)/g, ',');
 
-export function makeChatFight({ animals: list, names }, engine) {
+export function makeChatFight({ animals: list, names }, engine, code = 'en') {
+    const abroad = code === 'en' ? null : fightWords(code);
+    const person = abroad ? { ...HUMAN, n: abroad.lines.one } : HUMAN;
     const animals = new Map(list.map((animal) => [animal.s, animal]));
     const dealt = DEALT.filter((slug) => animals.has(slug));
-    const dealtTo = (name, day) => animals.get(dealt[mix(`${clean(name).toLowerCase()} ${day}`)[0] % dealt.length]);
-    const called = ({ animal, count }) => (count > 1 ? `${thousands(count)} ${plural(animal.n)}` : animal.n);
+    const dealtTo = (name, day) => {
+        let at = mix(`${clean(name).toLowerCase()} ${day}`)[0] % dealt.length;
+        while (abroad?.never.has(dealt[at])) at = (at + 1) % dealt.length;
+        return animals.get(dealt[at]);
+    };
+    const called = ({ animal, count }) => {
+        if (count < 2) return animal.n;
+        if (!abroad) return `${thousands(count)} ${plural(animal.n)}`;
+        return animal === person ? `${count} ${abroad.lines.human(count)}` : `${count}× ${animal.n}`;
+    };
 
     // An animal by any of its names, one wrong letter allowed in a longer one.
     function named(text) {
-        const word = plain(text);
+        const word = abroad ? abroad.fold(text) : plain(text);
         for (const way of singles(word)) {
             const slug = names[way] || names[joined(way)];
             if (slug) return animals.get(slug);
@@ -64,14 +76,15 @@ export function makeChatFight({ animals: list, names }, engine) {
         const [, number, words] = /^(?:(\d{1,7})\s*x?\s+)?(.+)$/i.exec(text.trim()) || [];
         if (!words) return null;
         const count = Math.min(MOST, Math.max(1, Number(number) || 1));
-        const word = words.toLowerCase().replace(/^(?:an?|the|one)\s+/, '').replace(/[?!.]+$/, '');
-        if (ME.test(word)) return { animal: mine, count: 1 };
-        const animal = PEOPLE.test(word) ? HUMAN : named(word);
+        const typed = words.toLowerCase().replace(/^(?:an?|the|one)\s+/, '').replace(/[?!.]+$/, '');
+        const word = abroad ? abroad.fold(words).replace(abroad.article, '') : typed;
+        if (ME.test(typed) || abroad?.me.has(word)) return { animal: mine, count: 1 };
+        const animal = PEOPLE.test(typed) || abroad?.people.has(word) ? person : named(word) || (abroad && named(words));
         return animal ? { animal, count } : null;
     }
     // "gorilla vs lion", or just "gorilla lion".
     function both(text, mine) {
-        const parts = text.split(VERSUS);
+        const parts = text.split(abroad ? abroad.versus : VERSUS);
         if (parts.length > 1) return parts.length === 2 ? parts.map((part) => side(part, mine)) : [null, null];
         const words = text.split(' ');
         if (words.length > 7 || text.includes('@') || side(text, mine)) return null;
@@ -87,13 +100,18 @@ export function makeChatFight({ animals: list, names }, engine) {
     function result(left, right) {
         const { probability } = engine.compareGroups(toModel(left.animal), toModel(right.animal), left.count, right.count);
         const outcome = engine.outcome(probability);
-        if (outcome === 'draw') return { won: null, words: `It’s a tie. ${LABELS.draw}.` };
+        if (outcome === 'draw') return { won: null, words: abroad ? abroad.fill('tie') : `It’s a tie. ${LABELS.draw}.` };
         const won = outcome === 'left' ? 0 : 1;
         const winner = [left, right][won];
         const percent = Math.min(99, Math.round(100 * (outcome === 'left' ? probability : 1 - probability)));
-        if (left.count > 1 || right.count > 1) return { won, words: `The ${called(winner)} ${winner.count > 1 ? 'win' : 'wins'} ${percent} times out of 100.` };
+        if (left.count > 1 || right.count > 1) {
+            if (abroad) return { won, words: abroad.fill('often', { animal: called(winner), n: percent }) };
+            return { won, words: `The ${called(winner)} ${winner.count > 1 ? 'win' : 'wins'} ${percent} times out of 100.` };
+        }
         const hp = healthLeft(percent);
-        return { won, words: `The ${winner.animal.n} wins with ${hp} HP left. ${LABELS[gradeFor(hp)]}.` };
+        const label = LABELS[gradeFor(hp)];
+        if (abroad) return { won, words: `${abroad.fill('won', { animal: winner.animal.n, n: hp })} ${label}.` };
+        return { won, words: `The ${winner.animal.n} wins with ${hp} HP left. ${label}.` };
     }
 
     // `text`: what came after !fight. `user`: who typed it. `channel`: the streamer. `day`: "2026-12-24".
@@ -110,24 +128,35 @@ export function makeChatFight({ animals: list, names }, engine) {
             return { ...say(`${words} ${end.words}`, left.animal, right.animal), won: end.won };
         };
         const mySide = { animal: mine, count: 1 };
-        const has = `${me ? `@${me} has` : 'You have'} the ${mine.n} today`;
-        const against = (name, whose) => {
+        const has = abroad ? abroad.fill(me ? 'has' : 'yours', { name: `@${me}`, animal: mine.n }) : `${me ? `@${me} has` : 'You have'} the ${mine.n} today`;
+        // Without a name it's somebody a viewer named, and that isn't repeated.
+        const against = (name, shown = '') => {
             const theirs = dealtTo(name, day);
-            return fought(`${has}, ${whose} the ${theirs.n}${theirs === mine ? ' too' : ''}.`, mySide, { animal: theirs, count: 1 });
+            const them = { animal: theirs, count: 1 };
+            if (abroad) return fought(`${has} ${abroad.fill(shown ? 'them' : 'rival', { name: shown, animal: theirs.n })}`, mySide, them);
+            return fought(`${has}, ${shown ? `${shown} has` : 'they have'} the ${theirs.n}${theirs === mine ? ' too' : ''}.`, mySide, them);
         };
+        const help = () => say(abroad ? `${has} ${abroad.fill('help')}` : `${has}. ${HELP}`, mine);
 
         if (!typed) {
-            if (!host) return say(`${has}. ${HELP}`, mine);
-            return same(me, host) ? say(`${has}. Who in chat can beat ${an(mine.n)}?`, mine) : against(host, `${host} has`);
+            if (!host) return help();
+            if (!same(me, host)) return against(host, host);
+            return say(abroad ? `${has} ${abroad.fill('beat')}` : `${has}. Who in chat can beat ${an(mine.n)}?`, mine);
         }
         const pair = both(typed, mine);
-        if (pair) return pair[0] && pair[1] ? fought(`${called(pair[0])} vs ${called(pair[1])}:`, ...pair) : say(`I don’t know one of those animals. ${HELP}`);
+        if (pair) {
+            if (!pair[0] || !pair[1]) return say(abroad ? `${abroad.fill('unknown')} ${abroad.fill('help')}` : `I don’t know one of those animals. ${HELP}`);
+            return fought(`${called(pair[0])} vs ${called(pair[1])}${abroad ? '.' : ':'}`, ...pair);
+        }
         const other = !typed.includes('@') && side(typed, mine);
-        if (other && other.animal !== mine) return fought(`${has}. Against ${other.count > 1 ? called(other) : an(other.animal.n)}:`, mySide, other);
+        if (other && other.animal !== mine) {
+            if (abroad) return fought(`${has} ${abroad.fill('rival', { animal: called(other) })}`, mySide, other);
+            return fought(`${has}. Against ${other.count > 1 ? called(other) : an(other.animal.n)}:`, mySide, other);
+        }
         // Somebody's name. It isn't repeated, because anything can be typed there.
         const words = typed.split(' ');
         const handle = words.find((word) => word.startsWith('@')) || (words.length === 1 && words[0]) || '';
-        if (!HANDLE.test(handle) || same(handle, me)) return say(`${has}. ${HELP}`, mine);
-        return same(handle, host) ? against(host, `${host} has`) : against(handle, 'they have');
+        if (!HANDLE.test(handle) || same(handle, me)) return help();
+        return same(handle, host) ? against(host, host) : against(handle);
     };
 }

@@ -109,3 +109,51 @@ test('the address, asked the way each bot asks', { skip }, async () => {
     assert.equal(broken.status, 200);
     assert.match(await broken.text(), /Try again soon/);
 });
+
+test('in seven other languages: its animals, its words, nobody insulted', { skip }, async () => {
+    const [{ roster, DEALT, answer, PAGE }, { makeChatFight }, { fightData }, { FIGHT_TONGUES, fightTongue }] = [await load(), ...(await Promise.all(['chat-fight', 'chat-fight-data', 'chat-fight-tongues'].map((name) => import(`../astro/src/lib/${name}.mjs`))))];
+    const typed = {
+        de: ['löwe gegen eisbär', 'Löwe vs Eisbär. Sieger: Eisbär, ', '100 männer vs ein gorilla', '100 Menschen vs Gorilla. Sieger: '], es: ['león contra oso polar', 'León africano vs Oso polar. Gana: ', '100 hombres vs un gorila', '100 humanos vs Gorila. Gana: '],
+        fr: ['le lion contre l’ours polaire', 'Lion d\'Afrique vs Ours polaire. Vainqueur : ', '100 hommes vs 1 gorille', '100 humains vs Gorille. Vainqueur : '], it: ['leone contro orso polare', 'Leone vs Orso polare. Vince: ', '100 uomini vs gorilla', '100 umani vs Gorilla. Vince: '],
+        pl: ['lew kontra niedźwiedź polarny', 'Lew afrykański vs Niedźwiedź polarny. Wygrywa: ', '100 ludzi vs goryl', '100 ludzi vs Goryl. Wygrywa: '], pt: ['leão contra urso polar', 'Leão vs Urso-polar. Vence: ', '100 homens vs 1 gorila', '100 humanos vs Gorila. Vence: '],
+        ru: ['лев против белый медведь', 'Африканский лев vs Белый медведь. Побеждает: ', '3 мужика vs горилла', '3 человека vs Горилла. Побеждает: ']
+    };
+    const people = Array.from({ length: 400 }, (_, index) => `viewer_${index}`);
+    const files = {};
+    for (const code of Object.keys(FIGHT_TONGUES)) {
+        const file = JSON.parse(fs.readFileSync(path.join(root, 'data', 'tongues', `${code}.json`), 'utf8'));
+        const data = files[code] = fightData(roster, code, file);
+        const local = makeChatFight(data, engine, code);
+        const says = (text, more = {}) => local({ text, user: 'Kestrel_9', channel: 'BigStreamer', day, ...more }).line;
+        const [two, twoSaid, crowd, crowdSaid] = typed[code];
+        assert.ok(says(two).startsWith(twoSaid), `${code}: ${says(two)}`);
+        assert.ok(says(crowd).startsWith(crowdSaid), `${code}: ${says(crowd)}`);
+        assert.equal(says('lion vs polar bear'), says(two), `${code}: English names work too`);
+        assert.equal(local({ text: 'lion vs polar bear' }).won, answer({ text: 'lion vs polar bear' }).won);
+        for (const text of ['', '@someone', 'gorilla', 'what is this', 'xyzzyx vs lion', 'lion vs lion', '9999999 army ants vs elephant', '$(queryescape )']) {
+            const said = says(text, { user: 'W'.repeat(25), channel: 'M'.repeat(25) });
+            assert.ok(said.endsWith(` ${PAGE}`) && !/[{}]|undefined|xyzzyx|someone/.test(said) && Buffer.byteLength(said) < 400, `${code}, ${text}: ${said}`);
+        }
+        assert.doesNotMatch(says(''), / (?:has|the|today|wins) /);
+        // Whoever has an animal in an English chat has the same one here, unless its name is an insult here.
+        const dealt = people.map((user) => [answer({ user, day }).animals[0], local({ user, day }).animals[0]]);
+        assert.ok(dealt.filter(([there, here]) => there === here).length > 330, code);
+        for (const [, here] of dealt) assert.ok(DEALT.includes(here));
+        for (const word of file.never) assert.ok(!Object.hasOwn(data.names, word), `${code}: ${word}`);
+    }
+    const dealtIn = (code) => new Set(people.flatMap((user) => ['24', '25', '26'].map((date) => makeChatFight(files[code], engine, code)({ user, day: `2026-12-${date}` }).animals[0])));
+    assert.ok(!dealtIn('fr').has('badger') && !dealtIn('de').has('goose') && !dealtIn('it').has('rabbit') && dealtIn('de').has('badger'));
+
+    // The bot's line names the language, and what no language has is English.
+    const { handle } = await import('../edge/worker.mjs');
+    const { data: english } = await load();
+    const asked = [];
+    const env = { ASSETS: { fetch: async ({ url }) => { const { pathname } = new URL(url); asked.push(pathname); return new Response(JSON.stringify(files[/-(\w\w)\.json$/.exec(pathname)?.[1]] || english)); } } };
+    const get = async (query) => (await handle(new Request(`https://animalbattlestats.com/api/fight${query}`), env)).text();
+    assert.match(await get('?lang=de&q=gorilla+vs+l%C3%B6we'), /^Gorilla vs Löwe\. Sieger: Löwe, noch \d+ HP\. /);
+    assert.match(await get('?lang=pt-BR&q=gorila+vs+le%C3%A3o'), /^Gorila vs Leão\. Vence: Leão, /);
+    assert.match(await get('?lang=xx&q=gorilla+vs+lion'), /^Gorilla vs African Lion: The /);
+    assert.match(await get('?q=gorilla+vs+lion'), /^Gorilla vs African Lion: The /);
+    assert.deepEqual(asked, ['/data/chat-fight-de.json', '/data/chat-fight-pt.json', '/data/chat-fight.json'], 'each file is read once');
+    assert.deepEqual(['de', 'DE-at', 'pt-br', 'en', 'ja', '', null, 'constructor'].map(fightTongue), ['de', 'de', 'pt', 'en', 'en', 'en', 'en', 'en']);
+});

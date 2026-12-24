@@ -1,8 +1,9 @@
 // /fight: a small chat to try !fight in, and the lines to copy. The answers come from the same code as the ones the
-// Worker gives a chat bot (lib/chat-fight.mjs).
+// Worker gives a chat bot (lib/chat-fight.mjs). /fight?lang=de opens it in German, and its lines say so to the Worker.
 import engineModule from '../../../js/battle-engine.js';
 import facing from '../../../data/art-facing.json';
 import { makeChatFight } from '../lib/chat-fight.mjs';
+import { fightTongue } from '../lib/chat-fight-tongues.mjs';
 import { measure } from './analytics.js';
 import { loadAnimalIndex } from './site.js';
 
@@ -15,12 +16,22 @@ let answer = null;
 let pictures = new Map();
 let used = false;
 
-const ready = Promise.all([fetch('/data/chat-fight.json').then((got) => got.json()), loadAnimalIndex()]).then(([data, animals]) => {
-    pictures = new Map(animals.map((animal) => [animal.s, animal.m]));
-    answer = makeChatFight(data, engine);
-    for (const line of page.querySelectorAll('[data-example]')) line.textContent = answer({ text: line.dataset.example }).line;
-});
-ready.catch(() => { for (const line of page.querySelectorAll('[data-example]')) line.textContent = 'The arena didn’t load. Check your connection and open this page again.'; });
+let asked = 0;
+let ready;
+function speak(code) {
+    const turn = ++asked;
+    const wanted = fetch(`/data/chat-fight${code === 'en' ? '' : `-${code}`}.json`).then((got) => got.json());
+    ready = Promise.all([wanted, loadAnimalIndex()]).then(([data, animals]) => {
+        if (turn !== asked) return;
+        pictures = new Map(animals.map((animal) => [animal.s, animal.m]));
+        answer = makeChatFight(data, engine, code);
+        for (const line of page.querySelectorAll('[data-example]')) line.textContent = answer({ text: line.dataset.example }).line;
+        for (const line of page.querySelectorAll('[data-line]')) line.textContent = line.textContent.replace(/\/api\/fight\?(?:lang=\w+&)?/, `/api/fight?${code === 'en' ? '' : `lang=${code}&`}`);
+        for (const button of page.querySelectorAll('[data-tongue]')) button.setAttribute('aria-pressed', String(button.dataset.tongue === code));
+    });
+    ready.catch(() => { for (const line of page.querySelectorAll('[data-example]')) line.textContent = 'The arena didn’t load. Check your connection and open this page again.'; });
+}
+speak(fightTongue(new URLSearchParams(location.search).get('lang')));
 
 function add(who, text, bot = false) {
     const line = document.createElement('p');
@@ -69,6 +80,11 @@ page.addEventListener('click', async ({ target }) => {
         $('[data-say]').requestSubmit();
         return;
     }
+    const tongue = target.closest('[data-tongue]')?.dataset.tongue;
+    if (tongue) {
+        speak(tongue);
+        return;
+    }
     const button = target.closest('[data-copy]');
     if (!button) return;
     const line = button.parentElement.querySelector('[data-line]');
@@ -80,5 +96,5 @@ page.addEventListener('click', async ({ target }) => {
         button.textContent = 'Press Ctrl+C';
     }
     setTimeout(() => { button.textContent = 'Copy'; }, 2500);
-    measure('chat_fight_copy', { bot: button.dataset.copy });
+    measure('chat_fight_copy', { bot: button.dataset.copy, lang: page.querySelector('[data-tongue][aria-pressed="true"]').dataset.tongue });
 });

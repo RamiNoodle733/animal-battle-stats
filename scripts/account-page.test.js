@@ -1,0 +1,131 @@
+'use strict';
+
+// After npm run build: node --test scripts/account-page.test.js
+// The page to make an account and to log in, in a headless phone-size browser against dist/, in English and in the eight
+// other languages. The server is played by this file: nobody real signs up.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+const { chromium } = require('playwright');
+
+const root = path.join(__dirname, '..');
+const dist = path.join(root, 'dist');
+const words = path.join(root, 'data', 'tongues', 'account');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const NEW = { username: 'quiet_heron', email: 'quiet.heron@example.com', password: 'three-long-words', confirm: 'three-long-words' };
+let server;
+let browser;
+let site;
+
+before(async () => {
+    server = http.createServer((request, response) => {
+        const name = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+        const file = [name, `${name}.html`, `${name}index.html`].map((end) => path.join(dist, end)).find((at) => at.startsWith(dist) && fs.existsSync(at) && fs.statSync(at).isFile());
+        response.writeHead(file ? 200 : 404, { 'Content-Type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
+        if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    site = `http://127.0.0.1:${server.address().port}`;
+    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => {
+    await browser?.close();
+    server?.close();
+});
+
+async function visit(link, { answers = {}, on = { google: true, roblox: true, github: true, email: true } } = {}) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US' });
+    const page = await context.newPage();
+    page.broken = [];
+    page.sent = [];
+    page.on('pageerror', (error) => page.broken.push(String(error)));
+    await page.route('**/api/**', (route) => {
+        const action = new URL(route.request().url()).searchParams.get('action');
+        const reply = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+        if (action === 'providers') return reply(200, { success: true, data: on });
+        if (route.request().method() !== 'POST' || !answers[action]) return reply(401, { success: false, error: 'Not signed in' });
+        page.sent.push([action, route.request().postDataJSON()]);
+        return reply(...answers[action]);
+    });
+    await page.goto(site + link);
+    await page.waitForSelector('[data-providers-row]:not([hidden])', { state: 'attached', timeout: 15000 }).catch(() => { /* the pages for a lost password have none */ });
+    return page;
+}
+const fill = async (page, values) => { for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value); };
+const send = (page) => page.locator('[data-submit]').click({ force: true });
+const note = async (page) => { await page.waitForSelector('[data-note]:not([hidden])', { timeout: 10000 }); return (await page.locator('[data-note]').textContent()).trim(); };
+
+test('a new account: mistakes are said, the server gets what was typed, and the player lands where they came from', { timeout: 90000 }, async () => {
+    const page = await visit('/signup?returnTo=/extreme-diff', { answers: { signup: [200, { success: true, data: {} }] } });
+    assert.equal(await page.locator('#auth-title').textContent(), 'Start your collection');
+    for (const [wrong, said] of [
+        [{ ...NEW, username: 'ab' }, 'Usernames are 3 to 20 letters, numbers or underscores.'],
+        [{ ...NEW, email: 'quiet@heron' }, 'Enter a valid email address.'],
+        [{ ...NEW, confirm: 'three-long-word' }, 'The two passwords do not match.']
+    ]) {
+        await fill(page, wrong);
+        await send(page);
+        assert.equal(await note(page), said);
+    }
+    assert.deepEqual(page.sent, []);
+    await fill(page, NEW);
+    await send(page);
+    await page.waitForURL('**/extreme-diff', { timeout: 15000 });
+    assert.deepEqual(page.sent, [['signup', { username: NEW.username, email: NEW.email, password: NEW.password, updates: false }]]);
+    assert.match(await page.locator('body').innerHTML(), /data-extreme/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('logging in, and a lost password', { timeout: 90000 }, async () => {
+    const wrong = 'That name, email or password is wrong. If you use Google sign-in, Roblox sign-in or GitHub sign-in, continue with that button.';
+    const page = await visit('/login', { answers: { login: [401, { success: false, error: wrong }] } });
+    await fill(page, { login: 'quiet_heron', password: 'not-it' });
+    await send(page);
+    assert.equal(await note(page), wrong);
+    assert.deepEqual(page.sent, [['login', { login: 'quiet_heron', password: 'not-it' }]]);
+    assert.match(await page.locator('[data-google]').getAttribute('href'), /action=google-start/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+
+    const lost = await visit('/forgot-password', { answers: { 'forgot-password': [200, { success: true, message: 'If an account matches that email, a password reset link has been sent.' }] } });
+    await fill(lost, { email: NEW.email });
+    await send(lost);
+    assert.equal(await note(lost), 'If an account matches that email, a password reset link has been sent.');
+    await lost.context().close();
+});
+
+for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
+    test(`the same page in ${code}: no English left on it, the links where they belong, and the server's answer in that language`, { timeout: 90000 }, async () => {
+        const { lines } = JSON.parse(fs.readFileSync(path.join(words, `${code}.json`), 'utf8'));
+        const taken = 'An account with this username already exists';
+        const page = await visit(`/signup?lang=${code}`, { answers: { signup: [400, { success: false, error: taken }] }, on: { google: true, roblox: false, github: true, email: true } });
+        await page.waitForFunction((lang) => document.querySelector('[data-auth]').lang === lang, code, { timeout: 15000 });
+        assert.equal(await page.locator('#auth-title').textContent(), lines['Start your collection']);
+        await page.waitForFunction(() => document.querySelector('[data-provider-status]').textContent, null, { timeout: 5000 });
+        const left = await page.evaluate((translated) => [...document.querySelectorAll('[data-auth] *')]
+            .filter((node) => !node.closest('[hidden], svg, .holo') && node.children.length === 0)
+            .map((node) => node.textContent.replace(/\s+/g, ' ').trim())
+            .filter((text) => translated.includes(text)), Object.keys(lines).filter((line) => lines[line] !== line));
+        assert.deepEqual(left, [], 'still English');
+        assert.equal(await page.locator('[data-provider-status]').textContent(), lines['{names} sign-in is not available yet. Choose another option above or use email and password.'].replace('{names}', 'Roblox'));
+        const links = await page.locator('.legal a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.className.includes('link'), link.textContent]));
+        const [, terms, privacy] = lines['By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).'].match(/<a>(.+?)<\/a>.*<a>(.+?)<\/a>/);
+        assert.deepEqual(links, [['/terms', true, terms], ['/privacy', true, privacy]]);
+        await fill(page, { ...NEW, username: 'ab' });
+        await send(page);
+        assert.equal(await note(page), lines['Usernames are 3 to 20 letters, numbers or underscores.']);
+        await fill(page, NEW);
+        await send(page);
+        await page.waitForFunction((said) => document.querySelector('[data-note]').textContent === said, lines[taken], { timeout: 10000 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing sticks out on a phone');
+        // Log in keeps the language.
+        await page.locator('.auth-seg a').first().click();
+        await page.waitForURL('**/login**');
+        await page.waitForFunction((title) => document.querySelector('#auth-title').textContent === title, lines['Welcome back'], { timeout: 15000 });
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    });
+}

@@ -50,7 +50,7 @@ if (providerRow) {
     const buttons = { google: root.querySelector('[data-google]'), roblox: root.querySelector('[data-roblox]'), github: root.querySelector('[data-github]') };
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
     // Offer each provider only once the server confirms it is configured.
-    providers.then((data) => {
+    learned.then(() => providers).then((data) => {
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name]; });
         providerRow.hidden = false;
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);

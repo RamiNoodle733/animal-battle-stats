@@ -47,12 +47,12 @@ export const ENDS = Object.freeze({
 //   top      [{ name, points }]
 export const STEPS = Object.freeze(['wait', 'vote', 'turn', 'fight', 'result', 'over']);
 
-// What a viewer is called: one of these and a number, "Goose 41". No apes, pigs, snakes, rats, dogs or donkeys, and
+// What a viewer is called: one of these and a number, "Goose 41". Each is an animal of ours, so it comes with a picture. No apes, pigs, snakes, rats, dogs or donkeys, and
 // nothing big or slow: it is said out loud about a person.
 export const CALLED = Object.freeze(('Albatross Alpaca Armadillo Axolotl Badger Barracuda Beaver Bison Bobcat Capybara Caracal Cassowary Chameleon Cheetah Chinchilla Condor Dingo Dragonfly '
-    + 'Eagle Emu Falcon Ferret Flamingo Fox Gazelle Gecko Goose Hawk Hedgehog Hornet Hummingbird Ibex Iguana Jaguar Kangaroo Kingfisher Koala Kookaburra Kudu Lemur Leopard Lion Llama Lobster '
+    + 'Eagle Emu Falcon Ferret Flamingo Fox Gazelle Gecko Goose Hawk Hedgehog Hornet Hummingbird Ibex Iguana Jaguar Kangaroo Koala Kookaburra Kudu Lemur Leopard Lion Llama Lobster '
     + 'Lynx Macaw Magpie Marlin Meerkat Mongoose Moose Narwhal Nautilus Ocelot Octopus Okapi Oryx Osprey Ostrich Otter Owl Panda Pangolin Panther Peacock Pelican Penguin Platypus Porcupine '
-    + 'Puffin Quokka Quoll Raven Sailfish Seahorse Seal Serval Shark Stingray Stoat Stork Swan Swordfish Tapir Tiger Tortoise Toucan Wallaby Wolf Wolverine Wombat Yak Zebra').split(' '));
+    + 'Puffin Quokka Quoll Raven Sailfish Seal Serval Shark Stingray Stoat Stork Swan Swordfish Tapir Tiger Tortoise Toucan Wallaby Wolf Wolverine Wombat Yak Zebra').split(' '));
 const UNSAID = new Set([13, 69, 88, 420, 666]);
 const NAME = /^([A-Z][a-z]+) ([1-9]\d{0,2})$/;
 export const isName = (value) => typeof value === 'string' && CALLED.includes(NAME.exec(value)?.[1]);

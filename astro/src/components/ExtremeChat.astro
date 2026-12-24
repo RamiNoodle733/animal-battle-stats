@@ -1,11 +1,14 @@
 ---
-// You vs. your chat (/vs-chat): Extreme Diff on a stream. The animal most viewers type fights first, then the
+// You vs. your chat (/vs-chat): Extreme Diff on a stream. The animal most viewers send in fights first, then the
 // streamer's, and the closer win takes the round. scripts/extreme-chat.js runs it; lib/extreme-chat.mjs holds
-// the rules. The arena is the daily game's: same class names, and its styles come along with this import.
+// the rules. Viewers type in Twitch's chat or answer on their phone (/join, components/JoinRoom.astro).
+// The arena is the daily game's: same class names, and its styles come along with this import.
 import './ExtremeDiff.astro';
 import engine from '../../../js/battle-engine.js';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
+import ExtremeArena from './ExtremeArena.astro';
+import ExtremePick from './ExtremePick.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { fight } from '../lib/extreme-diff.mjs';
@@ -52,13 +55,25 @@ const dots = Array.from({ length: WINS });
             <p><b data-channel></b>’s chat is connected. Ask them to type an animal.</p>
             <ol class="vc-heard" data-heard aria-live="off"></ol>
         </div>
-        <div class="vc-start">
-            <button class="btn btn-lg vc-twitch" type="button" data-connect hidden>Connect Twitch</button>
-            <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
+        <div class="vc-room" data-room hidden>
+            <span class="vc-qr" data-qr></span>
+            <div>
+                <p>On your phone, go to <b>animalbattlestats.com/join</b></p>
+                <p class="vc-code" data-code></p>
+                <p role="status" data-inside></p>
+            </div>
         </div>
-        <p class="vc-note" role="status" data-note></p>
+        <div class="vc-start">
+            <button class="btn btn-lg vc-twitch" type="button" data-connect hidden><span>Connect Twitch<small>They type in chat</small></span></button>
+            <button class="btn btn-gold btn-lg" type="button" data-open><span>Open a room<small>They answer on their phone</small></span></button>
+            <button class="xd-link" type="button" data-play disabled><span data-play-text>Loading…</span></button>
+            <p class="vc-note" role="status" data-note></p>
+        </div>
         <p class="xd-fine">Free to play on any stream. No music, no sign-up.</p>
-        <button class="xd-link" type="button" data-leave hidden>Disconnect Twitch</button>
+        <p class="xd-foot">
+            <button class="xd-link" type="button" data-leave hidden>Disconnect Twitch</button>
+            <button class="xd-link" type="button" data-close hidden>Close the room</button>
+        </p>
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </div>
 
@@ -70,61 +85,23 @@ const dots = Array.from({ length: WINS });
                 <p class="vc-count" role="status"><b data-won="you">0</b><span class="visually-hidden">to</span><i aria-hidden="true">:</i><b data-won="chat">0</b></p>
                 <p class="vc-team chat"><i class="vc-dots" data-dots="chat" aria-hidden="true">{dots.map(() => <i></i>)}</i><b>Chat</b></p>
             </div>
-            <p class="vc-site">animalbattlestats.com</p>
+            <p class="vc-site">animalbattlestats.com<span data-room hidden>/join <b data-code></b></span></p>
         </header>
 
-        <div class="xd-pit" data-pit>
-            <div class="xd-stage" data-stage>
-                <picture class="xd-scene xd-land" aria-hidden="true">
-                    <source media="(max-width: 760px)" srcset={art('land-800')} />
-                    <img src={art('land')} width="1600" height="900" alt="" />
-                </picture>
-                <picture class="xd-scene xd-water" aria-hidden="true">
-                    <source media="(max-width: 760px)" srcset={art('water-800')} />
-                    <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
-                </picture>
-                <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
-                <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt="" /></div></div></div>
-                <div class="xd-fx" data-fx aria-hidden="true"></div>
-            </div>
-            <div class="xd-hud">
-                <div class="xd-health xd-yours">
-                    <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal" data-goal></i></div>
-                    <p class="xd-name" data-tag="you"><i class="vc-who" data-who></i><b></b><small></small></p>
-                    <p class="xd-hp"><b data-hp-you>100</b> HP</p>
-                    <p class="xd-aim" data-aim>Finish here</p>
-                </div>
-                <p class="xd-clock" data-clock><b>{YOUR_SECONDS}</b><i></i></p>
-                <div class="xd-health xd-theirs">
-                    <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
-                    <p class="xd-name" data-tag="them"><b></b><small></small></p>
-                    <p class="xd-hp"><b data-hp-them>100</b> HP</p>
-                </div>
-            </div>
-            <p class="xd-speech" data-speech hidden></p>
-            <p class="xd-stamp" data-stamp hidden></p>
-            <p class="xd-skip" aria-hidden="true">Tap to skip</p>
-        </div>
+        <ExtremeArena seconds={YOUR_SECONDS} who>
+            <div class="vc-scan" data-room hidden><span data-qr></span><b data-code></b></div>
+        </ExtremeArena>
 
         <div class="xd-panel">
             <p class="vc-ask" id="vc-ask" data-ask></p>
             <div class="vc-votes" data-votes hidden>
                 <ol class="vc-tally" data-tally></ol>
                 <ol class="xd-chat" data-chat aria-hidden="true"></ol>
-                <p class="vc-people"><b>Type an animal in chat</b> <span data-people></span> <span class="vc-away" data-away></span></p>
+                <p class="vc-people"><b data-how>Type an animal in chat</b> <span data-people></span> <span class="vc-away" data-away></span></p>
                 <button class="btn btn-gold btn-sm" type="button" data-lock disabled>Lock it in</button>
                 <button class="xd-link" type="button" data-typed>Type it in myself</button>
             </div>
-            <form class="xd-pick" data-pick autocomplete="off" hidden>
-                <div class="xd-field">
-                    <UiIcon name="search" />
-                    <input id="vc-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="vc-list" aria-autocomplete="list" aria-labelledby="vc-ask" data-input />
-                    <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
-                </div>
-                <ul class="xd-list" id="vc-list" role="listbox" aria-label="Animals" data-list></ul>
-                <p class="xd-hint" role="status" data-hint></p>
-                <p class="vc-locked" data-locked hidden></p>
-            </form>
+            <ExtremePick id="vc" label="vc-ask"><p class="vc-locked" data-locked hidden></p></ExtremePick>
             <div class="vc-duel" data-duel hidden>
                 <div class="vc-card chat" data-card="chat"></div>
                 <div class="vc-card you" data-card="you"></div>
@@ -175,7 +152,10 @@ const dots = Array.from({ length: WINS });
     .vc-time input:checked + span { color: #1d1400; background: var(--extreme); }
     .vc-time input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
     .vc-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
-    .vc-start .btn { min-width: min(100%, 290px); min-height: 58px; font-size: 1.4rem; }
+    .vc-start .btn { min-width: min(100%, 290px); min-height: 58px; font-size: 1.4rem; line-height: 1.1; }
+    .vc-start small { display: block; margin-top: 2px; font: 600 .82rem/1.2 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
+    .vc-start .vc-note { width: 100%; }
+    .vc-start .xd-link { order: 1; width: 100%; justify-content: center; }
     /* Twitch's purple on the site's own metal plate (the red one, turned): a plate covers any background colour. */
     .vc-start .vc-twitch { --plate: url("/images/ui/btn-red.png"); filter: hue-rotate(-86deg) saturate(1.25); }
     .vc-start .vc-twitch:hover { filter: hue-rotate(-86deg) saturate(1.25) brightness(1.1); }
@@ -187,6 +167,20 @@ const dots = Array.from({ length: WINS });
     .vc-heard:not(:empty) { margin-top: 9px !important; }
     .vc-heard li { display: flex; align-items: center; gap: 7px; max-width: 100%; padding: 3px 11px 3px 5px; font-size: .92rem; background: rgba(255, 255, 255, .1); border-radius: 8px; }
     .vc-heard img { width: 36px; height: 30px; object-fit: contain; }
+
+    /* the room: what a viewer needs, big enough to read off a stream on a phone */
+    .vc-room { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 26px; width: min(100%, 680px); padding: 14px 22px 14px 14px; text-align: left; background: rgba(12, 9, 7, .86); border-radius: 14px; }
+    .vc-qr svg { display: block; width: clamp(150px, 30vh, 230px); height: auto; border-radius: 6px; }
+    .vc-room p { font-size: 1.06rem; font-weight: 600; }
+    .vc-room p b { display: block; margin-top: 3px; font: 900 clamp(1.3rem, 3.4vw, 2rem)/1 var(--font-display); letter-spacing: .01em; }
+    .vc-room .vc-code { margin: 6px 0 8px; font: 900 clamp(4.4rem, 14vw, 7rem)/.86 var(--font-display); letter-spacing: .05em; font-variant-numeric: tabular-nums; color: var(--extreme); }
+    .vc.roomy :is(.vc-how, .vc-rule, .xd-fine) { display: none; }
+    .vc-scan { display: none; }
+    @media (min-width: 1180px) and (min-height: 640px) {
+        .vc[data-turn="chat"][data-phase="pick"] .vc-scan { position: absolute; left: 50%; bottom: 14px; z-index: 5; display: grid; justify-items: center; width: clamp(176px, 13vw, 260px); padding: 0 0 7px; translate: -50% 0; background: #fff; border-radius: 10px; }
+        .vc-scan svg { display: block; width: 100%; height: auto; }
+        .vc-scan b { margin-top: -4px; font: 900 clamp(2.6rem, 2.9vw, 3.7rem)/.9 var(--font-display); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: #14100c; }
+    }
 
     /* who is ahead, always on screen */
     /* .vc first: the daily game's own .xd-top must not win, whichever style sheet comes last */
@@ -203,6 +197,7 @@ const dots = Array.from({ length: WINS });
     .vc-dots i { width: 15px; height: 15px; background: rgba(255, 255, 255, .17); border-radius: 50%; }
     .vc-dots .on { background: var(--you); } .chat .vc-dots .on { background: var(--them); }
     .vc-site { justify-self: end; font-weight: 700; font-size: clamp(.8rem, 1.3vw, 1rem); color: #ffe9ad; }
+    .vc-site b { margin-left: 7px; font: 900 1.7em/1 var(--font-display); letter-spacing: .04em; vertical-align: -.1em; font-variant-numeric: tabular-nums; color: var(--extreme); }
     .vc-who { display: inline-block; margin-bottom: 3px; padding: 2px 7px 3px; font: 900 .95rem/1 var(--font-display); letter-spacing: .03em; text-transform: uppercase; text-shadow: none; color: #14100c; background: var(--you); border-radius: 4px; }
     .vc[data-turn="chat"] .vc-who { background: var(--them); }
     .vc[data-turn="chat"] .xd-you.maybe .xd-body img { filter: brightness(.7) drop-shadow(0 0 12px var(--them)); }
@@ -220,6 +215,8 @@ const dots = Array.from({ length: WINS });
     .vc-tally span { font-size: 1.02rem; font-weight: 700; line-height: 1.1; }
     .vc-tally b { font: 900 2.1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
     .vc-tally i { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--them); transform: scaleX(var(--share, 0)); transform-origin: 0 50%; transition: transform .3s; }
+    .vc-none b { font: 900 1.5em/1.1 var(--font-display); letter-spacing: .02em; color: var(--extreme); }
+    .vc.roomy .vc-none { font-size: clamp(1.1rem, 2vw, 1.6rem) !important; }
     .vc-tally .vc-none { grid-column: 1 / -1; grid-row: 1 / -1; grid-template-columns: 1fr; justify-items: center; padding: 10px; font-size: 1.2rem; font-weight: 700; text-align: center; color: var(--text-2); background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .16); }
     .vc .xd-chat { position: relative; inset: auto; align-self: stretch; width: auto; margin: 0; padding: 0; gap: 7px; }
     .vc .xd-chat li { font-size: .95rem; line-height: 1.15; }
@@ -302,6 +299,8 @@ const dots = Array.from({ length: WINS });
         .vc .xd-logo { width: min(42vw, 22vh); }
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }
+        .vc-room { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 14px; text-align: center; }
+        .vc-qr svg { width: min(38vw, 20vh); }
         .vc-time legend { width: 100%; padding: 0; text-align: center; }
         .vc .vc-top { grid-template-columns: 1fr; justify-items: center; gap: 0; min-height: 0; padding-block: 5px 3px; }
         .vc.typing .vc-top { padding-block: 0; }

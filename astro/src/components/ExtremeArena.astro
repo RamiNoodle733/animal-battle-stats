@@ -1,0 +1,41 @@
+---
+// The arena of Extreme Diff, for You vs. your chat and a viewer's phone: two animals, their health, the clock and
+// everything that flies around. scripts/extreme-diff-arena.js moves it. The styles come with ExtremeDiff.astro.
+import { stamped } from '../lib/games.js';
+
+const { seconds, who = false } = Astro.props;
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+---
+<div class="xd-pit" data-pit>
+    <div class="xd-stage" data-stage>
+        <picture class="xd-scene xd-land" aria-hidden="true">
+            <source media="(max-width: 760px)" srcset={art('land-800')} />
+            <img src={art('land')} width="1600" height="900" alt="" />
+        </picture>
+        <picture class="xd-scene xd-water" aria-hidden="true">
+            <source media="(max-width: 760px)" srcset={art('water-800')} />
+            <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
+        </picture>
+        <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
+        <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt="" /></div></div></div>
+        <div class="xd-fx" data-fx aria-hidden="true"></div>
+    </div>
+    <div class="xd-hud">
+        <div class="xd-health xd-yours">
+            <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal" data-goal></i></div>
+            <p class="xd-name" data-tag="you">{who && <i class="vc-who" data-who></i>}<b></b><small></small></p>
+            <p class="xd-hp"><b data-hp-you>100</b> HP</p>
+            <p class="xd-aim" data-aim>Finish here</p>
+        </div>
+        <p class="xd-clock" data-clock><b>{seconds}</b><i></i></p>
+        <div class="xd-health xd-theirs">
+            <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
+            <p class="xd-name" data-tag="them"><b></b><small></small></p>
+            <p class="xd-hp"><b data-hp-them>100</b> HP</p>
+        </div>
+    </div>
+    <p class="xd-speech" data-speech hidden></p>
+    <p class="xd-stamp" data-stamp hidden></p>
+    <p class="xd-skip" aria-hidden="true">Tap to skip</p>
+    <slot />
+</div>

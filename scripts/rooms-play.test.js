@@ -1,0 +1,315 @@
+'use strict';
+
+// Rooms, played for real: the streamer's page and viewers' phones in a headless browser against a real room, and a
+// crowd of pretend phones voting on the streamer's own page. docs/rooms.md says how to start the site here. Then:
+//   node --test scripts/rooms-play.test.js
+// SITE=https://animalbattlestats.com plays it on the live site. A room takes 250 people from one connection, so
+// there the crowd is smaller.
+const assert = require('node:assert/strict');
+const { test, before, after } = require('node:test');
+const { chromium } = require('playwright');
+
+const SITE = process.env.SITE || 'http://127.0.0.1:8799';
+const LOCAL = /\/\/(localhost|127\.)/.test(SITE);
+const CROWD = Number(process.env.PEOPLE || (LOCAL ? 300 : 200));
+const slow = { timeout: 150000 };
+const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+let browser;
+before(async () => { browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) }); });
+after(() => browser?.close());
+
+/* ---------------------------------------------------------------- who is there */
+
+async function open(path, options = {}, prepare = () => {}) {
+    const page = await (await browser.newContext(options)).newPage();
+    page.setDefaultTimeout(20000);
+    page.broken = [];
+    page.on('pageerror', (error) => page.broken.push(String(error.stack || error)));
+    page.shown = async (selector) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
+    page.on_ = (phase, turn) => page.waitForFunction(([want, whose]) => { const { phase: is, turn: who } = document.querySelector('.xd').dataset; return is === want && (!whose || who === whose); }, [phase, turn]);
+    page.says = (selector, pattern) => page.waitForFunction(([at, source]) => new RegExp(source, 'i').test(document.querySelector(at)?.innerText.replace(/\s+/g, ' ')), [selector, pattern.source]);
+    await prepare(page);
+    await page.goto(`${SITE}${path}`);
+    return page;
+}
+async function streamer(prepare) {
+    const page = await open('/vs-chat', { viewport: { width: 1366, height: 768 } }, prepare);
+    await page.waitForSelector('[data-play]:not([disabled])');
+    await page.locator('[data-open]').click();
+    await page.waitForSelector('.vc-room:not([hidden])');
+    page.code = await page.shown('.vc-code');
+    assert.match(page.code, /^[1-9]\d{4}$/);
+    return page;
+}
+async function phone(code, prepare) {
+    const page = await open(`/join?c=${code}`, PHONE, prepare);
+    await page.on_('lobby');
+    page.name = await page.shown('[data-me]');
+    return page;
+}
+const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+async function send(page, words) {
+    await page.on_('pick');
+    await page.locator('[data-input]').fill(words);
+    await page.locator('[data-list] li:not([aria-disabled])').first().tap();
+    await page.says('[data-card]', /You said .* It’s in/);
+}
+async function panic(page) {
+    await page.waitForTimeout(450); // right after a turn starts the button waits a moment
+    await page.locator('[data-panic]').click();
+}
+async function skip(page, until) {
+    while (await page.evaluate((phase) => document.querySelector('.xd').dataset.phase !== phase, until)) {
+        await page.locator('[data-pit]').click({ force: true, timeout: 900 }).catch(() => { /* it was over first */ });
+        await page.waitForTimeout(60);
+    }
+}
+async function close(...pages) {
+    for (const page of pages) {
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+}
+
+// Phones without a browser. Each on a connection of its own, which only a room on this computer believes.
+const letters = () => Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString('base64url');
+let dialled = 0;
+function pretend(code, pick) {
+    const line = new WebSocket(`${SITE.replace(/^http/, 'ws')}/api/room/${code}`, { headers: { 'cf-connecting-ip': `10.1.${(dialled += 1) >> 8}.${dialled & 255}` } });
+    const one = { line, name: '', took: null, mine: null, now: null };
+    one.in = new Promise((resolve, reject) => {
+        line.addEventListener('open', () => line.send(JSON.stringify({ t: 'in', me: letters() })));
+        line.addEventListener('close', ({ code: why }) => reject(new Error(`the line closed: ${why}`)));
+        line.addEventListener('message', ({ data }) => {
+            const said = JSON.parse(data);
+            if (said.t === 'you') { one.name = said.name; resolve(); }
+            if (said.t === 'took') one.took = said.slug;
+            if (said.t !== 'now') return;
+            const fresh = said.now.step === 'vote' && !(one.now?.step === 'vote' && one.now.round === said.now.round);
+            [one.now, one.mine] = [said.now, said.mine];
+            const slug = fresh && pick(said.now, one);
+            if (slug) setTimeout(() => line.send(JSON.stringify({ t: 'vote', round: said.now.round, slug })), Math.random() * 1500);
+        });
+    });
+    return one;
+}
+
+/* ---------------------------------------------------------------- what happens */
+
+test('a phone is in within ten seconds of seeing the code, by typing it or by the QR code', slow, async () => {
+    const laptop = await streamer();
+    const began = Date.now();
+    const typed = await open('/join', PHONE);
+    await typed.locator('[data-code]').pressSequentially(laptop.code, { delay: 120 });
+    await typed.on_('lobby'); // nothing else to press
+    const took = Date.now() - began;
+    assert.ok(took < 10000, `${took} ms`);
+    assert.match(await typed.shown('[data-card]'), /^You’re [A-Z][a-z]+ \d+/);
+    assert.ok(await typed.locator('[data-side="you"] [data-art]').evaluate((img) => img.src), 'the animal they are called after is on the screen');
+    // The QR code on the laptop, read back from its squares, is the address that a phone's camera opens.
+    const { qrSvg } = await import('../astro/src/lib/qr.mjs');
+    const path = await laptop.locator('.vc-room [data-qr] path').first().getAttribute('d');
+    assert.ok(qrSvg(`${new URL(SITE).origin}/join?c=${laptop.code}`, 'x').includes(path), 'the QR code is this room’s address');
+    const scanned = await phone(laptop.code);
+    await laptop.says('[data-inside]', /2 people are in/);
+    assert.equal(await scanned.evaluate(() => getComputedStyle(document.querySelector('.dock')).display), 'none', 'the whole phone is the game');
+    assert.equal(await scanned.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
+    await close(laptop, typed, scanned);
+});
+
+test('a wrong code, and a room that closes, say so on the phone', slow, async () => {
+    const laptop = await streamer();
+    const lost = await open('/join', PHONE);
+    await lost.locator('[data-code]').fill(laptop.code === '10007' ? '10009' : '10007');
+    await lost.says('[data-note]', /no room with that code/);
+    await lost.locator('[data-code]').fill(laptop.code);
+    await lost.on_('lobby');
+    await laptop.locator('[data-close]').click();
+    await lost.says('[data-note]', /closed now/);
+    assert.equal(await laptop.locator('.vc-room').isVisible(), false);
+    assert.match(await laptop.shown('[data-play]'), /type in what chat says/i);
+    await close(laptop, lost);
+});
+
+test('a whole match with a laptop and two phones', slow, async () => {
+    const laptop = await streamer();
+    const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
+    assert.notEqual(one.name, two.name);
+    await start(laptop);
+    await laptop.on_('pick', 'chat');
+    assert.match(await laptop.shown('[data-tally]'), new RegExp(`/join and type ${laptop.code}`));
+    await send(one, 'ibex');
+    await one.locator('[data-change]').click();
+    await send(one, 'moose');
+    await send(two, 'moose');
+    await laptop.says('[data-people]', /^2 of 2 answered/);
+    assert.match(await laptop.shown('[data-tally] li.first'), /Moose 2/, 'a changed mind counts once');
+    await laptop.says('[data-lock]', /Everyone’s in/);
+    await laptop.locator('[data-lock]').click();
+    await laptop.on_('pick', 'you');
+    assert.match(await laptop.shown('[data-locked]'), /Moose, 2 votes/);
+    await one.says('[data-card]', /Chat sends in a Moose 2 of 2 said it\. That’s yours\./);
+    await panic(laptop);
+    await skip(laptop, 'verdict');
+    await one.says('[data-card]', /How did your Moose do\?/);
+    for (const page of [one, two]) assert.doesNotMatch(await page.locator('.xd-game').innerText(), /takes the round|HP left|cooked/i, 'the phone tells before the stream does');
+    await one.locator('[data-see]').tap();
+    await one.on_('fight');
+    await skip(one, 'verdict');
+    await one.says('[data-card]', /takes the round\. Chat \d, streamer \d\./);
+    let rounds = 1;
+    while (!/see who won/i.test(await laptop.shown('[data-next]'))) {
+        await laptop.locator('[data-next]').click();
+        rounds += 1;
+        for (const page of [one, two]) {
+            await page.on_('pick');
+            assert.equal(await page.shown('[data-round]'), `Round ${rounds}`, 'two seems to be reading an old fight');
+            await panic(page);
+        }
+        await laptop.says('[data-people]', /^2 of 2 answered/);
+        await laptop.locator('[data-lock]').click();
+        await laptop.on_('pick', 'you');
+        await panic(laptop);
+        await skip(laptop, 'verdict');
+    }
+    await laptop.locator('[data-next]').click();
+    await laptop.on_('over');
+    const board = await laptop.locator('[data-top] li').allInnerTexts();
+    for (const page of [one, two]) {
+        await page.locator('[data-end]').tap();
+        await page.on_('over');
+        const [, place, people, points] = (await page.shown('[data-place]')).match(/You came (\d)\w\w of (\d), with (\d+) points?/).map(Number);
+        assert.equal(people, 2);
+        const line = board.map((text) => text.replace(/\s+/g, ' ')).find((text) => text.includes(page.name));
+        if (points) assert.match(line, new RegExp(`${points}$`), 'the phone and the stream say the same');
+        assert.ok(place === 1 || place === 2);
+    }
+    // The next match starts from nothing.
+    await laptop.locator('[data-again]').click();
+    await one.on_('pick');
+    assert.equal(await one.shown('[data-points]'), '0');
+    assert.equal(await one.shown('[data-round]'), 'Round 1');
+    assert.equal(await one.locator('[data-pick]').isVisible(), true);
+    await close(laptop, one, two);
+});
+
+test('a phone that drops or reloads comes back by itself, and so does the streamer', slow, async () => {
+    const lines = [];
+    const laptop = await streamer();
+    const one = await phone(laptop.code, (page) => page.routeWebSocket(/\/api\/room\//, (socket) => { lines.push([socket, socket.connectToServer()]); }));
+    await start(laptop);
+    await send(one, 'ibex');
+    for (const end of lines.at(-1)) await end.close();
+    await one.says('[data-line]', /Reconnecting/);
+    await one.waitForSelector('[data-line]', { state: 'hidden' });
+    assert.ok(lines.length > 1);
+    assert.equal(await one.shown('[data-me]'), one.name);
+    assert.match(await one.shown('[data-card]'), /You said Ibex/);
+    await one.reload();
+    await one.says('[data-card]', /You said Ibex It’s in/);
+    assert.equal(await one.shown('[data-me]'), one.name, 'the same animal after a reload');
+    await laptop.says('[data-people]', /^1 of 1 answered/);
+    await laptop.reload();
+    await laptop.says('[data-inside]', /1 person is in/);
+    assert.equal(await laptop.shown('.vc-code'), laptop.code, 'the same room after a reload');
+    await one.on_('lobby');
+    await start(laptop);
+    await one.on_('pick');
+    assert.equal(await one.locator('[data-pick]').isVisible(), true, 'a new match, so a new answer');
+    await close(laptop, one);
+});
+
+test('what is typed when the time runs out goes in by itself', slow, async () => {
+    const laptop = await streamer();
+    const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
+    await laptop.locator('label:has([value="30"])').click();
+    await start(laptop);
+    await send(two, 'goose');
+    await one.on_('pick');
+    await one.locator('[data-input]').fill('moose');
+    await laptop.locator('[data-lock]').click(); // the streamer has seen enough
+    await one.says('[data-card]', /Chat sends in/);
+    await laptop.says('[data-locked]', /Chat is sending the (Moose|Goose)/);
+    assert.match(await one.shown('[data-card]'), /of 2 said it/, 'the half-typed answer counted');
+    await close(laptop, one, two);
+});
+
+test('Twitch chat and phones answer the same question', slow, async () => {
+    let line;
+    const laptop = await streamer(async (page) => {
+        const open_ = { 'Access-Control-Allow-Origin': '*' };
+        let id = '';
+        await page.route('https://id.twitch.tv/**', async (route) => {
+            const url = new URL(route.request().url());
+            const step = url.pathname.split('/').pop();
+            if (step === 'authorize') {
+                id = url.searchParams.get('client_id');
+                const back = new URL(url.searchParams.get('redirect_uri'));
+                back.searchParams.set('code', 'once');
+                back.searchParams.set('state', url.searchParams.get('state'));
+                return route.fulfill({ status: 302, headers: { Location: back.href } });
+            }
+            if (step === 'token') return route.fulfill({ headers: open_, json: { access_token: 'pretend', scope: ['user:read:chat'], token_type: 'bearer' } });
+            return route.fulfill({ headers: open_, json: { client_id: id, login: 'mossgames', user_id: '1' } });
+        });
+        await page.route('https://api.twitch.tv/**', (route) => route.fulfill({ status: 202, headers: open_, json: { data: [] } }));
+        await page.routeWebSocket(/eventsub\.wss\.twitch\.tv/, (socket) => {
+            line = socket;
+            socket.send(JSON.stringify({ metadata: { message_type: 'session_welcome' }, payload: { session: { id: 'session', status: 'connected' } } }));
+        });
+    });
+    const one = await phone(laptop.code);
+    await laptop.locator('[data-connect]').click();
+    await laptop.waitForSelector('[data-ready]:not([hidden])');
+    assert.equal(await laptop.shown('.vc-code'), laptop.code, 'the room is still there after going to Twitch');
+    await start(laptop);
+    await laptop.on_('pick', 'chat');
+    assert.match(await laptop.shown('[data-tally]'), /Type an animal in chat, or answer on your phone/);
+    await send(one, 'moose');
+    const say = (person, text) => line.send(JSON.stringify({ metadata: { message_type: 'notification', subscription_type: 'channel.chat.message' }, payload: { event: { broadcaster_user_name: 'MossGames', chatter_user_id: person, chatter_user_login: person, chatter_user_name: person, message: { text, fragments: [{ type: 'text', text }] } } } }));
+    say('viewer_one', 'moose');
+    say('viewer_two', 'goose!!');
+    await laptop.says('[data-people]', /^3 viewers answered/);
+    assert.match(await laptop.shown('[data-tally] li.first'), /Moose 2/);
+    await close(laptop, one);
+});
+
+test(`${CROWD} people vote in one round, and the streamer’s page counts every one`, slow, async (t) => {
+    const laptop = await streamer();
+    const ANIMALS = ['moose', 'ibex', 'leopard', 'polar-bear', 'raccoon', 'gray-wolf'];
+    const crowd = [];
+    for (let at = 0; at < CROWD; at += 30) {
+        const wave = Array.from({ length: Math.min(30, CROWD - at) }, (_, index) => pretend(laptop.code, (now, one) => {
+            one.pick = now.round === 0 ? ANIMALS.filter((slug) => slug !== now.slug)[(at + index) % 5] : null;
+            return one.pick;
+        }));
+        crowd.push(...wave);
+        await Promise.all(wave.map((one) => one.in));
+    }
+    await laptop.says('[data-inside]', new RegExp(`^${CROWD} people are in`));
+    t.diagnostic(`${CROWD} are in`);
+    // Whatever comes up first has to be a fight on land, or nobody here could enter it.
+    let arena = 'water';
+    for (let tries = 0; tries < 12 && arena === 'water'; tries += 1) {
+        if (tries) { await laptop.reload(); await laptop.says('[data-inside]', new RegExp(`^${CROWD} people are in`)); }
+        for (const one of crowd) one.took = null;
+        await start(laptop);
+        await laptop.on_('pick', 'chat');
+        arena = await laptop.evaluate(() => document.querySelector('.xd').dataset.arena);
+    }
+    assert.equal(arena, 'land');
+    const began = Date.now();
+    await laptop.says('[data-people]', new RegExp(`^${CROWD} of ${CROWD} answered`));
+    t.diagnostic(`all counted ${Date.now() - began} ms after the question, answers spread over 1500 ms`);
+    assert.ok(crowd.every((one) => one.took === one.pick), 'every phone was told that its answer is in');
+    const want = {};
+    for (const { pick } of crowd) want[pick] = (want[pick] || 0) + 1;
+    const seen = Object.fromEntries((await laptop.locator('[data-tally] li').allInnerTexts()).map((text) => { const [, name, count] = text.replace(/\s+/g, ' ').match(/^(.+) (\d+)$/); return [name.toLowerCase().replaceAll(' ', '-'), Number(count)]; }));
+    assert.deepEqual(Object.entries(seen).sort(), Object.entries(want).sort());
+    await laptop.locator('[data-lock]').click();
+    await laptop.on_('pick', 'you');
+    const most = Math.max(...Object.values(want));
+    assert.match(await laptop.shown('[data-locked]'), new RegExp(`, ${most} votes`));
+    for (const { line } of crowd) line.close();
+    await close(laptop);
+});

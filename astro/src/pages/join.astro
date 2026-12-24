@@ -1,0 +1,21 @@
+---
+// /join: where a stream's viewers type the room's code and play along on their own phone (components/JoinRoom.astro).
+// The streamer opens the room on /vs-chat. Only useful with a code, so search engines leave it out.
+import Base from '../layouts/Base.astro';
+import JoinRoom from '../components/JoinRoom.astro';
+import { stamped } from '../lib/games.js';
+import { SITE } from '../lib/site.js';
+---
+<Base
+    title={`Play Along With the Stream | ${SITE.name}`}
+    description="Type the code from the stream and answer on your phone: which animal barely wins the fight? Free, no sign-up."
+    path="/join"
+    image={stamped('/images/games/extreme-diff/preview.jpg')}
+    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    active="extreme-diff"
+    biome="arena"
+    bodyClass="xd-page"
+    noindex
+>
+    <JoinRoom />
+</Base>

@@ -1,0 +1,20 @@
+---
+// Which language You vs. your chat and a viewer's phone speak. It starts in the browser's own (scripts/tongue.js). The names
+// of the others are written when somebody opens it, so a page doesn't look for Russian and Japanese letters for nothing.
+---
+<details class="xd-tongue" data-tongue>
+    <summary aria-label="Language">English</summary>
+    <p data-tongues></p>
+</details>
+
+<style is:global>
+    .xd-tongue { max-width: 30rem; text-align: center; }
+    .xd-tongue summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font-size: .86rem; color: var(--text-2); cursor: pointer; list-style: none; }
+    .xd-tongue summary::-webkit-details-marker { display: none; }
+    .xd-tongue summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .xd-tongue[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+    .xd-tongue p { display: flex; flex-wrap: wrap; justify-content: center; }
+    .xd-tongue p .xd-link { font-size: .9rem; }
+    .xd-tongue [aria-current] { color: var(--text); text-decoration: none; }
+    .vc.auto .xd-tongue { display: none; }
+</style>

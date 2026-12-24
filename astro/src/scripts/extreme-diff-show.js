@@ -6,6 +6,30 @@ import { shake } from './sfx.js';
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand = (min, max) => min + Math.random() * (max - min);
 
+// How wide a line gets in the display font, counted in its own letter height. Russian and Japanese borrow wider letters.
+const ruler = document.createElement('canvas').getContext('2d');
+const FONT = `900 100px ${getComputedStyle(document.documentElement).getPropertyValue('--font-display') || 'sans-serif'}`;
+function wide(text) {
+    ruler.font = FONT;
+    return ruler.measureText(text.toUpperCase()).width / 100 + text.length * 0.015;
+}
+
+// An animal's name beside its health bar. --word is its widest word, and the style sheet makes the letters as small as
+// that needs, so "Hippopotamus" doesn't run under the label next to it. Japanese has no spaces and can break anywhere.
+export function drawName(tag, animal, nobody, weight) {
+    const name = tag.querySelector('b');
+    name.textContent = animal ? animal.n : nobody;
+    tag.querySelector('small').textContent = animal ? weight(animal.w) : '';
+    tag.classList.toggle('long', name.textContent.length > 15);
+    const fit = () => {
+        const words = name.textContent;
+        const most = /[\u3040-\u30ff\u4e00-\u9fff]/.test(words) ? Math.min(5.1, wide(words)) : Math.max(...words.replace(/-/g, '- ').split(' ').map(wide));
+        tag.style.setProperty('--word', Math.max(1, most).toFixed(2));
+    };
+    fit();
+    if (!document.fonts.check(FONT, name.textContent)) document.fonts.load(FONT, name.textContent).then(fit, () => {});
+}
+
 export function makeShow(root) {
     const $ = (selector) => root.querySelector(selector);
     const pit = $('[data-pit]');
@@ -176,7 +200,7 @@ export function makeShow(root) {
         const node = $('[data-stamp]');
         node.textContent = text;
         node.className = `xd-stamp g-${grade}`;
-        node.style.setProperty('--n', text.length);
+        node.style.setProperty('--n', Math.max(text.length, wide(text) / 0.47).toFixed(1));
         node.hidden = false;
         // It lands big, then shrinks up under the health bars so you can see who's still standing.
         clearTimeout(settling);

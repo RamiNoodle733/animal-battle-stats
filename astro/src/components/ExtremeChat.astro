@@ -9,6 +9,7 @@ import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { fight } from '../lib/extreme-diff.mjs';
@@ -53,7 +54,7 @@ const dots = Array.from({ length: WINS });
             {CHAT_SECONDS.map((seconds, index) => <label><input type="radio" name="seconds" value={seconds} checked={index === 1} /><span>{seconds} seconds</span></label>)}
         </fieldset>
         <div class="vc-ready" data-ready hidden>
-            <p><b data-channel></b>’s chat is connected. Ask them to type an animal.</p>
+            <p data-linked></p>
             <ol class="vc-heard" data-heard aria-live="off"></ol>
         </div>
         <div class="vc-room" data-room hidden>
@@ -78,6 +79,7 @@ const dots = Array.from({ length: WINS });
             <button class="xd-link" type="button" data-auto>Nobody at the keyboard? Let the computer play</button>
             <a class="xd-link" href="/fight">Playing something else? Let your chat fight with !fight</a>
         </p>
+        <Tongues />
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </div>
 
@@ -137,7 +139,7 @@ const dots = Array.from({ length: WINS });
 </section>
 
 <style is:global>
-    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    .vc-title { font: 900 clamp(2.1rem, 7.4vw, 3.6rem)/.95 var(--font-display); letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
     .vc-set { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); text-shadow: 0 2px 8px #000; text-wrap: balance; }
     .vc .xd-logo { width: min(46vw, 250px, 26vh); }
     .vc-rule { max-width: 40rem; font-size: clamp(1rem, 2.6vw, 1.16rem); line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
@@ -218,6 +220,8 @@ const dots = Array.from({ length: WINS });
     /* what is being asked, and the votes coming in */
     .vc .xd-panel { width: min(100%, 1120px); height: 292px; }
     .vc-ask { margin-bottom: 11px !important; font: 900 clamp(1.45rem, 3.6vw, 2.25rem)/1.05 var(--font-display); letter-spacing: .01em; text-align: center; }
+    /* Russian borrows wider letters than the site's own (scripts/tongue-ru.js) */
+    .vc:lang(ru) .vc-ask { font-size: clamp(1.15rem, 2.5vw, 1.66rem); }
     .vc-ask b { color: var(--extreme); }
     .vc-ask em { color: var(--them); } .vc[data-turn="you"] .vc-ask em { color: var(--you); }
     .vc-votes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; grid-template-rows: 164px auto; gap: 10px 16px; align-items: center; }
@@ -278,14 +282,13 @@ const dots = Array.from({ length: WINS });
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }
-    .vc-top5::before { content: "Best in chat"; font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
+    .vc-top5::before { content: attr(data-caption); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
     .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-top5 li:first-child { min-height: 58px; font-size: 1.25rem; background: rgba(20, 74, 104, .92); }
     .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }
     .vc-top5 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .vc-top5 b { font: 900 1.6rem/1 var(--font-display); }
     .vc-night { width: min(100%, 460px); }
-    .vc-night .vc-top5::before { content: "Best so far"; }
     @media (max-height: 900px) { .vc-night li:nth-child(n + 4), .vc.auto .vc-heard li:nth-child(n + 5) { display: none; } }
     .vc-over .xd-rows > li > span { min-width: 0; }
     .vc-over .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 3px 12px 3px 8px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 8px; }
@@ -312,6 +315,8 @@ const dots = Array.from({ length: WINS });
         .vc .xd-intro { gap: 11px; }
     }
     @media (max-width: 760px) {
+        .vc:not(:lang(en)) .vc-how li { grid-template-columns: 58px minmax(0, 1fr); column-gap: 8px; }
+        .vc:not(:lang(en)) .vc-how li b { font-size: .84rem; hyphens: auto; overflow-wrap: anywhere; }
         .vc .xd-logo { width: min(42vw, 22vh); }
         .vc-how li { grid-template-columns: 58px minmax(0, 1fr); }
         .vc-time { flex-wrap: wrap; }

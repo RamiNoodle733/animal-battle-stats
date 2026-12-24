@@ -48,7 +48,7 @@ async function phone(code, prepare) {
     page.name = await page.shown('[data-me]');
     return page;
 }
-const start = (page) => page.locator('[data-play]').click({ force: true }); // the button never stops pulsing
+const start = (page) => page.locator('[data-play]:not([disabled])').click({ force: true }); // the button never stops pulsing
 async function send(page, words) {
     await page.on_('pick');
     await page.locator('[data-input]').fill(words);
@@ -131,6 +131,22 @@ test('a wrong code, and a room that closes, say so on the phone', slow, async ()
     assert.equal(await laptop.locator('.vc-room').isVisible(), false);
     assert.match(await laptop.shown('[data-play]'), /type in what chat says/i);
     await close(laptop, lost);
+});
+
+test('a phone in German plays along with a stream in English', slow, async () => {
+    const laptop = await streamer();
+    const phone = await open(`/join?c=${laptop.code}`, { ...PHONE, locale: 'de-DE' });
+    await phone.on_('lobby');
+    await phone.says('[data-card]', /^Du bist .+ \d+/);
+    await start(laptop);
+    await phone.on_('pick');
+    await phone.locator('[data-input]').fill('eisbaer');
+    await phone.locator('[data-list] li:not([aria-disabled])').first().tap();
+    await phone.says('[data-card]', /Deine Antwort: Eisbär/);
+    await laptop.says('[data-tally] li.first', /Polar Bear/);
+    await laptop.locator('[data-lock]').click();
+    await phone.says('[data-card]', /Der Chat schickt: Eisbär/);
+    await close(laptop, phone);
 });
 
 test('a whole match with a laptop and two phones', slow, async () => {
@@ -218,6 +234,28 @@ test('a phone that drops or reloads comes back by itself, and so does the stream
     await start(laptop);
     await one.on_('pick');
     assert.equal(await one.locator('[data-pick]').isVisible(), true, 'a new match, so a new answer');
+    await close(laptop, one);
+});
+
+test('a stranger at the door: no code, half a code, a wrong one, and one whose room has closed', slow, async () => {
+    const one = await open('/join', PHONE);
+    await one.on_('intro');
+    await one.locator('[data-door] button').first().tap({ force: true });
+    await one.says('[data-door]', /The code has five numbers/);
+    await one.locator('[data-code]').fill('123');
+    await one.locator('[data-door] button').first().tap({ force: true });
+    await one.says('[data-door]', /The code has five numbers/);
+    await one.locator('[data-code]').fill('10001'); // five of them are enough, without the button
+    await one.says('[data-door]', /There’s no room with that code/);
+    const laptop = await streamer();
+    await one.locator('[data-code]').fill(laptop.code);
+    await one.on_('lobby');
+    await laptop.locator('[data-close]').click();
+    await one.on_('intro');
+    await one.says('[data-door]', /That room is closed now/);
+    await one.locator('[data-code]').fill('');
+    await one.locator('[data-code]').fill(laptop.code);
+    await one.says('[data-door]', /There’s no room with that code|That room is closed now/);
     await close(laptop, one);
 });
 

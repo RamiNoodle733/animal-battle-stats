@@ -96,7 +96,7 @@ function rowOf(slug) {
 // Smaller letters for more than one place, or a word that wouldn't fit a phone's column.
 function wordOf(name, animal) {
     const where = about[animal.s].in;
-    const many = continents(where);
+    const many = name === 'in' && continents(where);
     const words = name === 'kind' ? [KINDS[kindOf(animal)]] : name === 'eats' ? [FOOD[about[animal.s].eats][0]]
         : many ? [`${many} continents`, ...(where.includes('people') ? [PLACES.people[0]] : [])] : where.map((place) => PLACES[place][0]);
     return `<b${words.length > 1 || (words[0].length > 8 && !words[0].includes(' ')) || many ? ' class="many"' : ''}>${words.join('<br>')}</b>`;

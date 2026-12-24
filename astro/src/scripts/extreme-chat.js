@@ -498,7 +498,7 @@ function drawIntro() {
     button.disabled = !ready && !stuck;
     $('[data-play-text]').textContent = stuck ? 'Try again' : !ready ? 'Loading…' : set ? 'Start' : 'Or type in what chat says yourself';
     // Twitch's own page says a game may "appear in chat as your user". This one can't: it only asks to read (twitch-chat.js).
-    $('[data-note]').textContent = NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.');
+    $('[data-note]').textContent = auto ? NOTES[note] || note : NOTES[twitchState] || NOTES[note] || note || (!$('[data-connect]').hidden ? 'We only read your chat. We never post.' : set ? '' : 'Works on any site, or in a room full of people.');
 }
 
 /* ---------------------------------------------------------------- nobody at the keyboard */

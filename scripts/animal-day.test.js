@@ -88,7 +88,7 @@ test('it goes on for months without a release, and without a connection it keeps
 test('a link opens its own day, and a day to come stays a secret', async (t) => {
     const page = await open(t, '2027-01-10T12:00:00-05:00', { hash: '#2026-12-30' });
     await shows(page, '2026-12-30');
-    assert.equal(await text(page, '[data-date]'), 'Wednesday, December 30');
+    assert.equal(await text(page, '[data-date]'), 'Wednesday, Dec 30');
     await page.locator('[data-back]').click();
     await shows(page, '2027-01-10');
     assert.ok(await page.locator('[data-back]').isHidden());

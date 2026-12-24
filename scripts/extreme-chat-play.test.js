@@ -495,8 +495,10 @@ test('a streamer’s own link in their language stays that way after Twitch’s 
     await page.waitForFunction(() => /\d/.test(document.querySelector('[data-note]').textContent));
     await page.clock.runFor(16000);
     await page.phase('chat picks');
-    for (const [name, text] of [['Mika', 'tamanduá kkkk'], ['Sam', 'O TAMANDUÁ'], ['Jo', 'onça']]) page.say(name, text);
-    await page.waitForFunction(() => /Tamanduá-bandeira\s*2/i.test(document.querySelector('[data-tally] li.first')?.innerText));
+    // Any animal of the list can be the one they are up against, and nobody can send that one.
+    const [vote, first] = /tamanduá/i.test(await page.shown('[data-ask]')) ? ['capivara', 'Capivara'] : ['tamanduá', 'Tamanduá-bandeira'];
+    for (const [name, text] of [['Mika', `${vote} kkkk`], ['Sam', `O ${vote.toUpperCase()}`], ['Jo', 'onça']]) page.say(name, text);
+    await page.waitForFunction((animal) => new RegExp(`${animal}\\s*2`, 'i').test(document.querySelector('[data-tally] li.first')?.innerText), first);
     assert.deepEqual(await stillEnglish(page, 'pt'), []);
     // Hours later nobody came: the note goes from the address, the streamer's own part stays.
     await page.goto(`${site}/vs-chat?rested&lang=pt#danilskinem`);

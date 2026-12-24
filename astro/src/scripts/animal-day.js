@@ -2,7 +2,7 @@
 // that has been since the page began. #2026-12-24 opens that day.
 import { arrive } from './animal-arrives.js';
 import { measure } from './analytics.js';
-import { dayFrom, dayOf, keyOf, longDate, shortDate, untilMidnight } from '../lib/animal-day.mjs';
+import { dayFrom, dayOf, keyOf, longDate, pastDate, shortDate, untilMidnight } from '../lib/animal-day.mjs';
 
 const root = document.querySelector('[data-day-page]');
 const $ = (selector) => root.querySelector(selector);
@@ -60,7 +60,7 @@ async function show(day, { sound = true } = {}) {
     shown = day;
     now = animal;
     Object.assign(stage.dataset, { day, slug: animal.s, at: animal.at });
-    for (const date of root.querySelectorAll('[data-date]')) { date.textContent = longDate(day); if (date.dateTime) date.dateTime = keyOf(day); }
+    for (const date of root.querySelectorAll('[data-date]')) { date.textContent = (day === today() ? longDate : pastDate)(day); if (date.dateTime) date.dateTime = keyOf(day); }
     $('[data-back]').hidden = day === today();
     $('[data-animal]').setAttribute('aria-label', `${animal.n}, again`);
     $('[data-name]').textContent = animal.n;

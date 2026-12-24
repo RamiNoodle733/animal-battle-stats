@@ -9,6 +9,7 @@ export const slugOn = ({ first, order }, day) => order[(day - dayFrom(first)) % 
 
 const written = (options) => (day) => new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(day * DAY);
 export const longDate = written({ weekday: 'long', month: 'long', day: 'numeric' });
+export const pastDate = written({ weekday: 'long', month: 'short', day: 'numeric' }); // stands beside "Go to today’s", also on the narrowest phone
 export const shortDate = written({ weekday: 'short', month: 'short', day: 'numeric' });
 
 // How long until the next one: "14 hours", "1 hour", "25 minutes".

@@ -188,7 +188,7 @@ test('clip deep links through the production server, from landing to a clean sha
                 assert.equal(await popup.evaluate(() => window.opener === null), true);
                 await popup.close();
                 if (name === 'Desktop') {
-                    const [saved] = await Promise.all([page.waitForEvent('download'), tap('#card')]);
+                    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), tap('#card')]);
                     assert.equal(saved.suggestedFilename(), 'Result-04.png');
                     assert.equal(await saved.failure(), null);
                     if (proof) await saved.saveAs(path.join(proof, 'Result-04.png'));

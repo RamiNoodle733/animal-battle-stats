@@ -3,12 +3,11 @@
 // animal already there; the button draws the next ones (scripts/random-animal.js).
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
-import { FACTS, KINDS, drawnFrom, entry, pathOf } from '../lib/random-animals.js';
+import { FACTS, KINDS, drawnFrom, entry, fill, pathOf } from '../lib/random-animals.js';
 
 const { kind } = Astro.props;
 const key = kind.key || '';
 const list = drawnFrom(kind);
-const fill = (text) => text.replace('{count}', list.length);
 const names = list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b, 'en'));
 const cover = entry(getAnimal(kind.first));
 if (!list.some((animal) => animal.slug === kind.first)) throw new Error(`${kind.first} opens "${kind.heading}" but isn't in it`);
@@ -20,7 +19,7 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
 <div class="ra" data-random={key} data-facts={kind.facts} data-grounds={JSON.stringify(grounds)}>
     <header class="ra-head">
         <h1 class="screen-title">{kind.heading}</h1>
-        <p class="screen-sub">{fill(kind.lead)}</p>
+        <p class="screen-sub">{fill(kind, kind.lead)}</p>
     </header>
     <nav class="ra-kinds" aria-label="Kind of animal">
         {KINDS.map((item) => <a href={pathOf(item.key)} aria-current={!kind.facts && item.key === key ? 'page' : undefined}>{item.label}</a>)}
@@ -70,10 +69,10 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     </section>
     <section>
         <h2>More of these</h2>
-        <p class="ra-others">{KINDS.filter((item) => kind.facts || item.key !== key).map((item) => <a href={pathOf(item.key)}>{item.heading}</a>)}{!kind.facts && <a href={FACTS.path}>{FACTS.heading}</a>}</p>
+        <p class="ra-others">{KINDS.filter((item) => kind.facts || item.key !== key).map((item) => <a href={pathOf(item.key)}>{item.heading}</a>)}{!kind.facts && <a href={FACTS.path}>{FACTS.heading}</a>}<a href="/animal-of-the-day">Animal of the day</a></p>
     </section>
     <section>
-        <h2>{fill(kind.all)}</h2>
+        <h2>{fill(kind, kind.all)}</h2>
         <ul class="ra-names">{names.map((name) => <li>{name}</li>)}</ul>
     </section>
 </div>

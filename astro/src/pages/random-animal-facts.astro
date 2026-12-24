@@ -2,12 +2,11 @@
 // /random-animal-facts: the random animal tool with the fact in front.
 import Base from '../layouts/Base.astro';
 import RandomAnimal from '../components/RandomAnimal.astro';
-import { FACTS as kind, drawnFrom } from '../lib/random-animals.js';
+import { FACTS as kind, fill } from '../lib/random-animals.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const { path } = kind;
-const fill = (text) => text.replace('{count}', drawnFrom(kind).length);
-const title = fill(kind.title), description = fill(kind.description);
+const title = fill(kind, kind.title), description = fill(kind, kind.description);
 const jsonLd = [
     {
         '@type': 'WebApplication',

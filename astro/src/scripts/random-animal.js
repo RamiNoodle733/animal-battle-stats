@@ -1,7 +1,6 @@
-// The button of /random-animal-generator and /random-animal-facts. An animal arrives the way it moves: birds glide in, sea animals swim in, both head
-// first, and the rest drop onto the sand as heavily as they are, so an elephant shakes the place and a ladybug doesn't.
-// Its name comes when it lands.
-import { sfx, shake } from './sfx.js';
+// The button of /random-animal-generator and /random-animal-facts.
+import { arrive } from './animal-arrives.js';
+import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 
 const root = document.querySelector('[data-random]');
@@ -10,13 +9,18 @@ const $ = (selector) => root.querySelector(selector);
 const stage = $('[data-animals]');
 const button = $('[data-new]');
 const grounds = JSON.parse(root.dataset.grounds);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 
+const facts = 'facts' in root.dataset;
+const read = (name) => fetch(`/data/${name}.json`).then((response) => { if (!response.ok) throw new Error(`${name} ${response.status}`); return response.json(); });
 let list = null;
-const load = () => (list ||= fetch('/data/random-animals.json')
-    .then((response) => { if (!response.ok) throw new Error(`random-animals ${response.status}`); return response.json(); })
-    .then((all) => all.filter((animal) => !kind || animal.in.includes(kind)))
+const load = () => (list ||= Promise.all([read('random-animals'), facts ? read('more-facts') : null])
+    .then(([all, more]) => {
+        // On the facts page every animal has three, and starts with any of them.
+        if (more) for (const animal of all) { animal.facts = [animal.f, ...more[animal.s]]; animal.nth = Math.floor(Math.random() * animal.facts.length); }
+        return all.filter((animal) => !kind || animal.in.includes(kind));
+    })
     .catch((error) => { list = null; throw error; }));
+const factOf = (animal) => (animal.facts ? animal.facts[(animal.nth += 1) % animal.facts.length] : animal.f);
 
 let count = 1;
 let hide = false;
@@ -92,41 +96,11 @@ function item({ animal, img }) {
         li.addEventListener('click', reveal, { once: true });
     } else words.append(nameOf(animal));
     if (animal.t.length) words.append(make('span', 'ra-weight', `${animal.t[0]} (${animal.t[1]}). ${animal.t[2]}.`));
-    words.append(make('p', 'ra-fact', animal.f));
+    words.append(make('p', 'ra-fact', factOf(animal)));
     li.append(ground, pic, words);
     return li;
 }
 const say = (words) => { $('[data-said]').textContent = words; };
-
-// 0 for ten grams and less, 1 for ten tonnes.
-const heft = (kg) => Math.min(1, Math.max(0, (Math.log10(kg || 0.001) + 2) / 6));
-function thud(weight, li) {
-    if (weight > 0.78) sfx.impact(); else if (weight > 0.6) sfx.hit(); else if (weight > 0.45) sfx.select(); else if (weight > 0.15) sfx.tab(); else sfx.tick();
-    if (weight > 0.6) shake(li, weight * weight * 1.3);
-}
-function arrive(li, animal, index, mine) {
-    const img = li.querySelector('.ra-pic img');
-    const weight = heft(animal.kg);
-    const delay = index * 80;
-    const tell = (after) => {
-        if (!still.matches) li.querySelector('.ra-words').animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 170, delay: delay + after, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' });
-    };
-    if (animal.at !== 'land') {
-        const side = animal.l ? 1 : -1;
-        const from = animal.at === 'water' ? `translate(${48 * side}%, 6%) rotate(${-4 * side}deg)` : `translate(${44 * side}%, -62%) rotate(${-8 * side}deg) scale(.72)`;
-        tell(170);
-        if (!still.matches) img.animate([{ transform: from, opacity: 0 }, { opacity: 1, offset: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 520 + 260 * weight, delay, easing: 'cubic-bezier(.16, .84, .3, 1)', fill: 'backwards' });
-        if (!index) { if (animal.at === 'water') sfx.whoosh(); else sfx.back(); }
-        return;
-    }
-    const fall = still.matches ? 0 : 210 + 80 * weight;
-    tell(fall);
-    if (!still.matches) {
-        img.animate([{ transform: 'translateY(-125%)' }, { transform: 'none' }], { duration: fall, delay, easing: 'cubic-bezier(.45, 0, .9, .55)', fill: 'backwards' });
-        img.animate([{ transform: 'none' }, { transform: `scale(${1.015 + 0.05 * weight}, ${0.98 - 0.09 * weight})`, easing: 'ease-out' }, { transform: 'none' }], { duration: 170 + 140 * weight, delay: delay + fall });
-    }
-    setTimeout(() => { if (mine === turn) thud(weight, li); }, delay + fall);
-}
 
 let counted = false;
 async function next() {
@@ -152,10 +126,10 @@ async function next() {
     stage.replaceChildren(...items);
     // Two of them look at each other where they stand side by side.
     if (count === 2) items.forEach((li, index) => li.classList.toggle('ra-turned', Boolean(now[index].animal.l) === !index));
-    items.forEach((li, index) => arrive(li, now[index].animal, index, mine));
+    items.forEach((li, index) => arrive({ box: li, img: li.querySelector('.ra-pic img'), words: li.querySelector('.ra-words'), animal: now[index].animal, index, here: () => mine === turn }));
     say(hide ? (count === 1 ? 'A new animal. Its name is hidden.' : `${count} new animals. Their names are hidden.`) : now.map(({ animal }) => animal.n).join(', '));
     lead(now.map(({ animal }) => animal));
-    if (!counted) { counted = true; measure('random_animal', { kind: 'facts' in root.dataset ? 'facts' : kind || 'all', how_many: count }); }
+    if (!counted) { counted = true; measure('random_animal', { kind: facts ? 'facts' : kind || 'all', how_many: count }); }
     prepare(all);
 }
 // Where to from here: two animals can fight, one has its numbers and the daily game's question.

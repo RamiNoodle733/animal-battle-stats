@@ -5,6 +5,7 @@
 import { animals } from './catalog.js';
 import { vitals } from './body.js';
 import facts from '../../../data/random-facts.json';
+import words from '../../../data/animal-words.json';
 import daily from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
 
@@ -124,15 +125,21 @@ export const KINDS = [
 // The same tool with the fact in front.
 export const FACTS = {
     path: '/random-animal-facts', first: 'russian-tortoise', holds: () => true, facts: true,
-    heading: 'Random animal facts', title: 'Random Animal Facts: {count} True Ones with Pictures',
-    lead: 'One true fact about each of {count} animals.',
-    description: 'Tap for a random animal fact with a picture. {count} true ones from real research, like the tortoises that flew around the Moon before any person did. Free.',
-    all: 'All {count} animals with a fact in it'
+    heading: 'Random animal facts', title: 'Random Animal Facts: {facts} True Ones with Pictures',
+    lead: '{facts} true facts about {count} animals.',
+    description: 'Tap for a random animal fact with a picture. {facts} true ones from real research, like the tortoises that flew around the Moon before any person did. Free.',
+    all: 'All {count} animals in it'
 };
 
 export const pathOf = (key) => `/random-animal-generator${key ? `/${key}` : ''}`;
 export const pool = animals.filter((animal) => !LEFT_OUT.has(animal.slug) && facts[animal.slug]);
 export const drawnFrom = (kind) => pool.filter(kind.holds);
+// {count} animals and {facts} facts in a page's own words.
+const howManyFacts = pool.reduce((sum, { slug }) => sum + 1 + words[slug].facts.length, 0).toLocaleString('en-US');
+export const fill = (kind, text) => text.replace('{count}', drawnFrom(kind).length).replace('{facts}', howManyFacts);
+
+// Real apostrophes, and a number stays on one line with its unit.
+export const typeset = (text) => text.replaceAll("'", '’').replace(/(\d) (?=(?:k?g|[ckm]?m|t|km²|mg|mph|km\/h|m\/s|°C|metric tons|miles|feet|times|years|months|weeks|days|hours|minutes|seconds)(?![a-z]))/g, '$1\u00a0');
 
 // One animal as the page needs it. in: which pages have it; at: how it arrives (it swims, flies or drops in).
 export function entry(animal) {
@@ -146,7 +153,7 @@ export function entry(animal) {
         kg: Number(animal.weight_kg) || 0,
         l: facing.left.includes(animal.slug) ? 1 : 0, // looks to the left in its picture
         t: weight ? [weight.value.metric, weight.value.imperial, weight.line.replace(/^1 of them weighs? as much as/, 'About as heavy as')] : [],
-        f: facts[animal.slug],
+        f: typeset(facts[animal.slug]),
         d: daily.land.includes(animal.slug) || daily.water.includes(animal.slug) ? 1 : 0, // the daily game can ask who barely beats it
         at: inSea(animal) || FRESHWATER.has(animal.slug) ? 'water' : animal.group === 'birds' && !['ostrich', 'emu', 'kiwi', 'cassowary', 'emperor-penguin'].includes(animal.slug) ? 'air' : 'land',
         in: KINDS.filter((kind) => kind.key && kind.holds(animal)).map((kind) => kind.key)

@@ -2,15 +2,14 @@
 // /random-animal-generator, and the same tool for one kind of animal: /random-animal-generator/sea and so on.
 import Base from '../../layouts/Base.astro';
 import RandomAnimal from '../../components/RandomAnimal.astro';
-import { KINDS, drawnFrom, pathOf } from '../../lib/random-animals.js';
+import { KINDS, fill, pathOf } from '../../lib/random-animals.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 
 export const getStaticPaths = () => KINDS.map(({ key }) => ({ params: { kind: key || undefined }, props: { key } }));
 const { key } = Astro.props;
 const kind = KINDS.find((item) => item.key === key);
 const path = pathOf(key);
-const fill = (text) => text.replace('{count}', drawnFrom(kind).length);
-const title = fill(kind.title), description = fill(kind.description);
+const title = fill(kind, kind.title), description = fill(kind, kind.description);
 const jsonLd = [
     {
         '@type': 'WebApplication',

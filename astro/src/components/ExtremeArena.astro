@@ -1,9 +1,9 @@
 ---
-// The arena of Extreme Diff, for You vs. your chat and a viewer's phone: two animals, their health, the clock and
+// The arena of Extreme Diff, for You vs. your chat, a viewer's phone and Mystery Fighter (`secret`: a "?" stands on the other side): two animals, their health, the clock and
 // everything that flies around. scripts/extreme-diff-arena.js moves it. The styles come with ExtremeDiff.astro.
 import { stamped } from '../lib/games.js';
 
-const { seconds, who = false } = Astro.props;
+const { seconds = 0, who = false, secret = false } = Astro.props;
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 ---
 <div class="xd-pit" data-pit>
@@ -17,7 +17,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
             <img src={art('water')} width="1600" height="900" alt="" loading="lazy" />
         </picture>
         <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden /></div></div></div>
-        <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt="" /></div></div></div>
+        <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body">{secret && <span class="xd-ask" aria-hidden="true">?</span>}<img class="animal-art" data-art alt="" /></div></div></div>
         <div class="xd-fx" data-fx aria-hidden="true"></div>
     </div>
     <div class="xd-hud">

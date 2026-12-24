@@ -23,6 +23,7 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
+ * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
  * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
@@ -37,11 +38,12 @@ const { recordSiteEvent } = require('../lib/site-events');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames } = require('../lib/extreme');
+const { checkMysteries } = require('../lib/mystery');
 const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
 const { giveNumber, playerNumbers } = require('../lib/player-numbers');
@@ -469,6 +471,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleExtreme(req, res);
+
+            case 'mystery':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleMystery(req, res);
 
             case 'world':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1451,6 +1459,28 @@ async function handleExtreme(req, res) {
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
         const number = await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; });
         return res.status(200).json({ success: true, data: { ...data, number } });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
+// Mystery Fighter (/mystery-fighter): the animals sent in finished games on this device. lib/mystery.js looks up who was hiding.
+async function handleMystery(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your game.' });
+    }
+    const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-7) : [];
+    const games = sent.length ? await checkMysteries(sent) : [];
+    if (!games.length) {
+        return res.status(400).json({ success: false, error: 'Those animals don’t match the day’s game.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimMystery(authUser.id, games) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

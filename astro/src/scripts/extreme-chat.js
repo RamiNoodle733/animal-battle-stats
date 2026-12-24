@@ -201,9 +201,13 @@ function lockEarly() {
 
 // Every chat message comes through here, whatever is on screen.
 let posted = 0;
+let visited = false; // somebody other than the streamer has written in the chat
 function heard({ person, login, name, text, streamer: own }) {
-    // The streamer has their own turn. On the start screen their words count too: that's how they try it out.
-    if ((own && root.dataset.phase !== 'intro') || BOTS.has(login)) return;
+    if (BOTS.has(login)) return;
+    visited ||= !own;
+    // The streamer has their own turn. What they write in chat counts while they try the game out: on the start screen,
+    // as long as nobody else has written, and whenever the computer plays for them.
+    if (own && visited && !auto && root.dataset.phase !== 'intro') return;
     if (!turn?.tally && root.dataset.phase !== 'intro') return; // nobody asked
     const said = find(text);
     if (!said) return;

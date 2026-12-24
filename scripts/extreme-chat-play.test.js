@@ -262,6 +262,24 @@ test('with Twitch, the most typed animal fights and no viewer’s name leaves th
     await page.context().close();
 });
 
+test('a streamer alone in their own chat can try a whole round, until somebody else writes', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await connect(page);
+    await start(page);
+    await page.phase('chat picks');
+    page.say('MossGames', 'emu');
+    await page.waitForFunction(() => /Emu\s*1/.test(document.querySelector('[data-tally] li.first')?.innerText));
+    page.say('viewer_one', 'hello there');
+    page.say('viewer_two', 'goose');
+    await page.waitForFunction(() => /^2 viewers/.test(document.querySelector('[data-people]').textContent));
+    page.say('MossGames', 'goose'); // now it's their chat's turn, not theirs
+    page.say('viewer_one', 'goose');
+    await page.waitForFunction(() => /Goose\s*2/.test(document.querySelector('[data-tally] li.first')?.innerText));
+    assert.match(await page.shown('[data-tally]'), /Emu\s*1/);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('a dropped line comes back, and a match goes on by hand when Twitch signs out', ready, async () => {
     const page = await visit({ id: 'pretend' });
     await connect(page);
@@ -410,7 +428,8 @@ test('while the streamer is away their Twitch chat plays the computer, without a
     page.say('Mika', 'gray wolf');
     page.say('Sam', 'bear!!');
     page.say('Jo', 'grey wolf lol');
-    await page.waitForFunction(() => document.querySelectorAll('[data-tally] li').length === 2);
+    page.say('MossGames', 'gray wolf'); // the computer has their seat, so they are one of the chat
+    await page.waitForFunction(() => document.querySelectorAll('[data-tally] li').length === 2 && /3/.test(document.querySelector('[data-tally] li.first').innerText));
     await page.clock.runFor(36000);
     await page.phase('you picks');
     assert.match(await page.shown('[data-locked]'), /Gray Wolf/);
@@ -461,19 +480,18 @@ test('a streamer’s own link says their name and brings their opponents, also a
 test('a streamer’s own link in their language stays that way after Twitch’s sign-in, and when the computer takes over', ready, async () => {
     const page = await visit({ id: 'pretend', link: '/vs-chat?lang=pt#danilskinem' });
     const theirs = async (title) => {
-        await page.waitForFunction(() => document.querySelector('.xd').lang === 'pt');
-        assert.match(await page.shown('.vc-title'), title);
+        await page.waitForFunction((words) => document.querySelector('.xd').lang === 'pt' && document.querySelector('.vc-title').textContent.toLowerCase() === words, title);
         assert.match(await page.shown('[data-set]'), /Todo adversário vive no Brasil/i);
     };
-    await theirs(/^danilskinem x chat$/i);
+    await theirs('danilskinem x chat');
     await connect(page);
     assert.equal(page.url(), `${site}/vs-chat?lang=pt#danilskinem`);
-    await theirs(/^danilskinem x chat$/i);
+    await theirs('danilskinem x chat');
     page.say('MossGames', 'onça');
     await page.waitForFunction(() => /Onça-pintada/i.test(document.querySelector('[data-heard] li')?.innerText));
     await page.locator('[data-auto]').click();
     await page.waitForURL(`${site}/vs-chat?auto&lang=pt#danilskinem`);
-    await theirs(/^chat x bot$/i);
+    await theirs('chat x bot');
     await page.waitForFunction(() => /\d/.test(document.querySelector('[data-note]').textContent));
     await page.clock.runFor(16000);
     await page.phase('chat picks');
@@ -482,7 +500,7 @@ test('a streamer’s own link in their language stays that way after Twitch’s 
     assert.deepEqual(await stillEnglish(page, 'pt'), []);
     // Hours later nobody came: the note goes from the address, the streamer's own part stays.
     await page.goto(`${site}/vs-chat?rested&lang=pt#danilskinem`);
-    await theirs(/^danilskinem x chat$/i);
+    await theirs('danilskinem x chat');
     assert.equal(page.url(), `${site}/vs-chat?lang=pt#danilskinem`);
     // Another language from the list, on a link that has one of its own.
     await page.locator('[data-tongue] summary').click();

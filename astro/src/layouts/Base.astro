@@ -221,8 +221,8 @@ const newLinks = !/^\/(stats|compare|tier-list|rankings\/strongest)(\/|$)/.test(
                     <UiIcon name="gift" /><span class="rw-badge" data-rewards-badge hidden>0</span>
                 </a>
                 <a class="player-chip" href="/login" aria-label="Log in" data-player-chip><span class="lvl">?</span><span class="who">Log in</span></a>
-                {/* Logged in here last time: it doesn't say "Log in" while the server answers (scripts/site.js). */}
-                <script is:inline>try { if (localStorage.getItem('abs:in')) document.currentScript.previousElementSibling.classList.add('signed-in', 'is-asking'); } catch (e) { /* storage is blocked */ }</script>
+                {/* Logged in here last time, or just now with Google and the like: it doesn't say "Log in" while the server answers. On a device that never had an account it says "Sign up" (scripts/site.js). */}
+                <script is:inline>try { ((chip) => { if (localStorage.getItem('abs:in') || /[?&]auth_event=/.test(location.search)) chip.classList.add('signed-in', 'is-asking'); else if (!localStorage.getItem('abs:been')) { chip.href = '/signup'; chip.lastElementChild.textContent = 'Sign up'; chip.setAttribute('aria-label', 'Sign up'); } })(document.currentScript.previousElementSibling); } catch (e) { /* storage is blocked */ }</script>
                 <button class="hud-btn hud-menu" type="button" data-sheet-toggle aria-expanded="false" aria-controls="more-sheet" aria-label="Menu">
                     <UiIcon name="menu" />
                 </button>

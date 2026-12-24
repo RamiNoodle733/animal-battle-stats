@@ -5,7 +5,9 @@
 // the free card of the day, fights called right, tournament champions, and the
 // shop, and the Roblox game (a linked player's game animals join the binder,
 // lib/roblox-sync.js). scripts/collection.js fills in the player's cards from
-// /api/auth?action=collection; ?u=<name> shows someone else's.
+// /api/auth?action=collection; ?u=<name> shows someone else's. Somebody without
+// an account sees every card in its colours and picks the first one before
+// signing up (lib/first-card.mjs keeps the pick meanwhile).
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
@@ -16,7 +18,7 @@ import { cardFiles } from '../lib/card.js';
 import { SITE, ROBLOX } from '../lib/site.js';
 import { sectionPreview } from '../lib/previews.js';
 
-const { PRICES } = collection;
+const { PRICES, STARTERS } = collection;
 const TIER_ORDER = ['S', 'A', 'B', 'C', 'D', 'F'];
 const tierTotals = Object.fromEntries(TIER_ORDER.map((tier) => [tier, animals.filter((animal) => animal.tier === tier).length]));
 // The animals in the Roblox game, and how rare each is there.
@@ -31,6 +33,7 @@ const slots = animals.map((animal) => ({
     price: PRICES[animal.tier],
     game: inGame.get(animal.slug) || null
 }));
+const starters = STARTERS.map((slug) => slots.find((slot) => slot.slug === slug));
 const COIN = '/images/ui/icons/coin.svg';
 const WAYS = [
     ['cards', 'Welcome card', 'Your free profile animal card comes with your account.', '/profile'],
@@ -46,12 +49,14 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
 ---
 
 <Base title={title} description={description} path="/collection" image={sectionPreview('animals')} active="collection" biome="mountains" seed={23}>
-    <div class="col screen-grid flow" data-col data-state="loading">
+    <div class="col screen-grid flow" data-col data-state="loading" data-visitor="guest">
+        {/* Whoever was signed in here before, and somebody else's collection, never start as a guest's page. */}
+        <script is:inline>try { if (localStorage.getItem('abs:in') || /[?&](u|auth_event)=/.test(location.search)) document.currentScript.parentElement.dataset.visitor = 'player'; } catch (e) { /* storage is blocked */ }</script>
         <aside class="col-side">
             <div class="panel gold col-progress enter">
                 <p class="eyebrow" data-col-owner>Your collection</p>
                 <h1 class="screen-title col-title">Card collection</h1>
-                <div class="col-count"><b data-col-count>0</b><span>/ {animals.length} cards</span></div>
+                <div class="col-count"><b data-col-count>0</b><span><i>/ </i>{animals.length} cards</span></div>
                 <span class="col-bar"><i data-col-bar></i></span>
                 <ul class="col-tiers" aria-label="Cards by tier">
                     {TIER_ORDER.map((tier) => (
@@ -86,14 +91,6 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                 </div>
             </section>
 
-            <section class="panel col-login enter-2" data-col-login hidden>
-                <div class="panel-body">
-                    <b>Start your collection</b>
-                    <p>Log in to pick a starter card, claim a free card every day and win cards by playing.</p>
-                    <div class="btn-row"><a class="btn btn-gold btn-sm" href="/signup?returnTo=%2Fcollection">Sign up</a><a class="btn btn-sm" href="/login?returnTo=%2Fcollection">Log in</a></div>
-                </div>
-            </section>
-
             <details class="panel col-how enter-3">
                 <summary class="panel-head"><Icon name="book" size={26} /><h2 class="panel-title">How to get cards</h2></summary>
                 <ul>
@@ -104,6 +101,22 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                 <p class="small muted col-fine">No packs and nothing random: you always know which card you get.</p>
             </details>
         </aside>
+
+        <section class="panel col-first enter-2" data-col-first aria-labelledby="first-title">
+            <div class="first-say">
+                <h2 class="screen-title" id="first-title">Pick your first card</h2>
+                <p>It’s free. Make an account and it’s yours to keep, with another free card every day.</p>
+                <p>Already have cards? <a class="link" href="/login?returnTo=%2Fcollection">Log in</a></p>
+            </div>
+            <div class="first-cards">
+                {starters.map((card) => (
+                    <a href="/signup?returnTo=%2Fcollection" data-first={card.slug}>
+                        <img src={card.thumb} width="360" height="504" alt="" />
+                        <span class="btn btn-gold btn-sm">{card.name}</span>
+                    </a>
+                ))}
+            </div>
+        </section>
 
         <section class="panel col-binder enter-2" aria-label="The binder">
             <div class="col-error" data-col-error role="status" hidden>
@@ -185,7 +198,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .col-daily-body > div { display: grid; gap: 6px; justify-items: start; }
     .col-daily-body b { font-family: var(--font-display); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
     .col-daily-body small { font-size: 0.78rem; color: var(--text-2); }
-    .col-login .panel-body, .col-rbx .panel-body { display: grid; gap: 8px; }
+    .col-rbx .panel-body { display: grid; gap: 8px; }
     .col-rbx p { margin: 0; font-size: 0.86rem; color: var(--text-2); }
     .col-rbx p :global(b) { color: #fff; }
     .col-rbx .btn[hidden] { display: none; }
@@ -197,7 +210,6 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .slot-rbx span { font-family: var(--font-display); white-space: nowrap; }
     .slot:not(.owned) .slot-rbx { opacity: 0.55; }
     .col-side > .panel { flex: none; }
-    .col-login p { margin: 0; font-size: 0.86rem; color: var(--text-2); }
     .col-how ul { margin: 0; padding: 6px 14px 4px; list-style: none; display: grid; gap: 8px; }
     .col-how li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
     .col-how li span { display: grid; }
@@ -207,6 +219,23 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .col-fine { margin: 4px 14px 12px; }
 
     .col-binder { min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+
+    /* Without an account: the first pick on top, and the binder shows what there is to get instead of dark cards and zeros. */
+    .col[data-visitor="guest"] { grid-template-areas: "side first" "side binder"; grid-template-rows: auto minmax(0, 1fr); }
+    .col[data-visitor="guest"] .col-side { grid-area: side; }
+    .col[data-visitor="guest"] .col-binder { grid-area: binder; }
+    .col[data-visitor="guest"] .slot-lock, .col[data-visitor="guest"] .eyebrow, .col[data-visitor="guest"] .col-count b, .col[data-visitor="guest"] .col-count i,
+    .col[data-visitor="guest"] .col-bar, .col[data-visitor="guest"] .col-tiers, .col[data-visitor="guest"] .seg { display: none; }
+    .col:not([data-visitor="guest"]) .col-first { display: none; }
+    .col-first { grid-area: first; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 28px; padding: 14px 20px; }
+    .first-say { display: grid; gap: 8px; }
+    .first-say p { margin: 0; max-width: 42ch; color: var(--text-2); }
+    .first-say .link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+    .first-cards { display: grid; grid-template-columns: repeat(3, 124px); gap: 12px; }
+    .first-cards a { min-width: 0; display: grid; gap: 7px; }
+    .first-cards img { width: 100%; height: auto; border-radius: 8px; transition: transform 0.2s var(--ease); }
+    .first-cards a:hover img { transform: translateY(-3px); }
+    .first-cards .btn { padding: 0 2px; font-size: clamp(0.76rem, 3.6vw, 0.92rem); letter-spacing: 0.03em; }
     .col-starter { padding: 12px; background: linear-gradient(180deg, rgba(246, 180, 0, 0.12), rgba(9, 10, 12, 0.4)); border: 1px solid rgba(246, 180, 0, 0.45); border-radius: 12px; }
     .col-starter[hidden] { display: none; }
     .col-starter .sub-h { margin: 0; }
@@ -228,7 +257,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .slot-card { position: relative; display: block; border-radius: 7px; }
     .slot-card img { display: block; width: 100%; height: auto; border-radius: 7px; transition: filter 0.3s, transform 0.2s var(--ease); }
     .slot-lock { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 2.4rem; font-weight: 900; color: rgba(255, 255, 255, 0.55); text-shadow: 0 2px 6px #000; pointer-events: none; }
-    .slot:not(.owned) .slot-card img { filter: grayscale(1) brightness(0.3) contrast(0.9); }
+    .col:not([data-visitor="guest"]) .slot:not(.owned) .slot-card img { filter: grayscale(1) brightness(0.3) contrast(0.9); }
     .slot.owned .slot-lock { display: none; }
     .slot.owned .slot-card:hover img { transform: translateY(-3px); }
     .slot-meta { display: grid; line-height: 1.15; min-width: 0; }
@@ -247,7 +276,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     }
     .col-empty { margin: 8px 0; }
     .col-empty[hidden] { display: none; }
-    .col[data-state="loading"] .binder { opacity: 0.7; }
+    .col[data-state="loading"][data-visitor="player"] .binder { opacity: 0.7; }
     .col[data-focus="true"] .binder { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     @media (prefers-reduced-motion: reduce) { .slot.is-new .slot-card { animation: none; } }
 
@@ -256,5 +285,8 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
         .col-side { overflow: visible; }
         .binder { overflow: visible; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px 8px; }
         .col-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .col[data-visitor="guest"] { grid-template-areas: "first" "side" "binder"; grid-template-rows: none; }
+        .col-first { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+        .first-cards { grid-template-columns: repeat(3, minmax(0, 170px)); gap: 9px; }
     }
 </style>

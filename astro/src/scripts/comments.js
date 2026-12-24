@@ -1,7 +1,7 @@
 // Comment thread for an animal (or a matchup), mounted into any container:
 //   mountComments(element, { animalName }) or mountComments(element, { comparisonKey })
 // Loads on first call and posts roots or nested replies with the session cookie.
-import { draft, escapeHtml, toast, loadAnimalIndex, showReward, loginHere } from './site.js';
+import { draft, escapeHtml, toast, loadAnimalIndex, showReward, loginHere, wayIn } from './site.js';
 import { sfx } from './sfx.js';
 import { playerLink } from './player-link.js';
 
@@ -95,8 +95,8 @@ export function mountComments(root, target) {
         const content = text.value.trim();
         if (!window.ABS_USER) {
             const kept = before.keep({ text: content, anonymous: unnamed.checked, replyTo, to: cancel.hidden ? '' : text.placeholder.replace(/^Reply to |…$/g, '') });
-            if (content && !kept) return toast('Log in to comment. Copy your words first, this browser can’t keep them.');
-            toast(content ? 'Log in to comment. Your words will be here' : 'Log in to comment');
+            if (content && !kept) return toast(`${wayIn()} to comment. Copy your words first, this browser can’t keep them.`);
+            toast(`${wayIn()} to comment${content ? '. Your words will be here' : ''}`);
             setTimeout(() => { location.href = loginHere(); }, 700);
             return;
         }

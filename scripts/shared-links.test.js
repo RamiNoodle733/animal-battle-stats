@@ -65,7 +65,7 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
         assert.equal(await friend.locator('[data-vs].is-sealed').count(), 1);
         await pick.tap();
         await friend.locator('[data-reply]:visible').waitFor();
-        assert.equal(await friend.locator('[data-vs] a[href^="/login"]:visible').count(), 0);
+        assert.equal(await friend.locator('[data-vs] a:is([href^="/login"], [href^="/signup"]):visible').count(), 0);
         await shot(friend, 'compare-result-' + names.split(' ')[0]);
         await friend.tap('[data-reply]');
         assert.equal((await sent(friend)).url, first.url + '&pick=b');
@@ -76,7 +76,7 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
 
 test('A guest who calls a fight on Compare gets the fight and the answer, on a phone and a computer', async t => {
     const { base, guest } = await phones(t);
-    for (const [width, side, said] of [[390, 'a', /^You called it! Megalodon won\. Log in and every call pays/], [1366, 'b', /^Megalodon won this one\. Log in and every call pays/]]) {
+    for (const [width, side, said] of [[390, 'a', /^You called it! Megalodon won\. Sign up and every call pays/], [1366, 'b', /^Megalodon won this one\. Sign up and every call pays/]]) {
         const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, 768, width);
         await page.waitForFunction(() => window.ABS_AUTH === 'guest');
         await page.locator(`[data-vote-side="${side}"]`).click();
@@ -84,7 +84,7 @@ test('A guest who calls a fight on Compare gets the fight and the answer, on a p
         const note = page.locator('[data-call-note]');
         assert.ok(await note.isVisible(), `${width}: the answer is in sight`);
         assert.match((await note.innerText()).trim(), said);
-        assert.equal(await note.locator('a').getAttribute('href'), `/login?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
+        assert.equal(await note.locator('a').getAttribute('href'), `/signup?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
         assert.equal(await page.locator('[data-pick-label]').isVisible(), false, 'no quest without an account');
         // One tap to the next one, which can be called again.
         await page.locator('[data-pick-next]').click();
@@ -117,7 +117,7 @@ test('A player who taps before Compare knows them still makes a real call', asyn
     answer();
     await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state === 'called', null, { timeout: 30000 });
     assert.deepEqual(calls, ['Megalodon']);
-    assert.doesNotMatch(await page.locator('[data-call-note]').textContent(), /Log in/);
+    assert.doesNotMatch(await page.locator('[data-call-note]').textContent(), /Log in|Sign up/);
     await page.close();
 });
 

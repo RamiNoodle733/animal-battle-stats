@@ -180,6 +180,7 @@
 "You beat your friend’s {score} from day {n}":"Wygrywasz! Rywal: {score} (dzień {n})",
 "You got {n} less than your friend’s {score} from day {day}":"O {n} pkt mniej. Rywal: {score} (dzień {day})",
 "Not counted":"Nie liczy się",
+"Warm-up, not counted":"Rozgrzewka, nie liczy się",
 "Pinned":"Przypięty"
 },
 "jokes":{

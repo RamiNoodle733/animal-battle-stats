@@ -180,6 +180,7 @@
 "You beat your friend’s {score} from day {n}":"Mehr als die {score} im Link von Tag {n}",
 "You got {n} less than your friend’s {score} from day {day}":"{n} weniger als die {score} im Link von Tag {day}",
 "Not counted":"Zählt nicht",
+"Warm-up, not counted":"Zum Aufwärmen, zählt nicht",
 "Pinned":"Angepinnt"
 },
 "jokes":{

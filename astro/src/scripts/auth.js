@@ -1,7 +1,7 @@
 // Log in, sign up, forgot and reset password. The server sets the session
 // cookie; this page only posts the form and sends the player back where they
 // came from (?returnTo=, same-origin paths only).
-import { toast } from './site.js';
+import { keepAsking, toast } from './site.js';
 import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
@@ -9,6 +9,7 @@ import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
 import { say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
+import { firstCard } from '../lib/first-card.mjs';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -40,6 +41,13 @@ const waiting = /^\/(extreme-diff|beat\/|rewards)/.test(returnTo) && waits(today
 if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = 'Save your score';
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
+}
+// And someone who picked a card on the cards page sees it here.
+const card = mode === 'signup' && returnTo.startsWith('/collection') && [...root.querySelectorAll('[data-first]')].find((img) => img.dataset.first === firstCard());
+if (card) {
+    card.hidden = false;
+    root.querySelector('#auth-title').textContent = say('Keep your card');
+    root.querySelector('.auth-sub').textContent = say('Make a free account and it goes straight into your collection.');
 }
 // What the server has set up: Google and Roblox sign-in, and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
@@ -184,6 +192,7 @@ form.addEventListener('submit', async (event) => {
     }
     submit.before(note);
     sfx.win();
+    if (mode === 'login' || mode === 'signup') keepAsking(true); // the next page is a player's from its first moment
     if (mode === 'login') {
         toast(say('Welcome back!'));
         measure('login', { method: 'password' });

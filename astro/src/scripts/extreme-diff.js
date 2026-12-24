@@ -3,8 +3,8 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, canFight, fight, blows, closest, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
-import { setFrom, dealSet, secretOn, whom } from '../lib/extreme-sets.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, secretOn, warmUp, canFight, fight, blows, closest, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
+import { setFrom, dealSet, whom } from '../lib/extreme-sets.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
@@ -45,7 +45,7 @@ let roster = [];
 let search = null; // another language's own search (lib/tongue-finder.mjs)
 let animals = new Map();
 const models = { land: new Map(), water: new Map() };
-let game = null; // { day, practice, rounds, picks, startedAt, results, said, crowd }
+let game = null; // { day, practice, rounds, picks, startedAt, results, said, crowd, warm }
 let matches = [];
 let active = 0;
 let ticking = 0;
@@ -142,6 +142,9 @@ function drawScore() {
         pip.className = result ? `g-${result.grade}` : index === game.results.length ? 'now' : '';
         pip.setAttribute('aria-label', result ? say('Fight {n}: {label}, {points} points', { n: index + 1, label: labelOf(result.grade), points: result.points }) : say('Fight {n}', { n: index + 1 }));
     });
+    const warm = warming();
+    $('[data-warm]').hidden = !warm;
+    for (const node of root.querySelectorAll('.xd-pips, .xd-score')) node.hidden = warm;
     const total = totalOf(game.results);
     const chase = game.practice ? null : rivals.chase(total);
     $('[data-score]').textContent = total;
@@ -166,7 +169,8 @@ function startRound() {
     const them = animals.get(round.slug);
     const wet = round.arena === 'water';
     const fresh = !game.startedAt;
-    if (fresh) game.startedAt = Date.now();
+    const waits = Boolean(game.warm) && !at; // a warm-up opens by itself, so its clock starts with the first letter
+    if (fresh && !waits) game.startedAt = Date.now();
     save();
     skip = false;
     root.dataset.arena = round.arena;
@@ -187,7 +191,7 @@ function startRound() {
     input.disabled = false;
     suggest();
     toTop();
-    input.focus({ preventScroll: true });
+    if (!waits || !touch.matches) input.focus({ preventScroll: true }); // no phone opens its keyboard without a tap
     show.enter('them');
     if (fresh) setTimeout(() => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(taunt('start', { them, wet, final: at === ROUNDS - 1 })); }, 520);
     // The next opponent's picture is ready before its fight starts.
@@ -201,7 +205,7 @@ function startRound() {
 
 let lastSecond = null;
 function tick() {
-    const left = Math.max(0, SECONDS - (Date.now() - game.startedAt) / 1000);
+    const left = game.startedAt ? Math.max(0, SECONDS - (Date.now() - game.startedAt) / 1000) : SECONDS;
     const seconds = Math.ceil(left);
     const clock = $('[data-clock]');
     clock.style.setProperty('--left', (left / SECONDS).toFixed(3));
@@ -232,6 +236,7 @@ function blocked(animal) {
 
 function suggest() {
     const query = input.value.trim();
+    if (query && !game.startedAt) game.startedAt = Date.now();
     let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
     const joke = query && !found.length ? notAnAnimal(query) : null;
     if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
@@ -273,7 +278,7 @@ function choose(slug, item) {
     if (!animal || root.dataset.phase !== 'pick') return;
     if (blocked(animal)) return refuse(item);
     // A page that was held up hears of a tap long after the time ran out. Up to a second late still counts.
-    if (Date.now() - game.startedAt > (SECONDS + 1) * 1000) return tick();
+    if (game.startedAt && Date.now() - game.startedAt > (SECONDS + 1) * 1000) return tick();
     send(slug);
 }
 
@@ -367,7 +372,8 @@ async function send(slug) {
     const words = `${game.day}:${at}:${slug}:${round.slug}`;
     const result = resultFor(slug, round);
     const missed = closest(engine, models[round.arena], round.slug, round.arena, [...game.picks, slug].filter(Boolean));
-    if (!at) measure('puzzle_start', { mode: mode() });
+    if (!at) measure(game.warm ? 'warmup_play' : 'puzzle_start', { mode: mode() });
+    if (game.warm && !savedGame(today)) try { localStorage.setItem(saveKey(today), JSON.stringify({ picks: [], startedAt: null })); } catch { /* storage is blocked */ }
     // Saved before the show, so closing the page mid-fight can't undo a pick.
     game.picks.push(slug);
     game.results.push(result);
@@ -438,7 +444,8 @@ function verdict(result, { mine, them, missed, words, wet }) {
         return `<li class="g-${grade}">${thumb(animal, 44, 40)}<span>${esc(animal.n)}<small>${hp} HP</small></span></li>`;
     }).join('');
     const next = $('[data-next]');
-    next.textContent = say(game.picks.length === ROUNDS ? 'See your score' : 'Next fight');
+    const kept = savedGame(today)?.picks.length;
+    next.textContent = warming() ? (kept ? say('Keep going: fight {n}', { n: kept + 1 }) : say('Play today’s 7')) : say(game.picks.length === ROUNDS ? 'See your score' : 'Next fight');
     next.focus({ preventScroll: true });
 }
 
@@ -453,7 +460,7 @@ function over({ replay = false } = {}) {
     const score = totalOf(game.results);
     const rank = rankFor(game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-kind]').textContent = game.themed ? `${made.line}. ${say('Not counted')}` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
+    $('[data-kind]').textContent = game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
@@ -639,7 +646,30 @@ const pay = makePay({
     onNumber: (number) => world.numbered(number)
 });
 
+// Today's game, from the fight it has got to.
+function goOn() {
+    start(); // another tab may have played on
+    if (root.dataset.phase === 'over') return toast(say('You already finished today.'));
+    sfx.go();
+    startRound();
+}
+
+// One fight against the animal somebody came for (lib/extreme-diff.mjs), and then today's. Whoever has played today goes on
+// with an extra round.
+const warming = () => Boolean(game.warm) && !finishedOn(today);
+function warm(foe) {
+    made = { theme: 'warm-up', line: '', foes: [foe] };
+    begin(Math.floor(Math.random() * 100000), true, true);
+    game.warm = true;
+    startRound();
+}
+
 function next() {
+    if (warming()) {
+        history.replaceState(null, '', location.pathname + location.search);
+        if (newDay()) return location.reload();
+        return savedGame(today)?.startedAt ? start() : goOn(); // a clock that ran meanwhile is told about first
+    }
     // Today may have gone on in another tab, or on another device, while this game was on.
     if (!game.practice && passed(savedGame(game.day))) return restart();
     if (game.picks.length < ROUNDS) return startRound();
@@ -656,10 +686,7 @@ function retry() {
 $('[data-play]').addEventListener('click', () => {
     if (stuck || newDay()) return location.reload();
     if (wanted) { wanted = false; return extra(true); }
-    start(); // another tab may have played on
-    if (root.dataset.phase === 'over') return toast(say('You already finished today.'));
-    sfx.go();
-    startRound();
+    goOn();
 });
 $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', share);
@@ -755,7 +782,10 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
         for (const arena of ['land', 'water']) if (canFight(animal, arena)) models[arena].set(animal.s, toModel(animal));
     }
     stuck = false;
-    start();
+    // #komodo-dragon, or another name that means one animal for sure.
+    const asked = made ? '' : location.hash.slice(1).toLowerCase();
+    const foe = asked && warmUp(animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s, today, pools);
+    if (foe) warm(foe); else start();
 }).catch(retry);
 
 // A page left open past midnight UTC opens on the new day, or offers it under the score. The start screen also

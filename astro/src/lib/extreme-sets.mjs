@@ -1,7 +1,9 @@
 // Seven fights with a theme, for a streamer whose viewers know it: /vs-chat#siege, or /vs-chat#thaqil with the
 // streamer's own name on the screen. /extreme-diff#siege plays them alone, and they don't count for the day.
 // Nothing on the site links to these. test/extreme-sets.test.js checks that every one can be beaten by a little.
-import { ROUNDS, deal, shuffled } from './extreme-diff.mjs';
+import { ROUNDS, shuffled } from './extreme-diff.mjs';
+
+export { secretOn } from './extreme-diff.mjs';
 
 // [animal, how the question names it when that isn't its own name, 'water' when it fights there]
 // Words are English, or { en, fr, … }: what isn't said in the page's language falls back to the animal's own name there.
@@ -85,9 +87,6 @@ export function setFrom(hash, code = 'en') {
     const words = (said) => (typeof said === 'string' ? { en: said } : said);
     return { key, theme, name, line: words(line)[code] || words(line).en, foes: foes.map(([slug, say = '', arena = 'land']) => ({ slug, arena, say: words(say)[code] || '' })) };
 }
-
-// Today's and tomorrow's opponents, so nobody sees an answer to a day they haven't played yet.
-export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((day) => deal(day, pools)).map(({ slug }) => slug));
 
 // Seven fights: the theme's in a new order each time, without the ones already `met`, and ordinary ones when it runs out.
 // The secret ones go last, where a match rarely gets.

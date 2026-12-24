@@ -26,7 +26,7 @@ jobs:
           - { name: Versus, run: node --test scripts/compare-startup.test.js }
           - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js scripts/account-page.test.js }
           # Playwright can't put Safari's engine on a newer Ubuntu yet.
-          - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern=reminder scripts/extreme-diff-play.test.js }
+          - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern='reminder|warm-up' scripts/extreme-diff-play.test.js }
           - { name: You vs. your chat, run: node --test scripts/extreme-chat-play.test.js }
           - { name: Rooms, run: node --test scripts/rooms-play.test.js scripts/fight-address.test.js, rooms: true }
           - name: Render bundle
@@ -50,6 +50,15 @@ jobs:
           for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/site.txt"
           exit 1
-      - run: ${{ matrix.part.run }}
+      - run: mkdir -p "$SHOTS" && ${{ matrix.part.run }}
         env:
           CHROME_CHANNEL: chrome
+          SHOTS: ${{ runner.temp }}/shots
+      # What a test photographed on the way, to look at by eye.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots ${{ matrix.part.name }}
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 5

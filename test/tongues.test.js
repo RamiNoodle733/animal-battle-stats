@@ -145,7 +145,7 @@ test('the page to make an account: every line, in each language that has them', 
         for (const [line, said] of Object.entries(lines)) {
             assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
             assert.doesNotMatch(said, /—/, `${code}: ${line}`);
-            assert.equal(DAILY[code].lines[line] ?? said, said, `${code}: the daily game says it differently: ${line}`);
+            assert.equal(DAILY[code]?.lines[line] ?? said, said, `${code}: the daily game says it differently: ${line}`);
         }
     }
 });

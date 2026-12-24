@@ -54,7 +54,12 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     return page;
 }
 const fill = async (page, values) => { for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value); };
-const send = (page) => page.locator('[data-submit]').click({ force: true });
+// In the middle of the screen first: at the edge the site's bottom bar takes the tap.
+async function send(page) {
+    const button = page.locator('[data-submit]');
+    await button.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await button.click({ force: true });
+}
 // What the page says, and that somebody on a phone sees it without scrolling: under the site's bar, over the one at the bottom.
 async function note(page) {
     await page.waitForSelector('[data-note]:not([hidden])', { timeout: 10000 });
@@ -87,7 +92,7 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     await page.locator('[data-show-password]').check();
     assert.equal(await page.getAttribute('[name="password"]', 'type'), 'text', 'typed once, so it can be looked at');
     await send(page);
-    await page.waitForURL('**/extreme-diff', { timeout: 15000 });
+    await page.waitForURL((url) => url.pathname === '/extreme-diff', { timeout: 15000 });
     assert.deepEqual(page.sent, [['signup', { username: NEW.username, email: NEW.email, password: NEW.password, updates: false }]]);
     assert.match(await page.locator('body').innerHTML(), /data-extreme/);
     assert.deepEqual(page.broken, []);
@@ -118,7 +123,7 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     assert.equal(await note(reset), 'The two passwords do not match.');
     await fill(reset, { confirm: 'three-long-words' });
     await send(reset);
-    await reset.waitForURL('**/login', { timeout: 15000 });
+    await reset.waitForURL((url) => url.pathname === '/login', { timeout: 15000 });
     assert.deepEqual(reset.sent, [['reset-password', { email: 'quiet.heron@example.com', token: 't0ken', password: 'three-long-words' }]]);
     assert.deepEqual([...lost.broken, ...reset.broken], []);
     await reset.context().close();
@@ -152,7 +157,7 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing sticks out on a phone');
         // Log in keeps the language.
         await page.locator('.auth-seg a').first().click();
-        await page.waitForURL('**/login**');
+        await page.waitForURL((url) => url.pathname === '/login');
         await page.waitForFunction((title) => document.querySelector('#auth-title').textContent === title, lines['Welcome back'], { timeout: 15000 });
         assert.deepEqual(page.broken, []);
         await page.context().close();

@@ -35,7 +35,8 @@ const {
     bodyClass = '',
     // A page about another of our games (/games/<slug>): the header's Play button and the Menu name the game
     // they open, so they are not read as that page's game.
-    otherGame = false
+    otherGame = false,
+    lang = 'en' // of what the page itself says. The header and the menu are English everywhere
 } = Astro.props;
 // (a Menu tile is small: the game's short name there; the header button's hover title has its full Roblox name)
 const robloxShort = ROBLOX.shortName || ROBLOX.name;
@@ -111,7 +112,7 @@ const newLinks = !/^\/(stats|compare|tier-list|rankings\/strongest)(\/|$)/.test(
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

@@ -74,6 +74,8 @@ const dots = Array.from({ length: WINS });
         </div>
         <p class="xd-fine">Free to play on any stream. No music, no sign-up.</p>
         <p class="xd-foot">
+            <a class="xd-link" href="/vs-chat?solo" data-alone>On your own? Play against the computer</a>
+            <a class="xd-link" href="/vs-chat" data-friends>Play with friends</a>
             <button class="xd-link" type="button" data-leave hidden>Disconnect Twitch</button>
             <button class="xd-link" type="button" data-close hidden>Close the room</button>
             <button class="xd-link" type="button" data-auto>Nobody at the keyboard? Let the computer play</button>
@@ -132,6 +134,7 @@ const dots = Array.from({ length: WINS });
         <div class="xd-actions">
             <button class="btn btn-gold btn-lg" type="button" data-again>Rematch</button>
             <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Copy the score</span></button>
+            <a class="xd-link" href="/vs-chat" data-friends>Play with friends</a>
         </div>
         <p class="xd-status" role="status" data-status></p>
         <a class="vc-daily" href="/extreme-diff"><span>Watching? Play today’s 7 fights yourself</span><b>animalbattlestats.com/extreme-diff</b></a>
@@ -187,6 +190,7 @@ const dots = Array.from({ length: WINS });
     body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; }
     body.on-air > :is(.hud, .dock, .site-footer) { display: none; }
     .vc.auto :is(.vc-start > .btn, .vc-start > .xd-link, .vc-time, .xd-foot, .xd-fine, .vc-how, [data-lock], [data-typed], [data-next], [data-panic], .xd-actions) { display: none; }
+    .vc.solo :is(.vc-twitch, [data-open], [data-auto], [data-alone], .vc-time, .vc-note, .xd-fine, [href="/fight"]), .vc:not(.solo) [data-friends] { display: none; }
     .vc.auto .vc-rule { display: block; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; }
     .vc.auto .vc-note { font: 900 clamp(1.8rem, 4vw, 2.8rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
     .vc.auto .vc-room { width: min(100%, 860px); }
@@ -283,6 +287,7 @@ const dots = Array.from({ length: WINS });
     .vc-why { color: var(--text-2); text-wrap: balance; }
     .vc-ends { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; }
     .vc-ends > :only-child, .vc-ends > [hidden] + * { max-width: 560px; width: 100%; justify-self: center; }
+    .vc-over .xd-actions .xd-link { grid-column: 1 / -1; justify-self: center; }
     .vc-top5 { display: grid; gap: 5px; text-align: left; }
     .vc-top5::before { content: attr(data-caption); font: 900 1.35rem/1.2 var(--font-display); color: var(--them); }
     .vc-top5 li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-weight: 700; background: rgba(12, 9, 7, .84); border-radius: 8px; }
@@ -352,6 +357,8 @@ const dots = Array.from({ length: WINS });
         .vc-after { grid-template-columns: minmax(0, 1fr); }
         .vc-after .btn { order: -1; }
         .vc-ends { grid-auto-flow: row; }
+        .vc-over .xd-actions { grid-template-columns: minmax(0, 1fr) auto; } /* as wide as its words in every language */
+        .vc-over .xd-actions .btn { padding: 0 14px; }
         .xd.vc.typing .vc-ask { margin-bottom: 7px !important; font-size: 1.2rem; }
         .xd.vc.typing .vc-who { display: none; }
         .vc .vc-locked { position: static; margin: 10px auto 0; translate: none; font-size: .92rem; }

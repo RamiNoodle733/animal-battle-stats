@@ -749,5 +749,13 @@
 "The arena didn’t load. Check your connection and open this page again.":"L'arena non si è caricata. Controlla la connessione e riapri la pagina.",
 "{left} vs {right}:":"{left} vs {right}.",
 "Looks wrong? Tell us":"Qualcosa suona male? Scrivici",
-"The language of your chat:":"Lingua della tua chat:"
+"The language of your chat:":"Lingua della tua chat:",
+"You vs. the computer":"Tu vs il computer",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Il computer sceglie un animale, poi tocca a te.<br>Il round va a chi vince con meno HP rimasti. Vince la partita chi arriva a {n}.",
+"Win by less than the computer does.":"Vinci con meno HP rimasti del computer.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Pari nei round, decidono i punti: {who} {you}, computer {chat}",
+"Play with friends":"Gioca con gli amici",
+"On your own? Play against the computer":"Nessuno con cui giocare? Sfida il computer",
+"You already used it":"Hai già usato questo animale",
+"Today’s 7 fights, the same for everybody":"I 7 combattimenti di oggi, uguali per tutti"
 }}

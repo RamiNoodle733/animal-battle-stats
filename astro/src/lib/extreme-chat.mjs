@@ -266,7 +266,10 @@ const LINES = {
     // when the computer has the streamer's seat
     computer: ['the computer has never met an animal. it won anyway', 'all those people and not one of them is a computer', 'it doesn’t even know what fur is', 'the computer took that one'],
     people: ['people: still got it', 'the computer had every number and lost', 'chat understood the assignment', 'chat is actually cooking'],
-    random: ['nobody answered, so this one was random', 'nobody said anything, so we just sent somebody', 'this is what you get when nobody answers']
+    random: ['nobody answered, so this one was random', 'nobody said anything, so we just sent somebody', 'this is what you get when nobody answers'],
+    // one person against the computer
+    beaten: ['people: still got it', 'the computer had every number and lost'],
+    beat: ['the computer has never met an animal. it won anyway', 'it doesn’t even know what fur is', 'the computer took that one']
 };
 
 // The computer's own answer: one of the closest, but far from always the very closest, so people have a chance.
@@ -280,13 +283,22 @@ export function computerPicks(all, ahead = 0, roll = Math.random) {
     const open = nearest.slice(Math.min(first, Math.max(0, nearest.length - 4)), last);
     return open[Math.floor(roll() * open.length)]?.slug || null;
 }
+// Alone against the computer (/vs-chat?solo), it has the chat's corner. Most of its wins are easy ones, and now and then
+// one is close, more often when it is behind. So a match stays close to the end, and somebody who knows animals a little
+// wins about every other one.
+export function computerAlone(all, ahead = 0, roll = Math.random) {
+    const open = all.filter(({ slug }) => !NEVER_OURS.includes(slug));
+    const sharp = roll() < (ahead > 0 ? 0 : ahead < -1 ? .45 : .15);
+    const from = sharp ? open.slice(0, 12) : open.slice(Math.min(50, Math.max(0, open.length - 4)), 240);
+    return from[Math.floor(roll() * from.length)]?.slug || null;
+}
 export const lineFor = (kind, roll = Math.random) => say(LINES[kind][Math.floor(roll() * LINES[kind].length)]);
 export const ALL_LINES = Object.freeze(Object.values(LINES).flat());
 
 // When the rounds are level, somebody watching will ask why there's a winner.
-export function whyText({ you, chat, points, winner }, streamer) {
+export function whyText({ you, chat, points, winner }, streamer, solo = false) {
     if (you !== chat) return '';
-    return winner === 'tie' ? say('Same rounds, same points.') : say('Tied on rounds, so points decide it: {who} {you}, chat {chat}', { who: streamer, ...points });
+    return winner === 'tie' ? say('Same rounds, same points.') : say(solo ? 'Tied on rounds, so points decide it: {who} {you}, the computer {chat}' : 'Tied on rounds, so points decide it: {who} {you}, chat {chat}', { who: streamer, ...points });
 }
 
 // `streamer` is their name, or 'me'.

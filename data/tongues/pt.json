@@ -749,5 +749,13 @@
 "The arena didn’t load. Check your connection and open this page again.":"A arena não carregou. Confira sua conexão e abra a página de novo.",
 "{left} vs {right}:":"{left} x {right}.",
 "Looks wrong? Tell us":"Algo soa estranho? Conte pra gente",
-"The language of your chat:":"Idioma do seu chat:"
+"The language of your chat:":"Idioma do seu chat:",
+"You vs. the computer":"Você x bot",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"O bot escolhe um bicho, depois é você.<br>Ganha a rodada quem vencer com menos HP. Quem chegar a {n} leva a partida.",
+"Win by less than the computer does.":"Vença com menos HP que o bot.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"Empate nas rodadas. Desempate por pontos: {who} {you} x {chat} bot",
+"Play with friends":"Jogar com amigos",
+"On your own? Play against the computer":"Jogando sem ninguém? Desafie o bot",
+"You already used it":"Você já usou esse bicho",
+"Today’s 7 fights, the same for everybody":"As 7 lutas de hoje, iguais para todo mundo"
 }}

@@ -156,6 +156,41 @@ test('a stream in German: the page, what chat writes, and the animals', ready, a
     await page.context().close();
 });
 
+test('alone against the computer: it answers first and by itself, and the match ends', ready, async () => {
+    const page = await visit({ link: '/vs-chat?solo&lang=es', size: { width: 390, height: 780 } });
+    await page.waitForFunction(() => document.querySelector('.xd').lang === 'es');
+    assert.match(await page.shown('.vc-title'), /tú vs\. la máquina/i);
+    assert.deepEqual(await stillEnglish(page, 'es'), []);
+    for (const gone of ['[data-connect]', '[data-open]', '[data-auto]', '[data-alone]', '.vc-time']) assert.equal(await page.locator(gone).first().isVisible(), false, gone);
+    await start(page);
+    for (let round = 1; round <= 7; round += 1) {
+        await page.phase('chat picks');
+        assert.equal(await page.locator('[data-pick]').evaluate((box) => box.inert), true, 'nobody types for the computer');
+        await page.phase('you picks');
+        assert.equal(await page.locator('[data-pick]').evaluate((box) => box.inert), false);
+        assert.match(await page.shown('[data-locked]'), /^La máquina: \S/);
+        assert.deepEqual(await stillEnglish(page, 'es'), []);
+        await panic(page);
+        await fights(page);
+        assert.deepEqual(await stillEnglish(page, 'es'), []);
+        await page.locator('[data-next]').click();
+        if (await page.evaluate(() => document.querySelector('[data-extreme-chat]').dataset.phase === 'over')) break;
+    }
+    await page.phase('over');
+    assert.match(await page.shown('[data-final]'), /^Tú \d : \d La máquina$/i);
+    assert.equal(await page.locator('.vc-over [data-friends]').getAttribute('href'), '/vs-chat?lang=es');
+    assert.ok(await page.locator('.vc-over [data-friends]').isVisible());
+    assert.deepEqual(await stillEnglish(page, 'es'), []);
+    // From the page Google shows, it starts by itself, and a reload doesn't start another one.
+    await page.goto(`${site}/games-like-krillion/es`);
+    await page.locator('.lk-game .btn').click();
+    await page.waitForURL(/\/vs-chat/);
+    await page.phase('chat picks');
+    assert.equal(new URL(page.url()).search, '?solo&lang=es');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('the page starts in the browser’s language, the list changes it, and English loads no other', ready, async () => {
     const page = await visit({ locale: 'de-AT' });
     await page.waitForFunction(() => document.querySelector('.xd').lang === 'de');

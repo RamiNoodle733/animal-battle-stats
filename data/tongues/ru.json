@@ -749,5 +749,13 @@
 "The arena didn’t load. Check your connection and open this page again.":"Арена не загрузилась. Проверь соединение и открой страницу ещё раз.",
 "{left} vs {right}:":"{left} vs {right}.",
 "Looks wrong? Tell us":"Что-то звучит странно? Напиши нам",
-"The language of your chat:":"Язык твоего чата:"
+"The language of your chat:":"Язык твоего чата:",
+"You vs. the computer":"Ты против компа",
+"The computer names an animal, then you do.<br>The closer win takes the round. First to {n}.":"Комп называет животное, потом ты.<br>Раунд берёт тот, у кого после победы меньше HP. Раундов до победы: {n}.",
+"Win by less than the computer does.":"Победи с меньшим запасом HP, чем у компа.",
+"Tied on rounds, so points decide it: {who} {you}, the computer {chat}":"По раундам ничья, решают очки. {who}: {you}, комп: {chat}",
+"Play with friends":"Играть с друзьями",
+"On your own? Play against the computer":"Не с кем играть? Сразись с компом",
+"You already used it":"Этот боец у тебя уже был",
+"Today’s 7 fights, the same for everybody":"7 боёв дня, одинаковые для всех"
 }}

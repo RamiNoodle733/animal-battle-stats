@@ -1,0 +1,153 @@
+---
+// /games-like-krillion, and the same page in eight more languages (/games-like-krillion/de …): for people who look for a
+// game like Krillion with animals, in their language, without a limit or with friends. The words are in
+// lib/like-krillion.mjs, the game itself is You vs. the computer (/vs-chat?solo).
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import AnimalImage from '../../components/AnimalImage.astro';
+import { MODEL, getAnimal, rosterSize } from '../../lib/catalog.js';
+import { stamped } from '../../lib/games.js';
+import { fight } from '../../lib/extreme-diff.mjs';
+import { TONGUES } from '../../lib/tongue.mjs';
+import { LIKE, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+
+export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: code === 'en' ? undefined : code }, props: { code } }));
+const { code } = Astro.props;
+const said = LIKE[code];
+// The animals and the short lines are the ones of the game itself (data/tongues).
+const file = code === 'en' ? { names: {}, lines: {} } : JSON.parse(fs.readFileSync(path.resolve('data/tongues', `${code}.json`), 'utf8'));
+const say = (line, n) => (file.lines[line] || line).replace('{n}', n);
+const daily = code === 'en' || fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the daily game speaks it too
+const nameOf = (animal) => { const name = file.names[animal.slug]?.name || animal.name; return name[0].toLocaleUpperCase(code) + name.slice(1); };
+
+const wolf = getAnimal('gray-wolf');
+const [far, near] = ['leopard', 'ibex'].map((slug) => { const animal = getAnimal(slug); return { animal, ...fight(MODEL, animal, wolf, 'land') }; });
+if (near.hp !== 1 || far.end !== 'win') throw new Error('The ibex doesn’t beat the wolf with 1 HP left anymore: pick another example for /games-like-krillion');
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+const different = said.different[1].replace('{animals}', rosterSize);
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Extreme Diff',
+        url: absoluteUrl(pathFor(code)),
+        inLanguage: code,
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description: said.description
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Extreme Diff', item: absoluteUrl('/extreme-diff') },
+            { '@type': 'ListItem', position: 3, name: said.heading, item: absoluteUrl(pathFor(code)) }
+        ]
+    }
+];
+---
+<Base
+    title={said.title}
+    description={said.description}
+    path={pathFor(code)}
+    lang={code}
+    image={stamped('/images/games/extreme-diff/preview.jpg')}
+    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    jsonLd={jsonLd}
+    active="extreme-diff"
+    biome="arena"
+>
+    <Fragment slot="head">
+        {Object.keys(LIKE).map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathFor(other))} />)}
+        <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathFor('en'))} />
+    </Fragment>
+    <article class="lk" lang={code}>
+        <header>
+            <h1>{said.heading}</h1>
+            <p class="lk-lead">{said.lead}</p>
+        </header>
+
+        <div class="lk-game">
+            <picture aria-hidden="true">
+                <source media="(max-width: 760px)" srcset={art('land-800')} />
+                <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
+            </picture>
+            <p class="lk-foe"><AnimalImage animal={wolf} sizes="150px" alt="" priority class="animal-art" /><span set:html={say('Who <b>barely</b> beats a gray wolf?')} /></p>
+            <ul>
+                {[far, near].map(({ animal, hp, points, grade }) => (
+                    <li class={`g-${grade}`}>
+                        <span class="lk-pic"><AnimalImage animal={animal} sizes="130px" alt="" priority class="animal-art" /></span>
+                        <b>{nameOf(animal)}</b>
+                        <small>{say('won with {n} HP left', hp)}</small>
+                        <strong>+{points}</strong>
+                    </li>
+                ))}
+            </ul>
+            <a class="btn btn-gold btn-lg" href={playFor(code)}>{said.play}</a>
+            <p class="lk-note">{said.note}</p>
+        </div>
+
+        <section>
+            <h2>{said.friends[0]}</h2>
+            <p>{said.friends[1]}</p>
+            <a class="btn btn-lg" href={roomFor(code)}>{said.friends[2]}</a>
+        </section>
+        <section>
+            <h2>{said.different[0]}</h2>
+            <p>{different}</p>
+        </section>
+        <section>
+            <h2>{said.daily[0]}</h2>
+            <p>{said.daily[1]}{!daily && `${code === 'ja' ? '' : ' '}${said.daily[3]}`}</p>
+            <a class="lk-link" href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
+        </section>
+        <p class="lk-ours">{said.ours}</p>
+        <nav aria-label="Language">
+            {Object.keys(LIKE).map((other) => <a href={pathFor(other)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}
+        </nav>
+    </article>
+</Base>
+
+<script>
+    // Letters the site's fonts don't bring along, the way the game loads them (scripts/tongue.js).
+    if (document.documentElement.lang === 'pl') import('../../scripts/tongue-pl.js');
+    if (document.documentElement.lang === 'ru') import('../../scripts/tongue-ru.js');
+</script>
+
+<style>
+    .lk { display: grid; gap: clamp(26px, 4vw, 42px); max-width: 760px; margin: 0 auto; padding: clamp(6px, 2vw, 24px) clamp(2px, 1vw, 10px) 32px; }
+    .lk p { margin: 0; color: var(--text-2); line-height: 1.55; }
+    .lk h1 { margin: 0 0 10px; font: 900 clamp(2.1rem, 7vw, 3.6rem)/1 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+    .lk .lk-lead { font-size: clamp(1.08rem, 2.6vw, 1.25rem); color: #fff; }
+    .lk h2 { margin: 0 0 6px; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .lk section .btn { margin-top: 14px; }
+    .lk:lang(ja) { word-break: auto-phrase; }
+    .lk:lang(ru) h1 { font-size: clamp(1.75rem, 5.6vw, 2.9rem); line-height: 1.08; } /* its letters are wider */
+    .lk:lang(ru) h2 { font-size: clamp(1.3rem, 3.4vw, 1.7rem); }
+
+    .lk-game { position: relative; display: grid; justify-items: center; gap: 14px; padding: 18px 14px 20px; overflow: hidden; text-align: center; border-radius: 16px; isolation: isolate; }
+    .lk-game picture { position: absolute; inset: 0; z-index: -1; }
+    .lk-game picture img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; filter: brightness(.62); }
+    .lk .lk-foe { display: grid; justify-items: center; gap: 6px; font: 900 clamp(1.35rem, 5vw, 1.9rem)/1.1 var(--font-display); color: #fff; text-shadow: 0 2px 8px #000; text-wrap: balance; }
+    .lk:lang(ru) .lk-foe { font-size: clamp(1.15rem, 4vw, 1.55rem); }
+    .lk-foe :global(b) { color: #ffc933; }
+    .lk-foe :global(img) { width: auto; height: 104px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .7)); }
+    .lk-game ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 460px); margin: 0; padding: 0; list-style: none; }
+    .lk-game li { display: grid; justify-items: center; gap: 1px; padding: 10px 8px 11px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
+    .lk-pic { display: grid; place-items: center; height: 74px; }
+    .lk-pic :global(img) { width: auto; max-width: 130px; height: 74px; object-fit: contain; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .6)); }
+    .lk-game li b { font: 800 1.2rem/1.1 var(--font-display); color: #fff; }
+    .lk:lang(ru) .lk-game li b { font-size: 1rem; }
+    .lk-game li small { font-size: .84rem; color: var(--text-2); }
+    .lk-game li strong { margin-top: 3px; font: 900 2.1rem/1 var(--font-display); color: var(--g); }
+    .g-extreme { --g: #ffc933; } .g-high { --g: #45d86a; } .g-mid { --g: #4aa8ff; } .g-low { --g: #ab8dff; } .g-no { --g: #dfe3ea; }
+    .lk-game .btn { min-width: min(100%, 320px); min-height: 62px; font-size: 1.6rem; }
+    .lk .lk-note { font-size: .95rem; color: #fff; text-shadow: 0 1px 5px #000; }
+    .lk-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .lk .lk-ours { font-size: .92rem; }
+    .lk nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .lk nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .lk nav [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+</style>

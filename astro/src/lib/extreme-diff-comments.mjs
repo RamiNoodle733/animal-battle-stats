@@ -64,7 +64,7 @@ const THEM = {
     ],
     mid: [
         'ow', 'i have a cold ok', 'i only came for the snacks', 'i peaked in high school', 'my uncle works here hes getting banned',
-        'can we go back to the part where i was winning', 'that did not go like it did in the shower'
+        'can we go back to the part where i was winning', 'that did not go like it did in my head'
     ],
     low: [
         'do i get a turn or', 'who matched us up i just wanna talk', 'i pressed block', 'this is bullying',
@@ -85,7 +85,7 @@ const THEM = {
     ],
     draw: ['nobody tell anyone about this', 'ill get up when he gets up', 'i demand a rematch after this nap'],
     none: [
-        'so is anyone coming or', 'i got dressed up for this', 'best win of my career', 'still undefeated btw',
+        'so is anyone showing up or', 'i got dressed up for this', 'best win of my career', 'still undefeated btw',
         'they saw me and left. i get it', 'hello?'
     ]
 };
@@ -113,7 +113,7 @@ export const REGULARS = {
     capybara: { any: ['they both seem nice tbh', 'we could all just sit in a pond'], close: ['can everyone take a deep breath'] },
     vulture: { any: ['not to be weird but is anyone gonna eat that', 'no rush. im just circling'], stomp: ['lunch is served'], none: ['i came all this way'] },
     sloth: { any: ['wait it started??', 'been typing this since monday', 'go w'], stomp: ['is it starting soon'] },
-    hyena: { any: ['not laughing at you thats just my face'], stomp: ['LMAOOOOO', 'sorry thats just how i laugh'] },
+    hyena: { any: ['not laughing at you thats just my face'], stomp: ['HAHAHAHAHA', 'sorry thats just how i laugh'] },
     octopus: { any: ['clapping with all 8'], close: ['i have 3 hearts and they all stopped'] },
     'emperor-penguin': { close: ['walked 60 miles to see this. worth it'], stomp: ['i walked 60 miles for THAT'], none: ['i walked 60 miles for THAT'] },
     koala: { any: ['woke up for this. going back to sleep'], stomp: ['slept through it who won'] },

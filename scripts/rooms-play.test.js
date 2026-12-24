@@ -206,7 +206,7 @@ test('a whole match with a laptop and two phones', slow, async () => {
     for (const page of [one, two]) {
         await page.locator('[data-end]').tap();
         await page.on_('over');
-        const [, place, people, points] = (await page.shown('[data-place]')).match(/You came (\d)\w\w of (\d), with (\d+) points?/).map(Number);
+        const [, place, people, points] = (await page.shown('[data-place]')).match(/You finished (\d)\w\w of (\d), with (\d+) points?/).map(Number);
         assert.equal(people, 2);
         const line = board.map((text) => text.replace(/\s+/g, ' ')).find((text) => text.includes(page.name));
         if (points) assert.match(line, new RegExp(`${points}$`), 'the phone and the stream say the same');

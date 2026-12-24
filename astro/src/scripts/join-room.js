@@ -202,7 +202,7 @@ function theEnd() {
     $('[data-final]').innerHTML = `${say('Chat')} <b>${chat}</b> : <b>${you}</b> ${Rival()}${you === chat && now.winner !== 'tie' ? `<small>${say('Tied on rounds, so points decided it')}</small>` : ''}`;
     const [points, place] = mine || [];
     $('[data-place]').innerHTML = place
-        ? say(`<span>You came</span><b>{place}</b><span>${now.people > 1 ? 'of {all}, with' : 'with'} {points} points</span>`, { place: nth(place), all: now.people, points })
+        ? say(`<span>You finished</span><b>{place}</b><span>${now.people > 1 ? 'of {all}, with' : 'with'} {points} points</span>`, { place: nth(place), all: now.people, points })
         : say('<span>You didn’t answer this time. Next match is yours.</span>');
     $('[data-stay]').textContent = say('Stay here for the next match.');
     if (place) {

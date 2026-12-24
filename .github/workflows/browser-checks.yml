@@ -1,0 +1,53 @@
+# Plays the games in a real browser before a release, on GitHub's machines: together these need more memory than a laptop
+# has. Lint, unit tests and budgets are in security.yml, which runs on every push.
+name: Browser checks
+
+on:
+  push:
+    branches: ['claude/abs-room-release']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    name: ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: Versus, run: node --test scripts/compare-startup.test.js }
+          - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js }
+          - { name: You vs. your chat, run: node --test scripts/extreme-chat-play.test.js }
+          - { name: Rooms, run: node --test scripts/rooms-play.test.js scripts/fight-address.test.js, rooms: true }
+          - name: Render bundle
+            run: >-
+              node scripts/render/package-render.js --dist dist --out render-bundle
+              --media-origin https://raminoodle733.github.io/animal-battle-stats
+              --canonical-host animalbattlestats.com --client-ip-header cf-connecting-ip
+              && node scripts/render/smoke-bundle.js render-bundle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Serve the site with its rooms
+        if: matrix.part.rooms
+        run: |
+          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
+          for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/site.txt"
+          exit 1
+      - run: ${{ matrix.part.run }}
+        env:
+          CHROME_CHANNEL: chrome

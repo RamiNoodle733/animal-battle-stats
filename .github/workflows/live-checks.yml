@@ -1,0 +1,34 @@
+# After a release, from GitHub's machines: the real site's pages in Chrome and Safari, a whole match in a room, and the
+# address the chat bots ask. It only reads and plays in rooms of its own; no account and no daily game is touched.
+name: Live checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: ${{ matrix.part.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: Rooms, run: node --test scripts/rooms-play.test.js }
+          - { name: Chat bots, run: node --test scripts/fight-address.test.js }
+          - { name: Pages in Chrome, run: node scripts/live-pages.cjs chromium }
+          - { name: Pages in Safari, run: npx playwright install --with-deps webkit > /dev/null && node scripts/live-pages.cjs webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.part.run }}
+        env:
+          SITE: https://animalbattlestats.com
+          CHROME_CHANNEL: chrome

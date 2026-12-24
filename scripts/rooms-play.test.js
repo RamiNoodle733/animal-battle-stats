@@ -165,7 +165,7 @@ test('a whole match with a laptop and two phones', slow, async () => {
         rounds += 1;
         for (const page of [one, two]) {
             await page.on_('pick');
-            assert.equal(await page.shown('[data-round]'), `Round ${rounds}`, 'two seems to be reading an old fight');
+            await page.says('[data-round]', new RegExp(`^Round ${rounds}$`)); // not still the fight before
             await panic(page);
         }
         await laptop.says('[data-people]', /^2 of 2 answered/);

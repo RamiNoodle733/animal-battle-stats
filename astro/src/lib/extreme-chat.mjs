@@ -274,7 +274,10 @@ const LINES = {
 // The computer's own answer: one of the closest, but far from always the very closest, so people have a chance.
 // `ahead` is how many rounds it leads by. The further ahead it is, the worse it picks.
 export const COMPUTER_SECONDS = 12;
-export function computerPicks(nearest, ahead = 0, roll = Math.random) {
+// People may name any animal. These the computer never sends in by itself: no pigs in what we put on a screen.
+export const NEVER_OURS = Object.freeze(['wild-boar', 'warthog', 'giant-forest-hog']);
+export function computerPicks(all, ahead = 0, roll = Math.random) {
+    const nearest = all.filter(({ slug }) => !NEVER_OURS.includes(slug));
     const [first, last] = ahead > 0 ? [6, 34] : ahead < -1 ? [0, 9] : [2, 20];
     const open = nearest.slice(Math.min(first, Math.max(0, nearest.length - 4)), last);
     return open[Math.floor(roll() * open.length)]?.slug || null;

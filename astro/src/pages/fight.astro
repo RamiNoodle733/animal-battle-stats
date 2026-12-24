@@ -1,0 +1,43 @@
+---
+// /fight: a line for a stream's chat bot, and then its chat can fight (components/ChatFight.astro). Every answer the
+// bot gives ends with this address, so most people here saw it in somebody's chat.
+import Base from '../layouts/Base.astro';
+import ChatFight from '../components/ChatFight.astro';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const title = `!fight: Animal Fights in Your Stream Chat | ${SITE.name}`;
+const description = 'A free chat command for Twitch, YouTube and Kick streams. Paste one line into Nightbot, StreamElements or Fossabot, and your chat can fight each other with animals or ask who wins, like gorilla vs lion.';
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: '!fight, animal fights in a stream chat',
+        url: absoluteUrl('/fight'),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (Nightbot, StreamElements, Fossabot)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'You vs. your chat', item: absoluteUrl('/vs-chat') },
+            { '@type': 'ListItem', position: 3, name: '!fight', item: absoluteUrl('/fight') }
+        ]
+    }
+];
+---
+<Base
+    title={title}
+    description={description}
+    path="/fight"
+    image={stamped('/images/games/extreme-diff/preview.jpg')}
+    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    jsonLd={jsonLd}
+    active="extreme-diff"
+    biome="arena"
+    bodyClass="xd-page"
+>
+    <ChatFight />
+</Base>

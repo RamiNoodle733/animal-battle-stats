@@ -265,6 +265,32 @@ test('with nobody at the keyboard and no phone for hours, the page gives its roo
     await page.context().close();
 });
 
+test('while the streamer is away their Twitch chat plays the computer, without a room', ready, async () => {
+    const page = await visit({ id: 'pretend' });
+    await connect(page);
+    await page.locator('[data-auto]').click();
+    await page.waitForURL(/\/vs-chat\?auto$/);
+    await page.waitForFunction(() => /^Starts in/.test(document.querySelector('[data-note]').textContent));
+    assert.match(await page.shown('.vc-title'), /^chat vs\. the computer$/i);
+    assert.match(await page.shown('.vc-rule'), /Type an animal in chat/);
+    await page.clock.runFor(16000);
+    await page.phase('chat picks');
+    page.say('Mika', 'gray wolf');
+    page.say('Sam', 'bear!!');
+    page.say('Jo', 'grey wolf lol');
+    await page.waitForFunction(() => document.querySelectorAll('[data-tally] li').length === 2);
+    await page.clock.runFor(36000);
+    await page.phase('you picks');
+    assert.match(await page.shown('[data-locked]'), /Gray Wolf/);
+    // Nobody writes for the rest of the night: the show goes on, and it never asks for a room.
+    await page.clock.fastForward('03:10:00');
+    await page.clock.runFor(60000);
+    assert.equal(new URL(page.url()).search, '?auto');
+    assert.ok(!page.sent.some((line) => /\/api\/room/.test(line)), 'no room is opened');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 /* ---------------------------------------------------------------- a streamer's own link (lib/extreme-sets.mjs) */
 
 // What the question may call the opponents of a theme.

@@ -64,6 +64,7 @@ const dots = Array.from({ length: WINS });
                 <p role="status" data-inside></p>
             </div>
         </div>
+        <div class="vc-night" data-night hidden><ol class="vc-top5"></ol></div>
         <div class="vc-start">
             <button class="btn btn-lg vc-twitch" type="button" data-connect hidden><span>Connect Twitch<small>They type in chat</small></span></button>
             <button class="btn btn-gold btn-lg" type="button" data-open><span>Open a room<small>They answer on their phone</small></span></button>
@@ -75,6 +76,7 @@ const dots = Array.from({ length: WINS });
             <button class="xd-link" type="button" data-leave hidden>Disconnect Twitch</button>
             <button class="xd-link" type="button" data-close hidden>Close the room</button>
             <button class="xd-link" type="button" data-auto>Nobody at the keyboard? Let the computer play</button>
+            <a class="xd-link" href="/fight">Playing something else? Let your chat fight with !fight</a>
         </p>
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </div>
@@ -185,6 +187,7 @@ const dots = Array.from({ length: WINS });
     .vc.auto .vc-rule { display: block; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; }
     .vc.auto .vc-note { font: 900 clamp(1.8rem, 4vw, 2.8rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
     .vc.auto .vc-room { width: min(100%, 860px); }
+    .vc.auto .vc-ready > p { display: none; }
     .vc-scan { display: none; }
     @media (min-width: 1180px) and (min-height: 640px) {
         .vc[data-turn="chat"][data-phase="pick"] .vc-scan { position: absolute; left: 50%; bottom: 14px; z-index: 5; display: grid; justify-items: center; width: clamp(176px, 13vw, 260px); padding: 0 0 7px; translate: -50% 0; background: #fff; border-radius: 10px; }
@@ -281,6 +284,9 @@ const dots = Array.from({ length: WINS });
     .vc-top5 i { font: 900 1.3rem/1 var(--font-display); color: var(--them); }
     .vc-top5 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .vc-top5 b { font: 900 1.6rem/1 var(--font-display); }
+    .vc-night { width: min(100%, 460px); }
+    .vc-night .vc-top5::before { content: "Best so far"; }
+    @media (max-height: 900px) { .vc-night li:nth-child(n + 4), .vc.auto .vc-heard li:nth-child(n + 5) { display: none; } }
     .vc-over .xd-rows > li > span { min-width: 0; }
     .vc-over .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 3px 12px 3px 8px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 8px; }
     .vc-over .xd-rows span { font-size: .9rem; font-weight: 600; line-height: 1.15; color: var(--text-2); }
@@ -300,7 +306,7 @@ const dots = Array.from({ length: WINS });
         .vc-top5 li { min-height: 40px; } .vc-top5 li:first-child { min-height: 50px; }
     }
     /* connected: they know the rules by now, so the start button comes into view */
-    @media (max-height: 960px) { .vc.connected .vc-how, .vc.connected .vc-rule { display: none; } }
+    @media (max-height: 960px) { .vc.connected .vc-how, .vc.connected:not(.auto) .vc-rule, .vc.auto.roomy .vc-rule { display: none; } }
     @media (min-width: 761px) and (max-height: 760px) {
         .vc:not(.connected) .xd-logo { display: none; }
         .vc .xd-intro { gap: 11px; }

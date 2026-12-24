@@ -1,6 +1,7 @@
 // Reads one Twitch channel's chat, in the streamer's own browser and the way Twitch documents it:
 //   sign-in for pages without a server (PKCE)  dev.twitch.tv/docs/authentication/getting-tokens-oauth
 //   chat messages over a WebSocket             dev.twitch.tv/docs/eventsub/handling-websocket-events
+//   new access when the old one runs out       dev.twitch.tv/docs/authentication/refresh-tokens
 // It may only read (user:read:chat), and only the chat of whoever signed in. Nothing passes through our
 // servers: the messages go to the game in memory, and the access Twitch gives lives in this tab.
 const ID = 'https://id.twitch.tv/oauth2';
@@ -22,7 +23,10 @@ const form = (values) => ({ method: 'POST', headers: { 'Content-Type': 'applicat
 // `onMessage({ person, name, text })` gets what each viewer wrote, without emotes, links to people or GIFs.
 // `onState(state, channel)`: 'connecting', 'on', 'lost' (it is trying again) or 'ended' (sign in again).
 export function makeTwitch({ clientId, page, onMessage, onState }) {
-    let access = kept.get(TOKEN);
+    const saved = kept.get(TOKEN);
+    let access = saved?.access || null;
+    let renewal = saved?.renewal || null; // good for one new access, and it comes with the next one
+    let renewing = null;
     let channel = null; // { id, login, name }
     let socket = null;
     let silence = 0;
@@ -30,6 +34,16 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
     let tries = 0;
     let hourly = 0;
     const tell = (state) => onState(state, channel);
+    const keep = ({ access_token: now, refresh_token: next }) => {
+        access = now;
+        renewal = next || null;
+        kept.set(TOKEN, { access, renewal });
+    };
+    const forget = () => {
+        access = null;
+        renewal = null;
+        kept.drop(TOKEN);
+    };
 
     async function signIn() {
         const asked = { verifier: secret(), state: secret() };
@@ -52,15 +66,30 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
         try {
             const response = await fetch(`${ID}/token`, form({ client_id: clientId, code, code_verifier: asked.verifier, grant_type: 'authorization_code', redirect_uri: page }));
             if (!response.ok) return 'failed';
-            access = (await response.json()).access_token;
-            kept.set(TOKEN, access);
+            keep(await response.json());
             return 'yes';
         } catch { return 'failed'; }
     }
 
+    // Access runs out after a few hours, often in the middle of a stream. Then Twitch gives a new one without asking
+    // the streamer again. False: this one is gone for good. It throws when Twitch isn't answering properly.
+    const renew = () => (renewing ||= (async () => {
+        const old = renewal;
+        if (!old) return false;
+        const response = await fetch(`${ID}/token`, form({ client_id: clientId, grant_type: 'refresh_token', refresh_token: old }));
+        if (response.status === 400 || response.status === 401) return false;
+        if (!response.ok) throw new Error(`renew ${response.status}`);
+        const fresh = await response.json();
+        if (renewal !== old) return false; // they disconnected in the meantime
+        keep(fresh);
+        return true;
+    })().finally(() => { renewing = null; }));
+
     // Twitch asks every app to check its access when it starts and once an hour.
+    const validate = () => fetch(`${ID}/validate`, { headers: { Authorization: `OAuth ${access}` } });
     async function check() {
-        const response = await fetch(`${ID}/validate`, { headers: { Authorization: `OAuth ${access}` } });
+        let response = await validate();
+        if (response.status === 401 && await renew()) response = await validate();
         if (response.status === 401) return end();
         if (!response.ok) throw new Error(`validate ${response.status}`);
         const { user_id: id, login } = await response.json();
@@ -70,8 +99,7 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
 
     function end() {
         stop();
-        access = null;
-        kept.drop(TOKEN);
+        forget();
         tell('ended');
         return false;
     }
@@ -120,7 +148,7 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
                 await subscribe(message.payload.session.id, line);
             } else if (type === 'notification' && message.metadata.subscription_type === 'channel.chat.message') pass(message.payload.event);
             else if (type === 'session_reconnect') open(message.payload.session.reconnect_url, line);
-            else if (type === 'revocation') end();
+            else if (type === 'revocation') renew().then((good) => (good ? retry() : end()), retry);
         });
         line.addEventListener('close', () => { if (line === socket) retry(); });
     }
@@ -136,7 +164,8 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
             status = response.status;
         } catch { /* no answer: try again below */ }
         if (line !== socket) return;
-        if (status === 401 || status === 403) end();
+        if (status === 401 && tries < 4 && await renew().catch(() => true)) retry();
+        else if (status === 401 || status === 403) end();
         else if (status < 200 || status > 299) retry();
         else { tries = 0; tell('on'); }
     }
@@ -153,9 +182,8 @@ export function makeTwitch({ clientId, page, onMessage, onState }) {
     async function leave() {
         const old = access;
         stop();
-        access = null;
+        forget();
         channel = null;
-        kept.drop(TOKEN);
         if (old) await fetch(`${ID}/revoke`, form({ client_id: clientId, token: old })).catch(() => { /* it runs out by itself in a few hours */ });
     }
 

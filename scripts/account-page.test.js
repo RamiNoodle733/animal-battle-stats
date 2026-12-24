@@ -203,15 +203,19 @@ test('logging in leads back to the very view somebody came from, also past a los
     assert.equal(await page.locator('a[href^="/forgot-password"]').getAttribute('href'), `/forgot-password?returnTo=${card}`);
     await page.goto(`${site}/forgot-password?returnTo=${card}`);
     await page.waitForFunction((want) => document.querySelector('.back a').getAttribute('href') === want, `/login?returnTo=${card}`, { timeout: 15000 });
-    await page.goto(`${site}/vote`);
-    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
-    await page.evaluate(() => history.replaceState(null, '', '/vote#rank'));
-    await page.locator('[data-player-chip]').click();
-    await page.waitForURL((url) => url.pathname === '/login');
-    assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/vote#rank');
-    await page.goto(`${site}/profile?tab=account`, { waitUntil: 'commit' });
-    await page.waitForURL((url) => url.pathname === '/login');
-    assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/profile?tab=account');
+    // Nobody ever had an account here: the same way leads to making one.
+    for (const door of ['/signup', '/login']) {
+        if (door === '/login') await page.evaluate(() => localStorage.setItem('abs:been', '1'));
+        await page.goto(`${site}/vote`);
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+        await page.evaluate(() => history.replaceState(null, '', '/vote#rank'));
+        await page.locator('[data-player-chip]').click();
+        await page.waitForURL((url) => url.pathname === door);
+        assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/vote#rank');
+        await page.goto(`${site}/profile?tab=account`, { waitUntil: 'commit' });
+        await page.waitForURL((url) => url.pathname === door);
+        assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/profile?tab=account');
+    }
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });
@@ -232,7 +236,7 @@ test('what a guest writes is still there after logging in: the words, the reply 
     await page.fill('[data-msg]', 'not on land it does not');
     await page.locator('[data-talk-anonymous]').check({ force: true });
     await page.locator('[data-composer] [data-post]').click();
-    await page.waitForURL((url) => url.pathname === '/login');
+    await page.waitForURL((url) => url.pathname === '/signup');
     const now = () => page.evaluate(() => [document.querySelector('[data-msg]').value, document.querySelector('[data-talk-anonymous]').checked, document.querySelector('[data-msg]').placeholder, document.querySelector('[data-talk-cancel]').hidden]);
     const kept = ['not on land it does not', true, 'Reply to Heron…', false];
     await page.goto(`${site}/community`);

@@ -3,7 +3,7 @@
 // pick (battle ratings, daily reward). Everyone else plays a local bracket.
 import engine from '../../../js/battle-engine.js';
 import { toModel } from './fighter.js';
-import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { loadVotes, castVote } from './votes.js';
 
@@ -133,7 +133,7 @@ function paintMode() {
     mode.querySelector('img').src = `/images/ui/icons/${user ? 'medal' : 'lock'}.svg`;
     $('[data-mode-text]').innerHTML = user
         ? `<b>Ranked</b> Playing as ${escapeHtml(user.displayName || user.username)}. Your first finished bracket each UTC day updates battle ratings and earns XP and BattlePoints.`
-        : '<b>Casual</b> <a class="link" href="/login?returnTo=%2Ftournament">Log in</a> to play ranked: your picks move the battle ratings and a finished bracket earns XP and BattlePoints once a day.';
+        : `<b>Casual</b> <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to play ranked: your picks move the battle ratings and a finished bracket earns XP and BattlePoints once a day.`;
 }
 
 async function paintRecent() {
@@ -586,7 +586,7 @@ function paintReward(result) {
     if (!result) {
         box.innerHTML = window.ABS_USER
             ? 'Casual bracket: this one was not recorded.'
-            : 'Casual bracket. <a class="link" href="/login?returnTo=%2Ftournament">Log in</a> to play ranked, move the battle ratings and earn XP.';
+            : `Casual bracket. <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to play ranked, move the battle ratings and earn XP.`;
         return;
     }
     if (!result.ok) {

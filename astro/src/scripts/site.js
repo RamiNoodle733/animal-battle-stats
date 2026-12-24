@@ -289,8 +289,13 @@ function paintBadge(ready) {
     badge.hidden = !ready;
 }
 
-// Whether somebody was logged in here last time, for the header's first moment on the next page (Base.astro).
-const keepAsking = (yes) => { try { if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in'); } catch { /* storage is blocked */ } };
+// abs:in: somebody was logged in here last time, for the header's first moment on the next page (Base.astro). abs:been: somebody ever was.
+function keepAsking(yes) {
+    try {
+        if (yes || localStorage.getItem('abs:in')) localStorage.setItem('abs:been', '1');
+        if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in');
+    } catch { /* storage is blocked */ }
+}
 
 // Somebody logged out or in, in another tab: this page may show the wrong player.
 let elsewhere = false;
@@ -476,8 +481,13 @@ async function askWho() {
     return null;
 }
 
-// The way to log in and come back to this very view: some pages keep the open tab or card in the address.
-export const loginHere = () => `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}`;
+// The way in: "Sign up" on a device that never had an account, "Log in" on a player's.
+function newHere() {
+    try { return !localStorage.getItem('abs:been') && !localStorage.getItem('abs:in'); } catch { return false; }
+}
+export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
+// It comes back to this very view: some pages keep the open tab or card in the address.
+export const loginHere = (back = location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
 if (chip) {
     chip.href = loginHere();

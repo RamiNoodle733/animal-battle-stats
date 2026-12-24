@@ -631,7 +631,7 @@ test('a streak that was lost says so before the next game', ready, async () => {
     }
 });
 
-test('a guest on a phone reads “Log in”, and a player never does', ready, async () => {
+test('the header on a phone: “Sign up” where nobody ever had an account, “Log in” where somebody had, and a player never reads either', ready, async () => {
     const account = { username: 'TestFox', displayName: 'TestFox', level: 7, xp: 5, xpToNext: 100, battlePoints: 40, economy: null };
     const shown = (page) => page.locator('[data-player-chip]').innerText();
     const context = await browser.newContext(PHONE);
@@ -647,10 +647,11 @@ test('a guest on a phone reads “Log in”, and a player never does', ready, as
 
     const page = await context.newPage();
     await page.goto(`${site}/games`);
-    assert.equal(await shown(page), 'Log in', 'before the server answers');
+    assert.equal(await shown(page), 'Sign up', 'before the server answers');
     settle(guest);
     await page.waitForFunction(() => window.ABS_AUTH === 'guest');
-    assert.equal(await shown(page), 'Log in');
+    assert.equal(await shown(page), 'Sign up');
+    assert.equal(await page.locator('[data-player-chip]').getAttribute('href'), '/signup?returnTo=%2Fgames');
 
     answer = player;
     await page.goto(`${site}/games`);
@@ -672,6 +673,7 @@ test('a guest on a phone reads “Log in”, and a player never does', ready, as
     answer = null;
     await page.goto(`${site}/roblox`);
     assert.equal(await shown(page), 'Log in', 'and from then on at once');
+    assert.match(await page.locator('[data-player-chip]').getAttribute('href'), /^\/login/);
     settle(guest);
     await context.close();
 });

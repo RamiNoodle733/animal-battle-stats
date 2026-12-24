@@ -6,7 +6,7 @@
 // the ticket is traded for the reward (action=watch), which the server pays only
 // if enough real time has passed and only once per episode. Progress shows for
 // everyone: from the server for players, from this browser for guests.
-import { authApi, showReward, toast } from './site.js';
+import { authApi, loginHere, showReward, toast, wayIn } from './site.js';
 
 const WATCHED_KEY = 'abs:watched';
 const FOLLOWED_KEY = 'abs:followed';
@@ -102,8 +102,8 @@ function paint() {
             text.textContent = 'Watched. Reward collected: thanks for watching!';
         } else if (state.auth === 'guest') {
             text.innerHTML = state.local.has(episode)
-                ? 'Watched on this device. <a href="/login">Log in</a> to earn BattlePoints for the next ones.'
-                : 'Free to watch. <a href="/login">Log in</a> to earn +25 BattlePoints and +20 XP for watching.';
+                ? `Watched on this device. <a href="${loginHere()}">${wayIn()}</a> to earn BattlePoints for the next ones.`
+                : `Free to watch. <a href="${loginHere()}">${wayIn()}</a> to earn +25 BattlePoints and +20 XP for watching.`;
         }
         document.querySelectorAll('[data-reward-tag]').forEach((tag) => { tag.hidden = done; });
     }

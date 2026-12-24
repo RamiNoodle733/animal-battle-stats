@@ -13,7 +13,7 @@
 // call (once per matchup a day), pays BattlePoints and XP, and a right call
 // builds a streak with a bonus, like the game's Who Would Win? show.
 import engine from '../../../js/battle-engine.js';
-import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { overPage } from './over-page.js';
 import { mountComments } from './comments.js';
@@ -611,7 +611,7 @@ async function callFight(button) {
         const correct = end === button.dataset.voteSide;
         const winner = end === 'a' ? a.n : b.n;
         paintCall({ votedFor, winner, correct }, a);
-        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="/login?returnTo=${encodeURIComponent(location.pathname + location.search)}">Log in</a> and every call pays BattlePoints and XP.`}`;
+        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="${loginHere(location.pathname + location.search)}">${wayIn()}</a> and every call pays BattlePoints and XP.`}`;
         callBox.classList.add('is-told');
         goalBox.hidden = false;
         goalBox.querySelector('[data-pick-label]').hidden = true; // quests are for accounts

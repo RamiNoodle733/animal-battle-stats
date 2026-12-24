@@ -413,7 +413,7 @@ function over(end) {
     const everybody = match.board.all();
     tellRoom('over', { winner: end.winner, top, people: everybody.length }, everybody.filter(({ person }) => person.startsWith(PHONE)).map(({ person, points, place }) => [person.slice(PHONE.length), points, place]));
     $('[data-top]').hidden = !top.length;
-    $('[data-top]').dataset.title = say('Best in chat');
+    $('[data-top]').dataset.caption = say('Best in chat');
     $('[data-top]').innerHTML = top.map((player, index) => `<li><i>${index + 1}</i><span>${esc(guest(player.name))}</span><b>${player.points}</b></li>`).join('');
     const cell = (side, { picks, winner, [side]: result }) => `<span${winner === side ? ' class="took"' : ''}>${side === 'chat' ? say('Chat') : esc(name)}: ${picks[side] ? esc(animals.get(picks[side]).n) : say('nobody')}<small>${result.end === 'win' ? say('{n} HP left', { n: result.hp }) : LABELS[result.grade]}</small></span>`;
     $('[data-rows]').innerHTML = match.played.map((played) => `<li>${thumb(animals.get(played.round.slug), 46, 38)}${cell('you', played)}${cell('chat', played)}</li>`).join('');
@@ -607,7 +607,7 @@ function drawNight() {
     for (const { person, name, points } of match.board.all()) night.set(person, { name, points: points + (night.get(person)?.points || 0) });
     const best = [...night.values()].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
     $('[data-night]').hidden = !best.length;
-    $('[data-night] ol').dataset.title = say('Best so far');
+    $('[data-night] ol').dataset.caption = say('Best so far');
     $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(guest(name))}</span><b>${points}</b></li>`).join('');
 }
 const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };

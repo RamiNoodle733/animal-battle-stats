@@ -113,7 +113,7 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
     // only as the whole message, because あり, しか and うま are said all the time and nobody means an ant, a deer or a horse.
     const inJapanese = (text) => {
         const whole = folded(text).replaceAll(' ', '').replace(/(.)\1{2,}/gu, '$1');
-        if (!whole || whole.length > 40) return null;
+        if (!whole || whole.length > 40 || never.has(whole)) return null;
         for (const each of [whole, whole.replace(/^(.{2,}?)\1+$/, '$1'), whole.replace(/w+$/, ''), whole.replace(/ー+$/, ''), whole.replace(TAIL, '')]) {
             if (!each || never.has(each) || absent.has(kana(each))) continue;
             const said = known(kana(each)) || inEnglish(each);

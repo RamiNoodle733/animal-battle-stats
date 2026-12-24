@@ -18,11 +18,11 @@ export const NEVER = {
     de: 'boa boah bock spinner schlagen schwanz straße',
     es: 'perra perras zorra zorras consejo consejos cabello tortura mona monas',
     fr: 'chatte chattes chienne chiennes chapeau chapeaux torture',
-    it: 'cagna cagne consiglio consigli',
+    it: 'cagna cagne consiglio consigli razza',
     pl: 'jak jaka jaki jakie rak raki raka suka suki',
-    pt: 'boa boas gata gatas cadela cadelas viado viados macaca',
+    pt: 'boa boas gata gatas cadela cadelas viado viados macaca caraca',
     ru: 'рак раки рака раков уж сука суки',
-    ja: 'うま うまうま あり ありあり いるか わし えい'
+    ja: 'うま うまうま あり ありあり いるか わし えい か カバー'
 };
 // An animal when it is the whole message, and something else in the middle of a sentence: "le chat" is where they are
 // writing, "in bocca al lupo" is good luck, "se llama" is a name.

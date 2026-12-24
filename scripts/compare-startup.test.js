@@ -694,3 +694,32 @@ test('a tap on a phone restyles only what it changes', async t => {
     await page.keyboard.press('Escape');
     await search.waitFor({ state: 'hidden' });
 });
+
+// With long names and big groups, on narrow phones, the result line once ran under the Hide button.
+test('the result line never runs under Hide', async t => {
+    const base = await serve(t);
+    const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
+    t.after(() => browser.close());
+    await Promise.all([320, 360, 390, 430, 768, 1366].map(async width => {
+        const context = await browser.newContext({ baseURL: base, serviceWorkers: 'block', viewport: { width, height: 760 }, isMobile: width < 760, hasTouch: width < 760 });
+        await context.route(url => url.hostname !== '127.0.0.1', route => route.abort());
+        await context.route(url => url.pathname.startsWith('/api/'), route => route.fulfill({ status: 401, contentType: 'application/json', body: '{"success":false}' }));
+        const page = await context.newPage();
+        for (const fight of ['a=africanized-honey-bee&b=african-lion&na=1000000&nb=1', 'a=gray-wolf&b=african-lion&na=9&nb=1', 'a=american-pit-bull-terrier&b=mexican-red-knee-tarantula&na=1000&nb=1', 'a=siberian-tiger&b=african-lion']) {
+            await page.goto(`/compare?${fight}`, { waitUntil: 'load' });
+            await page.waitForTimeout(700);
+            await page.evaluate(() => document.querySelector('[data-reveal-btn]').click());
+            await page.waitForTimeout(350);
+            const seen = await page.evaluate(() => {
+                const line = document.querySelector('.verdict-line');
+                const hide = document.querySelector('.rehide-btn').getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(line);
+                const under = [...range.getClientRects()].some(box => box.width && box.right > hide.left + 1 && box.left < hide.right && box.bottom > hide.top + 1 && box.top < hide.bottom - 1);
+                return { under, cut: line.scrollWidth > line.clientWidth + 1 };
+            });
+            assert.deepEqual(seen, { under: false, cut: false }, `${width} px: ${fight}`);
+        }
+        await context.close();
+    }));
+});

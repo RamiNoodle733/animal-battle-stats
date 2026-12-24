@@ -41,7 +41,7 @@ const ORDINARY = new Set(('great king wild giant false common house black white 
     + 'bird fish hell bald ball barn corn cape coon naked sperm sugar ring dumbo goblin goliath greenland guinea maine martial monarch philippine philippines portuguese pygmy russell sydney syrian tibetan '
     + 'caucasian belgian brazilian ethiopian eurasian siberian amazon devil inland wedge tree sable titan hercules pig snapping basking bearded brown gray grey death horned rosy colossal '
     // One letter away from a whale, a badger, a horse...
-    + 'timer timed whole taken taking shares shirk shard spark orange badges badged horde hoarse serves serial margin stores strokes quill squad taper snare slosh slunk bearer goode cameo slake floppy browner kitted chime champ '
+    + 'banger bangers timer timed whole taken taking shares shirk shard spark orange badges badged horde hoarse serves serial margin stores strokes quill squad taper snare slosh slunk bearer goode cameo slake floppy browner kitted chime champ '
     + 'taiwan conor connor condon martin benny leonard snider slots elegant steep sheen grouped electrical constrict contractor diego impale hammered adler bulletin puffing allocator chomp chirp cocktail ravines').split(' '));
 // Animals we don't have. A mouse is not a moose with a typo.
 const NOT_HERE = new Set(('mouse mice sparrow starfish porpoise bulldog crayfish lungfish toadfish flatfish rooster chicken hen duck cow calf pigeon dove robin finch wren swift heron crane egret ibis '

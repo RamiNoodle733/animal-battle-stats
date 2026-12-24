@@ -4,6 +4,7 @@ import { artVars, authApi as api, escapeHtml as esc, loadAnimalIndex, toast } fr
 import { ago, loadGame, trainerHtml } from './roblox-trainer.js';
 import { trackLogout } from './track.js';
 import { sfx } from './sfx.js';
+import { insideApp } from '../lib/in-app.mjs';
 
 const count = (value) => Number(value || 0).toLocaleString('en-US');
 const post = (action, body = {}) => api(action, { method: 'POST', body });
@@ -194,10 +195,12 @@ export function makeSettings({ root, player, onChange, reload }) {
         for (const row of $$('[data-account-provider]')) {
             const name = row.dataset.accountProvider;
             const linked = (me.authProviders || []).find((entry) => entry.provider === name);
-            row.querySelector('[data-provider-detail]').textContent = linked ? `Connected${linked.email ? `, ${linked.email}` : ''}` : ready[name] ? 'Not connected' : 'Sign-in coming soon';
+            // Google turns its sign-in away inside other apps.
+            const refused = name === 'google' && !linked && ready.google && insideApp(navigator.userAgent, navigator.standalone);
+            row.querySelector('[data-provider-detail]').textContent = linked ? `Connected${linked.email ? `, ${linked.email}` : ''}` : refused ? 'Open this page in your browser to connect it' : ready[name] ? 'Not connected' : 'Sign-in coming soon';
             const button = row.querySelector('[data-provider-button]');
             button.textContent = linked ? 'Disconnect' : 'Connect';
-            button.disabled = !linked && !ready[name];
+            button.disabled = !linked && (!ready[name] || refused);
         }
         $('[data-p-roblox-detail]').textContent = me.robloxLinked ? `Connected, ${me.roblox?.username || 'Roblox player'}` : ready.roblox ? 'Not connected' : 'Sign-in coming soon';
         $('[data-p-roblox-account]').disabled = !me.robloxLinked && !ready.roblox;
@@ -243,6 +246,7 @@ export function makeSettings({ root, player, onChange, reload }) {
         target.reset();
         change(result.body.data.user);
     });
+    $('[data-password-form] button').disabled = false;
     $('[data-p-prestige-btn]').addEventListener('click', async () => {
         if (!confirm('Prestige resets you to level 1 and awards a prestige star plus BattlePoints. Continue?')) return;
         const result = await post('prestige');

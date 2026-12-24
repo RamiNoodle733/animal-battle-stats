@@ -8,6 +8,7 @@ import authReturn from '../../../lib/auth-return.js';
 import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
 import { say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
+import { insideApp } from '../lib/in-app.mjs';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -51,15 +52,19 @@ if (providerRow) {
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
     // Offer each provider only once the server confirms it is configured.
     learned.then(() => providers).then((data) => {
-        Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name]; });
+        // Inside TikTok, Instagram and the like Google turns its sign-in away: email comes first there, and a line says where it works.
+        const refused = Boolean(data?.google) && insideApp(navigator.userAgent, navigator.standalone);
+        Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
+        if (refused) form.after(providerRow);
         providerRow.hidden = false;
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
         const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
         const names = unavailable.join(', ');
-        root.querySelector('[data-provider-status]').textContent = !data ? say('Other sign-in options could not load. Email and password are available.')
+        root.querySelector('[data-provider-status]').textContent = refused ? say('Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.') + (waiting ? ` ${say('Your score is only saved here, so use email to keep it.')}` : '')
+            : !data ? say('Other sign-in options could not load. Email and password are available.')
             : !unavailable.length ? ''
             : say(anyAvailable ? '{names} sign-in is not available yet. Choose another option above or use email and password.' : '{names} sign-in is not available yet. Use email and password.', { names });
-        providerRow.querySelector('.or').hidden = !['google', 'roblox', 'github'].some((name) => data?.[name]);
+        providerRow.querySelector('.or').hidden = refused || !['google', 'roblox', 'github'].some((name) => data?.[name]);
     });
 }
 
@@ -196,3 +201,4 @@ form.addEventListener('submit', async (event) => {
         setTimeout(() => { location.href = '/login'; }, 1400);
     }
 });
+submit.disabled = false; // from here on the button does something

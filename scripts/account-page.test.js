@@ -35,8 +35,8 @@ after(async () => {
     server?.close();
 });
 
-async function visit(link, { answers = {}, on = { google: true, roblox: true, github: true, email: true } } = {}) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US' });
+async function visit(link, { answers = {}, on = { google: true, roblox: true, github: true, email: true }, agent } = {}) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US', userAgent: agent });
     const page = await context.newPage();
     page.broken = [];
     page.sent = [];
@@ -97,6 +97,39 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     assert.match(await page.locator('body').innerHTML(), /data-extreme/);
     assert.deepEqual(page.broken, []);
     await page.context().close();
+});
+
+test('before the script is there nothing typed can end up in the address', { timeout: 60000 }, async () => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    for (const link of ['/login', '/signup', '/forgot-password', '/reset-password']) {
+        await page.goto(site + link);
+        assert.equal(await page.locator('[data-form]').getAttribute('method'), 'post', link);
+        assert.equal(await page.locator('[data-submit]').isDisabled(), true, link);
+    }
+    await page.goto(`${site}/profile`);
+    const forms = await page.locator('form').evaluateAll((all) => all.filter((form) => form.querySelector('[type="password"]')).map((form) => form.getAttribute('method')));
+    assert.deepEqual(forms, ['post', 'post']);
+    assert.equal(await page.locator('[data-password-form] button').isDisabled(), true);
+    await context.close();
+});
+
+test('inside TikTok there is no Google button that Google refuses: email first, and how to get to a browser', { timeout: 60000 }, async () => {
+    const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/19D50 musical_ly_27.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US BytedanceWebview/d8a21c6';
+    const order = (page) => page.evaluate(() => ['[data-google]', '[data-roblox]', '[data-submit]'].map((one) => [one.slice(6, -1), document.querySelector(one).getBoundingClientRect()]).filter(([, box]) => box.height).sort((a, b) => a[1].top - b[1].top).map(([name]) => name));
+    for (const [link, wanted, options] of [['/signup', ['submit', 'roblox'], { agent }], ['/login', ['submit', 'roblox'], { agent }], ['/signup', ['roblox', 'google', 'submit'], {}]]) {
+        const page = await visit(link, options);
+        await page.waitForFunction(() => !document.querySelector('[data-roblox]').hidden);
+        assert.deepEqual((await order(page)).sort(), [...wanted].sort(), link);
+        if (options.agent) {
+            assert.deepEqual(await order(page), wanted, link);
+            assert.equal(await page.locator('[data-provider-status]').innerText(), 'Google sign-in doesn\u2019t work inside other apps. For Google, tap \u22ef or \u22ee and open this page in your browser.');
+            assert.equal(await page.locator('.or').isVisible(), false);
+            if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/inside-an-app${link.replace('/', '-')}.png`, fullPage: true });
+        } else assert.equal((await order(page)).at(-1), 'submit', 'in a browser the buttons come first');
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
 });
 
 test('logging in, and a lost password', { timeout: 90000 }, async () => {

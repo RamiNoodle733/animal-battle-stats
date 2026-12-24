@@ -6,6 +6,7 @@ import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
+import { insideApp } from '../lib/in-app.mjs';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -270,9 +271,16 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         drawJoin();
         $('[data-join-email]').href = `/signup?returnTo=${back()}`;
         $('[data-join-login]').href = loginLink();
+        // Inside TikTok, Instagram and the like Google turns its sign-in away: the button for email stands there instead.
+        const inside = insideApp(navigator.userAgent, navigator.standalone);
+        if (inside) {
+            const email = $('[data-join-email]');
+            email.className = 'btn btn-white';
+            $('[data-join-with="google"]').before(email);
+        }
         for (const link of panel.querySelectorAll('[data-join-with]')) {
             link.href = `/api/auth?action=${link.dataset.joinWith}-start&returnTo=${back()}`;
-            offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith]; });
+            offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith] || (inside && link.dataset.joinWith === 'google'); });
         }
         if (fresh && !still) {
             for (const item of $('[data-pay-lines]').children) item.classList.add('wait');

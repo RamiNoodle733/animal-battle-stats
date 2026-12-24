@@ -54,8 +54,9 @@ function tongue(code) {
     const person = new Intl.PluralRules(code);
     return {
         typed,
-        // Japanese has no spaces: ゴリラ対ライオン.
-        versus: code === 'ja' ? /\s*(?:対|(?<![a-z])vs?\.?(?![a-z]))\s*|\s*[,、]\s*/iu : new RegExp(`\\s+(?:vs?|versus|${or})\\.?\\s+|\\s*,\\s*`, 'iu'),
+        // Japanese has no spaces: ゴリラ対ライオン. Made here and not written as /.../, because an iPhone before iOS 16.4 can't
+        // read (?<!, and then the whole file stops working in every language.
+        versus: code === 'ja' ? new RegExp('\\s*(?:対|(?<![a-z])vs?\\.?(?![a-z]))\\s*|\\s*[,、]\\s*', 'iu') : new RegExp(`\\s+(?:vs?|versus|${or})\\.?\\s+|\\s*,\\s*`, 'iu'),
         isMe: (word) => mine.has(word),
         isHuman: (word) => crowd.has(word),
         gets: (slug) => !nobodys.has(slug),

@@ -707,6 +707,35 @@ test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     }
 });
 
+test('an older phone, inside TikTok: a fight ends, and email stands where Google’s sign-in would', ready, async () => {
+    const device = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/19D50 musical_ly_27.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US BytedanceWebview/d8a21c6' };
+    const lacks = 'delete Array.prototype.at; delete String.prototype.at; delete Array.prototype.findLast; delete Object.hasOwn;';
+    const route = (page) => page.route('**/api/**', (asked) => {
+        const offers = asked.request().url().includes('action=providers');
+        return asked.fulfill({ status: offers ? 200 : 401, contentType: 'application/json', body: JSON.stringify(offers ? { success: true, data: { google: true, roblox: true } } : { success: false }) });
+    });
+    const page = await visit({ device, script: lacks, route });
+    assert.equal(await page.evaluate(() => /native code/.test(String([].at) + Object.hasOwn)), false, 'it plays without them');
+    await play(page);
+    await phase(page, 'pick');
+    const [{ slug, arena }] = game.deal(1, pools);
+    const [closest] = game.closest(engine, game.models[arena], slug, arena, [], 1);
+    await pick(page, game.bySlug.get(closest.slug).n);
+    await page.clock.runFor(9000);
+    await phase(page, 'verdict');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+
+    const kept = `${lacks} localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks: ${JSON.stringify(PICKS)} }));`;
+    const done = await visit({ now: NOON + 24 * 60 * MINUTE, device, script: kept, route });
+    await phase(done, 'over');
+    await done.clock.runFor(2500);
+    await done.waitForSelector('[data-join-with="roblox"]:not([hidden])');
+    assert.deepEqual((await done.locator('.xd-join > a').evaluateAll((links) => links.filter((link) => link.getBoundingClientRect().height).map((link) => link.textContent.trim()))), ['Sign up with email', 'Continue with Roblox']);
+    assert.deepEqual(done.broken, []);
+    await done.context().close();
+});
+
 test('the seven fights speak the browser’s language, save the same game, and turn English when somebody asks', ready, async () => {
     const { names, lines: shared } = require('../data/tongues/de.json');
     const { lines: own, jokes } = require('../data/tongues/daily/de.json');

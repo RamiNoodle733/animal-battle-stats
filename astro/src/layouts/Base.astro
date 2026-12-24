@@ -117,6 +117,14 @@ const newLinks = !/^\/(stats|compare|tier-list|rankings\/strongest)(\/|$)/.test(
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
+        {/* What iPhones before iOS 15.4 and older Android apps don't know yet, though our scripts and the ones they bring use it. */}
+        <script is:inline>(function () {
+            function add(to, name, value) { if (!to[name]) Object.defineProperty(to, name, { value: value, writable: true, configurable: true }); }
+            function at(n) { n = Math.trunc(n) || 0; return this[n < 0 ? this.length + n : n]; }
+            add(Array.prototype, 'at', at); add(String.prototype, 'at', at);
+            add(Array.prototype, 'findLast', function (fits, self) { for (var i = this.length - 1; i >= 0; i -= 1) if (fits.call(self, this[i], i, this)) return this[i]; });
+            add(Object, 'hasOwn', function (thing, key) { return Object.prototype.hasOwnProperty.call(thing, key); });
+        })();</script>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
         <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />

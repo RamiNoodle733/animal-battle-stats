@@ -174,12 +174,12 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 </div>
                 <details class="p-password">
                     <summary class="sub-h" data-password-title>Password</summary>
-                    <form class="auth-form" data-password-form novalidate>
+                    <form class="auth-form" data-password-form method="post" novalidate>
                         <label class="fld" data-current-password><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" maxlength="200" /></label>
                         <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
                         <label class="fld"><span>Confirm new password</span><input name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="200" required /></label>
                         <p class="small" data-password-note role="status" hidden></p>
-                        <button class="btn btn-sm" type="submit">Save password</button>
+                        <button class="btn btn-sm" type="submit" disabled>Save password</button>
                     </form>
                 </details>
                 <div class="p-row p-prestige" data-p-prestige-row hidden><span><b>Prestige ready</b><span>Reset to level 1 for a prestige star and bonus BattlePoints.</span></span><button class="btn btn-gold btn-sm" type="button" data-p-prestige-btn>Prestige</button></div>
@@ -188,7 +188,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <summary class="sub-h">Delete account</summary>
                     <p class="small">Deletes your account for good: your profile, cards, BattlePoints, level, votes, fight calls, comments and chat messages (with the replies under them) and your visit history. It can't be undone. A connected Roblox account is only unlinked; nothing in the game changes.</p>
                     <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
-                    <form class="p-delete-form" data-p-delete-form hidden novalidate>
+                    <form class="p-delete-form" data-p-delete-form method="post" hidden novalidate>
                         <label class="fld" data-p-delete-pass><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" /></label>
                         <label class="fld" data-p-delete-name hidden><span>Type your username (<b data-p-delete-username></b>) to confirm</span><input name="confirm" type="text" autocomplete="off" maxlength="40" /></label>
                         <p class="small p-delete-note" data-p-delete-note role="status" hidden></p>

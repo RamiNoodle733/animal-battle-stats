@@ -38,6 +38,8 @@
   "Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.": "Una sola cuenta de ABS sirve para tus cartas, votos y recompensas. ¿Ya tienes una? Inicia sesión primero y conecta otras cuentas en “Profile → Account”.",
   "By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).": "Al continuar aceptas los <a>términos</a> y prometes jugar limpio. Nunca vendemos tus datos (<a>privacidad</a>).",
   "Back to log in": "Volver al inicio de sesión",
+  "Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.": "Entrar con Google no funciona dentro de otras apps. Para eso, toca ⋯ o ⋮ y abre esta página en tu navegador.",
+  "Your score is only saved here, so use email to keep it.": "Tu resultado solo está guardado aquí: usa tu correo para conservarlo.",
   "Other sign-in options could not load. Email and password are available.": "No se pudieron cargar las otras opciones. Puedes usar correo y contraseña.",
   "{names} sign-in is not available yet. Choose another option above or use email and password.": "Todavía no se puede entrar con {names}. Elige otra opción o usa correo y contraseña.",
   "{names} sign-in is not available yet. Use email and password.": "Todavía no se puede entrar con {names}. Usa correo y contraseña.",

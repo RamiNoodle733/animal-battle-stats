@@ -65,7 +65,8 @@ const PERKS = [
                     </div>
                 )}
 
-                <form class="auth-form" data-form novalidate>
+                {/* The button is off until auth.js listens, and a form that goes out without it never puts a password in the address. */}
+                <form class="auth-form" data-form method="post" novalidate>
                     {mode === 'login' && (<>
                         <label class="fld"><span>Email or username</span><input name="login" type="text" autocomplete="username" required maxlength="120" /></label>
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="200" /></label>
@@ -86,7 +87,7 @@ const PERKS = [
                         <label class="fld"><span>Repeat password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
                         <label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label>
                     </>)}
-                    <button class="btn btn-hot btn-lg auth-submit" type="submit" data-submit>
+                    <button class="btn btn-hot btn-lg auth-submit" type="submit" data-submit disabled>
                         <Icon name={mode === 'signup' ? 'plus' : mode === 'login' ? 'arrow' : 'check'} size={26} />
                         <span>{mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Save password'}</span>
                     </button>

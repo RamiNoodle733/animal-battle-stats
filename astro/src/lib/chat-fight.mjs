@@ -63,13 +63,14 @@ export function makeChatFight({ animals: list, names }, engine, code = 'en') {
     function named(text) {
         const word = abroad ? abroad.fold(text) : plain(text);
         for (const way of singles(word)) {
-            const slug = names[way] || names[joined(way)];
-            if (slug) return animals.get(slug);
+            const at = names[joined(way)];
+            if (at !== undefined) return list[at];
         }
-        if (word.length < 6) return null;
-        const close = Object.keys(names).filter((way) => way[0] === word[0] && Math.abs(way.length - word.length) < 2 && slips(word, way, 1) < 2);
-        const slugs = new Set(close.map((way) => names[way]));
-        return slugs.size === 1 ? animals.get([...slugs][0]) : null;
+        const typed = joined(word);
+        if (typed.length < 6) return null;
+        const close = Object.keys(names).filter((way) => way[0] === typed[0] && Math.abs(way.length - typed.length) < 2 && slips(typed, way, 1) < 2);
+        const found = new Set(close.map((way) => names[way]));
+        return found.size === 1 ? list[[...found][0]] : null;
     }
     // One side of a fight: "gorilla", "100 men", "5 wolves", "me".
     function side(text, mine) {

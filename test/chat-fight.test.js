@@ -139,7 +139,7 @@ test('in seven other languages: its animals, its words, nobody insulted', { skip
         const dealt = people.map((user) => [answer({ user, day }).animals[0], local({ user, day }).animals[0]]);
         assert.ok(dealt.filter(([there, here]) => there === here).length > 330, code);
         for (const [, here] of dealt) assert.ok(DEALT.includes(here));
-        for (const word of file.never) assert.ok(!Object.hasOwn(data.names, word), `${code}: ${word}`);
+        for (const word of file.never) assert.ok(!Object.hasOwn(data.names, word.replaceAll(' ', '')), `${code}: ${word}`);
     }
     const dealtIn = (code) => new Set(people.flatMap((user) => ['24', '25', '26'].map((date) => makeChatFight(files[code], engine, code)({ user, day: `2026-12-${date}` }).animals[0])));
     assert.ok(!dealtIn('fr').has('badger') && !dealtIn('de').has('goose') && !dealtIn('it').has('rabbit') && dealtIn('de').has('badger'));

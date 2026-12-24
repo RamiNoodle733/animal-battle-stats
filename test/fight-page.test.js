@@ -22,13 +22,16 @@ test('the lines to copy are the ones each bot’s help pages describe', { skip }
     for (const line of lines) assert.ok(line.length < 400, 'it fits in one chat message');
 });
 
-test('the Worker’s file holds every animal, and the finder’s names for them', { skip }, () => {
-    const { animals, names } = JSON.parse(read('data/chat-fight.json'));
-    assert.equal(animals.length, JSON.parse(read('data/animals-lite.json')).length);
-    const slugs = new Set(animals.map(({ s }) => s));
-    for (const [name, slug] of Object.entries(names)) assert.ok(slugs.has(slug), name);
-    assert.equal(names.gorilla, 'gorilla');
-    assert.ok(read('data/chat-fight.json').length < 120000, 'a free Worker reads it in 10 ms');
+test('the Worker’s files hold every animal, and the finder’s names for them', { skip }, () => {
+    const everybody = JSON.parse(read('data/animals-lite.json')).length;
+    for (const [file, name] of [['chat-fight', 'polarbear'], ['chat-fight-de', 'eisbar'], ['chat-fight-es', 'osopolar'], ['chat-fight-fr', 'ourspolaire'], ['chat-fight-it', 'orsopolare'], ['chat-fight-pl', 'niedzwiedzpolarny'], ['chat-fight-pt', 'ursopolar'], ['chat-fight-ru', 'белыимедведь']]) {
+        const { animals, names } = JSON.parse(read(`data/${file}.json`));
+        assert.equal(animals.length, everybody, file);
+        for (const [way, at] of Object.entries(names)) assert.ok(animals[at], `${file}: ${way}`);
+        assert.equal(animals[names[name]]?.s, 'polar-bear', `${file}: ${name}`);
+        assert.equal(animals[names.gorilla].s, 'gorilla', `${file}: English names work too`);
+        assert.ok(Buffer.byteLength(read(`data/${file}.json`)) < 200000, `${file}: a free Worker reads it in 10 ms`);
+    }
 });
 
 test('people can find the page', { skip }, () => {

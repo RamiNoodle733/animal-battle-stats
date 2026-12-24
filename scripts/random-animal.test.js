@@ -38,7 +38,8 @@ const slugs = (page) => page.locator('.ra-animal').evaluateAll((all) => all.map(
 // Presses, and waits until every animal on the stage is another one than before.
 async function press(page, what = '[data-new]') {
     const old = await page.locator('.ra-animal').first().elementHandle();
-    await page.locator(what).click({ force: true }); // the gold button breathes
+    // The gold button breathes, so it never counts as still. The others are scrolled out from under the bar like a finger would.
+    await page.locator(what).click({ force: what === '[data-new]' });
     await page.waitForFunction((gone) => !gone.isConnected, old);
     return slugs(page);
 }

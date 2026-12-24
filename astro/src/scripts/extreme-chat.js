@@ -654,7 +654,7 @@ async function playByItself() {
     document.body.classList.add('on-air');
     dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
     $('.vc-title').textContent = say('Chat vs. the computer');
-    $('.vc-rule').innerHTML = say(byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.<br>The closer win takes the round.' : 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.');
+    const rule = $('.vc-rule').innerHTML = say(byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.<br>The closer win takes the round.' : 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.');
     for (;;) {
         if (!room && !byChat()) {
             const opened = await openRoom();
@@ -665,7 +665,8 @@ async function playByItself() {
         for (let left = unfinished ? 0 : PACE.lobby; left > 0; left -= 1000) {
             if (byChat() || !room || room.people) company = Date.now(); // without a room nobody could have come
             else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
-            note = `${byChat() || room ? '' : `${say(NOTES[noRoom])} `}${say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 })}`;
+            $('.vc-rule').innerHTML = byChat() || room ? rule : say(NOTES[noRoom]); // nobody can send anything then
+            note = say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 });
             drawIntro();
             await rest(1000);
         }

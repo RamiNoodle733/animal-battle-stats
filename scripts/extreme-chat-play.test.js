@@ -345,8 +345,8 @@ test('without a room the computer plays on and says why, and the next match has 
         }
         assert.fail(`it never came to ${phase} ${turn}`);
     };
-    await page.waitForFunction(() => /Starts in \d+$/.test(document.querySelector('[data-note]').textContent));
-    assert.match(await text('[data-note]'), BACK);
+    await page.waitForFunction(() => /^Starts in \d+$/.test(document.querySelector('[data-note]').textContent));
+    assert.match(await text('.vc-rule'), BACK);
     await until('pick', 'chat');
     assert.match(await text('[data-tally]'), /^Right now the computer picks for chat too$/i);
     assert.match(await text('[data-people]'), BACK);
@@ -360,6 +360,7 @@ test('without a room the computer plays on and says why, and the next match has 
     assert.equal(asked, 2);
     assert.equal(await text('.vc-room .vc-code'), '40721');
     assert.match(await text('[data-note]'), /^Next match in \d+$/);
+    assert.doesNotMatch(await page.locator('.vc-rule').textContent(), /out of rooms/);
     assert.deepEqual(broken, []);
     await page.context().close();
 });

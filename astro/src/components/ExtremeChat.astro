@@ -9,6 +9,7 @@ import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { fight } from '../lib/extreme-diff.mjs';
@@ -53,7 +54,7 @@ const dots = Array.from({ length: WINS });
             {CHAT_SECONDS.map((seconds, index) => <label><input type="radio" name="seconds" value={seconds} checked={index === 1} /><span>{seconds} seconds</span></label>)}
         </fieldset>
         <div class="vc-ready" data-ready hidden>
-            <p><b data-channel></b>’s chat is connected. Ask them to type an animal.</p>
+            <p data-linked></p>
             <ol class="vc-heard" data-heard aria-live="off"></ol>
         </div>
         <div class="vc-room" data-room hidden>
@@ -76,6 +77,7 @@ const dots = Array.from({ length: WINS });
             <button class="xd-link" type="button" data-close hidden>Close the room</button>
             <button class="xd-link" type="button" data-auto>Nobody at the keyboard? Let the computer play</button>
         </p>
+        <Tongues />
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </div>
 

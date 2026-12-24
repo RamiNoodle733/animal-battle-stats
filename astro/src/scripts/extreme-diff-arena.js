@@ -2,7 +2,8 @@
 // viewer's phone (join-room.js). Who stands where, how big each one is, and a whole fight from the first hit to the
 // stamp. It follows scripts/extreme-diff.js, whose own copy also carries comments, days and rivals.
 import facing from '../../../data/art-facing.json';
-import { LABELS, blows, weight } from '../lib/extreme-diff.mjs';
+import { LABELS, blows } from '../lib/extreme-diff.mjs';
+import { heavy } from '../lib/tongue.mjs';
 import { makeShow, still } from './extreme-diff-show.js';
 import { artVars } from './site.js';
 import { sfx } from './sfx.js';
@@ -57,7 +58,7 @@ export function makeArena(root) {
         }
         const tag = $(`[data-tag="${side}"]`);
         tag.querySelector('b').textContent = animal ? animal.n : '';
-        tag.querySelector('small').textContent = animal ? weight(animal.w) : '';
+        tag.querySelector('small').textContent = animal ? heavy(animal.w) : '';
         tag.classList.toggle('long', animal?.n.length > 15);
     }
     // The heavier animal stands taller, softened so a meerkat facing an elephant can still be seen.

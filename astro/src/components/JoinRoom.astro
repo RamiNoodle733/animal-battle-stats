@@ -5,6 +5,7 @@
 import './ExtremeDiff.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
+import Tongues from './Tongues.astro';
 import { stamped } from '../lib/games.js';
 
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
@@ -24,6 +25,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         <button class="btn btn-gold btn-lg xd-play" type="submit">Join</button>
         <p class="xd-fine">Free, no sign-up. You play as an animal, so nobody sees your name.</p>
         <a class="xd-link" href="/extreme-diff">No code? Play today’s 7 fights</a>
+        <Tongues />
         <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
     </form>
 

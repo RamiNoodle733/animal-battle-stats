@@ -4,6 +4,7 @@
 import { dealExtra } from './extreme-diff.mjs';
 import { secretOn } from './extreme-sets.mjs';
 import { NICKNAMES, ALONE, plain, joined, singles, slips } from './animal-names.mjs';
+import { say, tongue } from './tongue.mjs';
 
 export const WINS = 4; // first to four rounds
 export const ROUNDS = 7;
@@ -24,7 +25,7 @@ export function dealForChat(seed, pools, today) {
 
 /* ---------------------------------------------------------------- from a chat message to an animal */
 
-const FILLER = new Set(('a an the i id im its it is say says said saying go going goin with pick picks picked picking vote votes voted voting choose chose my answer maybe def defo definitely prob probably surely '
+export const FILLER = new Set(('a an the i id im its it is say says said saying go going goin with pick picks picked picking vote votes voted voting choose chose my answer maybe def defo definitely prob probably surely '
     + 'what about how um uh hmm please pls plz lol lmao lmfao kekw ok okay yes yeah yep no nah bro bruh chat guys man dude for sure just think guess one easy clearly obviously gotta be would '
     + 'send sends sending sent use uses using hey hi hello put try trying do does lets let us get give need needs want wants wanna we you u should can could will ill well me your some any another other like and but so then now here there '
     + 'this that thats these those all everyone everybody spam type typing bring summon in on at to of by from have has had are was am win wins winning beats beat ez gg w l fr ong ngl tbh imo idk rn actually literally really very too also '
@@ -242,9 +243,6 @@ export function bestVoter(voters, pointsOf) {
 
 /* ---------------------------------------------------------------- the match */
 
-// "a gray wolf", "an ibex"
-export const article = (name) => (/^[aeiou]/i.test(name) ? 'an' : 'a');
-
 // Whoever wins the fight by less takes the round. Same points, or two losses, and nobody gets it.
 export const roundWinner = (yours, chats) => (yours.points > chats.points ? 'you' : chats.points > yours.points ? 'chat' : 'tie');
 
@@ -279,18 +277,21 @@ export function computerPicks(nearest, ahead = 0, roll = Math.random) {
     const open = nearest.slice(Math.min(first, Math.max(0, nearest.length - 4)), last);
     return open[Math.floor(roll() * open.length)]?.slug || null;
 }
-export const lineFor = (kind, roll = Math.random) => LINES[kind][Math.floor(roll() * LINES[kind].length)];
+export const lineFor = (kind, roll = Math.random) => say(LINES[kind][Math.floor(roll() * LINES[kind].length)]);
 export const ALL_LINES = Object.freeze(Object.values(LINES).flat());
 
 // When the rounds are level, somebody watching will ask why there's a winner.
 export function whyText({ you, chat, points, winner }, streamer) {
     if (you !== chat) return '';
-    return winner === 'tie' ? 'Same rounds, same points.' : `Tied on rounds, so points decide it: ${streamer} ${points.you}, chat ${points.chat}`;
+    return winner === 'tie' ? say('Same rounds, same points.') : say('Tied on rounds, so points decide it: {who} {you}, chat {chat}', { who: streamer, ...points });
 }
 
+// `streamer` is their name, or 'me'.
 export function shareText({ you, chat, winner }, streamer, top) {
     const who = winner === 'chat' ? 'chat' : winner === 'tie' ? 'nobody' : streamer === 'me' ? 'i' : streamer;
-    const words = [`EXTREME DIFF: ${streamer} ${you} - ${chat} chat`, `${who} won${you === chat && winner !== 'tie' ? ' on points' : ''}`];
-    if (top) words.push(`best in chat: ${top.name}, ${top.points} points`);
+    const words = [say('EXTREME DIFF: {who} {you} - {chat} chat', { who: streamer === 'me' ? say('me') : streamer, you, chat })];
+    // Who won stands in the numbers already, and only English has a line for every way to say it.
+    if (tongue() === 'en') words.push(`${who} won${you === chat && winner !== 'tie' ? ' on points' : ''}`);
+    if (top) words.push(say('best in chat: {name}, {n} points', { name: top.name, n: top.points }));
     return words.join('\n');
 }

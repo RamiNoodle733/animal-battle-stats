@@ -4,11 +4,10 @@
 // The backdrop and the type are the daily game's: its styles come along with this import.
 import './ExtremeDiff.astro';
 import AnimalImage from './AnimalImage.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import facing from '../../../data/art-facing.json';
-import { FIGHT_TONGUES } from '../lib/chat-fight-tongues.mjs';
-import { TONGUES } from '../lib/tongue.mjs';
 
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 const API = 'https://animalbattlestats.com/api/fight';
@@ -21,7 +20,6 @@ const bots = [
 const examples = ['100 men vs 1 gorilla', 'gorilla vs lion'];
 const tries = ['!fight', '!fight @friend', '!fight polar bear vs hippo', '!fight 50 wolves vs elephant'];
 const start = [getAnimal('gorilla'), getAnimal('african-lion')];
-const tongues = ['en', ...Object.keys(FIGHT_TONGUES)];
 const looksLeft = (animal) => facing.left.includes(animal.slug);
 ---
 <section class="xd cf" data-chat-fight data-arena="land" data-phase="intro" aria-label="!fight, animal fights in a stream chat">
@@ -39,19 +37,18 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
                 {start.map((animal, index) => <span class:list={[{ mirror: looksLeft(animal) === !index }]} data-side><AnimalImage animal={animal} sizes="(max-width: 760px) 44vw, 260px" alt="" class="animal-art" priority /></span>)}
             </div>
             <div class="cf-chat" data-lines aria-live="polite">
-                {examples.map((words) => <Fragment><p><b>you</b>!fight {words}</p><p class="cf-bot"><b>your bot</b><span data-example={words}>…</span></p></Fragment>)}
+                {examples.map((words) => <Fragment><p><b>you</b>!fight {words}</p><p class="cf-bot"><b>your bot</b><span data-example>…</span></p></Fragment>)}
             </div>
             <form class="cf-say" data-say autocomplete="off">
                 <label class="visually-hidden" for="cf-text">Type a command</label>
                 <input id="cf-text" type="text" value="!fight " maxlength="120" enterkeyhint="send" autocapitalize="off" spellcheck="false" data-text />
-                <button class="btn btn-gold" type="submit">Chat</button>
+                <button class="btn btn-gold" type="submit">Send</button>
             </form>
-            <p class="cf-tries">{tries.map((words) => <button type="button" data-try={words}>{words}</button>)}</p>
+            <p class="cf-tries">{tries.map((words) => <button type="button" data-try>{words}</button>)}</p>
         </div>
 
         <h2>Put it in your chat</h2>
         <p class="cf-how">Copy the line for your bot and send it in your own chat, once. A mod can do it too.</p>
-        <p class="cf-tries cf-tongues" role="group" aria-label="The language of your chat">{tongues.map((code) => <button type="button" lang={code} data-tongue={code} aria-pressed={String(code === 'en')}>{TONGUES[code]}</button>)}</p>
         {bots.map(({ name, line }) => (
             <div class="cf-bots">
                 <h3>{name}</h3>
@@ -64,6 +61,7 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
             <li>Nobody wins or loses points. Free, no account, and we don’t keep anybody’s name.</li>
         </ul>
         <p class="cf-more"><a class="btn btn-lg" href="/vs-chat">Play against your whole chat</a><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
+        <Tongues />
         <noscript><p class="xd-fine">Trying it here needs JavaScript. The lines above work without.</p></noscript>
     </div>
 </section>
@@ -92,9 +90,6 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
     .cf-say input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: inherit; font-size: 1rem; color: #fff; background: #2b2b31; border: 0; border-radius: 8px; }
     .cf-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
     .cf-tries button { min-height: 44px; padding: 0 13px; font: 600 .95rem/1 var(--font-body, inherit); color: #ffe9ad; background: rgba(12, 9, 7, .82); border: 0; border-radius: 22px; cursor: pointer; }
-
-    .cf-tries.cf-tongues { margin: 0; }
-    .cf-tongues [aria-pressed="true"] { color: #1b1206; background: var(--gold, #f2b632); }
 
     .cf-bots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; padding: 13px 14px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 12px; }
     .cf-bots h3 { font: 800 1.35rem/1 var(--font-display); }

@@ -25,7 +25,7 @@ only answers the API.
 | Request | Answered by |
 |---|---|
 | A built page, picture, script, style, `robots.txt`, `sitemap.xml`, `version.json` | Cloudflare, from the uploaded `dist/`. The Worker does not run. Free and not counted. |
-| `/api/fight` | The Worker itself, with one line of text for a stream's chat bot (`edge/chat-fight.mjs`). It keeps nothing. |
+| `/api/fight` | The Worker itself, with one line of text for a stream's chat bot (`edge/chat-fight.mjs`), in English or with `?lang=de` and so on in one of the eight other languages. It keeps nothing. |
 | `/api/*`, `/healthz`, a `/compare/<a>-vs-<b>` with no built page, the retired activity address | The Worker passes it to the backend unchanged and returns the backend's answer unchanged (status, cookies, redirects). |
 | `vercel.json` redirects (`/battle`, `/methodology`, ...), an address ending in `.html` or `/` | The Worker redirects, with the same status codes as `server/standalone.js`. |
 | `/profile/<name>`, `/community/<tab>` | The Worker serves the built `profile` or `community` page. |

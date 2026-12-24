@@ -75,9 +75,9 @@ export function makeArena(root) {
         show.health('them', 100);
     }
 
-    // The fight itself. The same words give the same blows.
-    async function brawl(result, words) {
-        const steps = blows(result, words);
+    // The fight itself. The same words give the same blows. `quick`: only the last two of them.
+    async function brawl(result, words, { quick = false } = {}) {
+        const steps = quick ? blows(result, words).slice(-2) : blows(result, words);
         const tight = result.hp <= 15;
         const rout = result.hp > 70;
         const winner = result.end === 'loss' ? 'them' : 'you';

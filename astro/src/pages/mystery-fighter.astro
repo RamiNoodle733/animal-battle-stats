@@ -1,0 +1,61 @@
+---
+// /mystery-fighter: a secret animal every day, found by sending others to fight it (components/MysteryFighter.astro). In the United
+// States "animal wordle" is looked up twice as much as a random animal generator (Google Trends, read Dec 24, 2026), and whoever has
+// finished the seven daily fights has nothing left to play that day.
+import Base from '../layouts/Base.astro';
+import MysteryFighter from '../components/MysteryFighter.astro';
+import plan from '../../../data/mystery-fighters.json';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+import { TRIES } from '../lib/mystery.mjs';
+
+const path = '/mystery-fighter';
+const title = `Mystery Fighter: Find the Secret Animal in ${TRIES} Tries`;
+const description = 'A daily animal guessing game, like Wordle with fights. Send any animal at the hidden one, see how the fight goes, and work out who it is. Free, no sign-up.';
+const questions = [
+    { q: 'How do you play?', a: `Type any animal and it fights the hidden one. Every fight tells you who won, whether the hidden animal is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Green is the same, yellow is partly the same. You have ${TRIES} tries.` },
+    { q: 'Is it like Wordle?', a: 'It’s the same idea with animals instead of letters: one secret a day, the same for everybody, and every try tells you more. It’s our own game and has nothing to do with The New York Times.' },
+    { q: 'Which animals can hide?', a: `${plan.order.length} well-known ones, from the ladybug to the blue whale. If it’s one that can’t live on land, the arena is underwater. You can send any animal we have.` },
+    { q: 'When does the next one hide?', a: 'Once a day, at midnight UTC. That’s 7 PM in New York in winter. The seven fights of Extreme Diff change at the same moment.', link: { href: '/extreme-diff', text: 'Play them too' } },
+    { q: 'Can I hide an animal for a friend?', a: 'Yes, as often as you like. Finish a game, press “Hide an animal for a friend”, pick one and send the link. They get the same number of tries as you.' },
+    { q: 'Who decides the fights?', a: 'The same numbers as everywhere on Animal Battle Stats: weight, attack, defense, agility and the rest, compared the same way every time. Nothing is random.', link: { href: '/compare', text: 'Compare any two' } }
+];
+const jsonLd = [
+    { '@type': 'WebPage', name: 'Mystery Fighter', url: absoluteUrl(path), description },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Mystery Fighter', item: absoluteUrl(path) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/mystery-fighter/preview.jpg')} imageAlt="Mystery Fighter: a question mark stands in the arena, ready to fight" active="extreme-diff" biome="arena" bodyClass="xd-page" jsonLd={jsonLd}>
+    <MysteryFighter />
+    <div class="mf-more">
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a>.</>}</p>
+            </section>
+        ))}
+        <section>
+            <h2>More of these</h2>
+            <ul>
+                <li><a class="link" href="/extreme-diff">Extreme Diff</a>: name an animal that wins, but only barely</li>
+                <li><a class="link" href="/animal-of-the-day">Animal of the day</a>: a picture and three true facts</li>
+                <li><a class="link" href="/games">All our games</a></li>
+            </ul>
+        </section>
+    </div>
+</Base>
+
+<style>
+    .mf-more { display: grid; gap: 22px; width: min(100%, 760px); margin: 0 auto; padding: 34px 16px 48px; }
+    .mf-more h2 { margin: 0 0 6px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .mf-more p, .mf-more ul { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .mf-more ul { display: grid; gap: 7px; padding: 0; list-style: none; }
+</style>

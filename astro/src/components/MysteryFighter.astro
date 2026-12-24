@@ -1,0 +1,181 @@
+---
+// Mystery Fighter (/mystery-fighter): an animal hides in the arena, you send others at it, and every fight tells something about it.
+// scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules. The arena and the box to type in are the daily fights': same
+// class names, and their styles come along with this import.
+import './ExtremeDiff.astro';
+import ExtremeArena from './ExtremeArena.astro';
+import ExtremePick from './ExtremePick.astro';
+import UiIcon from './UiIcon.astro';
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import { TRIES } from '../lib/mystery.mjs';
+---
+<section class="xd mf" data-mystery data-phase="wait" data-arena="land" aria-label="Mystery Fighter">
+    <header class="mf-head">
+        <h1>Mystery Fighter</h1>
+        <p data-which></p>
+    </header>
+    <ExtremeArena secret>
+        <p class="mf-left" data-left>{TRIES} tries</p>
+        <div class="xd-react" data-react aria-hidden="true"></div>
+    </ExtremeArena>
+    <div class="mf-side">
+        <p class="mf-ask" id="mf-ask" data-ask>An animal is hiding. Send others to fight it and work out who it is.</p>
+        <ul class="mf-facts" data-facts aria-label="What you know so far" hidden></ul>
+        <ExtremePick id="mf" label="mf-ask" panic="Random" />
+        <div class="mf-end" data-end hidden>
+            <h2 data-end-title tabindex="-1"></h2>
+            <p class="mf-line" data-end-line></p>
+            <div class="mf-press">
+                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Challenge a friend</span></button>
+                <button class="btn btn-lg" type="button" data-another>Play another</button>
+            </div>
+            <p class="mf-said" role="status" data-said></p>
+            <div class="xd-pay mf-pay" data-pay hidden>
+                <p class="xd-say" data-pay-part="say" role="status" hidden></p>
+                <div class="xd-sum" data-pay-part="sum" hidden>
+                    <ol class="xd-adds" data-pay-lines></ol>
+                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                </div>
+                <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+                <div class="xd-join" data-pay-part="join" hidden>
+                    <p data-pay-why></p>
+                    <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                    <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
+                </div>
+            </div>
+            <p class="mf-fact" data-end-fact hidden></p>
+            <p class="mf-until" data-until></p>
+            <button class="xd-link" type="button" data-today hidden>Today’s animal is still hiding</button>
+            <p class="mf-links"><button class="xd-link" type="button" data-hide>Hide an animal for a friend</button><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
+        </div>
+        <div class="mf-board" data-board>
+            <p class="mf-cols" aria-hidden="true"><span></span><span>Fight</span><span>Weight</span><span>Kind</span><span>Lives</span><span>Eats</span></p>
+            <ol class="mf-rows" data-rows></ol>
+            <ul class="mf-key" data-key>
+                <li><i class="yes"></i>The same</li>
+                <li><i class="part"></i>Partly the same</li>
+                <li><b aria-hidden="true">▲</b>The hidden one is heavier</li>
+                <li><b aria-hidden="true">▼</b>The hidden one is lighter</li>
+            </ul>
+        </div>
+        <p class="visually-hidden" role="status" data-tell></p>
+        <ol data-chat hidden></ol>
+        <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
+    </div>
+</section>
+
+<style is:global>
+    .mf { --yes: #1f7a37; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .mf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 14px 8px; }
+    .mf-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
+    .mf-head p { overflow: hidden; text-overflow: ellipsis; font-size: .88rem; font-weight: 700; white-space: nowrap; color: var(--text-2); }
+    .mf .xd-pit { height: clamp(180px, 31vh, 330px); }
+    .mf[data-phase] :is(.xd-clock, .xd-aim, .xd-goal, .xd-you .xd-ask) { display: none; }
+    .mf :is(.xd-list, .xd-hint, .mf-said):empty { display: none; }
+    .mf .g-won { --g: #59d37c; }
+    .mf .xd-react { inset: 40% 4px 0 auto; z-index: 4; }
+    /* nobody has come to fight it yet: the "?" has the arena to itself */
+    .mf .xd-them { transition: translate .38s cubic-bezier(.3, 1.3, .5, 1); }
+    .mf.alone .xd-them { translate: -54% 0; }
+    .mf.alone .xd-hud { visibility: hidden; }
+    .mf .xd-hud { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
+    .mf .xd-hp { visibility: visible; }
+    .mf-left { position: absolute; left: 50%; bottom: 9px; z-index: 4; translate: -50% 0; font: 800 1.05rem/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 9px #000; }
+    .mf-left.few { color: #ff8a7d; }
+    .mf.alone .mf-left { top: 11px; bottom: auto; }
+    .mf.hiding .mf-left { display: none; }
+    /* five misses: its black shape instead of the "?" */
+    .mf .xd-them.shape .xd-body img { filter: brightness(0) drop-shadow(0 0 1.5px #ffd76a) drop-shadow(0 0 12px rgba(255, 201, 51, .75)); }
+    .mf .xd-them.back .xd-body img { animation: mf-back .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes mf-back { from { transform: scale(.3) rotate(-14deg); filter: brightness(0); } 45% { filter: brightness(0); } }
+
+    .mf-side { position: relative; width: min(100%, 720px); margin: 0 auto; padding: 11px 10px 22px; }
+    .mf-ask { margin-bottom: 10px !important; font: 800 clamp(1.18rem, 5vw, 1.5rem)/1.12 var(--font-display); letter-spacing: .01em; text-align: center; text-wrap: balance; }
+    .mf-facts { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px 6px; min-height: 58px; margin-bottom: 10px !important; }
+    .mf-facts li { padding: 4px 9px 5px; font-size: .9rem; font-weight: 700; line-height: 1.15; background: rgba(255, 255, 255, .13); border-radius: 7px; }
+    .mf :is(.yes, .mf-facts .yes) { color: #fff; background: var(--yes); }
+    .mf :is(.part, .mf-facts .part) { color: #1d1400; background: var(--extreme); }
+    .mf-facts .fresh { animation: mf-fresh .5s cubic-bezier(.2, 1.6, .4, 1); }
+    @keyframes mf-fresh { from { transform: scale(1.35); } }
+    .mf .xd-pick { margin-bottom: 12px; }
+
+    .mf-board { margin: 0 auto; }
+    .mf-cols, .mf-row { display: grid; grid-template-columns: minmax(64px, 1.25fr) repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .mf-cols { margin-bottom: 4px !important; font-size: .74rem; font-weight: 700; text-align: center; color: var(--text-2); }
+    .mf-rows { display: grid; gap: 4px; }
+    .mf-row > * { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 54px; padding: 3px 2px; text-align: center; border-radius: 6px; }
+    .mf-row > span:not(:first-child) { background: rgba(255, 255, 255, .11); }
+    .mf-row > .yes { background: var(--yes); }
+    .mf-row > .part { background: var(--extreme); }
+    .mf-row img { width: 48px; height: 32px; object-fit: contain; }
+    .mf-row b { font: 800 .92rem/1.02 var(--font-display); letter-spacing: .01em; }
+    .mf-row span:first-child b { font-size: .8rem; line-height: 1; overflow-wrap: anywhere; }
+    .mf-row small { font-size: .7rem; line-height: 1.1; color: inherit; opacity: .85; }
+    .mf-row .many { font-size: .76rem; line-height: 1.08; }
+    .mf-row i { font-size: 1rem; line-height: 1; color: var(--extreme); }
+    .mf-row .won b { color: #7fe39a; } .mf-row .lost b { color: #ff9c90; }
+    .mf-row .wait { visibility: hidden; }
+    .mf-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; padding: 14px 6px 0 !important; font-size: .88rem; color: var(--text-2); }
+    .mf-key li { display: flex; align-items: center; gap: 6px; }
+    .mf-key i { width: 15px; height: 15px; border-radius: 4px; }
+    .mf-key b { color: var(--extreme); }
+    .mf-rows:empty { display: none; }
+    .mf-board:has(.mf-rows:empty) .mf-cols { display: none; }
+
+    /* it's out */
+    .mf[data-phase="over"] :is(.xd-hud, .xd-you, .mf-left) { display: none; }
+    .mf[data-phase="over"] .xd-them { right: auto; left: 50%; width: min(86%, 560px); height: 92%; translate: -50% 0; }
+    .mf[data-phase="over"] .xd-stamp { display: none; }
+    .mf-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; margin-bottom: 18px; text-align: center; }
+    .mf-end h2 { font: 900 clamp(2.2rem, 10.5vw, 3.4rem)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
+    .mf-line { font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: var(--extreme); }
+    .mf-fact { max-width: 34em; line-height: 1.35; text-wrap: balance; }
+    .mf-pay { max-width: 520px; }
+    .mf-press { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; width: min(100%, 520px); }
+    .mf-press .btn { min-height: 56px; padding: 0 8px; font-size: 1.15rem; }
+    .mf-said { font-weight: 700; color: #ffe9ad; }
+    .mf-until { font-weight: 700; color: var(--text-2); }
+    .mf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+
+    @media (max-width: 760px) {
+        .mf .xd-side { width: 50%; }
+        .mf.alone .xd-them { translate: -50% 0; }
+        .mf[data-phase="over"] .xd-them { height: 96%; }
+        .mf-press .ui-icon { display: none; }
+        .mf-cols, .mf-row { grid-template-columns: minmax(0, 1.14fr) repeat(5, minmax(0, 1fr)); gap: 3px; }
+        .mf-row b { font-size: min(.92rem, 3.5vw); }
+        .mf-row .many { font-size: min(.74rem, 2.75vw); }
+        .mf-row small { font-size: min(.7rem, 2.75vw); }
+        .mf-row span:first-child b { font-size: min(.78rem, 3vw); }
+        /* the keyboard is up */
+        .mf.typing .mf-head { display: none; }
+        .mf.typing .xd-pit { height: 128px; }
+        .mf.typing .mf-side { padding-top: 7px; }
+        .mf.typing .mf-ask { display: none; }
+        .mf.typing .mf-facts { min-height: 0; margin-bottom: 7px !important; gap: 4px; }
+        .mf.typing .mf-facts li { padding: 2px 7px 3px; font-size: .8rem; }
+        .mf.typing .mf-left { bottom: 4px; font-size: .9rem; }
+    }
+    @media (max-width: 350px) {
+        .mf-press { grid-template-columns: minmax(0, 1fr); }
+        .mf-press .btn { min-height: 50px; }
+    }
+    @media (min-width: 1000px) {
+        .mf { grid-template: auto 1fr / minmax(0, 1fr) minmax(430px, 540px); height: calc(100vh - var(--hud-h)); height: calc(100dvh - var(--hud-h)); }
+        .mf-head { grid-column: 2; padding: 16px 22px 0; }
+        .mf .xd-pit { grid-area: 1 / 1 / 3 / 2; height: 100%; }
+        .mf .xd-you { left: 2%; width: 46%; } .mf .xd-them { right: 2%; width: 46%; }
+        .mf-side { grid-column: 2; min-height: 0; overflow-y: auto; padding: 12px 22px 22px; }
+        .mf-row > * { min-height: 50px; }
+        .mf-row > span:first-child { flex-direction: row; justify-content: flex-start; gap: 7px; text-align: left; }
+        .mf-cols, .mf-row { grid-template-columns: minmax(112px, 1.9fr) repeat(5, minmax(0, 1fr)); }
+        .mf-end h2 { font-size: 3rem; }
+        .mf-left { bottom: 22px; font-size: 1.5rem; }
+    }
+</style>
+
+<script>
+    import '../scripts/mystery-fighter.js';
+</script>

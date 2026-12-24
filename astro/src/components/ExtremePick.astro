@@ -3,13 +3,13 @@
 // `label` is the id of the question it answers.
 import UiIcon from './UiIcon.astro';
 
-const { id, label } = Astro.props;
+const { id, label, panic = 'Panic!' } = Astro.props;
 ---
 <form class="xd-pick" data-pick autocomplete="off" hidden>
     <div class="xd-field">
         <UiIcon name="search" />
         <input id={`${id}-input`} type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls={`${id}-list`} aria-autocomplete="list" aria-labelledby={label} data-input />
-        <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">Panic!</button>
+        <button class="btn btn-danger btn-sm" type="button" data-panic title="Send in a random animal">{panic}</button>
     </div>
     <ul class="xd-list" id={`${id}-list`} role="listbox" aria-label="Animals" data-list></ul>
     <p class="xd-hint" role="status" data-hint></p>

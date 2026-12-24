@@ -2,14 +2,15 @@
 // /random-animal-generator, and the same tool for one kind of animal: /random-animal-generator/sea and so on.
 import Base from '../../layouts/Base.astro';
 import RandomAnimal from '../../components/RandomAnimal.astro';
-import { KINDS, fill, pathOf } from '../../lib/random-animals.js';
+import { stamped } from '../../lib/games.js';
+import { KINDS, coverOf, fill, pathOf } from '../../lib/random-animals.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 
 export const getStaticPaths = () => KINDS.map(({ key }) => ({ params: { kind: key || undefined }, props: { key } }));
 const { key } = Astro.props;
 const kind = KINDS.find((item) => item.key === key);
 const path = pathOf(key);
-const title = fill(kind, kind.title), description = fill(kind, kind.description);
+const title = fill(kind, kind.title), description = fill(kind, kind.description), cover = coverOf(kind);
 const jsonLd = [
     {
         '@type': 'WebApplication',
@@ -30,6 +31,6 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} jsonLd={jsonLd} active="games" biome="arena">
+<Base title={title} description={description} path={path} image={stamped(cover.file)} imageAlt={cover.alt} jsonLd={jsonLd} active="games" biome="arena">
     <RandomAnimal kind={kind} />
 </Base>

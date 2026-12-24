@@ -131,6 +131,13 @@ export const FACTS = {
     all: 'All {count} animals in it'
 };
 
+// The picture a chat shows with a link to one of these pages, and the animal on it.
+const ON_COVER = { animal: 'A red panda', land: 'An African elephant', sea: 'An orca', birds: 'A toucan', mammals: 'A tiger', reptiles: 'A chameleon', snakes: 'A rattlesnake', fish: 'A lionfish', bugs: 'A praying mantis', predators: 'A lion', facts: 'A capybara' };
+export function coverOf(kind) {
+    const name = kind.facts ? 'facts' : kind.key || 'animal';
+    return { file: `/images/games/random/${name}.jpg`, alt: `${ON_COVER[name]} in the arena: ${kind.heading.toLowerCase()}` };
+}
+
 export const pathOf = (key) => `/random-animal-generator${key ? `/${key}` : ''}`;
 export const pool = animals.filter((animal) => !LEFT_OUT.has(animal.slug) && facts[animal.slug]);
 export const drawnFrom = (kind) => pool.filter(kind.holds);

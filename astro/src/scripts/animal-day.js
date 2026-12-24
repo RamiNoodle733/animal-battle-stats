@@ -1,5 +1,5 @@
 // /animal-of-the-day. Whoever opens it gets the animal of the date on their own calendar, the shape of tomorrow's, and every day
-// that has been since the page began. #2026-12-24 opens that day.
+// that has been since the page began. /animal-of-the-day/2026-12-24 is the page of one day.
 import { arrive } from './animal-arrives.js';
 import { measure } from './analytics.js';
 import { dayFrom, dayOf, keyOf, longDate, pastDate, shortDate, untilMidnight } from '../lib/animal-day.mjs';
@@ -37,6 +37,10 @@ function weigh({ t: [metric, imperial, like] }) {
     $('[data-weight]').hidden = !metric;
 }
 
+function sayDate() {
+    for (const date of root.querySelectorAll('[data-date]')) { date.textContent = (shown === today() ? longDate : pastDate)(shown); if (date.dateTime) date.dateTime = keyOf(shown); }
+    $('[data-back]').hidden = shown === today();
+}
 async function show(day, { sound = true } = {}) {
     const mine = turn += 1;
     let animal;
@@ -60,8 +64,7 @@ async function show(day, { sound = true } = {}) {
     shown = day;
     now = animal;
     Object.assign(stage.dataset, { day, slug: animal.s, at: animal.at });
-    for (const date of root.querySelectorAll('[data-date]')) { date.textContent = (day === today() ? longDate : pastDate)(day); if (date.dateTime) date.dateTime = keyOf(day); }
-    $('[data-back]').hidden = day === today();
+    sayDate();
     $('[data-animal]').setAttribute('aria-label', `${animal.n}, again`);
     $('[data-name]').textContent = animal.n;
     $('[data-name]').style.setProperty('--letters', animal.n.length);
@@ -116,11 +119,14 @@ async function around() {
     $('[data-before]').hidden = !been.length;
 }
 
-const asked = () => { const day = dayFrom(location.hash.slice(1)); return day >= plan.first && day <= today() ? day : today(); };
+const HOME = '/animal-of-the-day';
+// Where a friend lives it can already be tomorrow, and the animal they sent is the one to show.
+const named = () => { const day = dayFrom(location.hash.slice(1) || location.pathname.split('/')[2] || ''); return day >= plan.first && day <= today() + 1 ? day : null; };
+const asked = () => named() ?? today();
 async function start() {
-    now = plan.list[shown - plan.from];
+    now = plan.own;
     const day = asked();
-    if (day === shown) { root.classList.remove('ad-wait'); $('[data-back]').hidden = day === today(); } else await show(day, { sound: false });
+    if (day === shown) { root.classList.remove('ad-wait'); sayDate(); } else await show(day, { sound: false });
     around().catch(() => {});
 }
 start();
@@ -131,9 +137,9 @@ function tick() {
     if (document.hidden) return;
     $('[data-until]').textContent = `, in ${untilMidnight(new Date())}`;
     if (today() === current) return;
-    const followed = shown === current;
+    const followed = shown === current && named() === null;
     current = today();
-    if (followed) show(current); else $('[data-back]').hidden = shown === current;
+    if (followed) show(current); else sayDate();
     around().catch(() => {});
 }
 setInterval(tick, 20_000);
@@ -143,15 +149,15 @@ $('[data-animal]').addEventListener('click', () => { if (now) land(turn += 1); }
 $('[data-days]').addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
-    history.replaceState(null, '', `#${keyOf(Number(button.dataset.on))}`);
+    history.replaceState(null, '', `${HOME}/${keyOf(Number(button.dataset.on))}`);
     show(Number(button.dataset.on));
     $('.ad-head').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
-$('[data-back]').addEventListener('click', () => { history.replaceState(null, '', location.pathname); show(today()); });
+$('[data-back]').addEventListener('click', () => { history.replaceState(null, '', HOME); show(today()); });
 
 $('[data-send]').addEventListener('click', async () => {
     const text = `Animal of the day: ${now.n}. ${now.f}`;
-    const url = new URL(`/animal-of-the-day#${keyOf(shown)}`, location.origin).href;
+    const url = new URL(`${HOME}/${keyOf(shown)}`, location.origin).href;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try { await navigator.share({ text, url }); measure('share', { method: 'native', content_type: 'animal_of_the_day' }); return; } catch (error) { if (error?.name === 'AbortError') return; }
     }

@@ -2,11 +2,12 @@
 // /random-animal-facts: the random animal tool with the fact in front.
 import Base from '../layouts/Base.astro';
 import RandomAnimal from '../components/RandomAnimal.astro';
-import { FACTS as kind, fill } from '../lib/random-animals.js';
+import { stamped } from '../lib/games.js';
+import { FACTS as kind, coverOf, fill } from '../lib/random-animals.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const { path } = kind;
-const title = fill(kind, kind.title), description = fill(kind, kind.description);
+const title = fill(kind, kind.title), description = fill(kind, kind.description), cover = coverOf(kind);
 const jsonLd = [
     {
         '@type': 'WebApplication',
@@ -26,6 +27,6 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path={path} jsonLd={jsonLd} active="games" biome="arena">
+<Base title={title} description={description} path={path} image={stamped(cover.file)} imageAlt={cover.alt} jsonLd={jsonLd} active="games" biome="arena">
     <RandomAnimal kind={kind} />
 </Base>

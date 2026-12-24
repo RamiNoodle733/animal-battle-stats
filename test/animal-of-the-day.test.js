@@ -72,7 +72,20 @@ test('the page has its own words, the animal of its release day and nothing unfi
     assert.deepEqual(every.list.map((animal) => animal.s), plan.order);
     assert.deepEqual(days.list[0], every.list[(days.from - every.first) % every.list.length]);
     for (const animal of every.list) for (const width of animal.w) assert.ok(fs.existsSync(path.join(dist, 'images', 'animals', 'v', `${animal.s}-${animal.h}-${width}.webp`)), `${animal.s} ${width}`);
-    assert.ok(read('sitemap.xml').includes('https://animalbattlestats.com/animal-of-the-day<'));
+    const sitemap = read('sitemap.xml');
+    assert.equal(sitemap.split('https://animalbattlestats.com/animal-of-the-day<').length, 2);
+    // Each day has a page of its own to send to somebody, with that animal in the preview. Search engines only get the main one.
+    assert.ok(!sitemap.includes('/animal-of-the-day/'));
+    const dated = fs.readdirSync(path.join(dist, 'animal-of-the-day')).filter((name) => name.endsWith('.html')).sort();
+    assert.equal(dated[0], '2026-12-24.html');
+    assert.ok(dated.length >= 121, String(dated.length));
+    for (const name of [dated[0], dated[1], dated.at(-1)]) {
+        const one = read(`animal-of-the-day/${name}`), key = name.replace('.html', '');
+        const slug = plan.order[((Date.parse(key) - Date.parse(plan.first)) / 86_400_000) % plan.order.length];
+        assert.match(one, new RegExp(`<meta property="og:image" content="https://animalbattlestats.com/images/og/${slug}\\.jpg`));
+        assert.ok(one.includes(`<meta property="og:url" content="https://animalbattlestats.com/animal-of-the-day/${key}"`) && one.includes('content="noindex, follow"'), key);
+        assert.ok(one.includes(`data-slug="${slug}"`), key);
+    }
     assert.ok(read('llms.txt').includes('/animal-of-the-day)'));
     for (const name of ['games.html', 'random-animal-facts.html', 'random-animal-generator.html']) assert.ok(read(name).includes('href="/animal-of-the-day"'), name);
     // The pages of the search test stay as they are until January 5, 2027.

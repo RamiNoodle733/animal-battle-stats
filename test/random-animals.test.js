@@ -59,7 +59,7 @@ test('each page draws from its own animals, and none of the ones we leave out', 
 
 test('every page says its own thing, opens with an animal and lists the rest', { skip }, () => {
     const all = JSON.parse(fs.readFileSync(list, 'utf8'));
-    const titles = new Set(), sitemap = read('sitemap.xml');
+    const titles = new Set(), covers = new Set(), sitemap = read('sitemap.xml');
     const pages = [...KINDS.map((kind) => [kind, `/random-animal-generator${kind ? `/${kind}` : ''}`]), ['', '/random-animal-facts']];
     for (const [kind, address] of pages) {
         const html = read(`${address.slice(1)}.html`);
@@ -69,6 +69,10 @@ test('every page says its own thing, opens with an animal and lists the rest', {
         assert.ok(about.length <= 165, `${address}: the description has ${about.length} letters`);
         assert.doesNotMatch(html.slice(html.indexOf('<main'), html.indexOf('</main>')), /\{count\}|undefined|NaN|[—–]/, kind);
         assert.ok(html.includes(`<link rel="canonical" href="https://animalbattlestats.com${address}"`), kind);
+        // Its own picture for a link in a chat.
+        const cover = html.match(/<meta property="og:image" content="https:\/\/animalbattlestats\.com(\/images\/games\/random\/[a-z]+\.jpg)/)[1];
+        assert.ok(fs.existsSync(path.join(dist, cover)), cover);
+        covers.add(cover);
         assert.ok(sitemap.includes(`https://animalbattlestats.com${address}<`), `${address} is in the sitemap`);
         assert.equal((html.match(/<ul class="ra-names"[\s\S]*?<\/ul>/)[0].match(/<li/g) || []).length, ofKind(all, kind).length, `${kind}: names`);
         const first = html.match(/<li class="ra-animal"[^>]*data-slug="([^"]+)"/)[1];
@@ -76,6 +80,7 @@ test('every page says its own thing, opens with an animal and lists the rest', {
         for (const [, other] of pages) assert.ok(html.includes(`href="${other}"`), `${address} leads to ${other}`);
     }
     assert.equal(titles.size, pages.length);
+    assert.equal(covers.size, pages.length);
     assert.ok(read('llms.txt').includes('/random-animal-generator/predators'));
     assert.match(read('games.html'), /href="\/random-animal-generator"/);
     // The pages of the search test stay as they are until January 5, 2027.

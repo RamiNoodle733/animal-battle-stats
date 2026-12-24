@@ -3,25 +3,37 @@
 // more than any other thing we could make a page for, five times as much as a random animal generator, and it follows the school
 // year (Google Trends, United States, read Dec 24, 2026). The page is built with the animal of its release day; on any other day
 // scripts/animal-day.js puts the right one there.
-import Base from '../layouts/Base.astro';
-import { SITE, absoluteUrl } from '../lib/site.js';
-import { stamped } from '../lib/games.js';
-import { FACTS, pathOf } from '../lib/random-animals.js';
-import { dayEntry, first, howMany } from '../lib/animal-days.js';
-import { keyOf, longDate } from '../lib/animal-day.mjs';
+// /animal-of-the-day/2026-12-24 is the page of one day. That's the address people send each other, so its preview shows that
+// day's animal. Search engines only get the main page.
+import Base from '../../layouts/Base.astro';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+import { stamped } from '../../lib/games.js';
+import { FACTS, pathOf } from '../../lib/random-animals.js';
+import { dayEntry, first, howMany } from '../../lib/animal-days.js';
+import { dayFrom, keyOf, longDate } from '../../lib/animal-day.mjs';
+import { getAnimal } from '../../lib/catalog.js';
+import { cardAlt, cardFiles } from '../../lib/card.js';
 
-const built = Math.max(first, Math.floor(Date.now() / 86_400_000));
-const from = Math.max(first, built - 30);
-const days = { first, from, list: Array.from({ length: built + 15 - from }, (_, index) => dayEntry(from + index)) };
+// Four months ahead, for the time after this release.
+export const getStaticPaths = () => {
+    const last = Math.max(first, Math.floor(Date.now() / 86_400_000)) + 120;
+    return [undefined, ...Array.from({ length: last + 1 - first }, (_, index) => keyOf(first + index))].map((day) => ({ params: { day } }));
+};
+const { day } = Astro.params;
+const release = Math.max(first, Math.floor(Date.now() / 86_400_000));
+const built = day ? dayFrom(day) : release;
+const from = Math.max(first, release - 30);
 const now = dayEntry(built), next = dayEntry(built + 1);
+const days = { first, from, own: now, list: Array.from({ length: release + 15 - from }, (_, index) => dayEntry(from + index)) };
 const ground = (name) => ({ small: stamped(`/images/games/extreme-diff/${name}-800.webp`), wide: stamped(`/images/games/extreme-diff/${name}.webp`) });
 const grounds = { land: ground('land'), water: ground('water') };
 const groundOf = (animal) => grounds[animal.at === 'water' ? 'water' : 'land'];
 const picture = (animal, width) => `/images/animals/v/${animal.s}-${animal.h}-${width}.webp`;
 const every = (animal) => animal.w.map((width) => `${picture(animal, width)} ${width}w`).join(', ');
 
-const title = 'Animal of the Day: Today’s Animal with Picture and Facts';
-const description = 'A new animal every day, the same for everyone: a real picture, its weight, where it lives and three true facts. See today’s and the shape of tomorrow’s. Free.';
+const path = `/animal-of-the-day${day ? `/${day}` : ''}`;
+const title = day ? `${now.n}, the Animal of the Day for ${longDate(built)}` : 'Animal of the Day: Today’s Animal with Picture and Facts';
+const description = day ? `${now.f} A new animal every day, the same for everyone.` : 'A new animal every day, the same for everyone: a real picture, its weight, where it lives and three true facts. See today’s and the shape of tomorrow’s. Free.';
 const questions = [
     { q: 'When does the animal change?', a: 'At midnight where you are. Everybody with the same date sees the same animal, and none of them comes back for almost a year.' },
     { q: 'What is tomorrow’s animal?', a: 'Today you get its shape, its weight and where it lives. The rest comes at midnight.' },
@@ -41,7 +53,7 @@ const jsonLd = [
     }
 ];
 ---
-<Base title={title} description={description} path="/animal-of-the-day" jsonLd={jsonLd} active="games" biome="arena">
+<Base title={title} description={description} path={path} noindex={Boolean(day)} image={day ? cardFiles(getAnimal(now.s)).preview : stamped('/images/games/animal-of-the-day/preview.jpg')} imageAlt={day ? cardAlt(getAnimal(now.s)) : 'The black shape of an animal in the arena: animal of the day, a new one at midnight'} jsonLd={day ? [] : jsonLd} active="games" biome="arena">
     <div class="ad" data-day-page data-grounds={JSON.stringify(grounds)}>
         <header class="ad-head">
             <h1 class="screen-title">Animal of the day</h1>
@@ -75,8 +87,9 @@ const jsonLd = [
         <script is:inline>
             // Not the day this page was built on: nobody sees the wrong animal while the right one is on its way.
             (function () {
-                var now = new Date(), stage = document.querySelector('[data-stage]');
-                if (Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5) === Number(stage.dataset.day) && !/^#\d{4}-/.test(location.hash)) return;
+                var now = new Date(), stage = document.querySelector('[data-stage]'), today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+                var named = Date.parse(location.hash.slice(1) || location.pathname.split('/')[2]) / 864e5;
+                if ((named <= today + 1 ? named : today) === Number(stage.dataset.day)) return;
                 stage.parentNode.classList.add('ad-wait');
                 setTimeout(function () { stage.parentNode.classList.remove('ad-wait'); }, 5000);
             })();
@@ -106,7 +119,7 @@ const jsonLd = [
 </Base>
 
 <script>
-    import '../scripts/animal-day.js';
+    import '../../scripts/animal-day.js';
 </script>
 
 <style is:global>

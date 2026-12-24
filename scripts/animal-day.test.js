@@ -21,7 +21,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 const slugOn = (key) => plan.order[((Date.parse(key) - Date.parse(plan.first)) / 86_400_000) % plan.order.length];
-async function open(t, now, { zone = 'America/New_York', width = 390, height = 664, hash = '', motion = 'reduce', ticking = false, prepare } = {}) {
+async function open(t, now, { zone = 'America/New_York', width = 390, height = 664, day = '', motion = 'reduce', ticking = false, prepare } = {}) {
     const touch = width < 760;
     const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, timezoneId: zone, serviceWorkers: 'block' });
     t.after(() => context.close());
@@ -35,7 +35,7 @@ async function open(t, now, { zone = 'America/New_York', width = 390, height = 6
     page.setDefaultTimeout(15000);
     if (ticking) await page.clock.install({ time: new Date(now) }); else await page.clock.setFixedTime(new Date(now));
     await prepare?.(page);
-    await page.goto(`${origin}/animal-of-the-day${hash}`);
+    await page.goto(`${origin}/animal-of-the-day${day && `/${day}`}`);
     return page;
 }
 const shows = (page, key) => page.waitForFunction((slug) => document.querySelector('[data-stage]').dataset.slug === slug && !document.querySelector('.ad-wait'), slugOn(key));
@@ -86,7 +86,7 @@ test('it goes on for months without a release, and without a connection it keeps
 });
 
 test('a link opens its own day, and a day to come stays a secret', async (t) => {
-    const page = await open(t, '2027-01-10T12:00:00-05:00', { hash: '#2026-12-30' });
+    const page = await open(t, '2027-01-10T12:00:00-05:00', { day: '2026-12-30' });
     await shows(page, '2026-12-30');
     assert.equal(await text(page, '[data-date]'), 'Wednesday, Dec 30');
     await page.locator('[data-back]').click();
@@ -94,10 +94,16 @@ test('a link opens its own day, and a day to come stays a secret', async (t) => 
     assert.ok(await page.locator('[data-back]').isHidden());
     await page.locator('[data-days] button').nth(2).click();
     await shows(page, '2027-01-07');
-    assert.ok(page.url().endsWith('#2027-01-07'));
-    const early = await open(t, '2027-01-10T12:00:00-05:00', { hash: '#2027-01-12' });
+    assert.ok(page.url().endsWith('/animal-of-the-day/2027-01-07'));
+    // Its own page says the same without any script: that's what a preview in a chat reads.
+    const html = await (await fetch(`${origin}/animal-of-the-day/2026-12-30`)).text();
+    assert.ok(html.includes(`/images/og/${slugOn('2026-12-30')}.jpg`) && html.includes(`data-slug="${slugOn('2026-12-30')}"`));
+    const early = await open(t, '2027-01-10T12:00:00-05:00', { day: '2027-01-12' });
     await shows(early, '2027-01-10');
-    assert.deepEqual([...page.wrong, ...early.wrong], []);
+    // Sent by somebody whose calendar is a day ahead: the animal they meant.
+    const ahead = await open(t, '2027-01-10T20:00:00-05:00', { day: '2027-01-11' });
+    await shows(ahead, '2027-01-11');
+    assert.deepEqual([...page.wrong, ...early.wrong, ...ahead.wrong], []);
 });
 
 test('sending it copies the animal, its fact and the link of the day', async (t) => {
@@ -110,7 +116,7 @@ test('sending it copies the animal, its fact and the link of the day', async (t)
     await page.waitForFunction(() => window.copied);
     const copied = await page.evaluate(() => window.copied);
     assert.ok(copied.startsWith(`Animal of the day: ${await text(page, '[data-name]')}. ${await text(page, '[data-fact]')}`), copied);
-    assert.ok(copied.endsWith('/animal-of-the-day#2027-01-10'), copied);
+    assert.ok(copied.endsWith('/animal-of-the-day/2027-01-10'), copied);
     assert.match(await text(page, '[data-said]'), /Copied/);
 });
 

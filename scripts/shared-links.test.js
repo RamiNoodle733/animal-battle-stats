@@ -9,7 +9,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 
 const proof = process.env.ABS_LINKS_PROOF;
 if (proof) fs.mkdirSync(proof, { recursive: true });
@@ -17,7 +17,7 @@ const shot = (p, name) => proof && p.screenshot({ path: path.join(proof, name + 
 const sent = p => p.evaluate(() => window.sent);
 
 async function phones(t) {
-    const server = http.createServer(handle);
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const base = 'http://127.0.0.1:' + server.address().port;

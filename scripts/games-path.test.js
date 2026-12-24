@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 
 const puzzle = '/six-orcas';
 const wolves = '/nine-wolves';
@@ -19,7 +19,7 @@ const games = [
 const proof = process.env.ABS_GAMES_PROOF;
 
 test('Home → Games → guest games → Games, including fresh share recipients', async t => {
-    const server = http.createServer(handle);
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const origin = process.env.ABS_GAMES_ORIGIN || 'http://127.0.0.1:' + server.address().port;

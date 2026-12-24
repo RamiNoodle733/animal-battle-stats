@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 
 const listing = 'https://www.roblox.com/games/113904062957932/Who-Would-Win-Animal-Quiz';
 const proof = process.env.ABS_CLIP_PROOF;
@@ -84,7 +84,7 @@ test('clip deep links through the production server, from landing to a clean sha
         // The same guest flow can run against a real local Wrangler worker.
         assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
     } else {
-        const server = http.createServer(handle);
+        const server = http.createServer(pagesOnly);
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
         t.after(() => server.close());
         origin = 'http://127.0.0.1:' + server.address().port;

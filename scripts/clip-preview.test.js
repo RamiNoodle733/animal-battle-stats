@@ -9,7 +9,7 @@ const path = require('node:path');
 const http = require('node:http');
 const { loadImage } = require('@napi-rs/canvas');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 const { clips, pack } = require('../astro/src/scripts/clip-quiz/questions.json');
 
 const site = 'https://animalbattlestats.com';
@@ -20,7 +20,7 @@ async function localOrigin(t) {
         assert.match(process.env.ABS_CLIP_ORIGIN, /^http:\/\/127\.0\.0\.1:\d+$/);
         return process.env.ABS_CLIP_ORIGIN;
     }
-    const server = http.createServer(handle);
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     return 'http://127.0.0.1:' + server.address().port;

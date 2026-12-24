@@ -23,11 +23,15 @@ after(() => browser?.close());
 async function open(path, options = {}, prepare = () => {}) {
     const page = await (await browser.newContext(options)).newPage();
     page.setDefaultTimeout(20000);
+    if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) }); // as slow as an old phone, to find what depends on the order of things
     page.broken = [];
     page.on('pageerror', (error) => page.broken.push(String(error.stack || error)));
     page.shown = async (selector) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
     page.on_ = (phase, turn) => page.waitForFunction(([want, whose]) => { const { phase: is, turn: who } = document.querySelector('.xd').dataset; return is === want && (!whose || who === whose); }, [phase, turn]);
-    page.says = (selector, pattern) => page.waitForFunction(([at, source]) => new RegExp(source, 'i').test(document.querySelector(at)?.innerText.replace(/\s+/g, ' ')), [selector, pattern.source]);
+    page.says = (selector, pattern) => page.waitForFunction(([at, source]) => new RegExp(source, 'i').test(document.querySelector(at)?.innerText.replace(/\s+/g, ' ')), [selector, pattern.source]).catch(async (error) => {
+        const now = await page.evaluate((at) => [document.querySelector(at)?.innerText, { ...document.querySelector('.xd')?.dataset }, document.querySelector('main')?.innerText.replace(/\s+/g, ' ').slice(0, 500)], selector).catch(String);
+        throw new Error(`${selector} never said ${pattern}. ${JSON.stringify(now)} ${page.broken.join(' ')} ${error.message.split('\n')[0]}`);
+    });
     await page.route(/googletagmanager|google-analytics/, (route) => route.abort()); // a check is not a visit
     await prepare(page);
     await page.goto(`${SITE}${path}`);
@@ -49,16 +53,19 @@ async function phone(code, prepare) {
     return page;
 }
 const start = (page) => page.locator('[data-play]:not([disabled])').click({ force: true }); // the button never stops pulsing
-// Starts a match whose first fight is on land, where every animal sent in here can go.
-async function onLand(page) {
+// Starts a match whose first opponent isn't one of the animals sent in here: nobody can send the one they have to beat.
+const SENT = /\b(goose|moose|ibex|polar bear)\b/i;
+async function fair(page, onLand = false) {
     await start(page);
     for (;;) {
         await page.on_('pick', 'chat');
-        if (await page.evaluate(() => document.querySelector('.xd').dataset.arena === 'land')) return;
+        if (!SENT.test(await page.shown('[data-ask]')) && (!onLand || await page.evaluate(() => document.querySelector('.xd').dataset.arena === 'land'))) return;
         await page.reload();
         await page.locator('[data-fresh]').click();
     }
 }
+// The same on land, where every animal sent in here can go.
+const onLand = (page) => fair(page, true);
 async function send(page, words) {
     await page.on_('pick');
     await page.locator('[data-input]').fill(words);
@@ -148,7 +155,7 @@ test('a phone in German plays along with a stream in English', slow, async () =>
     const phone = await open(`/join?c=${laptop.code}`, { ...PHONE, locale: 'de-DE' });
     await phone.on_('lobby');
     await phone.says('[data-card]', /^Du bist .+ \d+/);
-    await start(laptop);
+    await fair(laptop);
     await phone.on_('pick');
     await phone.locator('[data-input]').fill('eisbaer');
     await phone.locator('[data-list] li:not([aria-disabled])').first().tap();
@@ -163,8 +170,7 @@ test('a whole match with a laptop and two phones', slow, async () => {
     const laptop = await streamer();
     const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
     assert.notEqual(one.name, two.name);
-    await start(laptop);
-    await laptop.on_('pick', 'chat');
+    await fair(laptop);
     assert.match(await laptop.shown('[data-tally]'), new RegExp(`/join and type ${laptop.code}`));
     await send(one, 'ibex');
     await one.locator('[data-change]').click();
@@ -380,7 +386,7 @@ test('what is typed when the time runs out goes in by itself', slow, async () =>
     const laptop = await streamer();
     const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
     await laptop.locator('label:has([value="30"])').click();
-    await start(laptop);
+    await fair(laptop);
     await send(two, 'goose');
     await one.on_('pick');
     await one.locator('[data-input]').fill('moose');
@@ -422,12 +428,15 @@ test('Twitch chat and phones answer the same question', slow, async () => {
     await start(laptop);
     await laptop.on_('pick', 'chat');
     assert.match(await laptop.shown('[data-tally]'), /Type an animal in chat, or answer on your phone/);
-    await send(one, 'moose');
+    // Not the one they have to beat: nobody can send that.
+    const asked = await laptop.shown('[data-ask]');
+    const [first, second] = ['moose', 'goose', 'walrus'].filter((name) => !new RegExp(name, 'i').test(asked));
+    await send(one, first);
     const say = (person, text) => line.send(JSON.stringify({ metadata: { message_type: 'notification', subscription_type: 'channel.chat.message' }, payload: { event: { broadcaster_user_name: 'MossGames', chatter_user_id: person, chatter_user_login: person, chatter_user_name: person, message: { text, fragments: [{ type: 'text', text }] } } } }));
-    say('viewer_one', 'moose');
-    say('viewer_two', 'goose!!');
+    say('viewer_one', first);
+    say('viewer_two', `${second}!!`);
     await laptop.says('[data-people]', /^3 viewers answered/);
-    assert.match(await laptop.shown('[data-tally] li.first'), /Moose 2/);
+    assert.match(await laptop.shown('[data-tally] li.first'), new RegExp(`${first} 2`, 'i'));
     await close(laptop, one);
 });
 

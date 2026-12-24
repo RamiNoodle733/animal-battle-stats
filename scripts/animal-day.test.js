@@ -7,13 +7,13 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 const plan = require('../data/animal-of-the-day.json');
 const facts = require('../data/random-facts.json');
 
 let server, browser, origin;
 before(async () => {
-    server = http.createServer(handle);
+    server = http.createServer(pagesOnly);
     await new Promise((done) => server.listen(0, '127.0.0.1', done));
     origin = `http://127.0.0.1:${server.address().port}`;
     browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });

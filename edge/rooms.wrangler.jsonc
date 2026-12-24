@@ -1,0 +1,23 @@
+// The Worker with the rooms for You vs. your chat (rooms.mjs, docs/rooms.md). On its own, so the site's Worker can
+// always go back to an older version: Cloudflare refuses a version without a Durable Object that exists.
+{
+    "name": "abs-rooms",
+    "main": "./rooms.mjs",
+    "compatibility_date": "2026-12-01",
+
+    "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+
+    // How often one connection may knock, in each of Cloudflare's locations. A classroom comes in through one.
+    "ratelimits": [
+        { "name": "OPENS", "namespace_id": "7311", "simple": { "limit": 10, "period": 60 } },
+        { "name": "KNOCKS", "namespace_id": "7312", "simple": { "limit": 300, "period": 60 } }
+    ],
+
+    // Only the site's Worker calls this one. Cloudflare's free workers.dev address has the name of the account's
+    // owner in it, so it stays off.
+    "workers_dev": false,
+    "preview_urls": false,
+    // Errors are logged. Requests are not: Cloudflare would keep each visitor's address with them.
+    "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

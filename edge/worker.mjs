@@ -191,6 +191,8 @@ export async function handle(request, env) {
     const configured = router.redirectFor(pathname);
     if (configured) return redirect(url, configured.status, withQuery(configured.destination, search));
 
+    // Rooms for You vs. your chat (rooms.mjs). They never reach the backend, so a full one can't slow it down.
+    if (/^\/api\/room(\/|$)/.test(pathname)) return env.ROOMS ? env.ROOMS.fetch(request) : unavailable(503, 'Rooms aren’t open right now.');
     if (/^\/(api|matchup-card|player-card)\//.test(pathname)) return toBackend(request, env, url);
     if (pathname === '/compare' && read) return compare(request, env, url);
     const playerPage = players.pageFor(pathname);

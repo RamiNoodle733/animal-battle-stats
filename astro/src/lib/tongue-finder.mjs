@@ -4,15 +4,9 @@
 import { NICKNAMES, ALONE, joined, slips } from './animal-names.mjs';
 import { makeFinder, FILLER as ENGLISH_FILLER } from './extreme-chat.mjs';
 import { FILLER, NEVER, IN_PASSING, TAIL } from './tongue-chat.mjs';
+import { folded, kana } from './tongue-letters.mjs';
 
-// Letters that no accent makes: they are typed as others.
-const TYPED = { ß: 'ss', æ: 'ae', œ: 'oe', ø: 'o', ł: 'l', đ: 'd', ı: 'i' };
-// Lower case, no accents, no signs, but every alphabet. "Löwe" and "lowe" are the same word, and so are ё and е.
-export const folded = (text) => String(text ?? '').normalize('NFKC').toLowerCase().replace(/https?:\/\/\S+|@\w+/g, ' ')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[ßæœøłđı]/g, (letter) => TYPED[letter])
-    .replace(/[^\p{L}]+/gu, ' ').trim();
-// ぞう and ゾウ are one word.
-export const kana = (text) => text.replace(/[ぁ-ゖ]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 96));
+export { folded, kana };
 const ONLY_HIRAGANA = /^[ぁ-ゖー]+$/;
 
 // roster: the animals, strongest first or not, with their English name in `en`. The file's other lists: general, the words
@@ -152,7 +146,8 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
         const meant = said ? [said.slug, ...(said.also || [])] : [];
         const fits = ({ animal, ways: all }) => {
             if (meant.includes(animal.s)) return 200 - meant.indexOf(animal.s);
-            return Math.max(...all.map((way) => (way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0)));
+            // The name on the screen comes before another word for the same animal.
+            return Math.max(...all.map((way, at) => (at ? 0 : 5) + (way === typed ? 100 : way.startsWith(typed) ? 80 : way.split(' ').some((word) => word.startsWith(typed)) ? 60 : typed.length > 1 && way.includes(typed) ? 40 : 0)));
         };
         let found = ledger.map((entry) => ({ animal: entry.animal, fit: fits(entry) })).filter(({ fit }) => fit).sort((a, b) => b.fit - a.fit || a.animal.r - b.animal.r).map(({ animal }) => animal);
         if (!found.length && typed.length > 3) {

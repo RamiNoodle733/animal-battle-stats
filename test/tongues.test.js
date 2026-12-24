@@ -62,7 +62,7 @@ function linesIn(source) {
 test('every line of the game is in every language, with its gaps and its tags', async () => {
     const { ALL_LINES } = await import('../astro/src/lib/extreme-chat.mjs');
     const wanted = new Set(ALL_LINES);
-    for (const file of ['lib/extreme-chat.mjs', 'lib/tongue.mjs', 'scripts/extreme-chat.js', 'scripts/join-room.js', 'scripts/extreme-diff-picker.js', 'scripts/extreme-diff-arena.js']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
+    for (const file of ['lib/extreme-chat.mjs', 'lib/tongue.mjs', 'scripts/extreme-chat.js', 'scripts/join-room.js', 'scripts/extreme-diff-picker.js', 'scripts/extreme-diff-arena.js', 'lib/chat-fight.mjs', 'scripts/chat-fight.js']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
     assert.ok(wanted.size > 150, `only ${wanted.size} lines found in the code`);
     const first = Object.keys(Object.values(FILES)[0].lines).sort();
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();

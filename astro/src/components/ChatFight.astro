@@ -4,6 +4,7 @@
 // The backdrop and the type are the daily game's: its styles come along with this import.
 import './ExtremeDiff.astro';
 import AnimalImage from './AnimalImage.astro';
+import Tongues from './Tongues.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import facing from '../../../data/art-facing.json';
@@ -36,14 +37,14 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
                 {start.map((animal, index) => <span class:list={[{ mirror: looksLeft(animal) === !index }]} data-side><AnimalImage animal={animal} sizes="(max-width: 760px) 44vw, 260px" alt="" class="animal-art" priority /></span>)}
             </div>
             <div class="cf-chat" data-lines aria-live="polite">
-                {examples.map((words) => <Fragment><p><b>you</b>!fight {words}</p><p class="cf-bot"><b>your bot</b><span data-example={words}>…</span></p></Fragment>)}
+                {examples.map((words) => <Fragment><p><b>you</b>!fight {words}</p><p class="cf-bot"><b>your bot</b><span data-example>…</span></p></Fragment>)}
             </div>
             <form class="cf-say" data-say autocomplete="off">
                 <label class="visually-hidden" for="cf-text">Type a command</label>
                 <input id="cf-text" type="text" value="!fight " maxlength="120" enterkeyhint="send" autocapitalize="off" spellcheck="false" data-text />
-                <button class="btn btn-gold" type="submit">Chat</button>
+                <button class="btn btn-gold" type="submit">Send</button>
             </form>
-            <p class="cf-tries">{tries.map((words) => <button type="button" data-try={words}>{words}</button>)}</p>
+            <p class="cf-tries">{tries.map((words) => <button type="button" data-try>{words}</button>)}</p>
         </div>
 
         <h2>Put it in your chat</h2>
@@ -60,6 +61,7 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
             <li>Nobody wins or loses points. Free, no account, and we don’t keep anybody’s name.</li>
         </ul>
         <p class="cf-more"><a class="btn btn-lg" href="/vs-chat">Play against your whole chat</a><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
+        <Tongues />
         <noscript><p class="xd-fine">Trying it here needs JavaScript. The lines above work without.</p></noscript>
     </div>
 </section>

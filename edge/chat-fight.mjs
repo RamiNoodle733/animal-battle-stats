@@ -4,6 +4,7 @@
 // line puts both in the address. Nothing is stored or logged, and it never reaches the backend.
 import engine from '../js/battle-engine.js';
 import { makeChatFight } from '../astro/src/lib/chat-fight.mjs';
+import { tongueFor } from '../astro/src/lib/tongue.mjs';
 
 const HEADERS = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
 const BUSY = 'The arena is closed for a minute. Try again soon.';
@@ -20,16 +21,18 @@ function whoAndWhere(headers, asked) {
     };
 }
 
-const made = new WeakMap();
+const made = new WeakMap(); // by site, and there by language: ?lang=de is a chat that types German
 export async function chatFight(request, env, url) {
     // A bot shows whatever comes back, or an ugly error when the status isn't 200. So this always answers in words.
     let said = BUSY;
     try {
-        let answer = made.get(env.ASSETS);
+        const code = tongueFor(url.searchParams.get('lang'));
+        if (!made.has(env.ASSETS)) made.set(env.ASSETS, new Map());
+        let answer = made.get(env.ASSETS).get(code);
         if (!answer) {
-            const data = await env.ASSETS.fetch(new Request(new URL('/data/chat-fight.json', url)));
+            const data = await env.ASSETS.fetch(new Request(new URL(`/data/chat-fight${code === 'en' ? '' : `-${code}`}.json`, url)));
             answer = makeChatFight(await data.json(), engine);
-            made.set(env.ASSETS, answer);
+            made.get(env.ASSETS).set(code, answer);
         }
         said = answer({ text: url.searchParams.get('q') || '', ...whoAndWhere(request.headers, url.searchParams) }).line;
     } catch (error) {

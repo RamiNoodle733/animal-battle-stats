@@ -577,6 +577,7 @@ const retry = () => { stuck = true; drawIntro(); if (auto) setTimeout(() => { if
 $('[data-play]').addEventListener('click', () => { if (stuck) location.reload(); else play(twitchState !== 'on' && !room); });
 $('[data-again]').addEventListener('click', () => play(twitchState !== 'on' && !room));
 $('[data-share]').addEventListener('click', share);
+$('[data-auto]').addEventListener('click', () => location.assign('?auto')); // not a link: a search engine would open rooms
 $('[data-connect]').addEventListener('click', () => twitch.signIn().catch(() => { note = 'failed'; drawIntro(); }));
 $('[data-leave]').addEventListener('click', async () => { await twitch.leave(); twitchState = 'off'; channel = null; $('[data-heard]').replaceChildren(); drawIntro(); });
 let opening = false;

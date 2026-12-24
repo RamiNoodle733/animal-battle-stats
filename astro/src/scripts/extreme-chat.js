@@ -364,7 +364,7 @@ async function play(typed) {
     match = { seed, typed, rounds, at: 0, used: new Map(), board: makeBoard(), played: [], voters: null, top: null, now: {}, before: [] };
     const seconds = Number(root.querySelector('[name="seconds"]:checked').value);
     const size = () => { const { size: people } = match.board; return people >= 200 ? '200+' : people >= 50 ? '50-199' : people >= 10 ? '10-49' : people ? '1-9' : '0'; };
-    const from = auto ? 'computer' : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
+    const from = auto ? (byChat() ? 'computer+twitch' : 'computer') : typed ? 'typed' : [twitchState === 'on' && 'twitch', room && 'room'].filter(Boolean).join('+');
     if (!auto || room?.people) measure('vs_chat_start', { chat: from, ...(made && { set: made.theme }) }); // a page playing to an empty room is nobody
     sfx.go();
     for (const { slug } of match.rounds) new Image().src = animals.get(slug).i;
@@ -516,7 +516,7 @@ function drawIntro() {
     $('[data-open]').disabled = opening;
     $('[data-leave]').hidden = !twitch?.signedIn;
     $('[data-close]').hidden = !room;
-    $('[data-auto]').hidden = Boolean(room || twitch?.signedIn);
+    $('[data-auto]').hidden = Boolean(room);
     const button = $('[data-play]');
     button.className = set || stuck ? 'btn btn-gold btn-lg xd-play' : 'xd-link';
     button.disabled = !ready && !stuck;
@@ -527,12 +527,15 @@ function drawIntro() {
 
 /* ---------------------------------------------------------------- nobody at the keyboard */
 
-// /vs-chat?auto: the computer has the streamer's seat, a room opens by itself, and one match follows the other.
-// For a stream that never stops, or for while a streamer is away. How long things stay on the screen:
+// /vs-chat?auto: the computer has the streamer's seat, and one match follows the other. For a stream that never stops,
+// or for while a streamer is away. Whoever connected Twitch in this tab gets the answers from their chat. Without it
+// a room opens by itself. How long things stay on the screen:
 const PACE = { empty: 14000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
 const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
 const ALONE = 3 * 3600000; // without a single phone for this long, the page gives its room back and waits for a button
 let company = Date.now(); // when a phone was last there
+const byChat = () => Boolean(twitch?.signedIn); // Twitch's chat answers, so there is no room to pay for or to close
+const night = new Map(); // everybody's points since the computer took over, for as long as this page is open
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
 const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 const anyAnimal = () => pickOne([...models[turn.round.arena].keys()].filter((slug) => !blocked(slug)));
@@ -573,9 +576,9 @@ async function playByItself() {
     dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
     let refused = 0;
     $('.vc-title').textContent = 'Chat vs. the computer';
-    $('.vc-rule').innerHTML = 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.';
+    $('.vc-rule').innerHTML = `${byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.' : 'The animal most of you send fights first. Then the computer’s does.'}<br>The closer win takes the round.`;
     for (;;) {
-        if (!room) {
+        if (!room && !byChat()) {
             const opened = await openRoom();
             if (opened.error) { note = opened.error; drawIntro(); await rest(PACE.down * 2 ** Math.min(refused += 1, 5)); continue; }
             refused = 0;
@@ -583,7 +586,7 @@ async function playByItself() {
         }
         screen('intro');
         for (let left = PACE.lobby; left > 0; left -= 1000) {
-            if (room?.people) company = Date.now();
+            if (byChat() || room?.people) company = Date.now();
             else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
             note = `${match ? 'Next match' : 'Starts'} in ${left / 1000}`;
             drawIntro();
@@ -591,9 +594,17 @@ async function playByItself() {
         }
         note = '';
         await play(false);
+        drawNight();
         await rest(PACE.over);
         if (performance.now() > FRESH) location.reload();
     }
+}
+// The best of everybody who played since the computer took over, for whoever is still there at the next match.
+function drawNight() {
+    for (const { person, name, points } of match.board.all()) night.set(person, { name, points: points + (night.get(person)?.points || 0) });
+    const best = [...night.values()].filter(({ points }) => points > 0).sort((a, b) => b.points - a.points).slice(0, 5);
+    $('[data-night]').hidden = !best.length;
+    $('[data-night] ol').innerHTML = best.map(({ name, points }, index) => `<li><i>${index + 1}</i><span>${esc(name)}</span><b>${points.toLocaleString('en-US')}</b></li>`).join('');
 }
 const startOver = (error) => { console.error('[vs-chat]', error); setTimeout(() => location.reload(), PACE.down); };
 

@@ -547,6 +547,8 @@
 "{n} of {all} answered":"Ответили: {n} из {all}",
 "{n} viewers answered":"Ответов: {n}",
 "Lost the room. A new one opens after this match.":"Связь с комнатой пропала. После матча откроется новая.",
+"Right now the computer picks for chat too": "Пока что комп выбирает и за чат",
+"Rooms aren’t open right now.": "Комнаты сейчас недоступны.",
 "Twitch signed you out. Press “Type it in myself”.":"Сессия Twitch истекла. Нажми «Ввести вручную».",
 "We’re out of rooms for now. Press “Type it in myself”.":"Свободных комнат пока нет. Нажми «Ввести вручную».",
 "The room closed. Press “Type it in myself”.":"Комната закрыта. Нажми «Ввести вручную».",

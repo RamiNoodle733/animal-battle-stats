@@ -547,6 +547,8 @@
 "{n} of {all} answered":"Respostas: {n} de {all}",
 "{n} viewers answered":"Respostas: {n}",
 "Lost the room. A new one opens after this match.":"A conexão com a sala caiu. Outra abre depois da partida.",
+"Right now the computer picks for chat too": "Por enquanto o bot também escolhe pelo chat",
+"Rooms aren’t open right now.": "As salas não estão disponíveis agora.",
 "Twitch signed you out. Press “Type it in myself”.":"Sua sessão na Twitch expirou. Clique em \"Eu digito\".",
 "We’re out of rooms for now. Press “Type it in myself”.":"Estamos sem salas por enquanto. Clique em \"Eu digito\".",
 "The room closed. Press “Type it in myself”.":"A sala fechou. Clique em \"Eu digito\".",

@@ -133,7 +133,7 @@ export class Room {
         if (before) hangUp(before, 'moved');
         else this.everybody({ t: 'host', on: true });
         this.told = this.seats.size;
-        say(line, { t: 'room', people: this.told, now: this.last?.now || null });
+        say(line, { t: 'room', people: this.told, now: this.last?.now || null, hears: true });
         // Votes from while the line was down, in the order they came in: the first one wins a tie.
         this.votes = [...this.seats.values()].map((seat) => seat.deserializeAttachment()).filter((seat) => this.voted(seat)).sort((a, b) => a.at - b.at).map(({ person, name, slug }) => [person, name, slug]);
         this.flush();
@@ -171,7 +171,7 @@ export class Room {
         if (now?.step !== 'vote' || round !== now.round || typeof slug !== 'string' || slug.length > 40 || !SLUG.test(slug)) return;
         if (seat.turn !== this.last.turn) Object.assign(seat, { turn: this.last.turn, slug: null, changes: 0 });
         if (seat.slug !== slug) {
-            if (seat.changes >= CHANGES) return;
+            if (seat.changes >= CHANGES) return say(line, { t: 'took', round, slug: seat.slug });
             Object.assign(seat, { slug, changes: seat.changes + 1, at: Date.now() });
             line.serializeAttachment(seat);
             this.votes.push([seat.person, seat.name, slug]);
@@ -193,6 +193,8 @@ export class Room {
         if (this.last.each) for (const [person, line] of this.seats) say(line, this.standing(person));
         else this.everybody(this.standing());
         if (!await this.keep('last', this.last)) return;
+        // So the page knows that somebody is here. Out of free share, a room can fall silent on a line that stays open.
+        if (this.streamer) say(this.streamer, { t: 'heard' });
         // Moving the alarm on every step would be a write for nothing.
         if (this.last.at - quietSince > MINUTE) await this.ctx.storage.setAlarm(this.last.at + QUIET);
     }

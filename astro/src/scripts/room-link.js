@@ -13,6 +13,10 @@ export const kept = {
     set(store, key, value) { try { if (value) window[store].setItem(key, JSON.stringify(value)); else window[store].removeItem(key); } catch { /* storage is blocked, so a reload starts over */ } }
 };
 
+// The free share of the day is gone. Our rooms say so themselves (edge/rooms.mjs). When it's the whole site's share, nothing
+// of ours answers anymore: Cloudflare puts up a page of its own, with its error 1027.
+const usedUp = (text) => /"spent":true|\b1027\b/.test(text);
+
 // Calls until somebody answers, and again whenever the line drops. `hello` is the first thing it says, `onMessage`
 // gets everything the room says. onLine(false) while there is no line, onLine(true) once there is one again.
 // onEnd(why) when it is over for good: 'gone', 'moved', 'closed', 'full', 'spent', 'odd' (lib/room.mjs), or 'down'
@@ -23,10 +27,10 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
     let met = false; // it has worked before
     let on = null;
     let ended = false;
-    let [again, beat, slow] = [0, 0, 0];
+    let [again, beat, slow, due] = [0, 0, 0, 0];
 
     const tell = (now) => { if (on !== now) { on = now; onLine(now); } };
-    function quiet() { for (const timer of [again, beat, slow]) clearTimeout(timer); }
+    function quiet() { for (const timer of [again, beat, slow, due]) clearTimeout(timer); }
     function drop() {
         const old = line;
         line = null;
@@ -47,7 +51,7 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
     async function ask() {
         try {
             const response = await fetch(`/api/room/${code}`);
-            const why = (await response.json()).spent ? 'spent' : response.status === 404 ? 'gone' : '';
+            const why = usedUp(await response.text()) ? 'spent' : response.status === 404 ? 'gone' : '';
             if (why && !ended && !on) end(why);
         } catch { /* offline */ }
     }
@@ -79,7 +83,8 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
         mine.onopen = () => mine.send(JSON.stringify(hello));
         mine.onmessage = ({ data }) => {
             listen();
-            if (data === 'pong') return;
+            if (data === 'pong') return; // Cloudflare says this by itself, even for a room that can't answer anymore
+            clearTimeout(due);
             let said;
             try { said = JSON.parse(data); } catch { return; }
             tries = 0;
@@ -97,10 +102,13 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
     for (const [target, name] of WAKES) target.addEventListener(name, back);
     dial();
     return {
-        say(message) {
-            if (line?.readyState !== 1 || !on) return false;
+        // answered: the room always says something back to this. If it doesn't, the line is only open for show.
+        say(message, answered = false) {
+            if (line?.readyState !== 1 || !on) return;
             line.send(JSON.stringify(message));
-            return true;
+            if (!answered) return;
+            clearTimeout(due);
+            due = setTimeout(lost, PATIENCE);
         },
         stop
     };
@@ -112,8 +120,10 @@ function call({ code, hello, onMessage, onLine, onEnd }) {
 export async function openRoom() {
     try {
         const response = await fetch('/api/room', { method: 'POST', signal: AbortSignal.timeout?.(12000) });
-        const body = await response.json();
-        if (!response.ok || !CODE.test(body.code)) return { error: body.spent ? 'spent' : body.error || 'Rooms aren’t open right now.' };
+        const text = await response.text();
+        if (usedUp(text)) return { error: 'spent' };
+        const body = JSON.parse(text);
+        if (!response.ok || !CODE.test(body.code)) return { error: body.error || 'Rooms aren’t open right now.' };
         kept.set('sessionStorage', HOST, body);
         return body;
     } catch { return { error: 'That didn’t work. Check your connection and try again.' }; }
@@ -124,19 +134,20 @@ export const roomFromBefore = () => { const room = kept.get('sessionStorage', HO
 // onPeople(count), onVotes(round, [[person, name, slug]]), onLine(on), onEnd(why).
 export function hostRoom({ code, key }, { onPeople = () => {}, onVotes = () => {}, onLine = () => {}, onEnd = () => {} }) {
     let last = null; // { now, each, at }: said again when the line comes back
-    const tellAgain = () => last && line.say({ t: 'now', now: { ...last.now, left: Math.max(0, (last.now.left || 0) - (Date.now() - last.at)) }, each: last.each });
+    let hears = false; // this room says so when it has heard where the match stands
+    const tellAgain = () => last && line.say({ t: 'now', now: { ...last.now, left: Math.max(0, (last.now.left || 0) - (Date.now() - last.at)) }, each: last.each }, hears);
     const line = call({
         code, hello: { t: 'host', key }, onLine,
         onEnd(why) { if (why !== 'down') kept.set('sessionStorage', HOST, null); onEnd(why); },
         onMessage(said) {
-            if (said.t === 'room') { onPeople(said.people); tellAgain(); }
+            if (said.t === 'room') { hears = Boolean(said.hears); onPeople(said.people); tellAgain(); }
             else if (said.t === 'people') onPeople(said.people);
             else if (said.t === 'votes') onVotes(said.round, cleanVotes(said.votes));
         }
     });
     return {
         // Where the match stands (NOW in lib/room.mjs). each: [[person, points, place]], with step 'over'.
-        tell(now, each) { last = { now, each, at: Date.now() }; line.say({ t: 'now', now, each }); },
+        tell(now, each) { last = { now, each, at: Date.now() }; line.say({ t: 'now', now, each }, hears); },
         // Everybody goes home, and the code is free again.
         close() { line.say({ t: 'close' }); kept.set('sessionStorage', HOST, null); line.stop(); }
     };
@@ -154,7 +165,7 @@ export function joinRoom(code, { onYou = () => {}, onNow = () => {}, onTook = ()
     let vote = null; // the last one asked for, for as long as this question is open
     let has = false; // whether the room has it. A line that dropped took it along, so on a new one it is said again
     const open = () => step?.step === 'vote' && step.round === vote.round && step.match === vote.match && step.slug === vote.foe;
-    const send = () => { if (vote && !has && open()) line.say({ t: 'vote', round: vote.round, slug: vote.slug }); };
+    const send = () => { if (vote && !has && open()) line.say({ t: 'vote', round: vote.round, slug: vote.slug }, true); };
     const line = call({
         code, hello: { t: 'in', me: seat.me }, onLine, onEnd,
         onMessage(said) {

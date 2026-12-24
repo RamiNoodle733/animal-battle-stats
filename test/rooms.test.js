@@ -70,12 +70,13 @@ test('a code is one room, and only its key runs it', async (t) => {
     await at.say(liar, { t: 'host', key: letters() });
     assert.equal(liar.ended, 4400);
     const streamer = await at.streamer();
-    assert.deepEqual(streamer.last('room'), { t: 'room', people: 0, now: null });
+    assert.deepEqual(streamer.last('room'), { t: 'room', people: 0, now: null, hears: true });
     // The page was opened a second time: the new one runs the room.
     const again = await at.streamer();
     assert.equal(streamer.ended, 4409);
     await at.say(again, round(0));
     assert.equal(at.store.get('last').now.step, 'vote');
+    assert.deepEqual([again.last('heard'), streamer.last('heard')], [{ t: 'heard' }, undefined], 'the page knows that the room is awake');
 
     const nobody = await place(t, { opened: false }).catch(() => null);
     if (nobody) assert.equal(nobody.dial().ended, 4404);
@@ -108,6 +109,7 @@ test('one answer a person, the newest one, and nothing late or made up', async (
     for (let turn = 0; turn < 100; turn += 1) await at.vote(one, 1, turn % 2 ? 'moose' : 'elk');
     at.soon();
     assert.equal(slugs(streamer).length, 3 + 40);
+    assert.deepEqual(one.last('took'), { t: 'took', round: 1, slug: 'moose' }, 'and the phone still hears back, with the one that counts');
     for (const rubbish of ['hello', '{"t":"vote"', '[]', '{"t":"now","now":{"step":"over"}}', JSON.stringify({ t: 'vote', round: 1, slug: 'x'.repeat(300) })]) {
         const line = await at.viewer();
         await at.say(line, rubbish);

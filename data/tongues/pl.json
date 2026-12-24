@@ -547,6 +547,8 @@
 "{n} of {all} answered":"Odpowiedzi: {n} z {all}",
 "{n} viewers answered":"Odpowiedzi: {n}",
 "Lost the room. A new one opens after this match.":"Utracono połączenie z pokojem. Po meczu otworzy się nowy.",
+"Right now the computer picks for chat too": "Na razie komputer wybiera też za czat",
+"Rooms aren’t open right now.": "Pokoje są teraz niedostępne.",
 "Twitch signed you out. Press “Type it in myself”.":"Sesja na Twitchu wygasła. Kliknij „Wpiszę ręcznie”.",
 "We’re out of rooms for now. Press “Type it in myself”.":"Nie ma już wolnych pokoi. Kliknij „Wpiszę ręcznie”.",
 "The room closed. Press “Type it in myself”.":"Pokój jest już zamknięty. Kliknij „Wpiszę ręcznie”.",

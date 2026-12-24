@@ -302,6 +302,58 @@ test('answers count that came in while the streamer’s page was cut off', slow,
     await close(laptop, one);
 });
 
+// What comes from Cloudflare itself once the site's free share of the day is gone: no line, and a page of its own.
+const REFUSED = { status: 429, contentType: 'text/html', body: '<title>Worker exceeded free tier daily request limit</title><h1>Error 1027</h1>' };
+for (const [how, silent] of [['every line drops', false], ['the lines stay open but nobody answers', true]]) {
+    test(`the free share is gone in the middle of a match, and ${how}: the phone says so, and the match goes on`, slow, async () => {
+        const lines = [];
+        let gone = false;
+        const cut = async (page) => {
+            await page.route(/\/api\/room/, (route) => (gone ? route.fulfill(REFUSED) : route.continue()));
+            await page.routeWebSocket(/\/api\/room\//, (socket) => {
+                if (gone) { socket.close(); return; }
+                const room = socket.connectToServer();
+                lines.push(socket, room);
+                socket.onMessage((text) => { if (!gone) room.send(text); else if (text === 'ping') socket.send('pong'); });
+                room.onMessage((text) => { if (!gone) socket.send(text); });
+            });
+        };
+        const laptop = await streamer(cut);
+        const one = await phone(laptop.code, cut);
+        await laptop.evaluate(() => { document.querySelector('[name="seconds"][value="30"]').checked = true; });
+        await laptop.says('[data-inside]', /1 person is in/);
+        await onLand(laptop);
+        await one.on_('pick');
+        gone = true;
+        if (!silent) for (const line of lines) await line.close().catch(() => { /* from before a reload */ });
+        else {
+            await one.locator('[data-input]').fill('ibex');
+            await one.locator('[data-list] li:not([aria-disabled])').first().tap();
+            await one.says('[data-card]', /You said Ibex Sending…/);
+        }
+        await one.says('[data-note]', /^We’re out of rooms for now\. They’re back (today|tomorrow) at /);
+        assert.equal(await one.locator('[data-code]').isVisible(), true);
+
+        // The streamer hears it too, and types in what chat says: right away, or in the next round.
+        if (!silent) {
+            await laptop.says('[data-people]', /^We’re out of rooms for now\. Press “Type it in myself”\.$/);
+            await laptop.locator('[data-typed]').click();
+            await laptop.locator('[data-input]').fill('ibex');
+            await laptop.locator('[data-input]').press('Enter');
+        }
+        await laptop.waitForFunction(() => { const { phase, turn } = document.querySelector('.xd').dataset; return phase === 'pick' && turn === 'you'; }, null, { timeout: 45000 });
+        await laptop.waitForFunction(() => document.querySelector('.vc-room').hidden);
+        await laptop.locator('[data-input]').fill('moose');
+        await laptop.locator('[data-input]').press('Enter');
+        await skip(laptop, 'verdict');
+        assert.match(await laptop.shown('[data-duel]'), silent ? /Moose/i : /Ibex.*Moose/i);
+        await laptop.locator('[data-next]').click();
+        await laptop.on_('pick', 'chat');
+        assert.equal(await laptop.locator('[data-input]').isVisible(), true, 'and the next round is typed in');
+        await close(laptop, one);
+    });
+}
+
 test('a stranger at the door: no code, half a code, a wrong one, and one whose room has closed', slow, async () => {
     const one = await open('/join', PHONE);
     await one.on_('intro');

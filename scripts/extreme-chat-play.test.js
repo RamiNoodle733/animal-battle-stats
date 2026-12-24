@@ -323,6 +323,47 @@ test('out of rooms: the streamer and the phones hear when they are back', ready,
     assert.deepEqual(page.broken, []);
 });
 
+test('without a room the computer plays on and says why, and the next match has one again', ready, async () => {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+    page.setDefaultTimeout(20000);
+    const broken = [];
+    page.on('pageerror', (error) => broken.push(String(error)));
+    client = 'pretend';
+    let [asked, back] = [0, false];
+    await page.clock.install();
+    await page.routeWebSocket(/\/api\/room\//, (line) => line.onMessage((text) => { if (/"host"/.test(text)) line.send(JSON.stringify({ t: 'room', people: 0, now: null })); }));
+    await page.route('**/api/room', (route) => {
+        asked += 1;
+        // Not our own words: what Cloudflare puts up when the whole site is out of its free share.
+        return route.fulfill(back ? { json: { code: '40721', key: 'letters-of-nobody-at-all' } } : { status: 429, contentType: 'text/html', body: '<title>Worker exceeded free tier daily request limit</title><h1>Error 1027</h1>' });
+    });
+    await page.goto(`${site}/vs-chat?auto`);
+    const text = async (selector) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ').trim();
+    const until = async (phase, turn = '') => {
+        for (const end = Date.now() + 60000; Date.now() < end; await page.clock.runFor(500)) {
+            if (await page.evaluate(([want, whose]) => { const { phase: is, turn: who } = document.querySelector('.xd').dataset; return is === want && (!whose || whose === who); }, [phase, turn])) return;
+        }
+        assert.fail(`it never came to ${phase} ${turn}`);
+    };
+    await page.waitForFunction(() => /Starts in \d+$/.test(document.querySelector('[data-note]').textContent));
+    assert.match(await text('[data-note]'), BACK);
+    await until('pick', 'chat');
+    assert.match(await text('[data-tally]'), /^Right now the computer picks for chat too$/i);
+    assert.match(await text('[data-people]'), BACK);
+    await until('pick', 'you');
+    assert.match(await text('[data-locked]'), /^Chat is sending the \w/);
+    await until('verdict');
+    assert.equal(asked, 1, 'it doesn’t ask all the time');
+    back = true;
+    await until('over');
+    await until('intro');
+    assert.equal(asked, 2);
+    assert.equal(await text('.vc-room .vc-code'), '40721');
+    assert.match(await text('[data-note]'), /^Next match in \d+$/);
+    assert.deepEqual(broken, []);
+    await page.context().close();
+});
+
 test('with nobody at the keyboard and no phone for hours, the page gives its room back', ready, async () => {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
     page.setDefaultTimeout(20000);

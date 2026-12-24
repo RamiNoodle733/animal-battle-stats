@@ -165,7 +165,8 @@ function take(side, round, seconds, byHand) {
 // a phone in the room hardly at all.
 const late = () => (twitchState === 'on' ? 4000 : room ? 1500 : 0);
 // The room went on taking answers while this page had lost it. They come in with the line, so it waits for that.
-const missing = () => Boolean(room?.people) && turn.closing === undefined && (room.on ? Date.now() - room.since < 1200 : Date.now() - turn.ends < 40000);
+// Not for a room that has been gone for a minute: the match goes on.
+const missing = () => Boolean(room?.people) && turn.closing === undefined && (room.on ? Date.now() - room.since < 1200 : Date.now() - room.since < 60000 && Date.now() - turn.ends < 40000);
 function tick() {
     const left = Math.max(0, turn.ends - Date.now());
     drawClock($('[data-clock]'), left, turn.seconds);
@@ -183,8 +184,9 @@ const how = () => say(!room ? 'Type an animal in chat' : twitchState === 'on' ? 
 function askChat() {
     panel('votes');
     rows.clear();
-    $('[data-tally]').innerHTML = `<li class="vc-none">${room && twitchState !== 'on' ? `<span>${say('Go to <b>{site}/join</b> and type <b>{code}</b>', { site: esc(location.host), code: room.code })}</span>` : how()}</li>`;
-    $('[data-how]').textContent = how();
+    const alone = auto && !chatAnswers(); // the people line says why nobody can answer
+    $('[data-tally]').innerHTML = `<li class="vc-none">${alone ? say('Right now the computer picks for chat too') : room && twitchState !== 'on' ? `<span>${say('Go to <b>{site}/join</b> and type <b>{code}</b>', { site: esc(location.host), code: room.code })}</span>` : how()}</li>`;
+    $('[data-how]').textContent = alone ? '' : how();
     $('[data-people]').textContent = '';
     $('[data-away]').textContent = '';
     $('[data-lock]').textContent = say('Lock it in');
@@ -240,7 +242,7 @@ function vote(person, name, said) {
 // How many have answered, or why nobody can.
 function peopleText({ people }) {
     if (!chatAnswers()) {
-        if (auto) return note === 'spent' ? NOTES.spent : say('Lost the room. A new one opens after this match.');
+        if (auto) return note === 'spent' || note === 'none' ? say(NOTES[note]) : say('Lost the room. A new one opens after this match.');
         return say(`${twitchState === 'ended' ? 'Twitch signed you out' : note === 'spent' ? 'We’re out of rooms for now' : 'The room closed'}. Press “Type it in myself”.`);
     }
     if (room && twitchState !== 'on') return !room.on ? say(NOTES.away) : people ? say('{n} of {all} answered', { n: people, all: Math.max(people, room.people) }) : inside();
@@ -432,7 +434,7 @@ async function play(typed, saved = null) {
         if (!('chat' in match.now)) {
             Object.assign(match, { voters: null, top: null, random: false, before: [...match.used.keys()] });
             keepMatch();
-            sent('chat', await take('chat', round, solo ? COMPUTER_SECONDS : match.seconds, typed || !chatAnswers()));
+            sent('chat', await take('chat', round, solo ? COMPUTER_SECONDS : match.seconds, typed || (!auto && !chatAnswers())));
         }
         if (!('you' in match.now)) {
             tellRoom('turn', { picks: { chat: match.now.chat } });
@@ -571,7 +573,7 @@ const NOTES = {
     connecting: 'Connecting to Twitch…', lost: 'Lost Twitch for a moment. Trying again…', ended: 'Twitch signed you out. Connect again.',
     no: 'You said no on Twitch, so nothing is connected.', failed: 'Twitch didn’t answer. Try again.',
     away: 'Lost the room for a moment. Trying again…', shut: 'The room closed. Open a new one.', moved: 'Your room is open in another tab.',
-    down: 'Rooms can’t be reached right now. You can still type in what chat says.',
+    down: 'Rooms can’t be reached right now. You can still type in what chat says.', none: 'Rooms aren’t open right now.',
     get spent() { return say('We’re out of rooms for now. They’re back {when}.', { when: whenBack() }) + (auto ? '' : ` ${say('Until then you can type in what chat says.')}`); },
     rested: 'Nobody joined for three hours, so the computer closed its room. Press a button for a new one.'
 };
@@ -604,10 +606,11 @@ function drawIntro() {
 // /vs-chat?auto: the computer has the streamer's seat, and one match follows the other. For a stream that never stops,
 // or for while a streamer is away. Whoever connected Twitch in this tab gets the answers from their chat. Without it
 // a room opens by itself. How long things stay on the screen:
-const PACE = { empty: 14000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
+const PACE = { empty: 14000, alone: 7000, everyone: 4000, next: 8000, over: 15000, lobby: 15000, down: 20000 };
 const FRESH = 6 * 3600000; // then the page loads again between two matches, for what changed on the site. The room stays
 const ALONE = 3 * 3600000; // without a single phone for this long, the page gives its room back and waits for a button
 let company = Date.now(); // when a phone was last there
+let noRoom = 'none'; // why there is no room (NOTES)
 const byChat = () => Boolean(twitch?.signedIn); // Twitch's chat answers, so there is no room to pay for or to close
 const night = new Map(); // everybody's points since the computer took over, for as long as this page is open
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms)); // unlike the arena's wait, a click doesn't cut it short
@@ -639,7 +642,7 @@ function hurryChat(left) {
     if (!turn.votes || turn.closing !== undefined || twitchState === 'on') return;
     const { people } = turn.votes;
     if (!people && !room?.people) {
-        if (turn.seconds * 1000 - left >= PACE.empty) { turn.ends = Date.now(); turn.closing = 0; }
+        if (turn.seconds * 1000 - left >= (chatAnswers() ? PACE.empty : PACE.alone)) { turn.ends = Date.now(); turn.closing = 0; }
     } else if (room?.people && people >= room.people && left > PACE.everyone) {
         turn.ends = Date.now() + PACE.everyone;
         tellRoom('vote', { seconds: turn.seconds, left: PACE.everyone });
@@ -650,25 +653,23 @@ async function playByItself() {
     root.classList.add('auto');
     document.body.classList.add('on-air');
     dispatchEvent(new Event('pointerdown')); // turns the sound on where a page may make some without a tap: in OBS
-    let refused = 0;
     $('.vc-title').textContent = say('Chat vs. the computer');
     $('.vc-rule').innerHTML = say(byChat() ? 'Type an animal in chat. The one most of you type fights first, then the computer’s.<br>The closer win takes the round.' : 'The animal most of you send fights first. Then the computer’s does.<br>The closer win takes the round.');
     for (;;) {
         if (!room && !byChat()) {
             const opened = await openRoom();
-            if (opened.error) { note = opened.error; drawIntro(); await rest(PACE.down * 2 ** Math.min(refused += 1, 5)); continue; }
-            refused = 0;
-            hostIt(opened);
+            if (!opened.error) hostIt(opened);
+            else noRoom = opened.error === 'spent' ? 'spent' : 'none'; // the show goes on without one, and asks again before the next match
         }
         screen('intro');
         for (let left = unfinished ? 0 : PACE.lobby; left > 0; left -= 1000) {
-            if (byChat() || room?.people) company = Date.now();
+            if (byChat() || !room || room.people) company = Date.now(); // without a room nobody could have come
             else if (Date.now() - company > ALONE) { room?.link.close(); location.replace(`/vs-chat?rested${location.hash}`); return; }
-            note = say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 });
+            note = `${byChat() || room ? '' : `${say(NOTES[noRoom])} `}${say(match ? 'Next match in {n}' : 'Starts in {n}', { n: left / 1000 })}`;
             drawIntro();
             await rest(1000);
         }
-        note = '';
+        note = byChat() || room ? '' : noRoom;
         await play(false, unfinished);
         drawNight();
         await rest(PACE.over);

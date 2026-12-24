@@ -5,7 +5,7 @@ import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, tagHtml, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
@@ -339,7 +339,7 @@ async function loadPublic() {
 let paidMeanwhile = false; // a score was saved while the profile was still on its way
 async function loadOwn() {
     const result = await authApi('profile');
-    if (!result.ok) return result.status === 401 ? location.replace('/login?returnTo=%2Fprofile') : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
+    if (!result.ok) return result.status === 401 ? location.replace(loginHere()) : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
     player = result.body.data.user;
     root.dataset.state = 'own';
     if (paidMeanwhile) {
@@ -370,7 +370,7 @@ if (own) document.addEventListener('abs:reward', ({ detail }) => {
 loadAnimalIndex().then((list) => {
     animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
     if (!own) return loadPublic();
-    const guest = () => (window.ABS_UNSURE ? loadOwn() : location.replace('/login?returnTo=%2Fprofile'));
+    const guest = () => (window.ABS_UNSURE ? loadOwn() : location.replace(loginHere()));
     if (window.ABS_AUTH === 'user') loadOwn();
     else if (window.ABS_AUTH === 'guest') guest();
     else {

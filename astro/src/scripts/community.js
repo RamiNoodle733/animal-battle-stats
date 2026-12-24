@@ -2,7 +2,7 @@
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { loadAnimalIndex, escapeHtml, toast, showReward } from './site.js';
+import { loadAnimalIndex, escapeHtml, loginHere, toast, showReward } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
@@ -163,7 +163,7 @@ composer.addEventListener('submit', async (event) => {
     if (!window.ABS_USER) {
         try { sessionStorage.setItem(DRAFT, textarea.value.trim()); } catch { /* storage blocked */ }
         toast(textarea.value.trim() ? 'Log in to post. Your words will be here' : 'Log in to post');
-        setTimeout(() => { location.href = `/login?returnTo=${encodeURIComponent(location.pathname)}`; }, 800);
+        setTimeout(() => { location.href = loginHere(); }, 800);
         return;
     }
     const content = textarea.value.trim();

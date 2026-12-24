@@ -195,6 +195,21 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     </dialog>
 </section>
 
+<script is:inline>
+    // The game's script watches the loading itself. This is for when that script is what never comes.
+    (function () {
+        var play = document.querySelector('[data-play]');
+        function again() {
+            if (!play.disabled || play.dataset.awake) return;
+            play.firstElementChild.textContent = 'Try again';
+            play.disabled = false;
+            play.onclick = function () { location.reload(); };
+        }
+        window.addEventListener('error', function (event) { if (event.target.type === 'module') again(); }, true);
+        setTimeout(again, 20000);
+    })();
+</script>
+
 <style is:global>
     /* No fade from the page before in Safari: its engine crashed on about 1 in 70 first visits to the game with the fade
        (abs.css) and on none without it. Only Safari knows hanging-punctuation. */
@@ -365,6 +380,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-field { position: relative; display: flex; align-items: center; }
     .xd-field > .ui-icon { position: absolute; left: 14px; width: 20px; height: 20px; color: #55585f; }
     .xd-field input { flex: 1; min-width: 0; height: 52px; padding: 0 104px 0 44px; font: 700 1.2rem/1 var(--font-body, inherit); color: #111; background: #fff; border: 0; border-radius: 10px; outline: 0; }
+    .xd-field input { scroll-margin-top: 62px; } /* below the site's header (boxFirst in extreme-diff.js) */
     .xd-field input:focus { box-shadow: 0 0 0 3px var(--extreme); }
     .xd-field input::placeholder { color: #767a83; }
     @media (max-width: 340px) { .xd-field input::placeholder { font-size: 1rem; } }

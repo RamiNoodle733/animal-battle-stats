@@ -147,23 +147,29 @@ export function pendingCount() {
     return readPending().length;
 }
 
-// Casts a signed-in player's saved guest votes. Returns how many counted.
+// A vote leaves the device once the server has it. Another tab may have added some meanwhile.
+const arrived = (vote) => writePending(readPending().filter((other) => other.at !== vote.at || !sameTarget(other, vote)));
+
+// Casts a signed-in player's saved guest votes. Returns how many counted. What doesn't get through waits for the next visit.
 export async function flushPendingVotes(map) {
     const list = readPending();
     if (!list.length || !(await whenUserKnown(1500))) return 0;
-    writePending([]);
     let counted = 0;
     for (const vote of list) {
         try {
             if (vote.kind === 'rank') {
                 const entry = map?.get(vote.name);
-                if (!entry || entry.mine === vote.type) continue;
-                const result = await castVote(entry.id, vote.name, vote.type, entry);
+                if (!entry) continue;
+                const result = entry.mine === vote.type ? {} : await castVote(entry.id, vote.name, vote.type, entry);
+                if (result.needsLogin) break;
+                if (result.error) continue;
                 if (result.entry) { map.set(vote.name, result.entry); counted += 1; }
+                arrived(vote);
             } else if (vote.kind === 'fight') {
                 const result = await callFight(vote.a, vote.b, vote.pick);
+                if (result.success) arrived(vote);
                 if (result.success && !result.duplicate) counted += 1;
-                if (result.slow) break;
+                if (result.slow || result.needsLogin) break;
             }
         } catch { /* one failed vote never stops the rest */ }
     }

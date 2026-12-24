@@ -271,7 +271,11 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
     return fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined })
-        .then(async (response) => ({ ok: response.ok, status: response.status, body: await response.json().catch(() => ({})) }))
+        .then(async (response) => {
+            // An answer that can't be read is no answer. A broken page sent as 200 must not pass for a saved score or a guest.
+            const answer = await response.json().catch(() => null);
+            return { ok: response.ok && answer !== null, status: response.status, body: answer || {} };
+        })
         .catch(() => ({ ok: false, status: 0, body: {} }));
 }
 
@@ -434,7 +438,7 @@ async function saveGames(user) {
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     if (!games.length) return;
     const result = await authApi('extreme', { method: 'POST', body: { games } });
-    if (!result.ok) return;
+    if (!result.ok || !result.body.data?.economy) return;
     markSaved(games);
     showReward(result.body.data);
     if (result.body.data.coins) toast(`Your Extreme Diff score is saved to your account.${result.body.data.number ? ` You’re Player ${result.body.data.number}.` : ''}`);
@@ -455,8 +459,12 @@ async function askWho() {
     return null;
 }
 
+// The way to log in and come back to this very view: some pages keep the open tab or card in the address.
+export const loginHere = () => `/login?returnTo=${encodeURIComponent(location.pathname + location.search + location.hash)}`;
+
 if (chip) {
-    chip.href = `/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
+    chip.href = loginHere();
+    chip.addEventListener('click', () => { if (!window.ABS_USER) chip.href = loginHere(); });
     // Pages that need to know either way read window.ABS_AUTH ('user' | 'guest')
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
     askWho().then(async (who) => {

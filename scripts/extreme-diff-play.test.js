@@ -183,6 +183,87 @@ test('a second tab never wipes a finished game', ready, async () => {
     await context.close();
 });
 
+test('a tab that is a fight behind changes neither the first pick nor the clock that runs', ready, async () => {
+    const ahead = await visit();
+    const context = ahead.context();
+    const behind = await visit({ context });
+    for (const page of [ahead, behind]) {
+        await play(page);
+        await phase(page, 'pick');
+    }
+    const [{ slug, arena }] = game.deal(1, pools);
+    const [first, second] = game.closest(engine, game.models[arena], slug, arena, [], 2);
+    await pick(ahead, game.bySlug.get(first.slug).n);
+    await ahead.clock.runFor(9000);
+    await phase(ahead, 'verdict');
+    await ahead.locator('[data-next]').tap({ force: true });
+    await phase(ahead, 'pick');
+    const kept = await save(ahead, 1);
+    assert.deepEqual(kept.picks, [first.slug]);
+    assert.ok(kept.startedAt > 0);
+    await pick(behind, game.bySlug.get(second.slug).n);
+    await behind.clock.runFor(9000);
+    await phase(behind, 'verdict');
+    assert.deepEqual(await save(behind, 1), kept);
+    await behind.locator('[data-next]').tap({ force: true });
+    await phase(behind, 'intro');
+    assert.equal(await text(behind, '[data-play-text]'), 'Keep going: fight 2');
+    assert.deepEqual([...ahead.broken, ...behind.broken], []);
+    await context.close();
+});
+
+test('a tap long after the time ran out is no answer', ready, async () => {
+    const page = await visit();
+    await play(page);
+    await phase(page, 'pick');
+    // The page is held up: no timer runs, but the clock on the wall goes on.
+    await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 2000);
+    await page.clock.setSystemTime(NOON + 5 * MINUTE);
+    await page.locator('[data-panic]').dispatchEvent('click');
+    assert.deepEqual((await save(page, 1)).picks, [null]);
+    await page.context().close();
+});
+
+test('when the game’s own script is missing Play says Try again, and a late script still starts the game', ready, async () => {
+    const files = '**/_astro/*.js';
+    const says = (page, words) => page.waitForFunction((want) => { const button = document.querySelector('[data-play]'); return !button.disabled && button.textContent.trim() === want; }, words, { timeout: 15000 });
+    const gone = (route) => route.abort();
+    const page = await visit({ route: (own) => own.route(files, gone) });
+    await page.clock.runFor(21000);
+    await says(page, 'Try again');
+    await page.unroute(files, gone);
+    await page.locator('[data-play]').tap({ force: true });
+    await says(page, 'Play');
+    await page.context().close();
+
+    const late = await visit({ link: '/privacy' });
+    let open;
+    const gate = new Promise((resolve) => { open = resolve; });
+    await late.route(files, async (route) => { await gate; await route.continue(); });
+    await late.goto(`${site}/extreme-diff`, { waitUntil: 'commit' });
+    await late.waitForSelector('[data-play]', { state: 'attached' });
+    await late.clock.runFor(21000);
+    await says(late, 'Try again');
+    open();
+    await says(late, 'Play');
+    await play(late);
+    await phase(late, 'pick');
+    assert.deepEqual(late.broken, []);
+    await late.context().close();
+});
+
+test('on a phone held sideways the box stays in sight above the keyboard', ready, async () => {
+    const page = await visit({ device: { viewport: { width: 640, height: 360 } } });
+    await play(page);
+    await phase(page, 'pick');
+    await page.setViewportSize({ width: 640, height: 160 }); // what the keyboard leaves, in an app's own browser
+    await page.clock.runFor(300);
+    const { top, bottom } = await page.locator('[data-input]').evaluate((node) => node.getBoundingClientRect().toJSON());
+    const header = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().bottom);
+    assert.ok(top >= header && bottom <= 160, `the box is at ${top} to ${bottom}, the header ends at ${header}`);
+    await page.context().close();
+});
+
 test('a reload says the clock kept running', ready, async () => {
     const page = await visit();
     await play(page);
@@ -395,6 +476,23 @@ test('a server that stumbles does not log a player out on screen', ready, async 
         assert.equal(await page.evaluate(() => window.ABS_AUTH), signedIn ? 'user' : 'guest');
         assert.equal(await page.locator('[data-guest]').isVisible(), !signedIn);
         if (signedIn) assert.match(await text(page, '[data-q-list]'), /didn’t load/, 'and Rewards says what is missing');
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('a broken answer from the server never costs a guest the finished game', ready, async () => {
+    for (const body of ['<h1>Bad gateway</h1>', '{}']) {
+        let sent = 0;
+        const route = async (page) => {
+            await api({ 'GET me': () => [200, { user: player() }] })(page);
+            await page.route(/action=extreme$/, (asked) => { sent += 1; return asked.fulfill({ status: 200, contentType: 'text/html', body }); });
+        };
+        const page = await visit({ link: '/rewards', script: keep({ picks: PICKS, startedAt: null, score: 348 }), route });
+        for (let tries = 0; !sent && tries < 100; tries += 1) await page.clock.runFor(100);
+        await page.waitForTimeout(400);
+        assert.equal(sent, 1);
+        assert.equal((await save(page, 1)).saved, undefined, 'it waits for the next try');
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }

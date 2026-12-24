@@ -32,6 +32,8 @@ const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.
 const weighed = today >= 2;
 root.classList.toggle('weighed', weighed);
+// The page's own "Try again" is only for when this script never comes (ExtremeDiff.astro).
+Object.assign($('[data-play]'), { onclick: null, disabled: true }).dataset.awake = 'yes';
 
 // Cutouts that look left (checked by eye); the rest look right or straight ahead.
 const facesLeft = new Set(facing.left);
@@ -49,12 +51,16 @@ let ticking = 0;
 
 /* ---------------------------------------------------------------- saving */
 
+// The game kept for this day is further on than this page, or went another way.
+const passed = (kept) => Boolean(kept) && (kept.picks.length > game.picks.length || kept.picks.some((slug, index) => slug !== game.picks[index]));
 function save() {
     if (game.practice) return;
     const done = game.picks.length === ROUNDS;
-    // Another tab may be further on, and the first finish is the one that counts.
-    const kept = savedGame(game.day)?.picks.length || 0;
-    if (kept >= ROUNDS || kept > game.picks.length) return;
+    // Another tab may be further on, and the first pick of a fight and the first finish are the ones that count.
+    const kept = savedGame(game.day);
+    if (finished(kept) || passed(kept)) return;
+    // A fight that another tab opened first runs on that clock.
+    if (kept?.startedAt && kept.picks.length === game.picks.length) game.startedAt = Math.min(kept.startedAt, game.startedAt || kept.startedAt);
     try {
         localStorage.setItem(saveKey(game.day), JSON.stringify({ picks: game.picks, startedAt: game.startedAt, ...(done && { score: totalOf(game.results) }) }));
         localStorage.removeItem(saveKey(game.day - 61));
@@ -263,8 +269,10 @@ function refuse(item) {
 function choose(slug, item) {
     const animal = animals.get(slug);
     if (!animal || root.dataset.phase !== 'pick') return;
-    if (blocked(animal)) refuse(item);
-    else send(slug);
+    if (blocked(animal)) return refuse(item);
+    // A page that was held up hears of a tap long after the time ran out. Up to a second late still counts.
+    if (Date.now() - game.startedAt > (SECONDS + 1) * 1000) return tick();
+    send(slug);
 }
 
 /* ---------------------------------------------------------------- the fight */
@@ -627,9 +635,8 @@ const pay = makePay({
 });
 
 function next() {
-    // Today may have been finished in another tab, or on another device, while this game was on.
-    const kept = game.practice ? null : savedGame(game.day);
-    if (finished(kept) && kept.picks.join() !== game.picks.join()) return restart();
+    // Today may have gone on in another tab, or on another device, while this game was on.
+    if (!game.practice && passed(savedGame(game.day))) return restart();
     if (game.picks.length < ROUNDS) return startRound();
     measure('puzzle_finish', { mode: mode(), score: totalOf(game.results) });
     over();
@@ -668,7 +675,14 @@ input.addEventListener('keydown', (event) => {
     active = (active + step + matches.length) % matches.length;
     highlight();
 });
-input.addEventListener('focus', () => { if (touch.matches) { root.classList.add('typing'); setTimeout(toTop, 60); } });
+// The keyboard can leave so little of a phone held sideways that the box ends up under it. Then the box comes first.
+function boxFirst() {
+    if (!root.classList.contains('typing')) return;
+    const view = window.visualViewport;
+    if (input.getBoundingClientRect().bottom > (view ? view.offsetTop + view.height : innerHeight)) input.scrollIntoView({ block: 'start' });
+}
+input.addEventListener('focus', () => { if (touch.matches) { root.classList.add('typing'); setTimeout(() => { toTop(); boxFirst(); }, 60); } });
+(window.visualViewport || window).addEventListener('resize', boxFirst);
 input.addEventListener('blur', () => root.classList.remove('typing'));
 // Tapping an animal must not close the keyboard first, or the list would move from under the finger.
 list.addEventListener('mousedown', (event) => event.preventDefault());
@@ -744,6 +758,7 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
 function checkDay() {
     if (document.hidden || !roster.length) return;
     if (root.dataset.phase === 'over') countdown();
+    if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;
     if (newDay()) freshPage();
     else if ((savedGame(today)?.picks.length || 0) > game.picks.length) start();

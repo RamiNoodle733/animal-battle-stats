@@ -70,7 +70,7 @@ const PERKS = [
                     {mode === 'login' && (<>
                         <label class="fld"><span>Email or username</span><input name="login" type="text" autocomplete="username" required maxlength="120" /></label>
                         <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="200" /></label>
-                        <div class="under"><label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label><a class="link small" href="/forgot-password">Forgot password?</a></div>
+                        <div class="under"><label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label><a class="link small" href="/forgot-password" data-keep-return>Forgot password?</a></div>
                     </>)}
                     {mode === 'signup' && (<>
                         <label class="fld"><span>Username</span><input name="username" type="text" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" /><small>3 to 20 letters, numbers or underscores. Shown on leaderboards.</small></label>
@@ -97,7 +97,7 @@ const PERKS = [
                     <p class="small muted">Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.</p>
                     <p class="legal small">By continuing you agree to the <a class="link" href="/terms">terms</a> and to play nice. We never sell your data (<a class="link" href="/privacy">privacy</a>).</p>
                 </>)}
-                {(mode === 'forgot' || mode === 'reset') && <p class="small back"><a class="link" href="/login">Back to log in</a></p>}
+                {(mode === 'forgot' || mode === 'reset') && <p class="small back"><a class="link" href="/login" data-keep-return>Back to log in</a></p>}
                 <Tongues />
             </div>
         </section>

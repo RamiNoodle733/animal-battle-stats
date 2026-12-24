@@ -196,3 +196,22 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
         await page.context().close();
     });
 }
+
+test('logging in leads back to the very view somebody came from, also past a lost password', async () => {
+    const card = encodeURIComponent('/collection?animal=orca');
+    const page = await visit(`/login?returnTo=${card}`);
+    assert.equal(await page.locator('a[href^="/forgot-password"]').getAttribute('href'), `/forgot-password?returnTo=${card}`);
+    await page.goto(`${site}/forgot-password?returnTo=${card}`);
+    await page.waitForFunction((want) => document.querySelector('.back a').getAttribute('href') === want, `/login?returnTo=${card}`, { timeout: 15000 });
+    await page.goto(`${site}/vote`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+    await page.evaluate(() => history.replaceState(null, '', '/vote#rank'));
+    await page.locator('[data-player-chip]').click();
+    await page.waitForURL((url) => url.pathname === '/login');
+    assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/vote#rank');
+    await page.goto(`${site}/profile?tab=account`, { waitUntil: 'commit' });
+    await page.waitForURL((url) => url.pathname === '/login');
+    assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/profile?tab=account');
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});

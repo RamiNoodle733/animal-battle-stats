@@ -36,3 +36,8 @@ Nothing: it runs on Cloudflare's free plan, and when a day's share is used up th
 pages say so and when they are back. The first thing to run out is the 100,000 rows a day that may be written. Every step
 of a match writes one, so a page that never stops (`/vs-chat?auto`) needs about 8,000 a day. It gives its room back when
 no phone has joined for three hours. With Twitch connected it opens no room at all: the answers come from the chat.
+
+When the whole site's share is gone (100,000 requests a day), Cloudflare answers for us with its error 1027. The pages
+read that as well, and they notice a line that stays open while nobody answers on it: the room says something back to
+every vote and every step. A match never waits for a room that is gone. The streamer types in what chat says, and
+`/vs-chat?auto` plays chat's side too, until it gets a room before one of the next matches.

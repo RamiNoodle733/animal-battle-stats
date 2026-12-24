@@ -17,7 +17,7 @@ concurrency:
 jobs:
   play:
     name: ${{ matrix.part.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.part.os || 'ubuntu-latest' }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -25,6 +25,8 @@ jobs:
         part:
           - { name: Versus, run: node --test scripts/compare-startup.test.js }
           - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js scripts/account-page.test.js }
+          # Playwright can't put Safari's engine on a newer Ubuntu yet.
+          - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern=reminder scripts/extreme-diff-play.test.js }
           - { name: You vs. your chat, run: node --test scripts/extreme-chat-play.test.js }
           - { name: Rooms, run: node --test scripts/rooms-play.test.js scripts/fight-address.test.js, rooms: true }
           - name: Render bundle

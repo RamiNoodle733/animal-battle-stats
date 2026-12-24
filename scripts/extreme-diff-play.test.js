@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { test, before, after } = require('node:test');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const engine = require('../js/battle-engine.js');
 const pools = require('../data/extreme-diff-fighters.json');
 
@@ -23,17 +23,25 @@ let server;
 let browser;
 let site;
 let game;
+let reminder;
 
 before(async () => {
     server = http.createServer((request, response) => {
-        const name = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+        const { pathname, searchParams } = new URL(request.url, 'http://x');
+        if (pathname === reminder.FILE) { // the edge script's part of the reminder (test/reminder.test.js)
+            response.writeHead(200, { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="extreme-diff.ics"' });
+            return response.end(reminder.calendarFile(searchParams.get('at'), searchParams.get('lang'), NOON));
+        }
+        const name = decodeURIComponent(pathname);
         const file = [name, `${name}.html`, `${name}index.html`].map((end) => path.join(dist, end)).find((at) => at.startsWith(dist) && fs.existsSync(at) && fs.statSync(at).isFile());
         response.writeHead(file ? 200 : 404, { 'Content-Type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
         if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     site = `http://127.0.0.1:${server.address().port}`;
-    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    reminder = await import('../astro/src/lib/reminder.mjs');
+    browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
+        : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
     const rules = await import('../astro/src/lib/extreme-diff.mjs');
     const { toModel } = await import('../astro/src/scripts/fighter.js');
     const animals = JSON.parse(fs.readFileSync(path.join(dist, 'data', 'animals-lite.json'), 'utf8'));
@@ -835,6 +843,64 @@ test('a score still counting up gives way to the game on the account', ready, as
     assert.equal(shown, await text(page, '[data-total]'), 'the big number is the score of the game under it');
     assert.deepEqual(page.broken, []);
     await page.context().close();
+});
+
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const TIKTOK = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22B83 musical_ly_37.0.0 BytedanceWebview/d8a21c6';
+const guest = api({ 'GET me': () => [200, { user: null }] });
+// Today's game is finished. `kept`: what an earlier tap on the reminder left behind.
+const finishedWith = (kept) => `${keep({ picks: PICKS })}${kept ? ` if (!localStorage.getItem('abs:remind')) localStorage.setItem('abs:remind', ${JSON.stringify(JSON.stringify(kept))});` : ''}`;
+const reminded = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abs:remind')));
+
+test('the reminder: a calendar file on an iPhone, Google’s link on Android, nothing inside TikTok', ready, async () => {
+    for (const [phone, userAgent, language, href, label] of [
+        ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me every day'],
+        ['iPhone in German', IPHONE, 'de', /&lang=de$/, 'Erinnere mich jeden Tag'],
+        ['Android', ANDROID, 'en', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&.*recur=RRULE%3AFREQ%3DDAILY/, 'Remind me every day'],
+        ['TikTok', TIKTOK, 'en', null]
+    ]) {
+        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: finishedWith(), route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
+        await phase(page, 'over');
+        await page.clock.runFor(2500);
+        const link = page.locator('[data-remind]');
+        assert.equal(await link.isVisible(), Boolean(href), phone);
+        if (href) {
+            assert.equal(await text(page, '[data-remind]'), label);
+            assert.match(await link.getAttribute('href'), href);
+            const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await link.boundingBox()];
+            assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, `${phone}: right under the time of the next fights`);
+        }
+        if (phone === 'iPhone') {
+            const [file] = await Promise.all([page.waitForEvent('download'), link.tap()]);
+            assert.equal(file.suggestedFilename(), 'extreme-diff.ics');
+            assert.equal(await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase), 'over', 'the score is still there');
+            assert.deepEqual(await reminded(page), { day: 1 });
+        }
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('the reminder is not offered to somebody who has it, and its link leaves no trace in the address', ready, async () => {
+    for (const [who, kept, link, shown] of [
+        ['tapped it a moment ago', { day: 1 }, '/extreme-diff', true],
+        ['tapped it yesterday', { day: 0 }, '/extreme-diff', false],
+        ['tapped it a week ago, and it never opened the game', { day: -6 }, '/extreme-diff', true],
+        ['has it', { day: -6, used: true }, '/extreme-diff', false],
+        ['comes from it', null, '/extreme-diff?from=calendar&lang=en', false]
+    ]) {
+        const page = await visit({ link, script: finishedWith(kept), route: guest });
+        await phase(page, 'over');
+        await page.clock.runFor(2500);
+        assert.equal(await page.locator('[data-remind]').isVisible(), shown, who);
+        if (!kept) {
+            assert.equal(new URL(page.url()).search, '?lang=en');
+            assert.deepEqual(await reminded(page), { day: 1, used: true });
+        }
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
 });
 
 test('Rewards and the home card never say fight 8 of 7', ready, async () => {

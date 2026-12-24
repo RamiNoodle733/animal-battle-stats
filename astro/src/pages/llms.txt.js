@@ -10,6 +10,7 @@ import { cardFiles, matchupPreview } from '../lib/card.js';
 import { GAMES, STATUS_LABEL } from '../lib/games.js';
 import award from '../../../data/most-mid.json';
 import { ordinal } from '../lib/most-mid.mjs';
+import { KINDS, pathOf as kindPath } from '../lib/random-animals.js';
 
 const pct = (value) => `${Math.round(value * 100)}%`;
 
@@ -38,6 +39,7 @@ export function GET() {
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);
     lines.push(`- Who would win, in other languages: ${FIGHTS.length} animal fights people look up (lion vs tiger, gorilla vs lion, gorilla vs bear and so on), each with the winner, how many of the loser it would take and both animals' numbers. ${Object.keys(ABROAD).map((code) => `[${TONGUES[code]}](${SITE.url}${pathOf(code)})`).join(', ')}`);
     lines.push(`- [All animals](${SITE.url}/stats): searchable database`);
+    lines.push(`- [Random animal generator](${SITE.url}/random-animal-generator): one, two, four or six random real animals with pictures, weights and a sourced fact, free. Also only ${KINDS.filter((kind) => kind.key).map((kind) => `[${kind.label.toLowerCase()}](${SITE.url}${kindPath(kind.key)})`).join(', ')}`);
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);
     lines.push(`- [Extreme Diff](${SITE.url}/extreme-diff): a free daily browser game. Seven animals a day, the same for everyone; for each, name an animal that beats it as narrowly as possible. New fights at midnight UTC, no sign-up`);
     lines.push(`- [You vs. your chat](${SITE.url}/vs-chat): Extreme Diff for streamers. The chat types animals, the most typed one fights, and the streamer tries to win by less. Viewers answer in Twitch chat, or on their phone at ${SITE.url}/join with the code on the screen, so it works on any stream, on a call or in a classroom. At ${SITE.url}/vs-chat?auto the computer takes the streamer's seat and the matches never stop. First to four rounds, never the day's own fights`);

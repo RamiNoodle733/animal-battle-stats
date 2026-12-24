@@ -152,6 +152,7 @@ const jsonLd = [
             </div>
         </section>
 
+        <p class="gh-also">Need a random animal? <a href="/random-animal-generator">Random animal generator</a></p>
         <p class="gh-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games {soon.length ? 'for' : 'on'} Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.{GAMES.filter((game) => game.icon?.credit).map((game) => ` ${game.name} ${game.icon.credit.replace(/^Icon/, 'icon')}.`)}</span></p>
     </div>
 </Base>
@@ -195,6 +196,8 @@ const jsonLd = [
     @keyframes gh-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
     .gh-name { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 2.2vw, 2.1rem); font-weight: 900; line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
     .gh-name a:hover { color: var(--gold-2); }
+    .gh-also { margin: 14px 0 0; }
+    .gh-also a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .gh-kind { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
     .gh-kind :global(.rbx-mark) { flex: none; color: var(--text-2); }
     .gh-tag { margin: 0; font-size: 0.95rem; color: var(--text-2); max-width: 60ch; }

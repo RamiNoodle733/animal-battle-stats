@@ -1,0 +1,142 @@
+'use strict';
+
+// /random-animal-generator, played in a real browser: after npm run build, CHROME_CHANNEL=chrome node scripts/random-animal.test.js
+// SHOTS=<folder> keeps photos of it.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const { handle } = require('../server/standalone');
+
+let server, browser, origin;
+before(async () => {
+    server = http.createServer(handle);
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    origin = `http://127.0.0.1:${server.address().port}`;
+    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+const list = async () => (await fetch(`${origin}/data/random-animals.json`)).json();
+async function open(t, address, { width = 390, height = 664, motion = 'reduce' } = {}) {
+    const touch = width < 760;
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
+    t.after(() => context.close());
+    await context.route('**/*', (route) => {
+        const url = new URL(route.request().url());
+        return url.origin === origin && !url.pathname.startsWith('/api/') ? route.continue() : route.abort();
+    });
+    const page = await context.newPage();
+    page.wrong = [];
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    page.setDefaultTimeout(10000);
+    await page.goto(origin + address);
+    return page;
+}
+const slugs = (page) => page.locator('.ra-animal').evaluateAll((all) => all.map((one) => one.dataset.slug));
+// Presses, and waits until every animal on the stage is another one than before.
+async function press(page, what = '[data-new]') {
+    const old = await page.locator('.ra-animal').first().elementHandle();
+    await page.locator(what).click({ force: true }); // the gold button breathes
+    await page.waitForFunction((gone) => !gone.isConnected, old);
+    return slugs(page);
+}
+const photo = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `random-${name}.png`) }); };
+
+test('the button brings a new animal every time, and never one that was just there', async (t) => {
+    const page = await open(t, '/random-animal-generator');
+    const all = new Map((await list()).map((animal) => [animal.s, animal]));
+    assert.deepEqual(await slugs(page), ['snow-leopard'], 'an animal is there before anybody presses');
+    await photo(page, 'phone-open');
+    const seen = new Set(['snow-leopard']);
+    for (let turn = 0; turn < 25; turn += 1) {
+        const [slug] = await press(page);
+        assert.ok(!seen.has(slug), `${slug} came twice in ${turn + 1} turns`);
+        seen.add(slug);
+        const animal = all.get(slug);
+        assert.equal(await page.locator('.ra-name').textContent(), animal.n);
+        assert.equal(await page.locator('.ra-fact').textContent(), animal.f);
+        assert.ok(await page.locator('.ra-pic img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), `${slug} has its picture`);
+        assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);
+        assert.equal(await page.locator('[data-barely]').isVisible(), Boolean(animal.d), slug);
+    }
+    await photo(page, 'phone-one');
+    assert.deepEqual(page.wrong, []);
+});
+
+test('two can fight, and more fill the stage', async (t) => {
+    const page = await open(t, '/random-animal-generator');
+    for (const count of [4, 6, 2]) {
+        const now = await press(page, `[data-count-btn="${count}"]`);
+        assert.equal(new Set(now).size, count);
+        assert.equal(await page.locator('[data-fight]').isVisible(), count === 2);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${count}: nothing sticks out`);
+        await photo(page, `phone-${count}`);
+    }
+    const [one, two] = await slugs(page);
+    await page.locator('[data-fight]').click();
+    await page.waitForURL((url) => url.pathname === '/compare' && url.searchParams.get('a') === one && url.searchParams.get('b') === two);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('a hidden name stays hidden until somebody taps the animal', async (t) => {
+    const page = await open(t, '/random-animal-generator/predators');
+    const all = new Map((await list()).map((animal) => [animal.s, animal]));
+    await press(page, '[data-hide]');
+    const [slug] = await press(page);
+    const stage = page.locator('[data-animals]');
+    assert.ok(all.get(slug).in.includes('predators'), slug);
+    assert.equal(await page.locator('.ra-name').count(), 0);
+    assert.ok(!(await stage.innerHTML()).includes(`>${all.get(slug).n}<`) && !(await stage.locator('.ra-pic img').getAttribute('alt')).includes(all.get(slug).n));
+    assert.equal(await page.locator('[data-stats]').isVisible(), false, 'the link would say who it is');
+    await photo(page, 'phone-hidden');
+    await page.locator('.ra-animal').click({ position: { x: 40, y: 60 } });
+    assert.equal(await page.locator('.ra-name').textContent(), all.get(slug).n);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('the button is on the first screen of every phone, whatever comes', async (t) => {
+    for (const [width, height] of [[390, 664], [360, 640], [375, 553], [320, 568], [412, 780], [1366, 768]]) {
+        const page = await open(t, '/random-animal-generator/sea', { width, height });
+        for (const count of [1, 2, 6]) {
+            if (count > 1) await press(page, `[data-count-btn="${count}"]`);
+            await page.evaluate(() => scrollTo(0, 0));
+            const at = await page.evaluate(() => {
+                const dock = document.querySelector('.dock')?.getBoundingClientRect();
+                return { button: Math.round(document.querySelector('[data-new]').getBoundingClientRect().bottom), room: Math.round(dock?.height ? dock.top : innerHeight), wide: document.documentElement.scrollWidth };
+            });
+            assert.ok(at.button <= at.room && at.wide <= width, `${width}×${height}, ${count}: ${JSON.stringify(at)}`);
+        }
+        if (width === 375 || width === 1366) { await press(page, '[data-count-btn="1"]'); await photo(page, `${width}-one`); }
+        assert.deepEqual(page.wrong, []);
+    }
+});
+
+test('without a connection it says so, and the next press works again', async (t) => {
+    const page = await open(t, '/random-animal-generator/birds');
+    const none = (route) => route.abort();
+    await page.reload(); // the list may have come already
+    await page.route('**/data/random-animals.json', none);
+    await page.reload();
+    await page.locator('[data-new]').click({ force: true });
+    await page.locator('[data-oops]').waitFor();
+    await page.unroute('**/data/random-animals.json', none);
+    assert.notDeepEqual(await press(page), ['bald-eagle']);
+    assert.equal(await page.locator('[data-oops]').isVisible(), false);
+});
+
+test('with movement on, a heavy animal and a light one both land where they belong', async (t) => {
+    const page = await open(t, '/random-animal-generator/land', { width: 1366, height: 768, motion: 'no-preference' });
+    for (let turn = 0; turn < 3; turn += 1) {
+        await press(page);
+        await page.waitForFunction(() => document.querySelector('.ra-animal').getAnimations({ subtree: true }).every((move) => move.playState === 'finished'));
+        const at = await page.evaluate(() => { const box = (name) => document.querySelector(name).getBoundingClientRect(); const pic = box('.ra-pic img'), stage = box('.ra-stage'); return pic.top >= stage.top - 1 && pic.bottom <= stage.bottom + 1 && getComputedStyle(document.querySelector('.ra-words')).opacity === '1'; });
+        assert.ok(at);
+    }
+    // Pressing faster than anything can land leaves one animal, not a pile.
+    for (let tap = 0; tap < 6; tap += 1) await page.locator('[data-new]').click({ force: true, delay: 5 });
+    await page.waitForTimeout(900);
+    assert.equal((await slugs(page)).length, 1);
+    assert.deepEqual(page.wrong, []);
+});

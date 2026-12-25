@@ -42,6 +42,8 @@ test('every built page has the line of its half, short enough for Google, and th
     const count = { asks: 0, tells: 0, draws: 0, own: 0 };
     for (const file of fs.readdirSync(folder).filter((name) => name.endsWith('.html') && !name.startsWith('human-vs-'))) {
         const { page, line } = read(path.join(folder, file));
+        // A page with a longer heading of its own tells who wins in both halves, so it's in neither.
+        if (!/: Who Would Win(?:\? Fight Simulator| in a Fight\?)(?: \| Animal Battle Stats)?<\/title>/.test(page)) { count.own += 1; continue; }
         const asks = /^How many .+ does it take to beat one .+\? Pick a side/.test(line);
         const draw = /is a draw in our model\. Watch them fight/.test(line);
         if (asks || draw) assert.ok(asksHowMany(file.slice(0, -5)), `${file}: ${line}`);

@@ -1,6 +1,7 @@
 'use strict';
 
-const { readMatchup, matchupParams, cardPath, mirrorArt, portraitCount } = require('../lib/challenge.mjs');
+const { readMatchup, matchupParams, cardPath, mirrorArt } = require('../lib/challenge.mjs');
+const { crowd } = require('../lib/crowd.mjs');
 const { plural } = require('../lib/animal-label.mjs');
 const { mark } = require('../data/brand.json');
 
@@ -8,7 +9,7 @@ const site = 'https://animalbattlestats.com';
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 function previewRoster(animals) {
-    const roster = new Map(animals.map(({ s, n, m, g }) => [s, { name: n, image: m, sea: g === 'sea' }]));
+    const roster = new Map(animals.map(({ s, n, m, g, ar }) => [s, { name: n, image: m, sea: g === 'sea', ar }]));
     roster.set('human', { name: 'Human', image: '/images/human/human.svg' });
     return roster;
 }
@@ -24,7 +25,7 @@ function compareRequest(search) {
 }
 
 function cardRound(pathname, roster) {
-    const match = /^\/matchup-card\/v[1-4]\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
+    const match = /^\/matchup-card\/v[1-5]\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
     if (!match) return null;
     const [, a, na, b, nb, arena] = match;
     return readMatchup(new URLSearchParams({ a, na, b, nb, arena }), roster);
@@ -67,11 +68,15 @@ function challengePreview(html, params, roster) {
     // or interpolate a query value into the page.
     const body = html.slice(end).replace('<div id="matchup-start" hidden>', () => {
         const side = (slug, count, position) => {
-            const src = roster.get(slug).image;
+            const { image: src, ar } = roster.get(slug);
             if (!/^\/images\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|svg)$/i.test(src)) return '';
-            const size = portraitCount(count);
-            const classes = 'intro-team' + (mirrorArt(slug, position) ? ' mirror' : '') + (size > 3 ? ' formation' : '');
-            return `<div class="${classes}">${`<img alt="" src="${src}">`.repeat(size)}</div>`;
+            // They stand as they will on the stage. The Human is a drawn figure, so there is only one of it.
+            const spots = count > 1 && slug !== 'human' ? crowd(count) : null;
+            const classes = 'intro-team' + (mirrorArt(slug, position) ? ' mirror' : '') + (spots ? ' horde' : '');
+            const [{ room: [wide, high, deep], span }] = spots || [{ room: [] }];
+            const room = spots ? ` style="--cw:${wide}cqw;--ch:${high}cqh;--deep:${deep};--span:${+span.toFixed(3)};--ar:${Number(ar) || 1}"` : '';
+            const stand = (spot) => (spot ? ` style="${['x', 'y', 'z', 'size'].map((key) => `--${key}:${+spot[key].toFixed(3)}`).join(';')}"` : '');
+            return `<div class="${classes}"${room}>${(spots || [null]).map((spot) => `<img alt="" src="${src}"${stand(spot)}>`).join('')}</div>`;
         };
         const left = round && side(round.a, round.na, 'a');
         const right = round && side(round.b, round.nb, 'b');

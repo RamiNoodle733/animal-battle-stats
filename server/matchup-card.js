@@ -43,11 +43,6 @@ async function renderCard(root, roster, round) {
         // Keep both the art and the labels clear of the VS badge and diagonal.
         const x = 600 + dir * 326;
         const flip = mirrorArt(slug, dir < 0 ? 'a' : 'b') ? -1 : 1;
-        // The current cobra cutout has a detached piece in the lower left.
-        // Frame only the main silhouette, and leave future photos untouched.
-        const cobra = slug === 'king-cobra' && animal.image.endsWith('/king-cobra-0691a82cb2-512.webp');
-        const inset = cobra ? image.width * 0.26 : 0;
-        const sourceWidth = image.width - inset;
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(600 + dir * 600, 0);
@@ -76,29 +71,18 @@ async function renderCard(root, roster, round) {
         ctx.restore();
 
         function fighter(offset, center, width, height, back = 0) {
-            const scale = Math.min(width / sourceWidth, height / image.height);
-            const w = sourceWidth * scale, h = image.height * scale;
+            const scale = Math.min(width / image.width, height / image.height);
+            const w = image.width * scale, h = image.height * scale;
             ctx.save();
             ctx.translate(x + offset, center);
             ctx.scale(flip, 1);
-            if (cobra) {
-                ctx.beginPath();
-                ctx.moveTo(-w, -h);
-                ctx.lineTo(w, -h);
-                ctx.lineTo(w, h);
-                ctx.lineTo(0, h);
-                ctx.lineTo(0, 0.32 * h);
-                ctx.lineTo(-w, 0.32 * h);
-                ctx.closePath();
-                ctx.clip();
-            }
             if (back) ctx.filter = `brightness(${Math.round(100 - 38 * back)}%)`;
             else {
                 ctx.shadowColor = '#000d';
                 ctx.shadowBlur = Math.min(18, h * 0.08);
                 ctx.shadowOffsetY = Math.min(12, h * 0.05);
             }
-            ctx.drawImage(image, inset, 0, sourceWidth, image.height, -w / 2, -h / 2, w, h);
+            ctx.drawImage(image, -w / 2, -h / 2, w, h);
             ctx.restore();
         }
 
@@ -109,7 +93,7 @@ async function renderCard(root, roster, round) {
         if (large) fighter(0, 277, wide, 274);
         else if (amount === 1) fighter(0, 316, wide, high);
         else {
-            const shape = sourceWidth / image.height;
+            const shape = image.width / image.height;
             const spots = crowd(amount);
             const [{ room: [cw, ch, deep], span }] = spots;
             const all = spots.sort((one, other) => one.z - other.z).map(({ x: along, y: back, size }) => {

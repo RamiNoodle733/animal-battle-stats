@@ -288,15 +288,15 @@
       "sha256": "ccfa49a41b932849ebb6a37f952acaf45044e59c875d2baed56c9c2960a8051f"
     },
     "/images/animals/black-panther.png": {
-      "width": 874,
+      "width": 871,
       "height": 591,
       "subject": {
         "left": 20,
         "top": 20,
-        "width": 834,
+        "width": 830,
         "height": 551
       },
-      "sha256": "aa02b771af6158e3b71937293c68471ac802638c1c2c37b09ee2cb82fa726358"
+      "sha256": "9c426181ddb29441b4aaa1977cf638978a0ef641f99e336ddae55df85f896989"
     },
     "/images/animals/black-rhinoceros.png": {
       "width": 1024,

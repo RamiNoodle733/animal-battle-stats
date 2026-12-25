@@ -415,24 +415,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         -webkit-user-drag: none;
         user-select: none;
     }
-    /* This cutout has a detached strip at bottom left. Clip before mirroring,
-       leaving room outside the other edges for the fighter's drop shadow. */
-    :global(:is(#matchup-start .intro-team, [data-f-art]) > img[src="/images/animals/v/king-cobra-0691a82cb2-512.webp"]) {
-        clip-path: polygon(-100% -100%, 200% -100%, 200% 200%, 55% 200%, 55% 84%, -100% 84%);
-    }
     .f-art.mirror { --face: -1; }
     .f-art.mirror :global(img) { transform: scaleX(-1); }
     /* The Human is a narrow silhouette: shown a little shorter than full height. */
     .fighter.is-human .f-art :global(img) { width: min(100cqw, calc(0.8 * 100cqh * var(--ar, 1))); }
-    /* Four to six on the loading screen of a shared fight (pages/compare.astro): rows that can be counted. */
-    :global(#matchup-start .intro-team.formation) {
-        grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); place-items: center;
-    }
-    :global(#matchup-start .intro-team.formation > img) {
-        grid-column: span 2; width: 97%; height: auto; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain;
-    }
-    :global(#matchup-start .intro-team.formation:has(> img:nth-child(4):last-child) > img) { grid-column: span 3; }
-    :global(#matchup-start .intro-team.formation > img:nth-child(4):nth-last-child(2)) { grid-column: 2 / span 2; }
     /* Two and more: all of them stand there, the front row biggest (lib/crowd.mjs says where each one stands). */
     .f-art.horde :global(img) {
         --wide: calc(var(--size) * min(var(--cw), var(--ch) * var(--ar, 1)));
@@ -589,8 +575,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
     .friend-picks .call-pick { flex:1; min-width:0; align-items:center; overflow-wrap:anywhere; }
     .friend-picks :is([data-reply], [data-include-pick]) { text-wrap: balance; }
-    .friend-picks .pa { background:#f6b40019; border-color:#f6b40080; }
-    .friend-picks .pb { background:#5ecde219; border-color:#5ecde280; }
+    .friend-picks [data-add-one] { background:#f6b40019; border-color:#f6b40080; }
+    .friend-picks [data-reply], .friend-picks [data-include-pick] { background:#5ecde219; border-color:#5ecde280; }
     .vs.rematch-ready .c-actions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .vs.rematch-ready .friend-picks { display:contents; }
     .vs.rematch-ready [data-reply] { color:var(--gold-2); border-image:var(--plate-steel) 24 fill / 12px / 0 stretch; }
@@ -609,10 +595,11 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer;
         transition: border-color 0.15s, background 0.15s;
     }
-    .friend-picks .pa:hover { border-color: var(--fa); background: color-mix(in srgb, var(--fa) 12%, transparent); }
-    .friend-picks .pb:hover { border-color: var(--fb); background: color-mix(in srgb, var(--fb) 12%, transparent); }
-    .call-picks .call-pick { align-content: center; font-size: 1.12rem; color: #1d1400; border-image: var(--plate-gold) 24 fill / 12px / 0 stretch; background: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
-    .call-picks .call-pick:hover { filter: brightness(1.1); }
+    .friend-picks [data-add-one]:hover { border-color: var(--fa); background: color-mix(in srgb, var(--fa) 12%, transparent); }
+    .friend-picks [data-reply]:hover, .friend-picks [data-include-pick]:hover { border-color: var(--fb); background: color-mix(in srgb, var(--fb) 12%, transparent); }
+    /* The answers to "who wins" are gold, a friend's question too. */
+    .call-picks .call-pick, .friend-picks [data-friend-side] { align-content: center; font-size: 1.12rem; color: #1d1400; border-image: var(--plate-gold) 24 fill / 12px / 0 stretch; background: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+    .call-picks .call-pick:hover, .friend-picks [data-friend-side]:hover { filter: brightness(1.1); }
     .call-picks .cp-crowd { color: #4d3600; text-shadow: none; }
     .cp-crowd:empty { display: none; }
     .cp-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -687,11 +674,6 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .fighter.winner .f-art { --winner-glow: drop-shadow(0 0 26px rgba(255, 215, 0, 0.55)) drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); }
     .fighter.winner .f-art :global(img:not(.ghost)) { filter: var(--fighter-glow, var(--winner-glow)); transform: translateY(-3%) scale(1.05) scaleX(var(--face, 1)); }
     .fighter.rising .f-art :global(img:not(.ghost)) { transform: translateY(-4%) scale(1.12) scaleX(var(--face, 1)); }
-    /* Draw the glow around the clipped silhouette so the cut edge never lights up. */
-    .fighter.winner .f-art:global(:has(> img[src="/images/animals/v/king-cobra-0691a82cb2-512.webp"])) {
-        filter: var(--winner-glow);
-        --fighter-glow: none;
-    }
     /* A draw: both still standing, in a cool silver light. */
     /* A crowd does all of it one after the other: it runs in, flinches, falls and jumps for joy in a wave. */
     .fighter.lunge .f-art.horde :global(img.ghost) { transform: translateX(16cqw) rotate(-5deg) scaleX(var(--face, 1)); }

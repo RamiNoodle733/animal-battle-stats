@@ -55,7 +55,7 @@ test('scriptless previews and first paint agree on both sides, quantities and te
         for (const key of ['twitter', 'og']) {
             assert.equal(meta(key + ':title'), label);
             assert.equal(meta(key + ':image:alt'), label);
-            assert.equal(meta(key + ':image'), site + '/matchup-card/v4/' + card + '.jpg');
+            assert.equal(meta(key + ':image'), site + '/matchup-card/v5/' + card + '.jpg');
             assert.doesNotMatch(meta(key + ':description'), /%|wins|won|picked|drop_me/);
         }
         const image = await fetch(base + new URL(meta('og:image')).pathname);
@@ -113,38 +113,6 @@ async function guests(t) {
     t.after(() => assert.deepEqual(problems, []));
     return { base, guest };
 }
-
-test('Compare clips the detached cobra strip on either side and clears the clip on change', async t => {
-    const { base, guest } = await guests(t);
-    for (const [width, side, pair] of [[390, 'b', 'a=mongoose&b=king-cobra'], [1366, 'a', 'a=king-cobra&b=mongoose']]) {
-        const page = await guest(width);
-        await page.goto(base + '/compare?' + pair + '&challenge=1&pick=' + side);
-        await page.locator('[data-friend-side=b]').waitFor();
-        const art = page.locator(`[data-side=${side}] [data-f-art] img`);
-        assert.equal(await art.getAttribute('alt'), 'King Cobra');
-        // Probe the visible body and the detached fragment in image coordinates, before mirroring.
-        const hits = await art.evaluate(async (img, mirrored) => {
-            await img.decode();
-            const r = img.getBoundingClientRect();
-            return [0.85, 0.25].map(x => document.elementsFromPoint(
-                r.left + r.width * (mirrored ? 1 - x : x), r.top + r.height * 0.91
-            ).includes(img));
-        }, side === 'b');
-        assert.deepEqual(hits, [true, false]);
-        assert.notEqual(await page.locator('#matchup-start img[src*="king-cobra"]').evaluate(img => getComputedStyle(img).clipPath), 'none');
-        if (side === 'b') {
-            await page.tap('[data-friend-side=b]');
-            await page.locator('[data-side=b].winner').waitFor();
-            assert.match(await art.evaluate(img => getComputedStyle(img.parentElement).filter), /drop-shadow/);
-        }
-        await page.click(`[data-pick=${side}]`);
-        await page.fill('[data-pk-q]', 'Gorilla');
-        await page.click('[data-pk-slug=gorilla]');
-        assert.equal(await art.getAttribute('alt'), 'Gorilla');
-        assert.equal(await art.evaluate(img => getComputedStyle(img).clipPath), 'none');
-        await page.close();
-    }
-});
 
 test('the loading art and playable teams agree for five hippos, edits and reversed sides', async t => {
     const { base, guest } = await guests(t);

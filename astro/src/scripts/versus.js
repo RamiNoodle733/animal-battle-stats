@@ -686,6 +686,20 @@ const keeping = () => (keep ||= import('./keep-picks.js').then(({ makeKeep }) =>
     box: keepBox, onOffer(open) { offering = open; dress(); }
 })).catch(() => { keep = null; }));
 
+// A player's call goes to the account (api/battles.js), where each pair pays once a day.
+const sendCall = (a, b, votedFor) => fetch('/api/battles?action=matchup_votes', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {}) },
+    body: JSON.stringify({ animal1: a.n, animal2: b.n, votedFor })
+}).catch(() => null);
+// What it brought: BattlePoints and XP, and always the backed animal's card (lib/collection.js).
+function called({ reward, card }, from) {
+    if (reward) showReward(reward, from);
+    if (card) setTimeout(() => { sfx.win(); toast(`You got the ${card.name} card! See it in your collection.`); }, 1400);
+    if (window.ABS_USER && reward?.call) window.ABS_USER.economy = { ...window.ABS_USER.economy, callStreak: reward.call.streak };
+}
+
 async function callFight(button) {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
@@ -725,12 +739,7 @@ async function callFight(button) {
     callBox.dataset.state = 'busy';
     button.classList.add('picked');
     sfx.select();
-    const response = await fetch('/api/battles?action=matchup_votes', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {}) },
-        body: JSON.stringify({ animal1: a.n, animal2: b.n, votedFor })
-    }).catch(() => null);
+    const response = await sendCall(a, b, votedFor);
     const body = await response?.json().catch(() => null);
     if (body?.draw) { sfx.error(); resetCall(); return; }
     if (!response?.ok || !body?.success) {
@@ -744,10 +753,7 @@ async function callFight(button) {
     callNote.innerHTML = `You picked <b>${escapeHtml(votedFor)}</b>. Here it comes…`;
     await fight(body.call.winner === a.n ? 'a' : 'b');
     paintCall(body.call, a, body.reward);
-    if (body.reward) showReward(body.reward, button);
-    // every call brings the backed animal's card (lib/collection.js)
-    if (body.card) setTimeout(() => { sfx.win(); toast(`You got the ${body.card.name} card! See it in your collection.`); }, 1400);
-    if (window.ABS_USER && body.reward?.call) window.ABS_USER.economy = { ...window.ABS_USER.economy, callStreak: body.reward.call.streak };
+    called(body, button);
 }
 
 root.querySelectorAll('[data-vote-side]').forEach((button) => button.addEventListener('click', () => callFight(button)));
@@ -1095,6 +1101,7 @@ function paintChallenge(a, b) {
         const side = btn.dataset.friendSide;
         btn.textContent = names[side];
         btn.setAttribute('aria-label', `Pick ${names[side]} and start the fight`);
+        btn.classList.toggle('picked', replyPick === side);
         btn.hidden = !!answer;
     }
     replyButton.hidden = !answer && !rematchReady;
@@ -1187,12 +1194,23 @@ includePick.addEventListener('click', async () => {
     } catch { toast('Could not open sharing. Check your connection.'); }
     finally { includePick.disabled = false; }
 });
-friendBox.querySelectorAll('[data-friend-side]').forEach((btn) => btn.addEventListener('click', () => {
+friendBox.querySelectorAll('[data-friend-side]').forEach((btn) => btn.addEventListener('click', async () => {
     if (!challengeKey || state.fighting || state.result) return;
     replyPick = btn.dataset.friendSide;
+    btn.classList.add('picked');
     friendNote.textContent = `You picked ${btn.textContent}.`;
     measure('challenge_response');
-    fight();
+    // One against one on neutral ground it is a call like any other: a player's pays right away, a guest's waits for an account.
+    const [a, b] = [state.a, state.b].map((slug) => state.index.get(slug));
+    const votedFor = (replyPick === 'a' ? a : b).n;
+    const counts = !a.h && !b.h && state.na === 1 && state.nb === 1 && state.arena === 'neutral' && ending(a, b) !== 'draw';
+    const kept = counts && window.ABS_AUTH && !window.ABS_USER ? keeping().then((mine) => (mine?.add(a.n, b.n, votedFor) && mine.line() ? mine : null)) : null;
+    const sent = counts && window.ABS_USER ? sendCall(a, b, votedFor).then((response) => (response?.ok ? response.json() : null)).catch(() => null) : null;
+    const spot = btn.getBoundingClientRect();
+    await fight();
+    (await kept)?.pill(spot);
+    const answer = await sent;
+    if (answer?.call && !answer.duplicate) called(answer, spot);
 }));
 
 // Always share the playable query. A one-on-one reference page can give

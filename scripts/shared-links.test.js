@@ -174,8 +174,16 @@ test('After a fight a friend is one tap away, and their round goes on to the nex
         await page.close();
 
         const friend = await guest(url, height, width);
+        await friend.waitForFunction(() => window.ABS_AUTH === 'guest');
         await friend.locator('[data-friend-side=a]').click();
+        // While it runs: what was picked, and beside it how to speed the fight up.
+        await friend.locator('[data-fight]', { hasText: 'Hold to speed up' }).waitFor();
+        assert.deepEqual(await friend.locator('[data-friend-side]:visible').allTextContents(), [one]);
+        assert.deepEqual(await reach(friend, '[data-foot] button:visible'), [], width + ': cut off in the fight');
+        await shot(friend, 'compare-friend-fight-' + width);
         await foot(friend, 'answered');
+        // It is a pick like any other: it waits for an account.
+        assert.deepEqual(await friend.evaluate(() => JSON.parse(localStorage.getItem('abs-pending-votes')).map((vote) => [vote.kind, vote.pick])), [['fight', one]]);
         assert.equal(await friend.locator('[data-send]:visible, [data-pick-next]:visible').count(), 0);
         assert.deepEqual(await reach(friend, '[data-foot] .btn:visible'), [], width + ': cut off');
         await shot(friend, 'compare-answered-' + width);
@@ -289,6 +297,32 @@ test('A player who taps before Compare knows them still makes a real call', asyn
     await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state === 'called', null, { timeout: 30000 });
     assert.deepEqual(calls, ['Megalodon']);
     assert.doesNotMatch(await page.locator('[data-call-note]').textContent(), /Log in|Sign up/);
+    await page.close();
+});
+
+test('A player’s answer to a friend is a call that pays, once and only where calls count', async t => {
+    const { base, guest } = await phones(t);
+    const page = await guest(`${base}/games`);
+    const calls = [];
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/auth?action=me*', route => json(route, { success: true, data: { user: { username: 'TestFox', displayName: 'TestFox', level: 2, xp: 1, xpToNext: 100, battlePoints: 5, economy: null }, token: 't' } }));
+    await page.route('**/api/battles?action=matchup_votes*', route => {
+        assert.equal(route.request().method(), 'POST', 'an earlier vote would tell the answer');
+        calls.push(route.request().postDataJSON());
+        return json(route, { success: true, call: { votedFor: 'Mongoose', winner: 'Megalodon', correct: false }, ...(calls.length > 1 ? { duplicate: true } : { reward: { coins: 25, xp: 10, wallet: 30 } }) });
+    });
+    for (const [query, pays] of [['a=megalodon&b=mongoose', true], ['a=megalodon&b=mongoose', false], ['a=megalodon&b=mongoose&nb=9', null], ['a=megalodon&b=mongoose&arena=land', null]]) {
+        const before = calls.length;
+        await page.goto(`${base}/compare?${query}&challenge=1&pick=a`);
+        await page.waitForFunction(() => window.ABS_USER);
+        await page.evaluate(() => new MutationObserver((list) => list.forEach((one) => one.addedNodes.forEach((node) => { if (node.className === 'reward-pill') window.paid = node.textContent; }))).observe(document.body, { childList: true }));
+        await page.locator('[data-friend-side=b]').click();
+        await foot(page, 'answered');
+        assert.equal(calls.length - before, pays === null ? 0 : 1, query);
+        if (pays) await page.waitForFunction(() => window.paid === '+25+10 XP');
+        else assert.equal(await page.evaluate(() => window.paid), undefined, query);
+    }
+    assert.deepEqual(calls[0], { animal1: 'Megalodon', animal2: 'Mongoose', votedFor: 'Mongoose' });
     await page.close();
 });
 
@@ -451,6 +485,6 @@ test('Every step of a shared round is counted, without the moves or a person', a
     await guest.tap('[data-friend-side=a]');
     await guest.locator('[data-reply]:visible').waitFor();
     await guest.tap('[data-reply]');
-    assert.deepEqual(await names(guest), ['challenge_open', 'challenge_response', 'challenge_play', 'matchup_play', 'share']);
+    assert.deepEqual(await names(guest), ['challenge_open', 'challenge_response', 'challenge_play', 'matchup_play', 'guest_pick', 'share']);
     t.diagnostic('Open, start, play, pick, finish, share and return are all counted for the games and Compare');
 });

@@ -51,14 +51,15 @@ const built = fs.existsSync(path.join(root, 'dist', 'credits.html'));
 test('/credits lists the game-only photos and the footer links to it', { skip: !built && 'dist/ not built' }, () => {
     const html = fs.readFileSync(path.join(root, 'dist', 'credits.html'), 'utf8');
     assert.match(html, /data-credit-search/);
+    // As it reads on the page.
+    const words = html.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const gameOnly = (game.photoCredits || []).filter((credit) => {
         const own = site.get(credit.id);
         return !own || fileTitle(own.title) !== credit.title;
     });
     assert.ok(gameOnly.length > 0);
     for (const credit of gameOnly) {
-        const escaped = credit.artist.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-        assert.ok(html.includes(credit.artist) || html.includes(escaped), `${credit.id}: the game photo's photographer is not on /credits`);
+        assert.ok(words.includes(credit.artist), `${credit.id}: the game photo's photographer is not on /credits`);
     }
     assert.match(fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8'), /class="fine"[^]*href="\/credits"/);
 });

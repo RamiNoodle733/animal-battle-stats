@@ -153,7 +153,7 @@ test('Compare transforms full HTML at the edge, leaving clean URLs and static as
         assert.match(response.headers.get('x-robots-tag'), /noindex/);
         const html = await response.text();
         assert.ok(html.includes(`content="Grizzly Bear vs ${n} Gorillas"`));
-        assert.ok(html.includes(`content="${SITE}/matchup-card/v4/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
+        assert.ok(html.includes(`content="${SITE}/matchup-card/v5/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
     }
     assert.equal(backend.seen.length, 0);
     for (const path of ['/compare', '/compare?random=1', '/compare?a=gorilla']) {

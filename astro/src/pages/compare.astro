@@ -34,19 +34,29 @@ const jsonLd = [
         #matchup-start:not([hidden]) { display:grid; min-height:68dvh; place-content:center; justify-items:center; gap:.75rem; text-align:center; }
         #matchup-start .intro-pair { width:min(90vw,620px); display:grid; grid-template-columns:1fr 12% 1fr; gap:2%; align-items:center; }
         #matchup-start .intro-pair > * { width:100%; height:clamp(100px,30vw,206px); object-fit:contain; min-width:0; }
-        #matchup-start .intro-team { display:grid; }
         #matchup-start .intro-team.mirror { transform:scaleX(-1); }
-        #matchup-start .intro-team:not(.formation) img { grid-area:1 / 1; width:100%; height:100%; min-width:0; min-height:0; object-fit:contain; }
-        #matchup-start .intro-team:not(.formation) img:nth-child(2) { transform:translate(22%, -10%) scale(.56); }
-        #matchup-start .intro-team:not(.formation) img:nth-child(3) { transform:translate(-22%, -10%) scale(.56); }
-        #matchup-start .intro-team:not(.formation) img:first-child:not(:only-child) { z-index:1; transform:translate(-15%, 9%) scale(.72); }
-        #matchup-start .intro-team img:first-child:nth-last-child(3) { transform:translateY(18%) scale(.68); }
+        #matchup-start .intro-team > img { display:block; width:100%; height:100%; object-fit:contain; object-position:50% 100%; }
+        /* Two or more stand there as they will in the arena (.horde in components/VsScreen.astro, lib/crowd.mjs). */
+        #matchup-start .horde { position:relative; container-type:size; }
+        #matchup-start .horde > img {
+            --wide:calc(var(--size) * min(var(--cw), var(--ch) * var(--ar, 1)));
+            position:absolute; z-index:var(--z); width:var(--wide); height:auto; aspect-ratio:var(--ar, auto); filter:brightness(calc(1 - .38 * var(--y)));
+            left:calc(50cqw - var(--wide) / 2 + (var(--x) - .5) * min(100cqw - var(--wide), var(--span) * var(--wide)));
+            bottom:calc(var(--y) * min(.94 * (100cqh - var(--wide) / var(--ar, 1)), var(--deep) * var(--wide) / var(--ar, 1)));
+        }
         #matchup-start strong { font:800 clamp(1.6rem, 4vw, 2.75rem)/1.1 var(--font-display); text-transform:uppercase; text-wrap:balance; }
         #matchup-start a { color:var(--gold); }
         /* A friend's challenge asks one question. Either pick starts the fight. */
         #main .pick-first .fight-btn { display:none; }
         #main .pick-first .c-actions { grid-template-columns:minmax(0, 1fr); }
         #main .pick-first .friend-picks .call-pick { min-height:50px; font-size:1.1rem; }
+        /* During the fight: what was picked, and beside it how to speed the fight up. */
+        #main .pick-first.is-fighting .fight-btn { display:inline-flex; padding-inline:8px; }
+        #main .pick-first.is-fighting .c-actions { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        #main .pick-first.is-fighting [data-friend-side]:not(.picked) { display:none; }
+        @media (max-width:380px) { #main .pick-first.is-fighting .ff { font-size:.95rem; letter-spacing:.02em; } }
+        /* Wide screens: the question stands right over its two answers. */
+        @media (min-width:901px) { #main .friend-round .challenge-note { order:1; } #main .friend-round .c-foot { order:2; } }
     </style>
     {/* server/challenge-preview.js fills this slot from the same validated pair as the card. */}
     <div id="matchup-start" hidden>

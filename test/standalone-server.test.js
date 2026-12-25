@@ -155,7 +155,7 @@ test('standalone server routes a built site', async (t) => {
     assert.equal((await get(port, '/compare')).body, compare);
     assert.match((await get(port, '/compare?a=human&b=megalodon')).body, /Human vs Megalodon/);
     const base = '/compare?a=grizzly-bear&b=gorilla&nb=';
-    const card = n => `/matchup-card/v4/grizzly-bear/1/gorilla/${n}/neutral.jpg`;
+    const card = n => `/matchup-card/v5/grizzly-bear/1/gorilla/${n}/neutral.jpg`;
     const jpeg = new Map();
     for (const n of [2, 3, 2]) {
         const html = (await get(port, base + n)).body;
@@ -174,12 +174,12 @@ test('standalone server routes a built site', async (t) => {
         jpeg.set(n, bytes);
     }
     assert.ok(!jpeg.get(2).equals(jpeg.get(3)));
-    for (const before of ['v1', 'v2', 'v3']) {
-        const previous = await fetch(`http://127.0.0.1:${port}${card(2).replace('/v4/', `/${before}/`)}`);
+    for (const before of ['v1', 'v2', 'v3', 'v4']) {
+        const previous = await fetch(`http://127.0.0.1:${port}${card(2).replace('/v5/', `/${before}/`)}`);
         assert.equal(previous.status, 200);
         assert.ok(jpeg.get(2).equals(Buffer.from(await previous.arrayBuffer())));
     }
-    assert.equal((await get(port, card(2).replace('/v4/', '/v5/'))).status, 404);
+    assert.equal((await get(port, card(2).replace('/v5/', '/v6/'))).status, 404);
     for (const invalid of ['0', '01', '1000001', '2&nb=3', '1.5', '2&arena=sky', '2&challenge=1&pick=unknown']) {
         assert.doesNotMatch((await get(port, base + invalid)).body, /matchup-card/);
     }

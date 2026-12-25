@@ -6,8 +6,7 @@
 // The fight is on neutral ground, both sides at full ability; the Arena switch
 // moves it onto land or into deep water as a what-if.
 // scripts/versus.js runs the screen; a/b are the fighters on first paint.
-import GoogleMark from './GoogleMark.astro';
-import RobloxMark from './RobloxMark.astro';
+import KeepOffer from './KeepOffer.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
@@ -22,7 +21,7 @@ import { mathHtml } from '../scripts/fighter.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 import economy from '../../../lib/economy.js';
 
-const { coins, xp, cap } = economy.ACTIONS.matchup_call;
+const { coins } = economy.ACTIONS.matchup_call;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
@@ -234,7 +233,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <button type="button" class="call-pick pb" data-reply aria-live="polite" hidden>Share</button>
                 <button type="button" class="call-pick pb" data-include-pick aria-haspopup="dialog" hidden>Share with a pick</button>
             </div>
-            <div class="call" data-call data-state={open ? 'open' : 'off'} data-pay={JSON.stringify({ coins, xp, cap })}>
+            <div class="call" data-call data-state={open ? 'open' : 'off'}>
                 <div class="call-head">
                     <b>Who wins?</b>
                     <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+{coins} BP<span class="call-card"> and its card</span></span>
@@ -249,24 +248,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <div class="daily-pick" data-pick-goal hidden><a href="/rewards" data-pick-label></a></div>
                 <button class="btn next-btn" type="button" data-pick-next hidden>Next matchup</button>
             </div>
-            {/* A guest's picks so far, and the way to keep them. Once a visit (scripts/versus-keep.js). */}
-            <div class="keep" data-keep hidden>
-                <p class="keep-sum" tabindex="-1" data-keep-sum><img src="/images/ui/icons/coin.svg" alt="" width="24" height="24" /><span><b data-keep-coins></b> BattlePoints</span><span><b data-keep-xp></b> XP</span><span data-keep-some><b data-keep-cards></b> <i data-keep-card></i></span></p>
-                <div data-keep-part="join" hidden>
-                    <p data-keep-why></p>
-                    <div class="keep-ways">
-                        <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
-                        <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
-                    </div>
-                    <p class="keep-more"><a class="keep-link" href="/signup" data-join-email>Sign up with email</a><a class="keep-link" href="/login" data-join-login>Log in</a></p>
-                </div>
-                <div data-keep-part="in" hidden>
-                    <p>On your account now.</p>
-                    <div class="keep-ways"><a class="btn btn-gold" href="/collection">See your cards</a></div>
-                </div>
-                <button class="keep-link keep-next" type="button" data-keep-next>Next matchup</button>
-                <button class="keep-close" type="button" data-keep-close aria-label="Not now"><UiIcon name="close" /></button>
-            </div>
+            <KeepOffer next="Next matchup" />
             {/* What comes after a fight: somebody new is asked who barely beats the winner, everybody else goes on to
                 today's Extreme Diff until it is played, then to the quiz (scripts/versus-next.js). */}
             <div class="wb wb-vs" style={arena} data-next-three hidden></div>
@@ -635,23 +617,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     /* The offer has the foot to itself. */
     .c-foot[data-now="offer"] .c-actions { grid-template-columns: minmax(0, 1fr); }
     .c-foot[data-now="offer"] .call, .c-foot[data-now="offer"] .wb-vs, .c-foot[data-now="offer"] .result-next, .c-foot[data-now="offer"] .fight-btn { display: none !important; }
-    .keep { position: relative; grid-column: 1 / -1; padding: 2px 0; line-height: 1.3; }
-    .keep p { margin: 0; }
-    .keep-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding-right: 36px; font: 800 1.22rem/1.2 var(--font-display); letter-spacing: .01em; }
-    .keep-sum img { align-self: center; margin-right: -7px; }
-    .keep-sum b { font-size: 1.62rem; font-weight: 900; color: var(--gold-2); }
-    .keep-sum i { font-style: normal; }
-    .keep-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr)); gap: 8px; margin: 8px 0 2px; }
-    .keep-ways .btn { min-height: 44px; padding: 0 6px; gap: 7px; font-size: .96rem; text-transform: none; letter-spacing: 0; white-space: nowrap; }
-    .keep-ways :global(svg) { flex: none; }
-    .keep [data-keep-part="in"] { padding-bottom: 36px; }
-    .keep-sum:focus, .call-note:focus { outline: none; }
-    .keep-more { display: flex; gap: 16px; padding-right: 110px; }
-    .keep-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0; font: 700 .86rem/1.2 var(--font-body); color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
-    .keep-link:hover { color: #fff; }
-    .keep-next { position: absolute; right: 0; bottom: 2px; color: var(--gold-2); }
-    .keep-close { position: absolute; top: -4px; right: -6px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--muted); background: none; border: 0; cursor: pointer; }
-    .keep-close:hover { color: #fff; }
+    .call-note:focus { outline: none; }
     .announcer {
         position: absolute; inset: 0; z-index: 20;
         display: grid; place-items: center;

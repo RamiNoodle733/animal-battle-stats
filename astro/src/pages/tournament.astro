@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import KeepOffer from '../components/KeepOffer.astro';
+import economy from '../../../lib/economy.js';
 import { animals, STATS } from '../lib/catalog.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
@@ -28,6 +30,7 @@ const faq = [
     { q: 'What is the difference between ranked and casual?', a: 'Sign in to play ranked. Your first completed bracket each UTC day updates the animals’ records and earns XP and BattlePoints. Casual brackets run in your browser and do not affect records.' },
     { q: 'Is the win chance by the stats the real answer?', a: 'It comes from the Animal Battle Stats model: six battle stats and body weight, for an all-out fight on neutral ground. Real fights also depend on the setting and on who strikes first, so upsets happen and you can always pick against the numbers.' }
 ];
+const pay = economy.ACTIONS.matchup_call; // a pick is a call like one on Versus
 const jsonLd = [
     { '@type': 'WebPage', url: absoluteUrl('/tournament'), name: 'Animal tournament bracket', description, isPartOf: { '@id': `${SITE.url}/#website` } },
     { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
@@ -58,7 +61,7 @@ const jsonLd = [
                     </button>
                     <div class="t-mode" data-mode>
                         <Icon name="lock" size={30} />
-                        <p data-mode-text><b>Casual</b> <a class="link" href="/login?returnTo=%2Ftournament">Log in</a> to play ranked: your picks move the battle ratings and a finished bracket earns XP and BattlePoints once a day.</p>
+                        <p data-mode-text><b>Casual</b> The first {pay.cap} picks a day are worth {pay.coins} BP, {pay.xp} XP and the animal’s card each. <a class="link" href="/login?returnTo=%2Ftournament">Log in</a> to keep them and to play ranked.</p>
                     </div>
                     <button class="btn btn-hot btn-lg t-start" type="button" data-start><Icon name="swords" size={30} />Start tournament</button>
                     <div class="t-recent" data-recent hidden>
@@ -144,6 +147,7 @@ const jsonLd = [
         <div class="t-done" data-pane="done" hidden>
             <section class="t-podium" data-podium aria-label="Podium"></section>
             <section class="panel gold t-recap" aria-labelledby="t-recap-title">
+                <KeepOffer />
                 <div class="panel-head"><Icon name="crown" size={28} /><h2 id="t-recap-title" class="panel-title">Champion</h2><span class="aside" data-recap-meta></span></div>
                 <div class="panel-body scroll t-recap-body">
                     <p class="t-champ" data-champ></p>
@@ -372,6 +376,7 @@ const jsonLd = [
 
     .t-recap { min-height: 0; }
     .t-recap-body { flex: 1; }
+    .t-recap > :global(.keep) { flex: none; margin: 12px 14px 8px; }
     .t-champ { margin: 0 0 10px; font-family: var(--font-display); font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 900; line-height: 0.95; letter-spacing: 0.02em; text-transform: uppercase; color: var(--gold-2); transform: skewX(-6deg); text-shadow: 0 0 24px rgba(255, 215, 0, 0.35); }
     .t-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
     .tourney :global(.t-nums div) { display: flex; flex-direction: column; padding: 7px 8px; background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 8px; }

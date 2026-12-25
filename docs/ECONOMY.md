@@ -72,6 +72,7 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 
 - Until December 2026 a wrong call paid 10 and a right one 15 to 35, growing with every right call in a row. Somebody who is right three times out of four got 18 on average, nine times out of ten 25. So 25 is the middle of the old amounts, and only somebody who is nearly always right gets less now.
 - The reason is the one above: no prize for saying right who will win.
+- Every pick in a tournament is such a call too, at most 25 of them.
 - A guest's picks are worth the same. They wait on the device for up to seven days, and once there is an account the browser sends them one by one like any other call. So the server settles each of them, and the 25 a day hold there too.
 - "You called it!", the number of right calls and the streak are still counted and shown. Nothing is paid or unlocked for them.
 - Three looks that came with 5, 10 and 15 right calls in a row come with 5, 25 and 50 calls now. Whoever had one keeps it: it has always been written into the save in the same moment it was earned.

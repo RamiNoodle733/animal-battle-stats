@@ -131,6 +131,44 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
     }
 });
 
+test('A guest’s tournament ends with what its picks are worth', async t => {
+    const { base, guest } = await phones(t);
+    for (const [width, height] of [[390, 664], [1366, 768]]) {
+        const page = await guest(`${base}/tournament`, height, width);
+        await page.route('**/api/auth?action=providers*', route => route.fulfill({ status: 200, json: { success: true, data: { google: true, roblox: true } } }));
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        const stage = () => page.locator('[data-tourney]').getAttribute('data-stage');
+        await page.locator('[data-size="8"]').click();
+        await page.locator('[data-start]').click();
+        for (let fight = 0; fight < 8; fight += 1) {
+            await page.waitForFunction(() => { const { dataset } = document.querySelector('[data-tourney]'); return dataset.stage === 'done' || (dataset.stage === 'fight' && dataset.busy === undefined); });
+            if (await stage() === 'done') break;
+            await page.locator(`[data-side=${fight % 2 ? 'b' : 'a'}] .t-card`).click();
+        }
+        assert.equal(await stage(), 'done');
+        // A dead even fight has nothing to call, so it isn't kept: the numbers are those of the picks that are.
+        await page.locator('[data-keep] [data-join-with=roblox]').waitFor();
+        const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('abs-pending-votes')));
+        assert.ok(kept.length >= 5 && kept.length <= 7, `${kept.length} picks`);
+        const cards = new Set(kept.map(({ pick }) => pick)).size;
+        const worth = `${kept.length * 25} BattlePoints ${kept.length * 10} XP ${cards} cards`;
+        assert.equal((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' ').trim(), `${worth} Make a free account to keep them. Continue with Google Continue with Roblox Sign up with email Log in`);
+        assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => new URL(link.href).searchParams.get('returnTo'))), Array(4).fill('/tournament'));
+        assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.filter(link => {
+            const box = link.getBoundingClientRect();
+            return box.bottom > innerHeight || !link.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }).map(link => link.textContent.trim())), [], width + ': not in sight without scrolling');
+        await shot(page, 'tournament-offer-' + width);
+        await page.locator('[data-keep-close]').click();
+        assert.equal((await page.locator('[data-reward]').innerText()).trim(), `${kept.length * 25} BP, ${kept.length * 10} XP and ${cards} cards are waiting. Sign up`);
+        // Another one in the same visit doesn't ask again.
+        await page.locator('[data-again]').click();
+        await page.waitForFunction(() => document.querySelector('[data-tourney]').dataset.stage === 'fight');
+        assert.equal(await page.locator('[data-keep]').isVisible(), false);
+        await page.close();
+    }
+});
+
 test('The picks from before the account are paid once there is one', async t => {
     const { base, guest } = await phones(t);
     const page = await guest(`${base}/games`);

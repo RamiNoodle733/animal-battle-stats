@@ -12,9 +12,9 @@
 // WHO WINS? (1 vs 1 only): picking the winner starts the fight. The server settles a
 // player's call (once per matchup a day). Every call pays the same BattlePoints and XP and
 // brings that animal's card, right or wrong. The streak of right calls is only shown.
-// A guest's picks add up on the device until there is an account (versus-keep.js).
+// A guest's picks add up on the device until there is an account (keep-picks.js).
 import engine from '../../../js/battle-engine.js';
-import { loadAnimalIndex, escapeHtml, toast, artVars, rewardPill, showReward } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
 import { answerEarly, takeEarly } from './early-tap.js';
 import { sfx, shake } from './sfx.js';
 import { overPage } from './over-page.js';
@@ -608,10 +608,9 @@ async function loadFanVotes(a, b) {
 }
 
 let early = false; // a tap from before the page knew who this is
-let keep = null; // a guest's picks (versus-keep.js)
-const pay = JSON.parse(callBox.dataset.pay);
-const keeping = () => (keep ||= import('./versus-keep.js').then(({ makeKeep }) => makeKeep({
-    box: keepBox, pay, onOffer(open) { offering = open; dress(); }
+let keep = null; // a guest's picks (keep-picks.js)
+const keeping = () => (keep ||= import('./keep-picks.js').then(({ makeKeep }) => makeKeep({
+    box: keepBox, onOffer(open) { offering = open; dress(); }
 })).catch(() => { keep = null; }));
 
 async function callFight(button) {
@@ -644,7 +643,7 @@ async function callFight(button) {
         const kept = await mine;
         const line = kept?.line();
         if (line) callNote.innerHTML = `${correct ? '<b>You called it!</b>' : 'Not this time.'} ${line}`;
-        if (line && await added) rewardPill(spot, `<b class="c"><img src="/images/ui/icons/coin.svg" alt="" width="18" height="18">+${pay.coins}</b><b class="x">+${pay.xp} XP</b>`);
+        if (line && await added) kept.pill(spot);
         kept?.offer();
         // The button is gone. Not onto the next one: a held Space or Enter would press it.
         if (keys) (offering ? keepBox.querySelector('[data-keep-sum]') : callNote).focus({ preventScroll: true });

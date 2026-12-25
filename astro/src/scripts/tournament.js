@@ -16,7 +16,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (value) => (Number.isInteger(Number(value)) ? String(Number(value)) : Number(value).toFixed(1));
 const SIZES = [8, 16, 32, 64];
 const DUEL = [['attack', 'atk'], ['defense', 'def'], ['agility', 'agi'], ['stamina', 'sta'], ['intelligence', 'int'], ['special', 'spl']];
-const VOTE_LIMIT = 20; // community picks recorded per bracket (the API allows 30 per 10 minutes)
+const pay = JSON.parse(root.querySelector('[data-keep]').dataset.pay); // what a pick is worth: { coins, xp, cap }, `cap` of them a day
 
 const store = {
     get(key, fallback) {
@@ -132,8 +132,8 @@ function paintMode() {
     mode.classList.toggle('ranked', Boolean(user));
     mode.querySelector('img').src = `/images/ui/icons/${user ? 'medal' : 'lock'}.svg`;
     $('[data-mode-text]').innerHTML = user
-        ? `<b>Ranked</b> Playing as ${escapeHtml(user.displayName || user.username)}. Your first finished bracket each UTC day updates battle ratings and earns XP and BattlePoints.`
-        : `<b>Casual</b> <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to play ranked: your picks move the battle ratings and a finished bracket earns XP and BattlePoints once a day.`;
+        ? `<b>Ranked</b> Playing as ${escapeHtml(user.displayName || user.username)}. The first ${pay.cap} picks a day pay ${pay.coins} BP and ${pay.xp} XP each. Your first finished bracket each UTC day updates battle ratings and pays on top.`
+        : `<b>Casual</b> The first ${pay.cap} picks a day are worth ${pay.coins} BP, ${pay.xp} XP and the animal’s card each. <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to keep them and to play ranked.`;
 }
 
 async function paintRecent() {
@@ -402,16 +402,34 @@ function record(match, matchIndex, sideOf) {
     });
 }
 
-function vote(a, b, winner) {
-    if (!window.ABS_USER || state.votes >= VOTE_LIMIT) return;
+// Every pick is a call like one on Versus and pays the same, right or wrong. A guest's picks wait on this device for an account.
+const keepBox = $('[data-keep]');
+let keep = null; // a guest's picks (keep-picks.js)
+const keeping = () => (keep ||= import('./keep-picks.js').then(({ makeKeep }) => makeKeep({
+    box: keepBox,
+    onOffer(open) { keepBox.hidden = !open; $('[data-reward]').hidden = open; }
+})).catch(() => { keep = null; }));
+
+async function vote(a, b, winner, side) {
+    if (state.votes >= pay.cap || model.outcome(odds(a, b)) === 'draw') return; // a dead even fight has nothing to call
     state.votes += 1;
-    post('/api/battles?action=matchup_votes', { animal1: a.n, animal2: b.n, votedFor: winner.n }).catch(() => {});
+    const { sim } = state;
+    const spot = sides[side].getBoundingClientRect();
+    const middle = { left: spot.left, width: spot.width, top: spot.top + spot.height * 0.4, height: 0 };
+    if (window.ABS_USER) {
+        const { reward } = await post('/api/battles?action=matchup_votes', { animal1: a.n, animal2: b.n, votedFor: winner.n }).then((response) => response.json()).catch(() => ({}));
+        if (reward?.awarded && reward.coins) showReward(reward, middle, { quiet: sim });
+        return;
+    }
+    const kept = await keeping();
+    if (kept?.add(a.n, b.n, winner.n) && kept.coins() && !sim) kept.pill(middle);
+    paintModeChip(kept?.coins());
 }
 
-function paintModeChip() {
+function paintModeChip(waiting = 0) {
     const chip = $('[data-mode-chip]');
     const ranked = Boolean(state.submissionId) && !state.rankedBroken;
-    chip.textContent = ranked ? 'Ranked' : 'Casual';
+    chip.textContent = ranked ? 'Ranked' : waiting ? `${waiting.toLocaleString('en-US')} BP waiting` : 'Casual';
     chip.classList.toggle('ranked', ranked);
 }
 
@@ -474,7 +492,7 @@ async function pick(side) {
     const match = { round: state.round, winner: winner.n, loser: loser.n };
     state.history.push({ ...match, p: side === 'a' ? pA : 1 - pA });
     record(match, state.history.length - 1, { winner: side, loser: side === 'a' ? 'b' : 'a' });
-    vote(a, b, winner);
+    vote(a, b, winner, side);
     state.winners.push(winner);
     if (!state.sim) revealCrowd(side, a, b);
 
@@ -580,13 +598,17 @@ async function complete() {
     return { ok: Boolean(response?.ok && body?.success), body: body || {} };
 }
 
-function paintReward(result) {
+async function paintReward(result) {
     const box = $('[data-reward]');
     box.hidden = false;
+    if (!result && !window.ABS_USER) {
+        const kept = await keeping();
+        box.innerHTML = kept?.line() || `Casual bracket. <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to play ranked, move the battle ratings and earn XP.`;
+        kept?.offer();
+        return;
+    }
     if (!result) {
-        box.innerHTML = window.ABS_USER
-            ? 'Casual bracket: this one was not recorded.'
-            : `Casual bracket. <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to play ranked, move the battle ratings and earn XP.`;
+        box.textContent = 'Casual bracket: this one was not recorded.';
         return;
     }
     if (!result.ok) {
@@ -654,6 +676,7 @@ async function finish() {
     }).join('');
     $('[data-champ-link]').href = `/stats/${champion.s}`;
     $('[data-reward]').hidden = true;
+    keepBox.hidden = true;
     sfx.win();
     confetti();
     paintReward(await complete());
@@ -745,7 +768,8 @@ window.addEventListener('pagehide', quitRanked);
 document.addEventListener('abs:user', paintMode);
 
 paintSetup();
-if (window.ABS_USER) paintMode();
+if (window.ABS_USER || window.ABS_AUTH === 'guest') paintMode();
+document.addEventListener('abs:guest', paintMode);
 loadVotes().then((map) => {
     state.voteMap = map;
     // A fight already on screen gets its vote buttons now.

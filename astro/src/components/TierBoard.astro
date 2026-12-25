@@ -4,8 +4,9 @@ import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { TIERS, fmtScore } from '../lib/catalog.js';
 
-const { list } = Astro.props;
-const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => animal.tier === tier.id) }));
+// `full` shows a tier nobody of the list is in, too.
+const { list, full = true } = Astro.props;
+const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
 // After a tier: who barely beats one of the last animals in it? A short tier leaves the question to the next one.
 let seen = 0;
 for (const tier of tiers) {

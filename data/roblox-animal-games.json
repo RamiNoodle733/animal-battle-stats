@@ -1,0 +1,29 @@
+{
+  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them.",
+  "games": [
+    {
+      "key": "feral-animal-survival",
+      "name": "FERAL Animal Survival",
+      "short": "FERAL",
+      "maker": "Elasmonian Games",
+      "universeId": 10771881861,
+      "read": "2026-12-25",
+      "listed": 29,
+      "except": null,
+      "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cougar", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "hippopotamus", "honey-badger", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
+      "fights": ["polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle"]
+    },
+    {
+      "key": "savannah-life",
+      "name": "Savannah Life",
+      "short": "Savannah Life",
+      "maker": "NOYO Productions",
+      "universeId": 6174994284,
+      "read": "2026-12-25",
+      "listed": 22,
+      "except": "the warthog",
+      "animals": ["african-elephant", "african-lion", "african-wild-dog", "baboon", "black-necked-spitting-cobra", "cape-buffalo", "cheetah", "flamingo", "giraffe", "hippopotamus", "hyena", "impala", "leopard", "nile-crocodile", "ostrich", "porcupine", "rhinoceros", "southern-ground-hornbill", "vulture", "wildebeest", "zebra"],
+      "fights": ["african-elephant-vs-hippopotamus", "hyena-vs-african-lion", "leopard-vs-hyena", "african-elephant-vs-rhinoceros", "hippopotamus-vs-rhinoceros", "leopard-vs-cheetah", "cape-buffalo-vs-african-lion", "hyena-vs-african-wild-dog", "zebra-vs-wildebeest", "cape-buffalo-vs-giraffe", "baboon-vs-cheetah", "african-wild-dog-vs-baboon"]
+    }
+  ]
+}

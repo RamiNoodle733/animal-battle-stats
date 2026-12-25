@@ -1,5 +1,6 @@
 // /llms.txt: a plain-text map of the site for AI assistants (llmstxt.org).
 import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup } from '../lib/catalog.js';
+import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { PAIRS } from '../lib/matchups.js';
@@ -35,6 +36,7 @@ export function GET() {
     lines.push('## Main pages');
     lines.push(`- [Animal powerscaling guide](${SITE.url}/powerscaling): what animal powerscaling is, the S to F power scale, the strongest animals and the classic debates settled`);
     lines.push(`- [Animal tier list](${SITE.url}/tier-list): all ${animals.length} animals ranked S to F`);
+    for (const game of ANIMAL_GAMES) lines.push(`- [${game.name} tier list](${SITE.url}/tier-list/${game.key}): the animals of a Roblox game by ${game.maker}, ranked by how strong the real ones are`);
     lines.push(`- [Strongest animals / power rankings](${SITE.url}/rankings): ranked by power index`);
     for (const category of CATEGORIES) lines.push(`- [${category.label}](${SITE.url}/rankings/${category.slug}): ${category.intro}`);
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);

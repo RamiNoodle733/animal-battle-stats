@@ -3,27 +3,44 @@ import Base from '../layouts/Base.astro';
 import TierBoard from './TierBoard.astro';
 import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
+import AnimalImage from './AnimalImage.astro';
+import RobloxMark from './RobloxMark.astro';
 import { animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore } from '../lib/catalog.js';
-import { SITE, absoluteUrl } from '../lib/site.js';
+import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
+import { fitTitle, fitDescription } from '../lib/seo.js';
+import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import facing from '../../../data/art-facing.json';
 
-const { group = null } = Astro.props;
-const list = group ? animals.filter((animal) => animal.group === group.key) : animals;
-const path = group ? `/tier-list/${group.key}` : '/tier-list';
+// A tier list is of all the animals, of one group, or of the animals in somebody else's Roblox game.
+const { group = null, game = null } = Astro.props;
+const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
+const path = game || group ? `/tier-list/${(game || group).key}` : '/tier-list';
 const year = new Date().getFullYear();
-const heading = group ? `${group.label} tier list` : 'Animal tier list';
-const title = group
+const heading = game ? `${game.name} tier list` : group ? `${group.label} tier list` : 'Animal tier list';
+const title = game
+    ? fitTitle(`${game.name} Tier List: Every Animal by Real Strength`)
+    : group
     ? `${group.label} Tier List ${year}: Strongest ${group.label} Ranked S to F | ${SITE.name}`
     : `Animal Tier List ${year}: ${animals.length} Animals Ranked S to F by Fighting Power | ${SITE.name}`;
 const top = list.slice(0, 5);
 const sTier = list.filter((animal) => animal.tier === 'S');
-const description = group
+const looksLeft = (animal) => facing.left.includes(animal.slug); // in a fight the two look at each other
+const names = (some) => some.map((animal) => animal.name).join(', ');
+const description = game
+    ? fitDescription([`${list.length} animals from ${game.name} on Roblox, ranked S to F by how strong the real ones are: ${names(top.slice(0, 3))} on top.`, 'Then see who wins any fight.'])
+    : group
     ? `All ${group.label.toLowerCase()} on Animal Battle Stats ranked from S tier to F tier by research-backed fighting power. Top ${group.label.toLowerCase()}: ${top.map((animal) => animal.name).join(', ')}.`
     : `${animals.length} real animals ranked from S tier to F tier by research-backed fighting power. S tier: ${sTier.slice(0, 6).map((animal) => animal.name).join(', ')} and more.`;
 const counts = Object.fromEntries(TIERS.map((tier) => [tier.id, list.filter((animal) => animal.tier === tier.id).length]));
 const pct = (value) => `${Math.round(value * 100)}%`;
 
-const faq = [
+const faq = game ? [
+    { q: `What is the strongest animal in ${game.short}, in real life?`, a: `The ${top[0].name}, with a power index of ${fmtScore(top[0].powerIndex)} out of 100. Next come ${names(top.slice(1, 4))}.` },
+    { q: `Is this ${game.short}’s own ranking?`, a: `No. In the game every animal has health and damage of its own, and those can be different. This page looks at the real animals: six researched ratings each, from 0 to 100. ${game.maker} makes ${game.short} and has nothing to do with this page.` },
+    { q: `Where does the list of animals come from?`, a: `From ${game.short}’s page on Roblox, read on ${game.day}.${game.except ? ` It names ${game.listed}, and all but ${game.except} are here.` : ''} Where the game only says a short name, like rhino or elephant, this is the one we have the numbers for.` },
+    ...game.fights.slice(0, 3).map(({ a, b, result }) => ({ q: `Who would win, ${a.name} or ${b.name}?`, a: result.draw ? 'Neither: it is dead even.' : `The ${result.winner.name}, in ${result.odds}% of fights in our model.` }))
+] : [
     { q: group ? `What is the strongest ${group.label.toLowerCase().replace(/s$/, '')}?` : 'What is the strongest animal in the world?', a: `By fighting power, the ${top[0].name} tops ${group ? `the ${group.label.toLowerCase()}` : 'the Animal Battle Stats roster'} with a power index of ${fmtScore(top[0].powerIndex)}, followed by the ${top[1].name} (${fmtScore(top[1].powerIndex)}) and the ${top[2].name} (${fmtScore(top[2].powerIndex)}).` },
     { q: `Which ${group ? group.label.toLowerCase() : 'animals'} are S tier?`, a: sTier.length ? `${sTier.map((animal) => animal.name).join(', ')}. S tier means a power index of ${TIERS[0].min} or higher.` : `None reach S tier (power index ${TIERS[0].min}+). The best are ${top.slice(0, 3).map((animal) => animal.name).join(', ')}.` },
     { q: 'How is this tier list made?', a: `Every animal has six research-based ratings from 0 to 100. The power index weighs them: attack ${pct(POWER_WEIGHTS.attack)}, defense ${pct(POWER_WEIGHTS.defense)}, agility ${pct(POWER_WEIGHTS.agility)}, stamina ${pct(POWER_WEIGHTS.stamina)}, special ${pct(POWER_WEIGHTS.special)}, intelligence ${pct(POWER_WEIGHTS.intelligence)}. Tiers use fixed cutoffs, not quotas.` },
@@ -51,7 +68,7 @@ const jsonLd = [
         itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
             { '@type': 'ListItem', position: 2, name: 'Tier list', item: absoluteUrl('/tier-list') },
-            ...(group ? [{ '@type': 'ListItem', position: 3, name: group.label, item: absoluteUrl(path) }] : [])
+            ...(game || group ? [{ '@type': 'ListItem', position: 3, name: game ? game.name : group.label, item: absoluteUrl(path) }] : [])
         ]
     }
 ];
@@ -64,18 +81,40 @@ const jsonLd = [
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
                 <span class="aside">{list.length} animals · {year}</span>
-                <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>
+                {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
             </div>
             <nav class="tabs" aria-label="Tier list by group">
-                <a href="/tier-list" aria-current={!group ? 'page' : undefined}>All</a>
+                <a href="/tier-list" aria-current={!group && !game ? 'page' : undefined}>All</a>
                 {GROUPS.map((item) => <a href={`/tier-list/${item.key}`} aria-current={group?.key === item.key ? 'page' : undefined}>{item.label}</a>)}
+                {ANIMAL_GAMES.map((item) => <a href={`/tier-list/${item.key}`} title={`The animals of ${item.name} on Roblox`} aria-current={game?.key === item.key ? 'page' : undefined}><RobloxMark size={13} />{item.short}</a>)}
             </nav>
-            <div class="board-scroll scroll"><TierBoard list={list} /></div>
+            <div class="board-scroll scroll">
+                {game && <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>}
+                <TierBoard list={list} full={!game} />
+                {game && (
+                    <section class="tl-fights" aria-labelledby="tl-fights-title">
+                        <h2 id="tl-fights-title">Who’d really win?</h2>
+                        <ul>
+                            {game.fights.map(({ slug, a, b }) => (
+                                <li><a href={`/compare/${slug}`} data-sfx>
+                                    <span class:list={['tf-art', looksLeft(a) && 'turned']}><AnimalImage animal={a} sizes="72px" alt="" class="animal-art" /></span>
+                                    <span class="tf-names"><b>{a.name}</b> <i>vs</i> <b>{b.name}</b></span>
+                                    <span class:list={['tf-art', !looksLeft(b) && 'turned']}><AnimalImage animal={b} sizes="72px" alt="" class="animal-art" /></span>
+                                </a></li>
+                            ))}
+                        </ul>
+                        <div class="tf-more">
+                            <a class="btn btn-gold" href="/compare">Pick any two animals</a>
+                            {ROBLOX.live && <a class="btn" href="/roblox"><RobloxMark size={18} /><span>Our own animal game</span></a>}
+                        </div>
+                    </section>
+                )}
+            </div>
         </section>
 
         <aside class="side">
             <section class="panel gold top-card">
-                <div class="panel-head"><Icon name="trophy" size={28} /><h2 class="panel-title">#1 {group ? group.label.replace(/s$/, '') : 'overall'}</h2></div>
+                <div class="panel-head"><Icon name="trophy" size={28} /><h2 class="panel-title">#1 {game ? `in ${game.short}` : group ? group.label.replace(/s$/, '') : 'overall'}</h2></div>
                 <div class="panel-body top-body">
                     <div class="top-wrap"><HoloCard animal={top[0]} rank priority sizes="200px" /></div>
                     <ol class="runners">
@@ -112,6 +151,19 @@ const jsonLd = [
     .tl-vote-arrows i { width: 18px; height: 13px; background: #3bd65a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
     .tl-vote-arrows i + i { background: #ff4150; clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .board-scroll { flex: 1; min-height: 0; padding: 12px; }
+    .tl-game { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.45; color: var(--text-2); }
+    .tl-game b { color: var(--text); }
+    .tl-fights { margin-top: 18px; }
+    .tl-fights h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
+    .tl-fights ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px; }
+    .tl-fights li a { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 6px; min-height: 58px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); text-align: center; transition: background 0.15s; }
+    .tl-fights li a:hover { background: rgba(255, 255, 255, 0.11); }
+    .tf-art { display: grid; place-items: center; height: 50px; }
+    .tf-art :global(.animal-art) { max-width: 64px; max-height: 50px; width: auto; height: auto; object-fit: contain; }
+    .turned { transform: scaleX(-1); }
+    .tf-names { font-family: var(--font-display); font-size: 1.02rem; font-weight: 800; line-height: 1.12; text-transform: uppercase; }
+    .tf-names i { font-style: normal; font-weight: 700; color: var(--gold); text-transform: none; }
+    .tf-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .side { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 12px; min-height: 0; }
     .top-body { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; }
     .top-wrap { width: 130px; }

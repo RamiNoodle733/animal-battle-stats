@@ -1,11 +1,15 @@
 ---
 import TierListPage from '../../components/TierListPage.astro';
 import { GROUPS } from '../../lib/catalog.js';
+import { ANIMAL_GAMES } from '../../lib/animal-games.js';
 
 export function getStaticPaths() {
-    return GROUPS.map((group) => ({ params: { group: group.key }, props: { group } }));
+    return [
+        ...GROUPS.map((group) => ({ params: { group: group.key }, props: { group } })),
+        ...ANIMAL_GAMES.map((game) => ({ params: { group: game.key }, props: { game } }))
+    ];
 }
 
-const { group } = Astro.props;
+const { group, game } = Astro.props;
 ---
-<TierListPage group={group} />
+<TierListPage group={group} game={game} />

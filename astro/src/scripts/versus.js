@@ -809,9 +809,27 @@ function clearResultBanner() {
     announcer.replaceChildren();
 }
 
+// On a phone the fight takes the room between the header and the buttons, and it is seen from wherever somebody taps.
+const stacked = matchMedia('(max-width: 900px)');
+function fitRing() {
+    const room = stacked.matches && state.fighting ? Math.round(foot.getBoundingClientRect().top - root.getBoundingClientRect().top) : 0;
+    root.classList.toggle('in-ring', room >= 240); // a phone held sideways has no room for it
+    if (room >= 240) root.style.setProperty('--ring', `${room}px`);
+}
+const footSize = new ResizeObserver(fitRing); // the buttons of the last fight go away, and the room grows
+function ring(open) {
+    if (open && stacked.matches) root.scrollIntoView({ block: 'start', behavior: 'instant' });
+    root.classList.toggle('in-water', state.arena === 'water');
+    root.classList.toggle('left-ring', !open && root.classList.contains('in-ring'));
+    fitRing();
+    if (open) footSize.observe(foot); else footSize.disconnect();
+}
+addEventListener('resize', () => { if (state.fighting) fitRing(); });
+
 function setFighting(active) {
     state.fighting = active;
     root.classList.toggle('is-fighting', active);
+    ring(active);
     fightButton.disabled = active;
     for (const box of countBoxes) box.inert = active;
     root[active ? 'addEventListener' : 'removeEventListener']('touchmove', holdStill, { passive: false });
@@ -902,8 +920,10 @@ async function fight(forced = null) {
         sides[plan.loser].classList.add('ko');
         sfx.ko();
         shake(root, 1.6);
-        await say('<span class="big">K.O.!</span>', reduced ? 300 : 900);
-        sides[plan.winner].classList.add('winner');
+        const count = say('<span class="big">K.O.!</span>', reduced ? 300 : 1000);
+        await fightWait(reduced ? 0 : 420);
+        sides[plan.winner].classList.add('winner'); // while the loser is still going down, and on a phone still big
+        await count;
         const winnerCount = plan.winner === 'a' ? state.na : state.nb;
         const winnerName = label(plan.winner === 'a' ? a : b, winnerCount);
         sfx.win();

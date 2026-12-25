@@ -33,6 +33,7 @@ const quiz = getGame('who-would-win-animal-quiz');
 const quizUrl = quiz?.status === 'live' && quiz.playUrl;
 // Behind the way into Extreme Diff, like the card on the home page.
 const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')})`;
+const ring = `${arena};--water:url(${stamped('/images/games/extreme-diff/water-800.webp')})`;
 const result = verdict(a, b);
 // What each part of the model was worth (scripts/versus.js redraws it when the matchup changes).
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
@@ -110,6 +111,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
 <div class:list={['vs is-sealed', { 'with-rbx': roblox, 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
+    {/* The arena a phone fights in (.in-ring below). */}
+    <div class="ring" style={ring} aria-hidden="true"></div>
     {[['a', a], ['b', b]].map(([side, animal]) => (
         <section class={`fighter side-${side} tier-${animal.tier.toLowerCase()} bio-${animal.biome}`} data-side={side} aria-label={`Fighter ${side === 'a' ? 1 : 2}`}>
             <header class="f-head">
@@ -888,6 +891,40 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs { grid-template-rows: clamp(120px, 22vh, 180px) auto; }
         .vs.with-rbx { grid-template-rows: clamp(120px, 22vh, 180px) auto auto; }
     }
+
+    /* Phones: a fight takes the room between the header and the buttons, with both animals big in the arena and the left one
+       nearer. scripts/versus.js measures the room from the names to the buttons (--ring). */
+    .ring { display: none; }
+    @media (max-width: 900px) {
+        .vs { position: relative; scroll-margin-top: 120px; }
+        .f-foot { grid-row: 4; }
+        .f-art :global(img) { --fit: 1.3; }
+        .vs.in-ring .ring, .vs.left-ring .ring {
+            position: absolute; z-index: 3; inset: -8px -8px auto; height: calc(var(--ring) + 8px); display: block;
+            background: linear-gradient(180deg, rgba(8, 6, 4, .86), rgba(8, 6, 4, .1) 30%, transparent 82%, rgba(8, 6, 4, .55)), var(--arena) 50% 100% / auto 185%, #1a120b;
+            animation: ring-in .25s both;
+        }
+        .vs.left-ring .ring { pointer-events: none; animation: ring-out .3s both; }
+        .vs.in-water .ring { background-image: linear-gradient(180deg, rgba(3, 10, 14, .8), transparent 34%, transparent 80%, rgba(3, 10, 14, .5)), var(--water); }
+        .vs.in-ring .f-head, .vs.left-ring .f-head { position: relative; z-index: 4; }
+        .vs.in-ring .hp, .vs.left-ring .hp { z-index: 4; }
+        .vs.in-ring .f-stage, .vs.left-ring .f-stage { z-index: 4; transform-origin: 50% 100%; }
+        .vs.in-ring .f-stage { position: absolute; width: min(66vw, 460px); height: calc((var(--ring) - 96px) * .54); padding: 0; animation: step-in .4s var(--ease) both; }
+        .vs.in-ring .side-a .f-stage { --from: translate(-14%, -155%) scale(.43); left: 0; top: calc(56px + (var(--ring) - 96px) * .46); }
+        .vs.in-ring .side-b .f-stage { --from: translate(14%, -61%) scale(.43); right: 0; top: 36px; }
+        .vs.left-ring .side-a .f-stage { --from: translate(20%, 370%) scale(2.3); }
+        .vs.left-ring .side-b .f-stage { --from: translate(-20%, 144%) scale(2.3); }
+        .vs.left-ring .f-stage { animation: step-back .4s var(--ease); }
+        .vs.in-ring .winner .f-art :global(img:not(.ghost)) { transform: translateY(-4%) scale(1.12) scaleX(var(--face, 1)); }
+        .vs.in-ring .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
+        .vs.in-ring .lunge .f-art :global(img:not(.ghost)) { transform: translate(24%, -22%) rotate(-6deg) scale(1.1) scaleX(var(--face, 1)); }
+        .vs.in-ring .side-b.lunge .f-art :global(img:not(.ghost)) { transform: translate(-24%, 22%) rotate(6deg) scale(1.1) scaleX(var(--face, 1)); }
+    }
+    @keyframes ring-in { from { opacity: 0; } }
+    @keyframes ring-out { to { opacity: 0; } }
+    /* Two names for the same move: a browser starts an animation again only under a new name. */
+    @keyframes step-in { from { transform: var(--from); } }
+    @keyframes step-back { from { transform: var(--from); } }
 
     /* What comes after a fight sits beside the replay action, including in the phone's pinned footer.
        .daily-new (scripts/site.js): today's Extreme Diff is still to play. */

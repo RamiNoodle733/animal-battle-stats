@@ -213,6 +213,17 @@ function paintFighter(side, animal) {
     paintCrowd(side, animal);
 }
 
+// Somebody new walks in from their side, once the picture is there: until then the last one would still be seen.
+function walkIn(side) {
+    const stage = sides[side].querySelector('[data-f-stage]');
+    if (!stage.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    stage.style.opacity = 0;
+    stage.querySelector('img:not(.ghost)').decode().catch(() => {}).then(() => {
+        stage.style.opacity = '';
+        stage.animate([{ opacity: 0, transform: `translateX(${side === 'a' ? -55 : 55}%)` }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+    });
+}
+
 function paintRow(row, va, vb, ta, tb, pa = va, pb = vb) {
     const left = row.querySelector('[data-va]');
     const right = row.querySelector('[data-vb]');
@@ -253,9 +264,10 @@ function paintMatchup() {
             sides[side].classList.remove('ko', 'winner', 'rising', 'draw');
             setHp(side, 100);
         }
-        root.classList.remove('has-fought');
+        root.classList.remove('has-fought', 'left-ring');
         shareButton?.classList.remove('ready');
     }
+    root.classList.toggle('in-water', state.arena === 'water');
     paintChallenge(a, b);
     const result = scoreFight(a, b);
     const odds = result.probability;
@@ -501,13 +513,20 @@ function choose(slug) {
     if (slug === other) { sfx.error(); toast('Pick a different fighter'); return; }
     state[state.picking] = slug;
     paintFighter(state.picking, animal);
+    walkIn(state.picking);
     sfx.flip();
     pickerWindow.close();
     paintMatchup();
 }
 
 root.querySelectorAll('[data-pick]').forEach((button) => button.addEventListener('click', () => openPicker(button.dataset.pick)));
-root.querySelectorAll('[data-f-art]').forEach((art) => art.addEventListener('click', () => openPicker(art.closest('[data-side]').dataset.side)));
+// While the question is open a tap on an animal is the answer, in a friend's round too. Otherwise it opens the list for that side.
+for (const side of ['a', 'b']) sides[side].querySelector('[data-f-stage]').addEventListener('click', () => {
+    if (state.fighting) return;
+    const answer = { ask: 'vote', friend: 'friend' }[foot.dataset.now];
+    if (answer) root.querySelector(`[data-${answer}-side=${side}]`).click();
+    else openPicker(side);
+});
 root.querySelector('[data-pk-close]').addEventListener('click', () => pickerWindow.close());
 grid.addEventListener('click', (event) => {
     if (event.target.closest('[data-pk-more]')) { moreCards(); return; }
@@ -810,18 +829,17 @@ function clearResultBanner() {
 }
 
 // On a phone the fight takes the room between the header and the buttons, and it is seen from wherever somebody taps.
-const stacked = matchMedia('(max-width: 900px)');
+const stacked = matchMedia('(max-width: 900px) and (min-height: 480px)');
 const inRing = root.querySelectorAll('.ring, [data-f-stage]');
 function fitRing() {
     const room = stacked.matches && state.fighting ? Math.round(foot.getBoundingClientRect().top - root.getBoundingClientRect().top) : 0;
-    root.classList.toggle('in-ring', room >= 240); // a phone held sideways has no room for it
+    root.classList.toggle('in-ring', room >= 240);
     // Given to these three only: on the whole screen it would pass down to everything, and a slow phone would restyle it all.
     if (room >= 240) for (const part of inRing) part.style.setProperty('--ring', `${room}px`);
 }
 const footSize = new ResizeObserver(fitRing); // the buttons of the last fight go away, and the room grows
 function ring(open) {
     if (open && stacked.matches) root.scrollIntoView({ block: 'start', behavior: 'instant' });
-    root.classList.toggle('in-water', state.arena === 'water');
     root.classList.toggle('left-ring', !open && root.classList.contains('in-ring'));
     fitRing();
     if (open) footSize.observe(foot); else footSize.disconnect();
@@ -963,6 +981,8 @@ function showPair(first, second) {
     state.nb = 1;
     paintFighter('a', first);
     paintFighter('b', second);
+    walkIn('a');
+    walkIn('b');
     sfx.whoosh();
     paintMatchup();
 }

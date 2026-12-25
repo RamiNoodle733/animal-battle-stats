@@ -1,7 +1,8 @@
 'use strict';
 
-// On a phone a fight on Versus takes the room between the header and the buttons, with both animals big in the arena
-// (.in-ring in components/VsScreen.astro, ring() in scripts/versus.js). After npm run build:
+// On a phone Versus is an arena: two big animals before the fight, a tap on one is the pick, the fight takes the room between the
+// header and the buttons, and the result leaves them the rest (.ring in components/VsScreen.astro, ring() in scripts/versus.js).
+// After npm run build:
 //   CHROME_CHANNEL=chrome node --test scripts/big-fight.test.js
 // BROWSER=webkit is Safari's engine, ORIGIN=<address> asks a server that runs already, SHOTS=<folder> keeps photos.
 const { test, before, after } = require('node:test');
@@ -23,8 +24,8 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(t, at, width, height) {
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+async function open(t, at, width, height, before, reducedMotion = 'reduce') {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, reducedMotion, serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
     page.wrong = [];
@@ -35,7 +36,9 @@ async function open(t, at, width, height) {
         if (url.origin !== origin) return route.abort();
         return url.pathname.startsWith('/api/') ? route.fulfill({ status: 401, json: { success: false } }) : route.continue();
     });
-    await page.goto(origin + at);
+    await before?.(page);
+    await page.goto(origin + at, { waitUntil: before ? 'commit' : 'load' });
+    if (before) return page;
     await page.waitForFunction(() => window.ABS_AUTH === 'guest' && document.fonts.status === 'loaded');
     return page;
 }
@@ -45,7 +48,7 @@ const look = (page) => page.evaluate(() => {
     const over = (selector) => { const box = at(selector); return Boolean(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2)?.closest(selector)); };
     const [hp, foot] = [at('.side-a [data-hp]'), at('[data-foot]')];
     return {
-        a: at('.side-a [data-f-stage]'), b: at('.side-b [data-f-stage]'), ring: at('.ring'), hp, foot, head: at('.side-a .f-head'),
+        a: at('.side-a [data-f-stage]'), b: at('.side-b [data-f-stage]'), ring: at('.ring'), hp, foot, head: at('.side-a .f-head'), count: at('.side-a [data-count-box]'), roblox: at('.vs-rbx'),
         // Its size without the jumps of the fight.
         wide: document.querySelector('.side-a [data-f-art] img').offsetWidth,
         middle: Boolean(document.elementFromPoint(innerWidth / 2, (hp.bottom + foot.top) / 2)?.closest('.console')),
@@ -62,7 +65,9 @@ const under = (page) => page.evaluate(() => {
     const from = dock.checkVisibility() ? dock.getBoundingClientRect().top : innerHeight;
     return [...document.querySelectorAll('[data-foot] button, [data-foot] a')].filter((one) => one.checkVisibility() && one.getBoundingClientRect().bottom > from).map((one) => `${one.textContent.trim()} ends ${Math.round(one.getBoundingClientRect().bottom - from)} px under it`);
 });
-const over = (page) => page.waitForFunction(() => !document.querySelector('.vs.is-fighting') && document.querySelector('.vs.has-fought'));
+// Over, and the arena is small again: with motion switched off a size changes one frame later than its class.
+const over = (page) => page.waitForFunction(() => !document.querySelector('.vs.is-fighting') && document.querySelector('.vs.has-fought')
+    && !(document.querySelector('.ring').getBoundingClientRect().bottom > document.querySelector('[data-foot]').getBoundingClientRect().top));
 function fits(now, width, name) {
     for (const side of ['a', 'b']) assert.ok(now[side].left >= -1 && now[side].right <= width + 1, `${name}: ${side} is cut off at the side`);
     assert.ok(now.b.top >= now.hp.bottom - 1, `${name}: the back one covers the health bars`);
@@ -76,6 +81,11 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
     test(`${width} x ${height}: a fight is big, is seen from further down the page too, and leaves everything as it was`, async (t) => {
         const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', width, height);
         const before = await look(page);
+        assert.ok(before.wide > Math.min(width, 700) * 0.4, `the bear is ${before.wide} wide on the first screen`);
+        assert.ok(before.b.top >= before.hp.bottom - 1 && Math.max(before.a.bottom, before.b.bottom) <= before.count.top, 'an animal covers the bars or the numbers');
+        assert.ok(before.ring.top < before.head.top && before.ring.left <= 0 && before.ring.right >= width && before.ring.bottom >= before.count.bottom, 'the arena leaves something out');
+        assert.ok(before.roblox.bottom <= before.foot.top, 'the question covers the Roblox button');
+        if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-before-${safari ? 'safari-' : ''}${width}.png`) });
         // Somebody reads the stats and taps the button that stays in sight.
         await page.evaluate(() => document.querySelector('[data-fact="weight"], .t-row.fact').scrollIntoView({ block: 'center', behavior: 'instant' }));
         await page.locator('[data-vote-side=a]').tap();
@@ -83,7 +93,7 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
         const big = await look(page);
         fits(big, width, 'the first fight');
         assert.ok(big.head.top >= 0 && big.hp.bottom < height / 3, 'the fight is out of sight');
-        assert.ok(big.wide > before.wide * 1.7 && big.wide > Math.min(width, 700) * 0.5, `the bear is ${big.wide} wide, before the fight ${before.wide}`);
+        assert.ok(big.wide >= before.wide && big.wide > Math.min(width, 700) * 0.5, `the bear is ${big.wide} wide, before the fight ${before.wide}`);
         assert.match(big.picture, /land-800/);
         if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-${safari ? 'safari-' : ''}${width}.png`) });
         await over(page);
@@ -93,7 +103,7 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
         await page.locator('[data-send]').waitFor();
         assert.deepEqual(await under(page), [], 'the bottom bar covers what comes after a fight');
         if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-after-${safari ? 'safari-' : ''}${width}.png`) });
-        assert.ok(done.wide < big.wide * 0.7);
+        assert.ok(done.wide < big.wide, `the bear is still ${done.wide} wide`);
         // The same again: the buttons are taller now, and the arena still ends at them.
         await page.locator('[data-fight]').tap();
         await begun(page);
@@ -103,8 +113,60 @@ for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) 
     });
 }
 
+test('a tap on an animal is the pick, and opens the list where nobody can pick', async (t) => {
+    const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', 390, 664, null, 'no-preference');
+    await page.locator('.side-b [data-f-art]').tap();
+    await begun(page);
+    assert.equal(await page.locator('[data-vote-side=b].picked').count(), 1);
+    // On its way back the animal flies over the numbers: a tap there is for them.
+    const way = await page.waitForFunction(() => {
+        const stage = document.querySelector('.vs.left-ring .side-a [data-f-stage]');
+        if (!stage?.getAnimations().some((each) => each.animationName?.startsWith('step-back'))) return false;
+        const { left, right, top, bottom } = document.querySelector('.side-a [data-count-box]').getBoundingClientRect();
+        return { hit: Boolean(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest('[data-count-box]')) };
+    });
+    assert.equal((await way.jsonValue()).hit, true, 'the animal catches a tap on the numbers');
+    await page.locator('.c-foot[data-now=told]').waitFor();
+    await page.waitForFunction(() => !document.querySelector('.side-a [data-f-stage]').getAnimations().length);
+    await page.locator('.side-a [data-f-art]').tap();
+    await page.locator('[data-picker]').waitFor();
+    await page.locator('[data-pk-close]').tap();
+    // The next two come in, and one of them is the pick again.
+    await page.locator('[data-pick-next]').tap();
+    await page.locator('.vs:not(.has-fought)').waitFor();
+    await page.locator('.side-a [data-f-art]').tap();
+    await page.locator('[data-vote-side=a].picked').waitFor();
+    await begun(page);
+    await over(page);
+    // Five of one: no pick, so the list opens.
+    await page.goto(origin + '/compare?a=gorilla&b=hippopotamus&na=5');
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest' && document.querySelector('[data-foot]').dataset.now === 'fight');
+    await page.locator('.side-a [data-f-art]').tap();
+    await page.locator('[data-picker]').waitFor();
+    assert.deepEqual(page.wrong, []);
+});
+
+test('a tap on an animal from before the animals are here counts', async (t) => {
+    let come;
+    const wait = new Promise((resolve) => { come = resolve; });
+    const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', 390, 664, (one) => one.route('**/data/animals-lite.json', async (route) => { await wait; await route.fallback(); }));
+    await page.locator('.side-b [data-f-art]').tap();
+    await page.locator('[data-vote-side=b].is-waiting').waitFor();
+    come();
+    await begun(page);
+    assert.equal(await page.locator('[data-vote-side=b].picked').count(), 1);
+    assert.equal(await page.locator('.is-waiting').count(), 0);
+});
+
 test('five against one in water: under water, and nobody stands outside', async (t) => {
     const page = await open(t, '/compare?a=gorilla&b=hippopotamus&na=5&arena=water', 390, 664);
+    // In Safari they once grew over the name and the numbers.
+    const inside = () => page.evaluate(() => {
+        const stage = document.querySelector('.side-a [data-f-stage]').getBoundingClientRect();
+        return [...document.querySelectorAll('.side-a [data-f-art] img')].filter((one) => { const box = one.getBoundingClientRect(); return box.top < stage.top - 2 || box.bottom > stage.bottom + 2; }).length;
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.side-a [data-f-art] img').length === 5);
+    assert.equal(await inside(), 0, 'before the fight some of the five stand outside');
     await page.locator('[data-fight]').tap();
     await begun(page);
     const now = await look(page);

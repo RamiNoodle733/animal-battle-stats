@@ -129,7 +129,8 @@ const year = new Date().getFullYear();
             var scripts = false;
             function said(button) { return (button.querySelector('b') || button.firstElementChild || button).textContent; }
             document.addEventListener('click', function (event) {
-                var button = event.target.closest && event.target.closest('button[type="button"]');
+                var button = event.target.closest && event.target.closest('button[type="button"], [data-stands-for]');
+                if (button && button.dataset.standsFor) button = document.querySelector(button.dataset.standsFor);
                 if (!button || button.onclick || (scripts && !('early' in button.dataset))) return;
                 event.stopPropagation();
                 var before = document.querySelector('.is-waiting');

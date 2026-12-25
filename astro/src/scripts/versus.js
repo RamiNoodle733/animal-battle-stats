@@ -1110,8 +1110,23 @@ function startupError(invalid) {
     link.hidden = false;
 }
 
-loadAnimalIndex().then((list) => {
-    if (!list.length) return startupError(false);
+// A tap on Fight or on a pick from before the animals were here (VsScreen.astro keeps it) counts now.
+function ready() {
+    delete root.dataset.loading;
+    const tapped = root.querySelector('.is-waiting');
+    tapped?.classList.remove('is-waiting');
+    tapped?.click();
+}
+// They didn't come: the next tap asks for them again.
+function missing() {
+    const tapped = root.querySelector('.is-waiting');
+    tapped?.classList.remove('is-waiting');
+    if (tapped) toast('Could not load the animals. Check your connection, then tap again.');
+    root.addEventListener('click', start, { once: true, capture: true });
+}
+
+const start = () => loadAnimalIndex().then((list) => {
+    if (!list.length) { missing(); return startupError(false); }
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
     shuffleRoster();
     if (pickerWindow.open) filterCards();
@@ -1148,11 +1163,14 @@ loadAnimalIndex().then((list) => {
             state.b = rival.s;
         }
     }
-    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return; }
+    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return ready(); }
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
+    ready();
 }).catch(error => {
     startupError(false);
     console.error('Could not start matchup', error);
+    ready();
 });
+start();

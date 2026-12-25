@@ -636,6 +636,40 @@ test('a guest can open, play, reply and send a new sealed fight on phone and des
 // Google measures how long a phone takes to answer a tap here (Interaction to Next Paint, 414 ms in December 2026, when
 // 200 is good). It was slow because single taps restyled every element on the screen. This counts elements and not
 // milliseconds, so a busy computer can't fail it.
+// On a phone the buttons are there a moment before the script and the animals are. A tap in between used to do nothing.
+test('a tap from before the animals are here counts', async t => {
+    const { base, guest } = await guests(t);
+    const matchup = base + '/compare/siberian-tiger-vs-african-lion';
+    const started = page => page.locator('.vs.is-fighting').waitFor();
+    for (const [late, button] of [['**/_astro/*.js', '[data-fight]'], ['**/data/animals-lite.json', '[data-fight]'], ['**/data/animals-lite.json', '[data-vote-side=b]']]) {
+        const page = await guest(390);
+        let come;
+        const wait = new Promise(resolve => { come = resolve; });
+        await page.route(late, async route => { await wait; await route.continue(); });
+        await page.goto(matchup, { waitUntil: 'commit' });
+        await page.tap(button);
+        assert.equal(await page.locator(button + '.is-waiting').count(), 1, late + ': the tap shows on ' + button);
+        await page.waitForTimeout(300);
+        assert.equal(await page.locator('.vs.is-fighting').count(), 0);
+        come();
+        await started(page);
+        assert.equal(await page.locator('.is-waiting').count(), 0);
+        if (button !== '[data-fight]') assert.equal(await page.locator(button + '.picked').count(), 1);
+        await page.close();
+    }
+    // They don't come at all: the page says so, and the next tap asks again.
+    const page = await guest(390);
+    let lost = true;
+    await page.route('**/data/animals-lite.json', route => lost ? route.abort() : route.continue());
+    await page.goto(matchup, { waitUntil: 'commit' });
+    await page.tap('[data-fight]');
+    await page.getByText('Could not load the animals').waitFor();
+    assert.equal(await page.locator('.is-waiting').count(), 0);
+    lost = false;
+    await page.tap('[data-fight]');
+    await started(page);
+});
+
 test('a tap on a phone restyles only what it changes', async t => {
     const { base, guest } = await guests(t);
     const page = await guest(390);

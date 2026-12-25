@@ -130,7 +130,8 @@ test('on every phone the animal, its fact and the gold button are there without 
             const key = new Date(Date.parse(plan.first) + plan.order.indexOf(slug) * 86_400_000).toISOString().slice(0, 10);
             await page.evaluate((day) => { location.hash = day; }, key);
             await shows(page, key);
-            await page.waitForFunction(() => document.fonts.status === 'loaded'); // the stand-in letters are wider
+            // The stand-in letters are wider, and with motion switched off a changed size still takes one more frame.
+            await page.waitForFunction(() => document.fonts.status === 'loaded' && !document.getAnimations().length);
             const { gold, bar, wide, tall } = await page.evaluate(() => ({
                 gold: document.querySelector('[data-main]').getBoundingClientRect(), bar: document.elementsFromPoint(innerWidth / 2, innerHeight - 4).map((one) => one.closest('nav')).find(Boolean)?.getBoundingClientRect().top ?? innerHeight,
                 wide: document.documentElement.scrollWidth - innerWidth, tall: document.querySelector('[data-animal] img').getBoundingClientRect().height

@@ -596,8 +596,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .call-head b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
     .call-pay { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
     .call-streak { margin-left: auto; padding: 1px 9px; font-family: var(--font-display); font-size: 0.85rem; font-weight: 900; color: #1f1400; background: var(--gold); border-radius: 999px; }
-    .c-foot[data-now="ask"] .call-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
-    .call-or { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .c-foot[data-now="ask"] .call-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .call-or { align-self: center; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
     .call-pick {
         display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 6px 10px;
         font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: #fff;
@@ -606,9 +606,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     }
     .friend-picks .pa:hover { border-color: var(--fa); background: color-mix(in srgb, var(--fa) 12%, transparent); }
     .friend-picks .pb:hover { border-color: var(--fb); background: color-mix(in srgb, var(--fb) 12%, transparent); }
-    .call-picks .call-pick { font-size: 1.12rem; color: #1d1400; border-image: var(--plate-gold) 24 fill / 12px / 0 stretch; background: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+    .call-picks .call-pick { align-content: center; font-size: 1.12rem; color: #1d1400; border-image: var(--plate-gold) 24 fill / 12px / 0 stretch; background: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
     .call-picks .call-pick:hover { filter: brightness(1.1); }
     .call-picks .cp-crowd { color: #4d3600; text-shadow: none; }
+    .cp-crowd:empty { display: none; }
     .cp-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cp-crowd { font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
     .call[data-state="busy"] .call-pick { pointer-events: none; }
@@ -902,6 +903,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .long-count .f-change { padding-inline: min(1.5vw, 8px); }
     }
     @media (max-width: 350px) {
+        .call-pay { display: none; }
         .long-count .count input { font-size: .875rem; }
         .long-count .f-change { padding-inline: 2px; font-size: .74rem; }
     }

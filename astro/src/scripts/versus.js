@@ -985,6 +985,7 @@ function paintChallenge(a, b) {
     root.classList.toggle('rematch-ready', rematchReady && !state.result);
     // Fight gives the answer away, so a friend's question comes first.
     root.classList.toggle('pick-first', !!challengeKey && !rematchReady && !state.result);
+    dress();
     if (!challengeKey) return;
     const names = { a: label(a, state.na), b: label(b, state.nb) };
     const answer = state.result;

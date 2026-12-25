@@ -67,39 +67,40 @@ const looksLeft = (animal) => facing.left.includes(animal.slug);
 </section>
 
 <style is:global>
-    .cf-page { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
-    .cf h1 { font: 900 clamp(2.6rem, 11vw, 4.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
-    .cf h2 { margin-top: 20px; font: 900 clamp(1.8rem, 7vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 14px #000; }
-    .cf-rule, .cf-how { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    /* Each rule starts with html: this sheet may come before the daily game's, whose rules would win otherwise. */
+    html .cf-page { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; width: min(100%, 760px); margin: 0 auto; padding: clamp(18px, 5vh, 46px) 14px 40px; text-align: center; }
+    html .cf h1 { font: 900 clamp(2.6rem, 11vw, 4.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; text-shadow: 0 3px 14px #000; }
+    html .cf h2 { margin-top: 20px; font: 900 clamp(1.8rem, 7vw, 2.6rem)/1 var(--font-display); text-transform: uppercase; text-shadow: 0 3px 14px #000; }
+    html .cf-rule, html .cf-how { max-width: 56ch; font-size: 1.1rem; line-height: 1.4; text-wrap: balance; text-shadow: 0 1px 6px #000; }
 
-    .cf-try { width: min(100%, 560px); }
-    .cf-two { display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: clamp(120px, 34vw, 200px); }
-    .cf-two > span { display: grid; align-items: end; justify-items: center; height: 100%; min-height: 0; }
-    .cf-two img { max-width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
-    .cf-two .mirror img { scale: -1 1; }
-    .cf-two .lost img { filter: grayscale(1) brightness(.55); }
-    .cf-two .in img { animation: cf-in .34s cubic-bezier(.2, 1.4, .4, 1) both; }
+    html .cf-try { width: min(100%, 560px); }
+    html .cf-two { display: grid; grid-template-columns: 1fr 1fr; align-items: end; height: clamp(120px, 34vw, 200px); }
+    html .cf-two > span { display: grid; align-items: end; justify-items: center; height: 100%; min-height: 0; }
+    html .cf-two img { max-width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .6)); }
+    html .cf-two .mirror img { scale: -1 1; }
+    html .cf-two .lost img { filter: grayscale(1) brightness(.55); }
+    html .cf-two .in img { animation: cf-in .34s cubic-bezier(.2, 1.4, .4, 1) both; }
     @keyframes cf-in { from { translate: 0 26px; opacity: 0; } }
 
     /* the chat, as a viewer sees it */
-    .cf-chat { display: flex; flex-direction: column; justify-content: end; gap: 7px; height: 208px; padding: 12px 14px; overflow: hidden; text-align: left; line-height: 1.35; background: #18181b; border-radius: 12px 12px 0 0; }
-    .cf-chat p { margin: 0; overflow-wrap: anywhere; }
-    .cf-chat b { margin-right: 8px; color: #8fd3ff; }
-    .cf-chat .cf-bot b { color: var(--extreme); }
-    .cf-say { display: flex; gap: 8px; padding: 0 10px 10px; background: #18181b; border-radius: 0 0 12px 12px; }
-    .cf-say input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: inherit; font-size: 1rem; color: #fff; background: #2b2b31; border: 0; border-radius: 8px; }
-    .cf-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-    .cf-tries button { min-height: 44px; padding: 0 13px; font: 600 .95rem/1 var(--font-body, inherit); color: #ffe9ad; background: rgba(12, 9, 7, .82); border: 0; border-radius: 22px; cursor: pointer; }
+    html .cf-chat { display: flex; flex-direction: column; justify-content: end; gap: 7px; height: 208px; padding: 12px 14px; overflow: hidden; text-align: left; line-height: 1.35; background: #18181b; border-radius: 12px 12px 0 0; }
+    html .cf-chat p { margin: 0; overflow-wrap: anywhere; }
+    html .cf-chat b { margin-right: 8px; color: #8fd3ff; }
+    html .cf-chat .cf-bot b { color: var(--extreme); }
+    html .cf-say { display: flex; gap: 8px; padding: 0 10px 10px; background: #18181b; border-radius: 0 0 12px 12px; }
+    html .cf-say input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; font: inherit; font-size: 1rem; color: #fff; background: #2b2b31; border: 0; border-radius: 8px; }
+    html .cf-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+    html .cf-tries button { min-height: 44px; padding: 0 13px; font: 600 .95rem/1 var(--font-body, inherit); color: #ffe9ad; background: rgba(12, 9, 7, .82); border: 0; border-radius: 22px; cursor: pointer; }
 
-    .cf-bots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; padding: 13px 14px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 12px; }
-    .cf-bots h3 { font: 800 1.35rem/1 var(--font-display); }
-    .cf-bots code { grid-column: 1; font-size: .86rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
-    .cf-bots .btn { grid-area: 1 / 2 / 3 / 3; min-width: 92px; min-height: 48px; }
-    .cf-safe { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; max-width: 60ch; list-style: none; text-wrap: balance; text-shadow: 0 1px 6px #000; }
-    .cf-more { display: grid; justify-items: center; gap: 6px; max-width: 100%; margin-top: 10px; }
-    .cf-more .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
-    .cf-tongue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; color: var(--text-2); }
-    .cf-tongue p { margin: 0; }
-    @media (max-width: 480px) { .cf-bots .btn { min-width: 0; padding-inline: 12px; font-size: 1rem; } }
+    html .cf-bots { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; width: 100%; padding: 13px 14px; text-align: left; background: rgba(12, 9, 7, .84); border-radius: 12px; }
+    html .cf-bots h3 { font: 800 1.35rem/1 var(--font-display); }
+    html .cf-bots code { grid-column: 1; font-size: .86rem; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
+    html .cf-bots .btn { grid-area: 1 / 2 / 3 / 3; min-width: 92px; min-height: 48px; }
+    html .cf-safe { display: grid; gap: 6px; margin: 4px 0 0; padding: 0; max-width: 60ch; list-style: none; text-wrap: balance; text-shadow: 0 1px 6px #000; }
+    html .cf-more { display: grid; justify-items: center; gap: 6px; max-width: 100%; margin-top: 10px; }
+    html .cf-more .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
+    html .cf-tongue { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 4px; color: var(--text-2); }
+    html .cf-tongue p { margin: 0; }
+    @media (max-width: 480px) { html .cf-bots .btn { min-width: 0; padding-inline: 12px; font-size: 1rem; } }
 </style>
 <script src="../scripts/chat-fight.js"></script>

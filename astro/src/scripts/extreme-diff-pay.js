@@ -1,8 +1,8 @@
 // Getting paid for Extreme Diff: the panel on the score screen (components/ExtremeDiff.astro). A signed-in
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
-import { KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
-import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
+import { canKeep, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
@@ -23,6 +23,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
+    let extra = null; // after an extra round { counts, few }: it pays, or it had too few animals in it. After the day's seven null
     let saving = null; // a save on its way to the server
     let next = null; // the player number a new account gets, while there are any
     let why = ''; // what an account keeps for this guest
@@ -30,6 +31,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     /* ---------------------------------------------------------------- drawing */
 
     const LINES = ['finish', 'score', 'streak'];
+    const lineOf = (rounds) => ({ coins: rounds * EXTRA.coins, label: rounds === 1 ? say('Extra round') : say('{n} extra rounds', { n: rounds }) });
     // One number for each thing that paid, added up over every day being paid at once.
     function linesOf(paid) {
         const sum = {};
@@ -69,15 +71,20 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         tell(node.textContent);
     }
 
-    // Each number drops in and the total counts up with it.
-    async function land(lines, total) {
+    // Each number drops in and the total counts up with it. `had`: what was there before, when only the last one is new.
+    function cover(had = 0) {
         const items = [...$('[data-pay-lines]').children];
+        for (const item of had ? items.slice(-1) : items) item.classList.add('wait');
+        $('[data-pay-coins]').textContent = count(had);
+        return items;
+    }
+    async function land(lines, total, had = 0) {
+        const items = cover(had);
         const sum = $('[data-pay-coins]');
-        for (const item of items) item.classList.add('wait');
-        sum.textContent = '0';
-        let so = 0;
+        let so = had;
         for (const [index, item] of items.entries()) {
-            await pause(index ? 380 : 120);
+            if (!item.classList.contains('wait')) continue;
+            await pause(index && !had ? 380 : 120);
             item.classList.remove('wait');
             item.animate([{ transform: 'translateY(-22px) scale(1.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'ease-in' });
             so += lines[index].coins;
@@ -144,23 +151,25 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
     function drawJoin() {
         const node = $('[data-join-why]');
-        node.classList.toggle('xd-number', Boolean(next));
-        node.innerHTML = next ? numberHtml(next, [say('You’d be Player {n}', { n: next }), `${esc(why)} ${say('Only the first 100 people get a number.')}`]) : esc(why);
+        const number = !extra && next;
+        node.classList.toggle('xd-number', Boolean(number));
+        node.innerHTML = number ? numberHtml(next, [say('You’d be Player {n}', { n: next }), `${esc(why)} ${say('Only the first 100 people get a number.')}`]) : esc(why);
     }
 
     /* ---------------------------------------------------------------- a signed-in player */
 
-    async function send(games, fresh) {
+    async function send(games, rounds, fresh) {
         // The score finishes counting up while the server works.
-        saving = Promise.all([authApi('extreme', { method: 'POST', body: { games } }), fresh && !still ? pause(1000) : null]);
+        saving = Promise.all([authApi('extreme', { method: 'POST', body: { games, rounds } }), fresh && !still ? pause(1000) : null]);
         const [result] = await saving;
         saving = null;
         const reward = result.ok ? result.body.data : null;
+        if (reward || result.status === 400) dropRounds(rounds); // what the server can't read now it never will
         if (reward) {
             markSaved(games);
             player.economy = reward.economy;
             onStreak(reward.economy.extreme);
-            onNumber(reward.number);
+            if (games.length) onNumber(reward.number);
         }
         return { reward, status: result.status };
     }
@@ -185,34 +194,39 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             if (!open) return;
         }
         const account = player.economy.extreme;
-        if (theirs()) return restart();
+        if (!extra && theirs()) return restart();
         const games = unsaved(account.last, today);
+        const rounds = roundsFor(account);
+        if (extra && !rounds.length && !games.length) return account.extra ? unpaid() : hide();
         // A browser that keeps nothing still has the game that just ended.
         const now = savedGame(today) ? null : scored(today);
         if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks });
-        if (!games.length && !account.game && savedGame(today)?.saved) {
+        if (!games.length && !rounds.length && !account.game && savedGame(today)?.saved) {
             // Saved in another tab since this page was opened, so the account has to be asked what it paid.
             note(say('Getting what it paid…'));
             const user = await whoNow();
             if (!open) return;
             return user?.economy?.extreme ? arrive(user) : note(say('This score is saved to your account.'));
         }
-        if (!games.length) return account.game ? paidAlready(account.game) : note(say('Send in at least 4 animals and the day pays BattlePoints and XP.'));
+        if (!games.length && !rounds.length) return account.game ? paidAlready(account.game) : note(say('Send in at least 4 animals and the day pays BattlePoints and XP.'));
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         note(say('Saving your score…'));
         panel.dataset.pay = 'saving';
-        const { reward, status } = await send(games, fresh);
+        const { reward, status } = await send(games, rounds, fresh);
         if (!open) return;
         if (!reward) {
+            if (extra && status === 400) return hide();
             return note(status === 401
                 ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), loginLink())
                 : `${say(savedGame(today) ? 'Your score is safe on this device, but it couldn’t be saved to your account.' : 'Your score couldn’t be saved to your account.')} <button class="xd-link" type="button" data-retry>${say('Try again')}</button>`);
         }
-        if (theirs()) return restart();
+        if (!extra && theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
-        if (!paid.length) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
+        if (extra && !paid.length && !reward.rounds) return hide();
+        if (!paid.length && !reward.rounds) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
             : note(linked(say('These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>'), location.pathname));
-        const lines = linesOf(paid);
+        const lines = paid.length ? linesOf(paid) : [];
+        if (reward.rounds) lines.push(lineOf(reward.rounds.rounds.length));
         if (reward.levelCoins) lines.push({ coins: reward.levelCoins, label: say('Level {n}', { n: reward.newLevel }) });
         clear('paid');
         numbers(lines, reward.xp, reward.coins);
@@ -255,7 +269,9 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const free = newSave();
         const own = kept.filter(({ day }) => !savedGame(day).saved);
         const paid = addGames(free, own, today).filter(({ coins }) => coins);
-        if (!paid.length) {
+        const rounds = canKeep() ? keptRounds().wait.length : 0;
+        if (!paid.length && !rounds) {
+            if (extra) return extra.few ? unpaid() : hide();
             return note(!kept.length ? say('Your browser isn’t letting this site save anything, so this score can’t be kept.')
                 : kept.some(({ day }) => savedGame(day).saved) ? linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), loginLink())
                 : say('Send in at least 4 animals and the day counts.'));
@@ -263,22 +279,26 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const { streak: here, saving: missed } = streakNow(save, today);
         paintStreak({ streak: here, saving: missed, played: save.last === today }, fresh);
         const { streak } = streakNow(free, today);
-        const total = (key) => paid.reduce((sum, day) => sum + day[key], 0);
-        const lines = linesOf(paid);
+        const total = (key) => paid.reduce((sum, day) => sum + day[key], rounds * EXTRA[key]);
+        const lines = paid.length ? linesOf(paid) : [];
+        if (rounds) lines.push(lineOf(rounds));
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
         part('join');
-        why = (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
+        why = extra ? say(rounds < EXTRA.most ? 'Make a free account to keep it.' : 'That’s the most that can wait here. Make a free account to keep it.') : (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
             : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         drawJoin();
         offerJoin(panel, back());
-        if (fresh && !still) {
-            for (const item of $('[data-pay-lines]').children) item.classList.add('wait');
-            $('[data-pay-coins]').textContent = '0';
+        if (fresh && !still && (!extra || extra.counts)) {
+            // An extra round drops onto what is waiting already.
+            const had = extra ? total('coins') - EXTRA.coins : 0;
+            cover(had);
+            if (had) $('[data-pay-xp]').textContent = `${count(total('xp') - EXTRA.xp)} XP`;
             await pause(1000);
-            await land(lines, total('coins'));
+            if (open) await land(lines, total('coins'), had);
+            $('[data-pay-xp]').textContent = `${count(total('xp'))} XP`;
         }
         tell(say('{bp} BattlePoints and {xp} XP are waiting for you.', { bp: count(total('coins')), xp: count(total('xp')) }));
     }
@@ -286,6 +306,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     /* ---------------------------------------------------------------- the page */
 
     function hide() { panel.hidden = true; }
+    // Why an extra round pays nothing.
+    const unpaid = () => note(say(extra.few ? 'Send in at least 4 animals and an extra round pays.' : 'The first {n} extra rounds a day pay. New ones tomorrow.', { n: EXTRA.most }));
 
     function draw(fresh = false) {
         if (!open || player === undefined) return;
@@ -294,6 +316,9 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         else if (window.ABS_UNSURE) note(linked(say(savedGame(today) ? 'Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.' : 'The server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname + location.search));
         else invite(fresh);
     }
+
+    // How many extra rounds still pay today. A guest's wait on the device, so not where nothing can be kept.
+    const more = () => (player ? player.economy.extreme.extra?.left || 0 : canKeep() ? EXTRA.most : 0) - keptRounds().wait.length;
 
     // The account decides what today looks like: a game finished on another device shows here too, and one
     // that somebody else on this device has already saved makes room for this player's own.
@@ -319,8 +344,9 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (open || playing || finished(here)) return draw();
         // Nothing finished today, but an earlier game may still be waiting to be saved.
         const games = unsaved(last, today);
-        if (!games.length) return;
-        const { reward } = await send(games, false);
+        const rounds = roundsFor(user.economy.extreme);
+        if (!games.length && !rounds.length) return;
+        const { reward } = await send(games, rounds, false);
         if (reward) showReward(reward, root.querySelector('[data-play]'));
     }
     visitor.then((user) => {
@@ -354,7 +380,16 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     return {
         // The score screen is up. `fresh`: the last fight just ended, so everything lands one by one.
-        show(fresh) { open = true; hide(); draw(fresh); },
+        show(fresh) { [open, extra] = [true, null]; hide(); draw(fresh); },
+        // The same after an extra round. { round, picks, score }
+        extra(played, fresh) {
+            open = true;
+            keepRound(played, more() > 0);
+            extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
+            hide();
+            draw(fresh);
+        },
+        more,
         hide() { open = false; hide(); },
         next(number) { next = number; if (why) drawJoin(); }
     };

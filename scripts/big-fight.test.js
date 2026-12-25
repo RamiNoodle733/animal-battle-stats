@@ -16,7 +16,7 @@ let server, browser, origin;
 before(async () => {
     origin = process.env.ORIGIN;
     if (!origin) {
-        server = http.createServer(require('../server/standalone').handle);
+        server = http.createServer(require('./pages-only'));
         await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
         origin = `http://127.0.0.1:${server.address().port}`;
     }

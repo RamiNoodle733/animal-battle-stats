@@ -9,7 +9,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { loadImage } = require('@napi-rs/canvas');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 
 const pair = '/compare?a=grizzly-bear&b=gorilla';
 const link = pair + '&nb=2';
@@ -21,7 +21,7 @@ if (proof) fs.mkdirSync(proof, { recursive: true });
 const shot = (page, name) => proof && page.screenshot({ path: path.join(proof, name + '.jpg'), quality: 84 });
 
 async function serve(t) {
-    const server = http.createServer((req, res) => handle(req, res));
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     return `http://127.0.0.1:${server.address().port}`;

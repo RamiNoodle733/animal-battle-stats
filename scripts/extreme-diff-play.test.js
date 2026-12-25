@@ -38,11 +38,11 @@ before(async () => {
         if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    site = `http://127.0.0.1:${server.address().port}`;
+    site = process.env.ORIGIN || `http://127.0.0.1:${server.address().port}`;
     reminder = await import('../astro/src/lib/reminder.mjs');
     browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
         : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
-    const rules = await import('../astro/src/lib/extreme-diff.mjs');
+    const rules = { ...await import('../astro/src/lib/extreme-diff.mjs'), ...await import('../lib/extreme-pay.mjs') };
     const { toModel } = await import('../astro/src/scripts/fighter.js');
     const animals = JSON.parse(fs.readFileSync(path.join(dist, 'data', 'animals-lite.json'), 'utf8'));
     const models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new Map(animals.filter((animal) => rules.canFight(animal, arena)).map((animal) => [animal.s, toModel(animal)]))]));
@@ -576,6 +576,95 @@ test('a game paid in another tab shows its pay in this one, on the start screen 
     }
 });
 
+// One more round, always the same one: the closest animals go into the first `sent` fights, and nobody into the others.
+async function another(page, sent, round = 4711) {
+    await page.evaluate((at) => { window.chance = Math.random; Math.random = () => at; }, (round + .5) / game.EXTRAS);
+    await page.locator('[data-again]').tap();
+    await phase(page, 'pick');
+    await page.evaluate(() => { Math.random = window.chance; });
+    const picks = game.answers(engine, game.models, game.dealExtra(round, pools)).map(({ slug }, index) => (index < sent ? slug : null));
+    for (const slug of picks.slice(0, sent)) {
+        await phase(page, 'pick');
+        await pick(page, game.bySlug.get(slug).n);
+        await page.clock.runFor(9000);
+        await phase(page, 'verdict');
+        await page.locator('[data-next]').tap();
+    }
+    await idle(page, 7 - sent);
+    await landed(page);
+    return picks;
+}
+async function landed(page) {
+    await phase(page, 'over');
+    for (let turn = 0; turn < 14; turn += 1) { await page.clock.runFor(500); await page.waitForTimeout(40); }
+}
+const keptRounds = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abs-extreme-rounds')));
+
+test('an extra round pays a guest too: it lands on what waits already, and one with three animals in it adds nothing', ready, async () => {
+    const { EXTRA } = game;
+    const page = await visit({ script: keep({ picks: PICKS, startedAt: null, score: 348 }), route: api({ 'GET me': () => [200, { user: null }], 'GET providers': () => [200, { google: true, roblox: true }] }) });
+    await landed(page);
+    const waits = async () => Promise.all(['coins', 'xp'].map(async (what) => Number((await text(page, `[data-pay-${what}]`)).replace(/\D/g, ''))));
+    const [coins, xp] = await waits();
+    assert.equal(await text(page, '[data-again]'), `Play 7 more+${EXTRA.coins} BP`);
+    const picks = await another(page, 4);
+    assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
+    assert.match(await text(page, '[data-pay-lines]'), new RegExp(`^200All 7 fights\\d+Your score${EXTRA.coins}Extra round$`));
+    assert.equal(await page.locator('[data-pay-lines] .wait').count(), 0, 'every number is in sight');
+    assert.equal(await text(page, '[data-join-why]'), 'Make a free account to keep it.');
+    assert.equal(await text(page, '[data-kind]'), 'Extra round');
+    const { top, wait } = await keptRounds(page);
+    assert.deepEqual([wait, top], [[{ round: 4711, picks }], Number(await text(page, '[data-total]'))]);
+    // Seven more and both ways to an account are on the first screen of a phone.
+    await page.setViewportSize({ width: 360, height: 640 });
+    for (const each of ['[data-again]', '[data-join-with="google"]', '[data-join-with="roblox"]']) {
+        assert.ok(await page.locator(each).evaluate((node) => { const box = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 4)); }), `${each} is in sight`);
+    }
+    await page.setViewportSize(PHONE.viewport);
+    await another(page, 3, 12);
+    assert.deepEqual((await keptRounds(page)).wait, wait);
+    assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
+    assert.equal(await text(page, '[data-kind]'), `Extra round. Your best: ${top}`);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('signed in, an extra round goes to the account by its number, and the eleventh says why it pays nothing', ready, async () => {
+    const bodies = [];
+    const left = (n) => ({ last: 1, streak: 2, game: paidGame, extra: { left: n, played: 10 - n, top: 300 } });
+    const paid = { action: 'extreme_round', coins: 50, xp: 40, days: [], rounds: { rounds: [4711], coins: 50, xp: 40 }, levelsGained: [], levelCoins: 0, wallet: 950, progression: { level: 3, xp: 10, xpToNext: 45 }, economy: { ...player().economy, extreme: extreme(left(0)) } };
+    const route = async (page) => {
+        await api({ 'GET me': () => [200, { user: player(left(1)) }], 'POST extreme': () => [200, paid] })(page);
+        page.on('request', (request) => { if (request.url().endsWith('action=extreme')) bodies.push(request.postDataJSON()); });
+    };
+    const page = await visit({ script: keep({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
+    await landed(page);
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more+50 BP');
+    const picks = await another(page, 7);
+    assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks }] }], 'no score is ever sent');
+    assert.deepEqual([await text(page, '[data-pay-lines]'), await text(page, '[data-pay-coins]'), await text(page, '[data-pay-xp]')], ['50Extra round', '50', '40 XP']);
+    assert.match(await text(page, '[data-pay-part="levels"]'), /^Level 310 \/ 45 XP$/);
+    assert.deepEqual((await keptRounds(page)).wait, []);
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more');
+    await another(page, 7, 12);
+    assert.equal(await text(page, '[data-pay-part="say"]'), 'The first 10 extra rounds a day pay. New ones tomorrow.');
+    assert.equal(bodies.length, 1);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('an extra round the server turns down is not sent again', ready, async () => {
+    const left = { last: 1, streak: 2, game: paidGame, extra: { left: 10, played: 0, top: 0 } };
+    const page = await visit({ script: keep({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route: api({ 'GET me': () => [200, { user: player(left) }], 'POST extreme': () => [400, null] }) });
+    await landed(page);
+    await another(page, 4);
+    assert.equal(page.asked.filter((each) => each === 'POST extreme').length, 1);
+    assert.deepEqual((await keptRounds(page)).wait, []);
+    assert.equal(await page.locator('[data-pay]').isVisible(), false);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
 test('a page brought back by Back follows the cookie, not its own old token', ready, async () => {
     for (const link of ['/about', '/extreme-diff']) {
         let who = { user: player(), token: 'old' };
@@ -614,6 +703,7 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     }
     await page.clock.runFor(1500);
     assert.match(await text(page, '[data-pay-part="say"]'), /can’t be kept/);
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more', 'and is promised nothing for more');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

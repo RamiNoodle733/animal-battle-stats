@@ -4,7 +4,7 @@ import { sfx, isSoundOn, setSound } from './sfx.js';
 import { overPage } from './over-page.js';
 import './track.js';
 import './analytics.js';
-import { dayNumber, savedGame, finished, markSaved, onThisDevice, unsaved } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
 const freshFights = (yes) => document.documentElement.classList.toggle('daily-new', yes);
@@ -461,8 +461,10 @@ export function draft(key) {
 async function saveGames(user) {
     if (/^\/(extreme-diff$|beat\/)/.test(location.pathname) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
-    if (!games.length) return;
-    const result = await authApi('extreme', { method: 'POST', body: { games } });
+    const rounds = roundsFor(user.economy.extreme);
+    if (!games.length && !rounds.length) return;
+    const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
+    if (result.ok || result.status === 400) dropRounds(rounds);
     if (!result.ok || !result.body.data?.economy) return;
     markSaved(games);
     showReward(result.body.data);

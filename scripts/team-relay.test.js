@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const model = require('../js/battle-engine');
 const roster = require('../dist/data/animals-lite.json');
@@ -62,7 +62,7 @@ async function link(p, button, mode, expected) {
 }
 
 test('A locked turn crosses phones blind and the chosen side returns a recomputed recap', async t => {
-    const server = http.createServer(handle);
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const origin = process.env.ABS_TEAM_ORIGIN || 'http://127.0.0.1:' + server.address().port;

@@ -8,7 +8,7 @@ import Icon from '../components/Icon.astro';
 import PlayerStage from '../components/PlayerStage.astro';
 import economy from '../../../lib/economy.js';
 import { PRICES } from '../../../lib/collection.js';
-import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
+import { EXTRA, FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { rosterSize } from '../lib/catalog.js';
 import { FINISH as MYSTERY, TRIES } from '../lib/mystery.mjs';
 import { PAY as BRACKET } from '../lib/bracket.mjs';
@@ -32,6 +32,7 @@ const about = Object.fromEntries(looks.map(({ id, kind, name, price, earn, desc 
 const PAYS = [
     ['Finish Extreme Diff', '/extreme-diff', `${FINISH.coins} and your score`, `${FINISH.xp} and a tenth of it`, 'once a day'],
     ['Each day in a row', '/extreme-diff', `${STREAK.coins} more`, `${STREAK.xp} more`, `up to ${STREAK.days} days`],
+    ['Play an extra round', '/extreme-diff', EXTRA.coins, EXTRA.xp, `first ${EXTRA.most} a day`],
     ['Finish Mystery Fighter', '/mystery-fighter', `${MYSTERY.coins} and up to ${TRIES * 100}`, `${MYSTERY.xp} and up to ${TRIES * 10}`, 'once a day'],
     ['Finish an animal bracket', '/animal-bracket', BRACKET.coins, BRACKET.xp, 'once a day'],
     ['Call a fight', '/compare?random', ACTIONS.matchup_call.coins, ACTIONS.matchup_call.xp, `first ${ACTIONS.matchup_call.cap} a day, right or wrong`],

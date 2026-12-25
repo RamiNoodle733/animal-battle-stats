@@ -1,6 +1,6 @@
 // Which day's Extreme Diff it is, and the game saved on this device. Kept apart from the rules
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
-import { FEWEST, KEPT_DAYS, PAID_DAYS, endedStreak, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, PAID_DAYS, endedStreak, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
 
 export const ROUNDS = 7;
 const DAY = 86400000;
@@ -41,13 +41,41 @@ export function unsaved(last, today) {
     }
     return games;
 }
+// Extra rounds: the best one on this device, and the finished ones that no account has yet, as the server wants them. An
+// account is paid for EXTRA.most of them a day, so no more than that wait here.
+const ROUNDS_KEY = 'abs-extreme-rounds';
+let inHand = null; // what a browser that keeps nothing has until the page closes
+export function canKeep() {
+    try { return Boolean(globalThis.localStorage); } catch { return false; }
+}
+export function keptRounds() {
+    let kept = inHand;
+    if (!kept) try { kept = JSON.parse(globalThis.localStorage.getItem(ROUNDS_KEY)); } catch { /* storage is blocked */ }
+    return { top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+}
+function writeRounds(kept) {
+    inHand = null;
+    try { globalThis.localStorage.setItem(ROUNDS_KEY, JSON.stringify(kept)); } catch { inHand = kept; }
+}
+// The ones an account is still paid for today (extremeState in lib/economy.js).
+export const roundsFor = (account) => keptRounds().wait.slice(0, account.extra?.left || 0);
+// `pays`: false once an account has had all of today's.
+export function keepRound({ round, picks, score }, pays = true) {
+    const { top, wait } = keptRounds();
+    const counted = pays && picks.filter(Boolean).length >= FEWEST && !wait.some((one) => one.round === round);
+    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks }].slice(0, EXTRA.most) : wait });
+}
+export function dropRounds(sent) {
+    const { top, wait } = keptRounds();
+    writeRounds({ top, wait: wait.filter(({ round }) => !sent.some((one) => one.round === round)) });
+}
 // Today's game is finished here, counts, and is on nobody's account yet.
 export const waits = (today) => unsaved(null, today).some(({ day }) => day === today);
 // Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
 export function onThisDevice(today) {
     let save = {};
     let own = {}; // without the games an account already has: that's what a new account starts with
-    let coins = 0;
+    let coins = keptRounds().wait.length * EXTRA.coins;
     for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
         const game = savedGame(day);
         if (!counts(game)) continue;

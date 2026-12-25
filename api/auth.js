@@ -22,7 +22,7 @@
  * POST /api/auth?action=claim - Claim { what: daily | quest (slot) | chest | pass }
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
- * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }] } and get paid for them
+ * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * POST /api/auth?action=bracket - Save finished animal brackets { brackets: [{ id, picks }] }; the first of a day pays
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
@@ -43,10 +43,10 @@ const { RewardError, awardUserReward, buyCard, buyItem, claimBracket, claimChest
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
-const { checkGames } = require('../lib/extreme');
+const { checkGames, checkRounds } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
 const { finished } = require('../lib/bracket');
-const { KEPT_DAYS } = require('../lib/extreme-pay.mjs');
+const { EXTRA, KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
 const { giveNumber, playerNumbers } = require('../lib/player-numbers');
 const { setCorsHeaders } = require('../lib/cors');
@@ -1450,7 +1450,7 @@ async function handleHub(req, res) {
 }
 
 // Extreme Diff (/extreme-diff): the picks from finished games on this device. lib/extreme.js fights them
-// again, so only a score the server worked out itself is ever paid, once for each day.
+// again, so only a score the server worked out itself is ever paid, once for each day. `rounds`: extra rounds.
 async function handleExtreme(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const authUser = getAuthenticatedUserFromRequest(req);
@@ -1459,13 +1459,15 @@ async function handleExtreme(req, res) {
     }
     const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-KEPT_DAYS) : [];
     const games = sent.length ? await checkGames(sent) : [];
-    if (!games.length) {
+    const more = Array.isArray(req.body?.rounds) ? req.body.rounds.slice(0, EXTRA.most) : [];
+    const rounds = more.length ? await checkRounds(more) : [];
+    if (!games.length && !rounds.length) {
         return res.status(400).json({ success: false, error: 'Those picks don’t match the day’s fights.' });
     }
     try {
-        const data = await claimExtreme(authUser.id, games);
+        const data = await claimExtreme(authUser.id, games, Date.now(), rounds);
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
-        const number = await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; });
+        const number = games.length ? await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null;
         return res.status(200).json({ success: true, data: { ...data, number } });
     } catch (error) {
         if (error instanceof RewardError) {

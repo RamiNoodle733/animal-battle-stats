@@ -3,12 +3,12 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
 import { setFrom, dealSet, whom } from '../lib/extreme-sets.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
-import { saveKey, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
-import { packGrades } from '../../../lib/extreme-pay.mjs';
+import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
+import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
@@ -455,6 +455,16 @@ function verdict(result, { mine, them, missed, words, wet }) {
 
 /* ---------------------------------------------------------------- the score */
 
+// Seven more, and what they pay as long as they do.
+function drawAgain() {
+    const todays = game.themed && !finishedOn(today);
+    $('[data-again]').innerHTML = `<span>${say(todays ? 'Play today’s 7' : 'Play 7 more')}${!todays && pay.more() > 0 ? `<small>+${EXTRA.coins} BP</small>` : ''}</span>`;
+}
+// An extra round, and how it did against the best one so far.
+function extraLine(score) {
+    const top = Math.max(keptRounds().top, account?.extra?.top || 0);
+    return !top ? say('Extra round') : score > top ? say('Your best extra round yet') : say('Extra round. Your best: {n}', { n: top });
+}
 function over({ replay = false } = {}) {
     clearInterval(ticking);
     const held = root.contains(document.activeElement); // on a button of the screen that closes now
@@ -464,7 +474,7 @@ function over({ replay = false } = {}) {
     const score = totalOf(game.results);
     const rank = rankFor(game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-kind]').textContent = game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? say('Extra round, not counted') : say('Day {n}', { n: game.day + 1 });
+    $('[data-kind]').textContent = game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score) : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
@@ -482,11 +492,12 @@ function over({ replay = false } = {}) {
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('[data-share]').hidden = game.practice;
+    $('.xd-result').classList.toggle('extra', game.practice);
     $('[data-again]').classList.toggle('btn-gold', game.practice);
-    $('[data-again]').textContent = say(game.themed && !finishedOn(today) ? 'Play today’s 7' : 'Play 7 more');
     $('[data-yesterday]').hidden = today < 1;
     drawRecord();
-    if (game.practice) pay.hide(); else pay.show(!replay);
+    if (game.themed) pay.hide(); else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score }, !replay); else pay.show(!replay);
+    drawAgain();
     const number = $('[data-total]');
     if (still || replay) number.textContent = score;
     else {
@@ -646,7 +657,7 @@ const pay = makePay({
     scored,
     friendName: rivals.friendName,
     restart,
-    onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); },
+    onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); if (root.dataset.phase === 'over') drawAgain(); },
     onNumber: (number) => world.numbered(number)
 });
 
@@ -663,7 +674,7 @@ function goOn() {
 const warming = () => Boolean(game.warm) && !finishedOn(today);
 function warm(foe, tapped) {
     made = { theme: 'warm-up', line: '', foes: [foe] };
-    begin(Math.floor(Math.random() * 100000), true, true);
+    begin(Math.floor(Math.random() * EXTRAS), true, true);
     game.warm = true;
     startRound();
     // Tapped on another page (components/WhoBarely.astro): it walks in right behind its opponent.
@@ -700,7 +711,7 @@ $('[data-play]').addEventListener('click', () => {
 });
 $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', share);
-const extra = (themed = false) => { sfx.go(); begin(Math.floor(Math.random() * 100000), true, themed); startRound(); };
+const extra = (themed = false) => { sfx.go(); begin(Math.floor(Math.random() * EXTRAS), true, themed); startRound(); };
 $('[data-again]').addEventListener('click', () => { if (game.themed && !finishedOn(today)) { sfx.go(); start(); } else extra(); });
 for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-first]')) button.addEventListener('click', yesterday);
 for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });

@@ -10,7 +10,7 @@ const http = require('node:http');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { loadImage } = require('@napi-rs/canvas');
-const { handle } = require('../server/standalone');
+const pagesOnly = require('./pages-only');
 const { toModel } = require('../astro/src/scripts/fighter.js');
 const model = require('../js/battle-engine');
 const roster = require('../dist/data/animals-lite.json');
@@ -57,7 +57,7 @@ async function fight(p, split) {
 
 test('Six Orcas matches Compare for all ten splits, shares a fresh game and works offline', async t => {
     if (proof) fs.mkdirSync(proof, { recursive: true });
-    const server = http.createServer(handle);
+    const server = http.createServer(pagesOnly);
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     t.after(() => server.close());
     const url = 'http://127.0.0.1:' + server.address().port + '/six-orcas';

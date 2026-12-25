@@ -52,7 +52,8 @@ function take(pool, count, day, name, chosen = []) {
 // Five fights on land and two in the water. The pools are listed weakest first, so each day
 // builds up to its biggest animal. Changing a pool or the shuffle's name changes every day's fights.
 export const deal = (day, pools) => shuffle(day, pools, 'contender');
-// Extra rounds after the day's seven, from their own shuffle.
+// Extra rounds after the day's seven, from their own shuffle. Each one has a number below this.
+export const EXTRAS = 100000;
 export const dealExtra = (round, pools) => shuffle(round, pools, 'practice');
 
 // Listed twice, with the same numbers, so whoever barely beats one barely beats the other too.

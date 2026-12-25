@@ -149,8 +149,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <p class="xd-new" data-pay-part="new" hidden></p>
                 <div class="xd-join" data-pay-part="join" hidden>
                     <div data-join-why></div>
-                    <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
-                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                    <a class="btn btn-white" href="/signup" data-join-with="google" aria-label="Continue with Google" hidden><GoogleMark size={20} /><span data-short="Google">Continue with Google</span></a>
+                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" aria-label="Continue with Roblox" hidden><RobloxMark size={20} /><span data-short="Roblox">Continue with Roblox</span></a>
                     <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
                 </div>
                 <p class="visually-hidden" role="status" data-pay-status></p>
@@ -446,7 +446,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     /* the final score */
     .xd-over { min-height: inherit; display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 500px); align-items: center; justify-content: center; gap: 24px 64px; padding: 20px 20px 28px; }
     .xd-result { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-align: center; }
-    .xd-over h2 { font: 900 clamp(2.5rem, 11.5vw, 3.7rem)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
+    .xd-over h2 { font: 900 clamp(2.1rem, 11.1vw, 3.7rem)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
     .xd-total { display: flex; align-items: baseline; gap: 8px; }
     .xd-total b { font: 900 clamp(4.4rem, 20vw, 6.4rem)/.82 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
     .xd-total small { font: 800 1.5rem/1 var(--font-display); color: var(--text-2); }
@@ -454,7 +454,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     /* what it paid: each number drops in, then the bar that only ever goes up */
     .xd-pay { outline: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; width: 100%; padding: 12px 14px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pay:is([data-pay="saving"], [data-pay="paid"]) { min-height: 188px; }
-    .xd-say { line-height: 1.35; }
+    .xd-say { line-height: 1.35; text-wrap: balance; }
     .xd-sum { display: grid; gap: 7px; }
     .xd-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .xd-adds li { position: relative; font-size: .8rem; line-height: 1.2; color: var(--text-2); }
@@ -483,6 +483,10 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-join > :is(p, div) { grid-column: 1 / -1; line-height: 1.3; text-wrap: balance; }
     .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .xd-join .xd-link { min-height: 32px; }
+    /* after an extra round: smaller, so that the next one stays on the first screen of a phone */
+    .extra .xd-join { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .extra [data-short] { font-size: 0; }
+    .extra [data-short]::after { content: attr(data-short); font-size: 1.12rem; }
     .xd-run { font-weight: 700; color: #ffe9ad; }
     /* the other daily game, in English like its page */
     .xd-other { position: relative; display: flex; align-items: center; gap: 14px; width: min(100%, 430px); min-height: 78px; padding: 8px 18px; overflow: hidden; isolation: isolate; border-radius: 14px; color: #fff; text-align: left; text-decoration: none; text-shadow: 0 2px 5px #000; background: #17100b; }
@@ -501,6 +505,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
+    .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
@@ -508,6 +513,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-stats b { display: block; font: 900 1.6rem/1.05 var(--font-display); color: #fff; }
     .xd-recap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; }
     @media (min-width: 761px) { .xd-recap { align-self: start; } }
+    @media (max-width: 760px) and (max-height: 660px) { .extra .xd-mark { display: none; } }
     .xd-recap > p { font-size: .92rem; text-align: center; color: var(--text-2); }
     .xd-rows { width: 100%; display: grid; gap: 5px; }
     .xd-rows > li > a, .xd-sheet .xd-rows > li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px 44px; align-items: center; gap: 9px; min-height: 52px; padding: 4px 12px 4px 8px; color: #fff; text-align: left; text-decoration: none; background: rgba(12, 9, 7, .84); border-radius: 8px; }

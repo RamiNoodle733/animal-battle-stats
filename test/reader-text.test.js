@@ -56,9 +56,14 @@ test('an animal has the category the IUCN gives it, never one that a report only
         const answer = isEndangered(animal.name, animal, animal.sections?.conservation);
         assert.equal(Boolean(answer), Boolean(animal.conservationStatus), slug);
         assert.ok(answer.length <= 420, slug);
+        assert.equal(answer.split('(').length, answer.split(')').length, `${slug}: ${answer}`);
     }
     for (const [slug, entry] of Object.entries(iucn.byHand)) assert.ok(animals[slug] && entry.why, slug);
     assert.equal(isEndangered('Grizzly Bear', animals['grizzly-bear']), 'No. The IUCN Red List has its species, the brown bear, as Least Concern.');
+    assert.match(isEndangered('Emperor Penguin', animals['emperor-penguin'], animals['emperor-penguin'].sections.conservation), /April 9, 2026\..+2080s/, 'what is new stays');
+    assert.match(isEndangered('Gorilla', animals.gorilla, animals.gorilla.sections.conservation), /Mountain gorillas are Endangered\. .+1,000 by 2018/, 'whose numbers these are');
+    assert.match(isEndangered('Polar Bear', animals['polar-bear'], animals['polar-bear'].sections.conservation), /under the U\.S\. Endangered Species Act/, 'U.S. ends no sentence');
+    assert.doesNotMatch(isEndangered('African Wild Dog', animals['african-wild-dog'], animals['african-wild-dog'].sections.conservation), /The species is Endangered\./);
     assert.match(isEndangered('Tiger', { conservationStatus: 'Endangered' }, 'Endangered on the IUCN Red List. About 4,000 are left.'), /^Yes\. The IUCN Red List has the Tiger as Endangered\. About 4,000 are left\.$/);
 });
 

@@ -51,7 +51,7 @@ const SECTIONS = [
         <ul>
             <li>Your username, display name and email address, and your password, which is stored only as a bcrypt hash. Nobody, including us, can read it.</li>
             <li><strong>Sign in with GitHub:</strong> your GitHub user id and verified email address. We request profile and email access only, never repository access. We do not store GitHub access tokens.</li>
-            <li><strong>Sign in with Google:</strong> your Google account id and email address. We never get your Google password.</li>
+            <li><strong>Sign in with Google:</strong> your Google account id and email address. Google sends your name and picture with them, and we don't keep those. We never get your Google password. When we offer you an account, your browser may show your Google account in a small box (Google's one-tap sign-in). We hear from it only if you tap to continue.</li>
             <li><strong>Sign in with Roblox</strong> or connect Roblox: your Roblox user id, username and display name. Roblox doesn't share your email or password with us.</li>
             <li>When you joined and when you last logged in, and your recent username changes.</li>
             <li>The site owner can view your account email, notification choices, approximate location and recent activity together to support your account. Email updates are optional. You can change your choices under Profile → Settings → Account.</li>
@@ -125,6 +125,7 @@ const SECTIONS = [
                     <tr><td>MongoDB Atlas</td><td>Database</td><td>The account and activity data described here</td></tr>
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
+                    <tr><td>Google</td><td>One-tap sign-in, when we offer you an account</td><td>It comes from Google, so Google sees your IP address and that you are on our site</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
                     <tr><td>Google, Mozilla, Microsoft or Apple, whoever makes your browser</td><td>The daily reminder</td><td>Only if you turn it on: the notification, locked so that only your browser can read it</td></tr>
                     <tr><td>Discord</td><td>Extreme Diff in Discord servers</td><td>The board, with players' names and scores, in the server they played in</td></tr>
@@ -144,6 +145,7 @@ const SECTIONS = [
         <ul>
             <li><strong>abs_auth_token</strong> keeps you signed in until you've been away for 7 days. It's HttpOnly, so page scripts can't read it.</li>
             <li><strong>abs_google_oauth_state</strong> and <strong>abs_roblox_oauth</strong> last 10 minutes, only while you sign in with Google or Roblox.</li>
+            <li><strong>g_state</strong> is set by Google's one-tap sign-in, so that it stays away after you close it.</li>
             <li><strong>Google Analytics cookies</strong> (_ga and _ga_…) count visits.</li>
             <li><strong>Browser storage</strong> (not sent to us unless noted): your sound setting, the language you picked on You vs. your chat, guest votes and the fights you picked on Versus or in a tournament, waiting to be counted once you log in (up to 7 days), matchups you've already seen on Vote, your tournament setup and best streak, guests' show progress, the names of your rivals for Extreme Diff's start screen, the day and time of your daily reminder, whether you were logged in on your last visit, and your Extreme Diff and Mystery Fighter games and your animal brackets, which are saved to your account once you're signed in. When you finish a day of Extreme Diff, that day's animals and its random code are sent, with or without an account. Session storage holds the current visit's id, which is sent with page views, and a post you were writing on Community while you log in, which isn't sent.</li>
         </ul>

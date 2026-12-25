@@ -10,6 +10,7 @@
  * POST /api/auth?action=flag-rename - Admin-only: require a user to rename
  * GET /api/auth?action=google-start - Begin Google OAuth sign in
  * GET /api/auth?action=google-callback - Complete Google OAuth sign in
+ * POST /api/auth?action=google-tap - Google's one-tap sign-in on our page { credential, returnTo }; answers with the next address
  * GET /api/auth?action=link-google - Begin linking Google to the current user
  * POST /api/auth?action=unlink-google - Unlink Google from the current user
  * GET /api/auth?action=roblox-start - Begin Roblox OAuth sign in (PKCE)
@@ -37,6 +38,7 @@ const { canonicalProfileAnimal, randomProfileAnimal } = require('../lib/profile-
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
+const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
 const { RewardError, awardUserReward, buyCard, buyItem, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
@@ -326,13 +328,13 @@ module.exports = async function handler(req, res) {
     }
 
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'google-tap'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action),
-        // A guest who finished today's fights is only counted from our own pages.
-        requireAllowedOrigin: req.query?.action === 'world'
+        // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
+        requireAllowedOrigin: ['world', 'google-tap'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
@@ -342,7 +344,9 @@ module.exports = async function handler(req, res) {
     if (action === 'providers') {
         if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
         res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-        return res.status(200).json({ success: true, data: { google: Boolean(getGoogleConfig(req)), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured() } });
+        // googleId stands in the address of Google's own sign-in page too: it says who asks, and opens nothing.
+        const google = getGoogleConfig(req);
+        return res.status(200).json({ success: true, data: { google: Boolean(google), ...(google && { googleId: google.clientId }), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured() } });
     }
 
     try {
@@ -405,6 +409,10 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleGoogleCallback(req, res);
+
+            case 'google-tap':
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleGoogleTap(req, res);
 
             case 'link-google':
                 if (req.method !== 'GET') {
@@ -777,14 +785,14 @@ async function handleGoogleStart(req, res, mode = 'login') {
     return redirectTo(res, authUrl.toString());
 }
 
-function googleErrorRedirect(req, res, state, code, message) {
+function googleErrorAddress(req, state, code, message) {
     const destination = state?.mode === 'link' ? '/profile' : '/login';
-    return redirectTo(res, buildRedirectUrl(req, destination, {
+    return buildRedirectUrl(req, destination, {
         google_error: code,
         message,
         tab: state?.mode === 'link' ? 'account' : undefined,
         returnTo: getSafeReturnPath(state?.returnTo)
-    }));
+    });
 }
 
 async function handleGoogleCallback(req, res) {
@@ -793,112 +801,120 @@ async function handleGoogleCallback(req, res) {
     clearGoogleStateCookie(res);
 
     if (req.query.error) {
-        return googleErrorRedirect(req, res, state, 'cancelled', 'Google sign-in was cancelled.');
+        return redirectTo(res, googleErrorAddress(req, state, 'cancelled', 'Google sign-in was cancelled.'));
     }
 
     if (!state || !expectedNonce || state.nonce !== expectedNonce || Date.now() - Number(state.createdAt || 0) > GOOGLE_STATE_MAX_AGE_SECONDS * 1000) {
-        return googleErrorRedirect(req, res, state, 'invalid_state', 'Google sign-in expired. Please try again.');
+        return redirectTo(res, googleErrorAddress(req, state, 'invalid_state', 'Google sign-in expired. Please try again.'));
     }
 
     try {
-        const googleProfile = await fetchGoogleProfile(req, String(req.query.code || ''));
-
-        if (!googleProfile.emailVerified) {
-            return googleErrorRedirect(req, res, state, 'unverified_email', 'Google did not verify this email address.');
-        }
-
-        const alreadyLinkedUser = await User.findOne({
-            authProviders: {
-                $elemMatch: {
-                    provider: GOOGLE_PROVIDER,
-                    providerUserId: googleProfile.sub
-                }
-            }
-        });
-
-        if (state.mode === 'link') {
-            const authUser = getAuthenticatedUserFromRequest(req);
-            if (!authUser || String(authUser.id) !== String(state.userId)) {
-                return googleErrorRedirect(req, res, state, 'login_required', 'Log in before linking a Google account.');
-            }
-
-            const currentUser = await User.findById(state.userId);
-            if (!currentUser) {
-                return googleErrorRedirect(req, res, state, 'login_required', 'Log in before linking a Google account.');
-            }
-
-            if (alreadyLinkedUser && String(alreadyLinkedUser._id) !== String(currentUser._id)) {
-                return googleErrorRedirect(req, res, state, 'already_linked', 'That Google account is already linked to another Animal Battle Stats account.');
-            }
-
-            const previous = findLinkedProvider(currentUser, GOOGLE_PROVIDER);
-            if (previous && previous.providerUserId !== googleProfile.sub) return googleErrorRedirect(req, res, state, 'already_linked', 'Disconnect your existing Google account first.');
-            addOrUpdateGoogleProvider(currentUser, googleProfile);
-            // Accounts made by Roblox sign-in have no email; adopt Google's verified one if it is free.
-            if (!hasRealEmail(currentUser) && !await User.exists({ email: googleProfile.email, _id: { $ne: currentUser._id } })) {
-                currentUser.email = googleProfile.email;
-            }
-            if (currentUser.email === googleProfile.email) currentUser.emailVerified = true;
-            await currentUser.save();
-
-            const token = signSessionToken(currentUser);
-            setAuthCookie(res, token);
-            return redirectTo(res, buildRedirectUrl(req, state.returnTo || '/profile', { google_linked: '1' }));
-        }
-
-        if (alreadyLinkedUser) {
-            alreadyLinkedUser.lastLogin = new Date();
-            await alreadyLinkedUser.save();
-            const token = signSessionToken(alreadyLinkedUser);
-            setAuthCookie(res, token);
-            await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req);
-            return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' }));
-        }
-
-        const existingEmailUser = await User.findOne({ email: googleProfile.email });
-        if (existingEmailUser) {
-            if (GOOGLE_AUTO_LINK_VERIFIED_EMAILS && existingEmailUser.emailVerified && googleProfile.emailVerified) {
-                addOrUpdateGoogleProvider(existingEmailUser, googleProfile);
-                existingEmailUser.lastLogin = new Date();
-                await existingEmailUser.save();
-                const token = signSessionToken(existingEmailUser);
-                setAuthCookie(res, token);
-                return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' }));
-            }
-
-            return googleErrorRedirect(
-                req,
-                res,
-                state,
-                'existing_account',
-                'An account already uses that email. Log in first, then use Link Google account from your profile.'
-            );
-        }
-
-        const username = await googleUsername();
-        const user = new User({
-            username,
-            email: googleProfile.email,
-            publicNameChosen: false,
-            displayName: username,
-            emailVerified: true,
-            authProviders: [{
-                provider: GOOGLE_PROVIDER,
-                providerUserId: googleProfile.sub,
-                email: googleProfile.email,
-                linkedAt: new Date()
-            }]
-        });
-
-        await user.save();
-        const token = signSessionToken(user);
-        setAuthCookie(res, token);
-        await recordSiteEvent('signup', { username: user.username }, req);
-        return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'sign_up', auth_method: 'google' }));
+        return redirectTo(res, await useGoogleProfile(req, res, state, await fetchGoogleProfile(req, String(req.query.code || ''))));
     } catch (error) {
         console.error('Google OAuth callback error:', error);
-        return googleErrorRedirect(req, res, state, 'oauth_failed', 'Google sign-in failed. Please try again.');
+        return redirectTo(res, googleErrorAddress(req, state, 'oauth_failed', 'Google sign-in failed. Please try again.'));
     }
+}
+
+// Signs the Google account in, makes an account for it or links it to the one that is open, and says which page comes next.
+async function useGoogleProfile(req, res, state, googleProfile) {
+    if (!googleProfile.emailVerified) {
+        return googleErrorAddress(req, state, 'unverified_email', 'Google did not verify this email address.');
+    }
+
+    const alreadyLinkedUser = await User.findOne({
+        authProviders: {
+            $elemMatch: {
+                provider: GOOGLE_PROVIDER,
+                providerUserId: googleProfile.sub
+            }
+        }
+    });
+
+    if (state.mode === 'link') {
+        const authUser = getAuthenticatedUserFromRequest(req);
+        if (!authUser || String(authUser.id) !== String(state.userId)) {
+            return googleErrorAddress(req, state, 'login_required', 'Log in before linking a Google account.');
+        }
+
+        const currentUser = await User.findById(state.userId);
+        if (!currentUser) {
+            return googleErrorAddress(req, state, 'login_required', 'Log in before linking a Google account.');
+        }
+
+        if (alreadyLinkedUser && String(alreadyLinkedUser._id) !== String(currentUser._id)) {
+            return googleErrorAddress(req, state, 'already_linked', 'That Google account is already linked to another Animal Battle Stats account.');
+        }
+
+        const previous = findLinkedProvider(currentUser, GOOGLE_PROVIDER);
+        if (previous && previous.providerUserId !== googleProfile.sub) return googleErrorAddress(req, state, 'already_linked', 'Disconnect your existing Google account first.');
+        addOrUpdateGoogleProvider(currentUser, googleProfile);
+        // Accounts made by Roblox sign-in have no email; adopt Google's verified one if it is free.
+        if (!hasRealEmail(currentUser) && !await User.exists({ email: googleProfile.email, _id: { $ne: currentUser._id } })) {
+            currentUser.email = googleProfile.email;
+        }
+        if (currentUser.email === googleProfile.email) currentUser.emailVerified = true;
+        await currentUser.save();
+
+        const token = signSessionToken(currentUser);
+        setAuthCookie(res, token);
+        return buildRedirectUrl(req, state.returnTo || '/profile', { google_linked: '1' });
+    }
+
+    if (alreadyLinkedUser) {
+        alreadyLinkedUser.lastLogin = new Date();
+        await alreadyLinkedUser.save();
+        const token = signSessionToken(alreadyLinkedUser);
+        setAuthCookie(res, token);
+        await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req);
+        return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
+    }
+
+    const existingEmailUser = await User.findOne({ email: googleProfile.email });
+    if (existingEmailUser) {
+        if (GOOGLE_AUTO_LINK_VERIFIED_EMAILS && existingEmailUser.emailVerified && googleProfile.emailVerified) {
+            addOrUpdateGoogleProvider(existingEmailUser, googleProfile);
+            existingEmailUser.lastLogin = new Date();
+            await existingEmailUser.save();
+            const token = signSessionToken(existingEmailUser);
+            setAuthCookie(res, token);
+            return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
+        }
+
+        return googleErrorAddress(req, state, 'existing_account', 'An account already uses that email. Log in first, then use Link Google account from your profile.');
+    }
+
+    const username = await googleUsername();
+    const user = new User({
+        username,
+        email: googleProfile.email,
+        publicNameChosen: false,
+        displayName: username,
+        emailVerified: true,
+        authProviders: [{
+            provider: GOOGLE_PROVIDER,
+            providerUserId: googleProfile.sub,
+            email: googleProfile.email,
+            linkedAt: new Date()
+        }]
+    });
+
+    await user.save();
+    const token = signSessionToken(user);
+    setAuthCookie(res, token);
+    await recordSiteEvent('signup', { username: user.username }, req);
+    return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'sign_up', auth_method: 'google' });
+}
+
+// Google's one-tap sign-in on our page (astro/src/scripts/one-tap.js). There is no way to Google and back: the page hears where
+// that way would have ended.
+async function handleGoogleTap(req, res) {
+    const googleConfig = getGoogleConfig(req);
+    const profile = googleConfig && await readGoogleCredential(req.body?.credential, googleConfig.clientId).catch(() => null);
+    if (!profile) return res.status(401).json({ success: false, error: 'Google sign-in expired. Please try again.' });
+    const state = { mode: 'login', returnTo: getSafeReturnPath(req.body.returnTo) };
+    const to = await useGoogleProfile(req, res, state, { ...profile, email: normalizeIdentifier(profile.email) });
+    return res.status(200).json({ success: true, data: { to } });
 }
 
 // Deleting your own account (profile → Account → Delete account). It asks for the password, or,

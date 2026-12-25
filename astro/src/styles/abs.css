@@ -597,7 +597,7 @@ body.game {
 .btn:hover { filter: brightness(1.1); }
 .btn:active, .btn.is-pressed { transform: translateY(1px); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 /* tapped before the page could answer (layouts/Base.astro) */
-button[type].is-waiting { filter: grayscale(0.6) brightness(0.8); }
+button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); }
 .btn img { width: 24px; height: 24px; margin-left: -4px; }
 /* Metal icons read as dark engravings on the gold and silver plates. */
 .btn-gold img, .btn-hot img, .btn-cyan img, .btn-white img { filter: brightness(0) opacity(0.72); }

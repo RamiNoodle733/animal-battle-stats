@@ -85,7 +85,7 @@ test('the providers check reports whether Google sign-in is configured', () => w
         process.env.GOOGLE_CLIENT_SECRET = 'secret';
         const on = response();
         await handler({ method: 'GET', query: { action: 'providers' }, headers: {} }, on);
-        assert.deepEqual(on.body, { success: true, data: { google: true, roblox: false, github: false, email: false } });
+        assert.deepEqual(on.body, { success: true, data: { google: true, googleId: 'id', roblox: false, github: false, email: false } });
     } finally {
         restore();
     }

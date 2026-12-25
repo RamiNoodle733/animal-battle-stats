@@ -14,6 +14,10 @@ Create or select the applications in the owner's dashboards, then put the client
 
 For Google, use a **Web application** client with authorized JavaScript origin `https://animalbattlestats.com`. Configure the consent application's public name, support address and the site's `/privacy` and `/terms` URLs. Publish the consent configuration when ready; a testing-only audience limits who can sign in.
 
+### Google's one-tap sign-in
+
+With an offer to keep something, and on `/signup` and `/login`, Chrome and Edge ask whoever is signed in to Google in that browser: one tap, and they have an account without leaving the page (`astro/src/scripts/one-tap.js`, at most once a visit, never inside TikTok and the like, and not in Safari or Firefox, which don't know the account). It uses the same client and needs nothing more than the JavaScript origin above. The page sends Google's signed note to `POST /api/auth?action=google-tap`, which checks the signature, the site it is meant for and its age (`lib/google-credential.js`) and then does what the way to Google and back does. If anything fails, that way opens instead. A tap counts as `one_tap` in GA4, the account as `sign_up` or `login` as always. Tests: `test/google-tap.test.js`, `scripts/one-tap.test.js`.
+
 For Roblox, register the OAuth application for this website, with `openid` and `profile` scopes and the exact callback above. Publish/approve the application as required in Creator Hub. Game-save synchronization uses a separate Open Cloud credential and is not required just to authenticate.
 
 For GitHub, use application name **Animal Battle Stats**, homepage `https://animalbattlestats.com`, and the exact callback above. The site requests only `read:user` and `user:email`, uses PKCE, and never stores the resulting access token. Repository permissions are not needed. [GitHub's authorization documentation](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps).

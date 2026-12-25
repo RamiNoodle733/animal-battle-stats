@@ -9,6 +9,7 @@ import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
 import { count, say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
+import { oneTap } from './one-tap.js';
 import { firstCard } from '../lib/first-card.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 
@@ -66,6 +67,7 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
     .then((body) => body?.data || null)
     .catch(() => null);
 const providerRow = root.querySelector('[data-providers-row]');
+const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
 if (providerRow) {
     const buttons = { google: root.querySelector('[data-google]'), roblox: root.querySelector('[data-roblox]'), github: root.querySelector('[data-github]') };
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
@@ -76,6 +78,8 @@ if (providerRow) {
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
         if (refused) form.after(providerRow);
         providerRow.hidden = false;
+        // Google's one tap only for a guest who hasn't begun to fill in the form.
+        guest.then(() => { if (![...form.elements].some((field) => /^(text|email|password)$/.test(field.type) && field.value)) oneTap(data?.googleId, providerRow, encodeURIComponent(returnTo), mode === 'login' ? 'signin' : 'signup'); });
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
         const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
         const names = unavailable.join(', ');

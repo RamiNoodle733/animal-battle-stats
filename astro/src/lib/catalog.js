@@ -8,6 +8,7 @@ import battleModel from '../../../js/battle-engine.js';
 import traitTable from '../../../data/battle-traits.json';
 import biomeFile from '../../../data/animal-biomes.json';
 import liveGame from '../../../data/roblox-matchups.json';
+import notShown from '../../../data/not-shown.json';
 import brand from '../../../data/brand.json';
 
 // Biome per animal, shared with the Roblox game's islands.
@@ -102,17 +103,11 @@ function imageFor(slug, fallbackSrc) {
     };
 }
 
-// Left out on the pages, because it isn't what a reader takes it for: a dog's length in the reports goes from its chest to its
-// rump only, and the last four reports fill one of the two fields with a copy of the other.
-const NOT_SHOWN = {
-    ...Object.fromEntries(['american-pit-bull-terrier', 'belgian-malinois', 'caucasian-shepherd-dog', 'german-shepherd', 'greyhound', 'kangal', 'rottweiler', 'tibetan-mastiff'].map((dog) => [dog, 'length_cm'])),
-    'emperor-penguin': 'length_cm', giraffe: 'length_cm', gorilla: 'length_cm', goose: 'height_cm'
-};
 export const animals = metrics.rankAnimals(records).map((animal) => {
     const profile = profiles[animal.slug] || { status: 'legacy' };
     return {
         ...animal,
-        ...(NOT_SHOWN[animal.slug] && { [NOT_SHOWN[animal.slug]]: null }),
+        ...(notShown.fields[animal.slug] && { [notShown.fields[animal.slug]]: null }), // a number that says something else than it seems to
         special: animal.special ?? animal.special_attack,
         traits: traitIndex.traitsFor(animal.name),
         profile,

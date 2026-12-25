@@ -491,13 +491,15 @@ export const pathOf = (code, fight) => `/${code}${fight ? `/${ABROAD[code].addre
 export const sentence = (code, text) => (text[0].toLocaleUpperCase(code) + text.slice(1)).replace(/ (?=[?:!])/g, '\u00A0').replaceAll("'", '’');
 
 // A measurement of an animal, or 0 when we don't have it or aren't sure of it.
-export const known = (animal, key) => (animal[key] > 0 && !animal.profile?.unverifiedFacts?.includes(key) ? animal[key] : 0);
+// How tall a gorilla stands is the only length its report has (LENGTHS says so next to it). Our other pages call it a height.
+const numberOf = (animal, key) => animal[key] ?? (key === 'length_cm' && LENGTHS[animal.slug] === 2 ? animal.height_cm : 0);
+export const known = (animal, key) => (numberOf(animal, key) > 0 && !animal.profile?.unverifiedFacts?.includes(key) ? numberOf(animal, key) : 0);
 
 // What speaks for `me`, the weightiest first: the ratings the way the model counts them (`factors`), its weight, and last
 // how fast it runs. Below 5 points it's a little, from 15 on it's a lot.
 export function strengths(code, me, other, factors) {
     const { because } = ABROAD[code];
-    const times = (key) => (known(me, key) && known(other, key) ? me[key] / other[key] : 0);
+    const times = (key) => (known(me, key) && known(other, key) ? known(me, key) / known(other, key) : 0);
     const list = factors.map(({ key, contribution }) => ({ key, gap: me[key] - other[key], counts: Math.abs(contribution) }))
         .filter(({ gap }) => gap > 0)
         .map(({ key, gap, counts }) => ({ said: because[key][gap < 5 ? 0 : gap < 15 ? 1 : 2], counts }));

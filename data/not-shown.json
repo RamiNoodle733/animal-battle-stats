@@ -1,0 +1,17 @@
+{
+  "about": "Numbers of the animal reports that the pages leave out, because they aren't what a reader takes them for: a dog's length goes from its chest to its rump only, and the reports of the last four fill one of the two fields with a copy of the other.",
+  "fields": {
+    "american-pit-bull-terrier": "length_cm",
+    "belgian-malinois": "length_cm",
+    "caucasian-shepherd-dog": "length_cm",
+    "german-shepherd": "length_cm",
+    "greyhound": "length_cm",
+    "kangal": "length_cm",
+    "rottweiler": "length_cm",
+    "tibetan-mastiff": "length_cm",
+    "emperor-penguin": "length_cm",
+    "giraffe": "length_cm",
+    "gorilla": "length_cm",
+    "goose": "height_cm"
+  }
+}

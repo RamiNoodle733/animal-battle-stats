@@ -147,7 +147,7 @@ const jsonLd = [
                                 {rows.map(({ row, key, write, note }) => (
                                     <tr>
                                         <th scope="row">{said.rows[row]}</th>
-                                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => <td class:list={[{ more: !note && animal[key] > other[key] }]}>{write(animal[key])}{note?.(animal) && <small> {note(animal)}</small>}</td>)}
+                                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => <td class:list={[{ more: !note && animal[key] > other[key] }]}>{write(known(animal, key))}{note?.(animal) && <small> {note(animal)}</small>}</td>)}
                                     </tr>
                                 ))}
                             </tbody>

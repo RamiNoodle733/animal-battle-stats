@@ -55,9 +55,9 @@ export function makePost(day, animals) {
     return {
         day: day + 1,
         link: LINK,
-        text: `${opener}\n\nDay ${day + 1}’s closest wins in Extreme Diff. 7 new fights are up.`,
-        alt: `Day ${day + 1}’s closest wins in Extreme Diff. ${fights.map((fight) => `${fight.winner.name} beats ${fight.loser.name} with ${fight.hp} HP left.`).join(' ')}`,
-        card: { title: `Day ${day + 1}’s closest wins`, line: 'They all win. Barely.', footer: 'Today’s 7 fights are up', address: LINK.replace('https://', ''), fights }
+        text: `${opener}\n\nDay ${day + 1}’s close calls in Extreme Diff. 7 new fights are up.`,
+        alt: `Day ${day + 1}’s close calls in Extreme Diff. ${fights.map((fight) => `${fight.winner.name} beats ${fight.loser.name} with ${fight.hp} HP left.`).join(' ')}`,
+        card: { title: `Day ${day + 1}’s close calls`, line: 'They all win. Barely.', footer: 'Today’s 7 fights are up', address: LINK.replace('https://', ''), fights }
     };
 }
 

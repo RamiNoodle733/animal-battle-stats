@@ -37,7 +37,8 @@ export function paintNext(link, box, animals, watched = []) {
     box.parentElement.classList.toggle('has-three', Boolean(asked));
     if (asked) {
         // the same card as components/WhoBarely.astro
-        box.innerHTML = `<div class="wb-ask"><p class="wb-q">${esc(askAbout(animals.get(asked.slug).n, asked.arena))}</p><div class="wb-three">${asked.picks.map((animal) => `<a href="/extreme-diff#${asked.slug}/${animal.s}" data-sfx><span class="wb-art"><img class="animal-art" src="${animal.i}" srcset="${animal.i} 128w, ${animal.m} 512w" sizes="88px" style="${artVars(animal)}" alt="" /></span><b>${esc(animal.n)}</b></a>`).join('')}</div></div>`;
+        const ask = esc(askAbout(animals.get(asked.slug).n, asked.arena));
+        box.innerHTML = `<div class="wb-ask"><p class="wb-q">${ask}</p><div class="wb-three" role="group" aria-label="${ask}">${asked.picks.map((animal) => `<a href="/extreme-diff#${asked.slug}/${animal.s}" data-sfx><span class="wb-art"><img class="animal-art" src="${animal.i}" srcset="${animal.i} 128w, ${animal.m} 512w" sizes="88px" style="${artVars(animal)}" alt="" /></span><b>${esc(animal.n)}</b></a>`).join('')}</div></div>`;
         return;
     }
     const here = savedGame(today);

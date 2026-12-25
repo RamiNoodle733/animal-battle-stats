@@ -55,8 +55,11 @@ export const deal = (day, pools) => shuffle(day, pools, 'contender');
 // Extra rounds after the day's seven, from their own shuffle.
 export const dealExtra = (round, pools) => shuffle(round, pools, 'practice');
 
+// Listed twice, with the same numbers, so whoever barely beats one barely beats the other too.
+const TWINS = [['anaconda', 'green-anaconda'], ['python', 'reticulated-python']];
+export const bothNames = (slug) => TWINS.find((pair) => pair.includes(slug)) || [slug];
 // Today's and tomorrow's opponents, so nobody sees an answer to a day they haven't played yet.
-export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((day) => deal(day, pools)).map(({ slug }) => slug));
+export const secretOn = (today, pools) => new Set([today, today + 1].flatMap((day) => deal(day, pools)).flatMap(({ slug }) => bothNames(slug)));
 
 // One fight that doesn't count, against the animal somebody is here for: /extreme-diff#komodo-dragon. It ends with the
 // answers, so never one of those opponents. `arena`: for an animal the daily game never deals (arenaOf in barely.mjs).
@@ -143,6 +146,12 @@ export function closest(engine, models, opponent, arena, used = [], count = 3) {
     }
     return wins.sort((x, y) => x.probability - y.probability).slice(0, count);
 }
+// Would one of those three win with even less health? Then nobody we name may be called the closest.
+export const leftOut = (engine, models, opponent, arena, hp) => NEVER_OURS.some((slug) => {
+    if (slug === opponent || !models.has(slug)) return false;
+    const result = fight(engine, models.get(slug), models.get(opponent), arena);
+    return result.end === 'win' && result.hp < hp;
+});
 
 // The best seven answers of a day, for yesterday's answers and the daily post: the winners with the
 // least health left between them, no animal twice.

@@ -6,7 +6,7 @@
 // person plays alone, and the computer has the chat's corner. `&go` starts at once (pages/games-like-krillion).
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
-import { LABELS, NOBODY, dayNumber, canFight, fight, closest } from '../lib/extreme-diff.mjs';
+import { LABELS, NOBODY, dayNumber, canFight, fight, closest, leftOut } from '../lib/extreme-diff.mjs';
 import { WINS, YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, computerAlone, NEVER_OURS } from '../lib/extreme-chat.mjs';
 import { setFrom, dealSet, secretOn } from '../lib/extreme-sets.mjs';
 import { say, named, guest, one, heavy, whenBack, tongue } from '../lib/tongue.mjs';
@@ -374,7 +374,8 @@ function verdict(round, picks, results) {
     const ignored = best && best.points > Math.max(results.chat.points, results.you.points);
     const kind = ignored ? 'ignored' : match.random ? 'random' : !picks.chat ? 'silent' : winner !== 'tie' ? (auto ? { you: 'computer', chat: 'people' }[winner] : solo ? { you: 'beaten', chat: 'beat' }[winner] : winner) : results.you.points ? 'tie' : 'cooked';
     const [nearest] = closest(engine, models[round.arena], round.slug, round.arena, match.before, 1);
-    const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0);
+    const closer = nearest && nearest.points > Math.max(results.you.points, results.chat.points, best?.points || 0)
+        && !leftOut(engine, models[round.arena], round.slug, round.arena, nearest.hp);
     const theirs = best && { name: esc(guest(best.name)), animal: esc(animals.get(best.slug).n), n: resultFor(best.slug, round).hp };
     const small = [
         best && !ignored && say(best.slug === picks.chat ? '<b>{name}</b> said {animal} first' : 'Best in chat: <b>{name}</b> with {animal}, {n} HP left', theirs),

@@ -3,7 +3,7 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, secretOn, warmUp, canFight, fight, blows, closest, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
 import { setFrom, dealSet, whom } from '../lib/extreme-sets.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
@@ -437,10 +437,11 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.hidden = false;
     panel.className = `xd-verdict g-${result.grade}`;
     // Somebody new hasn't seen what a fight counts yet.
-    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
+    $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
     $('[data-comments]').innerHTML = comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join('');
     const beaten = result.end === 'win' && (!missed.length || result.hp <= missed[0].hp);
-    $('[data-missed-title]').textContent = say(beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
+    const closer = leftOut(engine, models[wet ? 'water' : 'land'], them.s, wet ? 'water' : 'land', beaten ? result.hp : missed[0]?.hp);
+    $('[data-missed-title]').textContent = say(closer ? 'These barely win:' : beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
     $('[data-missed]').innerHTML = missed.map(({ slug, hp, grade }) => {
         const animal = animals.get(slug);
         return `<li class="g-${grade}">${thumb(animal, 44, 40)}<span>${esc(animal.n)}<small>${hp} HP</small></span></li>`;

@@ -16,7 +16,7 @@ const game = `/extreme-diff#${animal.slug}`;
     {card && (
         <div class="wb-ask">
             <p class="wb-q">{card.ask}</p>
-            <div class="wb-three">
+            <div class="wb-three" role="group" aria-label={card.ask}>
                 {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt="" class="animal-art" /></span><b>{pick.name}</b></a>)}
             </div>
             <a class="wb-any" href={game}>or type any other animal</a>

@@ -6,7 +6,7 @@ import names from '../../../data/known-animals.json';
 import { GET as roster } from '../pages/data/animals-lite.json.js';
 import { getAnimal } from './catalog.js';
 import { arenaOf, askAbout, three } from './barely.mjs';
-import { canFight, dayNumber, dayStart, deal } from './extreme-diff.mjs';
+import { canFight, dayNumber, dayStart, secretOn } from './extreme-diff.mjs';
 import { toModel } from '../scripts/fighter.js';
 
 const model = engine || globalThis.ABSBattleEngine;
@@ -19,10 +19,7 @@ const models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new M
 const AHEAD = 100;
 export const built = dayNumber(Date.now());
 export const midnight = dayStart(built);
-const busy = new Map();
-for (let ahead = 0; ahead <= AHEAD; ahead += 1) {
-    for (const { slug } of deal(built + ahead, pools)) busy.set(slug, [...(busy.get(slug) || []), ahead - 1, ahead]);
-}
+const secrets = Array.from({ length: AHEAD + 1 }, (none, ahead) => secretOn(built + ahead, pools));
 
 const cards = new Map();
 // { ask, picks: [animal, animal, animal], hide: [days from the build on] }, or null when nobody barely beats it.
@@ -30,7 +27,7 @@ export function barely(slug) {
     if (!cards.has(slug)) {
         const arena = arenaOf(model, models, slug, pools);
         const picks = arena && three(model, models, slug, arena, known);
-        cards.set(slug, picks ? { ask: askAbout(getAnimal(slug).name, arena), arena, picks: picks.map(getAnimal), hide: [...new Set(busy.get(slug))].filter((day) => day >= 0) } : null);
+        cards.set(slug, picks ? { ask: askAbout(getAnimal(slug).name, arena), arena, picks: picks.map(getAnimal), hide: secrets.flatMap((secret, day) => (secret.has(slug) ? [day] : [])) } : null);
     }
     return cards.get(slug);
 }

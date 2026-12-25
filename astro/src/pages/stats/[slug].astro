@@ -847,10 +847,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .sources a { font-weight: 700; color: var(--gold-2); }
     .sources span { display: block; color: var(--muted); font-size: 0.76rem; }
 
-    /* Phones and tablets: a compact card on top, the tabbed dossier filling the rest
-       (its panes scroll inside). */
+    /* Phones and upright tablets: a compact card on top and the tabbed dossier under it, all of it as tall as it is.
+       On a tablet .screen scrolls, on a phone the page itself (abs.css). */
     @media (max-width: 900px) {
-        .profile { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+        .profile { height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 8px; }
         .stage { grid-template-rows: auto clamp(150px, 27vh, 300px) auto auto auto auto; gap: 6px; }
         .cb-top { min-height: 20px; }
         .cb-code { height: 14px; }
@@ -882,7 +882,6 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     }
     /* Phones: the page scrolls (abs.css), so the card is big again and nothing is squeezed. */
     @media (max-width: 760px) {
-        .profile { grid-template-rows: auto auto; }
         .stage { grid-template-columns:minmax(0,1fr); grid-template-rows: auto auto auto auto auto auto; }
         .vb-btns { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
         .vb { padding-inline:4px; gap:5px; }

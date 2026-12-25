@@ -37,7 +37,7 @@ const result = verdict(a, b);
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
 const oddsA = result.winner.slug === a.slug ? result.odds : 100 - result.odds;
 const oddsB = 100 - oddsA;
-const under = [result.winner.slug === a.slug ? b : a, result.winner].find((animal) => !animal.human && barely(animal.slug));
+const under = [a, b].find((animal) => !animal.human && barely(animal.slug));
 const Heading = pageLevel;
 const SHORT = { attack: 'ATK', defense: 'DEF', agility: 'AGI', stamina: 'STA', intelligence: 'INT', special: 'SPL' };
 const ratio = (x, y) => {
@@ -286,7 +286,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
 </div>
-{/* The same question for whoever looks further down without a fight, about the one the model has losing. */}
+{/* The same question for whoever looks further down without a fight. It is about the first of the two that has one, whoever
+    wins: the result is still sealed. */}
 {under && <WhoBarely animal={under} class="vs-under" />}
 {/* Under the fight screen on a matchup page, shown without a tap: how each animal fights, and the other
     matchups each one has a page for. It names no winner, so it is not part of the sealed verdict. It used to
@@ -870,7 +871,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .call[data-state="off"] { display: none; }
     /* The same fight again is the smaller offer now. */
     :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
-    .vs-under { max-width: 1560px; margin: 14px auto 0; }
+    :global(.vs-under) { max-width: 1560px; margin: 14px auto 0; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting):has(.has-three) ~ :global(.vs-under) { display: none; }
     @keyframes up-next { from { opacity: 0; transform: translateY(45%) scale(.6); } }
     .vs:not(.is-sealed, .is-fighting) .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-daily { display: inline-flex; }

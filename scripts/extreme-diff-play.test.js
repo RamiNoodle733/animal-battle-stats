@@ -936,7 +936,8 @@ test('the warm-up: after a fight on Versus somebody new taps who meets the winne
     await phase(page, 'verdict');
     assert.deepEqual(await page.evaluate(() => [...window.seen]), [], 'neither on the way to the fight');
     const fought = game.fight(engine, game.models.land.get(mine), game.models.land.get(foe), 'land');
-    assert.match(await text(page, '[data-line]'), fought.end === 'win' ? new RegExp(`won with ${fought.hp} HP left`) : /won|lost|beat/);
+    const line = fought.end === 'draw' ? 'Both hit the floor. Nobody wins' : `${game.bySlug.get(fought.end === 'win' ? mine : foe).n} won with ${fought.hp} HP left`;
+    assert.ok((await text(page, '[data-line]')).includes(line), line);
     assert.deepEqual(await save(page, 1), { picks: [], startedAt: null }, 'nothing counts yet');
     assert.equal(await text(page, '[data-next]'), 'Play today’s 7 fights');
     assert.deepEqual(page.broken, []);

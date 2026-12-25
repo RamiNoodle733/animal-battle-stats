@@ -1,6 +1,5 @@
 // What people type when they mean an animal on our list: other names for it, plurals and typing mistakes.
-// Both games' search boxes use lookUp(). A stream's chat is read by makeFinder() in lib/extreme-chat.mjs.
-import { lookAgain } from './extreme-diff.mjs';
+// Both games' search boxes use lookUp(), every other one meant(). A stream's chat is read by makeFinder() in lib/extreme-chat.mjs.
 
 // Other names for our animals, in lower case and without hyphens.
 export const NICKNAMES = Object.freeze({
@@ -41,6 +40,18 @@ export function slips(a, b, most) {
     return row[b.length];
 }
 
+// A second look when a search by name finds nothing: "wolves", "black footed cat" and a phone's curly apostrophe
+// all mean an animal on the roster. Gives back the animals and the word that found them.
+const simple = (name) => name.toLowerCase().replace(/['’]/g, '').replaceAll('-', ' ').trim();
+function lookAgain(roster, query) {
+    const typed = simple(query);
+    for (const word of [typed, typed.replace(/ves$/, 'f'), typed.replace(/ies$/, 'y'), typed.replace(/s$/, ''), typed.replace(/es$/, '')]) {
+        const close = word.length > 1 ? roster.filter((animal) => simple(animal.n).includes(word)) : [];
+        if (close.length) return [close, word];
+    }
+    return [[], typed];
+}
+
 // The animals someone may mean in a search box, and the word that found them. `sure` is the one they named by
 // another name: "killer whale" is the orca before the false killer whale. `search` is the site's own search.
 export function lookUp(roster, query, search) {
@@ -69,4 +80,11 @@ export function spelledLike(roster, query, count = 3) {
     }
     const least = Math.min(...close.map(({ wrong }) => wrong));
     return close.filter(({ wrong }) => wrong === least).sort((a, b) => a.animal.r - b.animal.r).slice(0, count).map(({ animal }) => animal);
+}
+
+// For a box that only lists animals: everybody somebody may mean ("mountain lion" is the cougar), or else whoever is spelled
+// almost like it. `search` is what the box finds by itself.
+export function meant(roster, query, search) {
+    const { found } = lookUp(roster, query, search);
+    return found.length ? found : spelledLike(roster, query);
 }

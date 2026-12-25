@@ -183,6 +183,9 @@ let current = [];
 // "lion vs tiger", "100 men vs gorilla", "orca or great white": a matchup to jump to.
 const VS_PATTERN = /^(.+?)\s+(?:vs\.?|v\.?|versus|against|or)\s+(.+)$/i;
 const HUMAN_WORDS = /^(human|humans|man|men|person|people|guy|guys|homo sapiens)$/i;
+// Other names ("killer whale") and typing mistakes: lib/animal-names.mjs, fetched when somebody opens the search.
+let names = null;
+const whoIs = (list, query) => (names && query.trim() ? names.meant(list, query, searchAnimals).slice(0, 12) : searchAnimals(list, query));
 function fighterFrom(list, text) {
     const match = String(text).trim().match(/^(\d[\d,]*)\s*[x×]?\s+(.+)$/i);
     const count = match ? Math.min(1000000, Math.max(1, Number(match[1].replace(/,/g, '')) || 1)) : 1;
@@ -190,7 +193,8 @@ function fighterFrom(list, text) {
     if (HUMAN_WORDS.test(name)) return { slug: 'human', name: count > 1 ? 'Humans' : 'Human', img: '/images/human/human.svg', count };
     const words = name.split(/\s+/);
     // "gorillas" finds "gorilla": try the name, then without a plural s.
-    const animal = searchAnimals(list, name, 1)[0] || searchAnimals(list, name.replace(/e?s$/i, ''), 1)[0] || (words.length > 1 ? searchAnimals(list, words.at(-1), 1)[0] : null);
+    const first = (word) => (names ? names.lookUp(list, word, searchAnimals).found : searchAnimals(list, word, 1))[0];
+    const animal = first(name) || first(name.replace(/e?s$/i, '')) || names?.spelledLike(list, name, 1)[0] || (words.length > 1 ? first(words.at(-1)) : null);
     return animal ? { slug: animal.s, name: animal.n, img: animal.i, count } : null;
 }
 function matchupFor(list, query) {
@@ -251,10 +255,12 @@ async function openSearch() {
 
 if (dialog) {
     document.querySelectorAll('[data-open-search]').forEach((button) => button.addEventListener('click', openSearch));
-    input.addEventListener('input', async () => {
+    const look = async () => {
         const list = await loadAnimalIndex();
-        renderResults(searchAnimals(list, input.value), input.value, list);
-    });
+        renderResults(whoIs(list, input.value), input.value, list);
+    };
+    input.addEventListener('input', look);
+    input.addEventListener('focus', () => import('../lib/animal-names.mjs').then((module) => { names = module; if (input.value) look(); }).catch(() => {}), { once: true });
     input.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowDown') { event.preventDefault(); moveSelection(1); }
         if (event.key === 'ArrowUp') { event.preventDefault(); moveSelection(-1); }

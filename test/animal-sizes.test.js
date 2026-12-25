@@ -65,7 +65,8 @@ test('the list of the page has every size, both units and every picture', { skip
         assert.match(one.sizes[0], /^[\d.,]+\s(m|cm|mm) /, one.s);
         assert.match(one.sizes[1], /^[\d.,]+\s(ft|in) /, one.s);
         assert.doesNotMatch(JSON.stringify(one), /NaN|undefined/, one.s);
-        assert.ok(['land', 'water', 'air'].includes(one.at) && one.kg > 0, one.s);
+        // Nobody has weighed an anglerfish: 0 means that no weight is published.
+        assert.ok(['land', 'water', 'air'].includes(one.at) && one.kg >= 0 && Boolean(one.kg) === Boolean(one.row[2]), one.s);
         for (const width of one.widths) assert.ok(fs.existsSync(path.join(dist, 'images', 'animals', 'v', `${one.s}-${one.hash}-${width}.webp`)), `${one.s} ${width}`);
     }
 });

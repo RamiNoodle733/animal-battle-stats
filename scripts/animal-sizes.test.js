@@ -47,7 +47,7 @@ const wrong = (page) => page.evaluate(() => {
     const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
     for (const one of all) {
         for (const box of [one.pic, one.words]) if (box.left < frame.left - 1 || box.right > frame.right + 1 || box.top < frame.top - 1 || box.bottom > frame.bottom + 1) bad.push(`${one.name} is outside`);
-        if (one.name !== 'person') { const { offsetWidth: w, offsetHeight: h, naturalWidth: nw, naturalHeight: nh } = one.img; if (one.img.complete && nw && w > 40 && Math.abs((w / h) / (nw / nh) - 1) > 0.06) bad.push(`${one.name} is pressed: ${w}x${h} of ${nw}x${nh}`); }
+        if (one.name !== 'person') { const { offsetWidth: w, offsetHeight: h, naturalWidth: nw, naturalHeight: nh } = one.img; if (one.img.complete && nw && Math.abs(w * nh / nw - h) > 1.5 + h * 0.03) bad.push(`${one.name} is pressed: ${w}x${h} of ${nw}x${nh}`); }
         for (const other of all) if (one !== other) for (const [a, b, what] of [[one.pic, other.pic, 'on'], [one.words, other.words, 'name on name of'], [one.words, other.pic, 'name on']]) if (hit(a, b)) bad.push(`${one.name} ${what} ${other.name}`);
     }
     return bad;
@@ -92,6 +92,24 @@ test('somebody adds animals, takes one out and starts empty', async (t) => {
     assert.deepEqual(page.wrong, []);
 });
 
+test('what is said about a tapped animal never lies on it, nor behind the header or the menu', async (t) => {
+    for (const [address, slugs, size] of [['/animal-size-comparison/bears', ['kodiak-bear', 'polar-bear', 'sun-bear'], {}], ['/animal-size-comparison/whales', ['blue-whale', 'narwhal'], {}], ['/animal-size-comparison/bears', ['kodiak-bear', 'sun-bear'], { width: 1366, height: 768 }]]) {
+        const page = await open(t, address, size);
+        for (const slug of slugs) {
+            await page.locator(`[data-pick="${slug}"]`).evaluate((button) => button.click());
+            await page.waitForTimeout(100);
+            const [bar, animal, top, bottom] = await page.evaluate((name) => {
+                const box = (selector) => { const { top, bottom } = document.querySelector(selector).getBoundingClientRect(); return { top, bottom }; };
+                const menu = document.querySelector('.dock, [data-dock]')?.getBoundingClientRect();
+                return [box('[data-bar]'), box(`[data-one="${name}"] .sz-pic`), box('.hud').bottom, menu?.height ? menu.top : innerHeight];
+            }, slug);
+            assert.ok(bar.top >= animal.bottom - 1 || bar.bottom <= animal.top + 1, `${slug}: ${JSON.stringify([bar, animal])}`);
+            assert.ok(bar.top >= top - 1 && bar.bottom <= bottom + 1, `${slug}: ${JSON.stringify([bar, top, bottom])}`);
+        }
+        assert.deepEqual(page.wrong, []);
+    }
+});
+
 test('the button brings animals until the picture is full, and never the same one twice', async (t) => {
     const page = await open(t, '/animal-size-comparison', { width: 1366, height: 768 });
     let before = (await who(page)).length;
@@ -104,9 +122,52 @@ test('the button brings animals until the picture is full, and never the same on
         before = now.length;
     }
     assert.equal(before, 14, 'thirteen animals and the person');
+    // Full: the next one takes somebody's place, but never the place of one that was asked for by name.
+    const full = await who(page);
     await page.locator('[data-random]').click({ force: true });
-    await page.locator('[data-oops]:not([hidden])').waitFor();
+    await page.waitForFunction((was) => [...document.querySelectorAll('[data-line] [data-one]:not([data-gone])')].some((one) => !was.includes(one.dataset.one)), full);
+    const now = await who(page);
+    assert.equal(now.length, 14);
+    assert.equal(now.filter((one) => !full.includes(one)).length, 1);
+    assert.deepEqual(await wrong(page), [], now.join());
+    await add(page, 'moo');
+    await page.waitForFunction(() => /as many as fit/.test(document.body.textContent));
     assert.equal((await who(page)).length, 14);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('a picture somebody made is still there after a reload, and the words below it are about who stands in it', async (t) => {
+    const page = await open(t, '/animal-size-comparison/bears');
+    const first = await who(page), about = () => page.locator('[data-about]:not([hidden])').count();
+    const words = await about();
+    assert.ok(words >= 6);
+    assert.equal(new URL(page.url()).hash, '');
+    await add(page, 'mountain lion'); // the cougar's other name
+    await page.waitForFunction(() => document.querySelector('[data-one="cougar"]'));
+    assert.equal(await about(), words, 'every bear is still there');
+    await page.locator('[data-out="polar-bear"]').click();
+    await page.waitForFunction(() => !document.querySelector('[data-one="polar-bear"]:not([data-gone])'));
+    assert.equal(await about(), 0);
+    const made = await who(page);
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector('.sz.is-coming') && document.querySelector('[data-one="cougar"]'));
+    assert.deepEqual((await who(page)).sort(), made.sort());
+    assert.equal(await about(), 0);
+    await page.locator('[data-clear]').tap();
+    await page.waitForFunction(() => document.querySelectorAll('[data-line] [data-one]:not([data-gone])').length === 1);
+    await page.reload();
+    await page.waitForFunction(() => !document.querySelector('.sz.is-coming'));
+    assert.deepEqual(await who(page), ['person'], 'empty stays empty');
+    // The page's own picture has the page's own address.
+    await page.goto(`${origin}/animal-size-comparison/bears`);
+    assert.deepEqual(await who(page), first);
+    // One letter wrong is no reason to find nothing, and the suggestions aren't behind the menu.
+    await page.locator('[data-find]').fill('girafe');
+    await page.locator('[data-add="giraffe"]').waitFor();
+    await page.waitForTimeout(100);
+    assert.ok(await page.evaluate(() => document.querySelector('[data-found]').getBoundingClientRect().bottom <= document.querySelector('.dock').getBoundingClientRect().top));
+    await page.locator('[data-find]').fill('dinosaur');
+    await page.waitForFunction(() => /No animal called/.test(document.querySelector('[data-found]').textContent));
     assert.deepEqual(page.wrong, []);
 });
 

@@ -202,7 +202,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     // What sorting and filtering ask about, read once.
     const NUMBERS = ['rank', 'attack', 'defense', 'agility', 'stamina', 'intelligence', 'special', 'weight', 'speed', 'length', 'bite'];
     let facts = null;
-    const animals = () => facts ||= rows.map((row) => ({ row, name: row.dataset.name, sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
+    const animals = () => facts ||= rows.map((row) => ({ row, name: row.dataset.name, n: row.dataset.name, s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
     // The next rows (or cards) of the list, each with its place in this ranking and in the current filter.
     function show(from) {
         const next = matched.slice(from, from + WINDOW);
@@ -245,7 +245,9 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         const dir = direction() === 'asc' ? 1 : -1;
         const key = state.sort;
         const value = key === 'votes' ? (animal) => Number(animal.row.dataset.votes) : (animal) => animal[key];
-        const found = animals().filter((animal) => (!needle || animal.name.includes(needle) || animal.sci.includes(needle))
+        const named = (animal) => animal.name.includes(needle) || animal.sci.includes(needle);
+        const meant = needle && names?.meant ? new Set(names.meant(animals(), needle, (all) => all.filter(named))) : null;
+        const found = animals().filter((animal) => (!needle || (meant ? meant.has(animal) : named(animal)))
             && (state.group === 'all' || animal.group === state.group)
             && (!state.tier || animal.tier === state.tier));
         found.sort((a, b) => key === 'name' ? dir * a.name.localeCompare(b.name) : dir * (value(a) - value(b)) || a.rank - b.rank);
@@ -307,7 +309,11 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         apply({ scrollTop: true });
     }
 
-    q.addEventListener('input', () => { state.q = q.value; apply({ scrollTop: true }); });
+    // Other names ("mountain lion") and typing mistakes, fetched when somebody begins to type.
+    let names = null;
+    const learnNames = () => { names ||= import('../lib/animal-names.mjs').then((module) => { names = module; if (state.q) apply(); }).catch(() => { names = null; }); };
+    q.addEventListener('focus', learnNames, { once: true });
+    q.addEventListener('input', () => { learnNames(); state.q = q.value; apply({ scrollTop: true }); });
     chips.forEach((chip) => chip.addEventListener('click', () => {
         state.sort = chip.dataset.rankBy;
         state.dir = null;
@@ -413,6 +419,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     if (state.view === 'cards') setView('cards');
     else if (state.q || state.group !== 'all' || state.tier || state.sort !== defaultSort || state.dir) apply({ now: true });
+    if (state.q) learnNames();
     else {
         // the page as it was built: keep its order, lay out the first rows
         rows.forEach((row, index) => { row.hidden = index >= WINDOW; });

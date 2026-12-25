@@ -1,8 +1,8 @@
 ---
 // /animal-size-comparison and its pages (lib/sizes.js): real animals at one scale next to a person. The page opens with everybody
 // in place; scripts/size-stage.js adds and takes out animals, and the picture zooms.
-import { SETS, compared, extremes, fightsIn, fill, lineFor, pathOf, sizePicture } from '../lib/sizes.js';
-import { getAnimal } from '../lib/catalog.js';
+import { SETS, compared, extremes, fightsIn, fill, kinOf, lineFor, pathOf, sizePicture } from '../lib/sizes.js';
+import { article } from '../lib/catalog.js';
 import { boxFor, lineUp } from '../lib/line-up.mjs';
 import { figureHtml, rowHtml } from '../lib/size-html.mjs';
 
@@ -14,6 +14,8 @@ const places = (i) => Object.fromEntries(Object.entries(ups).map(([key, up]) => 
 const biggest = line.findIndex((one) => !one.person);
 const fights = fightsIn(set);
 const image = sizePicture(set);
+// Small animals stand next to a tennis ball, so nothing is "compared to a human" there.
+const small = Boolean(line.find((one) => one.person).thing);
 const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water');
 ---
 <div class="sz" data-sizes={set.key} data-unit="ft" data-tall={Object.entries(boxes).map(([key, box]) => `${key}${box.h}`).join(' ')} style={`--tall-s:${boxes.s.h};--tall-m:${boxes.m.h};--tall-l:${boxes.l.h}`}>
@@ -29,7 +31,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
 
     <div class="sz-stage" data-stage data-sea={inSea ? '' : undefined}>
         <ul data-line set:html={line.map((one, i) => figureHtml(one, places(i), { first: i === biggest })).join('')} />
-        <div class="sz-bar" data-bar hidden><b data-bar-name></b><span data-bar-size></span><a data-bar-page href="/stats">All its stats</a><button type="button" data-bar-out>Take out</button></div>
+        <div class="sz-bar" data-bar hidden><span><b data-bar-name></b><span data-bar-size></span></span><a data-bar-page href="/stats">All its stats</a><button type="button" data-bar-out>Take out</button></div>
     </div>
     <p class="sz-note" data-note hidden={!line.some((one) => one.line)}>The gold line is how long an animal is when it’s curled up, cut off or seen from the front.</p>
     <p class="visually-hidden" role="status" data-said></p>
@@ -62,25 +64,26 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
         <p>Animals that walk on four legs are measured at the shoulder, not at the top of the head. Every number has its source on the animal’s page.</p>
     </section>
 
-    {set.key && <section>
+    {/* About the animals the page opens with: hidden as soon as one of them is taken out. */}
+    {set.key && <section data-about>
         <h2>Which {set.one} is the biggest?</h2>
         <p>{extremes(set)}</p>
     </section>}
-    {set.first.slice(0, set.key ? 4 : 5).map((slug) => <section>
-        <h2>{getAnimal(slug).name} compared to a human</h2>
-        <p>{compared(getAnimal(slug))} <a href={`/stats/${slug}`}>All about it</a></p>
+    {kinOf(set).slice(0, set.key ? 4 : 5).map((animal) => <section data-about>
+        <h2>{small ? `How big is ${article(animal.name)} ${animal.name}?` : `${animal.name} compared to a human`}</h2>
+        <p>{compared(animal)} <a href={`/stats/${animal.slug}`}>All about it</a></p>
     </section>)}
-    {fights.length > 0 && <section>
+    {fights.length > 0 && <section data-about>
         <h2>Who would win?</h2>
         <ul class="sz-fights">{fights.map((pair) => <li><a href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a></li>)}</ul>
     </section>}
-    <section class="sz-keep">
+    <section class="sz-keep" data-about>
         <h2>The whole picture to save or print</h2>
         <a href={image.src} target="_blank" rel="noopener"><img src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" /></a>
     </section>
     <section>
         <h2>How it works</h2>
-        <p>These are real photos, each one drawn at the size of a grown animal. A snake that lies curled up or an animal seen from the front looks shorter than it is, so the gold line below it shows its whole length. Type any animal to add it, tap one in the picture to take it out, and set the person to your own height. The photos’ makers are on the <a href="/credits">credits page</a>.</p>
+        <p>These are real photos, each one drawn at the size of a grown animal. A snake that lies curled up or an animal seen from the front looks shorter than it is, so the gold line below it shows its whole length. Type any animal to add it, tap one in the picture to take it out, and set the person to your own height. The person weighs 70 kg (154 lb) wherever a weight is compared. The photos’ makers are on the <a href="/credits">credits page</a>.</p>
     </section>
 </div>
 
@@ -90,7 +93,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
 
 <style is:global>
     /* Global, because the script brings most of the animals. Every name in here starts with .sz */
-    .sz { scroll-margin-top: calc(var(--hud-h) + 8px); display: grid; gap: clamp(9px, 1.5vh, 15px); max-width: 1080px; margin: 0 auto; padding: 0 0 28px; }
+    .sz { scroll-margin: calc(var(--hud-h) + 8px) 0 var(--dock-h, 0px); display: grid; gap: clamp(9px, 1.5vh, 15px); max-width: 1080px; margin: 0 auto; padding: 0 0 28px; }
     .sz[data-unit="ft"] .u-m, .sz[data-unit="m"] .u-f { display: none; }
     .sz [hidden] { display: none; }
     .sz-head .screen-title { margin: 0; font-size: clamp(1.75rem, 7.4vw, 2.9rem); line-height: 1; }
@@ -122,10 +125,12 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-tag small { display: block; font-size: calc(var(--size) * var(--q)); font-weight: 600; line-height: 1.25; color: #ffe08a; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
     .sz-stage[data-on] .sz-one:not(.is-on) .sz-pic, .sz-stage[data-on] .sz-one:not(.is-on) .sz-tag { opacity: .38; }
     .sz-pic:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; border-radius: 6px; }
-    .sz-bar { position: absolute; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 48px; padding: 2px 6px 2px 14px; color: #fff; background: rgba(12, 11, 10, .88); }
-    .sz-bar b { font: 900 1.3rem/1.1 var(--font-display); }
-    .sz-bar > span { flex: 1; font-size: .9rem; color: var(--text-2); }
-    .sz-bar a, .sz-bar button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; font: 700 .95rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    /* About the animal somebody tapped: on top, or at the bottom when the animal itself stands on top. */
+    .sz-bar { position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 0 6px; min-height: 50px; padding: 2px 6px 2px 14px; background: rgba(12, 11, 10, .95); }
+    .sz-bar[data-low] { inset: auto 0 var(--under, 0px); }
+    .sz-bar b { display: block; font: 900 1.2rem/1.05 var(--font-display); color: #fff; }
+    .sz-bar > span { flex: 1; font-size: .85rem; line-height: 1.2; color: var(--text-2); }
+    .sz-bar a, .sz-bar button { flex: none; min-height: 46px; display: inline-flex; align-items: center; padding: 0 8px; font: 700 .95rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
     .sz-note { margin: -4px 0 0; font-size: .9rem; line-height: 1.35; color: var(--gold-2); }
     .sz-tools { display: grid; gap: 10px; }

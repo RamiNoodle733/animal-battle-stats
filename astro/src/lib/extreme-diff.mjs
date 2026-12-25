@@ -204,15 +204,3 @@ export function weight(kg) {
     const ounces = pounds * 16;
     return ounces >= 1 ? `${Math.round(ounces)} oz` : 'Under an ounce';
 }
-
-// A second look when a search by name finds nothing: "wolves", "black footed cat" and a phone's curly apostrophe
-// all mean an animal on the roster. Gives back the animals and the word that found them.
-const plain = (name) => name.toLowerCase().replace(/['’]/g, '').replaceAll('-', ' ').trim();
-export function lookAgain(roster, query) {
-    const typed = plain(query);
-    for (const word of [typed, typed.replace(/ves$/, 'f'), typed.replace(/ies$/, 'y'), typed.replace(/s$/, ''), typed.replace(/es$/, '')]) {
-        const close = word.length > 1 ? roster.filter((animal) => plain(animal.n).includes(word)) : [];
-        if (close.length) return [close, word];
-    }
-    return [[], typed];
-}

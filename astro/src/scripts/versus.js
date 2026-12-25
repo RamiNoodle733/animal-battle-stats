@@ -517,6 +517,9 @@ alphabetical.addEventListener('click', () => {
     alphabetical.setAttribute('aria-pressed', String(alphabetical.getAttribute('aria-pressed') !== 'true'));
     filterCards();
 });
+// Other names ("killer whale") and typing mistakes, fetched when the picker opens.
+let names = null;
+const learnNames = () => { names ||= import('../lib/animal-names.mjs').then((module) => { names = module; if (search.value) filterCards(); }).catch(() => { names = null; }); };
 function filterCards() {
     const needle = search.value.trim().toLowerCase();
     matches = roster.filter((animal) => animal.n.toLowerCase().includes(needle));
@@ -524,6 +527,7 @@ function filterCards() {
         const prefix = (animal) => Number(animal.n.toLowerCase().startsWith(needle));
         matches.sort((a, b) => prefix(b) - prefix(a) || a.n.localeCompare(b.n, 'en'));
     }
+    if (needle && names?.meant) matches = names.meant(roster, needle, () => matches);
     shown = 0;
     grid.replaceChildren();
     grid.scrollTop = 0;
@@ -543,6 +547,7 @@ function openPicker(side) {
     state.picking = side;
     root.querySelector('[data-picker-title]').textContent = `Fighter ${side === 'a' ? '1' : '2'}`;
     search.value = '';
+    learnNames();
     filterCards();
     sfx.whoosh();
     pickerWindow.show();

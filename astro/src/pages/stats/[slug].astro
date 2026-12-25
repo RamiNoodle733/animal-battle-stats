@@ -21,7 +21,8 @@ import { HUMAN_OPPONENTS, humanPairSlug, humansWin } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
 import { SITE, ROBLOX, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
-import { vitals, scale } from '../../lib/body.js';
+import { vitals } from '../../lib/body.js';
+import { animalSizePicture } from '../../lib/sizes.js';
 import { mirrorArt } from '../../../../lib/challenge.mjs';
 
 export function getStaticPaths() {
@@ -40,11 +41,9 @@ const path = `/stats/${animal.slug}`;
 const seed = animal.rank;
 // The battle card as files (front, back, and the page preview that shows it).
 const cardFile = cardFiles(animal);
-// Size & speed: the measurements next to everyday things, and a to-scale drawing.
+// Size & speed: the measurements next to everyday things, and the animal next to a person, to scale.
 const bodyTiles = vitals(animal);
-const drawing = scale(animal);
-const scaleVariant = animal.img.variants?.[1] || null;
-const scaleArt = scaleVariant?.src || animal.img.src;
+const beside = animalSizePicture(animal);
 // The animal in the Roblox game: whether the live game has it (its newest export: catalog.js gameAnimals) and, from
 // the game's own data (data/roblox-game-data.json), how rare it is in the wild there, its home island, whether it is an
 // island's guardian or a starter, and its ultimate, which the game names after the animal's first ability (the game
@@ -289,17 +288,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                 {bodyTiles.length > 0 && (
                     <section class="body-sec" aria-labelledby="body-title">
                         <h2 class="pane-h" id="body-title">Size &amp; speed</h2>
-                        {drawing && (
+                        {beside && (
                             <figure class="scale">
-                                <div class="scale-box" style={`--ground:${drawing.ground}`}>
-                                    <span class={`scale-ref ${drawing.ref.kind}`} style={`left:${drawing.ref.left};width:${drawing.ref.width};height:${drawing.ref.height}`}>
-                                        {drawing.ref.kind === 'person' && <img src="/images/human/human.svg" alt="" width="200" height="480" loading="lazy" decoding="async" />}
-                                    </span>
-                                    <span class="scale-animal" style={`left:${drawing.animal.left};width:${drawing.animal.width};height:${drawing.animal.height}`}>
-                                        <img src={scaleArt} width={scaleVariant?.width || animal.img.width} height={scaleVariant?.height || animal.img.height} alt="" loading="lazy" decoding="async" />
-                                    </span>
-                                </div>
-                                <figcaption>{drawing.caption}</figcaption>
+                                <img src={beside.src} width={beside.width} height={beside.height} alt={beside.alt} loading="lazy" decoding="async" />
+                                <figcaption>To scale, next to {beside.beside}. <a href={`/animal-size-comparison#${animal.slug}`}>Put it next to other animals</a></figcaption>
                             </figure>
                         )}
                         <div class="vitals">
@@ -774,19 +766,13 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .pane-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
     .pane-h::before { content: ""; width: 4px; height: 0.95em; background: var(--gold); transform: skewX(-14deg); }
 
-    /* Size & speed (lib/body.js): a to-scale drawing beside a person, then each measure next to
+    /* Size & speed (lib/body.js): the animal beside a person (lib/sizes.js), then each measure next to
        everyday things and where it ranks among all the animals. */
     .body-sec { margin-top: 4px; }
     .scale { margin: 0 0 10px; }
-    .scale-box { position: relative; aspect-ratio: 2.4; background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.25)); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
-    .scale-box::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--ground); background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02)); border-top: 1px solid rgba(255, 255, 255, 0.25); }
-    .scale-ref, .scale-animal { position: absolute; bottom: var(--ground); z-index: 1; display: block; }
-    .scale-ref img, .scale-animal img { display: block; width: 100%; height: 100%; }
-    .scale-animal img { object-fit: fill; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5)); }
-    .scale-ref.person img { opacity: 0.9; }
-    .scale-ref.card { background: linear-gradient(135deg, #4a7bd8, #1f3f88); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 6%/10%; }
-    .scale-ref.coin { background: radial-gradient(circle at 35% 35%, #f3d27a, #b88a2c); border-radius: 50%; }
-    .scale figcaption { margin-top: 5px; font-size: 0.72rem; color: var(--muted); }
+    .scale img { display: block; width: 100%; height: auto; border-radius: 12px; }
+    .scale figcaption { margin-top: 4px; font-size: 0.86rem; color: var(--text-2); }
+    .scale a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
     .vital { display: grid; align-content: start; gap: 2px; padding: 9px 11px 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line-2); border-radius: 10px; }
     .vital .v-k { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }

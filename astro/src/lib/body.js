@@ -1,7 +1,7 @@
 // The animal page's "Size & speed" section: weight, size, speed and bite next to everyday things,
-// where each ranks among every animal on the site, and a to-scale drawing of the animal beside a
-// person (a credit card or a coin for small animals). Only measurements the Facts tab trusts are
-// used: a researched animal's unverified values are left out, as they are there.
+// and where each ranks among every animal on the site. (Its picture beside a person: lib/sizes.js.)
+// Only measurements the Facts tab trusts are used: a researched animal's unverified values are left
+// out, as they are there.
 import { animals, fmtWeight, fmtLength, fmtSpeed, fmtBite } from './catalog.js';
 
 const nf = (value, digits = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits });
@@ -92,39 +92,4 @@ export function vitals(animal) {
         tile.rank = tile.beats >= 100 ? `The ${tile.most} animal on the site` : tile.beats <= 0 ? `The ${tile.least} animal on the site` : `${tile.more} than ${tile.beats}% of animals`;
     }
     return tiles;
-}
-
-// Reference objects for the drawing, real sizes in metres.
-const PERSON = { kind: 'person', w: 1.75 * (200 / 480), h: 1.75, label: 'a 1.75 m person' };
-const CARD = { kind: 'card', w: 0.0856, h: 0.054, label: 'a credit card' };
-const COIN = { kind: 'coin', w: 0.024, h: 0.024, label: 'a coin' };
-
-// The to-scale drawing in a 240 x 100 box (CSS draws it in percentages of the box): the reference
-// on the left, the animal's photo on the right, both standing on one ground line. The photo's longest
-// side is taken as the animal's biggest dimension (a lion's length, a giraffe's height, a diving
-// whale's length): close enough to show scale, which is why the page says "roughly".
-export function scale(animal) {
-    const body = size(animal);
-    if (!body) return null;
-    const ar = Number(animal.img?.ar) || 1;
-    const longest = body.cm / 100;
-    const w = ar >= 1 ? longest : longest * ar;
-    const h = ar >= 1 ? longest / ar : longest;
-    const biggest = Math.max(w, h);
-    const ref = biggest >= 0.4 ? PERSON : biggest >= 0.04 ? CARD : COIN;
-    const BOX_W = 240;
-    const BOX_H = 100;
-    const PAD = 6;
-    const GROUND = 8;
-    const gap = 0.12 * Math.max(w, ref.w);
-    const unit = Math.min((BOX_H - GROUND - PAD) / Math.max(h, ref.h), (BOX_W - 2 * PAD) / (ref.w + gap + w));
-    const used = (ref.w + gap + w) * unit;
-    const left = (BOX_W - used) / 2;
-    const pct = (value, of) => `${Math.round((value / of) * 10000) / 100}%`;
-    return {
-        ref: { ...ref, left: pct(left, BOX_W), width: pct(ref.w * unit, BOX_W), height: pct(ref.h * unit, BOX_H) },
-        animal: { left: pct(left + (ref.w + gap) * unit, BOX_W), width: pct(w * unit, BOX_W), height: pct(h * unit, BOX_H) },
-        ground: pct(GROUND, BOX_H),
-        caption: `${animal.name} (${fmtLength(body.cm).metric} ${body.word}) next to ${ref.label}, roughly to scale.`
-    };
 }

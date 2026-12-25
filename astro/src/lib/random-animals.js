@@ -146,7 +146,10 @@ export const fill = (kind, text) => text.replace('{count}', drawnFrom(kind).leng
 // Real apostrophes, and a number stays on one line with its unit.
 export const typeset = (text) => text.replaceAll("'", '’').replace(/(\d) (?=(?:k?g|[ckm]?m|t|km²|mg|mph|km\/h|m\/s|°C|metric tons|miles|feet|times|years|months|weeks|days|hours|minutes|seconds)(?![a-z]))/g, '$1\u00a0');
 
-// One animal as the page needs it. in: which pages have it; at: how it arrives (it swims, flies or drops in).
+// How it gets about, and so how it arrives on a page: it swims, flies or drops in.
+export const movesIn = (animal) => (inSea(animal) || FRESHWATER.has(animal.slug) ? 'water' : animal.group === 'birds' && !['ostrich', 'emu', 'kiwi', 'cassowary', 'emperor-penguin'].includes(animal.slug) ? 'air' : 'land');
+
+// One animal as the page needs it. in: which pages have it; at: how it arrives.
 export function entry(animal) {
     const weight = vitals(animal).find((tile) => tile.key === 'weight');
     const [, hash] = animal.img.variants[0].src.match(/-([0-9a-f]{10})-\d+\.webp$/);
@@ -160,7 +163,7 @@ export function entry(animal) {
         t: weight ? [weight.value.metric, weight.value.imperial, weight.line] : [],
         f: typeset(facts[animal.slug]),
         d: daily.land.includes(animal.slug) || daily.water.includes(animal.slug) ? 1 : 0, // the daily game can ask who barely beats it
-        at: inSea(animal) || FRESHWATER.has(animal.slug) ? 'water' : animal.group === 'birds' && !['ostrich', 'emu', 'kiwi', 'cassowary', 'emperor-penguin'].includes(animal.slug) ? 'air' : 'land',
+        at: movesIn(animal),
         in: KINDS.filter((kind) => kind.key && kind.holds(animal)).map((kind) => kind.key)
     };
 }

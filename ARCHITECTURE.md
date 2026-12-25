@@ -109,7 +109,11 @@ At 760px and below the page itself scrolls (abs.css, "Phones: the page itself sc
 
 ### Animal pages: vote and Size & speed
 
-Under the card, the fan vote (underrated or overrated at its rank, `api/votes.js`). In the Stats tab, Size & speed (`astro/src/lib/body.js`): the measurements the Facts tab trusts, each next to an everyday comparison and its rank among all animals, and a drawing of the animal beside a person (credit card or coin for small animals) where the photo's longest side is the animal's biggest dimension.
+Under the card, the fan vote (underrated or overrated at its rank, `api/votes.js`). In the Stats tab, Size & speed (`astro/src/lib/body.js`): the measurements the Facts tab trusts, each next to an everyday comparison and its rank among all animals, and a picture of the animal beside a person (a tennis ball or a paper clip for small animals), to scale.
+
+### Animal size comparison
+
+`/animal-size-comparison` and its pages (`astro/src/lib/sizes.js`) put animal photos next to a person at one scale. `data/photo-scale.json` holds the real width and height of what each photo shows; measure it again when a photo changes. `astro/src/lib/line-up.mjs` decides where everybody stands, for the build, for the browser (`scripts/size-stage.js`) and for the picture files that `scripts/images/build-sizes.mjs` draws (`/images/size/`), which the animal pages show too.
 
 ### Build-time data
 `astro/src/lib/catalog.js` reads `animal_stats.json`, `data/animal-profiles.json` and the image manifests once per build and derives ratings, tiers, ranks, images and matchups for every page. Animal, matchup, tier and ranking pages therefore ship their content as complete HTML; live data (votes, comments, community, accounts) is fetched by client scripts.

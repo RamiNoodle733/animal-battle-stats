@@ -24,6 +24,7 @@ const astroOut = path.join(repoRoot, '.cache', 'astro-dist');
 const variantsOut = path.join(repoRoot, '.cache', 'image-variants');
 const ogOut = path.join(repoRoot, '.cache', 'og');
 const cardsOut = path.join(repoRoot, '.cache', 'cards');
+const sizesOut = path.join(repoRoot, '.cache', 'sizes');
 
 const ROOT_FILES = Object.freeze(['manifest.json', 'robots.txt', 'animal_stats.json']);
 const PUBLIC_DATA = Object.freeze(['game-balance.json', 'animal-profiles.json', 'roblox-game.json']);
@@ -95,8 +96,10 @@ execFileSync(process.execPath, [path.join(repoRoot, 'node_modules', 'astro', 'bi
 // list itself is build-only and never deployed.
 run('scripts/images/build-og.js');
 run('scripts/images/build-cards.mjs');
+run('scripts/images/build-sizes.mjs');
 fs.rmSync(path.join(astroOut, 'data', 'og-jobs.json'), { force: true });
 fs.rmSync(path.join(astroOut, 'data', 'card-jobs.json'), { force: true });
+fs.rmSync(path.join(astroOut, 'data', 'size-jobs.json'), { force: true });
 
 // 5: assemble dist/
 fs.rmSync(outputRoot, { recursive: true, force: true });
@@ -112,6 +115,7 @@ copyTree(variantsOut, path.join('images', 'animals', 'v'), new Set(['.webp']));
 copyTree(ogOut, path.join('images', 'og'), new Set(['.jpg', '.png']));
 copyTree(path.join(cardsOut, 'og'), path.join('images', 'og'), new Set(['.jpg']));
 copyTree(path.join(cardsOut, 'cards'), path.join('images', 'cards'), new Set(['.webp']));
+copyTree(sizesOut, path.join('images', 'size'), new Set(['.jpg']));
 for (const file of ROOT_FILES) {
     const source = path.join(repoRoot, file);
     if (fs.existsSync(source)) copyFile(source, file);

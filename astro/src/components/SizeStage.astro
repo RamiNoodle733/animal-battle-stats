@@ -1,0 +1,189 @@
+---
+// /animal-size-comparison and its pages (lib/sizes.js): real animals at one scale next to a person. The page opens with everybody
+// in place; scripts/size-stage.js adds and takes out animals, and the picture zooms.
+import { SETS, compared, extremes, fightsIn, fill, lineFor, pathOf, sizePicture } from '../lib/sizes.js';
+import { getAnimal } from '../lib/catalog.js';
+import { boxFor, lineUp } from '../lib/line-up.mjs';
+import { figureHtml, rowHtml } from '../lib/size-html.mjs';
+
+const { set } = Astro.props;
+const line = lineFor(set);
+const boxes = Object.fromEntries(['s', 'm', 'l'].map((key) => [key, boxFor(key, line.length)]));
+const ups = Object.fromEntries(Object.entries(boxes).map(([key, box]) => [key, lineUp(line, box)]));
+const places = (i) => Object.fromEntries(Object.entries(ups).map(([key, up]) => [key, up.places[i]]));
+const biggest = line.findIndex((one) => !one.person);
+const fights = fightsIn(set);
+const image = sizePicture(set);
+const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water');
+---
+<div class="sz" data-sizes={set.key} data-unit="ft" data-tall={Object.entries(boxes).map(([key, box]) => `${key}${box.h}`).join(' ')} style={`--tall-s:${boxes.s.h};--tall-m:${boxes.m.h};--tall-l:${boxes.l.h}`}>
+    <script is:inline>
+        // Feet for the United States and the few others that use them, meters for everybody else.
+        document.currentScript.parentNode.dataset.unit = /-(US|LR|MM)$/i.test(navigator.language || '') || navigator.language === 'en' ? 'ft' : 'm';
+        if (location.hash.length > 1) document.currentScript.parentNode.classList.add('is-coming');
+    </script>
+    <header class="sz-head">
+        <h1 class="screen-title">{set.heading}</h1>
+        <p class="screen-sub">{fill(set.lead)}</p>
+    </header>
+
+    <div class="sz-stage" data-stage data-sea={inSea ? '' : undefined}>
+        <ul data-line set:html={line.map((one, i) => figureHtml(one, places(i), { first: i === biggest })).join('')} />
+        <div class="sz-bar" data-bar hidden><b data-bar-name></b><span data-bar-size></span><a data-bar-page href="/stats">All its stats</a><button type="button" data-bar-out>Take out</button></div>
+    </div>
+    <p class="sz-note" data-note hidden={!line.some((one) => one.line)}>The gold line is how long an animal is when it’s curled up, cut off or seen from the front.</p>
+    <p class="visually-hidden" role="status" data-said></p>
+
+    <div class="sz-tools">
+        <div class="sz-add">
+            <label class="visually-hidden" for="sz-find">Add an animal</label>
+            <input id="sz-find" type="search" placeholder="Add an animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find />
+            <button class="btn btn-gold" type="button" data-random data-early>Random animal</button>
+        </div>
+        <div class="sz-found" data-found hidden></div>
+        <p class="sz-oops" role="alert" data-oops hidden></p>
+        <div class="sz-more">
+            <div class="sz-unit" role="group" aria-label="Units"><button type="button" data-unit-btn="ft" aria-pressed="true">Feet</button><button type="button" data-unit-btn="m" aria-pressed="false">Meters</button></div>
+            <button class="sz-text" type="button" data-clear data-early>Start empty</button>
+            <button class="sz-text" type="button" data-share data-early>Share this picture</button>
+        </div>
+        <a class="btn sz-fight" href="/compare" data-fight hidden>Who would win?</a>
+        <label class="sz-you"><span>Your height: <b data-you-says><span class="u-m">1.75 m</span><span class="u-f">5 ft 9 in</span></b></span><input type="range" min="80" max="210" step="1" value="175" data-you aria-label="Your height" /></label>
+    </div>
+
+    <nav class="sz-sets" aria-label="More size comparisons">{SETS.map((item) => <a href={pathOf(item.key)} aria-current={item.key === set.key ? 'page' : undefined}>{item.label}</a>)}</nav>
+
+    <section class="sz-table">
+        <h2>{set.key ? `${set.label}: heights, lengths and weights` : 'How big they are'}</h2>
+        <table>
+            <thead><tr><th scope="col">Animal</th><th scope="col">Height</th><th scope="col">Length</th><th scope="col">Weight</th><th><span class="visually-hidden">Take out</span></th></tr></thead>
+            <tbody data-rows set:html={line.map(rowHtml).join('')} />
+        </table>
+        <p>Animals that walk on four legs are measured at the shoulder, not at the top of the head. Every number has its source on the animal’s page.</p>
+    </section>
+
+    {set.key && <section>
+        <h2>Which {set.one} is the biggest?</h2>
+        <p>{extremes(set)}</p>
+    </section>}
+    {set.first.slice(0, set.key ? 4 : 5).map((slug) => <section>
+        <h2>{getAnimal(slug).name} compared to a human</h2>
+        <p>{compared(getAnimal(slug))} <a href={`/stats/${slug}`}>All about it</a></p>
+    </section>)}
+    {fights.length > 0 && <section>
+        <h2>Who would win?</h2>
+        <ul class="sz-fights">{fights.map((pair) => <li><a href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a></li>)}</ul>
+    </section>}
+    <section class="sz-keep">
+        <h2>The whole picture to save or print</h2>
+        <a href={image.src} target="_blank" rel="noopener"><img src={image.src} width={image.width} height={image.height} alt={image.alt} loading="lazy" decoding="async" /></a>
+    </section>
+    <section>
+        <h2>How it works</h2>
+        <p>These are real photos, each one drawn at the size of a grown animal. A snake that lies curled up or an animal seen from the front looks shorter than it is, so the gold line below it shows its whole length. Type any animal to add it, tap one in the picture to take it out, and set the person to your own height. The photos’ makers are on the <a href="/credits">credits page</a>.</p>
+    </section>
+</div>
+
+<script>
+    import '../scripts/size-stage.js';
+</script>
+
+<style is:global>
+    /* Global, because the script brings most of the animals. Every name in here starts with .sz */
+    .sz { scroll-margin-top: calc(var(--hud-h) + 8px); display: grid; gap: clamp(9px, 1.5vh, 15px); max-width: 1080px; margin: 0 auto; padding: 0 0 28px; }
+    .sz[data-unit="ft"] .u-m, .sz[data-unit="m"] .u-f { display: none; }
+    .sz [hidden] { display: none; }
+    .sz-head .screen-title { margin: 0; font-size: clamp(1.75rem, 7.4vw, 2.9rem); line-height: 1; }
+    .sz-head .screen-sub { margin: 5px 0 0; font-size: clamp(.92rem, 2.4vw, 1.05rem); line-height: 1.35; }
+
+    /* A photo studio's backdrop: light enough for a black panther, dark enough for a polar bear. */
+    .sz-stage { position: relative; container-type: inline-size; aspect-ratio: 390 / var(--tall-s); overflow: hidden; border-radius: 12px; background: radial-gradient(120% 90% at 50% 40%, #8d8475 0%, #6a6154 45%, #3a342c 100%); }
+    .sz-stage[data-sea] { background: radial-gradient(120% 95% at 50% 20%, #5b93a5 0%, #2f6376 45%, #123240 100%); }
+    .sz-stage ul { margin: 0; padding: 0; list-style: none; }
+    .sz.is-coming .sz-stage ul { visibility: hidden; }
+
+    /* Places are in the picture's own units: a phone's picture is 390 of them wide. */
+    .sz-one { --q: calc(100cqw / 390); --px: var(--xs); --pw: var(--ws); --ph: var(--hs); --py: var(--ys); --tx: var(--ts); --tw: var(--us); --long: var(--ls); --name: 15; --size: 12; }
+    /* With motion switched off abs.css gives everything a transition of a blink, which would show the old places once more. */
+    .sz-one, .sz-one * { transition-property: none; }
+    .sz-pic, .sz-tag, .sz-line { position: absolute; }
+    .sz-pic { left: calc(var(--px) * var(--q)); top: calc((var(--py) - var(--ph)) * var(--q)); width: calc(var(--pw) * var(--q)); height: calc(var(--ph) * var(--q)); padding: 0; background: none; border: 0; cursor: pointer; transform-origin: 0 100%; -webkit-tap-highlight-color: transparent; }
+    span.sz-pic { cursor: default; }
+    .sz-in { position: absolute; inset: 0; display: block; }
+    .sz-in[data-turned] { transform: scaleX(-1); }
+    .sz-in img { position: absolute; max-width: none; }
+    span.sz-pic .sz-in img { width: 100%; height: 100%; }
+    /* The ground under animals that stand on it. */
+    .sz-one[data-at="land"] .sz-pic::before { content: ""; position: absolute; inset: auto 2% calc(-3.2% - 2px); height: calc(7% + 4px); background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, .5), transparent); }
+    .sz-stage[data-sea] .sz-pic::before { display: none; }
+    .sz-line { left: calc((var(--tx) + (var(--tw) - var(--long)) / 2) * var(--q)); top: calc(var(--py) * var(--q) - 1px); width: calc(var(--long) * var(--q)); height: 3px; background: var(--gold-2); border-radius: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+    .sz-tag { left: calc(var(--tx) * var(--q)); top: calc(var(--py) * var(--q)); width: calc(var(--tw) * var(--q)); padding-top: calc(5 * var(--q)); text-align: center; white-space: nowrap; pointer-events: none; }
+    .sz-tag b { display: block; font: 800 calc(var(--name) * var(--q))/1.05 var(--font-display); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+    .sz-tag small { display: block; font-size: calc(var(--size) * var(--q)); font-weight: 600; line-height: 1.25; color: #ffe08a; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+    .sz-stage[data-on] .sz-one:not(.is-on) .sz-pic, .sz-stage[data-on] .sz-one:not(.is-on) .sz-tag { opacity: .38; }
+    .sz-pic:focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; border-radius: 6px; }
+    .sz-bar { position: absolute; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 48px; padding: 2px 6px 2px 14px; color: #fff; background: rgba(12, 11, 10, .88); }
+    .sz-bar b { font: 900 1.3rem/1.1 var(--font-display); }
+    .sz-bar > span { flex: 1; font-size: .9rem; color: var(--text-2); }
+    .sz-bar a, .sz-bar button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; font: 700 .95rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+    .sz-note { margin: -4px 0 0; font-size: .9rem; line-height: 1.35; color: var(--gold-2); }
+    .sz-tools { display: grid; gap: 10px; }
+    .sz-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .sz-add input { width: 100%; min-height: 54px; padding: 0 16px; font: 700 1.05rem/1 var(--font-body); color: #fff; background: #16181c; border: 1px solid var(--line-2); border-radius: 12px; }
+    .sz-add input::placeholder { color: var(--text-2); }
+    .sz-add .btn { min-height: 54px; font-size: 1.3rem; }
+    .sz-found { display: flex; gap: 8px; margin-inline: calc(-1 * var(--gutter, 0px)); padding-inline: var(--gutter, 0px); overflow-x: auto; scrollbar-width: none; }
+    .sz-found::-webkit-scrollbar { display: none; }
+    .sz-found button { flex: none; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 4px 14px 4px 8px; font: 700 .98rem/1.1 var(--font-body); color: #fff; background: #1b1d22; border: 1px solid var(--line-2); border-radius: 12px; cursor: pointer; }
+    .sz-found img { width: 44px; height: 42px; object-fit: contain; }
+    .sz-oops { margin: 0; font-weight: 700; color: #ff8f7a; }
+    .sz-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+    .sz-unit { display: flex; }
+    .sz-unit button { min-height: 44px; padding: 0 14px; font: 800 1.1rem/1 var(--font-display); letter-spacing: .02em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); cursor: pointer; }
+    .sz-unit button:first-child { border-radius: 10px 0 0 10px; }
+    .sz-unit button:last-child { border-left: 0; border-radius: 0 10px 10px 0; }
+    .sz-unit [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .sz-text { min-height: 44px; padding: 0; font: 700 1rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .sz-fight { min-height: 54px; font-size: 1.35rem; }
+    .sz-you { display: grid; gap: 2px; font-weight: 700; color: var(--text-2); }
+    .sz-you b { color: #fff; }
+    .sz-you input { width: 100%; height: 34px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+
+    .sz-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sz-sets a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; text-decoration: none; }
+    .sz-sets a:hover { color: #fff; }
+    .sz-sets a[aria-current] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+
+    .sz section { max-width: 68ch; margin-top: 12px; }
+    .sz section h2 { margin: 0 0 5px; font: 900 clamp(1.45rem, 4vw, 1.9rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .sz section p { margin: 0; line-height: 1.55; color: var(--text-2); }
+    .sz section a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .sz .sz-table, .sz .sz-keep { max-width: none; }
+    .sz-table table { width: 100%; border-collapse: collapse; font-size: clamp(.88rem, 2.6vw, 1rem); }
+    .sz-table th, .sz-table td { padding: 7px 8px 7px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+    .sz-table thead th { font-size: .82rem; color: var(--muted); }
+    .sz-table td small { display: block; font-size: .74rem; line-height: 1.2; color: var(--muted); }
+    .sz-table td:last-child { width: 44px; padding: 0; text-align: right; }
+    .sz-table td button { width: 44px; height: 44px; font-size: 1.35rem; line-height: 1; color: var(--text-2); background: none; border: 0; cursor: pointer; }
+    .sz-table td button:hover { color: #fff; }
+    .sz-table p { margin-top: 9px; font-size: .92rem; }
+    .sz-fights { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 0; padding: 0; list-style: none; }
+    .sz-fights a { display: inline-flex; align-items: center; min-height: 44px; }
+    .sz-keep img { display: block; width: 100%; height: auto; border-radius: 12px; }
+
+    @media (min-width: 561px) {
+        .sz-stage { aspect-ratio: 720 / var(--tall-m); border-radius: 16px; }
+        .sz-one { --q: calc(100cqw / 720); --px: var(--xm); --pw: var(--wm); --ph: var(--hm); --py: var(--ym); --tx: var(--tm); --tw: var(--um); --long: var(--lm); --name: 18; --size: 14; }
+        .sz-you { grid-template-columns: auto minmax(160px, 300px); justify-content: start; align-items: center; gap: 14px; min-height: 54px; }
+        .sz-fight { justify-self: start; order: 1; }
+    }
+    @media (min-width: 941px) {
+        /* The whole picture is on the screen of a low laptop too. */
+        .sz { max-width: clamp(720px, calc((100svh - 200px) * 1080 / var(--tall-l)), 1080px); }
+        .sz-stage { aspect-ratio: 1080 / var(--tall-l); }
+        .sz-one { --q: calc(100cqw / 1080); --px: var(--xl); --pw: var(--wl); --ph: var(--hl); --py: var(--yl); --tx: var(--tl); --tw: var(--ul); --long: var(--ll); --name: 20; --size: 15; }
+        .sz-tools { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 10px 28px; }
+        .sz-found, .sz-oops { grid-column: 1 / -1; }
+    }
+</style>

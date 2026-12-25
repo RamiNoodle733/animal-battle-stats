@@ -6,8 +6,8 @@ import { sfx, shake } from './sfx.js';
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 // 0 for ten grams and less, 1 for ten tonnes.
-const heft = (kg) => Math.min(1, Math.max(0, (Math.log10(kg || 0.001) + 2) / 6));
-function thud(weight, box) {
+export const heft = (kg) => Math.min(1, Math.max(0, (Math.log10(kg || 0.001) + 2) / 6));
+export function thud(weight, box) {
     if (weight > 0.78) sfx.impact(); else if (weight > 0.6) sfx.hit(); else if (weight > 0.45) sfx.select(); else if (weight > 0.15) sfx.tab(); else sfx.tick();
     if (weight > 0.6) shake(box, weight * weight * 1.3);
 }

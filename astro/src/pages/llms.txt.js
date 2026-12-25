@@ -14,6 +14,7 @@ import award from '../../../data/most-mid.json';
 import { brackets } from '../../../data/animal-brackets.json';
 import { ordinal } from '../lib/most-mid.mjs';
 import { FACTS, KINDS, pathOf as kindPath } from '../lib/random-animals.js';
+import { SETS, pathOf as sizesPath } from '../lib/sizes.js';
 
 const pct = (value) => `${Math.round(value * 100)}%`;
 
@@ -45,6 +46,7 @@ export function GET() {
     lines.push(`- Who would win, in other languages: ${FIGHTS.length} animal fights people look up (lion vs tiger, gorilla vs lion, gorilla vs bear and so on), each with the winner, how many of the loser it would take and both animals' numbers. ${Object.keys(ABROAD).map((code) => `[${TONGUES[code]}](${SITE.url}${pathOf(code)})`).join(', ')}`);
     lines.push(`- [All animals](${SITE.url}/stats): searchable database`);
     lines.push(`- [Random animal generator](${SITE.url}/random-animal-generator): one, two, four or six random real animals with pictures, weights and a sourced fact, free. Also only ${KINDS.filter((kind) => kind.key).map((kind) => `[${kind.label.toLowerCase()}](${SITE.url}${kindPath(kind.key)})`).join(', ')}`);
+    lines.push(`- [Animal size comparison](${SITE.url}/animal-size-comparison): real photos of animals next to a person and each other, all to one scale, with heights, lengths and weights in feet and meters. Add any animal, or open ${SETS.filter((set) => set.key).map((set) => `[${set.label.toLowerCase()}](${SITE.url}${sizesPath(set.key)})`).join(', ')}`);
     lines.push(`- [Random animal facts](${SITE.url}${FACTS.path}): one true, sourced fact about a random animal at a time, with its picture`);
     lines.push(`- [Animal of the day](${SITE.url}/animal-of-the-day): one real animal a day, the same for everybody with the same date, with its picture, weight, where it lives, what it eats and three sourced facts. Changes at midnight in the reader’s own time zone, shows tomorrow’s only as a shape, and has a full-screen view for classrooms`);
     lines.push(`- [Card collection](${SITE.url}/collection): collect animal battle cards through a welcome card, starter choices, free daily cards, fights and tournaments; owned cards can be used as profile animals`);

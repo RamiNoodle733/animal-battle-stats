@@ -10,12 +10,15 @@ import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import { TIER_WORDS, tierPath, versions } from '../lib/tiers-abroad.mjs';
 import facing from '../../../data/art-facing.json';
 
 // A tier list is of all the animals, of one group, or of the animals in somebody else's Roblox game.
 const { group = null, game = null } = Astro.props;
 const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
 const path = game || group ? `/tier-list/${(game || group).key}` : '/tier-list';
+const home = !game && !group; // this one is in eight more languages, too (/pt/tier-list …)
+const own = home && Object.fromEntries(Object.entries(TIER_WORDS).map(([code, { heading }]) => [code, [tierPath(code), heading]]));
 const year = new Date().getFullYear();
 const heading = game ? `${game.name} tier list` : group ? `${group.label} tier list` : 'Animal tier list';
 const title = game
@@ -75,6 +78,9 @@ const jsonLd = [
 ---
 
 <Base title={title} description={description} path={path} image={sectionPreview(group ? `tiers-${group.key}` : 'tiers')} imageAlt={sectionAlt(group ? `tiers-${group.key}` : 'tiers')} jsonLd={jsonLd} active="tiers" biome={group?.key === 'sea' ? 'ocean' : group?.key === 'birds' ? 'mountains' : group?.key === 'bugs' ? 'jungle' : group?.key === 'reptiles' ? 'desert' : group?.key === 'amphibians' ? 'wetlands' : 'savanna'}>
+    <Fragment slot="head">
+        {home && versions.map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
+    </Fragment>
     <div class="tiers screen-grid">
         <section class="panel board" aria-labelledby="tl-title">
             <div class="panel-head">
@@ -88,6 +94,15 @@ const jsonLd = [
                 {GROUPS.map((item) => <a href={`/tier-list/${item.key}`} aria-current={group?.key === item.key ? 'page' : undefined}>{item.label}</a>)}
                 {ANIMAL_GAMES.map((item) => <a href={`/tier-list/${item.key}`} title={`The animals of ${item.name} on Roblox`} aria-current={game?.key === item.key ? 'page' : undefined}><RobloxMark size={13} />{item.short}</a>)}
             </nav>
+            {home && <a class="tl-own" href={tierPath()} hidden></a>}
+            {home && (
+                <script is:inline define:vars={{ own }}>
+                    // Somebody whose browser speaks one of the eight gets the way to that list, before the board is drawn.
+                    const code = (navigator.languages || [navigator.language]).map((tag) => String(tag).slice(0, 2).toLowerCase()).find((tag) => tag === 'en' || own[tag]);
+                    const link = document.currentScript.previousElementSibling;
+                    if (own[code]) { [link.href, link.textContent] = own[code]; link.lang = code; link.hidden = false; }
+                </script>
+            )}
             <div class="board-scroll scroll">
                 {game && <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>}
                 <TierBoard list={list} full={!game} />
@@ -151,6 +166,8 @@ const jsonLd = [
     .tl-vote-arrows i { width: 18px; height: 13px; background: #3bd65a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
     .tl-vote-arrows i + i { background: #ff4150; clip-path: polygon(0 0, 100% 0, 50% 100%); }
     .board-scroll { flex: 1; min-height: 0; padding: 12px; }
+    .tl-own { display: block; padding: 10px 14px 11px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; border-bottom: 1px solid var(--line); }
+    .tl-own[hidden] { display: none; }
     .tl-game { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.45; color: var(--text-2); }
     .tl-game b { color: var(--text); }
     .tl-fights { margin-top: 18px; }

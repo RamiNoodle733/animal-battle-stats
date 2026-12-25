@@ -170,6 +170,36 @@ test('the tier list asks about an animal of the tier just above, and it plays at
     }
 });
 
+test('the tier list in Portuguese: a tap on an animal is a fight in Portuguese, and so are the three under a tier', async (t) => {
+    const now = noon('gorilla', 'moose');
+    const page = await open(t, '/pt/tier-list', { now, width: 320, height: 568 });
+    await page.waitForFunction(() => document.fonts.status === 'loaded');
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.tl-name, .tier-board .wb-three b')].filter((name) => name.checkVisibility({ contentVisibilityAuto: true }) && name.scrollWidth > name.clientWidth + 1).map((name) => name.textContent));
+    assert.deepEqual(cut, []);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page is too wide');
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, 'tiers-pt-320.png') });
+    const gorilla = page.locator('.tchip[href="/extreme-diff?lang=pt#gorilla"]');
+    assert.match(await gorilla.textContent(), /Gorila/);
+    await gorilla.tap();
+    await page.waitForURL('**/extreme-diff?lang=pt#gorilla', { waitUntil: 'commit' });
+    await page.waitForFunction(() => document.querySelector('[data-ask]')?.checkVisibility() && /Gorila/.test(document.querySelector('[data-ask]').textContent));
+    assert.match(await page.locator('[data-ask]').textContent(), /^Quem ganha no sufoco/);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('somebody whose browser speaks Portuguese gets the way from the English tier list, nobody else', async (t) => {
+    for (const [locale, line] of [['pt-BR', 'Tier list de animais'], ['en-US', null], ['sv-SE', null]]) {
+        const context = await browser.newContext({ locale, viewport: { width: 390, height: 664 }, serviceWorkers: 'block' });
+        t.after(() => context.close());
+        await context.route('**/*', (route) => (new URL(route.request().url()).origin === origin && !route.request().url().includes('/api/') ? route.continue() : route.abort()));
+        const page = await context.newPage();
+        await page.goto(`${origin}/tier-list`);
+        const own = page.locator('.tl-own');
+        assert.equal(await own.isVisible(), Boolean(line), locale);
+        if (line) assert.deepEqual([await own.textContent(), await own.getAttribute('href')], [line, '/pt/tier-list']);
+    }
+});
+
 test('a ranking asks under its first five, and the card follows sorting, filters and search', async (t) => {
     const now = noon('orca', 'hippopotamus');
     const page = await open(t, '/rankings/strongest', { now });

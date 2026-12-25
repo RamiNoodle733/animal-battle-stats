@@ -3,10 +3,17 @@ import AnimalImage from './AnimalImage.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { TIERS, fmtScore } from '../lib/catalog.js';
+import { onTile } from '../lib/tiers-abroad.mjs';
 
-// `full` shows a tier nobody of the list is in, too.
-const { list, full = true } = Astro.props;
-const tiers = TIERS.map((tier) => ({ ...tier, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
+// `full` shows a tier nobody of the list is in, too. `words` are another language's (pages/[tongue]/tier-list.astro): there a
+// tap asks who barely beats the animal, because its own page is only in English.
+const { list, full = true, words = null } = Astro.props;
+const nameOf = words?.nameOf || (({ name }) => name);
+const score = words?.score || fmtScore;
+const about = (animal) => `${nameOf(animal)}: ${words ? '' : 'power '}${score(animal.powerIndex)} (#${animal.rank})`;
+const tileOf = words?.onTile || (({ name }) => onTile('en', name));
+const hrefOf = ({ slug }) => (words && barely(slug) ? `${words.game}#${slug}` : `/stats/${slug}`);
+const tiers = TIERS.map((tier, index) => ({ ...tier, name: words?.tiers[index] || tier.name, animals: list.filter((animal) => animal.tier === tier.id) })).filter((tier) => full || tier.animals.length);
 // After a tier: who barely beats one of the last animals in it? A short tier leaves the question to the next one.
 let seen = 0;
 for (const tier of tiers) {
@@ -17,7 +24,7 @@ for (const tier of tiers) {
 ---
 <div class="tier-board">
     {tiers.map((tier) => (<>
-        <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id} tier: ${tier.name}`}>
+        <section class={`tier-row tier-${tier.id.toLowerCase()}`} id={`tier-${tier.id.toLowerCase()}`} aria-label={`${tier.id}${words ? '' : ' tier'}: ${tier.name}`}>
             <header class="tier-label">
                 <i class={`tier-badge lg tier-${tier.id.toLowerCase()}`}>{tier.id}</i>
                 <span>{tier.name}</span>
@@ -25,19 +32,19 @@ for (const tier of tiers) {
             </header>
             {tier.animals.length ? (
                 <ol class="tier-list">
-                    {tier.animals.map((animal) => (
+                    {tier.animals.map((animal) => [animal, tileOf(animal)]).map(([animal, { name, letters }]) => (
                         <li>
-                            <a class={`tchip bio-${animal.biome}`} href={`/stats/${animal.slug}`} title={`${animal.name}: power ${fmtScore(animal.powerIndex)} (#${animal.rank})`} data-sfx>
+                            <a class={`tchip bio-${animal.biome}`} href={hrefOf(animal)} title={about(animal)} data-sfx>
                                 <span class="tart"><AnimalImage animal={animal} sizes="(max-width: 760px) 66px, 80px" alt="" class="animal-art" /></span>
-                                <span class="tl-name">{animal.name}</span>
-                                <span class="tl-score">{fmtScore(animal.powerIndex)}</span>
+                                <span class="tl-name" style={`--letters:${letters}`}>{name}</span>
+                                <span class="tl-score">{score(animal.powerIndex)}</span>
                             </a>
                         </li>
                     ))}
                 </ol>
             ) : <p class="tier-empty">None in this group</p>}
         </section>
-        {tier.ask && <WhoBarely animal={tier.ask} />}
+        {tier.ask && <WhoBarely animal={tier.ask} words={words} />}
     </>))}
 </div>
 
@@ -72,11 +79,13 @@ for (const tier of tiers) {
         border-radius: 8px;
         transition: transform 0.18s var(--spring), border-color 0.15s;
         text-align: center;
+        container-type: inline-size; /* a long word shrinks until it fits (lib/tiers-abroad.mjs) */
     }
     .tchip:hover { transform: translateY(-4px) scale(1.04); border-color: var(--tier); z-index: 2; }
     .tart { width: 80px; height: 56px; display: grid; place-items: center; container-type: size; }
     .tchip :global(img) { --fit: 0.86; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55)); }
-    .tl-name { margin-top: 2px; font-family: var(--font-display); font-size: 0.8rem; font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; }
+    .tl-name { margin-top: 2px; font-family: var(--font-display); font-size: clamp(0.64rem, calc(180cqi / var(--letters)), 0.8rem); font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; text-wrap: balance; overflow-wrap: anywhere; }
+    .tl-name:lang(ja) { word-break: keep-all; }
     .tl-score { font-family: var(--font-display); font-size: 0.82rem; font-weight: 900; color: var(--gold-2); }
     .tier-empty { margin: 0; padding: 16px; font-size: 0.8rem; color: var(--dim); align-self: center; }
     @media (max-width: 640px) {
@@ -91,6 +100,6 @@ for (const tier of tiers) {
         .tier-list li { contain-intrinsic-size: auto 66px auto 100px; }
         .tchip { width: auto; padding: 4px 2px 5px; }
         .tart { width: 100%; height: 46px; }
-        .tl-name { font-size: 0.75rem; }
+        .tl-name { font-size: clamp(0.62rem, calc(180cqi / var(--letters)), 0.75rem); }
     }
 </style>

@@ -1,0 +1,148 @@
+---
+// The tier list of all animals in eight more languages: /pt/tier-list, /es/tier-list and so on. The words are in
+// lib/tiers-abroad.mjs, the animals' names in data/tongues. A tap on an animal asks who barely beats it, in the game and in
+// this language. The English list is components/TierListPage.astro.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import TierBoard from '../../components/TierBoard.astro';
+import { STATS, TIERS, animals, fmtScore, getAnimal } from '../../lib/catalog.js';
+import { ABROAD, FIGHTS, pathOf, sentence } from '../../lib/fights-abroad.mjs';
+import { LIKE, playFor } from '../../lib/like-krillion.mjs';
+import { sectionAlt, sectionPreview } from '../../lib/previews.js';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+import { TIER_WORDS, fill, onTile, tierPath, versions } from '../../lib/tiers-abroad.mjs';
+import { TONGUES } from '../../lib/tongue.mjs';
+
+export const getStaticPaths = () => Object.keys(TIER_WORDS).map((code) => ({ params: { tongue: code } }));
+const { tongue: code } = Astro.params;
+const said = TIER_WORDS[code];
+const abroad = ABROAD[code];
+const like = LIKE[code]; // the game's own words
+const read = (...file) => JSON.parse(fs.readFileSync(path.resolve('data', ...file), 'utf8'));
+const { names, lines } = read('tongues', `${code}.json`);
+const daily = read('tongues', 'daily', `${code}.json`).lines;
+const facing = read('art-facing.json');
+const turned = (animal, index) => facing.left.includes(animal.slug) === !index; // so the two look at each other
+
+const bare = ({ slug }) => names[slug].name;
+const nameOf = (animal) => sentence(code, bare(animal));
+const score = (value) => Number(fmtScore(value)).toLocaleString(code);
+const together = (some) => new Intl.ListFormat(code).format(some);
+const values = {
+    n: animals.length.toLocaleString(code),
+    top: together(animals.slice(0, 3).map(bare)),
+    order: together(animals.slice(0, 5).map((animal) => `${bare(animal)} (${score(animal.powerIndex)})`)),
+    stats: together(STATS.map(({ key }) => (code === 'de' ? abroad.rows[key] : abroad.rows[key].toLocaleLowerCase(code)))),
+    ...Object.fromEntries(TIERS.map(({ id, min }) => [id, min]))
+};
+const text = (line) => fill(line, values);
+const words = {
+    tiers: said.tiers,
+    nameOf,
+    onTile: (animal) => onTile(code, nameOf(animal)),
+    score,
+    game: `/extreme-diff?lang=${code}`,
+    ask: (animal, arena) => fill(lines[arena === 'water' ? 'Who <b>barely</b> beats {them} underwater?' : 'Who <b>barely</b> beats {them}?'], { them: nameOf(animal) }),
+    other: said.other,
+    day: [daily['Name an animal that wins the fight,<br>but only barely.'].replace('<br>', code === 'ja' ? '' : ' '), fill(daily['New every day: {n} fights, {seconds} seconds each'], { n: 7, seconds: 30 }), daily.Play]
+};
+const fights = FIGHTS.slice(0, 8).map((slugs) => ({ slugs, two: slugs.map((slug) => getAnimal(slug)) }));
+const pairOf = ({ slugs }) => sentence(code, abroad.pair(...slugs.map((slug) => abroad.animals[slug])));
+
+const here = tierPath(code);
+const [title, description] = [text(said.title), text(said.description)];
+const how = said.how.map(([question, answer]) => [question, text(answer)]);
+const jsonLd = [
+    {
+        '@type': 'CollectionPage',
+        url: absoluteUrl(here),
+        name: said.heading,
+        description,
+        inLanguage: code,
+        isPartOf: { '@id': `${SITE.url}/#website` },
+        mainEntity: {
+            '@type': 'ItemList',
+            name: said.heading,
+            numberOfItems: animals.length,
+            itemListOrder: 'https://schema.org/ItemListOrderDescending',
+            itemListElement: animals.slice(0, 60).map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${nameOf(animal)} (${animal.tier})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
+        }
+    },
+    { '@type': 'FAQPage', mainEntity: how.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: SITE.name, item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: said.heading, item: absoluteUrl(here) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={here} lang={code} image={sectionPreview('tiers')} imageAlt={sectionAlt('tiers')} jsonLd={jsonLd} active="tiers" biome="arena">
+    <Fragment slot="head">
+        {versions.map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
+    </Fragment>
+    <article class="ta" lang={code}>
+        <header>
+            <h1>{said.heading}</h1>
+            <p>{text(said.lead)}</p>
+        </header>
+        <TierBoard list={animals} words={words} />
+
+        <section>
+            <h2>{sentence(code, abroad.front.heading)}</h2>
+            <ul>
+                {fights.map((fight) => (
+                    <li><a href={pathOf(code, fight.slugs)}>
+                        {fight.two.map((animal, index) => <img class:list={[{ turned: turned(animal, index) }]} src={animal.img.thumb} width={animal.img.width} height={animal.img.height} alt="" loading="lazy" decoding="async" />)}
+                        <b>{pairOf(fight)}</b>
+                    </a></li>
+                ))}
+            </ul>
+            <a class="ta-link" href={pathOf(code)}>{abroad.all}</a>
+        </section>
+        <section class="ta-play">
+            <a class="btn btn-gold btn-lg" href={playFor(code)}>{like.play}</a>
+            <p>{like.note}</p>
+        </section>
+        <section class="faq">
+            {how.map(([question, answer], index) => <details open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
+        </section>
+        <nav aria-label={lines.Language}>
+            {Object.keys(TONGUES).map((other) => <a href={tierPath(other)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}
+        </nav>
+    </article>
+</Base>
+
+<script>
+    // Letters the site's fonts don't bring along, the way the game loads them (scripts/tongue.js).
+    if (document.documentElement.lang === 'pl') import('../../scripts/tongue-pl.js');
+    if (document.documentElement.lang === 'ru') import('../../scripts/tongue-ru.js');
+</script>
+
+<style>
+    .ta { display: grid; gap: clamp(20px, 3.4vw, 36px); max-width: 1240px; margin: 0 auto; padding: clamp(6px, 1.4vw, 18px) clamp(0px, 1vw, 10px) 32px; }
+    .ta > * { min-width: 0; }
+    .ta header { max-width: 44em; padding: 0 4px; }
+    .ta h1 { margin: 0 0 8px; font: 900 clamp(2.1rem, 7vw, 3.4rem)/1 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+    .ta h2 { margin: 0 0 12px; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .ta p { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .ta header p { font-size: clamp(1.02rem, 2.4vw, 1.2rem); color: #fff; }
+    .ta:lang(ja) { word-break: auto-phrase; }
+    .ta:lang(ru) h1 { font-size: clamp(1.75rem, 5.6vw, 2.8rem); line-height: 1.08; } /* its letters are wider */
+    .ta:lang(ru) h2 { font-size: clamp(1.3rem, 3.4vw, 1.7rem); }
+    .ta ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
+    .ta li a { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; text-align: center; color: #fff; }
+    .ta li img { width: 100%; height: 60px; object-fit: contain; }
+    .ta li b { grid-column: 1 / -1; font: 800 1.12rem/1.1 var(--font-display); }
+    .turned { transform: scaleX(-1); }
+    .ta-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+    .ta-play { display: grid; justify-items: center; gap: 8px; text-align: center; }
+    .ta-play .btn { min-width: min(100%, 320px); min-height: 62px; font-size: 1.6rem; }
+    .ta .faq { width: 100%; max-width: 760px; }
+    .ta .faq p { margin-bottom: 12px; }
+    .ta nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .ta nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .ta nav [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+</style>

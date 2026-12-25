@@ -7,22 +7,27 @@ import { barely, midnight } from '../lib/barely.js';
 import { stamped } from '../lib/games.js';
 import '../styles/barely.css';
 
-const { animal, class: className } = Astro.props;
+// `words` are another language's (pages/[tongue]/tier-list.astro).
+const { animal, class: className, words = null } = Astro.props;
 const card = barely(animal.slug);
+const ask = card && (words ? words.ask(animal, card.arena) : card.ask);
+const nameOf = (one) => words?.onTile(one).name || one.name;
+const [day, often, play] = words?.day || ['Name an animal that barely wins', '7 new fights every day, 30 seconds each', 'Play'];
 const arena = `--arena:url(${stamped(`/images/games/extreme-diff/${card?.arena || 'land'}-800.webp`)})`;
-const game = `/extreme-diff#${animal.slug}`;
+const start = words?.game || '/extreme-diff';
+const game = `${start}#${animal.slug}`;
 ---
 <div class:list={['wb', className]} data-barely={animal.slug} data-hide={card?.hide.join(' ')} style={arena}>
     {card && (
         <div class="wb-ask">
-            <p class="wb-q">{card.ask}</p>
-            <div class="wb-three" role="group" aria-label={card.ask}>
-                {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt="" class="animal-art" /></span><b>{pick.name}</b></a>)}
+            <p class="wb-q" set:html={ask} />
+            <div class="wb-three" role="group" aria-label={ask.replace(/<[^>]+>/g, '')}>
+                {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt="" class="animal-art" /></span><b>{nameOf(pick)}</b></a>)}
             </div>
-            <a class="wb-any" href={game}>or type any other animal</a>
+            <a class="wb-any" href={game}>{words?.other || 'or type any other animal'}</a>
         </div>
     )}
-    <a class="wb-day" href="/extreme-diff" hidden={Boolean(card)}><span><b class="wb-q">Name an animal that barely wins</b><small>7 new fights every day, 30 seconds each</small></span><span class="btn btn-gold">Play</span></a>
+    <a class="wb-day" href={start} hidden={Boolean(card)}><span><b class="wb-q">{day}</b><small>{often}</small></span><span class="btn btn-gold">{play}</span></a>
 </div>
 {card && card.hide.length > 0 && (
     <script is:inline define:vars={{ midnight }}>

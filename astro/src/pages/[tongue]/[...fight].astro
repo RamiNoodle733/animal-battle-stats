@@ -14,6 +14,7 @@ import { stamped } from '../../lib/games.js';
 import { LIKE, playFor, roomFor } from '../../lib/like-krillion.mjs';
 import { findPair, pairSlug } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
+import { TIER_WORDS, tierPath } from '../../lib/tiers-abroad.mjs';
 import { TONGUES } from '../../lib/tongue.mjs';
 
 export function getStaticPaths() {
@@ -176,7 +177,7 @@ const jsonLd = [
                 ))}
             </ul>
         )}
-        <p class="fq-honest">{honest}</p>
+        <p class="fq-honest">{honest} <a class="fq-tiers" href={tierPath(code)}>{TIER_WORDS[code].heading}</a></p>
 
         <div class="fq-arena fq-game">
             <picture aria-hidden="true"><img src={art('land-800')} width="800" height="450" alt="" loading="lazy" /></picture>
@@ -281,6 +282,7 @@ const jsonLd = [
     .fq-why li { position: relative; padding: 4px 0 4px 18px; line-height: 1.35; color: var(--text-2); text-wrap: balance; }
     .fq-why li::before { content: "+" / ""; position: absolute; left: 0; font-weight: 800; color: #ffc933; }
     .fq .fq-honest { font-size: .95rem; }
+    .fq-tiers { display: inline-block; padding: 10px 0; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
 
     .fq-game { display: grid; justify-items: center; gap: 12px; padding: 20px 16px 22px; }
     .fq-game > :global(img) { width: auto; max-width: 78%; height: 120px; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .7)); }

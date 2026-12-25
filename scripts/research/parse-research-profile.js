@@ -1,6 +1,6 @@
 'use strict';
 
-const { forReaders } = require('../../lib/reader-text');
+const { forReaders, sentences } = require('../../lib/reader-text');
 
 // Parses one animal research report from animal-research-for-update/animals/*.md.
 // The reports are written by an automated research task, so the same information
@@ -183,17 +183,31 @@ function parseScientificName(h1, identityBody, fullText) {
     return valid || '';
 }
 
+// "**Canonical combat specimen:** healthy prime adult male, 5.4 kg", wherever it stands.
+function specimenLine(body) {
+    const line = String(body || '').match(/canonical (?:combat |research )?(?:specimen|fighter)[^:\n]{0,40}:\**\s*(.+)/i);
+    return line ? plainText(line[1]) : '';
+}
+
+// The page says "Rated specimen: ..." in front of it, so an order to us ("ABS should use a mature adult male") becomes the animal itself.
+function specimenForReaders(text) {
+    const [first = '', ...rest] = sentences(text);
+    const own = first
+        .replace(/^(?:Because [^,]+, |(?:Males|Females) are [^,]+, so )?(?:The )?ABS (?:should |therefore )+(?:use|model)s? (?=an? )/i, '')
+        .replace(/^(?:The )?canonical (?:combat |ABS )*(?:specimen|fighter|profile) is (?:therefore )?(?=an? )/i, '')
+        .replace(/^Use (an? .+?) for ABS(?=\.?$)/, '$1')
+        .replace(/ is the canonical (?:combat )?specimen because /i, ', because ')
+        .replace(/^(an? (?:healthy )?(?:mature|prime|adult)[^,]*?) because /i, '$1, because ');
+    return forReaders([own.charAt(0).toUpperCase() + own.slice(1), ...rest].join(' '));
+}
+
 function parseSpecimen(identityBody) {
     const body = String(identityBody || '');
-    const line = body.match(/canonical (?:combat |research )?specimen[^:\n]{0,40}:\**\s*(.+)/i);
-    if (line) return plainText(line[1]);
     const sub = splitHeadings(body, 3).find((section) => /canonical|specimen/i.test(section.title));
     if (sub) return paragraphs(sub.body)[0] || listItems(sub.body)[0] || '';
     // Inline sentence: "Canonical combat specimen is a healthy mature bull because ..."
-    const sentence = plainText(body).match(/[^.]*canonical[^.]*specimen[^.]*\./i);
-    if (sentence) return sentence[0].trim();
-    const specimenSentence = plainText(body).match(/[^.]*\b(?:adult|mature|prime)\b[^.]*\b(?:male|female|bull|cow)\b[^.]*\./i);
-    return specimenSentence ? specimenSentence[0].trim() : '';
+    const said = sentences(plainText(body));
+    return said.find((one) => /canonical.*specimen/i.test(one)) || said.find((one) => /\b(?:adult|mature|prime)\b.*\b(?:male|female|bull|cow)\b/i.test(one)) || '';
 }
 
 function specimenSex(text) {
@@ -346,7 +360,7 @@ function parseSources(section) {
             sources.push({
                 title: title || hostnameOf(url),
                 url,
-                supports: supports.slice(0, 400),
+                supports: forReaders(supports.replace(/\bcanonical\s+/gi, '').replace(/\s+calibration\b/gi, ''), { fighting: false }).slice(0, 400),
                 confidence: confidence.slice(0, 200)
             });
         }
@@ -433,7 +447,8 @@ function parseResearchProfile(markdown, { slug = '' } = {}) {
     const scientificName = parseScientificName(h1, identity ? identity.body : '', text);
     if (!scientificName) warnings.push('scientific name not found');
     const head = text.slice(0, 6000);
-    const specimen = parseSpecimen(identity ? identity.body : '') || parseSpecimen(head);
+    const identityBody = identity ? identity.body : '';
+    const specimen = specimenForReaders(specimenLine(identityBody) || specimenLine(head) || parseSpecimen(identityBody) || parseSpecimen(head));
     if (!specimen) warnings.push('canonical specimen not found');
     const livingLine = head.match(/living\s*\/\s*extinct[^:\n]*:\**\s*([^\n]+)/i);
     const extinct = livingLine

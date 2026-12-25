@@ -4632,11 +4632,11 @@
       "Four-Month Fast",
       "Ice-Edge Diver"
     ],
-    "updatedAt": "2026-09-27T00:00:00.000Z",
+    "updatedAt": "2026-12-25T00:00:00.000Z",
     "weight_kg": 38,
     "special": 88,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-12-25"
   },
   {
     "_id": "692f75ee274f411ced1e12c1",
@@ -7047,11 +7047,11 @@
       "Black-and-Gold Dimorphism",
       "Energy-Saving Folivore"
     ],
-    "updatedAt": "2026-09-27T00:00:00.000Z",
+    "updatedAt": "2026-12-25T00:00:00.000Z",
     "weight_kg": 7,
     "special": 73,
     "research_status": "researched",
-    "research_updated": "2026-09-27"
+    "research_updated": "2026-12-25"
   },
   {
     "_id": "692f75ef274f411ced1e12df",
@@ -18877,11 +18877,11 @@
       "Largest Carnivoran on Earth",
       "Trunk-Nosed Bull"
     ],
-    "updatedAt": "2026-09-28T00:00:00.000Z",
+    "updatedAt": "2026-12-25T00:00:00.000Z",
     "weight_kg": 3000,
     "special": 82,
     "research_status": "researched",
-    "research_updated": "2026-09-28"
+    "research_updated": "2026-12-25"
   },
   {
     "name": "Ethiopian Wolf",

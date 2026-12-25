@@ -381,7 +381,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         <div class="fight-grid">
                             {weaponLines.length > 0 && <div class="fight good"><h3><UiIcon name="attack" size={16} />Weapons</h3><ul>{weaponLines.slice(0, 4).map((line) => <li>{line}</li>)}</ul></div>}
                             {combat.goodMatchups?.length > 0 && <div class="fight good"><h3><UiIcon name="check" size={16} />Beats</h3><ul>{combat.goodMatchups.slice(0, 4).map((line) => <li>{line}</li>)}</ul></div>}
-                            {(combat.badMatchups?.length > 0 || combat.weaknesses?.length > 0) && <div class="fight bad"><h3><UiIcon name="close" size={16} />Struggles vs</h3><ul>{(combat.badMatchups?.length ? combat.badMatchups : combat.weaknesses).slice(0, 5).map((line) => <li>{line}</li>)}</ul></div>}
+                            {(combat.badMatchups?.length > 0 || combat.weaknesses?.length > 0) && <div class="fight bad"><h3><UiIcon name="close" size={16} />{combat.badMatchups?.length ? 'Struggles vs' : 'Weak spots'}</h3><ul>{(combat.badMatchups?.length ? combat.badMatchups : combat.weaknesses).slice(0, 5).map((line) => <li>{line}</li>)}</ul></div>}
                         </div>
                     </>
                 )}

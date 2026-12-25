@@ -37,10 +37,13 @@ test('a note to us goes, what is about the animal stays', () => {
 test('no animal page shows a note to us, and every animal still has its story', () => {
     const note = /\bproduction (?:copy|migration|pass|page)|\bmigration time\b|\bthis (?:report|run|pass)\b|\bresearch pass\b|\bold site\b|\bABS\b|\bcanonical\b/i;
     for (const [slug, animal] of Object.entries(animals)) {
-        const { summary, narrative, sections = {}, funFacts, abilities, traits, combat = {} } = animal;
-        const texts = [summary, ...(narrative || []), sections.habitat, sections.range, sections.diet, sections.social, sections.conservation, ...(funFacts || []), ...[...(abilities || []), ...(traits || [])].map((item) => item.description), combat.weapons, ...(combat.weaknesses || [])];
+        const { summary, narrative, sections = {}, funFacts, abilities, traits, combat = {}, specimen } = animal;
+        const texts = [summary, ...(narrative || []), sections.habitat, sections.range, sections.diet, sections.social, sections.conservation, ...(funFacts || []), ...[...(abilities || []), ...(traits || [])].map((item) => item.description), combat.weapons, ...(combat.weaknesses || []), ...(combat.goodMatchups || []), ...(combat.badMatchups || []), ...(animal.sources || []).map((source) => source.supports), specimen];
         for (const text of texts) assert.doesNotMatch(String(text || ''), note, slug);
         assert.ok(summary && narrative?.length, `${slug} has a story`);
+        // "Rated specimen: ABS should use a healthy mature adult male", or cut at the point of "5.4 kg".
+        assert.doesNotMatch(specimen, /\bshould\b|^\d|^Use\b|\bat \d+\.$/, slug);
+        assert.ok(specimen.length > 20, `${slug}: ${specimen}`);
     }
 });
 
@@ -77,5 +80,7 @@ test('the ranking pages ask in Google what people type, and no whale lives on la
         assert.match(line, /^(?:What|Which) .+\? \d+ real animals ranked (?:by|from) .+ watch them fight\./, file);
     }
     const all = fs.readFileSync([path.join(dist, 'rankings.html'), path.join(folder, 'index.html')].find((file) => fs.existsSync(file)), 'utf8');
-    assert.doesNotMatch(all.match(/What is the strongest land animal\?<\/summary>[\s\S]{0,400}/)[0].split('</p>')[0], /Whale|Orca|Megalodon/);
+    const land = all.match(/>What is the strongest land animal\?<\/\w+>([\s\S]{0,600}?)<\/p>/);
+    assert.ok(land, 'the page answers it');
+    assert.doesNotMatch(land[1], /Whale|Orca|Megalodon/);
 });

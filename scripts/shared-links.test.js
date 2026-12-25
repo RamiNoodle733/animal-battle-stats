@@ -319,6 +319,7 @@ test('A friend’s challenge asks for a pick before anything can show the answer
         assert.ok(await p.isVisible('[data-fight]'));
         // The friend's own new matchup can be watched, picked or sent.
         await p.tap('[data-add-one]');
+        await p.locator('[data-friend-side]:visible').first().waitFor(); // under a finger one picture later
         assert.equal(await p.locator('[data-fight]:visible, [data-friend-side]:visible, [data-reply]:visible').count(), 4);
         await p.close();
     }

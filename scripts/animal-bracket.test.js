@@ -312,11 +312,17 @@ test('a tap from before the page is ready counts, but only for the animal it was
     assert.equal(await text(page, '[data-where]'), 'Round 1, fight 2 of 8');
     assert.equal(await text(page, '[data-place="16"]'), await text(page, '[data-place="1"]'));
     assert.equal(await page.locator('.is-waiting').count(), 0);
+    // The small pictures of the bracket are buttons too.
+    const tree = await open(t, { early: '[data-place="1"]' });
+    await phase(tree, 'pick');
+    assert.equal(await text(tree, '[data-where]'), 'Round 1, fight 2 of 8');
     // The page is built with No. 1 on screen. Whoever comes for No. 2 hasn't seen its animals yet.
-    const other = await open(t, { hash: '#2', early: '[data-side-pick="1"]' });
-    await phase(other, 'pick');
-    assert.equal(await text(other, '[data-where]'), 'Round 1, fight 1 of 8');
-    assert.equal(await other.locator('.is-waiting').count(), 0);
+    for (const early of ['[data-side-pick="1"]', '[data-place="1"]']) {
+        const other = await open(t, { hash: '#2', early });
+        await phase(other, 'pick');
+        assert.equal(await text(other, '[data-where]'), 'Round 1, fight 1 of 8');
+        assert.equal(await other.locator('.is-waiting').count(), 0);
+    }
 });
 
 test('quick fingers: another answer and the start in the same moment', async (t) => {

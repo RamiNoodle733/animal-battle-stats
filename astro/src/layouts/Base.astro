@@ -127,7 +127,7 @@ const year = new Date().getFullYear();
             scripts, and scripts/early-tap.js says when. */}
         <script is:inline>(function () {
             var scripts = false;
-            function said(button) { return (button.firstElementChild || button).textContent; }
+            function said(button) { return (button.querySelector('b') || button.firstElementChild || button).textContent; }
             document.addEventListener('click', function (event) {
                 var button = event.target.closest && event.target.closest('button[type="button"]');
                 if (!button || button.onclick || (scripts && !('early' in button.dataset))) return;

@@ -73,7 +73,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
             {rounds.map((round, index) => (
                 <ol class="ab-col" aria-label={['Round 1', 'Quarterfinals', 'Semifinals'][index]}>
                     {places(round).map((place) => (
-                        <li><button class="ab-slot" type="button" data-place={place} disabled={place > 15}>{place < 16 ? <><img src={animals[place].img.thumb} width="48" height="36" alt="" /><b style={`--n:${roomFor(animals[place].name)}`}>{animals[place].name}</b></> : <><img width="48" height="36" alt="" hidden /><b></b></>}</button></li>
+                        <li><button class="ab-slot" type="button" data-place={place} disabled={place > 15} data-early>{place < 16 ? <><img src={animals[place].img.thumb} width="48" height="36" alt="" /><b style={`--n:${roomFor(animals[place].name)}`}>{animals[place].name}</b></> : <><img width="48" height="36" alt="" hidden /><b></b></>}</button></li>
                     ))}
                 </ol>
             ))}

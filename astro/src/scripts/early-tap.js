@@ -12,5 +12,5 @@ export function takeEarly(box) {
 export function answerEarly(box) {
     const button = takeEarly(box);
     for (const each of box.querySelectorAll('[data-early]')) delete each.dataset.early;
-    if (button?.getClientRects().length && button.tappedAs === (button.firstElementChild || button).textContent) button.click();
+    if (button?.getClientRects().length && button.tappedAs === (button.querySelector('b') || button.firstElementChild || button).textContent) button.click();
 }

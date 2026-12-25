@@ -74,24 +74,101 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
     }
 });
 
-test('A guest who calls a fight on Compare gets the fight and the answer, on a phone and a computer', async t => {
+// What the foot of the Versus screen is showing, once no fight is running.
+const foot = (page, now) => page.waitForFunction(state => !document.querySelector('.vs.is-fighting') && document.querySelector('[data-foot]')?.dataset.now === state, now, { timeout: 30000 });
+
+test('A guest’s picks on Compare add up, and the page asks once to keep them', async t => {
     const { base, guest } = await phones(t);
-    for (const [width, side, said] of [[390, 'a', /^You called it! Megalodon won\. Sign up and every call pays/], [1366, 'b', /^Megalodon won this one\. Sign up and every call pays/]]) {
-        const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, 768, width);
+    for (const [width, height, side, said] of [[390, 664, 'a', 'You called it!'], [1366, 768, 'b', 'Not this time.']]) {
+        const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, height, width);
+        await page.route('**/api/auth?action=providers*', route => route.fulfill({ status: 200, json: { success: true, data: { google: true, roblox: true } } }));
+        const pick = which => page.locator(`[data-vote-side="${which}"]`).click();
+        const note = async () => { await page.locator('[data-call-note] a').waitFor(); return (await page.locator('[data-call-note]').innerText()).trim(); };
         await page.waitForFunction(() => window.ABS_AUTH === 'guest');
-        await page.locator(`[data-vote-side="${side}"]`).click();
-        await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state === 'called', null, { timeout: 30000 });
-        const note = page.locator('[data-call-note]');
-        assert.ok(await note.isVisible(), `${width}: the answer is in sight`);
-        assert.match((await note.innerText()).trim(), said);
-        assert.equal(await note.locator('a').getAttribute('href'), `/signup?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
+        await foot(page, 'ask');
+        assert.equal(await page.textContent('[data-fight] span'), 'Just watch');
+        await shot(page, 'compare-ask-' + width);
+        await pick(side);
+        await foot(page, 'told');
+        assert.equal(await note(), `${said} 25 BP, 10 XP and a card are waiting. Sign up`);
+        assert.equal(await page.locator('[data-call-note] a').getAttribute('href'), `/signup?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
         assert.equal(await page.locator('[data-pick-label]').isVisible(), false, 'no quest without an account');
-        // One tap to the next one, which can be called again.
+        assert.equal(await page.locator('[data-keep]').isVisible(), false, 'one pick is no reason to ask');
+        // Two are: the offer has the place to itself, and all of it is in reach.
         await page.locator('[data-pick-next]').click();
-        await page.waitForFunction(() => document.querySelector('[data-call]').dataset.state !== 'called');
-        assert.equal(await page.locator('[data-pick-goal]').isVisible(), false);
+        await foot(page, 'ask');
+        await pick('a');
+        await foot(page, 'offer');
+        await page.locator('[data-keep] [data-join-with=roblox]').waitFor();
+        await page.locator('[data-announcer] .big').waitFor({ state: 'detached' });
+        assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards Make a free account to keep them\. Continue with Google Continue with Roblox Sign up with email Log in Next matchup$/);
+        const { pathname, search } = new URL(page.url());
+        const back = encodeURIComponent(pathname + search);
+        assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+            [`/api/auth?action=google-start&returnTo=${back}`, `/api/auth?action=roblox-start&returnTo=${back}`, `/signup?returnTo=${back}`, `/login?returnTo=${back}`]);
+        assert.deepEqual(await page.locator('[data-keep] :is(a, button):visible').evaluateAll(nodes => nodes.filter(node => {
+            const box = node.getBoundingClientRect();
+            return box.left < 0 || box.right > innerWidth || box.bottom > innerHeight || node.scrollWidth > node.clientWidth + 1 || !node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+        }).map(node => node.textContent.trim())), [], width + ': covered or cut off');
+        await shot(page, 'compare-offer-' + width);
+        await page.locator('[data-keep-close]').click();
+        await foot(page, 'told');
+        assert.match(await note(), /50 BP, 20 XP and 2 cards are waiting\. Sign up$/);
+        await shot(page, 'compare-told-' + width);
+        // Nobody is asked twice in a visit, and a fight that is only watched is worth nothing.
+        await page.locator('[data-pick-next]').click();
+        await foot(page, 'ask');
+        await pick('b');
+        await foot(page, 'told');
+        assert.match(await note(), /75 BP, 30 XP and [23] cards are waiting\. Sign up$/);
+        await page.locator('[data-pick-next]').click();
+        await foot(page, 'ask');
+        await page.locator('[data-fight]').click();
+        await foot(page, 'seen');
+        assert.equal(await page.locator('[data-pick-next]').isVisible(), true);
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('abs-pending-votes')).length), 3);
         await page.close();
     }
+});
+
+test('The picks from before the account are paid once there is one', async t => {
+    const { base, guest } = await phones(t);
+    const page = await guest(`${base}/games`);
+    const day = 24 * 60 * 60 * 1000;
+    const keep = () => page.evaluate(([now, day]) => localStorage.setItem('abs-pending-votes', JSON.stringify([
+        { kind: 'fight', a: 'Emu', b: 'Ostrich', pick: 'Emu', at: now - 8 * day }, // too old
+        { kind: 'fight', a: 'Gorilla', b: 'Grizzly Bear', pick: 'Gorilla', at: now - 6 * day },
+        { kind: 'fight', a: 'Megalodon', b: 'Mongoose', pick: 'Mongoose', at: now }
+    ])), [Date.now(), day]);
+    await keep();
+    const calls = [];
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    await page.route('**/api/auth?action=me*', route => json(route, { success: true, data: { user: { username: 'TestFox', displayName: 'TestFox', level: 1, xp: 0, xpToNext: 100, battlePoints: 0, economy: null }, token: 't' } }));
+    await page.route('**/api/battles?action=matchup_votes*', route => {
+        const call = { votedFor: 'Mongoose', winner: 'Megalodon', correct: false };
+        if (route.request().method() !== 'POST') return json(route, { success: true, data: { totalVotes: 0 }, myCall: calls.length ? call : null });
+        const { animal1, animal2, votedFor } = route.request().postDataJSON();
+        calls.push([animal1, animal2, votedFor]);
+        return json(route, { success: true, duplicate: false, call, card: { slug: 'x', name: votedFor, tier: 'B', from: 'call' }, reward: { action: 'matchup_call', awarded: true, coins: 25, xp: 10, wallet: 25 * calls.length, progression: { level: 1, xp: 10 * calls.length, xpToNext: 100 } } });
+    });
+    const sent = [['Gorilla', 'Grizzly Bear', 'Gorilla'], ['Megalodon', 'Mongoose', 'Mongoose']];
+    // On Versus the screen says it itself. The fight on it is one of them, so it can't be called again.
+    await page.goto(`${base}/compare?a=megalodon&b=mongoose`);
+    await foot(page, 'offer');
+    assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards On your account now\. See your cards Next matchup$/);
+    assert.deepEqual(calls, sent);
+    assert.equal(await page.evaluate(() => localStorage.getItem('abs-pending-votes')), '[]');
+    await shot(page, 'compare-paid');
+    await page.locator('[data-keep-close]').click();
+    await foot(page, 'told');
+    assert.match(await page.locator('[data-call-note]').innerText(), /^You called Mongoose today and Megalodon won\./);
+    // On any other page it is a line.
+    calls.length = 0;
+    await keep();
+    await page.goto(`${base}/games`);
+    await page.getByText('Your 2 picks are on your account: 50 BattlePoints and 20 XP.').waitFor();
+    assert.deepEqual(calls, sent);
+    await page.close();
 });
 
 test('A player who taps before Compare knows them still makes a real call', async t => {

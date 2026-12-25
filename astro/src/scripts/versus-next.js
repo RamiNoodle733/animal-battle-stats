@@ -27,6 +27,19 @@ function question(animals, watched, today) {
     return null;
 }
 
+// The next one to call: two animals people know, and neither is sure to win. Null if there is none.
+export function nextPair(animals, seen) {
+    const list = [...animals.values()].filter((animal) => !animal.h && known.has(animal.s) && !seen.includes(animal.s));
+    const any = () => list[Math.floor(Math.random() * list.length)];
+    for (let tries = 0; tries < 80 && list.length > 1; tries += 1) {
+        const [a, b] = [any(), any()];
+        if (a === b || (a.g === 'sea' ? b.g !== 'sea' : !canFight(a, 'land') || !canFight(b, 'land'))) continue;
+        const chance = engine.compare(toModel(a), toModel(b)).probability;
+        if (chance > 0.25 && chance < 0.75 && engine.outcome(chance) !== 'draw') return [a, b];
+    }
+    return null;
+}
+
 // A friend's challenge has a row more. On a short phone that leaves no room for three.
 const tight = matchMedia('(max-width: 760px) and (max-height: 600px)');
 

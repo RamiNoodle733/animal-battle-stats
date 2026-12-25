@@ -6,7 +6,7 @@ import { finished, markSaved, saveKey, savedGame, unsaved } from '../lib/extreme
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { sfx } from './sfx.js';
-import { insideApp } from '../lib/in-app.mjs';
+import { offerJoin, signIns } from './join.js';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,7 +24,6 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
     let saving = null; // a save on its way to the server
-    let offers = null; // which sign-ins are set up
     let next = null; // the player number a new account gets, while there are any
     let why = ''; // what an account keeps for this guest
 
@@ -274,19 +273,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         drawJoin();
-        $('[data-join-email]').href = `/signup?returnTo=${back()}`;
-        $('[data-join-login]').href = loginLink();
-        // Inside TikTok, Instagram and the like Google turns its sign-in away: the button for email stands there instead.
-        const inside = insideApp(navigator.userAgent, navigator.standalone);
-        if (inside) {
-            const email = $('[data-join-email]');
-            email.className = 'btn btn-white';
-            $('[data-join-with="google"]').before(email);
-        }
-        for (const link of panel.querySelectorAll('[data-join-with]')) {
-            link.href = `/api/auth?action=${link.dataset.joinWith}-start&returnTo=${back()}`;
-            offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith] || (inside && link.dataset.joinWith === 'google'); });
-        }
+        offerJoin(panel, back());
         if (fresh && !still) {
             for (const item of $('[data-pay-lines]').children) item.classList.add('wait');
             $('[data-pay-coins]').textContent = '0';
@@ -340,7 +327,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (user?.economy?.extreme) return arrive(user);
         if (user) return; // an answer without the streak in it: nothing here to show
         player = null;
-        offers = authApi('providers').then((result) => result.body?.data || {});
+        signIns();
         draw();
     });
 

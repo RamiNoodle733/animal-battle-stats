@@ -3,8 +3,8 @@
 // same rules, and keeps it by making an account.
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { addDays, newSave } from '../lib/mystery.mjs';
-import { insideApp } from '../lib/in-app.mjs';
 import { still } from './extreme-diff-show.js';
+import { offerJoin, signIns } from './join.js';
 import { authApi, escapeHtml as esc, showReward, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -17,7 +17,6 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
-    let offers = null; // which sign-ins are set up
     let open = false;
     let sending = null;
 
@@ -125,13 +124,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
         const total = (key) => days.reduce((sum, day) => sum + day[key], 0);
         part('sum', 'join');
         $('[data-pay-why]').textContent = save.streak > 1 ? `Make a free account to keep it, and your ${save.streak}-day streak.` : 'Make a free account to keep it.';
-        $('[data-join-email]').href = `/signup?returnTo=${back()}`;
-        $('[data-join-login]').href = logIn();
-        const inside = insideApp(navigator.userAgent, navigator.standalone);
-        for (const link of panel.querySelectorAll('[data-join-with]')) {
-            link.href = `/api/auth?action=${link.dataset.joinWith}-start&returnTo=${back()}`;
-            offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith] || (inside && link.dataset.joinWith === 'google'); });
-        }
+        offerJoin(panel, back());
         await numbers(days, { coins: total('coins'), xp: total('xp') }, fresh);
     }
 
@@ -145,7 +138,7 @@ export function makeMysteryPay({ root, today, finishedOn, markSaved, take }) {
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
     visitor.then((user) => {
         player = user?.economy ? user : null;
-        if (!player) offers = authApi('providers').then((result) => result.body?.data || {});
+        if (!player) signIns();
         // Finished on another device already: that is the game that counts today.
         const game = player?.economy.mystery?.game;
         if (game && !finishedOn(today())) return take(game);

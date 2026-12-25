@@ -9,11 +9,12 @@
 // scored by the engine's compareGroups, or the Human (scripts/human.js).
 // The fight is on neutral ground with both sides at full ability; the Arena
 // switch moves it onto land or into deep water for fun (never the default).
-// CALL IT (signed in, 1 vs 1 only): pick the winner first. The server settles the
-// call (once per matchup a day). Every call pays the same BattlePoints and XP and
+// WHO WINS? (1 vs 1 only): picking the winner starts the fight. The server settles a
+// player's call (once per matchup a day). Every call pays the same BattlePoints and XP and
 // brings that animal's card, right or wrong. The streak of right calls is only shown.
+// A guest's picks add up on the device until there is an account (versus-keep.js).
 import engine from '../../../js/battle-engine.js';
-import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, artVars, rewardPill, showReward } from './site.js';
 import { answerEarly, takeEarly } from './early-tap.js';
 import { sfx, shake } from './sfx.js';
 import { overPage } from './over-page.js';
@@ -56,6 +57,9 @@ const callBox = root.querySelector('[data-call]');
 const callNote = root.querySelector('[data-call-note]');
 const callStreak = root.querySelector('[data-call-streak]');
 const goalBox = root.querySelector('[data-pick-goal]');
+const nextButton = root.querySelector('[data-pick-next]');
+const foot = root.querySelector('[data-foot]');
+const keepBox = root.querySelector('[data-keep]');
 const robloxButton = root.querySelector('[data-rbx-play]');
 const CALL_NOTE = 'Pick who wins, then watch the fight.';
 
@@ -93,6 +97,19 @@ function seal() {
     state.sealedKey = matchupKey();
     root.classList.add('is-sealed');
 }
+// What the foot of the screen is for: to 'ask' who wins, to start a 'fight' nobody can call, and once it is over what came of the
+// pick ('told'), what comes next ('seen') or a guest's way to an account ('offer'). A friend's round has its own.
+let offering = false;
+function dress() {
+    const { state: call } = callBox.dataset;
+    const sealed = root.classList.contains('is-sealed');
+    keepBox.hidden = !offering;
+    const now = challengeKey ? 'friend' : offering ? 'offer' : !sealed ? (call === 'called' ? 'told' : 'seen')
+        : call === 'open' || call === 'busy' ? 'ask' : 'fight';
+    foot.dataset.now = now;
+    nextButton.hidden = now !== 'told' && now !== 'seen';
+    fightButton.querySelector('span').textContent = state.result ? 'Fight again' : now === 'ask' ? 'Just watch' : 'Fight';
+}
 // Beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
 const nextUp = () => import('./versus-next.js').then(({ paintNext }) => {
     const both = [state.a, state.b];
@@ -107,9 +124,10 @@ function reveal() {
         state.peeked = matchupKey();
         resetCall();
     }
+    dress();
 }
 root.querySelector('[data-reveal-btn]').addEventListener('click', () => { sfx.flip(); reveal(); });
-root.querySelector('[data-hide-chance]').addEventListener('click', () => { sfx.flip(); root.classList.add('is-sealed'); });
+root.querySelector('[data-hide-chance]').addEventListener('click', () => { sfx.flip(); root.classList.add('is-sealed'); dress(); });
 
 // ---------------------------------------------------------------- render
 
@@ -225,11 +243,11 @@ function paintMatchup() {
         clearResultBanner();
         seal();
         state.result = null;
+        offering = false;
         for (const side of ['a', 'b']) {
             sides[side].classList.remove('ko', 'winner', 'draw');
             setHp(side, 100);
         }
-        fightButton.querySelector('span').textContent = 'Fight';
         root.classList.remove('has-fought');
         shareButton?.classList.remove('ready');
     }
@@ -502,15 +520,14 @@ search.addEventListener('keydown', (event) => {
 // ---------------------------------------------------------------- call it
 
 // Calling fights is always the day's first quest (lib/economy.js).
-function paintGoal(quest, next = false) {
+function paintGoal(quest) {
     if (!quest) return;
     goalBox.hidden = false;
     root.querySelector('[data-pick-label]').textContent = quest.claimed ? 'Today’s call quest is done ✓'
         : quest.done ? `Quest done. Claim your ${quest.coins} BP`
             : `Quest: ${quest.progress} of ${quest.goal} calls for ${quest.coins} BP`;
-    root.querySelector('[data-pick-next]').hidden = !next;
 }
-root.querySelector('[data-pick-next]').addEventListener('click', randomMatchup);
+for (const button of root.querySelectorAll('[data-pick-next], [data-keep-next]')) button.addEventListener('click', nextMatchup);
 
 function paintStreak(streak) {
     callStreak.hidden = !(streak > 0);
@@ -526,7 +543,6 @@ function resetCall() {
     const elsewhere = state.arena !== 'neutral';
     paintGoal(window.ABS_USER?.economy?.callQuest);
     if (!window.ABS_USER) goalBox.hidden = true;
-    callBox.classList.remove('is-told');
     callBox.dataset.state = crowd || elsewhere || draw || peeked ? 'off' : 'open';
     callBox.querySelectorAll('[data-vote-side]').forEach((button) => button.classList.remove('picked', 'right', 'wrong'));
     callNote.textContent = crowd ? 'Calls are for one animal against one animal. Fight to see who wins.'
@@ -535,6 +551,7 @@ function resetCall() {
             : peeked ? 'You have seen how this one ends, so it can\'t be called. Pick another matchup to call.'
                 : window.ABS_USER ? `${CALL_NOTE} You get that animal’s card either way.` : CALL_NOTE;
     paintStreak(window.ABS_USER?.economy?.callStreak || 0);
+    dress();
 }
 
 // Shows a finished call: which pick won, the payout and the streak.
@@ -557,8 +574,9 @@ function paintCall(call, a, reward = null, earlier = false) {
     } else {
         callNote.innerHTML = `<b>${winner}</b> won this one. Your streak starts again on the next call.`;
     }
-    paintGoal(reward?.economy?.callQuest || window.ABS_USER?.economy?.callQuest, true);
+    paintGoal(reward?.economy?.callQuest || window.ABS_USER?.economy?.callQuest);
     if (reward?.call) paintStreak(reward.call.streak);
+    dress();
 }
 
 let fanRequest = 0;
@@ -590,6 +608,12 @@ async function loadFanVotes(a, b) {
 }
 
 let early = false; // a tap from before the page knew who this is
+let keep = null; // a guest's picks (versus-keep.js)
+const pay = JSON.parse(callBox.dataset.pay);
+const keeping = () => (keep ||= import('./versus-keep.js').then(({ makeKeep }) => makeKeep({
+    box: keepBox, pay, onOffer(open) { offering = open; dress(); }
+})).catch(() => { keep = null; }));
+
 async function callFight(button) {
     const a = state.index.get(state.a);
     const b = state.index.get(state.b);
@@ -605,21 +629,25 @@ async function callFight(button) {
         if (matchupKey() !== key || state.fighting || callBox.dataset.state !== 'open') return;
     }
     if (!window.ABS_USER) {
-        // A guest calls it too: the fight answers, then the note says what an account adds.
+        // A guest calls it too. The pick is worth the same as a player's and waits on the device for an account.
         const end = ending(a, b);
         callBox.dataset.state = 'busy';
         button.classList.add('picked');
         sfx.select();
-        callNote.innerHTML = `You picked <b>${escapeHtml(votedFor)}</b>. Here it comes…`;
+        const mine = keeping();
+        const added = mine.then((kept) => kept?.add(a.n, b.n, votedFor));
+        const spot = button.getBoundingClientRect();
+        const keys = document.activeElement === button;
         await fight(end);
         const correct = end === button.dataset.voteSide;
-        const winner = end === 'a' ? a.n : b.n;
-        paintCall({ votedFor, winner, correct }, a);
-        callNote.innerHTML = `${correct ? `<b>You called it!</b> ${escapeHtml(winner)} won.` : `<b>${escapeHtml(winner)}</b> won this one.`}${window.ABS_UNSURE ? '' : ` <a href="${loginHere(location.pathname + location.search)}">${wayIn()}</a> and every call pays BattlePoints and brings that animal’s card.`}`;
-        callBox.classList.add('is-told');
-        goalBox.hidden = false;
-        goalBox.querySelector('[data-pick-label]').hidden = true; // quests are for accounts
-        goalBox.querySelector('[data-pick-next]').hidden = false;
+        paintCall({ votedFor, winner: end === 'a' ? a.n : b.n, correct }, a);
+        const kept = await mine;
+        const line = kept?.line();
+        if (line) callNote.innerHTML = `${correct ? '<b>You called it!</b>' : 'Not this time.'} ${line}`;
+        if (line && await added) rewardPill(spot, `<b class="c"><img src="/images/ui/icons/coin.svg" alt="" width="18" height="18">+${pay.coins}</b><b class="x">+${pay.xp} XP</b>`);
+        kept?.offer();
+        // The button is gone. Not onto the next one: a held Space or Enter would press it.
+        if (keys) (offering ? keepBox.querySelector('[data-keep-sum]') : callNote).focus({ preventScroll: true });
         return;
     }
     callBox.dataset.state = 'busy';
@@ -660,6 +688,13 @@ function onSession() {
 }
 document.addEventListener('abs:user', onSession);
 document.addEventListener('abs:guest', onSession);
+// The picks from before the account have been paid (site.js): the screen says so itself.
+document.addEventListener('abs:picks', (event) => {
+    if (state.fighting || challengeKey) return;
+    event.preventDefault();
+    keeping().then((kept) => kept?.arrived(event.detail));
+    onSession(); // one of them may be the fight on screen
+});
 
 // ---------------------------------------------------------------- the fight
 
@@ -875,8 +910,8 @@ async function fight(forced = null) {
     state.result = plan.draw ? 'draw' : plan.winner;
     reveal();
     setFighting(false);
-    fightButton.querySelector('span').textContent = 'Fight again';
     root.classList.add('has-fought');
+    dress();
     if (challengeKey) paintChallenge(a, b);
     shareButton?.classList.add('ready');
     resultBannerTimer = setTimeout(clearResultBanner, reduced ? 600 : 1800);
@@ -891,6 +926,10 @@ function randomMatchup() {
     const first = pool[Math.floor(Math.random() * pool.length)];
     let second = first;
     while (second.s === first.s) second = pool[Math.floor(Math.random() * pool.length)];
+    showPair(first, second);
+}
+
+function showPair(first, second) {
     state.a = first.s;
     state.b = second.s;
     state.na = 1;
@@ -901,6 +940,16 @@ function randomMatchup() {
     paintMatchup();
 }
 root.querySelector('[data-random]')?.addEventListener('click', randomMatchup);
+
+// After a fight: another one that is worth calling.
+async function nextMatchup() {
+    if (state.fighting) return;
+    const { nextPair } = await import('./versus-next.js').catch(() => ({}));
+    const pair = nextPair?.(state.index, [state.a, state.b]);
+    if (state.fighting) return;
+    if (pair) showPair(...pair);
+    else randomMatchup();
+}
 
 // ---------------------------------------------------------------- share the face-off
 

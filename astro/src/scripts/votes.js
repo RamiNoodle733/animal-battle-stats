@@ -103,7 +103,7 @@ export async function callFight(nameA, nameB, votedFor) {
     if (response.status === 401) return { needsLogin: true };
     const body = await response.json().catch(() => ({}));
     if (response.status === 429) return { error: body.error || 'That is a lot of votes! Take a breather and try again in a few minutes.', slow: true };
-    if (!response.ok || !body.success) return { error: body.error || 'Vote failed. Try again in a moment.' };
+    if (!response.ok || !body.success) return { error: body.error || 'Vote failed. Try again in a moment.', never: [400, 409].includes(response.status) };
     return body;
 }
 
@@ -119,10 +119,10 @@ export function fanRanking(map) {
 
 // ---------------------------------------------------------------- guests' votes
 
-// A guest's votes are kept on their device and cast once they log in (at most a day later):
+// A guest's votes are kept on their device and cast once they log in (at most a week later):
 // { kind: 'rank', name, type } or { kind: 'fight', a, b, pick } (names).
 const PENDING = 'abs-pending-votes';
-const PENDING_MAX_AGE = 36 * 60 * 60 * 1000;
+const PENDING_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 function readPending() {
     try {
@@ -134,7 +134,7 @@ function readPending() {
 }
 
 function writePending(list) {
-    try { localStorage.setItem(PENDING, JSON.stringify(list.slice(-30))); } catch { /* private mode: nothing kept */ }
+    try { localStorage.setItem(PENDING, JSON.stringify(list.slice(-60))); } catch { /* private mode: nothing kept */ }
 }
 
 const sameTarget = (x, y) => x.kind === y.kind && (x.kind === 'rank' ? x.name === y.name : [x.a, x.b].sort().join('|') === [y.a, y.b].sort().join('|'));
@@ -147,11 +147,16 @@ export function pendingCount() {
     return readPending().length;
 }
 
+// The fights a guest picked on Versus or Vote, the newest last: { a, b, pick, at }.
+export const keptPicks = () => readPending().filter((vote) => vote.kind === 'fight');
+export const samePair = (vote, a, b) => sameTarget(vote, { kind: 'fight', a, b });
+
 // A vote leaves the device once the server has it. Another tab may have added some meanwhile.
 const arrived = (vote) => writePending(readPending().filter((other) => other.at !== vote.at || !sameTarget(other, vote)));
 
 // Casts a signed-in player's saved guest votes. Returns how many counted. What doesn't get through waits for the next visit.
-export async function flushPendingVotes(map) {
+// `onFight` gets the server's answer to each fight that counted.
+export async function flushPendingVotes(map, onFight = null) {
     const list = readPending();
     if (!list.length || !(await whenUserKnown(1500))) return 0;
     let counted = 0;
@@ -167,8 +172,8 @@ export async function flushPendingVotes(map) {
                 arrived(vote);
             } else if (vote.kind === 'fight') {
                 const result = await callFight(vote.a, vote.b, vote.pick);
-                if (result.success) arrived(vote);
-                if (result.success && !result.duplicate) counted += 1;
+                if (result.success || result.never) arrived(vote);
+                if (result.success && !result.duplicate) { counted += 1; onFight?.(result); }
                 if (result.slow || result.needsLogin) break;
             }
         } catch { /* one failed vote never stops the rest */ }

@@ -3,8 +3,8 @@
 // keeps it by making an account.
 import { PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
-import { insideApp } from '../lib/in-app.mjs';
 import { still } from './extreme-diff-show.js';
+import { offerJoin, signIns } from './join.js';
 import { authApi, escapeHtml as esc, showReward, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -17,7 +17,6 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
-    let offers = null; // which sign-ins are set up
     let open = false;
     let sending = null;
 
@@ -108,13 +107,7 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
     async function invite(first) {
         if (!pending().length) return here()?.saved ? note(`This one is on an account. <a class="link" href="${logIn()}">Log in</a>`) : hide();
         part('sum', 'join');
-        $('[data-join-email]').href = `/signup?returnTo=${back()}`;
-        $('[data-join-login]').href = logIn();
-        const inside = insideApp(navigator.userAgent, navigator.standalone);
-        for (const link of panel.querySelectorAll('[data-join-with]')) {
-            link.href = `/api/auth?action=${link.dataset.joinWith}-start&returnTo=${back()}`;
-            offers.then((offered) => { link.hidden = !offered[link.dataset.joinWith] || (inside && link.dataset.joinWith === 'google'); });
-        }
+        offerJoin(panel, back());
         await numbers(PAY, first);
     }
 
@@ -129,7 +122,7 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
     visitor.then((user) => {
         player = user?.economy ? user : null;
-        if (!player) offers = authApi('providers').then((result) => result.body?.data || {});
+        if (!player) signIns();
         // Somebody who just made an account comes back to a new bracket: the finished one is saved all the same.
         draw();
     });

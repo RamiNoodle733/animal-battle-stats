@@ -6,6 +6,8 @@
 // The fight is on neutral ground, both sides at full ability; the Arena switch
 // moves it onto land or into deep water as a what-if.
 // scripts/versus.js runs the screen; a/b are the fighters on first paint.
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
@@ -20,7 +22,7 @@ import { mathHtml } from '../scripts/fighter.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 import economy from '../../../lib/economy.js';
 
-const { ACTIONS } = economy;
+const { coins, xp, cap } = economy.ACTIONS.matchup_call;
 
 // followed: the page puts a section of its own under the fight screen (the list of all matchups on /compare).
 const { a, b, pageLevel = 'h1', analysis = true, extraFaq = [], cardImage = null, followed = false } = Astro.props;
@@ -37,6 +39,8 @@ const result = verdict(a, b);
 const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
 const oddsA = result.winner.slug === a.slug ? result.odds : 100 - result.odds;
 const oddsB = 100 - oddsA;
+// One animal against one animal can be called, unless it ends in a draw.
+const open = !a.human && !b.human && !result.draw;
 const under = [a, b].find((animal) => !animal.human && barely(animal.slug));
 const Heading = pageLevel;
 const SHORT = { attack: 'ATK', defense: 'DEF', agility: 'AGI', stamina: 'STA', intelligence: 'INT', special: 'SPL' };
@@ -211,14 +215,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         )}
         <div class="c-pane scroll" data-cpane="talk" hidden></div>
 
-        <div class="c-foot">
+        <div class="c-foot" data-foot data-now={open ? 'ask' : 'fight'}>
         <div class="reveal" data-reveal>
             <div class="win-chance" aria-label="Win chance">
                 <span class="o-a" style={`--p:${oddsA}%`} data-chance-a>{oddsA}%</span>
                 <span class="o-b" style={`--p:${oddsB}%`} data-chance-b>{oddsB}%</span>
             </div>
             <p class="verdict-line"><UiIcon name="crown" size={18} /><strong data-winner>{result.draw ? 'Draw' : result.winner.name}</strong> <span data-strength>{result.strength.toLowerCase()}</span></p>
-            <button class="reveal-btn" type="button" data-reveal-btn><span class="rv-why">Win chance hidden until the fight</span><b class="rv-show">Show</b></button>
+            <button class="reveal-btn" type="button" data-reveal-btn><span class="rv-why">Win chance hidden until the fight</span><b class="rv-show">Show</b><b class="rv-brief" aria-label="Show the win chance">Win %</b></button>
             <button class="rehide-btn" type="button" data-hide-chance>Hide</button>
         </div>
 
@@ -230,10 +234,10 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <button type="button" class="call-pick pb" data-reply aria-live="polite" hidden>Share</button>
                 <button type="button" class="call-pick pb" data-include-pick aria-haspopup="dialog" hidden>Share with a pick</button>
             </div>
-            <div class="call" data-call data-state="open">
+            <div class="call" data-call data-state={open ? 'open' : 'off'} data-pay={JSON.stringify({ coins, xp, cap })}>
                 <div class="call-head">
-                    <b>Call it</b>
-                    <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+{ACTIONS.matchup_call.coins} and its card</span>
+                    <b>Who wins?</b>
+                    <span class="call-pay"><img src="/images/ui/icons/coin.svg" alt="" width="16" height="16" />+{coins} BP<span class="call-card"> and its card</span></span>
                     <span class="call-streak" data-call-streak hidden></span>
                 </div>
                 <div class="call-picks">
@@ -241,11 +245,27 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <span class="call-or">or</span>
                     <button type="button" class="call-pick pb" data-vote-side="b" data-early><span class="cp-name" data-fan-b>{b.name}</span><small class="cp-crowd" data-fan-pb></small></button>
                 </div>
-                <div class="daily-pick" data-pick-goal hidden>
-                    <a href="/rewards" data-pick-label></a>
-                    <button class="link-btn" type="button" data-pick-next hidden>Next matchup ›</button>
+                <p class="call-note" tabindex="-1" data-call-note>Pick who wins, then watch the fight.</p>
+                <div class="daily-pick" data-pick-goal hidden><a href="/rewards" data-pick-label></a></div>
+                <button class="btn next-btn" type="button" data-pick-next hidden>Next matchup</button>
+            </div>
+            {/* A guest's picks so far, and the way to keep them. Once a visit (scripts/versus-keep.js). */}
+            <div class="keep" data-keep hidden>
+                <p class="keep-sum" tabindex="-1" data-keep-sum><img src="/images/ui/icons/coin.svg" alt="" width="24" height="24" /><span><b data-keep-coins></b> BattlePoints</span><span><b data-keep-xp></b> XP</span><span data-keep-some><b data-keep-cards></b> <i data-keep-card></i></span></p>
+                <div data-keep-part="join" hidden>
+                    <p data-keep-why></p>
+                    <div class="keep-ways">
+                        <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                        <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                    </div>
+                    <p class="keep-more"><a class="keep-link" href="/signup" data-join-email>Sign up with email</a><a class="keep-link" href="/login" data-join-login>Log in</a></p>
                 </div>
-                <p class="call-note" data-call-note>Pick who wins, then watch the fight.</p>
+                <div data-keep-part="in" hidden>
+                    <p>On your account now.</p>
+                    <div class="keep-ways"><a class="btn btn-gold" href="/collection">See your cards</a></div>
+                </div>
+                <button class="keep-link keep-next" type="button" data-keep-next>Next matchup</button>
+                <button class="keep-close" type="button" data-keep-close aria-label="Not now"><UiIcon name="close" /></button>
             </div>
             {/* What comes after a fight: somebody new is asked who barely beats the winner, everybody else goes on to
                 today's Extreme Diff until it is played, then to the quiz (scripts/versus-next.js). */}
@@ -551,10 +571,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .reveal-btn span { display: flex; align-items: center; height: 26px; }
     .reveal-btn b { padding: 1px 10px; border-radius: 6px; font-size: 0.78rem; color: #fff; background: rgba(255, 255, 255, 0.12); }
     .reveal-btn:hover b { background: rgba(255, 255, 255, 0.22); }
+    .reveal-btn .rv-brief { display: none; }
 
     .c-actions { display: grid; gap: 8px; padding: 8px 14px 14px; }
     .fight-btn { width: 100%; min-height: 50px; font-size: 1.3rem; }
     .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
+    /* data-now (scripts/versus.js): who wins, the fight, and what came of it. While the question is open, watching without a pick is
+       the smaller offer. */
+    .c-foot[data-now="ask"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 42px; font-size: 1.05rem; text-shadow: none; }
     .call { display: grid; gap: 6px; }
     .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal, .vs.friend-round.is-sealed .verdict-body { display:none; }
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
@@ -567,11 +591,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .vs.rematch-ready [data-reply] { color:var(--gold-2); border-image:var(--plate-steel) 24 fill / 12px / 0 stretch; }
     .vs.rematch-ready .fight-btn { grid-column:auto; }
     .vs.friend-round .challenge-note { text-wrap:balance; font-size:1.1rem; padding:7px; }
-    .call-head { display: flex; align-items: center; gap: 8px; }
+    .call-head, .call-picks { display: none; }
+    .c-foot[data-now="ask"] .call-head { display: flex; align-items: center; gap: 8px; }
     .call-head b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-2); }
     .call-pay { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
     .call-streak { margin-left: auto; padding: 1px 9px; font-family: var(--font-display); font-size: 0.85rem; font-weight: 900; color: #1f1400; background: var(--gold); border-radius: 999px; }
-    .call-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+    .c-foot[data-now="ask"] .call-picks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
     .call-or { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
     .call-pick {
         display: grid; justify-items: center; gap: 1px; min-height: 48px; padding: 6px 10px;
@@ -579,24 +604,53 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer;
         transition: border-color 0.15s, background 0.15s;
     }
-    .call-pick.pa:hover { border-color: var(--fa); background: color-mix(in srgb, var(--fa) 12%, transparent); }
-    .call-pick.pb:hover { border-color: var(--fb); background: color-mix(in srgb, var(--fb) 12%, transparent); }
+    .friend-picks .pa:hover { border-color: var(--fa); background: color-mix(in srgb, var(--fa) 12%, transparent); }
+    .friend-picks .pb:hover { border-color: var(--fb); background: color-mix(in srgb, var(--fb) 12%, transparent); }
+    .call-picks .call-pick { font-size: 1.12rem; color: #1d1400; border-image: var(--plate-gold) 24 fill / 12px / 0 stretch; background: none; text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+    .call-picks .call-pick:hover { filter: brightness(1.1); }
+    .call-picks .cp-crowd { color: #4d3600; text-shadow: none; }
     .cp-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cp-crowd { font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
-    .call[data-state="called"] .call-pick, .call[data-state="busy"] .call-pick, .call[data-state="off"] .call-pick { pointer-events: none; }
-    .call[data-state="called"] .call-pick:not(.picked), .call[data-state="off"] .call-pick { opacity: 0.45; }
-    .call-pick.picked { border-color: var(--gold); background: rgba(246, 180, 0, 0.12); }
-    .call-pick.right { border-color: var(--green); background: rgba(59, 214, 90, 0.16); }
-    .call-pick.wrong { border-color: var(--red); background: rgba(255, 65, 80, 0.14); }
+    .call[data-state="busy"] .call-pick { pointer-events: none; }
+    .call[data-state="busy"] .call-pick:not(.picked) { opacity: 0.4; }
     .daily-pick { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px; font-size:.76rem; font-weight:750; color:var(--gold-2); }
-    .daily-pick .link-btn { min-height:32px; padding:0 8px; color:var(--cyan-2); font:inherit; background:none; border:0; cursor:pointer; }
-    .daily-pick .link-btn:hover { text-decoration:underline; }
     .call[data-state="off"] .daily-pick, .call[data-state="busy"] .daily-pick { display:none; }
     .call-note { margin: 0; font-size: 0.76rem; text-align: center; color: var(--text-2); }
     .call-note :global(a) { color: var(--cyan-2); text-decoration: underline; }
     .call-note :global(b) { color: var(--gold-2); }
-    /* Small screens leave the note out, until it has a guest's result to tell. */
-    .call.is-told .call-note { display: block; }
+    .call-note :global(img) { display: inline-block; width: 16px; height: 16px; margin-right: 3px; vertical-align: -3px; }
+    .next-btn { min-height: 42px; padding: 0 12px; font-size: 1.05rem; white-space: nowrap; }
+    .c-foot[data-now="told"] .call { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+    .c-foot[data-now="told"] .call-note { display: block; font-size: .86rem; line-height: 1.3; text-align: left; text-wrap: pretty; }
+    .c-foot[data-now="told"] .daily-pick { justify-content: flex-start; }
+    .c-foot[data-now="told"] .next-btn { grid-area: 1 / 2 / span 2 / auto; }
+    /* Nobody called it: the next one stands beside the same fight again. */
+    .c-foot[data-now="seen"] .c-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .c-foot[data-now="seen"] .call { display: contents; }
+    .c-foot[data-now="seen"] .call-note, .c-foot[data-now="seen"] .daily-pick { display: none; }
+    .c-foot[data-now="seen"] .fight-btn { order: 1; }
+    .c-foot[data-now="seen"] .next-btn { order: 2; grid-column: 1 / -1; }
+    .c-foot[data-now="seen"] .has-three .next-btn { grid-column: auto; }
+    /* The offer has the foot to itself. */
+    .c-foot[data-now="offer"] .c-actions { grid-template-columns: minmax(0, 1fr); }
+    .c-foot[data-now="offer"] .call, .c-foot[data-now="offer"] .wb-vs, .c-foot[data-now="offer"] .result-next, .c-foot[data-now="offer"] .fight-btn { display: none !important; }
+    .keep { position: relative; grid-column: 1 / -1; padding: 2px 0; line-height: 1.3; }
+    .keep p { margin: 0; }
+    .keep-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding-right: 36px; font: 800 1.22rem/1.2 var(--font-display); letter-spacing: .01em; }
+    .keep-sum img { align-self: center; margin-right: -7px; }
+    .keep-sum b { font-size: 1.62rem; font-weight: 900; color: var(--gold-2); }
+    .keep-sum i { font-style: normal; }
+    .keep-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr)); gap: 8px; margin: 8px 0 2px; }
+    .keep-ways .btn { min-height: 44px; padding: 0 6px; gap: 7px; font-size: .96rem; text-transform: none; letter-spacing: 0; white-space: nowrap; }
+    .keep-ways :global(svg) { flex: none; }
+    .keep [data-keep-part="in"] { padding-bottom: 36px; }
+    .keep-sum:focus, .call-note:focus { outline: none; }
+    .keep-more { display: flex; gap: 16px; padding-right: 110px; }
+    .keep-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0; font: 700 .86rem/1.2 var(--font-body); color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+    .keep-link:hover { color: #fff; }
+    .keep-next { position: absolute; right: 0; bottom: 2px; color: var(--gold-2); }
+    .keep-close { position: absolute; top: -4px; right: -6px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--muted); background: none; border: 0; cursor: pointer; }
+    .keep-close:hover { color: #fff; }
     .announcer {
         position: absolute; inset: 0; z-index: 20;
         display: grid; place-items: center;
@@ -784,13 +838,29 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-foot { position: sticky; bottom: -8px; z-index: 6; padding-top: 6px; padding-bottom: 8px; margin-bottom: -8px; background: linear-gradient(180deg, #1a1b1f, #141518); border-top: 1px solid var(--line-2); border-radius: 0 0 var(--r) var(--r); box-shadow: 0 -12px 18px -12px rgba(0, 0, 0, 0.85); }
         /* The call and the Fight button share one row, so the pinned footer stays short. */
         .c-actions { grid-template-columns: minmax(0, 1fr) 104px; align-items: stretch; padding: 4px 10px 10px; gap: 6px; }
-        .call[data-state="off"] ~ .fight-btn { grid-column: 1 / -1; }
-        .call-picks { gap: 4px; }
+        .c-foot[data-now="fight"] .fight-btn { grid-column: 1 / -1; }
+        .c-foot[data-now="fight"] .call { display: none; }
+        .c-foot .call-picks { gap: 4px; }
         .call-or { font-size: 0.6rem; }
-        .call-head, .call-note { display: none; }
-        .call[data-state="off"] { display: none; }
+        .call-note { display: none; }
         .call-pick { min-height: 44px; padding: 4px 6px; font-size: 0.84rem; }
+        .call-picks .call-pick { min-height: 50px; padding: 4px 8px; line-height: 1.05; }
+        .call-picks .cp-name { white-space: normal; text-wrap: balance; }
         .fight-btn { min-height: 44px; padding: 0 10px; font-size: 1.1rem; }
+        /* The two answers have a row to themselves. Beside the question: watching without a pick, and the win chance. */
+        .c-foot[data-now="ask"] .c-actions { grid-template-columns: minmax(0, 1fr) auto; }
+        .c-foot[data-now="ask"] .call { display: contents; }
+        .c-foot[data-now="ask"] .call-head { grid-area: 1 / 1; }
+        .c-foot[data-now="ask"] .call-head b { white-space: nowrap; }
+        .c-foot[data-now="ask"] .call-streak { margin-left: 0; }
+        .c-foot[data-now="ask"] .call-picks { grid-area: 2 / 1 / auto / -1; }
+        .c-foot[data-now="ask"] .fight-btn { grid-area: 1 / 2; width: auto; min-height: 30px; margin-right: 64px; padding: 0 11px; font: 700 .8rem/1 var(--font-body); letter-spacing: 0; text-transform: none; background: rgba(255, 255, 255, .12); border: 0; border-radius: 6px; box-shadow: none; }
+        .c-foot[data-now="ask"] .fight-btn::after { content: ""; position: absolute; inset: -7px 0; }
+        .c-foot[data-now="ask"] .fight-btn > :global(.ui-icon) { display: none; }
+        .c-foot[data-now="ask"] .reveal { position: absolute; z-index: 1; top: 10px; right: 10px; padding: 0; }
+        .c-foot[data-now="ask"] .win-chance, .c-foot[data-now="ask"] .rv-why, .c-foot[data-now="ask"] .rv-show { display: none; }
+        .c-foot[data-now="ask"] .reveal-btn { position: static; height: 30px; }
+        .c-foot[data-now="ask"] .rv-brief { display: grid; place-items: center; width: 58px; height: 30px; padding: 0; font-size: .8rem; }
         .picker { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; border: 0; }
         .pk-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 10px; }
         :global(.pk-card) { --h: 64px; }
@@ -800,6 +870,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-foot { bottom: calc(var(--dock-h) - 8px); }
     }
     @media (max-width: 480px) {
+        .call-card { display: none; }
         .verdict-line { gap: 4px; }
         .verdict-line strong { font-size: 1rem; }
     }
@@ -814,6 +885,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-tabs button { padding-inline:7px; font-size:.96rem; }
         .c-share, .c-random { padding-inline:7px !important; }
         .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
+        .c-foot[data-now="ask"] .call-head { gap: 5px; }
         .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
         /* A long name stays clear of Hide, and 1% fits in its end of the bar. */
         .win-chance span { padding-inline:5px; }
@@ -867,8 +939,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .wb-vs { display: none; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .wb-vs:not([hidden]) { display: block; }
     /* Written out one by one: with :is() here every tap on Fight would restyle the whole screen. */
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .fight-btn { grid-column: 1 / -1; }
-    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .call[data-state="off"] { display: none; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot:not([data-now="seen"]) .has-three > .fight-btn { grid-column: 1 / -1; }
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz { display: none; }
     /* The same fight again is the smaller offer now. */
     :global(.daily-new) .vs.has-fought:not(.is-sealed, .is-fighting) .has-three > .fight-btn { --plate: var(--plate-steel); --fg: #fff; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     :global(.vs-under) { max-width: 1560px; margin: 14px auto 0; }

@@ -398,7 +398,7 @@ function flyCoins(from, count) {
     });
 }
 
-function rewardPill(from, text) {
+export function rewardPill(from, text) {
     const pill = document.createElement('div');
     pill.className = 'reward-pill';
     pill.innerHTML = text;
@@ -469,7 +469,33 @@ async function saveGames(user) {
     if (result.body.data.coins) toast(`Your Extreme Diff score is saved to your account.${result.body.data.number ? ` You’re Player ${result.body.data.number}.` : ''}`);
 }
 
-visitor.then((user) => { if (user) saveGames(user); });
+// So do the fights a guest picked (votes.js). Vote counts its own, and Versus shows what came in (abs:picks).
+async function savePicks() {
+    let kept = '';
+    try { kept = localStorage.getItem('abs-pending-votes') || ''; } catch { /* storage is blocked */ }
+    if (location.pathname === '/vote' || !kept.includes('"fight"')) return;
+    const { flushPendingVotes } = await import('./votes.js');
+    const came = { picks: 0, coins: 0, xp: 0, cards: 0 };
+    let last = null;
+    let levels = 0;
+    came.picks = await flushPendingVotes(null, ({ reward, card }) => {
+        came.coins += reward?.coins || 0;
+        came.xp += reward?.xp || 0;
+        came.cards += card ? 1 : 0;
+        levels += reward?.leveledUp ? 1 : 0;
+        last = reward || last;
+    });
+    if (!came.picks) return;
+    if (last) showReward({ ...last, coins: came.coins, xp: came.xp, leveledUp: levels > 0, newLevel: last.progression.level });
+    if (!document.dispatchEvent(new CustomEvent('abs:picks', { detail: came, cancelable: true }))) return;
+    toast(`Your ${came.picks === 1 ? 'pick is' : `${came.picks} picks are`} on your account${came.coins ? `: ${came.coins} BattlePoints and ${came.xp} XP` : ''}.`);
+}
+
+visitor.then(async (user) => {
+    if (!user) return;
+    await saveGames(user);
+    await savePicks();
+});
 
 // Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a
 // dropped connection is asked again rather than taken for one. Null when nobody answers.

@@ -5,6 +5,7 @@
 // or ranked with the animals.
 import { HUMAN } from '../scripts/human.js';
 import { getAnimal, MODEL, traitsFor } from './catalog.js';
+import { fewest } from './tale.mjs';
 
 export const HUMAN_FIGHTER = Object.freeze({
     name: 'Human',
@@ -51,7 +52,12 @@ export function humansWin(animal, count) {
     return MODEL.compareGroups(HUMAN_FIGHTER, animal, count, 1).probability;
 }
 
-// The fewest men favoured (target 0.5) or near-certain (0.9) to win; null past a million.
+// The fewest men who win, and the fewest of the animal when one man does: the number on the button after the fight. 0: not even a million.
+export const menToWin = (animal) => (menWin(animal, 1) ? 1 : fewest((count) => menWin(animal, count)));
+export const animalsToWin = (animal) => fewest((count) => MODEL.outcome(MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count).probability) === 'right');
+const menWin = (animal, count) => MODEL.outcome(humansWin(animal, count)) === 'left';
+
+// The fewest men near-certain to win (0.9 for 9 times out of 10); null past a million.
 export function humansNeeded(animal, target) {
     if (humansWin(animal, 1) >= target) return 1;
     let low = 1;
@@ -60,21 +66,6 @@ export function humansNeeded(animal, target) {
     while (high - low > 1) {
         const mid = Math.floor((low + high) / 2);
         if (humansWin(animal, mid) >= target) high = mid;
-        else low = mid;
-    }
-    return high;
-}
-
-// The reverse: how many of the animal it takes to beat one man, when one is not enough.
-export function animalsNeeded(animal, target = 0.5) {
-    const odds = (count) => 1 - MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count).probability;
-    if (odds(1) >= target) return 1;
-    let low = 1;
-    let high = 1000000;
-    if (odds(high) < target) return null;
-    while (high - low > 1) {
-        const mid = Math.floor((low + high) / 2);
-        if (odds(mid) >= target) high = mid;
         else low = mid;
     }
     return high;

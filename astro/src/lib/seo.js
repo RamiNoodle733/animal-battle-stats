@@ -4,7 +4,8 @@
 // answer sits in the description, and a title that would be cut off in the
 // results loses the site name (Google shows the site name on its own line).
 import { SITE } from './site.js';
-import { saysSimulator } from './title-try.mjs';
+import { plural } from '../../../lib/animal-label.mjs';
+import { saysSimulator, asksHowMany, asksHowStrong } from './title-try.mjs';
 import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore } from './catalog.js';
 
 const TITLE_MAX = 60;
@@ -51,7 +52,12 @@ export function animalSeo(animal, total) {
         topics.splice(topics.indexOf(drop), 1);
     }
     const title = fitTitle(`${animal.name} Stats: ${list(topics)}`);
-    const description = fitDescription([
+    const measured = list([speed && 'speed', weight && 'weight', bite && 'bite force'].filter(Boolean)).replace(' & ', ' and ');
+    const description = asksHowStrong(animal.slug) ? fitDescription([
+        `How strong is ${/^(?!eu)[aeiou]/i.test(animal.name) ? 'an' : 'a'} ${animal.name}?`,
+        `Put it up against any of ${total - 1} animals and watch the fight.`,
+        `See ${measured ? `its ${measured}, and ` : ''}what beats it.`
+    ]) : fitDescription([
         `${animal.name} stats:${speed ? ` top speed ${speed.metric} (${speed.imperial}),` : ''}${weight ? ` weight ${weight.metric} (${weight.imperial}),` : ''}${bite ? ` bite force ${bite.metric},` : ''}${size ? ` ${size.metric} ${size.word},` : ''}`.replace(/,$/, '.'),
         `Strength: attack ${fmtScore(animal.attack)}/100, ranked #${animal.rank} of ${total} animals (${animal.tier} tier).`,
         'Sources included.'
@@ -61,13 +67,18 @@ export function animalSeo(animal, total) {
 
 const facts = (animal) => [fmtWeight(animal.weight_kg)?.metric, fmtSpeed(animal.speed_mps)?.metric].filter(Boolean).join(', ');
 
+// The other half of the matchup pages asks what only the page answers (title-try.mjs).
+const asks = (a, b, result) => fitDescription(result.draw
+    ? [`${a.name} vs ${b.name} is a draw in our model.`, 'Watch them fight, then add a second one and see who wins.', 'Free, no sign-up.']
+    : [`How many ${plural(result.loser.name)} does it take to beat one ${result.winner.name}?`, 'Pick a side, watch them fight, then bring more until they win.', 'Free, no sign-up.']);
+
 // Matchup page: the question as people ask it, then who wins and the two animals' numbers.
 export function matchupSeo(a, b, result, slug, heading = null) {
     // A page with its own longer heading keeps the short form of the question.
     const title = fitTitle(heading ? `${heading}: Who Would Win?` : `${a.name} vs ${b.name}: Who Would Win${saysSimulator(slug) ? '? Fight Simulator' : ' in a Fight?'}`);
     const fa = facts(a);
     const fb = facts(b);
-    const description = fitDescription([
+    const description = !heading && asksHowMany(slug) ? asks(a, b, result) : fitDescription([
         result.draw
             ? `${a.name} vs ${b.name}: dead even, a 50-50 fight in our model.`
             : `${a.name} vs ${b.name}: the ${result.winner.name} wins ${result.odds}% of fights in our model.`,

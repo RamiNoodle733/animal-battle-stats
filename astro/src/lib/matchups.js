@@ -1,5 +1,7 @@
 // "Who would win" pages: which pairs get a static page, and the written verdict.
 import { animals, getAnimal, rivals, matchup, STATS, MODEL, fmtWeight, fmtSpeed, fmtScore } from './catalog.js';
+import { plural } from '../../../lib/animal-label.mjs';
+import { fewest } from './tale.mjs';
 import publishedPages from '../../../data/matchup-pages-frozen.json';
 
 // Classic debates people actually search for. Pairs that are not in the roster
@@ -136,6 +138,29 @@ function lower(value) {
 
 // Written verdict. Everything is computed from the two profiles, so every page
 // says something specific about its own pair.
+// How many of the loser it takes to beat one of the winner, the number on the loser's button after the fight (scripts/versus.js).
+// 0 after a draw, or when not even a million do.
+const odds = (a, b, na, nb) => MODEL.compareGroups(a, b, na, nb).probability;
+export function loserNeeds(a, b) {
+    const { draw, loser } = matchup(a, b);
+    if (draw) return 0;
+    return loser.slug === a.slug
+        ? fewest((count) => MODEL.outcome(odds(a, b, count, 1)) === 'left')
+        : fewest((count) => MODEL.outcome(odds(a, b, 1, count)) === 'right');
+}
+// Said out loud: "4. One Siberian Tiger wins 18% of fights against a Polar Bear, 4 together win 57%."
+export function howManyFaq(a, b) {
+    const count = loserNeeds(a, b);
+    if (!count) return null;
+    const { winner, loser } = matchup(a, b);
+    const chance = (n) => Math.min(99, Math.max(1, Math.round(100 * (loser.slug === a.slug ? odds(a, b, n, 1) : 1 - odds(a, b, 1, n)))));
+    const said = count.toLocaleString('en-US');
+    return {
+        q: `How many ${plural(loser.name)} does it take to beat one ${winner.name}?`,
+        a: `${said}. One ${loser.name} alone wins ${chance(1)}% of fights against one ${winner.name} in the Animal Battle Stats model. ${said} fighting together win ${chance(count)}%, and that is the smallest number that wins.`
+    };
+}
+
 export function verdict(a, b) {
     const result = matchup(a, b);
     const { winner, loser, odds, strength, draw } = result;

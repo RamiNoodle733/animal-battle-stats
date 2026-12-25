@@ -1,7 +1,7 @@
 // /llms.txt: a plain-text map of the site for AI assistants (llmstxt.org).
 import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup } from '../lib/catalog.js';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
-import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin } from '../lib/human.js';
+import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin, menToWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { PAIRS } from '../lib/matchups.js';
 import { ABROAD, FIGHTS, pathOf } from '../lib/fights-abroad.mjs';
@@ -79,7 +79,7 @@ export function GET() {
     lines.push('## Human vs animal (an average unarmed man)');
     for (const animal of HUMAN_OPPONENTS) {
         const odds = Math.round(humansWin(animal, 1) * 100);
-        const favoured = humansNeeded(animal, 0.5);
+        const favoured = menToWin(animal);
         const sure = humansNeeded(animal, 0.9);
         const crowd = odds >= 50 ? 'one man is favoured' : favoured ? `${favoured.toLocaleString('en-US')} men are favoured${sure ? `, ${sure.toLocaleString('en-US')} win 90% of the time` : ''}` : 'no number of unarmed men is favoured';
         lines.push(`- [Human vs ${animal.name}](${SITE.url}/compare/${humanPairSlug(animal)}): one man wins ${odds}%; ${crowd}`);

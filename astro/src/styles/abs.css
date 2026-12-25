@@ -267,6 +267,7 @@ body.game {
     background: url("/images/ui/level.svg") center / contain no-repeat;
 }
 .player-chip .who { display: flex; flex: 1; min-width: 0; flex-direction: column; line-height: 1.05; }
+.player-chip:not(.signed-in) .who { flex: none; } /* "Sign up" in the middle, with or without a level */
 .player-chip .who > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .player-chip .lvl, .player-chip .bp, .player-chip .bp img { flex: none; }
 .player-chip .bp { max-width: 96px; }

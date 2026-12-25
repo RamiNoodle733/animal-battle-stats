@@ -27,6 +27,7 @@ import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
 import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt } from '../../../lib/challenge.mjs';
 import { crowd } from '../../../lib/crowd.mjs';
+import { fewest, inShort } from '../lib/tale.mjs';
 import { plural } from '../../../lib/animal-label.mjs';
 
 // The engine is a UMD file shared with the server build: bundlers hand back
@@ -125,13 +126,7 @@ function needed(side) {
         const { na, nb, arena } = { ...state, [`n${side}`]: count };
         return model.outcome(model.compareGroups(a, b, na, nb, { arena }).probability) === (side === 'a' ? 'left' : 'right');
     };
-    let [low, high] = [state[`n${side}`], MAX_COUNT];
-    if (low >= high || !wins(high)) return 0; // a fish on land never does
-    while (high - low > 1) {
-        const middle = Math.floor((low + high) / 2);
-        if (wins(middle)) high = middle; else low = middle;
-    }
-    return high;
+    return fewest(wins, state[`n${side}`], MAX_COUNT); // 0: a fish on land never does
 }
 function paintMore(now) {
     const loser = (now === 'told' || now === 'seen') && { a: 'b', b: 'a' }[state.result];
@@ -356,6 +351,8 @@ function paintMatchup() {
         const [pa, pb] = ratio(va, vb);
         paintRow(row, va || 0, vb || 0, ta, tb, pa, pb);
     }
+
+    root.querySelector('[data-in-short]').textContent = inShort(...[a, b].map((animal) => ({ name: animal.n, weight: animal.w, speed: animal.v, ...Object.fromEntries(STATS.map(([key, short]) => [key, animal[short]])) })));
 
     const elsewhere = state.arena !== 'neutral';
     root.querySelectorAll('[data-arena]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.arena === state.arena)));
@@ -1250,7 +1247,10 @@ fightButton.addEventListener('click', () => fight());
 root.querySelectorAll('[data-ctab]').forEach((tab) => tab.addEventListener('click', () => {
     root.querySelectorAll('[data-ctab]').forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
     root.querySelectorAll('[data-cpane]').forEach((pane) => { pane.hidden = pane.dataset.cpane !== tab.dataset.ctab; });
+    foot.toggleAttribute('data-reading', tab.dataset.ctab !== 'tape');
     if (tab.dataset.ctab === 'talk') mountTalk();
+    // On a phone the pane would start under the buttons at the bottom, as if nothing had happened: the tabs go up to the header.
+    if (stacked.matches) tab.closest('.c-tabs').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }));
 
 // Matchup comments, keyed like the server stores them ("A vs B", sorted).

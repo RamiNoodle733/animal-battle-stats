@@ -239,6 +239,48 @@ test('whoever lost brings as many as it takes, and then the other side does', as
     assert.ok(await chance() <= 50 && await chance() < enough + 1);
 });
 
+test('two animals in one sentence, every number whole, and the verdict says how many the button brings', async (t) => {
+    const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', 390, 664);
+    const short = () => page.textContent('[data-in-short]');
+    const cut = () => page.evaluate(() => [...document.querySelectorAll('.t-row b')].filter((one) => one.scrollWidth > one.clientWidth).map((one) => one.textContent));
+    assert.equal(await short(), 'The Polar Bear is 2.6 times as heavy, the Siberian Tiger is 1.9 times as fast.');
+    assert.match(await page.evaluate(async () => (await fetch(location.href)).text()), /data-in-short[^>]*>The Polar Bear is 2\.6 times as heavy, the Siberian Tiger is 1\.9 times as fast\.</, 'not the words Google reads');
+    assert.ok(await page.locator('[data-in-short]').isVisible());
+    assert.deepEqual(await cut(), []);
+
+    const answer = (question) => page.locator('.faq details', { hasText: question }).locator('p').textContent();
+    const said = (await answer('How many Siberian Tigers does it take to beat one Polar Bear?')).match(/^(\d+)\. One Siberian Tiger alone wins (\d+)% .+ together win (\d+)%/);
+    assert.ok(Number(said[2]) < 50 && Number(said[3]) >= 50, said[0]);
+    await page.locator('[data-vote-side=a]').tap();
+    await over(page);
+    assert.equal(await page.textContent('.side-b [data-more]'), `Bring ${said[1]}`);
+    // The daily's three animals stand under the result, but not in the way of whoever reads.
+    await page.locator('.wb-vs').waitFor();
+    await page.locator('[data-ctab=verdict]').tap();
+    await page.locator('.wb-vs').waitFor({ state: 'hidden' });
+    // On a phone the words began under the buttons, and a tap on the tab seemed to do nothing.
+    await page.waitForFunction(() => {
+        const [tabs, first, foot, header] = ['.c-tabs', '[data-verdict-text] p', '[data-foot]', '.hud'].map((part) => document.querySelector(part).getBoundingClientRect());
+        return tabs.top >= header.bottom && first.top > tabs.bottom && first.bottom < foot.top;
+    });
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-verdict${safari ? '-safari' : ''}.png`) });
+    await page.locator('[data-ctab=tape]').tap();
+    await page.locator('.wb-vs').waitFor();
+
+    await page.goto(`${origin}/compare/human-vs-gorilla`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+    const men = (await answer('How many humans would it take to beat a gorilla?')).match(/^([\d,]+)\. /)[1];
+    await page.locator('[data-fight]').tap();
+    await over(page);
+    assert.equal(await page.textContent('.side-a [data-more]'), `Bring ${men}`);
+
+    await page.goto(`${origin}/compare?a=megalodon&b=peregrine-falcon`);
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest' && document.fonts.status === 'loaded');
+    assert.match(await short(), /^The Megalodon is [\d,]+ times as heavy, the Peregrine Falcon is [\d.]+ times as fast\.$/);
+    assert.deepEqual(await cut(), []);
+    assert.deepEqual(page.wrong, []);
+});
+
 test('"who wins?" on the home page: a tap on a name starts that fight, with the pick made', async (t) => {
     const page = await open(t, '/', 390, 664);
     const pick = page.locator('[data-daily-side=b]');

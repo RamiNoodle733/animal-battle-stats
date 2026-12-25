@@ -41,7 +41,13 @@ async function streamer(prepare) {
     const page = await open('/vs-chat', { viewport: { width: 1366, height: 768 } }, prepare);
     await page.waitForSelector('[data-play]:not([disabled])');
     await page.locator('[data-open]').click();
-    await page.waitForSelector('.vc-room:not([hidden])');
+    // A streamer reads why no room opened and taps again, so this says it too instead of only running out of time.
+    const opened = await page.waitForFunction(() => {
+        if (document.querySelector('.vc-room:not([hidden])')) return 'open';
+        const button = document.querySelector('[data-open]');
+        return !button.disabled && !button.hidden && `no room: ${document.querySelector('[data-note]')?.textContent.trim()}`;
+    }).then((answer) => answer.jsonValue());
+    assert.equal(opened, 'open');
     page.code = await page.shown('.vc-code');
     assert.match(page.code, /^[1-9]\d{4}$/);
     return page;

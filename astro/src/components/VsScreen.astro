@@ -15,6 +15,7 @@ import { barely } from '../lib/barely.js';
 import { getGame, stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
+import { inShort } from '../lib/tale.mjs';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
 import { ROBLOX_MATCHUPS, robloxMatchupUrl } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
@@ -56,6 +57,7 @@ const facts = [
 ];
 const faq = [
     { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}` },
+    ...extraFaq,
     { q: `Which is bigger, the ${a.name} or the ${b.name}?`, a: (() => {
         const wa = Number(a.weight_kg) || 0; const wb = Number(b.weight_kg) || 0;
         if (!wa || !wb) return 'A reliable weight is missing for one of them.';
@@ -67,8 +69,7 @@ const faq = [
         if (sa && sb) { const fast = sa >= sb ? a : b; return `The ${fast.name} is faster, with a top speed of ${fmtSpeed(fast.speed_mps).metric}.`; }
         const agile = (a.agility || 0) >= (b.agility || 0) ? a : b;
         return `No reliable top speed exists for both, but the ${agile.name} is more agile (${fmtScore(agile.agility)} vs ${fmtScore((agile === a ? b : a).agility)}).`;
-    })() },
-    ...extraFaq
+    })() }
 ];
 // The written breakdown under the verdict (matchup pages only): how each one fights and where it
 // lives, from its research report, the bite force question, and the other fights each one has a
@@ -85,7 +86,7 @@ const biteB = fmtBite(b.bite_force_n);
 if (analysis && biteA && biteB) {
     const strong = Number(a.bite_force_n) >= Number(b.bite_force_n) ? a : b;
     const other = strong === a ? b : a;
-    faq.splice(3, 0, { q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.` });
+    faq.push({ q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.` });
 }
 const homes = fighters.filter((item) => item.home);
 if (homes.length === 2 || (homes.length === 1 && fighters.length === 1)) {
@@ -163,7 +164,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         </div>
 
         <div class="challenge-note" data-challenge-note aria-live="polite" hidden>Friend challenge · Who wins?</div>
-        <div class="arena-pick" role="group" aria-label="Arena">
+        <div class="arena-pick" role="group" aria-label="Arena" data-nosnippet>
             <span class="arena-pick-label">Arena</span>
             <button type="button" class="arena-btn" data-arena="neutral" aria-pressed="true" title="Neutral ground: both at full ability, fighting to win">Neutral</button>
             <button type="button" class="arena-btn" data-arena="land" aria-pressed="false" title="On dry land: animals that live in water are slowed or cannot fight">Land</button>
@@ -173,6 +174,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <p class="arena-note" data-arena-note aria-live="polite" hidden></p>
 
         <div class="c-pane" data-cpane="tape">
+            {/* The numbers under it in one sentence. In the page's text it's the first thing said about the two: Google shows the start of
+                that text under our name in its own answers, and there it read "Arena Neutral Land Water 74 ATK 73 67 DEF 55". */}
+            <p class="in-short" data-in-short>{inShort(...[a, b].map((animal) => ({ ...animal, weight: animal.weight_kg, speed: animal.speed_mps })))}</p>
             <div class="tape" data-tape>
                 {STATS.map((stat) => {
                     const va = Number(a[stat.key]) || 0; const vb = Number(b[stat.key]) || 0;
@@ -477,7 +481,11 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .c-pane[data-cpane="tape"] { display: flex; flex-direction: column; justify-content: center; }
 
     .tape { display: grid; gap: clamp(6px, 1.2vh, 12px); }
-    .t-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 118px minmax(0, 1fr) 58px; align-items: center; gap: 8px; }
+    .in-short { margin: 0; padding: 0 0 10px; color: var(--text); font-size: 0.95rem; line-height: 1.35; text-align: center; text-wrap: balance; }
+    .in-short:empty { display: none; }
+    /* A laptop's console has no line to spare: every row of the tape stays in view there. */
+    @media (min-width: 761px) and (max-height: 899px) { .in-short { display: none; } }
+    .t-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 106px minmax(0, 1fr) 72px; align-items: center; gap: 8px; }
     .t-row b { font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
     .t-row b:first-child { text-align: right; }
     .t-row b.lead { color: #fff; }
@@ -761,7 +769,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 1180px) and (min-width: 901px) {
         .t-label .long { display: none; }
         .t-label .short { display: inline; }
-        .t-row { grid-template-columns: 52px minmax(0, 1fr) 44px minmax(0, 1fr) 52px; }
+        .t-row { grid-template-columns: 70px minmax(0, 1fr) 44px minmax(0, 1fr) 70px; }
     }
     @media (max-width: 900px) {
         /* One screen on phones: the two fighters side by side on top, the whole
@@ -792,7 +800,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .crowd-badge { font-size: 1rem; padding: 1px 8px; }
         .vs-head { display: none; }
         .console { overflow: visible; }
-        .c-tabs { padding-top: 2px; }
+        .c-tabs { padding-top: 2px; scroll-margin-top: calc(var(--hud-h) + 2px); }
         .arena-pick button { min-height: 36px; }
         .c-share span, .c-random span { display: none; }
         .c-share, .c-random { padding: 0 10px !important; }
@@ -800,7 +808,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-pane[data-cpane="tape"] { justify-content: flex-start; }
         .c-pane[data-cpane="verdict"], .c-pane[data-cpane="talk"] { min-height: 50vh; }
         .tape { gap: 10px; }
-        .t-row { grid-template-columns: 46px minmax(0, 1fr) 62px minmax(0, 1fr) 46px; gap: 6px; }
+        /* "108,514 N", the Megalodon's bite, is the longest that has to fit. */
+        .t-row { grid-template-columns: 58px minmax(0, 1fr) 52px minmax(0, 1fr) 58px; gap: 6px; }
+        .t-row.fact b { letter-spacing: -0.03em; }
         .t-row b { font-size: 1.2rem; }
         .t-row.fact b { font-size: 0.74rem; }
         .t-label { flex-direction: column; gap: 1px; font-size: 0.72rem; letter-spacing: 0.05em; }
@@ -1002,6 +1012,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .result-daily .turned { scale: -1 1; }
     .wb-vs { display: none; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .wb-vs:not([hidden]) { display: block; }
+    /* Whoever reads the verdict or the comments needs the room (scripts/versus.js, the tabs). */
+    :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot[data-reading] .wb-vs:not([hidden]) { display: none; }
     /* Written out one by one: with :is() here every tap on Fight would restyle the whole screen. */
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .wb-vs, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-foot:not([data-now="seen"]) .has-three > .fight-btn { grid-column: 1 / -1; }
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-daily, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .has-three > .result-quiz { display: none; }

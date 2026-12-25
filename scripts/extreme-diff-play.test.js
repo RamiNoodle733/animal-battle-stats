@@ -1135,18 +1135,19 @@ test('the reminder after a no, a question nobody sees and a service that is down
 });
 
 test('the reminder goes on by itself: a new finished day is passed on once, and switched off in the browser is off', ready, async () => {
-    for (const [what, there, count] of [['on', 'true', 1], ['switched off in the browser', 'false', 0]]) {
+    for (const [what, there, told, count] of [['on', 'true', '0.1', 1], ['switched off in the browser', 'false', '0.1', 0], ['told already, with the longer streak of their account', 'true', '1.5', 0]]) {
         const posts = [];
         const before = `sessionStorage.getItem('may') || (sessionStorage.setItem('may', 'granted'), sessionStorage.setItem('on', '${there}'));`;
-        const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith({ at: '18:30', told: '0.1' }) + before + NOTIFIES('granted'), route: reminds(posts) });
+        const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith({ at: '18:30', told }) + before + NOTIFIES('granted'), route: reminds(posts) });
         await phase(page, 'over');
         await page.clock.runFor(2500);
+        const on = there === 'true';
         if (count) await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs:remind')).told === '1.1');
-        else await page.waitForSelector('[data-remind-tap]:not([hidden])');
+        else await page.waitForSelector(on ? '[data-remind-on] button' : '[data-remind-tap]:not([hidden])');
         assert.equal(posts.length, count, what);
         if (count) assert.deepEqual([posts[0].day, posts[0].streak], [1, 1]);
-        assert.deepEqual(await reminded(page), count ? { at: '18:30', told: '1.1' } : {}, what);
-        assert.equal(await page.locator('[data-remind-on] button').count(), count, what);
+        assert.deepEqual(await reminded(page), on ? { at: '18:30', told: count ? '1.1' : told } : {}, what);
+        assert.equal(await page.locator('[data-remind-on] button').count(), Number(on), what);
         assert.equal(await page.evaluate(() => asked.said), 0, 'it never asks by itself');
         assert.deepEqual(page.broken, []);
         await page.context().close();

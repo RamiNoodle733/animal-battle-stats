@@ -97,8 +97,10 @@ export function makeReminder({ box, today, back, run }) {
     });
 
     // Every finished day is passed on: none comes on a day that is played, and the time follows summer and winter.
-    async function passOn({ at, told }) {
-        if (told === mark() || passed.has(mark())) return;
+    // A player's own streak is known a moment after the page, so the longer one counts.
+    async function passOn({ at, told = '' }) {
+        const [day, streak] = told.split('.').map(Number);
+        if ((day === today && streak >= run()) || passed.has(mark())) return;
         passed.add(mark());
         const mine = await address(false).catch(() => null);
         if (mine) return void tell(mine, at).catch(() => { /* the next finished day tries again */ });

@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import VsScreen from '../../components/VsScreen.astro';
-import { PAIRS, verdict, notesFor } from '../../lib/matchups.js';
+import { PAIRS, verdict, notesFor, howManyFaq } from '../../lib/matchups.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { matchupPreview, PREVIEW_FILE } from '../../lib/card.js';
 import { matchupSeo } from '../../lib/seo.js';
@@ -18,12 +18,12 @@ const path = `/compare/${pair.slug}`;
 const preview = matchupPreview(`vs/${pair.slug}`, a, b);
 const previewAlt = `${a.name} vs ${b.name} battle cards: who would win?${result.draw ? ' Dead even, a draw.' : ` ${result.winner.name}, ${result.odds}%.`}`;
 const notes = notesFor(a, b);
-const extraFaq = [...(notes?.faq || [])];
+const extraFaq = [howManyFaq(a, b), ...(notes?.faq || [])].filter(Boolean);
 if (pair.slug === 'siberian-tiger-vs-african-lion') extraFaq.push({
     q: 'Who wins a bloodlusted 1v1, a Siberian tiger or an African lion?',
     a: `The ${result.winner.name} has a ${result.odds}% chance in the ABS model. In this debate, “bloodlusted” means both animals commit to the fight with no retreat. Neutral ground, no ambush and no help from a pride are already the default. Neither side gets a stat boost. This percentage comes from a simulation.`
 });
-// What shows in search results: the question as people type it, who wins, and both animals' numbers.
+// What shows in search results: the question as people type it, then either who wins or how many it takes (lib/title-try.mjs).
 const { title, description } = matchupSeo(a, b, result, pair.slug, notes?.title);
 const jsonLd = [
     {

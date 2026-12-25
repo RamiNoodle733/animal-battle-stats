@@ -514,10 +514,11 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
-    /* An upright tablet's half of the screen is too narrow for both buttons at full size. */
+    /* An upright tablet's half of the screen is too narrow for both buttons at full size, and Russian needs the most of it. */
     @media (min-width: 761px) and (max-width: 980px) {
         .xd-actions { grid-template-columns: minmax(max-content, 1.5fr) minmax(max-content, 1fr); width: 100%; gap: 8px; }
-        .xd-actions .btn { padding: 0 8px; font-size: 1.12rem; }
+        .xd-actions .btn { padding: 0 5px; font-size: 1.12rem; }
+        .xd-actions .btn:not(:lang(en)) { font-size: 1rem; }
         .xd-actions .ui-icon { display: none; }
     }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }

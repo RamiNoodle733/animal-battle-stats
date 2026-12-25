@@ -62,7 +62,7 @@ test('the addresses are plain, no two are the same, and nothing else is built ne
             assert.ok(!seen.has(at), `${at} twice`);
             seen.add(at);
         }
-        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), FIGHTS.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`).sort(), code);
+        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...FIGHTS.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), 'tier-list.html'].sort(), code);
     }
     assert.equal(seen.size, Object.keys(ABROAD).length * (FIGHTS.length + 1));
 });

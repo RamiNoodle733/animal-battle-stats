@@ -21,6 +21,7 @@ import { creditFor } from '../../lib/credits.js';
 import { SITE, ROBLOX, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
 import { vitals, scale } from '../../lib/body.js';
+import { mirrorArt } from '../../../../lib/challenge.mjs';
 
 export function getStaticPaths() {
     return animals.map((animal) => ({ params: { slug: animal.slug }, props: { animal } }));
@@ -413,9 +414,9 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         const word = { win: ['Wins', 'W', 'chip-green'], loss: ['Loses', 'L', 'chip-red'], draw: ['Draw', 'D', ''] }[end];
                         return (
                             <a class={`vs-row ${end}`} href={href} data-sfx>
-                                <AnimalImage animal={animal} sizes="64px" alt="" />
+                                <span class:list={[{ flip: mirrorArt(animal.slug, 'a') }]}><AnimalImage animal={animal} sizes="64px" alt="" /></span>
                                 <span class="vs-mid"><b>vs {rival.name}</b><small>{word[0]} · {result.draw ? '50-50' : `${result.odds}%`} · {result.strength}</small></span>
-                                <span class="flip"><AnimalImage animal={rival} sizes="64px" alt="" /></span>
+                                <span class:list={[{ flip: mirrorArt(rival.slug, 'b') }]}><AnimalImage animal={rival} sizes="64px" alt="" /></span>
                                 <span class={`chip ${word[2]}`}>{word[1]}</span>
                             </a>
                         );

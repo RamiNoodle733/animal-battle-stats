@@ -125,7 +125,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <div class="hp"><i data-hp></i></div>
             <div class="f-stage" data-f-stage>
                 <div class="f-platform"></div>
-                <div class:list={['f-art', { mirror: mirrorArt(animal.slug, side, true) }]} data-f-art>
+                <div class:list={['f-art', { mirror: mirrorArt(animal.slug, side) }]} data-f-art>
                     <AnimalImage animal={animal} priority sizes="(max-width: 900px) 42vw, 420px" alt={animal.name} />
                 </div>
                 <span class="crowd-badge" data-crowd hidden></span>
@@ -604,7 +604,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .call-note :global(a) { color: var(--cyan-2); text-decoration: underline; }
     .call-note :global(b) { color: var(--gold-2); }
     .call-note :global(img) { display: inline-block; width: 16px; height: 16px; margin-right: 3px; vertical-align: -3px; }
-    .next-btn { min-height: 42px; padding: 0 12px; font-size: 1.05rem; white-space: nowrap; }
+    .next-btn { min-height: 44px; padding: 0 12px; font-size: 1.05rem; white-space: nowrap; }
     .c-foot[data-now="told"] .call { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
     .c-foot[data-now="told"] .call-note { display: block; font-size: .86rem; line-height: 1.3; text-align: left; text-wrap: pretty; }
     .c-foot[data-now="told"] .daily-pick { justify-content: flex-start; }

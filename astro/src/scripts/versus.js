@@ -143,7 +143,7 @@ function paintCrowd(side, animal) {
     const art = node.querySelector('[data-f-art]');
     art.querySelectorAll('img.ghost').forEach((img) => img.remove());
     const size = portraitCount(count);
-    art.classList.toggle('mirror', mirrorArt(state[side], side, true));
+    art.classList.toggle('mirror', mirrorArt(state[side], side));
     art.classList.toggle('is-crowd', size === 2 || size === 3);
     art.classList.toggle('formation', size > 3);
     const main = art.querySelector('img:not(.ghost)');

@@ -24,7 +24,7 @@ function compareRequest(search) {
 }
 
 function cardRound(pathname, roster) {
-    const match = /^\/matchup-card\/v[12]\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
+    const match = /^\/matchup-card\/v[123]\/([a-z0-9-]+)\/(\d{1,7})\/([a-z0-9-]+)\/(\d{1,7})\/(neutral|land|water)\.jpg$/.exec(pathname);
     if (!match) return null;
     const [, a, na, b, nb, arena] = match;
     return readMatchup(new URLSearchParams({ a, na, b, nb, arena }), roster);

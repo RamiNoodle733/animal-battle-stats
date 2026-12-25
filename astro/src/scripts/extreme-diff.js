@@ -91,7 +91,8 @@ function pastScores() {
 
 const labelOf = (grade) => say(LABELS[grade]);
 const resultFor = (slug, round) => (slug ? fight(engine, models[round.arena].get(slug), models[round.arena].get(round.slug), round.arena) : NOBODY);
-const thumb = (animal, width, height) => `<img src="${animal.i}" width="${width}" height="${height}" alt="">`;
+// (with a side, it looks at the one across from it)
+const thumb = (animal, width, height, side) => `<img src="${animal.i}" width="${width}" height="${height}" alt=""${side && facesLeft.has(animal.s) === (side === 'you') ? ' class="turned"' : ''}>`;
 
 // A pause the player can cut short by tapping the arena.
 let skip = false;
@@ -474,7 +475,7 @@ function over({ replay = false } = {}) {
         const them = animals.get(round.slug);
         const link = mine ? `/compare?${new URLSearchParams({ a: mine.s, b: them.s, arena: round.arena })}` : `/stats/${them.s}`;
         const how = result.end === 'win' ? say('{label}, {n} HP left', { label: labelOf(result.grade), n: result.hp }) : labelOf(result.grade);
-        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38) : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38)}<strong>${result.points}</strong></a></li>`;
+        return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
     }).join('');
     world.over(game.practice ? null : { day: game.day, picks: game.picks });
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
@@ -542,7 +543,7 @@ function yesterday() {
     $('[data-answers]').innerHTML = answers(engine, models, rounds).map(({ opponent, arena, slug, hp }, index) => {
         const [them, best, mine] = [animals.get(opponent), animals.get(slug), animals.get(picks[index])];
         const yours = mine && models[arena].has(mine.s) ? resultFor(mine.s, rounds[index]) : null;
-        return `<li>${thumb(best, 46, 38)}<span>${say('{animal} beats {them}', { animal: esc(best.n), them: esc(them.n) })}<small>${say('{n} HP left', { n: hp })}${yours ? `<i class="g-${yours.grade}">${was(yours, esc(mine.n))}</i>` : ''}</small></span>${thumb(them, 46, 38)}</li>`;
+        return `<li>${thumb(best, 46, 38, 'you')}<span>${say('{animal} beats {them}', { animal: esc(best.n), them: esc(them.n) })}<small>${say('{n} HP left', { n: hp })}${yours ? `<i class="g-${yours.grade}">${was(yours, esc(mine.n))}</i>` : ''}</small></span>${thumb(them, 46, 38, 'them')}</li>`;
     }).join('');
     $('[data-answers-title]').textContent = say('Day {n} answers', { n: day + 1 });
     $('[data-sheet]').showModal();

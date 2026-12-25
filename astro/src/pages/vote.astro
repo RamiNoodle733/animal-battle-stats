@@ -163,7 +163,7 @@ const jsonLd = [
     /* The photo always fits its 4:3 box, whatever its shape. */
     .vt-art { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; }
     .vt-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 12px rgba(0, 0, 0, 0.6)); }
-    .side-b .vt-art img { transform: scaleX(-1); }
+    .vt-art .mirror { transform: scaleX(-1); }
     .vt-pick .tier-badge, .vt-card .tier-badge { position: absolute; top: 8px; left: 8px; }
     .vt-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: clamp(1.15rem, 2.2vw, 1.7rem); font-weight: 900; line-height: 1.05; text-transform: uppercase; letter-spacing: 0.02em; }
     .vt-meta { font-size: 0.74rem; font-weight: 700; color: var(--muted); }

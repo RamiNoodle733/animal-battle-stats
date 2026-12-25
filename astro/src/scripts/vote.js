@@ -5,6 +5,7 @@
 import { loadAnimalIndex, escapeHtml, toast, showReward, visitor } from './site.js';
 import { loadVotes, castVote, matchupCrowd, callFight, fanRanking, rememberVote, flushPendingVotes, pendingCount } from './votes.js';
 import { sfx } from './sfx.js';
+import { mirrorArt } from '../../../lib/challenge.mjs';
 
 const root = document.querySelector('[data-vote-page]');
 const $ = (selector) => root.querySelector(selector);
@@ -156,6 +157,7 @@ function showFight(item) {
         const art = card.querySelector('[data-art]');
         art.src = animal.m;
         art.alt = animal.n;
+        art.classList.toggle('mirror', mirrorArt(slug, side));
         const tier = card.querySelector('[data-tier]');
         tier.className = `tier-badge sm tier-${animal.tier.toLowerCase()}`;
         tier.textContent = animal.tier;

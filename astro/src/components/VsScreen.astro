@@ -668,6 +668,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .side-b.ko .f-art :global(img:not(.ghost)) { transform: translateY(10%) rotate(-14deg) scaleX(var(--face, 1)); }
     .fighter.winner .f-art { --winner-glow: drop-shadow(0 0 26px rgba(255, 215, 0, 0.55)) drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55)); }
     .fighter.winner .f-art :global(img:not(.ghost)) { filter: var(--fighter-glow, var(--winner-glow)); transform: translateY(-3%) scale(1.05) scaleX(var(--face, 1)); }
+    .fighter.rising .f-art :global(img:not(.ghost)) { transform: translateY(-4%) scale(1.12) scaleX(var(--face, 1)); }
     /* Draw the glow around the clipped silhouette so the cut edge never lights up. */
     .fighter.winner .f-art:global(:has(> img[src="/images/animals/v/king-cobra-0691a82cb2-512.webp"])) {
         filter: var(--winner-glow);
@@ -893,29 +894,29 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     }
 
     /* Phones: a fight takes the room between the header and the buttons, with both animals big in the arena and the left one
-       nearer. scripts/versus.js measures the room from the names to the buttons (--ring). */
+       nearer. scripts/versus.js measures the room from the names to the buttons (--ring, on .ring and on both stages). */
     .ring { display: none; }
     @media (max-width: 900px) {
         .vs { position: relative; scroll-margin-top: 120px; }
         .f-foot { grid-row: 4; }
         .f-art :global(img) { --fit: 1.3; }
         .vs.in-ring .ring, .vs.left-ring .ring {
-            position: absolute; z-index: 3; inset: -8px -8px auto; height: calc(var(--ring) + 8px); display: block;
+            --edge: clamp(8px, 1.4vw, 18px); /* what the page leaves free around the fight */
+            position: absolute; z-index: 3; inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) auto; height: calc(var(--ring) + var(--edge)); display: block;
             background: linear-gradient(180deg, rgba(8, 6, 4, .86), rgba(8, 6, 4, .1) 30%, transparent 82%, rgba(8, 6, 4, .55)), var(--arena) 50% 100% / auto 185%, #1a120b;
-            animation: ring-in .25s both;
+            animation: ring-in .25s;
         }
         .vs.left-ring .ring { pointer-events: none; animation: ring-out .3s both; }
         .vs.in-water .ring { background-image: linear-gradient(180deg, rgba(3, 10, 14, .8), transparent 34%, transparent 80%, rgba(3, 10, 14, .5)), var(--water); }
         .vs.in-ring .f-head, .vs.left-ring .f-head { position: relative; z-index: 4; }
         .vs.in-ring .hp, .vs.left-ring .hp { z-index: 4; }
-        .vs.in-ring .f-stage, .vs.left-ring .f-stage { z-index: 4; transform-origin: 50% 100%; }
-        .vs.in-ring .f-stage { position: absolute; width: min(66vw, 460px); height: calc((var(--ring) - 96px) * .54); padding: 0; animation: step-in .4s var(--ease) both; }
-        .vs.in-ring .side-a .f-stage { --from: translate(-14%, -155%) scale(.43); left: 0; top: calc(56px + (var(--ring) - 96px) * .46); }
-        .vs.in-ring .side-b .f-stage { --from: translate(14%, -61%) scale(.43); right: 0; top: 36px; }
+        .vs.in-ring .f-stage, .vs.left-ring .f-stage { z-index: 4; transform-origin: 50% 100%; pointer-events: none; }
+        .vs.in-ring .f-stage { position: absolute; width: min(66vw, 460px); height: calc((var(--ring) - 104px) * .54); padding: 0; animation: step-in .4s var(--ease); }
+        .vs.in-ring .side-a .f-stage { --from: translate(-14%, -155%) scale(.43); left: 0; top: calc(64px + (var(--ring) - 104px) * .46); }
+        .vs.in-ring .side-b .f-stage { --from: translate(14%, -61%) scale(.43); right: 0; top: 44px; }
         .vs.left-ring .side-a .f-stage { --from: translate(20%, 370%) scale(2.3); }
         .vs.left-ring .side-b .f-stage { --from: translate(-20%, 144%) scale(2.3); }
         .vs.left-ring .f-stage { animation: step-back .4s var(--ease); }
-        .vs.in-ring .winner .f-art :global(img:not(.ghost)) { transform: translateY(-4%) scale(1.12) scaleX(var(--face, 1)); }
         .vs.in-ring .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
         .vs.in-ring .lunge .f-art :global(img:not(.ghost)) { transform: translate(24%, -22%) rotate(-6deg) scale(1.1) scaleX(var(--face, 1)); }
         .vs.in-ring .side-b.lunge .f-art :global(img:not(.ghost)) { transform: translate(-24%, 22%) rotate(6deg) scale(1.1) scaleX(var(--face, 1)); }
@@ -965,5 +966,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @media (max-width: 380px) {
         .vs:not(.is-sealed, .is-fighting) .fight-btn, .send-btn, .friend-next { gap: 4px; font-size: .96rem; }
         .result-daily img { width: 44px; }
+    }
+    /* A short phone (an iPhone SE between Safari's bars): the last row after a fight still ends above the bottom bar. */
+    @media (max-width: 760px) and (max-height: 600px) {
+        .c-foot[data-now="told"], .c-foot[data-now="seen"], .c-foot[data-now="answered"] { padding-top: 3px; }
+        .c-foot[data-now="told"] .c-actions, .c-foot[data-now="seen"] .c-actions, .c-foot[data-now="answered"] .c-actions { padding-top: 2px; row-gap: 4px; }
+        .c-foot[data-now="told"] .call-note { font-size: .78rem; line-height: 1.2; }
+        .c-foot[data-now="told"] .next-btn { padding: 0 9px; font-size: .96rem; }
     }
 </style>

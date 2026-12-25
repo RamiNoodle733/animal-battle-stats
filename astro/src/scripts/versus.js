@@ -209,7 +209,7 @@ function paintFighter(side, animal) {
     if (opening && !opening.hidden) img.replaceWith(img.cloneNode());
     node.querySelector('.hp').className = 'hp';
     node.querySelector('[data-hp]').style.width = '100%';
-    node.classList.remove('ko', 'winner', 'lunge', 'hit');
+    node.classList.remove('ko', 'winner', 'rising', 'lunge', 'hit');
     paintCrowd(side, animal);
 }
 
@@ -250,7 +250,7 @@ function paintMatchup() {
         state.result = null;
         offering = false;
         for (const side of ['a', 'b']) {
-            sides[side].classList.remove('ko', 'winner', 'draw');
+            sides[side].classList.remove('ko', 'winner', 'rising', 'draw');
             setHp(side, 100);
         }
         root.classList.remove('has-fought');
@@ -811,10 +811,12 @@ function clearResultBanner() {
 
 // On a phone the fight takes the room between the header and the buttons, and it is seen from wherever somebody taps.
 const stacked = matchMedia('(max-width: 900px)');
+const inRing = root.querySelectorAll('.ring, [data-f-stage]');
 function fitRing() {
     const room = stacked.matches && state.fighting ? Math.round(foot.getBoundingClientRect().top - root.getBoundingClientRect().top) : 0;
     root.classList.toggle('in-ring', room >= 240); // a phone held sideways has no room for it
-    if (room >= 240) root.style.setProperty('--ring', `${room}px`);
+    // Given to these three only: on the whole screen it would pass down to everything, and a slow phone would restyle it all.
+    if (room >= 240) for (const part of inRing) part.style.setProperty('--ring', `${room}px`);
 }
 const footSize = new ResizeObserver(fitRing); // the buttons of the last fight go away, and the room grows
 function ring(open) {
@@ -879,7 +881,7 @@ async function fight(forced = null) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const beat = reduced ? 250 : 520;
     const hp = { a: 100, b: 100 };
-    for (const side of ['a', 'b']) { setHp(side, 100); sides[side].classList.remove('ko', 'winner', 'draw'); }
+    for (const side of ['a', 'b']) { setHp(side, 100); sides[side].classList.remove('ko', 'winner', 'rising', 'draw'); }
     const odds = probability(a, b);
     const plan = planFight(a, b, odds, forced || ending(a, b));
 
@@ -922,8 +924,9 @@ async function fight(forced = null) {
         shake(root, 1.6);
         const count = say('<span class="big">K.O.!</span>', reduced ? 300 : 1000);
         await fightWait(reduced ? 0 : 420);
-        sides[plan.winner].classList.add('winner'); // while the loser is still going down, and on a phone still big
+        sides[plan.winner].classList.add('rising'); // while the loser is still going down, and on a phone still big
         await count;
+        sides[plan.winner].classList.replace('rising', 'winner'); // from here on the result is out
         const winnerCount = plan.winner === 'a' ? state.na : state.nb;
         const winnerName = label(plan.winner === 'a' ? a : b, winnerCount);
         sfx.win();

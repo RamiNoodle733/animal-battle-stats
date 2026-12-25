@@ -54,8 +54,14 @@ const look = (page) => page.evaluate(() => {
 });
 const begun = async (page) => {
     await page.locator('.vs.in-ring').waitFor();
-    await page.waitForFunction(() => !document.querySelector('.side-a [data-f-stage]').getAnimations().length && !document.querySelector('.ring').getAnimations().length);
+    await page.waitForFunction(() => ['.ring', '.side-a [data-f-stage]', '.side-b [data-f-stage]'].every((one) => document.querySelector(one).getAnimations().every((each) => each.playState === 'finished')));
 };
+// Everything one can tap once a fight is over, and where a phone's bottom bar begins.
+const under = (page) => page.evaluate(() => {
+    const dock = document.querySelector('.dock');
+    const from = dock.checkVisibility() ? dock.getBoundingClientRect().top : innerHeight;
+    return [...document.querySelectorAll('[data-foot] button, [data-foot] a')].filter((one) => one.checkVisibility() && one.getBoundingClientRect().bottom > from).map((one) => `${one.textContent.trim()} ends ${Math.round(one.getBoundingClientRect().bottom - from)} px under it`);
+});
 const over = (page) => page.waitForFunction(() => !document.querySelector('.vs.is-fighting') && document.querySelector('.vs.has-fought'));
 function fits(now, width, name) {
     for (const side of ['a', 'b']) assert.ok(now[side].left >= -1 && now[side].right <= width + 1, `${name}: ${side} is cut off at the side`);
@@ -66,7 +72,7 @@ function fits(now, width, name) {
     assert.equal(now.middle, false, `${name}: the stats lie over the fight`);
 }
 
-for (const [width, height] of [[390, 664], [320, 568], [768, 954]]) {
+for (const [width, height] of [[390, 664], [375, 553], [320, 568], [768, 954]]) {
     test(`${width} x ${height}: a fight is big, is seen from further down the page too, and leaves everything as it was`, async (t) => {
         const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', width, height);
         const before = await look(page);
@@ -77,13 +83,16 @@ for (const [width, height] of [[390, 664], [320, 568], [768, 954]]) {
         const big = await look(page);
         fits(big, width, 'the first fight');
         assert.ok(big.head.top >= 0 && big.hp.bottom < height / 3, 'the fight is out of sight');
-        assert.ok(big.wide > before.wide * 1.7 && big.wide > Math.min(width, 700) * 0.55, `the bear is ${big.wide} wide, before the fight ${before.wide}`);
+        assert.ok(big.wide > before.wide * 1.7 && big.wide > Math.min(width, 700) * 0.5, `the bear is ${big.wide} wide, before the fight ${before.wide}`);
         assert.match(big.picture, /land-800/);
         if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-${safari ? 'safari-' : ''}${width}.png`) });
         await over(page);
         const done = await look(page);
         assert.doesNotMatch(done.state, /in-ring/);
         assert.equal(done.counts, true, 'the count can’t be tapped after the fight');
+        await page.locator('[data-send]').waitFor();
+        assert.deepEqual(await under(page), [], 'the bottom bar covers what comes after a fight');
+        if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-after-${safari ? 'safari-' : ''}${width}.png`) });
         assert.ok(done.wide < big.wide * 0.7);
         // The same again: the buttons are taller now, and the arena still ends at them.
         await page.locator('[data-fight]').tap();

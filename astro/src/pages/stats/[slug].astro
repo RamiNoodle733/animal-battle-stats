@@ -1,4 +1,5 @@
 ---
+import { isEndangered } from '../../lib/conservation.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
 import RankedRecord from '../../components/RankedRecord.astro';
@@ -133,7 +134,8 @@ faq.push({ q: `How fast is ${article(animal.name)} ${animal.name}?`, a: s ? `The
 if (bite) faq.push({ q: `What is the ${animal.name}'s bite force?`, a: `The ${animal.name}'s bite force is about ${bite.metric} (${bite.imperial})${biteHow ? `, ${biteHow}` : ''}${measures.bite ? ` (source: ${cite(measures.bite.source)})` : ''}. A bite is a force, so it is given in newtons and pounds-force; many "PSI" figures online are pounds-force under the wrong unit.` });
 if (size) faq.push({ q: `How big is ${article(animal.name)} ${animal.name}?`, a: `The ${animal.name} on this profile is about ${size.metric} (${size.imperial}) ${size.word}${w ? ` and weighs about ${w.metric} (${w.imperial})` : ''}. It ranks ${ordinal(inGroup.rank)} of ${inGroup.total} ${group?.label.toLowerCase()} for power.` });
 if (sections.diet) faq.push({ q: `What does ${article(animal.name)} ${animal.name} eat?`, a: sections.diet });
-if (profile.conservationStatus) faq.push({ q: `Is the ${animal.name} endangered?`, a: `${profile.conservationStatus === 'Least Concern' ? `No. The ${animal.name} is listed as Least Concern.` : `The ${animal.name}'s conservation status is ${profile.conservationStatus}.`} ${(sections.conservation || '').slice(0, 400)}`.trim() });
+const endangered = isEndangered(animal.name, profile, sections.conservation);
+if (endangered) faq.push({ q: `Is the ${animal.name} endangered?`, a: endangered });
 const drawLine = draws.length ? ` It is dead even with ${draws.map(({ rival }) => `the ${rival.name}`).join(', ')}: a draw.` : '';
 faq.push({
     q: `What animals can beat ${article(animal.name)} ${animal.name}?`,
@@ -304,7 +306,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                             {bodyTiles.map((tile) => (
                                 <div class={`vital v-${tile.key}`}>
                                     <span class="v-k">{tile.label}</span>
-                                    <div class="v-v"><b>{tile.value.metric}</b>{tile.value.imperial && <small>{tile.value.imperial}</small>}</div>
+                                    <div class="v-v"><b>{tile.value.metric}</b>{' '}{tile.value.imperial && <small>{tile.value.imperial}</small>}</div>
                                     <p class="v-line">{tile.line}</p>
                                     <span class="v-bar" style={`--p:${tile.beats}%`}><i></i></span>
                                     <small class="v-rank">{tile.rank}</small>
@@ -388,7 +390,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
             <div class="pane scroll" id="pane-facts" role="tabpanel" aria-labelledby="tab-facts" hidden>
                 <dl class="facts-grid">
                     {factRows.map((row) => (
-                        <div><dt>{row.label}</dt>{row.value ? <dd>{row.value.metric}{row.value.imperial && <small>{row.value.imperial}</small>}</dd> : <dd class="na">No reliable measurement</dd>}</div>
+                        <div><dt>{row.label}</dt>{row.value ? <dd>{row.value.metric}{' '}{row.value.imperial && <small>{row.value.imperial}</small>}</dd> : <dd class="na">No reliable measurement</dd>}</div>
                     ))}
                     <div><dt>Home biome</dt><dd>{biome?.label || '—'}</dd></div>
                     <div><dt>Lifestyle</dt><dd class="na" style="color:var(--text-2)">{animal.isSocial ? 'Social' : 'Mostly solitary'}{animal.isNocturnal ? ', nocturnal' : ''}</dd></div>

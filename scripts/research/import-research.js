@@ -18,6 +18,9 @@
 // data/fact-corrections.json (fact check, December 2026) corrects the facts no
 // report covers: group living, night activity, habitat and diet.
 //
+// data/iucn-status.json (the IUCN Red List, scripts/research/iucn-status.mjs) says how
+// threatened each animal is, and lib/reader-text.js takes notes to us out of the texts.
+//
 // animal_stats.json keeps its original schema because other consumers read it
 // (the API, the Astro pages and the Roblox game's data build). New fields are
 // additive only. Animals without a finished report keep their legacy values.
@@ -45,6 +48,7 @@ const OVERRIDES_PATH = path.join(ROOT, 'data', 'research-overrides.json');
 const MEASURES_PATH = path.join(ROOT, 'data', 'animal-measures.json');
 const CORRECTIONS_PATH = path.join(ROOT, 'data', 'stat-corrections.json');
 const FACT_CORRECTIONS_PATH = path.join(ROOT, 'data', 'fact-corrections.json');
+const IUCN = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'iucn-status.json'), 'utf8'));
 const NEW_ANIMALS_DIR = path.join(ROOT, 'animal-research-for-update', 'new-animals');
 const IMAGE_DIR = path.join(ROOT, 'images', 'animals');
 
@@ -174,6 +178,12 @@ function fallbackHeadline(substat) {
     }[substat];
 }
 
+function conservationOf(slug, profile) {
+    const hand = IUCN.byHand?.[slug];
+    const status = hand ? hand.status : IUCN.animals?.[slug] ?? profile.conservationStatus;
+    return { conservationStatus: status, ...(hand?.species && { conservationSpecies: hand.species }) };
+}
+
 function buildProfileEntry(legacy, profile, meta) {
     return {
         name: legacy.name,
@@ -188,7 +198,8 @@ function buildProfileEntry(legacy, profile, meta) {
         summary: profile.summary,
         narrative: profile.narrative,
         sections: profile.sections,
-        conservationStatus: profile.conservationStatus,
+        // The IUCN's own word (data/iucn-status.json) before what the report says about it.
+        ...conservationOf(meta.slug, profile),
         funFacts: profile.funFacts,
         abilities: profile.abilities,
         traits: profile.traits,

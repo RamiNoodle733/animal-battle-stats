@@ -263,7 +263,7 @@ Gestation is around six months in institutional and Argentine references, usuall
 
 ### Conservation
 
-The Argentina SIB page reports the current IUCN global category as **Least Concern**, while Argentina's national SAREM assessment lists the species as **Vulnerable (2025)**. This difference is important: broad global status can coexist with serious regional habitat loss, fragmentation, hunting or disease risk.
+The IUCN Red List has the species as **Near Threatened**, and Argentina's national SAREM assessment lists it as **Vulnerable (2025)**. The main pressures are habitat loss, fragmentation, hunting and disease.
 
 ### Special features
 

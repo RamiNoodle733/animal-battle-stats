@@ -4,7 +4,7 @@
 import { animals, fmtScore, POWER_WEIGHTS } from './catalog.js';
 import { leaderboard } from './categories.js';
 import { SITE, absoluteUrl } from './site.js';
-import { fitTitle } from './seo.js';
+import { fitTitle, fitDescription } from './seo.js';
 
 // "Strongest animals" -> "Strongest Animals"; the small words stay small.
 const titleCase = (text) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()).replace(/(?<= )(With|The|In|Of|And)(?= )/g, (word) => word.toLowerCase());
@@ -14,6 +14,25 @@ export const DB_SORT = Object.freeze({
     attack: 'attack', defense: 'defense', agility: 'agility', stamina: 'stamina', intelligence: 'intelligence', special: 'special',
     weight_kg: 'weight', speed_mps: 'speed', bite_force_n: 'bite', length_cm: 'length'
 });
+
+// "The Orca (94), ahead of the African Elephant (92) and the Sperm Whale (90). The Megalodon would lead with 100, but it is extinct."
+const extinct = (animal) => animal.profile?.conservationStatus === 'Extinct';
+const inWater = (animal) => animal.group === 'sea' || /whale|dolphin|orca|seal|sea lion|walrus|narwhal|manatee/i.test(animal.name);
+function leaders(ranked, show) {
+    const alive = ranked.filter((animal) => !extinct(animal));
+    const [first, second, third] = alive;
+    const level = alive.filter((animal) => show(animal) === show(first));
+    const gone = ranked.slice(0, ranked.indexOf(first)).find(extinct);
+    const land = inWater(first) && alive.find((animal) => !inWater(animal));
+    const next = show(second) === show(third) ? `the ${second.name} and the ${third.name} (${show(second)} each)` : `the ${second.name} (${show(second)}) and the ${third.name} (${show(third)})`;
+    return [
+        level.length > 1
+            ? `${level.slice(0, -1).map((animal, at) => `${at ? 'the' : 'The'} ${animal.name}`).join(', ')} and the ${level.at(-1).name}, with ${show(first)} each.`
+            : `The ${first.name} (${show(first)}), ahead of ${next}.`,
+        gone && `The ${gone.name} would lead with ${show(gone)}, but it is extinct.`,
+        land && land !== second && land !== third && `On land it is the ${land.name} (${show(land)}).`
+    ].filter(Boolean).join(' ');
+}
 
 export function rankingPage(category = null) {
     const year = new Date().getFullYear();
@@ -27,19 +46,21 @@ export function rankingPage(category = null) {
     const title = category
         ? fitTitle(worldwide.length <= 60 ? worldwide : `${label} (${year}): Top ${ranked.length} Ranked`)
         : fitTitle(`Animal Power Rankings (${year}): All ${animals.length} Animals Ranked`);
+    // The line under the title asks what people typed and says what there is to do. It used to give the whole answer away: the strongest
+    // animals were shown 25,934 times in four weeks and tapped 118 times (December 2026).
     const description = category
-        ? `${category.intro} #1: ${ranked[0].name} (${show(ranked[0])}), #2: ${ranked[1].name}, #3: ${ranked[2].name}. Research-backed rankings with sources.`
-        : `Who is the strongest animal? ${animals[0].name}, ${animals[1].name} and ${animals[2].name} top our research-backed power rankings of ${animals.length} real animals. Sort by any stat, vote, and compare.`;
+        ? fitDescription([category.question, `${ranked.length} real animals ranked ${category.by}.`, 'Tap VS on any two and watch them fight.', 'Free, no sign-up.'])
+        : fitDescription(['Which animal is the strongest of all?', `${animals.length} real animals ranked by power.`, 'Sort by speed, bite or size, tap VS on any two and watch them fight.', 'Free, no sign-up.']);
     const pct = (value) => `${Math.round(value * 100)}%`;
-    const land = animals.filter((animal) => animal.group !== 'sea');
+    const land = animals.filter((animal) => !inWater(animal));
     const faq = category
         ? [
-            { q: `What is the #1 animal for ${category.stat.toLowerCase()}?`, a: `The ${ranked[0].name} leads with ${show(ranked[0])}, ahead of the ${ranked[1].name} (${show(ranked[1])}) and the ${ranked[2].name} (${show(ranked[2])}).` },
+            { q: category.question, a: leaders(ranked, show) },
             { q: 'How is this ranking made?', a: category.measurement ? `${category.intro} Values describe the healthy adult each profile is rated on, with sources on every profile.` : `${category.intro} The ${category.stat.toLowerCase()} rating is on one 0–100 scale for all ${animals.length} animals, set in each animal's research report.` },
             ...(category.faq || [])
         ]
         : [
-            { q: 'What is the strongest animal in the world?', a: `On our roster the ${animals[0].name} ranks #1 with a power index of ${fmtScore(animals[0].powerIndex)}, ahead of the ${animals[1].name} (${fmtScore(animals[1].powerIndex)}) and the ${animals[2].name} (${fmtScore(animals[2].powerIndex)}).` },
+            { q: 'What is the strongest animal in the world?', a: leaders(animals, show) },
             { q: 'What is the strongest land animal?', a: `The ${land[0].name} is the highest-ranked land animal (power ${fmtScore(land[0].powerIndex)}), followed by the ${land[1].name} and the ${land[2].name}.` },
             { q: 'How is the power index calculated?', a: `Six battle ratings (0–100) weighted: attack ${pct(POWER_WEIGHTS.attack)}, defense ${pct(POWER_WEIGHTS.defense)}, agility ${pct(POWER_WEIGHTS.agility)}, stamina ${pct(POWER_WEIGHTS.stamina)}, special ${pct(POWER_WEIGHTS.special)}, intelligence ${pct(POWER_WEIGHTS.intelligence)}.` },
             { q: 'Do votes change the ranking?', a: 'No. Community votes show what fans think of each animal (sort by Fan votes to see them); the power ranking only uses the researched stats.' }

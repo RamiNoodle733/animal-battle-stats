@@ -272,3 +272,16 @@ The 20-point limit is there for the 41 "Human vs" pages, which say how many men 
 **Reference rows** (`scripts/audit/reference-matchups.js`). The three gorilla rows that the old rule was tuned to ("100 unarmed men overwhelm one gorilla", "about ten men is where it turns") are replaced by the ruling: a hundred men 50 to 75%, twenty men 5 to 35%, three men 1 to 15%, a thousand men 90 to 99%. The grizzly row ("twenty unarmed men beat a grizzly") now says they do not. The audit: 0 of 33 group rows outside their band, and the one-on-one result is unchanged (0 wrong winners of 262, mean error 5.8 points).
 
 **For a copy of the math elsewhere.** The share and its limit only matter to a copy that includes the Human. The Roblox roster does not.
+
+## Conservation status and texts (December 25, 2026)
+
+- The status of an animal used to be the first IUCN word anywhere in its report. That made the elk "Extinct" (a sentence about the eastern
+  elk) and the orca, polar bear, alligator and bald eagle "Endangered" (sentences about U.S. law). 66 of 347 were wrong or missing.
+- `data/iucn-status.json` now holds the IUCN Red List category of each species: 283 from Wikidata, 18 set by hand with the reason.
+  `node scripts/research/iucn-status.mjs` asks again, then `npm run research:import`. A new animal without an entry gets a status only from
+  a sentence of its report that names the IUCN. No status is better than a wrong one.
+- The IUCN moved the emperor penguin to Endangered and the southern elephant seal to Vulnerable on April 9, 2026
+  (https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn).
+- `lib/reader-text.js` takes sentences that are notes to us ("Production copy should avoid ...", "ABS should reward this ...") out of the
+  texts at import. The reports keep them.
+- No rating, rank or fight changed.

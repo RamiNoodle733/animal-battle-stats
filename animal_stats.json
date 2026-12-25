@@ -4662,7 +4662,7 @@
     "class": "Tank",
     "createdAt": "2025-12-02T23:27:43.752Z",
     "defense": 8,
-    "description": "A giant by scorpion standards but tiny on the ABS roster, the emperor scorpion is a nocturnal West African grappler built around massive pincers, vibration sensing and a backup venomous sting.",
+    "description": "A giant by scorpion standards but tiny on the Animal Battle Stats roster, the emperor scorpion is a nocturnal West African grappler built around massive pincers, vibration sensing and a backup…",
     "diet": [
       "insects",
       "termites"
@@ -6724,7 +6724,7 @@
     "class": "Tank",
     "createdAt": "2025-12-02T23:27:44.865Z",
     "defense": 12,
-    "description": "A giant by beetle standards but tiny on the full ABS roster, the male Hercules beetle fights with an extraordinary two-horn vise. It wedges rivals between opposing horns, pries them from bark and…",
+    "description": "A giant by beetle standards but tiny on the full Animal Battle Stats roster, the male Hercules beetle fights with an extraordinary two-horn vise. It wedges rivals between opposing horns, pries them…",
     "diet": [
       "Varied"
     ],
@@ -8637,7 +8637,7 @@
     "class": "Ambush Predator",
     "createdAt": "2025-12-02T23:27:45.872Z",
     "defense": 31,
-    "description": "The Eurasian Lynx is the largest lynx, a roughly 24 kg canonical male built for stealth, snow mobility and explosive ambush.",
+    "description": "The Eurasian Lynx is the largest lynx, a roughly 24 kg rated male built for stealth, snow mobility and explosive ambush.",
     "diet": [
       "hares",
       "rodents",
@@ -12985,7 +12985,7 @@
     "class": "Survivor",
     "createdAt": "2025-12-02T23:27:48.342Z",
     "defense": 14,
-    "description": "The Eastern Tiger Salamander is a stout 125 g burrowing amphibian whose direct combat power is tiny on the ABS roster scale.",
+    "description": "The Eastern Tiger Salamander is a stout 125 g burrowing amphibian whose direct combat power is tiny on the Animal Battle Stats roster scale.",
     "diet": [
       "Varied"
     ],
@@ -18543,7 +18543,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "The Crowned Eagle is Africa's most powerful forest eagle. The canonical female weighs about 4 kg but has thick legs and massive talons that regularly kill monkeys and small antelope far heavier than…",
+    "description": "The Crowned Eagle is Africa's most powerful forest eagle. The rated female weighs about 4 kg but has thick legs and massive talons that regularly kill monkeys and small antelope far heavier than…",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Forest canopy",
@@ -18970,7 +18970,7 @@
     ],
     "isNocturnal": true,
     "isSocial": false,
-    "description": "The Eurasian Eagle-Owl is one of the world's largest owls, about 3 kg in the canonical female with a wingspan near 1.8 m. It hunts at night from high perches, taking rats, rabbits and hedgehogs and…",
+    "description": "The Eurasian Eagle-Owl is one of the world's largest owls, about 3 kg in the rated female with a wingspan near 1.8 m. It hunts at night from high perches, taking rats, rabbits and hedgehogs and even…",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Night woodland edges",
@@ -21263,7 +21263,7 @@
     ],
     "isNocturnal": false,
     "isSocial": true,
-    "description": "The Kea is a large, clever mountain parrot from New Zealand's South Island. The canonical male weighs just under 1 kg.",
+    "description": "The Kea is a large, clever mountain parrot from New Zealand's South Island. The rated male weighs just under 1 kg.",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Alpine ridges",
@@ -21835,7 +21835,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "The Martial Eagle is Africa's largest eagle by wingspan. The canonical female weighs about 4.8 kg and hunts from a high soar, dropping in a long stoop onto hares, monitor lizards, snakes, small…",
+    "description": "The Martial Eagle is Africa's largest eagle by wingspan. The rated female weighs about 4.8 kg and hunts from a high soar, dropping in a long stoop onto hares, monitor lizards, snakes, small…",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Open savanna skies",
@@ -22122,7 +22122,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "The Northern Goshawk is a powerful forest hawk. The canonical female weighs about 1.3 kg but kills hares and grouse up to twice her weight.",
+    "description": "The Northern Goshawk is a powerful forest hawk. The rated female weighs about 1.3 kg but kills hares and grouse up to twice her weight.",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Dense forest",
@@ -22409,7 +22409,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "The Philippine Eagle is a critically endangered forest giant of the Philippines: about 6 kg in the canonical female, roughly a metre long, with a 2 m wingspan and a massive arched bill.",
+    "description": "The Philippine Eagle is a critically endangered forest giant of the Philippines: about 6 kg in the rated female, roughly a metre long, with a 2 m wingspan and a massive arched bill.",
     "battle_profile": {
       "preferred_range": "Mid range",
       "primary_environment": "Canopy",
@@ -23485,7 +23485,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "Steller's Sea Eagle is the heaviest eagle in the world: about 9 kg in the canonical female, with a wingspan often over 2 m and an enormous arched yellow bill.",
+    "description": "Steller's Sea Eagle is the heaviest eagle in the world: about 9 kg in the rated female, with a wingspan often over 2 m and an enormous arched yellow bill.",
     "battle_profile": {
       "preferred_range": "Mid range",
       "primary_environment": "Cold coasts",
@@ -24411,7 +24411,7 @@
     ],
     "isNocturnal": false,
     "isSocial": false,
-    "description": "The Wedge-tailed Eagle is Australia's largest bird of prey. The canonical female weighs about 4.2 kg and spans about 2.2 m.",
+    "description": "The Wedge-tailed Eagle is Australia's largest bird of prey. The rated female weighs about 4.2 kg and spans about 2.2 m.",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Outback skies",
@@ -24624,7 +24624,7 @@
     ],
     "isNocturnal": false,
     "isSocial": true,
-    "description": "The Wild Turkey is North America's heavyweight flying gamebird. The canonical tom weighs about 7.6 kg and fights with sharp leg spurs, kicks and body slams. It can burst into flight at up to about…",
+    "description": "The Wild Turkey is North America's heavyweight flying gamebird. The rated tom weighs about 7.6 kg and fights with sharp leg spurs, kicks and body slams. It can burst into flight at up to about 88…",
     "battle_profile": {
       "preferred_range": "Close",
       "primary_environment": "Oak forest clearings",

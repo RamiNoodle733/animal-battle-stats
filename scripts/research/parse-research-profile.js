@@ -1,5 +1,7 @@
 'use strict';
 
+const { forReaders } = require('../../lib/reader-text');
+
 // Parses one animal research report from animal-research-for-update/animals/*.md.
 // The reports are written by an automated research task, so the same information
 // appears in a few different Markdown shapes (YAML blocks, tables, bold bullets).
@@ -295,20 +297,21 @@ function parseAbilitiesAndTraits(section) {
     return result;
 }
 
-function parseConservationStatus(text) {
-    const value = String(text || '');
-    let best = null;
-    for (const status of IUCN_STATUSES) {
-        const pattern = new RegExp(`\\b${escapeRegExp(status)}\\b`, 'i');
-        const match = value.match(pattern);
-        if (!match) continue;
-        // "Endangered" must not win when it is part of "Critically Endangered".
-        const before = value.slice(Math.max(0, match.index - 11), match.index).toLowerCase();
-        if (status === 'Endangered' && before.includes('critically')) continue;
-        if (status === 'Extinct' && /in the wild/i.test(value.slice(match.index, match.index + 20))) continue;
-        if (!best || match.index < best.index) best = { status, index: match.index };
+// Only for an animal that data/iucn-status.json doesn't know yet. A status counts when its sentence names the IUCN: reports also name
+// other lists ("NOAA lists the Cook Inlet belugas as Endangered") and other animals ("the eastern elk is extinct"), and until December
+// 2026 the first such word became the animal's status. No status is better than a wrong one.
+function parseConservationStatus(text, extinct = false) {
+    if (extinct) return 'Extinct';
+    const value = plainText(text).replace(/\bEndangered Species\b/g, 'ESA').replace(/\s+/g, ' ').trim();
+    if (/^(?:Not applicable as a wild species; it is a )?Domesticated\b/i.test(value)) return 'Domesticated';
+    if (/^Not Evaluated\b|\bNo (?:robust )?IUCN (?:Red List|global) assessment\b|\bnot (?:listed on|been assessed by) the IUCN\b/i.test(value)) return 'Not Evaluated';
+    const names = IUCN_STATUSES.filter((status) => !/^Extinct|Domesticated/.test(status)).map(escapeRegExp).join('|');
+    for (const sentence of splitSentences(value)) {
+        if (!/\b(?:IUCN|Red List)\b/.test(sentence) || /\b(?:no|not|never|formerly|older)\b/i.test(sentence)) continue;
+        const listed = sentence.match(new RegExp(`\\b(?:as|is|to) (${names})\\b`, 'i')) || sentence.match(new RegExp(`\\b(${names})\\b`, 'i'));
+        if (listed) return IUCN_STATUSES.find((status) => status.toLowerCase() === listed[1].toLowerCase());
     }
-    return best ? best.status : '';
+    return '';
 }
 
 function parseSources(section) {
@@ -406,6 +409,8 @@ function firstSentences(text, maxLength = 240) {
     return result.trim();
 }
 
+const aboutLife = (text) => forReaders(text, { fighting: false });
+
 function parseResearchProfile(markdown, { slug = '' } = {}) {
     const text = String(markdown || '').replace(/\r\n/g, '\n').replace(/^﻿/, '');
     const warnings = [];
@@ -457,6 +462,10 @@ function parseResearchProfile(markdown, { slug = '' } = {}) {
     if (separateTraitSection && traits.length === 0) {
         traits = rawListItems(separateTraitSection.body).slice(0, 2).map(splitNamedItem);
     }
+    // A text that is nothing but a note stays: an ability without a word would look broken.
+    const described = (item) => ({ ...item, description: forReaders(item.description) || item.description });
+    abilities = abilities.map(described);
+    traits = traits.map(described);
     if (abilities.length !== 2) warnings.push(`expected 2 abilities, found ${abilities.length}`);
     if (traits.length !== 2) warnings.push(`expected 2 traits, found ${traits.length}`);
 
@@ -469,11 +478,11 @@ function parseResearchProfile(markdown, { slug = '' } = {}) {
     const conservationBody = sub([/conservation/i]);
     const funFactItems = listItems(sub([/fun facts?/i, /facts?$/i]));
 
-    const summary = textOf(summaryBody);
+    const summary = forReaders(textOf(summaryBody));
     if (!summary) warnings.push('site-ready summary not found');
 
     const combatSubs = combat ? splitHeadings(combat.body, 3) : [];
-    const combatList = (patterns) => listItems(pickSubsection(combatSubs, patterns));
+    const combatList = (patterns) => listItems(pickSubsection(combatSubs, patterns)).map((text) => forReaders(text)).filter(Boolean);
 
     const profile = {
         slug,
@@ -490,22 +499,22 @@ function parseResearchProfile(markdown, { slug = '' } = {}) {
         traits,
         summary,
         description: firstSentences(summary || textOf(narrativeBody), 240),
-        narrative: paragraphs(narrativeBody),
+        narrative: paragraphs(narrativeBody).map((text) => forReaders(text)).filter(Boolean),
         sections: {
-            habitat: textOf(sub([/habitat/i])),
-            range: textOf(sub([/geographic range/i, /^range/i, /distribution/i])),
-            diet: textOf(sub([/diet/i])),
-            ecology: textOf(sub([/^ecology/i])),
-            social: textOf(sub([/social/i])),
-            reproduction: textOf(sub([/reproduction/i, /life history/i])),
-            conservation: textOf(conservationBody),
-            features: textOf(sub([/special features/i, /adaptation/i])),
-            humanInteraction: textOf(sub([/human/i]))
+            habitat: aboutLife(textOf(sub([/habitat/i]))),
+            range: aboutLife(textOf(sub([/geographic range/i, /^range/i, /distribution/i]))),
+            diet: aboutLife(textOf(sub([/diet/i]))),
+            ecology: aboutLife(textOf(sub([/^ecology/i]))),
+            social: aboutLife(textOf(sub([/social/i]))),
+            reproduction: aboutLife(textOf(sub([/reproduction/i, /life history/i]))),
+            conservation: aboutLife(textOf(conservationBody)),
+            features: aboutLife(textOf(sub([/special features/i, /adaptation/i]))),
+            humanInteraction: aboutLife(textOf(sub([/human/i])))
         },
-        conservationStatus: parseConservationStatus(conservationBody || text),
-        funFacts: funFactItems.slice(0, 8),
+        conservationStatus: parseConservationStatus(conservationBody || text, extinct),
+        funFacts: funFactItems.map(aboutLife).filter(Boolean).slice(0, 8),
         combat: {
-            weapons: textOf(pickSubsection(combatSubs, [/primary.*weapon/i, /weapons?/i, /offen/i])),
+            weapons: forReaders(textOf(pickSubsection(combatSubs, [/primary.*weapon/i, /weapons?/i, /offen/i]))),
             weaknesses: combatList([/weakness/i]).slice(0, 6),
             goodMatchups: combatList([/good matchup/i, /favou?rable/i, /strong against/i]).slice(0, 6),
             badMatchups: combatList([/bad matchup/i, /unfavou?rable/i, /poor/i, /weak against/i]).slice(0, 6)

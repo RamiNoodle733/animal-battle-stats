@@ -158,7 +158,7 @@ On land during breeding, dominant bulls hold harems of females, from a few dozen
 Females give birth on the breeding beaches, where dominant bulls hold harems. Weaned pups later go to sea on their own, a vulnerable stage when killer whales take many of them. Harem bulls are older and larger than other males, so only a minority of males win breeding access. Females live longer than males on average.
 
 ### Conservation
-The species is listed as **Least Concern** on the IUCN Red List. The global population was estimated at about 650,000 in the mid-1990s and 664,000–740,000 in 2005, with recent summaries near 700,000, though trends differ between breeding populations. In 2023 highly pathogenic avian influenza H5N1 killed an estimated 17,000 southern elephant seals at Península Valdés, including at least 95–96% of pups in surveyed areas, with evidence of mammal-to-mammal spread. Population models predict a long recovery for that colony.
+The IUCN moved the southern elephant seal from Least Concern to **Vulnerable** on April 9, 2026, after bird flu killed most pups in several colonies ([IUCN, 2026](https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn)). The global population was estimated at about 650,000 in the mid-1990s and 664,000–740,000 in 2005, with recent summaries near 700,000, though trends differ between breeding populations. In 2023 highly pathogenic avian influenza H5N1 killed an estimated 17,000 southern elephant seals at Península Valdés, including at least 95–96% of pups in surveyed areas, with evidence of mammal-to-mammal spread. Population models predict a long recovery for that colony.
 
 ### Special features
 - Largest body size of any seal and any carnivoran.

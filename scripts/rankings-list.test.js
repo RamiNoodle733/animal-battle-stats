@@ -45,7 +45,8 @@ const inCards = (page) => page.evaluate(() => [...document.querySelectorAll('[da
 const by = (key) => (a, b) => b[key] - a[key] || a.rank - b.rank;
 // The first ones of the list `want`, each with its place, and no other animal.
 async function shows(page, want, what) {
-    await page.waitForFunction((first) => document.querySelector('[data-rows] > tr[data-slug]:not([hidden])')?.dataset.slug === first, want[0].slug);
+    // The megalodon leads by power and by attack, so the first row alone doesn't tell whether the tap has been carried out.
+    await page.waitForFunction((first) => { const rows = document.querySelectorAll('[data-rows] > tr[data-slug]:not([hidden])'); return first.every((slug, at) => rows[at]?.dataset.slug === slug); }, want.slice(0, 12).map(({ slug }) => slug)).catch(() => {});
     const now = await inTable(page);
     assert.ok(now.length >= Math.min(want.length, 20), `${what}: only ${now.length}`);
     assert.deepEqual(now, want.slice(0, now.length).map(({ slug }, index) => ({ slug, place: index + 1, medal: index < 3 ? String(index + 1) : '' })), what);

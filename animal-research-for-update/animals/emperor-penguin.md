@@ -109,7 +109,7 @@ Carnivorous marine forager taking fish, crustaceans and cephalopods. At Auster i
 Colonial breeder. A female lays one egg and transfers it to the male's feet. The male incubates during the winter fast while the female returns to sea. Parents subsequently alternate chick care and foraging. Huddling is not just crowding but a major physiological energy-management strategy.
 
 ### Conservation
-Conservation assessments are changing as sea-ice conditions deteriorate. Older references list Near Threatened; recent 2026 secondary conservation reporting describes an IUCN Endangered reassessment. Future production migration should verify the live IUCN record at migration time rather than freezing a rapidly changing status into combat data.
+The IUCN moved the emperor penguin from Near Threatened to **Endangered** on April 9, 2026. Changes in the sea ice are expected to halve its numbers by the 2080s ([IUCN, 2026](https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn)).
 
 ### Special features
 Streamlined body, stiff flippers, dense waterproof plumage, large energy reserves, oxygen-management physiology, cardiovascular dive responses, reduced exposed surface while huddling and behavioral use of ice/water interfaces.

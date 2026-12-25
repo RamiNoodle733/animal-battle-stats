@@ -24,7 +24,7 @@ const fights = [...pairs.slice(0, 2), ...human, ...pairs.slice(2)].slice(0, 3);
     {tiles.length > 0 && (
         <dl class="quick-facts">
             {tiles.map((tile) => (
-                <div class={`q-${tile.key}`}><dt>{tile.label}</dt><dd><b>{tile.value.metric}</b>{tile.value.imperial && <small>{tile.value.imperial}</small>}</dd></div>
+                <div class={`q-${tile.key}`}><dt>{tile.label}</dt><dd><b>{tile.value.metric}</b>{' '}{tile.value.imperial && <small>{tile.value.imperial}</small>}</dd></div>
             ))}
         </dl>
     )}

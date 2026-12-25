@@ -24,7 +24,7 @@ if (pair.slug === 'siberian-tiger-vs-african-lion') extraFaq.push({
     a: `The ${result.winner.name} has a ${result.odds}% chance in the ABS model. In this debate, “bloodlusted” means both animals commit to the fight with no retreat. Neutral ground, no ambush and no help from a pride are already the default. Neither side gets a stat boost. This percentage comes from a simulation.`
 });
 // What shows in search results: the question as people type it, who wins, and both animals' numbers.
-const { title, description } = matchupSeo(a, b, result, notes?.title);
+const { title, description } = matchupSeo(a, b, result, pair.slug, notes?.title);
 const jsonLd = [
     {
         '@type': 'WebPage',

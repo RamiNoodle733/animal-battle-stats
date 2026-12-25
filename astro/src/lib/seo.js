@@ -4,6 +4,7 @@
 // answer sits in the description, and a title that would be cut off in the
 // results loses the site name (Google shows the site name on its own line).
 import { SITE } from './site.js';
+import { saysSimulator } from './title-try.mjs';
 import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore } from './catalog.js';
 
 const TITLE_MAX = 60;
@@ -61,9 +62,9 @@ export function animalSeo(animal, total) {
 const facts = (animal) => [fmtWeight(animal.weight_kg)?.metric, fmtSpeed(animal.speed_mps)?.metric].filter(Boolean).join(', ');
 
 // Matchup page: the question as people ask it, then who wins and the two animals' numbers.
-export function matchupSeo(a, b, result, heading = null) {
+export function matchupSeo(a, b, result, slug, heading = null) {
     // A page with its own longer heading keeps the short form of the question.
-    const title = fitTitle(heading ? `${heading}: Who Would Win?` : `${a.name} vs ${b.name}: Who Would Win in a Fight?`);
+    const title = fitTitle(heading ? `${heading}: Who Would Win?` : `${a.name} vs ${b.name}: Who Would Win${saysSimulator(slug) ? '? Fight Simulator' : ' in a Fight?'}`);
     const fa = facts(a);
     const fb = facts(b);
     const description = fitDescription([

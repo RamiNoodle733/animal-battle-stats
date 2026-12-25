@@ -82,6 +82,11 @@ function noise({ duration = 0.2, volume = 0.2, from = 800, to = null, q = 0.8, t
 
 let lastTick = 0;
 
+// A phone in the hand feels a blow too, where it can (Android). Not with the sound switched off, and not for people who asked
+// for less motion.
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function buzz(pattern) { if (enabled && !still.matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); }
+
 export const sfx = {
     // hover: a tiny dry click, like a twig
     tick() {
@@ -110,12 +115,14 @@ export const sfx = {
     },
     // a punch landing
     hit() {
+        buzz(18);
         thump({ from: 170, to: 55, duration: 0.15, volume: 0.36 });
         noise({ duration: 0.08, volume: 0.22, from: 1700, type: 'lowpass' });
         noise({ duration: 0.015, volume: 0.1, from: 4500, type: 'highpass', attack: 0.002 });
     },
     // a heavy punch
     crit() {
+        buzz(38);
         thump({ from: 150, to: 40, duration: 0.3, volume: 0.46 });
         noise({ duration: 0.18, volume: 0.3, from: 2600, to: 600, type: 'lowpass' });
         noise({ duration: 0.02, volume: 0.14, from: 4000, type: 'highpass', attack: 0.002 });
@@ -126,6 +133,7 @@ export const sfx = {
     },
     // a knockout: a deep thud and the ground rumbling
     ko() {
+        buzz([55, 45, 120]);
         thump({ from: 100, to: 28, duration: 0.6, volume: 0.5 });
         noise({ duration: 0.5, volume: 0.3, from: 1200, to: 80, type: 'lowpass' });
         noise({ duration: 1.1, volume: 0.12, from: 260, to: 60, type: 'lowpass', delay: 0.08, attack: 0.1 });

@@ -25,7 +25,7 @@ import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
 import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt } from '../../../lib/challenge.mjs';
-import { crowd } from '../lib/crowd.js';
+import { crowd } from '../../../lib/crowd.mjs';
 import { plural } from '../../../lib/animal-label.mjs';
 
 // The engine is a UMD file shared with the server build: bundlers hand back
@@ -185,7 +185,10 @@ function paintCrowd(side, animal) {
     const size = spots ? spots.length : 1;
     art.classList.toggle('mirror', mirrorArt(state[side], side));
     art.classList.toggle('horde', Boolean(spots));
-    if (spots) { art.dataset.rows = spots[0].rows; art.style.setProperty('--span', spots[0].span); }
+    if (spots) {
+        const [{ room: [wide, high, deep], span }] = spots;
+        for (const [name, value] of Object.entries({ cw: `${wide}cqw`, ch: `${high}cqh`, deep, span })) art.style.setProperty(`--${name}`, value);
+    }
     const main = art.querySelector('img:not(.ghost)');
     const stand = (img, { x, y, z, size: tall, late }) => { for (const [name, value] of Object.entries({ x, y, z, size: tall, late })) img.style.setProperty(`--${name}`, String(+value.toFixed(3))); };
     if (spots) stand(main, spots[0]);
@@ -1271,6 +1274,16 @@ function missing() {
     document.addEventListener('click', start, { once: true, capture: true });
 }
 
+// From the home page's "who wins?": the pick came along with the link (/compare/coyote-vs-bobcat#coyote), so the fight starts
+// right away. Only once: the address forgets it.
+function startPicked() {
+    const side = ['a', 'b'].find((each) => location.hash === `#${state[each]}`);
+    if (!side || challengeKey) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    if (callBox.dataset.state === 'open') root.querySelector(`[data-vote-side=${side}]`).click();
+    else fight();
+}
+
 const start = () => loadAnimalIndex().then((list) => {
     if (!list.length) { missing(); return startupError(false); }
     state.index = new Map([[HUMAN.s, HUMAN], ...list.map((animal) => [animal.s, animal])]);
@@ -1314,6 +1327,7 @@ const start = () => loadAnimalIndex().then((list) => {
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
     answerEarly(root);
+    startPicked();
 }).catch(error => {
     startupError(false);
     console.error('Could not start matchup', error);

@@ -24,6 +24,10 @@ const fresh = animals
 // TODAY'S MATCHUP: the pair the Roblox game's own stage shows today (the game's daily rule over its famous pairs), the
 // same for everyone and turning at midnight UTC. The page carries the build day's; the browser counts its own day.
 const today = todaysPair();
+// The fights people look up, for the strip under the search. A computer has room for the first four of them, as words.
+const DEBATES = ['polar-bear-vs-siberian-tiger', 'orangutan-vs-chimpanzee', 'siberian-tiger-vs-grizzly-bear', 'saltwater-crocodile-vs-komodo-dragon', 'orca-vs-great-white-shark',
+    'siberian-tiger-vs-african-lion', 'jaguar-vs-green-anaconda', 'polar-bear-vs-grizzly-bear', 'megalodon-vs-sperm-whale', 'musk-ox-vs-yak'].map((slug) => PAIRS.find((pair) => pair.slug === slug));
+const facingArt = (animal, side) => `animal-art${mirrorArt(animal.slug, side) ? ' mirror' : ''}`;
 
 const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscaling (${animals.length} Animals)`;
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
@@ -100,7 +104,17 @@ const jsonLd = [
             </button>
             <div class="home-debates" aria-label="Popular animal matchups">
                 <span>Settle a classic debate</span>
-                {PAIRS.filter((pair) => pair.classic).slice(0, 4).map((pair) => <a href={`/compare/${pair.slug}`}>{pair.a.name} vs {pair.b.name}</a>)}
+                <div class="debate-strip">
+                    {DEBATES.map(({ slug, a, b }) => (
+                        <a href={`/compare/${slug}`}>
+                            <span class="duo" aria-hidden="true">
+                                <span class="dart"><AnimalImage animal={a} sizes="80px" alt="" class={facingArt(a, 'a')} /></span>
+                                <span class="dart"><AnimalImage animal={b} sizes="80px" alt="" class={facingArt(b, 'b')} /></span>
+                            </span>
+                            <span class="debate-name">{a.name} <i>vs</i> {b.name}</span>
+                        </a>
+                    ))}
+                </div>
             </div>
         </section>
 
@@ -117,14 +131,20 @@ const jsonLd = [
             <div class="tiles enter-3">
                 <div class="tile panel daily" data-daily data-pair={`${today.a.slug}~${today.b.slug}`}>
                     <a class="daily-go" href={today.href} data-daily-link>
-                        <span class="tile-k"><Icon name="swords" size={22} />Today's matchup</span>
+                        <span class="tile-k"><Icon name="swords" size={22} />Today's matchup: who wins?</span>
                         <span class="daily-row">
-                            <span class="dart"><AnimalImage animal={today.a} sizes="64px" alt="" class={`d-a animal-art${mirrorArt(today.a.slug, 'a') ? ' mirror' : ''}`} /></span>
+                            <span class="dart"><AnimalImage animal={today.a} sizes="(max-width: 900px) 40vw, 160px" alt="" class={`d-a ${facingArt(today.a, 'a')}`} /></span>
                             <em>VS</em>
-                            <span class="dart"><AnimalImage animal={today.b} sizes="64px" alt="" class={`d-b animal-art${mirrorArt(today.b.slug, 'b') ? ' mirror' : ''}`} /></span>
+                            <span class="dart"><AnimalImage animal={today.b} sizes="(max-width: 900px) 40vw, 160px" alt="" class={`d-b ${facingArt(today.b, 'b')}`} /></span>
                         </span>
-                        <strong data-daily-title>{today.a.name} vs {today.b.name}</strong>
+                        <strong class="visually-hidden" data-daily-title>{today.a.name} vs {today.b.name}</strong>
                     </a>
+                    {/* The pick goes along with the link, and the fight starts as soon as its page is there (scripts/versus.js). */}
+                    <div class="daily-pick">
+                        <a class="btn btn-gold" href={`${today.href}#${today.a.slug}`} data-daily-side="a">{today.a.name}</a>
+                        <span>or</span>
+                        <a class="btn btn-gold" href={`${today.href}#${today.b.slug}`} data-daily-side="b">{today.b.name}</a>
+                    </div>
                     {ROBLOX_MATCHUPS.live && <div class="daily-rbx"><RobloxMatchup a={today.a} b={today.b} /></div>}
                 </div>
                 <a class="tile panel hot mid" href="/most-mid">
@@ -276,6 +296,9 @@ const jsonLd = [
                 const art = daily.querySelector(`.d-${side}`);
                 swapArt(art, animal);
                 art.classList.toggle('mirror', mirrorArt(animal.s, side));
+                const pick = daily.querySelector(`[data-daily-side=${side}]`);
+                pick.href = `${pairHref(pair)}#${animal.s}`;
+                pick.textContent = animal.n;
             }
             daily.querySelector('[data-daily-title]').textContent = `${a.n} vs ${b.n}`;
             const button = daily.querySelector('[data-rbx-play]');
@@ -339,6 +362,9 @@ const jsonLd = [
     .home-search span { flex: 1; }
     .home-debates { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 0.76rem; color: var(--text-2); }
     .home-debates > span { flex-basis: 100%; font-weight: 800; color: var(--muted); }
+    .debate-strip { display: contents; }
+    .debate-strip .duo, .debate-strip a:nth-child(n + 5) { display: none; }
+    .debate-strip i { font-style: normal; }
     .home-debates a { text-decoration: underline; text-underline-offset: 3px; }
     .home-debates a:hover { color: var(--gold-2); }
 
@@ -367,16 +393,17 @@ const jsonLd = [
     .tile-k { display: flex; align-items: center; gap: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan-2); }
     .tile strong { font-family: var(--font-display); font-size: 1.25rem; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
     .tile small { font-size: 0.78rem; color: var(--text-2); }
-    /* TODAY'S MATCHUP: the pair links to its fight here; PLAY THIS MATCHUP IN ROBLOX sits at the tile's foot. The names
-       keep two lines' room, so a longer pair on another day never moves the button. */
+    /* TODAY'S MATCHUP: the two in the arena, one tap on a name picks it and starts the fight; PLAY THIS MATCHUP IN ROBLOX
+       sits at the tile's foot. */
     .daily-go { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: inherit; }
-    .daily [data-daily-title] { min-height: 2.1em; }
+    .daily-pick { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; color: var(--text-2); font-size: 0.8rem; font-weight: 700; }
+    .daily-pick .btn { min-width: 0; min-height: 44px; padding: 0 8px; line-height: 1; text-align: center; white-space: normal; }
     .daily-rbx { display: flex; margin-top: auto; }
     .daily-rbx :global(.rbx-play) { min-height: 46px; padding: 4px 12px; white-space: normal; }
     .daily-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px; }
     .dart { height: 64px; display: grid; place-items: center; container-type: size; }
     .daily-row :global(img) { --fit: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
-    .daily-row :global(.mirror) { transform: scaleX(-1); }
+    .daily-row :global(.mirror), .duo :global(.mirror) { transform: scaleX(-1); }
     .daily-row em { font-style: normal; font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--gold); }
     /* The Most Mid Animal (/most-mid): the words on the left, the winner standing at the right. */
     .mid { position: relative; }
@@ -442,9 +469,15 @@ const jsonLd = [
         .mm > span { min-width: 0; }
         .mm b { font-size: clamp(1.04rem, 4vw, 1.4rem); letter-spacing: 0.025em; }
         .mm :global(svg) { flex-shrink: 0; width: 28px; height: 28px; }
-        .home-debates { gap: 0; display: grid; grid-template-columns: 1fr 1fr; }
-        .home-debates > span { grid-column: 1 / -1; padding-top: 4px; }
-        .home-debates a { min-height: 44px; display: flex; align-items: center; padding-right: 8px; }
+        /* The fights as pictures, to push along with a finger. */
+        .home-debates { display: block; --edge: calc(clamp(8px, 1.4vw, 18px) + clamp(4px, 1vw, 12px)); }
+        .home-debates > span { display: block; padding: 4px 0 6px; }
+        .debate-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 146px; gap: 8px; margin-inline: calc(-1 * var(--edge)); padding: 0 var(--edge) 4px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+        .debate-strip a, .debate-strip a:nth-child(n + 5) { display: grid; grid-template-rows: 62px 1fr; gap: 6px; padding: 8px 8px 9px; border: 1px solid var(--line); border-radius: 10px; background: rgba(12, 14, 19, 0.8); color: var(--text); text-align: center; text-decoration: none; scroll-snap-align: start; }
+        .debate-strip .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+        .debate-strip .dart { height: 62px; }
+        .debate-name { align-self: center; font: 800 0.98rem/1.05 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+        .debate-name i { color: var(--gold); }
         .mm :global(img) { width: 30px; height: 30px; }
         /* A phone stacks the pair: the fight across the top, then Roblox as a strip with its picture cut in at the end. */
         @container (max-width: 439.98px) {
@@ -467,7 +500,7 @@ const jsonLd = [
         .logo-block img { width: 52px; }
         .logo-block h1 { font-size: 1.7rem; }
         .tag { margin-top: 3px; font-size: 0.72rem; letter-spacing: 0.16em; }
-        .dart { height: 48px; }
+        .daily .dart { height: 104px; }
         .ring-hint { display: none; }
         .tiles { grid-template-columns: 1fr 1fr; }
         .tiles { gap: 8px; }

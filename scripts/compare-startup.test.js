@@ -55,7 +55,7 @@ test('scriptless previews and first paint agree on both sides, quantities and te
         for (const key of ['twitter', 'og']) {
             assert.equal(meta(key + ':title'), label);
             assert.equal(meta(key + ':image:alt'), label);
-            assert.equal(meta(key + ':image'), site + '/matchup-card/v3/' + card + '.jpg');
+            assert.equal(meta(key + ':image'), site + '/matchup-card/v4/' + card + '.jpg');
             assert.doesNotMatch(meta(key + ':description'), /%|wins|won|picked|drop_me/);
         }
         const image = await fetch(base + new URL(meta('og:image')).pathname);

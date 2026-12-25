@@ -153,7 +153,7 @@ test('Compare transforms full HTML at the edge, leaving clean URLs and static as
         assert.match(response.headers.get('x-robots-tag'), /noindex/);
         const html = await response.text();
         assert.ok(html.includes(`content="Grizzly Bear vs ${n} Gorillas"`));
-        assert.ok(html.includes(`content="${SITE}/matchup-card/v3/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
+        assert.ok(html.includes(`content="${SITE}/matchup-card/v4/grizzly-bear/1/gorilla/${n}/neutral.jpg"`));
     }
     assert.equal(backend.seen.length, 0);
     for (const path of ['/compare', '/compare?random=1', '/compare?a=gorilla']) {
@@ -163,7 +163,7 @@ test('Compare transforms full HTML at the edge, leaving clean URLs and static as
     }
     const copied = await handle(visit(url.replaceAll('&', '&amp;') + '2'), env);
     assert.equal(copied.headers.get('location'), url + '2');
-    for (const version of ['v1', 'v2', 'v3']) {
+    for (const version of ['v1', 'v2', 'v3', 'v4']) {
         const path = `/matchup-card/${version}/grizzly-bear/1/gorilla/2/neutral.jpg`;
         await handle(visit(path), env);
         assert.equal(backend.seen.at(-1).url, path);

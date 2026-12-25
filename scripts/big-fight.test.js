@@ -215,6 +215,45 @@ test('whoever lost brings as many as it takes, and then the other side does', as
     assert.ok(await chance() <= 50 && await chance() < enough + 1);
 });
 
+test('"who wins?" on the home page: a tap on a name starts that fight, with the pick made', async (t) => {
+    const page = await open(t, '/', 390, 664);
+    const pick = page.locator('[data-daily-side=b]');
+    const name = await pick.textContent();
+    const size = await pick.boundingBox();
+    assert.ok(size.height >= 44 && size.width >= 120, JSON.stringify(size));
+    await pick.tap();
+    await page.waitForURL(/\/compare/, { waitUntil: 'commit' });
+    await begun(page);
+    assert.equal(await page.textContent('.side-b [data-f-name]'), name);
+    assert.equal(new URL(page.url()).hash, '', 'loading the page again would start it again');
+    await over(page);
+    assert.match(await page.getAttribute('[data-vote-side=b]', 'class'), /picked/);
+    assert.equal(await page.getAttribute('[data-call]', 'data-state'), 'called');
+    await page.reload();
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('.vs.is-fighting, .vs.has-fought').count(), 0);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('a phone that can buzz feels the hits, but not with the sound off', async (t) => {
+    const felt = async (sound) => {
+        const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', 390, 664, (fresh) => fresh.addInitScript((set) => {
+            localStorage.setItem('abs-sfx', set);
+            window.felt = [];
+            Object.defineProperty(navigator, 'vibrate', { value: (pattern) => window.felt.push(pattern) });
+        }, sound), 'no-preference');
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        await page.locator('[data-vote-side=a]').tap();
+        await over(page);
+        return page.evaluate(() => window.felt);
+    };
+    const [on, off] = await Promise.all([felt('on'), felt('off')]);
+    assert.ok(on.length >= 4 && on.slice(0, -1).every((each) => each < 50), JSON.stringify(on));
+    assert.equal(on.at(-1).length, 3, 'the last one is the knockout');
+    assert.deepEqual(off, []);
+});
+
 test('five against one in water: under water, and nobody stands outside', async (t) => {
     const page = await open(t, '/compare?a=gorilla&b=hippopotamus&na=5&arena=water', 390, 664);
     // In Safari they once grew over the name and the numbers.

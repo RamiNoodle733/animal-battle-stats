@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 test('a crowd has as many as there are, up to thirty, and nobody stands outside or in the same spot', async () => {
-    const { MOST, crowd } = await import('../astro/src/lib/crowd.js');
+    const { MOST, crowd } = await import('../lib/crowd.mjs');
     for (const count of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 19, 20, 23, 29, 30, 31, 100, 1000000]) {
         const all = crowd(count);
         assert.equal(all.length, Math.min(count, MOST), `${count} of them`);

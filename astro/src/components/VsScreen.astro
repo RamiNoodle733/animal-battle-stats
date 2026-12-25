@@ -426,11 +426,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     }
     :global(#matchup-start .intro-team.formation:has(> img:nth-child(4):last-child) > img) { grid-column: span 3; }
     :global(#matchup-start .intro-team.formation > img:nth-child(4):nth-last-child(2)) { grid-column: 2 / span 2; }
-    /* Two and more: all of them stand there, the front row biggest (lib/crowd.js says where each one stands). */
-    .f-art.horde { --cw: 44cqw; --ch: 57cqh; --deep: 1.2; }
-    .f-art.horde[data-rows="few"] { --cw: 66cqw; --ch: 78cqh; --deep: .55; }
-    .f-art.horde[data-rows="3"] { --cw: 36cqw; --ch: 48cqh; --deep: 2.1; }
-    .f-art.horde[data-rows="4"] { --cw: 31cqw; --ch: 42cqh; --deep: 2.8; }
+    /* Two and more: all of them stand there, the front row biggest (lib/crowd.mjs says where each one stands). */
     .f-art.horde :global(img) {
         --wide: calc(var(--size) * min(var(--cw), var(--ch) * var(--ar, 1)));
         position: absolute; z-index: var(--z); width: var(--wide);

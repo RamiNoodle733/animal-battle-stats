@@ -5,7 +5,8 @@ const { readFile } = require('node:fs/promises');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { mark } = require('../data/brand.json');
 const { plural } = require('../lib/animal-label.mjs');
-const { mirrorArt, portraitCount } = require('../lib/challenge.mjs');
+const { mirrorArt } = require('../lib/challenge.mjs');
+const { crowd } = require('../lib/crowd.mjs');
 require('./card-font');
 
 const artwork = [mark, '/images/ui/hex-bg.webp', '/images/ui/vs.svg'];
@@ -74,11 +75,11 @@ async function renderCard(root, roster, round) {
         ctx.fillRect(0, 624, 1200, 6);
         ctx.restore();
 
-        function fighter(offset, center, width, height) {
+        function fighter(offset, center, width, height, back = 0) {
             const scale = Math.min(width / sourceWidth, height / image.height);
             const w = sourceWidth * scale, h = image.height * scale;
             ctx.save();
-            ctx.translate(x + offset * dir, center);
+            ctx.translate(x + offset, center);
             ctx.scale(flip, 1);
             if (cobra) {
                 ctx.beginPath();
@@ -91,32 +92,35 @@ async function renderCard(root, roster, round) {
                 ctx.closePath();
                 ctx.clip();
             }
-            ctx.shadowColor = '#000d';
-            ctx.shadowBlur = Math.min(18, h * 0.08);
-            ctx.shadowOffsetY = Math.min(12, h * 0.05);
+            if (back) ctx.filter = `brightness(${Math.round(100 - 38 * back)}%)`;
+            else {
+                ctx.shadowColor = '#000d';
+                ctx.shadowBlur = Math.min(18, h * 0.08);
+                ctx.shadowOffsetY = Math.min(12, h * 0.05);
+            }
             ctx.drawImage(image, inset, 0, sourceWidth, image.height, -w / 2, -h / 2, w, h);
             ctx.restore();
         }
 
-        function row(count, center, height) {
-            const step = 500 / count;
-            for (let i = 0; i < count; i++) {
-                fighter((i - (count - 1) / 2) * step, center, step - 6, height);
-            }
-        }
-
-        // Countable teams get separate silhouettes. Beyond six, one portrait
-        // and an explicit multiplier stay readable even at the million cap.
-        const large = portraitCount(amount) !== amount;
-        if (large) fighter(0, 277, 496, 274);
-        else if (amount === 1) fighter(0, 316, 496, 354);
-        else if (amount <= 3 && sourceWidth < image.height) row(amount, 316, 342);
-        else if (amount === 2) {
-            fighter(65, 226, 365, 166);
-            fighter(-65, 402, 365, 168);
-        } else {
-            row(Math.ceil(amount / 2), 230, 162);
-            row(Math.floor(amount / 2), 400, 164);
+        // All of them stand there like in the arena, up to thirty (lib/crowd.mjs). The Human is a drawn figure, so there
+        // is one of it, and the number beside it.
+        const [wide, high] = [496, 354];
+        const large = slug === 'human' && amount > 1;
+        if (large) fighter(0, 277, wide, 274);
+        else if (amount === 1) fighter(0, 316, wide, high);
+        else {
+            const shape = sourceWidth / image.height;
+            const spots = crowd(amount);
+            const [{ room: [cw, ch, deep], span }] = spots;
+            const all = spots.sort((one, other) => one.z - other.z).map(({ x: along, y: back, size }) => {
+                const w = size * Math.min((cw / 100) * wide, (ch / 100) * high * shape);
+                const h = w / shape;
+                const up = back * Math.min(0.94 * (high - h), deep * h);
+                return { offset: (along - 0.5) * Math.min(wide - w, span * w), up, w, h, back };
+            });
+            // The middle of the crowd is as high as a single one's.
+            const ground = 316 + Math.max(...all.map(({ up, h }) => up + h)) / 2;
+            for (const { offset, up, w, h, back } of all) fighter(offset, ground - up - h / 2, w, h, back);
         }
         const name = slug === 'hippopotamus' ? 'Hippo' : animal.name;
         const label = (amount === 1 ? name : plural(name)).toUpperCase();

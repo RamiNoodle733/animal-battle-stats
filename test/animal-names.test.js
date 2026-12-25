@@ -45,3 +45,10 @@ test('a typing mistake finds up to three animals, and nonsense finds none', buil
     }
     for (const query of ['xyzzy', 'asdf', 'q', '', 'helicopter']) assert.deepEqual(spelledLike(roster, query), [], query);
 });
+
+test('a real animal we don’t have is no typing mistake for another one', built, async () => {
+    const { meant } = await names;
+    const roster = JSON.parse(fs.readFileSync(lite, 'utf8'));
+    for (const word of ['mouse', 'salmon', 'oysters', 'Starfish', 'loon', 'crayfish']) assert.deepEqual(meant(roster, word, search), [], word);
+    for (const [word, slug] of Object.entries({ mooose: 'moose', lepard: 'leopard', ladybird: 'ladybug', wasp: 'hornet' })) assert.ok(meant(roster, word, search).some(({ s }) => s === slug), word);
+});

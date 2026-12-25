@@ -12,10 +12,13 @@ export const NICKNAMES = Object.freeze({
     gator: 'alligator', croc: 'saltwater-crocodile', saltie: 'saltwater-crocodile', komodo: 'komodo-dragon', rattler: 'rattlesnake', geese: 'goose', budgie: 'budgerigar', parakeet: 'budgerigar', 'shoebill stork': 'shoebill', 'african gray': 'african-grey-parrot',
     'great white': 'great-white-shark', hammerhead: 'hammerhead-shark', mako: 'mako-shark', whitetip: 'oceanic-whitetip-shark', humpback: 'humpback-whale', beluga: 'beluga-whale', 'mola mola': 'ocean-sunfish', octopi: 'octopus',
     'man of war': 'portuguese-man-o-war', 'man o war': 'portuguese-man-o-war', 'portuguese man of war': 'portuguese-man-o-war', leatherback: 'leatherback-sea-turtle',
-    'killer bee': 'africanized-honey-bee', huntsman: 'huntsman-spider', 'funnel web': 'sydney-funnel-web-spider', deathstalker: 'deathstalker-scorpion', birdeater: 'goliath-birdeater', 'bird eater': 'goliath-birdeater'
+    'killer bee': 'africanized-honey-bee', wasp: 'hornet', ladybird: 'ladybug', cavy: 'guinea-pig', huntsman: 'huntsman-spider', 'funnel web': 'sydney-funnel-web-spider', deathstalker: 'deathstalker-scorpion', birdeater: 'goliath-birdeater', 'bird eater': 'goliath-birdeater'
 });
 // These mean an animal only when somebody types nothing else: "ram" is also a part of a computer.
 export const ALONE = Object.freeze({ ape: 'gorilla', boa: 'boa-constrictor', gila: 'gila-monster', jag: 'jaguar', meg: 'megalodon', ox: 'musk-ox', pit: 'american-pit-bull-terrier', ram: 'bighorn-sheep', roo: 'kangaroo' });
+
+// Real animals we don't have that are spelled like one we do: a mouse is no typing mistake for a moose.
+const OTHERS = new Set(['mouse', 'salmon', 'oyster', 'starfish', 'tarpon', 'angelfish', 'triggerfish', 'cowfish', 'cobia', 'martin', 'lyrebird', 'loon', 'coot', 'merlin', 'caracara', 'grouse', 'skink', 'gnat', 'garter', 'crayfish', 'tarsier']);
 
 export const plain = (text) => String(text ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/https?:\/\/\S+|@\w+/g, ' ').replace(/['’]/g, '').replace(/[^a-z]+/g, ' ').trim();
@@ -69,7 +72,7 @@ export function lookUp(roster, query, search) {
 // When nothing has that name: up to three animals that are spelled almost like it. "gorila", "chetah".
 export function spelledLike(roster, query, count = 3) {
     const typed = joined(plain(query));
-    if (typed.length < 4) return [];
+    if (typed.length < 4 || singles(typed).some((word) => OTHERS.has(word))) return [];
     const most = typed.length < 6 ? 1 : 2;
     const close = [];
     for (const animal of roster) {

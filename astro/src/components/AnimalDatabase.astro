@@ -419,12 +419,12 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     if (state.view === 'cards') setView('cards');
     else if (state.q || state.group !== 'all' || state.tier || state.sort !== defaultSort || state.dir) apply({ now: true });
-    if (state.q) learnNames();
     else {
         // the page as it was built: keep its order, lay out the first rows
         rows.forEach((row, index) => { row.hidden = index >= WINDOW; });
         watcher.observe(more);
     }
+    if (state.q) learnNames();
     // from here the rows are shown and hidden one by one, not by the opening style rule
     delete db.dataset.win;
     // Open with the chosen ranking chip in view, and with the group or tier an address asks for.

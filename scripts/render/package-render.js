@@ -40,6 +40,8 @@ const RUNTIME_FILES = [
     'astro/src/lib/mystery.mjs',
     // And for the animal bracket (lib/bracket.js).
     'astro/src/lib/bracket.mjs',
+    // And for the Animal Ladder (lib/ladder.js).
+    'astro/src/lib/ladder.mjs',
     'astro/src/scripts/fighter.js',
     'animal_stats.json',
     'package.json',

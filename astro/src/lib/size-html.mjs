@@ -12,12 +12,14 @@ export const units = ([metric, imperial]) => `<span class="u-m">${safe(metric)}<
 export const placeStyle = (places) => Object.entries(places).map(([key, p]) => `--x${key}:${round(p.px)};--w${key}:${round(p.pw)};--h${key}:${round(p.ph)};--y${key}:${round(p.y)};--t${key}:${round(p.x)};--u${key}:${round(p.w)};--l${key}:${round(p.line)}`).join(';');
 
 const percent = (value) => `${Math.round(value * 10000) / 100}%`;
+// Where the photo lies around the box of what it shows.
+export const photoPlace = ({ img: [left, top, width, height], turn }) => `left:${percent(left)};top:${percent(top)};width:${percent(width)};height:${percent(height)}${turn ? `;transform:rotate(${turn}deg)` : ''}`;
 function photoOf(one, places, { first = false } = {}) {
     if (one.thing) return `<img src="${THINGS[one.thing]}" alt="" />`;
     if (one.person) return '<img src="/images/human/human.svg" width="200" height="480" alt="" />';
-    const [left, top, width, height] = one.img, wide = (p, of) => Math.ceil((p.pw * width / of) * 100);
+    const [, , width] = one.img, wide = (p, of) => Math.ceil((p.pw * width / of) * 100);
     const sizes = `(max-width: 560px) ${wide(places.s, 390)}vw, (max-width: 940px) ${wide(places.m, 720)}vw, ${Math.ceil(places.l.pw * width)}px`;
-    return `<img src="${picture(one, one.widths.at(-1))}" srcset="${one.widths.map((w) => `${picture(one, w)} ${w}w`).join(', ')}" sizes="${sizes}" alt="${safe(one.name)}"${first ? ' fetchpriority="high"' : ''} decoding="async" style="left:${percent(left)};top:${percent(top)};width:${percent(width)};height:${percent(height)}${one.turn ? `;transform:rotate(${one.turn}deg)` : ''}" />`;
+    return `<img src="${picture(one, one.widths.at(-1))}" srcset="${one.widths.map((w) => `${picture(one, w)} ${w}w`).join(', ')}" sizes="${sizes}" alt="${safe(one.name)}"${first ? ' fetchpriority="high"' : ''} decoding="async" style="${photoPlace(one)}" />`;
 }
 
 export function figureHtml(one, places, options) {

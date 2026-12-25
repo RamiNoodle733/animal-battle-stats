@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import AnimalLadder from '../components/AnimalLadder.astro';
+
+const path = '/animal-ladder';
+const title = 'Animal Ladder: What Beats a Ladybug?';
+const description = 'Name an animal that beats a ladybug, then one that beats that one. How many can you do in 60 seconds?';
+---
+<Base title={title} description={description} path={path} active="extreme-diff" biome="arena" bodyClass="xd-page">
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <link slot="head" rel="preload" href="/data/animal-sizes.json" as="fetch" crossorigin />
+    <AnimalLadder />
+</Base>

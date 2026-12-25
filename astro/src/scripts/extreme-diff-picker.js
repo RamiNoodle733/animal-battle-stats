@@ -7,8 +7,10 @@ import { searchAnimals, escapeHtml as esc } from './site.js';
 import { sfx } from './sfx.js';
 
 // blocked(slug): why an animal can't enter, or nothing. look(animal): the one that would go in now, or null.
-// pick(slug): it was sent. hint(): what to say while nothing is typed.
-export function makePicker(root, { blocked, look, pick, hint }) {
+// pick(slug, typed): it was sent. hint(): what to say while nothing is typed.
+// For the Animal Ladder: stay: the box stays open for the next one. sort(found, query, sure): its own order. lost(query, sent): nobody
+// has that name, returns what to say about it; sent: Enter was pressed all the same.
+export function makePicker(root, { blocked, look, pick, hint, stay = false, sort = null, lost = null }) {
     const $ = (selector) => root.querySelector(selector);
     const [input, list] = [$('[data-input]'), $('[data-list]')];
     const touch = matchMedia('(pointer: coarse)');
@@ -22,18 +24,20 @@ export function makePicker(root, { blocked, look, pick, hint }) {
         if (!opened) return;
         const query = input.value.trim();
         let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
+        if (query && sort) found = sort(found, query, sure);
         const joke = query && !found.length && tongue() === 'en' ? notAnAnimal(query) : null;
-        if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
+        const gone = query && !found.length ? lost?.(query, false) : '';
+        if (query && !found.length && !joke && !gone && !search) found = spelledLike(roster, query);
         // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
         const rank = (animal) => (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
-        matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
+        matches = (sort ? found : found.sort((a, b) => rank(a) - rank(b))).slice(0, 6);
         active = 0;
         list.innerHTML = matches.map((animal, index) => {
             const why = blocked(animal.s);
             return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || heavy(animal.w))}</small></span></li>`;
         }).join('');
         input.setAttribute('aria-expanded', String(matches.length > 0));
-        $('[data-hint]').textContent = matches.length ? '' : query ? joke || say('No animal by that name. Try another.') : hint();
+        $('[data-hint]').textContent = matches.length ? '' : query ? joke || gone || say('No animal by that name. Try another.') : hint();
         highlight();
     }
     function highlight() {
@@ -49,8 +53,12 @@ export function makePicker(root, { blocked, look, pick, hint }) {
             sfx.error();
             item?.animate?.([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 200 });
         } else {
-            close();
-            pick(slug);
+            const typed = input.value;
+            if (stay) {
+                input.value = '';
+                suggest();
+            } else close();
+            pick(slug, typed);
         }
     }
     function close() {
@@ -66,7 +74,7 @@ export function makePicker(root, { blocked, look, pick, hint }) {
     $('[data-pick]').addEventListener('submit', (event) => {
         event.preventDefault();
         if (matches[active]) choose(matches[active].s, list.children[active]);
-        else if (opened) sfx.error();
+        else if (opened && !lost?.(input.value.trim(), true)) sfx.error();
     });
     input.addEventListener('input', suggest);
     input.addEventListener('keydown', (event) => {
@@ -85,8 +93,8 @@ export function makePicker(root, { blocked, look, pick, hint }) {
         const item = event.target.closest('li');
         if (item) choose(item.dataset.slug, item);
     });
-    $('[data-panic]').addEventListener('mousedown', (event) => event.preventDefault());
-    $('[data-panic]').addEventListener('click', () => {
+    $('[data-panic]')?.addEventListener('mousedown', (event) => event.preventDefault());
+    $('[data-panic]')?.addEventListener('click', () => {
         // A second quick press was meant for the turn that just ended.
         if (Date.now() - opened < 400) return;
         const open = roster.filter((animal) => !blocked(animal.s));
@@ -103,6 +111,7 @@ export function makePicker(root, { blocked, look, pick, hint }) {
             if (focus) input.focus({ preventScroll: true });
         },
         close,
+        clear() { input.value = ''; suggest(); },
         suggest,
         toTop,
         touch: () => touch.matches,

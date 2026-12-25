@@ -24,6 +24,7 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
+ * POST /api/auth?action=ladder - Save Animal Ladders { ladders: [{ start, chain }] } and get paid for the day's best one and for new animals
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * POST /api/auth?action=bracket - Save finished animal brackets { brackets: [{ id, picks }] }; the first of a day pays
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
@@ -41,12 +42,13 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimLadder, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
+const { checkLadders } = require('../lib/ladder');
 const { finished } = require('../lib/bracket');
 const { EXTRA, KEPT_DAYS } = require('../lib/extreme-pay.mjs');
 const world = require('../lib/world');
@@ -487,6 +489,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleMystery(req, res);
+
+            case 'ladder':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleLadder(req, res);
 
             case 'bracket':
                 if (req.method !== 'POST') {
@@ -1507,6 +1515,27 @@ async function handleBracket(req, res) {
     }
     try {
         return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids) });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
+// The Animal Ladder (/animal-ladder): the animals somebody climbed, first to last. lib/ladder.js fights every step again.
+async function handleLadder(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your ladder.' });
+    }
+    const ladders = await checkLadders(req.body || {});
+    if (!ladders.length) {
+        return res.status(400).json({ success: false, error: 'Those animals don’t make a ladder.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimLadder(authUser.id, ladders) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

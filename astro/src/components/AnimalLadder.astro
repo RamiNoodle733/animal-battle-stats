@@ -1,0 +1,195 @@
+---
+// The Animal Ladder (/animal-ladder): name an animal that beats the last one, for a minute (scripts/animal-ladder.js).
+import './ExtremeDiff.astro'; // for the styles of its pay
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import UiIcon from './UiIcon.astro';
+import { HELP, SECONDS, WRONG } from '../lib/ladder.mjs';
+import { figure } from '../lib/sizes.js';
+import { getAnimal } from '../lib/catalog.js';
+import { photoPlace, picture } from '../lib/size-html.mjs';
+
+const first = figure(getAnimal('ladybug'));
+---
+<section class="ld" data-ladder data-phase="wait" aria-label="Animal Ladder">
+    <div class="ld-stage" data-stage>
+        <div class="ld-climbers" data-climbers aria-hidden="true">
+            <div class="ld-one ld-waits" style={`aspect-ratio:${first.w} / ${first.h}`}><span class="ld-move"><span class="ld-in" data-turned={first.left ? undefined : ''}><img src={picture(first, first.widths.at(-1))} alt="" style={photoPlace(first)} fetchpriority="high" /></span></span></div>
+        </div>
+        <div data-tags aria-hidden="true"></div>
+        <h1 class="ld-name">Animal Ladder</h1>
+        <p class="ld-height"><b data-height>0</b> <span data-unit>animals</span></p>
+        <p class="ld-time"><i data-cost aria-hidden="true"></i><b data-clock>{SECONDS}</b><span class="visually-hidden">seconds left</span></p>
+        <p class="ld-stamp" data-stamp hidden></p>
+    </div>
+    <div class="ld-side">
+        <div class="ld-play">
+            <h2 class="ld-ask" id="ladder-ask" data-ask>What beats <b>a Ladybug</b>?</h2>
+            <p class="ld-open" data-open role="status"></p>
+            <form class="ld-pick" data-pick autocomplete="off">
+                <div class="ld-field">
+                    <UiIcon name="search" />
+                    <input id="ladder-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type an animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="ladder-list" aria-labelledby="ladder-ask" data-input />
+                    <button class="ld-help" type="button" data-help title={`A name for ${HELP} seconds`}>Stuck? <b>−{HELP}s</b></button>
+                </div>
+                <ul class="ld-list" id="ladder-list" role="listbox" aria-label="Animals" data-list></ul>
+                <p class="ld-hint" role="status" data-hint></p>
+            </form>
+            <div class="ld-starters" data-starters></div>
+            <p class="ld-goal" data-goal></p>
+            <p class="ld-rule">Every animal has to beat the last one, all the way up to the elephant. One against one, on land. You have {SECONDS} seconds, and small steps make a long ladder.</p>
+        </div>
+        <div class="ld-end" data-end hidden>
+            <h2 data-end-title tabindex="-1"></h2>
+            <p class="ld-line" data-end-line></p>
+            <p class="ld-goal" data-end-goal></p>
+            <p class="ld-best" data-end-best></p>
+            <div class="ld-press">
+                <button class="btn btn-gold btn-lg" type="button" data-again>Climb again</button>
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send to a friend</button>
+            </div>
+            <p class="ld-said" role="status" data-said></p>
+            <div class="xd-pay" data-pay hidden>
+                <p class="xd-say" data-pay-part="say" role="status" hidden></p>
+                <div class="xd-sum" data-pay-part="sum" hidden>
+                    <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+                </div>
+                <p class="xd-say" data-pay-part="why" hidden></p>
+                <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+                <div class="xd-join" data-pay-part="join" hidden>
+                    <p>Make a free account to keep them.</p>
+                    <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                    <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
+                </div>
+            </div>
+            <p class="ld-met" data-met hidden><span data-met-words></span><i aria-hidden="true"></i></p>
+            <p class="ld-gap" data-gap hidden></p>
+            <h3>Your ladder</h3>
+            <ol class="ld-rungs" data-rungs reversed></ol>
+            <div class="ld-theirs" data-theirs hidden>
+                <h3>Your friend’s ladder</h3>
+                <ol class="ld-rungs" data-their-rungs reversed></ol>
+            </div>
+        </div>
+        <noscript><p>This game needs JavaScript.</p></noscript>
+    </div>
+</section>
+
+<style is:global>
+    /* Global, because the script brings the animals. Every name in here starts with .ld */
+    .ld { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 1080px); margin: 0 auto; }
+    .ld [hidden] { display: none; }
+    .ld p, .ld h1, .ld h2, .ld h3, .ld ul, .ld ol { margin: 0; padding: 0; list-style: none; }
+
+    /* The studio of /animal-size-comparison: light enough for a black panther, dark enough for a polar bear. */
+    .ld-stage { --head: 54px; --foot: 44px; position: relative; height: clamp(210px, 38vh, 430px); overflow: hidden; background: radial-gradient(120% 90% at 50% 40%, #8d8475 0%, #6a6154 45%, #3a342c 100%); }
+    .ld-climbers { position: absolute; inset: 0; }
+    .ld-one { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    .ld-one.is-off { visibility: hidden; }
+    .ld-move { position: absolute; left: 0; right: 0; bottom: 100%; height: 100%; transform-origin: 50% 100%; }
+    .ld-in { position: absolute; inset: 0; }
+    .ld-in[data-turned] { transform: scaleX(-1); }
+    .ld-in img { position: absolute; max-width: none; }
+    .ld-move::before { content: ""; position: absolute; inset: auto 2% -4%; height: 9%; background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, .5), transparent); }
+    .ld-waits { left: 50%; top: auto; bottom: var(--foot); height: 48%; transform: translateX(-50%); }
+    .ld-waits .ld-move { bottom: 0; }
+    .ld-tag { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; }
+    .ld-tag.is-on { opacity: 1; }
+    .ld-tag b { display: block; padding-top: 7px; font: 800 1.12rem/1.05 var(--font-display); letter-spacing: .01em; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); translate: -50% 0; }
+    .ld-tag[data-fresh] b::after { content: " new"; color: var(--gold-2); }
+    .ld-height, .ld-time, .ld-name { position: absolute; z-index: 2; top: 8px; margin: 0; display: flex; align-items: baseline; gap: 6px; font: 900 2.7rem/1 var(--font-display); color: #fff; text-shadow: 0 2px 0 rgba(20, 14, 6, .55), 0 2px 10px rgba(0, 0, 0, .5); }
+    .ld-height, .ld-name { left: 14px; }
+    .ld[data-phase="wait"] .ld-height, .ld[data-phase="ready"] .ld-height, .ld:not([data-phase="wait"], [data-phase="ready"]) .ld-name { display: none; }
+    .ld-height span { font-size: 1.1rem; font-weight: 800; }
+    .ld-height b { display: inline-block; transform-origin: 0 100%; color: var(--gold-2); }
+    .ld-time { right: 14px; }
+    .ld-time .is-low { color: #ff6b57; }
+    .ld-time i { position: absolute; right: 100%; margin-right: 8px; font-style: normal; font-size: 1.7rem; color: #ff6b57; opacity: 0; }
+    .ld-time i.is-back { color: var(--gold-2); }
+    .ld-stamp { position: absolute; z-index: 2; left: 52%; top: 11px; translate: -50% 0; rotate: -4deg; font: 900 clamp(1.7rem, 8.4vw, 3.6rem)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: #fff; -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; pointer-events: none; }
+    .ld-stamp[data-grade="perfect"] { color: #ffc933; }
+    .ld-stamp[data-grade="big"] { color: #cfd6dd; }
+    .ld-stamp[data-grade="huge"] { color: #ff9b3d; }
+    .ld-stamp[data-grade="loss"] { color: #ff6b57; }
+
+    .ld-side { width: min(100%, 720px); margin: 0 auto; padding: 12px 12px 24px; }
+    .ld-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .ld-ask { font: 900 clamp(1.7rem, 8vw, 2.5rem)/1 var(--font-display); letter-spacing: .01em; text-align: center; text-wrap: balance; }
+    .ld-ask b { color: var(--gold-2); }
+    .ld-open { min-height: 1.3em; font-weight: 700; line-height: 1.3; text-align: center; color: var(--text-2); }
+    .ld-open[data-mood="wrong"] { color: #ff9c90; }
+    .ld-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ld-field { position: relative; display: flex; align-items: center; }
+    .ld-field > .ui-icon { position: absolute; left: 14px; width: 20px; height: 20px; color: #55585f; }
+    .ld-field input { flex: 1; min-width: 0; height: 54px; padding: 0 116px 0 44px; font: 700 1.2rem/1 var(--font-body); color: #111; background: #fff; border: 0; border-radius: 10px; outline: 0; }
+    .ld-field input:focus { box-shadow: 0 0 0 3px var(--gold-2); }
+    .ld-help { position: absolute; right: 7px; min-height: 42px; padding: 0 11px; font: 700 .88rem/1.1 var(--font-body); color: #3b2c06; background: #f3e3b4; border: 0; border-radius: 8px; cursor: pointer; }
+    .ld-help b { white-space: nowrap; }
+    .ld-list, .ld-starters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .ld-list:empty, .ld-hint:empty { display: none; }
+    .ld-list li, .ld-starters button { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 52px; padding: 3px 8px 3px 4px; font: 700 .92rem/1.1 var(--font-body); text-align: left; color: #fff; background: rgba(255, 255, 255, .1); border: 0; border-radius: 9px; cursor: pointer; }
+    .ld-list li[aria-selected="true"] { background: rgba(255, 201, 51, .22); box-shadow: inset 0 0 0 2px var(--gold-2); }
+    .ld-list li[aria-disabled="true"] { opacity: .5; }
+    .ld-list img, .ld-starters img { flex: none; width: 46px; height: 40px; object-fit: contain; }
+    .ld-list small { display: block; font-size: .74rem; font-weight: 600; color: var(--text-2); }
+    .ld-hint { font-weight: 700; text-align: center; color: var(--text-2); }
+    .ld-rule { margin-top: 4px !important; line-height: 1.45; text-align: center; text-wrap: balance; color: var(--text-2); }
+    .ld:not([data-phase="ready"], [data-phase="wait"]) :is(.ld-rule, .ld-play .ld-goal), .ld[data-phase="over"] .ld-play, .ld:not([data-phase="climb"]) .ld-help { display: none; }
+
+    .ld-goal { font-weight: 700; text-align: center; color: var(--gold-2); }
+    .ld-goal:empty { display: none; }
+    .ld-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; text-align: center; }
+    .ld-end h2 { font: 900 clamp(3rem, 15vw, 5rem)/.92 var(--font-display); color: var(--gold-2); outline: 0; }
+    .ld-line { font: 800 1.3rem/1.15 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+    .ld-best, .ld-said { font-weight: 700; color: var(--text-2); }
+    .ld-best:empty, .ld-said:empty { display: none; }
+    .ld-press { display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px; width: min(100%, 540px); margin-top: 4px; }
+    .ld-press .btn { min-height: 58px; padding: 0 8px; font-size: 1.2rem; }
+    .ld-gap { max-width: 34em; line-height: 1.45; text-wrap: balance; color: var(--text-2); }
+    .ld-gap b, .ld-met b { color: #fff; }
+    .ld-met { display: grid; gap: 7px; width: min(100%, 460px); margin-top: 4px !important; font-weight: 700; color: var(--text-2); }
+    .ld-met b { color: var(--gold-2); }
+    .ld-met i { height: 12px; background: linear-gradient(var(--gold-2), var(--gold-2)) 0 0 / calc(var(--full, 0) * 100%) 100% no-repeat #2b2c30; border-radius: 6px; }
+    .ld-end h3 { margin-top: 12px; font: 900 1.6rem/1 var(--font-display); }
+    .ld-rungs { display: grid; gap: 5px; width: min(100%, 460px); }
+    .ld-theirs { display: grid; justify-items: center; gap: 9px; width: 100%; }
+    .ld-rungs i { font-style: normal; color: var(--gold-2); }
+    .ld-rungs li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 10px; padding: 4px 12px 4px 6px; text-align: left; background: rgba(255, 255, 255, .07); border-radius: 8px; }
+    .ld-rungs img { width: 64px; height: 44px; object-fit: contain; }
+    .ld-rungs b { font: 800 1.15rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .ld-rungs span { font-size: .85rem; font-weight: 600; color: var(--text-2); }
+
+    @media (max-width: 760px) {
+        .ld-press .ui-icon { display: none; }
+        /* The keyboard is up. */
+        .ld.typing .ld-stage { --head: 40px; --foot: 30px; height: clamp(96px, calc(var(--seen, 390px) - 232px), 200px); }
+        .ld.typing :is(.ld-height, .ld-time, .ld-name) { top: 5px; font-size: 2.1rem; }
+        .ld.typing .ld-stamp { top: 7px; font-size: 1.8rem; }
+        .ld.typing .ld-tag b { padding-top: 4px; font-size: 1rem; }
+        .ld.typing .ld-side { padding-top: 7px; }
+        .ld.typing .ld-play { gap: 5px; }
+        .ld.typing .ld-ask { font-size: 1.5rem; }
+        .ld.typing .ld-open { font-size: .85rem; }
+        .ld.typing .ld-field input { height: 48px; }
+        .ld.typing .ld-rule, .ld.typing .ld-play .ld-goal { display: none; }
+        .ld.typing .ld-list li:nth-child(n + 4) { display: none; }
+        .ld-list li, .ld-starters button { flex-direction: column; justify-content: center; gap: 2px; min-height: 66px; padding: 4px; font-size: .78rem; line-height: 1.05; text-align: center; }
+        .ld-list img, .ld-starters img { width: 58px; height: 32px; }
+        .ld-list small { display: none; }
+        .ld-list li[aria-disabled="true"] small { display: block; font-size: .7rem; }
+    }
+    @media (min-width: 900px) {
+        .ld { padding-top: 14px; }
+        .ld-stage { --head: 78px; --foot: 58px; height: clamp(300px, 52vh, 560px); border-radius: 12px; }
+        .ld-height, .ld-time, .ld-name { top: 14px; font-size: 4rem; }
+        .ld-stamp { top: 20px; }
+        .ld-height, .ld-name { left: 22px; } .ld-time { right: 22px; }
+        .ld-height span { font-size: 1.4rem; }
+        .ld-tag b { font-size: 1.5rem; }
+    }
+</style>
+
+<script>
+    import '../scripts/animal-ladder.js';
+</script>

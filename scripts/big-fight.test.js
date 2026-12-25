@@ -174,12 +174,36 @@ test('twenty wolves are twenty wolves: all of them in the arena, before, during 
         assert.equal(await page.locator('.side-b [data-f-art] img').count(), Math.min(many, 30));
         assert.equal(await page.locator('.side-b [data-crowd]').evaluate((node) => (node.hidden ? '' : node.textContent)), badge);
     }
+    // The Roblox game plays one against one. In any other fight its button leaves its room to the arena, and nothing below moves.
+    const band = () => page.evaluate(() => {
+        const [arena, below] = ['.ring', '.console'].map((name) => document.querySelector(name).getBoundingClientRect());
+        return { button: document.querySelector('.vs-rbx').offsetHeight, empty: Math.round(below.top - arena.bottom), below: Math.round(below.top) };
+    });
+    const still = () => page.waitForFunction(() => document.querySelector('.ring').getAnimations().every((each) => each.playState === 'finished'));
+    await still();
+    const crowd = await band();
+    assert.equal(crowd.button, 0);
+    assert.ok(crowd.empty < 20, `${crowd.empty} empty`);
+    await page.locator('[data-count=a]').fill('1');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.vs-rbx').offsetHeight > 40);
+    await still();
+    assert.equal((await band()).below, crowd.below);
+    await page.locator('[data-count=a]').fill('20');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelectorAll('.side-a [data-f-art] img').length === 20);
+    await page.waitForFunction((below) => Math.round(document.querySelector('.console').getBoundingClientRect().top) === below, crowd.below); // without motion a new size comes one picture later
+    await still();
+    assert.deepEqual(await band(), crowd);
     await page.locator('[data-fight]').tap();
     await begun(page);
     assert.deepEqual(await pack(), Array(20).fill(true));
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-pack${safari ? '-safari' : ''}.png`) });
     await over(page);
     assert.deepEqual(await pack(), Array(20).fill(true));
+    await still();
+    const after = await band();
+    assert.ok(after.button === 0 && after.empty < 20, `${after.empty} empty after the fight`);
 });
 
 test('whoever lost brings as many as it takes, and then the other side does', async (t) => {

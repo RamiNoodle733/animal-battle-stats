@@ -16,7 +16,7 @@ import { getGame, stamped } from '../lib/games.js';
 import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
-import { ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
+import { ROBLOX_MATCHUPS, robloxMatchupUrl } from '../lib/roblox-matchups.js';
 import { mathHtml } from '../scripts/fighter.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 import economy from '../../../lib/economy.js';
@@ -110,7 +110,7 @@ const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
-<div class:list={['vs is-sealed', { 'with-rbx': roblox, 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
+<div class:list={['vs is-sealed', { 'with-rbx': roblox, 'no-rbx': roblox && !robloxMatchupUrl(a.slug, b.slug), 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
     {/* The arena a phone fights in (.in-ring below). */}
     <div class="ring" style={ring} aria-hidden="true"></div>
     {[['a', a], ['b', b]].map(([side, animal]) => (
@@ -930,23 +930,29 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs.with-rbx { --under: 216px; grid-template-rows: var(--first) auto auto; }
         .vs.has-fought { grid-template-rows: var(--then) auto; }
         .vs.with-rbx.has-fought { grid-template-rows: var(--then) auto auto; }
+        /* A fight the Roblox game can't play (a crowd, the Human): the arena takes the room of its button, and the rest stays put. */
+        .vs.no-rbx { grid-template-rows: calc(var(--first) + 50px) auto auto; }
+        .vs.no-rbx.has-fought { grid-template-rows: calc(var(--then) + 50px) auto auto; }
+        .vs.no-rbx .vs-rbx { display: none; }
+        .ring, .f-stage { --more: 0px; }
+        .vs.no-rbx .ring, .vs.no-rbx .f-stage { --more: 50px; }
         .ring {
-            --room: calc(var(--first) + 4px);
+            --room: calc(var(--first) + var(--more) + 4px);
             position: absolute; z-index: 0; inset: calc(-1 * var(--edge)) calc(-1 * var(--edge)) auto; height: calc(var(--room) + var(--edge)); display: block;
             background: linear-gradient(180deg, rgba(8, 6, 4, .86), rgba(8, 6, 4, .1) 34%, transparent 72%, rgba(8, 6, 4, .7)), var(--arena) 50% 100% / auto 185%, #1a120b;
             transition: height .35s var(--ease);
         }
-        .vs.has-fought .ring { --room: calc(var(--then) + 4px); }
+        .vs.has-fought .ring { --room: calc(var(--then) + var(--more) + 4px); }
         .vs.in-water .ring { background-image: linear-gradient(180deg, rgba(3, 10, 14, .8), transparent 34%, transparent 72%, rgba(3, 10, 14, .6)), var(--water); }
         .f-head, .hp, .f-foot { position: relative; z-index: 3; }
         .count { background: rgba(14, 10, 7, .82); }
         .f-stage {
-            --room: var(--first); --rest: calc(var(--room) - 36px); --fight: calc(var(--ring, 0px) - 40px); --aside: 0px; --size: .9;
+            --room: calc(var(--first) + var(--more)); --rest: calc(var(--room) - 36px); --fight: calc(var(--ring, 0px) - 40px); --aside: 0px; --size: .9;
             position: absolute; z-index: 2; left: 0; top: calc(34px + (var(--room) - 70px) * .46); width: min(66vw, 460px); height: calc((var(--room) - 70px) * .54);
             padding: 0; transform-origin: 50% 100%;
         }
         .side-b .f-stage { --rest: calc((var(--room) - 70px) * .54 + 34px); --fight: calc((var(--ring, 0px) - 104px) * .54 + 44px); z-index: 1; left: auto; right: 0; top: 34px; }
-        .vs.has-fought .f-stage { --room: var(--then); }
+        .vs.has-fought .f-stage { --room: calc(var(--then) + var(--more)); }
         .f-platform { left: 8%; right: 8%; bottom: -5%; height: 16%; background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); transform: none; }
         /* What a friend asks comes before the names of the tabs, so it is seen. */
         .vs.friend-round .challenge-note { order: -1; }

@@ -427,7 +427,9 @@ function paintMatchup() {
     document.title = ownPage ? builtTitle : `${label(a, state.na)} vs ${label(b, state.nb)}: Who Would Win? | Animal Battle Stats`;
     // The Roblox game plays one animal against one, so a crowd or the Human hides PLAY THIS MATCHUP IN ROBLOX.
     const oneOnOne = state.na === 1 && state.nb === 1 && !a.h && !b.h;
-    paintRobloxMatchup(robloxButton, oneOnOne ? a : null, oneOnOne ? b : null);
+    const swap = () => { if (robloxButton) root.classList.toggle('no-rbx', robloxButton.classList.contains('is-off')); };
+    paintRobloxMatchup(robloxButton, oneOnOne ? a : null, oneOnOne ? b : null).then(swap);
+    if (!oneOnOne) swap();
     loadFanVotes(a, b);
     document.dispatchEvent(new CustomEvent('abs:matchup'));
 }

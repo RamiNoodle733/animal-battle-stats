@@ -99,6 +99,9 @@ test('a guest fills in all 15 on a phone, changes one, sees the fights and what 
         assert.equal(await text(page, `[data-side-pick="${side}"] b`), name(brackets[0].animals[side]));
         assert.equal((await text(page, `[data-side-pick="${side}"] small`)).replaceAll('\u00a0', ' '), [facts[side].weight, facts[side].size, facts[side].speed].filter(Boolean).join(', '));
     }
+    // The daily fights' clock and "Finish here" mean nothing in a bracket, and the question keeps its distance from the buttons.
+    for (const theirs of ['.xd-clock', '.xd-aim', '.xd-goal']) assert.equal(await page.locator(`[data-bracket] ${theirs}`).first().isVisible(), false, theirs);
+    assert.ok(await page.evaluate(() => document.querySelector('[data-side-pick]').getBoundingClientRect().top - document.querySelector('[data-line]').getBoundingClientRect().bottom) >= 6);
     await fits(page);
     await photo(page, 'phone-start');
     const picks = perfect(1).map((side, index) => ([2, 9].includes(index) ? 1 - side : side));

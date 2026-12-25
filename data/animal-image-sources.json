@@ -1,60 +1,60 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-12",
+  "updatedAt": "2026-12-25",
   "entries": [
     {
       "animal": "Yak",
       "scientificName": "Bos grunniens",
       "status": "active",
-      "sourceTitle": "File:Yak in Khövsgöl 02.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File%3AYak_in_Kh%C3%B6vsg%C3%B6l_02.jpg",
-      "creator": "Bernard Gagnon",
-      "license": "CC0",
-      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "sourceWidth": 3931,
-      "sourceHeight": 2621,
-      "selectionNotes": "Real side-view photograph with the entire animal visible.",
-      "asset": "/images/animals/yak.png?v=bdcc998cd5a2",
-      "assetSha256": "bdcc998cd5a28505e19107e70f20435c7de785bb413f61c3742857d5a23ba2d4",
-      "assetWidth": 960,
-      "assetHeight": 640,
-      "activatedAt": "2026-08-24",
-      "backgroundRemoval": "Adobe Photoshop API select-subject cutout",
-      "reviewStatus": "first-pass-reviewed",
-      "reviewNotes": "Correct real animal and transparent background verified; minor natural edge color may remain.",
+      "sourceTitle": "File:Yak at Jaswant Garh War Memorial, Arunachal Pradesh, India.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Yak_at_Jaswant_Garh_War_Memorial%2C_Arunachal_Pradesh%2C_India.jpg",
+      "creator": "Rohit Sharma",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceWidth": 4000,
+      "sourceHeight": 2668,
+      "selectionNotes": "Real photograph with the entire animal visible.",
+      "asset": "/images/animals/yak.png?v=9f92a64e9d71",
+      "assetSha256": "9f92a64e9d71fcb6762e19eda823668c895f1d3df70f2e6bed38639f02c35447",
+      "assetWidth": 1024,
+      "assetHeight": 787,
+      "activatedAt": "2026-12-25",
+      "backgroundRemoval": "BiRefNet cutout",
+      "reviewStatus": "reviewed",
+      "reviewNotes": "Real animal, whole outline and transparent background checked at full size.",
       "variants": {
         "avif": [
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.avif",
             "width": 320,
-            "bytes": 7598
+            "bytes": 12424
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.avif",
             "width": 640,
-            "bytes": 23131
+            "bytes": 29986
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.avif",
             "width": 960,
-            "bytes": 43922
+            "bytes": 49033
           }
         ],
         "webp": [
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.webp",
             "width": 320,
-            "bytes": 10064
+            "bytes": 19944
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.webp",
             "width": 640,
-            "bytes": 31230
+            "bytes": 54348
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.webp",
             "width": 960,
-            "bytes": 60764
+            "bytes": 99146
           }
         ]
       }
@@ -63,55 +63,55 @@
       "animal": "Saltwater Crocodile",
       "scientificName": "Crocodylus porosus",
       "status": "active",
-      "sourceTitle": "File:Saltwater crocodile (Crocodylus porosus) juvenile Rock Islands.jpg",
-      "sourcePage": "https://commons.wikimedia.org/wiki/File%3ASaltwater_crocodile_(Crocodylus_porosus)_juvenile_Rock_Islands.jpg",
-      "creator": "Charles J. Sharp",
+      "sourceTitle": "File:SALT WATER CROCODILE.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:SALT_WATER_CROCODILE.jpg",
+      "creator": "TARUNJYOTI TEWARI",
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "sourceWidth": 6945,
-      "sourceHeight": 3472,
-      "selectionNotes": "Real full-body photograph verified as Crocodylus porosus.",
-      "asset": "/images/animals/saltwater-crocodile.png?v=817a66c488be",
-      "assetSha256": "817a66c488be31029d8c2ebc2626ebce8b1e388753316bdc786768e1508a3107",
-      "assetWidth": 960,
-      "assetHeight": 480,
-      "activatedAt": "2026-08-24",
-      "backgroundRemoval": "Adobe Photoshop API select-subject cutout",
-      "reviewStatus": "first-pass-reviewed",
-      "reviewNotes": "Correct real animal and transparent background verified; minor natural edge color may remain.",
+      "sourceWidth": 4778,
+      "sourceHeight": 3192,
+      "selectionNotes": "Real photograph of a large adult with the entire animal visible.",
+      "asset": "/images/animals/saltwater-crocodile.png?v=19e2559fa5da",
+      "assetSha256": "19e2559fa5dad6426384a620400a78eda03b7c8295bfae296e34f6964a341d52",
+      "assetWidth": 1024,
+      "assetHeight": 470,
+      "activatedAt": "2026-12-25",
+      "backgroundRemoval": "BiRefNet cutout",
+      "reviewStatus": "reviewed",
+      "reviewNotes": "Real animal, whole outline and transparent background checked at full size.",
       "variants": {
         "avif": [
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.avif",
             "width": 320,
-            "bytes": 4500
+            "bytes": 15312
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.avif",
             "width": 640,
-            "bytes": 13117
+            "bytes": 45455
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.avif",
             "width": 960,
-            "bytes": 24137
+            "bytes": 77725
           }
         ],
         "webp": [
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.webp",
             "width": 320,
-            "bytes": 5978
+            "bytes": 18554
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.webp",
             "width": 640,
-            "bytes": 17192
+            "bytes": 56872
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.webp",
             "width": 960,
-            "bytes": 30548
+            "bytes": 106914
           }
         ]
       }

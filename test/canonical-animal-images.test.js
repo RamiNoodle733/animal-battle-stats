@@ -17,7 +17,7 @@ test('active image registry overrides stale database paths', () => {
         name: 'Yak',
         image: '/images/animals/yak.jpg'
     });
-    assert.equal(result.image, '/images/animals/yak.png?v=bdcc998cd5a2');
+    assert.equal(result.image, '/images/animals/yak.png?v=9f92a64e9d71');
     assert.equal(result.imageSet.fallback, result.image);
     assert.equal(result.imageSet.avif.length, 3);
     assert.equal(result.imageSet.webp.length, 3);
@@ -47,5 +47,5 @@ test('mongoose-like documents are serialized before an active override', () => {
     };
     const result = applyCanonicalAnimalImage(document);
     assert.deepEqual(Object.keys(result).sort(), ['_id', 'image', 'imageSet', 'name']);
-    assert.equal(result.image, '/images/animals/saltwater-crocodile.png?v=817a66c488be');
+    assert.equal(result.image, '/images/animals/saltwater-crocodile.png?v=19e2559fa5da');
 });

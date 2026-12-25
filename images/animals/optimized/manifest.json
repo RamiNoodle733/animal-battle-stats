@@ -3,86 +3,86 @@
   "animals": {
     "yak": {
       "animal": "Yak",
-      "fallback": "/images/animals/yak.png?v=bdcc998cd5a2",
-      "sourceSha256": "bdcc998cd5a28505e19107e70f20435c7de785bb413f61c3742857d5a23ba2d4",
-      "width": 960,
-      "height": 640,
+      "fallback": "/images/animals/yak.png?v=9f92a64e9d71",
+      "sourceSha256": "9f92a64e9d71fcb6762e19eda823668c895f1d3df70f2e6bed38639f02c35447",
+      "width": 1024,
+      "height": 787,
       "variants": {
         "avif": [
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.avif",
             "width": 320,
-            "bytes": 7598
+            "bytes": 12424
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.avif",
             "width": 640,
-            "bytes": 23131
+            "bytes": 29986
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.avif",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.avif",
             "width": 960,
-            "bytes": 43922
+            "bytes": 49033
           }
         ],
         "webp": [
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-320.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.webp",
             "width": 320,
-            "bytes": 10064
+            "bytes": 19944
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-640.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.webp",
             "width": 640,
-            "bytes": 31230
+            "bytes": 54348
           },
           {
-            "src": "/images/animals/optimized/yak-bdcc998cd5a2-960.webp",
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.webp",
             "width": 960,
-            "bytes": 60764
+            "bytes": 99146
           }
         ]
       }
     },
     "saltwater-crocodile": {
       "animal": "Saltwater Crocodile",
-      "fallback": "/images/animals/saltwater-crocodile.png?v=817a66c488be",
-      "sourceSha256": "817a66c488be31029d8c2ebc2626ebce8b1e388753316bdc786768e1508a3107",
-      "width": 960,
-      "height": 480,
+      "fallback": "/images/animals/saltwater-crocodile.png?v=19e2559fa5da",
+      "sourceSha256": "19e2559fa5dad6426384a620400a78eda03b7c8295bfae296e34f6964a341d52",
+      "width": 1024,
+      "height": 470,
       "variants": {
         "avif": [
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.avif",
             "width": 320,
-            "bytes": 4500
+            "bytes": 15312
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.avif",
             "width": 640,
-            "bytes": 13117
+            "bytes": 45455
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.avif",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.avif",
             "width": 960,
-            "bytes": 24137
+            "bytes": 77725
           }
         ],
         "webp": [
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-320.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.webp",
             "width": 320,
-            "bytes": 5978
+            "bytes": 18554
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-640.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.webp",
             "width": 640,
-            "bytes": 17192
+            "bytes": 56872
           },
           {
-            "src": "/images/animals/optimized/saltwater-crocodile-817a66c488be-960.webp",
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.webp",
             "width": 960,
-            "bytes": 30548
+            "bytes": 106914
           }
         ]
       }

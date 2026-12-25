@@ -37,12 +37,12 @@ test('intrinsic image registry covers every canonical animal asset', async () =>
 });
 
 test('transparent padding is excluded from known animal subject bounds', () => {
-    const crocodile = registry.images['/images/animals/saltwater-crocodile.png'];
-    assert.deepEqual(crocodile.subject, {
-        left: 92,
-        top: 235,
-        width: 785,
-        height: 147
+    const bongo = registry.images['/images/animals/bongo.png'];
+    assert.deepEqual(bongo.subject, {
+        left: 166,
+        top: 177,
+        width: 746,
+        height: 1111
     });
-    assert.ok(crocodile.subject.height < crocodile.height / 2);
+    assert.ok(bongo.subject.height < bongo.height * 0.8);
 });

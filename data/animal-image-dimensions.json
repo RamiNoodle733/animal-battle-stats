@@ -47,14 +47,14 @@
     },
     "/images/animals/alligator.png": {
       "width": 1024,
-      "height": 392,
+      "height": 711,
       "subject": {
-        "left": 21,
+        "left": 20,
         "top": 20,
-        "width": 983,
-        "height": 352
+        "width": 984,
+        "height": 671
       },
-      "sha256": "cc722061f8a09015f9a2020baedce38800a2b18590f0e6a5dc8fbb108659e17b"
+      "sha256": "9913fffbfb8b76c5d475736c73cf74dc5942dd59a717018e4ce7e4dd27ea0e03"
     },
     "/images/animals/alpaca.png": {
       "width": 985,
@@ -156,15 +156,15 @@
       "sha256": "bd3c55e2d7e5cb5ce8f00b05dece3361bcfd5cc7fd89520fe18c1203ca808094"
     },
     "/images/animals/baboon.png": {
-      "width": 865,
-      "height": 1024,
+      "width": 492,
+      "height": 758,
       "subject": {
         "left": 20,
         "top": 20,
-        "width": 825,
-        "height": 988
+        "width": 451,
+        "height": 718
       },
-      "sha256": "e12fa996a6d24c93c59c5dfb4994fd47c6f799c733da9b8822599816c5a8a11e"
+      "sha256": "ff78d43ddb29a54cdf5a41dbfb562bfb2c7f14ff74b9a949139e4eae095b91d9"
     },
     "/images/animals/bactrian-camel.png": {
       "width": 1024,
@@ -288,15 +288,15 @@
       "sha256": "ccfa49a41b932849ebb6a37f952acaf45044e59c875d2baed56c9c2960a8051f"
     },
     "/images/animals/black-panther.png": {
-      "width": 1024,
-      "height": 609,
+      "width": 874,
+      "height": 591,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 982,
-        "height": 567
+        "left": 20,
+        "top": 20,
+        "width": 834,
+        "height": 551
       },
-      "sha256": "0555e3c13648c220ed7465583089ebd0cf286c8a1c9e2f7aa915d50a4c0400b1"
+      "sha256": "aa02b771af6158e3b71937293c68471ac802638c1c2c37b09ee2cb82fa726358"
     },
     "/images/animals/black-rhinoceros.png": {
       "width": 1024,
@@ -333,14 +333,14 @@
     },
     "/images/animals/boa-constrictor.png": {
       "width": 1024,
-      "height": 765,
+      "height": 903,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 1003,
-        "height": 724
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 863
       },
-      "sha256": "b17c42fd018f0c6a4b504d94c63931d355ce5d83129a9d253fa526eb39540fd6"
+      "sha256": "5d8a9df14847192544dd5b63468ad688f597e933612a3cc5873dfc30317b30da"
     },
     "/images/animals/bobcat.png": {
       "width": 809,
@@ -498,14 +498,14 @@
     },
     "/images/animals/chameleon.png": {
       "width": 1024,
-      "height": 817,
+      "height": 444,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 982,
-        "height": 775
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 404
       },
-      "sha256": "23e2b9f97bb9d08d8172be053c7a0c6abd1dc9b9556964b1535cf01352e22de4"
+      "sha256": "243d7c811d437bf1c8dc593b00223e77ced9ef249ae5a7e5ef50ab1a50f2af2c"
     },
     "/images/animals/cheetah.png": {
       "width": 1024,
@@ -574,26 +574,26 @@
       "sha256": "a35ab2f56bfcaed023b5fb41f46951684a2d946b543c159aee79a86fe7138b89"
     },
     "/images/animals/condor.png": {
-      "width": 814,
-      "height": 1024,
+      "width": 1024,
+      "height": 856,
       "subject": {
         "left": 20,
         "top": 20,
-        "width": 774,
-        "height": 984
+        "width": 984,
+        "height": 816
       },
-      "sha256": "e9206c6e8fba85848c691a26a7462470d3099f1fefef36e70a37e1054e6742f4"
+      "sha256": "1f09818ff74a6093aec43649f92c3897dab2a4fda743d9a70b724fb41a9d14d6"
     },
     "/images/animals/cougar.png": {
-      "width": 1024,
-      "height": 521,
+      "width": 909,
+      "height": 1024,
       "subject": {
-        "left": 9,
+        "left": 20,
         "top": 21,
-        "width": 995,
-        "height": 479
+        "width": 868,
+        "height": 983
       },
-      "sha256": "017dc81b9efef59677394a3d527266911b5b2ea04f58ac30844431d3a9490934"
+      "sha256": "3dcd671e00363c7bca6e7bfebfc8cc649fc210efb9908885d6d911abd1373076"
     },
     "/images/animals/coyote.png": {
       "width": 722,
@@ -651,15 +651,15 @@
       "sha256": "99b0594d2f9c45f68ee31c6569427a411b8d8de23a72d97eecafc28467712fd5"
     },
     "/images/animals/dingo.png": {
-      "width": 553,
-      "height": 397,
+      "width": 1024,
+      "height": 870,
       "subject": {
-        "left": 12,
-        "top": 12,
-        "width": 529,
-        "height": 373
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 830
       },
-      "sha256": "d0e47050572400a4f4370b91f456951584ab0787c982acf8eec63238e259cd29"
+      "sha256": "40801468d1979eea9ac5978dd6377401803bca79f8ed4d22b522fb66589792fd"
     },
     "/images/animals/donkey.png": {
       "width": 1024,
@@ -674,14 +674,14 @@
     },
     "/images/animals/dragonfly.png": {
       "width": 1024,
-      "height": 772,
+      "height": 536,
       "subject": {
         "left": 20,
-        "top": 0,
-        "width": 983,
-        "height": 772
+        "top": 20,
+        "width": 984,
+        "height": 496
       },
-      "sha256": "6a2b61c111b58f1f3650d1cf5ac633bda8f62371b6f6f43ff97e17af823e65b6"
+      "sha256": "fdb720dfff678a592ca469dabf358ea533262a894bba2118ba13bddd0aaf52c2"
     },
     "/images/animals/electric-eel.png": {
       "width": 1024,
@@ -784,14 +784,14 @@
     },
     "/images/animals/gaboon-viper.png": {
       "width": 1024,
-      "height": 324,
+      "height": 815,
       "subject": {
         "left": 20,
-        "top": 21,
-        "width": 983,
-        "height": 283
+        "top": 20,
+        "width": 984,
+        "height": 775
       },
-      "sha256": "bea67df33ab36b2731836137c7535acba35a792ca55d7a605ebb59c06a87cbad"
+      "sha256": "16d9796b22d1dcc3fea5c4c148227f4d3aefebe01250783813a14f1a3f5e3051"
     },
     "/images/animals/galapagos-tortoise.png": {
       "width": 1024,
@@ -948,15 +948,15 @@
       "sha256": "9c720aee854e57d64d63acde078044a47d71ee5f0950e6afedf3ea3fbc79b417"
     },
     "/images/animals/great-white-shark.png": {
-      "width": 1024,
-      "height": 358,
+      "width": 870,
+      "height": 484,
       "subject": {
         "left": 20,
-        "top": 21,
-        "width": 983,
-        "height": 316
+        "top": 20,
+        "width": 830,
+        "height": 444
       },
-      "sha256": "c08d4787b8ad1ab5d99677a907ebb927f536aca1c8174132d2b7bb2d51bebe0a"
+      "sha256": "a9af5e49e317fc64ab2726c1ac731995496ffbc25518a342b715c600730c43a7"
     },
     "/images/animals/green-anaconda.png": {
       "width": 1024,
@@ -1026,14 +1026,14 @@
     },
     "/images/animals/hellbender.png": {
       "width": 1024,
-      "height": 473,
+      "height": 428,
       "subject": {
         "left": 20,
         "top": 21,
         "width": 984,
-        "height": 432
+        "height": 387
       },
-      "sha256": "77016daf8b5cfac3e4c9ef3fbe742a970dd05e60af0a500130dc0fff3576d5ca"
+      "sha256": "06e67fd1b97006f4fcf472e6f960a78c582e639420b1343a523b9d5d2778b261"
     },
     "/images/animals/hercules-beetle.png": {
       "width": 1024,
@@ -1047,15 +1047,15 @@
       "sha256": "acf77dbbfedc62761b17dd6a47013bdcf5a254aa19bec97b6d139385bb80c796"
     },
     "/images/animals/hippopotamus.png": {
-      "width": 1024,
-      "height": 631,
+      "width": 1022,
+      "height": 629,
       "subject": {
-        "left": 21,
-        "top": 21,
+        "left": 20,
+        "top": 20,
         "width": 982,
         "height": 589
       },
-      "sha256": "93b5f8ba1700c418e35fe84646e035dde933c0f9cb4ef5c77af8ca0430020746"
+      "sha256": "c98ff2b33aee4a595b672ff597b15d7ec449324bc559fba99bcbdf2fb53d6c68"
     },
     "/images/animals/honey-badger.png": {
       "width": 1024,
@@ -1092,14 +1092,14 @@
     },
     "/images/animals/hummingbird.png": {
       "width": 1024,
-      "height": 719,
+      "height": 672,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 981,
-        "height": 677
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 631
       },
-      "sha256": "bb87adc9f13daf278082bd19824a45731da132a22f0004b3ab8ce4fa5234fc6f"
+      "sha256": "c19261398219f014f3f3b7ca4437c6af757fb69ec84654c0acedc9bf867c3013"
     },
     "/images/animals/huntsman-spider.png": {
       "width": 1024,
@@ -1190,26 +1190,26 @@
       "sha256": "68f46fdec88ddc192eefa34e4733bc78ab1aa68b6509b2c4f920fdc46f0bffc2"
     },
     "/images/animals/kangaroo.png": {
-      "width": 594,
-      "height": 1024,
+      "width": 1024,
+      "height": 750,
       "subject": {
-        "left": 21,
+        "left": 20,
         "top": 20,
-        "width": 552,
-        "height": 983
+        "width": 984,
+        "height": 710
       },
-      "sha256": "acc918d1a9b411e85c3665bfdeb787dd01708532cd542d760baed5d044841066"
+      "sha256": "16b40c24345e6e100a442ec68cb46ef1321d71102472673dd2521271a6603468"
     },
     "/images/animals/king-cobra.png": {
-      "width": 648,
+      "width": 484,
       "height": 1024,
       "subject": {
-        "left": 0,
+        "left": 20,
         "top": 20,
-        "width": 628,
+        "width": 444,
         "height": 983
       },
-      "sha256": "48a2087858e7b5e28ede4dcea755aaf341d34014afb11913c8ff97ea4ec44aa4"
+      "sha256": "2c4cd4f229217b535b1ea73a0c74a2155bbb8376066ed9fcc9ae87b5623d74fa"
     },
     "/images/animals/king-crab.png": {
       "width": 1024,
@@ -1323,14 +1323,14 @@
     },
     "/images/animals/lobster.png": {
       "width": 981,
-      "height": 961,
+      "height": 959,
       "subject": {
         "left": 20,
         "top": 20,
         "width": 941,
-        "height": 922
+        "height": 919
       },
-      "sha256": "6ba7f7f0e81268cad089022930de69301d407d621d2f8767895a8d958ea19707"
+      "sha256": "51c82af72ba9642039de7500756d6cda8c7a4df7cf4d56541b588bd3aea3eb73"
     },
     "/images/animals/lynx.png": {
       "width": 1024,
@@ -1466,14 +1466,14 @@
     },
     "/images/animals/mongoose.png": {
       "width": 1024,
-      "height": 359,
+      "height": 409,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 982,
-        "height": 317
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 369
       },
-      "sha256": "f8406b85d451849ba9f225e753c0e2737ccf311eff3d8c3a7801d181aa9205d9"
+      "sha256": "eafd0c1d74418a8553642453544d16f87d516758682360711da7769578e861c4"
     },
     "/images/animals/monitor-lizard.png": {
       "width": 1024,
@@ -1487,15 +1487,15 @@
       "sha256": "f717e37fbdd427d934551233a24fccffe06fd1cb00c49f88625f34030643b2ff"
     },
     "/images/animals/moose.png": {
-      "width": 843,
-      "height": 1024,
+      "width": 1024,
+      "height": 676,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 801,
-        "height": 982
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 636
       },
-      "sha256": "b5e9ab969d86f0251fb8bce4ee6510e14dd7bc2fb657edcd071f5007157dd980"
+      "sha256": "092035b9c9d16de10bbc97725302dd7e171fba787212d98602cabc2de49aedd8"
     },
     "/images/animals/moray-eel.png": {
       "width": 1024,
@@ -1619,26 +1619,26 @@
       "sha256": "3f142c50d60f031b7549717bf45097c485be38d17ffe40d80d8579dbea97fc95"
     },
     "/images/animals/orca.png": {
-      "width": 1024,
-      "height": 571,
+      "width": 832,
+      "height": 534,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 983,
-        "height": 530
+        "left": 20,
+        "top": 20,
+        "width": 791,
+        "height": 494
       },
-      "sha256": "cb9b1e58fd2486bdaf4cc9ac395315e8255035ebb2ddd499a79364a66b77f45f"
+      "sha256": "efdc89bc453cea7d8358801eae5104070067d3a9903f991d4d1f591b5f608b23"
     },
     "/images/animals/oryx.png": {
-      "width": 1024,
-      "height": 862,
+      "width": 833,
+      "height": 1003,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 983,
-        "height": 820
+        "left": 20,
+        "top": 20,
+        "width": 793,
+        "height": 963
       },
-      "sha256": "20742dc549d2893d253697aaf40ecf2461b595578e7511115b24dfa85ecc7f3d"
+      "sha256": "e76a1c66e26668b4695c25862194a5ef928782db39c458deedf2a9099f2e126f"
     },
     "/images/animals/osprey.png": {
       "width": 837,
@@ -1774,25 +1774,25 @@
     },
     "/images/animals/praying-mantis.png": {
       "width": 1024,
-      "height": 788,
+      "height": 958,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 983,
-        "height": 746
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 918
       },
-      "sha256": "b877133360eac16928e3a55a716cf69c4a40625babb1b4f477265ca1daf4908b"
+      "sha256": "a111518ab27e14068e26bc97b6dcd2375d4bfd707219bbaa960e964e2a5b644c"
     },
     "/images/animals/proboscis-monkey.png": {
       "width": 1024,
-      "height": 989,
+      "height": 932,
       "subject": {
-        "left": 21,
-        "top": 21,
-        "width": 998,
-        "height": 963
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 892
       },
-      "sha256": "c4487410052e04138df197dffdf4815c330919c8f17f6b42db9df95be279ee3f"
+      "sha256": "e2ff42215a837e42e69bd11d122b85d88bfac5af6aed1b015ecfaa77ac25b3d5"
     },
     "/images/animals/pronghorn.png": {
       "width": 924,
@@ -1982,15 +1982,15 @@
       "sha256": "49d09af14409d0506235fdafabe12d497640ff4fb4b5ffa65b1655970bb876fe"
     },
     "/images/animals/sable-antelope.png": {
-      "width": 868,
-      "height": 1024,
+      "width": 1024,
+      "height": 967,
       "subject": {
-        "left": 22,
-        "top": 21,
-        "width": 825,
-        "height": 982
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 927
       },
-      "sha256": "00881363587443c09be876aae30966b14fc54cefa25cb729567b70f854b79614"
+      "sha256": "062f1e9c0be9ffa6770fdc4ca80803fd070bd7144e8a1c68042d53994a7fd381"
     },
     "/images/animals/sailfish.png": {
       "width": 1024,
@@ -2005,25 +2005,25 @@
     },
     "/images/animals/salamander.png": {
       "width": 1024,
-      "height": 551,
+      "height": 445,
       "subject": {
         "left": 20,
         "top": 20,
         "width": 984,
-        "height": 511
+        "height": 405
       },
-      "sha256": "d23f41b67863a05627c1100ce04272dcd755fdcc55ee82ff42d8b778db78beda"
+      "sha256": "456b80ef992232cee577ad5a34c851de7261011a8c5aa7c3468aff2a74fddd26"
     },
     "/images/animals/saltwater-crocodile.png": {
-      "width": 960,
-      "height": 480,
+      "width": 1024,
+      "height": 470,
       "subject": {
-        "left": 92,
-        "top": 235,
-        "width": 785,
-        "height": 147
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 430
       },
-      "sha256": "817a66c488be31029d8c2ebc2626ebce8b1e388753316bdc786768e1508a3107"
+      "sha256": "19e2559fa5dad6426384a620400a78eda03b7c8295bfae296e34f6964a341d52"
     },
     "/images/animals/sawfish.png": {
       "width": 1024,
@@ -2158,15 +2158,15 @@
       "sha256": "7707c8925a532111d17b075637ded936be403ee10830a2c0b86ac40aa85df8ff"
     },
     "/images/animals/snow-leopard.png": {
-      "width": 1024,
-      "height": 648,
+      "width": 858,
+      "height": 661,
       "subject": {
-        "left": 0,
-        "top": 21,
-        "width": 1002,
+        "left": 21,
+        "top": 20,
+        "width": 816,
         "height": 621
       },
-      "sha256": "1d4c7b2c7470bea5cfc413ab71c7c0b6d4440a9c65226e300c642f72729b5b84"
+      "sha256": "a19b852f5804295c242ec9d5c9f8a14ad30f75e2e5671b7026d3d24b13aa4275"
     },
     "/images/animals/snowy-owl.png": {
       "width": 655,
@@ -2455,15 +2455,15 @@
       "sha256": "b0bae28ae5fba6c8055433b470c76913a87fd3f4c232b5c49e46d481d0bcffe1"
     },
     "/images/animals/yak.png": {
-      "width": 960,
-      "height": 640,
+      "width": 1024,
+      "height": 787,
       "subject": {
-        "left": 217,
-        "top": 147,
-        "width": 532,
-        "height": 360
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 747
       },
-      "sha256": "bdcc998cd5a28505e19107e70f20435c7de785bb413f61c3742857d5a23ba2d4"
+      "sha256": "9f92a64e9d71fcb6762e19eda823668c895f1d3df70f2e6bed38639f02c35447"
     },
     "/images/animals/zebra.png": {
       "width": 1024,
@@ -2775,14 +2775,14 @@
     },
     "/images/animals/bushmaster.png": {
       "width": 1024,
-      "height": 356,
+      "height": 675,
       "subject": {
-        "left": 21,
+        "left": 20,
         "top": 20,
-        "width": 982,
-        "height": 316
+        "width": 984,
+        "height": 635
       },
-      "sha256": "9dd7a63e46f9364f608b4656b0423938e1c4d512a228da2b14c31cb2f0b2b090"
+      "sha256": "f598e77ddb8af78bbc2a2cfb119053effc7554d684f8a65dde189cb1a686af07"
     },
     "/images/animals/canary.png": {
       "width": 1024,
@@ -3093,26 +3093,26 @@
       "sha256": "4d77f43fe3ad8d6ffc83bc72ce6bbb59f8a7e014e60bea0a78195cb61b55eec0"
     },
     "/images/animals/goldfish.png": {
+      "width": 829,
+      "height": 477,
+      "subject": {
+        "left": 20,
+        "top": 20,
+        "width": 789,
+        "height": 437
+      },
+      "sha256": "3846f47af8261d42bf5768fa5d8983ce71e15d9899cc23c1c77847b837e55153"
+    },
+    "/images/animals/goliath-grouper.png": {
       "width": 1024,
-      "height": 699,
+      "height": 375,
       "subject": {
         "left": 20,
         "top": 20,
         "width": 984,
-        "height": 679
+        "height": 335
       },
-      "sha256": "fc9d907a46695d8b4f1a6dbda0bc36c93cbc6fa355e30f5d52590f488b171fba"
-    },
-    "/images/animals/goliath-grouper.png": {
-      "width": 558,
-      "height": 222,
-      "subject": {
-        "left": 12,
-        "top": 12,
-        "width": 534,
-        "height": 198
-      },
-      "sha256": "e117d691911fb5e7b5127b6e1d5b657fa63badc1397c7a8aa47aa49631352ff9"
+      "sha256": "45c7ac9f764962e39708e078b781214649bcbfcfafc19c577128faba8d2e8a37"
     },
     "/images/animals/goliath-tigerfish.png": {
       "width": 1024,
@@ -3237,14 +3237,14 @@
     },
     "/images/animals/inland-taipan.png": {
       "width": 1024,
-      "height": 175,
+      "height": 814,
       "subject": {
-        "left": 5,
-        "top": 21,
-        "width": 999,
-        "height": 133
+        "left": 20,
+        "top": 20,
+        "width": 984,
+        "height": 774
       },
-      "sha256": "4dc804ed7c3bc4474c5ae44d59f8b606caf4f16c7492af8bc290ed2fe540dddc"
+      "sha256": "c51928077dea70fea7e6ed2a578fbc2b471120bda61a01d99e8bd4efceadce85"
     },
     "/images/animals/jaguarundi.png": {
       "width": 1024,
@@ -3610,15 +3610,15 @@
       "sha256": "9e140073e9a5ec3e1c96a177a3ae89600639e4c2652774b79e979a1940e62022"
     },
     "/images/animals/sperm-whale.png": {
-      "width": 1024,
-      "height": 355,
+      "width": 799,
+      "height": 368,
       "subject": {
         "left": 20,
         "top": 20,
-        "width": 983,
-        "height": 315
+        "width": 759,
+        "height": 328
       },
-      "sha256": "e8fef006a58e703e68d3678b0b6643b8cc4e8398167bd018a14fec55b4bc913c"
+      "sha256": "dcc1235e7f36e54a0b460d576a3060e57533e6dffcb459608abf6eed2809cdde"
     },
     "/images/animals/steller-s-sea-eagle.png": {
       "width": 543,

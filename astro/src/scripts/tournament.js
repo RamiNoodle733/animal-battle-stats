@@ -6,6 +6,7 @@ import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { loadVotes, castVote } from './votes.js';
+import { answerFirst } from './answer-first.js';
 
 const model = engine || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-tourney]');
@@ -709,6 +710,7 @@ $$('[data-info-tab]').forEach((tab) => tab.addEventListener('click', () => {
     $('[data-pane="setup"]').dataset.info = tab.dataset.infoTab;
     $$('[data-info-tab]').forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
 }));
+answerFirst(root, '[data-start], [data-again], [data-new], [data-pick], [data-auto], [data-size], [data-type], [data-info-tab]');
 startButton.addEventListener('click', start);
 $('[data-guess-toggle]').addEventListener('click', () => {
     state.guessMode = !state.guessMode;

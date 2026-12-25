@@ -161,6 +161,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     import { loadAnimalIndex, artVars, escapeHtml, toast, showReward } from '../scripts/site.js';
     import { loadVotes, castVote, rememberVote, flushPendingVotes } from '../scripts/votes.js';
     import { sfx } from '../scripts/sfx.js';
+    import { afterPicture } from '../scripts/answer-first.js';
 
     const db = document.querySelector('[data-db]');
     const tbody = db.querySelector('[data-rows]');
@@ -194,68 +195,75 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     // ---- only the first screens of rows are laid out; the rest arrive as the list is scrolled.
     // Laying out every row on every tap made sorting and filtering slow on phones.
-    const WINDOW = 60;
+    const WINDOW = 40;
     const more = db.querySelector('[data-more]');
     let matched = rows;
     let limit = WINDOW;
-    const setHidden = (row, hidden) => {
-        row.hidden = hidden;
-        if (askRow && row.dataset.slug === askRow.dataset.about) askRow.hidden = hidden;
-        const card = cards.get(row.dataset.slug);
-        if (card) card.hidden = hidden;
-    };
+    // What sorting and filtering ask about, read once.
+    const NUMBERS = ['rank', 'attack', 'defense', 'agility', 'stamina', 'intelligence', 'special', 'weight', 'speed', 'length', 'bite'];
+    let facts = null;
+    const animals = () => facts ||= rows.map((row) => ({ row, name: row.dataset.name, sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
+    // The next rows (or cards) of the list, each with its place in this ranking and in the current filter.
+    function show(from) {
+        const next = matched.slice(from, from + WINDOW);
+        if (state.view === 'cards') {
+            if (roster) cardsBox.append(...next.map(cardOf).filter(Boolean));
+            return;
+        }
+        next.forEach((row, index) => {
+            const position = from + index + 1;
+            row.querySelector('.c-rank').textContent = String(position);
+            if (position <= 3) row.dataset.pos = String(position); else delete row.dataset.pos;
+            row.hidden = false;
+        });
+        if (from) matched[from - 1].after(...next); else tbody.prepend(...next);
+        if (!askRow) return;
+        // "Who barely beats…" stays under the first five, or right under its own animal when that one stands further down.
+        const at = matched.findIndex((row) => row.dataset.slug === askRow.dataset.about);
+        askRow.hidden = at < 0 || matched[at].hidden;
+        if (!askRow.hidden) matched[Math.min(matched.length - 1, Math.max(at, 4))].after(askRow);
+    }
     const watcher = new IntersectionObserver((entries) => {
         if (!entries.some((entry) => entry.isIntersecting) || limit >= matched.length) return;
-        for (const row of matched.slice(limit, limit + WINDOW)) setHidden(row, false);
+        show(limit);
         limit += WINDOW;
         // still at the end of the list on a tall screen: look again
         watcher.unobserve(more);
         watcher.observe(more);
     });
 
-    function apply({ scrollTop = false } = {}) {
+    // The buttons answer first, the list follows one picture later (`now`: the page has just opened, nobody tapped).
+    let coming = 0;
+    function apply({ scrollTop = false, now = false } = {}) {
+        paintButtons();
+        cancelAnimationFrame(coming);
+        if (now) paintList(scrollTop); else coming = afterPicture(() => paintList(scrollTop));
+    }
+
+    function paintList(scrollTop) {
         const needle = state.q.trim().toLowerCase();
         const dir = direction() === 'asc' ? 1 : -1;
         const key = state.sort;
-        const sorted = [...rows].sort((a, b) => {
-            if (key === 'name') return dir * a.dataset.name.localeCompare(b.dataset.name);
-            const diff = Number(a.dataset[key]) - Number(b.dataset[key]);
-            return dir * diff || Number(a.dataset.rank) - Number(b.dataset.rank);
-        });
-        let shown = 0;
-        let position = 0;
-        matched = [];
+        const value = key === 'votes' ? (animal) => Number(animal.row.dataset.votes) : (animal) => animal[key];
+        const found = animals().filter((animal) => (!needle || animal.name.includes(needle) || animal.sci.includes(needle))
+            && (state.group === 'all' || animal.group === state.group)
+            && (!state.tier || animal.tier === state.tier));
+        found.sort((a, b) => key === 'name' ? dir * a.name.localeCompare(b.name) : dir * (value(a) - value(b)) || a.rank - b.rank);
+        matched = found.map((animal) => animal.row);
         limit = WINDOW;
-        const fragment = document.createDocumentFragment();
-        const cardFragment = document.createDocumentFragment();
-        for (const row of sorted) {
-            const match = (!needle || row.dataset.name.includes(needle) || row.dataset.sci.includes(needle))
-                && (state.group === 'all' || row.dataset.group === state.group)
-                && (!state.tier || row.dataset.tier === state.tier);
-            if (match) {
-                shown += 1;
-                position += 1;
-                matched.push(row);
-                // # is the place in this ranking (and in the current filter)
-                row.querySelector('.c-rank').textContent = String(position);
-                if (position <= 3) row.dataset.pos = String(position); else delete row.dataset.pos;
-            }
-            row.hidden = !match || position > WINDOW;
-            fragment.appendChild(row);
-            const card = cards.get(row.dataset.slug);
-            if (card) { card.hidden = row.hidden; cardFragment.appendChild(card); }
-        }
-        tbody.appendChild(fragment);
-        if (askRow) {
-            // It stays under the first five, or right under its own animal when that one stands further down.
-            const at = matched.findIndex((row) => row.dataset.slug === askRow.dataset.about);
-            askRow.hidden = at < 0 || matched[at].hidden;
-            if (at >= 0) matched[Math.min(matched.length - 1, Math.max(at, 4))].after(askRow);
-        }
-        if (cards.size) cardsBox.appendChild(cardFragment);
-        count.textContent = shown === rows.length ? `${rows.length} animals` : `${shown} of ${rows.length}`;
-        empty.hidden = shown > 0;
+        for (const row of rows) if (!row.hidden) row.hidden = true;
+        cardsBox.replaceChildren();
+        show(0);
+        count.textContent = matched.length === rows.length ? `${rows.length} animals` : `${matched.length} of ${rows.length}`;
+        empty.hidden = matched.length > 0;
         db.dataset.sort = key;
+        if (scrollTop) scroller.scrollTop = 0;
+        watcher.unobserve(more);
+        watcher.observe(more);
+    }
+
+    function paintButtons() {
+        const key = state.sort;
         chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.rankBy === key)));
         title.textContent = key === defaultSort ? db.dataset.heading : headings[key] || db.dataset.heading;
         db.querySelectorAll('thead th').forEach((th) => th.removeAttribute('aria-sort'));
@@ -271,28 +279,31 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         if (state.dir) next.set('dir', state.dir);
         if (state.view === 'cards') next.set('view', 'cards');
         history.replaceState(null, '', next.toString() ? `?${next}` : location.pathname);
-        if (scrollTop) scroller.scrollTop = 0;
-        watcher.unobserve(more);
-        watcher.observe(more);
     }
 
-    // ---- views: the table is in the page; cards are built once from the roster file
+    // ---- views: the table is in the page; a card is built when it is first shown, from the roster file
+    let roster = null;
+    function cardOf(row) {
+        const slug = row.dataset.slug;
+        if (!cards.has(slug)) {
+            const animal = roster.get(slug);
+            if (!animal) return null;
+            const tier = animal.tier.toLowerCase();
+            const wrap = document.createElement('div');
+            wrap.className = 'db-card';
+            wrap.innerHTML = `<a class="card tier-${tier} bio-${animal.b}" href="/stats/${animal.s}"><span class="card-inner"><span class="card-power"><b>${animal.p}</b><small>PWR</small></span><span class="card-rank">#${animal.r}</span><span class="tier-badge tier-${tier}">${animal.tier}</span><span class="card-art"><img src="${animal.m}" alt="" loading="lazy" decoding="async" style="${artVars(animal)}"></span><span class="card-plate"><span class="card-name">${escapeHtml(animal.n)}</span><span class="card-meta">${escapeHtml(animal.cls)}</span></span></span></a>`;
+            cards.set(slug, wrap);
+        }
+        return cards.get(slug);
+    }
     async function setView(view) {
         state.view = view;
         db.dataset.view = view;
         db.querySelectorAll('[data-view-btn]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.viewBtn === view)));
         db.querySelector('[data-table]').hidden = view !== 'table';
         cardsBox.hidden = view !== 'cards';
-        if (view === 'cards' && !cards.size) {
-            const list = await loadAnimalIndex();
-            for (const animal of list) {
-                const tier = animal.tier.toLowerCase();
-                const wrap = document.createElement('div');
-                wrap.className = 'db-card';
-                wrap.innerHTML = `<a class="card tier-${tier} bio-${animal.b}" href="/stats/${animal.s}"><span class="card-inner"><span class="card-power"><b>${animal.p}</b><small>PWR</small></span><span class="card-rank">#${animal.r}</span><span class="tier-badge tier-${tier}">${animal.tier}</span><span class="card-art"><img src="${animal.m}" alt="" loading="lazy" decoding="async" style="${artVars(animal)}"></span><span class="card-plate"><span class="card-name">${escapeHtml(animal.n)}</span><span class="card-meta">${escapeHtml(animal.cls)}</span></span></span></a>`;
-                cards.set(animal.s, wrap);
-            }
-        }
+        if (view === 'cards') roster ||= new Map((await loadAnimalIndex()).map((animal) => [animal.s, animal]));
+        if (state.view !== view) return; // somebody went back to the table in the meantime
         apply({ scrollTop: true });
     }
 
@@ -401,7 +412,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     });
 
     if (state.view === 'cards') setView('cards');
-    else if (state.q || state.group !== 'all' || state.tier || state.sort !== defaultSort || state.dir) apply();
+    else if (state.q || state.group !== 'all' || state.tier || state.sort !== defaultSort || state.dir) apply({ now: true });
     else {
         // the page as it was built: keep its order, lay out the first rows
         rows.forEach((row, index) => { row.hidden = index >= WINDOW; });
@@ -461,7 +472,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-table tbody .ask-row { cursor: default; }
     .db-table tbody .ask-row td, .db-table tbody .ask-row:hover td { height: auto; padding: 8px 6px 9px; text-align: left; font-weight: 400; background: none; }
     /* Until the script takes over (data-win is set by the inline script in the section), only the first rows are laid out. */
-    .dbp[data-win] .db-table tbody tr:nth-child(n+61) { display: none; }
+    .dbp[data-win] .db-table tbody tr:nth-child(n+41) { display: none; }
     /* The marker that asks for more rows: it overlaps the last 900px of the list, so the next rows are in place before the end is reached, whichever box does the scrolling (the list on a computer, the page on a phone). */
     .db-more-rows { height: 900px; margin-top: -900px; pointer-events: none; visibility: hidden; }
     .db-table tbody td, .db-table tbody th { height: 50px; padding: 0 6px; text-align: center; border-bottom: 1px solid var(--line); font-weight: 600; }

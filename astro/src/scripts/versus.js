@@ -17,6 +17,7 @@ import engine from '../../../js/battle-engine.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, showReward } from './site.js';
 import { answerEarly, takeEarly } from './early-tap.js';
 import { sfx, shake } from './sfx.js';
+import { afterPicture, answerFirst } from './answer-first.js';
 import { overPage } from './over-page.js';
 import { mountComments } from './comments.js';
 import { measure } from './analytics.js';
@@ -579,10 +580,13 @@ grid.addEventListener('click', (event) => {
     const card = event.target.closest('[data-pk-slug]');
     if (card) choose(card.dataset.pkSlug);
 });
-search.addEventListener('input', filterCards);
+let filtering = 0;
+search.addEventListener('input', () => { cancelAnimationFrame(filtering); filtering = afterPicture(filterCards); }); // the letter shows first
 search.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
+    cancelAnimationFrame(filtering);
+    filterCards();
     const first = grid.querySelector('.pk-card:not([hidden])');
     if (first) choose(first.dataset.pkSlug);
 });
@@ -1235,6 +1239,10 @@ shareButton?.addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- wiring
+
+const HEAVY = ['vote-side', 'friend-side', 'fight', 'reveal-btn', 'hide-chance', 'more', 'f-stage', 'pick', 'pick-next', 'keep-next', 'friend-next', 'add-one', 'arena', 'count-step', 'random',
+    'ctab', 'pk-slug', 'pk-shuffle', 'pk-alpha', 'pk-more', 'pk-close'].map((name) => `[data-${name}]`).join();
+for (const box of [root, picker]) answerFirst(box, HEAVY);
 
 fightButton.addEventListener('click', () => fight());
 root.querySelectorAll('[data-ctab]').forEach((tab) => tab.addEventListener('click', () => {

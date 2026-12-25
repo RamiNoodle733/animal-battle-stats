@@ -212,7 +212,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
             // Use the actual screen position. A locator tap could retry until the lock ends.
             const box = await minus(winner).boundingBox();
             const tap = ({ x, y, width, height }) => page.touchscreen.tap(x + width / 2, y + height / 2);
-            assert.equal(await page.locator('[data-count-box][inert]').count(), 2);
+            await page.waitForFunction(() => document.querySelectorAll('[data-count-box][inert]').length === 2);
             await tap(box);
             assert.deepEqual(await counts(), [a, b]);
             assert.equal(page.url(), url);
@@ -237,6 +237,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
             assert.equal(result.button, 'Fight again');
             assert.equal(result.locked, false);
             if (i < 2) {
+                await page.waitForFunction(changes => window.changes > changes, i); // under a finger one picture later
                 const ms = await page.evaluate(start => Math.round(performance.now() - start), result.time);
                 assert.deepEqual(await counts(), rounds[i + 1].slice(0, 2));
                 assert.equal(await page.evaluate(() => window.changes), i + 1);
@@ -264,7 +265,7 @@ test('the first visible result accepts one minus tap and seals the next land fig
     await ordinary.tap('[data-fight]');
     await ordinary.waitForFunction(() => document.querySelector('[data-side=a].winner'));
     await ordinary.tap('[data-count-box=a] [data-count-step="-1"]');
-    assert.equal(ordinary.url(), match(5, 3));
+    await ordinary.waitForFunction(url => location.href === url, match(5, 3));
     assert.equal(await ordinary.locator('[data-friend-round]:visible').count(), 0);
     await ordinary.tap('[data-fight]');
     await ordinary.locator('[data-side=b].winner').waitFor();
@@ -309,7 +310,7 @@ test('unpicked rematch offers one-tap sharing or an explicit side for a fresh gu
         await sender.locator('[data-side=a].winner').waitFor();
         assert.equal(await sender.isVisible('[data-include-pick]'), false);
         await sender.tap('[data-count-box=a] [data-count-step="-1"]');
-        assert.equal(sender.url(), link);
+        await sender.waitForFunction(url => location.href === url, link);
         await sender.tap('[data-fight]');
         await sender.locator('[data-side=b].winner').waitFor();
         assert.equal(await sender.textContent('[data-chance-b]'), '55%');
@@ -364,7 +365,7 @@ test('unpicked rematch offers one-tap sharing or an explicit side for a fresh gu
         await sender.locator('[data-ss-copy]:visible').waitFor();
         await sender.keyboard.press('Escape');
         await sender.tap('[data-friend-round] [data-add-one]');
-        assert.equal(await sender.isVisible('[data-include-pick]'), false);
+        await sender.locator('[data-include-pick]').waitFor({ state: 'hidden' });
         await sender.tap('[data-friend-side=a]');
         await sender.locator('[data-add-one]').waitFor();
         assert.equal(await sender.textContent('[data-reply]'), action + ' my pick');
@@ -391,7 +392,10 @@ test('Copy link and native sharing give a second guest the exact fight shown to 
         ['single', '/compare/grizzly-bear-vs-gorilla', pair + '&challenge=1', ['Grizzly Bear', 'Gorilla'], ['1', '1']]
     ]) {
         await sender.goto(base + start);
-        if (id === 'two') await sender.locator('[data-count-box=b] [data-count-step="1"]').tap();
+        if (id === 'two') {
+            await sender.locator('[data-count-box=b] [data-count-step="1"]').tap();
+            await sender.waitForFunction(() => document.querySelector('[data-count=b]').value === '2');
+        }
         if (id === 'single') assert.equal(await sender.locator('link[rel=canonical]').getAttribute('href'), 'https://animalbattlestats.com' + start);
         await sender.locator('[data-share-open]').tap();
         const picture = sender.locator('[data-ss-img]');
@@ -734,6 +738,28 @@ test('a tap on a phone restyles only what it changes', async t => {
 
 // Building the sound engine holds a phone up for 30 to 400 ms. It once began while the finger was still down, so the tap
 // itself waited for it, and scrolling a page was enough to start it.
+test('a finger sees its tap before the work behind it starts, a mouse sets it off at once', async t => {
+    const { base, guest } = await guests(t);
+    const page = await guest(390);
+    for (const [how, expected] of [['tap', ['pressed', 'picture', 'fight']], ['click', ['fight']]]) {
+        await page.goto(base + '/compare/siberian-tiger-vs-african-lion');
+        await page.waitForFunction(() => document.querySelector('[data-pk-grid]').getAttribute('aria-busy') !== 'true');
+        await page.evaluate(() => {
+            window.order = [];
+            const root = document.querySelector('[data-vs]');
+            new MutationObserver(records => records.forEach(({ target }) => {
+                const now = target === root ? root.classList.contains('is-fighting') && 'fight' : target.classList.contains('is-pressed') && 'pressed';
+                if (now && window.order.at(-1) !== now) window.order.push(now);
+            })).observe(root, { subtree: true, attributes: true, attributeFilter: ['class'] });
+            const frame = () => { if (window.order.at(-1) === 'pressed') window.order.push('picture'); requestAnimationFrame(frame); };
+            requestAnimationFrame(frame);
+        });
+        await page[how]('[data-vote-side=a]', { force: true });
+        await page.waitForFunction(() => window.order.includes('fight'));
+        assert.deepEqual(await page.evaluate(() => window.order), expected, how);
+        assert.equal(await page.locator('.is-pressed').count(), 0);
+    }
+});
 test('the sound engine waits until the first tap is over, and a scroll never starts it', async t => {
     const { base, guest } = await guests(t);
     const page = await guest(390);

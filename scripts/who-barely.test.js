@@ -223,6 +223,7 @@ test('a ranking asks under its first five, and the card follows sorting, filters
     // By name the orca is far down the list, and so is its question. Otherwise it stands after the orca, never above the sixth.
     for (const [what, hidden] of [['name', true], ['speed', false], ['attack', false]]) {
         await page.locator(`[data-rank-by="${what}"]`).click();
+        await page.clock.runFor(100); // the list follows one picture after the button
         const now = await at();
         assert.equal(now.hidden, hidden, `${what}: ${JSON.stringify(now)}`);
         if (!hidden) assert.equal(now.place, Math.max(5, now.before.indexOf(now.about) + 1), `${what}: ${JSON.stringify(now)}`);

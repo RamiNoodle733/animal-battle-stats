@@ -1,0 +1,33 @@
+# The daily reminder
+
+"Remind me every day" on Extreme Diff's score screen. One tap, the browser's own question, and from then on one notification a
+day at the half hour somebody just played (four in the afternoon for whoever plays at night).
+
+| File | What it is |
+|---|---|
+| `astro/src/scripts/extreme-diff-remind.js` | The button, the calendar's link and the line that says it's on |
+| `astro/src/lib/reminder.mjs` | The words in nine languages, the times, and the calendar's entry |
+| `astro/public/sw.js` | Shows the notification and opens the game. A browser only gets it with the tap |
+| `edge/remind.mjs`, `edge/remind.wrangler.jsonc` | Keeps the addresses and sends, in a Cloudflare Worker of its own (`abs-remind`). The site's Worker passes `/api/remind` on to it |
+| `edge/push.mjs` | How a message is locked and signed (RFC 8291 and 8292) |
+
+- None comes on a day that is already played on that device: every finished day is passed on, and the next one is tomorrow's.
+- After five in a row without a game it stops and the address is deleted. The next finished day brings it back.
+- "Turn it off" deletes the address right away. So does switching it off in the browser, at the next reminder.
+- Safari on an iPhone only has notifications for sites on the home screen, and some people say no. They get the calendar:
+  a file on an iPhone, an iPad and a Mac, Google Calendar's link everywhere else, nothing inside TikTok and the like.
+- The two keys that sign the messages were made by the Worker the first time and only exist in its storage. Without them every
+  browser would have to ask its player again, so never delete the `Reminders` object.
+
+Why not from the site's own server: it naps when nobody visits. Cloudflare's alarm rings on time, and it costs nothing: one
+call and about four written rows a day for each reminder, of the free plan's 100,000 each.
+
+Counted in Google Analytics: `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
+calendar), `reminder_open`, and `puzzle_return_reminder` against `puzzle_return`.
+
+## Try it here
+
+    npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --config edge/remind.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9
+
+A real notification reaches a real Chrome from there too: it goes through Google's own push service.
+`node --test test/remind.test.js test/push.test.js test/reminder.test.js` checks the rules without Cloudflare.

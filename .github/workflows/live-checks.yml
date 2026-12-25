@@ -18,7 +18,7 @@ jobs:
       matrix:
         part:
           - { name: Rooms, run: node --test scripts/rooms-play.test.js }
-          - { name: Chat bots, run: node --test scripts/fight-address.test.js }
+          - { name: Chat bots and the reminder, run: node --test scripts/fight-address.test.js scripts/remind-address.test.js }
           - { name: Pages in Chrome, run: node scripts/live-pages.cjs chromium }
           - { name: Pages in Safari, run: npx playwright install --with-deps webkit > /dev/null && node scripts/live-pages.cjs webkit }
     steps:

@@ -160,6 +160,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
             </div>
             <p class="xd-status" role="status" data-status></p>
+            <div class="xd-next" data-remind>
+                <p class="xd-fine" data-countdown></p>
+                <button class="btn" type="button" data-remind-tap hidden><UiIcon name="bell" /><span>Remind me every day</span></button>
+                <a class="btn" href="/extreme-diff" rel="noopener" data-remind-calendar hidden><UiIcon name="bell" /><span>Remind me every day</span></a>
+                <p class="xd-fine" role="status" data-remind-on></p>
+            </div>
             <a class="xd-other" href="/mystery-fighter"><img src={art('land-800')} width="800" height="450" alt="" loading="lazy" /><i aria-hidden="true">?</i><span><b>Mystery Fighter</b><small>Now guess today’s hidden animal</small></span></a>
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
                 <h3 id="xd-rivals-title" data-rivals-title></h3>
@@ -170,8 +176,6 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <textarea class="xd-copy" rows="4" readonly hidden data-copy aria-label="Your score to copy"></textarea>
             <ul class="xd-comments xd-pinned" data-pinned aria-label="Pinned comment"></ul>
             <ul class="xd-stats" data-stats></ul>
-            <p class="xd-fine" data-countdown></p>
-            <a class="xd-link" href="/extreme-diff" rel="noopener" data-remind hidden>Remind me every day</a>
             <a class="xd-link" href="/vs-chat">Watch a streamer? Their chat can play against them</a>
         </div>
         <section class="xd-best" data-best aria-labelledby="xd-best-title" hidden>
@@ -507,6 +511,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
+    .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
     .xd-stats { display: flex; gap: 26px; font-size: .82rem; color: var(--text-2); }
@@ -545,7 +550,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd[data-phase="fight"] .xd-panel { min-height: 0; }
         .xd-top { grid-template-columns: auto 1fr auto; } /* room for "133 to beat 612" */
         .xd-pips { justify-content: center; }
-        .xd-actions { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); width: 100%; gap: 8px; }
+        /* Never narrower than their words: "Zagraj jeszcze 7" is longer than "Play 7 more". */
+        .xd-actions { grid-template-columns: minmax(max-content, 1.5fr) minmax(max-content, 1fr); width: 100%; gap: 8px; }
         .xd-actions .btn { padding: 0 8px; font-size: 1.12rem; }
         .xd-actions .ui-icon { display: none; }
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }

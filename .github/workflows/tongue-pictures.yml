@@ -35,7 +35,7 @@ jobs:
       - name: Serve the site with its rooms
         run: |
           sudo apt-get install -y -q fonts-noto-cjk > /dev/null
-          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
+          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --config edge/remind.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
           for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/site.txt"
           exit 1

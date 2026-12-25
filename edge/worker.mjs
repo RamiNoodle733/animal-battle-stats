@@ -195,6 +195,8 @@ export async function handle(request, env) {
 
     // Rooms for You vs. your chat (rooms.mjs). They never reach the backend, so a full one can't slow it down.
     if (/^\/api\/room(\/|$)/.test(pathname)) return env.ROOMS ? env.ROOMS.fetch(request) : unavailable(503, 'Rooms aren’t open right now.');
+    // The daily reminder of Extreme Diff (remind.mjs).
+    if (pathname === '/api/remind') return env.REMIND ? env.REMIND.fetch(request) : unavailable(503, 'Reminders can’t be set right now.');
     // !fight in a stream's chat (chat-fight.mjs). A bot waits a few seconds at most, so the backend, which may be asleep, isn't asked.
     if (pathname === '/api/fight' && read) return chatFight(request, env, url);
     // "Remind me every day" on an iPhone or a Mac (lib/reminder.mjs). A link that's broken or old leads to the game.

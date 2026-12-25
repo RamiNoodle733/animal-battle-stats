@@ -992,20 +992,24 @@ const guest = api({ 'GET me': () => [200, { user: null }] });
 const finishedWith = (kept) => `${keep({ picks: PICKS })}${kept ? ` if (!localStorage.getItem('abs:remind')) localStorage.setItem('abs:remind', ${JSON.stringify(JSON.stringify(kept))});` : ''}`;
 const reminded = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abs:remind')));
 
-test('the reminder: a calendar file on an iPhone, Google’s link on Android, nothing inside TikTok', ready, async () => {
+// A browser without notifications, like Safari on an iPhone and what's inside most apps.
+const SILENT = 'delete window.PushManager;';
+
+test('the reminder without notifications: a calendar file on an iPhone, Google’s link elsewhere, nothing inside TikTok', ready, async () => {
     for (const [phone, userAgent, language, href, label] of [
         ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me every day'],
         ['iPhone in German', IPHONE, 'de', /&lang=de$/, 'Erinnere mich jeden Tag'],
         ['Android', ANDROID, 'en', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&.*recur=RRULE%3AFREQ%3DDAILY/, 'Remind me every day'],
         ['TikTok', TIKTOK, 'en', null]
     ]) {
-        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: finishedWith(), route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
+        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { userAgent }, script: finishedWith() + SILENT, route: async (tab) => { await guest(tab); await tab.route(/extreme-diff\.ics/, (route) => route.continue()); } });
         await phase(page, 'over');
         await page.clock.runFor(2500);
-        const link = page.locator('[data-remind]');
+        const link = page.locator('[data-remind-calendar]');
         assert.equal(await link.isVisible(), Boolean(href), phone);
+        assert.equal(await page.locator('[data-remind-tap]').isVisible(), false);
         if (href) {
-            assert.equal(await text(page, '[data-remind]'), label);
+            assert.equal(await text(page, '[data-remind-calendar]'), label);
             assert.match(await link.getAttribute('href'), href);
             const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await link.boundingBox()];
             assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, `${phone}: right under the time of the next fights`);
@@ -1029,14 +1033,121 @@ test('the reminder is not offered to somebody who has it, and its link leaves no
         ['has it', { day: -6, used: true }, '/extreme-diff', false],
         ['comes from it', null, '/extreme-diff?from=calendar&lang=en', false]
     ]) {
-        const page = await visit({ link, script: finishedWith(kept), route: guest });
+        const page = await visit({ link, script: finishedWith(kept) + SILENT, route: guest });
         await phase(page, 'over');
         await page.clock.runFor(2500);
-        assert.equal(await page.locator('[data-remind]').isVisible(), shown, who);
+        assert.equal(await page.locator('[data-remind-calendar]').isVisible(), shown, who);
         if (!kept) {
             assert.equal(new URL(page.url()).search, '?lang=en');
             assert.deepEqual(await reminded(page), { day: 1, used: true });
         }
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+// Notifications without a push service: what the browser would answer is said here, and what the page asks for is kept in `asked`.
+const NOTIFIES = (answer, { silent = false } = {}) => `
+    window.asked = { said: 0, on: JSON.parse(sessionStorage.getItem('on') || 'false') };
+    const box = { endpoint: 'https://fcm.googleapis.com/fcm/send/me', toJSON() { return { endpoint: this.endpoint, keys: { p256dh: 'p', auth: 'a' } }; },
+        async unsubscribe() { asked.on = false; sessionStorage.setItem('on', 'false'); return true; } };
+    window.PushManager = function PushManager() {};
+    window.Notification = { permission: sessionStorage.getItem('may') || 'default', requestPermission() {
+        asked.said += 1;
+        if (${silent}) return new Promise(() => {});
+        this.permission = '${answer}'; sessionStorage.setItem('may', '${answer}'); return Promise.resolve('${answer}');
+    } };
+    const pushManager = { getSubscription: async () => (asked.on ? box : null),
+        async subscribe(how) { asked.key = [...how.applicationServerKey]; asked.all = how.userVisibleOnly; asked.on = true; sessionStorage.setItem('on', 'true'); return box; } };
+    const worker = { pushManager };
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { ready: Promise.resolve(worker), register: async (file) => { asked.file = file; return worker; }, getRegistration: async () => (asked.on ? worker : undefined) } });`;
+const reminds = (posts, status = 200) => async (tab) => {
+    await guest(tab);
+    await tab.route('**/api/remind', (route) => {
+        if (route.request().method() === 'GET') return route.fulfill({ json: { key: 'BAEC' } });
+        posts.push(route.request().postDataJSON());
+        return route.fulfill({ status, json: {} });
+    });
+};
+
+test('the reminder as a notification: one tap, a time, and off again', ready, async () => {
+    const posts = [];
+    const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + NOTIFIES('granted'), route: reminds(posts) });
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    const [tap, calendar, on] = ['tap', 'calendar', 'on'].map((name) => page.locator(`[data-remind-${name}]`));
+    assert.equal(await tap.isVisible(), true);
+    assert.equal(await calendar.isVisible(), false);
+    assert.equal(await page.evaluate(() => asked.said), 0, 'nobody is asked before they tap');
+    const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await tap.boundingBox()];
+    assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, 'right under the time of the next fights');
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-button.png` });
+    await tap.tap();
+    await page.waitForSelector('[data-remind-on] button');
+    assert.deepEqual(await page.evaluate(() => [asked.said, asked.key, asked.all, asked.file]), [1, [4, 1, 2], true, '/sw.js']);
+    const { at, day, told } = await reminded(page);
+    assert.match(at, /^(16:00|\d\d:[03]0)$/);
+    assert.deepEqual([day, told], [undefined, '1.1']);
+    assert.equal(posts.length, 1);
+    const { at: next, ...rest } = posts[0];
+    assert.deepEqual(rest, { subscription: { endpoint: 'https://fcm.googleapis.com/fcm/send/me', keys: { p256dh: 'p', auth: 'a' } }, lang: 'en', day: 1, streak: 1 });
+    const [now, clock] = await page.evaluate((when) => [Date.now(), new Date(when).toTimeString().slice(0, 5)], next);
+    assert.equal(clock, at);
+    assert.ok(next > now && next <= now + 86400000);
+    assert.match(await text(page, '[data-remind-on] span'), /^We’ll remind you every day at \d{1,2}:[03]0\s[AP]M\.$/);
+    assert.equal(await tap.isVisible() || await calendar.isVisible(), false);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-on.png` });
+    // Still on after a reload, and the same day isn't passed on twice.
+    await page.reload();
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
+    await page.waitForSelector('[data-remind-on] button');
+    assert.equal(posts.length, 1);
+    await page.locator('[data-remind-on] button').tap();
+    await page.waitForFunction(() => !asked.on);
+    assert.deepEqual(posts.slice(1), [{ off: 'https://fcm.googleapis.com/fcm/send/me' }]);
+    assert.equal(await tap.isVisible(), true);
+    assert.deepEqual(await reminded(page), {});
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('the reminder after a no, a question nobody sees and a service that is down: the calendar', ready, async () => {
+    for (const [what, script, status, label] of [
+        ['no', NOTIFIES('denied'), 200, 'Put it in my calendar'],
+        ['the question is hidden behind an icon', NOTIFIES('granted', { silent: true }), 200, 'Put it in my calendar'],
+        ['our service is down', NOTIFIES('granted'), 503, 'Put it in my calendar']
+    ]) {
+        const posts = [];
+        const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith() + script, route: reminds(posts, status) });
+        await phase(page, 'over');
+        await page.clock.runFor(2500);
+        await page.locator('[data-remind-tap]').tap();
+        await page.clock.runFor(9000);
+        await page.waitForSelector('[data-remind-calendar]:not([hidden])');
+        assert.equal(await text(page, '[data-remind-calendar]'), label, what);
+        assert.equal(await page.locator('[data-remind-tap]').isVisible(), false, what);
+        assert.equal(await text(page, '[data-remind-on]'), '', what);
+        assert.equal((await reminded(page) || {}).at, undefined, what);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('the reminder goes on by itself: a new finished day is passed on once, and switched off in the browser is off', ready, async () => {
+    for (const [what, there, count] of [['on', 'true', 1], ['switched off in the browser', 'false', 0]]) {
+        const posts = [];
+        const before = `sessionStorage.getItem('may') || (sessionStorage.setItem('may', 'granted'), sessionStorage.setItem('on', '${there}'));`;
+        const page = await visit({ link: '/extreme-diff?lang=en', script: finishedWith({ at: '18:30', told: '0.1' }) + before + NOTIFIES('granted'), route: reminds(posts) });
+        await phase(page, 'over');
+        await page.clock.runFor(2500);
+        if (count) await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs:remind')).told === '1.1');
+        else await page.waitForSelector('[data-remind-tap]:not([hidden])');
+        assert.equal(posts.length, count, what);
+        if (count) assert.deepEqual([posts[0].day, posts[0].streak], [1, 1]);
+        assert.deepEqual(await reminded(page), count ? { at: '18:30', told: '1.1' } : {}, what);
+        assert.equal(await page.locator('[data-remind-on] button').count(), count, what);
+        assert.equal(await page.evaluate(() => asked.said), 0, 'it never asks by itself');
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }

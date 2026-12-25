@@ -1,5 +1,5 @@
-// "Remind me every day" on Extreme Diff's score screen: the calendar file, Google Calendar's link, and the address that
-// answers with the file (astro/src/lib/reminder.mjs, edge/worker.mjs).
+// "Remind me every day" on Extreme Diff's score screen: what a notification says and when, the calendar file, Google Calendar's
+// link, and the address that answers with the file (astro/src/lib/reminder.mjs, edge/worker.mjs). Who gets one: remind.test.js.
 'use strict';
 
 const test = require('node:test');
@@ -69,4 +69,33 @@ test('the address gives out the file, and only a time and a language count', asy
         const answer = await get(broken);
         assert.deepEqual([answer.status, answer.headers.get('location')], [302, '/extreme-diff'], broken);
     }
+});
+
+test('a notification says something true in all nine languages', () => {
+    const played = (more) => ({ lang: 'en', last: 9, streak: 1, unanswered: 0, ...more });
+    for (const lang of codes) {
+        const [plain, run, last] = [played({ lang }), played({ lang, streak: 12 }), played({ lang, streak: 12, unanswered: lib.ENOUGH - 1 })].map((one) => lib.reminderWords(one, 10));
+        assert.equal(new Set([plain.body, run.body, last.body]).size, 3, lang);
+        assert.match(run.body, /12/, lang);
+        assert.match(run.body, /7/, lang);
+        for (const { title, body, url } of [plain, run, last]) {
+            assert.equal(title, 'Extreme Diff');
+            assert.ok(body.length <= 80 && !/[–—{}]|undefined/.test(body), `${lang}: ${body}`);
+            assert.equal(url, `/extreme-diff?from=reminder${lang === 'en' ? '' : `&lang=${lang}`}`);
+        }
+        // A run only counts when yesterday was played.
+        assert.doesNotMatch(lib.reminderWords(played({ lang, last: 8, streak: 12 }), 10).body, /12/, lang);
+        assert.doesNotMatch(lib.reminderWords(played({ lang, last: null, streak: 12 }), 10).body, /12/, lang);
+    }
+    const week = new Set(Array.from({ length: 6 }, (_, day) => lib.reminderWords(played({ last: null }), day).body));
+    assert.equal(week.size, 6, 'English doesn’t say the same thing every day');
+});
+
+test('it comes at the half hour they played, and in the afternoon for whoever plays at night', () => {
+    const at = (...when) => lib.reminderTime(new Date(2026, 11, 25, ...when));
+    assert.deepEqual([at(19, 43), at(8, 0), at(22, 59), at(23, 0), at(0, 10), at(7, 59)], ['19:30', '08:00', '22:30', '16:00', '16:00', '16:00']);
+    const next = (time, ...now) => new Date(lib.nextTime(time, new Date(2026, 11, ...now))).toString();
+    assert.equal(next('19:30', 25, 19, 43), new Date(2026, 11, 26, 19, 30).toString());
+    assert.equal(next('16:00', 25, 9, 0), new Date(2026, 11, 25, 16, 0).toString());
+    assert.equal(next('16:00', 25, 16, 0), new Date(2026, 11, 26, 16, 0).toString());
 });

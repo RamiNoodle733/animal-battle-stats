@@ -69,7 +69,7 @@ function save() {
     } catch { /* private browsing: the game still plays, it just isn't kept */ }
 }
 const finishedOn = (day) => finished(savedGame(day));
-const remind = makeReminder({ link: $('[data-remind]'), today, back: finishedOn(today - 1) });
+const remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
 // A finished game on this device, fought again. The one on screen counts even when nothing can be kept.
 function scored(day) {
     const picks = game?.day === day && !game.practice && game.picks.length === ROUNDS ? game.picks : finishedOn(day) ? savedGame(day).picks.slice(0, ROUNDS) : null;

@@ -69,6 +69,20 @@ jobs:
           npx --yes wrangler@4.172.1 deploy --config edge/rooms.wrangler.jsonc --var "BUILD:$build"
           echo "The rooms are deployed ($build)." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Deploy the daily reminder to Cloudflare
+        if: ${{ env.EDGE_ENABLED == 'true' && !inputs.only_rooms }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          build="$(cat edge/remind.mjs edge/push.mjs edge/remind.wrangler.jsonc astro/src/lib/reminder.mjs astro/src/lib/extreme-diff-day.mjs lib/extreme-pay.mjs | sha256sum | cut -c1-12)"
+          if curl -s -m 10 https://animalbattlestats.com/api/remind | grep -q "\"build\":\"$build\""; then
+            echo "The reminder didn't change, so it stays as it is ($build)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npx --yes wrangler@4.172.1 deploy --config edge/remind.wrangler.jsonc --var "BUILD:$build"
+          echo "The reminder is deployed ($build)." >> "$GITHUB_STEP_SUMMARY"
+
   bundle:
     needs: rooms
     if: ${{ !inputs.only_discord && !inputs.only_rooms }}

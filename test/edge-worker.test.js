@@ -505,6 +505,17 @@ test('a short edge secret is no secret: the host ignores it', async (t) => {
     assert.deepEqual(JSON.parse(answer.body), { edge: false });
 });
 
+test('the daily reminder never reaches the backend', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const env = { ABS_ORIGIN: backend.origin, ASSETS: builtSite(), REMIND: { fetch: async (request) => new Response(`${request.method} ${new URL(request.url).pathname}`) } };
+    assert.equal(await (await handle(visit('/api/remind'), env)).text(), 'GET /api/remind');
+    assert.equal(await (await handle(visit('/api/remind', { method: 'POST', body: '{}' }), env)).text(), 'POST /api/remind');
+    // Without its Worker the page hears no and offers the calendar.
+    assert.equal((await handle(visit('/api/remind'), { ...env, REMIND: undefined })).status, 503);
+    assert.equal(backend.seen.length, 0);
+});
+
 test('a room for You vs. your chat never reaches the backend', async (t) => {
     const { handle } = await edge();
     const backend = await fakeBackend(t);

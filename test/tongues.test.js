@@ -93,7 +93,7 @@ test('the way to the game that only exists in English shows in English only', ()
 test('the seven fights of the day: every line in every language, and jokes for every moment', async () => {
     assert.deepEqual(Object.keys(DAILY).sort(), Object.keys(FILES).sort());
     const wanted = new Set();
-    for (const file of ['scripts/extreme-diff.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
+    for (const file of ['scripts/extreme-diff.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);

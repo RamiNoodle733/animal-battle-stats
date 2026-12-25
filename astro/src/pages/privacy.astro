@@ -60,7 +60,7 @@ const SECTIONS = [
         <ul>
             <li>Your votes, fight calls, tournament picks, comments and chat messages, your Extreme Diff scores, streak and the animals you won with, your Mystery Fighter games, which animal brackets you've finished, the players you added as rivals, and your XP, level, BattlePoints, cards, quests, looks and what you earned in Season 1.</li>
             <li><strong>Extreme Diff without an account:</strong> when you finish a day, your browser sends the seven animals you picked, so the game can say where you finished that day. We keep the day, your score, the time and a random code your browser makes. It makes a new one every day, so we can't tell that you came back.</li>
-            <li><strong>Remind me every day:</strong> the entry goes into your own calendar, and we can't see your calendar. Google Analytics counts how often the button is tapped, how many visits come from an entry, and how many players are back the next day.</li>
+            <li><strong>Remind me every day:</strong> if you allow notifications, your browser gives us an address for them. We keep it with the time you play, your language, the last day you finished and your streak that day, and send one notification a day. It isn't linked to your account and doesn't tell us who you are. If your browser has no notifications, or you say no to them, you can put an entry in your own calendar instead, and we can't see your calendar. Google Analytics counts how often a reminder is turned on or off, how many visits come from one, and how many players are back the next day.</li>
         </ul>
         <h3>If you connect the Roblox game</h3>
         <ul>
@@ -126,6 +126,7 @@ const SECTIONS = [
                     <tr><td>Google Analytics</td><td>Visit statistics</td><td>Pages viewed, device and approximate location, through its own cookies (<a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">how Google uses it</a>, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">opt-out add-on</a>)</td></tr>
                     <tr><td>Google, Roblox</td><td>Signing in</td><td>Only if you choose to sign in with them</td></tr>
                     <tr><td>Roblox</td><td>The game link</td><td>A read request for your game save, if you connect Roblox</td></tr>
+                    <tr><td>Google, Mozilla, Microsoft or Apple, whoever makes your browser</td><td>The daily reminder</td><td>Only if you turn it on: the notification, locked so that only your browser can read it</td></tr>
                     <tr><td>Discord</td><td>Extreme Diff in Discord servers</td><td>The board, with players' names and scores, in the server they played in</td></tr>
                     {TWITCH_CLIENT_ID && <tr><td>Twitch</td><td>Playing against your Twitch chat</td><td>Only if you connect it: your browser asks Twitch for your chat directly</td></tr>}
                     <tr><td>Our email service</td><td>Account emails and updates you request</td><td>Your email address and the message</td></tr>
@@ -144,7 +145,7 @@ const SECTIONS = [
             <li><strong>abs_auth_token</strong> keeps you signed in until you've been away for 7 days. It's HttpOnly, so page scripts can't read it.</li>
             <li><strong>abs_google_oauth_state</strong> and <strong>abs_roblox_oauth</strong> last 10 minutes, only while you sign in with Google or Roblox.</li>
             <li><strong>Google Analytics cookies</strong> (_ga and _ga_…) count visits.</li>
-            <li><strong>Browser storage</strong> (not sent to us unless noted): your sound setting, the language you picked on You vs. your chat, guest votes and the fights you picked on Versus or in a tournament, waiting to be counted once you log in (up to 7 days), matchups you've already seen on Vote, your tournament setup and best streak, guests' show progress, the names of your rivals for Extreme Diff's start screen, the day you tapped Remind me every day, whether you were logged in on your last visit, and your Extreme Diff and Mystery Fighter games and your animal brackets, which are saved to your account once you're signed in. When you finish a day of Extreme Diff, that day's animals and its random code are sent, with or without an account. Session storage holds the current visit's id, which is sent with page views, and a post you were writing on Community while you log in, which isn't sent.</li>
+            <li><strong>Browser storage</strong> (not sent to us unless noted): your sound setting, the language you picked on You vs. your chat, guest votes and the fights you picked on Versus or in a tournament, waiting to be counted once you log in (up to 7 days), matchups you've already seen on Vote, your tournament setup and best streak, guests' show progress, the names of your rivals for Extreme Diff's start screen, the day and time of your daily reminder, whether you were logged in on your last visit, and your Extreme Diff and Mystery Fighter games and your animal brackets, which are saved to your account once you're signed in. When you finish a day of Extreme Diff, that day's animals and its random code are sent, with or without an account. Session storage holds the current visit's id, which is sent with page views, and a post you were writing on Community while you log in, which isn't sent.</li>
         </ul>
         <p>You can block or clear cookies in your browser. If you block the sign-in cookie, you can't stay signed in.</p>
     </section>
@@ -157,6 +158,7 @@ const SECTIONS = [
             <li><strong>Who's online:</strong> 2 minutes. <strong>Sign-in and rate-limit counters:</strong> up to 2 days. <strong>Tournaments nobody finished:</strong> 4 hours.</li>
             <li><strong>Who finished a day of Extreme Diff, for the places:</strong> 8 days.</li>
             <li><strong>Extreme Diff games played in Discord:</strong> 30 days.</li>
+            <li><strong>Your browser's address for the daily reminder:</strong> until you turn it off, or until five reminders in a row went by without a game.</li>
             <li><strong>Deleted posts:</strong> a deleted comment leaves the site, but our activity log keeps its text. A deleted chat message is hidden from everyone but kept in our database.</li>
         </ul>
     </section>

@@ -178,6 +178,7 @@ All API endpoints are serverless functions (Vercel) in `/api/`:
 | `/api/community` | GET, POST | Community data |
 | `/api/stats` | GET | Site statistics |
 | `/api/auth` | POST | Authentication |
+| `/api/remind` | GET, POST | Extreme Diff's daily reminder. Answered at Cloudflare, not by the server ([docs/reminders.md](docs/reminders.md)) |
 
 ---
 

@@ -74,7 +74,8 @@ test('every page says its own thing, opens with an animal and lists the rest', {
         assert.ok(fs.existsSync(path.join(dist, cover)), cover);
         covers.add(cover);
         assert.ok(sitemap.includes(`https://animalbattlestats.com${address}<`), `${address} is in the sitemap`);
-        assert.equal((html.match(/<ul class="ra-names"[\s\S]*?<\/ul>/)[0].match(/<li/g) || []).length, ofKind(all, kind).length, `${kind}: names`);
+        const names = [...html.match(/<ul class="ra-names"[\s\S]*?<\/ul>/)[0].matchAll(/<li[^>]*><a href="\/stats\/([^"]+)"/g)].map((link) => link[1]);
+        assert.deepEqual(names.sort(), ofKind(all, kind).map((animal) => animal.s).sort(), `${kind}: every name leads to its animal`);
         const first = html.match(/<li class="ra-animal"[^>]*data-slug="([^"]+)"/)[1];
         assert.ok(ofKind(all, kind).some((animal) => animal.s === first), `${kind} opens with ${first}`);
         for (const [, other] of pages) assert.ok(html.includes(`href="${other}"`), `${address} leads to ${other}`);

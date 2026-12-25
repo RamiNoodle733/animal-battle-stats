@@ -8,7 +8,7 @@ import { FACTS, KINDS, drawnFrom, entry, fill, pathOf } from '../lib/random-anim
 const { kind } = Astro.props;
 const key = kind.key || '';
 const list = drawnFrom(kind);
-const names = list.map((animal) => animal.name).sort((a, b) => a.localeCompare(b, 'en'));
+const names = [...list].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 const cover = entry(getAnimal(kind.first));
 if (!list.some((animal) => animal.slug === kind.first)) throw new Error(`${kind.first} opens "${kind.heading}" but isn't in it`);
 const picture = (width) => `/images/animals/v/${cover.s}-${cover.h}-${width}.webp`;
@@ -73,7 +73,7 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     </section>
     <section>
         <h2>{fill(kind, kind.all)}</h2>
-        <ul class="ra-names">{names.map((name) => <li>{name}</li>)}</ul>
+        <ul class="ra-names">{names.map((animal) => <li><a href={`/stats/${animal.slug}`}>{animal.name}</a></li>)}</ul>
     </section>
 </div>
 
@@ -142,7 +142,10 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     .ra section a { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .ra-others { display: flex; flex-wrap: wrap; gap: 0 20px; }
     .ra-others a { display: inline-flex; align-items: center; min-height: 44px; }
-    .ra-names { columns: 150px; margin: 0; padding: 0; list-style: none; line-height: 1.75; color: var(--text-2); }
+    .ra-names { columns: 150px; margin: 0; padding: 0; list-style: none; line-height: 1.75; }
+    .ra-names li { break-inside: avoid; }
+    .ra section .ra-names a { display: block; color: var(--text-2); text-decoration: none; }
+    .ra section .ra-names a:hover, .ra section .ra-names a:focus-visible { color: var(--gold-2); text-decoration: underline; }
 
     @media (max-width: 760px) and (max-height: 740px) {
         .ra-stage[data-count="6"] { grid-template-columns: repeat(3, 1fr); }

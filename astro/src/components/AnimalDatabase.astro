@@ -144,6 +144,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                 <a href="/rankings">Power rankings</a>
                 {CATEGORIES.map((category) => <a href={`/rankings/${category.slug}`}>{category.label}</a>)}
                 <a href="/tier-list">Tier list</a>
+                <a href="/most-mid">The most mid animal</a>
             </nav>
         </div>
 
@@ -408,8 +409,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     }
     // from here the rows are shown and hidden one by one, not by the opening style rule
     delete db.dataset.win;
-    // Open with the chosen ranking chip in view.
-    db.querySelector('[data-rank-by][aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // Open with the chosen ranking chip in view, and with the group or tier an address asks for.
+    for (const chosen of ['[data-rank-by]', '[data-group]:not([data-group="all"])', '[data-tier]']) db.querySelector(`button${chosen}[aria-pressed="true"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
 </script>
 
 <style is:global>
@@ -596,8 +597,10 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         .db-view span { display: none; }
         .db-view button { padding: 0 9px; }
         .db-title .panel-title { font-size: 1.2rem; }
-        .db-filters { flex-wrap: wrap; gap: 6px; padding: 6px 10px 8px; }
-        .db-groups { flex: 1 1 100%; }
+        /* One line to swipe: the groups, then the tiers. */
+        .db-filters { gap: 6px; padding: 6px 10px 8px; overflow-x: auto; scrollbar-width: none; }
+        .db-filters::-webkit-scrollbar { display: none; }
+        .db-groups { flex: none; overflow: visible; }
         .db-sort { flex: 1 1 140px; min-width: 0; margin: 0; padding: 0 2px 0 10px; }
         .db-sort .db-sort-k { display: none; }
         .db-sort .db-sort-i { display: block; }

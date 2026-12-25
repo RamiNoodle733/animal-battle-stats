@@ -8,6 +8,7 @@ import Radar from '../../components/Radar.astro';
 import UiIcon from '../../components/UiIcon.astro';
 import RobloxMark from '../../components/RobloxMark.astro';
 import gameData from '../../../../data/roblox-game-data.json';
+import midAward from '../../../../data/most-mid.json';
 import {
     animals, gameAnimals, STATS, SUBSTATS, GROUPS, BIOMES, groupRank, statRank, rivals, tierInfo,
     fmtWeight, fmtLength, fmtSpeed, fmtYears, fmtBite, fmtScore, ordinal, article
@@ -335,6 +336,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                 <ul class="vs-more">
                     <li><a href="/rankings">Power rankings</a><small>#{animal.rank} of {animals.length}</small></li>
                     {ranksOf(animal).map((entry) => <li><a href={`/rankings/${entry.category.slug}`}>{entry.category.label}</a><small>#{entry.position} of {entry.of}</small></li>)}
+                    {animal.slug === midAward.winner.slug && <li><a href="/most-mid">The most mid animal of {midAward.year}</a><small>{midAward.winner.won} won, {midAward.winner.lost} lost</small></li>}
                 </ul>
             </div>
 
@@ -398,6 +400,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     <>
                         <h2 class="pane-h">Fun facts</h2>
                         <ul class="fun">{profile.funFacts.slice(0, 6).map((fact) => <li>{fact}</li>)}</ul>
+                        <p class="note"><a class="link" href="/random-animal-facts">Random facts about other animals</a></p>
                     </>
                 )}
             </div>

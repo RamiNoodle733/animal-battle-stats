@@ -125,5 +125,10 @@ test('the home page and the menu of every page lead to it', { skip: !built && 'd
     assert.ok(tile, 'the tile on the home page');
     const words = tile.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
     assert.ok(words.includes(`The ${award.winner.name} Won ${award.winner.won} fights. Lost ${award.winner.lost} fights.`), words);
+    // The winner's own page says so, and so does the list of rankings.
+    const said = new RegExp(`<a href="/most-mid"[^>]*>The most mid animal of ${award.year}</a><small[^>]*>${award.winner.won} won, ${award.winner.lost} lost<`);
+    assert.match(read(`stats/${award.winner.slug}.html`), said);
+    assert.doesNotMatch(read('stats/african-lion.html'), said);
+    assert.match(read('rankings/strongest.html'), /<a href="\/most-mid"[^>]*>The most mid animal<\/a>/);
     for (const file of ['index.html', 'about.html', 'extreme-diff.html', 'stats/alpaca.html', 'compare/siberian-tiger-vs-african-lion.html', 'tier-list.html', 'rankings/strongest.html']) assert.match(read(file), /class="sheet-link" href="\/most-mid"/, file);
 });

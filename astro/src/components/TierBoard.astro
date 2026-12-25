@@ -79,11 +79,17 @@ for (const tier of tiers) {
     .tl-score { font-family: var(--font-display); font-size: 0.82rem; font-weight: 900; color: var(--gold-2); }
     .tier-empty { margin: 0; padding: 16px; font-size: 0.8rem; color: var(--dim); align-self: center; }
     @media (max-width: 640px) {
-        .tier-row { grid-template-columns: 54px minmax(0, 1fr); }
-        .tier-label .tier-badge { width: 36px; height: 43px; }
+        /* The page is one long scroll here, so the tier's letter stays under the header as its animals go by. */
+        .tier-row { grid-template-columns: 46px minmax(0, 1fr); overflow: clip; }
+        .tier-label { justify-content: flex-start; padding: 10px 0; }
+        .tier-label .tier-badge { position: sticky; top: calc(var(--hud-h) + 10px); width: 34px; height: 41px; }
         .tier-label span { display: none; }
-        .tier-list li { contain-intrinsic-size: auto 74px auto 103px; }
-        .tchip { width: 74px; }
-        .tart { width: 66px; height: 46px; }
+        .tier-label small { position: sticky; top: calc(var(--hud-h) + 54px); }
+        /* The whole width: four across on most phones. */
+        .tier-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 5px; padding: 6px; }
+        .tier-list li { contain-intrinsic-size: auto 66px auto 100px; }
+        .tchip { width: auto; padding: 4px 2px 5px; }
+        .tart { width: 100%; height: 46px; }
+        .tl-name { font-size: 0.75rem; }
     }
 </style>

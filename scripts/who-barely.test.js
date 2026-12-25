@@ -148,6 +148,24 @@ test('the tier list asks about an animal of the tier just above, and it plays at
         const first = page.locator('.wb').first();
         await first.scrollIntoViewIfNeeded();
         await photo(page, `tiers-${width}`);
+        if (width < 700) {
+            // Wherever you are in a tier, its letter is on the screen, and the animals use the whole width.
+            const seen = await page.evaluate(() => {
+                const top = document.querySelector('.hud').getBoundingClientRect().bottom, bottom = innerHeight - 60, lost = [];
+                for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 250) {
+                    scrollTo(0, y);
+                    for (const row of document.querySelectorAll('.tier-row')) {
+                        const box = row.getBoundingClientRect(), letter = row.querySelector('.tier-badge').getBoundingClientRect();
+                        const from = Math.max(top, box.top), to = Math.min(bottom, box.bottom);
+                        if (to - from > 90 && (letter.top < from || letter.bottom > to)) lost.push(`${row.id} at ${y}`);
+                    }
+                }
+                scrollTo(0, 0);
+                const chips = [...document.querySelectorAll('.tier-row li')], line = chips.filter((chip) => chip.offsetTop === chips[0].offsetTop);
+                return { lost, across: line.length, free: Math.round(chips[0].parentElement.getBoundingClientRect().right - line.at(-1).getBoundingClientRect().right) };
+            });
+            assert.deepEqual(seen, { lost: [], across: width === 390 ? 4 : 3, free: 6 });
+        }
         if (width === 390) await tapAndWatch(page, first.locator('.wb-three a').nth(1));
     }
 });
@@ -162,6 +180,7 @@ test('a ranking asks under its first five, and the card follows sorting, filters
     });
     const start = await at();
     assert.equal(start.hidden, false);
+    assert.ok(await page.evaluate(() => document.querySelector('.db-filters').offsetHeight) < 70, 'the filters are one line');
     assert.equal(start.place, 5);
     assert.ok(start.before.includes(start.about), 'about one of the five above it');
     await page.locator('[data-ask-row]').scrollIntoViewIfNeeded();

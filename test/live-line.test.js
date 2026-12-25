@@ -29,10 +29,10 @@ test('the Worker answers with its build, and with the stream while it is on', as
     assert.deepEqual(await (await worker.fetch(new Request('https://animalbattlestats.com/api/live'), {})).json(), { build: '' });
 });
 
-test('pages ask only in the hours of a stream', async () => {
+test('pages ask only on the days of a stream', async () => {
     const { mayBeLive } = await import('../astro/src/lib/live-hours.mjs');
     const at = (text) => mayBeLive(Date.parse(text));
-    assert.deepEqual(['2026-12-25T18:59Z', '2026-12-25T19:00Z', '2026-12-26T00:42Z', '2026-12-26T00:43Z', '2026-12-26T21:59Z', '2026-12-26T22:00Z', '2026-12-27T03:45Z'].map(at), [false, true, true, false, false, true, false]);
+    assert.deepEqual(['2026-12-25T05:59Z', '2026-12-25T06:00Z', '2026-12-26T05:28Z', '2027-01-04T05:59Z', '2027-01-04T06:00Z'].map(at), [false, true, true, true, false]);
 });
 
 test('what the workflow saves is what the Worker shows, and a wrong address is refused', () => {

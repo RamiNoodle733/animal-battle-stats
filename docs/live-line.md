@@ -19,8 +19,8 @@ isn't a stream on www.youtube.com is refused.
 
 ## A new day
 
-A page asks only in the hours of `astro/src/lib/live-hours.mjs`, so on all other days nobody is asked for anything. A stream on another day
-needs its hours in there first, and that is a release.
+A page asks only on the days in `astro/src/lib/live-hours.mjs`, so on all other days nobody is asked for anything. A stream on a later day
+needs that day in there first, and that is a release. On the days in the list the hour doesn't matter.
 
 ## How it works
 

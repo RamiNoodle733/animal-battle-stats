@@ -868,7 +868,6 @@ function planFight(a, b, odds, end) {
 }
 
 // Hold to fast-forward: anywhere on the screen, the button, or Space / Enter.
-const fastButton = root.querySelector('[data-ff]');
 const countBoxes = root.querySelectorAll('[data-count-box]');
 let resultBannerTimer;
 
@@ -910,7 +909,6 @@ function setSpeed(fast) {
     if (state.speed === speed) return;
     state.speed = speed;
     root.classList.toggle('is-fast', speed > 1);
-    fastButton?.setAttribute('aria-pressed', String(speed > 1));
 }
 root.addEventListener('pointerdown', (event) => {
     if (!state.fighting || event.button > 0) return;

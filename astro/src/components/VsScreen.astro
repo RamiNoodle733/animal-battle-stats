@@ -273,14 +273,13 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 </a>
             )}
             <button class="btn send-btn" type="button" aria-live="polite" data-send hidden><UiIcon name="share" size={18} /><span>Ask a friend</span></button>
-            <button class="btn btn-gold fight-btn" type="button" data-fight data-early><UiIcon name="vs" size={20} /><span>Fight</span></button>
+            <button class="btn btn-gold fight-btn" type="button" data-fight data-early><UiIcon name="vs" size={20} class="fight-icon" /><span class="fight-say">Fight</span><span class="ff"><UiIcon name="fast" size={16} /><span class="ff-slow">Hold to speed up</span><span class="ff-fast">{'4× speed'}</span></span></button>
             <button class="btn btn-gold friend-next" type="button" data-friend-next hidden>Next matchup</button>
         </div>
         <div class="announcer" data-announcer aria-live="assertive"></div>
         </div>
     </section>
     {roblox && <div class="vs-rbx"><RobloxMatchup a={a} b={b} /><LiveNow look="button" /></div>}
-    <button type="button" class="ff" data-ff aria-pressed="false" title="Hold to speed up the fight (or hold Space)"><UiIcon name="fast" size={16} /><span class="ff-slow">Hold to speed up</span><span class="ff-fast">{'4× speed'}</span></button>
 
     <dialog class="picker" data-picker aria-labelledby="picker-title">
         <div class="pk-head">
@@ -714,7 +713,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     @keyframes float-up { from { opacity: 1; transform: translate(-50%, 0) scale(0.8); } 20% { transform: translate(-50%, -12px) scale(1.15); } to { opacity: 0; transform: translate(-50%, -80px) scale(1); } }
     @keyframes burst { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(1.4); } }
 
-    /* Hold to speed up: the button shows while a fight runs (holding anywhere works too). */
+    /* Hold to speed up: while a fight runs, its button says so (holding anywhere works, also Space). */
     /* The classes on .vs (is-sealed, is-fighting, is-fast) change right after a tap, so their rules only name classes and
        never something that passes down to everything inside: a slow phone needs 100 ms and more to restyle it all.
        scripts/versus.js stops the page from scrolling and selecting text under the finger; only iPhones need this too. */
@@ -723,38 +722,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     }
     /* FAST in scripts/versus.js, for what moves in a fight. */
     .vs.is-fast .hp, .vs.is-fast .f-art, .vs.is-fast .fx, .vs.is-fast .announcer { --fs: 4; }
-    .ff {
-        position: fixed;
-        left: 50%;
-        bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));
-        z-index: 40;
-        display: none;
-        align-items: center;
-        gap: 7px;
-        min-height: 40px;
-        padding: 0 16px;
-        transform: translateX(-50%);
-        font-family: var(--font-display);
-        font-size: 1rem;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        color: var(--text-2);
-        background: rgba(9, 10, 12, 0.88);
-        border: 1px solid var(--line-2);
-        border-radius: 999px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-        touch-action: none;
-        -webkit-user-select: none;
-        user-select: none;
-    }
+    .ff { display: none; align-items: center; gap: 7px; white-space: nowrap; }
     .vs.is-fighting .ff { display: inline-flex; animation: ff-in 0.3s var(--ease) both; }
-    .ff-fast { display: none; }
-    .vs.is-fast .ff { color: #1d1400; background: var(--gold); border-color: var(--gold); }
+    .vs.is-fighting :global(.fight-icon), .vs.is-fighting .fight-say, .ff-fast { display: none; }
+    .vs.is-fighting .fight-btn { --plate: var(--plate-steel); --fg: var(--text-2); filter: none; text-shadow: none; }
     .vs.is-fast .ff-slow { display: none; }
     .vs.is-fast .ff-fast { display: inline; }
-    @keyframes ff-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+    .vs.is-fast .fight-btn { --plate: var(--plate-gold); --fg: #1d1400; }
+    @keyframes ff-in { from { opacity: 0; } }
 
     /* Short laptop windows: tighter rows so the whole tape and the actions fit. */
     @media (max-height: 820px) and (min-width: 901px) {
@@ -858,6 +833,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-foot[data-now="ask"] .fight-btn { grid-area: 1 / 2; width: auto; min-height: 30px; margin-right: 64px; padding: 0 11px; font: 700 .8rem/1 var(--font-body); letter-spacing: 0; text-transform: none; background: rgba(255, 255, 255, .12); border: 0; border-radius: 6px; box-shadow: none; }
         .c-foot[data-now="ask"] .fight-btn::after { content: ""; position: absolute; inset: -7px 0; }
         .c-foot[data-now="ask"] .fight-btn > :global(.ui-icon) { display: none; }
+        .vs.is-fighting .c-foot[data-now="ask"] .fight-btn { margin-right: 0; }
+        .vs.is-fast .c-foot[data-now="ask"] .fight-btn { color: #1d1400; background: var(--gold); }
+        .vs.is-fighting .c-foot[data-now="ask"] .reveal { visibility: hidden; }
         .c-foot[data-now="ask"] .reveal { position: absolute; z-index: 1; top: 10px; right: 10px; padding: 0; }
         .c-foot[data-now="ask"] .win-chance, .c-foot[data-now="ask"] .rv-why, .c-foot[data-now="ask"] .rv-show { display: none; }
         .c-foot[data-now="ask"] .reveal-btn { position: static; height: 30px; }

@@ -521,6 +521,11 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         .xd-actions .btn:not(:lang(en)) { font-size: 1rem; }
         .xd-actions .ui-icon { display: none; }
     }
+    /* The other languages say it in more letters than English. */
+    @media (min-width: 981px) {
+        .xd-actions:not(:lang(en)) { grid-template-columns: minmax(max-content, 1.5fr) minmax(max-content, 1fr); width: 100%; }
+        .xd-actions:not(:lang(en)) .btn { padding: 0 12px; font-size: 1.12rem; }
+    }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
     .xd-status { font-weight: 700; color: var(--extreme); }

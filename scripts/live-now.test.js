@@ -9,9 +9,10 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const STREAM = 'https://www.youtube.com/watch?v=test_stream';
-const BEFORE = Date.parse('2026-12-25T18:30Z'); // half an hour too early
+const BEFORE = Date.parse('2026-12-25T05:30Z'); // half an hour too early, on the same day of the game
 const DURING = Date.parse('2026-12-25T20:00Z'); // Friday, 2 PM Central
 const UNTIL = Date.parse('2026-12-26T00:43Z');
+const AFTER = Date.parse('2027-01-04T06:00Z'); // the days in lib/live-hours.mjs are over
 const PHONE = [390, 664];
 const COMPUTER = [1366, 768];
 const DAY = 3; // of the daily game at that time
@@ -59,8 +60,8 @@ async function photo(page, name) {
     await page.screenshot({ path: path.join(process.env.SHOTS, `live-now ${name}.png`) });
 }
 
-test('outside its hours, and on the pages the stream shows, no page asks and nothing stands there', async (t) => {
-    for (const [at, now] of [['/', BEFORE], ['/compare/polar-bear-vs-siberian-tiger', UNTIL + 1000], ['/vs-chat', DURING], ['/join', DURING]]) {
+test('outside its days, and on the pages the stream shows, no page asks and nothing stands there', async (t) => {
+    for (const [at, now] of [['/', BEFORE], ['/compare/polar-bear-vs-siberian-tiger', AFTER], ['/vs-chat', DURING], ['/join', DURING]]) {
         const page = await open(t, at, { now });
         await page.waitForTimeout(1200);
         assert.equal(await page.locator('.live-now:visible').count(), 0, at);

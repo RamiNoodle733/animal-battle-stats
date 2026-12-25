@@ -58,6 +58,8 @@ const callNote = root.querySelector('[data-call-note]');
 const callStreak = root.querySelector('[data-call-streak]');
 const goalBox = root.querySelector('[data-pick-goal]');
 const nextButton = root.querySelector('[data-pick-next]');
+const sendButton = root.querySelector('[data-send]');
+const friendNext = root.querySelector('[data-friend-next]');
 const foot = root.querySelector('[data-foot]');
 const keepBox = root.querySelector('[data-keep]');
 const robloxButton = root.querySelector('[data-rbx-play]');
@@ -98,16 +100,19 @@ function seal() {
     root.classList.add('is-sealed');
 }
 // What the foot of the screen is for: to 'ask' who wins, to start a 'fight' nobody can call, and once it is over what came of the
-// pick ('told'), what comes next ('seen') or a guest's way to an account ('offer'). A friend's round has its own.
+// pick ('told'), what comes next ('seen') or a guest's way to an account ('offer'). A friend's round ('friend') has its own, and once
+// it is 'answered' goes on like any other. After a fight a friend is one tap away.
 let offering = false;
 function dress() {
     const { state: call } = callBox.dataset;
     const sealed = root.classList.contains('is-sealed');
     keepBox.hidden = !offering;
-    const now = challengeKey ? 'friend' : offering ? 'offer' : !sealed ? (call === 'called' ? 'told' : 'seen')
+    const now = challengeKey ? (state.result ? 'answered' : 'friend') : offering ? 'offer' : !sealed ? (call === 'called' ? 'told' : 'seen')
         : call === 'open' || call === 'busy' ? 'ask' : 'fight';
     foot.dataset.now = now;
-    nextButton.hidden = now !== 'told' && now !== 'seen';
+    nextButton.hidden = sendButton.hidden = now !== 'told' && now !== 'seen';
+    friendNext.hidden = now !== 'answered';
+    sendButton.querySelector('span').textContent = 'Ask a friend';
     fightButton.querySelector('span').textContent = state.result ? 'Fight again' : now === 'ask' ? 'Just watch' : 'Fight';
 }
 // Beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
@@ -527,7 +532,7 @@ function paintGoal(quest) {
         : quest.done ? `Quest done. Claim your ${quest.coins} BP`
             : `Quest: ${quest.progress} of ${quest.goal} calls for ${quest.coins} BP`;
 }
-for (const button of root.querySelectorAll('[data-pick-next], [data-keep-next]')) button.addEventListener('click', nextMatchup);
+for (const button of root.querySelectorAll('[data-pick-next], [data-keep-next], [data-friend-next]')) button.addEventListener('click', nextMatchup);
 
 function paintStreak(streak) {
     callStreak.hidden = !(streak > 0);
@@ -1032,11 +1037,12 @@ async function sendChallenge(pick) {
     const url = challengeUrl(pick);
     const teams = `${label(state.index.get(state.a), state.na)} vs ${label(state.index.get(state.b), state.nb)}`;
     const arena = { land: ' on land', water: ' in deep water' }[state.arena] || '';
+    const mine = pick && label(state.index.get(state[pick]), state[`n${pick}`]);
     replyButton.disabled = true;
     try {
         if (navigator.share) {
             try {
-                await navigator.share({ title: teams, text: `${teams}${arena}. Who wins?`, url });
+                await navigator.share({ title: teams, text: mine ? `${teams}${arena}: I say ${mine}. Who do you pick?` : `${teams}${arena}. Who wins?`, url });
                 measure('share', { method: 'native', content_type: 'matchup', format: 'challenge' });
                 return 'shared';
             } catch (error) {
@@ -1060,6 +1066,19 @@ replyButton.addEventListener('click', async () => {
     clearTimeout(copiedTimer);
     replyButton.textContent = state.result && !replyPick ? 'Copied without a pick' : 'Link copied ✓';
     copiedTimer = setTimeout(() => { replyButton.textContent = replyLabel(); }, 1800);
+});
+
+// The question goes out with what was called here, if anything was.
+sendButton.addEventListener('click', async () => {
+    if (state.fighting) return;
+    sfx.select();
+    const key = matchupKey();
+    const status = await sendChallenge(callBox.querySelector('[data-vote-side].picked')?.dataset.voteSide);
+    if (status !== 'copied' || sendButton.hidden || key !== matchupKey()) return;
+    clearTimeout(copiedTimer);
+    const words = sendButton.querySelector('span');
+    words.textContent = 'Link copied';
+    copiedTimer = setTimeout(() => { words.textContent = 'Ask a friend'; }, 1800);
 });
 
 includePick.addEventListener('click', async () => {

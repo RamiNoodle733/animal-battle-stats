@@ -131,6 +131,62 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
     }
 });
 
+test('After a fight a friend is one tap away, and their round goes on to the next one', async t => {
+    const { base, guest } = await phones(t);
+    for (const [width, height] of [[390, 664], [320, 568], [1366, 768]]) {
+        const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, height, width);
+        const send = page.locator('[data-send]');
+        const reach = (on, selector) => on.locator(selector).evaluateAll(nodes => nodes.filter(node => {
+            node.scrollIntoView({ block: 'nearest' });
+            const box = node.getBoundingClientRect();
+            return box.height < 44 || box.left < 0 || box.right > innerWidth || node.scrollWidth > node.clientWidth + 1;
+        }).map(node => node.textContent.trim()));
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        await foot(page, 'ask');
+        assert.equal(await send.isVisible(), false, 'no fight yet, nothing to ask about');
+        // A fight that was only watched goes out as an open question.
+        await page.locator('[data-fight]').click();
+        await foot(page, 'seen');
+        assert.deepEqual(await reach(page, '[data-foot] .btn:visible'), [], width + ': cut off');
+        await send.click();
+        assert.deepEqual(await sent(page), { title: 'Megalodon vs Mongoose', text: 'Megalodon vs Mongoose. Who wins?', url: `${base}/compare?a=megalodon&b=mongoose&challenge=1` });
+        // A call goes with it. How the fight ended doesn't.
+        await page.locator('[data-pick-next]').click();
+        await foot(page, 'ask');
+        assert.equal(await send.isVisible(), false);
+        await page.locator('[data-vote-side="b"]').click();
+        await foot(page, 'told');
+        await send.click();
+        const { title, text, url } = await sent(page);
+        const [one, two] = await page.locator('[data-fan-a], [data-fan-b]').allTextContents();
+        assert.deepEqual([title, text], [`${one} vs ${two}`, `${one} vs ${two}: I say ${two}. Who do you pick?`]);
+        assert.match(url, /&challenge=1&pick=b$/);
+        await shot(page, 'compare-send-' + width);
+        // Without a share menu the link is copied, and the button says so for a moment.
+        await page.evaluate(() => {
+            Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (words) => { window.sent = words; } } });
+        });
+        await send.click();
+        await page.locator('[data-send]', { hasText: 'Link copied' }).waitFor();
+        assert.equal(await sent(page), url);
+        await page.locator('[data-send]', { hasText: 'Ask a friend' }).waitFor();
+        await page.close();
+
+        const friend = await guest(url, height, width);
+        await friend.locator('[data-friend-side=a]').click();
+        await foot(friend, 'answered');
+        assert.equal(await friend.locator('[data-send]:visible, [data-pick-next]:visible').count(), 0);
+        assert.deepEqual(await reach(friend, '[data-foot] .btn:visible'), [], width + ': cut off');
+        await shot(friend, 'compare-answered-' + width);
+        await friend.locator('[data-friend-next]').click();
+        await foot(friend, 'ask');
+        assert.equal(new URL(friend.url()).searchParams.get('challenge'), null, 'a round of their own');
+        assert.equal(await friend.locator('[data-friend-round]:visible, [data-challenge-note]:visible').count(), 0);
+        await friend.close();
+    }
+});
+
 test('A guest’s tournament ends with what its picks are worth', async t => {
     const { base, guest } = await phones(t);
     for (const [width, height] of [[390, 664], [1366, 768]]) {

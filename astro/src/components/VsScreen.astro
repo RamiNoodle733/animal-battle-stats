@@ -262,7 +262,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <span>Play Animal Quiz<small>7 rounds on Roblox</small></span>
                 </a>
             )}
+            <button class="btn send-btn" type="button" aria-live="polite" data-send hidden><UiIcon name="share" size={18} /><span>Ask a friend</span></button>
             <button class="btn btn-gold fight-btn" type="button" data-fight data-early><UiIcon name="vs" size={20} /><span>Fight</span></button>
+            <button class="btn btn-gold friend-next" type="button" data-friend-next hidden>Next matchup</button>
         </div>
         <div class="announcer" data-announcer aria-live="assertive"></div>
         </div>
@@ -607,13 +609,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .c-foot[data-now="told"] .call-note { display: block; font-size: .86rem; line-height: 1.3; text-align: left; text-wrap: pretty; }
     .c-foot[data-now="told"] .daily-pick { justify-content: flex-start; }
     .c-foot[data-now="told"] .next-btn { grid-area: 1 / 2 / span 2 / auto; }
-    /* Nobody called it: the next one stands beside the same fight again. */
-    .c-foot[data-now="seen"] .c-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Nobody called it: the next one first. */
     .c-foot[data-now="seen"] .call { display: contents; }
     .c-foot[data-now="seen"] .call-note, .c-foot[data-now="seen"] .daily-pick { display: none; }
-    .c-foot[data-now="seen"] .fight-btn { order: 1; }
-    .c-foot[data-now="seen"] .next-btn { order: 2; grid-column: 1 / -1; }
-    .c-foot[data-now="seen"] .has-three .next-btn { grid-column: auto; }
+    .c-foot[data-now="seen"] .next-btn { order: 1; grid-column: 1 / -1; }
+    .c-foot[data-now="seen"] .send-btn { order: 2; }
+    .c-foot[data-now="seen"] .fight-btn { order: 3; }
     /* The offer has the foot to itself. */
     .c-foot[data-now="offer"] .c-actions { grid-template-columns: minmax(0, 1fr); }
     .c-foot[data-now="offer"] .call, .c-foot[data-now="offer"] .wb-vs, .c-foot[data-now="offer"] .result-next, .c-foot[data-now="offer"] .fight-btn { display: none !important; }
@@ -918,9 +919,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .result-quiz { display: none; }
     .vs:not(.is-sealed, .is-fighting) .with-quiz, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .c-actions { grid-template-columns: minmax(0, 1fr) 40%; }
     .vs:not(.is-sealed, .is-fighting) .with-quiz .friend-picks, .vs:not(.is-sealed, .is-fighting) .with-quiz .call, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .friend-picks, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .call { grid-column: 1 / -1; }
+    /* Once it is over, the last row is for a friend and the same fight again. After a friend's own round it is for that and the next one. */
+    .send-btn, .friend-next { min-height: 44px; padding: 0 6px; font-size: 1.1rem; white-space: nowrap; }
+    .c-foot[data-now="told"] .c-actions.c-actions, .c-foot[data-now="seen"] .c-actions.c-actions, .c-foot[data-now="answered"] .c-actions.c-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .c-foot[data-now="told"] .result-next, .c-foot[data-now="seen"] .result-next, .c-foot[data-now="answered"] .result-next, .c-foot[data-now="answered"] .friend-picks { grid-column: 1 / -1; }
+    .c-foot[data-now="told"] .fight-btn, .c-foot[data-now="seen"] .fight-btn, .c-foot[data-now="answered"] .fight-btn { --plate: var(--plate-steel); --fg: #fff; grid-column: auto !important; min-height: 44px; font-size: 1.1rem; text-shadow: none; }
     .vs:not(.is-sealed, .is-fighting) .with-quiz .fight-btn, :global(.daily-new) .vs:not(.is-sealed, .is-fighting) .fight-btn { grid-column: auto; padding-inline: 4px; }
     @media (max-width: 380px) {
-        .vs:not(.is-sealed, .is-fighting) .fight-btn { gap: 4px; font-size: .96rem; }
+        .vs:not(.is-sealed, .is-fighting) .fight-btn, .send-btn, .friend-next { gap: 4px; font-size: .96rem; }
         .result-daily img { width: 44px; }
     }
 </style>

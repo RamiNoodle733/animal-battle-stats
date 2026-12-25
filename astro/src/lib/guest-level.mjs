@@ -1,0 +1,33 @@
+// The level a guest has reached: what an account would have the moment it is made. The daily game with its extra rounds and the
+// picks on Versus, Vote and in a tournament wait on this device until then, and all of it is paid at once.
+import { dayNumber, onThisDevice } from './extreme-diff-day.mjs';
+
+// A guest's votes (scripts/votes.js): { kind: 'rank', name, type } or { kind: 'fight', a, b, pick }, both with `at`.
+export const PENDING = 'abs-pending-votes';
+export const PENDING_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+export function readPending(now = Date.now()) {
+    try {
+        const list = JSON.parse(globalThis.localStorage.getItem(PENDING) || '[]');
+        return Array.isArray(list) ? list.filter((vote) => now - (vote.at || 0) < PENDING_MAX_AGE) : [];
+    } catch {
+        return [];
+    }
+}
+
+// What a pick pays (ACTIONS.matchup_call in lib/economy.js) and the XP from one level to the next (lib/xpSystem.js). The server
+// has the last word on both; test/guest-level.test.js compares them.
+export const PICK = Object.freeze({ coins: 25, xp: 10, cap: 25 });
+const step = (level) => Math.max(25, Math.round((25 + 1.75 * (level - 1) + 0.01 * (level - 1) ** 2) / 5) * 5);
+
+export function levelOf(xp) {
+    let level = 1;
+    for (let left = xp; level < 100 && left >= step(level); level += 1) left -= step(level);
+    return level;
+}
+
+export function guestLevel(now = Date.now()) {
+    const { coins, xp } = onThisDevice(dayNumber(now));
+    const picks = Math.min(PICK.cap, readPending(now).filter(({ kind }) => kind === 'fight').length);
+    const sum = { coins: coins + picks * PICK.coins, xp: xp + picks * PICK.xp };
+    return { ...sum, level: levelOf(sum.xp) };
+}

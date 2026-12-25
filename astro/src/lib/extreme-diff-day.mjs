@@ -75,16 +75,20 @@ export const waits = (today) => unsaved(null, today).some(({ day }) => day === t
 export function onThisDevice(today) {
     let save = {};
     let own = {}; // without the games an account already has: that's what a new account starts with
-    let coins = keptRounds().wait.length * EXTRA.coins;
+    const rounds = keptRounds().wait.length;
+    const pay = { coins: rounds * EXTRA.coins, xp: rounds * EXTRA.xp };
     for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
         const game = savedGame(day);
         if (!counts(game)) continue;
         save = { ...nextStreak(save, day), last: day };
         if (game.saved) continue;
         own = { ...nextStreak(own, day), last: day };
-        if (day > today - PAID_DAYS) coins += payFor(Number(game.score) || 0, own.streak).coins;
+        if (day <= today - PAID_DAYS) continue;
+        const paid = payFor(Number(game.score) || 0, own.streak);
+        pay.coins += paid.coins;
+        pay.xp += paid.xp;
     }
-    return { ...streakNow(save, today), ended: endedStreak(save, today), coins, played: save.last === today };
+    return { ...streakNow(save, today), ended: endedStreak(save, today), ...pay, played: save.last === today };
 }
 export function markSaved(games) {
     for (const { day } of games) {

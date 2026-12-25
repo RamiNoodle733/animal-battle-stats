@@ -8,11 +8,14 @@ test('a guest’s vote leaves the device only once the server has it', async () 
     const store = new Map();
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)) } });
     globalThis.window = { ABS_USER: { id: 'p1' } };
+    let told = 0; // the level in a guest's header follows what waits (paintGuestLevel in site.js)
+    globalThis.document = { dispatchEvent: ({ type }) => { told += Number(type === 'abs:waiting'); } };
     const { rememberVote, flushPendingVotes, pendingCount } = await import('../astro/src/scripts/votes.js');
     const orca = () => new Map([['Orca', { id: 'a1', up: 3, down: 1, mine: null }]]);
     rememberVote({ kind: 'rank', name: 'Orca', type: 'up' });
     rememberVote({ kind: 'fight', a: 'Lion', b: 'Tiger', pick: 'Tiger' });
     rememberVote({ kind: 'fight', a: 'Gorilla', b: 'Grizzly Bear', pick: 'Gorilla' });
+    assert.equal(told, 3);
 
     let asked = 0;
     const answers = (reply) => { asked = 0; globalThis.fetch = async (url) => { asked += 1; const [status, body] = reply(String(url)); return Response.json(body, { status }); }; };

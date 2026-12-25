@@ -1,6 +1,7 @@
 // Community up/down votes on animals (existing /api/rankings and /api/votes).
 // One vote per animal per day for signed-in users; each vote earns BattlePoints and XP
 // (lib/economy.js), shown with showReward.
+import { PENDING, readPending } from '../lib/guest-level.mjs';
 
 function normalizeVote(value) {
     if (value === 1 || value === 'up') return 'up';
@@ -121,20 +122,9 @@ export function fanRanking(map) {
 
 // A guest's votes are kept on their device and cast once they log in (at most a week later):
 // { kind: 'rank', name, type } or { kind: 'fight', a, b, pick } (names).
-const PENDING = 'abs-pending-votes';
-const PENDING_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
-
-function readPending() {
-    try {
-        const list = JSON.parse(localStorage.getItem(PENDING) || '[]');
-        return Array.isArray(list) ? list.filter((vote) => Date.now() - (vote.at || 0) < PENDING_MAX_AGE) : [];
-    } catch {
-        return [];
-    }
-}
-
 function writePending(list) {
     try { localStorage.setItem(PENDING, JSON.stringify(list.slice(-60))); } catch { /* private mode: nothing kept */ }
+    document.dispatchEvent(new CustomEvent('abs:waiting')); // for the guest's level in the header
 }
 
 const sameTarget = (x, y) => x.kind === y.kind && (x.kind === 'rank' ? x.name === y.name : [x.a, x.b].sort().join('|') === [y.a, y.b].sort().join('|'));

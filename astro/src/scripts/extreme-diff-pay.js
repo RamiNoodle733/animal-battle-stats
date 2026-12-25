@@ -300,6 +300,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             if (open) await land(lines, total('coins'), had);
             $('[data-pay-xp]').textContent = `${count(total('xp'))} XP`;
         }
+        document.dispatchEvent(new CustomEvent('abs:waiting')); // the level in the header goes up with it
         tell(say('{bp} BattlePoints and {xp} XP are waiting for you.', { bp: count(total('coins')), xp: count(total('xp')) }));
     }
 

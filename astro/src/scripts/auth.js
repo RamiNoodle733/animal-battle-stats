@@ -6,10 +6,11 @@ import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
 import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
-import { say, speaks, tongue } from '../lib/tongue.mjs';
+import { count, say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
 import { firstCard } from '../lib/first-card.mjs';
+import { guestLevel } from '../lib/guest-level.mjs';
 
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
@@ -42,12 +43,22 @@ if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = 'Save your score';
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
-// And someone who picked a card on the cards page sees it here.
+// Someone who picked a card on the cards page sees it here.
 const card = mode === 'signup' && returnTo.startsWith('/collection') && [...root.querySelectorAll('[data-first]')].find((img) => img.dataset.first === firstCard());
 if (card) {
     card.hidden = false;
     root.querySelector('#auth-title').textContent = say('Keep your card');
     root.querySelector('.auth-sub').textContent = say('Make a free account and it goes straight into your collection.');
+}
+// And whoever has played enough for a level or more sees what they keep, in their own language once it is here.
+const pot = guestLevel();
+function keepLevel() {
+    root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
+    root.querySelector('.auth-sub').textContent = say('{bp} BattlePoints and {xp} XP are waiting. Make a free account and it pays out right away.', { bp: count(pot.coins), xp: count(pot.xp) });
+}
+if (mode === 'signup' && !card && pot.level > 1) {
+    keepLevel();
+    learned.then(keepLevel);
 }
 // What the server has set up: Google and Roblox sign-in, and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })

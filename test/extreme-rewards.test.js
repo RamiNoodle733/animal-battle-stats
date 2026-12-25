@@ -338,8 +338,8 @@ test('a device only sends finished games no account has yet', () => {
             put(today - 5, [null, null, null, null, 'a', 'b', 'c'], { score: 300 });
             const save = pay.newSave();
             const games = [...days.filter((day) => day !== today - 5).map((day) => ({ day, score: 100 + day, grades: played, picks: full })), { day: today - 5, score: 300, grades: barely, picks: [null, null, null, null, 'a', 'b', 'c'] }];
-            const coins = pay.addGames(save, games, today).reduce((sum, day) => sum + day.coins, 0);
-            assert.deepEqual(onThisDevice(today), { ...pay.streakNow(save, today), ended: pay.endedStreak(save, today), coins, played: save.last === today }, `days ${days} on day ${today}`);
+            const [coins, xp] = pay.addGames(save, games, today).reduce((sum, day) => [sum[0] + day.coins, sum[1] + day.xp], [0, 0]);
+            assert.deepEqual(onThisDevice(today), { ...pay.streakNow(save, today), ended: pay.endedStreak(save, today), coins, xp, played: save.last === today }, `days ${days} on day ${today}`);
         }
         kept.clear();
         put(9, full, { score: 109, saved: true });
@@ -351,7 +351,7 @@ test('a device only sends finished games no account has yet', () => {
         for (const broken of ['7', '{"picks":"abcdefgh"}', '{"picks":{"length":9}}', '{oops']) {
             kept.clear();
             kept.set('abs-extreme-diff-9', broken);
-            assert.deepEqual(onThisDevice(9), { streak: 0, saving: false, ended: 0, coins: 0, played: false });
+            assert.deepEqual(onThisDevice(9), { streak: 0, saving: false, ended: 0, coins: 0, xp: 0, played: false });
         }
     } finally {
         Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: original });

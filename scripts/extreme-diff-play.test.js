@@ -629,6 +629,37 @@ test('an extra round pays a guest too: it lands on what waits already, and one w
     await page.context().close();
 });
 
+test('a guest sees the level an account would start with: in the header, on the next page at once, and where accounts are made', ready, async () => {
+    const { levelOf } = await import('../astro/src/lib/guest-level.mjs');
+    const { xp } = game.payFor(348, 1);
+    const [before, after] = [levelOf(xp), levelOf(xp + game.EXTRA.xp)];
+    assert.ok(after > before && before > 1);
+    const guest = api({ 'GET me': () => [200, { user: null }], 'GET providers': () => [200, { google: true, roblox: true }] });
+    const page = await visit({ script: keep({ picks: PICKS, startedAt: null, score: 348 }), route: guest });
+    await landed(page);
+    const badge = page.locator('[data-player-chip] .lvl');
+    assert.equal(await badge.textContent(), String(before));
+    await another(page, 4);
+    assert.equal(await badge.textContent(), String(after));
+    assert.match(await page.getAttribute('[data-player-chip]', 'aria-label'), new RegExp(`^Sign up to keep level ${after}: [\\d,]+ BattlePoints and ${xp + game.EXTRA.xp} XP are waiting$`));
+    await page.goto(`${site}/signup`);
+    assert.equal(await text(page, '#auth-title'), `Keep level ${after}`);
+    assert.match(await text(page, '.auth-sub'), new RegExp(`^[\\d,]+ BattlePoints and ${xp + game.EXTRA.xp} XP are waiting\\. `));
+    // It's in the page before any script file has arrived.
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto(`${site}/compare`, { waitUntil: 'commit' });
+    await page.locator('#main').waitFor({ state: 'attached' });
+    assert.equal(await badge.textContent(), String(after));
+    assert.equal(await badge.isVisible(), true, 'it is in sight on a phone');
+    await page.context().close();
+
+    const theirs = await visit({ script: `localStorage.setItem('abs:level', '9')`, route: api({ 'GET me': () => [200, { user: player() }] }) });
+    await theirs.waitForFunction(() => window.ABS_USER);
+    assert.equal(await text(theirs, '[data-player-chip] .lvl'), String(player().level));
+    assert.deepEqual(await theirs.evaluate(() => [document.querySelector('.has-level'), document.querySelector('[data-player-chip]').classList.contains('signed-in')]), [null, true]);
+    await theirs.context().close();
+});
+
 test('signed in, an extra round goes to the account by its number, and the eleventh says why it pays nothing', ready, async () => {
     const bodies = [];
     const left = (n) => ({ last: 1, streak: 2, game: paidGame, extra: { left: n, played: 10 - n, top: 300 } });

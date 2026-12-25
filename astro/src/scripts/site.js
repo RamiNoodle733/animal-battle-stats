@@ -5,6 +5,7 @@ import { overPage } from './over-page.js';
 import './track.js';
 import './analytics.js';
 import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
+import { guestLevel } from '../lib/guest-level.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
 const freshFights = (yes) => document.documentElement.classList.toggle('daily-new', yes);
@@ -312,7 +313,8 @@ function paintChip(user) {
     // On a phone only the level shows, and a number alone says nothing.
     chip.setAttribute('aria-label', `Your profile, level ${level}`);
     chip.classList.add('signed-in');
-    chip.classList.remove('is-asking');
+    chip.classList.remove('is-asking', 'has-level');
+    try { localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
         <span class="who"><span>${escapeHtml(user.displayName || user.username)}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
         <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
@@ -320,6 +322,23 @@ function paintChip(user) {
     document.querySelectorAll('[data-staff-link]').forEach((link) => { link.hidden = !['admin', 'moderator'].includes(user.role); });
     document.querySelectorAll('[data-owner-link]').forEach((link) => { link.hidden = user.role !== 'admin'; });
 }
+
+// A guest who has played sees the level an account would start with, next to the way in. The page before leaves it in abs:level, so
+// it is there from the first moment (Base.astro). Not on a device that had an account: that one has a level of its own.
+function paintGuestLevel(now = false) {
+    if (!chip || window.ABS_USER || window.ABS_UNSURE || !newHere()) return;
+    const { level, coins, xp } = guestLevel();
+    const node = chip.querySelector('.lvl');
+    const news = now && level > (Number(node.textContent) || 1);
+    chip.classList.toggle('has-level', level > 1);
+    node.textContent = level > 1 ? level : '?';
+    const words = level > 1 ? `Sign up to keep level ${level}: ${coins.toLocaleString('en-US')} BattlePoints and ${xp} XP are waiting` : 'Sign up';
+    chip.setAttribute('aria-label', words);
+    chip.title = level > 1 ? words : '';
+    try { if (level > 1) localStorage.setItem('abs:level', level); else localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
+    if (news && !matchMedia('(prefers-reduced-motion: reduce)').matches) node.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+}
+document.addEventListener('abs:waiting', () => paintGuestLevel(true));
 
 // "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
 export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
@@ -532,6 +551,7 @@ if (chip) {
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
             chip.classList.remove('signed-in', 'is-asking');
             if (who) keepAsking(false);
+            paintGuestLevel();
             document.dispatchEvent(new CustomEvent('abs:guest'));
             if (!who) toast('The server isn’t answering. Refresh to see your account.');
             return;

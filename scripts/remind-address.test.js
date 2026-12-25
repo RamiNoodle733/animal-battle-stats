@@ -1,6 +1,6 @@
 'use strict';
 
-// /api/remind on a running site, without leaving anything behind: SITE=https://animalbattlestats.com for the live one.
+// /api/remind and /api/live on a running site, without leaving anything behind: SITE=https://animalbattlestats.com for the live one.
 // What it does with a reminder: test/remind.test.js. How a browser asks for one: scripts/extreme-diff-play.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,6 +23,14 @@ test('only our own pages switch it on or off, and nothing odd gets in', async ()
     assert.equal((await ask(nobody, { Origin: 'https://example.com' })).status, 403);
     assert.equal((await ask({ subscription: { endpoint: 'https://example.com/x', keys: { p256dh: 'x', auth: 'x' } }, at: Date.now() + 60000, lang: 'en', day: 1, streak: 1 })).status, 400);
     assert.equal((await ask({ off: 'x'.repeat(5000) })).status, 413);
+});
+
+test('whether our own stream is on gets an answer, and a link only while it is', async () => {
+    const answer = await fetch(`${SITE}/api/live`);
+    assert.equal(answer.status, 200);
+    const { build, link, until } = await answer.json();
+    assert.equal(typeof build, 'string', 'the Worker answers, not the site in its place');
+    if (link) assert.ok(link.startsWith('https://www.youtube.com/') && until > Date.now());
 });
 
 test('the file that shows it is at the root of the site', async () => {

@@ -516,6 +516,16 @@ test('the daily reminder never reaches the backend', async (t) => {
     assert.equal(backend.seen.length, 0);
 });
 
+test('whether our own stream is on never reaches the backend, and without its Worker it isn’t', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const env = { ABS_ORIGIN: backend.origin, ASSETS: builtSite(), LIVE: { fetch: async (request) => new Response(new URL(request.url).pathname) } };
+    assert.equal(await (await handle(visit('/api/live'), env)).text(), '/api/live');
+    const none = await handle(visit('/api/live'), { ...env, LIVE: undefined });
+    assert.deepEqual([none.status, await none.json()], [200, {}]);
+    assert.equal(backend.seen.length, 0);
+});
+
 test('a room for You vs. your chat never reaches the backend', async (t) => {
     const { handle } = await edge();
     const backend = await fakeBackend(t);

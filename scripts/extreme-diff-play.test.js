@@ -995,6 +995,20 @@ const reminded = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('
 // A browser without notifications, like Safari on an iPhone and what's inside most apps.
 const SILENT = 'delete window.PushManager;';
 
+test('both buttons under the score fit into their half of an upright tablet', ready, async () => {
+    for (const language of ['en', 'ru']) {
+        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { viewport: { width: 768, height: 954 } }, script: finishedWith(), route: guest });
+        await phase(page, 'over');
+        await page.waitForFunction(() => document.fonts.status === 'loaded');
+        for (const width of [768, 820, 1000]) {
+            await page.setViewportSize({ width, height: 954 });
+            const [box, ...buttons] = await page.locator('.xd-actions').evaluate((node) => [node.parentElement, ...node.querySelectorAll('.btn')].map((one) => { const { left, right } = one.getBoundingClientRect(); return { left, right }; }));
+            for (const { left, right } of buttons) assert.ok(left >= box.left - 1 && right <= box.right + 1, `${language}, ${width} px: ${left} to ${right} in ${box.left} to ${box.right}`);
+        }
+        await page.context().close();
+    }
+});
+
 test('the reminder without notifications: a calendar file on an iPhone, Google’s link elsewhere, nothing inside TikTok', ready, async () => {
     for (const [phone, userAgent, language, href, label] of [
         ['iPhone', IPHONE, 'en', /^\/api\/extreme-diff\.ics\?at=\d{8}T\d\d[03]000&lang=en$/, 'Remind me every day'],

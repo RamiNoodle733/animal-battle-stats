@@ -7,6 +7,7 @@ import RobloxMark from '../components/RobloxMark.astro';
 import RobloxMatchup from '../components/RobloxMatchup.astro';
 import HomeGames from '../components/HomeGames.astro';
 import DailyGame from '../components/DailyGame.astro';
+import LiveNow from '../components/LiveNow.astro';
 import midAward from '../../../data/most-mid.json';
 import { animals, gameAnimals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
@@ -80,6 +81,7 @@ const jsonLd = [
                     <p class="tag"><a href="/powerscaling">The animal powerscaling database</a></p>
                 </div>
             </div>
+            <LiveNow look="bar" />
             <p class="intro">Research-backed battle stats for {animals.length} real animals: {researchedCount} full research profiles with {sourceCount.toLocaleString('en-US')} cited sources. Settle any "who would win" debate.</p>
             <nav class="main-menu" aria-label="Main menu">
                 <div class="games">
@@ -321,6 +323,8 @@ const jsonLd = [
     .logo-block h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
     .tag { margin: 6px 0 0; font-family: var(--font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: var(--cyan-2); }
     .intro { margin: 0; font-size: 0.9rem; color: var(--text-2); max-width: 52ch; }
+    /* While our own stream is on, its line takes the place of these words, so nothing below it moves. */
+    :global(.is-live-now) .intro { display: none; }
     .main-menu { display: grid; gap: 8px; container-type: inline-size; }
     /* The two games, each opening on its own picture: today's fight in the arena, and a duel on Roblox. */
     .games { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: inherit; }
@@ -499,6 +503,8 @@ const jsonLd = [
         .logo-block { gap: 10px; }
         .logo-block img { width: 52px; }
         .logo-block h1 { font-size: 1.7rem; }
+        /* On a phone the header above says whose page this is, so the line stands here. */
+        :global(.is-live-now) .logo-block { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .tag { margin-top: 3px; font-size: 0.72rem; letter-spacing: 0.16em; }
         .daily .dart { height: 104px; }
         .ring-hint { display: none; }

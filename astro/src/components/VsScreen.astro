@@ -10,6 +10,7 @@ import KeepOffer from './KeepOffer.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
+import LiveNow from './LiveNow.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { getGame, stamped } from '../lib/games.js';
@@ -278,7 +279,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="announcer" data-announcer aria-live="assertive"></div>
         </div>
     </section>
-    {roblox && <div class="vs-rbx"><RobloxMatchup a={a} b={b} /></div>}
+    {roblox && <div class="vs-rbx"><RobloxMatchup a={a} b={b} /><LiveNow look="button" /></div>}
     <button type="button" class="ff" data-ff aria-pressed="false" title="Hold to speed up the fight (or hold Space)"><UiIcon name="fast" size={16} /><span class="ff-slow">Hold to speed up</span><span class="ff-fast">{'4× speed'}</span></button>
 
     <dialog class="picker" data-picker aria-labelledby="picker-title">
@@ -364,11 +365,14 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .vs.with-rbx { grid-template-rows: minmax(0, 1fr) auto; }
     .vs.with-rbx .side-a, .vs.with-rbx .side-b { grid-row: 1 / -1; }
     .vs-rbx { grid-column: 2; grid-row: 2; min-width: 0; display: flex; }
+    /* While our own stream is on, its button stands here, as tall as the one it stands for. */
+    .vs-rbx :global(.is-button) { min-height: 50px; }
+    :global(.is-live-now) .vs-rbx :global(.rbx-play) { display: none; }
     /* The band takes about 54px from the console, so the tape's rows sit a little closer to keep the whole tape in view
        (measured from 1280x720 to 1920x1080; the short-window rule below closes them further). */
     @media (min-width: 901px) {
         .vs.with-rbx { row-gap: 8px; }
-        .vs-rbx :global(.rbx-play) { min-height: 46px; }
+        .vs-rbx :global(.rbx-play), .vs-rbx :global(.is-button) { min-height: 46px; }
         .vs.with-rbx .tape { gap: clamp(4px, 0.8vh, 10px); }
         .vs.with-rbx .c-pane[data-cpane="tape"] { justify-content: safe center; }
     }
@@ -758,7 +762,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-pane { padding: 6px 12px 4px; }
         .tape { gap: 4px; }
         .vs.with-rbx .tape { gap: 2px; }
-        .vs-rbx :global(.rbx-play) { min-height: 44px; }
+        .vs-rbx :global(.rbx-play), .vs-rbx :global(.is-button) { min-height: 44px; }
         .t-row b { font-size: 1.1rem; }
         .t-row.fact b { font-size: 0.8rem; }
         .call-note { display: none; }

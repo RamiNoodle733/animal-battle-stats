@@ -1,0 +1,49 @@
+---
+// The way to our own stream, while it's on: scripts/live-now.js fills in the link and shows it. "chip" stands in the header, "bar" on the
+// home page and under the daily game's score, "button" on Versus in the place of the Roblox button.
+import PlatformIcon from './PlatformIcon.astro';
+
+const { look } = Astro.props;
+const words = 'Type an animal in the chat and play against the computer';
+---
+{look === 'chip'
+    ? <a class="live-now is-chip" target="_blank" rel="noopener" aria-label={`Live on YouTube now. ${words}`} title={words} data-live-now><PlatformIcon name="youtube" size={20} />Live</a>
+    : look === 'button'
+        ? <a class="live-now is-button btn" target="_blank" rel="noopener" data-live-now><PlatformIcon name="youtube" size={26} /><span><b>Watch live on YouTube</b><small>Type an animal, play against the computer</small></span></a>
+        : <a class="live-now is-bar" target="_blank" rel="noopener" data-live-now><PlatformIcon name="youtube" size={34} /><span><b>Live on YouTube now</b><small>{words}</small></span><em>Watch live</em></a>}
+
+<style>
+    .live-now { --pf-bg: #fff; display: none; align-items: center; color: #fff; text-decoration: none; }
+    .live-now :global(.pf-icon) { flex: none; color: #e11d25; }
+    .live-now span { display: grid; min-width: 0; text-align: left; }
+    .live-now b { font: 900 1.25rem/1 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }
+    .live-now small { font: 600 0.78rem/1.25 var(--font-body); color: var(--text-2); text-wrap: balance; }
+
+    :global(.is-live-now) .is-chip { display: inline-flex; flex: none; gap: 5px; height: 34px; padding: 0 10px 0 8px; border-radius: 8px; background: #b9141b; font: 900 1.1rem/1 var(--font-display); letter-spacing: 0.05em; text-transform: uppercase; }
+    .is-chip { --pf-bg: #b9141b; }
+    .is-chip :global(.pf-icon) { color: #fff; }
+    .is-chip:hover { filter: brightness(1.15); }
+    :global(.hud.is-full) .is-chip { display: none; }
+
+    /* The stream speaks English, so these words stand on English pages only. */
+    :global(.is-live-now) .is-bar:lang(en) { display: flex; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px 8px 14px; border: 1px solid var(--frame); border-radius: 12px; background: rgba(18, 19, 22, 0.86); }
+    .is-bar span { flex: 1; gap: 3px; }
+    .is-bar em { flex: none; padding: 11px 13px 10px; border-radius: 8px; background: #b9141b; font: 900 1.05rem/1 var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
+    .is-bar:hover em { filter: brightness(1.15); }
+    @media (max-width: 420px) {
+        :global(.is-live-now) .is-bar:lang(en) { gap: 9px; padding: 7px 8px 7px 10px; }
+        .is-bar :global(.pf-icon) { width: 30px; height: 30px; }
+        .is-bar small { font-size: 0.74rem; letter-spacing: -0.005em; }
+        .is-bar em { padding: 11px 10px 10px; font-size: 1rem; }
+    }
+    @media (max-width: 340px) {
+        :global(.is-live-now) .is-bar:lang(en) { min-height: 52px; }
+        .live-now small { display: none; }
+        .is-bar b { font-size: 1.1rem; }
+    }
+
+    /* As tall as the button it stands for: components/VsScreen.astro. */
+    :global(.is-live-now) .is-button { display: inline-flex; width: 100%; padding: 4px 16px; gap: 10px; }
+    .is-button span { gap: 2px; }
+    .is-button small { overflow: hidden; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.01em; line-height: 1.05; text-overflow: ellipsis; text-transform: none; white-space: nowrap; color: var(--gold-2); }
+</style>

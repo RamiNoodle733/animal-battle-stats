@@ -25,7 +25,7 @@ jobs:
       matrix:
         part:
           - { name: Versus, run: node --test scripts/compare-startup.test.js scripts/big-fight.test.js }
-          - { name: Links and rounds, run: node --test scripts/early-tap.test.js scripts/rankings-list.test.js scripts/random-animal.test.js scripts/animal-day.test.js scripts/shared-links.test.js scripts/games-path.test.js scripts/six-orcas.test.js scripts/team-relay.test.js scripts/team-round.test.js scripts/clip-preview.test.js scripts/clip-quiz.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js scripts/style-order.test.js }
+          - { name: Links and rounds, run: node --test scripts/early-tap.test.js scripts/rankings-list.test.js scripts/random-animal.test.js scripts/animal-day.test.js scripts/shared-links.test.js scripts/games-path.test.js scripts/six-orcas.test.js scripts/team-relay.test.js scripts/team-round.test.js scripts/clip-preview.test.js scripts/clip-quiz.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js scripts/style-order.test.js scripts/live-now.test.js }
           - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js scripts/account-page.test.js scripts/mystery-fighter.test.js }
           # Playwright can't put Safari's engine on a newer Ubuntu yet.
           - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern='reminder|warm-up' scripts/extreme-diff-play.test.js && BROWSER=webkit node --test scripts/early-tap.test.js scripts/mystery-fighter.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js scripts/big-fight.test.js }
@@ -48,7 +48,7 @@ jobs:
       - name: Serve the site with its rooms
         if: matrix.part.rooms
         run: |
-          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --config edge/remind.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
+          CI=1 nohup npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --config edge/remind.wrangler.jsonc --config edge/live.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9 > "$RUNNER_TEMP/site.txt" 2>&1 &
           for second in $(seq 90); do grep -q 'Ready on' "$RUNNER_TEMP/site.txt" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/site.txt"
           exit 1

@@ -12,6 +12,7 @@ import '@fontsource/big-shoulders-display/latin-900';
 import '../styles/abs.css';
 import packageJson from '../../../package.json';
 import UiIcon from '../components/UiIcon.astro';
+import LiveNow from '../components/LiveNow.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import { GA_ID, SITE, SOCIAL, ROBLOX, BRAND, absoluteUrl } from '../lib/site.js';
@@ -229,6 +230,9 @@ const year = new Date().getFullYear();
                 ))}
             </nav>
             <div class="hud-right">
+                {/* Our own stream, while it's on. It shows the chat game, so that game's pages don't send anybody there; the home page and
+                    the daily game have a line of their own. */}
+                {!['/', '/extreme-diff', '/vs-chat', '/join'].includes(path) && <LiveNow look="chip" />}
                 <a class="hud-streak" href="/extreme-diff" data-hud-streak hidden><Icon name="fire" size={26} defer /><b data-hud-streak-n></b></a>
                 <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>
                 <button class="hud-btn" type="button" data-open-search aria-label="Search animals" title="Search (press /)">

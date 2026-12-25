@@ -1,0 +1,50 @@
+# Puts "Live on YouTube now" on the site while our own stream is on, and takes it away, without a release (docs/live-line.md):
+#   gh workflow run live-line.yml --ref main -f link="https://www.youtube.com/watch?v=..." -f until=18:43
+#   gh workflow run live-line.yml --ref main          with no link the line goes away
+name: Live line
+
+on:
+  workflow_dispatch:
+    inputs:
+      link:
+        description: The stream's address on www.youtube.com. Empty takes the line away
+        type: string
+        default: ''
+      until:
+        description: Central time today at which the line goes away by itself
+        type: string
+        default: '18:43'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-line
+  cancel-in-progress: false
+
+jobs:
+  line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Save the stream and look at the site's answer
+        env:
+          LINK: ${{ inputs.link }}
+          UNTIL: ${{ inputs.until }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          export ENDS="$(TZ=America/Chicago date -d "$UNTIL" +%s)"
+          saved="$(node scripts/edge/live-line.mjs)"
+          printf '%s' "$saved" | npx --yes wrangler@4.172.1 secret put STREAM --config edge/live.wrangler.jsonc
+          for attempt in $(seq 1 30); do
+            answer="$(curl -s -m 10 "https://animalbattlestats.com/api/live?$RANDOM" || true)"
+            if node scripts/edge/live-line.mjs "$answer"; then echo "The site says: $answer" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 3
+          done
+          echo "The site still says: $answer" >&2
+          exit 1

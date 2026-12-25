@@ -38,9 +38,9 @@
         "ABS_MEDIA_ORIGIN": "https://raminoodle733.github.io/animal-battle-stats"
     },
 
-    // Rooms for You vs. your chat (rooms.mjs) and Extreme Diff's daily reminder (remind.mjs) live in Workers of their own,
-    // which have to be deployed before this one.
-    "services": [{ "binding": "ROOMS", "service": "abs-rooms" }, { "binding": "REMIND", "service": "abs-remind" }],
+    // Rooms for You vs. your chat (rooms.mjs), Extreme Diff's daily reminder (remind.mjs) and the line about our own stream
+    // (live.mjs) live in Workers of their own, which have to be deployed before this one.
+    "services": [{ "binding": "ROOMS", "service": "abs-rooms" }, { "binding": "REMIND", "service": "abs-remind" }, { "binding": "LIVE", "service": "abs-live" }],
 
     // ABS_EDGE_SECRET is a secret, not a var: it is uploaded by the deploy
     // workflow (--secrets-file) and never written in this file or in Git.

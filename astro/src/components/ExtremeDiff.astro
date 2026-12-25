@@ -3,6 +3,7 @@
 // scripts/extreme-diff.js runs them; lib/extreme-diff.mjs holds the rules.
 import engine from '../../../js/battle-engine.js';
 import UiIcon from './UiIcon.astro';
+import LiveNow from './LiveNow.astro';
 import GoogleMark from './GoogleMark.astro';
 import RobloxMark from './RobloxMark.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -166,6 +167,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <a class="btn" href="/extreme-diff" rel="noopener" data-remind-calendar hidden><UiIcon name="bell" /><span>Remind me every day</span></a>
                 <p class="xd-fine" role="status" data-remind-on></p>
             </div>
+            <div class="xd-live"><LiveNow look="bar" /></div>
             <a class="xd-other" href="/mystery-fighter"><img src={art('land-800')} width="800" height="450" alt="" loading="lazy" /><i aria-hidden="true">?</i><span><b>Mystery Fighter</b><small>Now guess today’s hidden animal</small></span></a>
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
                 <h3 id="xd-rivals-title" data-rivals-title></h3>
@@ -493,6 +495,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .extra [data-short]::after { content: attr(data-short); font-size: 1.12rem; }
     .xd-run { font-weight: 700; color: #ffe9ad; }
     /* the other daily game, in English like its page */
+    .xd-live { display: contents; }
+    .xd-live > :global(*) { max-width: 430px; }
     .xd-other { position: relative; display: flex; align-items: center; gap: 14px; width: min(100%, 430px); min-height: 78px; padding: 8px 18px; overflow: hidden; isolation: isolate; border-radius: 14px; color: #fff; text-align: left; text-decoration: none; text-shadow: 0 2px 5px #000; background: #17100b; }
     .xd-other img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 74%; filter: brightness(.72); transition: transform .25s ease-out; }
     .xd-other:is(:hover, :focus-visible) img { transform: scale(1.05); }
@@ -510,6 +514,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
+    /* An upright tablet's half of the screen is too narrow for both buttons at full size. */
+    @media (min-width: 761px) and (max-width: 980px) {
+        .xd-actions { grid-template-columns: minmax(max-content, 1.5fr) minmax(max-content, 1fr); width: 100%; gap: 8px; }
+        .xd-actions .btn { padding: 0 8px; font-size: 1.12rem; }
+        .xd-actions .ui-icon { display: none; }
+    }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
     .xd-status { font-weight: 700; color: var(--extreme); }

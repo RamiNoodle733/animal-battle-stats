@@ -6,10 +6,16 @@ import './track.js';
 import './analytics.js';
 import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
+import { mayBeLive } from '../lib/live-hours.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
 const freshFights = (yes) => document.documentElement.classList.toggle('daily-new', yes);
 freshFights(!finished(savedGame(dayNumber(Date.now()))));
+
+// Our own stream: asked for only in its hours, on opening a page and on coming back to it.
+const live = () => { if (!document.hidden && (mayBeLive(Date.now()) || document.documentElement.classList.contains('is-live-now'))) import('./live-now.js').then(({ look }) => look()).catch(() => {}); };
+live();
+document.addEventListener('visibilitychange', live);
 
 let indexPromise = null;
 

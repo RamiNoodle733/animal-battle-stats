@@ -34,7 +34,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         <h2 class="ab-line" data-line tabindex="-1">Who’s stronger?</h2>
         <p class="ab-small" data-small hidden></p>
         <div class="ab-two" data-two>
-            {facts.map(({ weight, size, speed }, side) => <button class="btn btn-lg btn-white" type="button" data-side-pick={side}><b>{animals[side].name}</b><small>{[weight, size, speed].filter(Boolean).map((fact) => fact.replaceAll(' ', '\u00a0')).join(', ')}</small></button>)}
+            {facts.map(({ weight, size, speed }, side) => <button class="btn btn-lg btn-white" type="button" data-side-pick={side} data-early><b>{animals[side].name}</b><small>{[weight, size, speed].filter(Boolean).map((fact) => fact.replaceAll(' ', '\u00a0')).join(', ')}</small></button>)}
         </div>
         <p class="ab-press" data-press hidden><button class="btn btn-gold btn-lg" type="button" data-go></button></p>
         <div class="ab-end" data-end hidden>

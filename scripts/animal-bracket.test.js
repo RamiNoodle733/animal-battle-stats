@@ -41,7 +41,10 @@ const photo = async (page, called) => { if (process.env.SHOTS) await page.screen
 const slot = (page, place) => page.locator(`[data-place="${place}"]`);
 
 // answers: { 'POST bracket': (body, n) => [status, data] }. Nothing ever reaches a real server.
-async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null, answers = {}, slow = 0 } = {}) {
+// early: tapped before the page's scripts are there.
+async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null, answers = {}, slow = 0, early = null } = {}) {
+    let come;
+    const held = new Promise((resolve) => { come = resolve; });
     const touch = size.width < 760;
     const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
     t.after(() => context.close());
@@ -53,6 +56,7 @@ async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null
     await context.route('**/*', (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
+        if (early && /^\/_astro\/.*\.js$/.test(url.pathname)) return held.then(() => route.continue()).catch(() => {});
         if (slow && /animals-lite/.test(url.pathname)) return new Promise((done) => { setTimeout(done, slow); }).then(() => route.continue());
         if (!url.pathname.startsWith('/api/')) return route.continue();
         const action = `${route.request().method()} ${url.searchParams.get('action')}`;
@@ -69,7 +73,12 @@ async function open(t, { size = PHONE, hash = '', motion = 'reduce', user = null
         Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (words) => { window.copied.push(words); } }, configurable: true });
     });
-    await page.goto(`${origin}/animal-bracket${hash}`);
+    await page.goto(`${origin}/animal-bracket${hash}`, { waitUntil: early ? 'commit' : 'load' });
+    if (early) {
+        await page.locator(early).click();
+        assert.equal(await page.locator(`${early}.is-waiting`).count(), 1, 'the tap shows on its button');
+        come();
+    }
     await page.waitForFunction(() => document.querySelector('[data-bracket]').dataset.phase !== 'wait');
     return page;
 }
@@ -295,6 +304,19 @@ test('the paper: one page, words only, with the names of the bracket on screen',
     if (!safari) assert.equal((await page.pdf({ format: 'Letter' })).toString('latin1').match(/\/Type\s*\/Page[^s]/g).length, 1);
     await photo(page, 'paper');
     assert.deepEqual(page.wrong, []);
+});
+
+test('a tap from before the page is ready counts, but only for the animal it was on', async (t) => {
+    const page = await open(t, { early: '[data-side-pick="1"]' });
+    await phase(page, 'pick');
+    assert.equal(await text(page, '[data-where]'), 'Round 1, fight 2 of 8');
+    assert.equal(await text(page, '[data-place="16"]'), await text(page, '[data-place="1"]'));
+    assert.equal(await page.locator('.is-waiting').count(), 0);
+    // The page is built with No. 1 on screen. Whoever comes for No. 2 hasn't seen its animals yet.
+    const other = await open(t, { hash: '#2', early: '[data-side-pick="1"]' });
+    await phase(other, 'pick');
+    assert.equal(await text(other, '[data-where]'), 'Round 1, fight 1 of 8');
+    assert.equal(await other.locator('.is-waiting').count(), 0);
 });
 
 test('quick fingers: another answer and the start in the same moment', async (t) => {

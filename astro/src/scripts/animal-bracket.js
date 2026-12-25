@@ -10,6 +10,7 @@ import { still } from './extreme-diff-show.js';
 import { makeBracketPay } from './bracket-pay.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex } from './site.js';
+import { answerEarly } from './early-tap.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 
@@ -410,4 +411,4 @@ loaded.then(() => {
     const link = readLink(location.hash, numbers.length);
     mark();
     open(link.id || resume(), link.friend);
-});
+}).finally(() => answerEarly(root));

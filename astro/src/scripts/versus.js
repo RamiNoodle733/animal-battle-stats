@@ -14,6 +14,7 @@
 // brings that animal's card, right or wrong. The streak of right calls is only shown.
 import engine from '../../../js/battle-engine.js';
 import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
+import { answerEarly, takeEarly } from './early-tap.js';
 import { sfx, shake } from './sfx.js';
 import { overPage } from './over-page.js';
 import { mountComments } from './comments.js';
@@ -1110,19 +1111,10 @@ function startupError(invalid) {
     link.hidden = false;
 }
 
-// A tap on Fight or on a pick from before the animals were here (VsScreen.astro keeps it) counts now.
-function ready() {
-    delete root.dataset.loading;
-    const tapped = root.querySelector('.is-waiting');
-    tapped?.classList.remove('is-waiting');
-    tapped?.click();
-}
-// They didn't come: the next tap asks for them again.
+// The animals didn't come: the next tap asks for them again.
 function missing() {
-    const tapped = root.querySelector('.is-waiting');
-    tapped?.classList.remove('is-waiting');
-    if (tapped) toast('Could not load the animals. Check your connection, then tap again.');
-    root.addEventListener('click', start, { once: true, capture: true });
+    if (takeEarly(root)) toast('Could not load the animals. Check your connection, then tap again.');
+    document.addEventListener('click', start, { once: true, capture: true });
 }
 
 const start = () => loadAnimalIndex().then((list) => {
@@ -1163,14 +1155,14 @@ const start = () => loadAnimalIndex().then((list) => {
             state.b = rival.s;
         }
     }
-    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return ready(); }
+    if (location.pathname === '/compare' && params.has('random') && !wantA) { randomMatchup(); return answerEarly(root); }
     paintFighter('a', state.index.get(state.a));
     paintFighter('b', state.index.get(state.b));
     paintMatchup();
-    ready();
+    answerEarly(root);
 }).catch(error => {
     startupError(false);
     console.error('Could not start matchup', error);
-    ready();
+    answerEarly(root);
 });
 start();

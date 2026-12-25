@@ -122,6 +122,31 @@ const year = new Date().getFullYear();
             add(Array.prototype, 'findLast', function (fits, self) { for (var i = this.length - 1; i >= 0; i -= 1) if (fits.call(self, this[i], i, this)) return this[i]; });
             add(Object, 'hasOwn', function (thing, key) { return Object.prototype.hasOwnProperty.call(thing, key); });
         })();</script>
+        {/* On a phone a page's buttons are there one to three seconds before its scripts are. A tap in between used to do nothing
+            at all: now it waits, shows on its button and is repeated. A button with data-early waits for more than the
+            scripts, and scripts/early-tap.js says when. */}
+        <script is:inline>(function () {
+            var scripts = false;
+            function said(button) { return (button.firstElementChild || button).textContent; }
+            document.addEventListener('click', function (event) {
+                var button = event.target.closest && event.target.closest('button[type="button"]');
+                if (!button || button.onclick || (scripts && !('early' in button.dataset))) return;
+                event.stopPropagation();
+                var before = document.querySelector('.is-waiting');
+                if (before) before.classList.remove('is-waiting');
+                button.classList.add('is-waiting');
+                button.tappedAs = said(button);
+            }, true);
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(function () {
+                    scripts = true;
+                    var button = document.querySelector('.is-waiting');
+                    if (!button || 'early' in button.dataset) return;
+                    button.classList.remove('is-waiting');
+                    if (button.tappedAs === said(button) && button.getClientRects().length) button.click();
+                });
+            });
+        })();</script>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
         <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />

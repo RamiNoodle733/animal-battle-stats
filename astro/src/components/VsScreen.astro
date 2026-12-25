@@ -237,9 +237,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <span class="call-streak" data-call-streak hidden></span>
                 </div>
                 <div class="call-picks">
-                    <button type="button" class="call-pick pa" data-vote-side="a"><span class="cp-name" data-fan-a>{a.name}</span><small class="cp-crowd" data-fan-pa></small></button>
+                    <button type="button" class="call-pick pa" data-vote-side="a" data-early><span class="cp-name" data-fan-a>{a.name}</span><small class="cp-crowd" data-fan-pa></small></button>
                     <span class="call-or">or</span>
-                    <button type="button" class="call-pick pb" data-vote-side="b"><span class="cp-name" data-fan-b>{b.name}</span><small class="cp-crowd" data-fan-pb></small></button>
+                    <button type="button" class="call-pick pb" data-vote-side="b" data-early><span class="cp-name" data-fan-b>{b.name}</span><small class="cp-crowd" data-fan-pb></small></button>
                 </div>
                 <div class="daily-pick" data-pick-goal hidden>
                     <a href="/rewards" data-pick-label></a>
@@ -260,7 +260,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <span>Play Animal Quiz<small>7 rounds on Roblox</small></span>
                 </a>
             )}
-            <button class="btn btn-gold fight-btn" type="button" data-fight><UiIcon name="vs" size={20} /><span>Fight</span></button>
+            <button class="btn btn-gold fight-btn" type="button" data-fight data-early><UiIcon name="vs" size={20} /><span>Fight</span></button>
         </div>
         <div class="announcer" data-announcer aria-live="assertive"></div>
         </div>
@@ -286,21 +286,6 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         <div class="pk-grid" data-pk-grid aria-busy="true"></div>
     </dialog>
 </div>
-{/* On a phone the buttons are there a moment before the animals are. A tap in between used to do nothing at all: now it
-    waits here, and scripts/versus.js repeats it. */}
-<script is:inline>
-    (function () {
-        var vs = document.querySelector('[data-vs]');
-        vs.dataset.loading = '';
-        vs.addEventListener('click', function (event) {
-            var button = 'loading' in vs.dataset && event.target.closest('[data-fight], [data-vote-side]');
-            if (!button) return;
-            event.stopPropagation();
-            vs.querySelectorAll('.is-waiting').forEach(function (other) { other.classList.remove('is-waiting'); });
-            button.classList.add('is-waiting');
-        }, true);
-    })();
-</script>
 {/* The same question for whoever looks further down without a fight. It is about the first of the two that has one, whoever
     wins: the result is still sealed. */}
 {under && <WhoBarely animal={under} class="vs-under" />}
@@ -569,7 +554,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 
     .c-actions { display: grid; gap: 8px; padding: 8px 14px 14px; }
     .fight-btn { width: 100%; min-height: 50px; font-size: 1.3rem; }
-    .fight-btn[disabled], .fight-btn.is-waiting { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
+    .fight-btn[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
     .call { display: grid; gap: 6px; }
     .vs.friend-round .call, .friend-picks [hidden], .vs.friend-round.is-sealed .reveal, .vs.friend-round.is-sealed .verdict-body { display:none; }
     .friend-picks:not([hidden]) { display:flex; gap:6px; min-width:0; }
@@ -600,7 +585,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     .cp-crowd { font-family: var(--font-body); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
     .call[data-state="called"] .call-pick, .call[data-state="busy"] .call-pick, .call[data-state="off"] .call-pick { pointer-events: none; }
     .call[data-state="called"] .call-pick:not(.picked), .call[data-state="off"] .call-pick { opacity: 0.45; }
-    .call-pick.picked, .call-pick.is-waiting { border-color: var(--gold); background: rgba(246, 180, 0, 0.12); }
+    .call-pick.picked { border-color: var(--gold); background: rgba(246, 180, 0, 0.12); }
     .call-pick.right { border-color: var(--green); background: rgba(59, 214, 90, 0.16); }
     .call-pick.wrong { border-color: var(--red); background: rgba(255, 65, 80, 0.14); }
     .daily-pick { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px 10px; font-size:.76rem; font-weight:750; color:var(--gold-2); }

@@ -25,10 +25,10 @@ jobs:
       matrix:
         part:
           - { name: Versus, run: node --test scripts/compare-startup.test.js }
-          - { name: Links and rounds, run: node --test scripts/random-animal.test.js scripts/animal-day.test.js scripts/shared-links.test.js scripts/games-path.test.js scripts/six-orcas.test.js scripts/team-relay.test.js scripts/team-round.test.js scripts/clip-preview.test.js scripts/clip-quiz.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js scripts/style-order.test.js }
+          - { name: Links and rounds, run: node --test scripts/early-tap.test.js scripts/random-animal.test.js scripts/animal-day.test.js scripts/shared-links.test.js scripts/games-path.test.js scripts/six-orcas.test.js scripts/team-relay.test.js scripts/team-round.test.js scripts/clip-preview.test.js scripts/clip-quiz.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js scripts/style-order.test.js }
           - { name: Extreme Diff, run: node --test scripts/extreme-diff-play.test.js scripts/account-page.test.js scripts/mystery-fighter.test.js }
           # Playwright can't put Safari's engine on a newer Ubuntu yet.
-          - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern='reminder|warm-up' scripts/extreme-diff-play.test.js && BROWSER=webkit node --test scripts/mystery-fighter.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js }
+          - { name: Extreme Diff in Safari, os: ubuntu-24.04, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test --test-name-pattern='reminder|warm-up' scripts/extreme-diff-play.test.js && BROWSER=webkit node --test scripts/early-tap.test.js scripts/mystery-fighter.test.js scripts/animal-bracket.test.js scripts/who-barely.test.js }
           - { name: You vs. your chat, run: node --test scripts/extreme-chat-play.test.js }
           - { name: Rooms, run: node --test scripts/rooms-play.test.js scripts/fight-address.test.js, rooms: true }
           - name: Render bundle

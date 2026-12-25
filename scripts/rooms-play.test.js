@@ -56,11 +56,13 @@ const start = (page) => page.locator('[data-play]:not([disabled])').click({ forc
 // Starts a match whose first opponent isn't one of the animals sent in here: nobody can send the one they have to beat.
 const SENT = /\b(goose|moose|ibex|polar bear)\b/i;
 async function fair(page, onLand = false) {
+    const seconds = await page.locator('[name="seconds"]:checked').getAttribute('value');
     await start(page);
     for (;;) {
         await page.on_('pick', 'chat');
         if (!SENT.test(await page.shown('[data-ask]')) && (!onLand || await page.evaluate(() => document.querySelector('.xd').dataset.arena === 'land'))) return;
         await page.reload();
+        await page.evaluate((value) => { document.querySelector(`[name="seconds"][value="${value}"]`).checked = true; }, seconds); // a new page starts with its own
         await page.locator('[data-fresh]').click();
     }
 }

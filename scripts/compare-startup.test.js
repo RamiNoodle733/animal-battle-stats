@@ -165,7 +165,7 @@ test('the loading art and playable teams agree for five hippos, edits and revers
         for (const n of [4, 5, 6, 7, 1000000, 2, 1]) {
             await page.locator(`[data-count=${side}]`).fill(String(n));
             await page.keyboard.press('Enter');
-            assert.equal(await art.count(), n > 6 ? 1 : n);
+            assert.equal(await art.count(), Math.min(n, 30));
             if (n >= 4 && n <= 6) {
                 const boxes = await art.evaluateAll(images => images.map(img => img.getBoundingClientRect().toJSON()));
                 for (const [i, box] of boxes.entries()) {
@@ -209,9 +209,9 @@ test('the first visible result accepts one minus tap and seals the next land fig
             await page.tap('[data-friend-side=' + pick + ']');
             // Use the actual screen position. A locator tap could retry until the lock ends.
             const box = await minus(winner).boundingBox();
-            const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+            const tap = ({ x, y, width, height }) => page.touchscreen.tap(x + width / 2, y + height / 2);
             assert.equal(await page.locator('[data-count-box][inert]').count(), 2);
-            await tap();
+            await tap(box);
             assert.deepEqual(await counts(), [a, b]);
             assert.equal(page.url(), url);
             assert.equal(await page.evaluate(() => window.changes), i);
@@ -226,8 +226,9 @@ test('the first visible result accepts one minus tap and seals the next land fig
                     button: get('[data-fight] span'), locked: !!document.querySelector('[data-count-box][inert], .is-fighting, [data-fight]:disabled')
                 };
             }, winner, { timeout: 25000 });
-            if (i < 2) await tap();
             const result = await shown.jsonValue();
+            // The arena has made room for the result, so the button has moved. Without motion that takes one more frame.
+            if (i < 2) await tap(await minus(winner).evaluate(button => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(button.getBoundingClientRect().toJSON()))))));
             assert.match(result.banner, /win/i);
             assert.equal(result.clear, true, 'the banner must leave the result and buttons visible');
             assert.deepEqual(result.odds, [left, right]);

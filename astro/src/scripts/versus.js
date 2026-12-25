@@ -25,6 +25,7 @@ import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
 import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt, portraitCount } from '../../../lib/challenge.mjs';
+import { crowd } from '../lib/crowd.js';
 import { plural } from '../../../lib/animal-label.mjs';
 
 // The engine is a UMD file shared with the server build: bundlers hand back
@@ -142,21 +143,28 @@ function paintCrowd(side, animal) {
     node.classList.toggle('long-count', count >= 1000);
     const art = node.querySelector('[data-f-art]');
     art.querySelectorAll('img.ghost').forEach((img) => img.remove());
-    const size = portraitCount(count);
+    // The Human is a drawn figure, so there is only one of it.
+    const spots = count > 6 && !animal?.h ? crowd(count) : null;
+    const size = spots ? spots.length : portraitCount(count);
     art.classList.toggle('mirror', mirrorArt(state[side], side));
+    art.classList.toggle('horde', Boolean(spots));
+    if (spots) art.dataset.rows = String(spots[0].z - 1);
     art.classList.toggle('is-crowd', size === 2 || size === 3);
-    art.classList.toggle('formation', size > 3);
+    art.classList.toggle('formation', size > 3 && !spots);
     const main = art.querySelector('img:not(.ghost)');
+    const stand = (img, spot) => { for (const [name, value] of Object.entries(spot)) img.style.setProperty(`--${name}`, String(+value.toFixed(3))); };
+    if (spots) stand(main, spots[0]);
     for (let index = size - 1; index >= 1; index -= 1) {
         const ghost = main.cloneNode();
         ghost.classList.add('ghost', `g${index}`);
         ghost.alt = '';
         ghost.removeAttribute('fetchpriority');
+        if (spots) stand(ghost, spots[index]);
         art.insertBefore(ghost, main);
     }
     const badge = node.querySelector('[data-crowd]');
     // The label and stepper already show the count. Keep the top row unobstructed.
-    badge.hidden = count < 2 || size > 3;
+    badge.hidden = count < 2 || (size > 3 && count < 1000);
     badge.textContent = `×${num(count)}`;
     node.querySelector('[data-f-count-label]').textContent = count > 1 ? `${num(count)}×` : '';
     node.querySelector('[data-count-box]').classList.toggle('is-crowd', count > 1);

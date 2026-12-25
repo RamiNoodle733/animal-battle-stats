@@ -158,6 +158,30 @@ test('a tap on an animal from before the animals are here counts', async (t) => 
     assert.equal(await page.locator('.is-waiting').count(), 0);
 });
 
+test('twenty wolves are twenty wolves: all of them in the arena, before, during and after the fight', async (t) => {
+    const page = await open(t, '/compare?a=gray-wolf&b=polar-bear&na=20&nb=1', 390, 664);
+    const count = page.locator('[data-count=b]');
+    const pack = () => page.evaluate(() => {
+        const ring = document.querySelector('.ring').getBoundingClientRect();
+        return [...document.querySelectorAll('.side-a [data-f-art] img')].map((one) => { const box = one.getBoundingClientRect(); return box.width > 20 && box.left >= -8 && box.right <= innerWidth + 8 && box.top >= ring.top && box.bottom <= ring.bottom; });
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.side-a [data-f-art] img').length === 20);
+    assert.deepEqual(await pack(), Array(20).fill(true));
+    // Above thirty it stays at thirty, and from a thousand on the number stands beside them.
+    for (const [many, badge] of [[1000000, '×1,000,000'], [100, ''], [1, '']]) {
+        await count.fill(String(many));
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('.side-b [data-f-art] img').count(), Math.min(many, 30));
+        assert.equal(await page.locator('.side-b [data-crowd]').evaluate((node) => (node.hidden ? '' : node.textContent)), badge);
+    }
+    await page.locator('[data-fight]').tap();
+    await begun(page);
+    assert.deepEqual(await pack(), Array(20).fill(true));
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-pack${safari ? '-safari' : ''}.png`) });
+    await over(page);
+    assert.deepEqual(await pack(), Array(20).fill(true));
+});
+
 test('five against one in water: under water, and nobody stands outside', async (t) => {
     const page = await open(t, '/compare?a=gorilla&b=hippopotamus&na=5&arena=water', 390, 664);
     // In Safari they once grew over the name and the numbers.

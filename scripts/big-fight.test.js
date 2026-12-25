@@ -182,6 +182,39 @@ test('twenty wolves are twenty wolves: all of them in the arena, before, during 
     assert.deepEqual(await pack(), Array(20).fill(true));
 });
 
+test('whoever lost brings as many as it takes, and then the other side does', async (t) => {
+    const page = await open(t, '/compare?a=gray-wolf&b=polar-bear&na=2&nb=1', 390, 664);
+    const bring = (side) => page.locator(`.side-${side} [data-more]`);
+    const chance = async () => Number((await page.textContent('[data-chance-a]')).replace('%', ''));
+    assert.equal(await page.locator('[data-more]:visible').count(), 0, 'nobody has lost yet');
+    await page.locator('[data-fight]').tap();
+    await over(page);
+    assert.equal(await bring('b').isVisible(), false, 'the winner needs nobody');
+    const many = Number((await bring('a').textContent()).match(/^Bring (\d+)$/)[1]);
+    assert.ok(many > 2);
+    await page.waitForFunction(() => document.querySelector('.side-a [data-more]').getAnimations().every((each) => each.playState === 'finished')); // it pops up
+    const box = await bring('a').boundingBox();
+    assert.ok(box.height >= 44 && box.y + box.height <= await page.evaluate(() => document.querySelector('.ring').getBoundingClientRect().bottom), 'too small, or under the arena');
+    await bring('a').tap();
+    await begun(page);
+    assert.equal(await page.locator('[data-picker]').isVisible(), false, 'the tap went through to the animal under it');
+    assert.equal(await page.inputValue('[data-count=a]'), String(many));
+    assert.equal(await page.locator('[data-more]:visible').count(), 0);
+    await over(page);
+    assert.equal(await page.locator('.side-a.winner').count(), 1, 'it takes more than that');
+    const enough = await chance();
+    assert.ok(enough >= 50, String(enough));
+    assert.match(await bring('b').textContent(), /^Bring \d+$/);
+    assert.equal(await bring('a').isVisible(), false);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-bring${safari ? '-safari' : ''}.png`) });
+    // One less would not have been enough.
+    await page.locator('[data-count=a]').fill(String(many - 1));
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('[data-more]:visible').count(), 0, 'a new fight, and nobody has lost it yet');
+    await page.locator('[data-reveal-btn]').tap();
+    assert.ok(await chance() <= 50 && await chance() < enough + 1);
+});
+
 test('five against one in water: under water, and nobody stands outside', async (t) => {
     const page = await open(t, '/compare?a=gorilla&b=hippopotamus&na=5&arena=water', 390, 664);
     // In Safari they once grew over the name and the numbers.
@@ -198,7 +231,7 @@ test('five against one in water: under water, and nobody stands outside', async 
     assert.match(now.picture, /water-800/);
     const five = await page.locator('.side-a [data-f-art] img').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()));
     assert.equal(five.length, 5);
-    assert.ok(five.every((one) => one.left >= -40 && one.right <= 390 && one.width > 50), JSON.stringify(five));
+    assert.ok(five.every((one) => one.left >= -40 && one.right <= 390 && one.width > 40), JSON.stringify(five));
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `big-fight-water${safari ? '-safari' : ''}.png`) });
     assert.deepEqual(page.wrong, []);
 });

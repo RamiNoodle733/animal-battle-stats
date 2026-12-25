@@ -24,7 +24,7 @@ import { trackFight } from './track.js';
 import { HUMAN } from './human.js';
 import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
-import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt, portraitCount } from '../../../lib/challenge.mjs';
+import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt } from '../../../lib/challenge.mjs';
 import { crowd } from '../lib/crowd.js';
 import { plural } from '../../../lib/animal-label.mjs';
 
@@ -115,6 +115,43 @@ function dress() {
     friendNext.hidden = now !== 'answered';
     sendButton.querySelector('span').textContent = 'Ask a friend';
     fightButton.querySelector('span').textContent = state.result ? 'Fight again' : now === 'ask' ? 'Just watch' : 'Fight';
+    paintMore(now);
+}
+// On whoever lost: the smallest number of them that wins this fight. One tap brings them, and the next loser may do the same.
+function needed(side) {
+    const [a, b] = [state.a, state.b].map((slug) => toModel(state.index.get(slug)));
+    const wins = (count) => {
+        const { na, nb, arena } = { ...state, [`n${side}`]: count };
+        return model.outcome(model.compareGroups(a, b, na, nb, { arena }).probability) === (side === 'a' ? 'left' : 'right');
+    };
+    let [low, high] = [state[`n${side}`], MAX_COUNT];
+    if (low >= high || !wins(high)) return 0; // a fish on land never does
+    while (high - low > 1) {
+        const middle = Math.floor((low + high) / 2);
+        if (wins(middle)) high = middle; else low = middle;
+    }
+    return high;
+}
+function paintMore(now) {
+    const loser = (now === 'told' || now === 'seen') && { a: 'b', b: 'a' }[state.result];
+    for (const side of ['a', 'b']) {
+        const button = sides[side].querySelector('[data-more]');
+        const key = side === loser ? matchupKey() : '';
+        if (button.dataset.more === key) continue;
+        button.dataset.more = key;
+        const count = key && needed(side);
+        button.hidden = !count;
+        if (!count) continue;
+        button.textContent = `Bring ${num(count)}`;
+        button.setAttribute('aria-label', `Bring ${label(state.index.get(state[side]), count)} and fight again`);
+        button.onclick = (event) => {
+            event.stopPropagation(); // the stage under it opens the list of animals
+            if (state.fighting) return;
+            measure('bring_more');
+            setCount(side, count);
+            fight();
+        };
+    }
 }
 // Beside Fight again once the result is out: who to beat next. The winner is asked about before the loser.
 const nextUp = () => import('./versus-next.js').then(({ paintNext }) => {
@@ -144,15 +181,13 @@ function paintCrowd(side, animal) {
     const art = node.querySelector('[data-f-art]');
     art.querySelectorAll('img.ghost').forEach((img) => img.remove());
     // The Human is a drawn figure, so there is only one of it.
-    const spots = count > 6 && !animal?.h ? crowd(count) : null;
-    const size = spots ? spots.length : portraitCount(count);
+    const spots = count > 1 && !animal?.h ? crowd(count) : null;
+    const size = spots ? spots.length : 1;
     art.classList.toggle('mirror', mirrorArt(state[side], side));
     art.classList.toggle('horde', Boolean(spots));
-    if (spots) art.dataset.rows = String(spots[0].z - 1);
-    art.classList.toggle('is-crowd', size === 2 || size === 3);
-    art.classList.toggle('formation', size > 3 && !spots);
+    if (spots) { art.dataset.rows = spots[0].rows; art.style.setProperty('--span', spots[0].span); }
     const main = art.querySelector('img:not(.ghost)');
-    const stand = (img, spot) => { for (const [name, value] of Object.entries(spot)) img.style.setProperty(`--${name}`, String(+value.toFixed(3))); };
+    const stand = (img, { x, y, z, size: tall, late }) => { for (const [name, value] of Object.entries({ x, y, z, size: tall, late })) img.style.setProperty(`--${name}`, String(+value.toFixed(3))); };
     if (spots) stand(main, spots[0]);
     for (let index = size - 1; index >= 1; index -= 1) {
         const ghost = main.cloneNode();
@@ -163,8 +198,8 @@ function paintCrowd(side, animal) {
         art.insertBefore(ghost, main);
     }
     const badge = node.querySelector('[data-crowd]');
-    // The label and stepper already show the count. Keep the top row unobstructed.
-    badge.hidden = count < 2 || (size > 3 && count < 1000);
+    // The name and the stepper already say how many. From a thousand on there is no room for that at the name.
+    badge.hidden = count < 2 || (size > 1 && count < 1000);
     badge.textContent = `×${num(count)}`;
     node.querySelector('[data-f-count-label]').textContent = count > 1 ? `${num(count)}×` : '';
     node.querySelector('[data-count-box]').classList.toggle('is-crowd', count > 1);

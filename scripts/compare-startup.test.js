@@ -168,10 +168,12 @@ test('the loading art and playable teams agree for five hippos, edits and revers
             assert.equal(await art.count(), Math.min(n, 30));
             if (n >= 4 && n <= 6) {
                 const boxes = await art.evaluateAll(images => images.map(img => img.getBoundingClientRect().toJSON()));
+                // Each one can be counted: its middle is a good step away from everybody else's.
+                const middle = b => [b.left + b.width / 2, b.top + b.height / 2];
                 for (const [i, box] of boxes.entries()) {
                     assert.ok(box.width > 0 && box.height > 0);
-                    assert.ok(boxes.slice(i + 1).every(b => b.right <= box.left || b.left >= box.right ||
-                        b.top >= box.bottom || b.bottom <= box.top));
+                    assert.ok(boxes.slice(i + 1).every(b => Math.abs(middle(b)[0] - middle(box)[0]) > box.width * 0.3 ||
+                        Math.abs(middle(b)[1] - middle(box)[1]) > box.height * 0.3));
                 }
             }
         }

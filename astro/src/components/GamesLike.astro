@@ -1,0 +1,106 @@
+---
+// The body of /games-like-krillion and /games-like-krillion/unlimited: our own game on top, to play right there, then other
+// people's games (lib/krillion-list.mjs), then what people ask. `endless` puts the game without a limit first.
+import AnimalImage from './AnimalImage.astro';
+import MoreToDo from './MoreToDo.astro';
+import WhoBarely from './WhoBarely.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
+import { CHECKED } from '../lib/krillion-list.mjs';
+import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
+import { TONGUES } from '../lib/tongue.mjs';
+
+const { heading, lead, animal, kinds, questions, path, endless = false } = Astro.props;
+const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const daily = `${ROUNDS} fights a day, ${SECONDS} seconds each, the same for everybody.`;
+const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en'), 'Play without a limit']];
+if (endless) ways.reverse();
+---
+<article class="gl">
+    <header>
+        <h1>{heading}</h1>
+        <p>{lead}</p>
+    </header>
+
+    <section class="gl-ours">
+        <h2>Extreme Diff, the one with animals</h2>
+        <WhoBarely animal={getAnimal(animal)} />
+        <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {endless ? 'You play against the computer, one match after the other.' : daily} We made this one.</p>
+        <p class="gl-go">
+            {ways.map(([href, text], at) => <a class:list={['btn btn-lg', { 'btn-gold': !at }]} href={href}>{text}</a>)}
+        </p>
+    </section>
+
+    {kinds.map((kind) => (
+        <section>
+            <h2>{kind.heading}</h2>
+            <ul class="gl-games">
+                {kind.games.map((game) => (
+                    <li>
+                        <span class="gl-pic"><AnimalImage animal={getAnimal(game.animal)} sizes="76px" alt="" class="animal-art" /></span>
+                        <div>
+                            <h3>{game.name}</h3>
+                            <p>{game.text}</p>
+                        </div>
+                        <a class="btn btn-sm" href={game.url} target="_blank" rel="noopener" aria-label={`Play ${game.name}`}>Play</a>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    ))}
+
+    <section class="gl-ask">
+        <h2>What people ask</h2>
+        {questions.map(({ q, a, link }) => (
+            <div>
+                <h3>{q}</h3>
+                <p>{a}{link && <Fragment>{' '}<a href={link.href}>{link.text}</a></Fragment>}</p>
+            </div>
+        ))}
+    </section>
+
+    <p class="gl-note">Krillion and the other games belong to the people who made them. We have nothing to do with them, and nobody paid to be on this page. We last checked every one of them on {checked}.</p>
+    <nav aria-label="Language">
+        {Object.keys(LIKE).map((code) => (code === 'en' ? <a href={LIST} aria-current={path === LIST ? 'page' : undefined}>{TONGUES.en}</a> : <a href={pathFor(code)} lang={code} hreflang={code}>{TONGUES[code]}</a>))}
+    </nav>
+    <MoreToDo here={path} />
+</article>
+
+<style>
+    .gl { display: grid; gap: clamp(24px, 3.4vw, 38px); grid-template-columns: minmax(0, 1fr); max-width: 980px; margin: 0 auto; padding: clamp(4px, 1.6vw, 20px) clamp(2px, 1vw, 10px) 32px; }
+    .gl p { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .gl h1 { margin: 0 0 8px; font: 900 clamp(2.4rem, 8vw, 4rem)/.98 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+    .gl header p { font-size: clamp(1.05rem, 2.4vw, 1.22rem); color: #fff; text-wrap: balance; }
+    .gl h2 { margin: 0 0 12px; font: 900 clamp(1.55rem, 4.4vw, 2.1rem)/1.04 var(--font-display); letter-spacing: .015em; text-wrap: balance; }
+    .gl h3 { margin: 0 0 3px; font: 900 1.42rem/1.05 var(--font-display); letter-spacing: .015em; color: #fff; }
+
+    .gl-ours { display: grid; gap: 12px; }
+    .gl-ours h2 { margin: 0; }
+    .gl .gl-go { display: flex; flex-wrap: wrap; gap: 10px; }
+    .gl-go .btn { flex: 1 1 240px; max-width: 360px; min-height: 58px; font-size: 1.42rem; }
+
+    .gl-games { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .gl-games li { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px 14px 13px 10px; background: #16181d; border-radius: 12px; }
+    .gl-games li:hover { background: #1f232a; }
+    .gl-pic { display: grid; place-items: center; height: 66px; }
+    .gl-pic :global(img) { max-width: 76px; height: 66px; object-fit: contain; }
+    .gl-games a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+
+    .gl-ask { display: grid; gap: 18px; }
+    .gl-ask h2 { margin: 0; }
+    .gl-ask p { max-width: 68ch; }
+    .gl-ask p a { font-weight: 700; color: var(--gold-2); white-space: nowrap; }
+    .gl .gl-note { font-size: .9rem; }
+    .gl > :global(.todo) { width: 100%; }
+    .gl nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .gl nav:not(.todo) a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .gl nav [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
+    @media (max-width: 599px) {
+        .gl-games li { grid-template-columns: 62px minmax(0, 1fr) auto; column-gap: 11px; padding: 11px 11px 13px; }
+        .gl-games li div { display: contents; }
+        .gl-games h3 { align-self: center; margin: 0; }
+        .gl-games p { grid-column: 1 / -1; grid-row: 2; }
+        .gl-pic { height: 52px; }
+        .gl-pic :global(img) { max-width: 62px; height: 52px; }
+    }
+</style>

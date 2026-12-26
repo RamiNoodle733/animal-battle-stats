@@ -1,154 +1,36 @@
 ---
-// /games-like-krillion: for people who have finished Krillion for today and look for the next game. Ours is on top and
-// can be played right there, then come the others (lib/krillion-list.mjs), then what people ask: without a limit, with
-// friends, with animals, for a class. In eight more languages the page is about our own game (games-like-krillion/[lang].astro).
+// /games-like-krillion: for people who have finished Krillion for today and look for the next game. Ours is on top and can be
+// played right there, then come the others (lib/krillion-list.mjs). Two pages go with it: the free ones without a limit
+// (games-like-krillion/unlimited.astro) and our own game with animals, in nine languages (games-like-krillion/[lang].astro).
 import Base from '../layouts/Base.astro';
-import AnimalImage from '../components/AnimalImage.astro';
-import MoreToDo from '../components/MoreToDo.astro';
-import WhoBarely from '../components/WhoBarely.astro';
-import { getAnimal, rosterSize } from '../lib/catalog.js';
-import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
-import { CHECKED, KINDS, OTHERS } from '../lib/krillion-list.mjs';
-import { SPOKEN, pathFor, playFor } from '../lib/like-krillion.mjs';
-import { TRIES } from '../lib/mystery.mjs';
+import GamesLike from '../components/GamesLike.astro';
+import { rosterSize } from '../lib/catalog.js';
+import { dataOf } from '../lib/games-like.js';
 import { stamped } from '../lib/games.js';
-import { SITE, absoluteUrl } from '../lib/site.js';
-import { TONGUES } from '../lib/tongue.mjs';
+import { KINDS, OTHERS } from '../lib/krillion-list.mjs';
+import { LIST as path, pathFor } from '../lib/like-krillion.mjs';
+import { TRIES } from '../lib/mystery.mjs';
 
-const path = pathFor('en');
 const count = OTHERS.length + 1;
 const heading = 'Games like Krillion';
-const title = `Games Like Krillion: ${count} Free Ones, Daily or Unlimited`;
-const description = `Done with today’s dive? ${count} free games like Krillion, no account needed: with animals, without a daily limit, with friends, for Minecraft and for maps.`;
-const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-// Krillion's price: its article on Wikipedia and beebom.com/puzzle/krillion-unlimited, both read on that day.
 const questions = [
-    { q: 'Is there a free Krillion Unlimited?', a: 'Krillion’s own unlimited mode costs $5, once. In Extreme Diff, Quizzara, Cosmillion, Unkrillion, Noillirk and Minellion you can play on for free.', link: { href: playFor('en'), text: 'Animal fights without a limit' } },
+    { q: 'Is there a free Krillion Unlimited?', a: 'On krillion.io the first endless dive is free, and after that it’s $5, once. In Extreme Diff, Quizzara, Cosmillion, Unkrillion, Noillirk and Minellion you can play on for free.', link: { href: `${path}/unlimited`, text: 'The free ones without a limit' } },
     { q: 'Which ones can I play with friends?', a: 'In Extreme Diff you start a league and send one link. Everyone who opens it gets the same seven fights every day and stands in one table with you, without an account. Boreen has leagues too, Minellion has rooms, and Krillion has a party game of its own, Puffer Party.', link: { href: '/extreme-diff#league', text: 'Start a league' } },
-    { q: 'Is there a Krillion with animals?', a: `That’s Extreme Diff, the game at the top. You don’t look for a rare answer there. You look for the animal that only just wins the fight, out of ${rosterSize} real ones.` },
+    { q: 'Is there a Krillion with animals?', a: `That’s Extreme Diff, the game at the top. You don’t look for a rare answer there. You look for the animal that only just wins the fight, out of ${rosterSize} real ones.`, link: { href: pathFor('en'), text: 'How it works' } },
     { q: 'Is there one for kids or a class?', a: 'Extreme Diff has real animals, no chat and no sign-up. For teachers there’s also a free 45-minute lesson about animal fights, with pages to print.', link: { href: '/teachers', text: 'See the lesson' } },
     { q: 'I like Wordle more. Anything for me?', a: `Mystery Fighter, also ours. One animal hides every day, you send others to fight it, and every fight tells you more. You get ${TRIES} tries.`, link: { href: '/mystery-fighter', text: 'Guess the animal' } },
     { q: 'What is Krillion?', a: 'A free trivia game in the browser, out since July 2026. Seven questions a day, 25 seconds each, the same for everybody, and the rarer your answer, the more it’s worth.' }
 ];
-const jsonLd = [
-    {
-        '@type': 'ItemList',
-        name: heading,
-        numberOfItems: count,
-        itemListElement: [{ name: 'Extreme Diff', url: absoluteUrl('/extreme-diff') }, ...OTHERS].map(({ name, url }, index) => ({ '@type': 'ListItem', position: index + 1, name, url }))
-    },
-    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-            { '@type': 'ListItem', position: 2, name: 'Extreme Diff', item: absoluteUrl('/extreme-diff') },
-            { '@type': 'ListItem', position: 3, name: heading, item: absoluteUrl(path) }
-        ]
-    }
-];
 ---
 <Base
-    title={title}
-    description={description}
+    title={`Games Like Krillion: ${count} Free Ones, Daily or Unlimited`}
+    description={`Done with today’s dive? ${count} free games like Krillion, no account needed: with animals, without a daily limit, with friends, for Minecraft and for maps.`}
     path={path}
     image={stamped('/images/games/extreme-diff/preview.jpg')}
     imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
-    jsonLd={jsonLd}
+    jsonLd={dataOf({ heading, path, games: OTHERS, questions })}
     active="extreme-diff"
     biome="arena"
 >
-    <Fragment slot="head">
-        {SPOKEN.map((code) => <link rel="alternate" hreflang={code} href={absoluteUrl(pathFor(code))} />)}
-        <link rel="alternate" hreflang="x-default" href={absoluteUrl(path)} />
-    </Fragment>
-    <article class="gl">
-        <header>
-            <h1>{heading}</h1>
-            <p>Done with today’s dive? These {count} are free, and you don’t need an account for any of them.</p>
-        </header>
-
-        <section class="gl-ours">
-            <h2>Extreme Diff, the one with animals</h2>
-            <WhoBarely animal={getAnimal('african-lion')} />
-            <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {ROUNDS} fights a day, {SECONDS} seconds each, the same for everybody. We made this one.</p>
-            <p class="gl-go">
-                <a class="btn btn-gold btn-lg" href="/extreme-diff">Play today’s {ROUNDS} fights</a>
-                <a class="btn btn-lg" href={playFor('en')}>Play without a limit</a>
-            </p>
-        </section>
-
-        {KINDS.map((kind) => (
-            <section>
-                <h2>{kind.heading}</h2>
-                <ul class="gl-games">
-                    {kind.games.map(({ name, url, animal, text }) => (
-                        <li>
-                            <span class="gl-pic"><AnimalImage animal={getAnimal(animal)} sizes="76px" alt="" class="animal-art" /></span>
-                            <div>
-                                <h3>{name}</h3>
-                                <p>{text}</p>
-                            </div>
-                            <a class="btn btn-sm" href={url} target="_blank" rel="noopener" aria-label={`Play ${name}`}>Play</a>
-                        </li>
-                    ))}
-                </ul>
-            </section>
-        ))}
-
-        <section class="gl-ask">
-            <h2>What people ask</h2>
-            {questions.map(({ q, a, link }) => (
-                <div>
-                    <h3>{q}</h3>
-                    <p>{a}{link && <Fragment>{' '}<a href={link.href}>{link.text}</a></Fragment>}</p>
-                </div>
-            ))}
-        </section>
-
-        <p class="gl-note">Krillion and the other games belong to the people who made them. We have nothing to do with them, and nobody paid to be on this page. We last checked every one of them on {checked}.</p>
-        <nav aria-label="Language">
-            {SPOKEN.map((code) => <a href={pathFor(code)} lang={code} hreflang={code} aria-current={code === 'en' ? 'page' : undefined}>{TONGUES[code]}</a>)}
-        </nav>
-        <MoreToDo here={path} />
-    </article>
+    <GamesLike heading={heading} lead={`Done with today’s dive? These ${count} are free, and you don’t need an account for any of them.`} animal="african-lion" kinds={KINDS} questions={questions} path={path} />
 </Base>
-
-<style>
-    .gl { display: grid; gap: clamp(24px, 3.4vw, 38px); grid-template-columns: minmax(0, 1fr); max-width: 980px; margin: 0 auto; padding: clamp(4px, 1.6vw, 20px) clamp(2px, 1vw, 10px) 32px; }
-    .gl p { margin: 0; line-height: 1.5; color: var(--text-2); }
-    .gl h1 { margin: 0 0 8px; font: 900 clamp(2.4rem, 8vw, 4rem)/.98 var(--font-display); letter-spacing: .01em; }
-    .gl header p { font-size: clamp(1.05rem, 2.4vw, 1.22rem); color: #fff; text-wrap: balance; }
-    .gl h2 { margin: 0 0 12px; font: 900 clamp(1.55rem, 4.4vw, 2.1rem)/1.04 var(--font-display); letter-spacing: .015em; text-wrap: balance; }
-    .gl h3 { margin: 0 0 3px; font: 900 1.42rem/1.05 var(--font-display); letter-spacing: .015em; color: #fff; }
-
-    .gl-ours { display: grid; gap: 12px; }
-    .gl-ours h2 { margin: 0; }
-    .gl .gl-go { display: flex; flex-wrap: wrap; gap: 10px; }
-    .gl-go .btn { flex: 1 1 240px; max-width: 360px; min-height: 58px; font-size: 1.42rem; }
-
-    .gl-games { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .gl-games li { position: relative; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px 14px 13px 10px; background: #16181d; border-radius: 12px; }
-    .gl-games li:hover { background: #1f232a; }
-    .gl-pic { display: grid; place-items: center; height: 66px; }
-    .gl-pic :global(img) { max-width: 76px; height: 66px; object-fit: contain; }
-    .gl-games a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-
-    .gl-ask { display: grid; gap: 18px; }
-    .gl-ask h2 { margin: 0; }
-    .gl-ask p { max-width: 68ch; }
-    .gl-ask p a { font-weight: 700; color: var(--gold-2); white-space: nowrap; }
-    .gl .gl-note { font-size: .9rem; }
-    .gl > :global(.todo) { width: 100%; }
-    .gl nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
-    .gl nav:not(.todo) a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
-    .gl nav [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
-    @media (max-width: 599px) {
-        .gl-games li { grid-template-columns: 62px minmax(0, 1fr) auto; column-gap: 11px; padding: 11px 11px 13px; }
-        .gl-games li div { display: contents; }
-        .gl-games h3 { align-self: center; margin: 0; }
-        .gl-games p { grid-column: 1 / -1; grid-row: 2; }
-        .gl-pic { height: 52px; }
-        .gl-pic :global(img) { max-width: 62px; height: 52px; }
-    }
-</style>

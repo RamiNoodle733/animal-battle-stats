@@ -1,0 +1,38 @@
+---
+// /games-like-krillion/unlimited: for people who look for "krillion unlimited". It says what the real one costs and shows the
+// games of its kind that go on for free, ours on top.
+import Base from '../../layouts/Base.astro';
+import GamesLike from '../../components/GamesLike.astro';
+import { dataOf } from '../../lib/games-like.js';
+import { stamped } from '../../lib/games.js';
+import { ENDLESS, OTHERS } from '../../lib/krillion-list.mjs';
+import { LIST, pathFor, roomFor } from '../../lib/like-krillion.mjs';
+import { absoluteUrl } from '../../lib/site.js';
+
+const path = `${LIST}/unlimited`;
+const games = ENDLESS.flatMap((kind) => kind.games);
+const count = games.length + 1;
+const heading = `Krillion Unlimited costs $5. These ${count} are free.`;
+// Krillion's price: seen on krillion.io/unlimited on the day the games were checked.
+const questions = [
+    { q: 'Is Krillion Unlimited free?', a: 'The first dive is. Then krillion.io asks for $5, once, and that also takes the ads off its whole site. The daily dive stays free.' },
+    { q: 'Is it worth the $5?', a: 'If it’s Krillion you want, that’s the real one: as many dives as you like, and the past daily dives come with it. If you just want to keep playing something like it, try these first.' },
+    { q: 'Do I need an account for the free ones?', a: 'No, for none of them. You open the page and play.' },
+    { q: 'Can I play past days for free?', a: 'Not in Krillion. Minellion and Noillirk let you play the days you missed.' },
+    { q: 'Is there an unlimited one with friends?', a: 'In Extreme Diff you can open a room. It runs on a big screen, everybody joins on their phone with a code, and you play as many matches as you like.', link: { href: roomFor('en'), text: 'Open a room' } },
+    { q: 'Is there an unlimited one with animals?', a: 'That’s Extreme Diff, the game at the top.', link: { href: pathFor('en'), text: 'How it works' } },
+    { q: 'Are there more games like Krillion?', a: `Yes, some of them once a day and some about one thing, like Ireland or maps. We have a list of ${OTHERS.length + 1}.`, link: { href: LIST, text: 'See the list' } }
+];
+---
+<Base
+    title={`Krillion Unlimited Costs $5: ${count} Free Games With No Daily Limit`}
+    description={`On krillion.io the first endless dive is free, then it’s $5. These ${count} games like it have no daily limit, cost nothing and need no account. Play one right here.`}
+    path={path}
+    image={stamped('/images/games/extreme-diff/preview.jpg')}
+    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    jsonLd={dataOf({ heading, path, games, questions, above: [['Games like Krillion', absoluteUrl(LIST)]] })}
+    active="extreme-diff"
+    biome="arena"
+>
+    <GamesLike heading={heading} lead="On krillion.io the first endless dive is free. After that it’s $5, once. These cost nothing, and none of them has a daily limit." animal="gorilla" kinds={ENDLESS} questions={questions} path={path} endless />
+</Base>

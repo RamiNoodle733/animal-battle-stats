@@ -31,3 +31,23 @@ export const KINDS = [
     }
 ];
 export const OTHERS = KINDS.flatMap(({ games }) => games);
+
+// The ones that go on for free after the first round, for /games-like-krillion/unlimited: what each of them is like without
+// its daily limit. Looked at on the same day.
+export const ENDLESS = [
+    {
+        heading: 'Rare answers win, like in Krillion',
+        games: [
+            { name: 'Quizzara', url: 'https://quizzara.com/', animal: 'sperm-whale', text: 'Its endless mode has five themes, or you mix them all. Seven questions a dive, as many dives as you like.' },
+            { name: 'Cosmillion', url: 'https://cosmillion.com/', animal: 'peregrine-falcon', text: 'Up instead of down: rare answers push your rocket higher. Tap “Unlimited” for one flight after the other, seven questions each.' },
+            { name: 'Minellion', url: 'https://minellion.io/unlimited', animal: 'badger', text: 'Only Minecraft: blocks, mobs, items. There were 82 extra digs when we looked, and one more comes every day.' }
+        ]
+    },
+    {
+        heading: 'Different rules',
+        games: [
+            { name: 'Unkrillion', url: 'https://unkrillion.app/unlimited', animal: 'leatherback-sea-turtle', text: 'You get the answer and write the question, and the rarest question wins. Seven new answers every round, as many rounds as you like.' },
+            { name: 'Noillirk', url: 'https://noillirk.com/unlimited', animal: 'wildebeest', text: 'Here the most common answer wins. Pick 10 questions, 20 or no end, about everything or one topic, like food, sports or geography.' }
+        ]
+    }
+];

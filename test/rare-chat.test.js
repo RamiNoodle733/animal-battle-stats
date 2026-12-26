@@ -25,6 +25,13 @@ test('a line in a chat is an animal, or a sentence with one in it', async () => 
     assert.equal(await shark('@moss is it a goblin shark?'), 'Goblin shark');
     assert.equal(await shark('thresher sharrk'), 'Thresher shark', 'alone in its line it may have a slip in it');
     for (const line of ['lol', 'gg', 'first', 'hello everyone', 'I love this stream', 'https://example.com/shark', '', '   ', 'a'.repeat(500), 'zzqx zzqx']) assert.notEqual((await read('shark', line)).is, 'yes', line);
+    // In every question: a word beside the name never makes another animal out of it.
+    for (const id of Object.keys(ASKS)) for (const [name] of ladders[id]) {
+        const { name: own } = await read(id, name);
+        for (const line of [`lol ${name}`, `${name} lol`]) assert.equal((await read(id, line)).name, own, `${id}: ${line}`);
+    }
+    assert.equal((await read('bear', 'asain black bear')).name, 'Asian black bear', 'and a slip in the first word is still a slip');
+    assert.equal((await read('wolf', 'gry wolf')).name, (await read('wolf', 'gray wolf')).name);
     assert.equal((await read('shark', 'goose')).is, 'no');
     assert.match(wrong('shark', 'james', await read('shark', 'james')), /^james won’t save you here/);
     assert.match(wrong('shark', 'warthog', await read('shark', 'warthog')), /No pigs/);

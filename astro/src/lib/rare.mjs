@@ -272,9 +272,9 @@ export function judge(id, typed, book) {
         real = Math.min(real, far);
         if (near && far > near.far) continue;
         const right = best(rule, found);
-        if (right && (!near || far < near.far || right.looks > near.right.looks)) near = { far, right };
+        if (right && (!near || far < near.far || right.looks > near.right.looks)) near = { far, right, name };
     }
-    return (near && near.far <= real && yes(near.right)) || { is: 'unknown' };
+    return near && near.far <= real ? { ...yes(near.right), slip: { of: near.name, far: near.far } } : { is: 'unknown' };
 }
 // Whether a word is an animal at all, for the games that only have some of them: its name, or nothing.
 export function realName(typed, book) {

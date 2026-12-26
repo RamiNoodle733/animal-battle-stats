@@ -107,6 +107,10 @@ const jsonLd = [
                     <i aria-hidden="true">+{WORTH[0]}</i>
                     <span><b>Way Too Close</b><small>What animal is it?</small></span>
                 </a>
+                <a href="/dont-wake-the-lion" class="gh-daily gh-lion">
+                    <img class="gh-arena" src="/images/lion/roar-s.webp" width="720" height="524" alt="" />
+                    <span><b>Don’t Wake the Lion</b><small>Party game</small></span>
+                </a>
                 <a href="/animals-i-could-beat-in-a-fight" class="gh-daily gh-beat">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
                     <i aria-hidden="true">YOU<img src={getAnimal('goose').img.thumb} width="76" height="54" alt="" /></i>
@@ -120,14 +124,6 @@ const jsonLd = [
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
                     <span><b>Six Orcas</b><small>Win all 3 fights</small></span>
-                </a>
-                <a href="/nine-wolves" class="gh-wolves" aria-label="Nine Wolves, 2 players">
-                    <img src={getAnimal('gray-wolf').img.thumb} width="76" height="54" alt="" />
-                    <span><b>Nine Wolves</b><small>2 players</small></span>
-                </a>
-                <a href="/dont-wake-the-lion" class="gh-daily gh-lion">
-                    <img class="gh-arena" src="/images/lion/roar-s.webp" width="720" height="524" alt="" loading="lazy" />
-                    <span><b>Don’t Wake the Lion</b><small>Party game</small></span>
                 </a>
             </nav>
         </header>
@@ -176,7 +172,7 @@ const jsonLd = [
             </div>
         </section>
 
-        <p class="gh-also">Also here: <a href="/animal-wheel">Animal wheel</a>, <a href="/tier-list#make">Animal tier list maker</a>, <a href="/animal-size-comparison">Animal size comparison</a>, <a href="/animal-of-the-day">Animal of the day</a>, the <a href="/random-animal-generator">Random animal generator</a>, <a href="/clip-quiz?clip=04">6 geese vs 1 tuna</a> and <a href="/games-like-krillion">Games like Krillion</a></p>
+        <p class="gh-also">Also here: <a href="/animal-wheel">Animal wheel</a>, <a href="/tier-list#make">Animal tier list maker</a>, <a href="/animal-size-comparison">Animal size comparison</a>, <a href="/animal-of-the-day">Animal of the day</a>, the <a href="/random-animal-generator">Random animal generator</a>, <a href="/nine-wolves">Nine Wolves for 2 players</a>, <a href="/clip-quiz?clip=04">6 geese vs 1 tuna</a> and <a href="/games-like-krillion">Games like Krillion</a></p>
         <p class="gh-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games {soon.length ? 'for' : 'on'} Roblox, not made, sponsored or endorsed by Roblox Corporation. Animal photos: <a href="/credits">photo credits</a>.{GAMES.filter((game) => game.icon?.credit).map((game) => ` ${game.name} ${game.icon.credit.replace(/^Icon/, 'icon')}.`)}</span></p>
     </div>
 </Base>
@@ -188,13 +184,12 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: repeat(6, 1.12fr) 1fr 1fr 1.12fr; gap: 8px; }
+    .gh-rounds { display: grid; grid-template-columns: repeat(7, 1.12fr) 1fr; gap: 8px; }
     .gh-rounds a {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 100px; padding: 5px 8px;
         border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
         background: linear-gradient(160deg, #164e6ac9, #11151be8 70%);
     }
-    .gh-rounds a.gh-wolves { background: linear-gradient(160deg, #205a3fc9, #11151be8 76%); }
     .gh-rounds a.gh-daily { position: relative; overflow: hidden; isolation: isolate; background: #17100b; border-color: rgba(246, 180, 0, .6); color: #f3ead9; text-shadow: 0 1px 4px #000; }
     .gh-rounds a.gh-daily .gh-arena { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; filter: brightness(.8); }
     .gh-daily .gh-logo { width: min(96px, 88%); height: auto; filter: drop-shadow(0 4px 6px #000a); }
@@ -202,9 +197,8 @@ const jsonLd = [
     .gh-rounds a.gh-rare .gh-arena { object-position: 50% 32%; filter: brightness(.62); }
     .gh-rounds a.gh-close .gh-arena { filter: brightness(.72); }
     .gh-close i { letter-spacing: -.02em; }
-    .gh-rounds a.gh-lion .gh-arena { object-position: 88% 40%; filter: brightness(.86); }
-    .gh-rounds a.gh-lion { display: flex; align-items: flex-end; justify-content: center; }
-    .gh-rounds a.gh-lion b { font-size: clamp(.92rem, 1.15vw, 1.3rem); }
+    .gh-rounds a.gh-lion { justify-content: flex-end; }
+    .gh-rounds a.gh-lion .gh-arena { object-position: 80% 30%; filter: brightness(.86); }
     .gh-beat i { display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 38px; font: 900 2.6rem/.8 var(--font-display); color: var(--gold-2); }
     .gh-beat i img { width: auto; min-width: 0; height: 84%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
     .gh-bracket i { display: flex; justify-content: center; gap: 6px; height: 38px; }
@@ -270,10 +264,6 @@ const jsonLd = [
     @media (max-width: 760px) {
         .gh-rounds { grid-template-columns: repeat(12, minmax(0, 1fr)); }
         .gh-rounds a { grid-column: span 3; min-height: 66px; padding-block: 2px; }
-        .gh-rounds a.gh-lion { grid-column: 1 / -1; min-height: 92px; align-items: center; justify-content: flex-start; padding-left: 14px; text-align: left; }
-        .gh-rounds a.gh-lion .gh-arena { width: 134%; max-width: none; object-position: 50% 36%; }
-        .gh-rounds a.gh-lion b { font-size: 1.9rem; }
-        .gh-rounds a.gh-lion small { display: block; font-size: .95rem; }
         .gh-rounds small { display: none; }
         .gh-rounds a:not(.gh-daily) > img { height: 34px; }
         :is(.gh-mystery, .gh-rare, .gh-close) i { height: 34px; font-size: 2.6rem; }

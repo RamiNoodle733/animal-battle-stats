@@ -34,6 +34,12 @@ export function wordsIn(text) {
     }
     return { whole: words.length <= 5 && line.length <= 48 ? line : '', inside };
 }
+// "asain black bear" is an Asian black bear with a slip in it, though a black bear stands there too. But "lol asian black bear" is no Louisiana
+// black bear, and "parrot lol" no parrotlet: there the word beside the name is only talk. line, name: the letters of both.
+const isSlip = (line, name, { of, far }) => {
+    const rest = line.length - name.length;
+    return rest > 2 && far <= Math.ceil(rest / 3) && (of.startsWith(name) || of.endsWith(name));
+};
 // Reads what a chat writes. load(start): the names that start like this (data/rare/names). Gives back what judge() says.
 export function makeReader(load) {
     const books = new Map();
@@ -47,11 +53,12 @@ export function makeReader(load) {
         const starts = filesFor(whole);
         let got = { is: 'unknown' };
         if (starts.length) got = judge(id, whole, await open(...starts));
-        if (got.is === 'yes') return got;
+        if (got.is === 'yes' && !got.slip) return got;
         // Inside a sentence a name has to be spelled right, or every second line of a chat would be some animal.
         for (const words of inside) {
             const key = keyOf(clean(words));
             if (key.length < 3) continue;
+            if (got.slip && isSlip(keyOf(clean(whole)), key, got.slip)) continue;
             const found = (await Promise.all(filesFor(words).map((start) => open(start)))).flatMap((book) => book.get(key) || []);
             const one = found.length ? judge(id, words, new Map([[key, found]])) : null;
             if (one?.is === 'yes') return one;

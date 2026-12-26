@@ -242,6 +242,14 @@ test('whoever is in a league sees today’s table before they play, and names al
     await waiting.context().close();
 });
 
+test('a link from another page opens the sheet to start a league', ready, async () => {
+    const page = await visit({ link: '/extreme-diff#league' });
+    await page.locator('[data-league-sheet][open]').waitFor();
+    assert.equal(new URL(page.url()).hash, '', 'and doesn’t open it again when the page is loaded once more');
+    assert.equal(await page.locator('[data-extreme]').getAttribute('data-phase'), 'intro', 'the day’s fights wait behind it');
+    await page.context().close();
+});
+
 test('leaving takes two taps, and whoever started a league can take somebody out', ready, async () => {
     const league = { ...lunch(), by: 'me' };
     league.people.push(friend('me', 'Me', 'moose'));

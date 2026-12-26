@@ -1,21 +1,9 @@
-// The words of /games-like-krillion and its other languages (/games-like-krillion/de and so on). People look for "Krillion
-// auf Deutsch", "Krillion en español", "Krillion with friends" or "animal version of Krillion", and ours is a game of that
-// kind that speaks nine languages. Every page says that it is our own game and what is different about it.
+// The words of /games-like-krillion/de and its seven other languages. People look for "Krillion auf Deutsch" or "Krillion
+// en español", and ours is a game of that kind that speaks nine languages. Every page says that it is our own game and
+// what is different about it. In English they look for "games like Krillion", and get a list (lib/krillion-list.mjs).
 // {animals} is how many there are. The last line of `daily` only shows until the daily game speaks the language too.
 // test/like-krillion.test.js reads all of it.
 export const LIKE = {
-    en: {
-        title: 'Like Krillion, but It’s Animal Fights: Free and Unlimited',
-        description: 'A free game like Krillion with real animals: name one that wins the fight, but only barely. Unlimited against the computer, or with friends. No sign-up.',
-        heading: 'Like Krillion, but it’s animal fights',
-        lead: 'You get an animal. Name one that would beat it, but only barely. Win with 1 HP left and that’s 100 points.',
-        play: 'Play now',
-        note: 'Against the computer. Free, no sign-up, as many times as you like.',
-        friends: ['With friends', 'One of you plays on the big screen, everybody else on their phone. They get in with a code, with no app and no account. The animal most of them pick and yours fight the same opponent, and the closer win takes the round. With two of you, it’s a 1v1.', 'Open a room'],
-        different: ['What’s different from Krillion?', 'In Krillion, the rarest answer scores best. Here it’s the closest win, and every answer is one of {animals} real animals.'],
-        daily: ['Every day', 'Seven fights a day, the same for everybody.', 'Play today’s 7 fights', ''],
-        ours: 'We made this game ourselves. Krillion belongs to other people, and they have nothing to do with it.'
-    },
     de: {
         title: 'Wie Krillion, nur mit Tierkämpfen: auf Deutsch und kostenlos',
         description: 'Ein Spiel wie Krillion auf Deutsch: Nenn ein Tier, das den Kampf ganz knapp gewinnt. Allein oder mit Freunden, so oft du willst, kostenlos, ohne Anmeldung.',
@@ -113,6 +101,7 @@ export const LIKE = {
         ours: 'このゲームは私たちが作りました。Krillionは別の人たちのゲームで、関係はありません。'
     }
 };
+export const SPOKEN = ['en', ...Object.keys(LIKE)];
 export const pathFor = (code) => `/games-like-krillion${code === 'en' ? '' : `/${code}`}`;
 // Where its buttons go. Alone it starts at once, and the language comes along.
 export const playFor = (code) => `/vs-chat?solo&go${code === 'en' ? '' : `&lang=${code}`}`;

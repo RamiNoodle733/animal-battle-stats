@@ -298,6 +298,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
 
     return {
         intro: drawIntro,
+        start: starting,
         // The score screen is up, with today's game or an extra round (which counts for nothing). The tables may not have it yet.
         over(todays) {
             counted = todays;

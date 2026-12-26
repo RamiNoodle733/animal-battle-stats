@@ -1,7 +1,7 @@
 ---
-// /games-like-krillion, and the same page in eight more languages (/games-like-krillion/de …): for people who look for a
-// game like Krillion with animals, in their language, without a limit or with friends. The words are in
-// lib/like-krillion.mjs, the game itself is You vs. the computer (/vs-chat?solo).
+// /games-like-krillion/de and in seven more languages: for people who look for a game like Krillion in their language. The
+// words are in lib/like-krillion.mjs, the game itself is You vs. the computer (/vs-chat?solo). In English it is a list of
+// games (pages/games-like-krillion.astro).
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
@@ -10,18 +10,17 @@ import { MODEL, getAnimal, rosterSize } from '../../lib/catalog.js';
 import { stamped } from '../../lib/games.js';
 import { fight } from '../../lib/extreme-diff.mjs';
 import { TONGUES } from '../../lib/tongue.mjs';
-import { TRIES } from '../../lib/mystery.mjs';
-import { LIKE, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { LIKE, SPOKEN, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
 import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 
-export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: code === 'en' ? undefined : code }, props: { code } }));
-const { code } = Astro.props;
+export const getStaticPaths = () => Object.keys(LIKE).map((code) => ({ params: { lang: code } }));
+const { lang: code } = Astro.params;
 const said = LIKE[code];
 // The animals and the short lines are the ones of the game itself (data/tongues).
-const file = code === 'en' ? { names: {}, lines: {} } : JSON.parse(fs.readFileSync(path.resolve('data/tongues', `${code}.json`), 'utf8'));
+const file = JSON.parse(fs.readFileSync(path.resolve('data/tongues', `${code}.json`), 'utf8'));
 const say = (line, n) => (file.lines[line] || line).replace('{n}', n);
-const daily = code === 'en' || fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the daily game speaks it too
+const daily = fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the daily game speaks it too
 const nameOf = (animal) => { const name = file.names[animal.slug]?.name || animal.name; return name[0].toLocaleUpperCase(code) + name.slice(1); };
 
 const wolf = getAnimal('gray-wolf');
@@ -62,7 +61,7 @@ const jsonLd = [
     biome="arena"
 >
     <Fragment slot="head">
-        {Object.keys(LIKE).map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathFor(other))} />)}
+        {SPOKEN.map((other) => <link rel="alternate" hreflang={other} href={absoluteUrl(pathFor(other))} />)}
         <link rel="alternate" hreflang="x-default" href={absoluteUrl(pathFor('en'))} />
     </Fragment>
     <article class="lk" lang={code}>
@@ -103,15 +102,8 @@ const jsonLd = [
         <section>
             <h2>{said.daily[0]}</h2>
             <p>{said.daily[1]}{!daily && `${code === 'ja' ? '' : ' '}${said.daily[3]}`}</p>
-            <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
+            <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${daily ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
         </section>
-        {code === 'en' && (
-            <section>
-                <h2>Want something more like Wordle?</h2>
-                <p>In Mystery Fighter, one animal hides every day. Send others to fight it, and every fight tells you more. You get {TRIES} tries to guess the animal.</p>
-                <a class="btn btn-lg" href="/mystery-fighter">Guess the animal</a>
-            </section>
-        )}
         {ABROAD[code] && (
             <section>
                 <h2>{ABROAD[code].front.heading}</h2>
@@ -120,7 +112,7 @@ const jsonLd = [
         )}
         <p class="lk-ours">{said.ours}</p>
         <nav aria-label="Language">
-            {Object.keys(LIKE).map((other) => <a href={pathFor(other)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}
+            {SPOKEN.map((other) => <a href={pathFor(other)} lang={other} hreflang={other} aria-current={other === code ? 'page' : undefined}>{TONGUES[other]}</a>)}
         </nav>
     </article>
 </Base>

@@ -808,11 +808,17 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     }
     stuck = false;
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
-    const [asked, tapped] = made ? [] : location.hash.slice(1).toLowerCase().split('/');
+    // #league: somebody wants to start one (pages/games-like-krillion.astro).
+    const together = location.hash === '#league';
+    const [asked, tapped] = made || together ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
     if (foe) warm(foe, tapped); else start();
+    if (together) {
+        history.replaceState(null, '', location.pathname + location.search);
+        league.start();
+    }
 }).catch(retry);
 
 // A page left open past midnight UTC opens on the new day, or offers it under the score. The start screen also

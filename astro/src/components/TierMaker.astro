@@ -1,0 +1,220 @@
+---
+// "Make your own" on /tier-list (#make): animals come one after the other, a tap on a tier puts them there, and the end is a tier list with a
+// picture and a link to send. scripts/tier-maker.js runs it, lib/my-tiers.mjs has the questions and the rules.
+import UiIcon from './UiIcon.astro';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { ASKS, LETTERS } from '../lib/my-tiers.mjs';
+
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+const first = getAnimal(ASKS[0].animals[0]);
+---
+<script is:inline>
+    // Before anything is drawn: somebody who comes for this sees nothing else.
+    if (/^#(make|mine-)/.test(location.hash)) document.documentElement.classList.add('makes-tiers');
+</script>
+<section class="tm" data-maker data-phase="play" aria-labelledby="tm-title">
+    <header class="tm-head">
+        <h2 class="tm-title" id="tm-title" tabindex="-1" data-title>Animal tier list maker</h2>
+        <div class="tm-asks" role="group" aria-label="What is your list about?" data-asks>
+            {ASKS.map((ask, index) => <button type="button" data-ask={ask.key} aria-pressed={String(!index)}>{ask.label}</button>)}
+        </div>
+        <p class="tm-agree">Would you change anything?</p>
+        <a class="tm-close" href="/tier-list" aria-label="Back to the tier list of all animals" data-close><span aria-hidden="true">×</span></a>
+    </header>
+    <div class="tm-stage" data-stage>
+        <picture aria-hidden="true">
+            <source media="(max-width: 760px)" srcset={art('land-800')} />
+            <img class="tm-scene" src={art('land')} width="1600" height="900" alt="" />
+        </picture>
+        <span class="tm-photo" data-photo><AnimalImage animal={first} sizes="(max-width: 899px) 70vw, 560px" alt="" /></span>
+        <p class="tm-hint" data-hint>Tap a tier. S is the best, F is the worst.</p>
+        <p class="tm-name" data-name style={`--letters:${first.name.length}`}>{first.name}</p>
+        <button class="tm-corner tm-undo" type="button" data-undo hidden>Undo</button>
+        <button class="tm-corner tm-skip" type="button" data-skip>Skip</button>
+    </div>
+    <ol class="tm-board" data-board>
+        {LETTERS.map((letter, tier) => (
+            <li class={`tm-row tier-${letter.toLowerCase()}`} data-tier={tier}>
+                <button type="button" data-early aria-label={`${letter} tier`}><i class={`tier-badge tier-${letter.toLowerCase()}`} aria-hidden="true">{letter}</i></button>
+                <ul data-row={tier}></ul>
+            </li>
+        ))}
+    </ol>
+    <p class="tm-press" data-press>
+        <button class="btn" type="button" data-add>Add an animal</button>
+        <button class="btn" type="button" data-done disabled>I’m done</button>
+    </p>
+    <div class="tm-find" data-finder hidden>
+        <div class="tm-bar"><label class="visually-hidden" for="tm-find">Add an animal</label><input id="tm-find" type="search" placeholder="Type any animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find /><button type="button" data-shut>Close</button></div>
+        <div class="tm-found" data-found></div>
+    </div>
+    <div class="tm-end" data-end hidden>
+        <p class="tm-two tm-send">
+            <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button>
+            <button class="btn btn-lg" type="button" data-save>Save picture</button>
+        </p>
+        <div class="tm-said" data-friend hidden></div>
+        <a class="tm-one" href="/extreme-diff" data-one><img src="data:," width="120" height="90" alt="" data-one-photo /><span><small>Your number one</small><b data-one-name></b></span><em class="btn btn-white">Who beats it in a fight?</em></a>
+        <div class="tm-said" data-numbers hidden></div>
+        <p class="tm-two">
+            <button class="btn" type="button" data-more>10 more animals</button>
+            <button class="btn" type="button" data-change>Change it</button>
+        </p>
+        <p class="tm-over"><button type="button" data-over>Start over</button></p>
+        <div class="tm-another" data-another><h3>Make another one</h3></div>
+    </div>
+    <p class="tm-theirs" data-theirs hidden>
+        <button class="btn btn-gold btn-lg" type="button" data-mine>Make mine with the same animals</button>
+    </p>
+    <p class="visually-hidden" role="status" data-said></p>
+</section>
+
+<style is:global>
+    .tm { display: none; }
+    .makes-tiers .tm { display: grid; }
+    .makes-tiers :is(.tiers, .todo) { display: none; }
+    .makes-tiers .screen { padding: 0; }
+    .tm { position: relative; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(112px, 1fr) auto auto; gap: 7px; width: min(100%, 1240px); height: calc(100vh - var(--hud-h) - var(--dock-h)); height: calc(100dvh - var(--hud-h) - var(--dock-h)); min-height: 420px; margin: 0 auto; padding: 8px 10px 9px; }
+    .tm [hidden] { display: none !important; }
+    .tm :where(p, ol, ul, h2) { margin: 0; padding: 0; list-style: none; }
+    .tm-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 6px; }
+    .tm-title { font: 900 clamp(1.5rem, 7.4vw, 2.6rem)/1 var(--font-display); outline: 0; }
+    .tm[data-phase="play"] .tm-title { display: none; }
+    .tm-asks { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tm-asks::-webkit-scrollbar { display: none; }
+    .tm-asks button { flex: none; min-height: 40px; padding: 0 11px; font: 800 1.08rem/1 var(--font-display); letter-spacing: .01em; color: #fff; background: #1a1c21; border: 1px solid var(--line-2); border-radius: 9px; cursor: pointer; }
+    .tm-asks button[aria-pressed="true"] { color: #17110a; background: var(--gold); border-color: var(--gold); }
+    .tm-close { grid-column: 2; display: grid; place-items: center; width: 40px; height: 40px; font: 600 1.7rem/1 Inter, system-ui, sans-serif; color: #fff; background: #1a1c21; border-radius: 9px; text-decoration: none; }
+    .tm-close:hover, .tm-asks button:hover:not([aria-pressed="true"]) { background: #2a2d34; }
+
+    /* whoever is next */
+    .tm-stage { position: relative; overflow: hidden; border-radius: 12px; background: #1b1512; container-type: size; }
+    .tm-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+    .tm-photo { position: absolute; inset: 30px 58px 38px; touch-action: none; cursor: grab; }
+    .tm-photo img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+    .tm-hint { position: absolute; inset: 9px 70px auto; font-size: .9rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: 0 1px 4px #000; }
+    .tm-name { position: absolute; inset: auto 8px 7px; font: 900 min(1.9rem, (100cqw - 20px) / (var(--letters) * .47))/1 var(--font-display); text-align: center; white-space: nowrap; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+    .tm-corner { position: absolute; top: 8px; min-height: 40px; padding: 0 13px; font: 800 1rem/1 var(--font-display); color: #fff; background: rgba(12, 9, 7, .74); border: 1px solid rgba(255, 255, 255, .28); border-radius: 9px; cursor: pointer; }
+    .tm-undo { left: 8px; }
+    .tm-skip { right: 8px; }
+
+    /* six buttons that turn into a tier list */
+    .tm-board { display: grid; gap: 3px; }
+    .tm-row { position: relative; display: grid; grid-template-columns: 50px minmax(0, 1fr); height: clamp(34px, 6.15vh, 60px); height: clamp(34px, 6.15dvh, 60px); overflow: hidden; background: rgba(0, 0, 0, .34); border: 1px solid var(--line-2); border-radius: 9px; user-select: none; -webkit-user-select: none; }
+    .tm-row > button { display: grid; place-items: center; padding: 0; background: color-mix(in srgb, var(--tier) 26%, #15161a); border: 0; border-right: 2px solid var(--tier); cursor: pointer; }
+    .tm-row > button:focus-visible { outline: 0; }
+    .tm-row:has(> button:focus-visible) { outline: 3px solid #fff; outline-offset: -1px; }
+    .tm-row .tier-badge { width: 27px; height: 32px; }
+    .tm[data-phase="play"] .tm-row { cursor: pointer; }
+    .tm[data-phase="play"] .tm-row:active, .tm-row.hit { background: color-mix(in srgb, var(--tier) 34%, #15161a); }
+    .tm-row ul { display: flex; align-items: stretch; min-width: 0; padding: 0 4px; }
+    .tm-row li { position: relative; flex: 0 1 52px; min-width: 0; }
+    .tm-row li img { position: absolute; left: 50%; top: 7%; width: 50px; height: 86%; translate: -50% 0; object-fit: contain; -webkit-user-drag: none; -webkit-touch-callout: none; }
+    .tm[data-phase="play"] .tm-row li { touch-action: none; }
+    .tm[data-phase="play"] .tm-row li:nth-last-child(n + 16) { display: none; } /* a long tier shows its last ones until it's done */
+    .tm-row li.wait img { visibility: hidden; }
+    .tm-row li b { font: 800 clamp(.6rem, calc(178cqi / var(--word)), .8rem)/1 var(--font-display); letter-spacing: .01em; text-align: center; text-wrap: balance; color: var(--text-2); }
+    .tm[data-phase="play"] .tm-row li b { display: none; }
+    .tm-fly { position: fixed; z-index: 70; left: 0; top: 0; max-width: none; pointer-events: none; transform-origin: 0 0; }
+    .tm-press, .tm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tm-press .btn { min-height: 44px; }
+    .tm .btn { padding-inline: 8px; }
+    .tm-press .btn[disabled] { opacity: .45; }
+
+    /* any other animal */
+    .tm-find { position: absolute; z-index: 6; inset: 54px 10px auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; background: #14161a; border: 1px solid var(--line-2); border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .7); }
+    .tm-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+    .tm-bar input { min-width: 0; height: 48px; padding: 0 14px; font: 600 1.06rem Inter, system-ui, sans-serif; color: #17110a; background: #fff; border: 0; border-radius: 9px; }
+    .tm-bar button { min-width: 64px; font: 800 1.05rem/1 var(--font-display); color: #fff; background: #2a2d34; border: 0; border-radius: 9px; cursor: pointer; }
+    .tm-found { display: grid; gap: 2px; }
+    .tm-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; color: #fff; background: none; border: 0; border-radius: 7px; cursor: pointer; }
+    .tm-found button:hover, .tm-found button:first-child { background: #262a31; }
+    .tm-found img { width: 46px; height: 36px; object-fit: contain; }
+    .tm-found p { padding: 8px; }
+
+    /* the finished list, mine or a friend's */
+    .tm:not([data-phase="play"]) { height: auto; min-height: 0; grid-template-rows: auto; align-content: start; }
+    .tm:not([data-phase="play"]) :is(.tm-stage, .tm-press) { display: none; }
+    .tm:not([data-phase="theirs"]) .tm-agree { display: none; }
+    .tm-agree { grid-area: 2 / 1 / auto / -1; }
+    .tm[data-phase="done"] .tm-asks [aria-pressed="true"] { display: none; }
+    .tm:not([data-phase="play"]) .tm-row { height: auto; min-height: 58px; }
+    .tm:not([data-phase="play"]) .tm-row > button { cursor: default; }
+    .tm:not([data-phase="play"]) .tm-row ul { flex-wrap: wrap; gap: 3px; padding: 4px; }
+    .tm:not([data-phase="play"]) .tm-row li { flex: 0 0 calc((100% - 12px) / 5); display: grid; align-content: start; justify-items: center; gap: 1px; container-type: inline-size; }
+    .tm:not([data-phase="play"]) .tm-row li img { position: static; width: 100%; height: 40px; translate: none; }
+    .tm-end { display: grid; gap: 12px; padding: 5px 0 8px; }
+    .tm-said { padding: 11px 14px 12px; line-height: 1.4; text-align: center; background: rgba(255, 255, 255, .06); border-radius: 12px; }
+    .tm-said b { display: block; font: 900 1.4rem/1.1 var(--font-display); text-wrap: balance; }
+    .tm-said a { color: #fff; text-underline-offset: 3px; }
+    .tm-one { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 14px; align-items: center; padding: 12px 14px 13px; color: #fff; background: rgba(255, 255, 255, .08); border-radius: 12px; text-decoration: none; }
+    .tm-one:hover { background: rgba(255, 255, 255, .13); }
+    .tm-one img { width: 120px; height: 90px; object-fit: contain; }
+    .tm-one small { display: block; font-size: .92rem; color: var(--text-2); }
+    .tm-one b { display: block; font: 900 1.7rem/1.02 var(--font-display); text-wrap: balance; }
+    .tm-one em { grid-column: 1 / -1; font-style: normal; }
+    .tm-over { text-align: center; }
+    .tm-over button { min-height: 44px; padding: 0 12px; font: 600 .95rem/1 Inter, system-ui, sans-serif; color: #ffe9ad; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+    .tm-theirs { display: grid; gap: 8px; padding: 5px 0 8px; }
+    .tm-another h3 { margin: 0 0 7px; font: 900 1.4rem/1.05 var(--font-display); }
+
+    /* on a phone what comes next stays in reach however long the list is */
+    @media (max-width: 899px) {
+        .tm:not([data-phase="play"]) { padding-bottom: 72px; }
+        .tm-send, .tm-theirs { position: fixed; z-index: 20; inset: auto 0 var(--dock-h); padding: 7px 10px 8px; background: var(--bg); }
+    }
+    @media (max-width: 899px) and (max-height: 620px) {
+        .tm { gap: 5px; padding-block: 5px; min-height: 0; }
+        .tm-board { gap: 2px; }
+        .tm-asks button, .tm-close, .tm-press .btn { min-height: 36px; height: 36px; }
+        .tm-asks button { padding: 0 9px; font-size: 1rem; }
+        .tm-photo { top: 26px; bottom: 32px; }
+        .tm-name { font-size: min(1.5rem, (100cqw - 20px) / (var(--letters) * .47)); }
+    }
+    @media (min-width: 900px) {
+        .tm { grid-template: "head head" auto "stage board" minmax(300px, 1fr) "press board" auto / minmax(0, 1.1fr) minmax(430px, 1fr); gap: 10px 16px; height: min(calc(100dvh - var(--hud-h) - var(--dock-h)), 860px); padding: 14px 18px 18px; }
+        .tm-head { grid-area: head; grid-template-columns: auto minmax(0, 1fr) auto; }
+        .tm-title, .tm[data-phase="play"] .tm-title { display: block; margin-right: 12px; font-size: 2rem; }
+        .tm-agree { grid-area: auto; }
+        .tm-close { grid-column: 3; }
+        .tm-asks button { min-height: 42px; padding: 0 15px; }
+        .tm-stage { grid-area: stage; }
+        .tm-photo { inset: 60px 70px 66px; }
+        .tm-hint { inset-inline: 110px; top: 18px; font-size: 1.1rem; }
+        .tm-name { bottom: 14px; font-size: min(3rem, (100cqw - 20px) / (var(--letters) * .47)); }
+        .tm-board { grid-area: board; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 6px; }
+        .tm-row { grid-template-columns: 76px minmax(0, 1fr); height: auto; }
+        .tm-row .tier-badge { width: 42px; height: 50px; }
+        .tm[data-phase="play"] .tm-row:hover { background: color-mix(in srgb, var(--tier) 22%, #15161a); }
+        .tm-row li { flex-basis: 84px; cursor: grab; }
+        .tm-row li img { width: 82px; }
+        .tm-press { grid-area: press; }
+        .tm-press .btn { min-height: 52px; }
+        .tm-find { inset: 70px auto auto 18px; width: min(560px, 46vw); }
+        .tm:not([data-phase="play"]) { grid-template: "head head" auto "board end" 1fr / minmax(0, 1.25fr) minmax(360px, 1fr); }
+        .tm:not([data-phase="play"]) .tm-board { grid-template-rows: none; align-content: start; }
+        .tm:not([data-phase="play"]) .tm-row { min-height: 88px; }
+        .tm:not([data-phase="play"]) .tm-row li { flex-basis: calc((100% - 15px) / 6); cursor: default; }
+        .tm:not([data-phase="play"]) .tm-row li img { height: 62px; }
+        .tm-end, .tm-theirs { grid-area: end; align-content: start; padding: 0; }
+    }
+</style>
+<script>
+    // The rest of it comes with the first look at it, so the tier list itself stays light.
+    const wanted = () => /^#(make|mine-)/.test(location.hash);
+    const follow = () => {
+        document.documentElement.classList.toggle('makes-tiers', wanted());
+        if (wanted()) import('../scripts/tier-maker.js').then(({ open }) => open());
+    };
+    addEventListener('hashchange', follow);
+    for (const link of document.querySelectorAll('[data-close]')) link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        history.pushState(null, '', location.pathname);
+        follow();
+        scrollTo(0, 0);
+    });
+    follow();
+</script>

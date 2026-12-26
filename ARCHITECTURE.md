@@ -248,6 +248,15 @@ People get there from the seven fights: the score screen has a tile, and the car
 - **The picture under a link**, `images/games/animal-wheel/preview.jpg`, is the wheel itself at 1200 × 630 without the site's bars.
 - **Checked by** `test/animal-wheel.test.js`, `test/random-animals.test.js`, and `scripts/animal-wheel.test.js` and `scripts/random-animal.test.js` in a browser.
 
+### Animal tier list maker
+
+"Make your own" on `/tier-list` (`#make`, and `#make-cutest` for one question): animals come one after the other, a tap on a tier puts them there, a finger or a mouse can carry them, and the end is a list with a picture and a link to send. It is part of the tier list page and not a page of its own, so the page people already find can do both.
+
+- **The rules:** `astro/src/lib/my-tiers.mjs` has the four questions with twenty animals each, and the link: `#mine-cutest-<S>.<A>.<B>.<C>.<D>.<F>`, three letters and digits per animal, made from its address (`code`). **They stand in links people have sent**, so `code` and the addresses of animals never change (`test/tier-maker.test.js`). There is no text of anybody's in a link, only animals.
+- **The page:** `components/TierMaker.astro`, `scripts/tier-maker.js` (comes only when somebody opens it), `scripts/tier-picture.js` (1080 × 1350, drawn in the browser). A list stays in the browser (`abs:my-tiers`), one per question. Nothing is sent to the server and nothing is paid: anybody can make a list of anything, so there is nothing to check.
+- **At the end:** only "the strongest" is held against our own ranking, which stands on the same page. Somebody who came with a friend's link sees where the two disagree. The animal on top leads to Extreme Diff.
+- **Checked by** `test/tier-maker.test.js` and `scripts/tier-maker.test.js` in a browser.
+
 ### Animal Bracket
 
 `/animal-bracket`: a quiz with 16 animals. First you say who's stronger in all 15 fights, then they happen round by round. No day and no clock, so it works for friends, a class and paper.

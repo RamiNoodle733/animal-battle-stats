@@ -1,0 +1,24 @@
+---
+// The way from one list of animals to the others: "with stripes", "native to Australia", "sharks" (lib/rare-lists.mjs). here: the page it stands on.
+import { GROUPS, called } from '../lib/rare-lists.mjs';
+
+const { here } = Astro.props;
+// under "By what they have" the word "animals" says nothing new
+const short = (list) => (list.words && (list.what || 'animals') === 'animals' ? list.words : called({ what: 'animals', words: '', ...list })).replace(/^./, (first) => first.toUpperCase());
+---
+<nav class="ll" aria-labelledby="ll-title">
+    <h2 id="ll-title">More lists of animals</h2>
+    {GROUPS.map(([name, lists]) => (
+        <h3>{name}</h3>
+        <ul>{lists.map((list) => <li><a href={list.path} aria-current={list.path === here ? 'page' : undefined}>{short(list)}</a></li>)}</ul>
+    ))}
+</nav>
+
+<style>
+    .ll h2 { margin: 0 0 4px; font: 900 clamp(1.55rem, 4.4vw, 2.1rem)/1.04 var(--font-display); letter-spacing: .015em; }
+    .ll h3 { margin: 12px 0 6px; font: 600 1rem/1.3 var(--font-body, inherit); color: var(--text-2); }
+    .ll ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+    .ll a { display: grid; align-content: center; min-height: 44px; padding: 6px 13px; border-radius: 8px; background: #16181d; color: #fff; font: 800 1.12rem/1.05 var(--font-display); letter-spacing: .015em; text-decoration: none; }
+    .ll a:hover { background: #262b34; }
+    .ll a[aria-current] { background: var(--gold); color: #17130a; }
+</style>

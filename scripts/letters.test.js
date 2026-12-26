@@ -64,6 +64,23 @@ test('X asks for a first letter too, not only for an X somewhere', async (t) => 
     assert.deepEqual(page.wrong, []);
 });
 
+test('animals with stripes: the page’s own list decides', async (t) => {
+    const page = await open(t, '/animals-with-stripes');
+    await type(page, 'polar bear');
+    await says(page, 'We don’t have that one on this list.');
+    await type(page, 'numbat');
+    await at(page, 'got').waitFor();
+    assert.equal(await at(page, 'name').textContent(), 'Numbat');
+    assert.deepEqual(page.wrong, []);
+    const sharks = await open(t, '/rare-sharks');
+    await type(sharks, 'wolf');
+    await says(sharks, 'That’s no shark.');
+    await type(sharks, 'goblin');
+    await at(sharks, 'got').waitFor();
+    assert.equal(await at(sharks, 'name').textContent(), 'Goblin shark');
+    assert.deepEqual(sharks.wrong, []);
+});
+
 test('without a connection it says so, and the next try works', async (t) => {
     const page = await open(t, '/animals-that-start-with-n');
     let down = true;
@@ -77,7 +94,7 @@ test('without a connection it says so, and the next try works', async (t) => {
 });
 
 test('nothing is wider than a small phone, and every letter leads to its page', async (t) => {
-    for (const address of ['/animals-a-to-z', '/animals-that-start-with-n', '/animals-that-start-with-x', '/animals-that-start-with-q', '/']) {
+    for (const address of ['/animals-a-to-z', '/animals-that-start-with-n', '/animals-that-start-with-x', '/animals-that-start-with-q', '/animals-with-horns-or-antlers', '/animals-native-to-south-america', '/']) {
         const page = await open(t, address, { width: 320, height: 568 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, address);
         if (address === '/animals-a-to-z') assert.equal(await page.locator('.az li a[href^="/animals-that-start-with-"]').count(), 26);

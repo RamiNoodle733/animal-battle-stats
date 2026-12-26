@@ -1,0 +1,30 @@
+---
+// /animals-with-stripes, /animals-native-to-australia, /rare-sharks and the others (lib/rare-lists.mjs), each like a letter's page
+// (components/RarePage.astro). When a game asks for "an animal with stripes", people look up the obscure ones.
+import RarePage from '../components/RarePage.astro';
+import { ALL, listPage } from '../lib/letters.js';
+import { ASKS } from '../lib/rare.mjs';
+import { LISTS, called } from '../lib/rare-lists.mjs';
+import { fitDescription, fitTitle } from '../lib/seo.js';
+
+export const getStaticPaths = () => LISTS.map((one) => ({ params: { list: one.path.slice(1) }, props: { one } }));
+
+const { one } = Astro.props;
+const list = listPage(one);
+const { names, some } = list;
+const what = called(one, 'x').slice(2); // "animals with stripes"
+const heading = called(one, 'Rare and obscure');
+const big = (text) => text.replace(/(^|[ -])(?!(?:and|or|the|to|in|on|a|an) )(\p{L})/gu, (all, gap, letter) => gap + letter.toUpperCase());
+---
+<RarePage
+    path={one.path}
+    list={list}
+    heading={heading}
+    title={fitTitle(`${big(heading)}: ${names.length} Names`)}
+    description={fitDescription([`${some.join(', ')} and ${names.length - some.length} more ${what}.`, 'From the rarest to the ones everybody knows, with photos and points.', 'Try your own.'])}
+    called={(how) => called(one, how)}
+    knows={what}
+    note={one.note}
+    box={one.ask ? { ask: one.ask, words: ASKS[one.ask][0].replace(/, like.*/, ''), no: ASKS[one.ask][1] } : { only: one.id, words: `${one.what === 'birds' ? 'A bird' : 'An animal'} ${one.words}`, no: 'We don’t have that one on this list.' }}
+    up={{ name: 'Animals A to Z', path: ALL }}
+/>

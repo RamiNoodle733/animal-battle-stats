@@ -1,6 +1,6 @@
 'use strict';
 
-// "Animals that start with N": the lists of all 26 letters (data/letters.json, scripts/build-letters.mjs) and their built pages.
+// "Animals that start with N" and "Animals with stripes": the lists (data/letters.json, data/rare-lists.json) and their built pages.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,6 +8,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const letters = require('../data/letters.json');
+const lists = require('../data/rare-lists.json');
 const credits = require('../data/rare/credits.json');
 const rules = import('../astro/src/lib/rare.mjs');
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -36,9 +37,38 @@ test('the game judges every name the way the page shows it', async () => {
     }
 });
 
-test('every photo is there, with whoever took it, and once per letter', () => {
-    for (const letter of LETTERS) {
-        const photos = photosOf(letters[letter]).map(([, , photo]) => photo);
+test('every list by question has its animals, and the box takes each of them', async () => {
+    const { ASKS, bookOf, filesFor, judgeBy, pointsOf } = await rules;
+    const { LISTS } = await import('../astro/src/lib/rare-lists.mjs');
+    assert.deepEqual(Object.keys(lists), LISTS.map(({ id }) => id));
+    const read = (start) => { const file = path.join(root, 'data', 'rare', 'names', `${start}.json`); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { animals: [], names: [] }; };
+    const books = new Map();
+    const book = (files) => { const key = files.join(); if (!books.has(key)) books.set(key, bookOf(...files.map(read))); return books.get(key); };
+    const say = (rule, words) => judgeBy(rule, words, book(filesFor(words)));
+    const ruleOf = ({ id, ask }) => (ask ? ASKS[ask][2] : { only: new Set(Object.values(JSON.parse(fs.readFileSync(path.join(root, 'data', 'rare', 'traits', `${id}.json`), 'utf8'))).flat()) });
+    for (const list of LISTS) {
+        const rule = ruleOf(list);
+        const names = namesOf(lists[list.id]);
+        assert.ok(new Set(names.map(([name]) => name)).size >= 30, list.id);
+        assert.ok(photosOf(lists[list.id]).some(([name]) => name === list.cover) || !list.cover, `${list.id}: ${list.cover}`);
+        for (const [name, looks] of names) { const got = say(rule, name); assert.equal(got.is, 'yes', `${list.id}: ${name}`); assert.equal(got.points, pointsOf(looks), `${list.id}: ${name}`); }
+    }
+    // what people type first is right, and what isn't on a list is never called wrong for good
+    const of = (id) => ruleOf(LISTS.find((list) => list.id === id));
+    for (const [id, words] of Object.entries({
+        horns: 'cow,goat,rhino,deer,moose,impala', stripes: 'zebra,tiger,skunk,okapi,bee', spots: 'cheetah,leopard,ladybug,giraffe', shell: 'turtle,snail,crab,oyster,lobster', flippers: 'seal,dolphin,penguin,manatee',
+        webbed: 'duck,frog,otter,platypus,goose', nolegs: 'snake,worm,goldfish,shark,slug', legs8: 'spider,scorpion,tick', tusks: 'elephant,walrus,narwhal,hippo', hooves: 'horse,cow,sheep,giraffe', tail: 'opossum,seahorse,chameleon',
+        hibernate: 'hedgehog,groundhog,bat,bear', fisheaters: 'pelican,otter,osprey,seal', bugeaters: 'anteater,frog,bat,mole', sting: 'bee,wasp,scorpion,jellyfish,stingray', blood: 'mosquito,leech,tick,flea,vampire bat', glow: 'firefly,anglerfish',
+        noflight: 'ostrich,emu,kiwi,penguin,dodo', extinct: 'dodo,mammoth,trex,megalodon', ocean: 'shark,whale,octopus,crab,tuna,cod', desert: 'camel,meerkat,scorpion', arctic: 'polar bear,walrus,snowy owl,narwhal',
+        australia: 'kangaroo,koala,emu,platypus,echidna', africa: 'lion,elephant,giraffe,zebra,gorilla', southamerica: 'llama,sloth,capybara,jaguar,anaconda', northamerica: 'raccoon,bison,coyote,moose,bald eagle', asia: 'tiger,panda,orangutan,king cobra', europe: 'hedgehog,wolf,red fox,badger'
+    })) for (const word of words.split(',')) assert.equal(say(of(id), word).is, 'yes', `${id}: ${word}`);
+    for (const [id, word] of [['stripes', 'polar bear'], ['australia', 'lion'], ['legs8', 'octopus'], ['noflight', 'eagle']]) assert.equal(say(of(id), word).is, 'no', `${id}: ${word}`);
+});
+
+test('every photo is there, with whoever took it, and once per list', () => {
+    const pages = { ...letters, ...lists };
+    for (const letter of Object.keys(pages)) {
+        const photos = photosOf(pages[letter]).map(([, , photo]) => photo);
         assert.equal(new Set(photos).size, photos.length, letter);
         for (const photo of photos) { assert.ok(fs.existsSync(path.join(root, 'images', 'rare', `${photo}.webp`)), photo); assert.equal(credits[photo]?.length, 3, photo); }
     }
@@ -46,7 +76,7 @@ test('every photo is there, with whoever took it, and once per letter', () => {
 
 test('no pigs, no people before people, nothing rude', async () => {
     const { PIG } = await import('../scripts/families.mjs');
-    for (const letter of LETTERS) for (const [name] of namesOf(letters[letter])) {
+    for (const one of [...Object.values(letters), ...Object.values(lists)]) for (const [name] of namesOf(one)) {
         assert.doesNotMatch(name, PIG);
         assert.doesNotMatch(name, /pithecus|anthropus|neanderthal|\b(tits?|cock|booby|ass)\b/i, name);
     }
@@ -62,7 +92,7 @@ test('the pages stand on the site: one per letter, all of them linked', built, (
         assert.ok(all.includes(`href="/animals-that-start-with-${letter}"`), letter);
         const page = html(`animals-that-start-with-${letter}`);
         const big = letter.toUpperCase();
-        assert.match(page, new RegExp(`<title>Animals That Start With ${big}: \\d+ Names, Common to Rare</title>`));
+        assert.match(page, new RegExp(`<title>Rare and Obscure Animals That Start With ${big}: \\d+ Names</title>`));
         assert.match(page, new RegExp(`<h1[^>]*>Animals that start with ${big}</h1>`));
         assert.ok(page.includes(`Mammals that start with ${big}`), letter);
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, letter);
@@ -71,6 +101,25 @@ test('the pages stand on the site: one per letter, all of them linked', built, (
     assert.ok(html('stats/snow-leopard').includes('href="/animals-that-start-with-s"'));
     assert.ok(html('rare-spawn').includes('href="/animals-a-to-z"'));
     assert.ok(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/animals-that-start-with-x<'));
+});
+
+test('the lists by question stand on the site and lead to each other', built, async () => {
+    const { LISTS, called } = await import('../astro/src/lib/rare-lists.mjs');
+    const all = html('animals-a-to-z');
+    const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
+    for (const list of LISTS) {
+        const page = html(list.path.slice(1));
+        assert.ok(all.includes(`href="${list.path}"`), list.path);
+        assert.ok(map.includes(`${list.path}<`), list.path);
+        const title = page.match(/<title>([^<]*)<\/title>/)[1];
+        assert.match(title, /^Rare and Obscure [\w’ -]+: \d+ Names$/);
+        assert.ok(title.length <= 65, title);
+        assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, list.path);
+        assert.ok(page.includes(`${called(list, 'Rare and obscure')}</h1>`), list.path);
+        for (const other of LISTS) assert.ok(page.includes(`href="${other.path}"`), `${list.path} to ${other.path}`);
+        for (const [, href] of page.matchAll(/href="(\/stats\/[a-z0-9-]+)"/g)) assert.ok(fs.existsSync(path.join(dist, `${href}.html`)), href);
+        if (list.only) assert.ok(fs.existsSync(path.join(dist, 'data', 'rare', 'traits', `${list.id}.json`)), list.id);
+    }
 });
 
 test('Alldle finds its line on the four daily games', built, () => {

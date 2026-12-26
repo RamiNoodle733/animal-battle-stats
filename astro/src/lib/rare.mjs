@@ -187,7 +187,8 @@ export function bookOf(...files) {
 }
 const nice = (text) => text.replace(/^./, (first) => first.toUpperCase());
 // does an animal answer a question under this name?
-const right = (rule, name, groups) => (rule.group ? groups.includes(rule.group) : (rule.loose || rule.word)(flat(name), name));
+// (only: a list of animals by their own names, for pages like "Animals with stripes")
+const right = (rule, name, groups) => (rule.only ? rule.only.has(name) : rule.group ? groups.includes(rule.group) : (rule.loose || rule.word)(flat(name), name));
 // good enough to be one of our examples
 export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rule.group ? groups.includes(rule.group) : rule.word(flat(name), name); };
 // The animal, under the name that fits: its own one, or the one that was typed. One that we only know by its Latin name goes by what somebody
@@ -195,7 +196,7 @@ export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rul
 // as: a plain word counts like the best-known animal it stands for, "robin" like the European robin.
 function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
     const own = right(rule, name, groups);
-    const typed = (own ? latin : !rule.group) && right(rule, text, groups);
+    const typed = rule.only ? own && latin : (own ? latin : !rule.group) && right(rule, text, groups);
     const shown = typed ? nice(text) : own ? name : null;
     return shown && { name: shown, looks, photo, points: pointsOf(looks), ...(as && { as }) };
 }
@@ -217,8 +218,9 @@ const THING = /^(hot ?dogs?|corn ?dogs?|(teddy|gummy|care|yogi|build a) ?bears?|
 const HUMAN = /^(humans?|people|persons?|man|men|me|myself|homo sapiens)$/;
 
 // The verdict on what somebody typed: { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'.
-export function judge(id, typed, book) {
-    const rule = ASKS[id][2];
+export const judge = (id, typed, book) => judgeBy(ASKS[id][2], typed, book);
+// The same for a rule of its own: judgeBy({ only: new Set(['Okapi', 'Numbat']) }, 'okapi', book).
+export function judgeBy(rule, typed, book) {
     const said = flat(clean(typed));
     const key = keyOf(said);
     if (key.length < 2) return { is: 'unknown' };

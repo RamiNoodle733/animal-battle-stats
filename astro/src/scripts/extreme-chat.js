@@ -7,7 +7,7 @@
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { LABELS, NOBODY, dayNumber, canFight, fight, closest, leftOut } from '../lib/extreme-diff.mjs';
-import { WINS, YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, computerAlone, NEVER_OURS } from '../lib/extreme-chat.mjs';
+import { BOTS, WINS, YOUR_SECONDS, COMPUTER_SECONDS, dealForChat, makeFinder, makeTally, makeBoard, bestVoter, roundWinner, score, lineFor, whyText, shareText, computerPicks, computerAlone, NEVER_OURS } from '../lib/extreme-chat.mjs';
 import { setFrom, dealSet, secretOn } from '../lib/extreme-sets.mjs';
 import { say, named, guest, one, heavy, whenBack, tongue } from '../lib/tongue.mjs';
 import { qrSvg } from '../lib/qr.mjs';
@@ -57,9 +57,6 @@ function fromBefore({ used, players, picks, met: seen, ...rest }) {
     for (const slug of seen) met.add(slug);
     return { ...rest, used: new Map(used), board: makeBoard(players), played: picks.map((pair, index) => fought(rest.rounds[index], pair)) };
 }
-
-// Programs that answer in chat. They have no opinion about animals.
-const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
 
 let roster = [];
 let animals = new Map();

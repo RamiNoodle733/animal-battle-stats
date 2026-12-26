@@ -184,11 +184,12 @@ const right = (rule, name, groups) => (rule.group ? groups.includes(rule.group) 
 export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rule.group ? groups.includes(rule.group) : rule.word(flat(name), name); };
 // The animal, under the name that fits: its own one, or the one that was typed. One that we only know by its Latin name goes by what somebody
 // typed for it: "monkfish", not "Squatina squatina".
-function fit(rule, { text, animal: [name, looks, photo, groups, latin] }) {
+// as: a plain word counts like the best-known animal it stands for, "robin" like the European robin.
+function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
     const own = right(rule, name, groups);
     const typed = (own ? latin : !rule.group) && right(rule, text, groups);
     const shown = typed ? nice(text) : own ? name : null;
-    return shown && { name: shown, looks, photo, points: pointsOf(looks) };
+    return shown && { name: shown, looks, photo, points: pointsOf(looks), ...(as && { as }) };
 }
 // "crow" is the crow, also when an old name for the rooster is the same word
 const best = (rule, found, key) => (found || []).map((one) => fit(rule, one)).filter(Boolean).sort((a, b) => (keyOf(b.name) === key) - (keyOf(a.name) === key) || b.looks - a.looks)[0];
@@ -207,7 +208,7 @@ const NO_PIG = /badger|nosed|guinea|deer|fish|frog|snake|turtle|bat( |$)|sucker/
 const THING = /^(hot ?dogs?|corn ?dogs?|(teddy|gummy|care|yogi|build a) ?bears?|(loan|card|pool|baby) ?sharks?|rubber duck(y|ie)?|computer mouse|hello kitty|unicorns?|dragons?|mermaids?|werewol(f|ves)|phoenix|bigfoot|yeti|loch ness monster|nessie|godzilla|king kong|pokemon|pikachu|spongebob|firefox|jaguar car|thunder ?birds? are go)$/;
 const HUMAN = /^(humans?|people|persons?|man|men|me|myself|homo sapiens)$/;
 
-// The verdict on what somebody typed: { is: 'yes', name, looks, photo, points }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'.
+// The verdict on what somebody typed: { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'.
 export function judge(id, typed, book) {
     const rule = ASKS[id][2];
     const said = flat(clean(typed));
@@ -267,3 +268,5 @@ export function judge(id, typed, book) {
     }
     return (near && near.far <= real && yes(near.right)) || { is: 'unknown' };
 }
+// The one name that people type into every question of every game like this
+export const james = (id, typed, book) => (/^\W*james\W*$/i.test(typed) ? `james won’t save you here.${judge(id, 'James’s flamingo', book).is === 'yes' ? ' there is a James’s flamingo, though.' : ''}` : '');

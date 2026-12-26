@@ -7,6 +7,8 @@ import { NICKNAMES, ALONE, plain, joined, singles, slips } from './animal-names.
 import { say, tongue } from './tongue.mjs';
 
 export { NEVER_OURS };
+// Programs that answer in chat. They have no opinion about animals.
+export const BOTS = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'botrixoficial', 'pokemoncommunitygame', 'own3d', 'tangiabot', 'kofistreambot', 'blerp']);
 export const WINS = 4; // first to four rounds
 export const ROUNDS = 7;
 export const YOUR_SECONDS = 30;

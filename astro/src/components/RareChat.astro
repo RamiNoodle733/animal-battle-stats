@@ -1,0 +1,240 @@
+---
+// Rare Spawn for a stream (/rare-spawn/chat): the question stands there, everybody in the chat names animals, and the rarest one takes the
+// round. scripts/rare-chat.js runs it, lib/rare-chat.mjs has the rules. Viewers type in Twitch's chat or on their phone (/join).
+// The card and the colors are the daily game's, and its styles come along with this import.
+import './RareSpawn.astro';
+import UiIcon from './UiIcon.astro';
+import { CHAT_SECONDS, TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
+import { SIZE } from '../lib/rare.mjs';
+
+const { example } = Astro.props;
+---
+<section class="rs rc" data-rare-chat data-twitch={TWITCH_CLIENT_ID} data-phase="start" aria-label="Rare Spawn for your chat">
+    <div class="rc-start" data-view="start">
+        <h1>Rare Spawn{' '}<small>for your chat</small></h1>
+        <p class="rs-pitch">You read out the question, your chat types animals. The rarest one takes the round.</p>
+        <div class="rs-example" data-example>
+            <h2>{example.ask}</h2>
+            <ol>
+                {example.rows.map((row) => (
+                    <li class={`rs-${row.kind}`}>
+                        <img src={row.photo} width="320" height="240" alt="" />
+                        <b>{row.name}</b>
+                        <strong>+{row.points}</strong>
+                    </li>
+                ))}
+            </ol>
+        </div>
+        <div class="rc-room" data-room hidden>
+            <span class="rc-qr" data-qr></span>
+            <div>
+                <p>On your phone, go to <b>animalbattlestats.com/join</b></p>
+                <p class="rc-code" data-code></p>
+                <p role="status" data-inside></p>
+            </div>
+        </div>
+        <p class="rc-linked" data-linked role="status" hidden></p>
+        <fieldset class="rc-time">
+            <legend>Time for each question</legend>
+            {CHAT_SECONDS.map((seconds, index) => <label><input type="radio" name="seconds" value={seconds} checked={index === 1} /><span>{seconds} seconds</span></label>)}
+        </fieldset>
+        <div class="rc-ways">
+            <button class="btn btn-lg rc-twitch" type="button" data-connect><span>Connect Twitch<small>They type in chat</small></span></button>
+            <button class="btn btn-gold btn-lg" type="button" data-open><span>Open a room<small>They answer on their phone</small></span></button>
+            <button class="btn btn-gold btn-lg" type="button" data-play><span data-play-text>Start</span></button>
+        </div>
+        <p class="rc-note" role="status" data-note></p>
+        <p class="rs-small">A room works everywhere: YouTube, TikTok, Kick, a classroom. Free, no sign-up, no music.</p>
+        <p class="rc-links">
+            <button class="rs-link" type="button" data-alone>Try it without a chat</button>
+            <button class="rs-link" type="button" data-auto>Let it run by itself</button>
+            <button class="rs-link" type="button" data-leave hidden>Disconnect Twitch</button>
+            <button class="rs-link" type="button" data-close hidden>Close the room</button>
+        </p>
+        <noscript><p>This game needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="rc-game" data-view="game" hidden>
+        <p class="rc-top"><b>Rare Spawn</b><span data-turn></span><i>animalbattlestats.com/rare-spawn</i></p>
+        <div class="rc-ask">
+            <h2><small>Name an animal</small><span data-ask></span></h2>
+            <b class="rc-clock" data-clock aria-hidden="true"></b>
+        </div>
+        <div class="rc-drain" aria-hidden="true"><i data-drain></i></div>
+        <figure class="rs-card rc-card" data-card>
+            <img data-photo alt="" width="640" height="480" />
+            <p class="rc-none" data-none></p>
+            <figcaption>
+                <span class="rs-kind" data-kind></span>
+                <span><b data-name></b><em data-by></em></span>
+                <strong data-points></strong>
+            </figcaption>
+        </figure>
+        <ol class="rc-list" data-list></ol>
+        <div class="rc-foot">
+            <p class="rc-how"><b data-how></b><span data-people></span><em data-says role="status"></em></p>
+            <form class="rs-box rc-mine" data-mine autocomplete="off">
+                <label class="visually-hidden" for="rc-text">Your own animal</label>
+                <input id="rc-text" type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder="you can play too" />
+                <button type="submit">Go</button>
+            </form>
+            <button class="btn btn-sm" type="button" data-lock>Time’s up</button>
+            <button class="btn btn-gold btn-lg" type="button" data-next hidden>Next question</button>
+        </div>
+    </div>
+
+    <div class="rc-over" data-view="over" hidden>
+        <p class="rc-top"><b>Rare Spawn</b><i>animalbattlestats.com/rare-spawn</i></p>
+        <h2 data-title tabindex="-1"></h2>
+        <ol class="rc-best" data-best></ol>
+        <figure class="rs-card rc-card" data-rarest>
+            <img data-rarest-photo alt="" width="640" height="480" />
+            <figcaption>
+                <span class="rs-kind">Rarest of the round</span>
+                <span><b data-rarest-name></b><em data-rarest-by></em></span>
+                <strong data-rarest-points></strong>
+            </figcaption>
+        </figure>
+        <div class="rc-ways">
+            <button class="btn btn-gold btn-lg" type="button" data-more><span>{SIZE} more questions</span></button>
+            <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Copy the result</span></button>
+        </div>
+        <p class="rc-note" role="status" data-status></p>
+        <p class="rc-daily">Watching? Play today’s {SIZE} questions yourself:{' '}<b>animalbattlestats.com/rare-spawn</b></p>
+        <p class="rc-links"><button class="rs-link" type="button" data-home>Back to the start</button></p>
+    </div>
+</section>
+
+<style is:global>
+    /* Everything on the stage is measured in --u, a hundredth of the picture that a stream shows, so it looks the same in every window. */
+    .rc { --u: min(1vw, 1.7778vh); width: min(100%, 760px); }
+    .rc:not([data-phase="start"]) { width: 100%; padding: 0; }
+    .rc :where(fieldset) { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .rc-start { text-align: center; }
+    .rc .rc-start h1 { font-size: clamp(3.2rem, 15vw, 5.6rem); }
+    .rc .rs-example ol { width: min(100%, 560px); margin-inline: auto; }
+    .rc-time { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 16px !important; }
+    .rc-time legend { width: 100%; margin-bottom: 7px; font-weight: 700; color: var(--text-2); }
+    .rc-time label { position: relative; cursor: pointer; }
+    .rc-time input { position: absolute; inset: 0; opacity: 0; }
+    .rc-time span { display: grid; place-items: center; min-height: 44px; padding: 0 15px; border-radius: 9px; background: #23262d; font: 800 1.12rem/1 var(--font-display); letter-spacing: .01em; }
+    .rc-time input:checked + span { background: #fff; color: #101114; }
+    .rc-time input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+    .rc-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 9px; width: min(100%, 620px); margin: 14px auto 0; }
+    .rc-ways .btn { justify-content: center; min-height: 64px; line-height: 1.05; }
+    .rc-ways small { display: block; margin-top: 4px; font: 600 .82rem/1.15 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
+    .rc-note { min-height: 1.4em; margin-top: 9px !important; font-weight: 700; color: var(--gold-2); text-wrap: balance; }
+    .rc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+    .rc-linked { margin-top: 14px !important; font-weight: 700; }
+    .rc-room { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 16px; padding: 12px; border-radius: 12px; background: #16181d; text-align: left; font-weight: 600; }
+    .rc-qr svg { display: block; width: clamp(120px, 26vw, 190px); height: auto; border-radius: 6px; }
+    .rc-room .rc-code { margin: 4px 0; font: 900 clamp(3rem, 13vw, 5rem)/.9 var(--font-display); letter-spacing: .04em; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+
+    /* While a round is on, the whole window is the game. */
+    body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; }
+    body.on-air > :is(.hud, .dock, .site-footer), body.on-air :is(.rs-more, .toast) { display: none; }
+
+    .rc-game { display: grid; grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: calc(1.1 * var(--u)) calc(1.8 * var(--u)); width: min(100%, 100 * var(--u)); height: 100vh; height: 100dvh; max-height: calc(62 * var(--u)); margin: 0 auto; padding: calc(1.6 * var(--u)) calc(2.2 * var(--u)); }
+    .rc-game > :is(.rc-top, .rc-ask, .rc-drain, .rc-foot) { grid-column: 1 / -1; }
+    .rc-top { display: flex; align-items: baseline; gap: calc(1.6 * var(--u)); font: 800 calc(2.2 * var(--u))/1 var(--font-display); color: var(--text-2); }
+    .rc-top b { font-weight: 900; font-size: 1.2em; color: var(--gold-2); }
+    .rc-top i { margin-left: auto; font-style: normal; color: #fff; }
+    .rc-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: calc(2 * var(--u)); }
+    .rc-ask h2 { font: 900 calc(6.6 * var(--u))/.9 var(--font-display); letter-spacing: .003em; text-wrap: balance; }
+    .rc-ask h2.long { font-size: calc(5 * var(--u)); }
+    .rc-ask small { display: block; margin-bottom: .16em; font: 800 calc(2.5 * var(--u))/1 var(--font-display); color: var(--gold-2); }
+    .rc-clock { min-width: 1.15em; font: 900 calc(8.4 * var(--u))/.78 var(--font-display); text-align: right; font-variant-numeric: tabular-nums; }
+    .rc-clock.last { color: #ff6b4a; }
+    .rc-drain { height: calc(.9 * var(--u)); overflow: hidden; border-radius: 99px; background: #2b2e36; }
+    .rc-drain i { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; }
+
+    .rc .rc-card { min-height: 0; border-width: calc(.55 * var(--u)); border-radius: calc(1.3 * var(--u)); }
+    .rc .rc-card img { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .rc-card figcaption { padding: calc(1.4 * var(--u)) calc(1.6 * var(--u)) !important; }
+    .rc .rs-kind { padding: calc(.7 * var(--u)) calc(1.3 * var(--u)) calc(.8 * var(--u)); font-size: calc(2.4 * var(--u)); }
+    .rc-card b { display: block; font-size: calc(5 * var(--u)) !important; font-size: min(calc(5 * var(--u)), calc((100cqw - 22 * var(--u)) / var(--long, 1) * 2.2)) !important; }
+    .rc-card em { display: block; margin-top: .28em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 calc(2.5 * var(--u))/1.15 var(--font-body, inherit); }
+    .rc-card strong { font-size: calc(9 * var(--u)) !important; }
+    .rc-card.none { --kind: #3a3e48; }
+    .rc-card.none :is(img, figcaption) { display: none; }
+    .rc-none { display: none; }
+    .rc-card.none .rc-none { position: absolute; inset: 0; display: grid; place-content: center; padding: calc(3 * var(--u)); font: 900 calc(5 * var(--u))/1 var(--font-display); text-align: center; text-wrap: balance; }
+
+    .rc-list { display: grid; align-content: start; gap: calc(.7 * var(--u)); min-height: 0; overflow: hidden; }
+    .rc-list li { display: grid; grid-template-columns: calc(8.6 * var(--u)) minmax(0, 1fr) auto; align-items: center; gap: calc(1.1 * var(--u)); height: calc(6 * var(--u)); padding-right: calc(1.1 * var(--u)); overflow: hidden; border-radius: calc(.8 * var(--u)); background: #1d2026; }
+    .rc-list img { width: 100%; height: calc(6 * var(--u)); object-fit: cover; }
+    .rc-list li > i { height: 100%; background: #2b2e36; }
+    .rc-list b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 calc(2.6 * var(--u))/1.1 var(--font-display); }
+    .rc-list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(1.6 * var(--u))/1.2 var(--font-body, inherit); color: var(--text-2); }
+    .rc-list strong { font: 900 calc(3.9 * var(--u))/1 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .rc-list .free { background: none; box-shadow: inset 0 0 0 calc(.2 * var(--u)) #3a3e48; }
+    .rc-list .hint { display: block; height: auto; padding: calc(.4 * var(--u)) 0; background: none; font: 700 calc(2 * var(--u))/1.25 var(--font-body, inherit); color: var(--text-2); }
+
+    .rc-foot { display: flex; align-items: center; gap: calc(1.6 * var(--u)); min-height: calc(5.6 * var(--u)); }
+    .rc-how { display: grid; flex: 1; min-width: 0; min-height: calc(5.9 * var(--u)); align-content: start; gap: calc(.5 * var(--u)); font: 700 calc(2 * var(--u))/1.15 var(--font-body, inherit); color: var(--text-2); }
+    .rc-how b { white-space: nowrap; font: 900 calc(3.2 * var(--u))/1 var(--font-display); color: #fff; }
+    .rc.saying [data-people] { display: none; }
+    .rc-how em { font-style: normal; color: var(--gold-2); }
+    .rc .rc-mine { margin: 0; width: calc(27 * var(--u)); }
+    .rc-mine input { height: max(40px, calc(4.6 * var(--u))); font-size: max(1rem, calc(2.1 * var(--u))); }
+    .rc-mine button { width: calc(6 * var(--u)); min-width: 52px; font-size: max(1.1rem, calc(2.2 * var(--u))); }
+    .rc[data-phase="won"] :is(.rc-mine, [data-lock], .rc-clock) { display: none; }
+    .rc[data-phase="won"] .rc-drain { visibility: hidden; }
+
+    .rc-over { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: calc(1.4 * var(--u)) calc(2.4 * var(--u)); width: min(100%, 100 * var(--u)); min-height: calc(100vh - var(--hud-h) - var(--dock-h)); margin: 0 auto; padding: calc(1.6 * var(--u)) calc(2 * var(--u)); }
+    .rc-over > :is(.rc-top, h2, .rc-ways, .rc-note, .rc-daily, .rc-links) { grid-column: 1 / -1; }
+    .rc-over h2 { font: 900 calc(8 * var(--u))/.88 var(--font-display); color: var(--gold-2); overflow-wrap: anywhere; outline: 0; }
+    .rc-best { display: grid; align-content: start; gap: calc(.7 * var(--u)); }
+    .rc-best li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto; align-items: center; gap: calc(1.2 * var(--u)); min-height: calc(4.7 * var(--u)); padding: 0 calc(1.6 * var(--u)); border-radius: calc(.8 * var(--u)); background: #1d2026; font: 900 calc(2.9 * var(--u))/1 var(--font-display); }
+    .rc-best li:first-child { background: var(--gold); color: #17130a; }
+    .rc-best i { font-style: normal; opacity: .75; }
+    .rc-best span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+    .rc-best b { font-size: 1.25em; font-variant-numeric: tabular-nums; }
+    .rc-over .rc-card { min-height: calc(24 * var(--u)); }
+    .rc-over .rc-ways { margin: 0 auto; }
+    .rc-over .rc-note:empty { display: none; }
+    .rc-over .rc-card b { font-size: calc(4 * var(--u)) !important; font-size: min(calc(4 * var(--u)), calc((100cqw - 20 * var(--u)) / var(--long, 1) * 2.2)) !important; }
+    .rc-over .rc-card strong { font-size: calc(7 * var(--u)) !important; }
+    .rc-over .rc-note { margin: 0 !important; text-align: center; }
+    .rc-daily { font: 700 calc(2 * var(--u))/1.3 var(--font-body, inherit); color: var(--text-2); text-align: center; }
+    .rc-daily b { color: #fff; }
+
+    /* A phone, or a window that stands upright: one thing below the other. */
+    @media (max-aspect-ratio: 1/1) {
+        .rc { --u: min(2.2vw, 1.2vh); }
+        .rc-game { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(calc(20 * var(--u)), 1fr) auto auto; width: 100%; max-height: none; padding: 12px; }
+        .rc-list li:nth-child(n + 4) { display: none; }
+        .rc-top { white-space: nowrap; font-size: min(calc(2.2 * var(--u)), 3.55vw); }
+        .rc-card strong { font-size: calc(7.8 * var(--u)) !important; }
+        .rc-foot { flex-wrap: wrap; }
+        .rc-how { flex: 1 0 100%; }
+        .rc .rc-mine { flex: 1; width: auto; }
+        .rc-foot [data-next] { flex: 1; }
+        .rc-over { grid-template-columns: minmax(0, 1fr); width: 100%; padding: 14px 12px; }
+        .rc-over .rc-card { min-height: calc(24 * var(--u)); }
+        .rc-over > .rc-ways { width: 100%; margin: 0; }
+    }
+
+    /* /rare-spawn/chat?auto: nobody at the keyboard. In an upright picture everything stays clear of what a phone covers: between 13 and 87
+       percent across, and between 14 and 61 percent down. */
+    .rc.auto :is(.rc-mine, [data-lock], [data-next], .rc-over .rc-ways, .rc-over .rc-links, .rc-note) { display: none; }
+    @media (max-aspect-ratio: 1/1) {
+        .rc.auto { --u: min(1.45vw, .79vh); }
+        .rc.auto :is(.rc-game, .rc-over) { position: absolute; inset: 14vh 13vw auto; width: 74vw; height: 47vh; min-height: 0; max-height: none; padding: 0; }
+        .rc.auto .rc-over { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; }
+        .rc.auto .rc-over .rc-card { min-height: 0; }
+        .rc.auto :is(.rc-best li:nth-child(n + 4), .rc-list li:nth-child(n + 3)) { display: none; }
+        .rc.auto .rc-foot { min-height: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .rc-list li:not(.hint) { animation: rs-row .24s both; }
+        .rc-best li { animation: rs-row .3s both; animation-delay: calc(var(--i) * 90ms); }
+        .rc-list li.hit { animation: rs-step .22s; }
+        .rc-clock.last { animation: rs-step .3s; }
+    }
+</style>
+
+<script>
+    import '../scripts/rare-chat.js';
+</script>

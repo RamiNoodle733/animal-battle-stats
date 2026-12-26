@@ -3,6 +3,7 @@
 // viewer's own animal fights here too. scripts/join-room.js runs it. The streamer's side is components/ExtremeChat.astro.
 // The arena is the daily game's: same class names, and its styles come along with this import.
 import './ExtremeDiff.astro';
+import './RareSpawn.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
 import Tongues from './Tongues.astro';
@@ -54,6 +55,26 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         <a class="btn btn-gold btn-lg" href="/extreme-diff">Play today’s 7 fights</a>
         <p class="xd-fine">The same game on your own. Everybody gets the same seven.</p>
         <p class="jr-stay" role="status" data-stay></p>
+    </div>
+
+    {/* While the stream plays Rare Spawn (components/RareChat.astro): scripts/join-rare.js. English only, like that game. */}
+    <div class="rs jr-rare" data-screen="rare" lang="en" hidden>
+        <header class="jr-rtop"><b data-rare-me></b><span data-rare-turn></span></header>
+        <p class="jr-line" role="status" data-line hidden></p>
+        <div class="jr-card" data-rare-card></div>
+        <form class="rs-ask" data-rare-form autocomplete="off" hidden>
+            <p class="rs-top"><span>Name an animal</span><b data-rare-clock aria-hidden="true"></b></p>
+            <h2 data-rare-ask></h2>
+            <label class="rs-box">
+                <span class="visually-hidden">Your animal</span>
+                <i data-rare-drain aria-hidden="true"></i>
+                <input type="text" data-rare-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder="type an animal" />
+                <button type="submit">Go</button>
+            </label>
+            <p class="rs-says" data-rare-says role="status"></p>
+            <p class="jr-soft">Send as many as you like. An animal belongs to whoever says it first.</p>
+        </form>
+        <ol class="jr-said" data-rare-said></ol>
     </div>
 </section>
 
@@ -126,6 +147,22 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         html .jr[data-phase] .xd-panel { min-height: 268px; }
         html .jr .jr-card { min-height: 0; }
     }
+
+    /* Rare Spawn */
+    html .jr[data-phase="rare"] .xd-back { display: none; }
+    html .jr-rare { padding-top: 14px; }
+    html .jr-rtop { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 12px; font: 800 1.15rem/1.1 var(--font-display); color: var(--text-2); }
+    html .jr-rtop b { font-weight: 900; font-size: 1.3rem; color: var(--gold-2); }
+    html .jr-rare .jr-card { min-height: 0; padding-block: 18px; }
+    html .jr-rare .rs-top b { color: #fff; }
+    html .jr-rare .jr-soft { margin-top: 2px; font-weight: 600; }
+    html .jr-said { display: grid; gap: 6px; margin-top: 14px; }
+    html .jr-said li { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; align-items: center; gap: 11px; height: 50px; padding-right: 12px; overflow: hidden; border-radius: 9px; background: #1d2026; }
+    html .jr-said :is(img, i) { display: block; width: 60px; height: 50px; object-fit: cover; background: #2b2e36; }
+    html .jr-said b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.25rem/1.15 var(--font-display); }
+    html .jr-said small { display: block; font-size: .84rem; line-height: 1.2; color: var(--text-2); }
+    html .jr-said strong { font: 900 1.9rem/1 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: no-preference) { html .jr-said.hit li:first-child { animation: rs-step .24s; } }
 </style>
 
 <script>

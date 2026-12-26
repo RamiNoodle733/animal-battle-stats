@@ -1,0 +1,51 @@
+---
+// /rare-spawn/chat: Rare Spawn for a streamer and their chat, also for a classroom (components/RareChat.astro). /rare-spawn/chat?auto runs by
+// itself, one question after the other.
+import Base from '../../layouts/Base.astro';
+import RareChat from '../../components/RareChat.astro';
+import MoreToDo from '../../components/MoreToDo.astro';
+import { stamped } from '../../lib/games.js';
+import { SIZE } from '../../lib/rare.mjs';
+import { known, owls } from '../../lib/rare-pictures.js';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+
+const here = '/rare-spawn/chat';
+const title = `Rare Spawn for Your Chat: Free Game for Streamers | ${SITE.name}`;
+const description = 'A free game for a stream and its chat: everybody types an animal, and the rarest one takes the round. Works with Twitch chat, or with a code on any site.';
+const count = (number) => number.toLocaleString('en-US');
+const questions = [
+    { q: 'How does it work on a stream?', a: `A question comes up, like “Name an owl”. Everybody in the chat types animals until the time is up. An animal belongs to whoever says it first, and the rarest one takes the round. After ${SIZE} questions the page shows who got the most points.` },
+    { q: 'Which streams does it work with?', a: 'On Twitch you connect your channel and people type in the chat as always. The page can only read the chat, and nothing it reads is kept. On YouTube, TikTok, Kick or in a classroom you open a room: people scan the code or type five numbers on animalbattlestats.com/join, and answer on their phone.' },
+    { q: 'What makes an animal rare?', a: `How many people looked it up on English Wikipedia in November 2026, from 10 points for one everybody knows to 100 for one hardly anybody does. It knows about ${count(Math.floor(known / 1000) * 1000)} animals, and small spelling mistakes are fine.` },
+    { q: 'Can people write rude things on my stream?', a: 'Not through the game. It only ever shows the names of real animals from our list, and the names people have on Twitch. On a phone everybody is called after an animal, like “Goose 41”.' },
+    { q: 'Can it run while I’m away?', a: 'Yes. “Let it run by itself” asks one question after the other, for a break or in OBS as a browser source. There’s no music in it.' }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Rare Spawn for your chat',
+        url: absoluteUrl(here),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Rare Spawn', absoluteUrl('/rare-spawn')], ['For your chat', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-spawn" jsonLd={jsonLd}>
+    <RareChat example={{ ask: 'Name an owl', rows: owls.slice(-3) }} />
+    <div class="rs-more">
+        {questions.map(({ q, a }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}</p>
+            </section>
+        ))}
+        <MoreToDo here="/rare-spawn" />
+    </div>
+</Base>

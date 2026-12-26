@@ -448,6 +448,54 @@ test('Twitch chat and phones answer the same question', slow, async () => {
     await close(laptop, one);
 });
 
+test('Rare Spawn in the same room: the phones come along, whoever is first owns an animal, and the round ends on every phone', slow, async () => {
+    const { ASKS } = require('../astro/src/lib/rare.mjs');
+    const ladders = require('../data/rare/ladders.json');
+    const laptop = await streamer();
+    const [one, two] = [await phone(laptop.code), await phone(laptop.code)];
+    const box = (page, name) => page.locator(`[data-rare-${name}]`).first();
+    const say = async (page, words) => { await box(page, 'text').fill(words); await box(page, 'form').locator('button').tap(); };
+    // From You vs. your chat to Rare Spawn, in the same tab
+    await laptop.goto(`${SITE}/rare-spawn/chat`);
+    await laptop.says('[data-inside]', /^2 people are in$/);
+    assert.equal(await laptop.shown('.rc-code'), laptop.code);
+    for (const page of [one, two]) await page.says('[data-rare-card]', new RegExp(`You’re ${page.name}`));
+    await laptop.locator('[data-play]').click({ force: true });
+    for (let turn = 1; turn <= 7; turn += 1) {
+        await laptop.says('[data-turn]', new RegExp(`^${turn} of 7`));
+        const words = await laptop.shown('[data-ask]');
+        const [[common], [middle]] = ladders[Object.keys(ASKS).find((id) => ASKS[id][0] === words)];
+        for (const page of [one, two]) await page.waitForFunction((want) => document.querySelector('[data-rare-ask]').textContent === want && !document.querySelector('[data-rare-form]').hidden, words);
+        if (turn === 1) {
+            await say(one, 'zzqx');
+            await one.says('[data-rare-says]', /We don’t know that one/);
+            await one.reload(); // in the middle of a question
+            await one.waitForSelector('[data-rare-form]:not([hidden])');
+        }
+        await say(one, common);
+        await laptop.says('[data-name]', new RegExp(`^${common.replace(/[^\w ]/g, '.')}$`));
+        await say(two, common);
+        if (turn === 1) await laptop.says('[data-people]', /^2 people are playing$/);
+        await say(two, middle);
+        await laptop.says('[data-name]', new RegExp(`^${middle.replace(/[^\w ]/g, '.')}$`));
+        assert.equal(await laptop.shown('[data-by]'), `by ${two.name}`);
+        await laptop.locator('[data-lock]').click();
+        await laptop.says('[data-how]', new RegExp(`^${two.name} takes it$`));
+        for (const page of [one, two]) await page.says('[data-rare-card]', /Time’s up/);
+        await laptop.waitForTimeout(700);
+        await laptop.locator('[data-next]').click({ force: true });
+    }
+    await laptop.says('[data-title]', new RegExp(`^${two.name} wins$`));
+    for (const [page, place] of [[one, '2nd'], [two, '1st']]) {
+        await box(page, 'end').tap();
+        await page.says('[data-rare-card]', new RegExp(`You finished ${place} of 2, with \\d+ points`));
+    }
+    // And back again
+    await laptop.goto(`${SITE}/vs-chat`);
+    for (const page of [one, two]) await page.on_('lobby');
+    await close(laptop, one, two);
+});
+
 test('the page plays by itself, with nobody in the room and with somebody', slow, async () => {
     const laptop = await open('/vs-chat?auto', { viewport: { width: 1280, height: 720 } });
     await laptop.says('.vc-room .vc-code', /^[1-9]\d{4}$/);

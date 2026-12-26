@@ -1,4 +1,4 @@
-# Rooms for You vs. your chat
+# Rooms for You vs. your chat and Rare Spawn
 
 The streamer presses "Open a room" on `/vs-chat` and gets a five-digit code. Viewers open
 `animalbattlestats.com/join`, type it and answer from their own phone. Works with any stream, a call or a classroom.
@@ -7,6 +7,7 @@ The streamer presses "Open a room" on `/vs-chat` and gets a five-digit code. Vie
 |---|---|
 | `astro/src/lib/room.mjs` | Everything the pages and a room say to each other, and what each end accepts |
 | `astro/src/scripts/room-link.js` | The line from a page to a room: `openRoom`, `roomFromBefore`, `hostRoom`, `joinRoom`. It calls again by itself |
+| `astro/src/lib/rare-room.mjs`, `astro/src/scripts/join-rare.js` | The other game a room can play: Rare Spawn |
 | `edge/rooms.mjs`, `edge/rooms.wrangler.jsonc` | The rooms, in a Cloudflare Worker of their own (`abs-rooms`). The site's Worker passes `/api/room` on to it |
 | `test/rooms.test.js` | The rules of a room, without Cloudflare (part of `npm test`) |
 | `scripts/rooms-crowd.mjs` | A crowd of pretend players against a real room: exact count, dropped lines, a streamer who reloads |
@@ -18,6 +19,13 @@ which nothing happened.
 The match itself stays in the streamer's tab (`abs:match` in its session storage), at every step. After a reload the page
 offers to continue it: the room is still there with everybody in it, and says again what was answered in this round.
 Every match has a number (`NOW.match`), so a phone that was away knows that another one has begun.
+
+## Rare Spawn in a room
+
+`/rare-spawn/chat` opens the same kind of room, and a streamer who goes from one game to the other in the same tab keeps it, with everybody
+in it. The room itself knows nothing about it: a question travels as the animal to beat, `rare-shark`, and an answer as `goblin-shark`. Both
+ends look the words up in our own names, so nobody can put words on a stream. A phone says as many animals as it likes in one round (each is
+a new vote, up to 40), and doesn't tell who was first: that's for the stream.
 
 ## Try it here
 

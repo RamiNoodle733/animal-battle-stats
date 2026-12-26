@@ -82,6 +82,29 @@ test('fewer look-ups are never fewer points, and every question has easy and rar
     }
 });
 
+test('a plain word never gets more than the best-known animal it stands for: "robin" counts like the European robin', async () => {
+    const { keyOf } = await game;
+    const known = new Map(); // the best-known animal under each name
+    for (const start of starts) for (const [name, looks, , groups, latin] of names(start).animals) if (!latin && looks > (known.get(keyOf(name))?.looks || 0)) known.set(keyOf(name), { name, looks, groups });
+    // They only sound like it: a horseshoe crab is no crab.
+    const others = /^(horseshoe crab|mantis shrimp|steller's sea cow|pit bull|electric eel|sea cow)$/i;
+    const more = [];
+    for (const { name, looks, groups } of known.values()) {
+        const words = name.split(' ');
+        if (words.length < 2 || others.test(name)) continue;
+        for (let from = 1; from < words.length; from += 1) {
+            const plain = known.get(keyOf(words.slice(from).join(' ')));
+            if (plain && plain.groups === groups && groups && plain.looks < looks) more.push(`${plain.name} ${plain.looks}, but ${name} ${looks}`);
+        }
+    }
+    assert.deepEqual(more, []);
+    // What everybody types first
+    for (const word of 'cow bull calf puppy kitten foal gosling robin boa bass pike toad possum cobra python viper hawk crane stork crab octopus squid eagle falcon badger bison lizard mouse hen'.split(' ')) {
+        const got = await ask(word[0], word);
+        assert.ok(got.is === 'yes' && got.points < 50, `${word}: ${got.points}`);
+    }
+});
+
 test('every photo is there in both sizes and names who took it', () => {
     const credits = read('credits');
     const used = new Set(starts.flatMap((start) => read(`names/${start}`).animals.map((animal) => animal[2]).filter(Boolean)));

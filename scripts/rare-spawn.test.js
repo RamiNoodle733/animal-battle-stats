@@ -99,7 +99,7 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
         assert.equal(await text(page, 'turn'), `${at + 1} of ${SIZE}`);
         assert.equal(await text(page, 'ask'), ASKS[plan.days[0].split(' ')[at]][0]);
         await answer(page, typed, NAMES[at]);
-        assert.match(await text(page, 'looks'), /look-ups on Wikipedia in November$/);
+        assert.match(await text(page, 'looks'), /look-ups on Wikipedia in November( \(.+\))?$/);
         assert.ok(await page.locator('[data-ladder] .you').count() === 1, 'the answer stands among the examples');
         assert.equal(await wide(page), 0);
         if (at === 1) await photo(page, 'answer');
@@ -186,7 +186,7 @@ test('what it says to a wrong answer, and to the same animal twice', async (t) =
     const page = await open(t);
     await press(page, 'play');
     await phase(page, 'ask');
-    for (const [typed, want] of [['salmon', ASKS.cat[1]], ['pig', /^No pigs/], ['blorptonk', /^We don’t know that one/], ['human', /^nice try/]]) {
+    for (const [typed, want] of [['salmon', ASKS.cat[1]], ['pig', /^No pigs/], ['blorptonk', /^We don’t know that one/], ['human', /^nice try/], ['James', /^james won’t save you here\.$/]]) {
         const last = await text(page, 'says');
         await say(page, typed);
         await page.waitForFunction((before) => { const says = document.querySelector('[data-says]').textContent; return says && says !== before; }, last);

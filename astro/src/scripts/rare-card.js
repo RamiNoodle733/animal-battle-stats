@@ -1,0 +1,53 @@
+// What the screens of Rare Spawn share: the names, the photos, and the card whose number climbs from common to legendary.
+// rare-spawn.js is somebody alone, rare-chat.js a stream, join-rare.js a viewer's phone.
+import { KINDS, kindOf } from '../lib/rare.mjs';
+import { still } from './extreme-diff-show.js';
+import { sfx } from './sfx.js';
+
+export const file = (name) => fetch(`/data/rare/${name}.json`).then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); });
+const files = new Map();
+// The names that start like this, asked for as soon as somebody types. Two letters no animal starts with have no file.
+export function names(start) {
+    if (!files.has(start)) {
+        files.set(start, fetch(`/data/rare/names/${start}.json`).then((response) => {
+            if (response.status === 404) return { animals: [], names: [] };
+            if (!response.ok) throw new Error(response.status);
+            return response.json();
+        }).catch((error) => { files.delete(start); throw error; }));
+    }
+    return files.get(start);
+}
+export const photo = (id) => `/images/rare/${id}.webp`;
+export const small = (id) => `/images/rare/s/${id}.webp`;
+// The name on the card. A long word makes itself smaller before it runs into its points: "Metriacanthosaurus".
+export const write = (node, name) => { node.textContent = name; node.style.setProperty('--long', Math.max(...name.split(/[ -]/).map((word) => word.length))); };
+export const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };
+
+// The number runs up and slows down at the end. At every new kind the whole card changes color and takes a hit, each one harder.
+// alive(): false once something else is on the card.
+export function climb({ card, number, kind }, points, alive = () => true, pace = 1) {
+    let stage = -1;
+    const paint = (now) => {
+        const next = KINDS.indexOf(kindOf(now));
+        number.textContent = `+${now}`;
+        if (next === stage) return;
+        stage = next;
+        card.className = card.className.replace(/ ?rs-(common|uncommon|rare|epic|legendary)/g, '');
+        card.classList.add(`rs-${KINDS[next].id}`);
+        kind.textContent = KINDS[next].name;
+        [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko][next]();
+        if (next) again(card, 'step');
+    };
+    if (still || !points) { paint(points); return Promise.resolve(); }
+    const length = (450 + points * 14) * pace;
+    const start = performance.now();
+    return new Promise((resolve) => {
+        const step = (time) => {
+            if (!alive()) { resolve(); return; }
+            const part = Math.min(1, Math.max(0, time - start) / length);
+            paint(Math.round(points * (1 - (1 - part) ** 2)));
+            if (part < 1) requestAnimationFrame(step); else resolve();
+        };
+        requestAnimationFrame(step);
+    });
+}

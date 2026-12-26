@@ -5,11 +5,12 @@ import plan from '../../../data/rare-days.json';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
 import { finished, finishedOn, keepBest, keepGame, newRound, numberOf, questionsOn, roundOf, savedGame } from '../lib/rare-day.mjs';
-import { ASKS, KINDS, SECONDS, SIZE, bookOf, filesFor, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
+import { ASKS, KINDS, SECONDS, SIZE, bookOf, filesFor, james, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
 import { makeLeague } from './extreme-diff-league.js';
-import { still } from './extreme-diff-show.js';
 import { drawThree } from './daily-three.js';
+import { still } from './extreme-diff-show.js';
+import { again, climb, file, names, photo, small, write } from './rare-card.js';
 import { makeRarePay } from './rare-pay.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
@@ -19,7 +20,6 @@ const $ = (name) => box.querySelector(`[data-${name}]`);
 const views = [...box.querySelectorAll('[data-view]')];
 const endless = 'endless' in box.dataset;
 const text = $('text');
-const files = new Map();
 let ladders = {}; // the examples of every question
 let credits = {}; // who took the photos
 let today = dayNumber(Date.now());
@@ -31,21 +31,6 @@ let drain = null;
 let judging = false; // the names are on their way: the clock can't run out on somebody who was in time
 const total = () => game.picks.reduce((sum, pick) => sum + (pick?.points || 0), 0);
 
-const file = (name) => fetch(`/data/rare/${name}.json`).then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); });
-// The names that start like this, asked for as soon as somebody types. Two letters no animal starts with have no file.
-function names(start) {
-    if (!files.has(start)) {
-        files.set(start, fetch(`/data/rare/names/${start}.json`).then((response) => {
-            if (response.status === 404) return { animals: [], names: [] };
-            if (!response.ok) throw new Error(response.status);
-            return response.json();
-        }).catch((error) => { files.delete(start); throw error; }));
-    }
-    return files.get(start);
-}
-const photo = (id) => `/images/rare/${id}.webp`;
-const small = (id) => `/images/rare/s/${id}.webp`;
-const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };
 function view(name) {
     box.dataset.phase = name;
     for (const one of views) one.hidden = one.dataset.view !== name;
@@ -97,16 +82,17 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     if (!starts.length || judging) return;
     const id = game.questions[game.typed.length];
     let got = null;
+    let book;
     judging = true; // what is sent before the time is up counts, also on a slow connection
     // A connection that dropped for a moment gets a second chance before anybody has to press again.
     for (let go = 0; go < 2 && !got; go += 1) {
         if (go) await new Promise((resolve) => setTimeout(resolve, 700));
-        try { got = judge(id, typed, bookOf(...await Promise.all(starts.map(names)))); } catch { /* no connection */ }
+        try { book = bookOf(...await Promise.all(starts.map(names))); got = judge(id, typed, book); } catch { /* no connection */ }
     }
     if (mine !== round) return;
     judging = false;
     if (!got) no('No connection. Tap Go again.');
-    else if (got.is !== 'yes') no(NOT[got.is] || ASKS[id][1]);
+    else if (got.is !== 'yes') no(james(id, typed, book) || NOT[got.is] || ASKS[id][1]);
     else if (game.picks.some((pick) => pick?.name === got.name)) no('You had that one already.');
     else done(got, typed);
 });
@@ -125,48 +111,19 @@ function done(got, typed = null) {
     const card = $('card');
     card.classList.toggle('bare', !got?.photo);
     if (got?.photo) $('photo').src = photo(got.photo); else $('photo').removeAttribute('src');
-    $('name').textContent = got ? got.name : '25 seconds, zero animals.';
+    write($('name'), got ? got.name : '25 seconds, zero animals.');
     for (const part of ['line', 'looks', 'ladder', 'credit']) $(part).hidden = true;
     $('next').textContent = finished(game) ? 'See my score' : 'Next';
     $('next').closest('p').hidden = true;
     view('show');
     again(card, 'in');
-    climb(points, mine).then(() => { if (mine === round) after(got); });
-}
-
-// The number runs up and slows down at the end. At every new kind the whole card changes color and takes a hit, each one harder.
-function climb(points, mine) {
-    const card = $('card');
-    let stage = -1;
-    const paint = (now) => {
-        const next = KINDS.indexOf(kindOf(now));
-        $('points').textContent = `+${now}`;
-        if (next === stage) return;
-        stage = next;
-        card.className = card.className.replace(/ ?rs-(common|uncommon|rare|epic|legendary)/g, '');
-        card.classList.add(`rs-${KINDS[next].id}`);
-        $('kind').textContent = KINDS[next].name;
-        [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko][next]();
-        if (next) again(card, 'step');
-    };
-    if (still || !points) { paint(points); return Promise.resolve(); }
-    const length = 450 + points * 14;
-    const start = performance.now();
-    return new Promise((resolve) => {
-        const step = (time) => {
-            if (mine !== round) { resolve(); return; }
-            const part = Math.min(1, Math.max(0, time - start) / length);
-            paint(Math.round(points * (1 - (1 - part) ** 2)));
-            if (part < 1) requestAnimationFrame(step); else resolve();
-        };
-        requestAnimationFrame(step);
-    });
+    climb({ card, number: $('points'), kind: $('kind') }, points, () => mine === round).then(() => { if (mine === round) after(got); });
 }
 
 function after(got) {
     const turn = game.typed.length - 1;
     $('line').textContent = got ? lineFor(kindOf(got.points).id, got.name, turn + today) : 'next one. type anything.';
-    $('looks').innerHTML = got ? `<b>${got.looks.toLocaleString('en-US')}</b> look-ups on Wikipedia in November` : '';
+    $('looks').innerHTML = got ? `<b>${got.looks.toLocaleString('en-US')}</b> look-ups on Wikipedia in November${got.as ? ` (${esc(got.as)})` : ''}` : '';
     const steps = (ladders[game.questions[turn]] || []).map(([name, looks, image]) => ({ name, looks, photo: image, points: pointsOf(looks) })).filter(({ name }) => name !== got?.name);
     if (got) steps.push(got);
     steps.sort((a, b) => a.points - b.points || b.looks - a.looks);

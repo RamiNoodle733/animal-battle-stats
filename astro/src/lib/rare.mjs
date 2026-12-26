@@ -58,6 +58,14 @@ const SKY = list('sun moon star cloud snow rain thunder storm lightning frost ic
 const WATER = list('sea river lake ocean water marsh swamp pond bay reef creek stream brook lagoon');
 const PLANTS = list(`tree oak pine rose lily grass leaf reed moss palm maple willow birch cactus clover thistle ivy bamboo flower bush wood corn wheat rice cabbage potato tomato apple cherry berry bean pea nut olive fig mango coconut banana lemon lime orange peach plum
     grape melon papaya pumpkin mushroom acorn cotton tobacco milkweed nettle heather juniper cedar spruce fir aspen poplar elm ash hazel lotus orchid sunflower tulip violet cane barley oat pepper ginger mint sage`);
+// places that count and never stand among the examples
+const PLACES_TOO = list(`boston shetland adelie maine pyrenean manx canary turkey savannah rhodesian bernese swiss dutch belgian belgium austrian moroccan balinese somali sahara catalina sicilian cretan bahama bermuda falkland norfolk suffolk staffordshire devon
+    sussex dorset aberdeen lakeland holstein jersey guernsey friesian frisian brittany norman limousin hereford ayrshire galloway leicester lincoln rhode delaware maryland wyoming utah arizona nevada colorado montana dakota minnesota michigan
+    baltimore quebec ontario vancouver chesapeake andalusian catalan basque bavarian saxon bohemian czech croatian serbian bulgarian romanian ukrainian tonkin cambodian bornean palawan papua fiji samoan tonga tahiti hokkaido okinawa ryukyu
+    dane akita shikoku hainan sichuan yunnan gobi caucasian caucasus anatolian syrian lebanese palestine jordan afghan pakistan bhutan punjab cameroon nigeria ghana senegal gambia sudan kenya uganda tanzania zambia angola zimbabwe transvaal comoro
+    socotra sinai nubian libyan tunisia algeria azores madeira gibraltar corsica corsican sardinian balearic britain britannic oriental`);
+// "Named after a person" without the ’s: a Humboldt squid, a Jack Russell
+const PEOPLE = /(^| )(humboldt|dall|russell|king charles|dobermann?|st bernard|saint bernard|adelie|gordon setter|boykin|plott|morgan|queen alexandra|charles|darwin|steller|przewalski|thomson|grevy|gouldian)s?( |$)/;
 // for the examples (test/rare-spawn.test.js reads them too)
 export const LISTS = { job: JOBS, food: FOOD, colour: COLOURS, beast: BEASTS, body: BODY, place: PLACES, size: SIZES, number: NUMBERS, clothes: CLOTHES, tool: TOOLS, sky: SKY, water: WATER, plant: PLANTS };
 const beast = inside(BEASTS);
@@ -114,16 +122,16 @@ export const ASKS = {
     body: ['A body part in its name', 'There’s no body part in that name.', word(BODY, ['sting', 'palm'])],
     // "tiger" alone is no answer, there has to be another animal in it
     beast: ['Another animal in its name', 'There’s no other animal in that name.', { word: (text) => !BEASTS.includes(text) && beast(text) || BEASTS.some((other) => other !== text && text.includes(other)) }],
-    place: ['A place in its name', 'There’s no place in that name.', word(PLACES)],
-    size: ['A size in its name', 'There’s no size in that name.', word(SIZES)],
+    place: ['A place in its name', 'There’s no place in that name.', word(PLACES, PLACES_TOO)],
+    size: ['A size in its name', 'There’s no size in that name.', word(SIZES, ['colossal', 'huge', 'titan', 'broad', 'narrow', 'wide', 'slender', 'thick', 'stout'])],
     direction: ['North, south, east or west in its name', 'No direction in that name.', word(['north', 'south', 'east', 'west'])],
-    number: ['A number in its name', 'There’s no number in that name.', word(NUMBERS)],
-    clothes: ['Something you wear in its name', 'There’s nothing to wear in that name.', word(CLOTHES)],
-    tool: ['A tool or a weapon in its name', 'There’s no tool in that name.', word(TOOLS)],
-    sky: ['Weather or the sky in its name', 'There’s no weather in that name.', word(SKY)],
-    water: ['A sea, a river or a lake in its name', 'There’s no water in that name.', word(WATER)],
-    plant: ['A plant in its name', 'There’s no plant in that name.', word(PLANTS)],
-    named: ['Named after a person', 'That one isn’t named after a person.', { word: (text, raw) => /['\u2018\u2019]s /.test(raw) }],
+    number: ['A number in its name', 'There’s no number in that name.', word(NUMBERS, ['centi', 'milli'])],
+    clothes: ['Something you wear in its name', 'There’s nothing to wear in that name.', word(CLOTHES, ['chinstrap', 'shawl', 'garter', 'skirt', 'bridle', 'armor', 'armour'])],
+    tool: ['A tool or a weapon in its name', 'There’s no tool in that name.', word(TOOLS, ['dart', 'wedge', 'chain', 'wire', 'saber', 'sabre', 'bullet', 'paddle', 'pike', 'compass', 'screw', 'trapdoor', 'trapjaw'])],
+    sky: ['Weather or the sky in its name', 'There’s no weather in that name.', word(SKY, ['luna', 'lunar', 'solar', 'comet', 'aurora', 'blizzard', 'cyclone', 'hurricane'])],
+    water: ['A sea, a river or a lake in its name', 'There’s no water in that name.', word(WATER, ['atlantic', 'pacific', 'mediterranean', 'caribbean', 'arctic', 'baltic', 'caspian', 'adriatic', 'aegean', 'baikal', 'nile', 'amazon', 'ganges', 'mekong', 'yangtze', 'mississippi', 'congo', 'orinoco', 'chesapeake', 'pool', 'tidal'])],
+    plant: ['A plant in its name', 'There’s no plant in that name.', word(PLANTS, ['vine', 'oleander', 'bramble', 'thorn', 'thorny', 'weedy', 'seaweed', 'kelp', 'fern', 'cypress', 'eucalyptus', 'jasmine', 'daisy', 'poppy', 'lavender', 'saffron', 'marigold', 'primrose', 'buttercup', 'magnolia', 'larch', 'hemlock', 'chestnut', 'hickory', 'beech', 'walnut', 'almond', 'sedge', 'strawberry', 'garlic', 'onion', 'cucumber', 'carrot', 'lettuce'])],
+    named: ['Named after a person', 'That one isn’t named after a person.', { word: (text, raw) => /['\u2018\u2019]s /.test(raw) || PEOPLE.test(text) }],
     // the letters of the name
     fish: ['Ends in “fish”', 'That doesn’t end in “fish”.', { word: (text) => /.fish$/.test(text), also: 'fish' }],
     bird: ['Ends in “bird”', 'That doesn’t end in “bird”.', { word: (text) => /.bird$/.test(text), also: 'bird' }],
@@ -202,7 +210,7 @@ const TAILS = [...BEASTS].filter((word) => word.length > 2).sort((a, b) => b.len
 const soft = (key) => key.replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/y/g, 'i').replace(/(.)\1+/g, '$1');
 const PIG = /(^| )(pigs?|piglets?|boars?|hogs?|swine|sows?|warthogs?|peccar(y|ies)|babirusas?|razorbacks?|bushpigs?|javelinas?)( |$)/;
 // some animals have a pig in the name and are none
-const NO_PIG = /badger|nosed|guinea|deer|fish|frog|snake|turtle|bat( |$)|sucker/;
+const NO_PIG = /badger|nosed|guinea|deer|fish|frog|snake|turtle|bat( |$)|sucker|ground hog|hedge hog/;
 
 // everyone knows these, and they are no animals
 const THING = /^(hot ?dogs?|corn ?dogs?|(teddy|gummy|care|yogi|build a) ?bears?|(loan|card|pool|baby) ?sharks?|rubber duck(y|ie)?|computer mouse|hello kitty|unicorns?|dragons?|mermaids?|werewol(f|ves)|phoenix|bigfoot|yeti|loch ness monster|nessie|godzilla|king kong|pokemon|pikachu|spongebob|firefox|jaguar car|thunder ?birds? are go)$/;

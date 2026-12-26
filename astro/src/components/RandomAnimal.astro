@@ -43,8 +43,8 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
     <div class="ra-press">
         <div class="ra-go">
             <button class="btn btn-gold btn-lg" type="button" data-new>{kind.facts ? 'New fact' : 'New animal'}</button>
-            <a class="btn btn-lg" href={`/extreme-diff#${cover.s}`} data-barely hidden={!cover.d}>What barely beats it?</a>
-            <a class="btn btn-lg" href={`/compare?a=${cover.s}`} data-fight hidden={Boolean(cover.d)}>Who would win?</a>
+            <a class="btn btn-lg" href={`/extreme-diff#${cover.s}`} data-barely hidden={!cover.d}>Who beats it in a fight?</a>
+            <a class="btn btn-lg" href={`/compare?a=${cover.s}`} data-fight hidden={Boolean(cover.d)}>Who beats it in a fight?</a>
         </div>
         <p class="ra-oops" role="alert" data-oops hidden>That didn’t load. Check your connection and press again.</p>
         <div class="ra-set">

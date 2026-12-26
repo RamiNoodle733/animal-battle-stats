@@ -239,7 +239,7 @@ People get there from the seven fights: the score screen has a tile, and the car
 
 ### Animal wheel and random animals
 
-`/animal-wheel` spins a wheel with real photos and picks an animal: its photo, its weight, three facts and one thing to do with it ("What barely beats it?" opens that question in Extreme Diff). `/random-animal-generator` (also by kind) and `/random-animal-facts` pick from the same list without a wheel.
+`/animal-wheel` spins a wheel with real photos and picks an animal: its photo, its weight, three facts and one thing to do with it ("Who beats it in a fight?" opens Extreme Diff with that animal, where only a close win counts). `/random-animal-generator` (also by kind) and `/random-animal-facts` pick from the same list without a wheel.
 
 - **Both are tools that pick, not games.** Nothing can be won, nothing is counted or paid, and no word on them comes from a game of chance (`test/animal-wheel.test.js`). What comes after the pick is a question somebody can be good at.
 - **The list:** `astro/src/lib/random-animals.js` says who is in it and which kind they are, `/data/random-animals.json` and `/data/more-facts.json` carry it to the page.

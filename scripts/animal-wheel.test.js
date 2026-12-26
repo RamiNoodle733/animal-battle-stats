@@ -85,7 +85,7 @@ test('a spin picks an animal: its photo, its weight, three facts and one thing t
         assert.deepEqual(await page.locator('.aw-more [data-facts] li').allTextContents(), more[slug]);
         assert.ok(await page.locator('[data-pic] img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), slug);
         const next = page.locator('[data-next]');
-        assert.deepEqual([await next.getAttribute('href'), await next.textContent()], animal.d ? [`/extreme-diff#${slug}`, 'What barely beats it?'] : [`/compare?a=${slug}`, 'Who would win?']);
+        assert.deepEqual([await next.getAttribute('href'), await next.textContent()], [animal.d ? `/extreme-diff#${slug}` : `/compare?a=${slug}`, 'Who beats it in a fight?']);
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);
     }
     await photo(page, 'got');

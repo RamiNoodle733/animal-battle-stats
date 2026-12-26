@@ -274,10 +274,8 @@ async function finish(fresh) {
     $('[data-share-word]').textContent = kind === 'day' ? 'Send to a friend' : 'Hide one yourself';
     // Not every animal is one the other daily game can ask about.
     const asks = daily.land.includes(animal.s) || daily.water.includes(animal.s);
-    const next = $('[data-end-next]');
-    next.href = asks ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
-    next.textContent = asks ? 'What barely beats it?' : 'Who would win against it?';
-    next.hidden = false;
+    $('[data-end-next]').href = asks ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
+    $('[data-end-next]').hidden = false;
     $('[data-said]').textContent = '';
     drawUntil();
     if (kind === 'day') pay.show(fresh); else pay.hide();

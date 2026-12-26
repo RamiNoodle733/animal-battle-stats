@@ -75,7 +75,6 @@ async function show(day, { sound = true } = {}) {
     write('[data-fact-2]', animal.more[0]);
     write('[data-fact-3]', animal.more[1]);
     const main = $('[data-main]');
-    main.textContent = animal.d ? 'Which animal barely beats it?' : 'Who would win?';
     main.href = animal.d ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
     $('[data-stats]').href = `/stats/${animal.s}`;
     $('[data-said]').textContent = '';

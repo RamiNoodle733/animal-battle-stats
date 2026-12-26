@@ -19,8 +19,7 @@ const grounds = { land: ground('land'), water: ground('water') };
         <p class="screen-sub">Spin it and get a random animal: a photo and three true facts.</p>
     </header>
     <div class="aw-kinds" role="group" aria-label="Which animals">
-        {KINDS.map((kind) => <button type="button" data-kind={kind.key} aria-pressed={String(!kind.key)}>{kind.label}</button>)}
-        <button type="button" data-kind="own" aria-pressed="false">Your own</button>
+        {[KINDS[0], { key: 'own', label: 'Your own' }, ...KINDS.slice(1)].map((kind) => <button type="button" data-kind={kind.key} aria-pressed={String(!kind.key)}>{kind.label}</button>)}
     </div>
 
     <div class="aw-stage" data-stage>
@@ -48,7 +47,7 @@ const grounds = { land: ground('land'), water: ground('water') };
 
     <div class="aw-press">
         <button class="btn btn-gold btn-lg" type="button" data-spin data-early><b data-label>Spin the wheel</b></button>
-        <a class="btn btn-gold btn-lg" href="/extreme-diff" data-next hidden>What barely beats it?</a>
+        <a class="btn btn-gold btn-lg" href="/extreme-diff" data-next hidden>Who beats it in a fight?</a>
         <p class="aw-oops" role="alert" data-oops hidden>That didn’t load. Check your connection and press again.</p>
     </div>
     <div class="aw-more" data-more hidden>
@@ -156,8 +155,10 @@ const grounds = { land: ground('land'), water: ground('water') };
     .aw-off { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 6px; font-weight: 700; cursor: pointer; }
     .aw-off input { width: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
 
-    @media (max-width: 899px) {
+    @media (max-width: 899px) and (max-height: 799px) {
         .aw-head .screen-sub { display: none; }
+    }
+    @media (max-width: 899px) {
         .aw[data-state="spin"] .aw-got { display: none; }
     }
     @media (max-width: 899px) and (max-height: 620px) {

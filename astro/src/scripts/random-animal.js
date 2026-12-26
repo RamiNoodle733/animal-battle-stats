@@ -144,6 +144,7 @@ function lead(animals, known = !hide) {
     barely.href = `/extreme-diff#${one.s}`;
     fight.hidden = animals.length !== 2 && (!alone || Boolean(alone.d));
     fight.href = `/compare?a=${one.s}${two ? `&b=${two.s}` : ''}`;
+    fight.textContent = two ? 'Who would win?' : 'Who beats it in a fight?';
     stats.hidden = !alone;
     stats.href = `/stats/${one.s}`;
     tellMore();

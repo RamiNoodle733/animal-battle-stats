@@ -172,10 +172,9 @@ function show(animal, img) {
     root.dataset.state = 'got';
     button.classList.remove('is-live');
     say('Spin again');
-    // From here on it's a question: which animal beats this one, but only just? Some animals aren't in that game.
+    // From here on it's a question somebody can be good at. The daily game asks for an animal that only just wins; some animals aren't in it.
     const question = $('[data-next]');
     question.href = animal.d ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
-    question.textContent = animal.d ? 'What barely beats it?' : 'Who would win?';
     question.hidden = false;
     $('[data-said]').textContent = `${animal.n}. ${animal.f}`;
     if (!still.matches) got.animate([{ opacity: 0, scale: .92 }, { opacity: 1, scale: 1 }], { duration: 150, easing: 'ease-out' });

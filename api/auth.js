@@ -24,12 +24,13 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
+ * POST /api/auth?action=rare - Save finished Rare Spawn games { games: [{ day, typed }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * POST /api/auth?action=bracket - Save finished animal brackets { brackets: [{ id, picks }] }; the first of a day pays
  * POST /api/auth?action=beat - Save finished lists of animals somebody could beat { lists: [{ id, picks }] }; the first of a day pays
  * POST /api/auth?action=beat-count - Count one finished list { id, picks }, a guest's too, and get what everybody said
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
- * POST /api/auth?action=league - Friends' leagues in Extreme Diff { key, codes, game, look }: the tables somebody is in, guests too. do: start { title, name, animal }, join { code, name, animal }, leave { code }, out { code, id }
+ * POST /api/auth?action=league - Friends' leagues in Extreme Diff, or with kind: 'rare' in Rare Spawn { key, codes, game, look }: the tables somebody is in, guests too. do: start { title, name, animal }, join { code, name, animal }, leave { code }, out { code, id }
  * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
  * GET /api/auth?action=unsubscribe - Public signed-token email unsubscribe
@@ -44,12 +45,13 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimRare, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
+const { checkRares } = require('../lib/rare');
 const { finished } = require('../lib/bracket');
 const beat = require('../lib/beat');
 const { EXTRA, KEPT_DAYS } = require('../lib/extreme-pay.mjs');
@@ -492,6 +494,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleMystery(req, res);
+
+            case 'rare':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleRare(req, res);
 
             case 'bracket':
                 if (req.method !== 'POST') {
@@ -1569,6 +1577,27 @@ async function handleMystery(req, res) {
     }
     try {
         return res.status(200).json({ success: true, data: await claimMystery(authUser.id, games) });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
+// Rare Spawn (/rare-spawn): what somebody typed in finished games on this device. lib/rare.js judges every answer again.
+async function handleRare(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your game.' });
+    }
+    const games = checkRares(Array.isArray(req.body?.games) ? req.body.games.slice(-7) : []);
+    if (!games.length) {
+        return res.status(400).json({ success: false, error: 'Those answers don’t match the day’s questions.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimRare(authUser.id, games) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

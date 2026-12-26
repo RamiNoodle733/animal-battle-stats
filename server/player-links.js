@@ -3,7 +3,8 @@
 // Links with a player's name in them: /profile/<name>, and /beat/<name>, which opens Extreme Diff with that
 // player's score to beat. This is what a chat app shows for one. The name in the address never goes into the
 // words, because anybody can type anything there. The picture looks the player up (server/player-card.js).
-// And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js).
+// And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js). /rare-spawn/<code> opens
+// the same league in Rare Spawn.
 const { withHead } = require('./page-head');
 
 const SITE = 'https://animalbattlestats.com';
@@ -11,6 +12,7 @@ const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
 const LEAGUE = new RegExp(`^/league/${CODE}$`, 'i');
+const RARE = new RegExp(`^/rare-spawn/${CODE}$`, 'i');
 const LEAGUE_PICTURE = new RegExp(`^/league-card/${CODE}\\.jpg$`);
 const PAGES = { profile: '/profile', beat: '/extreme-diff' };
 const ABOUT = 'Extreme Diff is seven new animal fights a day, the same for everyone. Win each one by as little as you can.';
@@ -20,7 +22,7 @@ const WORDS = {
 };
 
 // The built page such a link opens, or null when it isn't one.
-const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (LEAGUE.test(pathname) ? PAGES.beat : null);
+const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (LEAGUE.test(pathname) ? PAGES.beat : RARE.test(pathname) ? '/rare-spawn' : null);
 // The league whose picture this is, or null.
 const leagueOf = (pathname) => LEAGUE_PICTURE.exec(pathname)?.[1] || null;
 
@@ -34,6 +36,12 @@ function pictureOf(pathname) {
 // fetches a new one when there is one.
 function linkPreview(html, pathname, params) {
     const [, kind, name] = LINK.exec(pathname) || [];
+    const rare = RARE.exec(pathname)?.[1].toLowerCase();
+    if (rare) return withHead(html, {
+        title: 'Can you beat us?', alt: 'Rare Spawn: name an animal nobody else thinks of',
+        description: 'Rare Spawn is seven questions a day, the same for everyone. Name an animal nobody else thinks of.',
+        url: `${SITE}/rare-spawn/${rare}`, image: `${SITE}/images/games/rare-spawn/preview.jpg`
+    });
     const code = LEAGUE.exec(pathname)?.[1].toLowerCase();
     if (!name && !code) return html;
     const whole = (key) => (/^[1-9]\d{0,4}$/.test(params.get(key) || '') ? params.get(key) : null);

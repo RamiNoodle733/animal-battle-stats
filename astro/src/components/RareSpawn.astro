@@ -1,17 +1,28 @@
 ---
 // Rare Spawn (/rare-spawn): name an animal nobody else thinks of, seven questions a day. scripts/rare-spawn.js runs it, lib/rare.mjs has the
 // questions and the points, lib/rare-day.mjs the day.
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
 import UiIcon from './UiIcon.astro';
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { FACES, LONG } from '../lib/league.mjs';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
+import '../styles/rivals.css';
+import '../styles/league.css';
 
 const { example } = Astro.props;
+// Who stands beside the players of a league, on the card that offers one.
+const faces = FACES.slice(0, 4).map(getAnimal);
 ---
 <section class="rs" data-rare data-phase="start" aria-label="Rare Spawn">
     <div class="rs-start" data-view="start">
         <h1>Rare Spawn</h1>
         <p class="rs-pitch">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p>
         <p class="rs-dare" data-dare hidden></p>
-        <div class="rs-example">
+        <p class="rs-league-dare" data-league-dare hidden></p>
+        <div class="rs-lobby" data-league-lobby hidden></div>
+        <div class="rs-example" data-example>
             <h2>{example.ask}</h2>
             <ol>
                 {example.rows.map((row) => (
@@ -25,6 +36,7 @@ const { example } = Astro.props;
         </div>
         <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>Play today’s {SIZE}</button></p>
         <p class="rs-small">Free, no sign-up. {SECONDS} seconds each, the same {SIZE} for everyone.</p>
+        <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>
     </div>
 
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
@@ -59,14 +71,72 @@ const { example } = Astro.props;
     <div class="rs-end" data-view="end" hidden tabindex="-1">
         <p class="rs-total"><b data-total>0</b> of {SIZE * 100}</p>
         <p class="rs-line" data-verdict></p>
+        <p class="rs-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="30" height="30" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
+        <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
         <ol class="rs-tiles" data-tiles></ol>
         <p class="rs-dared" data-dared hidden></p>
+        {/* The friends somebody plays with every day (scripts/extreme-diff-league.js). */}
+        <section class="xl" data-league aria-labelledby="rs-league" hidden>
+            <h2 id="rs-league" data-league-name></h2>
+            <div class="xl-others" data-league-others hidden></div>
+            <div class="xl-tabs">
+                <button type="button" data-league-view="today">Today</button>
+                <button type="button" data-league-view="week">This week</button>
+                <button type="button" data-league-view="all">All time</button>
+            </div>
+            <form data-league-join autocomplete="off" novalidate>
+                <ol class="rv-list" data-league-rows></ol>
+                <div class="xl-foot" data-league-foot></div>
+            </form>
+        </section>
         <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send it to a friend</span></button></p>
+        <div class="rs-pay" data-pay hidden>
+            <p data-pay-part="say" role="status" hidden></p>
+            <ol class="rs-adds" data-pay-part="sum" data-pay-lines hidden></ol>
+            <div class="rs-join" data-pay-part="join" hidden>
+                <p data-pay-why></p>
+                <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                <p><a class="rs-link" href="/signup" data-join-email>Sign up with email</a><a class="rs-link" href="/login" data-join-login>Log in</a></p>
+            </div>
+        </div>
         <p class="rs-go"><button class="btn btn-lg" type="button" data-more>{SIZE} more questions</button></p>
+        <section class="xl-card" data-league-card hidden>
+            <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
+            <h2>Play this with your friends every day</h2>
+            <p>The same seven questions, one table, no sign-up.</p>
+            <button class="btn btn-white" type="button" data-league-start>Start a league</button>
+        </section>
         <p class="rs-until" data-until></p>
         <p><button class="rs-link" type="button" data-today hidden>Back to today’s score</button></p>
     </div>
     <noscript><p>This game needs JavaScript.</p></noscript>
+
+    <dialog class="rs-sheet xl-sheet" data-league-sheet aria-labelledby="rs-sheet-title">
+        <form data-league-make autocomplete="off">
+            <h2 id="rs-sheet-title">Start a league</h2>
+            <p>You and your friends get the same seven questions every day and one table for all of you.</p>
+            <div class="xl-field">
+                <label for="rs-league-title">Name of the league</label>
+                <input id="rs-league-title" name="title" type="text" placeholder="The lunch table" maxlength={LONG.title} autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required />
+            </div>
+            <div class="xl-field">
+                <label for="rs-league-you">Your name</label>
+                <div><i data-league-you></i><input id="rs-league-you" name="name" type="text" maxlength={LONG.name} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required /></div>
+                <small>A nickname is enough. Everyone with the link can see it.</small>
+            </div>
+            <p class="xl-say" role="status" data-league-say></p>
+            <button class="btn btn-gold btn-lg" type="submit">Start the league</button>
+            <button class="rs-link" type="button" data-close>Not now</button>
+        </form>
+        <div data-league-ready hidden>
+            <h2 data-league-ready-name></h2>
+            <p>Send this link to your friends. Whoever opens it plays today’s questions and is in your table.</p>
+            <p class="xl-link" data-league-link></p>
+            <button class="btn btn-gold btn-lg" type="button" data-league-send>Send the link to your friends</button>
+            <button class="rs-link" type="button" data-close>Done</button>
+        </div>
+    </dialog>
 </section>
 
 <style is:global>
@@ -130,16 +200,67 @@ const { example } = Astro.props;
     .rs-dare { margin-top: 10px !important; font: 900 1.7rem/1.05 var(--font-display); color: var(--gold-2); text-wrap: balance; }
     .rs-dared { margin-top: 12px !important; font-weight: 700; text-wrap: balance; }
     .rs-until { margin-top: 12px !important; font-weight: 700; color: var(--text-2); }
-    .rs-link { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #ffe9ad; font: 600 .95rem/1 var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .rs :is(.rs-link, .xd-link) { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #ffe9ad; font: 600 .95rem/1 var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    .rs a.rs-link { display: inline-flex; align-items: center; }
 
     .rs-end { text-align: center; outline: 0; }
     .rs-total { font: 800 1.6rem/1 var(--font-display); color: var(--text-2); }
-    .rs-total b { display: block; font: 900 clamp(6rem, 36vw, 10rem)/.8 var(--font-display); color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    .rs-total b { display: block; font: 900 clamp(5.4rem, 30vw, 9rem)/.8 var(--font-display); color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    /* what it paid: the sum right under the score, what it's made of further down */
+    .rs-purse { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px !important; font-weight: 700; }
+    .rs-purse b { font: 900 1.85rem/1 var(--font-display); color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    .rs-purse > b { margin-left: 9px; color: #fff; white-space: nowrap; }
+    .rs-level { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 8px !important; }
+    .rs-level b { font: 900 1.2rem/1 var(--font-display); }
+    .rs-level small { font-size: .78rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .rs-level span { height: 14px; overflow: hidden; border-radius: 4px; background: #2b2e36; }
+    .rs-level i { display: block; height: 100%; background: var(--gold); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform 600ms cubic-bezier(.3, 0, .2, 1); }
+    .rs-pay { display: grid; gap: 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: #16181d; }
+    .rs-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .rs-adds li { font-size: .82rem; line-height: 1.2; color: var(--text-2); }
+    .rs-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .rs-adds .wait { opacity: 0; }
+    .rs-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+    .rs-join > p { grid-column: 1 / -1; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+    .rs-join .btn { min-height: 48px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .rs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
     .rs-tiles li { position: relative; overflow: hidden; border-radius: 9px; background: #16181d; border-bottom: 5px solid var(--kind); text-align: left; }
-    .rs-tiles img, .rs-tiles i { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; }
+    .rs-tiles img, .rs-tiles i { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; }
     .rs-tiles b { display: block; padding: 5px 5px 0; min-height: 2.4em; font: 800 clamp(.68rem, 3.5vw, .84rem)/1.04 var(--font-display); overflow-wrap: break-word; }
     .rs-tiles strong { display: block; padding: 2px 6px 6px; font: 900 1.5rem/1 var(--font-display); color: var(--kind); }
+
+    /* friends' leagues (styles/league.css, rivals.css) in this page's colors */
+    .rs { --extreme: var(--gold); }
+    .rs :is(.xl, .xl-card) { background: #16181d; }
+    .rs .xl { margin: 14px 0 0; }
+    .rs .xl-card { margin-top: 14px; }
+    .rs :is(.xl, .xl-card) h2 { font: 900 1.75rem/1.02 var(--font-display); letter-spacing: .01em; overflow-wrap: anywhere; }
+    .rs .xl-card p { margin: 0; }
+    .rs .rv-row { background: #23262d; }
+    .rs .is-me > .rv-row { background: #4a3a12; }
+    .rs :is(.xl-tabs, .xl-others) button:not([aria-pressed="true"]) { background: #23262d; }
+    .rs .rv-strip i { background: var(--kind, #4a4f5a); }
+    .rs .rv-strip .g-extreme { background: var(--gold); }
+    .rs .rv-strip .xl-off { background: #3a3e48; }
+    .rs :is(.xl, .rs-sheet) input { background: #0f1013; border-color: #6b707c; }
+    .rs :is(.xl, .rs-sheet) input:focus { border-color: var(--gold); }
+    .rs .xl-link { background: #0f1013; }
+    /* the table brings its own gold button, so the other one stays where it is */
+    .rs.tabled .rs-end .rs-send { position: static; }
+    .rs.leagued :is([data-example], .rs-dare) { display: none; }
+    .rs-lobby { display: grid; align-content: start; gap: 9px; margin-top: 14px; padding: 12px 10px; border-radius: 12px; background: #16181d; }
+    .rs-lobby h2 { font: 900 1.5rem/1 var(--font-display); }
+    .rs-lobby .rv-row { min-height: 47px; padding-block: 3px; }
+    .rs-league-dare { display: flex; align-items: center; gap: 12px; margin-top: 12px !important; min-height: 56px; padding: 6px 14px; border-radius: 10px; background: var(--gold); color: #17130a; text-align: left; line-height: 1.2; }
+    .rs-league-dare img { width: 46px; height: 38px; object-fit: contain; }
+    .rs-league-dare span { flex: 1; min-width: 0; font-size: .9rem; font-weight: 600; }
+    .rs-league-dare b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 900 1.4rem/1.1 var(--font-display); }
+    .rs-league-dare strong { font: 900 2.2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .rs-sheet { width: min(100% - 24px, 520px); max-height: calc(100dvh - 32px); padding: 18px 14px; color: #fff; text-align: center; background: #16181d; border: 0; border-radius: 14px; box-shadow: 0 24px 80px #000; }
+    .rs-sheet::backdrop { background: rgba(6, 6, 8, .78); }
+    .rs-sheet h2 { font: 900 2rem/1 var(--font-display); }
+    .rs-sheet p { font-size: .95rem; line-height: 1.35; color: var(--text-2); }
+    .rs-sheet .btn { width: 100%; justify-content: center; }
 
     @media (prefers-reduced-motion: no-preference) {
         .rs-card.in { animation: rs-in .34s cubic-bezier(.2, 1.5, .4, 1); }

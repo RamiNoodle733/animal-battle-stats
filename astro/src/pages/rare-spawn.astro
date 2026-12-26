@@ -8,6 +8,7 @@ import MoreToDo from '../components/MoreToDo.astro';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { stamped } from '../lib/games.js';
 import { known, owls } from '../lib/rare-pictures.js';
+import { FINISH } from '../lib/rare-day.mjs';
 import { KINDS, SECONDS, SIZE } from '../lib/rare.mjs';
 
 const example = { ask: 'Name an owl', rows: owls.slice(-3) };
@@ -25,6 +26,8 @@ const questions = [
     { q: 'Which animals count?', a: `About ${count(Math.floor(known / 1000) * 1000)} of them: species, breeds, whole groups like “owl”, and the everyday names people use. Small spelling mistakes are fine. If a real animal gets turned down, write to us and we add it.`, link: { href: `mailto:${SITE.email}?subject=Rare%20Spawn`, text: 'Write to us' } },
     { q: 'When do the next questions come?', a: 'Every day at midnight UTC. That’s 7 PM in New York and 4 PM in Los Angeles in winter. Everybody in the world gets the same ones, so you can compare your score with friends.' },
     { q: 'Can I play more than once a day?', a: `Yes. After today’s ${SIZE}, press “${SIZE} more questions” as often as you like. It’s free and there’s no limit.` },
+    { q: 'Can I play it with friends?', a: `Yes, nobody needs an account for that. Press “Play with friends”, give your league a name and send the link. Whoever opens it types a nickname and is in your table. You all get the same ${SIZE} questions every day, and the table shows today, this week and all time.` },
+    { q: 'What do I get for playing?', a: `Every finished day pays ${FINISH.coins} BattlePoints plus your score, and ${FINISH.xp} XP plus a tenth of it, with more for every day in a row. A free account keeps them. BattlePoints get you cards, frames and titles here, and they never cost money.` },
     { q: 'Is it like Krillion?', a: 'The idea is the same: the rarer your answer, the better. Ours is only about animals, shows you a real photo of the ones we have one for, and nothing in it costs money. It’s our own game, and Krillion has nothing to do with it.', link: { href: '/games-like-krillion', text: 'More games of this kind' } }
 ];
 const jsonLd = [

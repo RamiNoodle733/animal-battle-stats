@@ -651,7 +651,7 @@ function restart() {
 }
 const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // the server knows the English names
 const rivals = makeRivals({ root, today, animalNamed });
-const league = makeLeague({ root, today, animalNamed, animalOf: (slug) => animals.get(slug), finished: () => scored(today) });
+const league = makeLeague({ root, today: () => today, animalNamed, animalOf: (slug) => animals.get(slug), finished: () => scored(today) });
 const world = makeWorld({ root, today, animalNamed, onNext: (number) => pay.next(number) });
 const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : league.invited() ? 'league' : 'daily');
 const pay = makePay({

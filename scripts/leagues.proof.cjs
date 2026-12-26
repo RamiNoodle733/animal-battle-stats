@@ -34,10 +34,14 @@ const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 const { deleteAccount } = require('../lib/account-deletion');
 const { checkGames, loadFighters } = require('../lib/extreme');
-const { claimExtreme } = require('../lib/rewards');
+const { checkRares, replay } = require('../lib/rare');
+const { claimExtreme, claimRare } = require('../lib/rewards');
 const { STARTS_A_DAY, table } = require('../lib/leagues');
 const rules = require('../astro/src/lib/extreme-diff.mjs');
 const pools = require('../data/extreme-diff-fighters.json');
+const rare = require('../astro/src/lib/rare-day.mjs');
+const rarePlan = require('../data/rare-days.json');
+const ladders = require('../data/rare/ladders.json');
 const { handle } = require('../server/standalone');
 
 let done = 0;
@@ -192,6 +196,51 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const raw = JSON.stringify(await ask(anna));
     assert.ok(!raw.includes(String(dora.user._id)) && !raw.includes(anna.key) && !/example\.test|dora_test|"user"/.test(raw));
     ok('people leave, only whoever started it takes somebody out, and no account or key goes out');
+
+    /* ---------------- the second table, for Rare Spawn */
+    const answers = (day, at, missing = 0) => {
+        const typed = [];
+        for (const id of rare.questionsOn(day, rarePlan)) typed.push([...ladders[id].slice(at), ...ladders[id]].map(([name]) => name.toLowerCase()).find((name) => !typed.includes(name)));
+        return { day, typed: typed.map((words, index) => (index < missing ? null : words)) };
+    };
+    const kind = 'rare';
+    const before = JSON.stringify((await ask(anna)).leagues[0].rows);
+    const frida = guest();
+    answer = await ask(frida, { do: 'join', code, name: 'Frida', animal: 'moose', game: answers(today, 1), kind });
+    [league] = answer.leagues;
+    assert.equal(answer.status, 200);
+    assert.deepEqual([row(league, 'Frida').today.score, row(league, 'Frida').today.grades.length, row(league, 'Frida').played], [replay(answers(today, 1)).points, 7, 1]);
+    assert.deepEqual([row(league, 'Anna').today, row(league, 'Anna').all, row(league, 'Anna').played], [null, 0, 0]);
+    assert.deepEqual(JSON.stringify((await ask(anna)).leagues[0].rows.filter(({ name }) => name !== 'Frida').map(({ place, ...rest }) => rest)), JSON.stringify(JSON.parse(before).map(({ place, ...rest }) => rest)));
+    assert.equal(row((await ask(anna)).leagues[0], 'Frida').today, null);
+    [league] = (await ask(anna, { game: answers(today, 0), kind })).leagues;
+    assert.equal(row(league, 'Anna').today.score, replay(answers(today, 0)).points);
+    [league] = (await ask(anna, { game: answers(today, 3), kind })).leagues;
+    assert.equal(row(league, 'Anna').today.score, replay(answers(today, 0)).points);
+    for (const wrong of [{ ...answers(today + 1, 0) }, answers(today, 0, 4), { day: today, typed: Array(7).fill('dragon') }, { day: today, typed: 'all' }, { day: today, picks: game(1).picks }]) {
+        const gus = guest();
+        [league] = (await ask(gus, { do: 'join', code, name: 'Gus', game: wrong, kind })).leagues;
+        assert.equal(row(league, 'Gus').today, null, JSON.stringify(wrong));
+        await ask(gus, { do: 'leave', code, kind });
+    }
+    ahead += 86400000;
+    [league] = (await ask(frida, { game: answers(today + 1, 2), kind })).leagues;
+    assert.deepEqual([row(league, 'Frida').played, row(league, 'Frida').week], [2, replay(answers(today, 1)).points + replay(answers(today + 1, 2)).points]);
+    ahead -= 86400000;
+    ok('Rare Spawn has a table of its own in the same league, and Extreme Diff’s stays as it was');
+
+    // Frida's account has played both days, too, and more than the row knows. Then a second device joins them up.
+    const fridas = await player('frida_test');
+    await claimRare(fridas.user._id, checkRares([answers(today, 4)], Date.now()), Date.now());
+    [league] = (await ask({ ...frida, user: fridas.user }, { kind })).leagues;
+    assert.deepEqual([league.you, row(league, 'Frida').played], [row(league, 'Frida').id, 2]);
+    const other = guest();
+    await ask(other, { do: 'join', code, name: 'Frida 2', game: game(13) });
+    [league] = (await ask({ ...other, user: fridas.user }, { kind })).leagues;
+    assert.deepEqual([league.rows.filter(({ name }) => name.startsWith('Frida')).length, row(league, 'Frida').played], [1, 2]);
+    assert.equal(row((await ask({ ...other, user: fridas.user })).leagues[0], 'Frida').today.score, await scoreOf(game(13)));
+    ok('two rows of one person become one, with the days of both games');
+    await ask({ ...other, user: fridas.user }, { do: 'leave', code });
 
     await deleteAccount(eli.user._id);
     assert.equal(await LeagueMember.countDocuments({ user: eli.user._id }), 0);

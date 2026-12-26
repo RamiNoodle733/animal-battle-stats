@@ -1,6 +1,6 @@
 // The leagues somebody is in (lib/leagues.js, lib/league.mjs), on Extreme Diff's start and score screens: one table for a
 // group of friends, every day. A guest is known by a key that stays in this browser. The rows look like the rivals'
-// (styles/rivals.css), the rest is in styles/league.css.
+// (styles/rivals.css), the rest is in styles/league.css. Rare Spawn has the same leagues, with tables of its own (scripts/rare-spawn.js).
 import { FACES, LONG, inView, placed, scoreIn, standings, tableWords } from '../lib/league.mjs';
 import { say } from '../lib/tongue.mjs';
 import { packGrades, unpackGrades } from '../../../lib/extreme-pay.mjs';
@@ -9,20 +9,34 @@ import { authApi, escapeHtml as esc, toast, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
 const KEPT = 'abs:leagues';
-const LINK = /^\/league\/([\w-]{1,40})\/?$/;
 const SHOWN = 10; // rows on the score screen, until somebody asks for the rest
 const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
-// animalOf(slug), animalNamed(name): an animal's row in the roster. finished(): today's finished game, or null.
-export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
+// What the tables need to know about the game they are for.
+const EXTREME = {
+    kind: 'extreme', seen: 'seen', event: 'league', home: '/extreme-diff', at: '/league/',
+    screens: ['intro', 'over'],
+    number: (day) => day, // the days counted from 0
+    send: ({ day, picks }) => ({ day, picks }), // what the server needs of a finished game
+    grades: (game) => packGrades(game.grades),
+    looks: (grades) => unpackGrades(grades).map((grade) => `g-${grade}`), // a class for each square of a day
+    invite: (league) => say('Seven animal fights a day, the same for all of us. Get into “{league}” and beat me.', { league }),
+    query: (table, day) => `?d=${day + 1}&n=${table.rows.filter((row) => row.today).length}` // with the day in it, a chat app draws a new picture every day (server/player-links.js)
+};
+
+// today(): the day on screen. animalOf(slug), animalNamed(name): an animal's row in the roster. finished(): today's finished game with its
+// `score`, or null.
+export function makeLeague({ root, today, animalOf, animalNamed, finished, game = EXTREME }) {
     const $ = (selector) => root.querySelector(selector);
+    const [START, END] = game.screens;
+    const LINK = new RegExp(`^${game.at}([\\w-]{1,40})/?$`);
     const touch = matchMedia('(pointer: coarse)');
     let link = LINK.exec(location.pathname)?.[1].toLowerCase() || null; // until they leave that league again
     const sheet = $('[data-league-sheet]');
 
     let kept = { key: null, codes: [], seen: [] };
     try { kept = { ...kept, ...JSON.parse(localStorage.getItem(KEPT)) }; } catch { /* storage is blocked, or what's in it is broken */ }
-    let leagues = kept.seen; // the tables as the server sends them. Until it has, the top of the ones last seen here ("old").
+    let leagues = kept[game.seen] || []; // the tables as the server sends them. Until it has, the top of the ones last seen here ("old").
     let invite = null; // the table behind the link, for somebody who isn't in it yet
     let gone = false; // there is no such league
     let asking = Boolean(link);
@@ -47,7 +61,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
 
     const old = ({ code, name, count, you, rows }) => ({ code, name, count, you, old: true, rows: inView(rows, 'today').filter((row, index) => index < 3 || row.id === you).map((row) => ({ ...row, face: animalOf(row.animal)?.i || row.face })) });
     function remember(more = {}) {
-        Object.assign(kept, more, { codes: leagues.map(({ code }) => code), seen: leagues.map(old) });
+        Object.assign(kept, more, { codes: leagues.map(({ code }) => code), [game.seen]: leagues.map(old) });
         try { localStorage.setItem(KEPT, JSON.stringify(kept)); } catch { /* storage is blocked: it lasts as long as the page */ }
     }
     // Today's finished game goes along, so it stands in every table. Answers what the server said, or { why }.
@@ -56,7 +70,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
         const turn = asked += 1;
         askedAt = Date.now();
         const mine = finished();
-        const { ok, body } = await authApi('league', { method: 'POST', body: { key: kept.key, codes: kept.codes, ...(link && { look: link }), ...(mine && { game: { day: mine.day, picks: mine.picks } }), ...more } });
+        const { ok, body } = await authApi('league', { method: 'POST', body: { key: kept.key, codes: kept.codes, ...(link && { look: link }), ...(mine && { game: game.send(mine) }), ...(game !== EXTREME && { kind: game.kind }), ...more } });
         if (!ok) return { why: body.why || 'failed' };
         if (!more.do && turn !== asked) return {}; // something newer is on its way
         const { data } = body;
@@ -75,7 +89,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
         if (user && !typed) typed = (user.displayName || user.username || '').slice(0, LONG.name);
         if (link || kept.codes.length || user) await ask();
     }).finally(() => { running = null; asking = false; draw(); }));
-    const inAll = () => leagues.length > 0 && !invite && leagues.every((table) => !table.old && table.day === today && table.rows.find(({ id }) => id === table.you)?.today);
+    const inAll = () => leagues.length > 0 && !invite && leagues.every((table) => !table.old && table.day === today() && table.rows.find(({ id }) => id === table.you)?.today);
 
     const why = (reason) => ({
         name: say('Pick another name.'),
@@ -89,7 +103,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
 
     const face = (row) => { const src = animalOf(row.animal)?.i || row.face; return src ? `<img src="${esc(src)}" width="46" height="38" alt="" />` : ''; };
     const strip = (looks) => `<i class="rv-strip" aria-hidden="true">${looks.map((look) => `<i class="${look}"></i>`).join('')}</i>`;
-    const about = (row, which) => (which === 'today' ? (row.today ? strip(unpackGrades(row.today.grades).map((grade) => `g-${grade}`)) : '')
+    const about = (row, which) => (which === 'today' ? (row.today ? strip(game.looks(row.today.grades)) : '')
         : which === 'week' ? strip(Array.from({ length: 7 }, (_, day) => (row.on & (1 << day) ? 'g-extreme' : 'xl-off')))
         : `${say('Days played')}: ${row.played}`);
     const nameField = () => `<input name="name" value="${esc(typed)}" aria-label="${say('Your name')}" placeholder="${say('Your name')}" maxlength="${LONG.name}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required />`;
@@ -146,6 +160,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
         const box = $('[data-league]');
         const table = counted ? league() : null;
         box.hidden = !table;
+        root.classList.toggle('tabled', Boolean(table));
         $('[data-league-card]').hidden = Boolean(table) || !counted || asking;
         $('[data-share]').classList.toggle('btn-gold', !table);
         if (!table) return;
@@ -153,7 +168,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
         const joining = Boolean(invite);
         if (joining && box.contains(document.activeElement) && document.activeElement.matches('input')) return;
         const mine = finished();
-        const own = joining && standings([{ id: 'you', name: '', animal: chosen(), days: mine ? [[today, mine.score, packGrades(mine.grades)]] : [], sum: mine?.score || 0, played: mine ? 1 : 0 }], today)[0];
+        const own = joining && standings([{ id: 'you', name: '', animal: chosen(), days: mine ? [[today(), mine.score, game.grades(mine)]] : [], sum: mine?.score || 0, played: mine ? 1 : 0 }], today())[0];
         const rows = joining ? placed([...table.rows, { ...own, guest: true }]) : table.rows;
         const you = joining ? 'you' : table.you;
         const shown = every ? inView(rows, view) : top(rows, you, view, SHOWN);
@@ -175,27 +190,25 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
             + `<p>${link_('start', say('Start another league'))}${table.yours && table.count > 1 ? link_('edit', editing ? say('Done') : say('Take somebody out')) : ''}${link_('leaving', say('Leave'))}</p>`;
     }
 
-    const draw = () => (root.dataset.phase === 'intro' ? drawIntro() : root.dataset.phase === 'over' && drawOver());
+    const draw = () => (root.dataset.phase === START ? drawIntro() : root.dataset.phase === END && drawOver());
 
     /* ---------------------------------------------------------------- sending */
 
-    const address = (table) => `${location.origin}/league/${table.code}`;
+    const address = (table) => `${location.origin}${game.at}${table.code}`;
     async function send(table) {
-        const words = table.count > 1 && table.rows.some((row) => row.today) ? tableWords(table, today, say)
-            : say('Seven animal fights a day, the same for all of us. Get into “{league}” and beat me.', { league: table.name });
-        // With the day in it, a chat app draws a new picture every day (server/player-links.js).
-        const url = `${address(table)}?d=${today + 1}&n=${table.rows.filter((row) => row.today).length}`;
+        const words = table.count > 1 && table.rows.some((row) => row.today) ? tableWords(table, game.number(today()), say) : game.invite(table.name);
+        const url = address(table) + game.query(table, today());
         if (navigator.share && touch.matches) {
             try {
                 await navigator.share({ text: words, url });
-                measure('share', { method: 'native', content_type: 'league' });
+                measure('share', { method: 'native', content_type: game.event });
                 return;
             } catch (error) { if (error?.name === 'AbortError') return; }
         }
         try {
             await navigator.clipboard.writeText(`${words}\n${url}`);
             toast(say('Copied. Paste it into your group chat.'));
-            measure('share', { method: 'copy', content_type: 'league' });
+            measure('share', { method: 'copy', content_type: game.event });
         } catch { ready(table); } // the link stands there to be copied by hand
     }
 
@@ -241,7 +254,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
     $('[data-league-make]').addEventListener('submit', async (event) => {
         event.preventDefault();
         const form = event.currentTarget;
-        if (!await enter(form, { do: 'start', title: form.elements.title.value }, 'league_start')) return;
+        if (!await enter(form, { do: 'start', title: form.elements.title.value }, `${game.event}_start`)) return;
         form.elements.title.value = '';
         sfx.select();
         ready(league());
@@ -251,7 +264,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
         event.preventDefault();
         if (!invite) return;
         document.activeElement?.blur();
-        if (!await enter(event.currentTarget, { do: 'join', code: invite.code }, 'league_join')) return;
+        if (!await enter(event.currentTarget, { do: 'join', code: invite.code }, `${game.event}_join`)) return;
         sfx.win();
         drawOver();
         $('[data-league-foot] [data-league-send]').focus({ preventScroll: true });
@@ -279,20 +292,20 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished }) {
             const answer = await ask(leagueOut ? { do: 'out', code: league().code, id: leagueOut } : { do: 'leave', code: league().code });
             leaving = false;
             if (answer.why) toast(why(answer.why));
-            else if (link && !leagueOut) { link = null; history.replaceState(null, '', '/extreme-diff'); }
+            else if (link && !leagueOut) { link = null; history.replaceState(null, '', game.home); }
             drawOver();
         }
     });
     sheet.addEventListener('close', () => {
-        if (root.dataset.phase === 'over' && !$('[data-league-ready]').hidden) $('[data-league]').scrollIntoView({ block: 'center' });
+        if (root.dataset.phase === END && !$('[data-league-ready]').hidden) $('[data-league]').scrollIntoView({ block: 'center' });
     });
 
     // A tab somebody comes back to after a while: the others may have played.
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && (link || kept.codes.length) && ['intro', 'over'].includes(root.dataset.phase) && Date.now() - askedAt > 60000) refresh();
+        if (!document.hidden && (link || kept.codes.length) && game.screens.includes(root.dataset.phase) && Date.now() - askedAt > 60000) refresh();
     });
 
-    if (link) measure('league_link');
+    if (link) measure(`${game.event}_link`);
     drawIntro();
     refresh();
 

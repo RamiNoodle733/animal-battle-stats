@@ -112,9 +112,11 @@ test('what is said about a tapped animal never lies on it, nor behind the header
 
 test('the button brings animals until the picture is full, and never the same one twice', async (t) => {
     const page = await open(t, '/animal-size-comparison', { width: 1366, height: 768 });
+    // (the picture grows and moves the button, so a click by its place can land beside it)
+    const random = () => page.locator('[data-random]').evaluate((button) => button.click());
     let before = (await who(page)).length;
     for (let i = 0; i < 9 && before < 14; i += 1) {
-        await page.locator('[data-random]').click({ force: true });
+        await random();
         await page.waitForFunction((many) => document.querySelectorAll('[data-line] [data-one]:not([data-gone])').length > many, before);
         const now = await who(page);
         assert.equal(new Set(now).size, now.length);
@@ -124,7 +126,7 @@ test('the button brings animals until the picture is full, and never the same on
     assert.equal(before, 14, 'thirteen animals and the person');
     // Full: the next one takes somebody's place, but never the place of one that was asked for by name.
     const full = await who(page);
-    await page.locator('[data-random]').click({ force: true });
+    await random();
     await page.waitForFunction((was) => [...document.querySelectorAll('[data-line] [data-one]:not([data-gone])')].some((one) => !was.includes(one.dataset.one)), full);
     const now = await who(page);
     assert.equal(now.length, 14);

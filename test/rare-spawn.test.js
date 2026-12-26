@@ -133,6 +133,24 @@ test('a finished day pays once, more for a good score and for days in a row', as
     assert.deepEqual([save.played, save.total, save.top, save.rarest], [2, 500, 300, ['Aye-aye', 80]]);
 });
 
+test('the server judges every answer again and never reads the points', () => {
+    const { checkRares, replay } = require('../lib/rare');
+    const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
+    const typed = ['tabby', 'kingfisher', 'goblin', 'kookaburra', 'honey badger', 'westie', 'tiger'];
+    const mine = replay({ day: plan.first, typed, points: 700 });
+    assert.deepEqual(mine.picks.map((pick) => pick[0]), ['Tabby cat', 'Kingfisher', 'Goblin shark', 'Kookaburra', 'Honey badger', 'West Highland White Terrier', 'Tiger']);
+    assert.equal(mine.points, mine.picks.reduce((sum, [, points]) => sum + points, 0));
+    assert.equal(mine.kinds.length, 7);
+    // Three that ran out of time or aren't one, and an animal said twice: nothing for those, the rest counts.
+    const less = replay({ day: plan.first, typed: [null, 'salmon', 'goblin', 'kookaburra', 'honey badger', 'westie', 'tiger'] });
+    assert.deepEqual(less.typed, [null, null, 'goblin', 'kookaburra', 'honey badger', 'westie', 'tiger']);
+    assert.equal(less.kinds.slice(0, 2), '--');
+    for (const wrong of [{}, { day: plan.first }, { day: plan.first - 1, typed }, { day: 4.5, typed }, { day: plan.first, typed: typed.slice(1) }, { day: plan.first, typed: Array(7).fill('tiger') }, { day: plan.first, typed: [...typed.slice(0, 6), 'x'.repeat(49)] }, { day: plan.first, typed: [...typed.slice(0, 6), 7] }]) assert.equal(replay(wrong), null, JSON.stringify(wrong));
+    const now = dayStart(plan.first) + 3600000;
+    assert.deepEqual(checkRares([null, { day: plan.first, typed }, { day: plan.first, typed: less.typed }, { day: plan.first + 1, typed }], now).map(({ day, points }) => [day, points]), [[plan.first, mine.points]], 'one a day, and nothing from tomorrow');
+    assert.deepEqual(checkRares([{ day: plan.first, typed }], now + 7 * 86400000), [], 'a week old: too late');
+});
+
 test('the old address of the try-out leads to the game', () => {
     const { redirects } = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
     assert.equal(redirects.find(({ source }) => source === '/try/rare-spawn')?.destination, '/rare-spawn');

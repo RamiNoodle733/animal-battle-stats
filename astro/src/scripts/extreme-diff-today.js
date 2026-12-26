@@ -66,6 +66,7 @@ visitor.then(async (user) => {
     if (!account) return;
     ({ streak, saving } = account);
     coins = 0;
+    named ||= Boolean(user.economy.rare?.game);
     guessed ||= Boolean(user.economy.mystery?.game);
     // A game somebody else on this device has saved is not this player's.
     score = account.game ? account.game.score : here?.saved ? null : score;

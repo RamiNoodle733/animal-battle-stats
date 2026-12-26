@@ -2,12 +2,14 @@
 // photo comes, and the points climb from common to legendary (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device.
 import plan from '../../../data/rare-days.json';
 import { dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
-import { finished, keepGame, numberOf, questionsOn, savedGame } from '../lib/rare-day.mjs';
+import { finished, finishedOn, keepGame, numberOf, questionsOn, savedGame } from '../lib/rare-day.mjs';
 import { ASKS, KINDS, SECONDS, SIZE, bookOf, filesFor, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
+import { makeLeague } from './extreme-diff-league.js';
 import { still } from './extreme-diff-show.js';
+import { makeRarePay } from './rare-pay.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, toast } from './site.js';
+import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
 
 const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
@@ -169,6 +171,40 @@ function after(got) {
 
 /* ---------------------------------------------------------------- the score */
 
+const pay = makeRarePay({
+    root: box,
+    today: () => today,
+    finishedOn,
+    markSaved: (days) => { for (const day of days) keepGame(day, { ...savedGame(day), saved: true }); },
+    // The account's own game for today takes the place of the one on this device.
+    take({ day, typed, picks }) {
+        keepGame(day, { typed, picks: picks.map((pick) => pick && { name: pick[0], points: pick[1], photo: pick[2] }), saved: true });
+        if (game.kind === 'day' && ['start', 'end'].includes(box.dataset.phase)) open();
+    }
+});
+
+// Friends who play this every day in one table. It is the same league as in Extreme Diff, with a table for each of the two games.
+const KIND = Object.fromEntries(KINDS.map(({ id }) => [id[0], `rs-${id}`]));
+let roster = new Map(); // the animals beside the names
+const league = makeLeague({
+    root: box,
+    today: () => today,
+    animalOf: (slug) => roster.get(slug),
+    animalNamed: (name) => [...roster.values()].find(({ n }) => n === name),
+    finished: () => { const mine = finishedOn(today); return mine && { ...mine, score: mine.points }; },
+    game: {
+        kind: 'rare', seen: 'rare', event: 'rare_league', home: '/rare-spawn', at: '/rare-spawn/',
+        screens: ['start', 'end'],
+        number: (day) => numberOf(day, plan) - 1,
+        send: ({ day, typed }) => ({ day, typed }),
+        grades: ({ kinds }) => kinds,
+        looks: (kinds) => [...kinds].map((letter) => KIND[letter] || ''),
+        invite: (name) => `Rare Spawn: name an animal nobody else thinks of. Seven questions a day, the same for all of us. Get into “${name}” and beat me.`,
+        query: () => ''
+    }
+});
+for (const sheet of box.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === sheet || event.target.closest('[data-close]')) sheet.close(); });
+
 // fresh: they just finished it, so the number runs up
 function end(fresh = false) {
     const mine = ++round;
@@ -182,6 +218,8 @@ function end(fresh = false) {
     drawUntil();
     view('end');
     $('total').textContent = sum;
+    if (!day) pay.hide(); else if (!fresh || still) pay.show(false);
+    league.over(day);
     if (!fresh) return;
     if (day) measure('rare_finish', { points: sum });
     sfx.win();
@@ -193,7 +231,7 @@ function end(fresh = false) {
         if (mine !== round) return;
         const part = Math.min(1, Math.max(0, time - start) / 900);
         $('total').textContent = Math.round(sum * (1 - (1 - part) ** 3));
-        if (part < 1) requestAnimationFrame(step);
+        if (part < 1) requestAnimationFrame(step); else if (day) pay.show(true);
     };
     requestAnimationFrame(step);
 }
@@ -234,10 +272,12 @@ function open() {
     const [, points, day] = /^#beat-(\d{1,3})-(\d{1,4})$/.exec(location.hash) || [];
     dare = Number(points) > 0 && Number(points) <= SIZE * 100 ? { points: Number(points), day: Number(day) } : null;
     if (finished(game)) { end(); return; }
+    pay.hide();
     $('dare').hidden = !dare;
     if (dare) $('dare').textContent = dare.day === today ? `A friend got ${dare.points} today. Beat that.` : `A friend got ${dare.points}. Beat that.`;
     $('play').textContent = game.typed.length ? `Go on with question ${game.typed.length + 1}` : `Play today’s ${SIZE}`;
     view('start');
+    league.intro();
 }
 $('play').addEventListener('click', ask);
 $('next').addEventListener('click', () => { if (finished(game)) end(true); else ask(); });
@@ -246,3 +286,9 @@ $('today').addEventListener('click', open);
 addEventListener('hashchange', open);
 open();
 for (const [name, keep] of [['ladders', (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});
+// (the tables and "Play with friends" need the animals' pictures, so they come a moment later)
+loadAnimalIndex().then((all) => {
+    if (!all.length) return;
+    roster = new Map(all.map((animal) => [animal.s, animal]));
+    if (box.dataset.phase === 'start') league.intro(); else if (box.dataset.phase === 'end') league.over(game.kind === 'day');
+});

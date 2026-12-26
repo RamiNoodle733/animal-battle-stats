@@ -11,6 +11,8 @@ import { PRICES } from '../../../lib/collection.js';
 import { EXTRA, FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { rosterSize } from '../lib/catalog.js';
 import { FINISH as MYSTERY, TRIES } from '../lib/mystery.mjs';
+import { FINISH as RARE } from '../lib/rare-day.mjs';
+import { SIZE } from '../lib/rare.mjs';
 import { PAY as BRACKET } from '../lib/bracket.mjs';
 import { PAY as BEAT } from '../lib/beat.mjs';
 import { SITE } from '../lib/site.js';
@@ -34,6 +36,7 @@ const PAYS = [
     ['Finish Extreme Diff', '/extreme-diff', `${FINISH.coins} and your score`, `${FINISH.xp} and a tenth of it`, 'once a day'],
     ['Each day in a row', '/extreme-diff', `${STREAK.coins} more`, `${STREAK.xp} more`, `up to ${STREAK.days} days`],
     ['Play an extra round', '/extreme-diff', EXTRA.coins, EXTRA.xp, `first ${EXTRA.most} a day`],
+    ['Finish Rare Spawn', '/rare-spawn', `${RARE.coins} and up to ${SIZE * 100}`, `${RARE.xp} and up to ${SIZE * 10}`, 'once a day'],
     ['Finish Mystery Fighter', '/mystery-fighter', `${MYSTERY.coins} and up to ${TRIES * 100}`, `${MYSTERY.xp} and up to ${TRIES * 10}`, 'once a day'],
     ['Finish an animal bracket', '/animal-bracket', BRACKET.coins, BRACKET.xp, 'once a day'],
     ['Sort 20 animals you could beat', '/animals-i-could-beat-in-a-fight', BEAT.coins, BEAT.xp, 'once a day'],

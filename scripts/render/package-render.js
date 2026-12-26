@@ -38,6 +38,9 @@ const RUNTIME_FILES = [
     'astro/src/lib/extreme-diff-day.mjs',
     // The same for Mystery Fighter (lib/mystery.js).
     'astro/src/lib/mystery.mjs',
+    // And for Rare Spawn (lib/rare.js).
+    'astro/src/lib/rare.mjs',
+    'astro/src/lib/rare-day.mjs',
     // And for the animal bracket (lib/bracket.js).
     'astro/src/lib/bracket.mjs',
     // The tables of friends who play Extreme Diff together (lib/leagues.js).

@@ -8,6 +8,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 |---|---|---|---|
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
+| **Rare Spawn** | Something to play after the seven fights, and to send | Seven questions a day, the same for everybody | A little less than an Extreme Diff day |
 | **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
 | **Animals I could beat** | An opinion to send around | 5 lists of 20 animals to sort into five tiers | The same for everybody who finishes a list, for the first one of a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
@@ -60,6 +61,22 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 - It has a streak of its own. Missing it never costs the Extreme Diff streak.
 - Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
 - Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+
+## What Rare Spawn pays
+
+Rules: `payFor` in `astro/src/lib/rare-day.mjs`, used by the browser and the server like the ones above.
+
+| For | BattlePoints | XP |
+|---|---|---|
+| Finishing the day's seven questions | 100 | 60 |
+| Your score (0 to 700) | the same number | a tenth of it |
+| Each day in a row after the first, up to 10 | 20 | 5 |
+
+- A normal day (score 250, third day in a row) pays 390 BP and 95 XP. The most one day can pay is 1,000 BP and 180 XP.
+- It has a streak of its own. Missing it never costs the Extreme Diff streak.
+- It's a free contest about what somebody knows, and everybody is paid for their own score. More questions after the seven pay nothing.
+- A game with fewer than four animals pays nothing and doesn't count for the streak.
+- Each day pays once per account. The browser sends the words somebody typed, and the server judges every one of them again with the day's questions (`lib/rare.js`). A first save brings the last seven days from the device; after that only today and yesterday.
 
 ## What a list of animals you could beat pays
 

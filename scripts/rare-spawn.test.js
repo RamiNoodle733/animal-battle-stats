@@ -11,6 +11,8 @@ const playwright = require('playwright');
 const plan = require('../data/rare-days.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
+const { payFor } = require('../astro/src/lib/rare-day.mjs');
+const { replay } = require('../lib/rare');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin;
@@ -34,19 +36,28 @@ const phase = (page, name) => page.waitForFunction((want) => document.querySelec
 const photo = async (page, called) => { if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `rare-${called}${safari ? '-safari' : ''}.png`) }); };
 const press = (page, name) => page.locator(`[data-${name}]`).evaluate((button) => button.click());
 
-async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', ticking = false, slow = 0 } = {}) {
+// answers: { 'POST rare': (body) => [status, data] }. Nothing ever reaches a real server.
+async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', ticking = false, slow = 0, user = null, answers = {}, path: address = '/rare-spawn' } = {}) {
     const touch = size.width < 760;
     const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
     page.wrong = [];
+    page.asked = [];
     page.setDefaultTimeout(15000);
     page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
     let refused = 0;
-    await context.route('**/*', (route) => {
+    await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
-        if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401, json: { success: false } });
+        if (url.pathname.startsWith('/api/')) {
+            const action = `${route.request().method()} ${url.searchParams.get('action')}`;
+            const body = route.request().postDataJSON?.() ?? null;
+            page.asked.push([action, body]);
+            const [status, data] = answers[action]?.(body) || (action === 'GET me' ? [200, { user }] : action === 'GET providers' ? [200, { google: true, roblox: true }] : [503, null]);
+            return route.fulfill({ status, json: { success: status === 200, data } });
+        }
+        if (/^\/rare-spawn\/./.test(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) }); // the Worker does that (server/player-links.js)
         if (slow && url.pathname.startsWith('/data/rare/names/') && refused < slow) { refused += 1; return route.abort(); }
         return route.continue();
     });
@@ -57,8 +68,8 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
     });
     const now = new Date(dayStart(day) + hour * 3600000);
     if (ticking) await page.clock.install({ time: now }); else await page.clock.setFixedTime(now);
-    await page.goto(`${origin}/rare-spawn${hash}`);
-    await page.waitForFunction(() => document.querySelector('[data-rare]').dataset.phase === 'start' && document.querySelector('[data-until]') !== null);
+    await page.goto(`${origin}${address}${hash}`);
+    await page.waitForFunction(() => ['start', 'end'].includes(document.querySelector('[data-rare]').dataset.phase) && document.querySelector('[data-play]').textContent);
     return page;
 }
 async function say(page, words) {
@@ -70,6 +81,11 @@ async function answer(page, words, name) {
     await phase(page, 'show');
     assert.equal(await text(page, 'name'), name);
     await page.locator('[data-next]').waitFor();
+}
+async function playAll(page) {
+    await press(page, 'play');
+    for (const [at, typed] of TYPED.entries()) { await phase(page, 'ask'); await answer(page, typed, NAMES[at]); await press(page, 'next'); }
+    await phase(page, 'end');
 }
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const sum = async (page) => (await page.locator('[data-tiles] strong').allTextContents()).reduce((total, points) => total + Number(points), 0);
@@ -107,9 +123,20 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     await page.reload();
     await phase(page, 'end');
     assert.equal(await text(page, 'total'), String(score), 'today’s score stays');
+    // A guest sees what is waiting, and what an account is for.
+    const pays = payFor(score, 1);
+    await page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), pays.coins);
+    assert.equal(await text(page, 'pay-xp'), `${pays.xp} XP`);
+    assert.match(await text(page, 'pay-lines'), new RegExp(`100\\s*Playing today\\s*${score}\\s*Your points`));
+    assert.equal(await text(page, 'pay-why'), 'Make a free account to keep it.');
+    assert.equal(await page.locator('[data-join-with="google"]').isVisible(), true);
+    await photo(page, 'end-again');
+    await page.locator('[data-pay]').evaluate((panel) => panel.scrollIntoView({ block: 'center' }));
+    await photo(page, 'pay-guest');
 
     await press(page, 'more');
     await phase(page, 'ask');
+    assert.equal(await page.locator('[data-pay]').isVisible(), false);
     const own = plan.days[0].split(' ').map((id) => ASKS[id][0]);
     assert.ok(!own.includes(await text(page, 'ask')), 'none of today’s questions again');
     await page.reload();
@@ -190,4 +217,105 @@ test('nothing is wider than the screen, and the button that counts is in reach',
         assert.ok(await reach('next'), `${size.width}: next`);
         await photo(page, `answer-${size.width}`);
     }
+});
+
+test('a signed-in player is paid once, another device shows the same game, and a stumbling server loses nothing', async (t) => {
+    const day = plan.first;
+    const player = (rare) => ({ id: 'p1', username: 'TestOtter', displayName: 'TestOtter', level: 3, xp: 5, xpToNext: 15, battlePoints: 900, economy: { rare: { day, streak: 0, saving: false, best: 0, played: 0, top: 0, average: 0, rarest: null, last: null, game: null, ...rare }, ready: 0, next: null } });
+    const mine = replay({ day, typed: TYPED });
+    const pays = payFor(mine.points, 1);
+    const game = { day, typed: mine.typed, picks: mine.picks, points: mine.points, streak: 1, shielded: false, ...pays };
+    const after = { streak: 1, best: 1, played: 1, top: mine.points, last: day, game };
+    const answers = { 'POST rare': () => [200, { action: 'rare_spawn', coins: pays.coins + 10, xp: pays.xp, levelCoins: 10, newLevel: 4, levelsGained: [4], days: [game], progression: { level: 4, xp: 2, xpToNext: 20 }, wallet: 900 + pays.coins + 10, economy: player(after).economy }] };
+    const paid = (page) => page.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === String(coins), pays.coins + 10);
+    const page = await open(t, { user: player(), answers });
+    await playAll(page);
+    await paid(page);
+    assert.match(await text(page, 'pay-lines'), new RegExp(`100\\s*Playing today\\s*${mine.points}\\s*Your points\\s*10\\s*Level 4`));
+    assert.equal(await text(page, 'pay-level'), 'Level 4');
+    assert.deepEqual(page.asked.filter(([action]) => action === 'POST rare'), [['POST rare', { games: [{ day, typed: TYPED }] }]]);
+    await photo(page, 'paid');
+
+    const other = await open(t, { user: player(after), size: { width: 1366, height: 768 } });
+    await phase(other, 'end');
+    assert.equal(await text(other, 'total'), String(mine.points));
+    assert.deepEqual(await other.locator('[data-tiles] b').allTextContents(), NAMES);
+    assert.equal(await text(other, 'pay-coins'), String(pays.coins));
+    assert.deepEqual(other.asked.filter(([action]) => action === 'POST rare'), []);
+    await photo(other, 'other-device');
+
+    let fails = 1;
+    const later = await open(t, { user: player(), answers: { 'POST rare': (body) => (fails-- > 0 ? [502, null] : answers['POST rare'](body)) } });
+    await playAll(later);
+    await later.locator('[data-pay-retry]').click();
+    await paid(later);
+    assert.deepEqual([...page.wrong, ...other.wrong, ...later.wrong], []);
+});
+
+test('friends play it in one table: the link, the score, a name, and the league is there tomorrow', async (t) => {
+    const { standings } = await import('../astro/src/lib/league.mjs');
+    const day = plan.first;
+    const mine = replay({ day, typed: TYPED });
+    const people = [{ id: 'maya', name: 'Maya', animal: 'orca', days: [[day, 388, 'curelcu']], sum: 388, played: 1 }, { id: 'sam', name: 'Sam', animal: 'goose', days: [], sum: 0, played: 0 }];
+    // The server's part: one league, and this browser is "me". scripts/leagues.proof.cjs has the real one.
+    const league = (body) => {
+        const me = () => people.find(({ id }) => id === 'me');
+        assert.equal(body.kind, 'rare');
+        if (['join', 'start'].includes(body.do)) people.push({ id: 'me', name: body.name, animal: body.animal, days: [], sum: 0, played: 0 });
+        if (me() && !me().played && body.game) {
+            const { points, kinds } = replay(body.game);
+            Object.assign(me(), { days: [[day, points, kinds]], sum: points, played: 1 });
+        }
+        const table = { code: 'k7m2x9p', name: 'The lunch table', day, count: people.length, you: me() ? 'me' : null, yours: false, rows: standings(people, day), last: null };
+        return [200, { code: 'k7m2x9p', leagues: me() ? [table] : [], look: me() || !body.look ? null : table }];
+    };
+    const answers = { 'POST league': league };
+    const page = await open(t, { path: '/rare-spawn/k7m2x9p', answers });
+    await page.waitForFunction(() => /leads today/.test(document.querySelector('[data-league-dare]').textContent));
+    assert.match(await text(page, 'league-dare'), /The lunch table\s*Maya leads today\. Beat that\.\s*388/);
+    await photo(page, 'league-link');
+    await playAll(page);
+    const table = page.locator('[data-league]');
+    await table.locator('input').waitFor();
+    assert.match(await table.locator('.is-me').innerText(), new RegExp(`2\\s*${mine.points}`));
+    await table.evaluate((box) => box.scrollIntoView({ block: 'center' }));
+    await photo(page, 'league-join');
+    await table.locator('input').fill('Olm Fan');
+    await table.locator('[type="submit"]').click();
+    await table.locator('[data-league-send]').waitFor();
+    assert.deepEqual((await table.locator('.rv-who b').allTextContents()), ['Maya', 'Olm Fan', 'Sam']);
+    assert.equal(await table.locator('.is-me .rv-strip i').count(), SIZE);
+    await photo(page, 'league-table');
+    await table.locator('[data-league-send]').click();
+    await page.waitForFunction(() => window.copied.length === 1);
+    assert.match((await page.evaluate(() => window.copied))[0], new RegExp(`^The lunch table, day 1\\n1\\. Maya 388\\n2\\. Olm Fan ${mine.points}\\nStill to play: Sam\\n${origin}/rare-spawn/k7m2x9p$`));
+    const [asked] = page.asked.filter(([action, body]) => action === 'POST league' && body.do === 'join');
+    assert.deepEqual(asked[1].game, { day, typed: TYPED });
+    // Another visit: today's table is on the score screen, and the week adds up.
+    await page.reload();
+    await phase(page, 'end');
+    await table.locator('[data-league-view="week"]').click();
+    assert.match(await table.locator('.is-me').innerText(), new RegExp(String(mine.points)));
+    assert.equal(await wide(page), 0);
+    assert.deepEqual(page.wrong, []);
+
+    // Somebody who has played today and has no league yet gets one offered, and starting one leads to its link.
+    people.splice(0);
+    const starter = await open(t, { answers });
+    await starter.locator('[data-league-new]').waitFor();
+    await playAll(starter);
+    const card = starter.locator('[data-league-card]');
+    await card.waitFor();
+    await card.evaluate((box) => box.scrollIntoView({ block: 'center' }));
+    await photo(starter, 'league-card');
+    await card.locator('button').click();
+    await starter.locator('[name="title"]').fill('The lunch table');
+    await starter.locator('#rs-league-you').fill('Kit');
+    await photo(starter, 'league-sheet');
+    await starter.locator('[data-league-make] [type="submit"]').click();
+    await starter.locator('[data-league-ready]').waitFor();
+    assert.match(await text(starter, 'league-link'), /\/rare-spawn\/k7m2x9p$/);
+    await starter.locator('[data-league-ready] [data-close]').click();
+    assert.equal(await starter.locator('[data-league-name]').textContent(), 'The lunch table');
+    assert.deepEqual(starter.wrong, []);
 });

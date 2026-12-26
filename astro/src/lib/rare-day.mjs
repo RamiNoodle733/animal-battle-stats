@@ -1,7 +1,7 @@
 // Rare Spawn's day: the seven questions everybody gets, the game kept on this device, and what a finished day pays. The page
 // (scripts/rare-spawn.js) and the server (lib/rare.js) both go by it. The day flips together with the daily fights (extreme-diff-day.mjs).
 import { STREAK, nextStreak } from '../../../lib/extreme-pay.mjs';
-import { SIZE } from './rare.mjs';
+import { SIZE, kindOf } from './rare.mjs';
 
 /* ------------------------------------------------------------------ which questions */
 
@@ -60,3 +60,11 @@ export function keepGame(day, { typed, picks, saved = false }) {
 }
 export const finished = (game) => game.typed.length === SIZE;
 export const counts = (game) => finished(game) && game.typed.filter(Boolean).length >= FEWEST;
+// A finished day on this device, with what addDays() needs of it, or null.
+export function finishedOn(day) {
+    const game = savedGame(day);
+    if (!counts(game)) return null;
+    const good = game.picks.filter(Boolean);
+    const best = good.reduce((top, pick) => (pick.points > top.points ? pick : top), { name: '', points: 0 });
+    return { day, ...game, points: good.reduce((sum, pick) => sum + pick.points, 0), kinds: game.picks.map((pick) => (pick ? kindOf(pick.points).id[0] : '-')).join(''), best: [best.name, best.points] };
+}

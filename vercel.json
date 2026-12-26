@@ -39,6 +39,10 @@
       "destination": "/extreme-diff"
     },
     {
+      "source": "/rare-spawn/:code",
+      "destination": "/rare-spawn"
+    },
+    {
       "source": "/community/:tab",
       "destination": "/community"
     },

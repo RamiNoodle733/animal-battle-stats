@@ -114,7 +114,7 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     const { handle } = await edge();
     const { origin, seen } = await fakeBackend(t);
     const page = '<head><title>Player profile</title><meta property="og:image" content="default"></head><body>Page</body>';
-    const env = { ASSETS: builtSite({ '/profile': page, '/extreme-diff': page }), ABS_ORIGIN: origin };
+    const env = { ASSETS: builtSite({ '/profile': page, '/extreme-diff': page, '/rare-spawn': page }), ABS_ORIGIN: origin };
     const response = await handle(visit('/profile/some_user?d=37', { headers: { 'If-None-Match': '"page"', Range: 'bytes=1-3' } }), env);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('etag'), null);
@@ -136,6 +136,11 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
     // Your own profile is the page as it was built.
     assert.equal(seen.length, 0);
+    // The same league in Rare Spawn.
+    const rare = await handle(visit('/rare-spawn/k7m2x9p'), env);
+    assert.equal(rare.status, 200);
+    assert.match(rare.headers.get('x-robots-tag'), /noindex/);
+    assert.ok((await rare.text()).includes(`<meta property="og:image" content="${SITE}/images/games/rare-spawn/preview.jpg">`));
     assert.equal((await handle(visit('/league-card/k7m2x9p.jpg?d=5&n=3'), env)).status, 200);
     assert.equal(seen.pop().url, '/league-card/k7m2x9p.jpg?d=5&n=3');
     assert.equal((await handle(visit('/player-card/some_user.jpg?d=37'), env)).status, 200);

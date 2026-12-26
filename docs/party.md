@@ -3,6 +3,8 @@
 `/dont-wake-the-lion` (short: `/lion`) is a party game for two to eight friends, each on their own phone. A question comes up, they name an
 animal in turn, and whoever runs out of time wakes the lion and loses a life. The last one left wins. It's free and needs no account.
 
+`/lion` is said and shown in our videos and stands nowhere else, so it carries a mark (`utm_source=video`, in `vercel.json`): visits through it are the videos'.
+
 | File | What it is |
 |---|---|
 | `astro/src/lib/lion.mjs` | The rules, without a clock of their own. The room and the page of somebody alone run the same ones |

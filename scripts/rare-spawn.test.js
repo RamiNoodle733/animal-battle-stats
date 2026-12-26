@@ -20,7 +20,12 @@ let server, browser, origin;
 before(async () => {
     origin = process.env.ORIGIN;
     if (!origin) {
-        server = http.createServer(require('./pages-only'));
+        // Every address of friends shows the game, as the Worker does it (server/player-links.js).
+        const pages = require('./pages-only');
+        server = http.createServer((request, response) => {
+            if (friends(request.url.split('?')[0])) request.url = '/rare-spawn';
+            pages(request, response);
+        });
         await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
         origin = `http://127.0.0.1:${server.address().port}`;
     }
@@ -28,6 +33,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
+const friends = (address) => /^\/rare-spawn\/(?!unlimited$)./.test(address);
 const PHONE = { width: 390, height: 664 };
 // the first day: a cat, a job, a shark, starts with K, a food, a dog breed, exactly five letters
 const TYPED = ['tabby', 'kingfisher', 'goblin', 'kookaburra', 'honey badger', 'westie', 'tiger'];
@@ -58,7 +64,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
             const [status, data] = answers[action]?.(body) || (action === 'GET me' ? [200, { user }] : action === 'GET providers' ? [200, { google: true, roblox: true }] : [503, null]);
             return route.fulfill({ status, json: { success: status === 200, data } });
         }
-        if (/^\/rare-spawn\/(?!unlimited$)./.test(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) }); // the Worker does that (server/player-links.js)
+        if (process.env.ORIGIN && friends(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) });
         if (page.down && url.pathname.startsWith('/data/rare/names/')) return route.abort();
         return route.continue();
     });

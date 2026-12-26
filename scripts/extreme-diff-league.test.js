@@ -25,7 +25,8 @@ let game;
 
 before(async () => {
     server = http.createServer((request, response) => {
-        const name = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+        // Every league's address shows the daily game, as the Worker does it (server/player-links.js).
+        const name = decodeURIComponent(new URL(request.url, 'http://x').pathname).replace(/^\/league\/[\w-]+$/, '/extreme-diff');
         const file = [name, `${name}.html`, `${name}index.html`].map((end) => path.join(dist, end)).find((at) => at.startsWith(dist) && fs.existsSync(at) && fs.statSync(at).isFile());
         response.writeHead(file ? 200 : 404, { 'Content-Type': TYPES[path.extname(file || '')] || 'application/octet-stream' });
         if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
@@ -93,7 +94,7 @@ function leagues(...all) {
         sleep: () => { down = true; },
         async route(page) {
             await page.route(/googletagmanager|google-analytics/, (route) => route.abort());
-            await page.route(/\/league\/[\w-]+(\?|$)/, async (route) => route.fulfill({ response: await route.fetch({ url: `${site}/extreme-diff` }) }));
+            if (process.env.ORIGIN) await page.route(/\/league\/[\w-]+(\?|$)/, async (route) => route.fulfill({ response: await route.fetch({ url: `${site}/extreme-diff` }) }));
             await page.route(/\/api\//, async (route) => {
                 if (!route.request().url().includes('action=league')) return route.fulfill({ status: 401, json: { success: false } });
                 const body = route.request().postDataJSON();

@@ -69,7 +69,7 @@
     },
     {
       "source": "/lion",
-      "destination": "/dont-wake-the-lion",
+      "destination": "/dont-wake-the-lion?utm_source=video&utm_medium=short-address&utm_campaign=lion",
       "permanent": false
     },
     {

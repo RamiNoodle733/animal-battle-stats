@@ -128,8 +128,16 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     assert.match(beat.headers.get('cache-control'), /no-store/);
     assert.ok((await beat.text()).includes(`<meta property="og:image" content="${SITE}/player-card/some_user/37.jpg">`));
     assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
+    // So does a link to a friends' league, with its table in the picture, which the backend draws.
+    const league = await handle(visit('/league/k7m2x9p?d=5&n=3'), env);
+    assert.equal(league.status, 200);
+    assert.match(league.headers.get('x-robots-tag'), /noindex/);
+    assert.ok((await league.text()).includes(`<meta property="og:image" content="${SITE}/league-card/k7m2x9p.jpg?d=5&amp;n=3">`));
+    assert.equal(env.ASSETS.calls.at(-1), 'GET /extreme-diff');
     // Your own profile is the page as it was built.
     assert.equal(seen.length, 0);
+    assert.equal((await handle(visit('/league-card/k7m2x9p.jpg?d=5&n=3'), env)).status, 200);
+    assert.equal(seen.pop().url, '/league-card/k7m2x9p.jpg?d=5&n=3');
     assert.equal((await handle(visit('/player-card/some_user.jpg?d=37'), env)).status, 200);
     assert.equal((await handle(visit('/player-card/some_user/37.jpg'), env)).status, 200);
     assert.deepEqual(seen.map((record) => record.url), ['/player-card/some_user.jpg?d=37', '/player-card/some_user/37.jpg']);

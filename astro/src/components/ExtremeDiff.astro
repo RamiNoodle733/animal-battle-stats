@@ -10,7 +10,9 @@ import AnimalImage from './AnimalImage.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
+import { FACES, LONG } from '../lib/league.mjs';
 import '../styles/rivals.css';
+import '../styles/league.css';
 import '../styles/world.css';
 
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
@@ -22,6 +24,8 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
     .filter(Boolean)
     .map((animal) => ({ animal, ...fight(model, animal, wolf, 'land') }))
     .map((example) => ({ ...example, left: example.end === 'win' ? example.hp : 0 }));
+// Who stands beside the players of a league, on the card that offers one.
+const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
 ---
 <section class="xd" data-extreme data-phase="intro" data-arena="land" aria-label="Extreme Diff, the daily animal fight game">
     <div class="xd-back" aria-hidden="true"><picture>
@@ -35,6 +39,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         <h1><img class="xd-logo" src={art('logo')} srcset={`${art('logo-400')} 400w, ${art('logo-640')} 640w, ${art('logo')} 900w`} sizes="(max-width: 760px) 213px, 400px" width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
         <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
         <p class="xd-friend xd-dare" data-friend hidden></p>
+        <p class="xd-friend xd-dare" data-league-dare hidden></p>
         <div class="xd-example" data-example>
             <p class="xd-foe"><AnimalImage animal={wolf} sizes="64px" alt="" priority /><span>Say you’re fighting a <b>gray wolf</b></span></p>
             <ul>
@@ -54,6 +59,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <h2>Your rivals today</h2>
             <ul class="rv-list" data-lobby-rows></ul>
         </div>
+        <div class="xd-lobby" data-league-lobby hidden></div>
         <button class="btn btn-gold btn-lg xd-play" type="button" data-play disabled><span data-play-text>Loading…</span></button>
         <p class="xd-running" data-running hidden></p>
         <p class="xd-world" data-world></p>
@@ -61,6 +67,7 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <p class="xd-fine" data-day>New every day: {ROUNDS} fights, {SECONDS} seconds each</p>
             <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
             <button class="xd-link" type="button" data-yesterday-first hidden>See yesterday’s answers</button>
+            <button class="xd-link" type="button" data-league-new hidden>Play with friends</button>
         </div>
         <noscript><p class="xd-fine">This game needs JavaScript. <a href="/compare">Compare any two animals</a> instead.</p></noscript>
     </div>
@@ -139,6 +146,20 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
             <p class="xd-place" data-place role="status" hidden></p>
             <p class="xd-friend" data-friend-result hidden></p>
+            {/* The friends somebody plays with every day (scripts/extreme-diff-league.js). */}
+            <section class="xl" data-league aria-labelledby="xl-name" hidden>
+                <h3 id="xl-name" data-league-name></h3>
+                <div class="xl-others" data-league-others hidden></div>
+                <div class="xl-tabs">
+                    <button type="button" data-league-view="today">Today</button>
+                    <button type="button" data-league-view="week">This week</button>
+                    <button type="button" data-league-view="all">All time</button>
+                </div>
+                <form data-league-join autocomplete="off" novalidate>
+                    <ol class="rv-list" data-league-rows></ol>
+                    <div class="xl-foot" data-league-foot></div>
+                </form>
+            </section>
             <div class="xd-pay" data-pay tabindex="-1" hidden>
                 <p class="xd-say" data-pay-part="say" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
@@ -161,6 +182,12 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
                 <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
             </div>
             <p class="xd-status" role="status" data-status></p>
+            <section class="xl-card" data-league-card hidden>
+                <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
+                <h3>Play this with your friends every day</h3>
+                <p>The same seven fights, one table, no sign-up.</p>
+                <button class="btn btn-white" type="button" data-league-start>Start a league</button>
+            </section>
             <div class="xd-next" data-remind>
                 <p class="xd-fine" data-countdown></p>
                 <button class="btn" type="button" data-remind-tap hidden><UiIcon name="bell" /><span>Remind me every day</span></button>
@@ -203,6 +230,32 @@ const examples = ['polar-bear', 'leopard', 'ibex', 'llama']
         <ol class="wb-list" data-best-all></ol>
         <div class="xd-number" data-best-next hidden></div>
         <button class="btn btn-gold" type="button" data-close>Close</button>
+    </dialog>
+
+    <dialog class="xd-sheet xl-sheet" data-league-sheet aria-labelledby="xl-sheet-title">
+        <form data-league-make autocomplete="off">
+            <h2 id="xl-sheet-title">Start a league</h2>
+            <p>You and your friends get the same seven fights every day and one table for all of you.</p>
+            <div class="xl-field">
+                <label for="xl-title">Name of the league</label>
+                <input id="xl-title" name="title" type="text" placeholder="The lunch table" maxlength={LONG.title} autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" required />
+            </div>
+            <div class="xl-field">
+                <label for="xl-you">Your name</label>
+                <div><i data-league-you></i><input id="xl-you" name="name" type="text" maxlength={LONG.name} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" required /></div>
+                <small>A nickname is enough. Everyone with the link can see it.</small>
+            </div>
+            <p class="xl-say" role="status" data-league-say></p>
+            <button class="btn btn-gold btn-lg" type="submit">Start the league</button>
+            <button class="xd-link" type="button" data-close>Not now</button>
+        </form>
+        <div data-league-ready hidden>
+            <h2 data-league-ready-name></h2>
+            <p>Send this link to your friends. Whoever opens it plays today’s fights and is in your table.</p>
+            <p class="xl-link" data-league-link></p>
+            <button class="btn btn-gold btn-lg" type="button" data-league-send>Send the link to your friends</button>
+            <button class="xd-link" type="button" data-close>Done</button>
+        </div>
     </dialog>
 </section>
 

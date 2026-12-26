@@ -1,0 +1,49 @@
+/* Leagues (scripts/extreme-diff-league.js) on Extreme Diff's start and score screens. Their rows are the rivals' (rivals.css). */
+.xl, .xl-card { width: 100%; padding: 14px 12px 12px; background: rgba(12, 9, 7, .84); border-radius: 12px; }
+.xl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin: 4px 0 6px; }
+.xl h3, .xl-card h3 { margin: 0; font: 900 1.75rem/1.02 var(--font-display); letter-spacing: .01em; overflow-wrap: anywhere; }
+.xl form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; }
+.xl-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.xl-others button { padding: 0 12px; }
+.xl-others { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+:is(.xl-tabs, .xl-others) button { min-height: 42px; padding: 0 5px; font: 800 1.08rem/1 var(--font-display); letter-spacing: .01em; color: var(--text-2); background: #2a221a; border: 0; border-radius: 8px; cursor: pointer; }
+:is(.xl-tabs, .xl-others) button:hover { color: #fff; }
+.xl-tabs [aria-pressed="true"], .xl-tabs [aria-pressed="true"]:hover { color: #1d1400; background: var(--extreme); }
+.xl-others [aria-pressed="true"] { color: #fff; box-shadow: inset 0 0 0 2px var(--extreme); }
+:is(.xl, [data-league-lobby]) .rv-row { grid-template-columns: 20px 46px minmax(0, 1fr) auto; gap: 8px; padding-left: 7px; }
+.xl-place { font: 900 1.3rem/1 var(--font-display); font-variant-numeric: tabular-nums; text-align: center; color: var(--text-2); }
+.is-me .xl-place { color: #fff; }
+.xl .rv-strip .xl-off { background: #4a3f31; }
+.xl-face { display: grid; place-items: center; width: 46px; height: 42px; padding: 0; background: rgba(0, 0, 0, .35); border: 0; border-radius: 8px; cursor: pointer; }
+.xl-face img { width: 42px; height: 36px; object-fit: contain; }
+.xl .xl-new { padding-block: 7px; }
+:is(.xl, .xl-sheet) input { width: 100%; min-width: 0; height: 46px; padding: 0 12px; font: 600 1.05rem/1 var(--font-body); color: #fff; background: #120e0b; border: 2px solid #6d5b41; border-radius: 8px; }
+:is(.xl, .xl-sheet) input:focus { outline: 0; border-color: var(--extreme); }
+.xl-foot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; font-size: .92rem; line-height: 1.4; color: var(--text-2); }
+.xl-foot .btn { width: 100%; text-transform: none; }
+.xl-foot a { font-weight: 600; color: #ffe9ad; text-underline-offset: 3px; }
+.xl-foot p { display: flow-root; text-wrap: balance; }
+.xl-say { font-weight: 600; color: #ffb3a8; }
+.xl-say:empty { display: none; }
+
+/* nobody to play with yet */
+.xl-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; text-align: left; }
+.xl-card > p { font-size: .92rem; line-height: 1.35; text-wrap: balance; color: var(--text-2); }
+.xl-card > span { grid-row: 1 / 3; display: grid; grid-template-columns: repeat(2, 42px); gap: 2px; }
+.xl-card img { width: 42px; height: 36px; object-fit: contain; }
+.xl-card .btn { grid-column: 1 / -1; margin-top: 8px; text-transform: none; }
+
+/* on the start screen its table stands where the worked example was */
+.xd.leagued :is([data-example], [data-lobby], [data-friend]) { display: none !important; }
+[data-league-lobby] h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-league-lobby] .btn { justify-self: center; text-transform: none; }
+
+.xl-sheet form, .xl-sheet [data-league-ready] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.xl-sheet p { margin: 0; }
+.xl-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; text-align: left; }
+.xl-field label { font-weight: 700; }
+.xl-field > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.xl-field small { font-size: .84rem; color: var(--text-2); }
+.xl-sheet .btn:not(.btn-sm) { margin-top: 0; text-transform: none; }
+.xl-sheet .xd-link { justify-self: center; }
+.xl-link { padding: 12px; font-size: 1rem; font-weight: 700; color: #fff !important; overflow-wrap: anywhere; user-select: all; background: #120e0b; border-radius: 8px; }

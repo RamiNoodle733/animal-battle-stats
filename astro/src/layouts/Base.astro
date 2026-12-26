@@ -184,8 +184,8 @@ const year = new Date().getFullYear();
             window.dataLayer = window.dataLayer || [];
             window.gtag = function gtag() { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
-            // Players' names and account links (a password reset's email and token) never reach analytics.
-            var nameless = function (url) { url.pathname = url.pathname.replace(/^\/(profile|beat)\/.*/, '/$1'); };
+            // Players' names, friends' leagues and account links (a password reset's email and token) never reach analytics.
+            var nameless = function (url) { url.pathname = url.pathname.replace(/^\/(profile|beat|league)\/.*/, '/$1'); };
             var pageUrl = new URL(location.href);
             nameless(pageUrl);
             if (pageUrl.pathname === '/admin' || pageUrl.pathname === '/profile') pageUrl.search = '';

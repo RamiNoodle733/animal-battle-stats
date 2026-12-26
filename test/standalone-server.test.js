@@ -22,6 +22,7 @@ test('vercel.json rules compile and match like Vercel', () => {
     assert.equal(router.redirectFor('/battle/extra'), null);
     assert.equal(router.rewriteFor('/profile/some_user'), '/profile');
     assert.equal(router.rewriteFor('/beat/some_user'), '/extreme-diff');
+    assert.equal(router.rewriteFor('/league/k7m2x9p'), '/extreme-diff');
     assert.equal(router.rewriteFor('/community/talk'), '/community');
     assert.equal(router.rewriteFor('/compare/lion-vs-tiger'), '/api/search?matchup=lion-vs-tiger');
     assert.equal(router.rewriteFor('/api/admin/analytics'), '/api/community?action=admin-analytics');

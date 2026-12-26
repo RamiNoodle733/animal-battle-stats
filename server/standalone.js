@@ -38,7 +38,7 @@ const zlib = require('node:zlib');
 const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
-const { linkPreview, pageFor, pictureOf } = require('./player-links');
+const { leagueOf, linkPreview, pageFor, pictureOf } = require('./player-links');
 const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -518,6 +518,19 @@ async function servePlayer(req, res, pathname) {
     return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
 }
 
+// Today's table of a league. A friend may finish any minute, so it is drawn again soon.
+async function serveLeague(req, res, pathname) {
+    res.setHeader('Cache-Control', 'no-store');
+    const code = matchupRoster() && leagueOf(pathname);
+    if (!code) return res.writeHead(404).end();
+    const draw = async () => {
+        await require('../lib/mongodb').connectToDatabase();
+        const league = await require('../lib/leagues').table(code);
+        return league && require('./league-card').drawLeague(STATIC_DIR, league, (slug) => roster.get(slug));
+    };
+    return sendPicture(req, res, `league/${code}`, draw, { lasts: 60, cacheControl: 'public, max-age=60' });
+}
+
 function serveFile(req, res, found, status = 200) {
     const contentType = MIME_TYPES[path.extname(found.file).toLowerCase()] || 'application/octet-stream';
     const etagBase = `${found.stat.size.toString(16)}-${Math.floor(found.stat.mtimeMs).toString(16)}`;
@@ -692,6 +705,10 @@ async function handle(req, res) {
     if (pathname.startsWith('/player-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
         return servePlayer(req, res, pathname);
+    }
+    if (pathname.startsWith('/league-card/')) {
+        if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return serveLeague(req, res, pathname);
     }
 
     let targetPath = pathname;

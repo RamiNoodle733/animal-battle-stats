@@ -3,19 +3,26 @@
 // Links with a player's name in them: /profile/<name>, and /beat/<name>, which opens Extreme Diff with that
 // player's score to beat. This is what a chat app shows for one. The name in the address never goes into the
 // words, because anybody can type anything there. The picture looks the player up (server/player-card.js).
+// And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js).
 const { withHead } = require('./page-head');
 
 const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
+const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
+const LEAGUE = new RegExp(`^/league/${CODE}$`, 'i');
+const LEAGUE_PICTURE = new RegExp(`^/league-card/${CODE}\\.jpg$`);
 const PAGES = { profile: '/profile', beat: '/extreme-diff' };
+const ABOUT = 'Extreme Diff is seven new animal fights a day, the same for everyone. Win each one by as little as you can.';
 const WORDS = {
     profile: { title: 'Think you can beat this?', alt: 'A player’s Extreme Diff scores, streak and animal' },
     beat: { title: 'Can you beat this score?', alt: 'A player’s Extreme Diff score and how each fight went' }
 };
 
 // The built page such a link opens, or null when it isn't one.
-const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || null;
+const pageFor = (pathname) => PAGES[LINK.exec(pathname)?.[1]] || (LEAGUE.test(pathname) ? PAGES.beat : null);
+// The league whose picture this is, or null.
+const leagueOf = (pathname) => LEAGUE_PICTURE.exec(pathname)?.[1] || null;
 
 // { username, day }: whose picture it is, and the day of the score to beat (0 is the first), or null for all of it.
 function pictureOf(pathname) {
@@ -27,17 +34,25 @@ function pictureOf(pathname) {
 // fetches a new one when there is one.
 function linkPreview(html, pathname, params) {
     const [, kind, name] = LINK.exec(pathname) || [];
-    if (!name) return html;
-    const day = /^[1-9]\d{0,4}$/.test(params.get('d') || '') ? params.get('d') : null;
+    const code = LEAGUE.exec(pathname)?.[1].toLowerCase();
+    if (!name && !code) return html;
+    const whole = (key) => (/^[1-9]\d{0,4}$/.test(params.get(key) || '') ? params.get(key) : null);
+    const day = whole('d');
+    // The day, and how many had played when it was sent, only make it a new picture for an app that keeps them.
+    if (code) return withHead(html, {
+        title: 'Can you beat us?', alt: 'Today’s table of a league in Extreme Diff', description: ABOUT,
+        url: `${SITE}/league/${code}`,
+        image: `${SITE}/league-card/${code}.jpg${day ? `?d=${day}&n=${whole('n') || 0}` : ''}`
+    });
     const url = `${SITE}/${kind}/${name}`;
     const picture = `${SITE}/player-card/${name}`;
     const page = kind === 'profile' ? html.replace(/(<link rel="canonical" href=")[^"]*/, (_, start) => `${start}${url}`) : html;
     return withHead(page, {
         ...WORDS[kind],
-        description: 'Extreme Diff is seven new animal fights a day, the same for everyone. Win each one by as little as you can.',
+        description: ABOUT,
         url: kind === 'beat' && day ? `${url}?d=${day}` : url,
         image: !day ? `${picture}.jpg` : kind === 'beat' ? `${picture}/${day}.jpg` : `${picture}.jpg?d=${day}`
     });
 }
 
-module.exports = { linkPreview, pageFor, pictureOf };
+module.exports = { leagueOf, linkPreview, pageFor, pictureOf };

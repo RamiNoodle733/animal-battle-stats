@@ -111,7 +111,8 @@ export function makeRivals({ root, today, animalNamed }) {
         const guest = friendRow();
         const rivals = list?.rivals || [];
         const others = guest ? [...rivals, guest] : rivals;
-        box.hidden = !mine || (!others.length && !list);
+        // Somebody with nobody to beat yet is offered a league instead (scripts/extreme-diff-league.js).
+        box.hidden = !mine || (!others.length && !waiting(list?.added || []).length);
         if (box.hidden) return;
         const everyone = ranked([{ me: true, today: mine }, ...others]);
         const shown = everyone.slice(0, ROWS);
@@ -194,9 +195,9 @@ export function makeRivals({ root, today, animalNamed }) {
         intro(done) { playing = done; drawIntro(); },
         // game: today's score and grades, or null after an extra round, which counts for nothing.
         over(game) { mine = game; drawOver(); },
-        // The next score above `total`, while playing: the friend's from the link, or a rival's from today.
-        chase(total) {
-            const scores = [dare?.score, ...(list?.rivals || []).map((rival) => rival.today?.score)].filter(Number.isFinite);
+        // The next score above `total`, while playing: the friend's from the link, a rival's from today, or one of `more`.
+        chase(total, more = []) {
+            const scores = [...more, dare?.score, ...(list?.rivals || []).map((rival) => rival.today?.score)].filter(Number.isFinite);
             const above = scores.filter((score) => score >= total);
             return !scores.length ? null : above.length ? say('to beat {n}', { n: Math.min(...above) }) : say('in the lead');
         },

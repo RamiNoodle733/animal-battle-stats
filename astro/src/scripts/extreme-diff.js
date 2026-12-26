@@ -13,6 +13,7 @@ import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
 import { makeRivals } from './extreme-diff-rivals.js';
+import { makeLeague } from './extreme-diff-league.js';
 import { makeWorld } from './extreme-diff-world.js';
 import { makeReminder } from './extreme-diff-remind.js';
 import { toModel } from './fighter.js';
@@ -148,7 +149,7 @@ function drawScore() {
     $('[data-warm]').hidden = !warm;
     for (const node of root.querySelectorAll('.xd-pips, .xd-score')) node.hidden = warm;
     const total = totalOf(game.results);
-    const chase = game.practice ? null : rivals.chase(total);
+    const chase = game.practice ? null : rivals.chase(total, league.scores());
     $('[data-score]').textContent = total;
     $('[data-chase]').textContent = chase || say('points');
     $('[data-chase]').classList.toggle('chase', Boolean(chase));
@@ -488,6 +489,7 @@ function over({ replay = false } = {}) {
         return `<li class="g-${result.grade}${index === best ? ' best' : ''}"><a href="${link}">${mine ? thumb(mine, 46, 38, 'you') : '<i class="xd-none">⏰</i>'}<span>${mine ? esc(mine.n) : say('Nobody')} vs ${esc(them.n)}<small>${how}</small></span>${thumb(them, 46, 38, 'them')}<strong>${result.points}</strong></a></li>`;
     }).join('');
     world.over(game.practice ? null : { day: game.day, picks: game.picks });
+    league.over(!game.practice);
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
@@ -618,6 +620,7 @@ function intro() {
     $('[data-yesterday-first]').hidden = !back;
     $('[data-meaning]').hidden = back || tongue() !== 'en';
     rivals.intro(played);
+    league.intro();
     world.intro();
     drawRecord();
     $('[data-play]').disabled = false;
@@ -648,8 +651,9 @@ function restart() {
 }
 const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // the server knows the English names
 const rivals = makeRivals({ root, today, animalNamed });
+const league = makeLeague({ root, today, animalNamed, animalOf: (slug) => animals.get(slug), finished: () => scored(today) });
 const world = makeWorld({ root, today, animalNamed, onNext: (number) => pay.next(number) });
-const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : 'daily');
+const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : league.invited() ? 'league' : 'daily');
 const pay = makePay({
     root,
     today,

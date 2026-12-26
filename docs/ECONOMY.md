@@ -16,6 +16,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **BattlePoints (BP)** | The only thing you spend | Everything you do | Frames, titles and cards, by name |
 | **Quests** | Three small jobs that show you the rest of the site | Dealt from the date, the same for everyone | BP, XP and a chest for all three |
 | **Rivals** | Somebody to beat today | Players you add by name, or whoever sent you a link | Their scores on your start and score screens |
+| **Leagues** | Friends who play every day in one table | Whoever opens a league's link and types a name, no account needed (`lib/leagues.js`) | Today, this week and all time. It pays nothing |
 | **Daily gift** | A small thank you for turning up | One tap a day, 20 to 250 BP over 7 days | BP and a little XP |
 | **Titles** | What you did, in two words under your name | Earned by doing it, a few in the shop | Your profile and the rankings |
 | **Player number** | Having been here first | The first 100 people to finish a day with an account, in that order | An ear tag on your profile and in the ten best |

@@ -1,6 +1,6 @@
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const live = /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
-const pagePath = location.pathname.replace(/^\/(profile|beat)\/.*/, '/$1');
+const pagePath = location.pathname.replace(/^\/(profile|beat|league)\/.*/, '/$1');
 export function measure(name, parameters = {}) {
     if (live) window.gtag?.('event', name, parameters);
 }

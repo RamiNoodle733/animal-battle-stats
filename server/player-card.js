@@ -28,6 +28,38 @@ const COLORS = { extreme: GOLD, high: '#45d86a', mid: '#4aa8ff', low: '#ab8dff',
 const LEFT = 628;
 const WIDE = 524;
 
+// The arena, dark behind the words on the right, with an animal on the sand or in the water.
+function arena(ctx, scene, fighter, sea) {
+    ctx.drawImage(scene, 0, 630 - 1200 * scene.height / scene.width, 1200, 1200 * scene.height / scene.width);
+    const shade = ctx.createLinearGradient(380, 0, 700, 0);
+    shade.addColorStop(0, 'rgba(15,12,10,0)');
+    shade.addColorStop(1, 'rgba(15,12,10,.93)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, 1200, 630);
+    if (!fighter) return;
+    const scale = Math.min(540 / fighter.width, 440 / fighter.height);
+    const width = fighter.width * scale;
+    const height = fighter.height * scale;
+    const top = sea ? 330 - height / 2 : 566 - height;
+    if (!sea) {
+        ctx.save();
+        ctx.translate(312, 560);
+        ctx.scale(1, 0.13);
+        const under = ctx.createRadialGradient(0, 0, 10, 0, 0, width * 0.52);
+        under.addColorStop(0, 'rgba(0,0,0,.8)');
+        under.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = under;
+        ctx.fillRect(-400, -400, 800, 800);
+        ctx.restore();
+    }
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.75)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 14;
+    ctx.drawImage(fighter, 312 - width / 2, top, width, height);
+    ctx.restore();
+}
+
 async function loadSvg(file) {
     const svg = await readFile(file, 'utf8');
     return loadImage(Buffer.from(svg.replace(/width="\d+" height="\d+"/, 'width="400" height="400"')));
@@ -69,38 +101,7 @@ async function drawPlayer(root, player, animal, day = null) {
         ctx.fill();
     }
 
-    /* ---- the arena, dark behind the words */
-    ctx.drawImage(scene, 0, 630 - 1200 * scene.height / scene.width, 1200, 1200 * scene.height / scene.width);
-    const shade = ctx.createLinearGradient(380, 0, 700, 0);
-    shade.addColorStop(0, 'rgba(15,12,10,0)');
-    shade.addColorStop(1, 'rgba(15,12,10,.93)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, 1200, 630);
-
-    /* ---- their animal, on the sand or in the water */
-    if (fighter) {
-        const scale = Math.min(540 / fighter.width, 440 / fighter.height);
-        const width = fighter.width * scale;
-        const height = fighter.height * scale;
-        const top = animal.sea ? 330 - height / 2 : 566 - height;
-        if (!animal.sea) {
-            ctx.save();
-            ctx.translate(312, 560);
-            ctx.scale(1, 0.13);
-            const under = ctx.createRadialGradient(0, 0, 10, 0, 0, width * 0.52);
-            under.addColorStop(0, 'rgba(0,0,0,.8)');
-            under.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = under;
-            ctx.fillRect(-400, -400, 800, 800);
-            ctx.restore();
-        }
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,.75)';
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 14;
-        ctx.drawImage(fighter, 312 - width / 2, top, width, height);
-        ctx.restore();
-    }
+    arena(ctx, scene, fighter, animal?.sea);
 
     /* ---- level, name and title */
     const { name, level, title, extreme } = player;
@@ -187,4 +188,4 @@ async function drawPlayer(root, player, animal, day = null) {
     }
 }
 
-module.exports = { artwork, COLORS, drawPlayer, findPlayer };
+module.exports = { arena, artwork, COLORS, drawPlayer, findPlayer, LAND, LOGO, WATER };

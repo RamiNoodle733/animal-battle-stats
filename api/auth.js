@@ -29,6 +29,7 @@
  * POST /api/auth?action=beat - Save finished lists of animals somebody could beat { lists: [{ id, picks }] }; the first of a day pays
  * POST /api/auth?action=beat-count - Count one finished list { id, picks }, a guest's too, and get what everybody said
  * GET /api/auth?action=world - How many finished today's Extreme Diff, and the ten best. POST { day, picks, token }: where you finished, guests too
+ * POST /api/auth?action=league - Friends' leagues in Extreme Diff { key, codes, game, look }: the tables somebody is in, guests too. do: start { title, name, animal }, join { code, name, animal }, leave { code }, out { code, id }
  * GET/POST /api/auth?action=rivals - The players you want to beat and how they did today; { name, on } adds or removes one
  * GET/PUT /api/auth?action=notification-preferences - Manage email notification settings
  * GET /api/auth?action=unsubscribe - Public signed-token email unsubscribe
@@ -62,6 +63,7 @@ const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, li
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
+const leagues = require('../lib/leagues');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -331,13 +333,13 @@ module.exports = async function handler(req, res) {
     }
 
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'beat-count', 'google-tap'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action),
         // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
-        requireAllowedOrigin: ['world', 'beat-count', 'google-tap'].includes(req.query?.action)
+        requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
@@ -509,6 +511,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleWorld(req, res);
+
+            case 'league':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleLeague(req, res);
 
             case 'rivals':
                 if (req.method !== 'GET' && req.method !== 'POST') {
@@ -1578,6 +1586,21 @@ async function handleWorld(req, res) {
     const data = await world.finish({ userId: getAuthenticatedUserFromRequest(req)?.id, day, picks, token, address: clientAddress(req) });
     if (!data) return res.status(400).json({ success: false, error: 'That day is over.' });
     return res.status(200).json({ success: true, data });
+}
+
+// The tables of friends who play Extreme Diff together, with an account or without one (lib/leagues.js). `why` is what the
+// page has its own words for.
+async function handleLeague(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const { do: what = 'see', ...sent } = req.body || {};
+    if (!Object.hasOwn(leagues.ACTIONS, what)) return res.status(400).json({ success: false, error: 'Unknown action.' });
+    try {
+        const data = await leagues.ACTIONS[what]({ ...sent, userId: getAuthenticatedUserFromRequest(req)?.id, address: clientAddress(req) });
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        if (error instanceof leagues.LeagueError) return res.status(error.status).json({ success: false, error: error.message, why: error.why });
+        throw error;
+    }
 }
 
 // GET: your rivals and how they did today. POST { name, on }: put somebody on the list or take them off.

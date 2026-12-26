@@ -35,6 +35,10 @@
       "destination": "/extreme-diff"
     },
     {
+      "source": "/league/:code",
+      "destination": "/extreme-diff"
+    },
+    {
       "source": "/community/:tab",
       "destination": "/community"
     },

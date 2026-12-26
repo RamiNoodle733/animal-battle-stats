@@ -226,6 +226,17 @@ People get there from the seven fights: the score screen has a tile, and the car
 - **Saving a game:** `POST /api/auth?action=mystery { games: [{ day, tries }] }`. `lib/mystery.js` looks up who was hiding and refuses what couldn't have been played; `claimMystery` in `lib/rewards.js` pays each day once and keeps it in `user.economy.mystery`. Before an account the games stay in the browser (`abs-mystery-<day>`).
 - **Checked by** `test/mystery-fighter.test.js`, `scripts/mystery-fighter.test.js` in a browser, and `scripts/mystery-fighter.proof.cjs` with a real account in a MongoDB on your own computer.
 
+### Animals I could beat in a fight
+
+`/animals-i-could-beat-in-a-fight` (short: `/beat`, which is on the picture people send, and `/could-you-beat`): 20 animals walk in one after the other, at their real size next to the word YOU, which is as tall as a person. You tap a tier, from "Easy" to "No chance", and the five buttons fill up into your tier list. Then the numbers go through it: how many of 100 fights an average adult man wins against each of them, and one percentage about you.
+
+- **The lists and the rules:** `astro/src/lib/beat.mjs`, five fixed lists of 20 with what each animal says. **A list that was released never changes**: links and pictures carry its number and 20 digits (`#1-0312…`), and `test/beat-animals.test.js` holds a fingerprint of each. New lists go to the end.
+- **The numbers:** `humansWin` in `astro/src/lib/human.js`, the same Human as on the Versus page. They are worked out at build time (`lib/beat-animals.js`): the first list is in the page, the others are in `/data/beat-lists.json`. "Delusional" is how many tiers too high somebody went, of all they could have; "too humble" the same downwards. Red and blue only mark picks somebody would argue about (`off` in `judge`).
+- **What others said:** YouGov's poll of April 2021 for the 15 animals they asked about (`POLL`), and for the rest everybody here, once 50 people finished that list (`ENOUGH` in `scripts/beat-animals.js`). `POST /api/auth?action=beat-count { id, picks }` adds a finished list to the sums in `beat_counts` (`lib/beat.js`), without anything about who it was.
+- **The picture to send:** `scripts/beat-picture.js` draws 1080 × 1350 in the browser. The person is only ever a word, nobody is drawn. `images/games/beat-animals/preview.jpg`, the picture under a link, is the game itself at 1200 × 630 without the site's bars.
+- **Saving a list:** `POST /api/auth?action=beat { lists: [{ id, picks }] }`, paid like a bracket (`scripts/bracket-pay.js`, `claimRound` in `lib/rewards.js`) and kept in `user.economy.beat`. Before an account the lists stay in the browser (`abs:beat`).
+- **Checked by** `test/beat-animals.test.js`, `scripts/beat-animals.test.js` in a browser, and `scripts/beat-animals.proof.cjs` with real accounts in a MongoDB on your own computer.
+
 ### Animal Bracket
 
 `/animal-bracket`: a quiz with 16 animals. First you say who's stronger in all 15 fights, then they happen round by round. No day and no clock, so it works for friends, a class and paper.

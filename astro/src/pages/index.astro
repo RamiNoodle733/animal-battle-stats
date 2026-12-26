@@ -37,11 +37,11 @@ const duel = (width) => stamped(`/images/games/animal-battle-stats/duel-${width}
 const MENU = [
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
+    { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', icon: 'target', badge: 'New' },
     { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote' },
     { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, icon: 'crown' },
     { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' },
     { href: '/tournament', label: 'Tournament', sub: 'Run a bracket', icon: 'trophy' },
-    { href: '/compare?random=1', label: 'Random fight', sub: 'Deal a surprise matchup', icon: 'cards' },
     { href: '/community', label: 'Community', sub: 'Votes, talk, leaderboards', icon: 'friends' }
 ];
 const jsonLd = [

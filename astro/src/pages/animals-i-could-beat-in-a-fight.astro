@@ -1,0 +1,98 @@
+---
+// /animals-i-could-beat-in-a-fight: sort 20 animals into your tiers, then the numbers look at every pick (components/BeatAnimals.astro). Google
+// completes "tier list animals i" with "could fight" and "could beat in a fight", and shows people's own lists for it, on TierMaker and Reddit
+// (read Dec 25, 2026). Nobody there says who's right. Below the game: what a poll of 1,224 Americans said, next to our numbers.
+import Base from '../layouts/Base.astro';
+import BeatAnimals from '../components/BeatAnimals.astro';
+import { getAnimal } from '../lib/catalog.js';
+import { POLL, SIZE } from '../lib/beat.mjs';
+import { winsAgainst } from '../lib/beat-animals.js';
+import { HUMAN_FIGHTER, HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+
+const path = '/animals-i-could-beat-in-a-fight';
+const title = 'Animals I Could Beat in a Fight: Tier List Maker';
+const description = `Sort ${SIZE} animals into your tiers, from easy win to no chance. Then real numbers judge every pick. Free, no sign-up, and made to send to a friend.`;
+const wins = (slug) => winsAgainst(slug);
+const kilos = HUMAN_FIGHTER.weight_kg;
+const answer = `An average adult with no weapon would beat a goose in ${wins('goose')} of 100 fights, a house cat in ${wins('house-cat')} and a raccoon in ${wins('raccoon')}, if you go by our numbers. A pit bull (${wins('american-pit-bull-terrier')}) and a cheetah (${wins('cheetah')}) are close. A chimpanzee (${wins('chimpanzee')}) and a kangaroo (${wins('kangaroo')}) are not, and against a gorilla, a lion or a grizzly bear you’d win ${wins('grizzly-bear')} or ${wins('gorilla')} of 100.`;
+const questions = [
+    { q: 'How do the numbers know?', a: `“You” are an average adult man here: about ${kilos} kg (${Math.round(kilos * 2.20462)} lb), no weapon, no training. Every animal has six researched battle stats and a weight, and our battle model turns both sides into how many of 100 fights you’d win, on land. It’s a careful estimate, not a promise.`, link: { href: '/powerscaling', text: 'How strong each animal is' } },
+    { q: 'What does “delusional” mean?', a: 'How much braver your list is than the numbers. At 0% you never thought too much of yourself. At 100% every single animal was an easy win. If you think too little of yourself, it says “too humble” instead.' },
+    { q: 'Can a friend sort the same animals?', a: `Yes. Send your list, and your friend gets the same ${SIZE} animals. When they’re done, the page says how often you two agree and where you’re the furthest apart. No account needed.` },
+    { q: 'Did any animals fight for this?', a: 'No. Nobody fought anybody. It’s a game made of numbers and photos, and the best way to win against a wild animal is to leave it alone.' }
+];
+const jsonLd = [
+    { '@type': 'WebApplication', name: 'Animals I Could Beat in a Fight', url: absoluteUrl(path), applicationCategory: 'GameApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description },
+    { '@type': 'FAQPage', mainEntity: [{ q: 'Which animals could a person beat in a fight?', a: answer }, ...questions].map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Animals I could beat in a fight', item: absoluteUrl(path) }
+        ]
+    }
+];
+const named = (words) => words.replace(/^an? /, '').replace(/^./, (letter) => letter.toUpperCase());
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/beat-animals/preview.jpg')} imageAlt="Somebody’s tier list of animals they could beat in a fight, with the real numbers" active="tiers" biome="arena" bodyClass="bt-page" jsonLd={jsonLd}>
+    <BeatAnimals />
+    <div class="bt-more">
+        <section>
+            <h2>Which animals could a person beat in a fight?</h2>
+            <p>{answer}</p>
+        </section>
+        <section>
+            <h2>What Americans say, and what the numbers say</h2>
+            <p>In April 2021, YouGov asked 1,224 adults in the US which animals they could beat with no weapon. <a class="link" href={POLL.link} target="_blank" rel="noopener">Their poll</a>, next to our numbers:</p>
+            <table>
+                <thead><tr><th scope="col">Animal</th><th scope="col">Say they’d win</th><th scope="col">Would win</th></tr></thead>
+                <tbody>
+                    {POLL.said.map(({ slug, percent, as }) => (
+                        <tr><th scope="row"><img src={getAnimal(slug).img.thumb} width="38" height="29" alt="" loading="lazy" />{named(as)}</th><td>{percent} of 100</td><td>{wins(slug)} of 100</td></tr>
+                    ))}
+                </tbody>
+            </table>
+        </section>
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a>.</>}</p>
+            </section>
+        ))}
+        <section class="bt-one">
+            <h2>You against one animal</h2>
+            <p>What happens in the fight, and how many people it would take:</p>
+            <ul>
+                {HUMAN_OPPONENTS.map((animal) => <li><a href={`/compare/${humanPairSlug(animal)}`}><img src={animal.img.thumb} width="56" height="42" alt="" loading="lazy" />{animal.name}</a></li>)}
+            </ul>
+        </section>
+        <section>
+            <h2>More of these</h2>
+            <ul>
+                <li><a class="link" href="/tier-list">Animal tier list</a>: every animal here, ranked by its numbers</li>
+                <li><a class="link" href="/animal-size-comparison">Animal size comparison</a>: any animals next to each other, and next to you</li>
+                <li><a class="link" href="/extreme-diff">Extreme Diff</a>: name an animal that wins, but only barely</li>
+            </ul>
+        </section>
+    </div>
+</Base>
+
+<style>
+    .bt-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; width: min(100%, 980px); margin: 0 auto; padding: 38px 16px 52px; }
+    .bt-more > section:not(.bt-one) { width: min(100%, 728px); }
+    .bt-more h2 { margin: 0 0 7px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .bt-more :is(p, ul) { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .bt-more ul { display: grid; gap: 7px; padding: 0; list-style: none; }
+    .bt-more table { width: 100%; margin-top: 12px; border-collapse: collapse; line-height: 1.25; }
+    .bt-more :is(th, td) { padding: 6px 8px 6px 0; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line-2); }
+    .bt-more thead th { font-size: .88rem; font-weight: 600; color: var(--text-2); vertical-align: bottom; }
+    .bt-more :is(th[scope="row"], thead th:first-child) { text-align: left; font-weight: 600; white-space: nowrap; }
+    .bt-more th img { width: 38px; height: 29px; margin-right: 8px; object-fit: contain; vertical-align: middle; }
+    .bt-one ul { grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 4px 12px; margin-top: 9px; }
+    .bt-one a { display: flex; align-items: center; gap: 9px; min-height: 48px; color: #fff; text-decoration: none; }
+    .bt-one a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .bt-one img { flex: none; width: 56px; height: 42px; object-fit: contain; }
+</style>

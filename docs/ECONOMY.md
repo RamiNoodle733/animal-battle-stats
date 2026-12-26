@@ -9,6 +9,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
 | **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
+| **Animals I could beat** | An opinion to send around | 5 lists of 20 animals to sort into five tiers | The same for everybody who finishes a list, for the first one of a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
@@ -58,6 +59,10 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 - It has a streak of its own. Missing it never costs the Extreme Diff streak.
 - Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
 - Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+
+## What a list of animals you could beat pays
+
+**200 BattlePoints and 80 XP for sorting all 20, the same for everybody** (`PAY` in `astro/src/lib/beat.mjs`). What somebody picks changes nothing: brave, shy or right, it pays the same. Only the first list of a UTC day pays, and each list counts once. The server looks whether the list exists and all 20 picks are there (`lib/beat.js`); `claimRound` in `lib/rewards.js` pays for it and for the bracket.
 
 ## What the Animal Bracket pays
 

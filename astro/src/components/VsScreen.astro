@@ -326,6 +326,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 {humanMore.length > 0 && (
                     <>
                         <h2>More Human matchups</h2>
+                        <p><a class="btn btn-gold" href="/animals-i-could-beat-in-a-fight">Sort 20 animals you could beat</a></p>
                         <ul>{humanMore.map((link) => <li><a href={link.href}>{link.label}</a></li>)}</ul>
                     </>
                 )}

@@ -45,6 +45,16 @@
   ],
   "redirects": [
     {
+      "source": "/beat",
+      "destination": "/animals-i-could-beat-in-a-fight",
+      "permanent": false
+    },
+    {
+      "source": "/could-you-beat",
+      "destination": "/animals-i-could-beat-in-a-fight",
+      "permanent": false
+    },
+    {
       "source": "/battle",
       "destination": "/compare",
       "permanent": true

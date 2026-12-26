@@ -22,7 +22,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // The page, and a class that only its own sheet knows.
-for (const [address, own] of [['/animal-bracket', '.ab-side'], ['/mystery-fighter', '.mf-row'], ['/vs-chat', '.vc-tally'], ['/join', '.jr-over'], ['/fight', '.cf-two']]) {
+for (const [address, own] of [['/animal-bracket', '.ab-side'], ['/animals-i-could-beat-in-a-fight', '.bt-fly'], ['/mystery-fighter', '.mf-row'], ['/vs-chat', '.vc-tally'], ['/join', '.jr-over'], ['/fight', '.cf-two']]) {
     test(`${address} looks the same whichever style sheet comes first`, async (t) => {
         for (const viewport of [{ width: 390, height: 664 }, { width: 1366, height: 768 }]) {
             const context = await browser.newContext({ viewport, reducedMotion: 'reduce', serviceWorkers: 'block' });

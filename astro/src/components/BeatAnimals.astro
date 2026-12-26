@@ -1,0 +1,230 @@
+---
+// Animals I could beat in a fight (/animals-i-could-beat-in-a-fight): 20 animals walk in one after the other, at their real size next to the
+// word YOU, which is as tall as a person. You tap a tier, and the board is your tier list. scripts/beat-animals.js runs it, lib/beat.mjs has the
+// animals and the rules. The styles of what it pays are the daily game's (.xd-pay in components/ExtremeDiff.astro), copied at the end.
+import UiIcon from './UiIcon.astro';
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import { LISTS, SIZE, TIERS, says } from '../lib/beat.mjs';
+import { beatAnimal } from '../lib/beat-animals.js';
+import { photoPlace, picture } from '../lib/size-html.mjs';
+import { stamped } from '../lib/games.js';
+
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+const list = LISTS[0].map(beatAnimal);
+const [first] = list;
+---
+<section class="bt" data-beat data-phase="play" aria-label="Animals I could beat in a fight">
+    <header class="bt-head">
+        <h1>Animals I could beat in a fight</h1>
+        <p class="bt-count" aria-hidden="true"><b data-count>1</b> / {SIZE}</p>
+        <p class="bt-take" data-take role="status">No weapons, one on one. Tap where it belongs.</p>
+    </header>
+    <div class="bt-stage" data-stage>
+        <picture aria-hidden="true">
+            <source media="(max-width: 760px)" srcset={art('land-800')} />
+            <img class="bt-scene" src={art('land')} width="1600" height="900" alt="" />
+        </picture>
+        <div class="bt-pair" data-pair style={`--w:${first.w};--h:${first.h}`}>
+            <p class="bt-you" aria-hidden="true"><b>Y</b><b>O</b><b>U</b></p>
+            <div class="bt-them" data-them>
+                <p class="bt-says" data-says>{says(first.s)}</p>
+                <span class="bt-photo" data-photo data-turned={first.left ? undefined : ''}><img src={picture(first, 512)} alt="" fetchpriority="high" style={photoPlace(first)} /></span>
+            </div>
+        </div>
+        <button class="bt-undo" type="button" data-undo hidden>Undo</button>
+        <div class="bt-result" data-result tabindex="-1" hidden>
+            <p class="bt-big"><b><span data-big>0</span>%</b> <span data-word>delusional</span></p>
+            <p class="bt-line" data-line></p>
+            <p class="bt-sum" data-sum></p>
+        </div>
+    </div>
+    <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
+    <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg>{first.kg}</span></p>
+    <ol class="bt-board" data-board>
+        {TIERS.map((tier, index) => (
+            <li class={`bt-row tier-${tier.id}`}>
+                <button type="button" data-tier={index} data-early><i class={`tier-badge tier-${tier.id}`} aria-hidden="true">{tier.letter}</i><b>{tier.name}</b></button>
+                <ul data-row={index}></ul>
+            </li>
+        ))}
+    </ol>
+    <div class="bt-end" data-end hidden>
+        <p class="bt-fact" data-fact hidden></p>
+        <p class="bt-friend" data-friend hidden></p>
+        <p class="bt-press">
+            <button class="btn btn-lg" type="button" data-save>Save picture</button>
+            <button class="btn btn-lg" type="button" data-next>20 more animals</button>
+        </p>
+        <div class="xd-pay" data-pay hidden>
+            <p class="xd-say" data-pay-part="say" role="status" hidden></p>
+            <div class="xd-sum" data-pay-part="sum" hidden>
+                <ol class="xd-adds" data-pay-lines></ol>
+                <p class="xd-purse"><img src="/images/ui/icons/coin.svg" width="34" height="34" alt="" /><b data-pay-coins>0</b>BattlePoints<span data-pay-xp></span></p>
+            </div>
+            <p class="xd-level" data-pay-part="levels" hidden><b data-pay-level></b><span class="xd-rise" data-pay-bar><i></i></span><small data-pay-left></small></p>
+            <div class="xd-join" data-pay-part="join" hidden>
+                <p data-pay-why>Make a free account to keep them.</p>
+                <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
+            </div>
+        </div>
+        <section class="bt-worst" data-worst hidden>
+            <h2>We need to talk about these</h2>
+            <ul></ul>
+        </section>
+        <p class="bt-again"><button class="xd-link" type="button" data-again>Start this list over</button></p>
+    </div>
+    <noscript><p>Sorting the animals needs JavaScript. All the numbers are further down.</p></noscript>
+    <script type="application/json" data-list set:html={JSON.stringify(list)}></script>
+</section>
+
+<style is:global>
+    .bt-page .screen { padding: 0; }
+    .bt { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(130px, 1fr) auto auto; gap: 7px; width: min(100%, 1240px); height: calc(100vh - var(--hud-h) - var(--dock-h)); height: calc(100dvh - var(--hud-h) - var(--dock-h)); min-height: 440px; margin: 0 auto; padding: 8px 10px 9px; }
+    .bt [hidden] { display: none !important; }
+    .bt :where(p, ol, ul, h1, h2) { margin: 0; padding: 0; list-style: none; }
+    .bt-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; }
+    .bt-head h1 { font: 900 clamp(1.1rem, 5.7vw, 2.1rem)/1 var(--font-display); letter-spacing: .01em; }
+    .bt-count { font: 800 1rem/1 var(--font-display); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bt-count b { font-size: 1.35em; font-weight: 900; color: #fff; }
+    .bt-take { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; min-height: 26px; font-size: .92rem; line-height: 1.2; color: var(--text-2); }
+    .bt-take img { flex: none; width: 34px; height: 26px; object-fit: contain; }
+    .bt-take b { color: #fff; }
+
+    /* the two of them, both to scale: --s is one centimeter */
+    .bt-stage { position: relative; container-type: size; overflow: hidden; border-radius: 12px; background: #1b1512; }
+    .bt-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+    .bt-pair { --s: min((100cqh - 74px) / max(175, var(--h)), (100cqw - 44px) / (44 + var(--w))); position: absolute; inset: 0 0 8% 0; display: flex; align-items: flex-end; justify-content: space-evenly; padding-inline: max(0px, (100cqw - 620px) / 2); }
+    .bt-you, .bt-them { position: relative; flex: none; }
+    .bt-you { display: grid; justify-items: center; align-content: end; font: 900 calc(var(--s) * 175 * .447)/.746 var(--font-display); color: var(--gold-2); -webkit-text-stroke: max(1.5px, .045em) #17110a; paint-order: stroke fill; transition: font-size .3s cubic-bezier(.3, .7, .3, 1); }
+    .bt-you b { font-weight: 900; }
+    .bt-them { width: calc(var(--w) * var(--s)); height: calc(var(--h) * var(--s)); }
+    .bt-you::before, .bt-them::before { content: ""; position: absolute; left: 50%; bottom: -5px; width: 118%; height: 13px; translate: -50% 0; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
+    .bt-photo { position: absolute; inset: 0; }
+    .bt-photo[data-turned] { transform: scaleX(-1); }
+    .bt-photo img { position: absolute; max-width: none; }
+    .bt-says { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 11px); width: max-content; max-width: min(250px, 62cqw); padding: 7px 11px 8px; translate: -50% 0; font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; color: #17110a; background: #fff; border-radius: 14px; }
+    .bt-says::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); translate: -50% 0; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+    .bt-undo { position: absolute; left: 8px; top: 8px; min-height: 38px; padding: 0 13px; font: 800 1rem/1 var(--font-display); color: #fff; background: rgba(12, 9, 7, .72); border: 1px solid rgba(255, 255, 255, .28); border-radius: 9px; cursor: pointer; }
+    .bt-name { display: flex; align-items: baseline; white-space: nowrap; justify-content: center; gap: 0 10px; min-height: 30px; font-size: .92rem; color: var(--text-2); }
+    /* --n: its letters, so a long name stays in one line next to its weight */
+    .bt-name b { font: 900 min(clamp(1.4rem, 7vw, 2.3rem), (100vw - 145px) / (var(--n) * .42))/1.05 var(--font-display); letter-spacing: .01em; color: #fff; }
+
+    /* five buttons that turn into a tier list */
+    .bt-board { display: grid; gap: 4px; }
+    .bt-row { position: relative; display: grid; grid-template-columns: 122px minmax(0, 1fr); height: clamp(40px, 6.7vh, 62px); height: clamp(40px, 6.7dvh, 62px); overflow: hidden; background: rgba(0, 0, 0, .34); border: 1px solid var(--line-2); border-radius: 9px; }
+    .bt-row > button { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 7px; font: 900 1.16rem/1 var(--font-display); white-space: nowrap; letter-spacing: .01em; text-align: left; color: #fff; background: color-mix(in srgb, var(--tier) 24%, #15161a); border: 0; border-right: 2px solid var(--tier); cursor: pointer; }
+    .bt-row > button::after { content: ""; position: absolute; inset: 0; } /* the whole row */
+    .bt-row > button:focus-visible { outline: 0; }
+    .bt-row:has(> button:focus-visible) { outline: 3px solid #fff; outline-offset: -1px; }
+    .bt-row .tier-badge { width: 25px; height: 30px; }
+    .bt[data-phase="play"] .bt-row:active, .bt-row.hit { background: color-mix(in srgb, var(--tier) 34%, #15161a); }
+    .bt-row ul { display: flex; align-items: stretch; min-width: 0; padding: 0 5px; pointer-events: none; }
+    .bt-row li { position: relative; flex: 0 1 48px; min-width: 0; }
+    .bt-row li img { position: absolute; left: 50%; top: 9%; width: 46px; height: 82%; translate: -50% 0; object-fit: contain; }
+    .bt-row li.wait img { visibility: hidden; }
+    .bt-fly { position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; }
+    .bt-fly[data-turned] img { transform: scaleX(-1); }
+    .bt-fly img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* the numbers went through it */
+    .bt[data-phase="done"] { height: auto; grid-template-rows: auto; }
+    .bt[data-phase="done"] .bt-stage { container-type: normal; min-height: 178px; display: grid; }
+    .bt[data-phase="done"] .bt-scene { filter: brightness(.42); }
+    .bt[data-phase="done"] .bt-count { visibility: hidden; }
+    .bt-result { position: relative; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 18px 12px; text-align: center; outline: 0; }
+    .bt-big { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 12px; font: 900 clamp(2rem, 9.6vw, 3.4rem)/.95 var(--font-display); color: #fff; }
+    .bt-big b { font-size: 2em; font-weight: 900; color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    .bt-line { font-size: 1.16rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+    .bt-sum { line-height: 1.3; color: var(--text-2); text-wrap: balance; }
+    .bt-sum b { color: #fff; }
+    .bt[data-phase="done"] .bt-row { height: auto; min-height: 66px; grid-template-columns: 84px minmax(0, 1fr); }
+    .bt[data-phase="done"] .bt-row > button { flex-direction: column; justify-content: center; gap: 4px; font-size: 1rem; cursor: default; }
+    .bt[data-phase="done"] .bt-row > button::after { content: none; }
+    .bt[data-phase="done"] .bt-row ul { flex-wrap: wrap; gap: 3px; padding: 5px; pointer-events: auto; }
+    .bt[data-phase="done"] .bt-row li { flex: 0 0 calc((100% - 12px) / 5); height: 62px; }
+    .bt-row li a { display: block; height: 100%; border-radius: 7px; }
+    .bt[data-phase="done"] .bt-row li img { top: 2px; width: 100%; height: 40px; }
+    .bt-row li small { position: absolute; left: 50%; bottom: 1px; min-width: 30px; padding: 2px 5px 1px; translate: -50% 0; font: 900 .98rem/1 var(--font-display); text-align: center; color: #fff; background: rgba(255, 255, 255, .13); border-radius: 5px; font-variant-numeric: tabular-nums; }
+    .bt-row li.over small { background: #b3261e; }
+    .bt-row li.under small { background: #1c62a8; }
+    .bt-end { display: grid; gap: 14px; padding-top: 6px; }
+    .bt-fact, .bt-friend { font-size: 1.04rem; line-height: 1.35; text-align: center; text-wrap: balance; }
+    .bt-fact a { color: var(--text-2); }
+    .bt-friend b { display: block; font-size: 1.1em; }
+    .bt-friend span { display: block; }
+    .bt-press { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .bt-press .btn { padding-inline: 8px; }
+    .bt-send .btn { width: 100%; }
+    .bt-worst h2 { margin: 6px 0 8px; font: 900 1.5rem/1.05 var(--font-display); }
+    .bt-worst ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+    .bt-worst a { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 12px; align-items: center; height: 100%; padding: 9px 12px 9px 9px; color: inherit; text-decoration: none; background: rgba(255, 255, 255, .06); border-radius: 10px; }
+    .bt-worst a:hover { background: rgba(255, 255, 255, .11); }
+    .bt-worst img { grid-row: 1 / 4; width: 92px; height: 74px; object-fit: contain; }
+    .bt-worst b { font: 900 1.25rem/1 var(--font-display); }
+    .bt-worst span { font-size: .95rem; line-height: 1.3; color: var(--text-2); }
+    .bt-worst u { font-size: .95rem; color: var(--gold-2); text-underline-offset: 3px; }
+    .bt-again { text-align: center; }
+
+    /* what it pays */
+    .bt .xd-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font: 600 .92rem/1 var(--font-body, inherit); color: #ffe9ad; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+    .bt .xd-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; padding: 12px 14px; text-align: center; background: rgba(255, 255, 255, .06); border-radius: 12px; }
+    .bt .xd-say { line-height: 1.35; text-wrap: balance; }
+    .bt .xd-sum { display: grid; gap: 7px; }
+    .bt .xd-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .bt .xd-adds li { position: relative; font-size: .8rem; line-height: 1.2; color: var(--text-2); }
+    .bt .xd-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .bt .xd-adds li + li::before { content: "+"; position: absolute; left: 0; translate: -50% 0; font: 900 1.4rem/1.1 var(--font-display); }
+    .bt .xd-adds .wait { opacity: 0; }
+    .bt .xd-purse { display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; }
+    .bt .xd-purse b { font: 900 2.6rem/1 var(--font-display); color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    .bt .xd-purse span { margin-left: 9px; font: 900 1.6rem/1 var(--font-display); white-space: nowrap; }
+    .bt .xd-level { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+    .bt .xd-level b { font: 900 1.2rem/1 var(--font-display); }
+    .bt .xd-level small { font-size: .78rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .bt .xd-rise { height: 15px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; }
+    .bt .xd-rise i { display: block; height: 100%; background: linear-gradient(180deg, #ffe79a, var(--gold) 45%, #c98f00); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform 600ms cubic-bezier(.3, 0, .2, 1); }
+    .bt .xd-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+    .bt .xd-join > p { grid-column: 1 / -1; line-height: 1.3; text-wrap: balance; }
+    .bt .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
+
+    /* a small phone: everything a little closer, so the five tiers stay above the bar at the bottom */
+    @media (max-width: 899px) and (max-height: 620px) {
+        .bt { gap: 5px; padding-block: 5px; min-height: 0; grid-template-rows: auto minmax(120px, 1fr) auto auto; }
+        .bt-name { min-height: 26px; }
+        .bt-take { min-height: 22px; font-size: .84rem; }
+        .bt-board { gap: 3px; }
+        .bt-name b { font-size: min(1.4rem, (100vw - 145px) / (var(--n) * .42)); }
+    }
+    @media (min-width: 900px) {
+        .bt { grid-template: "head head" auto "stage board" minmax(300px, 1fr) "name board" auto / minmax(0, 1.25fr) minmax(400px, 1fr); gap: 10px 16px; height: min(calc(100dvh - var(--hud-h) - var(--dock-h)), 860px); padding: 14px 18px 18px; }
+        .bt-head { grid-area: head; }
+        .bt-take { font-size: 1.1rem; }
+        .bt-stage { grid-area: stage; }
+        .bt-name { grid-area: name; }
+        .bt-board { grid-area: board; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 7px; }
+        .bt-row { grid-template-columns: 172px minmax(0, 1fr); height: auto; }
+        .bt-row > button { gap: 11px; padding: 0 13px; font-size: 1.5rem; }
+        .bt-row > button:hover, .bt[data-phase="play"] .bt-row:hover { background: color-mix(in srgb, var(--tier) 32%, #15161a); }
+        .bt-row .tier-badge { width: 36px; height: 43px; }
+        .bt-row li { flex-basis: 74px; }
+        .bt-row li img { width: 72px; }
+        .bt-says { font-size: 1.1rem; max-width: min(320px, 50cqw); }
+        .bt-undo { min-height: 42px; }
+        .bt[data-phase="done"] { grid-template: "head head" auto "stage board" auto "send board" auto "end board" 1fr / minmax(0, 1fr) minmax(480px, 1.2fr); }
+        .bt[data-phase="done"] .bt-stage { min-height: 270px; }
+        .bt[data-phase="done"] .bt-board { grid-template-rows: repeat(5, auto); align-content: start; }
+        .bt[data-phase="done"] .bt-row { grid-template-columns: 118px minmax(0, 1fr); min-height: 92px; }
+        .bt[data-phase="done"] .bt-row > button { font-size: 1.25rem; }
+        .bt[data-phase="done"] .bt-row li { flex-basis: calc((100% - 15px) / 6); height: 82px; }
+        .bt[data-phase="done"] .bt-row li img { height: 56px; }
+        .bt-end { grid-area: end; }
+        .bt-send { grid-area: send; }
+        .bt-worst ul { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
+<script>
+    import '../scripts/beat-animals.js';
+</script>

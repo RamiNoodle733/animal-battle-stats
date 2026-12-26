@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
 import RobloxMark from './RobloxMark.astro';
-import { animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore } from '../lib/catalog.js';
+import { getAnimal, animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
@@ -94,6 +94,7 @@ const jsonLd = [
                 {GROUPS.map((item) => <a href={`/tier-list/${item.key}`} aria-current={group?.key === item.key ? 'page' : undefined}>{item.label}</a>)}
                 {ANIMAL_GAMES.map((item) => <a href={`/tier-list/${item.key}`} title={`The animals of ${item.name} on Roblox`} aria-current={game?.key === item.key ? 'page' : undefined}><RobloxMark size={13} />{item.short}</a>)}
             </nav>
+            {!game && <a class="tl-beat" href="/animals-i-could-beat-in-a-fight"><img src={getAnimal('goose').img.thumb} width="44" height="33" alt="" /><span><b>Which ones could you beat?</b>Make your own tier list</span></a>}
             {home && <a class="tl-own" href={tierPath()} hidden></a>}
             {home && (
                 <script is:inline define:vars={{ own }}>
@@ -157,6 +158,11 @@ const jsonLd = [
 <style>
     .tiers { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); max-width: 1600px; margin: 0 auto; }
     .board { min-height: 0; }
+    .tl-beat { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 8px 10px 2px; padding: 4px 12px; color: #17110a; background: var(--gold); border-radius: 9px; text-decoration: none; }
+    .tl-beat:hover { background: var(--gold-2); }
+    .tl-beat img { flex: none; width: 44px; height: 38px; object-fit: contain; }
+    .tl-beat span { font-size: .84rem; font-weight: 600; line-height: 1.1; }
+    .tl-beat b { display: block; font: 900 1.24rem/1.05 var(--font-display); letter-spacing: .01em; }
     .tl-vote { flex: none; display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; background: linear-gradient(100deg, rgba(59, 214, 90, 0.14), rgba(9, 10, 12, 0.6) 50%, rgba(255, 65, 80, 0.12)); transition: filter 0.15s; }
     .tl-vote:hover { filter: brightness(1.15); }
     .tl-vote > span:last-child { display: grid; gap: 2px; }

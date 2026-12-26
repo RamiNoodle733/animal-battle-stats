@@ -1,7 +1,7 @@
-// What a finished animal bracket pays (components/AnimalBracket.astro): the same for everybody, right or wrong. The first one of a day pays,
-// and each bracket only once. A signed-in player's go to the server (lib/bracket.js, lib/rewards.js). A guest sees what is waiting, and
-// keeps it by making an account.
-import { PAY } from '../lib/bracket.mjs';
+// What a finished animal bracket pays (components/AnimalBracket.astro), and a finished list of animals somebody could beat
+// (components/BeatAnimals.astro): the same for everybody, right or wrong. The first one of a day pays, and each only once. A signed-in
+// player's go to the server (lib/rewards.js). A guest sees what is waiting, and keeps it by making an account.
+import { PAY as BRACKET_PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
@@ -11,9 +11,12 @@ import { sfx } from './sfx.js';
 const count = (number) => number.toLocaleString('en-US');
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : ms));
 
+// What the server calls the game and its list of finished ones, and what a line here calls one of them.
+const BRACKET = { action: 'bracket', sent: 'brackets', one: 'bracket', pay: BRACKET_PAY };
+
 // pending(): finished brackets that aren't on an account yet, as { id, picks }. here(): the finished one on screen as { id, saved }, or
 // null. markSaved(ids): these are on an account now.
-export function makeBracketPay({ root, pending, here, markSaved }) {
+export function makeBracketPay({ root, pending, here, markSaved, game: { action, sent, one, pay: PAY } = BRACKET }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
@@ -36,7 +39,7 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
     }
     // The number drops in and counts up. A level gained on the way pays a little too, so then each has a line of its own.
     async function numbers({ coins, xp, levelCoins, newLevel }, first) {
-        const rows = levelCoins ? [[coins - levelCoins, 'Finishing the bracket'], [levelCoins, `Level ${newLevel}`]] : [];
+        const rows = levelCoins ? [[coins - levelCoins, `Finishing the ${one}`], [levelCoins, `Level ${newLevel}`]] : [];
         const list = $('[data-pay-lines]');
         list.innerHTML = rows.map(([paid, label]) => `<li><b>${count(paid)}</b>${esc(label)}</li>`).join('');
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
@@ -68,10 +71,10 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
 
     /* ---------------------------------------------------------------- a signed-in player */
 
-    const later = () => note(`Only your first bracket each day earns BattlePoints. The next one does in ${untilNext(Date.now())}.`);
+    const later = () => note(`Only your first ${one} each day earns BattlePoints. The next one does in ${untilNext(Date.now())}.`);
     async function settle(first) {
         if (sending) await sending;
-        const account = player.economy.bracket;
+        const account = player.economy[action];
         if (!account) return hide();
         const known = pending().filter(({ id }) => account.done.includes(id)).map(({ id }) => id);
         if (known.length) markSaved(known);
@@ -79,7 +82,7 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
         if (!games.length) return open ? note('It’s saved to your account.') : hide();
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         if (open) note('Saving it to your account…');
-        sending = authApi('bracket', { method: 'POST', body: { brackets: games.map(({ id, picks }) => ({ id, picks })) } });
+        sending = authApi(action, { method: 'POST', body: { [sent]: games.map(({ id, picks }) => ({ id, picks })) } });
         const result = await sending;
         sending = null;
         const reward = result.ok ? result.body.data : null;
@@ -90,9 +93,9 @@ export function makeBracketPay({ root, pending, here, markSaved }) {
         }
         markSaved(games.map(({ id }) => id));
         player.economy = reward.economy;
-        if (reward.bracket) showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open });
+        if (reward[action]) showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open });
         if (!open) return;
-        if (!reward.bracket) return later();
+        if (!reward[action]) return later();
         part('sum', 'levels');
         level(before);
         await numbers(reward, first);

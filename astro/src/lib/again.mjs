@@ -3,7 +3,7 @@
 // No vowels, so a code never spells a word, and nothing that looks like something else.
 const LETTERS = '23456789bcdfghjkmnpqrstvwxz';
 export const LENGTH = 5;
-export const newCode = () => Array.from({ length: LENGTH }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
+export const newCode = (next = Math.random) => Array.from({ length: LENGTH }, () => LETTERS[Math.floor(next() * LETTERS.length)]).join('');
 export const CODE = `[${LETTERS}]{${LENGTH}}`; // for a pattern
 
 // A row of numbers from 0 to 1 that only depends on the code
@@ -26,3 +26,14 @@ export function shuffled(list, code) {
     }
     return all;
 }
+
+/* ------------------------------------------------------------------ a hidden animal */
+
+// The animal's name goes into the link mixed up, so nobody reads it off the address. It isn't a secret, only a surprise.
+const NAMES = 'abcdefghijklmnopqrstuvwxyz-';
+const turn = (word, way) => [...word].map((letter, index) => {
+    const at = NAMES.indexOf(letter);
+    return at < 0 ? '' : NAMES[(at + way * (7 + index * 5) + NAMES.length * 20) % NAMES.length];
+}).join('');
+export const hide = (slug) => turn([...slug].reverse().join(''), 1);
+export const unhide = (code) => [...turn(String(code || '').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 40), -1)].reverse().join('');

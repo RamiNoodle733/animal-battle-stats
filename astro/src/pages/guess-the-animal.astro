@@ -1,0 +1,54 @@
+---
+// /guess-the-animal: Way Too Close, guess the animal from a zoomed in photo (components/ZoomGame.astro). "Guess the animal" has about 8,000
+// searches a month (Google Trends, December 2026, rough), and close-up quizzes are what teachers and party hosts look for.
+import Base from '../layouts/Base.astro';
+import ZoomGame from '../components/ZoomGame.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import photos from '../../../data/zoom.json';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+import { FIRST, LOOKS, PHOTOS, WORTH, roundOf } from '../lib/zoom.mjs';
+
+const path = '/guess-the-animal';
+const title = 'Guess the Animal From a Zoomed In Picture | Way Too Close';
+const description = `What animal is this? You see it from way too close, and every wrong guess zooms out a little. ${photos.length} real photos, free, no limit, no sign-up.`;
+const [photo] = roundOf(FIRST, photos);
+const questions = [
+    { q: 'How does this animal guessing game work?', a: `You see a real photo of an animal, zoomed in up to ten times. Type what you think it is. Every wrong guess takes the camera one step back and costs points: the first look is worth ${WORTH[0]}, the last one ${WORTH.at(-1)}. No idea? Press “Zoom out”.` },
+    { q: 'Is there a limit?', a: `No. A round is ${PHOTOS} photos, and there’s always another round. ${photos.length} animals are in it, from ones you know to ones you’ll have to look up.` },
+    { q: 'Can I send a photo to a friend?', a: `Yes. Every photo has its own link, and your friend sees the close-up right in the chat. After ${PHOTOS} photos you can send the whole round with your score, and your friend gets the same ones.` },
+    { q: 'Does it work in class or at a party?', a: `Yes. Put it on the big screen, let everybody shout, and one person types. There are ${LOOKS} looks at every photo, so there’s time to argue. It’s free and needs no account.` },
+    { q: 'Are the photos real?', a: 'Yes, every one. They were taken by photographers who share their work freely, and after each photo you see who took it.' },
+    { q: 'Is there one every day, too?', a: 'Mystery Fighter hides one animal a day, the same for everybody. There’s no photo at all: you send other animals to fight it and work out who it is.', link: { href: '/mystery-fighter', text: 'Guess today’s animal' } }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Way Too Close',
+        alternateName: 'Guess the animal from a zoomed in picture',
+        url: absoluteUrl(path),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Way Too Close', absoluteUrl(path)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/way-too-close/preview.jpg')} imageAlt="Way Too Close: a photo of an animal from so near that you can’t tell which one it is" active="extreme-diff" biome="arena" bodyClass="xd-page" jsonLd={jsonLd}>
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <ZoomGame photo={photo} code={FIRST} />
+    <div class="zm-more">
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
+            </section>
+        ))}
+        <MoreToDo here="/guess-the-animal" />
+    </div>
+</Base>

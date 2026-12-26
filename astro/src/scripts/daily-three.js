@@ -5,6 +5,7 @@ import { canKeep, dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
 import { visitor } from './site.js';
 
 const box = document.querySelector('[data-three]');
+const inside = THREE.includes(box?.dataset.three); // the game it stands under is one of the three
 let elsewhere = { day: null, games: [] }; // what the account finished on another device
 export function drawThree() {
     if (!box) return;
@@ -13,9 +14,10 @@ export function drawThree() {
     const here = doneOn(day);
     const done = THREE.filter((game) => here.includes(game) || (elsewhere.day === day && elsewhere.games.includes(game)));
     const all = done.length === THREE.length;
-    box.hidden = !done.includes(box.dataset.three) && canKeep(); // a browser that keeps nothing still shows the way on
-    box.querySelector('[data-three-count]').textContent = all ? 'All 3 done today' : done.length ? `${done.length} of 3 done today` : 'Two more for today';
+    box.hidden = inside && !done.includes(box.dataset.three) && canKeep(); // a browser that keeps nothing still shows the way on
+    box.querySelector('[data-three-count]').textContent = all ? 'All 3 done today' : done.length ? `${done.length} of 3 done today` : inside ? 'Two more for today' : 'New every day';
     for (const link of box.querySelectorAll('[data-three-game]')) link.hidden = done.includes(link.dataset.threeGame);
+    box.querySelector('[data-three-more]').hidden = !all || !inside;
     box.querySelector('[data-three-until]').textContent = all ? `The next three come in ${untilNext(now)}` : '';
 }
 if (box) {

@@ -1,8 +1,10 @@
 ---
-// The two other games of the day, under the score of the first (scripts/daily-three.js). game: the one this stands in. English only, like
-// the pages it leads to.
+// The other games of the day, under the score of one (scripts/daily-three.js). game: the one this stands in. English only, like
+// the pages it leads to. Whoever is done with all three gets the photo game, which never runs out.
 import { rarest } from '../lib/rare-pictures.js';
 import { stamped } from '../lib/games.js';
+import { FIRST, roundOf } from '../lib/zoom.mjs';
+import photos from '../../../data/zoom.json';
 
 const { game } = Astro.props;
 const arena = stamped('/images/games/extreme-diff/land-800.webp');
@@ -22,6 +24,10 @@ const GAMES = [
         </a>
     ))}
     <p data-three-until></p>
+    <a class="dt-close" href="/guess-the-animal" data-three-more data-sfx="go" hidden>
+        <img src={`/images/zoom/${roundOf(FIRST, photos)[0].id}/1.webp`} width="800" height="600" alt="" loading="lazy" />
+        <span><b>Way Too Close</b><small>Guess the animal from much too near. No daily limit</small></span>
+    </a>
 </section>
 
 <style>

@@ -1,0 +1,17 @@
+---
+// /guess-the-animal/<photo>: the same game, starting with this photo. Somebody sent it, and the link shows it in the chat already: that is
+// what these pages are for, so they stay out of search. The address has the animal's name mixed up (lib/again.mjs).
+import Base from '../../layouts/Base.astro';
+import ZoomGame from '../../components/ZoomGame.astro';
+import photos from '../../../../data/zoom.json';
+import { DEALT, roundFrom } from '../../lib/zoom.mjs';
+
+export function getStaticPaths() {
+    return photos.slice(0, DEALT).map((photo) => ({ params: { photo: photo.id }, props: { photo } }));
+}
+const { photo } = Astro.props;
+---
+<Base title="What animal is this?" description="Way Too Close: every wrong guess takes the camera one step back. Free, no sign-up." path={`/guess-the-animal/${photo.id}`} image={`/images/zoom/${photo.id}/share.jpg`} imageAlt="A photo of an animal from very close" noindex active="extreme-diff" biome="arena" bodyClass="xd-page">
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <ZoomGame photo={photo} code={roundFrom(photo.id, photos)} />
+</Base>

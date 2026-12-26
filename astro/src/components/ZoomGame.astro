@@ -1,0 +1,160 @@
+---
+// Way Too Close (/guess-the-animal): a photo of an animal from much too close, and every wrong guess takes the camera one step back.
+// scripts/zoom.js runs it and lib/zoom.mjs has the rules. The box to type in is the daily fights': same class names, and their styles come
+// along with this import. photo: the one the page starts with ({ id }), code: its round.
+import './ExtremeDiff.astro';
+import DailyThree from './DailyThree.astro';
+import UiIcon from './UiIcon.astro';
+import { FULL, LOOKS, PHOTOS, WORTH } from '../lib/zoom.mjs';
+
+const { photo, code } = Astro.props;
+---
+<section class="xd zm" data-zoom data-phase="load" data-first={code} aria-label="Way Too Close">
+    <header class="zm-head">
+        <h1>Way Too Close<span class="visually-hidden">: guess the animal from a zoomed in picture</span></h1>
+        <p data-count>Photo 1 of {PHOTOS}</p>
+    </header>
+    <div class="zm-pit" data-pit>
+        <div class="zm-view" data-view style={`--x: ${photo.x * 100}%; --y: ${photo.y * 100}%`}>
+            <img src={`/images/zoom/${photo.id}/1.webp`} width="800" height="600" alt="A photo of an animal from very close" fetchpriority="high" />
+        </div>
+        <p class="zm-worth"><b data-worth>+{WORTH[0]}</b></p>
+        <p class="zm-look" data-look>Look 1 of {LOOKS}</p>
+    </div>
+    <div class="zm-side">
+        <p class="zm-dare" data-dare hidden></p>
+        <form class="xd-pick zm-pick" data-pick autocomplete="off">
+            <label for="zm-input" data-tell>What animal is this?</label>
+            <div class="xd-field">
+                <UiIcon name="search" />
+                <input id="zm-input" type="text" inputmode="text" enterkeyhint="go" placeholder="Type any animal" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="zm-list" data-input />
+                <button class="btn btn-sm" type="button" data-panic>Zoom out</button>
+            </div>
+            <ul class="xd-list" id="zm-list" role="listbox" aria-label="Animals" data-list></ul>
+            <p class="xd-hint" role="status" data-hint></p>
+            <ul class="zm-tries" data-tries aria-label="Wrong guesses" hidden></ul>
+        </form>
+        <div class="zm-found" data-found hidden>
+            <h2 data-name tabindex="-1"></h2>
+            <p class="zm-says" data-says></p>
+            <button class="btn btn-gold btn-lg" type="button" data-next>Next photo</button>
+            <div class="zm-two">
+                <button class="btn" type="button" data-send><UiIcon name="share" />Send it to a friend</button>
+                <a class="btn" href="/extreme-diff" data-beat>Who beats it?</a>
+            </div>
+            <p class="zm-credit" data-credit></p>
+        </div>
+        <div class="zm-end" data-end hidden>
+            <h2 tabindex="-1" data-sum><b data-total>0</b> of {FULL}</h2>
+            <p class="zm-line" data-line></p>
+            <p class="zm-dared" data-dared hidden></p>
+            <ul class="zm-tiles" data-tiles aria-label="Your photos"></ul>
+            <button class="btn btn-gold btn-lg" type="button" data-more>{PHOTOS} more photos</button>
+            <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
+            <p class="zm-best" data-best></p>
+            <DailyThree game="way-too-close" />
+        </div>
+        <p class="zm-said" role="status" data-said></p>
+        <p class="visually-hidden" role="status" data-heard></p>
+        <p class="zm-broken" role="alert">The animals didn’t load. <a class="xd-link" href="/guess-the-animal">Try again</a></p>
+        <noscript><p class="xd-fine">This game needs JavaScript.</p></noscript>
+    </div>
+</section>
+
+<style is:global>
+    .zm { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .zm p, .zm ul { margin: 0; padding: 0; list-style: none; }
+    .zm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 14px 8px; }
+    .zm-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
+    .zm-head p { font-size: .92rem; font-weight: 700; white-space: nowrap; color: var(--text-2); }
+
+    /* The photo is 4:3 and as wide as the screen. With the keyboard up there is less room, so its upper and lower edge are cut. */
+    .zm-pit { position: relative; display: grid; place-items: center; overflow: hidden; height: min(75vw, 56vh); height: min(75vw, 56dvh); background: #000; }
+    .zm-view { position: relative; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; }
+    .zm-view img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: var(--x) var(--y); will-change: transform; user-select: none; -webkit-user-drag: none; }
+    .zm-worth, .zm-look { position: absolute; bottom: 9px; z-index: 9; text-shadow: 0 1px 3px #000, 0 0 12px #000; pointer-events: none; }
+    .zm-worth { left: 14px; font: 900 3.1rem/.8 var(--font-display); color: var(--gold-2); }
+    .zm-worth b { display: block; font-weight: inherit; }
+    .zm-worth .drop { animation: zm-drop .45s cubic-bezier(.2, 1.5, .4, 1); }
+    @keyframes zm-drop { from { transform: translateY(-16px) scale(1.25); } }
+    .zm-look { right: 14px; font: 800 1.16rem/1 var(--font-display); letter-spacing: .02em; }
+    .zm:not([data-phase="ask"], [data-phase="move"]) :is(.zm-worth, .zm-look) { visibility: hidden; }
+
+    .zm-side { width: min(100%, 720px); margin: 0 auto; padding: 12px 12px 24px; }
+    .zm-dare { margin-bottom: 9px !important; font-weight: 700; text-align: center; color: #ffe9ad; }
+    .zm-pick label { min-height: 1.08em; text-wrap: balance; }
+    .zm-pick label.near { color: var(--gold-2); }
+    .zm[data-phase="move"] .zm-pick { pointer-events: none; }
+    .zm .xd-list li { height: auto; min-height: 48px; }
+    .zm .xd-list span { font-size: .9rem; line-height: 1.06; }
+    .zm :is(.xd-list, .xd-hint, .zm-said):empty { display: none; }
+    .zm-tries { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-weight: 700; color: var(--text-2); }
+    .zm-tries li { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #ff6b5e; }
+
+    .zm-found, .zm-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-align: center; }
+    .zm-found h2 { font: 900 clamp(2.4rem, 11.5vw, 3.6rem)/.92 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
+    .zm-says { margin-bottom: 4px !important; font: 800 1.4rem/1.05 var(--font-display); letter-spacing: .01em; color: var(--gold-2); }
+    .zm-says.none { color: var(--text-2); }
+    .zm-found .btn, .zm-end > .btn { width: min(100%, 460px); }
+    .zm :is(.zm-found, .zm-end) > .btn-gold { min-height: 62px; font-size: 1.6rem; }
+    .zm-two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; width: min(100%, 460px); }
+    .zm-two .btn { min-height: 52px; padding: 0 8px; }
+    .zm-credit { font-size: .82rem; color: var(--text-2); }
+    .zm-credit a { color: inherit; }
+    .zm-credit:empty { display: none; }
+
+    .zm[data-phase="end"] .zm-pit { display: none; }
+    .zm-end h2 { font: 900 1.7rem/1 var(--font-display); outline: 0; }
+    .zm-end h2 b { display: block; font: 900 clamp(5.6rem, 30vw, 8rem)/.8 var(--font-display); color: var(--gold-2); }
+    .zm-line { font: 800 1.45rem/1.1 var(--font-display); letter-spacing: .01em; }
+    .zm-dared { font-weight: 700; color: #ffe9ad; }
+    .zm-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; width: min(100%, 620px); margin: 4px 0 6px !important; }
+    .zm-tiles li { display: grid; align-content: start; gap: 3px; min-width: 0; container-type: inline-size; }
+    .zm-tiles img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+    /* The longest word of a name always fits under its photo. */
+    .zm-tiles b { font: 800 .8rem/1.05 var(--font-display); font-size: min(1.05rem, calc(100cqw / (var(--long, 8) * .5))); }
+    .zm-tiles strong { order: -1; font: 900 1.35rem/1 var(--font-display); color: var(--gold-2); }
+    .zm-tiles .none { color: #8d929c; }
+    .zm-best { color: var(--text-2); }
+    .zm-said { padding-top: 10px !important; font-weight: 700; text-align: center; color: #ffe9ad; }
+    .zm-broken { display: none; text-align: center; }
+    .zm[data-phase="broken"] .zm-broken { display: block; }
+    .zm[data-phase="broken"] .zm-pick { display: none; }
+
+    @media (max-width: 760px) {
+        /* the keyboard is up */
+        .zm.typing .zm-head { display: none; }
+        .zm.typing .zm-pit { height: 176px; }
+        .zm.typing .zm-side { padding-top: 8px; }
+        .zm.typing .zm-pick { gap: 7px; }
+        .zm.typing .zm-pick label { font-size: 1.12rem; }
+        .zm.typing .xd-field input { height: 46px; }
+        .zm.typing .zm-tries { display: none; }
+        .zm.typing .zm-worth { font-size: 2.3rem; }
+    }
+    @media (max-width: 350px) {
+        .zm-two { grid-template-columns: minmax(0, 1fr); }
+        .zm-head h1 { font-size: 1.4rem; }
+        .zm .xd-list span { font-size: .8rem; }
+    }
+    @media (min-width: 1000px) {
+        .xd.zm { grid-template: auto 1fr / minmax(0, 1fr) clamp(380px, 38vw, 520px); min-height: 0; height: calc(100vh - var(--hud-h) - 18px); height: calc(100dvh - var(--hud-h) - 18px); }
+        .zm-head { grid-column: 2; padding: 18px 24px 0; }
+        .zm-head h1 { font-size: 2rem; }
+        .zm-pit { grid-area: 1 / 1 / 3 / 2; height: 100%; container-type: size; }
+        .zm-view { width: min(100cqw, 100cqh * 4 / 3); }
+        .zm-side { grid-column: 2; min-height: 0; overflow-y: auto; padding: 18px 24px 24px; }
+        .zm-worth { left: 24px; bottom: 22px; font-size: 5rem; }
+        .zm-look { right: 24px; bottom: 24px; font-size: 1.6rem; }
+        .xd.zm[data-phase="end"] { grid-template-columns: minmax(0, 1fr); height: auto; }
+        .zm[data-phase="end"] :is(.zm-head, .zm-side) { grid-column: 1; width: min(100%, 720px); }
+    }
+    /* what people ask, below the game */
+    .zm-more { display: grid; gap: 22px; width: min(100%, 760px); margin: 0 auto; padding: 34px 16px 48px; }
+    .zm-more h2 { margin: 0 0 6px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .zm-more p { margin: 0; line-height: 1.5; color: var(--text-2); }
+</style>
+
+<script>
+    import '../scripts/zoom.js';
+</script>

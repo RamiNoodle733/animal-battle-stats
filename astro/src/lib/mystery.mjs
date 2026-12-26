@@ -181,11 +181,4 @@ export function keepBest(found) {
 
 /* ------------------------------------------------------------------ one for a friend */
 
-// The animal's name goes into the link mixed up, so nobody reads it off the address. It isn't a secret, only a surprise.
-const LETTERS = 'abcdefghijklmnopqrstuvwxyz-';
-const turn = (word, way) => [...word].map((letter, index) => {
-    const at = LETTERS.indexOf(letter);
-    return at < 0 ? '' : LETTERS[(at + way * (7 + index * 5) + LETTERS.length * 20) % LETTERS.length];
-}).join('');
-export const hide = (slug) => turn([...slug].reverse().join(''), 1);
-export const unhide = (code) => [...turn(String(code || '').toLowerCase().replace(/[^a-z-]/g, '').slice(0, 40), -1)].reverse().join('');
+export { hide, unhide } from './again.mjs';

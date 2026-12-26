@@ -218,7 +218,7 @@ test('on a phone nothing is wider than the screen, from the first screen to the 
     await type(page, common);
     await says(page, 'name', common);
     assert.equal(await wide(), 0);
-    assert.ok(await at(page, 'mine').evaluate((form) => form.getBoundingClientRect().bottom <= innerHeight), 'the box is on the screen');
+    await page.waitForFunction(() => document.querySelector('[data-rare-chat] [data-mine]').getBoundingClientRect().bottom <= innerHeight); // the box is on the screen
     await photo(page, 'phone');
     await press(page, 'lock');
     await phase(page, 'won');

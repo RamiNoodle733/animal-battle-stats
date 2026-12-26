@@ -20,13 +20,16 @@ def ask(taxon, grade, page):
     q.update({'quality_grade': 'research'} if grade == 'wild' else {'captive': 'true'})
     time.sleep(1.1); return json.loads(get('https://api.inaturalist.org/v1/observations?' + urllib.parse.urlencode(q)))
 def commons(q):
-    u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 100, 'gsrsearch': q + ' haslicense:unrestricted filetype:bitmap filew:>900', 'prop': 'imageinfo', 'iiprop': 'size|url|extmetadata', 'iiurlwidth': 960, 'iiextmetadatafilter': 'LicenseShortName|Artist|ImageDescription'})
+    return [row for start in (0, 50, 100) for row in commons50(q, start)]
+def commons50(q, start):
+    u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6, 'gsrlimit': 50, 'gsroffset': start, 'gsrsearch': q + ' haslicense:unrestricted filetype:bitmap filew:>900', 'prop': 'imageinfo', 'iiprop': 'size|url|extmetadata', 'iiurlwidth': 960, 'iiextmetadatafilter': 'LicenseShortName|Artist|ImageDescription'})
     for i in range(6):
         d = json.loads(get(u))
         if 'error' not in d: break
         time.sleep(5 * (i + 1))
     out = []
     for p in d.get('query', {}).get('pages', {}).values():
+        if not p.get('imageinfo'): continue
         f = p['imageinfo'][0]; m = f.get('extmetadata', {}); lic = m.get('LicenseShortName', {}).get('value', '')
         if not re.match(r'(cc0|public domain|pd|no restrictions)', lic, re.I): continue
         text = lambda k: re.sub(r'<[^>]+>', '', m.get(k, {}).get('value', '')).strip()[:200]

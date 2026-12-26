@@ -5,13 +5,13 @@ jobs:
   inat:
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q "rembg[cpu]" scipy
-      - run: python inat.py ${{ matrix.part }} 8
+      - run: python inat.py ${{ matrix.part }} 6
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'more-${{ matrix.part }}', path: out, retention-days: 3 }

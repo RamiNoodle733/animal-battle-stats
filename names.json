@@ -5,14 +5,7 @@
 "deepcat:\"Canis lupus occidentalis\"",
 "deepcat:\"Canis lupus\" -skull -track -dog",
 "\"gray wolf\" standing -dog",
-"wolf Yellowstone NPS -track -people"
-]
-},
-"fennec-fox": {
-"taxon": "Vulpes zerda",
-"commons": [
-"deepcat:\"Vulpes zerda\"",
-"\"fennec fox\""
+"wolf Yellowstone NPS -track"
 ]
 },
 "snow-leopard": {
@@ -22,20 +15,18 @@
 "\"snow leopard\" zoo"
 ]
 },
-"black-panther": {
-"taxon": "Panthera uncia",
+"green-anaconda": {
+"taxon": "Eunectes murinus",
 "commons": [
-"deepcat:\"Black panthers\"",
-"\"black panther\" leopard animal",
-"\"black jaguar\"",
-"\"black leopard\""
+"deepcat:\"Eunectes murinus\"",
+"anaconda snake"
 ]
 },
-"caracal": {
-"taxon": "Caracal",
+"narwhal": {
+"taxon": "Monodon monoceros",
 "commons": [
-"deepcat:\"Caracal caracal\"",
-"\"caracal\" cat"
+"deepcat:\"Monodon monoceros\"",
+"narwhal NOAA"
 ]
 },
 "sperm-whale": {
@@ -45,17 +36,10 @@
 "\"sperm whale\" underwater"
 ]
 },
-"hippopotamus": {
-"taxon": "Hippopotamus amphibius",
+"wildebeest": {
+"taxon": "Connochaetes taurinus",
 "commons": [
-"deepcat:\"Hippopotamus amphibius\" -skull"
-]
-},
-"narwhal": {
-"taxon": "Monodon monoceros",
-"commons": [
-"deepcat:\"Monodon monoceros\"",
-"narwhal NOAA"
+"deepcat:\"Connochaetes taurinus\""
 ]
 }
 }

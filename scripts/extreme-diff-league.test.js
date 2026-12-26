@@ -175,7 +175,7 @@ test('a friend opens the link, plays, sees where they’d stand, and is in with 
     await shot(page, 'invited');
     await page.locator('[data-play]').tap({ force: true });
     await phase(page, 'pick');
-    assert.match(await text(page, '[data-chase]'), /to beat 455|in the lead/);
+    await page.locator('[data-chase]').filter({ hasText: /to beat 455|in the lead/ }).waitFor();
     await page.fill('[data-input]', game.bySlug.get(picks[6]).n);
     await page.keyboard.press('Enter');
     await page.clock.runFor(9000);

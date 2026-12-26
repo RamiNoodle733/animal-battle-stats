@@ -1,0 +1,17 @@
+---
+// /try/rare-spawn: a try-out of a rare-answer game with animals. Linked from nowhere, not for search engines.
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import RareSpawn from '../../components/RareSpawn.astro';
+import { kindOf } from '../../lib/rare.mjs';
+
+const owls = JSON.parse(fs.readFileSync(path.resolve('data', 'rare', 'owl.json'), 'utf8'));
+const example = { ask: 'Name an owl', rows: owls.ladder.map((index) => owls.rows[index]).filter((row) => row[3]).slice(-3).map(([name, , points, photo]) => ({ name, points, kind: kindOf(points).id, photo: `/images/rare/${photo}.avif` })) };
+---
+<Base title="Rare Spawn: a Try-Out" description="Name an animal nobody else thinks of. The fewer people look it up, the more points." path="/try/rare-spawn" active="" biome="arena" noindex>
+    <RareSpawn example={example} />
+</Base>
+<script>
+    import '../../scripts/rare-spawn.js';
+</script>

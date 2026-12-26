@@ -1,0 +1,145 @@
+---
+// A try-out: name an animal nobody else thinks of (/try/rare-spawn, linked from nowhere; lib/rare.mjs, scripts/rare-spawn.js).
+import UiIcon from './UiIcon.astro';
+import { KINDS, SECONDS, SIZE } from '../lib/rare.mjs';
+
+const { example } = Astro.props;
+---
+<section class="rs" data-rare data-phase="start" aria-label="Rare Spawn">
+    <div class="rs-start" data-view="start">
+        <h1>Rare Spawn</h1>
+        <p class="rs-pitch">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p>
+        <div class="rs-example">
+            <h2>{example.ask}</h2>
+            <ol>
+                {example.rows.map((row) => (
+                    <li class={`rs-${row.kind}`}>
+                        <img src={row.photo} width="320" height="240" alt="" />
+                        <b>{row.name}</b>
+                        <strong>+{row.points}</strong>
+                    </li>
+                ))}
+            </ol>
+        </div>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>Play</button></p>
+        <p class="rs-small">{SIZE} questions, {SECONDS} seconds each</p>
+    </div>
+
+    <form class="rs-ask" data-view="ask" hidden autocomplete="off">
+        <p class="rs-top"><span data-turn>1 of {SIZE}</span><b data-clock aria-hidden="true">{SECONDS}</b></p>
+        <h2><small>Name an animal</small><span data-ask></span></h2>
+        <label class="rs-box" data-box>
+            <span class="visually-hidden">Your animal</span>
+            <i data-drain aria-hidden="true"></i>
+            <input type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder="type an animal" />
+            <button type="submit">Go</button>
+        </label>
+        <p class="rs-says" data-says role="status"></p>
+        <ol class="rs-slots" data-slots aria-hidden="true"></ol>
+    </form>
+
+    <div class="rs-show" data-view="show" hidden>
+        <figure class="rs-card" data-card>
+            <img data-photo alt="" width="640" height="480" />
+            <figcaption>
+                <span class="rs-kind" data-kind></span>
+                <b data-name></b>
+                <strong data-points></strong>
+            </figcaption>
+        </figure>
+        <p class="rs-line" data-line role="status"></p>
+        <p class="rs-looks" data-looks></p>
+        <ol class="rs-ladder" data-ladder></ol>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-next>Next</button></p>
+        <p class="rs-credit" data-credit></p>
+    </div>
+
+    <div class="rs-end" data-view="end" hidden tabindex="-1">
+        <p class="rs-total"><b data-total>0</b> of {SIZE * 100}</p>
+        <p class="rs-line" data-verdict></p>
+        <ol class="rs-tiles" data-tiles></ol>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send it to a friend</span></button></p>
+        <p class="rs-go"><button class="btn btn-lg" type="button" data-more>7 more questions</button></p>
+    </div>
+    <noscript><p>This game needs JavaScript.</p></noscript>
+</section>
+
+<style is:global>
+    .rs { width: min(100%, 560px); margin: 0 auto; padding: 10px 12px 40px; }
+    .rs [hidden] { display: none !important; }
+    .rs :where(p, ol, ul, h1, h2, figure) { margin: 0; padding: 0; list-style: none; }
+    .rs-common { --kind: #a7adb8; } .rs-uncommon { --kind: #46a758; } .rs-rare { --kind: #3d8bea; } .rs-epic { --kind: #a65be0; } .rs-legendary { --kind: #f6b400; }
+
+    .rs-start { text-align: center; }
+    .rs h1 { font: 900 clamp(3.4rem, 18vw, 6rem)/.86 var(--font-display); letter-spacing: .005em; color: var(--gold-2); }
+    .rs-pitch { margin: 10px auto 0; max-width: 19em; font-size: 1.16rem; line-height: 1.3; font-weight: 600; text-wrap: balance; }
+    .rs-example { margin-top: 14px; }
+    .rs-example h2 { font: 800 1.35rem/1 var(--font-display); color: var(--text-2); }
+    .rs-example ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
+    .rs-example li { position: relative; overflow: hidden; border-radius: 10px; background: #16181d; }
+    .rs-example img { display: block; width: 100%; height: auto; aspect-ratio: 1.12; object-fit: cover; }
+    .rs-example b { display: block; padding: 7px 5px 0; font: 800 1.02rem/1.05 var(--font-display); min-height: 2.5em; }
+    .rs-example strong { display: block; padding: 3px 0 6px; font: 900 1.9rem/1 var(--font-display); color: var(--kind); }
+    .rs-go { margin-top: 16px; }
+    .rs-go .btn { width: 100%; justify-content: center; }
+    .rs-go + .rs-go { margin-top: 9px; }
+    .rs-small { margin-top: 10px; color: var(--text-2); }
+
+    .rs-top { display: flex; align-items: center; justify-content: space-between; font: 800 1.15rem/1 var(--font-display); color: var(--text-2); }
+    .rs-top b { font: 900 2.5rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .rs-ask h2 { margin-top: 2px; font: 900 clamp(2.3rem, 11.4vw, 3.9rem)/.93 var(--font-display); letter-spacing: .005em; text-wrap: balance; }
+    .rs-ask h2 small { display: block; margin-bottom: 5px; font: 800 1.25rem/1 var(--font-display); letter-spacing: .01em; color: var(--gold-2); }
+    .rs-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; margin-top: 14px; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
+    .rs-box i { position: absolute; inset: 0; background: #3b3524; transform-origin: 0 50%; }
+    .rs-box input { position: relative; min-width: 0; height: 60px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.65rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
+    .rs-box input::placeholder { color: #b9bdc7; opacity: 1; }
+    .rs-box button { position: relative; width: 74px; border: 0; background: var(--gold); color: #17130a; font: 900 1.65rem/1 var(--font-display); cursor: pointer; }
+    .rs-says { min-height: 1.5em; margin-top: 9px; font-size: 1.06rem; font-weight: 600; color: var(--gold-2); }
+    .rs-slots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
+    .rs-slots li { height: 46px; overflow: hidden; border-radius: 7px; background: #16181d; }
+    .rs-slots li.now { border: 2px solid #fff; }
+    .rs-slots li[class^="rs-"] { border-bottom: 5px solid var(--kind); }
+    .rs-slots img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .rs-card { position: relative; overflow: hidden; border-radius: 14px; background: #16181d; border: 5px solid var(--kind); }
+    .rs-card img { display: block; width: 100%; height: clamp(170px, 31vh, 330px); object-fit: cover; }
+    .rs-card.bare img { visibility: hidden; height: 200px; }
+    .rs-card figcaption { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: end; align-items: end; gap: 0 10px; padding: 12px; background: linear-gradient(transparent 38%, rgba(8, 8, 10, .86)); }
+    .rs-kind { position: absolute; left: 0; top: 0; padding: 7px 12px 8px; border-radius: 0 0 12px 0; background: var(--kind); color: #101114; font: 900 1.35rem/1 var(--font-display); letter-spacing: .02em; }
+    .rs-card b { font: 900 clamp(1.7rem, 8.4vw, 2.7rem)/.95 var(--font-display); text-wrap: balance; }
+    .rs-card strong { font: 900 clamp(3.2rem, 17vw, 5rem)/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .rs-line { margin-top: 9px; font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
+    .rs-show .rs-go { position: sticky; z-index: 2; bottom: calc(var(--dock-h, 0px) + 8px); margin-top: 10px; }
+    .rs-looks { margin-top: 1px; font-size: .95rem; color: var(--text-2); }
+    .rs-looks b { color: #fff; }
+    .rs-ladder { display: grid; gap: 3px; margin-top: 9px; }
+    .rs-ladder li { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 33px; line-height: 1.1; padding-right: 11px; overflow: hidden; border-radius: 8px; background: #16181d; font-weight: 600; }
+    .rs-ladder img { width: 46px; height: 33px; object-fit: cover; }
+    .rs-ladder strong { font: 900 1.35rem/1 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .rs-ladder .you { background: var(--kind); color: #101114; } .rs-ladder .you strong { color: #101114; }
+    .rs-credit { margin-top: 12px; font-size: .82rem; color: var(--text-2); }
+    .rs-credit a { color: inherit; }
+
+    .rs-end { text-align: center; outline: 0; }
+    .rs-total { font: 800 1.6rem/1 var(--font-display); color: var(--text-2); }
+    .rs-total b { display: block; font: 900 clamp(6rem, 36vw, 10rem)/.8 var(--font-display); color: var(--gold-2); font-variant-numeric: tabular-nums; }
+    .rs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+    .rs-tiles li { position: relative; overflow: hidden; border-radius: 9px; background: #16181d; border-bottom: 5px solid var(--kind); text-align: left; }
+    .rs-tiles img, .rs-tiles i { display: block; width: 100%; aspect-ratio: 1.45; object-fit: cover; }
+    .rs-tiles b { display: block; padding: 5px 5px 0; min-height: 2.4em; font: 800 clamp(.68rem, 3.5vw, .84rem)/1.04 var(--font-display); overflow-wrap: break-word; }
+    .rs-tiles strong { display: block; padding: 2px 6px 6px; font: 900 1.5rem/1 var(--font-display); color: var(--kind); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .rs-card.in { animation: rs-in .34s cubic-bezier(.2, 1.5, .4, 1); }
+        .rs-card.step { animation: rs-step .2s ease-out; }
+        .rs-box.no { animation: rs-no .3s; }
+        .rs-ladder li { animation: rs-row .26s both; animation-delay: calc(var(--i) * 60ms); }
+        .rs-tiles li { animation: rs-in .3s both; animation-delay: calc(var(--i) * 90ms); }
+        .rs-top b.last { animation: rs-step .3s; }
+    }
+    .rs-top b.last { color: #ff6b4a; }
+    @keyframes rs-in { from { transform: scale(.72) rotate(-2.5deg); opacity: 0; } }
+    @keyframes rs-step { 40% { transform: scale(1.045); } }
+    @keyframes rs-no { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+    @keyframes rs-row { from { transform: translateX(-14px); opacity: 0; } }
+</style>

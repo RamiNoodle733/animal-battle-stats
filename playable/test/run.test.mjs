@@ -4,7 +4,7 @@ import test from 'node:test';
 import engineModule from '../../js/battle-engine.js';
 import { toModel } from '../../astro/src/scripts/fighter.js';
 import { pools, roster } from '../made/data.js';
-import { HAND, LIVES, NOBODY, REST, answers, canFight, closestTo, deal, fight, newRun, nothing, opened, settle, titleOf, zoneFrom } from '../src/run.mjs';
+import { HAND, LIVES, NOBODY, REST, answers, canFight, deal, fight, nearest, newRun, nothing, opened, settle, titleOf, zoneFrom } from '../src/run.mjs';
 
 const engine = engineModule || globalThis.ABSBattleEngine;
 const field = { engine, pools, models: { land: new Map(), water: new Map() } };
@@ -24,7 +24,7 @@ function play(seed, pick, most = 60) {
     }
     return { run, rounds };
 }
-const best = (run, round) => closestTo(run, round, field).slug;
+const best = (run, round) => nearest(run, round, field)[0].slug;
 
 test('every fight can be won inside the gold zone, by typing and by tapping one of six cards', () => {
     for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {

@@ -99,14 +99,24 @@ h1:focus-visible { outline: 0; }
 .line em { font-style: normal; color: var(--extreme); }
 .note { font-size: .98rem; line-height: 1.3; text-align: center; text-wrap: balance; color: var(--soft); }
 .note b { color: #fff; }
+.note:empty { display: none; }
+/* what would have worked, as pictures */
+.near { width: min(100%, 440px); }
+.near p { margin-bottom: 6px; font-size: .9rem; font-weight: 600; line-height: 1.2; text-align: center; color: var(--soft); }
+.near ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.near li { container-type: inline-size; display: grid; grid-template: auto minmax(1fr, auto) auto / minmax(0, 1fr); justify-items: center; align-items: center; gap: 1px; padding: 5px 6px 6px; text-align: center; background: var(--card); border-radius: 10px; }
+.near img { width: 100%; height: clamp(38px, 13cqh, 76px); object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+.near b { font-size: clamp(.6rem, 172cqw / var(--w), .9rem); font-weight: 700; line-height: 1.1; }
+.near small { font-size: .86rem; font-weight: 700; line-height: 1.2; color: var(--extreme); }
 .said { display: grid; gap: 9px; width: min(100%, 440px); }
 .said li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; text-align: left; animation: xd-up .3s var(--ease) .25s both; }
 .said li + li { animation-delay: .85s; }
 @keyframes xd-up { from { opacity: 0; transform: translateY(12px); } }
 .said b { display: block; font-size: .8rem; font-weight: 600; color: #c2b6a5; }
 .said p { font-size: 1.02rem; line-height: 1.22; }
-@container panel (max-height: 325px) { .verdict .said li + li { display: none; } }
-@container panel (max-height: 235px) { .verdict .said { display: none; } }
+@container panel (max-height: 430px) { .verdict .said li + li { display: none; } }
+@container panel (max-height: 350px) { .verdict .said { display: none; } }
+@container panel (max-height: 235px) { .verdict .near { display: none; } }
 
 /* While somebody types on a phone the keyboard covers the lower half: bars and clock, the box, the cards, all at the top. */
 .xd.typing .xd-game { grid-template-rows: 0 104px minmax(0, 1fr); }

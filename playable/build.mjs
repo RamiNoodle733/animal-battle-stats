@@ -103,7 +103,7 @@ async function animals() {
         if (!entry) continue;
         if (!/^(CC0|Public domain)$/.test(entry.license)) throw new Error(`${animal.s}: ${entry.license} is not free enough`);
         const { n, s, sci, t, c, r, g, gr, w, atk, def, agi, sta, int, spl, tm, cw, cm, kd, ed } = animal;
-        roster.push({ n, s, sci, t, c, r, g, gr, w, atk, def, agi, sta, int, spl, tm, cw, cm, kd, ed, ar: shapes[s][0], k: sizeFactor(...shapes[s]), ...(entry.left && { left: 1 }), i: `small/${s}.webp`, m: `big/${s}.webp` });
+        roster.push({ n, s, sci, t, c, r, g, gr, w, atk, def, agi, sta, int, spl, tm, cw, cm, kd, ed, ar: shapes[s][0], k: sizeFactor(...shapes[s]), ...(entry.left && { left: 1 }), i: `animals/${s}.webp` });
         photos.push({ s, by: credit(entry.by), license: entry.license });
     }
     for (const slug of Object.keys(own)) if (!roster.some(({ s }) => s === slug)) throw new Error(`photos.json: no animal called ${slug}`);
@@ -156,7 +156,7 @@ async function words(roster) {
 /* ---------------------------------------------------------------- packing */
 
 for (const dir of ['dist', 'site', 'made']) await rm(at(dir), { recursive: true, force: true });
-for (const dir of ['dist/words', 'dist/big', 'dist/small', 'made']) await mkdir(at(dir), { recursive: true });
+for (const dir of ['dist/words', 'dist/animals', 'made']) await mkdir(at(dir), { recursive: true });
 const made = await animals();
 await writeFile(at('made/data.js'), `// Written by build.mjs.\n${Object.entries(made).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`).join('\n')}\n`);
 for (const [code, file] of Object.entries(await words(made.roster))) await writeFile(at('dist/words', `${code}.json`), JSON.stringify(file));
@@ -166,7 +166,7 @@ await Promise.all([
     cp(at('src/index.html'), at('dist/index.html')),
     ...['land', 'water', 'land-800', 'water-800', 'logo-400'].map((name) => cp(from(`images/games/extreme-diff/${name}.webp`), at(`dist/${name}.webp`))),
     ...[800, 900].map((weight) => cp(fonts(`big-shoulders-display/files/big-shoulders-display-latin-${weight}-normal.woff2`), at(`dist/display-${weight}.woff2`))),
-    ...made.roster.flatMap(({ s }) => ['big', 'small'].map((size) => cp(at(`photos/${size}/${s}.webp`), at(`dist/${size}/${s}.webp`))))
+    ...made.roster.map(({ s }) => cp(at(`photos/animals/${s}.webp`), at(`dist/animals/${s}.webp`)))
 ]);
 
 /* ---------------------------------------------------------------- YouTube's limits, checked here so an upload isn't turned down */
@@ -186,7 +186,8 @@ for (const entry of await readdir(at('dist'), { recursive: true, withFileTypes: 
         if (/\b(localStorage|sessionStorage|indexedDB|visibilitychange|navigator\.(language|vibrate|share|clipboard))\b/.test(all)) throw new Error(`${entry.name}: YouTube doesn't allow ${all.match(/localStorage|sessionStorage|indexedDB|visibilitychange|navigator\.\w+/)[0]}`);
     }
 }
-if (bytes > 15 * 1048576) throw new Error(`${(bytes / 1048576).toFixed(1)} MB, and it should stay under 15`);
+// YouTube allows 15, the form we handed in says under 4.
+if (bytes > 4e6) throw new Error(`${(bytes / 1e6).toFixed(2)} MB, and it has to stay under 4`);
 await cp(at('dist'), at('site'), { recursive: true });
 await writeFile(at('site/_headers'), '/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n');
 console.log(`${made.roster.length} animals (${made.pools.land.length} opponents on land, ${made.pools.water.length} in the water), ${files} files, ${(bytes / 1048576).toFixed(1)} MB`);

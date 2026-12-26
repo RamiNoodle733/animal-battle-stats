@@ -90,9 +90,9 @@ export function settle(run, round, slug, result) {
     };
 }
 
-// The closest answer there was, for the line under a finished fight.
-export function closestTo(run, round, field) {
-    return answers(run, round.slug, round.arena, field).filter(({ end }) => end === 'win').sort((a, b) => a.hp - b.hp || b.probability - a.probability)[0];
+// The three closest answers besides the one given, for the cards under a finished fight.
+export function nearest(run, round, field, given = null) {
+    return answers(run, round.slug, round.arena, field).filter(({ slug, end }) => end === 'win' && slug !== given).sort((a, b) => a.hp - b.hp || b.probability - a.probability).slice(0, 3);
 }
 
 // The title at the end, by how many fights the run got through. The words are the daily game's.

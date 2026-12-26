@@ -33,16 +33,9 @@ export function makeStage(root, animals) {
         img.hidden = !animal;
         if (animal) {
             if (img.dataset.slug !== animal.s) {
-                // The small picture stands in until the big one is here.
                 img.dataset.slug = animal.s;
                 img.removeAttribute('src');
-                const big = new Image();
-                big.src = animal.m;
-                if (big.complete) img.src = animal.m;
-                else {
-                    img.src = animal.i;
-                    big.onload = () => { if (img.dataset.slug === animal.s) img.src = animal.m; };
-                }
+                img.src = animal.i;
             }
             img.style.cssText = artVars(animal);
             node.querySelector('.xd-body').classList.toggle('mirror', Boolean(animal.left) === (side === 'you'));

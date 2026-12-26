@@ -1,49 +1,1377 @@
 {
-  "arctic-fox": {"by": "Jonatan Pie ( unsplash.com/@r3dmax )", "license": "CC0", "title": "Vulpes lagopus in Iceland (cropped 3).jpg", "page": "https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_3).jpg"},
-  "axolotl": {"by": "Tinwe from Pixabay", "license": "CC0", "title": "Axolotl2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Axolotl2.jpg"},
-  "bald-eagle": {"by": "Carol M. Highsmith", "license": "Public domain", "title": "This is Cheyenne, a seven-year-old female bald eagle, who appeared as part of a presentation by HawkQuest, a nonprofit environmental-education organization that employs birds of prey such as hawks, LCCN2015633472.tif", "page": "https://commons.wikimedia.org/wiki/File:This_is_Cheyenne%2C_a_seven-year-old_female_bald_eagle%2C_who_appeared_as_part_of_a_presentation_by_HawkQuest%2C_a_nonprofit_environmental-education_organization_that_employs_birds_of_prey_such_as_hawks%2C_LCCN2015633472.tif", "left": 1},
-  "beaver": {"by": "GrandTetonNPS", "license": "Public domain", "title": "Beaver (48876665228).jpg", "page": "https://commons.wikimedia.org/wiki/File:Beaver_(48876665228).jpg"},
-  "bighorn-sheep": {"by": "YellowstoneNPS", "license": "Public domain", "title": "Bighorn sheep ram in winter (53481643872).jpg", "page": "https://commons.wikimedia.org/wiki/File:Bighorn_sheep_ram_in_winter_(53481643872).jpg"},
-  "blue-whale": {"by": "NOAA Fisheries", "license": "Public domain", "title": "Blue Whale 001 body bw.jpg", "page": "https://commons.wikimedia.org/wiki/File:Blue_Whale_001_body_bw.jpg"},
-  "bombardier-beetle": {"by": "Francisco Welter-Schultes", "license": "CC0", "title": "Brachinus-crepitans-11-fws.jpg", "page": "https://commons.wikimedia.org/wiki/File:Brachinus-crepitans-11-fws.jpg", "left": 1},
-  "bongo": {"by": "Mathias Appel", "license": "CC0", "title": "Bongo (28857049261).jpg", "page": "https://commons.wikimedia.org/wiki/File:Bongo_(28857049261).jpg", "left": 1},
-  "bowhead-whale": {"by": "Vicki Beaver, Alaska Fisheries Science Center, NOAA FIsheries, Marine Mammal Permit#14245", "license": "Public domain", "title": "Bowhead Whale NOAA (cropped).jpg", "page": "https://commons.wikimedia.org/wiki/File:Bowhead_Whale_NOAA_%28cropped%29.jpg", "left": 1},
-  "box-jellyfish": {"by": "Jan Bielecki", "license": "Public domain", "title": "Tripedalia-cystophora-Bielecki.jpg", "page": "https://commons.wikimedia.org/wiki/File:Tripedalia-cystophora-Bielecki.jpg"},
-  "bullfrog": {"by": "USFWS Mountain Prairie", "license": "Public domain", "title": "American bullfrog (51239614029).jpg", "page": "https://commons.wikimedia.org/wiki/File:American_bullfrog_(51239614029).jpg", "left": 1},
-  "dumbo-octopus": {"by": "NOAA Ocean Exploration, Exploration of the Gulf of Mexico 2014", "license": "Public domain", "title": "Dumbo octopus off the West Florida Escarpment", "page": "https://oceanexplorer.noaa.gov/multimedia/daily-image-media-20211217/"},
-  "eastern-brown-snake": {"by": "Xyxyzyz", "license": "CC0", "title": "Pseudonaja textilis - Werrington Sydney 2023. g.jpg", "page": "https://commons.wikimedia.org/wiki/File:Pseudonaja_textilis_-_Werrington_Sydney_2023._g.jpg", "left": 1},
-  "elk": {"by": "NPS Photo", "license": "Public domain", "title": "Elk in Velvet with Cowbirds (94f43bbb-155d-4519-3e7a-712f84227462).jpg", "page": "https://commons.wikimedia.org/wiki/File:Elk_in_Velvet_with_Cowbirds_(94f43bbb-155d-4519-3e7a-712f84227462).jpg", "left": 1},
-  "emperor-scorpion": {"by": "George Chernilevsky", "license": "Public domain", "title": "Pandinus imperator 2009 G1.jpg", "page": "https://commons.wikimedia.org/wiki/File:Pandinus_imperator_2009_G1.jpg", "left": 1},
-  "fancy-rat": {"by": "Wikieditor019", "license": "CC0", "title": "A curled up male Fancy Rat.jpg", "page": "https://commons.wikimedia.org/wiki/File:A_curled_up_male_Fancy_Rat.jpg"},
-  "fisher": {"by": "Olympic National Park / Photograph: Jeff Lewis", "license": "Public domain", "title": "Animal fisher adult JeffLewis (17276519056).jpg", "page": "https://commons.wikimedia.org/wiki/File:Animal_fisher_adult_JeffLewis_%2817276519056%29.jpg", "left": 1},
-  "gaboon-viper": {"by": "Marius Burger", "license": "CC0", "title": "Bitis gabonica.jpg", "page": "https://commons.wikimedia.org/wiki/File:Bitis_gabonica.jpg", "left": 1},
-  "goblin-shark": {"by": "Michigan State University/USFWS", "license": "Public domain", "title": "Goblin shark (Mitsukurina owstoni).jpg", "page": "https://commons.wikimedia.org/wiki/File:Goblin_shark_%28Mitsukurina_owstoni%29.jpg", "left": 1},
-  "goose": {"by": "C messier", "license": "CC0", "title": "Χήνα 4565.JPG", "page": "https://commons.wikimedia.org/wiki/File:%CE%A7%CE%AE%CE%BD%CE%B1_4565.JPG"},
-  "hedgehog": {"by": "George Chernilevsky", "license": "Public domain", "title": "Erinaceus roumanicus 2020 G2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_2020_G2.jpg"},
-  "jaguarundi": {"by": "Vassil", "license": "CC0", "title": "Puma yagouaroundi Pont-Scorff Zoo 17082015 2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Puma_yagouaroundi_Pont-Scorff_Zoo_17082015_2.jpg", "left": 1},
-  "kangal": {"by": "Sciencia58", "license": "CC0", "title": "Kangal female.jpg", "page": "https://commons.wikimedia.org/wiki/File:Kangal_female.jpg", "left": 1},
-  "kiwi": {"by": "Daderot", "license": "CC0", "title": "Apteryx owenii - Museum of New Zealand Te Papa Tongarewa - Wellington, NZ - DSC09564.jpg", "page": "https://commons.wikimedia.org/wiki/File:Apteryx_owenii_-_Museum_of_New_Zealand_Te_Papa_Tongarewa_-_Wellington%2C_NZ_-_DSC09564.jpg"},
-  "kookaburra": {"by": "Bernard Spragg. NZ from Christchurch, New Zealand", "license": "CC0", "title": "Laughing Kookaburra. (Dacelo novaeguineae) (9572638199).jpg", "page": "https://commons.wikimedia.org/wiki/File:Laughing_Kookaburra._(Dacelo_novaeguineae)_(9572638199).jpg", "left": 1},
-  "ladybug": {"by": "Romzig", "license": "CC0", "title": "Marienkäfer (März 2026) 1.jpg", "page": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_(M%C3%A4rz_2026)_1.jpg", "left": 1},
-  "leatherback-sea-turtle": {"by": "U.S. Fish and Wildlife Service Southeast Region", "license": "Public domain", "title": "Leatherback sea turtle on the beach Tinglar (5839996429).jpg", "page": "https://commons.wikimedia.org/wiki/File:Leatherback_sea_turtle_on_the_beach_Tinglar_(5839996429).jpg"},
-  "llama": {"by": "Joselodos", "license": "CC0", "title": "Llama walking on the mountain.jpg", "page": "https://commons.wikimedia.org/wiki/File:Llama_walking_on_the_mountain.jpg", "left": 1},
-  "lynx": {"by": "Joselodos", "license": "CC0", "title": "Boreal lynx walking.jpg", "page": "https://commons.wikimedia.org/wiki/File:Boreal_lynx_walking.jpg"},
-  "manatee": {"by": "Keith Ramos / USFWS", "license": "Public domain", "title": "Florida Manatee FWS 28.jpg", "page": "https://commons.wikimedia.org/wiki/File:Florida_Manatee_FWS_28.jpg", "left": 1},
-  "mexican-red-knee-tarantula": {"by": "George Chernilevsky", "license": "Public domain", "title": "Brachypelma smithi 2009 G04.jpg", "page": "https://commons.wikimedia.org/wiki/File:Brachypelma_smithi_2009_G04.jpg"},
-  "mosquito": {"by": "CDC/ James Gathany", "license": "Public domain", "title": "Anopheles-merus.png", "page": "https://commons.wikimedia.org/wiki/File:Anopheles-merus.png", "left": 1},
-  "musk-ox": {"by": "Naturedata", "license": "CC0", "title": "Muskox Dalton Highway.jpg", "page": "https://commons.wikimedia.org/wiki/File:Muskox_Dalton_Highway.jpg", "left": 1},
-  "ocean-sunfish": {"by": "Photoabc", "license": "CC0", "title": "Sunfish In Blue Water.jpg", "page": "https://commons.wikimedia.org/wiki/File:Sunfish_In_Blue_Water.jpg", "left": 1},
-  "orca": {"by": "Robert Pittman", "license": "Public domain", "title": "Killerwhales jumping.jpg", "page": "https://commons.wikimedia.org/wiki/File:Killerwhales_jumping.jpg", "left": 1},
-  "pygmy-hippopotamus": {"by": "The original uploader was Rodw at English Wikipedia .", "license": "Public domain", "title": "Choeropsis liberiensis BZG.jpg", "page": "https://commons.wikimedia.org/wiki/File:Choeropsis_liberiensis_BZG.jpg"},
-  "red-eyed-tree-frog": {"by": "Careyjamesbalboa (Carey James Balboa)", "license": "Public domain", "title": "Red eyed tree frog edit2.jpg", "page": "https://commons.wikimedia.org/wiki/File:Red_eyed_tree_frog_edit2.jpg", "left": 1},
-  "red-panda": {"by": "Mathias Appel", "license": "CC0", "title": "Red Panda (25193861686).jpg", "page": "https://commons.wikimedia.org/wiki/File:Red_Panda_(25193861686).jpg", "left": 1},
-  "reticulated-python": {"by": "BurmesePython at English Wikipedia", "license": "Public domain", "title": "Reticulated python MP1.JPG", "page": "https://commons.wikimedia.org/wiki/File:Reticulated_python_MP1.JPG"},
-  "salamander": {"by": "USFWS Mountain Prairie", "license": "Public domain", "title": "Ambystoma tigrinum black background.jpg", "page": "https://commons.wikimedia.org/wiki/File:Ambystoma_tigrinum_black_background.jpg", "left": 1},
-  "sand-cat": {"by": "TimVickers", "license": "Public domain", "title": "Felis margarita 6.jpg", "page": "https://commons.wikimedia.org/wiki/File:Felis_margarita_6.jpg"},
-  "snapping-turtle": {"by": "USFWS Mountain Prairie", "license": "Public domain", "title": "Common Snapping Turtle white background (2).jpg", "page": "https://commons.wikimedia.org/wiki/File:Common_Snapping_Turtle_white_background_(2).jpg"},
-  "spectacled-bear": {"by": "Wilfredor", "license": "CC0", "title": "Tremarctos ornatus in Jardim Zoológico de Curitiba.jpg", "page": "https://commons.wikimedia.org/wiki/File:Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg", "left": 1},
-  "sugar-glider": {"by": "Inconnu(e)", "license": "CC0", "title": "Petaurus breviceps (sugar glider).jpg", "page": "https://commons.wikimedia.org/wiki/File:Petaurus_breviceps_(sugar_glider).jpg"},
-  "sun-conure": {"by": "Daderot", "license": "CC0", "title": "Aratinga solstitialis - Wilhelma Zoo - Stuttgart, Germany - DSC02174.jpg", "page": "https://commons.wikimedia.org/wiki/File:Aratinga_solstitialis_-_Wilhelma_Zoo_-_Stuttgart%2C_Germany_-_DSC02174.jpg", "left": 1},
-  "tibetan-mastiff": {"by": "Knuut Nissinen", "license": "Public domain", "title": "Female Tibetan Mastiff.jpg", "page": "https://commons.wikimedia.org/wiki/File:Female_Tibetan_Mastiff.jpg", "left": 1},
-  "walrus": {"by": "Joel Garlich-Miller, U.S. Fish and Wildlife Service", "license": "Public domain", "title": "Pacific Walrus - Bull (8247646168).jpg", "page": "https://commons.wikimedia.org/wiki/File:Pacific_Walrus_-_Bull_(8247646168).jpg"}
+  "african-elephant": {
+    "by": "Dag Endresen",
+    "license": "CC0",
+    "title": "Loxodonta africana 451513781",
+    "page": "https://www.inaturalist.org/photos/451513781"
+  },
+  "african-grey-parrot": {
+    "by": "o2k",
+    "license": "CC0",
+    "title": "Psittacus timneh 102713908",
+    "page": "https://www.inaturalist.org/photos/102713908"
+  },
+  "african-lion": {
+    "by": "Chuck Wilson",
+    "license": "CC0",
+    "title": "Panthera leo leo 350298315",
+    "page": "https://www.inaturalist.org/photos/350298315"
+  },
+  "african-wild-dog": {
+    "by": "Лариса Артемьева",
+    "license": "CC0",
+    "title": "Lycaon pictus pictus 479021491",
+    "page": "https://www.inaturalist.org/photos/479021491"
+  },
+  "africanized-honey-bee": {
+    "by": "Athan",
+    "license": "CC0",
+    "title": "Apis mellifera 479357228",
+    "page": "https://www.inaturalist.org/photos/479357228",
+    "left": 1
+  },
+  "albatross": {
+    "by": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "license": "Public domain",
+    "title": "Wandering albatross. (50972090181).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Wandering_albatross._(50972090181).jpg",
+    "left": 1
+  },
+  "alligator": {
+    "by": "Ken Carman",
+    "license": "CC0",
+    "title": "Alligator mississippiensis 267224181",
+    "page": "https://www.inaturalist.org/photos/267224181"
+  },
+  "alligator-snapping-turtle": {
+    "by": "U.S. Fish and Wildlife Service Headquarters",
+    "license": "Public domain",
+    "title": "Alligator snapping turtle (Macrochelys temminckii) by Sam Stukel, USFWS (52459090278).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Alligator_snapping_turtle_(Macrochelys_temminckii)_by_Sam_Stukel%2C_USFWS_(52459090278).jpg",
+    "left": 1
+  },
+  "anteater": {
+    "by": "NINA WENÓLI",
+    "license": "CC0",
+    "title": "Myrmecophaga tridactyla 439803018",
+    "page": "https://www.inaturalist.org/photos/439803018"
+  },
+  "arctic-fox": {
+    "by": "Jonatan Pie ( unsplash.com/@r3dmax )",
+    "license": "CC0",
+    "title": "Vulpes lagopus in Iceland (cropped 3).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_3).jpg"
+  },
+  "armadillo": {
+    "by": "natgrace18",
+    "license": "CC0",
+    "title": "Dasypus mexicanus 116691844",
+    "page": "https://www.inaturalist.org/photos/116691844",
+    "left": 1
+  },
+  "army-ant": {
+    "by": "Philipp Hoenle",
+    "license": "CC0",
+    "title": "Eciton burchellii 164627106",
+    "page": "https://www.inaturalist.org/photos/164627106",
+    "left": 1
+  },
+  "asian-elephant": {
+    "by": "Jean-Paul Boerekamps",
+    "license": "CC0",
+    "title": "Elephas maximus indicus 94112753",
+    "page": "https://www.inaturalist.org/photos/94112753",
+    "left": 1
+  },
+  "axolotl": {
+    "by": "Tinwe from Pixabay",
+    "license": "CC0",
+    "title": "Axolotl2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Axolotl2.jpg"
+  },
+  "baboon": {
+    "by": "safaritravelplus",
+    "license": "CC0",
+    "title": "Baboon Kenya.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Baboon_Kenya.jpg",
+    "left": 1
+  },
+  "bactrian-camel": {
+    "by": "Michiel Bartels",
+    "license": "CC0",
+    "title": "Camelus bactrianus 703968422",
+    "page": "https://www.inaturalist.org/photos/703968422"
+  },
+  "bald-eagle": {
+    "by": "Carol M. Highsmith",
+    "license": "Public domain",
+    "title": "This is Cheyenne, a seven-year-old female bald eagle, who appeared as part of a presentation by HawkQuest, a nonprofit environmental-education organization that employs birds of prey such as hawks, LCCN2015633472.tif",
+    "page": "https://commons.wikimedia.org/wiki/File:This_is_Cheyenne%2C_a_seven-year-old_female_bald_eagle%2C_who_appeared_as_part_of_a_presentation_by_HawkQuest%2C_a_nonprofit_environmental-education_organization_that_employs_birds_of_prey_such_as_hawks%2C_LCCN2015633472.tif",
+    "left": 1
+  },
+  "ball-python": {
+    "by": "Nonbinary-Naturalist",
+    "license": "CC0",
+    "title": "Python regius 402970511",
+    "page": "https://www.inaturalist.org/photos/402970511"
+  },
+  "barn-owl": {
+    "by": "Dannymoore1973 Minor edits made by Subsidiary account",
+    "license": "CC0",
+    "title": "Front view of a barn owl - Tyto alba - in flight.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_a_barn_owl_-_Tyto_alba_-_in_flight.jpg"
+  },
+  "barracuda": {
+    "by": "Albert Kok",
+    "license": "Public domain",
+    "title": "Barrkok.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Barrkok.JPG",
+    "left": 1
+  },
+  "bearded-dragon": {
+    "by": "George Chernilevsky",
+    "license": "Public domain",
+    "title": "Pogona vitticeps 2009 G3.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pogona_vitticeps_2009_G3.jpg"
+  },
+  "beaver": {
+    "by": "GrandTetonNPS",
+    "license": "Public domain",
+    "title": "Beaver (48876665228).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Beaver_(48876665228).jpg"
+  },
+  "belgian-malinois": {
+    "by": "Federal Bureau of Investigation (FBI)",
+    "license": "Public domain",
+    "title": "FBI Police K9 (34190813921).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:FBI_Police_K9_(34190813921).jpg"
+  },
+  "beluga-whale": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Delphinapterus leucas 31464979",
+    "page": "https://www.inaturalist.org/photos/31464979",
+    "left": 1
+  },
+  "bengal-tiger": {
+    "by": "Brendan",
+    "license": "CC0",
+    "title": "Panthera tigris 160541608",
+    "page": "https://www.inaturalist.org/photos/160541608"
+  },
+  "bighorn-sheep": {
+    "by": "YellowstoneNPS",
+    "license": "Public domain",
+    "title": "Bighorn sheep ram in winter (53481643872).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bighorn_sheep_ram_in_winter_(53481643872).jpg"
+  },
+  "bison": {
+    "by": "Yellowstone National Park",
+    "license": "Public domain",
+    "title": "Bull bison near Roaring Mountain (51609136960).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bull_bison_near_Roaring_Mountain_(51609136960).jpg",
+    "left": 1
+  },
+  "black-bear": {
+    "by": "Neal Herbert",
+    "license": "Public domain",
+    "title": "Black bear, Northeast Entrance (1539c7be-1dd8-b71b-0b42-bb045779711f).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_bear%2C_Northeast_Entrance_(1539c7be-1dd8-b71b-0b42-bb045779711f).jpg"
+  },
+  "black-rhinoceros": {
+    "by": "USFWS Headquarters",
+    "license": "Public domain",
+    "title": "Black Rhinoceros (15708587766).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Black_Rhinoceros_(15708587766).jpg"
+  },
+  "black-widow": {
+    "by": "Joshua Smith",
+    "license": "CC0",
+    "title": "Latrodectus hesperus 43650983",
+    "page": "https://www.inaturalist.org/photos/43650983"
+  },
+  "blue-whale": {
+    "by": "NOAA Fisheries",
+    "license": "Public domain",
+    "title": "Blue Whale 001 body bw.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Blue_Whale_001_body_bw.jpg"
+  },
+  "boa-constrictor": {
+    "by": "Whaldener Endo",
+    "license": "CC0",
+    "title": "Boa constrictor 499053740",
+    "page": "https://www.inaturalist.org/photos/499053740",
+    "left": 1
+  },
+  "bobcat": {
+    "by": "Evan Tilton",
+    "license": "CC0",
+    "title": "Lynx rufus 195230451",
+    "page": "https://www.inaturalist.org/photos/195230451"
+  },
+  "bombardier-beetle": {
+    "by": "Francisco Welter-Schultes",
+    "license": "CC0",
+    "title": "Brachinus-crepitans-11-fws.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Brachinus-crepitans-11-fws.jpg",
+    "left": 1
+  },
+  "bongo": {
+    "by": "Mathias Appel",
+    "license": "CC0",
+    "title": "Bongo (28857049261).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bongo_(28857049261).jpg",
+    "left": 1
+  },
+  "bottlenose-dolphin": {
+    "by": "NASA",
+    "license": "Public domain",
+    "title": "Tursiops truncatus 01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01.jpg"
+  },
+  "bowhead-whale": {
+    "by": "Vicki Beaver, Alaska Fisheries Science Center, NOAA FIsheries, Marine Mammal Permit#14245",
+    "license": "Public domain",
+    "title": "Bowhead Whale NOAA (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bowhead_Whale_NOAA_%28cropped%29.jpg",
+    "left": 1
+  },
+  "box-jellyfish": {
+    "by": "Jan Bielecki",
+    "license": "Public domain",
+    "title": "Tripedalia-cystophora-Bielecki.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tripedalia-cystophora-Bielecki.jpg"
+  },
+  "bull-shark": {
+    "by": "Justin Philbois",
+    "license": "CC0",
+    "title": "Carcharhinus leucas 597561973",
+    "page": "https://www.inaturalist.org/photos/597561973",
+    "left": 1
+  },
+  "bullet-ant": {
+    "by": "Fernando Sessegolo",
+    "license": "CC0",
+    "title": "Paraponera clavata 203933521",
+    "page": "https://www.inaturalist.org/photos/203933521"
+  },
+  "bullfrog": {
+    "by": "USFWS Mountain Prairie",
+    "license": "Public domain",
+    "title": "American bullfrog (51239614029).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:American_bullfrog_(51239614029).jpg",
+    "left": 1
+  },
+  "camel": {
+    "by": "Tero Linjama",
+    "license": "CC0",
+    "title": "Camelus dromedarius 105974064",
+    "page": "https://www.inaturalist.org/photos/105974064",
+    "left": 1
+  },
+  "cape-buffalo": {
+    "by": "safaritravelplus",
+    "license": "CC0",
+    "title": "Cape buffalo Bull.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Cape_buffalo_Bull.jpg"
+  },
+  "capybara": {
+    "by": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0",
+    "title": "Hydrochoerus hydrochaeris in Petrópolis, Rio de Janeiro, Brazil 09.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Hydrochoerus_hydrochaeris_in_Petr%C3%B3polis%2C_Rio_de_Janeiro%2C_Brazil_09.jpg"
+  },
+  "cassowary": {
+    "by": "Користувач:DoroshenkoE",
+    "license": "Public domain",
+    "title": "Casuarius casuarius 2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Casuarius_casuarius_2.jpg"
+  },
+  "chameleon": {
+    "by": "Marius Burger",
+    "license": "CC0",
+    "title": "Chamaeleo chamaeleon 612709942",
+    "page": "https://www.inaturalist.org/photos/612709942"
+  },
+  "cheetah": {
+    "by": "TimVickers",
+    "license": "Public domain",
+    "title": "Acinonyx jubatus (1).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Acinonyx_jubatus_(1).jpg"
+  },
+  "chimpanzee": {
+    "by": "Wer-Al Zwowe",
+    "license": "Public domain",
+    "title": "Chimp.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Chimp.jpg"
+  },
+  "clouded-leopard": {
+    "by": "Frida Bredesen",
+    "license": "CC0",
+    "title": "Clouded Leopard (37287218692).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Clouded_Leopard_(37287218692).jpg"
+  },
+  "cockatoo": {
+    "by": "Sshakey",
+    "license": "Public domain",
+    "title": "SulphurCrestedCockatoo.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:SulphurCrestedCockatoo.jpg",
+    "left": 1
+  },
+  "coconut-crab": {
+    "by": "Beauregard Laura, U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "title": "Coconut crab.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Coconut_crab.jpg"
+  },
+  "corn-snake": {
+    "by": "Jill DeVito, PhD",
+    "license": "CC0",
+    "title": "Pantherophis guttatus 586151249",
+    "page": "https://www.inaturalist.org/photos/586151249",
+    "left": 1
+  },
+  "cougar": {
+    "by": "Ángel Mata",
+    "license": "CC0",
+    "title": "Puma concolor 353828370",
+    "page": "https://www.inaturalist.org/photos/353828370"
+  },
+  "coyote": {
+    "by": "Chuck Wilson",
+    "license": "CC0",
+    "title": "Canis latrans 459597155",
+    "page": "https://www.inaturalist.org/photos/459597155"
+  },
+  "crow": {
+    "by": "Vijay Barve",
+    "license": "CC0",
+    "title": "Corvus brachyrhynchos 241892048",
+    "page": "https://www.inaturalist.org/photos/241892048",
+    "left": 1
+  },
+  "donkey": {
+    "by": "Joselodos",
+    "license": "CC0",
+    "title": "Somali donkey with red clay.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Somali_donkey_with_red_clay.jpg"
+  },
+  "dragonfly": {
+    "by": "Ben",
+    "license": "CC0",
+    "title": "Anax junius 722670344",
+    "page": "https://www.inaturalist.org/photos/722670344"
+  },
+  "dumbo-octopus": {
+    "by": "NOAA Ocean Exploration, Exploration of the Gulf of Mexico 2014",
+    "license": "Public domain",
+    "title": "Dumbo octopus off the West Florida Escarpment",
+    "page": "https://oceanexplorer.noaa.gov/multimedia/daily-image-media-20211217/"
+  },
+  "eastern-brown-snake": {
+    "by": "Xyxyzyz",
+    "license": "CC0",
+    "title": "Pseudonaja textilis - Werrington Sydney 2023. g.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pseudonaja_textilis_-_Werrington_Sydney_2023._g.jpg",
+    "left": 1
+  },
+  "elephant-seal": {
+    "by": "blmcalifornia",
+    "license": "Public domain",
+    "title": "Male Elephant Seal (29725365712).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Male_Elephant_Seal_(29725365712).jpg",
+    "left": 1
+  },
+  "elk": {
+    "by": "NPS Photo",
+    "license": "Public domain",
+    "title": "Elk in Velvet with Cowbirds (94f43bbb-155d-4519-3e7a-712f84227462).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Elk_in_Velvet_with_Cowbirds_(94f43bbb-155d-4519-3e7a-712f84227462).jpg",
+    "left": 1
+  },
+  "emperor-penguin": {
+    "by": "Denis Luyten",
+    "license": "Public domain",
+    "title": "2007 Snow-Hill-Island Luyten-De-Hauwere-Emperor-Penguin-56.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:2007_Snow-Hill-Island_Luyten-De-Hauwere-Emperor-Penguin-56.jpg",
+    "left": 1
+  },
+  "emperor-scorpion": {
+    "by": "George Chernilevsky",
+    "license": "Public domain",
+    "title": "Pandinus imperator 2009 G1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pandinus_imperator_2009_G1.jpg",
+    "left": 1
+  },
+  "emu": {
+    "by": "lallen",
+    "license": "CC0",
+    "title": "Dromaius novaehollandiae 243576849",
+    "page": "https://www.inaturalist.org/photos/243576849",
+    "left": 1
+  },
+  "fancy-rat": {
+    "by": "Wikieditor019",
+    "license": "CC0",
+    "title": "A curled up male Fancy Rat.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:A_curled_up_male_Fancy_Rat.jpg"
+  },
+  "fennec-fox": {
+    "by": "eman",
+    "license": "Public domain",
+    "title": "TAUZoo eman157.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:TAUZoo_eman157.JPG",
+    "left": 1
+  },
+  "fisher": {
+    "by": "Olympic National Park / Photograph: Jeff Lewis",
+    "license": "Public domain",
+    "title": "Animal fisher adult JeffLewis (17276519056).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Animal_fisher_adult_JeffLewis_%2817276519056%29.jpg",
+    "left": 1
+  },
+  "flamingo": {
+    "by": "Sri Srikumar",
+    "license": "CC0",
+    "title": "Phoeniconaias minor 679429726",
+    "page": "https://www.inaturalist.org/photos/679429726",
+    "left": 1
+  },
+  "flying-fox": {
+    "by": "Justin Philbois",
+    "license": "CC0",
+    "title": "Pteropus vampyrus 435399917.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pteropus_vampyrus_435399917.jpg"
+  },
+  "gaboon-viper": {
+    "by": "Marius Burger",
+    "license": "CC0",
+    "title": "Bitis gabonica.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bitis_gabonica.jpg",
+    "left": 1
+  },
+  "galapagos-tortoise": {
+    "by": "Thecodemachine",
+    "license": "CC0",
+    "title": "Galapagos Tortoise Closeup.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Galapagos_Tortoise_Closeup.jpg"
+  },
+  "gazelle": {
+    "by": "Henggang Cui",
+    "license": "CC0",
+    "title": "Eudorcas thomsonii 329854690",
+    "page": "https://www.inaturalist.org/photos/329854690"
+  },
+  "german-shepherd": {
+    "by": "Hans Kemperman",
+    "license": "CC0",
+    "title": "German-shepherd-4055031920.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:German-shepherd-4055031920.jpg"
+  },
+  "giant-centipede": {
+    "by": "angieseltzer",
+    "license": "CC0",
+    "title": "Scolopendra gigantea 449696344",
+    "page": "https://www.inaturalist.org/photos/449696344"
+  },
+  "giant-otter": {
+    "by": "Kürschner ( talk ) 09:33, 17 September 2014 (UTC)",
+    "license": "Public domain",
+    "title": "Pteronura brasiliensis, Riesenotter, Zoo Duisburg, 2014 (1).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pteronura_brasiliensis%2C_Riesenotter%2C_Zoo_Duisburg%2C_2014_(1).jpg",
+    "left": 1
+  },
+  "giant-panda": {
+    "by": "Scott Carammell",
+    "license": "CC0",
+    "title": "Ailuropoda melanoleuca 757236128",
+    "page": "https://www.inaturalist.org/photos/757236128",
+    "left": 1
+  },
+  "gibbon": {
+    "by": "Vassil",
+    "license": "Public domain",
+    "title": "Gibbon Amiens 26871.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gibbon_Amiens_26871.jpg"
+  },
+  "gila-monster": {
+    "by": "Jason Leduc",
+    "license": "CC0",
+    "title": "Heloderma suspectum 367589517",
+    "page": "https://www.inaturalist.org/photos/367589517"
+  },
+  "giraffe": {
+    "by": "Mathias Appel",
+    "license": "CC0",
+    "title": "Reticulated giraffe - Duisburg Zoo (48613523466).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Reticulated_giraffe_-_Duisburg_Zoo_(48613523466).jpg"
+  },
+  "goblin-shark": {
+    "by": "Michigan State University/USFWS",
+    "license": "Public domain",
+    "title": "Goblin shark (Mitsukurina owstoni).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Goblin_shark_%28Mitsukurina_owstoni%29.jpg",
+    "left": 1
+  },
+  "golden-eagle": {
+    "by": "Adam Jackson",
+    "license": "CC0",
+    "title": "Aquila chrysaetos 590908762",
+    "page": "https://www.inaturalist.org/photos/590908762"
+  },
+  "goldfish": {
+    "by": "George Chernilevsky",
+    "license": "Public domain",
+    "title": "Carassius wild golden fish 2013 G1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carassius_wild_golden_fish_2013_G1.jpg"
+  },
+  "goose": {
+    "by": "C messier",
+    "license": "CC0",
+    "title": "Χήνα 4565.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:%CE%A7%CE%AE%CE%BD%CE%B1_4565.JPG"
+  },
+  "gorilla": {
+    "by": "Irene",
+    "license": "CC0",
+    "title": "Gorilla beringei beringei 705715366",
+    "page": "https://www.inaturalist.org/photos/705715366",
+    "left": 1
+  },
+  "gray-wolf": {
+    "by": "Yellowstone National Park",
+    "license": "Public domain",
+    "title": "Wolf in the road near Artist Paint Pots (cropped).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Wolf_in_the_road_near_Artist_Paint_Pots_(cropped).jpg"
+  },
+  "great-horned-owl": {
+    "by": "Rachel Whitt",
+    "license": "CC0",
+    "title": "Bubo virginianus 776457183",
+    "page": "https://www.inaturalist.org/photos/776457183"
+  },
+  "great-white-shark": {
+    "by": "Phillip Colla",
+    "license": "CC0",
+    "title": "White shark with PSAT.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:White_shark_with_PSAT.jpg"
+  },
+  "grizzly-bear": {
+    "by": "GrandTetonNPS",
+    "license": "Public domain",
+    "title": "Grizzly Boar on Road (28257264268).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Grizzly_Boar_on_Road_(28257264268).jpg"
+  },
+  "guinea-pig": {
+    "by": "Sk5555544",
+    "license": "CC0",
+    "title": "An orange American guinea pig.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:An_orange_American_guinea_pig.jpg"
+  },
+  "hammerhead-shark": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Sphyrna mokarran 31228451",
+    "page": "https://www.inaturalist.org/photos/31228451",
+    "left": 1
+  },
+  "harpy-eagle": {
+    "by": "TheMongrelKoi",
+    "license": "CC0",
+    "title": "Harpia harpyja 295097428",
+    "page": "https://www.inaturalist.org/photos/295097428"
+  },
+  "hedgehog": {
+    "by": "George Chernilevsky",
+    "license": "Public domain",
+    "title": "Erinaceus roumanicus 2020 G2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_2020_G2.jpg"
+  },
+  "hercules-beetle": {
+    "by": "山田力",
+    "license": "CC0",
+    "title": "IMGheracress.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:IMGheracress.jpg",
+    "left": 1
+  },
+  "hippopotamus": {
+    "by": "Chuck Wilson",
+    "license": "CC0",
+    "title": "Hippopotamus amphibius 350439493",
+    "page": "https://www.inaturalist.org/photos/350439493",
+    "left": 1
+  },
+  "honey-badger": {
+    "by": "Tim Kirsten",
+    "license": "CC0",
+    "title": "Mellivora capensis 282824268",
+    "page": "https://www.inaturalist.org/photos/282824268",
+    "left": 1
+  },
+  "hornet": {
+    "by": "Jill DeVito, PhD",
+    "license": "CC0",
+    "title": "Vespa crabro 330806007",
+    "page": "https://www.inaturalist.org/photos/330806007",
+    "left": 1
+  },
+  "house-cat": {
+    "by": "Pietro Maiorana Montes",
+    "license": "CC0",
+    "title": "Felis catus 247968384",
+    "page": "https://www.inaturalist.org/photos/247968384"
+  },
+  "hummingbird": {
+    "by": "USFWS Midwest Region from Midwest Region, United States",
+    "license": "Public domain",
+    "title": "Ruby-throated hummingbird (53753091374).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ruby-throated_hummingbird_(53753091374).jpg"
+  },
+  "humpback-whale": {
+    "by": "Federico Muñoz",
+    "license": "CC0",
+    "title": "Megaptera novaeangliae 579988114",
+    "page": "https://www.inaturalist.org/photos/579988114",
+    "left": 1
+  },
+  "hyena": {
+    "by": "Jean-Paul Boerekamps",
+    "license": "CC0",
+    "title": "Crocuta crocuta 97241543",
+    "page": "https://www.inaturalist.org/photos/97241543"
+  },
+  "ibex": {
+    "by": "Luciano Siviter",
+    "license": "CC0",
+    "title": "Capra ibex 768431850",
+    "page": "https://www.inaturalist.org/photos/768431850"
+  },
+  "iguana": {
+    "by": "User:JrawX",
+    "license": "CC0",
+    "title": "Iguana iguana in Antalya Aquarium 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_in_Antalya_Aquarium_1.jpg"
+  },
+  "impala": {
+    "by": "ffoulkes",
+    "license": "CC0",
+    "title": "Adult impala male.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Adult_impala_male.jpg"
+  },
+  "indian-cobra": {
+    "by": "Davidvraju",
+    "license": "CC0",
+    "title": "Spectacle cobra (Naja naja).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Spectacle_cobra_(Naja_naja).jpg"
+  },
+  "jackal": {
+    "by": "Jean-Paul Boerekamps",
+    "license": "CC0",
+    "title": "Lupulella mesomelas schmidti 110412617",
+    "page": "https://www.inaturalist.org/photos/110412617",
+    "left": 1
+  },
+  "jaguar": {
+    "by": "Paulo Mascaretti",
+    "license": "CC0",
+    "title": "Panthera onca 253934412",
+    "page": "https://www.inaturalist.org/photos/253934412"
+  },
+  "jaguarundi": {
+    "by": "Vassil",
+    "license": "CC0",
+    "title": "Puma yagouaroundi Pont-Scorff Zoo 17082015 2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Puma_yagouaroundi_Pont-Scorff_Zoo_17082015_2.jpg",
+    "left": 1
+  },
+  "kangal": {
+    "by": "Sciencia58",
+    "license": "CC0",
+    "title": "Kangal female.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Kangal_female.jpg",
+    "left": 1
+  },
+  "kangaroo": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Osphranter rufus 31317919",
+    "page": "https://www.inaturalist.org/photos/31317919"
+  },
+  "king-cobra": {
+    "by": "Max Tibby",
+    "license": "CC0",
+    "title": "Ophiophagus hannah 752123899",
+    "page": "https://www.inaturalist.org/photos/752123899"
+  },
+  "king-crab": {
+    "by": "bruno cruz",
+    "license": "CC0",
+    "title": "Paralithodes camtschaticus 722233734",
+    "page": "https://www.inaturalist.org/photos/722233734"
+  },
+  "kiwi": {
+    "by": "Daderot",
+    "license": "CC0",
+    "title": "Apteryx owenii - Museum of New Zealand Te Papa Tongarewa - Wellington, NZ - DSC09564.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Apteryx_owenii_-_Museum_of_New_Zealand_Te_Papa_Tongarewa_-_Wellington%2C_NZ_-_DSC09564.jpg"
+  },
+  "koala": {
+    "by": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "license": "CC0",
+    "title": "Koala (9080276709).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Koala_(9080276709).jpg",
+    "left": 1
+  },
+  "komodo-dragon": {
+    "by": "TimVickers",
+    "license": "Public domain",
+    "title": "Varanus komodoensis (2).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Varanus_komodoensis_(2).jpg"
+  },
+  "kookaburra": {
+    "by": "Bernard Spragg. NZ from Christchurch, New Zealand",
+    "license": "CC0",
+    "title": "Laughing Kookaburra. (Dacelo novaeguineae) (9572638199).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Laughing_Kookaburra._(Dacelo_novaeguineae)_(9572638199).jpg",
+    "left": 1
+  },
+  "ladybug": {
+    "by": "Romzig",
+    "license": "CC0",
+    "title": "Marienkäfer (März 2026) 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Marienk%C3%A4fer_(M%C3%A4rz_2026)_1.jpg",
+    "left": 1
+  },
+  "leatherback-sea-turtle": {
+    "by": "U.S. Fish and Wildlife Service Southeast Region",
+    "license": "Public domain",
+    "title": "Leatherback sea turtle on the beach Tinglar (5839996429).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Leatherback_sea_turtle_on_the_beach_Tinglar_(5839996429).jpg"
+  },
+  "leopard": {
+    "by": "Simon Tonge",
+    "license": "CC0",
+    "title": "Panthera pardus pardus 10921791",
+    "page": "https://www.inaturalist.org/photos/10921791"
+  },
+  "leopard-seal": {
+    "by": "Peter de Lange",
+    "license": "CC0",
+    "title": "Hydrurga leptonyx 326222417",
+    "page": "https://www.inaturalist.org/photos/326222417"
+  },
+  "lionfish": {
+    "by": "劉哲瑋",
+    "license": "CC0",
+    "title": "Pterois volitans 181073453",
+    "page": "https://www.inaturalist.org/photos/181073453"
+  },
+  "llama": {
+    "by": "Joselodos",
+    "license": "CC0",
+    "title": "Llama walking on the mountain.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Llama_walking_on_the_mountain.jpg",
+    "left": 1
+  },
+  "lynx": {
+    "by": "Joselodos",
+    "license": "CC0",
+    "title": "Boreal lynx walking.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Boreal_lynx_walking.jpg"
+  },
+  "macaw": {
+    "by": "Wouter Koch",
+    "license": "CC0",
+    "title": "Ara macao 600880304",
+    "page": "https://www.inaturalist.org/photos/600880304"
+  },
+  "mako-shark": {
+    "by": "Mark Conlin, SWFSC Large Pelagics Program",
+    "license": "Public domain",
+    "title": "Isurus oxyrinchus by mark conlin2.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Isurus_oxyrinchus_by_mark_conlin2.JPG"
+  },
+  "manatee": {
+    "by": "Keith Ramos / USFWS",
+    "license": "Public domain",
+    "title": "Florida Manatee FWS 28.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Florida_Manatee_FWS_28.jpg",
+    "left": 1
+  },
+  "mandrill": {
+    "by": "Unknown photographer",
+    "license": "Public domain",
+    "title": "Mandrillus white background.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Mandrillus_white_background.jpg",
+    "left": 1
+  },
+  "manta-ray": {
+    "by": "Justin Philbois",
+    "license": "CC0",
+    "title": "Mobula birostris 482286106",
+    "page": "https://www.inaturalist.org/photos/482286106",
+    "left": 1
+  },
+  "mantis-shrimp": {
+    "by": "laiet17",
+    "license": "CC0",
+    "title": "Odontodactylus scyllarus 724415927",
+    "page": "https://www.inaturalist.org/photos/724415927"
+  },
+  "marlin": {
+    "by": "NOAA",
+    "license": "Public domain",
+    "title": "Atlantic blue marlin.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Atlantic_blue_marlin.jpg",
+    "left": 1
+  },
+  "meerkat": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Suricata suricatta 31320121",
+    "page": "https://www.inaturalist.org/photos/31320121"
+  },
+  "mexican-red-knee-tarantula": {
+    "by": "George Chernilevsky",
+    "license": "Public domain",
+    "title": "Brachypelma smithi 2009 G04.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Brachypelma_smithi_2009_G04.jpg"
+  },
+  "monarch-butterfly": {
+    "by": "Mark Dewart",
+    "license": "CC0",
+    "title": "Danaus plexippus 662942284",
+    "page": "https://www.inaturalist.org/photos/662942284",
+    "left": 1
+  },
+  "moose": {
+    "by": "Ken Sherlock",
+    "license": "CC0",
+    "title": "Alces alces 4122282",
+    "page": "https://www.inaturalist.org/photos/4122282",
+    "left": 1
+  },
+  "mosquito": {
+    "by": "CDC/ James Gathany",
+    "license": "Public domain",
+    "title": "Anopheles-merus.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Anopheles-merus.png",
+    "left": 1
+  },
+  "mountain-goat": {
+    "by": "Chuck Wilson",
+    "license": "CC0",
+    "title": "Oreamnos americanus 693826666",
+    "page": "https://www.inaturalist.org/photos/693826666"
+  },
+  "musk-ox": {
+    "by": "Naturedata",
+    "license": "CC0",
+    "title": "Muskox Dalton Highway.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Muskox_Dalton_Highway.jpg",
+    "left": 1
+  },
+  "nile-crocodile": {
+    "by": "Richard Fuller",
+    "license": "CC0",
+    "title": "Crocodylus suchus 471655999",
+    "page": "https://www.inaturalist.org/photos/471655999",
+    "left": 1
+  },
+  "ocean-sunfish": {
+    "by": "Photoabc",
+    "license": "CC0",
+    "title": "Sunfish In Blue Water.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunfish_In_Blue_Water.jpg",
+    "left": 1
+  },
+  "octopus": {
+    "by": "Chris Spain",
+    "license": "CC0",
+    "title": "Amphioctopus marginatus 772755628",
+    "page": "https://www.inaturalist.org/photos/772755628"
+  },
+  "okapi": {
+    "by": "Ryan Schwark",
+    "license": "CC0",
+    "title": "Okapi Bronx Zoo.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Okapi_Bronx_Zoo.jpg",
+    "left": 1
+  },
+  "opossum": {
+    "by": "Jade Fortnash",
+    "license": "CC0",
+    "title": "Didelphis virginiana 168308471",
+    "page": "https://www.inaturalist.org/photos/168308471"
+  },
+  "orangutan": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Pongo pygmaeus 31063896",
+    "page": "https://www.inaturalist.org/photos/31063896"
+  },
+  "orca": {
+    "by": "steve b",
+    "license": "CC0",
+    "title": "Orcinus orca rectipinnus 536361553",
+    "page": "https://www.inaturalist.org/photos/536361553",
+    "left": 1
+  },
+  "osprey": {
+    "by": "NASA",
+    "license": "Public domain",
+    "title": "OspreyNASA.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:OspreyNASA.jpg"
+  },
+  "ostrich": {
+    "by": "Joselodos",
+    "license": "CC0",
+    "title": "Male ostrich posing in profile on the grass.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Male_ostrich_posing_in_profile_on_the_grass.jpg"
+  },
+  "otter": {
+    "by": "Ben",
+    "license": "CC0",
+    "title": "Lontra canadensis 655993462",
+    "page": "https://www.inaturalist.org/photos/655993462",
+    "left": 1
+  },
+  "peacock": {
+    "by": "Krista Maxwell",
+    "license": "CC0",
+    "title": "Pavo cristatus 81532360",
+    "page": "https://www.inaturalist.org/photos/81532360"
+  },
+  "pelican": {
+    "by": "USFWS Mountain Prairie",
+    "license": "Public domain",
+    "title": "American white pelican at Seedskadee National Wildlife Refuge (51342437969).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:American_white_pelican_at_Seedskadee_National_Wildlife_Refuge_(51342437969).jpg"
+  },
+  "peregrine-falcon": {
+    "by": "Federico Muñoz",
+    "license": "CC0",
+    "title": "Falco peregrinus 469053407",
+    "page": "https://www.inaturalist.org/photos/469053407",
+    "left": 1
+  },
+  "piranha": {
+    "by": "David Castor",
+    "license": "CC0",
+    "title": "Rödbukspiraya.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:R%C3%B6dbukspiraya.jpg"
+  },
+  "poison-dart-frog": {
+    "by": "andrew2285",
+    "license": "CC0",
+    "title": "Phyllobates terribilis 460960989",
+    "page": "https://www.inaturalist.org/photos/460960989"
+  },
+  "polar-bear": {
+    "by": "id_doomer",
+    "license": "CC0",
+    "title": "Ursus maritimus 712500389",
+    "page": "https://www.inaturalist.org/photos/712500389"
+  },
+  "porcupine": {
+    "by": "Jeff Davis",
+    "license": "CC0",
+    "title": "Erethizon dorsatum 532607531",
+    "page": "https://www.inaturalist.org/photos/532607531",
+    "left": 1
+  },
+  "portuguese-man-o-war": {
+    "by": "Conway Hawn",
+    "license": "CC0",
+    "title": "Physalia physalis 286580982",
+    "page": "https://www.inaturalist.org/photos/286580982",
+    "left": 1
+  },
+  "praying-mantis": {
+    "by": "Chrissy McClarren and Andy Reago",
+    "license": "CC0",
+    "title": "Tenodera sinensis 763706793",
+    "page": "https://www.inaturalist.org/photos/763706793",
+    "left": 1
+  },
+  "pronghorn": {
+    "by": "Russ Namitz",
+    "license": "CC0",
+    "title": "Antilocapra americana 767237965",
+    "page": "https://www.inaturalist.org/photos/767237965",
+    "left": 1
+  },
+  "pufferfish": {
+    "by": "Justin Philbois",
+    "license": "CC0",
+    "title": "Arothron hispidus 472474582",
+    "page": "https://www.inaturalist.org/photos/472474582",
+    "left": 1
+  },
+  "puffin": {
+    "by": "pauljjbaker",
+    "license": "CC0",
+    "title": "Fratercula arctica 697097105",
+    "page": "https://www.inaturalist.org/photos/697097105"
+  },
+  "pygmy-hippopotamus": {
+    "by": "The original uploader was Rodw at English Wikipedia .",
+    "license": "Public domain",
+    "title": "Choeropsis liberiensis BZG.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Choeropsis_liberiensis_BZG.jpg"
+  },
+  "python": {
+    "by": "蝗莺",
+    "license": "CC0",
+    "title": "Python bivittatus 774791194",
+    "page": "https://www.inaturalist.org/photos/774791194"
+  },
+  "rabbit": {
+    "by": "Jens Ullenius",
+    "license": "CC0",
+    "title": "Oryctolagus cuniculus domesticus 149709052",
+    "page": "https://www.inaturalist.org/photos/149709052"
+  },
+  "raccoon": {
+    "by": "Irene",
+    "license": "CC0",
+    "title": "Procyon lotor hernandezii 728561255",
+    "page": "https://www.inaturalist.org/photos/728561255"
+  },
+  "rattlesnake": {
+    "by": "Unknown photographer",
+    "license": "Public domain",
+    "title": "Crotalus atrox CDC.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Crotalus_atrox_CDC.png",
+    "left": 1
+  },
+  "raven": {
+    "by": "Chris Spain",
+    "license": "CC0",
+    "title": "Corvus corax 415820006",
+    "page": "https://www.inaturalist.org/photos/415820006"
+  },
+  "red-deer": {
+    "by": "empressmoth",
+    "license": "CC0",
+    "title": "Cervus elaphus 315157755",
+    "page": "https://www.inaturalist.org/photos/315157755"
+  },
+  "red-eared-slider": {
+    "by": "S.G.S.",
+    "license": "CC0",
+    "title": "Trachemys scripta elegans IMG 7394-2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Trachemys_scripta_elegans_IMG_7394-2.jpg",
+    "left": 1
+  },
+  "red-eyed-tree-frog": {
+    "by": "Careyjamesbalboa (Carey James Balboa)",
+    "license": "Public domain",
+    "title": "Red eyed tree frog edit2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_eyed_tree_frog_edit2.jpg",
+    "left": 1
+  },
+  "red-fox": {
+    "by": "Terry Brunholtz",
+    "license": "CC0",
+    "title": "Vulpes vulpes 593398391",
+    "page": "https://www.inaturalist.org/photos/593398391"
+  },
+  "red-panda": {
+    "by": "Mathias Appel",
+    "license": "CC0",
+    "title": "Red Panda (25193861686).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_Panda_(25193861686).jpg",
+    "left": 1
+  },
+  "red-tailed-hawk": {
+    "by": "Chuck Wilson",
+    "license": "CC0",
+    "title": "Buteo jamaicensis 445904580",
+    "page": "https://www.inaturalist.org/photos/445904580"
+  },
+  "reindeer": {
+    "by": "Steph Brulot-Sawchyn",
+    "license": "CC0",
+    "title": "Rangifer tarandus 755218966",
+    "page": "https://www.inaturalist.org/photos/755218966"
+  },
+  "reticulated-python": {
+    "by": "BurmesePython at English Wikipedia",
+    "license": "Public domain",
+    "title": "Reticulated python MP1.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Reticulated_python_MP1.JPG"
+  },
+  "rhinoceros": {
+    "by": "Martyn Drabik-Hamshare",
+    "license": "CC0",
+    "title": "Ceratotherium simum simum 530403626",
+    "page": "https://www.inaturalist.org/photos/530403626",
+    "left": 1
+  },
+  "ring-tailed-lemur": {
+    "by": "Carey_Knox_Southern_Scales",
+    "license": "CC0",
+    "title": "Lemur catta 746409041",
+    "page": "https://www.inaturalist.org/photos/746409041",
+    "left": 1
+  },
+  "salamander": {
+    "by": "USFWS Mountain Prairie",
+    "license": "Public domain",
+    "title": "Ambystoma tigrinum black background.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ambystoma_tigrinum_black_background.jpg",
+    "left": 1
+  },
+  "saltwater-crocodile": {
+    "by": "Carey_Knox_Southern_Scales",
+    "license": "CC0",
+    "title": "Crocodylus porosus 746408599",
+    "page": "https://www.inaturalist.org/photos/746408599",
+    "left": 1
+  },
+  "sand-cat": {
+    "by": "TimVickers",
+    "license": "Public domain",
+    "title": "Felis margarita 6.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Felis_margarita_6.jpg"
+  },
+  "sea-lion": {
+    "by": "ahaislip",
+    "license": "CC0",
+    "title": "Zalophus californianus 86078086",
+    "page": "https://www.inaturalist.org/photos/86078086"
+  },
+  "seal": {
+    "by": "NPS",
+    "license": "Public domain",
+    "title": "Harbor seal fur turn dark when wet. (2675fe1c-1dd8-b71c-07b1-b4bf241bf8a9).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Harbor_seal_fur_turn_dark_when_wet._(2675fe1c-1dd8-b71c-07b1-b4bf241bf8a9).jpg",
+    "left": 1
+  },
+  "secretary-bird": {
+    "by": "Paulo Caseirito",
+    "license": "CC0",
+    "title": "Sagittarius serpentarius 568759753",
+    "page": "https://www.inaturalist.org/photos/568759753"
+  },
+  "serval": {
+    "by": "Sri Srikumar",
+    "license": "CC0",
+    "title": "Leptailurus serval lipostictus 684102757.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Leptailurus_serval_lipostictus_684102757.jpg"
+  },
+  "shoebill": {
+    "by": "Bildflut",
+    "license": "CC0",
+    "title": "Schuhschnabel.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Schuhschnabel.jpg",
+    "left": 1
+  },
+  "siberian-tiger": {
+    "by": "Mathias Appel",
+    "license": "CC0",
+    "title": "Siberian Tiger - 53009046000.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Siberian_Tiger_-_53009046000.jpg"
+  },
+  "skunk": {
+    "by": "USFWS Midwest Region from Midwest Region, United States",
+    "license": "Public domain",
+    "title": "Striped skunk (53166442148).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Striped_skunk_(53166442148).jpg"
+  },
+  "sloth": {
+    "by": "TheMongrelKoi",
+    "license": "CC0",
+    "title": "Bradypus variegatus 295062690",
+    "page": "https://www.inaturalist.org/photos/295062690",
+    "left": 1
+  },
+  "sloth-bear": {
+    "by": "Sri Srikumar",
+    "license": "CC0",
+    "title": "Melursus ursinus inornatus 701564126",
+    "page": "https://www.inaturalist.org/photos/701564126"
+  },
+  "snapping-turtle": {
+    "by": "USFWS Mountain Prairie",
+    "license": "Public domain",
+    "title": "Common Snapping Turtle white background (2).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Common_Snapping_Turtle_white_background_(2).jpg"
+  },
+  "snowy-owl": {
+    "by": "Don Wellmann",
+    "license": "CC0",
+    "title": "Bubo scandiacus 250767736",
+    "page": "https://www.inaturalist.org/photos/250767736"
+  },
+  "spectacled-bear": {
+    "by": "Wilfredor",
+    "license": "CC0",
+    "title": "Tremarctos ornatus in Jardim Zoológico de Curitiba.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tremarctos_ornatus_in_Jardim_Zool%C3%B3gico_de_Curitiba.jpg",
+    "left": 1
+  },
+  "spider-monkey": {
+    "by": "relet",
+    "license": "CC0",
+    "title": "Ateles geoffroyi 210986492",
+    "page": "https://www.inaturalist.org/photos/210986492",
+    "left": 1
+  },
+  "stag-beetle": {
+    "by": "Max G.W. Verheij",
+    "license": "CC0",
+    "title": "Lucanus cervus 535389837",
+    "page": "https://www.inaturalist.org/photos/535389837",
+    "left": 1
+  },
+  "stingray": {
+    "by": "rayjo",
+    "license": "CC0",
+    "title": "Stingray with Stinger.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Stingray_with_Stinger.png"
+  },
+  "stork": {
+    "by": "Joselodos",
+    "license": "CC0",
+    "title": "Stork landing at home.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Stork_landing_at_home.jpg",
+    "left": 1
+  },
+  "sugar-glider": {
+    "by": "Inconnu(e)",
+    "license": "CC0",
+    "title": "Petaurus breviceps (sugar glider).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Petaurus_breviceps_(sugar_glider).jpg"
+  },
+  "sun-bear": {
+    "by": "James Eaton",
+    "license": "CC0",
+    "title": "Helarctos malayanus malayanus 742034924",
+    "page": "https://www.inaturalist.org/photos/742034924",
+    "left": 1
+  },
+  "sun-conure": {
+    "by": "Daderot",
+    "license": "CC0",
+    "title": "Aratinga solstitialis - Wilhelma Zoo - Stuttgart, Germany - DSC02174.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Aratinga_solstitialis_-_Wilhelma_Zoo_-_Stuttgart%2C_Germany_-_DSC02174.jpg",
+    "left": 1
+  },
+  "swan": {
+    "by": "lumoplank",
+    "license": "CC0",
+    "title": "Yamanakako - Yamanaka6738.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Yamanakako_-_Yamanaka6738.jpg"
+  },
+  "tapir": {
+    "by": "Karelj",
+    "license": "Public domain",
+    "title": "Tapír 4.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tap%C3%ADr_4.jpg"
+  },
+  "tarantula-hawk": {
+    "by": "ALAN SCHMIERER",
+    "license": "CC0",
+    "title": "WASP, TARANTULA (pepsis thisbe) (6-30-10) slo co, ca -03 (4750794796).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:WASP%2C_TARANTULA_(pepsis_thisbe)_(6-30-10)_slo_co%2C_ca_-03_(4750794796).jpg",
+    "left": 1
+  },
+  "tasmanian-devil": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Sarcophilus harrisii 31319357",
+    "page": "https://www.inaturalist.org/photos/31319357"
+  },
+  "tibetan-mastiff": {
+    "by": "Knuut Nissinen",
+    "license": "Public domain",
+    "title": "Female Tibetan Mastiff.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Female_Tibetan_Mastiff.jpg",
+    "left": 1
+  },
+  "tiger-shark": {
+    "by": "National Marine Sanctuaries",
+    "license": "Public domain",
+    "title": "FGBNMS - Tiger Shark (28132680043).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:FGBNMS_-_Tiger_Shark_(28132680043).jpg"
+  },
+  "toucan": {
+    "by": "Olexdj",
+    "license": "Public domain",
+    "title": "Великий тукан (Ramphastos toco).JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9_%D1%82%D1%83%D0%BA%D0%B0%D0%BD_(Ramphastos_toco).JPG",
+    "left": 1
+  },
+  "vulture": {
+    "by": "Miguel Lacalle Labado",
+    "license": "CC0",
+    "title": "Buitre leonado alzando el vuelo en Pico Urbión.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Buitre_leonado_alzando_el_vuelo_en_Pico_Urbi%C3%B3n.jpg"
+  },
+  "wallaby": {
+    "by": "Joshua S. Martin",
+    "license": "CC0",
+    "title": "Wallabia bicolor 348644345",
+    "page": "https://www.inaturalist.org/photos/348644345"
+  },
+  "walrus": {
+    "by": "Joel Garlich-Miller, U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "title": "Pacific Walrus - Bull (8247646168).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pacific_Walrus_-_Bull_(8247646168).jpg"
+  },
+  "water-buffalo": {
+    "by": "Светлана Царахова",
+    "license": "CC0",
+    "title": "Bubalus bubalis 666299363",
+    "page": "https://www.inaturalist.org/photos/666299363",
+    "left": 1
+  },
+  "whale-shark": {
+    "by": "Dennis White",
+    "license": "CC0",
+    "title": "Rhincodon typus 31197284",
+    "page": "https://www.inaturalist.org/photos/31197284",
+    "left": 1
+  },
+  "wild-horse": {
+    "by": "filipeprates",
+    "license": "CC0",
+    "title": "Equus caballus 659366397",
+    "page": "https://www.inaturalist.org/photos/659366397"
+  },
+  "wild-turkey": {
+    "by": "Terry Johnson",
+    "license": "CC0",
+    "title": "Meleagris gallopavo 267384285",
+    "page": "https://www.inaturalist.org/photos/267384285"
+  },
+  "wildebeest": {
+    "by": "Jean-Paul Boerekamps",
+    "license": "CC0",
+    "title": "Connochaetes taurinus taurinus 107258727",
+    "page": "https://www.inaturalist.org/photos/107258727"
+  },
+  "wolverine": {
+    "by": "Unknown photographer",
+    "license": "Public domain",
+    "title": "Wolverine on rock.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Wolverine_on_rock.jpg",
+    "left": 1
+  },
+  "wombat": {
+    "by": "Erik Schiff",
+    "license": "CC0",
+    "title": "Vombatus ursinus tasmaniensis 605712913",
+    "page": "https://www.inaturalist.org/photos/605712913",
+    "left": 1
+  },
+  "zebra": {
+    "by": "Sri Srikumar",
+    "license": "CC0",
+    "title": "Equus quagga boehmi 700161607",
+    "page": "https://www.inaturalist.org/photos/700161607"
+  }
 }

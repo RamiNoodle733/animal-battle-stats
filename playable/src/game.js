@@ -10,7 +10,7 @@ import { toModel } from '../../astro/src/scripts/fighter.js';
 import { hush, sfx, silence } from '../../astro/src/scripts/sfx.js';
 import { example, photos, pools, roster } from '../made/data.js';
 import { host } from './host.js';
-import { NOBODY, SECONDS, canFight, closestTo, deal, fight, newRun, nothing, opened, settle, titleOf, zoneFrom } from './run.mjs';
+import { NOBODY, SECONDS, canFight, deal, fight, nearest, newRun, nothing, opened, settle, titleOf, zoneFrom } from './run.mjs';
 import { escapeHtml as esc, searchAnimals } from './site.js';
 import { makeStage } from './stage.js';
 import { clock, hold } from './steady.js';
@@ -110,7 +110,7 @@ function startRound() {
     $('[data-rule]').classList.toggle('new', shrunk);
     if (shrunk && !still) bars.animate([{ transform: 'none' }, { transform: 'scale(1.06)' }, { transform: 'none' }], { duration: 420, delay: 250 });
     setTimeout(() => { if (root.dataset.phase === 'pick' && run.fights === at) show.speak(taunt('start', { them, wet })); }, 520);
-    for (const slug of round.hand) new Image().src = animals.get(slug).m;
+    for (const slug of round.hand) new Image().src = animals.get(slug).i;
     startedAt = clock();
     lastSecond = null;
     clearInterval(ticking);
@@ -198,7 +198,7 @@ async function send(slug) {
     show.speak('');
     const [mine, them] = [slug ? animals.get(slug) : null, animals.get(round.slug)];
     const result = slug ? fight(engine, field.models[round.arena].get(slug), field.models[round.arena].get(round.slug), round.arena) : NOBODY;
-    const best = closestTo(run, round, field);
+    const near = nearest(run, round, field, slug);
     const words = `${run.seed}:${run.fights}:${slug}:${round.slug}`;
     const outcome = settle(run, round, slug, result);
     run = outcome.run;
@@ -226,8 +226,10 @@ async function send(slug) {
     const lines = [];
     if (outcome.healed) lines.push(`<b>${esc(say('You get a life back.'))}</b>`);
     if (!outcome.landed) lines.push(`<b>${esc(say(result.end === 'win' ? 'Too easy. That costs a life.' : 'That costs a life.'))}</b>`);
-    lines.push(esc(slug && best.hp >= result.hp && result.end === 'win' ? say('Nobody gets closer.') : say('Closest: {animal}, {n} HP', { animal: animals.get(best.slug).n, n: best.hp })));
     $('[data-note]').innerHTML = lines.join(' ');
+    const beaten = result.end === 'win' && (!near.length || near[0].hp >= result.hp);
+    $('[data-near-title]').textContent = say(beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
+    $('[data-near]').innerHTML = near.map((other) => { const animal = animals.get(other.slug); return `<li ${wide(animal)}><img src="${animal.i}" width="96" height="64" alt=""><b>${esc(animal.n)}</b><small>${other.hp} HP</small></li>`; }).join('');
     $('[data-comments]').innerHTML = talk(words, { result, mine, them, wet: round.arena === 'water', said }).map(comment).join('');
     const next = $('[data-next]');
     next.textContent = run.lives > 0 ? say('Next fight') : say('See your score');
@@ -377,7 +379,7 @@ async function start() {
     intro();
     // The first opponent's picture is on its way before anybody presses Play.
     const coming = deal(saved.run || newRun('first'), field);
-    if (saved.run) new Image().src = animals.get(coming.slug).m;
+    if (saved.run) new Image().src = animals.get(coming.slug).i;
     for (const name of matchMedia('(max-width: 760px)').matches ? ['land-800', 'water-800'] : ['land', 'water']) new Image().src = `${name}.webp`;
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));
 }

@@ -87,7 +87,7 @@ function run(animals, pick) {
     let past = 0, before = performance.now(), slot = under(from, count), ticked = 0;
     return new Promise((done) => {
         requestAnimationFrame(function frame(time) {
-            past += Math.min(100, Math.max(0, time - before)) * (hurry ? 4 : 1);
+            past += Math.min(250, Math.max(0, time - before)) * (hurry ? 4 : 1); // a slow phone skips pictures, not time
             before = time;
             // It draws back a little first, like the arm that turns it.
             const left = 1 - Math.min(1, Math.max(0, past - BACK) / LONG);

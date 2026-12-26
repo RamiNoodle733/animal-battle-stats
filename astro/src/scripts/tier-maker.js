@@ -355,7 +355,7 @@ $('[data-save]').addEventListener('click', () => {
     measure('share', { method: 'picture', content_type: 'my_tiers' });
 });
 addEventListener('keydown', (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || phase() !== 'play' || !now || !root.checkVisibility() || event.target.closest?.('input, textarea, select, dialog, [contenteditable]')) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || phase() !== 'play' || !now || !root.offsetWidth || event.target.closest?.('input, textarea, select, dialog, [contenteditable]')) return;
     const key = event.key.toLowerCase(), tier = /^[1-6]$/.test(key) ? key - 1 : LETTERS.indexOf(key.toUpperCase());
     if (tier >= 0) put(tier);
     else if (key === 'backspace') undo();

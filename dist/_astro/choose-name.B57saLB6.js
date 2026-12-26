@@ -1,0 +1,14 @@
+import{t as e}from"./analytics.BZ6hL7bT.js";import{i as t,n}from"./site.DUr7NoJ8.js";function r(r){let i=`abs-name-later-${r.id}`;try{if(sessionStorage.getItem(i))return!1}catch{}let a=document.createElement(`dialog`);if(!a.showModal)return!1;a.className=`name-dialog`,a.setAttribute(`aria-labelledby`,`name-title`),a.innerHTML=`<form style="display:grid;gap:14px">
+        <div><p class="eyebrow">Your player profile</p>
+        <h2 class="screen-title" id="name-title" style="font-size:2rem">Pick your player name</h2></div>
+        <p class="small">This is how you’ll appear in comments, fights and the rankings. Use a nickname and keep your real name private.</p>
+        <label class="small">Public username
+            <input class="field" style="display:block;width:100%;margin:6px 0" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. SnowLeopard7" aria-describedby="name-help" />
+            <span id="name-help">3–20 letters, numbers or underscores. You can change it in Profile.</span>
+        </label>
+        ${r.hasEmail&&!r.emailNotifications?.enabled&&!r.emailNotifications?.unsubscribedAt?`<label class="small"><input type="checkbox" name="updates" /> Email me about new features and game updates. Optional, unsubscribe anytime.</label>`:``}
+        <p role="alert" class="small" hidden></p>
+        <div class="btn-row"><button class="btn btn-gold" type="submit">Save my name</button>
+        <button class="btn btn-sm" type="button" data-keep>Keep ${t(r.username)}</button>
+        <button class="btn btn-sm" type="button" data-later>Later</button></div>
+    </form>`;let o=a.querySelector(`form`),s=o.querySelector(`[role="alert"]`),c=!1;async function l(t){if(c)return;c=!0;let i=o.elements.handle.value.trim(),a=t?{keepPublicName:!0}:{username:i,displayName:i,keepPublicName:i===r.username};o.elements.updates?.checked&&(a.updates=!0);for(let e of o.querySelectorAll(`button`))e.disabled=!0;let l=await n(`profile`,{method:`PUT`,body:a});if(l.ok){e(`player_name_selected`,{choice:t?`keep`:`custom`}),location.reload();return}c=!1;for(let e of o.querySelectorAll(`button`))e.disabled=!1;s.hidden=!1,s.textContent=l.body.error||`Could not save your name. Try again.`,o.elements.handle.focus()}return o.addEventListener(`submit`,e=>{e.preventDefault(),l(!1)}),o.querySelector(`[data-keep]`).addEventListener(`click`,()=>l(!0)),o.querySelector(`[data-later]`).addEventListener(`click`,()=>a.close()),a.addEventListener(`cancel`,e=>{c&&e.preventDefault()}),a.addEventListener(`close`,()=>{try{sessionStorage.setItem(i,`1`)}catch{}a.remove(),document.dispatchEvent(new CustomEvent(`abs:ready`,{detail:r}))}),document.body.appendChild(a),a.showModal(),!0}export{r as chooseName};

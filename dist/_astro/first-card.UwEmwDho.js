@@ -1,0 +1,1 @@
+var e=`abs:first-card`;function t(){try{return globalThis.sessionStorage.getItem(e)||``}catch{return``}}function n(t=``){try{t?globalThis.sessionStorage.setItem(e,t):globalThis.sessionStorage.removeItem(e)}catch{}}export{n,t};

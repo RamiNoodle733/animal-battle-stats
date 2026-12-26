@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "animals": {
+    "yak": {
+      "animal": "Yak",
+      "fallback": "/images/animals/yak.png?v=9f92a64e9d71",
+      "sourceSha256": "9f92a64e9d71fcb6762e19eda823668c895f1d3df70f2e6bed38639f02c35447",
+      "width": 1024,
+      "height": 787,
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.avif",
+            "width": 320,
+            "bytes": 12424
+          },
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.avif",
+            "width": 640,
+            "bytes": 29986
+          },
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.avif",
+            "width": 960,
+            "bytes": 49033
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-320.webp",
+            "width": 320,
+            "bytes": 19944
+          },
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-640.webp",
+            "width": 640,
+            "bytes": 54348
+          },
+          {
+            "src": "/images/animals/optimized/yak-9f92a64e9d71-960.webp",
+            "width": 960,
+            "bytes": 99146
+          }
+        ]
+      }
+    },
+    "saltwater-crocodile": {
+      "animal": "Saltwater Crocodile",
+      "fallback": "/images/animals/saltwater-crocodile.png?v=19e2559fa5da",
+      "sourceSha256": "19e2559fa5dad6426384a620400a78eda03b7c8295bfae296e34f6964a341d52",
+      "width": 1024,
+      "height": 470,
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.avif",
+            "width": 320,
+            "bytes": 15312
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.avif",
+            "width": 640,
+            "bytes": 45455
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.avif",
+            "width": 960,
+            "bytes": 77725
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-320.webp",
+            "width": 320,
+            "bytes": 18554
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-640.webp",
+            "width": 640,
+            "bytes": 56872
+          },
+          {
+            "src": "/images/animals/optimized/saltwater-crocodile-19e2559fa5da-960.webp",
+            "width": 960,
+            "bytes": 106914
+          }
+        ]
+      }
+    },
+    "bongo": {
+      "animal": "Bongo",
+      "fallback": "/images/animals/bongo.png?v=029836f8ab2f",
+      "sourceSha256": "029836f8ab2f8c4c0197ff3cac7086d38231fc91ecdbec82743eb7e75cec9a0c",
+      "width": 960,
+      "height": 1450,
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-320.avif",
+            "width": 320,
+            "bytes": 20814
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-640.avif",
+            "width": 640,
+            "bytes": 60380
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-960.avif",
+            "width": 960,
+            "bytes": 116771
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-320.webp",
+            "width": 320,
+            "bytes": 26724
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-640.webp",
+            "width": 640,
+            "bytes": 82976
+          },
+          {
+            "src": "/images/animals/optimized/bongo-029836f8ab2f-960.webp",
+            "width": 960,
+            "bytes": 161214
+          }
+        ]
+      }
+    },
+    "dumbo-octopus": {
+      "animal": "Dumbo Octopus",
+      "fallback": "/images/animals/dumbo-octopus.png?v=7fa403334c8d",
+      "sourceSha256": "7fa403334c8dc1e6d45bbfb623ede532a8906b5425ae8c1e7751bc60e0aa23e1",
+      "width": 776,
+      "height": 788,
+      "variants": {
+        "avif": [
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-320.avif",
+            "width": 320,
+            "bytes": 15105
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-640.avif",
+            "width": 640,
+            "bytes": 33416
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-776.avif",
+            "width": 776,
+            "bytes": 41603
+          }
+        ],
+        "webp": [
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-320.webp",
+            "width": 320,
+            "bytes": 21974
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-640.webp",
+            "width": 640,
+            "bytes": 54308
+          },
+          {
+            "src": "/images/animals/optimized/dumbo-octopus-7fa403334c8d-776.webp",
+            "width": 776,
+            "bytes": 64810
+          }
+        ]
+      }
+    }
+  }
+}

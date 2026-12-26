@@ -1,0 +1,1 @@
+import{i as e}from"./site.DUr7NoJ8.js";function t(t,n,r=``){let i=`<b>${e(n||`Player`)}</b>`;return typeof t==`string`&&/^\/profile\/[^/?#]+$/.test(t)?`<a class="player-link" href="${e(t)}">${r}${i}</a>`:`${r}${i}`}export{t};

@@ -1,0 +1,15 @@
+{
+  "about": "Written by scripts/teachers/build-class-kit.mjs. drawnFrom is the fingerprint of the fights the files show (lib/class-kit.js); files are their sha256.",
+  "drawnFrom": "178e1c9ab1ab869509924ae73eb28f84f4f89ed33ab3b2104024ddd9d9a1087b",
+  "files": {
+    "images/teachers/notes.webp": "aa3b08bb831e166ee7dcd769353945c6a40dd98200f152ae959e04a2e0a16773",
+    "images/teachers/student-sheet.webp": "d2677039f6f32cab4316ed63378b52f7fca26ff85600b221233e0359a2384d14",
+    "images/teachers/answers.webp": "15fda62f455697c2d296890bf2478a41890efee35c0eaf7ac125d09e249a0c89",
+    "images/teachers/slide-fight.webp": "2fb9cba209aa058266c5240dea8dfc6043434cebff4c9d49b1fb9ed67bed69f4",
+    "images/teachers/slide-answer.webp": "219241b5c71b111d16c8c12d88eda9d970efc2e0f69bb8a4b1e1bfc834d013ab",
+    "images/teachers/preview.jpg": "e2fa06e2b25c6a4bbddde8d8edfc99a7c729807e3d8dd564a39081b341560e46",
+    "astro/public/teachers/class-kit.pdf": "13c5cf9405fc392f24932ad415011e7ab3632bb183ce9fd4f2161a350207fcb3",
+    "astro/public/teachers/slides.pdf": "9dc7224d176fa41ee108667df04d78d345564d2ee7adea1bc106e462a23248da",
+    "astro/public/teachers/who-would-win-class-kit.zip": "4aece0db602b936d69c4f18fa780565698b0bdcd149fe6d79830a19e7f1de187"
+  }
+}

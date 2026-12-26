@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper.CxFQXtKk.js";document.documentElement.lang===`pl`&&e(()=>import(`./tongue-pl.D8Y-G8rl.js`),[]),document.documentElement.lang===`ru`&&e(()=>import(`./tongue-ru.B-3PaqSq.js`),[]);

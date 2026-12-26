@@ -1,0 +1,1 @@
+var e=/musical_ly|BytedanceWebview|\btrill|Instagram|Barcelona|FBAN|FBAV|FB_IAB|Snapchat|\[Pinterest\/|LinkedInApp|\bLine\/|MicroMessenger|Twitter for i|TwitterAndroid|Telegram-/,t=(t,n=!1)=>!n&&(e.test(t)||/; wv\)/.test(t)||/AppleWebKit\//.test(t)&&!/Safari\//.test(t));export{t};

@@ -1,0 +1,142 @@
+{
+  "about": "The class kit at /teachers: seven fights, the facts on the slides and the reasons on the answer page. winner and chance are what the PDFs print; test/class-kit.test.js fails when the battle engine (js/battle-engine.js) no longer agrees. After any change here run `node scripts/teachers/build-class-kit.mjs`, which redraws the PDFs, the zip and the page's pictures. Body and life facts come from data/animal-profiles.json. timesHeavier: the winner weighs more than this many times the whole losing side. {solo} and {losing} in a reason are filled in from the engine.",
+  "grades": "Grades 3 to 5",
+  "minutes": 45,
+  "standard": {
+    "code": "4-LS1-1",
+    "url": "https://www.nextgenscience.org/pe/4-ls1-1-molecules-organisms-structures-and-processes",
+    "covers": "Students argue that an animal's body parts help it live. This lesson covers animals and the parts you can see, not plants or parts inside the body."
+  },
+  "animals": {
+    "cheetah": {
+      "body": "Long legs, a light build and a bendy back",
+      "life": "Chases fast prey in short bursts"
+    },
+    "leopard": {
+      "body": "Strong legs, and claws that hold on tight",
+      "life": "Sneaks up close, then pounces"
+    },
+    "mongoose": {
+      "body": "A low, quick body that can resist some snake venom",
+      "life": "Hunts many small animals, even snakes"
+    },
+    "indian-cobra": {
+      "body": "Fangs with strong venom, and a wide hood that warns others",
+      "life": "Hunts rats near farms and villages"
+    },
+    "hippopotamus": {
+      "body": "Huge jaws, long tusks and thick skin",
+      "life": "Rests in water by day, eats grass at night"
+    },
+    "saltwater-crocodile": {
+      "body": "A very strong bite, and bony armor on its back",
+      "life": "Waits, almost hidden, at the water's edge"
+    },
+    "great-white-shark": {
+      "body": "Saw-edged teeth and very sharp senses",
+      "life": "Rushes up at its food from below"
+    },
+    "orca": {
+      "body": "Big cone-shaped teeth. Finds food by its echoes",
+      "life": "Hunts with its family and learns from it"
+    },
+    "gorilla": {
+      "body": "Long, strong arms, hands that grip and a powerful bite",
+      "life": "Eats leaves, stems and shoots"
+    },
+    "black-bear": {
+      "body": "Strong front legs, and short, curved claws",
+      "life": "Climbs trees. Eats berries, nuts and insects"
+    },
+    "african-lion": {
+      "body": "Strong front legs, long teeth and claws that hook and hold",
+      "life": "Hunts by surprise. Lives in a pride"
+    },
+    "zebra": {
+      "body": "Hard hooves, a strong kick and a hard bite. No horns",
+      "life": "Eats grass and travels very far"
+    },
+    "gray-wolf": {
+      "body": "Strong jaws, and legs that can travel all day",
+      "life": "Lives and hunts in a family pack"
+    },
+    "moose": {
+      "body": "Very long legs, hard hooves and wide antlers",
+      "life": "Eats twigs and leaves. Walks through deep snow"
+    }
+  },
+  "names": {
+    "African Lion": "Lion",
+    "Gray Wolf": "Wolf",
+    "Indian Cobra": "Cobra",
+    "Saltwater Crocodile": "Crocodile",
+    "Hippopotamus": "Hippo"
+  },
+  "plurals": {
+    "gray-wolf": "Wolves"
+  },
+  "fights": [
+    {
+      "left": "cheetah",
+      "right": "leopard",
+      "winner": "leopard",
+      "chance": 90,
+      "why": "The leopard is heavier, and its legs and claws are built to grab and hold. The cheetah is faster, but speed helps less up close.",
+      "life": "The cheetah is not badly built. Long legs and a light body are just right for chasing fast prey."
+    },
+    {
+      "left": "mongoose",
+      "right": "indian-cobra",
+      "winner": "mongoose",
+      "chance": 71,
+      "smallerWins": true,
+      "why": "The mongoose is quick enough to dodge, and its body can resist some cobra venom. That weakens the cobra's best tool.",
+      "life": "Venom is still just right for a cobra. It lets a thin animal with no legs or claws catch rats."
+    },
+    {
+      "left": "hippopotamus",
+      "right": "saltwater-crocodile",
+      "winner": "hippopotamus",
+      "chance": 93,
+      "timesHeavier": 3,
+      "why": "The hippo is more than three times as heavy, with long tusks and thick skin. Eating grass does not make an animal weak.",
+      "life": "The crocodile is built to hide at the water's edge and surprise its food, not to fight something this big."
+    },
+    {
+      "left": "great-white-shark",
+      "right": "orca",
+      "winner": "orca",
+      "chance": 95,
+      "timesHeavier": 5,
+      "why": "The orca is more than five times as heavy, with big teeth. It is also one of the cleverest animals in the sea.",
+      "life": "Saw-edged teeth and sharp senses fit a hunter that rushes up at its food from below."
+    },
+    {
+      "left": "gorilla",
+      "right": "black-bear",
+      "winner": "gorilla",
+      "chance": 71,
+      "why": "The gorilla is much heavier, with long, strong arms and a powerful bite. The bear is more agile, so it still has a chance.",
+      "life": "Short, curved claws help the bear climb trees in the forest where it lives."
+    },
+    {
+      "left": "african-lion",
+      "right": "zebra",
+      "winner": "african-lion",
+      "chance": 80,
+      "smallerWins": true,
+      "why": "The zebra is heavier, but the lion has claws that hook and hold, and long teeth. The zebra can only kick and bite.",
+      "life": "Zebras travel very far to find fresh grass, and their legs are built to keep going."
+    },
+    {
+      "left": "gray-wolf",
+      "leftCount": 4,
+      "right": "moose",
+      "winner": "moose",
+      "chance": 68,
+      "timesHeavier": 2,
+      "why": "The moose weighs more than twice as much as all four wolves together, and it kicks hard. Teamwork still helped a lot: one wolf had a {solo}% chance, four had {losing}%.",
+      "life": "Living in a pack fits a wolf's life. The family hunts together and raises its pups together."
+    }
+  ]
+}

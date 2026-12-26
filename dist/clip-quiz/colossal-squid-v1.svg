@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="400" viewBox="0 0 520 400">
+  <title>Colossal squid</title>
+  <defs>
+    <linearGradient id="arm" x2=".45" y2="1">
+      <stop stop-color="#ffbb80"/><stop offset=".26" stop-color="#ed5643"/>
+      <stop offset=".67" stop-color="#b62e39"/><stop offset="1" stop-color="#661b33"/>
+    </linearGradient>
+    <linearGradient id="fin" x2=".25" y2="1">
+      <stop stop-color="#fc9171"/><stop offset=".5" stop-color="#aa2535"/><stop offset="1" stop-color="#441b2c"/>
+    </linearGradient>
+    <radialGradient id="mantle" cx=".42" cy=".24" r=".77">
+      <stop stop-color="#ffc78a"/><stop offset=".22" stop-color="#f5895b"/>
+      <stop offset=".55" stop-color="#de4438"/><stop offset=".84" stop-color="#a32538"/><stop offset="1" stop-color="#551931"/>
+    </radialGradient>
+    <radialGradient id="eye" cx=".4" cy=".25" r=".76">
+      <stop stop-color="#fff9b6"/><stop offset=".6" stop-color="#e89655"/><stop offset="1" stop-color="#9a3441"/>
+    </radialGradient>
+    <pattern id="skin" width="23" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="4" r="2.4" fill="#6a172b"/>
+      <circle cx="18" cy="13" r="1.6" fill="#6a172b"/>
+      <circle cx="12" cy="9" r="1.7" fill="#ffd499"/>
+    </pattern>
+    <path id="body" d="M228 147Q264 153 316 123C414 67 474 106 499 113Q477 153 446 179C388 229 304 204 260 238Q245 190 228 147Z"/>
+  </defs>
+  <g stroke="#461629" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="url(#fin)" d="M338 128C337 72 331 35 390 47Q446 57 507 108Q476 207 415 238C380 252 370 225 371 186Z"/>
+    <path fill="#ffac80" stroke="none" d="M351 95Q338 28 413 58Q349 46 351 95"/>
+    <g fill="url(#arm)">
+      <path d="M220 194C150 179 117 106 146 59C117 81 94 149 180 205L205 217Z"/>
+      <path d="M213 198C171 180 128 199 94 232S29 258 24 239Q28 278 87 256C128 239 151 215 198 233Z"/>
+      <path d="M228 197C189 261 249 344 288 303C247 329 217 258 252 222Z"/>
+      <path d="M210 192C148 208 123 283 172 299C156 288 144 250 211 229Z"/>
+      <path d="M216 184C178 184 158 125 147 94C123 17 54 -6 21 30C6 53 35 74 49 65C68 56 48 39 37 46C25 38 60 10 94 41C145 85 123 175 181 207Z"/>
+      <path d="M229 216C179 244 177 301 228 339C282 380 389 323 394 353C404 387 323 395 311 371C338 381 356 363 368 365C348 343 264 406 197 332C162 293 166 239 198 207Z"/>
+    </g>
+    <path fill="none" stroke="#ffb585" stroke-width="5" d="M33 32C84-18 129 65 142 99M190 270Q190 335 259 350M80 248Q117 226 144 215"/>
+    <path fill="url(#mantle)" d="M246 154C224 167 207 145 185 174C155 211 188 251 232 236L295 212L272 152Z"/>
+    <use href="#body" fill="url(#mantle)"/>
+    <use href="#body" fill="url(#skin)" stroke="none" opacity=".27"/>
+    <path fill="#ffd6a0" stroke="none" opacity=".7" d="M304 142Q394 81 462 113Q396 99 304 142"/>
+    <path fill="none" stroke="#882333" stroke-width="7" opacity=".64" d="M276 215C334 189 398 212 452 166"/>
+    <path fill="url(#arm)" d="M210 183C190 128 80 103 79 155C88 134 140 133 163 176Q177 204 206 206"/>
+    <path fill="url(#arm)" d="M191 183C127 138 44 179 13 225C49 204 92 170 146 198Q175 214 202 206"/>
+    <path fill="url(#arm)" d="M198 199Q152 181 118 241C87 296 55 282 52 272C63 312 112 292 139 256Q156 231 200 223"/>
+    <path fill="url(#arm)" d="M203 210C222 250 268 284 319 244C294 259 245 244 231 217"/>
+    <g fill="none" stroke="#ffc38d" stroke-width="5">
+      <path d="M48 200Q112 156 170 185M113 134Q157 134 186 172M120 260Q147 213 180 211"/>
+      <path stroke-dasharray="1 9" d="M100 186Q138 183 171 202M105 285L149 242M222 233Q243 259 267 259"/>
+    </g>
+    <circle cx="219" cy="192" r="31" fill="url(#eye)"/>
+    <circle cx="216" cy="192" r="22" fill="#131728"/>
+    <circle cx="209" cy="181" r="7" fill="white" stroke="none"/>
+    <path d="M216 210Q231 207 233 197" fill="none" stroke="#607692"/>
+    <path d="M185 178Q200 140 237 161" fill="none" stroke="#ffd696" stroke-width="5"/>
+  </g>
+</svg>

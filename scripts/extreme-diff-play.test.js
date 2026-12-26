@@ -189,7 +189,8 @@ test('a second tab never wipes a finished game', ready, async () => {
     await idle(first, 6);
     const done = await save(first, 1);
     assert.equal(done.picks.length, 7);
-    await waiting.locator('[data-play]').tap({ force: true });
+    // Every half minute the start screen follows a game that another tab has finished. All tabs here share one clock, so it may show the score already.
+    await waiting.locator('[data-play]').evaluate((button) => { if (button.offsetWidth) button.click(); });
     await phase(waiting, 'over');
     await halfway.clock.fastForward(31000);
     await halfway.clock.runFor(1500);

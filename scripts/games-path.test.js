@@ -131,7 +131,7 @@ test('Home → Games → guest games → Games, including fresh share recipients
             await hub(page);
         }
         for (const [href, place] of games) {
-            const card = page.locator('.gh-card').filter({ has: page.locator('.gh-cta a[href="' + href + '"]') });
+            const card = page.locator('.gh-card').filter({ has: page.locator('h3 a[href="' + href + '"]') });
             const launch = card.locator('.gh-cta .btn-play');
             const target = 'https://www.roblox.com/games/start?placeId=' + place;
             assert.equal(await launch.getAttribute('href'), target);

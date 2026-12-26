@@ -11,6 +11,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Rare Spawn** | Something to play after the seven fights, and to send | Seven questions a day, the same for everybody | A little less than an Extreme Diff day |
 | **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
 | **Animals I could beat** | An opinion to send around | 5 lists of 20 animals to sort into five tiers | The same for everybody who finishes a list, for the first one of a day |
+| **Don't Wake the Lion** | Something to play with friends at the same time | Live parties of 2 to 8 | A bit less than the daily games, for three games a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
@@ -77,6 +78,20 @@ Rules: `payFor` in `astro/src/lib/rare-day.mjs`, used by the browser and the ser
 - It's a free contest about what somebody knows, and everybody is paid for their own score. More questions after the seven pay nothing.
 - A game with fewer than four animals pays nothing and doesn't count for the streak.
 - Each day pays once per account. The browser sends the words somebody typed, and the server judges every one of them again with the day's questions (`lib/rare.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+
+## What a party of Don't Wake the Lion pays
+
+Rules: `payFor` in `lib/lion-pay.mjs`, used by the browser and the server.
+
+| For | BattlePoints | XP |
+|---|---|---|
+| Playing a party to the end | 100 | 60 |
+| Your animals' points (up to 700) | the same number | a tenth of them |
+
+- The first three parties of a day pay, by the day they were played. A normal one (eight animals, 200 points) pays 300 BP and 80 XP.
+- Everybody is paid for what they named. Winning pays nothing extra.
+- A party needs two phones. Playing alone pays nothing.
+- The browser can't make a game up: the room that ran it judged every animal and signs what each person did (`edge/party-room.mjs`). The server checks the signature (`lib/lion.js`) and pays each game once per account. A guest keeps the signed games on the device for seven days, until they make an account.
 
 ## What a list of animals you could beat pays
 

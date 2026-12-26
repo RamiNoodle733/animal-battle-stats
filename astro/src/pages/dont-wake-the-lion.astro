@@ -1,0 +1,59 @@
+---
+// /dont-wake-the-lion (also /lion): the party game for friends on their phones (components/LionGame.astro). A party's link is this address with
+// its five numbers, /dont-wake-the-lion#40721.
+import Base from '../layouts/Base.astro';
+import LionGame from '../components/LionGame.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { stamped } from '../lib/games.js';
+import { known } from '../lib/rare-pictures.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const here = '/dont-wake-the-lion';
+const title = `Don’t Wake the Lion: Animal Party Game for Friends | ${SITE.name}`;
+const description = 'A free party game for 2 to 8 friends, each on their own phone. Take turns naming an animal, and don’t be the one who runs out of time and wakes the lion.';
+const count = (number) => number.toLocaleString('en-US');
+const questions = [
+    { q: 'How do you play?', a: 'One of you starts a party and sends the link. A question comes up, like “A marsupial” or “Starts with P”, and you take turns naming an animal that fits. Nobody can say one twice, and the clock gets shorter all the time. Whoever runs out of time wakes the lion and loses a life. The last one left wins.' },
+    { q: 'How many people can play?', a: 'Two to eight, each on their own phone or computer. Two people get three lives each, more people get two. Whoever comes late is in from the next question early in a game, or from the next game.' },
+    { q: 'Do rare animals help?', a: 'Yes. Every answer gets points, from 10 for an animal everybody knows to 100 for one hardly anybody looks up on Wikipedia. And a rare one takes up to four seconds off the clock of whoever is next.' },
+    { q: 'Do we need an app or an account?', a: 'No. It runs in the browser, and nobody types a name: everybody gets an animal and a color. With a free account your games pay BattlePoints and XP.' },
+    { q: 'Can I play alone?', a: 'Yes. The clock gets faster with every animal you name, and he wakes up three times before it’s over. Then you send your number to a friend.' },
+    { q: 'Is it like BombParty or Puffer Party?', a: `The idea is the same: name something in turn, and don’t be the one whose time runs out. BombParty wants words with certain letters in them, and Puffer Party, from the people who make Krillion, asks about all kinds of things. Here every answer is an animal. The game knows about ${count(Math.floor(known / 1000) * 1000)} of them, and small spelling mistakes are fine. It has nothing to do with the people who make those two.` },
+    { q: 'Can somebody type rude things?', a: 'Not so that others see it. On everybody else’s phone there are only the names of real animals from our list.' }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Don’t Wake the Lion',
+        url: absoluteUrl(here),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Don’t Wake the Lion', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+const photos = [
+    ['the sleeping lion', 'Phil Kates', 'CC BY-SA 2.0', 'File:Sleeping_Lion_(46465656082).jpg'],
+    ['the one that looks at you', 'nearsjasmine', 'CC BY-SA 2.0', 'File:A_lion_looks_our_way.jpg'],
+    ['the roaring one', 'Guy Roberts', 'CC0', 'File:Roaring_lion_(Unsplash).jpg'],
+    ['his voice', 'த*உழவன்', 'public domain', 'File:Lion_raring-sound1TamilNadu178.ogg']
+];
+---
+<Base title={title} description={description} path={here} image={stamped('/images/games/lion/preview.jpg')} imageAlt="A lion roars: Don’t Wake the Lion" active="games" jsonLd={jsonLd}>
+    <LionGame />
+    <div class="rs-more">
+        {questions.map(({ q, a }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}</p>
+            </section>
+        ))}
+        <MoreToDo here={here} />
+        <p class="lw-lions">Photos and sound from Wikimedia Commons: {photos.map(([what, by, license, file], index) => <>{index > 0 && ', '}{what}{' '}<a href={`https://commons.wikimedia.org/wiki/${file}`} target="_blank" rel="noopener">{by}</a> ({license})</>)}. Cropped and made smaller.</p>
+    </div>
+</Base>

@@ -562,6 +562,9 @@ test('our own counter never reaches the backend, and without its Worker nothing 
     const env = { ABS_ORIGIN: backend.origin, ASSETS: builtSite(), PARTY: { fetch: async (request) => new Response(`${request.method} ${new URL(request.url).pathname} ${await request.text()}`) } };
     assert.equal(await (await handle(visit('/api/tally', { method: 'POST', body: 'rare_start' }), env)).text(), 'POST /api/tally rare_start');
     assert.equal((await handle(visit('/api/tally'), { ...env, PARTY: undefined })).status, 503);
+    // The parties of Don't Wake the Lion live in the same Worker.
+    assert.equal(await (await handle(visit('/api/party/40721'), env)).text(), 'GET /api/party/40721 ');
+    assert.equal((await handle(visit('/api/party'), { ...env, PARTY: undefined })).status, 503);
     assert.equal(backend.seen.length, 0);
 });
 

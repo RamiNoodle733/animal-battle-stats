@@ -8,7 +8,7 @@ const BEAT = 20000; // how often a quiet line is tried
 const CALM = 45000; // a phone's. There can be thousands, and every message may count against the free share of the day
 const PATIENCE = 6000; // and how long the answer may take
 const WAKES = [[document, 'visibilitychange'], [window, 'online'], [window, 'pageshow']]; // when a phone may be back from a pocket
-const letters = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
+export const letters = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\+/g, '-').replace(/\//g, '_');
 export const kept = {
     get(store, key) { try { return JSON.parse(window[store].getItem(key)); } catch { return null; } },
     set(store, key, value) { try { if (value) window[store].setItem(key, JSON.stringify(value)); else window[store].removeItem(key); } catch { /* storage is blocked, so a reload starts over */ } }
@@ -21,8 +21,8 @@ const usedUp = (text) => /"spent":true|\b1027\b/.test(text);
 // Calls until somebody answers, and again whenever the line drops. `hello` is the first thing it says, `onMessage`
 // gets everything the room says. onLine(false) while there is no line, onLine(true) once there is one again.
 // onEnd(why) when it is over for good: 'gone', 'moved', 'closed', 'full', 'spent', 'odd' (lib/room.mjs), or 'down'
-// when nobody ever answered.
-function call({ code, hello, every = BEAT, onMessage, onLine, onEnd }) {
+// when nobody ever answered. path: whose door it is, a streamer's rooms or a party's (scripts/lion.js).
+export function call({ code, hello, every = BEAT, path = '/api/room', onMessage, onLine, onEnd }) {
     let line = null;
     let tries = 0;
     let met = false; // it has worked before
@@ -51,7 +51,7 @@ function call({ code, hello, every = BEAT, onMessage, onLine, onEnd }) {
     // Refused, and a browser doesn't say why. Without any connection there is no answer here either, and it goes on trying.
     async function ask() {
         try {
-            const response = await fetch(`/api/room/${code}`);
+            const response = await fetch(`${path}/${code}`);
             const why = usedUp(await response.text()) ? 'spent' : response.status === 404 ? 'gone' : '';
             if (why && !ended && !on) end(why);
         } catch { /* offline */ }
@@ -79,7 +79,7 @@ function call({ code, hello, every = BEAT, onMessage, onLine, onEnd }) {
     }
     function dial() {
         drop();
-        const mine = line = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/room/${code}`);
+        const mine = line = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}/${code}`);
         slow = setTimeout(lost, 10000);
         mine.onopen = () => mine.send(JSON.stringify(hello));
         mine.onmessage = ({ data }) => {

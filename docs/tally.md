@@ -22,6 +22,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen
     sign_up                                  a new account, however it was made
+    lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
+    party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
 
 It counts rounds, not people: somebody who plays two of them counts twice.
 

@@ -45,13 +45,14 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimRare, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds } = require('../lib/extreme');
 const { checkMysteries } = require('../lib/mystery');
 const { checkRares } = require('../lib/rare');
+const { readGame } = require('../lib/lion');
 const { finished } = require('../lib/bracket');
 const beat = require('../lib/beat');
 const { EXTRA, KEPT_DAYS } = require('../lib/extreme-pay.mjs');
@@ -500,6 +501,12 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleRare(req, res);
+
+            case 'lion':
+                if (req.method !== 'POST') {
+                    return res.status(405).json({ success: false, error: 'Method not allowed' });
+                }
+                return await handleLion(req, res);
 
             case 'bracket':
                 if (req.method !== 'POST') {
@@ -1598,6 +1605,28 @@ async function handleRare(req, res) {
     }
     try {
         return res.status(200).json({ success: true, data: await claimRare(authUser.id, games) });
+    } catch (error) {
+        if (error instanceof RewardError) {
+            return res.status(error.status).json({ success: false, error: error.message });
+        }
+        throw error;
+    }
+}
+
+// A party of Don't Wake the Lion that this player finished. The room signed what they did (lib/lion.js).
+async function handleLion(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const authUser = getAuthenticatedUserFromRequest(req);
+    if (!authUser) {
+        return res.status(401).json({ success: false, error: 'Log in to save your game.' });
+    }
+    const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-12) : [];
+    const games = sent.map((token) => readGame(token, process.env.ABS_EDGE_SECRET)).filter(Boolean).sort((a, b) => a.at - b.at);
+    if (!games.length) {
+        return res.status(400).json({ success: false, error: 'That game didn’t come from one of our parties.' });
+    }
+    try {
+        return res.status(200).json({ success: true, data: await claimLion(authUser.id, games) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

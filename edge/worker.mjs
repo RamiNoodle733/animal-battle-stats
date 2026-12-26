@@ -222,6 +222,8 @@ export async function handle(request, env) {
     if (pathname === '/api/remind') return env.REMIND ? env.REMIND.fetch(request) : unavailable(503, 'Reminders can’t be set right now.');
     // Is our own stream on? (live.mjs)
     if (pathname === '/api/live') return env.LIVE ? env.LIVE.fetch(request) : Response.json({});
+    // Parties of Don't Wake the Lion (party.mjs).
+    if (/^\/api\/party(\/|$)/.test(pathname)) return env.PARTY ? env.PARTY.fetch(request) : unavailable(503, 'Parties aren’t open right now.');
     // Our own counter (tally.mjs).
     if (pathname === '/api/tally') return env.PARTY ? env.PARTY.fetch(request) : unavailable(503, 'Nothing is counted right now.');
     // !fight in a stream's chat (chat-fight.mjs). A bot waits a few seconds at most, so the backend, which may be asleep, isn't asked.

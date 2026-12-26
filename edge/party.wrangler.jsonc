@@ -4,11 +4,20 @@
     "main": "./party.mjs",
     "compatibility_date": "2026-12-01",
 
-    "durable_objects": { "bindings": [{ "name": "TALLY", "class_name": "Tally" }] },
-    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }],
+    "durable_objects": { "bindings": [{ "name": "TALLY", "class_name": "Tally" }, { "name": "PARTIES", "class_name": "Party" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tally"] }, { "tag": "v2", "new_sqlite_classes": ["Party"] }],
+
+    // The names of 64,000 animals, for the rooms alone: every request goes to party.mjs, which gives nobody a file.
+    "assets": { "directory": "../data/rare/names", "binding": "NAMES", "run_worker_first": true },
 
     // How often one connection may say something, in each of Cloudflare's locations. A classroom comes in through one.
-    "ratelimits": [{ "name": "COUNTS", "namespace_id": "7331", "simple": { "limit": 300, "period": 60 } }],
+    "ratelimits": [
+        { "name": "COUNTS", "namespace_id": "7331", "simple": { "limit": 300, "period": 60 } },
+        { "name": "OPENS", "namespace_id": "7332", "simple": { "limit": 12, "period": 60 } },
+        { "name": "KNOCKS", "namespace_id": "7333", "simple": { "limit": 300, "period": 60 } }
+    ],
+
+    // ABS_EDGE_SECRET is a secret, uploaded by the deploy. With it a party signs what somebody named (lib/lion.js).
 
     // Only the site's Worker calls this one. Cloudflare's free workers.dev address has the name of the account's
     // owner in it, so it stays off.

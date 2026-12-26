@@ -68,6 +68,11 @@
       "permanent": false
     },
     {
+      "source": "/lion",
+      "destination": "/dont-wake-the-lion",
+      "permanent": false
+    },
+    {
       "source": "/battle",
       "destination": "/compare",
       "permanent": true

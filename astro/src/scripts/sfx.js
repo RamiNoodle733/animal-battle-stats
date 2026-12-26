@@ -1,4 +1,4 @@
-// Sound effects, synthesized with Web Audio: no files and no music. No notes, chimes, bells,
+// Sound effects, synthesized with Web Audio: no music, and no files but a lion's real roar (play()). No notes, chimes, bells,
 // beeps or jingles either: every sound is noise or a falling thud, like things in the real world
 // (a knock, a rustle, a whoosh, a punch, a stomp, a gorilla beating its chest). Off switch persists
 // in localStorage; nothing plays until the first click/tap unlocks audio.
@@ -85,7 +85,7 @@ let lastTick = 0;
 // A phone in the hand feels a blow too, where it can (Android). Not with the sound switched off, and not for people who asked
 // for less motion.
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-function buzz(pattern) { if (enabled && !still.matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); }
+export function buzz(pattern) { if (enabled && !still.matches && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern); }
 
 export const sfx = {
     // hover: a tiny dry click, like a twig
@@ -183,6 +183,26 @@ export const sfx = {
         thump({ from: 140, to: 40, duration: 0.3, volume: 0.45 });
     }
 };
+
+// A real sound out of a file: a lion, not something made up. load() fetches it, so that it's there in the moment it's needed.
+const files = new Map();
+export const load = (address) => files.get(address) || files.set(address, fetch(address).then((response) => response.arrayBuffer()).catch(() => { files.delete(address); return null; })).get(address);
+export async function play(address, volume = 1) {
+    const ctx = audio();
+    if (!ctx) return;
+    try {
+        const data = await load(address);
+        if (!data) return;
+        // Decoding empties what it's given.
+        if (data instanceof ArrayBuffer) files.set(address, ctx.decodeAudioData(data.slice(0)));
+        const source = ctx.createBufferSource();
+        source.buffer = await files.get(address);
+        const gain = ctx.createGain();
+        gain.gain.value = volume;
+        source.connect(gain).connect(master);
+        source.start();
+    } catch { files.set(address, Promise.resolve(null)); /* this browser can't read the file */ }
+}
 
 export function isSoundOn() { return enabled; }
 

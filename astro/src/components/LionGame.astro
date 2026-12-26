@@ -1,0 +1,325 @@
+---
+// Don't Wake the Lion (/dont-wake-the-lion): two to eight friends, each on their own phone, name animals in turn, and whoever runs out of time
+// wakes the lion. scripts/lion.js runs it, lib/lion.mjs has the rules, edge/party-room.mjs a party. docs/party.md
+// The colors from common to legendary and the pay are Rare Spawn's, and its styles come along with this import.
+import './RareSpawn.astro';
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import UiIcon from './UiIcon.astro';
+import { lookUp } from '../lib/animal-names.mjs';
+import { animals } from '../lib/catalog.js';
+import { CALLED } from '../lib/room.mjs';
+
+// A cut-out for every animal somebody can be in a party.
+const roster = animals.map(({ slug, name, img }) => ({ s: slug, n: name, i: img.thumb }));
+const last = (name, word) => Number(name.toLowerCase().endsWith(word));
+const search = (list, words, limit) => { const word = words.toLowerCase(); return list.filter(({ n }) => n.toLowerCase().includes(word)).sort((a, b) => last(b.n, word) - last(a.n, word)).slice(0, limit); };
+const faces = Object.fromEntries(CALLED.map((name) => [name, lookUp(roster, name, search).found[0].i]));
+const SIZES = { asleep: [1280, 853], awake: [960, 640], roar: [1280, 931] };
+const lion = (name) => ({ src: `/images/lion/${name}.webp`, srcset: `/images/lion/${name}-s.webp 720w, /images/lion/${name}.webp ${SIZES[name][0]}w`, sizes: '100vw', width: SIZES[name][0], height: SIZES[name][1] });
+---
+<section class="rs lw" data-lion data-at="start" aria-label="Don’t Wake the Lion">
+    <div class="lw-start" data-view="start">
+        <div class="lw-hero">
+            <img {...lion('asleep')} alt="A lion asleep on the ground" fetchpriority="high" />
+            <h1>Don’t Wake the Lion</h1>
+        </div>
+        <p class="rs-pitch" data-pitch>Take turns naming an animal. Run out of time and you wake him up.</p>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-open><UiIcon name="users" /><span>Start a party</span></button></p>
+        <p class="rs-go"><button class="btn btn-lg" type="button" data-alone>Play alone</button></p>
+        <form class="lw-knock" data-knock>
+            <label for="lw-code">Got a code?</label>
+            <input id="lw-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" data-code-in />
+            <button class="btn btn-sm" type="submit">Join</button>
+        </form>
+        <p class="lw-note" role="status" data-note></p>
+        <p class="rs-small">2 to 8 friends, each on their own phone. Free, no sign-up.</p>
+        <noscript><p>This game needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="lw-door" data-view="door" data-door hidden>
+        <div class="lw-hero lw-band">
+            <img {...lion('asleep')} alt="" loading="lazy" />
+            <h2>Don’t Wake the Lion</h2>
+        </div>
+        <div class="lw-you">
+            <p>You’re <span data-mine></span></p>
+            <button class="rs-link" type="button" data-other>Be another animal</button>
+        </div>
+        <p class="rs-go lw-in"><button class="btn btn-gold btn-lg" type="button" data-in>I’m in</button></p>
+        <p class="rs-go lw-send"><button class="btn btn-lg" type="button" data-send><UiIcon name="share" /><span>Send them the link</span></button></p>
+        <p class="lw-note" role="status" data-door-note></p>
+        <ul class="lw-here" data-here></ul>
+        <div class="lw-code" data-by-code hidden>
+            <span data-qr></span>
+            <p>Sitting together? They scan this, or type the code at <b>animalbattlestats<wbr />.com/lion</b><strong data-code></strong></p>
+        </div>
+        <p class="rs-small">When it’s your turn, name an animal that fits. Nobody can say one twice, and a rare one takes time off the next clock.</p>
+        <p class="lw-links"><button class="rs-link" type="button" data-leave>Leave the party</button></p>
+    </div>
+
+    <div class="lw-stage" data-view="stage" data-stage data-phase="wait" hidden>
+        <div class="lw-scene">
+            <img class="lw-asleep" {...lion('asleep')} alt="" loading="lazy" />
+            <img class="lw-awake" {...lion('awake')} alt="" loading="lazy" />
+            <img class="lw-roar" {...lion('roar')} alt="" loading="lazy" />
+            <div class="lw-top">
+                <div>
+                    <p class="lw-whose"><span data-whose></span><span class="lw-lives" data-left></span></p>
+                    <h2 class="lw-ask" data-ask></h2>
+                </div>
+                <p class="lw-clock" aria-hidden="true"><b data-clock></b><em data-bite></em></p>
+            </div>
+            <figure class="lw-card" data-card hidden>
+                <img data-photo alt="" width="320" height="240" />
+                <span class="lw-by" data-by></span>
+                <figcaption><b data-name></b><strong data-points></strong></figcaption>
+            </figure>
+            <div class="lw-wait" data-wait hidden>
+                <button class="btn btn-sm" type="button" data-send-more><UiIcon name="share" /><span>Send the link</span></button>
+                <button class="btn btn-gold btn-sm" type="button" data-now>Start now</button>
+            </div>
+            <div class="lw-woke" data-woke hidden>
+                <div>
+                    <h2 data-woke-who></h2>
+                    <p class="lw-left" data-woke-left></p>
+                </div>
+                <div>
+                    <p>Nobody said</p>
+                    <ol data-hints></ol>
+                </div>
+            </div>
+        </div>
+        <ol class="lw-people" data-people></ol>
+        <form class="rs-box lw-box" data-box autocomplete="off">
+            <i data-drain></i>
+            <label class="visually-hidden" for="lw-text">Name an animal</label>
+            <input id="lw-text" type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" />
+            <button type="submit" data-go>Go</button>
+        </form>
+        <p class="lw-aside" data-aside hidden></p>
+        <p class="visually-hidden" role="status" data-says></p>
+    </div>
+
+    <div class="lw-over rs-end" data-view="over" hidden>
+        <h2 class="lw-won" data-won tabindex="-1"></h2>
+        <p class="lw-won-line" data-won-line></p>
+        <ol class="lw-table" data-table></ol>
+        <p class="rs-purse lw-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="40" height="40" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
+        <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
+        <p class="rs-go lw-again"><button class="btn btn-gold btn-lg" type="button" data-again><span data-again-text>Play again</span></button></p>
+        <p class="rs-go"><button class="btn btn-lg" type="button" data-party hidden><UiIcon name="users" /><span>Start a party</span></button></p>
+        <p class="rs-go"><button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-text>Tell your friends</span></button></p>
+        <div class="rs-pay" data-pay hidden>
+            <p data-pay-part="say" role="status" hidden></p>
+            <div class="rs-join" data-pay-part="join" hidden>
+                <p data-pay-why></p>
+                <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+                <p><a class="rs-link" href="/signup" data-join-email>Sign up with email</a><a class="rs-link" href="/login" data-join-login>Log in</a></p>
+            </div>
+        </div>
+        <details class="lw-photos" data-photos><summary>Who took the photos</summary><p data-credits></p></details>
+        <p class="lw-links"><button class="rs-link" type="button" data-leave>Back to the start</button></p>
+    </div>
+
+    <template data-seat>
+        <li>
+            <span class="lw-face"><img alt="" width="96" height="96" /><span class="lw-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+            <b></b>
+            <span class="lw-lives">{[0, 1, 2].map(() => <UiIcon name="paw" />)}</span>
+        </li>
+    </template>
+    <script type="application/json" data-faces set:html={JSON.stringify(faces)} />
+</section>
+
+<style is:global>
+    .lw .btn-lg { min-height: 64px; }
+    .lw :where(form, details, summary) { margin: 0; padding: 0; }
+    .lw-hero { position: relative; overflow: hidden; border-radius: 14px; background: #16181d; }
+    .lw-hero img { display: block; width: 100%; height: clamp(170px, 34vh, 320px); object-fit: cover; object-position: 84% 70%; }
+    .lw-hero::after { content: ''; position: absolute; inset: auto 0 0; height: 210px; background: linear-gradient(transparent, #16181d 55%); }
+    .lw-hero > :is(h1, h2) { position: relative; z-index: 1; margin-top: -46px; padding: 0 14px 14px; font: 900 clamp(3rem, 15.5vw, 4.6rem)/.86 var(--font-display); letter-spacing: .005em; color: var(--gold-2); text-wrap: balance; }
+    .lw-start, .lw-door { text-align: center; }
+    .lw .rs-pitch { max-width: 21em; }
+    .lw-knock { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 16px !important; font-weight: 700; }
+    .lw-knock input { width: 5.4em; height: 48px; padding: 0 8px; border: 2px solid #6b707c; border-radius: 9px; background: #0f1013; color: #fff; font: 900 1.45rem/1 var(--font-display); letter-spacing: .06em; text-align: center; }
+    .lw-knock input:focus { border-color: var(--gold); outline: 0; }
+    .lw-knock input::placeholder { color: #6b707c; opacity: 1; }
+    .lw-note { min-height: 1.4em; margin-top: 10px !important; font-weight: 700; color: var(--gold-2); text-wrap: balance; }
+    .lw-links { margin-top: 10px !important; }
+
+    /* everybody is an animal on a color */
+    .lw-face { --color: #6b707c; position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--color); }
+    .lw-face img { position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+    .lw [data-color="0"] { --color: #f6b400; } .lw [data-color="1"] { --color: #e5484d; } .lw [data-color="2"] { --color: #3d8bea; } .lw [data-color="3"] { --color: #46a758; }
+    .lw [data-color="4"] { --color: #a65be0; } .lw [data-color="5"] { --color: #f2762e; } .lw [data-color="6"] { --color: #1fa8a0; } .lw [data-color="7"] { --color: #dfe3ea; }
+
+    .lw-door { display: flex; flex-direction: column; }
+    .lw-band img { height: 140px; }
+    .lw-band::after { height: 90px; }
+    .lw-band > h2 { margin-top: -34px; padding-bottom: 10px; font-size: clamp(1.9rem, 9vw, 2.8rem); }
+    .lw-you { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; margin-top: 14px; }
+    .lw-you p { font: 800 1.35rem/1 var(--font-display); }
+    .lw-you p > span { display: inline-flex; align-items: center; gap: 11px; margin-left: 9px; vertical-align: middle; }
+    .lw-you b { font: 900 2.3rem/1 var(--font-display); }
+    .lw-you .lw-face { width: 62px; height: 62px; }
+    .lw-door.empty .lw-send { order: -1; }
+    .lw-door.empty :is(.lw-band, .lw-you) { order: -2; }
+    .lw-here { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; margin-top: 10px !important; }
+    .lw-here:empty { display: none; }
+    .lw-here li { display: grid; justify-items: center; gap: 5px; opacity: .55; }
+    .lw-here li.in { opacity: 1; }
+    .lw-here b { font: 800 1rem/1 var(--font-display); }
+    .lw-code { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 14px; margin-top: 16px; padding: 10px; border-radius: 12px; background: #16181d; text-align: left; font-weight: 600; line-height: 1.3; }
+    .lw-code svg { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; }
+    .lw-code strong { display: block; margin-top: 5px; font: 900 2.7rem/1 var(--font-display); letter-spacing: .06em; color: var(--gold-2); }
+
+    /* the game: the lion, everybody in a row, and the field, in whatever the keyboard leaves over */
+    .lw-stage { position: fixed; z-index: 60; left: 0; right: 0; top: var(--t, 0px); height: var(--h, 100dvh); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; background: #0b0c0e; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    .lw-scene { position: relative; grid-row: 1; overflow: hidden; container: lw-scene / size; background: #16181d; }
+    .lw-people { grid-row: 2; } .lw-stage > :is(.lw-box, .lw-aside) { grid-row: 3; }
+    /* He's awake: the whole screen is his. */
+    .lw-stage[data-phase="woke"] .lw-scene { position: absolute; z-index: 4; inset: 0; }
+    .lw-scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+    .lw-asleep { object-position: 86% 72%; } .lw-awake { object-position: 60% 40%; } .lw-roar { object-position: 94% 45%; }
+    .lw-stage .lw-asleep, .lw-stage.short .lw-awake { opacity: 1; }
+    .lw-stage[data-phase="woke"] .lw-roar { opacity: 1; }
+    .lw-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 8, 10, .86), rgba(8, 8, 10, .5) 30%, transparent 58%); pointer-events: none; }
+    .lw-stage { --side: max(0px, calc(50vw - 450px)); }
+    .lw-top { position: absolute; z-index: 2; inset: 0 var(--side) auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: calc(9px + env(safe-area-inset-top, 0px)) 14px 0; }
+    .lw-whose { font: 800 clamp(1.15rem, 5cqw, 1.9rem)/1.1 var(--font-display); color: var(--gold-2); }
+    .lw-ask { font: 900 clamp(1.55rem, min(10.4cqw, 17cqh), 4.6rem)/.92 var(--font-display); letter-spacing: .005em; text-wrap: balance; }
+    .lw-clock { display: grid; justify-items: end; align-content: start; }
+    .lw-clock b { min-width: 1.1em; text-align: right; font: 900 clamp(3.6rem, min(19cqw, 32cqh), 8rem)/.82 var(--font-display); font-variant-numeric: tabular-nums; }
+    .lw-stage.short .lw-clock b { color: #ff6b4a; }
+    .lw-clock em { font: 900 1.7rem/1 var(--font-display); color: #ff6b4a; opacity: 0; }
+    .lw-card { position: absolute; z-index: 3; left: calc(10px + var(--side)); bottom: 10px; width: clamp(136px, min(46cqw, 78cqh), 330px); overflow: hidden; border: 4px solid var(--kind); border-radius: 12px; background: #16181d; container-type: inline-size; }
+    .lw-card > img { display: block; width: 100%; height: clamp(34px, calc(100cqh - 166px), 62cqw); object-fit: cover; }
+    .lw-card.bare { width: min(74cqw, 330px); }
+    .lw-card.bare > img { display: none; }
+    .lw-card figcaption { --big: min(2rem, 19cqw); --room: calc(100cqw - 30px - 1.7 * var(--big)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 5px 9px 6px; }
+    .lw-card.bare figcaption { --room: calc(100cqw - 72px - 1.7 * var(--big)); padding-left: 50px; }
+    .lw-card b { font: 900 min(1.35rem, calc(var(--room) / (var(--long, 8) * .5)))/.98 var(--font-display); text-wrap: balance; }
+    .lw-card strong { font: 900 var(--big)/.9 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    /* Eight people and a keyboard leave little room: then the photo stands beside the name. */
+    @container lw-scene (max-height: 178px) {
+        .lw-card:not(.bare) { display: grid; grid-template-columns: 74px minmax(0, 1fr); width: min(62cqw, 214px); }
+        .lw-card:not(.bare) > img { width: 74px; height: 62px; }
+        .lw-card:not(.bare) figcaption { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 3px; min-height: 0; --big: 1.5rem; --room: calc(100cqw - 96px); }
+        .lw-by .lw-face { width: 28px; height: 28px; }
+    }
+    .lw-by { position: absolute; left: 5px; top: 5px; }
+    .lw-by .lw-face { width: 36px; height: 36px; box-shadow: 0 2px 8px rgba(0, 0, 0, .55); }
+    .lw-wait { position: absolute; z-index: 3; right: calc(10px + var(--side)); bottom: 10px; display: grid; gap: 8px; justify-items: end; }
+    .lw-stage[data-phase="wait"] .lw-card { width: clamp(130px, min(40cqw, 60cqh), 260px); }
+
+    .lw-people { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 92px); justify-content: center; padding: 13px 6px 7px !important; }
+    .lw-people li { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; min-width: 0; container-type: inline-size; }
+    .lw-people .lw-face { width: min(46px, 90%); height: auto; aspect-ratio: 1; transition: transform 160ms cubic-bezier(.2, 1.4, .4, 1); }
+    .lw-people b { font: 800 clamp(.62rem, calc(106cqw / (var(--long, 5) * .47)), .98rem)/1 var(--font-display); letter-spacing: .01em; white-space: nowrap; }
+    .lw-stage.solo .lw-people { display: none; }
+    .lw-stage.solo .lw-box { margin-top: 8px; }
+    .lw-whose .lw-lives { display: inline-flex; margin-left: 10px; gap: 3px; vertical-align: -1px; }
+    .lw-whose .lw-lives:empty { display: none; }
+    .lw-whose .lw-lives svg { width: 17px; height: 17px; }
+    .lw-lives { display: flex; gap: 1px; height: 13px; color: var(--gold); }
+    .lw-lives svg { width: 13px; height: 13px; }
+    .lw-lives svg.gone { display: none; }
+    .lw-people .now .lw-face { transform: translateY(-5px) scale(1.14); box-shadow: 0 0 0 4px #fff; }
+    .lw-people .now b { color: #fff; }
+    .lw-people li:not(.now) b { color: var(--text-2); }
+    .lw-people .out { opacity: .3; filter: grayscale(1); }
+    .lw-people :is(.off, .waits) .lw-face { opacity: .4; }
+    .lw-dots { position: absolute; right: -6px; top: -7px; display: none; gap: 3px; padding: 5px 6px; border-radius: 9px; background: #fff; }
+    .lw-dots i { width: 5px; height: 5px; border-radius: 50%; background: #101114; }
+    .types .lw-dots { display: flex; }
+
+    .lw-stage .lw-box { margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); border-color: #4a4f5a; container-type: inline-size; }
+    .lw-stage .lw-box input { height: 54px; }
+    .lw-stage .lw-box input::placeholder { font-size: min(1.5rem, calc((100cqw - 116px) / (var(--long, 12) * .42))); }
+    .lw-stage .lw-box button { width: 82px; background: #343842; color: #fff; }
+    .lw-stage:is(.yours, [data-phase="wait"]) .lw-box { border-color: #fff; }
+    .lw-stage:is(.yours, [data-phase="wait"]) .lw-box button { background: var(--gold); color: #17130a; }
+    .lw-stage .lw-box i { transform: scaleX(0); }
+    .lw-stage .lw-box.bad input::placeholder { color: #ff8f73; }
+    .lw-stage .lw-box.next { border-color: #46a758; }
+    .lw-stage .lw-box.next button { background: #2f7d3f; }
+    .lw-stage .lw-box.sent input { opacity: .6; }
+    .lw-stage .lw-box.sent button { opacity: .5; }
+    .lw-aside { display: grid; place-items: center; min-height: 58px; margin: 0 8px 8px !important; font: 800 1.35rem/1.05 var(--font-display); text-align: center; text-wrap: balance; }
+    .lw.offline .lw-stage::before { content: 'Reconnecting'; position: absolute; z-index: 9; left: 50%; top: 40%; padding: 12px 18px; border-radius: 10px; background: #fff; color: #101114; font: 900 1.4rem/1 var(--font-display); transform: translateX(-50%); }
+
+    .lw-woke { position: absolute; z-index: 5; inset: 0 var(--side); display: grid; align-content: space-between; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+    .lw-stage[data-phase="woke"] .lw-top, .lw-stage[data-phase="woke"] .lw-card { visibility: hidden; }
+    .lw-woke h2 { font: 900 clamp(2.5rem, min(14cqw, 24cqh), 7rem)/.93 var(--font-display); letter-spacing: .005em; text-wrap: balance; }
+    .lw-woke p { font: 800 1.25rem/1 var(--font-display); text-shadow: 0 1px 4px #000; }
+    .lw-woke .lw-left { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--gold-2); }
+    .lw-left span { display: inline-flex; }
+    .lw-left svg { width: 20px; height: 20px; margin-right: 2px; }
+    .lw-woke ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: min(100%, 520px); margin-top: 6px; }
+    .lw-woke li { overflow: hidden; border-radius: 9px; background: #16181d; }
+    .lw-woke li img { display: block; width: 100%; height: clamp(44px, 21cqh, 130px); object-fit: cover; }
+    .lw-woke li b { display: block; padding: 5px 7px 6px; font: 800 1.02rem/1 var(--font-display); }
+
+    /* the end */
+    .lw-over { padding-top: 14px; }
+    .lw-won { font: 900 clamp(3.4rem, 18vw, 6rem)/.84 var(--font-display); color: var(--gold-2); outline: 0; text-wrap: balance; }
+    .lw-won-line { margin-top: 7px !important; font-size: 1.1rem; font-weight: 700; color: var(--text-2); }
+    .lw-table { display: grid; gap: 5px; margin-top: 14px !important; text-align: left; }
+    .lw-table li { display: grid; grid-template-columns: 24px 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 64px; padding: 5px 14px 5px 10px; border-radius: 10px; background: #16181d; }
+    .lw.solo .lw-table li { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .lw-table li.me { background: #4a3a12; }
+    .lw-table em { font: 900 1.6rem/1 var(--font-display); text-align: center; }
+    .lw-table b { display: block; font: 900 1.5rem/1 var(--font-display); }
+    .lw-table small { display: block; margin-top: 3px; font-size: .86rem; line-height: 1.2; color: var(--text-2); }
+    .lw-table li.me small { color: #f1e3b8; }
+    .lw-table strong { font: 900 2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .lw .lw-purse { margin-top: 14px !important; font-size: 1.1rem; }
+    .lw .lw-purse b { font-size: 3rem; }
+    .lw .lw-purse > b { font-size: 2.1rem; }
+    .lw-photos { margin-top: 16px !important; font-size: .9rem; color: var(--text-2); }
+    .lw-photos summary { min-height: 40px; line-height: 40px; cursor: pointer; }
+    .lw-photos p { line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+
+    body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; }
+    body.on-air > :is(.hud, .dock, .site-footer), body.on-air .rs-more { display: none; }
+
+    @media (min-width: 900px) {
+        .lw-stage > :is(.lw-people, .lw-box, .lw-aside) { margin-inline: calc(8px + var(--side)); }
+        .lw-stage .lw-box input { height: 62px; }
+        .lw-people .lw-face { width: 58px; }
+        .lw-people { padding-block: 16px 10px !important; }
+        .lw-people b { font-size: 1.1rem; }
+        .lw-hero > h1 { font-size: 3.9rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .lw-hero img, .lw-stage .lw-asleep { animation: lw-breathe 3.6s ease-in-out infinite alternate; transform-origin: 30% 80%; }
+        .lw-stage.short .lw-awake { animation: lw-lean 5s ease-in both; transform-origin: 62% 42%; }
+        .lw-stage[data-phase="woke"] .lw-roar { animation: lw-roar .5s cubic-bezier(.1, 1.6, .3, 1) both; }
+        .lw-stage.short .lw-clock b { animation: lw-beat 1s infinite; }
+        .lw-ask.in { animation: lw-ask .34s cubic-bezier(.2, 1.5, .4, 1) both; }
+        .lw-card.in { animation: lw-land .36s cubic-bezier(.2, 1.4, .4, 1) both; }
+        .lw-clock em.in { animation: lw-bite 1.9s ease-out both; }
+        .lw-woke h2 { animation: lw-ask .3s cubic-bezier(.2, 1.7, .4, 1) both; }
+        .lw-woke li { animation: rs-row .26s both; animation-delay: calc(900ms + var(--i, 0) * 120ms); }
+        .lw-woke li:nth-child(2) { --i: 1; } .lw-woke li:nth-child(3) { --i: 2; }
+        .lw-people .hurt .lw-face { animation: lw-hurt .7s; }
+        .lw-people .missed .lw-face { animation: rs-no .3s; }
+        .lw-box.no { animation: rs-no .3s; }
+        .lw-dots i { animation: lw-dot .7s infinite alternate; } .lw-dots i:nth-child(2) { animation-delay: .2s; } .lw-dots i:nth-child(3) { animation-delay: .4s; }
+        .lw-table li { animation: rs-row .3s both; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lw-clock em.in { opacity: 1; } }
+    @keyframes lw-breathe { from { transform: scale(1.01); } to { transform: scale(1.035); } }
+    @keyframes lw-lean { from { transform: scale(1); } to { transform: scale(1.25); } }
+    @keyframes lw-roar { from { transform: scale(1.6); } to { transform: scale(1.04); } }
+    @keyframes lw-beat { 0% { transform: scale(1.14); } 30%, 100% { transform: none; } }
+    @keyframes lw-ask { from { transform: scale(1.35); opacity: 0; } }
+    @keyframes lw-land { from { transform: translateY(70%) rotate(-9deg) scale(.55); opacity: 0; } }
+    @keyframes lw-bite { 0% { transform: translateY(-14px) scale(1.7); opacity: 0; } 18%, 70% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+    @keyframes lw-hurt { 15%, 55% { transform: translateX(-7px) rotate(-12deg); } 35%, 75% { transform: translateX(7px) rotate(12deg); } }
+    @keyframes lw-dot { to { transform: translateY(-3px); opacity: .4; } }
+</style>
+
+<script>import '../scripts/lion.js';</script>

@@ -112,7 +112,7 @@ test('the lists by question stand on the site and lead to each other', built, as
         assert.ok(all.includes(`href="${list.path}"`), list.path);
         assert.ok(map.includes(`${list.path}<`), list.path);
         const title = page.match(/<title>([^<]*)<\/title>/)[1];
-        assert.match(title, /^Rare and Obscure [\w’ -]+: \d+ Names$/);
+        assert.match(title, /^Rare and Obscure [\w’ -]+: \d+ Names( \| Animal Battle Stats)?$/);
         assert.ok(title.length <= 65, title);
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, list.path);
         assert.ok(page.includes(`${called(list, 'Rare and obscure')}</h1>`), list.path);

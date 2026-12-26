@@ -26,8 +26,8 @@ if (endless) ways.reverse();
 
     <section class="gl-ours">
         <h2>Rare Spawn, the one with animals</h2>
-        <p>Name an animal nobody else thinks of. The fewer people look it up, the more points. {SIZE} questions a day, {TIME} seconds each, the same for everybody{endless ? `, and after that ${SIZE} more as often as you like` : ''}. We made this one.</p>
-        <RareTaste />
+        <p>Name an animal nobody else thinks of. The fewer people look it up, the more points. {endless ? `${SIZE} questions a round, ${TIME} seconds each, as many rounds as you like.` : `${SIZE} questions a day, ${TIME} seconds each, the same for everybody.`} We made this one.</p>
+        <RareTaste endless={endless} />
     </section>
 
     <section class="gl-ours">

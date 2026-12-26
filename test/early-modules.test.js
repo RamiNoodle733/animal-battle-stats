@@ -22,8 +22,8 @@ test('files that others ask for are named too, each once, and a script of the pa
 });
 
 test('only the games’ pages', () => {
-    for (const page of ['extreme-diff.html', 'de/extreme-diff.html', 'mystery-fighter.html', 'rare-spawn.html']) assert.match(page, GAMES);
-    for (const page of ['index.html', 'extreme-diff-meaning.html', 'stats/african-lion.html', 'games/extreme-diff.html']) assert.doesNotMatch(page, GAMES);
+    for (const page of ['extreme-diff.html', 'de/extreme-diff.html', 'mystery-fighter.html', 'rare-spawn.html', 'mystery-fighter/unlimited.html', 'rare-spawn/unlimited.html']) assert.match(page, GAMES);
+    for (const page of ['index.html', 'games-like-krillion/unlimited.html', 'extreme-diff-meaning.html', 'stats/african-lion.html', 'games/extreme-diff.html']) assert.doesNotMatch(page, GAMES);
 });
 
 const dist = path.join(__dirname, '..', 'dist');

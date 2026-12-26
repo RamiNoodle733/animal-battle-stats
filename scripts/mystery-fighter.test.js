@@ -10,7 +10,7 @@ const path = require('node:path');
 const playwright = require('playwright');
 const plan = require('../data/mystery-fighters.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
-const { SHAPE_AFTER, TRIES, hiddenOn, hide, homeOf, numberOf, payFor, pointsFor } = require('../astro/src/lib/mystery.mjs');
+const { SHAPE_AFTER, TRIES, hiddenOn, hide, homeOf, numberOf, payFor, pointsFor, runOf } = require('../astro/src/lib/mystery.mjs');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin, animals;
@@ -40,7 +40,7 @@ const others = (hidden, count) => {
 };
 
 // answers: { 'POST mystery': (body, n) => [status, data] }. Nothing ever reaches a real server.
-async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', motion = 'reduce', user = null, answers = {}, ticking = false } = {}) {
+async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', motion = 'reduce', user = null, answers = {}, ticking = false, path: address = '/mystery-fighter' } = {}) {
     const touch = size.width < 760;
     const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
     t.after(() => context.close());
@@ -67,7 +67,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', m
     });
     const now = new Date(dayStart(day) + hour * 3600000);
     if (ticking) await page.clock.install({ time: now }); else await page.clock.setFixedTime(now);
-    await page.goto(`${origin}/mystery-fighter${hash}`);
+    await page.goto(`${origin}${address}${hash}`);
     await page.waitForFunction(() => document.querySelector('[data-mystery]').dataset.phase !== 'wait');
     return page;
 }
@@ -124,26 +124,53 @@ test('a guest finds it on a phone, sees what it pays, and a reload keeps the gam
     await page.waitForFunction(() => document.querySelector('[data-mystery]').dataset.phase === 'over');
     assert.equal(await page.locator('.mf-row').count(), 3);
     assert.equal(await text(page, '[data-end-title]'), name(hidden));
-    // More of them, as often as somebody wants. They pay nothing. (Any of them may come. Here it is the first of the plan,
-    // because an animal of the land can't be sent to one that hides in the water.)
-    await page.evaluate(() => { window.any = Math.random; Math.random = () => 0; });
-    await page.locator('[data-another]').click();
-    await page.evaluate(() => { Math.random = window.any; });
-    assert.equal(await phase(page), 'pick');
-    assert.equal(await page.locator('.mf-row').count(), 0);
-    // An extra one is still there after a reload, and the way back leads to today's.
-    await send(page, others(plan.order.find((slug) => slug !== hidden), 1)[0]);
-    await page.reload();
-    await page.waitForFunction(() => document.querySelectorAll('.mf-row').length === 1);
-    assert.equal(await phase(page), 'pick');
-    await fits(page);
+    // The two other games of the day are next, and there are more hidden animals without a limit.
+    assert.equal(await text(page, '[data-three-count]'), '1 of 3 done today');
+    assert.deepEqual(await page.locator('[data-three] a:visible').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['/extreme-diff', '/rare-spawn']);
+    assert.equal(await page.locator('.mf-press a[href="/mystery-fighter/unlimited"]').isVisible(), true);
     // Green and yellow are what the whole game is read by.
     const shades = await page.evaluate(() => ['.mf-row > span.yes', '.mf-row > span.part', '.mf-key .yes', '.mf-key .part'].map((each) => { const node = document.querySelector(each); return node && getComputedStyle(node).backgroundColor; }));
     assert.deepEqual(shades.filter(Boolean).map((shade) => ['rgb(31, 122, 55)', 'rgb(255, 201, 51)'].includes(shade)), shades.filter(Boolean).map(() => true), shades.join(' '));
-    await photo(page, 'phone-extra');
-    await page.locator('[data-back]').click();
-    assert.equal(await text(page, '[data-end-title]'), name(hidden));
-    assert.equal(await page.locator('.mf-row').count(), 3);
+    assert.deepEqual(page.asked.filter(([action]) => action === 'POST mystery'), []);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('one after the other until one gets away: a friend’s run, a reload, the best one, the link', async (t) => {
+    const [first, second, third] = runOf('k7m2x', plan);
+    const page = await open(t, { day: plan.first + 4, path: '/mystery-fighter/unlimited', hash: '#run-k7m2x-3' });
+    assert.equal(await text(page, '[data-which]'), 'Beat 3 in a row');
+    await send(page, others(first, 1)[0]);
+    await send(page, first);
+    assert.equal(await text(page, '[data-end-title]'), name(first));
+    assert.equal(await text(page, '[data-run]'), `1 in a row, ${pointsFor(2, true)} points.`);
+    assert.equal(await text(page, '[data-another]'), 'Next animal');
+    assert.equal(await page.locator('[data-three]').count(), 0);
+    await fits(page);
+    await photo(page, 'run-found');
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('[data-mystery]').dataset.phase === 'pick');
+    assert.equal(await text(page, '[data-which]'), '1 in a row');
+    await send(page, others(second, 1)[0]);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelectorAll('.mf-row').length === 1);
+    await send(page, second);
+    const points = (2 * pointsFor(2, true)).toLocaleString('en-US');
+    assert.equal(await text(page, '[data-run]'), `2 in a row, ${points} points. Your best run so far.`);
+    await page.locator('[data-another]').click({ force: true });
+    assert.equal(await phase(page), 'pick');
+    assert.equal(await page.locator('.mf-row').count(), 0);
+    for (const slug of others(third, TRIES)) await send(page, slug);
+    await page.waitForFunction(() => document.querySelector('[data-mystery]').dataset.phase === 'over');
+    assert.equal(await text(page, '[data-end-title]'), name(third));
+    assert.equal(await text(page, '[data-run]'), `2 in a row, ${points} points. Your friend got 3.`);
+    assert.equal(await text(page, '[data-another]'), 'Play again');
+    await photo(page, 'run-over');
+    await page.locator('[data-share]').click({ force: true });
+    const [said] = await page.evaluate(() => window.copied);
+    assert.equal(said, `Guess the animal: 2 in a row, ${points} points\n🎯🎯💀\nYou get the same animals. Can you beat it?\n${origin}/mystery-fighter/unlimited#run-k7m2x-2`);
+    await page.locator('[data-another]').click({ force: true });
+    assert.equal(await phase(page), 'pick');
+    await page.waitForFunction(() => !document.querySelectorAll('.mf-row').length);
     assert.deepEqual(page.asked.filter(([action]) => action === 'POST mystery'), []);
     assert.deepEqual(page.wrong, []);
 });

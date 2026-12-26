@@ -1,0 +1,42 @@
+---
+// The two other games of the day, under the score of the first (scripts/daily-three.js). game: the one this stands in. English only, like
+// the pages it leads to.
+import { rarest } from '../lib/rare-pictures.js';
+import { stamped } from '../lib/games.js';
+
+const { game } = Astro.props;
+const arena = stamped('/images/games/extreme-diff/land-800.webp');
+const GAMES = [
+    { id: 'extreme-diff', name: 'Extreme Diff', words: 'Name an animal that wins, but only barely', photo: arena, logo: stamped('/images/games/extreme-diff/logo-400.webp') },
+    { id: 'rare-spawn', name: 'Rare Spawn', words: 'Name an animal nobody else thinks of', photo: rarest.photo, sign: `+${rarest.points}` },
+    { id: 'mystery-fighter', name: 'Mystery Fighter', words: 'Guess today’s hidden animal', photo: arena, sign: '?' }
+];
+---
+<section class="dt" data-three={game} aria-labelledby="dt-title" hidden>
+    <h2 id="dt-title" data-three-count></h2>
+    {GAMES.filter(({ id }) => id !== game).map(({ id, name, words, photo, logo, sign }) => (
+        <a class={`dt-${id}`} href={`/${id}`} data-three-game={id} data-sfx="go">
+            <img src={photo} width="800" height="450" alt="" loading="lazy" />
+            {logo ? <img class="dt-logo" src={logo} width="400" height="265" alt="" loading="lazy" /> : <i aria-hidden="true">{sign}</i>}
+            <span><b>{name}</b><small>{words}</small></span>
+        </a>
+    ))}
+    <p data-three-until></p>
+</section>
+
+<style>
+    .dt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(100%, 430px); margin: 14px auto 6px; }
+    .dt:not(:lang(en)) { display: none; }
+    .dt h2 { margin: 0; font: 900 1.75rem/1 var(--font-display); letter-spacing: .01em; text-align: center; color: var(--gold-2); }
+    .dt p { margin: 0; font-weight: 700; text-align: center; color: var(--text-2); }
+    .dt p:empty { display: none; }
+    .dt a { position: relative; display: flex; align-items: center; gap: 14px; min-height: 78px; padding: 8px 18px; overflow: hidden; isolation: isolate; border-radius: 14px; color: #fff; text-align: left; text-decoration: none; text-shadow: 0 2px 5px #000; background: #17100b; }
+    .dt a > img:first-child { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 74%; filter: brightness(.72); transition: transform .25s ease-out; }
+    .dt .dt-rare-spawn > img:first-child { object-position: 50% 21%; }
+    .dt a:is(:hover, :focus-visible) > img:first-child { transform: scale(1.05); }
+    .dt :is(i, .dt-logo) { flex: none; }
+    .dt i { min-width: 1.1em; font: 900 3.9rem/.8 var(--font-display); text-align: center; color: var(--gold-2); }
+    .dt .dt-logo { width: 88px; height: 58px; object-fit: contain; }
+    .dt b { display: block; font: 900 1.65rem/1 var(--font-display); letter-spacing: .01em; }
+    .dt small { display: block; margin-top: 4px; font-size: .95rem; line-height: 1.2; }
+</style>

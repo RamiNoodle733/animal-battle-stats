@@ -2,6 +2,8 @@
 // A taste of Rare Spawn for other pages: one question, three answers with their photo and their points, and the way in.
 import { owls } from '../lib/rare-pictures.js';
 import { SIZE } from '../lib/rare.mjs';
+
+const { endless = false } = Astro.props;
 ---
 <div class="rt">
     <p>“Name an owl.”</p>
@@ -14,7 +16,7 @@ import { SIZE } from '../lib/rare.mjs';
             </li>
         ))}
     </ol>
-    <a class="btn btn-gold btn-lg" href="/rare-spawn">Play today’s {SIZE}</a>
+    <a class="btn btn-gold btn-lg" href={endless ? '/rare-spawn/unlimited' : '/rare-spawn'}>{endless ? 'Play without a limit' : `Play today’s ${SIZE}`}</a>
 </div>
 
 <style>

@@ -1,0 +1,54 @@
+---
+// /mystery-fighter/unlimited: guess one hidden animal after the other until one gets away (components/MysteryFighter.astro). "Animal wordle"
+// and "guess the animal" have about 31,000 searches a month (Google Trends, December 2026, rough), and "unlimited" is what people type most
+// behind the name of a daily game.
+import Base from '../../layouts/Base.astro';
+import MysteryFighter from '../../components/MysteryFighter.astro';
+import MoreToDo from '../../components/MoreToDo.astro';
+import plan from '../../../../data/mystery-fighters.json';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+import { stamped } from '../../lib/games.js';
+import { SHAPE_AFTER, TRIES } from '../../lib/mystery.mjs';
+
+const path = '/mystery-fighter/unlimited';
+const title = 'Guess the Animal Unlimited: a Free Game With No Daily Limit';
+const description = `Guess one hidden animal after the other. Every fight tells you more about it, you have ${TRIES} tries each, and one that gets away ends your run. Free, no sign-up.`;
+const questions = [
+    { q: 'How do you guess the animal?', a: `Type an animal and it fights the hidden one. You see who won, whether the hidden one is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Green is the same, yellow is partly the same. You have ${TRIES} tries, and after ${SHAPE_AFTER} misses you see its shape.` },
+    { q: 'Is it really unlimited?', a: `Yes. Find one and the next one hides right away. There are ${plan.order.length} well-known animals that can hide, and no daily limit. When one gets away your run is over, and a new one starts with one press.` },
+    { q: 'What counts in a run?', a: 'How many you find in a row. If two people found the same number, the points decide: found on the first try is 800, on the last one 100.' },
+    { q: 'Can a friend get the same animals?', a: 'Yes. Send your run, and the link brings your friend the same animals in the same order. The link says how many you found, but not which ones.' },
+    { q: 'Is it like Wordle Unlimited, only with animals?', a: 'That’s the idea: a secret, a few tries, and every try tells you more. But you don’t guess letters, you send animals into a fight. It’s our own game and has nothing to do with The New York Times, who own Wordle.' },
+    { q: 'What’s different from the daily one?', a: 'Mystery Fighter hides one animal a day, the same for everybody. It has a streak, BattlePoints and XP. Here you just keep going.', link: { href: '/mystery-fighter', text: 'Guess today’s animal' } },
+    { q: 'Do I need an account?', a: 'No. It’s free, and your run stays on your device, also when you close the page.' }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Guess the Animal Unlimited',
+        url: absoluteUrl(path),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Mystery Fighter', absoluteUrl('/mystery-fighter')], ['Unlimited', absoluteUrl(path)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/mystery-fighter/preview.jpg')} imageAlt="Mystery Fighter: a question mark stands in the arena, ready to fight" active="extreme-diff" biome="arena" bodyClass="xd-page" jsonLd={jsonLd}>
+    <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <MysteryFighter endless />
+    <div class="mf-more">
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
+            </section>
+        ))}
+        <MoreToDo here="/mystery-fighter" />
+    </div>
+</Base>

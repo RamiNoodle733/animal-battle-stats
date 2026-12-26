@@ -1,6 +1,7 @@
 // Rare Spawn's day: the seven questions everybody gets, the game kept on this device, and what a finished day pays. The page
 // (scripts/rare-spawn.js) and the server (lib/rare.js) both go by it. The day flips together with the daily fights (extreme-diff-day.mjs).
 import { STREAK, nextStreak } from '../../../lib/extreme-pay.mjs';
+import { dealer, newCode } from './again.mjs';
 import { SIZE, kindOf } from './rare.mjs';
 
 /* ------------------------------------------------------------------ which questions */
@@ -8,6 +9,27 @@ import { SIZE, kindOf } from './rare.mjs';
 // plan: data/rare-days.json, { first, days: ["cat job owl …", …] }. A day that has been never changes, so new days go to the end.
 export const questionsOn = (day, { first, days }) => (day < first ? null : days[(day - first) % days.length].split(' '));
 export const numberOf = (day, { first }) => day - first + 1;
+
+// A round between the days (/rare-spawn/unlimited): for each place the question any day has there. The code of a round deals the same seven
+// to a friend, so only the days that were there from the start take part.
+const DEALT = 420;
+export function roundOf(code, { days }) {
+    const next = dealer(code);
+    const picked = [];
+    for (let at = 0; at < SIZE; at += 1) {
+        let id;
+        do id = days[Math.floor(next() * Math.min(DEALT, days.length))].split(' ')[at]; while (picked.includes(id));
+        picked.push(id);
+    }
+    return picked;
+}
+// A new one, without any of today's questions
+export function newRound(day, plan) {
+    const own = questionsOn(day, plan) || [];
+    let code;
+    do code = newCode(); while (roundOf(code, plan).some((id) => own.includes(id)));
+    return code;
+}
 
 /* ------------------------------------------------------------------ what it pays */
 
@@ -57,6 +79,16 @@ export function savedGame(day) {
 export function keepGame(day, { typed, picks, saved = false }) {
     here.set(day, { typed, picks, saved });
     try { globalThis.localStorage.setItem(saveKey(day), JSON.stringify({ typed, picks, saved })); } catch { /* storage is blocked */ }
+}
+// The most points a round without a limit ever got on this device. Says whether this one is a new best.
+const BEST = 'abs-rare-best';
+let best = 0;
+export function keepBest(points) {
+    try { best = Math.max(best, Number(globalThis.localStorage.getItem(BEST)) || 0); } catch { /* storage is blocked */ }
+    const before = best;
+    best = Math.max(best, points);
+    try { globalThis.localStorage.setItem(BEST, String(best)); } catch { /* storage is blocked */ }
+    return { best, before };
 }
 export const finished = (game) => game.typed.length === SIZE;
 export const counts = (game) => finished(game) && game.typed.filter(Boolean).length >= FEWEST;

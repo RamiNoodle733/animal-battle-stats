@@ -223,16 +223,19 @@ People get there from the seven fights: the score screen has a tile, and the car
 
 - **Who hides:** `data/mystery-fighters.json`, `{ first, order }`. `first` is the day number of No. 1. A day that has been must never change, so new animals go to the end of `order`. The order keeps two days in a row from being alike and stays away from the Animal of the day.
 - **What a try tells:** `astro/src/lib/mystery.mjs` compares weight, kind, home and food. Homes and food are in `data/animal-clues.json`, one line for every animal of the site: a new animal needs one too (`test/mystery-fighter.test.js` says so).
-- **The page:** `MysteryFighter.astro` and `scripts/mystery-fighter.js`, with the arena and the box to type in of You vs. your chat. Three games on one page: today's, one a friend hid (`#hidden-<code>`, the name mixed up so nobody reads it off the link) and as many extra ones as somebody wants.
+- **The page:** `MysteryFighter.astro` and `scripts/mystery-fighter.js`, with the arena and the box to type in of You vs. your chat. Two games on one page: today's, and one a friend hid (`#hidden-<code>`, the name mixed up so nobody reads it off the link).
+- **Without a daily limit:** `/mystery-fighter/unlimited` is the same component with `endless`: one animal after the other until one gets away. `runOf(code)` puts them in the same order on every device, and `#run-<code>-<found>` is a friend's run. The run (`abs-mystery-run`) and the best one (`abs-mystery-best`) stay in the browser and pay nothing.
 - **Saving a game:** `POST /api/auth?action=mystery { games: [{ day, tries }] }`. `lib/mystery.js` looks up who was hiding and refuses what couldn't have been played; `claimMystery` in `lib/rewards.js` pays each day once and keeps it in `user.economy.mystery`. Before an account the games stay in the browser (`abs-mystery-<day>`).
 - **Checked by** `test/mystery-fighter.test.js`, `scripts/mystery-fighter.test.js` in a browser, and `scripts/mystery-fighter.proof.cjs` with a real account in a MongoDB on your own computer.
 
 ### Rare Spawn (`/rare-spawn`)
 
 - **The game:** seven questions a day, the same for everybody (`data/rare-days.json`, days that have been out never change). `astro/src/lib/rare.mjs` has the questions, the kinds and the judge, `astro/src/lib/rare-day.mjs` the day, what a browser keeps (`abs-rare-<day>`) and what a day pays, `astro/src/scripts/rare-spawn.js` runs the page.
-- **The names:** `data/rare/names/<first two letters>.json`, about 46,000 animals with their look-ups on English Wikipedia in one month. The points come from those look-ups. The browser asks for the file as soon as somebody types, so a word is judged without the server.
+- **The names:** `data/rare/names/<first two letters>.json`, about 64,000 animals with their look-ups on English Wikipedia in one month. The points come from those look-ups. The browser asks for the file as soon as somebody types, so a word is judged without the server.
 - **Saving a game:** `POST /api/auth?action=rare { games: [{ day, typed }] }`. `lib/rare.js` judges every answer again and works the score out itself; `claimRare` in `lib/rewards.js` pays each day once and keeps it in `user.economy.rare`. The panel is `scripts/day-pay.js`, which Mystery Fighter uses too.
 - **Friends' leagues** are the ones of Extreme Diff (`lib/leagues.js`) with a second table: `kind: 'rare'` in the request, `rare` in a member's row. `/rare-spawn/<code>` is the link, `/league/<code>` opens the same league in Extreme Diff.
+- **Without a daily limit:** `/rare-spawn/unlimited` is the same component with `endless`. A round has a code of five letters (`astro/src/lib/again.mjs`), `roundOf(code)` deals the same seven questions for it on every device, and the link `#beat-<points>-<code>` brings a friend there. Only the first 420 days of the plan take part, so a longer plan changes no old link. It pays nothing.
+- **"2 of 3 done today":** `components/DailyThree.astro` stands under the score of Extreme Diff, Mystery Fighter and Rare Spawn and leads to the ones that are still open. `lib/daily-three.mjs` reads what each game keeps on the device; `test/daily-three.test.js` fails when a game starts to keep it differently.
 
 ### Animals I could beat in a fight
 

@@ -2,6 +2,7 @@
 // everyone, changing together with the daily fights (extreme-diff-day.mjs). Pure rules only: scripts/mystery-fighter.js draws
 // them, lib/mystery.js on the server pays by them and test/mystery-fighter.test.js checks every animal that can hide.
 import { STREAK, nextStreak } from '../../../lib/extreme-pay.mjs';
+import { newCode, shuffled } from './again.mjs';
 import { canFight } from './extreme-diff.mjs';
 
 export const TRIES = 8;
@@ -15,6 +16,17 @@ export const hiddenOn = (day, { first, order }) => (day < first ? null : order[(
 export const numberOf = (day, { first }) => day - first + 1;
 // Everyone who can stand on land hides there. An underwater day is for the ones who can't.
 export const homeOf = (animal) => (canFight(animal, 'land') ? 'land' : 'water');
+
+// Without a day (/mystery-fighter/unlimited): one after the other until one gets away. The code of a run always brings the same ones in the
+// same order, so a friend gets them too. Only the ones who were in the plan from the start take part, or old links would change.
+const DEALT = 211;
+export const runOf = (code, { order }) => shuffled(order.slice(0, DEALT), code);
+// A new one that doesn't give today's animal away
+export function newRun(day, plan) {
+    let code;
+    do code = newCode(); while (runOf(code, plan).slice(0, 15).includes(hiddenOn(day, plan)));
+    return code;
+}
 
 /* ------------------------------------------------------------------ what a fight tells */
 
@@ -121,8 +133,8 @@ export const FOUND = '🎯';
 
 /* ------------------------------------------------------------------ this device */
 
-// One day's game: { tries: [slug], saved }, oldest animal first. `saved`: an account already has it. Nothing is kept when storage is
-// blocked, so the last one also stays here until the page closes.
+// One day's game: { tries: [slug], saved, over }, oldest animal first. `saved`: an account already has it. `over` is for pages that don't
+// know who hides (daily-three.mjs). Nothing is kept when storage is blocked, so the last one also stays here until the page closes.
 const saveKey = (day) => `abs-mystery-${day}`;
 const here = new Map();
 export function savedGame(day) {
@@ -132,15 +144,39 @@ export function savedGame(day) {
     } catch { /* storage is blocked, or somebody else wrote there */ }
     return here.get(day) || { tries: [], saved: false };
 }
-export function keepGame(day, tries, saved = false) {
+export function keepGame(day, tries, { saved = false, over = saved } = {}) {
     here.set(day, { tries, saved });
-    try { globalThis.localStorage.setItem(saveKey(day), JSON.stringify({ tries, saved })); } catch { /* storage is blocked */ }
+    try { globalThis.localStorage.setItem(saveKey(day), JSON.stringify({ tries, saved, over })); } catch { /* storage is blocked */ }
 }
 // A finished game as the server wants it, or null.
 export function finishedOn(day, plan) {
     const { tries, saved } = savedGame(day);
     const found = tries.length > 0 && tries.at(-1) === hiddenOn(day, plan);
     return found || tries.length >= TRIES ? { day, tries, found, saved } : null;
+}
+
+// The run that goes on, on this device: { code, found: [the try that found each one], tries: [slug] sent at the next one }, or null.
+const RUN = 'abs-mystery-run';
+export function savedRun() {
+    try {
+        const run = JSON.parse(globalThis.localStorage.getItem(RUN));
+        if (typeof run?.code === 'string' && Array.isArray(run.found) && Array.isArray(run.tries)) return run;
+    } catch { /* storage is blocked, or somebody else wrote there */ }
+    return null;
+}
+export function keepRun(run) {
+    try { if (run) globalThis.localStorage.setItem(RUN, JSON.stringify(run)); else globalThis.localStorage.removeItem(RUN); } catch { /* storage is blocked */ }
+}
+export const scoreOf = (found) => found.reduce((sum, tries) => sum + pointsFor(tries, true), 0);
+// The longest run on this device. More animals beat more points.
+const BEST = 'abs-mystery-best';
+export function keepBest(found) {
+    let best = { found: 0, points: 0 };
+    try { best = { ...best, ...JSON.parse(globalThis.localStorage.getItem(BEST)) }; } catch { /* storage is blocked */ }
+    const mine = { found: found.length, points: scoreOf(found) };
+    const more = mine.found > best.found || (mine.found === best.found && mine.points > best.points);
+    if (more) try { globalThis.localStorage.setItem(BEST, JSON.stringify(mine)); } catch { /* storage is blocked */ }
+    return { best: more ? mine : best, more: more && best.found > 0 };
 }
 
 /* ------------------------------------------------------------------ one for a friend */

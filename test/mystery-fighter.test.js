@@ -11,7 +11,7 @@ process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/mystery-fighter-test';
 
 const plan = require('../data/mystery-fighters.json');
 const about = require('../data/animal-clues.json');
-const { FOUND, KINDS, TRIES, addDays, clues, hiddenOn, hide, homeOf, kindOf, known, newSave, numberOf, payFor, pointsFor, signs, unhide, weightOf } = require('../astro/src/lib/mystery.mjs');
+const { FOUND, KINDS, TRIES, addDays, clues, hiddenOn, hide, homeOf, kindOf, known, newRun, newSave, numberOf, payFor, pointsFor, runOf, scoreOf, signs, unhide, weightOf } = require('../astro/src/lib/mystery.mjs');
 const { replay } = require('../lib/mystery.js');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
@@ -63,6 +63,17 @@ test('what a fight tells', () => {
     assert.equal(kindOf(animal('lobster', 'Invertebrate', 1)), 'sea');
     assert.equal(homeOf(animal('orca', 'Mammal', 5000, 3)), 'water');
     assert.equal(homeOf(animal('crocodile', 'Reptile', 400, 23)), 'land');
+});
+
+test('a run has every animal once, the same for everybody who has its code, and today’s isn’t near', () => {
+    for (let day = plan.first; day < plan.first + 40; day += 1) {
+        const run = runOf(newRun(day, plan), plan);
+        assert.equal(new Set(run).size, run.length);
+        assert.ok(run.indexOf(hiddenOn(day, plan)) >= 15);
+    }
+    // A link somebody sent stays the run it was, also when more animals can hide.
+    for (const order of [plan.order, [...plan.order, 'a-new-one']]) assert.deepEqual(runOf('k7m2x', { ...plan, order }).slice(0, 5), ['sea-otter', 'syrian-hamster', 'pangolin', 'stingray', 'chinchilla']);
+    assert.equal(scoreOf([1, 2, TRIES]), pointsFor(1, true) + pointsFor(2, true) + pointsFor(TRIES, true));
 });
 
 test('nothing that is sent to a friend gives the animal away', () => {
@@ -156,6 +167,18 @@ test('Google and the rest of the site know the page', { skip: !fs.existsSync(pat
     assert.ok(html('sitemap.xml').includes('https://animalbattlestats.com/mystery-fighter<'));
     assert.ok(html('llms.txt').includes('/mystery-fighter)'));
     for (const name of ['extreme-diff.html', 'games.html', 'animal-of-the-day.html', 'random-animal-generator.html', 'rewards.html', 'index.html', 'tier-list.html', 'rankings/strongest.html', 'stats/snow-leopard.html', 'compare.html']) assert.ok(html(name).includes('href="/mystery-fighter"'), name);
+});
+
+test('the endless ones have their own pages, and Google knows them', { skip: !fs.existsSync(path.join(dist, 'mystery-fighter', 'unlimited.html')) && 'dist/ isn’t built' }, () => {
+    const html = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
+    for (const [game, title] of [['mystery-fighter', 'Guess the Animal Unlimited: a Free Game With No Daily Limit'], ['rare-spawn', 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit']]) {
+        const page = html(`${game}/unlimited.html`);
+        assert.ok(page.includes(`<title>${title}</title>`), game);
+        assert.ok(page.includes(`<link rel="canonical" href="https://animalbattlestats.com/${game}/unlimited"`) && !/content="noindex/.test(page));
+        assert.ok(html('sitemap.xml').includes(`https://animalbattlestats.com/${game}/unlimited<`));
+        assert.ok(html('llms.txt').includes(`/${game}/unlimited)`));
+        for (const name of [`${game}.html`, 'index.html', 'stats/snow-leopard.html']) assert.ok(html(name).includes(`href="/${game}/unlimited"`), `${name} links to it`);
+    }
 });
 
 test('the page says how it works and shows nothing of today', () => {

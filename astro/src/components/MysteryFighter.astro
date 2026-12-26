@@ -3,18 +3,21 @@
 // scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules. The arena and the box to type in are the daily fights': same
 // class names, and their styles come along with this import.
 import './ExtremeDiff.astro';
+import DailyThree from './DailyThree.astro';
 import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
 import UiIcon from './UiIcon.astro';
 import GoogleMark from './GoogleMark.astro';
 import RobloxMark from './RobloxMark.astro';
 import { TRIES } from '../lib/mystery.mjs';
+
+// endless: /mystery-fighter/unlimited, one after the other until one gets away
+const { endless = false } = Astro.props;
 ---
-<section class="xd mf" data-mystery data-phase="wait" data-arena="land" aria-label="Mystery Fighter">
+<section class="xd mf" data-mystery data-phase="wait" data-arena="land" data-endless={endless ? '' : undefined} aria-label={endless ? 'Guess the animal' : 'Mystery Fighter'}>
     <header class="mf-head">
-        <h1>Mystery Fighter</h1>
+        <h1>{endless ? <>Guess the animal<span class="visually-hidden"> unlimited</span></> : 'Mystery Fighter'}</h1>
         <p data-which></p>
-        <button class="xd-link" type="button" data-back hidden>Back to today’s animal</button>
     </header>
     <ExtremeArena secret>
         <p class="mf-left" data-left>{TRIES} tries</p>
@@ -27,10 +30,15 @@ import { TRIES } from '../lib/mystery.mjs';
         <div class="mf-end" data-end hidden>
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>
+            {endless && <p class="mf-run" data-run></p>}
             <div class="mf-press">
-                <a class="btn btn-gold btn-lg" href="/extreme-diff" data-end-next>Who beats it in a fight?</a>
+                {endless
+                    ? <button class="btn btn-gold btn-lg" type="button" data-another>Next animal</button>
+                    : <a class="btn btn-gold btn-lg" href="/extreme-diff" data-end-next>Who beats it in a fight?</a>}
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Send to a friend</span></button>
-                <button class="btn btn-lg" type="button" data-another>Play another</button>
+                {endless
+                    ? <a class="btn btn-lg" href="/extreme-diff" data-end-next>Who beats it?</a>
+                    : <a class="btn btn-lg" href="/mystery-fighter/unlimited">Play another</a>}
             </div>
             <p class="mf-said" role="status" data-said></p>
             <div class="xd-pay mf-pay" data-pay hidden>
@@ -47,10 +55,13 @@ import { TRIES } from '../lib/mystery.mjs';
                     <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
                 </div>
             </div>
+            {!endless && <DailyThree game="mystery-fighter" />}
             <p class="mf-fact" data-end-fact hidden></p>
             <p class="mf-until" data-until></p>
-            <button class="xd-link" type="button" data-today hidden>Today’s animal is still hiding</button>
-            <p class="mf-links"><button class="xd-link" type="button" data-hide>Hide an animal for a friend</button><a class="xd-link" href="/extreme-diff">Today’s 7 fights</a></p>
+            {endless
+                ? <a class="xd-link" href="/mystery-fighter" data-today hidden>Today’s animal is still hiding</a>
+                : <button class="xd-link" type="button" data-today hidden>Today’s animal is still hiding</button>}
+            <p class="mf-links"><button class="xd-link" type="button" data-hide>Hide an animal for a friend</button></p>
         </div>
         <div class="mf-board" data-board>
             <p class="mf-cols" aria-hidden="true"><span></span><span>Fight</span><span>Weight</span><span>Kind</span><span>Lives</span><span>Eats</span></p>
@@ -137,6 +148,7 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 9px; margin-bottom: 18px; text-align: center; }
     .mf-end h2 { font: 900 clamp(2.2rem, 10.5vw, 3.4rem)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; outline: 0; }
     .mf-line { font: 800 1.35rem/1.1 var(--font-display); letter-spacing: .01em; color: var(--extreme); }
+    .mf-run { font-weight: 700; }
     .mf-fact { max-width: 34em; line-height: 1.35; text-wrap: balance; }
     .mf-pay { max-width: 520px; }
     .mf-press { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; width: min(100%, 520px); }
@@ -188,6 +200,11 @@ import { TRIES } from '../lib/mystery.mjs';
         .mf-end h2 { font-size: 3rem; }
         .mf-left { bottom: 22px; font-size: 1.5rem; }
     }
+    /* what people ask, below the game */
+    .mf-more { display: grid; gap: 22px; width: min(100%, 760px); margin: 0 auto; padding: 34px 16px 48px; }
+    .mf-more h2 { margin: 0 0 6px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .mf-more p, .mf-more ul { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .mf-more ul { display: grid; gap: 7px; padding: 0; list-style: none; }
 </style>
 
 <script>

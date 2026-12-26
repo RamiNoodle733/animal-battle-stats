@@ -1,12 +1,15 @@
-// Rare Spawn (/rare-spawn; components/RareSpawn.astro): seven questions a day, the same for everybody, 25 seconds each. You type an animal, its
-// photo comes, and the points climb from common to legendary (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device.
+// Rare Spawn (/rare-spawn; components/RareSpawn.astro): seven questions a day, the same for everybody, 25 seconds each, and as many rounds
+// as somebody wants on /rare-spawn/unlimited. You type an animal, its photo comes, and the points climb from common to legendary
+// (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device.
 import plan from '../../../data/rare-days.json';
+import { CODE } from '../lib/again.mjs';
 import { dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
-import { finished, finishedOn, keepGame, numberOf, questionsOn, savedGame } from '../lib/rare-day.mjs';
+import { finished, finishedOn, keepBest, keepGame, newRound, numberOf, questionsOn, roundOf, savedGame } from '../lib/rare-day.mjs';
 import { ASKS, KINDS, SECONDS, SIZE, bookOf, filesFor, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
 import { measure } from './analytics.js';
 import { makeLeague } from './extreme-diff-league.js';
 import { still } from './extreme-diff-show.js';
+import { drawThree } from './daily-three.js';
 import { makeRarePay } from './rare-pay.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
@@ -14,12 +17,13 @@ import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
 const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
 const views = [...box.querySelectorAll('[data-view]')];
+const endless = 'endless' in box.dataset;
 const text = $('text');
 const files = new Map();
 let ladders = {}; // the examples of every question
 let credits = {}; // who took the photos
 let today = dayNumber(Date.now());
-let game; // { kind: 'day' or 'more', questions, typed, picks: [{ name, looks, photo, points } or null] }
+let game; // { kind: 'day' or 'more' (with its code), questions, typed, picks: [{ name, looks, photo, points } or null] }
 let dare = null; // what a friend got, from their link
 let round = 0;
 let clock = 0;
@@ -113,7 +117,7 @@ function done(got, typed = null) {
     drain?.cancel();
     const mine = ++round;
     const points = got ? got.points : 0;
-    if (game.kind === 'day' && !game.typed.length) measure('rare_start');
+    if (!game.typed.length) measure('rare_start', { game: game.kind });
     game.typed.push(typed);
     game.picks.push(got && { name: got.name, looks: got.looks, photo: got.photo, points });
     if (game.kind === 'day') keepGame(today, game);
@@ -216,16 +220,25 @@ function end(fresh = false) {
     const day = game.kind === 'day';
     $('verdict').textContent = verdict(sum);
     $('tiles').innerHTML = game.picks.map((pick, place) => `<li class="rs-${kindOf(pick?.points || 0).id}" style="--i:${place}">${pick?.photo ? `<img src="${photo(pick.photo)}" width="160" height="145" alt="" />` : '<i></i>'}<b>${esc(pick?.name || 'Nothing')}</b><strong>+${pick?.points || 0}</strong></li>`).join('');
-    $('today').hidden = day;
-    $('dared').hidden = !day || dare?.day !== today;
+    box.querySelector('.rs-end').classList.toggle('rs-round', !day);
+    $('more').classList.toggle('btn-gold', !day);
+    if (!endless) $('today').hidden = day;
+    $('dared').hidden = !dare || (day ? dare.day !== today : dare.code !== game.code);
+    $('best').hidden = day;
+    if (!day) {
+        const { best, before } = keepBest(sum);
+        $('best').textContent = sum > before && before ? 'Your best round so far.' : `Your best: ${best}`;
+    }
     if (dare) $('dared').textContent = sum > dare.points ? `You beat your friend, ${sum} to ${dare.points}.` : sum === dare.points ? `The same as your friend: ${sum}.` : `Your friend had ${dare.points}.`;
     drawUntil();
+    drawThree();
     view('end');
     $('total').textContent = sum;
     if (!day) pay.hide(); else if (!fresh || still) pay.show(false);
     league.over(day);
+    if (!day) $('share').classList.remove('btn-gold'); // one gold button: seven more
     if (!fresh) return;
-    if (day) measure('rare_finish', { points: sum });
+    measure('rare_finish', { points: sum, game: game.kind });
     sfx.win();
     if (sum >= 420) sfx.roar();
     if (still) return;
@@ -240,6 +253,8 @@ function end(fresh = false) {
     requestAnimationFrame(step);
 }
 function drawUntil() {
+    $('until').hidden = game.kind !== 'day';
+    if (endless) return;
     if (dayNumber(Date.now()) !== today && ['start', 'end'].includes(box.dataset.phase)) { open(); return; }
     $('until').textContent = `The next ${SIZE} come in ${untilNext(Date.now())}`;
 }
@@ -250,7 +265,7 @@ $('share').addEventListener('click', async () => {
     const sum = total();
     const day = game.kind === 'day';
     const signs = game.picks.map((pick) => (pick ? SIGNS[kindOf(pick.points).id] : '⬛')).join('');
-    const whole = { text: `Rare Spawn${day ? ` No. ${numberOf(today, plan)}` : ''}: ${sum} of ${SIZE * 100}\n${signs}\nCan you beat it?`, url: `${location.origin}/rare-spawn${day ? `#beat-${sum}-${today}` : ''}` };
+    const whole = { text: `Rare Spawn${day ? ` No. ${numberOf(today, plan)}` : ''}: ${sum} of ${SIZE * 100}\n${signs}\n${day ? 'Can you beat it?' : 'Same questions for you. Can you beat it?'}`, url: `${location.origin}/rare-spawn${day ? `#beat-${sum}-${today}` : `/unlimited#beat-${sum}-${game.code}`}` };
     measure('share', { content_type: day ? 'rare_spawn' : 'rare_spawn_more' });
     try { await navigator.share(whole); return; } catch (error) { if (error?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast('Copied. Paste it to a friend.'); } catch { toast(whole.text); }
@@ -258,23 +273,26 @@ $('share').addEventListener('click', async () => {
 
 /* ---------------------------------------------------------------- which game */
 
-// Seven more, as often as they like: a question for each place from any day, none of them today's.
-function seven() {
-    const picked = [];
-    const own = questionsOn(today, plan);
-    for (let at = 0; at < SIZE; at += 1) {
-        let id;
-        do id = plan.days[Math.floor(Math.random() * plan.days.length)].split(' ')[at]; while (own.includes(id) || picked.includes(id));
-        picked.push(id);
-    }
-    return picked;
+// Seven more, as often as they like
+const deal = (code = newRound(today, plan)) => { game = { kind: 'more', code, questions: roundOf(code, plan), typed: [], picks: [] }; };
+const right = (points) => Number(points) > 0 && Number(points) <= SIZE * 100;
+// /rare-spawn/unlimited: one round after the other. A friend's link has the code of theirs, so both get the same questions.
+function openEndless() {
+    const [, points, code] = new RegExp(`^#beat-(\\d{1,3})-(${CODE})$`).exec(location.hash) || [];
+    dare = right(points) ? { points: Number(points), code } : null;
+    deal(dare?.code);
+    pay.hide();
+    $('dare').hidden = !dare;
+    if (dare) $('dare').textContent = `A friend got ${dare.points} with the same questions. Beat that.`;
+    view('start');
 }
 function open() {
     today = dayNumber(Date.now());
+    if (endless) { openEndless(); return; }
     const kept = savedGame(today);
     game = { kind: 'day', questions: questionsOn(today, plan), typed: [...kept.typed], picks: [...kept.picks] };
     const [, points, day] = /^#beat-(\d{1,3})-(\d{1,4})$/.exec(location.hash) || [];
-    dare = Number(points) > 0 && Number(points) <= SIZE * 100 ? { points: Number(points), day: Number(day) } : null;
+    dare = right(points) ? { points: Number(points), day: Number(day) } : null;
     if (finished(game)) { end(); return; }
     pay.hide();
     $('dare').hidden = !dare;
@@ -285,8 +303,8 @@ function open() {
 }
 $('play').addEventListener('click', ask);
 $('next').addEventListener('click', () => { if (finished(game)) end(true); else ask(); });
-$('more').addEventListener('click', () => { game = { kind: 'more', questions: seven(), typed: [], picks: [] }; ask(); });
-$('today').addEventListener('click', open);
+$('more').addEventListener('click', () => { deal(); ask(); });
+if (!endless) $('today').addEventListener('click', open);
 addEventListener('hashchange', open);
 open();
 for (const [name, keep] of [['ladders', (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});

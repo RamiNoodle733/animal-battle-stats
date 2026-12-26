@@ -11,7 +11,7 @@ const playwright = require('playwright');
 const plan = require('../data/rare-days.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
-const { payFor } = require('../astro/src/lib/rare-day.mjs');
+const { payFor, roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { replay } = require('../lib/rare');
 
 const safari = process.env.BROWSER === 'webkit';
@@ -57,7 +57,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
             const [status, data] = answers[action]?.(body) || (action === 'GET me' ? [200, { user }] : action === 'GET providers' ? [200, { google: true, roblox: true }] : [503, null]);
             return route.fulfill({ status, json: { success: status === 200, data } });
         }
-        if (/^\/rare-spawn\/./.test(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) }); // the Worker does that (server/player-links.js)
+        if (/^\/rare-spawn\/(?!unlimited$)./.test(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) }); // the Worker does that (server/player-links.js)
         if (page.down && url.pathname.startsWith('/data/rare/names/')) return route.abort();
         return route.continue();
     });
@@ -134,6 +134,9 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     await page.locator('[data-pay]').evaluate((panel) => panel.scrollIntoView({ block: 'center' }));
     await photo(page, 'pay-guest');
 
+    assert.equal(await text(page, 'three-count'), '1 of 3 done today');
+    assert.deepEqual(await page.locator('[data-three] a:visible').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['/extreme-diff', '/mystery-fighter']);
+
     await press(page, 'more');
     await phase(page, 'ask');
     assert.equal(await page.locator('[data-pay]').isVisible(), false);
@@ -142,6 +145,39 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
     await page.reload();
     await phase(page, 'end');
     assert.equal(await text(page, 'total'), String(score), 'more questions leave today’s score alone');
+    assert.deepEqual(page.wrong, []);
+});
+
+test('without a daily limit: a friend’s round, one more, the best score, and nothing of it counts for today', async (t) => {
+    const page = await open(t, { path: '/rare-spawn/unlimited', hash: '#beat-150-k7m2x' });
+    assert.match(await text(page, 'dare'), /^A friend got 150 with the same questions/);
+    await photo(page, 'endless');
+    await press(page, 'play');
+    const asked = [];
+    for (const typed of ['andean bear', 'komodo dragon', 'box turtle', 'clownfish', 'blue-footed booby', 'iguana', 'raccoon']) {
+        await phase(page, 'ask');
+        asked.push(await text(page, 'ask'));
+        await say(page, typed);
+        await phase(page, 'show');
+        await press(page, 'next');
+    }
+    await phase(page, 'end');
+    assert.deepEqual(asked, roundOf('k7m2x', plan).map((id) => ASKS[id][0]));
+    const score = await sum(page);
+    assert.match(await text(page, 'dared'), new RegExp(score > 150 ? `^You beat your friend, ${score} to 150` : '^Your friend had 150'));
+    assert.equal(await text(page, 'best'), `Your best: ${score}`);
+    assert.equal(await page.locator('[data-pay]').isVisible(), false);
+    assert.equal(await page.locator('[data-three]').count(), 0);
+    assert.equal(await wide(page), 0);
+    await photo(page, 'endless-end');
+    await press(page, 'share');
+    await page.waitForFunction(() => window.copied.length === 1);
+    const [words] = await page.evaluate(() => window.copied);
+    assert.match(words, new RegExp(`^Rare Spawn: ${score} of 700\\n[⬜🟩🟦🟪🟨⬛]{7}\\nSame questions for you\\. Can you beat it\\?\\nhttp.*/rare-spawn/unlimited#beat-${score}-k7m2x$`, 'u'));
+    await press(page, 'more');
+    await phase(page, 'ask');
+    assert.equal(await page.evaluate(() => Object.keys(localStorage).some((key) => /^abs-rare-\d/.test(key))), false, 'today’s seven are still open');
+    assert.deepEqual(page.asked.filter(([action]) => action === 'POST rare'), []);
     assert.deepEqual(page.wrong, []);
 });
 

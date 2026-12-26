@@ -1,0 +1,31 @@
+// "2 of 3 done today" under the score of a daily game (components/DailyThree.astro): the games of the day that are still open are the next
+// thing to play. A game calls drawThree() when its score comes up.
+import { THREE, doneOn } from '../lib/daily-three.mjs';
+import { canKeep, dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
+import { visitor } from './site.js';
+
+const box = document.querySelector('[data-three]');
+let elsewhere = { day: null, games: [] }; // what the account finished on another device
+export function drawThree() {
+    if (!box) return;
+    const now = Date.now();
+    const day = dayNumber(now);
+    const here = doneOn(day);
+    const done = THREE.filter((game) => here.includes(game) || (elsewhere.day === day && elsewhere.games.includes(game)));
+    const all = done.length === THREE.length;
+    box.hidden = !done.includes(box.dataset.three) && canKeep(); // a browser that keeps nothing still shows the way on
+    box.querySelector('[data-three-count]').textContent = all ? 'All 3 done today' : done.length ? `${done.length} of 3 done today` : 'Two more for today';
+    for (const link of box.querySelectorAll('[data-three-game]')) link.hidden = done.includes(link.dataset.threeGame);
+    box.querySelector('[data-three-until]').textContent = all ? `The next three come in ${untilNext(now)}` : '';
+}
+if (box) {
+    visitor.then((user) => {
+        const { extreme, rare, mystery } = user?.economy || {};
+        const games = Object.entries({ 'extreme-diff': extreme, 'rare-spawn': rare, 'mystery-fighter': mystery }).filter(([, state]) => state?.game).map(([game]) => game);
+        elsewhere = { day: dayNumber(Date.now()), games };
+        if (games.length) drawThree();
+    }).catch(() => {});
+    // Back from one of the others
+    addEventListener('pageshow', (event) => { if (event.persisted) drawThree(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) drawThree(); });
+}

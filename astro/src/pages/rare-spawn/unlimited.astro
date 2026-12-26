@@ -1,0 +1,55 @@
+---
+// /rare-spawn/unlimited: Rare Spawn without a day. "Unlimited" is the word people type most behind the name of a game like this (Google
+// Trends, December 2026). scripts/rare-spawn.js deals the rounds, and a friend's link brings the same seven questions.
+import Base from '../../layouts/Base.astro';
+import RareSpawn from '../../components/RareSpawn.astro';
+import MoreToDo from '../../components/MoreToDo.astro';
+import { SITE, absoluteUrl } from '../../lib/site.js';
+import { stamped } from '../../lib/games.js';
+import { known, owls } from '../../lib/rare-pictures.js';
+import { SECONDS, SIZE } from '../../lib/rare.mjs';
+
+const here = '/rare-spawn/unlimited';
+const title = 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit';
+const description = `Name an animal nobody else thinks of, as many rounds as you like. The rarer your answer, the more points. Free, no sign-up, no daily limit.`;
+const count = (number) => number.toLocaleString('en-US');
+const questions = [
+    { q: 'Is it really unlimited?', a: `Yes. A round has ${SIZE} questions, and when it’s over you get ${SIZE} new ones. There’s no daily limit, nothing to pay and no account.` },
+    { q: 'How do you get points?', a: `You have ${SECONDS} seconds to type an animal that fits the question. The fewer people looked it up on English Wikipedia in November 2026, the more it gets, from 10 to 100 points. An exact species or breed usually beats the whole group.` },
+    { q: 'Can a friend play the same round?', a: 'Yes. Press “Send it to a friend” after a round. The link has your score, and it deals your friend the same seven questions.' },
+    { q: 'What’s different from the daily game?', a: `The daily Rare Spawn has ${SIZE} questions a day, the same for everybody, with a streak, BattlePoints and XP, and a table for you and your friends. Here you just keep going.`, link: { href: '/rare-spawn', text: 'Play today’s seven' } },
+    { q: 'Which animals count?', a: `About ${count(Math.floor(known / 1000) * 1000)}: species, breeds, whole groups like “owl”, and the names people use every day. Small spelling mistakes are fine.` },
+    { q: 'Is it like Krillion Unlimited?', a: 'The idea is the same, rare answers win, but ours is only about animals and costs nothing. In Krillion the first endless dive is free and then it’s $5, once (we looked on December 26, 2026). It’s our own game, and Krillion has nothing to do with it.', link: { href: '/games-like-krillion/unlimited', text: 'More unlimited games' } }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Rare Spawn Unlimited',
+        url: absoluteUrl(here),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Rare Spawn', absoluteUrl('/rare-spawn')], ['Unlimited', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-unlimited" biome="arena" jsonLd={jsonLd}>
+    <RareSpawn example={{ ask: 'Name an owl', rows: owls.slice(-3) }} endless />
+    <div class="rs-more">
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
+            </section>
+        ))}
+        <MoreToDo here="/rare-spawn" />
+    </div>
+</Base>
+<script>
+    import '../../scripts/rare-spawn.js';
+</script>

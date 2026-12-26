@@ -1,19 +1,22 @@
 // Mystery Fighter (/mystery-fighter, components/MysteryFighter.astro): an animal hides in the arena and you send others at it until you
 // know who it is. The rules are in lib/mystery.mjs. The arena and the box to type in are the ones of You vs. your chat.
 //
-// Three games on one page: today's (kept on this device, one a day), one a friend hid (#hidden-<code>) and as many more as somebody wants.
+// Today's (kept on this device, one a day), one a friend hid (#hidden-<code>), and on /mystery-fighter/unlimited one after the other until
+// one gets away (#run-<code>-<how many> is a friend's run, with the same animals).
 import engineModule from '../../../js/battle-engine.js';
 import plan from '../../../data/mystery-fighters.json';
 import about from '../../../data/animal-clues.json';
 import daily from '../../../data/extreme-diff-fighters.json';
 import { canFight, fight } from '../lib/extreme-diff.mjs';
+import { CODE } from '../lib/again.mjs';
 import { dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
-import { FOUND, KINDS, SHAPE_AFTER, TRIES, clues, finishedOn, hiddenOn, hide, homeOf, keepGame, kindOf, known, numberOf, savedGame, signs, unhide } from '../lib/mystery.mjs';
+import { FOUND, KINDS, SHAPE_AFTER, TRIES, clues, finishedOn, hiddenOn, hide, homeOf, keepBest, keepGame, keepRun, kindOf, known, newRun, numberOf, runOf, savedGame, savedRun, scoreOf, signs, unhide } from '../lib/mystery.mjs';
 import { heavy } from '../lib/tongue.mjs';
 import { makeArena } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
 import { makeMysteryPay } from './mystery-pay.js';
 import { still } from './extreme-diff-show.js';
+import { drawThree } from './daily-three.js';
 import { toModel } from './fighter.js';
 import { loadAnimalIndex, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -21,6 +24,7 @@ import { sfx } from './sfx.js';
 
 const engine = engineModule || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-mystery]');
+const endless = 'endless' in root.dataset;
 const $ = (selector) => root.querySelector(selector);
 const arena = makeArena(root);
 const { show } = arena;
@@ -31,7 +35,9 @@ let models = new Map();
 // A clock that runs days behind gets the first one.
 const dayNow = () => Math.max(plan.first, dayNumber(Date.now()));
 let today = dayNow();
-let game = null; // { kind: 'day' | 'friend' | 'more', hidden, tries: [slug], day }
+let game = null; // { kind: 'day' | 'friend' | 'run', hidden, tries: [slug], day }
+let run = null; // { code, found: [the try that found each one], tries, over }
+let dare = null; // a friend's run: { code, found }
 let hiding = false; // the box is for an animal to hide, not for one to send
 let result = false; // the arena still shows how the last fight ended
 let turn = 0; // goes up with every new game, so a fight that is still running knows it is over
@@ -192,7 +198,7 @@ async function send(slug) {
     const mine = animals.get(slug);
     if (!game.tries.length) measure('mystery_start', { game: game.kind });
     game.tries.push(slug);
-    if (game.kind === 'day') keepGame(game.day, game.tries); else keepExtra();
+    if (game.kind === 'day') keepGame(game.day, game.tries, { over: over() }); else if (game.kind === 'run') keepTry(); else keepExtra();
     $('[data-pick]').hidden = picker.touch();
     $('[data-input]').value = '';
     $('[data-list]').replaceChildren();
@@ -248,10 +254,10 @@ const pay = makeMysteryPay({
     root,
     today: () => today,
     finishedOn: (day) => finishedOn(day, plan),
-    markSaved: (days) => { for (const day of days) keepGame(day, savedGame(day).tries, true); },
+    markSaved: (days) => { for (const day of days) keepGame(day, savedGame(day).tries, { saved: true }); },
     // The account's own game for today takes the place of the one on this device.
     take({ day, tries }) {
-        keepGame(day, tries, true);
+        keepGame(day, tries, { saved: true });
         if (animals.size && game?.kind === 'day') open();
     }
 });
@@ -271,13 +277,15 @@ async function finish(fresh) {
     $('[data-end]').hidden = false;
     $('[data-end-title]').textContent = animal.n;
     $('[data-end-line]').textContent = found() ? (tries === 1 ? 'Found on the first try. how' : `Found on try ${tries}`) : `${TRIES} tries and it got away`;
-    $('[data-share-word]').textContent = kind === 'day' ? 'Send to a friend' : 'Hide one yourself';
+    $('[data-share-word]').textContent = kind === 'friend' ? 'Hide one yourself' : 'Send to a friend';
+    if (kind === 'run') tellRun();
     // Not every animal is one the other daily game can ask about.
     const asks = daily.land.includes(animal.s) || daily.water.includes(animal.s);
     $('[data-end-next]').href = asks ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
     $('[data-end-next]').hidden = false;
     $('[data-said]').textContent = '';
     drawUntil();
+    drawThree();
     if (kind === 'day') pay.show(fresh); else pay.hide();
     if (fresh) {
         measure('mystery_finish', { game: kind, found: found() ? 1 : 0, tries });
@@ -294,10 +302,9 @@ async function finish(fresh) {
 // Today's animal, when it is still out there (or a new day has begun meanwhile), or how long until the next one.
 function drawUntil() {
     if (root.dataset.phase !== 'over') return;
-    const open = dayNow() > today || (game.kind !== 'day' && !finishedOn(today, plan));
-    $('[data-until]').hidden = open;
+    const open = endless ? !finishedOn(dayNow(), plan) : dayNow() > today || (game.kind !== 'day' && !finishedOn(today, plan));
+    $('[data-until]').hidden = open || endless;
     $('[data-today]').hidden = !open;
-    $('[data-back]').hidden = open || game.kind !== 'more';
     $('[data-until]').textContent = `The next one hides in ${untilNext(Date.now())}.`;
 }
 
@@ -319,7 +326,13 @@ async function give(words, url, type) {
     } catch { say(url); }
 }
 const HERE = `${location.origin}/mystery-fighter`;
-$('[data-share]').addEventListener('click', () => (game.kind === 'day' ? give(text(), HERE, 'mystery_fighter') : startHiding()));
+$('[data-share]').addEventListener('click', () => {
+    if (game.kind === 'day') return give(text(), HERE, 'mystery_fighter');
+    if (game.kind !== 'run') return startHiding();
+    const { code, found: all } = run;
+    const how = all.length ? `${all.length} in a row, ${scoreOf(all).toLocaleString('en-US')} points` : 'the first one got away from me';
+    return give(`Guess the animal: ${how}\n${FOUND.repeat(Math.min(all.length, 20))}${run.over ? '💀' : ''}\nYou get the same animals. Can you beat it?`, `${HERE}/unlimited#run-${code}-${all.length}`, 'mystery_run');
+});
 
 /* ---------------------------------------------------------------- one for a friend */
 
@@ -332,7 +345,6 @@ function startHiding() {
     show.sides.them.classList.remove('shape', 'back');
     for (const side of ['you', 'them']) arena.setFighter(side, null);
     $('[data-which]').textContent = '';
-    $('[data-back]').hidden = true;
     $('[data-end]').hidden = true;
     $('[data-board]').hidden = true;
     $('[data-ask]').hidden = false;
@@ -357,7 +369,39 @@ function hideIt(slug) {
 
 /* ---------------------------------------------------------------- which game */
 
-// An extra game, or a friend's, goes on after a reload in this tab. Not on another day, and not once it is over.
+/* ---- one after the other, until one gets away */
+
+const inRow = (count) => `${count} in a row`;
+function keepTry() {
+    run.tries = game.tries;
+    if (found()) { run.found = [...run.found, game.tries.length]; run.tries = []; }
+    run.over = !found() && over();
+    keepRun(run.over ? null : { code: run.code, found: run.found, tries: run.tries });
+}
+// How the run stands, below the animal that was just found or got away
+function tellRun() {
+    const count = run.found.length;
+    const { best, more } = keepBest(run.found);
+    const theirs = dare?.code === run.code ? dare.found : null;
+    const beaten = theirs === null ? '' : count > theirs ? ` You beat your friend’s ${theirs}.` : run.over ? ` Your friend got ${theirs}.` : '';
+    $('[data-run]').textContent = `${count ? `${inRow(count)}, ${scoreOf(run.found).toLocaleString('en-US')} points.` : 'Nothing found this time.'}${beaten || (more ? ' Your best run so far.' : best.found > count ? ` Your best: ${best.found}.` : '')}`;
+    $('[data-another]').textContent = run.over ? 'Play again' : 'Next animal';
+}
+function next() {
+    if (!run || run.over) run = { code: newRun(today, plan), found: [], tries: [] };
+    const order = runOf(run.code, plan).filter((slug) => animals.has(slug));
+    begin('run', animals.get(order[run.found.length % order.length]), run.tries);
+}
+function openRun() {
+    const [, code, count] = new RegExp(`^#run-(${CODE})-(\\d{1,3})$`).exec(location.hash) || [];
+    dare = code ? { code, found: Number(count) } : null;
+    run = savedRun();
+    if (code && run?.code !== code) run = { code, found: [], tries: [] };
+    if (run) run.tries = run.tries.filter((slug) => animals.has(slug));
+    next();
+}
+
+// A friend's animal goes on after a reload in this tab. Not on another day, and not once it is over.
 const EXTRA = 'abs-mystery-extra';
 function keepExtra() {
     try {
@@ -380,36 +424,30 @@ function begin(kind, animal, tries = []) {
     root.classList.remove('hiding');
     game = { kind, hidden: animal, tries: [...tries], day: today };
     root.dataset.arena = homeOf(animal);
-    $('[data-which]').textContent = kind === 'day' ? `Today, No. ${numberOf(today, plan)}` : kind === 'friend' ? 'From a friend' : '';
-    $('[data-back]').hidden = kind !== 'more';
+    $('[data-which]').textContent = kind === 'day' ? `Today, No. ${numberOf(today, plan)}` : kind === 'friend' ? 'From a friend'
+        : run.found.length ? inRow(run.found.length) : dare?.found ? `Beat ${inRow(dare.found)}` : 'Unlimited';
     $('[data-ask]').textContent = `${kind === 'friend' ? 'Guess the animal a friend hid' : 'Guess the hidden animal'}${root.dataset.arena === 'water' ? ' underwater' : ''}. Send others to fight it, and every fight tells you more.`;
     $('[data-end]').hidden = true;
     $('[data-end-fact]').hidden = true;
     $('[data-board]').hidden = false;
-    keepExtra();
+    if (kind !== 'run') keepExtra();
     drawBoard();
     if (over()) return finish(false);
     stand();
     ask();
 }
-function another() {
-    const tired = [game.hidden.s, hiddenOn(today, plan)];
-    const open = plan.order.filter((slug) => !tired.includes(slug) && animals.has(slug));
-    begin('more', animals.get(open[Math.floor(Math.random() * open.length)]));
-    picker.toTop();
-}
 function open() {
     today = dayNow();
+    if (endless) return openRun();
     const theirs = animals.get(unhide(/^#hidden-([a-z-]+)$/.exec(location.hash)?.[1]));
     const left = extra();
     if (theirs) return begin('friend', theirs, left?.kind === 'friend' && left.animal === theirs ? left.tries : []);
-    if (left?.kind === 'more') return begin('more', left.animal, left.tries);
     begin('day', animals.get(hiddenOn(today, plan)), savedGame(today).tries.filter((slug) => animals.has(slug)));
 }
-$('[data-another]').addEventListener('click', another);
+if (endless) $('[data-another]').addEventListener('click', () => { next(); picker.toTop(); });
 $('[data-hide]').addEventListener('click', startHiding);
-for (const button of ['[data-today]', '[data-back]']) {
-    $(button).addEventListener('click', () => {
+if (!endless) {
+    $('[data-today]').addEventListener('click', () => {
         try { sessionStorage.removeItem(EXTRA); } catch { /* storage is blocked */ }
         history.replaceState(null, '', location.pathname);
         picker.toTop();

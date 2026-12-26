@@ -119,6 +119,27 @@ test('every day has seven different questions, and none comes back within three 
     assert.deepEqual(plan.days.slice(0, 2), ['cat job shark k food dog five', 'snake beast whale fish colour bear m']);
 });
 
+test('a round without a limit is the same for everybody who has its code, and never gives today away', async () => {
+    const { newRound, questionsOn, roundOf } = await days;
+    const { SIZE } = await game;
+    const { CODE, newCode } = await import('../astro/src/lib/again.mjs');
+    const rounds = new Set();
+    for (let turn = 0; turn < 200; turn += 1) {
+        const code = newCode();
+        assert.match(code, new RegExp(`^${CODE}$`));
+        const round = roundOf(code, plan);
+        assert.equal(new Set(round).size, SIZE);
+        assert.deepEqual(roundOf(code, plan), round);
+        rounds.add(round.join());
+        const own = questionsOn(plan.first + turn, plan);
+        assert.ok(!roundOf(newRound(plan.first + turn, plan), plan).some((id) => own.includes(id)));
+    }
+    assert.ok(rounds.size > 150, `${rounds.size} of 200 differ`);
+    // A link somebody sent stays the round it was, also when the plan gets longer.
+    const longer = { ...plan, days: [...plan.days, ...plan.days.slice(0, 50)] };
+    for (const each of [plan, longer]) assert.deepEqual(roundOf('k7m2x', each), ['bear', 'place', 'turtle', 'fish', 'body', 'reptile', 'r']);
+});
+
 test('a finished day pays once, more for a good score and for days in a row', async () => {
     const { FINISH, addDays, newSave, payFor } = await days;
     assert.deepEqual(payFor(0, 1), { coins: FINISH.coins, xp: FINISH.xp, lines: [{ key: 'finish', ...FINISH }] });

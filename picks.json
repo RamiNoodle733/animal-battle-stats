@@ -1,0 +1,62 @@
+[
+{
+"slug": "gray-wolf",
+"url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Wolf_in_the_road_near_Artist_Paint_Pots_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+"faces": "right",
+"by": "Yellowstone National Park",
+"license": "Public domain",
+"page": null,
+"title": "Wolf in the road near Artist Paint Pots (cropped).jpg",
+"grade": null
+},
+{
+"slug": "gray-wolf--2",
+"url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Wolf_%289854d05a-69d1-4bba-abd7-c704a29e2017%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+"faces": "right",
+"by": "NPS/Jim Peaco",
+"license": "Public domain",
+"page": null,
+"title": "Wolf (9854d05a-69d1-4bba-abd7-c704a29e2017).jpg",
+"grade": null
+},
+{
+"slug": "wildebeest",
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/107258727/original.jpg",
+"faces": "right",
+"by": "Jean-Paul Boerekamps",
+"license": "CC0",
+"page": null,
+"title": "Connochaetes taurinus taurinus 107258727",
+"grade": null
+},
+{
+"slug": "wildebeest--2",
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/113042643/original.jpeg",
+"faces": "left",
+"by": "Ken Kneidel",
+"license": "CC0",
+"page": null,
+"title": "Connochaetes taurinus taurinus 113042643",
+"grade": null
+},
+{
+"slug": "fennec-fox",
+"url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/TAUZoo_eman157.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+"faces": "left",
+"by": "eman",
+"license": "Public domain",
+"page": null,
+"title": "TAUZoo eman157.JPG",
+"grade": null
+},
+{
+"slug": "snow-leopard",
+"url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Snow_leopard_sleeping_-_Buffalo_Zoo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+"faces": "left",
+"by": "Dave Pape",
+"license": "Public domain",
+"page": null,
+"title": "Snow leopard sleeping - Buffalo Zoo.jpg",
+"grade": null
+}
+]

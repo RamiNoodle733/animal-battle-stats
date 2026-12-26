@@ -150,6 +150,7 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
 
 test('without a daily limit: a friend’s round, one more, the best score, and nothing of it counts for today', async (t) => {
     const page = await open(t, { path: '/rare-spawn/unlimited', hash: '#beat-150-k7m2x' });
+    assert.equal(await page.locator('[data-league-dare]').isVisible(), false, 'no league here');
     assert.match(await text(page, 'dare'), /^A friend got 150 with the same questions/);
     await photo(page, 'endless');
     await press(page, 'play');

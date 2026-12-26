@@ -29,7 +29,7 @@ const EXTREME = {
 export function makeLeague({ root, today, animalOf, animalNamed, finished, game = EXTREME }) {
     const $ = (selector) => root.querySelector(selector);
     const [START, END] = game.screens;
-    const LINK = new RegExp(`^${game.at}([\\w-]{1,40})/?$`);
+    const LINK = new RegExp(`^${game.at}([\\w-]{7})/?$`); // as long as a code: /rare-spawn/unlimited is a page
     const touch = matchMedia('(pointer: coarse)');
     let link = LINK.exec(location.pathname)?.[1].toLowerCase() || null; // until they leave that league again
     const sheet = $('[data-league-sheet]');

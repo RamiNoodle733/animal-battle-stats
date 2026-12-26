@@ -1,6 +1,6 @@
 // The try-out /try/rare-spawn (components/RareSpawn.astro, lib/rare.mjs): seven questions, 25 seconds each. You type an animal, its photo comes,
 // and the points climb from common to legendary. Nothing is saved, paid or counted.
-import { ASKS, KINDS, SECONDS, SETS, SIZE, bookOf, findIn, keyOf, kindOf, lineFor, verdict } from '../lib/rare.mjs';
+import { ASKS, KINDS, SECONDS, SETS, SIZE, bookOf, filesFor, judge, kindOf, lineFor, pointsOf, verdict } from '../lib/rare.mjs';
 import { still } from './extreme-diff-show.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, toast } from './site.js';
@@ -9,9 +9,9 @@ const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
 const views = [...box.querySelectorAll('[data-view]')];
 const text = $('text');
-const loading = new Map();
-const ready = new Map();
-let known = null;
+const files = new Map();
+let ladders = {}; // the examples of every question
+let credits = {}; // who took the photos
 let set = 0;
 let turn = 0;
 let round = 0;
@@ -19,14 +19,14 @@ let picks = [];
 let clock = 0;
 let drain = null;
 
-function load(id) {
-    if (!loading.has(id)) {
-        loading.set(id, fetch(`/data/rare/${id}.json`).then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); })
-            .then((file) => { const book = bookOf(file); ready.set(id, book); return book; }).catch((error) => { loading.delete(id); throw error; }));
-    }
-    return loading.get(id);
+const file = (name) => fetch(`/data/rare/${name}.json`).then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); });
+// The names that start like this, asked for as soon as somebody types. Two letters no animal starts with have no file.
+function names(start) {
+    if (!files.has(start)) files.set(start, fetch(`/data/rare/names/${start}.json`).then((response) => { if (response.status === 404) return { animals: [], names: [] }; if (!response.ok) throw new Error(response.status); return response.json(); }).catch((error) => { files.delete(start); throw error; }));
+    return files.get(start);
 }
-const photo = (id) => `/images/rare/${id}.avif`;
+const photo = (id) => `/images/rare/${id}.webp`;
+const small = (id) => `/images/rare/s/${id}.webp`;
 const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };
 function view(name) {
     box.dataset.phase = name;
@@ -35,32 +35,29 @@ function view(name) {
     document.querySelector('.screen')?.scrollTo(0, 0);
 }
 
-async function ask() {
+function ask() {
     const id = SETS[set][turn];
-    const mine = ++round;
+    round++;
     $('turn').textContent = `${turn + 1} of ${SIZE}`;
     $('ask').textContent = ASKS[id][0];
     $('says').textContent = '';
     $('clock').textContent = SECONDS;
     $('clock').classList.remove('last');
     text.value = '';
-    $('slots').innerHTML = SETS[set].map((_, at) => { const pick = picks[at]; return pick ? `<li class="rs-${pick.kind}">${pick.photo ? `<img src="${photo(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>` : `<li${at === turn ? ' class="now"' : ''}></li>`; }).join('');
+    $('slots').innerHTML = SETS[set].map((_, at) => { const pick = picks[at]; return pick ? `<li class="rs-${pick.kind}">${pick.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>` : `<li${at === turn ? ' class="now"' : ''}></li>`; }).join('');
     view('ask');
     text.focus({ preventScroll: true }); // inside the tap, so a phone brings its keyboard
     sfx.whoosh();
-    try { await load(id); } catch { if (mine === round) $('says').textContent = 'No connection. Tap the gold button to try again.'; return; }
-    if (mine !== round) return;
-    if (SETS[set][turn + 1]) load(SETS[set][turn + 1]).catch(() => {});
     const ends = performance.now() + SECONDS * 1000;
     drain = $('drain').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: SECONDS * 1000, fill: 'forwards' });
     let shown = SECONDS;
     clock = setInterval(() => {
         const left = Math.max(0, Math.ceil((ends - performance.now()) / 1000));
+        if (!left && !judging) { done(null); return; }
         if (left === shown) return;
         shown = left;
         $('clock').textContent = left;
         if (left <= 5) { again($('clock'), 'last'); if (left) sfx.heartbeat(); }
-        if (!left) done(-1);
     }, 100);
 }
 
@@ -70,40 +67,45 @@ function no(words) {
     sfx.error();
     text.select();
 }
-box.querySelector('form').addEventListener('submit', (event) => {
+const NOT = { pig: 'No pigs in this one. Try another.', human: 'nice try.', unknown: 'We don’t know that one. Try another.' };
+text.addEventListener('input', () => { for (const start of filesFor(text.value)) names(start).catch(() => {}); });
+let judging = false;
+box.querySelector('form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const id = SETS[set][turn];
-    const book = ready.get(id);
-    if (!book) { ask(); return; }
-    const typed = text.value.trim();
-    if (!typed) return;
-    // a name that belongs to another animal is that animal, never a slip of the finger
-    const other = findIn(book, typed, true) < 0 && known?.has(keyOf(typed));
-    const index = other ? -1 : findIn(book, typed);
-    if (index >= 0) { done(index); return; }
-    const real = other || [...ready.values()].some((more) => findIn(more, typed, true) >= 0);
-    no(real ? ASKS[id][1] : 'We don’t know that one. Try another.');
+    const typed = text.value;
+    const starts = filesFor(typed);
+    const mine = round;
+    if (!starts.length || judging) return;
+    let got;
+    judging = true; // what is sent before the time is up counts, also on a slow connection
+    try { got = judge(id, typed, bookOf(...await Promise.all(starts.map(names)))); } catch { got = null; }
+    judging = false;
+    if (mine !== round) return;
+    if (!got) no('No connection. Tap Go again.');
+    else if (got.is !== 'yes') no(NOT[got.is] || ASKS[id][1]);
+    else if (picks.some(({ name }) => name === got.name)) no('You had that one already.');
+    else done(got);
 });
 
-function done(index) {
+// got: { name, looks, photo, points }, or null when the time ran out
+function done(got) {
     clearInterval(clock);
     drain?.cancel();
     const mine = ++round;
-    const book = ready.get(SETS[set][turn]);
-    const row = index < 0 ? null : book.rows[index];
-    const points = row ? row[2] : 0;
-    picks.push({ name: row ? row[0] : 'Nothing', points, photo: row?.[3] || 0, kind: kindOf(points).id });
+    const points = got ? got.points : 0;
+    picks.push({ name: got ? got.name : 'Nothing', points, photo: got?.photo || 0, kind: kindOf(points).id });
     text.blur();
     const card = $('card');
-    card.classList.toggle('bare', !row?.[3]);
-    if (row?.[3]) $('photo').src = photo(row[3]); else $('photo').removeAttribute('src');
-    $('name').textContent = row ? row[0] : '25 seconds, zero animals.';
+    card.classList.toggle('bare', !got?.photo);
+    if (got?.photo) $('photo').src = photo(got.photo); else $('photo').removeAttribute('src');
+    $('name').textContent = got ? got.name : '25 seconds, zero animals.';
     for (const part of ['line', 'looks', 'ladder', 'credit']) $(part).hidden = true;
     $('next').textContent = turn + 1 < SIZE ? 'Next' : 'See my score';
     $('next').closest('p').hidden = true;
     view('show');
     again(card, 'in');
-    climb(points, mine).then(() => { if (mine === round) after(book, index, row); });
+    climb(points, mine).then(() => { if (mine === round) after(got); });
 }
 
 // The number runs up and slows down at the end. At every new kind the whole card changes color and takes a hit, each one harder.
@@ -135,17 +137,15 @@ function climb(points, mine) {
     });
 }
 
-function after(book, index, row) {
-    const kind = kindOf(row ? row[2] : 0).id;
-    $('line').textContent = row ? lineFor(kind, row[0], turn + set) : 'next one. type anything.';
-    $('looks').innerHTML = row ? `<b>${row[1].toLocaleString('en-US')}</b> look-ups on Wikipedia last month` : '';
-    const steps = [...new Set([...book.ladder, ...(index < 0 ? [] : [index])])].sort((a, b) => book.rows[a][2] - book.rows[b][2] || book.rows[b][1] - book.rows[a][1]);
-    $('ladder').innerHTML = steps.map((at, place) => {
-        const [name, , points, image] = book.rows[at];
-        return `<li class="rs-${kindOf(points).id}${at === index ? ' you' : ''}" style="--i:${place}">${image ? `<img src="${photo(image)}" width="46" height="36" alt="" />` : '<span></span>'}<span>${at === index ? 'You: ' : ''}${esc(name)}</span><strong>+${points}</strong></li>`;
-    }).join('');
-    const credit = row?.[3] && book.credits[row[3]];
-    $('credit').innerHTML = credit ? `Photo: <a href="https://commons.wikimedia.org/wiki/${encodeURIComponent(credit[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(credit[0] || 'Wikimedia Commons')}</a>, ${esc(credit[1])}` : '';
+function after(got) {
+    $('line').textContent = got ? lineFor(kindOf(got.points).id, got.name, turn + set) : 'next one. type anything.';
+    $('looks').innerHTML = got ? `<b>${got.looks.toLocaleString('en-US')}</b> look-ups on Wikipedia in November` : '';
+    const steps = (ladders[SETS[set][turn]] || []).map(([name, looks, image]) => ({ name, looks, photo: image, points: pointsOf(looks) })).filter(({ name }) => name !== got?.name);
+    if (got) steps.push(got);
+    steps.sort((a, b) => a.points - b.points || b.looks - a.looks);
+    $('ladder').innerHTML = steps.map((step, place) => `<li class="rs-${kindOf(step.points).id}${step === got ? ' you' : ''}" style="--i:${place}">${step.photo ? `<img src="${small(step.photo)}" width="46" height="36" alt="" />` : '<span></span>'}<span>${step === got ? 'You: ' : ''}${esc(step.name)}</span><strong>+${step.points}</strong></li>`).join('');
+    const credit = got?.photo && credits[got.photo];
+    $('credit').innerHTML = credit ? `Photo: <a href="https://commons.wikimedia.org/wiki/${encodeURIComponent(credit[2].replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(credit[0])}</a>, ${esc(credit[1])}` : '';
     for (const part of ['line', 'looks', 'ladder', 'credit']) $(part).hidden = false;
     $('next').closest('p').hidden = false;
 }
@@ -179,5 +179,4 @@ $('share').addEventListener('click', async () => {
     try { await navigator.share(whole); return; } catch (error) { if (error?.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast('Copied. Paste it to a friend.'); } catch { toast(whole.text); }
 });
-load(SETS[0][0]).catch(() => {});
-fetch('/data/rare/known.json').then((response) => response.json()).then((names) => { known = new Set(names.split(' ')); }).catch(() => {});
+for (const [name, keep] of [['ladders', (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});

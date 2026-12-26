@@ -67,10 +67,10 @@ test('the two lists: ours first, then other people’s games, each with a photo 
     const titles = { 'games-like-krillion': (count) => `Games Like Krillion: ${count} Free Ones, Daily or Unlimited`, 'games-like-krillion/unlimited': (count) => `Krillion Unlimited Costs $5: ${count} Free Games With No Daily Limit` };
     for (const [page, games] of Object.entries(lists)) {
         const html = read(`${page}.html`).replaceAll('&#38;', '&amp;');
-        assert.ok(html.includes(`<title>${titles[page](games.length + 1)}`), `${page}: its title`);
+        assert.ok(html.includes(`<title>${titles[page](games.length + 2)}`), `${page}: its title`);
         assert.ok(html.includes(`<link rel="canonical" href="https://animalbattlestats.com/${page}"`), page);
         for (const { name, url } of games) assert.ok(html.includes(`href="${url}" target="_blank" rel="noopener" aria-label="Play ${name}"`), `${page}: ${name}`);
-        for (const href of ['/extreme-diff', '/vs-chat?solo&amp;go', ...ways[page]]) assert.ok(html.includes(`href="${href}"`), `${page}: ${href}`);
+        for (const href of ['/rare-spawn', '/extreme-diff', '/vs-chat?solo&amp;go', ...ways[page]]) assert.ok(html.includes(`href="${href}"`), `${page}: ${href}`);
         assert.match(html, /We have nothing to do with them/);
     }
 });

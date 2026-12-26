@@ -6,15 +6,15 @@
 export const LIKE = {
     en: {
         title: 'A Game Like Krillion With Animals: Free, No Daily Limit',
-        description: 'Like Krillion, but every answer is a real animal: name one that wins the fight, but only barely. As often as you like, free, alone or with friends. No sign-up.',
+        description: 'Like Krillion, but every answer is an animal: name one nobody else thinks of, and the rarer it is, the more points. As often as you like, free, no sign-up.',
         heading: 'Like Krillion, but with animals',
         lead: 'You get an animal. Name one that would beat it, but only barely. Win with 1 HP left and that’s 100 points.',
         play: 'Play now',
         note: 'Against the computer. Free, no sign-up, as many times as you like.',
         friends: ['With friends', 'One of you plays on the big screen, everybody else on their phone. They get in with a code, with no app and no account. The animal most of them pick and yours fight the same opponent, and the closer win takes the round. With two of you, it’s a 1v1.', 'Open a room'],
-        different: ['What’s different from Krillion?', 'In Krillion, the rarest answer scores best. Here it’s the closest win, and every answer is one of {animals} real animals.'],
+        different: ['What’s different from Krillion?', 'In Rare Spawn every question is about animals, and the points come from how rarely people look one up. In Extreme Diff it isn’t the rarest answer that counts but the closest win, with {animals} real animals.'],
         daily: ['Every day', 'Seven fights a day, the same for everybody.', 'Play today’s 7 fights', ''],
-        ours: 'We made this game ourselves. Krillion belongs to other people, and they have nothing to do with it.'
+        ours: 'We made both games ourselves. Krillion belongs to other people, and they have nothing to do with them.'
     },
     de: {
         title: 'Wie Krillion, nur mit Tierkämpfen: auf Deutsch und kostenlos',

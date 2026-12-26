@@ -1,7 +1,8 @@
 ---
-// A try-out: name an animal nobody else thinks of (/try/rare-spawn, linked from nowhere; lib/rare.mjs, scripts/rare-spawn.js).
+// Rare Spawn (/rare-spawn): name an animal nobody else thinks of, seven questions a day. scripts/rare-spawn.js runs it, lib/rare.mjs has the
+// questions and the points, lib/rare-day.mjs the day.
 import UiIcon from './UiIcon.astro';
-import { KINDS, SECONDS, SIZE } from '../lib/rare.mjs';
+import { SECONDS, SIZE } from '../lib/rare.mjs';
 
 const { example } = Astro.props;
 ---
@@ -9,6 +10,7 @@ const { example } = Astro.props;
     <div class="rs-start" data-view="start">
         <h1>Rare Spawn</h1>
         <p class="rs-pitch">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p>
+        <p class="rs-dare" data-dare hidden></p>
         <div class="rs-example">
             <h2>{example.ask}</h2>
             <ol>
@@ -21,8 +23,8 @@ const { example } = Astro.props;
                 ))}
             </ol>
         </div>
-        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>Play</button></p>
-        <p class="rs-small">{SIZE} questions, {SECONDS} seconds each</p>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>Play today’s {SIZE}</button></p>
+        <p class="rs-small">Free, no sign-up. {SECONDS} seconds each, the same {SIZE} for everyone.</p>
     </div>
 
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
@@ -58,8 +60,11 @@ const { example } = Astro.props;
         <p class="rs-total"><b data-total>0</b> of {SIZE * 100}</p>
         <p class="rs-line" data-verdict></p>
         <ol class="rs-tiles" data-tiles></ol>
-        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send it to a friend</span></button></p>
-        <p class="rs-go"><button class="btn btn-lg" type="button" data-more>7 more questions</button></p>
+        <p class="rs-dared" data-dared hidden></p>
+        <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send it to a friend</span></button></p>
+        <p class="rs-go"><button class="btn btn-lg" type="button" data-more>{SIZE} more questions</button></p>
+        <p class="rs-until" data-until></p>
+        <p><button class="rs-link" type="button" data-today hidden>Back to today’s score</button></p>
     </div>
     <noscript><p>This game needs JavaScript.</p></noscript>
 </section>
@@ -109,7 +114,9 @@ const { example } = Astro.props;
     .rs-card b { font: 900 clamp(1.7rem, 8.4vw, 2.7rem)/.95 var(--font-display); text-wrap: balance; }
     .rs-card strong { font: 900 clamp(3.2rem, 17vw, 5rem)/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
     .rs-line { margin-top: 9px; font-size: 1.2rem; line-height: 1.2; font-weight: 700; }
-    .rs-show .rs-go { position: sticky; z-index: 2; bottom: calc(var(--dock-h, 0px) + 8px); margin-top: 10px; }
+    /* the one button that counts stays in reach above the phone's menu bar */
+    .rs :is(.rs-show, .rs-start) .rs-go, .rs-end .rs-send { position: sticky; z-index: 2; bottom: calc(var(--dock-h, 0px) + 8px); }
+    .rs-show .rs-go { margin-top: 10px; }
     .rs-looks { margin-top: 1px; font-size: .95rem; color: var(--text-2); }
     .rs-looks b { color: #fff; }
     .rs-ladder { display: grid; gap: 3px; margin-top: 9px; }
@@ -119,6 +126,11 @@ const { example } = Astro.props;
     .rs-ladder .you { background: var(--kind); color: #101114; } .rs-ladder .you strong { color: #101114; }
     .rs-credit { margin-top: 12px; font-size: .82rem; color: var(--text-2); }
     .rs-credit a { color: inherit; }
+
+    .rs-dare { margin-top: 10px !important; font: 900 1.7rem/1.05 var(--font-display); color: var(--gold-2); text-wrap: balance; }
+    .rs-dared { margin-top: 12px !important; font-weight: 700; text-wrap: balance; }
+    .rs-until { margin-top: 12px !important; font-weight: 700; color: var(--text-2); }
+    .rs-link { min-height: 40px; padding: 0 8px; border: 0; background: none; color: #ffe9ad; font: 600 .95rem/1 var(--font-body, inherit); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
     .rs-end { text-align: center; outline: 0; }
     .rs-total { font: 800 1.6rem/1 var(--font-display); color: var(--text-2); }

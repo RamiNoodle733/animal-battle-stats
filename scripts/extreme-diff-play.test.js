@@ -1269,7 +1269,7 @@ test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     const none = [null, null, null, null, null];
     for (const [who, kept, go, note] of [
         ['somebody else’s game', { picks: PICKS, score: 412, saved: true }, /play today’s 7 fights/i, /2 days in a row/],
-        ['too few animals', { picks: [...PICKS.slice(0, 2), ...none], score: 90 }, /see your score/i, /guess today’s hidden animal/i],
+        ['too few animals', { picks: [...PICKS.slice(0, 2), ...none], score: 90 }, /see your score/i, /name an animal nobody else thinks of/i],
         ['halfway', { picks: PICKS.slice(0, 3) }, /keep going: fight 4 of 7/i, /fight 4 of 7 is waiting/i]
     ]) {
         for (const [link, selector, want] of [['/rewards', '[data-x-go]', go], ['/', '[data-dg-note]', note]]) {
@@ -1279,7 +1279,11 @@ test('Rewards and the home card never say fight 8 of 7', ready, async () => {
             await page.waitForTimeout(150);
             assert.match(await text(page, selector), want, `${who} on ${link}`);
             if (link === '/' && kept.score === 90) {
-                assert.equal(await page.locator('[data-daily-game]').getAttribute('href'), '/mystery-fighter', 'done here: on to the hidden animal');
+                assert.equal(await page.locator('[data-daily-game]').getAttribute('href'), '/rare-spawn', 'done here: on to the seven questions');
+                await page.evaluate(() => localStorage.setItem('abs-rare-1', JSON.stringify({ typed: ['okapi'], picks: [{ name: 'Okapi', points: 20 }], saved: false })));
+                await page.reload();
+                await page.waitForFunction(() => /hidden animal/i.test(document.querySelector('[data-dg-note]').textContent), null, { timeout: 5000 });
+                assert.equal(await page.locator('[data-daily-game]').getAttribute('href'), '/mystery-fighter', 'played those too: on to the hidden animal');
                 await page.evaluate(() => localStorage.setItem('abs-mystery-1', JSON.stringify({ tries: ['gray-wolf'], saved: false })));
                 await page.reload();
                 await page.waitForFunction(() => /new fights in/i.test(document.querySelector('[data-dg-note]').textContent), null, { timeout: 5000 });

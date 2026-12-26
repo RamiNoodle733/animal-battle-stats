@@ -4,20 +4,19 @@
 // (games-like-krillion/unlimited.astro) and our own game with animals, in nine languages (games-like-krillion/[lang].astro).
 import Base from '../layouts/Base.astro';
 import GamesLike from '../components/GamesLike.astro';
-import { rosterSize } from '../lib/catalog.js';
-import { dataOf } from '../lib/games-like.js';
+import { OURS, dataOf } from '../lib/games-like.js';
 import { stamped } from '../lib/games.js';
 import { KINDS, OTHERS } from '../lib/krillion-list.mjs';
 import { LIST as path, pathFor } from '../lib/like-krillion.mjs';
 import { TRIES } from '../lib/mystery.mjs';
 
-const count = OTHERS.length + 1;
+const count = OTHERS.length + OURS.length;
 const heading = 'Games like Krillion';
 const questions = [
-    { q: 'Is there a free Krillion Unlimited?', a: 'On krillion.io the first endless dive is free, and after that it’s $5, once. In Extreme Diff, Quizzara, Cosmillion, Unkrillion, Noillirk and Minellion you can play on for free.', link: { href: `${path}/unlimited`, text: 'The free ones without a limit' } },
+    { q: 'Is there a free Krillion Unlimited?', a: 'On krillion.io the first endless dive is free, and after that it’s $5, once. In Rare Spawn, Extreme Diff, Quizzara, Cosmillion, Unkrillion, Noillirk and Minellion you can play on for free.', link: { href: `${path}/unlimited`, text: 'The free ones without a limit' } },
     { q: 'Which ones can I play with friends?', a: 'In Extreme Diff you start a league and send one link. Everyone who opens it gets the same seven fights every day and stands in one table with you, without an account. Boreen has leagues too, Minellion has rooms, and Krillion has a party game of its own, Puffer Party.', link: { href: '/extreme-diff#league', text: 'Start a league' } },
-    { q: 'Is there a Krillion with animals?', a: `That’s Extreme Diff, the game at the top. You don’t look for a rare answer there. You look for the animal that only just wins the fight, out of ${rosterSize} real ones.`, link: { href: pathFor('en'), text: 'How it works' } },
-    { q: 'Is there one for kids or a class?', a: 'Extreme Diff has real animals, no chat and no sign-up. For teachers there’s also a free 45-minute lesson about animal fights, with pages to print.', link: { href: '/teachers', text: 'See the lesson' } },
+    { q: 'Is there a Krillion with animals?', a: 'That’s Rare Spawn, the game at the top. The idea is the same: the rarer your answer, the more points, only that every answer is an animal and its real photo comes up.', link: { href: pathFor('en'), text: 'How it works' } },
+    { q: 'Is there one for kids or a class?', a: 'Rare Spawn and Extreme Diff have real animals, no chat and no sign-up. For teachers there’s also a free 45-minute lesson about animal fights, with pages to print.', link: { href: '/teachers', text: 'See the lesson' } },
     { q: 'I like Wordle more. Anything for me?', a: `Mystery Fighter, also ours. One animal hides every day, you send others to fight it, and every fight tells you more. You get ${TRIES} tries.`, link: { href: '/mystery-fighter', text: 'Guess the animal' } },
     { q: 'What is Krillion?', a: 'A free trivia game in the browser, out since July 2026. Seven questions a day, 25 seconds each, the same for everybody, and the rarer your answer, the more it’s worth.' }
 ];
@@ -26,8 +25,8 @@ const questions = [
     title={`Games Like Krillion: ${count} Free Ones, Daily or Unlimited`}
     description={`Done with today’s dive? ${count} free games like Krillion, no account needed: with animals, without a daily limit, with friends, for Minecraft and for maps.`}
     path={path}
-    image={stamped('/images/games/extreme-diff/preview.jpg')}
-    imageAlt="Extreme Diff, the animal fight game: name an animal that wins, but only barely"
+    image={stamped('/images/games/rare-spawn/preview.jpg')}
+    imageAlt="Rare Spawn: three owls, and the rarest one gets the most points"
     jsonLd={dataOf({ heading, path, games: OTHERS, questions })}
     active="extreme-diff"
     biome="arena"

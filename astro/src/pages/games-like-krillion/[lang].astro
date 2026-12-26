@@ -6,12 +6,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import RareTaste from '../../components/RareTaste.astro';
 import { MODEL, getAnimal, rosterSize } from '../../lib/catalog.js';
 import { stamped } from '../../lib/games.js';
 import { fight } from '../../lib/extreme-diff.mjs';
 import { TONGUES } from '../../lib/tongue.mjs';
 import { TRIES } from '../../lib/mystery.mjs';
 import { OTHERS } from '../../lib/krillion-list.mjs';
+import { OURS } from '../../lib/games-like.js';
+import { SECONDS, SIZE } from '../../lib/rare.mjs';
 import { LIKE, LIST, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
 import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
@@ -69,8 +72,18 @@ const jsonLd = [
     <article class="lk" lang={code}>
         <header>
             <h1>{said.heading}</h1>
-            <p class="lk-lead">{said.lead}</p>
+            {code === 'en' ? <p class="lk-lead">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p> : <p class="lk-lead">{said.lead}</p>}
         </header>
+        {code === 'en' && (
+            <div class="lk-rare">
+                <RareTaste />
+                <p class="lk-note">Rare Spawn: {SIZE} questions a day, {SECONDS} seconds each, and {SIZE} more as often as you like. Free, no sign-up.</p>
+            </div>
+            <header>
+                <h2>Or make them fight</h2>
+                <p class="lk-lead">{said.lead}</p>
+            </header>
+        )}
 
         <div class="lk-game">
             <picture aria-hidden="true">
@@ -111,7 +124,7 @@ const jsonLd = [
                 <h2>More games</h2>
                 <p>In Mystery Fighter, also ours, one animal hides every day. Send others to fight it, and every fight tells you more. You get {TRIES} tries.</p>
                 <a class="btn btn-lg" href="/mystery-fighter">Guess the animal</a>
-                <p class="lk-more"><a class="lk-link" href={LIST}>All {OTHERS.length + 1} games like Krillion</a></p>
+                <p class="lk-more"><a class="lk-link" href={LIST}>All {OTHERS.length + OURS.length} games like Krillion</a></p>
             </section>
         )}
         {ABROAD[code] && (

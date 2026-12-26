@@ -21,7 +21,10 @@ const fought = finished(here) ? 0 : here?.picks.length || 0; // of a game still 
 let { streak, saving, coins } = onThisDevice(today);
 let score = finished(here) ? here.score : null; // today's, once it is played
 let rivals = []; // the ones who played today, best first
-// Whoever is done here goes on to the day's hidden animal (/mystery-fighter), unless they have been there today.
+// Whoever is done here goes on to the day's seven questions (/rare-spawn) and then to its hidden animal (/mystery-fighter), unless they
+// have been there today.
+let named = false;
+try { named = JSON.parse(localStorage.getItem(`abs-rare-${today}`)).typed.length > 0; } catch { /* not yet, or storage is blocked */ }
 let guessed = false;
 try { guessed = JSON.parse(localStorage.getItem(`abs-mystery-${today}`)).tries.length > 0; } catch { /* not yet, or storage is blocked */ }
 
@@ -31,6 +34,7 @@ function lines({ note, go }) {
         const ahead = rivals.filter((rival) => rival.today.score > score).at(-1);
         const [first] = rivals;
         if (coins) return { ...mine, note: `${count(coins)} BattlePoints are waiting for you`, go: 'Claim them' };
+        if (!named) return { ...mine, note: 'Now name an animal nobody else thinks of', go: 'Play', say: 'dont say lion', to: '/rare-spawn' };
         if (!guessed) return { ...mine, note: 'Now guess today’s hidden animal', go: 'Guess', say: 'someones hiding btw', to: '/mystery-fighter' };
         if (ahead) return { ...mine, note: `${ahead.displayName} is ahead with ${ahead.today.score}` };
         if (first) return { ...mine, note: first.today.score === score ? `Tied with ${first.displayName}` : `You’re ahead of ${rivals.length > 1 ? `${rivals.length} rivals` : first.displayName}` };

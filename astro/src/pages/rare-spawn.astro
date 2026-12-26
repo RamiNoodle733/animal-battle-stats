@@ -1,0 +1,71 @@
+---
+// /rare-spawn: seven questions a day, the same for everybody. Name an animal, and the fewer people look it up, the more points
+// (components/RareSpawn.astro). In December 2026 "krillion animals" was looked up about 28,000 times a month (Google Trends), and
+// nobody had a game like that with animals only.
+import Base from '../layouts/Base.astro';
+import RareSpawn from '../components/RareSpawn.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+import { known, owls } from '../lib/rare-pictures.js';
+import { KINDS, SECONDS, SIZE } from '../lib/rare.mjs';
+
+const example = { ask: 'Name an owl', rows: owls.slice(-3) };
+const [easy, hard] = [owls[0], owls.at(-1)];
+const count = (number) => number.toLocaleString('en-US');
+
+const here = '/rare-spawn';
+const title = 'Rare Spawn: a Daily Animal Trivia Game Where Rare Answers Win';
+const description = `Name an animal nobody else thinks of. ${SIZE} questions a day, ${SECONDS} seconds each, and the rarer your answer, the more points. Free, no sign-up.`;
+const from = (id) => KINDS.find((kind) => kind.id === id).from;
+const questions = [
+    { q: 'How do you play Rare Spawn?', a: `You get a question like “Name an owl” and ${SECONDS} seconds. Type one animal. The fewer people look it up, the more points it gets: from 10 for one everybody knows to 100 for one hardly anybody does. A day has ${SIZE} questions, so ${SIZE * 100} is the most you can get.` },
+    { q: 'Where do the points come from?', a: `From how often people opened an animal’s page on English Wikipedia in November 2026. ${count(50000)} look-ups or more are 10 points, ${count(1000)} or fewer are 100. The ${easy.name.toLowerCase()} had ${count(easy.looks)}, so it gets ${easy.points}. The ${hard.name.toLowerCase()} had ${count(hard.looks)} and gets ${hard.points}. From ${from('uncommon')} points an animal is Uncommon, from ${from('rare')} Rare, from ${from('epic')} Epic and from ${from('legendary')} Legendary.` },
+    { q: 'How do I get a high score?', a: 'Don’t say the first one that comes to mind, because everybody thinks of that one. An exact species or breed usually gets more than the whole group. And if nothing comes, type anything: a common animal still beats nothing.' },
+    { q: 'Which animals count?', a: `About ${count(Math.floor(known / 1000) * 1000)} of them: species, breeds, whole groups like “owl”, and the everyday names people use. Small spelling mistakes are fine. If a real animal gets turned down, write to us and we add it.`, link: { href: `mailto:${SITE.email}?subject=Rare%20Spawn`, text: 'Write to us' } },
+    { q: 'When do the next questions come?', a: 'Every day at midnight UTC. That’s 7 PM in New York and 4 PM in Los Angeles in winter. Everybody in the world gets the same ones, so you can compare your score with friends.' },
+    { q: 'Can I play more than once a day?', a: `Yes. After today’s ${SIZE}, press “${SIZE} more questions” as often as you like. It’s free and there’s no limit.` },
+    { q: 'Is it like Krillion?', a: 'The idea is the same: the rarer your answer, the better. Ours is only about animals, shows you a real photo of the ones we have one for, and nothing in it costs money. It’s our own game, and Krillion has nothing to do with it.', link: { href: '/games-like-krillion', text: 'More games of this kind' } }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Rare Spawn, the daily animal trivia game',
+        url: absoluteUrl(here),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Rare Spawn', item: absoluteUrl(here) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-spawn" biome="arena" jsonLd={jsonLd}>
+    <RareSpawn example={example} />
+    <div class="rs-more">
+        {questions.map(({ q, a, link }) => (
+            <section>
+                <h2>{q}</h2>
+                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
+            </section>
+        ))}
+        <MoreToDo here={here} />
+    </div>
+</Base>
+<script>
+    import '../scripts/rare-spawn.js';
+</script>
+
+<style>
+    .rs-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: min(100%, 760px); margin: 0 auto; padding: 24px 16px 48px; }
+    .rs-more h2 { margin: 0 0 6px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .rs-more p { margin: 0; line-height: 1.5; color: var(--text-2); }
+</style>

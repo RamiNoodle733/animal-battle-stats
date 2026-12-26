@@ -58,6 +58,8 @@ const SKY = list('sun moon star cloud snow rain thunder storm lightning frost ic
 const WATER = list('sea river lake ocean water marsh swamp pond bay reef creek stream brook lagoon');
 const PLANTS = list(`tree oak pine rose lily grass leaf reed moss palm maple willow birch cactus clover thistle ivy bamboo flower bush wood corn wheat rice cabbage potato tomato apple cherry berry bean pea nut olive fig mango coconut banana lemon lime orange peach plum
     grape melon papaya pumpkin mushroom acorn cotton tobacco milkweed nettle heather juniper cedar spruce fir aspen poplar elm ash hazel lotus orchid sunflower tulip violet cane barley oat pepper ginger mint sage`);
+// for the examples (test/rare-spawn.test.js reads them too)
+export const LISTS = { job: JOBS, food: FOOD, colour: COLOURS, beast: BEASTS, body: BODY, place: PLACES, size: SIZES, number: NUMBERS, clothes: CLOTHES, tool: TOOLS, sky: SKY, water: WATER, plant: PLANTS };
 const beast = inside(BEASTS);
 const colour = inside(COLOURS);
 const letters = (text) => text.replace(/ /g, '');
@@ -135,7 +137,6 @@ export const ASKS = {
     hasq: ['A Q in its name', 'There’s no Q in that name.', { word: (text) => text.includes('q') }]
 };
 for (const letter of 'abcdefghijklmnopqrstuvwyz') ASKS[letter] = [`Starts with ${letter.toUpperCase()}`, `That doesn’t start with ${letter.toUpperCase()}.`, { word: (text) => text[0] === letter }];
-export const SETS = [['cat', 'job', 'shark', 'food', 'k', 'beast', 'dog'], ['bear', 'colour', 'whale', 'body', 'snake', 'fish', 'bird']];
 const LINES = {
     common: ['bro really said {name}.', 'ok, that one was free.', '{name}. bold.'],
     uncommon: ['ok, not bad.', 'fine, that counts.', 'getting warmer.'],
@@ -251,7 +252,10 @@ export function judge(id, typed, book) {
         const most = long >= 13 ? 3 : long >= 9 ? 2 : long >= 5 ? 1 : 0;
         if (Math.abs(name.length - key.length) > 9 || (end && !name.endsWith(end))) continue;
         const start = (rule.ends || []).find((word) => name.endsWith(word) && name.length > word.length + 4);
-        const far = soft(name) === sound ? 1 : Math.min(slips(key, name, most), start && key.length > 5 ? slips(key, name.slice(0, -start.length), key.length >= 9 ? 2 : 1) : 9);
+        // the same name without its ending: "pomeranain" for a dog
+        const few = key.length >= 9 ? 2 : 1;
+        const bare = start && key.length > 5 ? slips(key, name.slice(0, -start.length), few) : 9;
+        const far = soft(name) === sound ? 1 : Math.min(slips(key, name, most), bare > few ? 9 : bare);
         if (far > most) continue;
         real = Math.min(real, far);
         if (near && far > near.far) continue;

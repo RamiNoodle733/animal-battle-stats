@@ -1,13 +1,15 @@
 ---
-// The body of /games-like-krillion and /games-like-krillion/unlimited: our own game on top, to play right there, then other
-// people's games (lib/krillion-list.mjs), then what people ask. `endless` puts the game without a limit first.
+// The body of /games-like-krillion and /games-like-krillion/unlimited: our own two games on top, then other people's games
+// (lib/krillion-list.mjs), then what people ask. `endless` puts the game without a limit first.
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
+import RareTaste from './RareTaste.astro';
 import WhoBarely from './WhoBarely.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
 import { CHECKED } from '../lib/krillion-list.mjs';
 import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
+import { SIZE, SECONDS as TIME } from '../lib/rare.mjs';
 import { TONGUES } from '../lib/tongue.mjs';
 
 const { heading, lead, animal, kinds, questions, path, endless = false } = Astro.props;
@@ -23,11 +25,17 @@ if (endless) ways.reverse();
     </header>
 
     <section class="gl-ours">
-        <h2>Extreme Diff, the one with animals</h2>
+        <h2>Rare Spawn, the one with animals</h2>
+        <p>Name an animal nobody else thinks of. The fewer people look it up, the more points. {SIZE} questions a day, {TIME} seconds each, the same for everybody{endless ? `, and after that ${SIZE} more as often as you like` : ''}. We made this one.</p>
+        <RareTaste />
+    </section>
+
+    <section class="gl-ours">
+        <h2>Extreme Diff, where they fight</h2>
         <WhoBarely animal={getAnimal(animal)} />
-        <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {endless ? 'You play against the computer, one match after the other.' : daily} We made this one.</p>
+        <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {endless ? 'You play against the computer, one match after the other.' : daily} Ours too.</p>
         <p class="gl-go">
-            {ways.map(([href, text], at) => <a class:list={['btn btn-lg', { 'btn-gold': !at }]} href={href}>{text}</a>)}
+            {ways.map(([href, text]) => <a class="btn btn-lg" href={href}>{text}</a>)}
         </p>
     </section>
 

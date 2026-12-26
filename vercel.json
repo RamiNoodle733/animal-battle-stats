@@ -54,6 +54,11 @@
       "permanent": false
     },
     {
+      "source": "/try/rare-spawn",
+      "destination": "/rare-spawn",
+      "permanent": false
+    },
+    {
       "source": "/could-you-beat",
       "destination": "/animals-i-could-beat-in-a-fight",
       "permanent": false

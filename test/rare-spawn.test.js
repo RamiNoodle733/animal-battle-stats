@@ -11,6 +11,8 @@ const starts = fs.readdirSync(path.join(root, 'data', 'rare', 'names')).map((fil
 const names = (start) => (starts.includes(start) ? read(`names/${start}`) : { animals: [], names: [] });
 const answers = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rare-answers.json'), 'utf8'));
 const game = import('../astro/src/lib/rare.mjs');
+const days = import('../astro/src/lib/rare-day.mjs');
+const plan = require('../data/rare-days.json');
 const books = new Map();
 async function bookFor(typed) {
     const { bookOf, filesFor } = await game;
@@ -38,6 +40,16 @@ test('it refuses what is no answer', async () => {
     assert.deepEqual(taken, []);
 });
 
+test('a word that is nothing stays nothing', async () => {
+    const { ASKS } = await game;
+    const taken = [];
+    for (const typed of ['blorptonk', 'asdfghjkl', 'qwerty', 'zzzzzz', 'lkjhgf', 'skibidi', 'computer', 'homework', 'idk man', 'no clue', 'whatever', 'grimblewhomp', 'my teacher', 'spaghetti']) for (const id of Object.keys(ASKS)) {
+        const { is, name } = await ask(id, typed);
+        if (is === 'yes') taken.push(`${id}: ${typed} became ${name}`);
+    }
+    assert.deepEqual(taken, []);
+});
+
 test('a real animal never turns into another one', async () => {
     const { bookOf, keyOf } = await game;
     const turned = [];
@@ -54,12 +66,11 @@ test('a real animal never turns into another one', async () => {
 });
 
 test('fewer look-ups are never fewer points, and every question has easy and rare examples', async () => {
-    const { ASKS, SETS, SIZE, pointsOf } = await game;
-    assert.deepEqual(SETS.map((set) => set.length), SETS.map(() => SIZE));
+    const { ASKS, pointsOf } = await game;
     let last = 0;
     for (const looks of [900000, 50000, 20000, 9000, 4000, 1500, 1000, 3]) { assert.ok(pointsOf(looks) >= last && pointsOf(looks) >= 10 && pointsOf(looks) <= 100); last = pointsOf(looks); }
     const ladders = read('ladders');
-    for (const id of new Set(SETS.flat())) {
+    for (const id of new Set(plan.days.flatMap((line) => line.split(' ')))) {
         assert.ok(ASKS[id], id);
         assert.ok(ladders[id].length >= 3, `${id} has only ${ladders[id].length} examples`);
         for (const [name, looks] of ladders[id]) {
@@ -89,7 +100,40 @@ test('each file with names stays small enough for a phone', () => {
     }
 });
 
-test('the try-out stays off search engines', () => {
-    const page = fs.readFileSync(path.join(root, 'astro', 'src', 'pages', 'try', 'rare-spawn.astro'), 'utf8');
-    assert.match(page, /<Base [^>]*\bnoindex\b/);
+test('every day has seven different questions, and none comes back within three days', async () => {
+    const { ASKS, SIZE } = await game;
+    const { numberOf, questionsOn } = await days;
+    assert.equal(plan.first, 4, 'a day that has been out never moves');
+    assert.ok(plan.days.length >= 400);
+    for (let day = plan.first; day < plan.first + plan.days.length; day += 1) {
+        const today = questionsOn(day, plan);
+        assert.equal(new Set(today).size, SIZE, `day ${day}`);
+        for (const id of today) {
+            assert.ok(ASKS[id], `day ${day}: ${id}`);
+            for (const back of [1, 2, 3]) assert.ok(!(questionsOn(day - back, plan) || []).includes(id), `day ${day}: ${id} again after ${back}`);
+        }
+    }
+    assert.equal(questionsOn(plan.first - 1, plan), null);
+    assert.equal(numberOf(plan.first, plan), 1);
+    // The first two days are out: what friends compare never changes.
+    assert.deepEqual(plan.days.slice(0, 2), ['cat job shark k food dog five', 'snake beast whale fish colour bear m']);
+});
+
+test('a finished day pays once, more for a good score and for days in a row', async () => {
+    const { FINISH, addDays, newSave, payFor } = await days;
+    assert.deepEqual(payFor(0, 1), { coins: FINISH.coins, xp: FINISH.xp, lines: [{ key: 'finish', ...FINISH }] });
+    assert.equal(payFor(431, 1).coins, FINISH.coins + 431);
+    assert.equal(payFor(431, 1).xp, FINISH.xp + 43);
+    assert.ok(payFor(431, 5).coins > payFor(431, 1).coins);
+    assert.equal(payFor(431, 500).coins, payFor(431, 11).coins, 'the extra for days in a row stops growing');
+    const save = newSave();
+    const first = addDays(save, [{ day: 5, points: 200, kinds: 'cuurrel', best: ['Okapi', 60] }, { day: 4, points: 300, kinds: 'cuurrel', best: ['Aye-aye', 80] }]);
+    assert.deepEqual(first.map(({ day, streak }) => [day, streak]), [[4, 1], [5, 2]]);
+    assert.deepEqual(addDays(save, [{ day: 5, points: 700, kinds: 'lllllll', best: ['Olm', 100] }]), [], 'the same day never pays twice');
+    assert.deepEqual([save.played, save.total, save.top, save.rarest], [2, 500, 300, ['Aye-aye', 80]]);
+});
+
+test('the old address of the try-out leads to the game', () => {
+    const { redirects } = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+    assert.equal(redirects.find(({ source }) => source === '/try/rare-spawn')?.destination, '/rare-spawn');
 });

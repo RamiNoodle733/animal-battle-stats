@@ -3,7 +3,7 @@
 // A page's script asks for the files it needs only once it is there itself, so on a slow phone they come a whole round
 // later. This names them in the page's head, and all of them come at the same time.
 // Only for the games: there nothing happens until the last of these files has arrived.
-const GAMES = /^(?:[a-z]{2}\/)?(?:extreme-diff|mystery-fighter)\.html$/;
+const GAMES = /^(?:[a-z]{2}\/)?(?:extreme-diff|mystery-fighter|rare-spawn)\.html$/;
 
 // The files a built module asks for at once ("import(…)" is asked for later, or never).
 const importsOf = (code) => [...code.matchAll(/(?:^|[;}\s])(?:import|export)(?:[^"'()]*?\bfrom)?\s*["']\.\/([\w.-]+\.js)["']/g)].map(([, file]) => file);

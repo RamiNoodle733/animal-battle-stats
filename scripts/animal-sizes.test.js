@@ -132,7 +132,8 @@ test('the button brings animals until the picture is full, and never the same on
     assert.equal(now.length, 14);
     assert.equal(now.filter((one) => !full.includes(one)).length, 1);
     assert.deepEqual(await wrong(page), [], now.join());
-    await add(page, 'moo');
+    // (one that chance hasn't brought already)
+    await add(page, [['moo', 'moose'], ['giraf', 'giraffe'], ['walru', 'walrus']].find(([, slug]) => !now.includes(slug))[0]);
     await page.waitForFunction(() => /as many as fit/.test(document.body.textContent));
     assert.equal((await who(page)).length, 14);
     assert.deepEqual(page.wrong, []);

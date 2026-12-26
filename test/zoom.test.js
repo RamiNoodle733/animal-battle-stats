@@ -84,7 +84,7 @@ test('the page is for Google, a photo’s own page is only for the friend who ge
     const { id } = photos[7];
     const own = html(`guess-the-animal/${id}.html`);
     assert.match(own, /content="noindex/);
-    assert.ok(own.includes(`<meta property="og:image" content="https://animalbattlestats.com/images/zoom/${id}/share.jpg"`));
+    assert.match(own, new RegExp(`<meta property="og:image" content="https://animalbattlestats.com/images/zoom/${id}/share\\.jpg(\\?[^"]*)?"`));
     // Neither page gives the animal away.
     const name = unhide(id).split('-').join('[ -]');
     assert.doesNotMatch(own.slice(0, own.indexOf('</section>')), new RegExp(`\\b${name}\\b`, 'i'));

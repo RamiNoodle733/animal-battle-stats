@@ -457,7 +457,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-field .btn { position: absolute; right: 9px; }
     .xd-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .xd-list li { display: flex; align-items: center; gap: 8px; min-width: 0; height: 50px; padding: 3px 9px 3px 5px; text-align: left; cursor: pointer; background: rgba(255, 255, 255, .1); border-radius: 8px; }
-    .xd-list li:hover { background: rgba(255, 255, 255, .18); }
+    .xd-list li:is(:hover, .is-pressed) { background: rgba(255, 255, 255, .18); }
     .xd-list li[aria-selected="true"] { background: rgba(255, 201, 51, .2); box-shadow: inset 0 0 0 2px var(--extreme); }
     .xd-list li[aria-disabled="true"] { cursor: not-allowed; opacity: .5; }
     .xd-list img { flex: none; width: 46px; height: 40px; object-fit: contain; }

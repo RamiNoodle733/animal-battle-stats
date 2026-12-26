@@ -23,6 +23,7 @@ import { drawThree } from './daily-three.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
+import { answerFirst } from './answer-first.js';
 
 const engine = engineModule || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-extreme]');
@@ -710,6 +711,9 @@ function retry() {
     $('[data-play-text]').textContent = say('Try again');
     $('[data-play]').disabled = false;
 }
+// The taps that start a round, a fight or the next one have the most work behind them (0.2 to 0.4 seconds on a slow phone).
+// An iPhone opens its keyboard only inside the tap itself, so there the buttons that lead to the text field work right away.
+answerFirst(root, CSS.supports('-webkit-touch-callout', 'none') ? '[data-list] li' : '[data-play], [data-next], [data-again], [data-list] li');
 $('[data-play]').addEventListener('click', () => {
     if (stuck || newDay()) return location.reload();
     if (wanted) { wanted = false; return extra(true); }

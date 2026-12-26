@@ -86,7 +86,10 @@ test('Home → Games → guest games → Games, including fresh share recipients
             const launch = await page.locator('.gh-cta .btn-play').first().boundingBox();
             const dock = await page.locator('.dock').boundingBox();
             assert.ok(launch.y + launch.height <= (dock?.y || height), 'first Roblox launch fits above the dock');
-            for (const route of [puzzle, wolves, quiz]) {
+            // The quiz stands further down, in the line "Also here".
+            const also = await page.locator('main .gh-also a[href="' + quiz + '"]').boundingBox();
+            assert.ok(also.height >= 44, JSON.stringify(also));
+            for (const route of [puzzle, wolves]) {
                 const el = page.locator('main a[href="' + route + '"]');
                 const box = await el.boundingBox();
                 assert.ok(box.height >= 44 && box.y >= 0 && box.y + box.height <= height, JSON.stringify(box));

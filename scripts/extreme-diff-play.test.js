@@ -72,7 +72,10 @@ const phase = (page, name) => page.waitForFunction((want) => document.querySelec
 async function play(page) {
     await page.waitForSelector('[data-play]:not([disabled])');
     await page.locator('[data-play]').tap({ force: true }); // the button never stops pulsing
+    await worked(page);
 }
+// A finger sees its button pressed first, and the work behind it comes one picture later (scripts/answer-first.js).
+const worked = (page) => page.waitForFunction(() => !document.querySelector('.is-pressed'));
 async function pick(page, words) {
     await page.fill('[data-input]', words);
     await page.keyboard.press('Enter');

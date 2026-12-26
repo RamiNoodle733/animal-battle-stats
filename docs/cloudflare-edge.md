@@ -47,6 +47,7 @@ is only still needed for the trailers.
 | File | What it is |
 |---|---|
 | `edge/worker.mjs` | The Worker. |
+| `edge/party.mjs` | A second Worker, `abs-party`: our own counter behind `/api/tally` (`docs/tally.md`). |
 | `edge/wrangler.jsonc` | Its settings. No `routes`: a deploy alone cannot move the domain. |
 | `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
 | `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |

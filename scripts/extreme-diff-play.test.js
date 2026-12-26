@@ -402,7 +402,10 @@ test('a screen reader hears that a name was not found, and that time is short', 
     await play(page);
     await page.fill('[data-input]', 'zzz');
     const spoken = async () => (await page.locator('[data-extreme] [role="status"]').allTextContents()).join(' ');
-    assert.match(await spoken(), /No animal by that name/);
+    const hears = (words) => page.waitForFunction((want) => [...document.querySelectorAll('[data-extreme] [role="status"]')].some((node) => node.textContent.includes(want)), words);
+    await hears('No animal by that name');
+    await page.fill('[data-input]', 'cane toad'); // an animal, only not one of ours
+    await hears('Cane toad isn’t in this game');
     assert.doesNotMatch(await spoken(), /10 seconds left/);
     await page.clock.runFor(21000);
     assert.match(await spoken(), /10 seconds left/);

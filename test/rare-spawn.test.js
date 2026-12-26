@@ -195,6 +195,13 @@ test('the server judges every answer again and never reads the points', () => {
     assert.deepEqual(checkRares([{ day: plan.first, typed }], now + 7 * 86400000), [], 'a week old: too late');
 });
 
+test('a game that has only some animals still knows a real one', async () => {
+    const { realName } = await game;
+    const say = async (typed) => realName(typed, await bookFor(typed));
+    assert.deepEqual([await say('toad'), await say('Cane Toad'), await say('axolotl')], ['Toad', 'Cane toad', 'Axolotl']);
+    assert.equal(await say('toaster'), '');
+});
+
 test('the old address of the try-out leads to the game', () => {
     const { redirects } = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
     assert.equal(redirects.find(({ source }) => source === '/try/rare-spawn')?.destination, '/rare-spawn');

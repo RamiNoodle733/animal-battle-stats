@@ -228,6 +228,8 @@ $('share').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(`${whole.text}\n${whole.url}`); toast('Copied. Paste it to a friend.'); } catch { toast(whole.text); }
 });
 
+$('live').addEventListener('click', () => measure('rare_live'));
+
 /* ---------------------------------------------------------------- which game */
 
 // Seven more, as often as they like

@@ -11,8 +11,8 @@ const { example } = Astro.props;
 ---
 <section class="rs rc" data-rare-chat data-twitch={TWITCH_CLIENT_ID} data-phase="start" aria-label="Rare Spawn for your chat">
     <div class="rc-start" data-view="start">
-        <h1>Rare Spawn{' '}<small>for your chat</small></h1>
-        <p class="rs-pitch">You read out the question, your chat types animals. The rarest one takes the round.</p>
+        <h1>Rare Spawn{' '}<small data-whom>for your chat</small></h1>
+        <p class="rs-pitch" data-pitch>You read out the question, your chat types animals. The rarest one takes the round.</p>
         <div class="rs-example" data-example>
             <h2>{example.ask}</h2>
             <ol>
@@ -33,6 +33,7 @@ const { example } = Astro.props;
                 <p role="status" data-inside></p>
             </div>
         </div>
+        <p class="rs-go rc-invite" data-invite hidden><button class="btn btn-gold btn-lg" type="button" data-send><UiIcon name="share" /><span>Send them the link</span></button></p>
         <p class="rc-linked" data-linked role="status" hidden></p>
         <fieldset class="rc-time">
             <legend>Time for each question</legend>
@@ -44,7 +45,7 @@ const { example } = Astro.props;
             <button class="btn btn-gold btn-lg" type="button" data-play><span data-play-text>Start</span></button>
         </div>
         <p class="rc-note" role="status" data-note></p>
-        <p class="rs-small">A room works everywhere: YouTube, TikTok, Kick, a classroom. Free, no sign-up, no music.</p>
+        <p class="rs-small" data-small>A room works everywhere: YouTube, TikTok, Kick, a classroom. Free, no sign-up, no music.</p>
         <p class="rc-links">
             <button class="rs-link" type="button" data-alone>Try it without a chat</button>
             <button class="rs-link" type="button" data-auto>Let it run by itself</button>

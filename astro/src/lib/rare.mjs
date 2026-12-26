@@ -268,5 +268,12 @@ export function judge(id, typed, book) {
     }
     return (near && near.far <= real && yes(near.right)) || { is: 'unknown' };
 }
+// Whether a word is an animal at all, for the games that only have some of them: its name, or nothing.
+export function realName(typed, book) {
+    const said = flat(clean(typed));
+    if (PIG.test(said) && !NO_PIG.test(said)) return nice(said);
+    const [found] = book.get(keyOf(said)) || [];
+    return found ? nice(found.text) : '';
+}
 // The one name that people type into every question of every game like this
 export const james = (id, typed, book) => (/^\W*james\W*$/i.test(typed) ? `james won’t save you here.${judge(id, 'James’s flamingo', book).is === 'yes' ? ' there is a James’s flamingo, though.' : ''}` : '');

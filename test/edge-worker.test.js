@@ -556,6 +556,15 @@ test('whether our own stream is on never reaches the backend, and without its Wo
     assert.equal(backend.seen.length, 0);
 });
 
+test('our own counter never reaches the backend, and without its Worker nothing is counted', async (t) => {
+    const { handle } = await edge();
+    const backend = await fakeBackend(t);
+    const env = { ABS_ORIGIN: backend.origin, ASSETS: builtSite(), PARTY: { fetch: async (request) => new Response(`${request.method} ${new URL(request.url).pathname} ${await request.text()}`) } };
+    assert.equal(await (await handle(visit('/api/tally', { method: 'POST', body: 'rare_start' }), env)).text(), 'POST /api/tally rare_start');
+    assert.equal((await handle(visit('/api/tally'), { ...env, PARTY: undefined })).status, 503);
+    assert.equal(backend.seen.length, 0);
+});
+
 test('a room for You vs. your chat never reaches the backend', async (t) => {
     const { handle } = await edge();
     const backend = await fakeBackend(t);

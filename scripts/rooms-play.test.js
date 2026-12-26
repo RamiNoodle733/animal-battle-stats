@@ -496,6 +496,24 @@ test('Rare Spawn in the same room: the phones come along, whoever is first owns 
     await close(laptop, one, two);
 });
 
+test('Rare Spawn with friends: a room, its link to send, and they are in', slow, async () => {
+    const host = await open('/rare-spawn/chat#friends', PHONE, (page) => page.addInitScript(() => {
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async (what) => { window.shared = what; } });
+    }));
+    await host.says('h1', /with your friends/);
+    for (const name of ['connect', 'alone', 'auto', 'invite']) assert.equal(await host.locator(`[data-rare-chat] [data-${name}]`).isVisible(), false, name);
+    await host.locator('[data-open]').tap();
+    await host.waitForSelector('[data-invite]:not([hidden])');
+    await host.locator('[data-send]').tap({ force: true });
+    const { url, text } = await host.evaluate(() => window.shared);
+    assert.match(url, /\/join\?c=[1-9]\d{4}$/);
+    assert.match(text, /Play Rare Spawn with me/);
+    const friend = await open(new URL(url).pathname + new URL(url).search, PHONE);
+    await friend.says('[data-rare-card]', /You’re \w+/);
+    await host.says('[data-inside]', /^1 person is in$/);
+    await close(host, friend);
+});
+
 test('the page plays by itself, with nobody in the room and with somebody', slow, async () => {
     const laptop = await open('/vs-chat?auto', { viewport: { width: 1280, height: 720 } });
     await laptop.says('.vc-room .vc-code', /^[1-9]\d{4}$/);

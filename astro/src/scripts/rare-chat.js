@@ -22,6 +22,7 @@ const $ = (name) => root.querySelector(`[data-${name}]`);
 const fromTwitch = backFromTwitch(); // first, because it brings back the address somebody left from
 const asked = new URLSearchParams(location.search);
 const auto = asked.has('auto');
+const friends = location.hash === '#friends'; // from Rare Spawn's last screen: the same room, for a few friends instead of a chat
 const PACE = { alone: 16000, next: 9000, over: 16000 }; // how long things stay when nobody presses anything
 const FRESH = 6 * 3600000; // then the page loads again between two rounds, for what changed on the site
 const ROWS = 6;
@@ -132,7 +133,7 @@ function drawList() {
     });
     $('people').textContent = turn.hunt.people ? people(turn.hunt.people) : room?.people ? `${room.people} on their phone` : '';
 }
-const how = () => (twitchState === 'on' || auto ? 'Type an animal in the chat' : room ? `Go to ${location.host}/join and type ${room.code}` : 'Type an animal');
+const how = () => (twitchState === 'on' || auto ? 'Type an animal in the chat' : room && friends ? `Room ${room.code}` : room ? `Go to ${location.host}/join and type ${room.code}` : 'Type an animal');
 
 /* ---------------------------------------------------------------- one question */
 
@@ -315,12 +316,14 @@ let opening = false;
 function drawStart(name = '') {
     const on = twitchState === 'on';
     const ready = on || Boolean(room);
-    $('connect').hidden = !twitch || on || twitchState === 'connecting' || twitchState === 'lost';
+    $('connect').hidden = friends || !twitch || on || twitchState === 'connecting' || twitchState === 'lost';
     $('open').hidden = Boolean(room);
     $('open').disabled = opening;
     $('open').classList.toggle('btn-gold', !ready);
     $('play').hidden = !ready;
-    $('alone').hidden = ready;
+    $('alone').hidden = ready || friends;
+    $('auto').hidden = friends;
+    $('invite').hidden = !friends || !room;
     $('leave').hidden = !twitch?.signedIn;
     $('close').hidden = !room;
     $('room').hidden = !room;
@@ -347,6 +350,13 @@ $('open').addEventListener('click', async () => {
     hostIt(opened);
 });
 $('close').addEventListener('click', () => { room.link.close(); room = null; drawStart(); });
+$('send').addEventListener('click', async () => {
+    const [text, url] = ['Play Rare Spawn with me, live. Name an animal nobody else thinks of.', `${location.origin}/join?c=${room.code}`];
+    measure('share', { content_type: 'rare_live' });
+    if (matchMedia('(pointer: coarse)').matches) try { await navigator.share({ text, url }); return; } catch (error) { if (error?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); note = 'Copied. Paste it to your friends.'; } catch { note = url; }
+    drawStart();
+});
 for (const button of ['play', 'alone', 'more']) $(button).addEventListener('click', () => play());
 $('home').addEventListener('click', () => { view('start'); drawStart(); });
 $('auto').addEventListener('click', () => location.assign(`${location.pathname}?auto&seconds=${seconds()}`));
@@ -389,6 +399,11 @@ async function byItself() {
 const before = roomFromBefore();
 if (before) hostIt(before);
 if (still) root.classList.add('still');
+if (friends) {
+    $('whom').textContent = 'with your friends';
+    $('pitch').textContent = 'Open a room and send them the link. Everybody answers on their own phone, and the rarest animal takes the round.';
+    $('small').textContent = 'You play along right here. Free, no sign-up, no music.';
+}
 drawStart();
 const loaded = file('ladders').then((all) => { ladders = all; }).catch(() => { /* without it there are no examples at the end of a question */ });
 if (twitch) twitch.arrive(fromTwitch).then((said) => {

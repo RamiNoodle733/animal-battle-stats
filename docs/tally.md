@@ -1,0 +1,37 @@
+# Our own counter
+
+How often each game was started and finished today, without waiting for Google Analytics, which shows the same hours later and never hears
+from browsers that block it. It counts what happened and never who: no name, no address, no id.
+
+| File | What it is |
+|---|---|
+| `astro/src/lib/counted.mjs` | The names that are counted. A round that isn't the day's own one has a name of its own, with `_more` |
+| `astro/src/scripts/analytics.js` | `measure()` says the name to `/api/tally` whenever it tells Google Analytics (only on the live site, never in an automated browser) |
+| `edge/tally.mjs` | The counter: one small table, `hour, what, n`, in a Durable Object |
+| `edge/party.mjs`, `edge/party.wrangler.jsonc` | The Cloudflare Worker it lives in (`abs-party`). The site's Worker passes `/api/tally` on to it |
+| `test/tally.test.js` | Its rules, without Cloudflare (part of `npm test`) |
+
+Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two weeks, `hours` today by the hour, both in Chicago's time.
+
+    puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
+    puzzle_more_start …                      its extra rounds
+    rare_start, rare_finish                  Rare Spawn, today's seven questions
+    rare_more_start, rare_more_finish        Rare Spawn without a limit
+    mystery_start, mystery_finish            Mystery Fighter, today's animal
+    zoom_start, zoom_finish                  Way Too Close, a round of five photos
+    beat_start, beat_finish                  Could you beat it?
+    rare_live                                "Play it live with friends" on Rare Spawn's last screen
+    sign_up                                  a new account, however it was made
+
+It counts rounds, not people: somebody who plays two of them counts twice.
+
+## Try it here
+
+    npx --yes wrangler@4.172.1 dev --config edge/party.wrangler.jsonc --port 8798
+    curl -X POST -d rare_start http://127.0.0.1:8798/api/tally
+    curl http://127.0.0.1:8798/api/tally
+
+## What it costs
+
+Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
+rooms share. In an hour with more than 500 events one row in ten is written, as ten, so the counter can't use up what the rooms need.

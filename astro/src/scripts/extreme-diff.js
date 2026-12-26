@@ -20,6 +20,7 @@ import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { drawThree } from './daily-three.js';
+import { notHere } from './real-animal.js';
 import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
@@ -257,8 +258,9 @@ function suggest() {
     }).join('');
     input.setAttribute('aria-expanded', String(matches.length > 0));
     $('[data-hint]').textContent = matches.length ? '' : query
-        ? joke || say('No animal by that name. Try another.')
+        ? joke || ''
         : game.picks.length ? say('Any animal you haven’t used today.') : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.');
+    if (query && !matches.length && !joke) notHere(query).then((words) => { if (!matches.length && input.value.trim() === query) $('[data-hint]').textContent = words; });
     highlight();
 }
 

@@ -1,8 +1,9 @@
 // The box where an animal is typed: up to six suggestions, the arrow keys, and a shake for one that can't enter.
 // For You vs. your chat (extreme-chat.js) and a viewer's phone (join-room.js). components/ExtremePick.astro is its page.
-import { say, tongue, heavy } from '../lib/tongue.mjs';
+import { tongue, heavy } from '../lib/tongue.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { notAnAnimal } from '../lib/extreme-diff-comments.mjs';
+import { notHere } from './real-animal.js';
 import { searchAnimals, escapeHtml as esc } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -33,7 +34,8 @@ export function makePicker(root, { blocked, look, pick, hint }) {
             return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || heavy(animal.w))}</small></span></li>`;
         }).join('');
         input.setAttribute('aria-expanded', String(matches.length > 0));
-        $('[data-hint]').textContent = matches.length ? '' : query ? joke || say('No animal by that name. Try another.') : hint();
+        $('[data-hint]').textContent = matches.length ? '' : query ? joke || '' : hint();
+        if (query && !matches.length && !joke) notHere(query).then((words) => { if (opened && !matches.length && input.value.trim() === query) $('[data-hint]').textContent = words; });
         highlight();
     }
     function highlight() {

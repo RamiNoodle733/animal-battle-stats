@@ -1,0 +1,19 @@
+---
+// A to Z: the way from one letter's animals to the next. here: the letter it stands on.
+import { ALL, LETTERS, headingOf, pathOf } from '../lib/letters.js';
+
+const { here } = Astro.props;
+---
+<nav class="lb" aria-label="Animals by letter">
+    {LETTERS.map((letter) => <a href={pathOf(letter)} title={headingOf(letter)} aria-current={letter === here ? 'page' : undefined}>{letter.toUpperCase()}</a>)}
+    {here && <a class="lb-all" href={ALL}>All</a>}
+</nav>
+
+<style>
+    .lb { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+    .lb a { display: grid; place-items: center; min-height: 44px; border-radius: 8px; background: #16181d; color: #fff; font: 900 1.35rem/1 var(--font-display); text-decoration: none; }
+    .lb a:hover { background: #262b34; }
+    .lb a[aria-current] { background: var(--gold); color: #17130a; }
+    @media (min-width: 760px) { .lb { grid-template-columns: repeat(14, minmax(0, 1fr)); } }
+    @media (min-width: 1100px) { .lb { grid-template-columns: repeat(27, minmax(0, 1fr)); gap: 5px; } }
+</style>

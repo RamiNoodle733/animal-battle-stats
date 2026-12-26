@@ -1,0 +1,60 @@
+---
+// The box on "Animals that start with N": type one and see its points, judged by the rules of Rare Spawn (scripts/letter-try.js).
+import { SECONDS, SIZE } from '../lib/rare.mjs';
+
+const { letter } = Astro.props;
+---
+<form class="lt" data-letter-try={letter} autocomplete="off">
+    <label for="lt-word">Know a rarer one?</label>
+    <div class="lt-box" data-box>
+        <input id="lt-word" data-word type="text" maxlength="60" placeholder={`An animal with ${letter.toUpperCase()}`} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+        <button type="submit">Go</button>
+    </div>
+    <p class="lt-says" data-says role="status">The fewer people look it up, the more points.</p>
+    <div class="lt-got" data-got hidden>
+        <div class="lt-card" data-card>
+            <img data-photo width="560" height="420" alt="" />
+            <span class="lt-kind" data-kind></span>
+            <p><b data-name></b><strong data-points></strong></p>
+        </div>
+        <p class="lt-looks" data-looks></p>
+    </div>
+    <p class="lt-go"><a class="btn btn-gold btn-lg" href="/rare-spawn" data-letter-play>Play today’s {SIZE} questions</a></p>
+    <p class="lt-small">That’s Rare Spawn, our free daily game. {SECONDS} seconds each, no sign-up.</p>
+</form>
+
+<style is:global>
+    .rs-common { --kind: #a7adb8; } .rs-uncommon { --kind: #46a758; } .rs-rare { --kind: #3d8bea; } .rs-epic { --kind: #a65be0; } .rs-legendary { --kind: #f6b400; }
+</style>
+<style>
+    .lt label { display: block; font: 900 1.7rem/1 var(--font-display); letter-spacing: .01em; }
+    .lt p { margin: 0; }
+    .lt-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 9px; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
+    .lt-box input { min-width: 0; height: 56px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.55rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
+    .lt-box input::placeholder { color: #b9bdc7; opacity: 1; }
+    .lt-box:focus-within { border-color: var(--gold-2); }
+    .lt-box button { width: 74px; border: 0; background: #fff; color: #101114; font: 900 1.55rem/1 var(--font-display); cursor: pointer; }
+    .lt .lt-says { min-height: 1.5em; margin-top: 8px; font-size: 1.04rem; font-weight: 600; color: var(--gold-2); }
+    .lt-got { margin-top: 10px; }
+    .lt-card { position: relative; overflow: hidden; border-radius: 14px; background: #16181d; border: 5px solid var(--kind); }
+    .lt-card img { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; }
+    .lt-card img:not([src]) { display: none; }
+    .lt-kind { position: absolute; left: 0; top: 0; padding: 6px 11px 7px; border-radius: 0 0 11px 0; background: var(--kind); color: #101114; font: 900 1.25rem/1 var(--font-display); }
+    .lt-card img:not([src]) + .lt-kind { position: static; display: inline-block; }
+    .lt-card p { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 13px 11px; }
+    .lt-card b { font: 900 1.7rem/1 var(--font-display); overflow-wrap: anywhere; }
+    .lt-card strong { font: 900 3.2rem/.8 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
+    .lt .lt-looks { margin-top: 8px; font-size: .95rem; color: var(--text-2); }
+    .lt-go { padding-top: 12px; }
+    .lt-go .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 1.42rem; }
+    .lt .lt-small { margin-top: 8px; font-size: .95rem; color: var(--text-2); }
+    @media (prefers-reduced-motion: no-preference) {
+        .lt-card:global(.step) { animation: lt-step .22s; }
+        .lt-box:global(.no) { animation: lt-no .3s; }
+    }
+    @keyframes lt-step { 40% { transform: scale(1.02); } }
+    @keyframes lt-no { 25% { transform: translateX(-7px); } 60% { transform: translateX(6px); } }
+</style>
+<script>
+    import '../scripts/letter-try.js';
+</script>

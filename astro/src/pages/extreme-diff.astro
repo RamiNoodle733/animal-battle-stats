@@ -6,7 +6,7 @@ import ExtremeDiff from '../components/ExtremeDiff.astro';
 import Tongues from '../components/Tongues.astro';
 import { ROUNDS, SECONDS, MAX_SCORE, pointsFor } from '../lib/extreme-diff.mjs';
 import { stamped } from '../lib/games.js';
-import { SITE, absoluteUrl } from '../lib/site.js';
+import { ALLDLE, SITE, absoluteUrl } from '../lib/site.js';
 
 const title = 'Extreme Diff: Daily Animal Game, Like Wordle with Fights';
 const description = `A daily animal game: name an animal that wins the fight, but only barely. ${ROUNDS} fights a day, ${SECONDS} seconds each, the same for everyone. Free, no sign-up.`;
@@ -55,6 +55,7 @@ const jsonLd = [
     bodyClass="xd-page"
 >
     <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <meta slot="head" name="alldle-verify" content={ALLDLE} />
     <ExtremeDiff />
     <section class="about" aria-labelledby="about-title">
         <h2 id="about-title">How Extreme Diff works</h2>

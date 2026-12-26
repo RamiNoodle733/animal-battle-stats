@@ -1,11 +1,16 @@
 ---
 // What people can do with animals here, under the pages Google brings them to: every tool and game by the words they look for, with a photo.
-// here: the page it stands on, which it leaves out.
+// here: the page it stands on, which it leaves out. name: an animal's page leads to the others with its letter.
 import { getAnimal } from '../lib/catalog.js';
+import { ALL, headingOf, pathOf } from '../lib/letters.js';
+
+const { here, class: className, name } = Astro.props;
+const letter = name?.[0].toLowerCase();
 
 const THINGS = [
     ['/rare-spawn', 'Rare animal trivia', 'okapi'],
     ['/dont-wake-the-lion', 'Party game with friends', 'african-lion'],
+    [letter ? pathOf(letter) : ALL, letter ? headingOf(letter) : 'Animals A to Z', 'narwhal'],
     ['/animal-wheel', 'Animal wheel', 'toucan'],
     ['/animal-of-the-day', 'Animal of the day', 'red-panda'],
     ['/random-animal-generator', 'Random animal generator', 'snow-leopard'],
@@ -16,7 +21,6 @@ const THINGS = [
     ['/tier-list#make', 'Animal tier list maker', 'giant-panda'],
     ['/animal-size-comparison', 'Animal size comparison', 'giraffe']
 ];
-const { here, class: className } = Astro.props;
 ---
 <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>

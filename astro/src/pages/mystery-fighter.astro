@@ -5,7 +5,7 @@
 import Base from '../layouts/Base.astro';
 import MysteryFighter from '../components/MysteryFighter.astro';
 import plan from '../../../data/mystery-fighters.json';
-import { SITE, absoluteUrl } from '../lib/site.js';
+import { ALLDLE, SITE, absoluteUrl } from '../lib/site.js';
 import { stamped } from '../lib/games.js';
 import { SHAPE_AFTER, TRIES } from '../lib/mystery.mjs';
 
@@ -45,6 +45,7 @@ const jsonLd = [
 ---
 <Base title={title} description={description} path={path} image={stamped('/images/games/mystery-fighter/preview.jpg')} imageAlt="Mystery Fighter: a question mark stands in the arena, ready to fight" active="extreme-diff" biome="arena" bodyClass="xd-page" jsonLd={jsonLd}>
     <link slot="head" rel="preload" href="/data/animals-lite.json" as="fetch" crossorigin />
+    <meta slot="head" name="alldle-verify" content={ALLDLE} />
     <MysteryFighter />
     <div class="mf-more">
         {questions.map(({ q, a, link }) => (

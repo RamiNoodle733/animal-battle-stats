@@ -1,0 +1,86 @@
+'use strict';
+
+// "Animals that start with N" in a real browser: the box that says what your animal is worth, the way into the game, and a small phone.
+//   node --test scripts/letters.test.js        ORIGIN=<address> tests a running site
+const test = require('node:test');
+const { before, after } = test;
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { chromium } = require('playwright');
+
+let server, browser, origin;
+before(async () => {
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
+        origin = `http://127.0.0.1:${server.address().port}`;
+    }
+    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+const at = (page, name) => page.locator(`[data-letter-try] [data-${name}]`);
+async function open(t, address, size = { width: 360, height: 640 }) {
+    const context = await browser.newContext({ viewport: size, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    page.wrong = [];
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
+    await page.route(/google-analytics|googletagmanager|\/api\//, (route) => route.abort());
+    await page.goto(origin + address);
+    return page;
+}
+const type = async (page, words) => { await at(page, 'word').fill(words); await at(page, 'word').press('Enter'); };
+const says = (page, words) => page.waitForFunction((want) => document.querySelector('[data-letter-try] [data-says]').textContent.includes(want), words);
+
+test('type an animal and see its points, then play', async (t) => {
+    const page = await open(t, '/animals-that-start-with-n');
+    await type(page, 'wolf');
+    await says(page, 'That doesn’t start with N.');
+    assert.equal(await at(page, 'got').isVisible(), false);
+    await type(page, 'zzgrbl');
+    await says(page, 'We don’t know that one.');
+    await type(page, 'nurse shark');
+    await at(page, 'got').waitFor();
+    await page.waitForFunction(() => document.querySelector('[data-letter-try] [data-points]').textContent === '+45');
+    assert.equal(await at(page, 'name').textContent(), 'Nurse shark');
+    assert.equal(await at(page, 'kind').textContent(), 'Uncommon');
+    assert.match(await at(page, 'looks').textContent(), /^[\d,]+ look-ups on Wikipedia in November$/);
+    assert.match(await at(page, 'photo').getAttribute('src'), /^\/images\/rare\/\w+\.webp$/);
+    assert.deepEqual(page.wrong, []);
+    await page.locator('[data-letter-try] [data-letter-play]').click();
+    await page.waitForURL(/\/rare-spawn$/);
+});
+
+test('X asks for a first letter too, not only for an X somewhere', async (t) => {
+    const page = await open(t, '/animals-that-start-with-x');
+    await type(page, 'fox');
+    await says(page, 'That doesn’t start with X.');
+    await type(page, 'x-ray tetra');
+    await at(page, 'got').waitFor();
+    assert.equal(await at(page, 'name').textContent(), 'X-ray tetra');
+    assert.deepEqual(page.wrong, []);
+});
+
+test('without a connection it says so, and the next try works', async (t) => {
+    const page = await open(t, '/animals-that-start-with-n');
+    let down = true;
+    await page.route(/\/data\/rare\/names\//, (route) => (down ? route.abort() : route.continue()));
+    await type(page, 'numbat');
+    await says(page, 'No connection. Tap Go again.');
+    down = false;
+    await at(page, 'word').press('Enter');
+    await at(page, 'got').waitFor();
+    assert.equal(await at(page, 'name').textContent(), 'Numbat');
+});
+
+test('nothing is wider than a small phone, and every letter leads to its page', async (t) => {
+    for (const address of ['/animals-a-to-z', '/animals-that-start-with-n', '/animals-that-start-with-x', '/animals-that-start-with-q', '/']) {
+        const page = await open(t, address, { width: 320, height: 568 });
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, address);
+        if (address === '/animals-a-to-z') assert.equal(await page.locator('.az li a[href^="/animals-that-start-with-"]').count(), 26);
+        assert.deepEqual(page.wrong, []);
+    }
+});

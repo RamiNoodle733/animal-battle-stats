@@ -9,7 +9,8 @@ export const COUNTED = new Set([
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is
     'roblox_top', 'roblox_menu', 'roblox_home', // on the way to /roblox-games: the button at the top of every page, the menu, the home page's tile
-    'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'lion_open'
+    'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'lion_open',
+    'letters_try', 'letters_play' // "Animals that start with N": an answer in its box, and the way from there into Rare Spawn
 ]);
 
 // The name something is counted under, or nothing. "Six orcas" and "Nine wolves" say puzzle_start as well (mode "team"): they are games of their own.

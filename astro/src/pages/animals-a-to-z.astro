@@ -1,0 +1,64 @@
+---
+// /animals-a-to-z: one tile for every letter's page (animals-that-start-with-[letter].astro).
+import Base from '../layouts/Base.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { ALL as path, LETTERS, headingOf, letterPage, pathOf } from '../lib/letters.js';
+import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const letters = LETTERS.map(letterPage);
+const total = letters.reduce((sum, { names }) => sum + names.length, 0);
+const heading = 'Animals A to Z';
+const jsonLd = [
+    { '@type': 'ItemList', name: heading, numberOfItems: LETTERS.length, itemListElement: LETTERS.map((letter, i) => ({ '@type': 'ListItem', position: i + 1, name: headingOf(letter), url: absoluteUrl(pathOf(letter)) })) },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }, { '@type': 'ListItem', position: 2, name: heading, item: absoluteUrl(path) }] }
+];
+---
+<Base
+    title="Animals A to Z: Names and Photos for Every Letter"
+    description={`${total.toLocaleString('en-US')} animals from A to Z, with photos, by kind, and points for how rare each one is. Pick a letter, from aardvark to zebra, or try your own animal.`}
+    path={path}
+    image={stamped('/images/games/rare-spawn/preview.jpg')}
+    imageAlt="Three owls, and the rarest one gets the most points"
+    jsonLd={jsonLd}
+    active="animals"
+    biome="arena"
+>
+    <article class="az">
+        <header>
+            <h1>{heading}</h1>
+            <p>{total.toLocaleString('en-US')} animals, from the ones everybody knows to the ones hardly anybody looks up. Pick a letter.</p>
+        </header>
+        <ul>
+            {letters.map(({ letter, cover, names }, i) => (
+                <li>
+                    <img src={cover.photo} width="560" height="420" alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" />
+                    <div>
+                        <h2><a href={pathOf(letter)} aria-label={headingOf(letter)}>{letter.toUpperCase()}</a></h2>
+                        <p>{[...new Set([cover.name, ...names])].slice(0, 3).join(', ')}</p>
+                    </div>
+                </li>
+            ))}
+        </ul>
+        <MoreToDo here={path} />
+    </article>
+</Base>
+
+<style>
+    .az { display: grid; gap: clamp(18px, 2.6vw, 28px); grid-template-columns: minmax(0, 1fr); max-width: 1240px; margin: 0 auto; padding: clamp(4px, 1.4vw, 18px) clamp(2px, 1vw, 10px) 32px; }
+    .az h1 { margin: 0 0 8px; font: 900 clamp(2.4rem, 8vw, 4rem)/.98 var(--font-display); letter-spacing: .01em; }
+    .az p { margin: 0; line-height: 1.4; color: var(--text-2); }
+    .az header p { max-width: 62ch; font-size: clamp(1.02rem, 2.2vw, 1.16rem); }
+    .az > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .az > ul li { position: relative; display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 12px; background: #16181d; }
+    .az > ul li:hover { background: #22262e; }
+    .az img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; }
+    .az > ul div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 11px; padding: 8px 11px 10px; }
+    .az h2 { margin: 0; font: 900 2.9rem/.86 var(--font-display); }
+    .az h2 a { color: var(--gold-2); text-decoration: none; }
+    .az h2 a::after { content: ""; position: absolute; inset: 0; }
+    .az > ul p { font-size: .92rem; line-height: 1.25; overflow-wrap: break-word; }
+    .az > :global(.todo) { width: 100%; margin-top: 0; }
+    @media (min-width: 640px) { .az > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 960px) { .az > ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+</style>

@@ -10,6 +10,7 @@ import HomeGames from '../components/HomeGames.astro';
 import DailyGame from '../components/DailyGame.astro';
 import LiveNow from '../components/LiveNow.astro';
 import midAward from '../../../data/most-mid.json';
+import { stamped } from '../lib/games.js';
 import { animals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
@@ -34,14 +35,15 @@ const facingArt = (animal, side) => `animal-art${mirrorArt(animal.slug, side) ? 
 const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscaling (${animals.length} Animals)`;
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
 const MENU = [
-    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star', badge: 'New' },
-    { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
+    { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', sub: 'Play with friends', icon: 'friends', photo: stamped('/images/lion/strip.webp'), badge: 'New', cls: 'lion' },
+    { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star' },
     { href: '/compare', label: 'Who would win?', sub: 'Pick two animals and fight', icon: 'vs' },
     { href: '/animals-i-could-beat-in-a-fight', label: 'Could you beat it?', sub: 'You against 20 animals', icon: 'target' },
+    { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
     { href: '/vote', label: 'Vote', sub: 'Who wins? Who’s overrated?', icon: 'medal', cls: 'vote' },
     { href: '/tier-list', label: 'Tier list', sub: `S to F, all ${animals.length}`, icon: 'crown' },
     { href: '/collection', label: 'Collect cards', sub: 'Your animal card binder', icon: 'cards' },
-    { href: '/community', label: 'Community', sub: 'Votes, talk, leaderboards', icon: 'friends' }
+    { href: '/community', label: 'Community', icon: 'friends', cls: 'on-phones' }
 ];
 const jsonLd = [
     {
@@ -95,7 +97,8 @@ const jsonLd = [
                 {MENU.map((item) => (
                     <a class={`mm ${item.cls || ''}`} href={item.href}>
                         <Icon name={item.icon} size={40} />
-                        <span><b>{item.label}{item.badge && <em class="mm-new">{item.badge}</em>}</b><small>{item.sub}</small></span>
+                        {item.photo && <i class="mm-art"><img src={item.photo} width="456" height="199" alt="" decoding="async" /></i>}
+                        <span><b>{item.label}</b><small>{item.sub}{item.badge && <em class="mm-new">{item.badge}</em>}</small></span>
                     </a>
                 ))}
             </nav>
@@ -360,6 +363,11 @@ const jsonLd = [
     .mm b { display: block; font-family: var(--font-display); font-size: clamp(1.25rem, 1.8vw, 1.55rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
     .mm small { font-size: 0.74rem; color: var(--muted); }
     .mm-new { display: inline-block; margin-left: 8px; padding: 1px 7px 2px; font-style: normal; font-family: var(--font-body); font-size: 0.62rem; font-weight: 900; letter-spacing: 0.08em; vertical-align: middle; color: #1d1400; background: var(--gold); border-radius: 5px; transform: translateY(-2px); }
+    .mm small .mm-new { transform: none; }
+    /* The lion: his photo stands where the others have their icon. On phones he gets a row of his own. */
+    .mm-art { position: relative; flex: none; width: 46px; height: 38px; border-radius: 6px; overflow: hidden; }
+    .mm .mm-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 80% 50%; }
+    .mm.lion > :global(:first-child), .mm.on-phones { display: none; }
     /* Vote: right under Who would win?, lit in the fans' green and red. */
     .mm.vote { border-color: rgba(246, 180, 0, 0.55); background: linear-gradient(100deg, rgba(59, 214, 90, 0.14), rgba(9, 10, 12, 0.5) 45%, rgba(255, 65, 80, 0.12)); }
     .mm.vote small { color: var(--text-2); }
@@ -434,6 +442,7 @@ const jsonLd = [
         .main-menu { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
         .mm { gap: 10px; min-height: 52px; padding: 6px 12px; }
         .mm > :global(svg), .mm > :global(img) { flex: none; width: 34px; height: 34px; }
+        .mm.lion b { font-size: clamp(1.1rem, 3.9cqw, 1.55rem); letter-spacing: 0.02em; }
     }
     /* Short laptop windows: a tighter menu so everything fits without cutting off the last buttons. */
     @media (max-height: 800px) and (min-width: 901px) {
@@ -474,6 +483,12 @@ const jsonLd = [
         .mm > span { min-width: 0; }
         .mm b { font-size: clamp(1.04rem, 4vw, 1.4rem); letter-spacing: 0.025em; }
         .mm :global(svg) { flex-shrink: 0; width: 28px; height: 28px; }
+        .mm.on-phones { display: flex; }
+        .mm.lion { grid-column: 1 / -1; gap: 12px; min-height: 60px; overflow: hidden; }
+        .mm.lion > :global(:first-child), .mm.lion small { display: block; }
+        .mm.lion b { font-size: clamp(1.04rem, 5vw, 1.4rem); }
+        .mm.lion small { margin-top: 4px; color: var(--text-2); }
+        .mm-art { order: 1; flex: 1; align-self: stretch; width: auto; height: auto; margin: -6px -12px -6px 0; border-radius: 0; clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%); }
         /* The fights as pictures, to push along with a finger. */
         .home-debates { display: block; --edge: calc(clamp(8px, 1.4vw, 18px) + clamp(4px, 1vw, 12px)); }
         .home-debates > span { display: block; padding: 4px 0 6px; }

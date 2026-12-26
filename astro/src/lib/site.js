@@ -95,6 +95,9 @@ export const NAV = Object.freeze([
     { key: 'community', href: '/community', label: 'Community' }
 ]);
 
+// Alldle, a directory of daily games, lists a game once its page shows that the site is ours.
+export const ALLDLE = 'DDSCWP7bWxQOtcbOCautQr9sue_0orbV';
+
 export function absoluteUrl(path = '/') {
     return new URL(path, SITE.url).href;
 }

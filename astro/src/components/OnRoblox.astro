@@ -4,10 +4,11 @@
 import RobloxMark from './RobloxMark.astro';
 import Film from './Film.astro';
 import { FIVE, playUrl } from '../lib/five.mjs';
+import { firstPicture } from '../lib/first-pictures.js';
 
 const { done = false } = Astro.props;
 ---
-<section class="orx" data-on-roblox aria-label="One of our Roblox games" hidden>
+<section class="orx" data-on-roblox data-pictures={JSON.stringify(FIVE.map(firstPicture))} aria-label="One of our Roblox games" hidden>
     <a href={playUrl(FIVE[0])} target="_blank" rel="noopener" data-roblox-place="round" data-roblox-game={FIVE[0].id}>
         <b data-on-roblox-says>{done ? 'Done for today?' : 'Enough animals?'} <span></span></b>
         <Film game={FIVE[0]} sizes="430px" />

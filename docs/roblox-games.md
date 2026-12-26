@@ -14,12 +14,18 @@ button goes straight to the game on Roblox. The two games with this site's anima
 | File | What it is |
 |---|---|
 | `astro/src/lib/five.mjs` | The list: names, numbers on Roblox, sentences, the age Roblox asks for, the addresses of the files |
-| `images/roblox-games/<number>/` | Pictures, icons and short silent films. Browsers keep them for a year: something new goes into the next number |
+| `images/roblox-games/1/` | Pictures, icons and short silent films. Browsers keep them for a year, so something new gets a new name |
+| `scripts/images/build-roblox-pictures.mjs`, `astro/src/lib/first-pictures.js` | The picture each game opens with on Roblox, asked for at every build |
 | `astro/src/components/RobloxFive.astro` | The five, big or in a row |
 | `astro/src/components/OnRoblox.astro`, `scripts/on-roblox.js` | The card after a round and whose turn it is |
 | `astro/src/components/Film.astro`, `scripts/loops.js` | A picture that moves once somebody sees it: one at a time, never for somebody who wants no motion |
 | `astro/src/lib/counted.mjs` | What's counted: taps by place and game, and how often a card was seen (`docs/tally.md`) |
 | `test/roblox-five.test.js`, `scripts/roblox-five.test.js`, `scripts/on-roblox-card.js` | The tests |
+
+**The pictures follow Roblox by themselves.** More people press Play when the game's page opens with the picture they just tapped. So every
+build asks Roblox which picture each game shows first. Is it the one whose number stands in `five.mjs` (`picture`), our sharp copy is used
+(`<game>-<number>-960.webp`). Any other one is taken from Roblox, 768 wide. No answer: our copies stay. To make a new one sharp: save it as
+480 and 960 wide WebP with its new number in the name, and put the number into `five.mjs`. The picture for shared links (`share-2.jpg`) is made by hand.
 
 When Roblox opens them to everybody, change `AGES` in `five.mjs` and the words next to it. A film: 768 x 432, 30 pictures a second, no sound,
 about half a megabyte, its index first:

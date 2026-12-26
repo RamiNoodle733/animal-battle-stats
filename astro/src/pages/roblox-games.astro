@@ -4,7 +4,8 @@
 import Base from '../layouts/Base.astro';
 import RobloxFive from '../components/RobloxFive.astro';
 import RobloxMark from '../components/RobloxMark.astro';
-import { AGES, FIVE, LOGO, SHARE, pictures, playUrl } from '../lib/five.mjs';
+import { AGES, FIVE, LOGO, SHARE, playUrl } from '../lib/five.mjs';
+import { firstPicture } from '../lib/first-pictures.js';
 import { GAMES } from '../lib/games.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
@@ -28,7 +29,7 @@ const jsonLd = [
                 '@type': 'ListItem',
                 position: index + 1,
                 item: {
-                    '@type': 'VideoGame', name: game.full, description: game.does, url: playUrl(game), image: absoluteUrl(pictures(game).big),
+                    '@type': 'VideoGame', name: game.full, description: game.does, url: playUrl(game), image: absoluteUrl(firstPicture(game).big),
                     gamePlatform: 'Roblox', applicationCategory: 'Game', contentRating: `Roblox: ages ${AGES}+`, author: maker,
                     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: playUrl(game) }
                 }

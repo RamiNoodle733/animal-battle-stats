@@ -4,7 +4,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const { execFileSync } = require('node:child_process');
 const { isStreamed } = require('../edge/media.cjs');
 
@@ -35,6 +37,30 @@ test('each has a picture in two sizes, an icon and a short silent film that star
     }
 });
 
+test('a game that opens with another picture on Roblox gets that one here; without a clear answer our copy stays', async (t) => {
+    const { FIVE, pictures } = await list();
+    const { others } = await import('../scripts/images/build-roblox-pictures.mjs');
+    const from = 'https://tr.rbxcdn.com/180DAY-1/768/432/Image/Png/noFilter';
+    const answer = (last = {}) => ({ data: FIVE.map(({ universe, picture }, at) => ({ universeId: universe, thumbnails: [{ targetId: picture, state: 'Completed', imageUrl: from, ...(at === 4 && last) }] })) });
+    assert.deepEqual(others(answer()), []);
+    assert.deepEqual(others(answer({ targetId: 7 })), [{ file: 'bubble-brawl', number: 7, from }]);
+    for (const unclear of [{ state: 'Pending' }, { state: 'Blocked' }, { imageUrl: null }, { imageUrl: 'https://example.com/a.png' }]) assert.deepEqual(others(answer({ targetId: 7, ...unclear })), []);
+    for (const nothing of [{}, { data: [] }, { data: [{ universeId: FIVE[0].universe, thumbnails: [] }] }]) assert.deepEqual(others(nothing), []);
+
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'roblox-pictures-'));
+    t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+    const shown = () => {
+        const [lib, five] = ['first-pictures.js', 'five.mjs'].map((name) => JSON.stringify(pathToFileURL(path.join(root, 'astro/src/lib', name)).href));
+        const code = `const { firstPicture } = await import(${lib}); const { FIVE } = await import(${five}); console.log(JSON.stringify(FIVE.map(firstPicture)));`;
+        return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: folder, encoding: 'utf8' }));
+    };
+    assert.deepEqual(shown().map(({ big, wide, shows }) => [big, wide, shows]), FIVE.map((game) => [pictures(game).big, 960, game.shows]));
+    fs.mkdirSync(path.join(folder, '.cache/roblox-pictures'), { recursive: true });
+    fs.writeFileSync(path.join(folder, '.cache/roblox-pictures/list.json'), '{"filthy":7}');
+    assert.deepEqual(shown()[2], { small: '/images/roblox-games/now/filthy-7-480.webp', big: '/images/roblox-games/now/filthy-7-768.webp', wide: 768, shows: 'Filthy on Roblox' });
+    assert.equal(shown()[4].big, pictures(FIVE[4]).big);
+});
+
 test('a film or a sound either leaves with the site or is on the other host already', () => {
     const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'images'], { cwd: root, encoding: 'utf8' }).split('\n').filter((file) => /\.(mp4|webm|mp3|m4a|ogg|wav)$/i.test(file)).map((file) => `/${file}`);
     assert.ok(files.length >= 8, files.join(' '));
@@ -62,6 +88,11 @@ test('the built page has all five, says who can open them, and other pages lead 
     for (const game of FIVE) assert.ok(page.split(`href="${playUrl(game)}"`).length === 3 && page.includes(game.does), game.name);
     assert.equal(page.split(`Ages ${AGES} and older for now`).length - 1, FIVE.length);
     assert.doesNotMatch(page, /<video/, 'no film before somebody sees it');
+    for (const name of ['roblox-games.html', 'index.html', 'games.html', 'extreme-diff.html']) {
+        const addresses = new Set(fs.readFileSync(path.join(dist, name), 'utf8').match(/\/images\/roblox-games\/[\w/-]+\.(?:webp|jpg|mp4)/g));
+        assert.ok(addresses.size >= 10, name);
+        for (const address of addresses) assert.ok(fs.existsSync(path.join(dist, address)), `${name}: ${address}`);
+    }
     for (const name of ['index.html', 'games.html', 'compare.html', 'stats/african-lion.html', 'extreme-diff.html', 'roblox.html']) assert.match(fs.readFileSync(path.join(dist, name), 'utf8'), /class="btn btn-play btn-sm play-btn" href="\/roblox-games"/, name);
     for (const name of ['index.html', 'games.html']) for (const game of FIVE) assert.ok(fs.readFileSync(path.join(dist, name), 'utf8').includes(playUrl(game)), `${name}: ${game.name}`);
     assert.ok(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('<loc>https://animalbattlestats.com/roblox-games</loc>'));

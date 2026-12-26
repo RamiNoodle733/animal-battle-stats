@@ -25,6 +25,7 @@ const variantsOut = path.join(repoRoot, '.cache', 'image-variants');
 const ogOut = path.join(repoRoot, '.cache', 'og');
 const cardsOut = path.join(repoRoot, '.cache', 'cards');
 const sizesOut = path.join(repoRoot, '.cache', 'sizes');
+const robloxOut = path.join(repoRoot, '.cache', 'roblox-pictures');
 
 const ROOT_FILES = Object.freeze(['manifest.json', 'robots.txt', 'animal_stats.json']);
 const PUBLIC_DATA = Object.freeze(['game-balance.json', 'animal-profiles.json', 'roblox-game.json']);
@@ -77,6 +78,7 @@ if (path.dirname(outputRoot) !== repoRoot || path.basename(outputRoot) !== 'dist
 run('scripts/security/check-sensitive-exports.js', ['--workspace']);
 run('scripts/research/import-research.js');
 run('scripts/images/build-variants.js');
+run('scripts/images/build-roblox-pictures.mjs');
 // Whether players can open the Roblox game yet: until Roblox shows it to everyone, pages say
 // "Coming soon" rather than link to its "unavailable" page (ROBLOX_GAME_PUBLIC, astro/src/lib/site.js).
 let gamePublic = '';
@@ -116,6 +118,7 @@ copyTree(ogOut, path.join('images', 'og'), new Set(['.jpg', '.png']));
 copyTree(path.join(cardsOut, 'og'), path.join('images', 'og'), new Set(['.jpg']));
 copyTree(path.join(cardsOut, 'cards'), path.join('images', 'cards'), new Set(['.webp']));
 copyTree(sizesOut, path.join('images', 'size'), new Set(['.jpg']));
+copyTree(robloxOut, path.join('images', 'roblox-games', 'now'), new Set(['.webp']));
 for (const file of ROOT_FILES) {
     const source = path.join(repoRoot, file);
     if (fs.existsSync(source)) copyFile(source, file);

@@ -1,11 +1,13 @@
 ---
 // A picture of one of our Roblox games that moves when somebody sees it (scripts/loops.js).
 import { pictures } from '../lib/five.mjs';
+import { firstPicture } from '../lib/first-pictures.js';
 
 const { game, sizes = '100vw', eager = false } = Astro.props;
-const { small, big, film } = pictures(game);
+const { film } = pictures(game);
+const { small, big, wide, shows } = firstPicture(game);
 ---
-<span class="film" data-film={film}><img src={small} srcset={`${small} 480w, ${big} 960w`} sizes={sizes} width="960" height="540" alt={game.shows} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></span>
+<span class="film" data-film={film}><img src={small} srcset={`${small} 480w, ${big} ${wide}w`} sizes={sizes} width="960" height="540" alt={shows} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" /></span>
 
 <style is:global>
     .film { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #16181d; }

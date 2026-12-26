@@ -12,16 +12,16 @@ let seen = false;
 
 function draw() {
     const game = FIVE[turn];
-    const { small, big } = pictures(game);
+    const { small, big, wide, shows } = JSON.parse(card.dataset.pictures)[turn];
     const link = card.querySelector('a');
     const picture = card.querySelector('img');
     link.href = playUrl(game);
     link.dataset.robloxGame = game.id;
     card.querySelector('[data-on-roblox-says] span').textContent = game.dare;
     card.querySelector('[data-on-roblox-note]').textContent = `${game.name} is our own game. ${forWhom('it’s')}`;
-    picture.srcset = `${small} 480w, ${big} 960w`;
+    picture.srcset = `${small} 480w, ${big} ${wide}w`;
     picture.src = small;
-    picture.alt = game.shows;
+    picture.alt = shows;
     const film = card.querySelector('.film');
     film.dataset.film = pictures(game).film;
     film.querySelector('video')?.remove();

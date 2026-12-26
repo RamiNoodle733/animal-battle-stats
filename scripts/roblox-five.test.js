@@ -77,6 +77,7 @@ test('for somebody who wants no motion nothing moves, and no film is fetched', a
         await box.evaluate((one) => one.scrollIntoView({ block: 'center' }));
         await page.waitForTimeout(350);
     }
+    await page.waitForFunction(() => [...document.querySelectorAll('.five img')].every((picture) => picture.complete && picture.naturalWidth));
     await page.waitForTimeout(1200);
     assert.deepEqual([page.films, await running(page)], [[], 0]);
 });

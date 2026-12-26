@@ -39,7 +39,7 @@ async function open(t, at) {
     return page;
 }
 
-const everybody = (page) => page.evaluate(() => [...document.querySelectorAll('[data-rows] > tr[data-slug]')].map((row) => ({ slug: row.dataset.slug, name: row.dataset.name, sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, rank: Number(row.dataset.rank), attack: Number(row.dataset.attack), speed: Number(row.dataset.speed) })));
+const everybody = (page) => page.evaluate(() => [...document.querySelectorAll('[data-rows] > tr[data-slug]')].map((row) => ({ slug: row.dataset.slug, name: row.querySelector('.c-name b').textContent.toLowerCase(), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, rank: Number(row.dataset.rank), attack: Number(row.dataset.attack), speed: Number(row.dataset.speed) })));
 const inTable = (page) => page.evaluate(() => [...document.querySelectorAll('[data-rows] > tr[data-slug]:not([hidden])')].map((row) => ({ slug: row.dataset.slug, place: Number(row.querySelector('.c-rank').textContent), medal: row.dataset.pos || '' })));
 const inCards = (page) => page.evaluate(() => [...document.querySelectorAll('[data-cards] a')].map((card) => card.getAttribute('href').split('/').pop()));
 const by = (key) => (a, b) => b[key] - a[key] || a.rank - b.rank;

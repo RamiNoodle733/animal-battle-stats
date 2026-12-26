@@ -87,7 +87,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                     {list.map((animal, index) => (<>
                         <tr
                             data-slug={animal.slug}
-                            data-name={animal.name.toLowerCase()}
                             data-sci={String(animal.scientific_name || '').toLowerCase()}
                             data-group={animal.group}
                             data-tier={animal.tier}
@@ -204,7 +203,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     // What sorting and filtering ask about, read once.
     const NUMBERS = ['rank', 'attack', 'defense', 'agility', 'stamina', 'intelligence', 'special', 'weight', 'speed', 'length', 'bite'];
     let facts = null;
-    const animals = () => facts ||= rows.map((row) => ({ row, name: row.dataset.name, n: row.dataset.name, s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
+    const nameOf = (row) => row.querySelector('.c-name b').textContent;
+    const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
     // The next rows (or cards) of the list, each with its place in this ranking and in the current filter.
     function show(from) {
         const next = matched.slice(from, from + WINDOW);
@@ -232,7 +232,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         // still at the end of the list on a tall screen: look again
         watcher.unobserve(more);
         watcher.observe(more);
-    });
+    }, { rootMargin: '100% 0px' }); // a screen early, and also for somebody who jumps to the links at the foot
 
     // The buttons answer first, the list follows one picture later (`now`: the page has just opened, nobody tapped).
     let coming = 0;
@@ -356,7 +356,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 
     // ---- community votes: is this animal stronger or weaker than its rank?
     let votes = new Map();
-    const nameOf = (row) => row.querySelector('.c-name b').textContent;
     function paintVote(row) {
         const entry = votes.get(nameOf(row)) || { up: 0, down: 0, mine: null };
         const net = entry.up - entry.down;

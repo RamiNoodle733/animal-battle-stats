@@ -1,0 +1,41 @@
+name: Endless Extreme Diff
+
+# The edition for other game sites (playable/README.md). It has its own address and its own branch, so the site never changes with it.
+on:
+  push:
+    branches: [claude/abs-playable]
+    paths: ['playable/**', '.github/workflows/playable.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playable
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Build it and play it by its rules
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          node playable/build.mjs
+          node --test playable/test/run.test.mjs
+
+      - name: Put it live
+        working-directory: playable
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.172.1 deploy

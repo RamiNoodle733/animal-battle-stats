@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extreme Diff</title>
+<link rel="stylesheet" href="game.css">
+<script src="https://www.youtube.com/game_api/v1"></script>
+<script src="game.js" defer></script>
+</head>
+<body>
+<main class="xd" data-extreme data-phase="wait" data-arena="land">
+    <section class="page wait" data-screen="wait">
+        <img class="logo" src="logo-400.webp" width="400" height="265" alt="Extreme Diff">
+        <p role="status" data-wait>Loading…</p>
+    </section>
+
+    <section class="page intro" data-screen="intro" hidden>
+        <img class="logo" src="logo-400.webp" width="400" height="265" alt="Extreme Diff">
+        <div class="lead">
+            <h1 data-say="Name an animal that wins the fight,&lt;br&gt;but only barely."></h1>
+            <div class="example" data-example hidden>
+                <p data-say="Say you’re fighting a &lt;b&gt;gray wolf&lt;/b&gt;"></p>
+                <ul data-cards></ul>
+            </div>
+            <p class="how" data-say="Stop inside the gold zone. It gets smaller, and three misses end the run."></p>
+            <button class="btn btn-gold wide" type="button" data-play></button>
+            <div class="kept" data-kept hidden>
+                <p><b data-best>0</b><span data-say="Best run"></span></p>
+                <button type="button" data-shelf><b data-shelf-count></b><span data-say="Your animals"></span></button>
+            </div>
+            <p class="fine"><button class="link" type="button" data-credits data-say="Photos and thanks"></button></p>
+        </div>
+    </section>
+
+    <div class="xd-game" data-screen="game" hidden>
+        <header class="xd-top">
+            <ol class="lives" data-lives><li></li><li></li><li></li></ol>
+            <p class="count" data-count></p>
+            <p class="xd-score"><b data-score>0</b><small data-say="points"></small></p>
+        </header>
+        <div class="xd-pit" data-pit>
+            <div class="xd-stage" data-stage>
+                <picture class="xd-scene xd-land"><source media="(max-width: 760px)" srcset="land-800.webp"><img src="land.webp" width="1600" height="900" alt=""></picture>
+                <picture class="xd-scene xd-water"><source media="(max-width: 760px)" srcset="water-800.webp"><img src="water.webp" width="1600" height="900" alt=""></picture>
+                <div class="xd-side xd-you" data-side="you"><div class="xd-size"><div class="xd-body"><span class="xd-ask" aria-hidden="true">?</span><img class="animal-art" data-art alt="" hidden></div></div></div>
+                <div class="xd-side xd-them" data-side="them"><div class="xd-size"><div class="xd-body"><img class="animal-art" data-art alt=""></div></div></div>
+                <div class="xd-fx" data-fx aria-hidden="true"></div>
+            </div>
+            <div class="xd-hud">
+                <div class="xd-health xd-yours">
+                    <div class="xd-bar g-no" data-bar="you"><i class="xd-lag"></i><i class="xd-life"></i><i class="xd-goal"></i></div>
+                    <p class="xd-name" data-tag="you"><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-you>100</b> HP</p>
+                    <p class="xd-aim" data-say="Finish here"></p>
+                </div>
+                <p class="xd-clock" data-clock><b>30</b><i></i></p>
+                <div class="xd-health xd-theirs">
+                    <div class="xd-bar" data-bar="them"><i class="xd-lag"></i><i class="xd-life"></i></div>
+                    <p class="xd-name" data-tag="them"><b></b><small></small></p>
+                    <p class="xd-hp"><b data-hp-them>100</b> HP</p>
+                </div>
+            </div>
+            <p class="xd-speech" data-speech hidden></p>
+            <p class="xd-stamp" data-stamp hidden></p>
+            <p class="xd-skip" aria-hidden="true" data-say="Tap to skip"></p>
+        </div>
+        <div class="panel">
+            <form class="pick" data-pick autocomplete="off">
+                <label for="pick" data-ask></label>
+                <p class="rule" data-rule></p>
+                <input id="pick" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="true" aria-controls="options" aria-autocomplete="list" data-input>
+                <ul class="options" id="options" role="listbox" data-list></ul>
+                <p class="hint" role="status" data-hint></p>
+                <p class="unseen" role="status" data-soon></p>
+            </form>
+            <ol class="xd-chat" data-chat aria-hidden="true" hidden></ol>
+            <div class="xd-react" data-react aria-hidden="true"></div>
+            <div class="verdict" data-verdict hidden>
+                <p class="line" id="line" data-line></p>
+                <p class="note" id="note" data-note></p>
+                <ul class="said" data-comments></ul>
+                <button class="btn btn-gold wide" type="button" aria-describedby="line note" data-next></button>
+            </div>
+        </div>
+    </div>
+
+    <section class="page over" data-screen="over" hidden>
+        <h1 data-title tabindex="-1"></h1>
+        <p class="total"><b data-total>0</b><span data-say="points"></span></p>
+        <p class="best" data-over-best></p>
+        <p class="how" data-over-text></p>
+        <ul class="said pinned" data-pinned></ul>
+        <button class="btn btn-gold wide" type="button" data-replay data-say="Play again"></button>
+        <button class="btn wide" type="button" data-shelf><span data-say="Your animals"></span> <b data-shelf-count></b></button>
+    </section>
+
+    <section class="page shelf" data-screen="shelf" hidden>
+        <header><button class="btn" type="button" data-back data-say="Back"></button><h1><span data-say="Your animals"></span> <b data-shelf-count></b></h1></header>
+        <p class="how" data-say="An animal shows up here once it has won for you inside the gold zone."></p>
+        <ul class="wall" data-wall></ul>
+    </section>
+
+    <section class="page credits" data-screen="credits" hidden>
+        <header><button class="btn" type="button" data-back data-say="Back"></button><h1 data-say="Photos and thanks"></h1></header>
+        <p data-say="It’s a game. Each animal has ratings and a body weight, and a formula turns them into how close a fight would be. No animal was in a fight for it."></p>
+        <p data-say="Every photo is in the public domain or CC0. Thank you to everyone who gave theirs away."></p>
+        <ul class="photos" data-photos></ul>
+        <p>Extreme Diff, by Animal Battle Stats. Typeface: Big Shoulders Display by Patric King, SIL Open Font License 1.1.</p>
+    </section>
+</main>
+</body>
+</html>

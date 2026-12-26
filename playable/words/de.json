@@ -1,0 +1,23 @@
+{
+ "Stop inside the gold zone. It gets smaller, and three misses end the run.": "Bleib in der goldenen Zone. Sie wird kleiner, und nach drei Fehlern ist Schluss.",
+ "Best run": "Bester Lauf",
+ "Your animals": "Deine Tiere",
+ "Photos and thanks": "Fotos und Dank",
+ "Play again": "Nochmal spielen",
+ "Back": "Zurück",
+ "An animal shows up here once it has won for you inside the gold zone.": "Ein Tier erscheint hier, sobald es für dich in der goldenen Zone gewonnen hat.",
+ "Lives: {n}": "Leben: {n}",
+ "Win with {n} HP left or less": "Gewinne mit höchstens {n} HP",
+ "Needs a rest": "Braucht eine Pause",
+ "Too easy. That costs a life.": "Zu leicht. Das kostet ein Leben.",
+ "That costs a life.": "Das kostet ein Leben.",
+ "You get a life back.": "Du bekommst ein Leben zurück.",
+ "Nobody gets closer.": "Knapper geht’s nicht.",
+ "Closest: {animal}, {n} HP": "Am knappsten: {animal}, {n} HP",
+ "New best run": "Neuer bester Lauf",
+ "You got to fight {n}.": "Du bist bis Kampf {n} gekommen.",
+ "Closest win: {animal} against {them}, {n} HP left.": "Knappster Sieg: {animal} gegen {them}, noch {n} HP.",
+ "New animals for you: {n}": "Neue Tiere für dich: {n}",
+ "It’s a game. Each animal has ratings and a body weight, and a formula turns them into how close a fight would be. No animal was in a fight for it.": "Das ist ein Spiel. Jedes Tier hat Werte und ein Gewicht, und eine Formel macht daraus, wie knapp ein Kampf wäre. Kein Tier hat dafür gekämpft.",
+ "Every photo is in the public domain or CC0. Thank you to everyone who gave theirs away.": "Jedes Foto ist gemeinfrei oder CC0. Danke an alle, die ihre verschenkt haben."
+}

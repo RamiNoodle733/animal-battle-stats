@@ -1,0 +1,23 @@
+{
+ "Stop inside the gold zone. It gets smaller, and three misses end the run.": "金色のゾーンで勝とう。ゾーンはだんだん小さくなり、3回ミスで終了。",
+ "Best run": "ベスト記録",
+ "Your animals": "あなたの動物",
+ "Photos and thanks": "写真とお礼",
+ "Play again": "もう一度プレイ",
+ "Back": "もどる",
+ "An animal shows up here once it has won for you inside the gold zone.": "金色のゾーンで勝った動物が、ここに出てくるよ。",
+ "Lives: {n}": "ライフ：{n}",
+ "Win with {n} HP left or less": "残り{n} HP以下で勝とう",
+ "Needs a rest": "休憩中",
+ "Too easy. That costs a life.": "楽勝すぎ。ライフが1つ減るよ。",
+ "That costs a life.": "ライフが1つ減るよ。",
+ "You get a life back.": "ライフが1つ戻ったよ。",
+ "Nobody gets closer.": "これ以上のギリギリはなし。",
+ "Closest: {animal}, {n} HP": "いちばんギリギリ：{animal}、{n} HP",
+ "New best run": "ベスト記録更新",
+ "You got to fight {n}.": "バトル{n}まで進んだよ。",
+ "Closest win: {animal} against {them}, {n} HP left.": "いちばんギリギリの勝ち：{animal} 対 {them}、残り{n} HP。",
+ "New animals for you: {n}": "新しい動物：{n}",
+ "It’s a game. Each animal has ratings and a body weight, and a formula turns them into how close a fight would be. No animal was in a fight for it.": "これはゲームです。動物ごとに能力と体重があり、どれくらい接戦になるかを計算式で出しています。このゲームのために戦った動物はいません。",
+ "Every photo is in the public domain or CC0. Thank you to everyone who gave theirs away.": "写真はすべてパブリックドメインかCC0です。公開してくれた皆さん、ありがとう。"
+}

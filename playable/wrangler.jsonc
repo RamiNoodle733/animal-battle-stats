@@ -1,0 +1,11 @@
+// The endless Extreme Diff at an address of its own: plain files, no script. The site's Worker (edge/) knows nothing about
+// it, and no page links to it. build.mjs writes site/.
+{
+    "name": "abs-playable",
+    "compatibility_date": "2026-12-01",
+    "assets": { "directory": "./site" },
+    // Cloudflare's free workers.dev address has the name of the account's owner in it, so it stays off.
+    "routes": [{ "pattern": "extremediff.animalbattlestats.com", "custom_domain": true }],
+    "workers_dev": false,
+    "preview_urls": false
+}

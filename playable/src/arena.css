@@ -1,0 +1,91 @@
+/* The arena as the daily game draws it: bars, bodies, hits, the stamp and the live chat. */
+.xd-pit { position: relative; overflow: hidden; min-height: 0; container-type: size; color: #fff; background: #17100b; }
+.xd-stage { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.3, 0, .3, 1); transform-origin: 50% 70%; }
+.xd-scene, .xd-scene img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xd-scene img { object-position: 50% 82%; }
+.xd-scene { transition: opacity .6s; }
+.xd-water, .xd[data-arena="water"] .xd-land { opacity: 0; }
+.xd[data-arena="water"] .xd-water { opacity: 1; }
+.xd-pit::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(180deg, rgba(10, 7, 5, .78), rgba(10, 7, 5, 0) 116px), radial-gradient(75% 80% at 50% 62%, transparent 60%, rgba(0, 0, 0, .55)); }
+.xd-pit::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(46% 52% at 50% 68%, transparent, rgba(4, 2, 2, .88)); transition: opacity .5s; }
+.xd-pit.hush::before { opacity: 1; }
+.xd-pit.hush .xd-stage { transform: scale(1.14); }
+.xd-side { position: absolute; bottom: 7%; width: min(46%, 470px); height: calc(93% - 74px); container-type: size; }
+.xd-you { left: max(2%, calc(50% - 560px)); } .xd-them { right: max(2%, calc(50% - 560px)); }
+.xd-side::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: -3%; height: 11%; background: radial-gradient(closest-side, rgba(0, 0, 0, .7), transparent); }
+.xd[data-arena="water"] .xd-side::before { opacity: .45; }
+.xd-size { position: absolute; inset: 0; transform: scale(var(--s, 1)); transform-origin: 50% 100%; transition: transform .35s var(--spring); }
+.xd-body { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; will-change: transform; }
+.xd-body img { --fit: .84; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); transform-origin: 50% 100%; animation: xd-breathe 2.6s ease-in-out infinite; }
+.xd-body.mirror img { scale: -1 1; }
+.xd[data-arena="water"] .xd-body { align-items: center; }
+.xd[data-arena="water"] .xd-body img { animation: xd-float 3.4s ease-in-out infinite; }
+@keyframes xd-breathe { 50% { transform: scaleY(1.018); } }
+@keyframes xd-float { 50% { transform: translateY(-5%) rotate(1.5deg); } }
+.xd-you.maybe .xd-body img { opacity: .62; filter: brightness(.55) drop-shadow(0 0 12px var(--gold)); }
+.xd-ask { position: absolute; bottom: 4%; font: 900 clamp(6.5rem, 74cqh, 15rem)/.85 var(--font-display); color: var(--extreme); text-shadow: 0 6px 0 #6d4a00, 0 14px 26px rgba(0, 0, 0, .7); animation: xd-ask 1.5s ease-in-out infinite; }
+@keyframes xd-ask { 50% { transform: translateY(-7px) rotate(4deg); } }
+.xd-side.won { z-index: 1; }
+.xd-side.won .xd-body img { filter: drop-shadow(0 0 16px rgba(255, 205, 70, .85)); }
+.xd-side.down .xd-body img { filter: grayscale(.9) brightness(.7); animation: none; }
+.xd-side.down::before { opacity: 0; }
+.xd-side.tired .xd-body img { animation: xd-tired .9s ease-in-out infinite; }
+@keyframes xd-tired { 0%, 100% { transform: rotate(-3deg) scaleY(.97); } 50% { transform: rotate(3deg) scaleY(1.02); } }
+.xd-side.tired::after { content: "😅"; position: absolute; top: 14%; left: 50%; font-size: 1.9rem; animation: xd-sweat .9s ease-out infinite; }
+@keyframes xd-sweat { from { opacity: 0; } 30% { opacity: 1; } to { opacity: 0; transform: translate(26px, -26px); } }
+.xd-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.xd-fx i { position: absolute; line-height: 1; }
+.xd-dot { border-radius: 50%; }
+.xd-camera { width: 46px; height: 46px; background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, .5) 30%, transparent); }
+.xd-dmg { font: 900 2rem/1 var(--font-display); color: #fff; -webkit-text-stroke: .12em #8f0f12; paint-order: stroke fill; }
+
+/* health: the whole game is where your bar stops */
+.xd-hud { position: absolute; inset: 0 0 auto; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr); gap: 0 9px; width: min(100%, 1180px); margin: 0 auto; padding: 11px 12px 0; pointer-events: none; }
+.xd-health { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-content: start; align-items: start; }
+.xd-bar { grid-column: 1 / -1; position: relative; height: 21px; overflow: hidden; background: #2a1413; border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706, 0 4px 10px rgba(0, 0, 0, .55); }
+.xd-bar i { position: absolute; inset: 0; transform: scaleX(var(--hp, 1)); transform-origin: 100% 50%; }
+.xd-theirs .xd-bar i { transform-origin: 0 50%; }
+.xd-lag { background: #ffd9a0; transition: transform .45s ease-in .3s; }
+.xd-life { background: linear-gradient(180deg, color-mix(in srgb, var(--g) 55%, #fff), var(--g) 45%, color-mix(in srgb, var(--g) 74%, #000)); transition: transform .12s ease-out; }
+.xd-theirs .xd-life { --g: #f23a30; }
+.xd-bar .xd-goal { left: auto; width: calc(var(--zone, 15) * 1%); transform: none; background: repeating-linear-gradient(-55deg, rgba(255, 190, 20, .95) 0 5px, rgba(255, 222, 120, .95) 5px 10px); border-left: 2px solid #0a0706; }
+.xd:not([data-phase="pick"]) .xd-goal { background: none; border-left: 2px dashed var(--extreme); }
+.xd-bar.hit { border-color: var(--extreme); animation: xd-hit .5s ease-out 3; }
+@keyframes xd-hit { 40% { box-shadow: 0 0 0 5px var(--extreme), 0 0 30px var(--extreme); } }
+/* --word: how wide the name's widest word is (drawName in scripts/extreme-diff-show.js) */
+.xd-name { container-type: inline-size; min-width: 0; font-size: .74rem; color: #e8dfd0; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.xd-name b { --most: clamp(1.02rem, 4.4vw, 1.5rem); display: block; font: 900 max(.62rem, min(var(--most), 97cqw / var(--word, 1)))/1 var(--font-display); overflow-wrap: anywhere; letter-spacing: .015em; text-transform: uppercase; color: #fff; }
+.xd-name.long b { --most: clamp(.86rem, 3.5vw, 1.5rem); }
+.xd-name small { font-size: inherit; }
+.xd-hp { font: 900 clamp(1.02rem, 4.4vw, 1.5rem)/1 var(--font-display); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.xd-theirs { text-align: right; }
+.xd-theirs .xd-hp { grid-column: 1; grid-row: 2; justify-self: start; }
+.xd-theirs .xd-name { grid-column: 1 / -1; grid-row: 2; padding-left: 58px; }
+.xd-aim { display: none; position: relative; padding: 3px 7px 4px; font: 800 .84rem/1 var(--font-display); letter-spacing: .02em; white-space: nowrap; color: #1d1400; background: var(--extreme); border-radius: 4px; }
+.xd-aim::before { content: ""; position: absolute; right: 9px; bottom: 100%; border: 5px solid transparent; border-top: 0; border-bottom-color: var(--extreme); }
+.xd[data-phase="pick"] .xd-aim { display: block; }
+.xd[data-phase="pick"] .xd-hp { display: none; }
+.xd-clock { display: grid; justify-items: center; align-content: start; gap: 3px; margin-top: -5px; }
+.xd-clock b { font: 900 2.25rem/1 var(--font-display); font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #0a0706, 0 0 10px #000; }
+.xd-clock i { width: 100%; height: 4px; background: #fff; border-radius: 2px; transform: scaleX(var(--left, 1)); }
+.xd-clock.low b { color: #ff5a4d; animation: xd-low 1s infinite; } .xd-clock.low i { background: #ff5a4d; }
+@keyframes xd-low { 15% { transform: scale(1.25); } }
+.xd:not([data-phase="pick"]) .xd-clock { opacity: .4; }
+
+.xd-speech { position: absolute; z-index: 4; padding: 7px 12px 8px; font-size: .95rem; font-weight: 600; line-height: 1.15; white-space: nowrap; color: #17120d; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); translate: -50% 0; transform-origin: 50% 100%; }
+.xd-speech::after { content: ""; position: absolute; top: 100%; left: calc(50% + var(--tail, 0px)); translate: -50% -1px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.xd-speech.beside { width: max-content; max-width: 48%; white-space: normal; text-wrap: balance; transform-origin: 100% 50%; }
+.xd-speech.beside::after { top: 50%; left: 100%; translate: -1px -50%; border: 8px solid transparent; border-right: 0; border-left-color: #fff; }
+.xd-stamp { --size: min(8.4rem, 34cqh, 88cqw / (var(--n) * .47)); position: absolute; top: 60%; left: 50%; z-index: 6; translate: -50% -50%; rotate: -5deg; font: 900 var(--size)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; color: var(--g); -webkit-text-stroke: .1em #100b07; paint-order: stroke fill; filter: drop-shadow(0 .07em 0 #100b07) drop-shadow(0 .12em .16em rgba(0, 0, 0, .7)); pointer-events: none; transition: scale .35s cubic-bezier(.5, 0, .2, 1), top .35s cubic-bezier(.5, 0, .2, 1); }
+.xd-stamp.settle { top: calc(86px + var(--size) * .3); scale: .58; }
+.xd-skip { display: none; position: absolute; right: 12px; bottom: 8px; z-index: 4; font-size: .78rem; color: rgba(255, 255, 255, .72); text-shadow: 0 1px 3px #000; }
+.xd[data-phase="fight"] .xd-skip { display: block; }
+
+/* the live chat */
+.xd-chat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; width: min(100%, 520px); margin: 0 auto; padding: 0 16px 16px; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+.xd-chat li { flex: none; display: flex; align-items: center; gap: 9px; font-size: 1.02rem; line-height: 1.25; }
+.xd-chat b { margin-right: 7px; font-weight: 600; color: #a89f93; }
+.xd-chat img, .said img { flex: none; width: 40px; height: 40px; object-fit: contain; padding: 3px; background: #37302a; border-radius: 50%; }
+.xd-chat img { width: 32px; height: 32px; }
+.xd-react { position: absolute; inset: 0 max(14px, calc(50% - 260px)) 0 auto; width: 70px; overflow: hidden; pointer-events: none; }
+.xd-react i { position: absolute; bottom: 8px; font-size: 1.7rem; line-height: 1; }

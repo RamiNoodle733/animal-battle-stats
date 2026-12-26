@@ -1,0 +1,23 @@
+{
+ "Stop inside the gold zone. It gets smaller, and three misses end the run.": "Остановись в золотой зоне. Она становится меньше, а три промаха заканчивают игру.",
+ "Best run": "Лучшая игра",
+ "Your animals": "Твои животные",
+ "Photos and thanks": "Фото и благодарности",
+ "Play again": "Играть ещё раз",
+ "Back": "Назад",
+ "An animal shows up here once it has won for you inside the gold zone.": "Животное появится здесь, когда победит для тебя в золотой зоне.",
+ "Lives: {n}": "Жизни: {n}",
+ "Win with {n} HP left or less": "Победи, оставив не больше {n} HP",
+ "Needs a rest": "Отдыхает",
+ "Too easy. That costs a life.": "Слишком легко. Минус жизнь.",
+ "That costs a life.": "Минус жизнь.",
+ "You get a life back.": "Ты получаешь жизнь обратно.",
+ "Nobody gets closer.": "Ближе не бывает.",
+ "Closest: {animal}, {n} HP": "Ближе всех: {animal}, {n} HP",
+ "New best run": "Новая лучшая игра",
+ "You got to fight {n}.": "Твоя игра дошла до боя {n}.",
+ "Closest win: {animal} against {them}, {n} HP left.": "Самая трудная победа: {animal}, соперник {them}, осталось {n} HP.",
+ "New animals for you: {n}": "Новые животные: {n}",
+ "It’s a game. Each animal has ratings and a body weight, and a formula turns them into how close a fight would be. No animal was in a fight for it.": "Это игра. У каждого животного есть оценки и вес, а формула считает, насколько равным был бы бой. Ни одно животное ради неё не дралось.",
+ "Every photo is in the public domain or CC0. Thank you to everyone who gave theirs away.": "Все фото в общественном достоянии или под CC0. Спасибо всем, кто подарил свои."
+}

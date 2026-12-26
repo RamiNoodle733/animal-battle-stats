@@ -2,6 +2,7 @@
 import { isEndangered } from '../../lib/conservation.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import MoreToDo from '../../components/MoreToDo.astro';
 import RankedRecord from '../../components/RankedRecord.astro';
 import QuickFacts from '../../components/QuickFacts.astro';
 import Meters from '../../components/Meters.astro';
@@ -455,6 +456,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
             <div class="pane scroll" id="pane-talk" role="tabpanel" aria-labelledby="tab-talk" hidden data-comments={animal.name}></div>
         </section>
     </div>
+    <MoreToDo />
 </Base>
 
 <script>

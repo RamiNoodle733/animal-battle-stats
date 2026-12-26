@@ -31,6 +31,7 @@ only answers the API.
 | `vercel.json` redirects (`/battle`, `/methodology`, ...), an address ending in `.html` or `/` | The Worker redirects, with the same status codes as `server/standalone.js`. |
 | `/profile/<name>`, `/community/<tab>` | The Worker serves the built `profile` or `community` page. |
 | Video and sound under `/images/` (the two game trailers) | The Worker redirects to the picture host (GitHub Pages). Cloudflare's static files ignore Range requests and always send the whole file, and an iPhone only plays a video from a host that answers Range. |
+| An animal photo under an address of before (`/images/animals/v/…` with an old hash) | The Worker redirects to today's photo of the same animal, so a page that somebody kept still has its pictures. |
 | Anything else | The site's 404 page, status 404, never cached. |
 | `www.animalbattlestats.com` | Unchanged: a DNS record to Render, which redirects to the bare domain. Do not attach `www` to the Worker: Cloudflare would serve the built files there without the redirect. |
 

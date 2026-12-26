@@ -1,0 +1,182 @@
+---
+// /animal-wheel: a wheel that picks an animal (scripts/animal-wheel.js). It is a tool like the random animal generator and takes its animals
+// from the same list (lib/random-animals.js): nothing to win, nothing is counted. What comes after it is a question somebody can be good at.
+// The wheel is there before the script is, with twelve animals everybody knows.
+import { getAnimal } from '../lib/catalog.js';
+import { stamped } from '../lib/games.js';
+import { KINDS, drawnFrom, entry } from '../lib/random-animals.js';
+import { MOST, OWN_MOST, colors, sizeOn } from '../lib/wheel.mjs';
+
+const start = ['african-lion', 'orca', 'toucan', 'african-elephant', 'great-white-shark', 'bald-eagle', 'gorilla', 'octopus', 'barn-owl', 'bengal-tiger', 'leatherback-sea-turtle', 'giraffe'].map((slug) => entry(getAnimal(slug)));
+if (start.length !== MOST) throw new Error('the wheel opens full');
+const count = drawnFrom(KINDS[0]).length;
+const ground = (name) => ({ small: stamped(`/images/games/extreme-diff/${name}-800.webp`), wide: stamped(`/images/games/extreme-diff/${name}.webp`) });
+const grounds = { land: ground('land'), water: ground('water') };
+---
+<div class="aw" data-wheel data-state="ready" data-grounds={JSON.stringify(grounds)}>
+    <header class="aw-head">
+        <h1 class="screen-title">Animal wheel</h1>
+        <p class="screen-sub">Spin it and get a random animal: a photo and three true facts.</p>
+    </header>
+    <div class="aw-kinds" role="group" aria-label="Which animals">
+        {KINDS.map((kind) => <button type="button" data-kind={kind.key} aria-pressed={String(!kind.key)}>{kind.label}</button>)}
+        <button type="button" data-kind="own" aria-pressed="false">Your own</button>
+    </div>
+
+    <div class="aw-stage" data-stage>
+        <picture class="aw-ground"><source media="(max-width: 899px)" srcset={grounds.land.small} /><img src={grounds.land.wide} width="1600" height="900" alt="" fetchpriority="high" /></picture>
+        <div class="aw-spot" data-spot>
+            <ul class="aw-disc" data-disc aria-label="On the wheel" style={`--size:${sizeOn(start.length)}%;background:${colors(start)}`}>
+                {start.map((animal, i) => <li data-slug={animal.s} style={`--turn:${i * 360 / start.length}deg`}><img src={`/images/animals/v/${animal.s}-${animal.h}-256.webp`} width="256" height="192" alt={animal.n} /></li>)}
+            </ul>
+            <span class="aw-hub" aria-hidden="true">Spin</span>
+            <i class="aw-pointer" data-pointer aria-hidden="true"></i>
+        </div>
+    </div>
+    <article class="aw-got" data-got hidden>
+        <picture class="aw-ground"><source media="(max-width: 899px)" data-ground-small /><img data-ground-wide width="1600" height="900" alt="" /></picture>
+        <span class="aw-pic" data-pic></span>
+        <div class="aw-words" data-words>
+            <h2 class="aw-name" data-name></h2>
+            <p class="aw-weight" data-weight></p>
+            <p class="aw-fact" data-fact></p>
+            <ul class="aw-facts" data-facts></ul>
+        </div>
+    </article>
+    <p class="aw-intro" data-intro>{count} animals take turns on it, {MOST} at a time. Press the button and see who you get.</p>
+    <p class="visually-hidden" role="status" data-said></p>
+
+    <div class="aw-press">
+        <button class="btn btn-gold btn-lg" type="button" data-spin data-early><b data-label>Spin the wheel</b></button>
+        <a class="btn btn-gold btn-lg" href="/extreme-diff" data-next hidden>What barely beats it?</a>
+        <p class="aw-oops" role="alert" data-oops hidden>That didn’t load. Check your connection and press again.</p>
+    </div>
+    <div class="aw-more" data-more hidden>
+        <ul data-facts></ul>
+        <a data-stats href="/stats">All about it</a>
+    </div>
+
+    <section class="aw-had" data-had hidden>
+        <h2>Picked so far</h2>
+        <ul data-had-list></ul>
+        <button class="aw-text" type="button" data-back>Put them back on the wheel</button>
+    </section>
+    <section class="aw-own" data-own>
+        <h2>Make your own wheel</h2>
+        <p>Type the animals you want on it, 2 to {OWN_MOST}.</p>
+        <div class="aw-add">
+            <label class="visually-hidden" for="aw-find">Add an animal</label>
+            <input id="aw-find" type="search" placeholder="Add an animal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-find />
+            <div class="aw-found" data-found hidden></div>
+        </div>
+        <ul class="aw-list" data-own-list></ul>
+        <p class="aw-line" data-own-tools hidden><button class="aw-text" type="button" data-share>Copy the link to it</button><button class="aw-text" type="button" data-clear>Start over</button></p>
+        <label class="aw-off"><input type="checkbox" data-off checked autocomplete="off" /><span>Take an animal off once it’s picked</span></label>
+    </section>
+    <section>
+        <h2>How it picks</h2>
+        <p>Every animal is as likely as the next. While the wheel is fast, {MOST} new ones take the places of the old, so each spin is open to all {count}. One that was picked stays off until the others have had their turn. The photos are real, and the facts have their sources on each animal’s page.</p>
+    </section>
+</div>
+
+<script>
+    import '../scripts/animal-wheel.js';
+</script>
+
+<style is:global>
+    /* Global, because the script brings most of the animals. Every name in here starts with .aw */
+    .aw { display: grid; grid-template: "head" "kinds" "stage" "press" "more" / minmax(0, 1fr); gap: clamp(8px, 1.4vh, 14px); max-width: 1180px; margin: 0 auto; }
+    .aw [hidden] { display: none; }
+    .aw-head { grid-area: head; }
+    .aw-head .screen-title { margin: 0; font-size: clamp(1.75rem, 7.4vw, 2.9rem); line-height: 1; }
+    .aw-head .screen-sub { margin: 5px 0 0; font-size: clamp(.92rem, 2.4vw, 1.05rem); line-height: 1.35; }
+
+    .aw-kinds { grid-area: kinds; display: flex; gap: 6px; margin-inline: calc(-1 * var(--gutter, 0px)); padding-inline: var(--gutter, 0px); overflow-x: auto; scrollbar-width: none; }
+    .aw-kinds::-webkit-scrollbar { display: none; }
+    .aw-kinds button { flex: none; min-height: 44px; padding: 0 13px; font: 800 1.12rem/1 var(--font-display); letter-spacing: .03em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; }
+    .aw-kinds [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+
+    .aw-stage, .aw-got { grid-area: stage; position: relative; height: clamp(196px, calc(100svh - 302px), 470px); overflow: hidden; border-radius: 16px; background: #17100b; isolation: isolate; }
+    .aw-stage { container-type: size; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .aw-ground { position: absolute; inset: 0; z-index: -1; }
+    .aw-ground img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; filter: brightness(.6); }
+    /* As big as the stage lets it be. On a low screen its foot goes under the edge: the pointer is at the top. */
+    .aw-spot { position: absolute; top: 15px; left: 50%; width: min(97cqw, max(100cqh - 23px, 80cqw)); aspect-ratio: 1; transform: translateX(-50%); }
+    .aw-disc { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; border: clamp(6px, 2cqw, 12px) solid #1a1c20; border-radius: 50%; box-shadow: 0 0 0 1px #000, 0 14px 30px rgba(0, 0, 0, .6); transition-property: none; will-change: transform; }
+    .aw-disc li { position: absolute; inset: 0; transform: rotate(var(--turn)); pointer-events: none; }
+    .aw-disc img { position: absolute; top: 5.5%; inset-inline: 0; width: var(--size); height: auto; margin-inline: auto; aspect-ratio: 4 / 3; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)); transition: scale .22s cubic-bezier(.3, 1.5, .5, 1); }
+    .aw-disc .is-it { z-index: 1; }
+    .aw-disc .is-it img { scale: 1.32; }
+    .aw-hub { position: absolute; inset: 36%; display: grid; place-items: center; font: 900 clamp(1.3rem, 9cqw, 2.6rem)/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; color: #fff; background: #1a1c20; border: 3px solid #3b3f47; border-radius: 50%; }
+    .aw[data-state="spin"] .aw-hub { color: #7b818b; }
+    .aw-pointer { position: absolute; top: -11px; left: 50%; width: clamp(22px, 7cqw, 32px); height: clamp(26px, 8cqw, 38px); margin-left: calc(clamp(22px, 7cqw, 32px) / -2); background: #fff; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .6)); }
+
+    /* Whoever it picked stands in front of the wheel on a phone and beside it on a wide screen. */
+    .aw-got { z-index: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto; container-type: inline-size; }
+    .aw-got::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 64%; background: linear-gradient(transparent, rgba(8, 6, 5, .88) 60%); }
+    .aw-got[data-at="water"] { background: #071720; }
+    .aw-got .aw-ground img { filter: brightness(.74); }
+    .aw-pic { position: relative; min-height: 0; margin: 12px 4% 0; }
+    .aw-pic img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: var(--most); margin-inline: auto; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; filter: drop-shadow(0 7px 5px rgba(0, 0, 0, .55)); }
+    .aw-got[data-at="water"] .aw-pic img { object-position: 50% 50%; }
+    .aw-words { display: grid; gap: 2px; padding: 4px 14px 12px; text-align: center; }
+    .aw-words p { margin: 0; }
+    .aw-name { margin: 0; font: 900 clamp(1.3rem, calc(172cqw / var(--letters, 12)), 3.6rem)/1.02 var(--font-display); letter-spacing: .01em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px #000; }
+    .aw-weight { font-weight: 700; color: var(--gold-2); text-wrap: balance; text-shadow: 0 1px 5px #000; }
+    .aw-fact, .aw-facts { justify-self: center; max-width: 50ch; line-height: 1.35; color: #fff; text-wrap: balance; text-shadow: 0 1px 5px #000; }
+    .aw-facts { display: none; margin: 0; padding: 0; list-style: none; }
+    .aw-intro { display: none; }
+
+    .aw-press { grid-area: press; display: flex; flex-wrap: wrap; gap: 8px; container-type: inline-size; }
+    .aw-press .btn { flex: 1 1 0; min-width: 0; min-height: 62px; padding-inline: 8px; font-size: 1.6rem; line-height: 1; text-align: center; text-wrap: balance; }
+    .aw-press [data-spin] b { font: inherit; }
+    .aw-press [data-next] { flex-grow: 1.25; font-size: 1.32rem; }
+    /* While it turns, the button says who is under the pointer. */
+    .aw-press .is-live { font-size: clamp(1rem, calc(150cqw / var(--letters, 12)), 1.7rem); color: #fff; }
+    .aw-oops { flex: 1 1 100%; margin: 0; font-weight: 700; color: #ff8f7a; }
+    .aw-more { grid-area: more; }
+    .aw-more ul { display: grid; gap: 7px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 1.06rem; line-height: 1.4; }
+    .aw-more a, .aw-text { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font: 700 1rem/1.2 Inter, system-ui, sans-serif; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; cursor: pointer; }
+
+    .aw section { grid-column: 1 / -1; margin-top: 12px; }
+    .aw section h2 { margin: 0 0 5px; font: 900 clamp(1.45rem, 4vw, 1.9rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .aw section p { margin: 0; line-height: 1.55; color: var(--text-2); }
+    .aw-had ul, .aw-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+    .aw-had li a, .aw-list button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 3px 11px 3px 6px; font: 700 .95rem/1.1 Inter, system-ui, sans-serif; color: #fff; background: #191c21; border: 0; border-radius: 9px; }
+    .aw-list button { cursor: pointer; }
+    .aw-list button::after { content: "×"; font-size: 1.3rem; font-weight: 400; color: var(--text-2); }
+    .aw-had img, .aw-list img, .aw-found img { width: 42px; height: 32px; object-fit: contain; }
+    .aw-add { position: relative; max-width: 460px; margin-top: 10px; }
+    .aw-add input { width: 100%; min-height: 52px; padding: 0 14px; font: 600 1.1rem Inter, system-ui, sans-serif; color: #17110a; background: #fff; border: 0; border-radius: 10px; }
+    .aw-found { display: grid; gap: 2px; margin-top: 4px; padding: 4px; background: #191c21; border-radius: 10px; }
+    .aw-found button { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 8px; font: 700 1rem Inter, system-ui, sans-serif; text-align: left; color: #fff; background: none; border: 0; border-radius: 7px; cursor: pointer; }
+    .aw-found button:hover, .aw-found button:first-child { background: #262a31; }
+    .aw-found p { padding: 8px; }
+    .aw-line { display: flex; flex-wrap: wrap; gap: 0 22px; }
+    .aw-off { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 6px; font-weight: 700; cursor: pointer; }
+    .aw-off input { width: 22px; height: 22px; margin: 0; accent-color: var(--gold); }
+
+    @media (max-width: 899px) {
+        .aw-head .screen-sub { display: none; }
+        .aw[data-state="spin"] .aw-got { display: none; }
+    }
+    @media (max-width: 899px) and (max-height: 620px) {
+        .aw-words { padding-bottom: 8px; font-size: .94rem; }
+        .aw-name { font-size: clamp(1.25rem, calc(172cqw / var(--letters, 12)), 2.3rem); }
+    }
+    @media (min-width: 900px) {
+        .aw { grid-template: "head head" auto "kinds kinds" auto "stage got" minmax(0, 1fr) "stage press" auto / minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 24px; }
+        .aw-kinds { flex-wrap: wrap; overflow: visible; }
+        .aw-stage { height: clamp(380px, calc(100svh - 268px), 640px); }
+        .aw-got { grid-area: got; height: auto; transition: opacity .15s; }
+        .aw[data-state="spin"] .aw-got { opacity: .3; }
+        .aw-words { gap: 5px; padding: 4px 20px 18px; }
+        .aw-facts { display: grid; gap: 5px; }
+        .aw-more { grid-area: auto; }
+        .aw-more ul { display: none; }
+        .aw-more { grid-column: 2; }
+        .aw-intro { grid-area: got; display: block; align-self: end; margin: 0; font: 900 clamp(1.7rem, 2.7vw, 2.5rem)/1.12 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+        .aw-press .btn { min-height: 70px; }
+        .aw-press [data-next] { font-size: 1.6rem; }
+    }
+</style>

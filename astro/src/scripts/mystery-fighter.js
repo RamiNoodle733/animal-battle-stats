@@ -5,6 +5,7 @@
 import engineModule from '../../../js/battle-engine.js';
 import plan from '../../../data/mystery-fighters.json';
 import about from '../../../data/animal-clues.json';
+import daily from '../../../data/extreme-diff-fighters.json';
 import { canFight, fight } from '../lib/extreme-diff.mjs';
 import { dayNumber, untilNext } from '../lib/extreme-diff-day.mjs';
 import { FOUND, KINDS, SHAPE_AFTER, TRIES, clues, finishedOn, hiddenOn, hide, homeOf, keepGame, kindOf, known, numberOf, savedGame, signs, unhide } from '../lib/mystery.mjs';
@@ -271,6 +272,12 @@ async function finish(fresh) {
     $('[data-end-title]').textContent = animal.n;
     $('[data-end-line]').textContent = found() ? (tries === 1 ? 'Found on the first try. how' : `Found on try ${tries}`) : `${TRIES} tries and it got away`;
     $('[data-share-word]').textContent = kind === 'day' ? 'Send to a friend' : 'Hide one yourself';
+    // Not every animal is one the other daily game can ask about.
+    const asks = daily.land.includes(animal.s) || daily.water.includes(animal.s);
+    const next = $('[data-end-next]');
+    next.href = asks ? `/extreme-diff#${animal.s}` : `/compare?a=${animal.s}`;
+    next.textContent = asks ? 'What barely beats it?' : 'Who would win against it?';
+    next.hidden = false;
     $('[data-said]').textContent = '';
     drawUntil();
     if (kind === 'day') pay.show(fresh); else pay.hide();
@@ -345,6 +352,7 @@ function hideIt(slug) {
     $('[data-which]').textContent = 'Hidden by you';
     $('[data-end-line]').textContent = 'It’s hidden. Nobody else knows.';
     $('[data-share-word]').textContent = 'Send the link';
+    $('[data-end-next]').hidden = true;
     game.kind = 'sent';
     give(`I hid an animal. You get ${TRIES} tries to find it.`, `${HERE}#hidden-${hide(slug)}`, 'mystery_friend');
 }

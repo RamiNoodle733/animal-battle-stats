@@ -6,6 +6,7 @@
 // with its own heading and FAQ. The table is plain HTML, so search engines
 // and AI assistants read every rating without running scripts.
 import UiIcon from './UiIcon.astro';
+import MoreToDo from './MoreToDo.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { animals, GROUPS, TIERS, STATS, researchedCount, fmtScore, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/catalog.js';
@@ -156,6 +157,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         </div>
     </section>
 </div>
+<MoreToDo />
 
 <script>
     import { loadAnimalIndex, artVars, escapeHtml, toast, showReward } from '../scripts/site.js';

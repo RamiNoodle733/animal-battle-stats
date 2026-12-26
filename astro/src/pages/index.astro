@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import HoloCard from '../components/HoloCard.astro';
 import AnimalImage from '../components/AnimalImage.astro';
+import MoreToDo from '../components/MoreToDo.astro';
 import RobloxMark from '../components/RobloxMark.astro';
 import RobloxMatchup from '../components/RobloxMatchup.astro';
 import HomeGames from '../components/HomeGames.astro';
@@ -169,6 +170,8 @@ const jsonLd = [
             <HomeGames />
         </section>
     </div>
+    {/* A computer shows the home page as one screen; a phone scrolls anyway. */}
+    <MoreToDo class="home-todo" />
     <script type="application/json" id="home-data" set:html={JSON.stringify({ today: TODAY })}></script>
 </Base>
 
@@ -462,7 +465,7 @@ const jsonLd = [
     @media (max-width: 900px) {
         /* Phones: the menu, then the ring, then the tiles, scrolling as one
            page (squeezed into one screen, the ring ran over the tiles). */
-        .home { grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 8px; height: auto; min-height: 100%; }
+        .home { grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 8px; height: auto; min-height: 0; }
         .menu-col { gap: 8px; }
         .intro { display: none; }
         .home-search { min-height: 44px; }
@@ -514,5 +517,8 @@ const jsonLd = [
         .tiles .daily { grid-column: 1 / -1; }
         .tile { min-height: 0; }
         .tiles .mid { grid-column: 1 / -1; min-height: 148px; }
+    }
+    @media (min-width: 901px) {
+        :global(.home-todo) { display: none; }
     }
 </style>

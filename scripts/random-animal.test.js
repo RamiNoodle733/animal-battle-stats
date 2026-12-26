@@ -1,7 +1,7 @@
 'use strict';
 
 // /random-animal-generator, played in a real browser: after npm run build, CHROME_CHANNEL=chrome node scripts/random-animal.test.js
-// SHOTS=<folder> keeps photos of it.
+// SHOTS=<folder> keeps photos of it, ORIGIN=<address> plays on a server that runs already.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -11,9 +11,12 @@ const pagesOnly = require('./pages-only');
 
 let server, browser, origin;
 before(async () => {
-    server = http.createServer(pagesOnly);
-    await new Promise((done) => server.listen(0, '127.0.0.1', done));
-    origin = `http://127.0.0.1:${server.address().port}`;
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(pagesOnly);
+        await new Promise((done) => server.listen(0, '127.0.0.1', done));
+        origin = `http://127.0.0.1:${server.address().port}`;
+    }
     browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });
@@ -48,7 +51,9 @@ const photo = async (page, name) => { if (process.env.SHOTS) await page.screensh
 test('the button brings a new animal every time, and never one that was just there', async (t) => {
     const page = await open(t, '/random-animal-generator');
     const all = new Map((await list()).map((animal) => [animal.s, animal]));
+    const more = await (await fetch(`${origin}/data/more-facts.json`)).json();
     assert.deepEqual(await slugs(page), ['snow-leopard'], 'an animal is there before anybody presses');
+    assert.deepEqual(await page.locator('[data-two] li').allTextContents(), more['snow-leopard'], 'with three facts');
     await photo(page, 'phone-open');
     const seen = new Set(['snow-leopard']);
     for (let turn = 0; turn < 25; turn += 1) {
@@ -61,7 +66,11 @@ test('the button brings a new animal every time, and never one that was just the
         assert.equal(await page.locator('.ra-fact').textContent(), animal.f);
         assert.ok(await page.locator('.ra-pic img').evaluate((img) => img.decode().then(() => img.naturalWidth > 100)), `${slug} has its picture`);
         assert.equal(await page.locator('[data-stats]').getAttribute('href'), `/stats/${slug}`);
-        assert.equal(await page.locator('[data-barely]').isVisible(), Boolean(animal.d), slug);
+        // The next step with it: the daily game's question, or a fight where that game doesn't have it.
+        assert.deepEqual([await page.locator('[data-barely]').isVisible(), await page.locator('[data-fight]').isVisible()], [Boolean(animal.d), !animal.d], slug);
+        const next = page.locator(animal.d ? '[data-barely]' : '[data-fight]');
+        assert.equal(await next.getAttribute('href'), animal.d ? `/extreme-diff#${slug}` : `/compare?a=${slug}`);
+        assert.deepEqual(await page.locator('[data-two] li').allTextContents(), more[slug], `${slug}: three facts in all`);
     }
     await photo(page, 'phone-one');
     assert.deepEqual(page.wrong, []);
@@ -91,10 +100,11 @@ test('a hidden name stays hidden until somebody taps the animal', async (t) => {
     assert.ok(all.get(slug).in.includes('predators'), slug);
     assert.equal(await page.locator('.ra-name').count(), 0);
     assert.ok(!(await stage.innerHTML()).includes(`>${all.get(slug).n}<`) && !(await stage.locator('.ra-pic img').getAttribute('alt')).includes(all.get(slug).n));
-    assert.equal(await page.locator('[data-stats]').isVisible(), false, 'the link would say who it is');
+    assert.equal(await page.locator('[data-stats], [data-barely], [data-fight], [data-two]').evaluateAll((all) => all.some((one) => one.offsetParent)), false, 'the links and the facts would say who it is');
     await photo(page, 'phone-hidden');
     await page.locator('.ra-animal').click({ position: { x: 40, y: 60 } });
     assert.equal(await page.locator('.ra-name').textContent(), all.get(slug).n);
+    assert.ok(await page.locator('[data-stats]').isVisible() && await page.locator(all.get(slug).d ? '[data-barely]' : '[data-fight]').isVisible(), 'now they can come');
     assert.deepEqual(page.wrong, []);
 });
 

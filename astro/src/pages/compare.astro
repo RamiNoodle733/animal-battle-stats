@@ -9,7 +9,7 @@ import { sectionPreview, sectionAlt } from '../lib/previews.js';
 
 const a = getAnimal('african-lion');
 const b = getAnimal('siberian-tiger');
-const title = `Who Would Win? Animal Matchup Simulator & Generator: Compare ${rosterSize} Animals | ${SITE.name}`;
+const title = `Who Would Win in a Fight? Animal Matchup Simulator & Generator | ${SITE.name}`;
 const description = `Pick any two of ${rosterSize} real animals, or a random matchup, and see who would win: research-backed stats side by side, group fights like 100 men vs a gorilla, win chances and an animated fight. Lion vs tiger, orca vs great white shark and more.`;
 const jsonLd = [
     {
@@ -79,7 +79,7 @@ const jsonLd = [
             }, { once: true });
         })();
     </script>
-    <h1 class="visually-hidden">Who would win? Compare any two animals</h1>
+    <h1 class="visually-hidden">Who would win in a fight? Compare any two animals</h1>
     <VsScreen a={a} b={b} pageLevel="h2" analysis={false} followed />
     {/* Every matchup page, linked in plain sight under the simulator. */}
     <MatchupIndex />

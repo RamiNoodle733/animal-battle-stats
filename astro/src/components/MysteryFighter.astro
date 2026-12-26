@@ -28,7 +28,8 @@ import { TRIES } from '../lib/mystery.mjs';
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>
             <div class="mf-press">
-                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Send to a friend</span></button>
+                <a class="btn btn-gold btn-lg" href="/extreme-diff" data-end-next>What barely beats it?</a>
+                <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span data-share-word>Send to a friend</span></button>
                 <button class="btn btn-lg" type="button" data-another>Play another</button>
             </div>
             <p class="mf-said" role="status" data-said></p>
@@ -140,6 +141,8 @@ import { TRIES } from '../lib/mystery.mjs';
     .mf-pay { max-width: 520px; }
     .mf-press { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; width: min(100%, 520px); }
     .mf-press .btn { min-height: 56px; padding: 0 8px; font-size: 1.15rem; }
+    .mf-press .btn[hidden] { display: none; }
+    .mf-press .btn-gold { grid-column: 1 / -1; min-height: 60px; font-size: 1.55rem; }
     .mf-said { font-weight: 700; color: #ffe9ad; }
     .mf-until { font-weight: 700; color: var(--text-2); }
     .mf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }

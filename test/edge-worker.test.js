@@ -272,6 +272,23 @@ test('video and sound are sent to the picture host, which can send a file in pie
     }
 });
 
+test('a photo under an address of before gives today’s photo of the same animal', async () => {
+    const { handle } = await edge();
+    const now = (slug, width) => `/images/animals/v/${slug}-aaaaaaaaaa-${width}.webp`;
+    const ASSETS = builtSite({
+        '/data/animals-lite.json': JSON.stringify([{ s: 'orca', i: now('orca', 128), m: now('orca', 512) }, { s: 'polar-bear', i: now('polar-bear', 128), m: now('polar-bear', 256) }]),
+        [now('orca', 256)]: 'photo', [now('orca', 512)]: 'photo', [now('polar-bear', 256)]: 'photo', '/404': '<h1>missing</h1>'
+    });
+    const ask = async (pathname, options) => { const answer = await handle(visit(pathname, options), { ASSETS }); return [answer.status, answer.headers.get('location')]; };
+    assert.deepEqual(await ask('/images/animals/v/orca-0123456789-256.webp'), [302, now('orca', 256)]);
+    assert.deepEqual(await ask('/images/animals/v/orca-0123456789-960.webp'), [302, now('orca', 512)], 'not in that size: the middle one');
+    assert.deepEqual(await ask('/images/animals/v/polar-bear-0123456789-256.webp', { method: 'HEAD' }), [302, now('polar-bear', 256)]);
+    // Never in a circle, and nothing for an animal we don't have.
+    assert.deepEqual(await ask(now('polar-bear', 960)), [302, now('polar-bear', 256)]);
+    for (const nobody of ['/images/animals/v/unicorn-0123456789-256.webp', '/images/animals/v/orca-xyz-256.webp', '/images/animals/v/orca.webp']) assert.equal((await ask(nobody))[0], 404, nobody);
+    assert.equal(ASSETS.calls.filter((call) => call === 'GET /data/animals-lite.json').length, 1, 'the list is read once');
+});
+
 test('the optional timer asks the backend for /healthz and never throws', async (t) => {
     const worker = (await edge()).default;
     const backend = await fakeBackend(t);

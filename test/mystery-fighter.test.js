@@ -149,7 +149,7 @@ const dist = path.join(root, 'dist');
 test('Google and the rest of the site know the page', { skip: !fs.existsSync(path.join(dist, 'mystery-fighter.html')) && 'dist/ isn’t built' }, () => {
     const html = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
     const page = html('mystery-fighter.html');
-    assert.match(page, /<title>Guess the Animal: a Daily Guessing Game \| Mystery Fighter<\/title>/);
+    assert.match(page, /<title>Guess the Animal: a Daily Game Like Wordle \| Mystery Fighter<\/title>/);
     assert.ok(page.includes('<link rel="canonical" href="https://animalbattlestats.com/mystery-fighter"') && !/content="noindex/.test(page));
     const picture = /<meta property="og:image" content="https:\/\/animalbattlestats\.com(\/images\/games\/mystery-fighter\/preview\.jpg)/.exec(page);
     assert.ok(picture && fs.existsSync(path.join(root, picture[1])));

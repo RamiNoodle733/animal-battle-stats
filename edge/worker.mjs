@@ -181,6 +181,29 @@ async function compare(request, env, url) {
     } }), url, { cacheControl: 'private, no-store' });
 }
 
+// A photo's address holds a piece of its hash, so a page that somebody kept asks for photos that have been replaced since. It gets today's
+// photo of the same animal instead of nothing.
+const photos = new WeakMap();
+async function photoNow(env, url) {
+    const [, slug, width] = /^\/images\/animals\/v\/([a-z0-9-]+)-[0-9a-f]{10}-(\d+)\.webp$/.exec(url.pathname) || [];
+    if (!slug) return null;
+    const asset = (path, options) => env.ASSETS.fetch(new Request(new URL(path, url), options));
+    let now = photos.get(env.ASSETS);
+    if (!now) {
+        const answer = await asset('/data/animals-lite.json');
+        if (!answer.ok) return null;
+        now = new Map((await answer.json()).map(({ s, i, m }) => [s, [i, m]]));
+        photos.set(env.ASSETS, now);
+    }
+    const [small, middle] = now.get(slug) || [];
+    if (!small) return null;
+    // Not every photo comes in every size.
+    for (const path of [small.replace(/-\d+\.webp$/, `-${width}.webp`), middle]) {
+        if (path !== url.pathname && (await asset(path, { method: 'HEAD' })).ok) return path;
+    }
+    return null;
+}
+
 export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
@@ -254,6 +277,8 @@ export async function handle(request, env) {
         if (response.status !== 404) return finish(response, url);
     }
 
+    const photo = read && pathname.startsWith('/images/animals/v/') && await photoNow(env, url);
+    if (photo) return redirect(url, 302, photo);
     return notFound(request, env, url);
 }
 

@@ -1,0 +1,37 @@
+---
+// What people can do with animals here, under the pages Google brings them to: every tool and game by the words they look for, with a photo.
+// here: the page it stands on, which it leaves out.
+import AnimalImage from './AnimalImage.astro';
+import { getAnimal } from '../lib/catalog.js';
+
+const THINGS = [
+    ['/animal-wheel', 'Animal wheel', 'toucan'],
+    ['/animal-of-the-day', 'Animal of the day', 'red-panda'],
+    ['/random-animal-generator', 'Random animal generator', 'snow-leopard'],
+    ['/mystery-fighter', 'Guess the animal', 'barn-owl'],
+    ['/animals-i-could-beat-in-a-fight', 'Animals I could beat in a fight', 'goose'],
+    ['/tier-list', 'Animal tier list', 'african-lion'],
+    ['/animal-size-comparison', 'Animal size comparison', 'giraffe']
+];
+const { here, class: className } = Astro.props;
+---
+<nav class:list={['todo', className]} aria-labelledby="todo-title">
+    <h2 id="todo-title">More to do with animals</h2>
+    <ul>{THINGS.filter(([href]) => href !== here).map(([href, words, slug]) => <li><a href={href} data-sfx><AnimalImage animal={getAnimal(slug)} sizes="64px" alt="" /><b>{words}</b></a></li>)}</ul>
+</nav>
+
+<style>
+    .todo { max-width: 1560px; margin: 18px auto 0; }
+    .todo h2 { margin: 0 0 8px; font: 900 1.45rem/1.05 var(--font-display); letter-spacing: .02em; }
+    .todo ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .todo a { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 9px; height: 100%; min-height: 68px; padding: 6px 8px; color: #fff; background: #16181d; border-radius: 10px; text-decoration: none; }
+    .todo a:hover { background: #22262e; }
+    .todo img { width: 58px; height: 52px; object-fit: contain; }
+    .todo b { font: 800 1.16rem/1.06 var(--font-display); letter-spacing: .015em; }
+    @media (max-width: 759px) {
+        .todo li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
+    @media (min-width: 760px) {
+        .todo ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); }
+    }
+</style>

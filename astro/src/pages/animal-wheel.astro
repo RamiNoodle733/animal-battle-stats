@@ -1,0 +1,35 @@
+---
+// /animal-wheel: spin it and get a random animal (components/AnimalWheel.astro). People look for exactly that: a wheel with animals on it.
+import Base from '../layouts/Base.astro';
+import AnimalWheel from '../components/AnimalWheel.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { stamped } from '../lib/games.js';
+import { KINDS, drawnFrom } from '../lib/random-animals.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const path = '/animal-wheel';
+const title = 'Animal Wheel: Spin for a Random Animal with Pictures';
+const description = `Spin the animal wheel and get a random animal: a real photo, its weight and three true facts. ${drawnFrom(KINDS[0]).length} animals, or make your own wheel. Free, no sign-up.`;
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Animal wheel',
+        url: absoluteUrl(path),
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Animal wheel', item: absoluteUrl(path) }
+        ]
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/animal-wheel/preview.jpg')} imageAlt="A wheel with twelve animals on it, a lion under the pointer" jsonLd={jsonLd} active="games" biome="arena">
+    <AnimalWheel />
+    <MoreToDo here="/animal-wheel" class="aw-todo" />
+</Base>

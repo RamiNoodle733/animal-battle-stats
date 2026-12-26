@@ -4,6 +4,7 @@ import TierBoard from './TierBoard.astro';
 import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
+import MoreToDo from './MoreToDo.astro';
 import RobloxMark from './RobloxMark.astro';
 import { getAnimal, animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
@@ -153,6 +154,7 @@ const jsonLd = [
             </section>
         </aside>
     </div>
+    <MoreToDo here="/tier-list" />
 </Base>
 
 <style>

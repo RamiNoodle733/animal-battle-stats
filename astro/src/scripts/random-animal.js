@@ -27,6 +27,8 @@ let hide = false;
 let turn = 0;
 let shown = [stage.firstElementChild.dataset.slug];
 let bag = [];
+let more = null; // two further facts for every animal, on the pages with three
+let alone = null; // the one animal on the stage, when its name is known
 let coming = null; // the next ones, already drawn, so that their pictures are here before the tap
 
 // Nobody comes back before everybody else has been here.
@@ -92,6 +94,7 @@ function item({ animal, img }) {
             img.alt = animal.n;
             say(animal.n);
             sfx.select();
+            if (count === 1) lead([animal], true);
         };
         li.addEventListener('click', reveal, { once: true });
     } else words.append(nameOf(animal));
@@ -132,16 +135,24 @@ async function next() {
     if (!counted) { counted = true; measure('random_animal', { kind: facts ? 'facts' : kind || 'all', how_many: count }); }
     prepare(all);
 }
-// Where to from here: two animals can fight, one has its numbers and the daily game's question.
-function lead(animals) {
+// Where to from here: two animals can fight. One has its numbers and the daily game's question, or a fight where that game doesn't have it.
+function lead(animals, known = !hide) {
     const [one, two] = animals;
+    alone = animals.length === 1 && known ? one : null;
     const fight = $('[data-fight]'), barely = $('[data-barely]'), stats = $('[data-stats]');
-    fight.hidden = animals.length !== 2;
-    if (!fight.hidden) fight.href = `/compare?a=${one.s}&b=${two.s}`;
-    barely.hidden = animals.length !== 1 || !one.d || hide;
+    barely.hidden = !alone?.d;
     barely.href = `/extreme-diff#${one.s}`;
-    stats.hidden = animals.length !== 1 || hide;
+    fight.hidden = animals.length !== 2 && (!alone || Boolean(alone.d));
+    fight.href = `/compare?a=${one.s}${two ? `&b=${two.s}` : ''}`;
+    stats.hidden = !alone;
     stats.href = `/stats/${one.s}`;
+    tellMore();
+}
+function tellMore() {
+    const two = $('[data-two]');
+    if (!two) return;
+    two.hidden = !alone || !more;
+    if (!two.hidden) two.replaceChildren(...more[alone.s].map((fact) => make('li', '', fact)));
 }
 
 button.addEventListener('click', next);
@@ -161,4 +172,7 @@ const row = $('.ra-kinds'), chosen = $('.ra-kinds [aria-current]');
 row.scrollLeft = chosen.offsetLeft - row.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
 
 // The list and the first pictures come once the page has settled, long before most people press.
-(window.requestIdleCallback || ((act) => setTimeout(act, 600)))(() => load().then((all) => { if (!coming && !turn) prepare(all); }).catch(() => {}));
+(window.requestIdleCallback || ((act) => setTimeout(act, 600)))(() => {
+    load().then((all) => { if (!coming && !turn) prepare(all); }).catch(() => {});
+    if (!facts) read('more-facts').then((all) => { more = all; if (alone) tellMore(); }).catch(() => {});
+});

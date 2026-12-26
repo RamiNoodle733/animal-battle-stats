@@ -236,6 +236,17 @@ People get there from the seven fights: the score screen has a tile, and the car
 - **The picture to send:** `scripts/beat-picture.js` draws 1080 × 1350 in the browser. The person is only ever a word, nobody is drawn. `images/games/beat-animals/preview.jpg`, the picture under a link, is the game itself at 1200 × 630 without the site's bars.
 - **Saving a list:** `POST /api/auth?action=beat { lists: [{ id, picks }] }`, paid like a bracket (`scripts/bracket-pay.js`, `claimRound` in `lib/rewards.js`) and kept in `user.economy.beat`. Before an account the lists stay in the browser (`abs:beat`).
 - **Checked by** `test/beat-animals.test.js`, `scripts/beat-animals.test.js` in a browser, and `scripts/beat-animals.proof.cjs` with real accounts in a MongoDB on your own computer.
+
+### Animal wheel and random animals
+
+`/animal-wheel` spins a wheel with real photos and picks an animal: its photo, its weight, three facts and one thing to do with it ("What barely beats it?" opens that question in Extreme Diff). `/random-animal-generator` (also by kind) and `/random-animal-facts` pick from the same list without a wheel.
+
+- **Both are tools that pick, not games.** Nothing can be won, nothing is counted or paid, and no word on them comes from a game of chance (`test/animal-wheel.test.js`). What comes after the pick is a question somebody can be good at.
+- **The list:** `astro/src/lib/random-animals.js` says who is in it and which kind they are, `/data/random-animals.json` and `/data/more-facts.json` carry it to the page.
+- **The wheel:** the rules are in `astro/src/lib/wheel.mjs`. Twelve animals stand on it at a time. While it is fast, twelve others take their places at the bottom, so every spin is open to all of them, each as likely as the next, and nobody comes back before the others had a turn. Somebody's own wheel (2 to 24 animals) stays in the browser (`abs:wheel`) and travels in the link: `#own=african-lion,orca`. `#sea` opens a kind.
+- **Links:** `components/MoreToDo.astro` stands under the animal, matchup, ranking and tier list pages and leads to each tool by the words people look for. A new tool belongs in its list.
+- **The picture under a link**, `images/games/animal-wheel/preview.jpg`, is the wheel itself at 1200 × 630 without the site's bars.
+- **Checked by** `test/animal-wheel.test.js`, `test/random-animals.test.js`, and `scripts/animal-wheel.test.js` and `scripts/random-animal.test.js` in a browser.
 
 ### Animal Bracket
 

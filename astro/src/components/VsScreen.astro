@@ -9,6 +9,7 @@
 import KeepOffer from './KeepOffer.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
+import MoreToDo from './MoreToDo.astro';
 import RobloxMatchup from './RobloxMatchup.astro';
 import LiveNow from './LiveNow.astro';
 import WhoBarely from './WhoBarely.astro';
@@ -334,6 +335,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         )}
     </section>
 )}
+{showMore && <MoreToDo />}
 
 <style>
     .vs {

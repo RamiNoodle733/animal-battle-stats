@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
+const cardUnder = require('./on-roblox-card');
 const plan = require('../data/mystery-fighters.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { SHAPE_AFTER, TRIES, hiddenOn, hide, homeOf, numberOf, payFor, pointsFor, runOf } = require('../astro/src/lib/mystery.mjs');
@@ -128,6 +129,7 @@ test('a guest finds it on a phone, sees what it pays, and a reload keeps the gam
     assert.equal(await text(page, '[data-three-count]'), '1 of 3 done today');
     assert.deepEqual(await page.locator('[data-three] a:visible').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['/extreme-diff', '/rare-spawn']);
     assert.equal(await page.locator('.mf-press a[href="/mystery-fighter/unlimited"]').isVisible(), true);
+    await cardUnder(page, 'Done for today?', 'mystery');
     // Green and yellow are what the whole game is read by.
     const shades = await page.evaluate(() => ['.mf-row > span.yes', '.mf-row > span.part', '.mf-key .yes', '.mf-key .part'].map((each) => { const node = document.querySelector(each); return node && getComputedStyle(node).backgroundColor; }));
     assert.deepEqual(shades.filter(Boolean).map((shade) => ['rgb(31, 122, 55)', 'rgb(255, 201, 51)'].includes(shade)), shades.filter(Boolean).map(() => true), shades.join(' '));
@@ -165,6 +167,7 @@ test('one after the other until one gets away: a friend’s run, a reload, the b
     assert.equal(await text(page, '[data-run]'), `2 in a row, ${points} points. Your friend got 3.`);
     assert.equal(await text(page, '[data-another]'), 'Play again');
     await photo(page, 'run-over');
+    await cardUnder(page, 'Enough animals?');
     await page.locator('[data-share]').click({ force: true });
     const [said] = await page.evaluate(() => window.copied);
     assert.equal(said, `Guess the animal: 2 in a row, ${points} points\n🎯🎯💀\nYou get the same animals. Can you beat it?\n${origin}/mystery-fighter/unlimited#run-k7m2x-2`);

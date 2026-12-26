@@ -10,12 +10,12 @@ import HomeGames from '../components/HomeGames.astro';
 import DailyGame from '../components/DailyGame.astro';
 import LiveNow from '../components/LiveNow.astro';
 import midAward from '../../../data/most-mid.json';
-import { animals, gameAnimals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
+import { animals, getAnimal, researchedCount, sourceCount } from '../lib/catalog.js';
 import { PAIRS } from '../lib/matchups.js';
 import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
-import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
-import { stamped } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { FIVE, TILE } from '../lib/five.mjs';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 
 const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.filter((animal) => animal.tier === 'A')].slice(0, 12);
@@ -33,8 +33,6 @@ const facingArt = (animal, side) => `animal-art${mirrorArt(animal.slug, side) ? 
 
 const title = `${SITE.name}: Who Would Win? Animal Matchups, Stats & Powerscaling (${animals.length} Animals)`;
 const description = `Who would win? Compare any two of ${animals.length} real animals with research-backed battle stats, tier lists and power rankings, sources on every profile. Group fights like 100 men vs a gorilla, and an animated fight.`;
-// The Roblox game's picture: a fight from its trailer (scripts/assets/export-roblox-duel.py).
-const duel = (width) => stamped(`/images/games/animal-battle-stats/duel-${width}.webp`);
 const MENU = [
     { href: '/rare-spawn', label: 'Rare Spawn', sub: 'Name one nobody thinks of', icon: 'star', badge: 'New' },
     { href: '/stats', label: 'Animals', sub: `All ${animals.length}: stats & rankings`, icon: 'paw' },
@@ -87,11 +85,11 @@ const jsonLd = [
             <nav class="main-menu" aria-label="Main menu">
                 <div class="games">
                     <DailyGame look="stage" />
-                    <a class="rbx-way" href="/roblox">
-                        <span class="rbx-art"><img src={duel(400)} srcset={`${duel(400)} 400w, ${duel(760)} 760w`} sizes="(max-width: 480px) 133px, 260px" width="760" height="530" alt="" decoding="async" /></span>
+                    <a class="rbx-way" href="/roblox-games" data-roblox-place="home">
+                        <span class="rbx-art"><img src={TILE} width="520" height="366" alt="" decoding="async" /></span>
                         <RobloxMark size={30} />
-                        <b>{ROBLOX.live ? 'Play on Roblox' : 'Roblox game'}</b>
-                        <small>Duel with {gameAnimals.length} real animals</small>
+                        <b>Play on Roblox</b>
+                        <small>{FIVE.length} free games</small>
                     </a>
                 </div>
                 {MENU.map((item) => (
@@ -329,7 +327,7 @@ const jsonLd = [
     /* While our own stream is on, its line takes the place of these words, so nothing below it moves. */
     :global(.is-live-now) .intro { display: none; }
     .main-menu { display: grid; gap: 8px; container-type: inline-size; }
-    /* The two games, each opening on its own picture: today's fight in the arena, and a duel on Roblox. */
+    /* The two games, each opening on its own picture: today's fight in the arena, and ours on Roblox. */
     .games { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: inherit; }
     .rbx-way {
         position: relative; display: grid; grid-template: minmax(84px, 1fr) auto auto / auto minmax(0, 1fr); align-items: center; gap: 4px 7px; overflow: hidden; isolation: isolate;

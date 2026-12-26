@@ -14,11 +14,10 @@ const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf
 
 test('the homepage and shared navigation promote Roblox and social accounts', { skip: !built && 'dist/ not built' }, () => {
     const home = read('index.html');
-    assert.match(home, /class="rbx-way" href="\/roblox"/);
+    assert.match(home, /class="rbx-way" href="\/roblox-games"/);
     assert.match(home, /href="\/social"/);
     // The live game's own count (its newest export, data/roblox-matchups.json), never typed, and its own words.
     const gameCount = require('../data/roblox-matchups.json').ids.length;
-    assert.ok(home.includes(`Duel with ${gameCount} real animals`));
     assert.ok(read('roblox.html').includes(`Find out with ${gameCount} real animals`));
     for (const file of ['index.html', 'community.html', 'stats/african-lion.html', 'social.html']) {
         const html = read(file);

@@ -2,10 +2,10 @@
 
 Where the games show:
 
-- `/games`: the hub, one card per game (`astro/src/pages/games.astro`).
+- `/games`: the hub, one line per game (`astro/src/pages/games.astro`), under our five other Roblox games (`docs/roblox-games.md`).
 - `/roblox`: the Animal Battle Stats game page (`astro/src/pages/roblox.astro`). It keeps its old address, so its search history and every link to it stay.
-- `/games/<slug>`: the page of every other game (`astro/src/pages/games/[slug].astro`), today `/games/who-would-win-animal-quiz`. It passes `otherGame` to the layout, so the header's Play button, which opens Animal Battle Stats on every page, reads "Play ABS on Roblox" there (and the Menu "Play Animal Battle Stats"), not a plain "Play" that reads as that page's game.
-- The home page: the Our Roblox games panel (`astro/src/components/HomeGames.astro`).
+- `/games/<slug>`: the page of every other game (`astro/src/pages/games/[slug].astro`), today `/games/who-would-win-animal-quiz`.
+- `/roblox-games`: small, at the bottom.
 - The Games item in the top menu and the menu sheet (`astro/src/layouts/Base.astro`), `llms.txt`, and the sitemap (built from the pages, nothing to add).
 
 All of it is built from `astro/src/lib/games.js`.
@@ -49,7 +49,7 @@ Put the video's 11-character YouTube id there in quotes: for `https://www.youtub
 
 That is all. On the next build:
 
-- The slot on the hub, the game's page and (for the first game with a trailer) the home page turns from "Official trailer: Coming soon" into a play button on the game's key art.
+- The slot on the game's page turns from "Official trailer: Coming soon" into a play button on the game's key art.
 - Nothing loads from YouTube until a visitor presses play; then the player (`youtube-nocookie.com`) takes the same 16:9 box, so nothing on the page moves.
 - The pages emit `VideoObject` structured data, and the game's `VideoGame` data points at it.
 

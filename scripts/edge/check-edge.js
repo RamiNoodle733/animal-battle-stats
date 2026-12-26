@@ -154,19 +154,22 @@ async function main() {
     check('a missing picture is not cached as missing', noPicture.status === 404 && !/immutable/.test(noPicture.headers.get('cache-control') || ''),
         `http ${noPicture.status} ${noPicture.headers.get('cache-control')}`);
 
-    // A video must come from a host that can send it in pieces, or iPhones will not play it.
-    const video = (home.body.match(/\/images\/[^"'\s)]+\.mp4/) || [])[0];
-    if (video) {
-        const pointer = await get(video, { method: 'HEAD' });
+    // The short films a page fetches whole come from this address, like a picture. A trailer must come from a host that can send it in
+    // pieces, or iPhones will not play it (edge/media.cjs).
+    const film = (home.body.match(/\/images\/roblox-games\/[^"'\s)]+\.mp4/) || [])[0];
+    if (film) {
+        const whole = await get(film, { method: 'HEAD' });
+        check('short films come from this address', whole.status === 200 && whole.headers.get('content-type') === 'video/mp4', `http ${whole.status} ${whole.headers.get('content-type')}`);
+        const pointer = await get('/images/games/animal-battle-stats/trailer.mp4', { method: 'HEAD' });
         const where = pointer.headers.get('location') || '';
-        check('videos are sent to the picture host', pointer.status === 302 && /^https:\/\//.test(where), `http ${pointer.status} ${where}`);
+        check('trailers are sent to the picture host', pointer.status === 302 && /^https:\/\//.test(where), `http ${pointer.status} ${where}`);
         if (/^https:\/\//.test(where)) {
             const piece = await fetch(where, { headers: { Range: 'bytes=0-99' }, signal: AbortSignal.timeout(60 * 1000) });
             const bytes = (await piece.arrayBuffer()).byteLength;
             check('the picture host sends a video in pieces', piece.status === 206 && bytes === 100, `http ${piece.status}, ${bytes} bytes`);
         }
     } else {
-        console.log('note  no video on the home page; the video checks were skipped');
+        console.log('note  no film on the home page; the video checks were skipped');
     }
 
     await checkVersion(staging);

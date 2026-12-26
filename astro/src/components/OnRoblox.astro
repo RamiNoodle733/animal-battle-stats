@@ -1,0 +1,31 @@
+---
+// Under a finished round: one of our five Roblox games, another one every time (scripts/on-roblox.js). It stands below everything the round
+// itself offers and covers nothing. English only, like the games. done: this was the day's own round.
+import RobloxMark from './RobloxMark.astro';
+import Film from './Film.astro';
+import { FIVE, playUrl } from '../lib/five.mjs';
+
+const { done = false } = Astro.props;
+---
+<section class="orx" data-on-roblox aria-label="One of our Roblox games" hidden>
+    <a href={playUrl(FIVE[0])} target="_blank" rel="noopener" data-roblox-place="round" data-roblox-game={FIVE[0].id}>
+        <b data-on-roblox-says>{done ? 'Done for today?' : 'Enough animals?'} <span></span></b>
+        <Film game={FIVE[0]} sizes="430px" />
+        <span class="btn btn-play"><RobloxMark size={22} /><span>Play free on Roblox</span></span>
+    </a>
+    <small data-on-roblox-note></small>
+</section>
+
+<script>
+    import '../scripts/on-roblox.js';
+</script>
+
+<style>
+    .orx { width: min(100%, 430px); margin: 26px auto 10px; text-align: center; }
+    .orx:not(:lang(en)), .orx[hidden] { display: none; }
+    .orx a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; color: #fff; text-decoration: none; }
+    .orx b { font: 900 1.75rem/1.05 var(--font-display); letter-spacing: .01em; }
+    .orx b span { display: block; }
+    .orx .btn { min-height: 58px; font-size: 1.36rem; }
+    .orx small { display: block; margin-top: 9px; font-size: .9rem; line-height: 1.4; color: var(--text-2); }
+</style>

@@ -1,0 +1,89 @@
+---
+// Our five Roblox games. Every tap goes straight to the game's page on Roblox and is counted under `place` (lib/counted.mjs): "page", "home"
+// or "games". look: "big" on /roblox-games, "row" on the home page and on /games.
+import Film from './Film.astro';
+import RobloxMark from './RobloxMark.astro';
+import { AGES, FIVE, pictures, playUrl } from '../lib/five.mjs';
+
+const { place, look = 'row', sizes } = Astro.props;
+const big = look === 'big';
+const go = (game) => ({ href: playUrl(game), target: '_blank', rel: 'noopener', 'data-roblox-place': place, 'data-roblox-game': game.id });
+---
+<div class="five-box">
+<ul class={`five five-${look}`} data-five>
+    {FIVE.map((game, index) => (
+        <li>
+            {big ? (
+                <>
+                    <a class="five-pic" {...go(game)} tabindex="-1" aria-hidden="true"><Film game={game} sizes={sizes} eager={index === 0} /></a>
+                    <div class="five-text">
+                        <img src={pictures(game).icon} width="144" height="144" alt="" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+                        <div><h2>{game.name}</h2><p>{game.does}</p></div>
+                    </div>
+                    <p class="five-go"><a class="btn btn-play" {...go(game)} aria-label={`Play ${game.name} free on Roblox`}><RobloxMark size={22} /><span>Play free on Roblox</span></a><small>Ages {AGES} and older for now</small></p>
+                </>
+            ) : (
+                <a class="five-tile" {...go(game)} aria-label={`Play ${game.name} free on Roblox`}>
+                    <Film game={game} sizes={sizes} />
+                    <span class="five-line"><b>{game.name}</b><span class="btn btn-play btn-sm"><RobloxMark size={16} /><span>Play</span></span></span>
+                </a>
+            )}
+        </li>
+    ))}
+</ul>
+</div>
+
+<script>
+    import { takeTurns } from '../scripts/loops.js';
+
+    for (const list of document.querySelectorAll('[data-five]')) takeTurns([...list.querySelectorAll('[data-film]')]);
+</script>
+
+<style>
+    .five-box { container-type: inline-size; }
+    .five { display: grid; margin: 0; padding: 0; list-style: none; }
+    .five li { min-width: 0; }
+    .five a { text-decoration: none; }
+    .five :is(.five-pic, .five-tile) { display: block; border-radius: 14px; }
+    .five :is(.five-pic, .five-tile) :global(.film) { transition: transform .2s var(--ease); }
+    .five :is(.five-pic, .five-tile):hover :global(.film) { transform: scale(1.015); }
+
+    /* The page of the five: two, then three. */
+    .five-big { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 30px 22px; }
+    .five-big li { grid-column: span 2; display: grid; grid-template-rows: auto 1fr auto; align-content: start; gap: 11px; }
+    .five-big li:nth-child(-n + 2) { grid-column: span 3; }
+    .five-text { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 13px; }
+    .five-text img { width: 58px; height: 58px; border-radius: 13px; }
+    .five-text h2 { margin: 0; font: 900 1.9rem/1 var(--font-display); letter-spacing: .01em; }
+    .five-text p { margin: 4px 0 0; font-size: 1.02rem; line-height: 1.4; color: var(--text-2); }
+    .five-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
+    .five-go .btn { min-height: 52px; padding-inline: 22px; font-size: 1.24rem; }
+    .five-go small { font-size: .88rem; color: var(--text-2); }
+
+    /* The row: five beside each other (a narrow one without the buttons), on a phone the first across and the others in twos. */
+    .five-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .five-tile { color: #fff; }
+    .five-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; }
+    .five-line b { font: 900 1.3rem/1 var(--font-display); letter-spacing: .01em; }
+    .five-line .btn { flex: none; }
+    @container (max-width: 1000px) {
+        .five-row { gap: 10px; }
+        .five-line { padding-top: 6px; }
+        .five-line b { font-size: 1.08rem; }
+        .five-line .btn { display: none; }
+    }
+
+    @media (max-width: 760px) {
+        .five-big { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+        .five-big li, .five-big li:nth-child(-n + 2) { grid-column: auto; }
+        .five-go .btn { width: 100%; min-height: 58px; font-size: 1.36rem; }
+        .five-go small { width: 100%; text-align: center; }
+    }
+    @container (max-width: 480px) {
+        .five-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; }
+        .five-row li:first-child { grid-column: 1 / -1; }
+        .five-line b { font-size: 1.2rem; }
+        .five-row li:first-child b { font-size: 1.7rem; }
+        .five-row li:first-child .btn { display: inline-flex; min-height: 46px; padding-inline: 18px; font-size: 1.1rem; }
+    }
+</style>

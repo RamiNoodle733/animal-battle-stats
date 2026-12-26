@@ -132,8 +132,6 @@ export const GAMES = Object.freeze(all.filter((game) => game.status !== 'hidden'
 // Games with a page at /games/<slug> (the live game's page is /roblox).
 export const GAME_PAGES = Object.freeze(GAMES.filter((game) => !game.ownPage));
 export const getGame = (slug) => all.find((game) => game.slug === slug) || null;
-// The game whose trailer the home page shows: the first with a trailer, else the first game.
-export const featuredGame = () => GAMES.find((game) => game.trailer) || GAMES[0];
 
 export const STATUS_LABEL = Object.freeze({ live: 'Live on Roblox', 'coming-soon': 'Coming soon' });
 

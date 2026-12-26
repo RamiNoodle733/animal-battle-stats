@@ -5,6 +5,7 @@ import engine from '../../../js/battle-engine.js';
 import UiIcon from './UiIcon.astro';
 import LiveNow from './LiveNow.astro';
 import GoogleMark from './GoogleMark.astro';
+import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import AnimalImage from './AnimalImage.astro';
 import DailyThree from './DailyThree.astro';
@@ -197,6 +198,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="xd-fine" role="status" data-remind-on></p>
             </div>
             <div class="xd-live"><LiveNow look="bar" /></div>
+            <OnRoblox done />
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
                 <h3 id="xd-rivals-title" data-rivals-title></h3>
                 <p data-rivals-why>Add a friend and see who wins every day.</p>

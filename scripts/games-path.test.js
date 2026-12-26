@@ -83,7 +83,7 @@ test('Home → Games → guest games → Games, including fresh share recipients
         async function hub(page) {
             await page.waitForURL(origin + '/games');
             await settle(page);
-            const launch = await page.locator('.gh-cta .btn-play').first().boundingBox();
+            const launch = await page.locator('[data-roblox-place="games"]').first().boundingBox();
             const dock = await page.locator('.dock').boundingBox();
             assert.ok(launch.y + launch.height <= (dock?.y || height), 'first Roblox launch fits above the dock');
             // The quiz and the wolves stand further down, in the line "Also here".
@@ -132,15 +132,6 @@ test('Home → Games → guest games → Games, including fresh share recipients
         }
         for (const [href, place] of games) {
             const card = page.locator('.gh-card').filter({ has: page.locator('.gh-cta a[href="' + href + '"]') });
-            const trailer = card.locator('[data-trailer-play]');
-            assert.ok(await trailer.isVisible());
-            if (!touch) {
-                const source = await card.locator('[data-trailer-slot]').getAttribute('data-src');
-                assert.ok(source.startsWith('/images/games/') && source.includes('/trailer.mp4'));
-                await tap(trailer);
-                assert.equal(await card.locator('video').getAttribute('src'), source);
-                await card.locator('video').evaluate(video => video.pause());
-            }
             const launch = card.locator('.gh-cta .btn-play');
             const target = 'https://www.roblox.com/games/start?placeId=' + place;
             assert.equal(await launch.getAttribute('href'), target);
@@ -148,6 +139,16 @@ test('Home → Games → guest games → Games, including fresh share recipients
             const [popup] = await Promise.all([page.waitForEvent('popup'), tap(launch)]);
             await popup.close();
             assert.equal(launches.at(-1), target);
+        }
+        // Their trailers are on their own pages.
+        if (!touch) for (const [href] of games) {
+            await page.goto(origin + href);
+            const slot = page.locator('[data-trailer-slot]').first();
+            const source = await slot.getAttribute('data-src');
+            assert.ok(source.startsWith('/images/games/') && source.includes('/trailer.mp4'));
+            await tap(slot.locator('[data-trailer-play]'));
+            assert.equal(await slot.locator('video').getAttribute('src'), source);
+            await slot.locator('video').evaluate(video => video.pause());
         }
         assert.deepEqual(errors, []);
         await page.context().close();

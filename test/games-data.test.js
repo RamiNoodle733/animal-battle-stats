@@ -176,7 +176,6 @@ test('the games hub lists every game with its status and structured data', { ski
     assert.ok(nodes.some((node) => node['@type'] === 'CollectionPage'), 'CollectionPage');
     for (const game of visible) {
         assert.ok(hub.includes(`href="${pageOf(game)}"`), `${game.slug}: hub links its page`);
-        assert.ok(hub.includes(`id="trailer-${game.slug}"`), `${game.slug}: hub has its trailer slot`);
         assert.ok(nodes.some((node) => node['@type'] === 'VideoGame' && node.name === game.name), `${game.slug}: VideoGame`);
     }
     for (const game of games.filter((entry) => entry.status === 'hidden')) assert.ok(!hub.includes(game.name), `${game.slug} is hidden`);
@@ -223,12 +222,6 @@ test('each game page has its trailer slot, status and VideoGame data', { skip: !
             assert.ok(!data.offers, `${game.slug}: no offer before it opens`);
             const hub = read('games.html');
             assert.ok(!hub.includes(`${game.name} is free to play`) && !hub.includes(`${game.name} are free to play`), `${game.slug}: the hub calls it free to play now`);
-        }
-        if (!game.path) {
-            // The header's Play button and the Menu open the live game on every page: on another game's page they name it.
-            const button = (html.match(/<a class="btn btn-(?:play|white) btn-sm play-btn"[\s\S]*?<\/a>/) || [''])[0].replace(/<[^>]+>/g, '');
-            assert.match(button, /\bABS\b/, `${game.slug}: the header's Play button says it opens Animal Battle Stats`);
-            assert.match(html, /<span>(Play Animal Battle Stats|Animal Battle Stats game)<\/span>/, `${game.slug}: the Menu says it opens Animal Battle Stats`);
         }
     }
 });

@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { after, before, describe, test } = require('node:test');
 const playwright = require('playwright');
+const cardUnder = require('./on-roblox-card');
 const known = require('../data/lion.json');
 const { payFor } = require('../lib/lion-pay.mjs');
 
@@ -158,6 +159,7 @@ describe('Don’t Wake the Lion', { concurrency: true, timeout: 240000 }, () => 
         await ann.waitForFunction((coins) => document.querySelector('[data-pay-coins]').textContent === coins, String(payFor({ points }).coins));
         assert.equal(await ann.locator('[data-pay-part="join"]').isVisible(), true);
         await ann.shot('over');
+        await cardUnder(ann, 'Enough animals?', 'lion');
 
         // Again, with the three of them.
         for (const page of [ann, back, cat]) await page.press('again');

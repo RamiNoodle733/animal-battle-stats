@@ -12,15 +12,19 @@
 
 const STREAMED = /\.(mp4|m4v|mov|webm|mp3|m4a|ogg|wav)$/i;
 
+// That host is filled by hand, not by a release. Short films and sounds that a page fetches whole and plays from memory (astro/src/scripts/
+// loops.js and sfx.js) need no pieces, so these folders stay on Cloudflare with everything else.
+const WHOLE = /^\/images\/(?:lion|roblox-games)\//;
+
 // The picture host is a copy of /images only.
 const MEDIA_ROOT = '/images/';
 
 function isStreamed(pathname) {
-    return STREAMED.test(pathname);
+    return STREAMED.test(pathname) && !WHOLE.test(pathname);
 }
 
 function onMediaHost(pathname) {
     return pathname.startsWith(MEDIA_ROOT) && isStreamed(pathname);
 }
 
-module.exports = { STREAMED, MEDIA_ROOT, isStreamed, onMediaHost };
+module.exports = { STREAMED, WHOLE, MEDIA_ROOT, isStreamed, onMediaHost };

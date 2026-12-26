@@ -1,0 +1,83 @@
+---
+// Our five games on Roblox, each with a picture that moves, one sentence and the button to its page there. The two older animal games stand
+// small at the bottom. docs/roblox-games.md
+import Base from '../layouts/Base.astro';
+import RobloxFive from '../components/RobloxFive.astro';
+import RobloxMark from '../components/RobloxMark.astro';
+import { AGES, FIVE, LOGO, SHARE, pictures, playUrl } from '../lib/five.mjs';
+import { GAMES } from '../lib/games.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { fitTitle, fitDescription } from '../lib/seo.js';
+
+const title = fitTitle('Five Free Roblox Games: Dig Out, Big Swing & More');
+const description = fitDescription(['Drill through a building, launch a fridge, wash a space station, swing a house or fight in bubbles.', 'Five free Roblox games by A2-OZOLL.']);
+const imageAlt = 'Five Roblox games: a drill in a bathtub, a fridge in a cannon, a space station half clean, a house on a chain, a toaster firing toast';
+const maker = { '@type': 'Organization', name: 'A2-OZOLL', logo: absoluteUrl(LOGO) };
+const jsonLd = [
+    {
+        '@type': 'CollectionPage',
+        '@id': `${absoluteUrl('/roblox-games')}#page`,
+        url: absoluteUrl('/roblox-games'),
+        name: title,
+        description,
+        isPartOf: { '@id': `${SITE.url}/#website` },
+        primaryImageOfPage: { '@type': 'ImageObject', url: absoluteUrl(SHARE), width: 1200, height: 630, caption: imageAlt },
+        mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: FIVE.map((game, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                item: {
+                    '@type': 'VideoGame', name: game.full, description: game.does, url: playUrl(game), image: absoluteUrl(pictures(game).big),
+                    gamePlatform: 'Roblox', applicationCategory: 'Game', contentRating: `Roblox: ages ${AGES}+`, author: maker,
+                    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: playUrl(game) }
+                }
+            }))
+        }
+    },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+            { '@type': 'ListItem', position: 2, name: 'Games', item: absoluteUrl('/games') },
+            { '@type': 'ListItem', position: 3, name: 'Roblox games', item: absoluteUrl('/roblox-games') }
+        ]
+    }
+];
+---
+
+<Base title={title} description={description} path="/roblox-games" image={SHARE} imageAlt={imageAlt} jsonLd={jsonLd} active="games" biome="savanna" seed={13}>
+    <div class="rg">
+        <header class="rg-head">
+            <h1 class="screen-title">Five free Roblox games</h1>
+            <p><img src={LOGO} width="128" height="128" alt="" /><span>by A2-OZOLL, who also make this site</span></p>
+        </header>
+        <RobloxFive place="page" look="big" sizes="(max-width: 760px) 100vw, 50vw" />
+        <section class="rg-old" aria-labelledby="rg-old">
+            <h2 id="rg-old">Two more, with real animals</h2>
+            <ul>
+                {GAMES.map((game) => (
+                    <li><a href={game.path}><img src={game.icon.small} width="52" height="52" alt="" loading="lazy" decoding="async" /><b>{game.name}</b></a></li>
+                ))}
+            </ul>
+        </section>
+        <p class="rg-legal"><RobloxMark size={11} /><span>Roblox and the Roblox logo are trademarks of Roblox Corporation. These are independent games on Roblox, not made, sponsored or endorsed by Roblox Corporation.</span></p>
+    </div>
+</Base>
+
+<style>
+    .rg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 1240px; margin: 0 auto; padding: 4px 0 34px; }
+    .rg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
+    .rg-head h1 { margin: 0; font-size: clamp(2.1rem, 9.4vw, 3.4rem); line-height: .95; }
+    .rg-head p { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 600; color: var(--text-2); }
+    .rg-head img { width: 34px; height: 34px; border-radius: 9px; }
+    .rg-old { margin-top: 22px; }
+    .rg-old h2 { margin: 0 0 10px; font: 900 1.35rem/1.05 var(--font-display); letter-spacing: .01em; color: var(--text-2); }
+    .rg-old ul { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 0; padding: 0; list-style: none; }
+    .rg-old a { display: flex; align-items: center; gap: 11px; min-height: 60px; color: var(--text); text-decoration: none; }
+    .rg-old img { width: 52px; height: 52px; border-radius: 12px; }
+    .rg-old b { font-weight: 700; }
+    .rg-old a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+    .rg-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: .72rem; line-height: 1.4; color: var(--dim); }
+    .rg-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
+</style>

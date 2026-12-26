@@ -4,6 +4,7 @@
 // along with this import. photo: the one the page starts with ({ id }), code: its round.
 import './ExtremeDiff.astro';
 import DailyThree from './DailyThree.astro';
+import OnRoblox from './OnRoblox.astro';
 import UiIcon from './UiIcon.astro';
 import { FULL, LOOKS, PHOTOS, WORTH } from '../lib/zoom.mjs';
 
@@ -53,6 +54,7 @@ const { photo, code } = Astro.props;
             <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
             <p class="zm-best" data-best></p>
             <DailyThree game="way-too-close" />
+            <OnRoblox />
         </div>
         <p class="zm-said" role="status" data-said></p>
         <p class="visually-hidden" role="status" data-heard></p>

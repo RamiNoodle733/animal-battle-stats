@@ -8,6 +8,7 @@ import ExtremeArena from './ExtremeArena.astro';
 import ExtremePick from './ExtremePick.astro';
 import UiIcon from './UiIcon.astro';
 import GoogleMark from './GoogleMark.astro';
+import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import { TRIES } from '../lib/mystery.mjs';
 
@@ -62,6 +63,7 @@ const { endless = false } = Astro.props;
                 ? <a class="xd-link" href="/mystery-fighter" data-today hidden>Today’s animal is still hiding</a>
                 : <button class="xd-link" type="button" data-today hidden>Today’s animal is still hiding</button>}
             <p class="mf-links"><button class="xd-link" type="button" data-hide>Hide an animal for a friend</button></p>
+            <OnRoblox done={!endless} />
         </div>
         <div class="mf-board" data-board>
             <p class="mf-cols" aria-hidden="true"><span></span><span>Fight</span><span>Weight</span><span>Kind</span><span>Lives</span><span>Eats</span></p>

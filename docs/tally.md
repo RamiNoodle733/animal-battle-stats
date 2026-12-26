@@ -24,6 +24,10 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     sign_up                                  a new account, however it was made
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
+    roblox_top, roblox_menu, roblox_home     ways to /roblox-games: the top bar, the menu, the home page's tile
+    roblox_page_filthy …                     taps that open one of our five Roblox games, by place (page, home, games, round) and game
+    roblox_seen_filthy …                     the card under a finished round was on somebody's screen
+    roblox_animals                           taps that open one of the two older animal games
 
 It counts rounds, not people: somebody who plays two of them counts twice.
 

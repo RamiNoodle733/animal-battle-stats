@@ -2,6 +2,7 @@
 // Rare Spawn (/rare-spawn): name an animal nobody else thinks of, seven questions a day. scripts/rare-spawn.js runs it, lib/rare.mjs has the
 // questions and the points, lib/rare-day.mjs the day.
 import GoogleMark from './GoogleMark.astro';
+import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -114,6 +115,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         </section>
         <p class="rs-until" data-until></p>
         <p>{endless ? <a class="rs-link" href="/rare-spawn">Today’s {SIZE}, the same for everyone</a> : <button class="rs-link" type="button" data-today hidden>Back to today’s score</button>}</p>
+        <OnRoblox done={!endless} />
     </div>
     <noscript><p>This game needs JavaScript.</p></noscript>
 

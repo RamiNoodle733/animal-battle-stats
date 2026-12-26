@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
+const cardUnder = require('./on-roblox-card');
 const plan = require('../data/rare-days.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
@@ -136,6 +137,7 @@ test('a whole day: seven answers, the page closed in the middle, the score, the 
 
     assert.equal(await text(page, 'three-count'), '1 of 3 done today');
     assert.deepEqual(await page.locator('[data-three] a:visible').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), ['/extreme-diff', '/mystery-fighter']);
+    await cardUnder(page, 'Done for today?', 'rare');
 
     await press(page, 'more');
     await phase(page, 'ask');
@@ -169,6 +171,7 @@ test('without a daily limit: a friend’s round, one more, the best score, and n
     assert.equal(await text(page, 'best'), `Your best: ${score}`);
     assert.equal(await page.locator('[data-pay]').isVisible(), false);
     assert.equal(await page.locator('[data-three]').count(), 0);
+    await cardUnder(page, 'Enough animals?');
     assert.equal(await wide(page), 0);
     await photo(page, 'endless-end');
     await press(page, 'share');

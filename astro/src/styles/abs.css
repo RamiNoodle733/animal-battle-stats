@@ -328,9 +328,11 @@ body.game {
 @media (max-width: 760px) {
     :root { --hud-h: 52px; --dock-h: calc(60px + env(safe-area-inset-bottom)); }
     .menu { display: none; }
-    /* Phones: search, rewards, the player and the menu. Sound and the Roblox
-       game live in the menu sheet (and Roblox in the dock). */
-    .hud .hud-sound, .hud .play-btn { display: none; }
+    /* Phones: search, rewards, the player and the menu. Sound lives in the menu sheet. Our Roblox games are the green mark alone, where
+       there's room for it: not next to a streak or our own stream. */
+    .hud .hud-sound, .is-live-now .hud .is-chip ~ .play-btn { display: none; }
+    .hud .play-btn { width: 40px; min-height: 0; padding: 0; justify-content: center; }
+    .hud .play-btn > span { display: none; }
     .brand-word { display: none; }
     .player-chip.signed-in { width: 44px; padding: 0 4px; }
 }
@@ -340,12 +342,19 @@ body.game {
 .player-link:hover { color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
 .player-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .player-link .av, .player-link .cm-av { flex: none; }
+@media (max-width: 440px) {
+    .hud .hud-streak:not([hidden]) ~ .play-btn { display: none; }
+}
 @media (max-width: 420px) {
     .hud { gap: 8px; }
     .hud-right { gap: 6px; }
     .hud-btn { width: 38px; height: 38px; }
+    .hud .play-btn { width: 38px; height: 38px; }
     .player-chip:not(.signed-in) { padding: 0 10px; }
     .player-chip.has-level:not(.signed-in) { gap: 4px; padding: 0 8px 0 4px; }
+}
+@media (max-width: 359px) {
+    .hud .play-btn { display: none; }
 }
 @media (max-width: 340px) {
     .hud-right { gap: 4px; }

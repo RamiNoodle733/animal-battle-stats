@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const playwright = require('playwright');
+const cardUnder = require('./on-roblox-card');
 const photos = require('../data/zoom.json');
 const { unhide } = require('../astro/src/lib/again.mjs');
 const { FIRST, LOOKS, PHOTOS, WORTH, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
@@ -136,6 +137,7 @@ test('a whole round on a phone: found at once, found later, sent, given up, and 
     assert.deepEqual(await page.locator('[data-tiles] strong').allTextContents(), ['+100', '+60', '+0', '+100', '+100']);
     assert.deepEqual(await page.locator('[data-tiles] b').allTextContents(), slugs.map((slug) => animals.get(slug).n));
     assert.equal(await page.locator('[data-three-game]:visible').count(), 3, 'the three daily games come next');
+    await cardUnder(page, 'Enough animals?', 'zoom');
     await fits(page);
     await shot(page, 'phone-end');
     await press(page, 'share');

@@ -1,9 +1,14 @@
-# After a release, from GitHub's machines: the real site's pages in Chrome and Safari, a whole match in a room, and the
-# address the chat bots ask. It only reads and plays in rooms of its own; no account and no daily game is touched.
+# After a release, from GitHub's machines: the real site's pages in Chrome and Safari, a whole match in a room, the address
+# the chat bots ask, and every game played once in both browsers. It only reads and plays in rooms of its own; no account
+# and no daily game is touched, and our counters leave browsers like these out.
 name: Live checks
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Names of the parts to run, all of them when empty
+        default: ''
 
 permissions:
   contents: read
@@ -21,6 +26,12 @@ jobs:
           - { name: Chat bots and the reminder, run: node --test scripts/fight-address.test.js scripts/remind-address.test.js }
           - { name: Pages in Chrome, run: node scripts/live-pages.cjs chromium }
           - { name: Pages in Safari, run: npx playwright install --with-deps webkit > /dev/null && node scripts/live-pages.cjs webkit }
+          - { name: Lion in Chrome, run: node --test scripts/lion.test.js }
+          - { name: Lion in Safari, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test scripts/lion.test.js }
+          - { name: Rare Spawn in Chrome, run: ORIGIN=$SITE node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js }
+          - { name: Rare Spawn in Safari, run: npx playwright install --with-deps webkit > /dev/null && ORIGIN=$SITE BROWSER=webkit node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js }
+          - { name: Other games in Chrome, run: ORIGIN=$SITE node --test --test-concurrency=1 scripts/mystery-fighter.test.js scripts/zoom.test.js scripts/animal-bracket.test.js scripts/extreme-diff-league.test.js scripts/who-barely.test.js scripts/early-tap.test.js scripts/style-order.test.js }
+          - { name: Other games in Safari, run: npx playwright install --with-deps webkit > /dev/null && ORIGIN=$SITE BROWSER=webkit node --test --test-concurrency=1 scripts/mystery-fighter.test.js scripts/zoom.test.js scripts/animal-bracket.test.js scripts/extreme-diff-league.test.js scripts/who-barely.test.js scripts/early-tap.test.js }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +39,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+        if: ${{ !inputs.only || contains(inputs.only, matrix.part.name) }}
       - run: ${{ matrix.part.run }}
+        if: ${{ !inputs.only || contains(inputs.only, matrix.part.name) }}
         env:
           SITE: https://animalbattlestats.com
           CHROME_CHANNEL: chrome

@@ -37,7 +37,7 @@ const photo = async (page, called) => { if (process.env.SHOTS) await page.screen
 const press = (page, name) => page.locator(`[data-${name}]`).evaluate((button) => button.click());
 
 // answers: { 'POST rare': (body) => [status, data] }. Nothing ever reaches a real server.
-async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', ticking = false, slow = 0, user = null, answers = {}, path: address = '/rare-spawn' } = {}) {
+async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', ticking = false, down = false, user = null, answers = {}, path: address = '/rare-spawn' } = {}) {
     const touch = size.width < 760;
     const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
     t.after(() => context.close());
@@ -46,7 +46,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
     page.asked = [];
     page.setDefaultTimeout(15000);
     page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) page.wrong.push(error.message); });
-    let refused = 0;
+    page.down = down; // no names while the connection is down
     await context.route('**/*', async (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== origin) return route.abort();
@@ -58,7 +58,7 @@ async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', t
             return route.fulfill({ status, json: { success: status === 200, data } });
         }
         if (/^\/rare-spawn\/./.test(url.pathname)) return route.fulfill({ response: await route.fetch({ url: `${origin}/rare-spawn` }) }); // the Worker does that (server/player-links.js)
-        if (slow && url.pathname.startsWith('/data/rare/names/') && refused < slow) { refused += 1; return route.abort(); }
+        if (page.down && url.pathname.startsWith('/data/rare/names/')) return route.abort();
         return route.continue();
     });
     await page.addInitScript(() => {
@@ -195,12 +195,16 @@ test('the time runs out, the connection drops, and at midnight the next seven ar
     await phase(late, 'ask');
     assert.equal(await text(late, 'ask'), ASKS[plan.days[1].split(' ')[0]][0], 'the next day’s first question');
 
-    const cut = await open(t, { slow: 2 });
+    const cut = await open(t, { down: true });
     await press(cut, 'play');
     await phase(cut, 'ask');
     await say(cut, 'lion');
     await cut.waitForFunction(() => /^No connection/.test(document.querySelector('[data-says]').textContent));
-    await answer(cut, 'lion', 'Lion');
+    // it comes back while the second answer is on its way
+    await say(cut, 'lion');
+    cut.down = false;
+    await phase(cut, 'show');
+    assert.equal(await text(cut, 'name'), 'Lion');
     for (const one of [page, late, cut]) assert.deepEqual(one.wrong, []);
 });
 

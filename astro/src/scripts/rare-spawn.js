@@ -94,7 +94,11 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     const id = game.questions[game.typed.length];
     let got = null;
     judging = true; // what is sent before the time is up counts, also on a slow connection
-    try { got = judge(id, typed, bookOf(...await Promise.all(starts.map(names)))); } catch { /* no connection */ }
+    // A connection that dropped for a moment gets a second chance before anybody has to press again.
+    for (let go = 0; go < 2 && !got; go += 1) {
+        if (go) await new Promise((resolve) => setTimeout(resolve, 700));
+        try { got = judge(id, typed, bookOf(...await Promise.all(starts.map(names)))); } catch { /* no connection */ }
+    }
     if (mine !== round) return;
     judging = false;
     if (!got) no('No connection. Tap Go again.');

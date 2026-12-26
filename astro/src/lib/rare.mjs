@@ -182,9 +182,12 @@ const nice = (text) => text.replace(/^./, (first) => first.toUpperCase());
 const right = (rule, name, groups) => (rule.group ? groups.includes(rule.group) : (rule.loose || rule.word)(flat(name), name));
 // good enough to be one of our examples
 export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rule.group ? groups.includes(rule.group) : rule.word(flat(name), name); };
-// the animal, under the name that fits: its own one, or the one that was typed
-function fit(rule, { text, animal: [name, looks, photo, groups] }) {
-    const shown = right(rule, name, groups) ? name : !rule.group && right(rule, text, groups) ? nice(text) : null;
+// The animal, under the name that fits: its own one, or the one that was typed. One that we only know by its Latin name goes by what somebody
+// typed for it: "monkfish", not "Squatina squatina".
+function fit(rule, { text, animal: [name, looks, photo, groups, latin] }) {
+    const own = right(rule, name, groups);
+    const typed = (own ? latin : !rule.group) && right(rule, text, groups);
+    const shown = typed ? nice(text) : own ? name : null;
     return shown && { name: shown, looks, photo, points: pointsOf(looks) };
 }
 // "crow" is the crow, also when an old name for the rooster is the same word

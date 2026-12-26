@@ -198,7 +198,9 @@ test('standalone server routes a built site', async (t) => {
     const beat = await get(port, '/beat/somebody?d=3');
     assert.match(beat.body, /property="og:image" content="https:\/\/animalbattlestats\.com\/player-card\/somebody\/3\.jpg"/);
     assert.ok(beat.body.endsWith('</head><h1>game</h1>'));
-    assert.equal((await get(port, '/beat')).status, 404);
+    // Without a name it's the short address of the game about animals you could beat.
+    const short = await get(port, '/beat');
+    assert.deepEqual([short.status, short.headers.location], [307, '/animals-i-could-beat-in-a-fight']);
     for (const invalid of ['/player-card/somebody/99999.jpg', '/player-card/ab.jpg', '/player-card/some_user/0.jpg', '/player-card/some_user/x.jpg', '/player-card/a.b.jpg', '/player-card/some_user.png', '/player-card/%2e%2e.jpg']) {
         const response = await get(port, invalid);
         assert.equal(response.status, 404, invalid);

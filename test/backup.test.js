@@ -161,6 +161,14 @@ test('concurrent streams are refused and failures never send driver messages', a
     assert.equal((await limited(headers)).status, 429);
 });
 
+test('our Workers use no fetch option their runtime refuses', () => {
+    // Cloudflare throws on redirect: 'error', Node doesn't, so no other test here would notice.
+    const folder = path.join(__dirname, '../edge');
+    for (const file of fs.readdirSync(folder).filter(name => /\.[cm]?js$/.test(name))) {
+        assert.doesNotMatch(fs.readFileSync(path.join(folder, file), 'utf8'), /redirect: 'error',/, file);
+    }
+});
+
 test('nothing of a deleted account goes into a copy', () => {
     const filters = {};
     const find = name => filter => { filters[name] = filter; return { sort: () => [] }; };

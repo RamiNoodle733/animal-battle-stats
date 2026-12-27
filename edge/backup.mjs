@@ -54,12 +54,13 @@ async function sign(secret) {
 
 class Failure extends Error {}
 
+// Workers refuse redirect: 'error'. A redirect isn't a 200, so it counts as a failure below.
 async function wake(origin) {
     const deadline = Date.now() + 90000;
     const signal = AbortSignal.timeout(90000);
     while (!signal.aborted && Date.now() < deadline) {
         try {
-            const response = await fetch(origin + '/healthz', { signal, redirect: 'error', cache: 'no-store' });
+            const response = await fetch(origin + '/healthz', { signal, redirect: 'manual', cache: 'no-store' });
             if (response.ok && (await response.text()).trim() === 'ok') return;
             await response.body?.cancel();
         } catch { /* Cold start. */ }
@@ -186,7 +187,7 @@ export class Copies {
         this.sql('INSERT INTO copies(id,made,keyId) VALUES(?,?,?)', id, Date.now(), keys.id);
         const response = await fetch(this.env.ABS_ORIGIN + '/api/backup-stream', {
             headers: { 'x-abs-backup': await sign(this.env.ABS_EDGE_SECRET), ...(restart && { 'x-abs-restart': '1' }) },
-            redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15 * 60000)
+            redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(15 * 60000)
         });
         if (response.status !== 200 || !response.body) {
             await response.body?.cancel();

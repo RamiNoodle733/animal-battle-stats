@@ -57,21 +57,22 @@ const facts = [
     ['bite', 'Bite force', 'Bite', fmtBite(a.bite_force_n)?.metric, fmtBite(b.bite_force_n)?.metric, a.bite_force_n, b.bite_force_n],
     ['size', 'Size', 'Size', fmtLength(a.length_cm || a.height_cm)?.metric, fmtLength(b.length_cm || b.height_cm)?.metric, a.length_cm || a.height_cm, b.length_cm || b.height_cm]
 ];
+// `more`: the ranking that answers the next question somebody has ("and who is the strongest of all?").
 const faq = [
-    { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}` },
+    { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}`, more: ['strongest', 'The strongest animals in the world'] },
     ...extraFaq,
     { q: `Which is bigger, the ${a.name} or the ${b.name}?`, a: (() => {
         const wa = Number(a.weight_kg) || 0; const wb = Number(b.weight_kg) || 0;
         if (!wa || !wb) return 'A reliable weight is missing for one of them.';
         const big = wa >= wb ? a : b; const small = big === a ? b : a;
         return `The ${big.name} (${fmtWeight(big.weight_kg).metric}) is heavier than the ${small.name} (${fmtWeight(small.weight_kg).metric}).`;
-    })() },
+    })(), more: ['heaviest', 'The heaviest animals in the world'] },
     { q: 'Which is faster?', a: (() => {
         const sa = Number(a.speed_mps) || 0; const sb = Number(b.speed_mps) || 0;
         if (sa && sb) { const fast = sa >= sb ? a : b; return `The ${fast.name} is faster, with a top speed of ${fmtSpeed(fast.speed_mps).metric}.`; }
         const agile = (a.agility || 0) >= (b.agility || 0) ? a : b;
         return `No reliable top speed exists for both, but the ${agile.name} is more agile (${fmtScore(agile.agility)} vs ${fmtScore((agile === a ? b : a).agility)}).`;
-    })() }
+    })(), more: ['fastest', 'The fastest animals in the world'] }
 ];
 // The written breakdown under the verdict (matchup pages only): how each one fights and where it
 // lives, from its research report, the bite force question, and the other fights each one has a
@@ -88,7 +89,7 @@ const biteB = fmtBite(b.bite_force_n);
 if (analysis && biteA && biteB) {
     const strong = Number(a.bite_force_n) >= Number(b.bite_force_n) ? a : b;
     const other = strong === a ? b : a;
-    faq.push({ q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.` });
+    faq.push({ q: `Which has the stronger bite, the ${a.name} or the ${b.name}?`, a: Number(a.bite_force_n) === Number(b.bite_force_n) ? `They bite about equally hard: ${biteA.metric} each.` : `The ${strong.name}: about ${fmtBite(strong.bite_force_n).metric} against ${fmtBite(other.bite_force_n).metric} for the ${other.name}. Published bite forces come from different methods and teeth, so treat close numbers as a tie.`, more: ['strongest-bite', 'The strongest bite force in the world'] });
 }
 const homes = fighters.filter((item) => item.home);
 if (homes.length === 2 || (homes.length === 1 && fighters.length === 1)) {
@@ -215,7 +216,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 <div class="verdict-body" data-verdict-body>
                     <div data-verdict-text>{analysis && result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
                     <div class="math" data-math set:html={analysis ? math : ''}></div>
-                    {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>}
+                    {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p>{item.more && <a href={`/rankings/${item.more[0]}`}>{item.more[1]}</a>}</details>)}</div>}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Win chances come from the Animal Battle Stats model. The fight is on neutral ground, with both sides at full ability and fighting to win: six researched ratings weighted and compared head to head, plus body weight and a short list of specialist edges. <a class="link" href="/about#model">How it works</a></p>
                 </div>

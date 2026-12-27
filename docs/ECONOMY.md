@@ -14,7 +14,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Animals I could beat** | An opinion to send around | 5 lists of 20 animals to sort into five tiers | The same for everybody who finishes a list, for the first one of a day |
 | **Don't Wake the Lion** | Something to play with friends at the same time | Live parties of 2 to 8 | A bit less than the daily games, for three games a day |
 | **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
-| **XP** | How much you've played. Never spent, never lost | Everything you do | Your level |
+| **XP** | How much you've played. Never spent, never lost | Paid actions and games | Your level and both rankings |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
 | **BattlePoints (BP)** | The only thing you spend | Everything you do | Frames, titles and cards, by name |
 | **Quests** | Three small jobs that show you the rest of the site | Dealt from the date, the same for everyone | BP, XP and a chest for all three |
@@ -25,6 +25,12 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Player number** | Having been here first | The first 100 people to finish a day with an account, in that order | An ear tag on your profile and in the ten best |
 | **Frames** | How your player card looks | The shop, long streaks and one great day | Your profile |
 | **Cards** | Your collection, and your profile picture | Fights, tournaments, the card of the day, the shop | Your profile |
+
+## The week
+
+The first week starts Sunday, December 27, 2026 at 6 PM Central. Every Monday at 00:00 UTC the weekly table starts again at zero. All account XP counts when the server awards it, including games saved at signup. Only players above zero appear. Whoever reached the same total first goes ahead.
+
+The all-time table uses lifetime XP, then level. BattlePoints are private and neither table pays anything.
 
 ## What Extreme Diff pays
 

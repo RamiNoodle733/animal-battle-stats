@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { fightersOf, replayRow } = require('../lib/extreme');
-const { BATCH, PER_DAY, store, summarize, verify } = require('../lib/extreme-rounds');
+const { BATCH, PER_DAY, readRecord, store, summarize, verify } = require('../lib/extreme-rounds');
 const Round = require('../lib/models/ExtremeRound');
 const User = require('../lib/models/User');
 const device = require('../astro/src/scripts/extreme-record.js');
@@ -56,8 +56,9 @@ const more = { d: 5, r: 48211, p: picks };
 test('server fights picks again, checks the saved day and the 60-day window', () => {
     const actual = replayRow(daily, fighters);
     assert.ok(actual);
+    assert.equal(actual.x, actual.g.split('e').length - 1);
     const days = [[5, actual.s, actual.g]];
-    const forged = { ...daily, s: -9, o: [], g: 'eeeeeee', h: [] };
+    const forged = { ...daily, x: 88, s: -9, o: [], g: 'eeeeeee', h: [] };
     assert.deepEqual(verify([forged], days, fighters, 80).rows.get('D5'), actual);
     assert.deepEqual([...verify([daily], [], fighters, 5).refused], ['D5']);
     assert.equal(verify([daily], [[5, actual.s + 1]], fighters, 5).rows.size, 0);
@@ -116,9 +117,39 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => [extra] }) }));
     assert.equal(await ask(null, false, 'Test(Frog)'), 404);
     assert.equal(await ask(null, false, ' testfrog '), 200);
-    assert.deepEqual(answer, addUp([extra]));
+    assert.deepEqual(answer, { ...addUp([extra]), week: null });
     allowed = false;
     assert.equal(await ask([daily]), 429);
+});
+
+test('weekly extreme diffs count days 6 through 12 and ties share a place', async t => {
+    const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
+    const rows = [5, 6, 12, 13].map(d => ({ ...row, d, x: 1 }));
+    t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => rows }) }));
+    let calls = 0;
+    t.mock.method(Round, 'aggregate', pipeline => {
+        calls++;
+        assert.deepEqual(pipeline[0], { $match: { d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
+        assert.deepEqual(pipeline[1], { $group: { _id: '$u', total: { $sum: '$x' } } });
+        assert.deepEqual(pipeline[2], { $match: { total: { $gt: 2 } } });
+        assert.deepEqual(pipeline[3], { $count: 'accounts' });
+        return [{ accounts: [6, 4, 2, 2, 1].filter(n => n > pipeline[2].$match.total.$gt).length }];
+    });
+    const read = async now => (await readRecord({ _id: 'player' }, true, now)).week;
+    assert.equal(await read(FIRST - 1), null);
+    assert.deepEqual(await read(FIRST + WEEK - 1), { extreme: 2, place: 3 });
+    assert.equal(await read(FIRST + 2 * WEEK), null);
+    assert.equal(calls, 1);
+    assert.ok(Round.schema.indexes().some(([keys]) => Object.keys(keys).join() === 'd,x,u'));
+});
+
+test('result line shows one, many, a pending total or nothing', () => {
+    const { recordLine } = require('../astro/src/lib/record-line.mjs');
+    assert.equal(recordLine(0, 17), '');
+    assert.equal(recordLine(1), '1 extreme diff');
+    assert.equal(recordLine(2), '2 extreme diffs');
+    assert.equal(recordLine(1, 1), '1 extreme diff, 1 in all');
+    assert.equal(recordLine(2, 17), '2 extreme diffs, 17 in all');
 });
 
 function storage(t, map) {
@@ -176,6 +207,7 @@ test('keep the newest 600, skip warm-ups and themes, send in batches of 60', asy
     assert.equal(JSON.parse(map.get('abs-rounds')).at(-1).r, 599);
     device.remember(game, 6);
     const rows = JSON.parse(map.get('abs-rounds'));
+    assert.equal(rows.at(-1).x, 7);
     assert.deepEqual([rows.length, rows[0].r, rows.at(-1).r], [600, 1, 4711]);
     const sizes = [];
     await device.syncRecord(async (_, { body: { rounds } }) => {

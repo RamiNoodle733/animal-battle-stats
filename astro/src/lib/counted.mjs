@@ -9,11 +9,11 @@ const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery'
 export const ONCE = new Set([
     'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
-    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open'
+    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'record_seen'
 ]);
 export const COUNTED = new Set([
     ...ONCE,
-    'rare_animals_play',
+    'rare_animals_play', 'record_keep',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',
     'guess_locked', 'guess_play',
     ...GAMES.flatMap((game) => [`${game}_start`, `${game}_finish`]),

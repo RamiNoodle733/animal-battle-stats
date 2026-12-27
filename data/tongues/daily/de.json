@@ -1,4 +1,8 @@
 {"lines":{
+"1 extreme diff":"1 Extreme Diff",
+"{n} extreme diffs":"{n} Extreme Diffs",
+"1 extreme diff, {total} in all":"1 Extreme Diff, insgesamt {total}",
+"{n} extreme diffs, {total} in all":"{n} Extreme Diffs, insgesamt {total}",
 "You fight this next.<br>What is it?":"Dein nächster Gegner.<br>Was ist das?",
 "Type your guess":"Tier eingeben",
 "Lock it in":"Festlegen",

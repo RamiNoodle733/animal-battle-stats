@@ -61,6 +61,7 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
                     progression: { level: 3, xp: 5, xpToNext: 500 }, economy: user.economy });
             }
             case 'record':
+                if (req.method() === 'GET') return reply(require('../lib/extreme-record.mjs').addUp(expected));
                 calls.push('record');
                 records.push(req.postDataJSON());
                 if (records.length === 1) return reply(null, 503);

@@ -93,6 +93,7 @@ test('the way to the games that only exist in English shows in English only', ()
 test('the seven fights of the day: every line in every language, and jokes for every moment', async () => {
     assert.deepEqual(Object.keys(DAILY).sort(), Object.keys(FILES).sort());
     const wanted = new Set();
+    for (const line of linesIn(read('astro', 'src', 'lib', 'record-line.mjs'))) wanted.add(line);
     for (const file of ['scripts/extreme-diff.js', 'scripts/next-opponent.js', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');

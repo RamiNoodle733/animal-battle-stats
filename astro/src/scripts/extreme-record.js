@@ -85,9 +85,11 @@ export async function importOnce(loadAnimalIndex, today = dayNumber(Date.now()))
 let migration;
 export function prepareRecord(loadAnimalIndex) {
     migration ||= importOnce(loadAnimalIndex).catch(() => []);
+    return migration;
 }
 
 let sending = Promise.resolve();
+export const recordSaved = () => sending;
 export const pendingKeys = () => new Set(read().map(rowKey));
 export function syncRecord(authApi, ready = pendingKeys()) {
     sending = sending.then(async () => {
@@ -101,7 +103,10 @@ export function syncRecord(authApi, ready = pendingKeys()) {
             if (!result.ok || !Array.isArray(data?.kept) || !Array.isArray(data.refused)) return;
             const answered = new Set([...data.kept, ...data.refused]);
             const remove = new Set(batch.map(rowKey).filter(key => answered.has(key)));
-            if (remove.size) write(read().filter(row => !remove.has(rowKey(row))));
+            if (remove.size) {
+                write(read().filter(row => !remove.has(rowKey(row))));
+                globalThis.document?.dispatchEvent(new CustomEvent('abs:record', { detail: data.kept }));
+            }
         }
     }).catch(() => { /* keep the rows for another visit */ });
     return sending;

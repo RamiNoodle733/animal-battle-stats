@@ -1567,7 +1567,12 @@ async function handleRecord(req, res) {
     const query = username ? findPublicPlayer(username) : User.findById(actor.id);
     const user = await query.select('economy.extreme economy.rounds.top').lean();
     if (!user) return fail(404, 'User not found');
-    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, String(user._id) === actor?.id);
+    const own = String(user._id) === actor?.id;
+    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, own);
+    if (username && !own) {
+        res.setHeader('Cache-Control', 'private, max-age=60');
+        res.setHeader('Vary', 'Cookie, Authorization');
+    }
     if (!data) return fail(404, 'User not found');
     return res.status(200).json({ success: true, data });
 }

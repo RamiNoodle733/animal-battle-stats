@@ -1,4 +1,8 @@
 {"lines":{
+"1 extreme diff":"1 extreme diff",
+"{n} extreme diffs":"{n} extreme diffs",
+"1 extreme diff, {total} in all":"1 extreme diff, {total} en tout",
+"{n} extreme diffs, {total} in all":"{n} extreme diffs, {total} en tout",
 "You fight this next.<br>What is it?":"Ton prochain adversaire.<br>C’est quoi ?",
 "Type your guess":"Tape ta réponse",
 "Lock it in":"Valider",

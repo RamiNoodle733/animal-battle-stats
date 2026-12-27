@@ -1,4 +1,8 @@
 {"lines":{
+"1 extreme diff":"1 extreme diff",
+"{n} extreme diffs":"{n} extreme diffs",
+"1 extreme diff, {total} in all":"1 extreme diff, {total} no total",
+"{n} extreme diffs, {total} in all":"{n} extreme diffs, {total} no total",
 "You fight this next.<br>What is it?":"Seu próximo rival.<br>Que animal é?",
 "Type your guess":"Digite sua resposta",
 "Lock it in":"Confirmar",

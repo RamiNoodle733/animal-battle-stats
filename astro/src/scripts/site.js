@@ -533,10 +533,10 @@ async function savePicks() {
     toast(`Your ${came.picks === 1 ? 'pick is' : `${came.picks} picks are`} on your account${came.coins ? `: ${came.coins} BattlePoints and ${came.xp} XP` : ''}.`);
 }
 
-visitor.then(async (user) => {
+export const gamesSaved = visitor.then(async (user) => {
     if (!user) return;
     await saveGames(user);
-    await savePicks();
+    savePicks();
 });
 
 // Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a

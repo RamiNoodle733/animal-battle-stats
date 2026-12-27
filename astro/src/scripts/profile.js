@@ -2,10 +2,12 @@
 // titles to wear. /profile/<username> is anyone's, drawn from public data.
 import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
-import { savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
+import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
+import { showRecord } from './profile-record.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, gamesSaved, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
@@ -316,6 +318,27 @@ async function loadStaffView(role) {
     }
 }
 
+let recordRequest;
+async function loadRecord() {
+    if (yours) {
+        await gamesSaved;
+        await recordSaved();
+    }
+    const result = await authApi(own ? 'record' : `record&username=${encodeURIComponent(publicName)}`);
+    const stats = result.ok && result.body.data;
+    const streak = yours ? window.ABS_USER?.economy?.extreme?.streak ?? player.extreme.streak : player.extreme.streak;
+    if (stats?.grades) showRecord($('[data-p-record]'), stats, animals, streak, yours);
+}
+
+async function guest() {
+    if (window.ABS_UNSURE) return loadOwn();
+    await prepareRecord(loadAnimalIndex);
+    const stats = deviceRecord();
+    if (!stats.rounds) return location.replace(loginHere());
+    root.dataset.state = 'guest';
+    showRecord($('[data-p-record]'), stats, animals, onThisDevice(dayNumber(Date.now())).streak, true, true);
+}
+
 async function loadPublic() {
     const result = await authApi(`user&username=${encodeURIComponent(publicName)}`);
     if (!result.ok) return result.status === 404 ? missing('Player not found', `No player is called ${publicName}.`) : missing('Profile unavailable', 'This profile could not load. Refresh the page to try again.');
@@ -328,6 +351,7 @@ async function loadPublic() {
     paintGame();
     const looking = await visitor;
     yours = looking?.username === player.username;
+    loadRecord();
     const saved = looking?.economy?.extreme?.game;
     if (saved?.day === today) mine = saved.score;
     else mine = looking && here?.saved ? null : here?.score ?? null; // null: somebody else's, played on this device
@@ -348,6 +372,7 @@ async function loadOwn() {
     }
     paint();
     loadRivals();
+    recordRequest ||= loadRecord();
     if (settings) return settings.update(player);
     // Sign-in providers come back here with what happened. An account whose name must change goes straight to it.
     const params = new URLSearchParams(location.search);
@@ -370,7 +395,6 @@ if (own) document.addEventListener('abs:reward', ({ detail }) => {
 loadAnimalIndex().then((list) => {
     animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
     if (!own) return loadPublic();
-    const guest = () => (window.ABS_UNSURE ? loadOwn() : location.replace(loginHere()));
     if (window.ABS_AUTH === 'user') loadOwn();
     else if (window.ABS_AUTH === 'guest') guest();
     else {

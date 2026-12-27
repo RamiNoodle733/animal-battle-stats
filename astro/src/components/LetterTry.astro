@@ -20,12 +20,12 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     </div>
     <p class="lt-says" data-says role="status">{text.hint}</p>
     <div class="lt-got" data-got hidden>
-        <div class="lt-card" data-card>
+        {letter === 'baby' ? <img class="lt-animal" data-photo width="560" height="420" alt="" /> : <><div class="lt-card" data-card>
             <img data-photo width="560" height="420" alt="" />
             <span class="lt-kind" data-kind></span>
             <p><b data-name></b><strong data-points></strong></p>
         </div>
-        <p class="lt-looks" data-looks></p>
+        <p class="lt-looks" data-looks></p></>}
     </div>
     <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{text.play}</a></p>
     <p class="lt-small">{text.game}</p>
@@ -44,6 +44,7 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     .lt-box button { width: 74px; border: 0; background: #fff; color: #101114; font: 900 1.55rem/1 var(--font-display); cursor: pointer; }
     .lt .lt-says { min-height: 1.5em; margin-top: 8px; font-size: 1.04rem; font-weight: 600; color: var(--gold-2); }
     .lt-got { margin-top: 10px; }
+    .lt-animal { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; }
     .lt-card { position: relative; overflow: hidden; border-radius: 14px; background: #16181d; border: 5px solid var(--kind); }
     .lt-card img { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; }
     .lt-card img:not([src]) { display: none; }

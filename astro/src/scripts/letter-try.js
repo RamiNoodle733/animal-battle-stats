@@ -12,12 +12,21 @@ const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
 // What this page asks for, in English. The game has no question about X, "an X in its name" stands in for it.
 async function english() {
     const [rules, cards] = await Promise.all([import('../lib/rare.mjs'), import('./rare-card.js')]);
+    const not = { pig: 'No pigs in this one. Try another.', human: 'nice try.', unknown: 'We don’t know that one. Try another.' };
+    if (page === 'baby') {
+        const [{ babyList, babyAnswer }, { default: data }] = await Promise.all([import('../lib/baby-names.mjs'), import('../../../data/baby-names.json')]);
+        const { lookup } = babyList(data);
+        return {
+            rules: { ...rules, filesFor: (typed) => lookup(typed) ? [] : rules.filesFor(typed) }, cards, names: cards.names, not,
+            judge: (typed, book) => babyAnswer(typed, book, lookup)
+        };
+    }
     const rule = only ? { only: await cards.file(`traits/${only}`).then(({ names, also }) => new Set([...names, ...also])) } : rules.ASKS[ask][2];
     return {
         rules, cards, names: cards.names,
         judge: (typed, book) => rules.judgeBy(rule, typed, book),
         starts: (name) => rules.flat(name)[0] === letter,
-        not: { pig: 'No pigs in this one. Try another.', human: 'nice try.', unknown: 'We don’t know that one. Try another.' },
+        not,
         looked: ({ looks }) => `${looks.toLocaleString('en-US')} look-ups on Wikipedia in November`
     };
 }
@@ -56,6 +65,7 @@ form.addEventListener('submit', async (event) => {
     const typed = input.value.trim();
     if (!typed) { input.focus(); return; }
     const mine = ++turn;
+    if (page === 'baby') $('got').hidden = true;
     let now;
     let got;
     try {
@@ -63,6 +73,17 @@ form.addEventListener('submit', async (event) => {
         got = now.judge(typed, now.rules.bookOf(...await Promise.all(now.rules.filesFor(typed).map(now.names))));
     } catch { if (mine === turn) no(form.dataset.offline); return; }
     if (mine !== turn) return;
+    if (page === 'baby' && got.is === 'yes') {
+        measure('letters_try', { letter: page });
+        $('says').textContent = got.text;
+        if (got.photo) {
+            $('photo').src = now.cards.photo(got.photo);
+            $('photo').alt = got.name;
+            $('got').hidden = false;
+        }
+        input.select();
+        return;
+    }
     if (letter && got.is === 'yes' && !now.starts(got.name)) got = { is: 'no' };
     if (got.is !== 'yes') { no(now.not[got.is] || form.dataset.no); return; }
     const { rules, cards } = now;

@@ -54,6 +54,24 @@ test('type an animal and see its points, then play', async (t) => {
     await page.waitForURL(/\/rare-spawn$/);
 });
 
+test('baby animal names work both ways on a 320 px phone', async (t) => {
+    const page = await open(t, '/baby-animal-names', { width: 320, height: 568 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    for (const [typed, answer] of [
+        ['hare', 'A baby hare is a leveret.'], ['labrador', 'A baby Labrador Retriever is a puppy or a pup.'],
+        ['leveret', 'A leveret is a baby hare.'], ['asdfgh', 'We don’t know that one. Try another.'],
+        ['pig', 'No pigs in this one. Try another.'], ['human', 'nice try.'], ['red panda', 'We don’t know a word for that one.']
+    ]) {
+        await type(page, typed);
+        await says(page, answer);
+        assert.equal(await at(page, 'got').isVisible(), typed === 'hare' || typed === 'leveret');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, typed);
+    }
+    await page.locator('.ln-credits summary').click();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    assert.deepEqual(page.wrong, []);
+});
+
 test('X asks for a first letter too, not only for an X somewhere', async (t) => {
     const page = await open(t, '/animals-that-start-with-x');
     await type(page, 'fox');

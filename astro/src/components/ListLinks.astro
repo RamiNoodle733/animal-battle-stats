@@ -10,7 +10,10 @@ const short = (list) => (list.words && (list.what || 'animals') === 'animals' ? 
     <h2 id="ll-title">{title}</h2>
     {GROUPS.map(([name, lists]) => (
         <h3>{name}</h3>
-        <ul>{lists.map((list) => <li><a href={list.path} aria-current={list.path === here ? 'page' : undefined}>{short(list)}</a></li>)}</ul>
+        <ul>
+            {lists.map((list) => <li><a href={list.path} aria-current={list.path === here ? 'page' : undefined}>{short(list)}</a></li>)}
+            {name === 'By their name' && <li><a href="/baby-animal-names" aria-current={here === '/baby-animal-names' ? 'page' : undefined}>Baby animal names</a></li>}
+        </ul>
     ))}
 </nav>
 

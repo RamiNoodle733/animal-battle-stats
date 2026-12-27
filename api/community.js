@@ -2,7 +2,8 @@
  * API Route: /api/community
  * Handles community features: leaderboard, presence, site stats
  * 
- * GET /api/community?action=leaderboard - Get user leaderboard by XP/level
+ * GET /api/community?action=leaderboard - Get weekly or all-time XP rankings
+ * GET /api/community?action=week - Get a player’s place this week
  * GET /api/community?action=presence - Get online users list
  * GET /api/community?action=stats - Get site statistics
  * GET /api/community?action=admin-analytics - Get owner-only detailed analytics
@@ -14,12 +15,13 @@
  */
 
 const { connectToDatabase } = require('../lib/mongodb');
-const { getAuthUser } = require('../lib/auth');
+const { getAuthUser, extractToken, extractCookieToken, signedBefore } = require('../lib/auth');
 const { setCorsHeaders } = require('../lib/cors');
 const { sanitizeEventData, pseudonymize } = require('../lib/activity-logger');
 const { consumeRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const { enforceRequestSecurity } = require('../lib/request-security');
-const { xpToNext } = require('../lib/xpSystem');
+const { began, weekOf, weekStart, weekEnd } = require('../astro/src/lib/week.mjs');
+const { xpToNext, calculateLevelFromTotalXp } = require('../lib/xpSystem');
 const { waitUntil } = require('@vercel/functions');
 const { robloxSnapshot } = require('../lib/roblox-game');
 const { ITEM_BY_ID } = require('../lib/economy');
@@ -683,6 +685,7 @@ module.exports = async function handler(req, res) {
     }
 
     const [action] = requestedActions;
+    if (action === 'week') res.setHeader('Cache-Control', 'private, no-store');
 
     // Roblox game numbers: public, database-free and cached at the edge.
     if (action === 'roblox') {
@@ -707,6 +710,9 @@ module.exports = async function handler(req, res) {
         await connectToDatabase();
 
         switch (action) {
+            case 'week':
+                if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleWeek(req, res);
             case 'leaderboard':
                 return await handleLeaderboard(req, res);
             case 'presence':
@@ -742,58 +748,123 @@ module.exports = async function handler(req, res) {
     }
 };
 
-/**
- * GET /api/community?action=leaderboard
- * Returns top users ranked by level and XP
- */
+const RANK_FIELDS = 'username displayName profileAnimal level economy.title requiresUsernameChange';
+const WEEK_ORDER = { 'week.xp': -1, 'week.at': 1, _id: 1 };
+const REVERSE_WEEK = { 'week.xp': 1, 'week.at': -1, _id: -1 };
+const thisWeek = (n) => ({ 'week.n': n, 'week.xp': { $gt: 0 } });
+
+function weekInfo(now) {
+    const n = Math.max(1, weekOf(now));
+    return { n, starts: weekStart(n), ends: weekEnd(n), began: began(now) };
+}
+
+function rankedRow(user, rank, rankedXp) {
+    return {
+        rank,
+        username: user ? publicName(user) : null,
+        profileUrl: publicProfileUrl(user),
+        profileAnimal: user?.profileAnimal || null,
+        level: user ? user.level || 1 : calculateLevelFromTotalXp(rankedXp).level,
+        title: ITEM_BY_ID.get(user?.economy?.title)?.name || null,
+        rankedXp
+    };
+}
+
 async function handleLeaderboard(req, res) {
     const User = require('../lib/models/User');
-    const { limit, offset } = req.query;
-    const size = req.query.full === 'true' ? 100 : Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 10));
+    const { limit, offset, board = 'all' } = req.query;
+    if (board !== 'week' && board !== 'all') {
+        return res.status(400).json({ success: false, error: 'Invalid leaderboard' });
+    }
+    const size = req.query.full === 'true' ? 100 : Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 30));
     const start = offset === undefined ? 0 : Number(offset);
     if (!Number.isSafeInteger(start) || start < 0 || !Number.isSafeInteger(start + size)) {
         return res.status(400).json({ success: false, error: 'Invalid leaderboard offset' });
     }
-
-    const page = User.find({})
-        .select('username displayName profileAnimal level xp battlePoints lifetimeXp createdAt economy.title requiresUsernameChange')
-        .sort({ level: -1, xp: -1, lifetimeXp: -1, _id: 1 });
+    const week = weekInfo(Date.now());
+    const weekly = board === 'week';
+    if (weekly && !week.began) {
+        return res.status(200).json({ success: true, board, week, count: 0, nextOffset: null, data: [] });
+    }
+    const page = User.find(weekly ? thisWeek(week.n) : {})
+        .select(`${RANK_FIELDS} ${weekly ? 'week.xp' : 'xp lifetimeXp createdAt'}`)
+        .sort(weekly ? WEEK_ORDER : { lifetimeXp: -1, level: -1, _id: 1 });
     if (start) page.skip(start);
     const users = await page.limit(size + 1).lean();
     const more = users.length > size;
     if (more) users.pop();
 
-    // Calculate XP needed for next level for each user
-    const leaderboard = users.map((user, index) => {
-        const level = user.level || 1;
-        const xpProgress = user.xp || 0;
-        const xpNeeded = xpToNext(level);
-        
+    const data = users.map((user, index) => {
+        const rank = start + index + 1;
+        if (weekly) return rankedRow(user, rank, user.week.xp);
+        const xp = user.xp || 0;
+        const needed = xpToNext(user.level || 1);
+        const lifetimeXp = user.lifetimeXp || 0;
         return {
-            rank: start + index + 1,
-            username: publicName(user),
-            profileUrl: publicProfileUrl(user),
-            profileAnimal: user.profileAnimal,
-            level,
-            xp: xpProgress,
-            xpForNextLevel: Number.isFinite(xpNeeded) ? xpNeeded : null,
-            xpProgress: Number.isFinite(xpNeeded)
-                ? Math.min(100, Math.round((xpProgress / xpNeeded) * 100))
-                : 100,
-            battlePoints: user.battlePoints || 0,
-            lifetimeXp: user.lifetimeXp || 0,
-            // The title the player wears (a look from the Rewards shop), by name.
-            title: ITEM_BY_ID.get(user.economy?.title)?.name || null,
+            ...rankedRow(user, rank, lifetimeXp),
+            xp,
+            xpForNextLevel: Number.isFinite(needed) ? needed : null,
+            xpProgress: Number.isFinite(needed) ? Math.min(100, Math.round(xp / needed * 100)) : 100,
+            lifetimeXp,
             joinedAt: user.createdAt
         };
     });
+    return res.status(200).json({ success: true, board, week, count: data.length, nextOffset: more ? start + size : null, data });
+}
 
-    return res.status(200).json({
-        success: true,
-        count: leaderboard.length,
-        nextOffset: more ? start + size : null,
-        data: leaderboard
+function sideOf(n, user, xp, ahead) {
+    if (!user) return { 'week.n': n, 'week.xp': ahead ? { $gte: xp } : { $gt: 0, $lt: xp } };
+    const earlier = ahead ? '$lt' : '$gt';
+    const at = user.week.at;
+    return {
+        ...thisWeek(n),
+        $or: [
+            { 'week.xp': ahead ? { $gt: xp } : { $lt: xp } },
+            { 'week.xp': xp, 'week.at': { [earlier]: at } },
+            { 'week.xp': xp, 'week.at': at, _id: { [earlier]: user._id } }
+        ]
+    };
+}
+
+async function handleWeek(req, res) {
+    const User = require('../lib/models/User');
+    const week = weekInfo(Date.now());
+    const data = { week, players: 0, place: null, xp: 0, missing: null, next: null, rows: [] };
+    const send = () => res.status(200).json({ success: true, data });
+    if (!week.began) return send();
+
+    const auth = getAuthUser(req);
+    let user = auth && require('mongoose').isValidObjectId(auth.id)
+        ? await User.findById(auth.id).select(`${RANK_FIELDS} week passwordChangedAt`).lean() : null;
+    if (user?.passwordChangedAt && signedBefore(extractToken(req.headers.authorization) || extractCookieToken(req.headers.cookie), user.passwordChangedAt)) {
+        user = null;
+    }
+    const value = req.query.xp;
+    const guestXp = typeof value === 'string' && /^\d+$/.test(value) && Number(value) <= 20000 ? Number(value) : 0;
+    const xp = user ? (user.week?.n === week.n ? user.week.xp : 0) : guestXp;
+    data.players = await User.countDocuments(thisWeek(week.n));
+    if (!(xp > 0)) return send();
+
+    const ahead = sideOf(week.n, user, xp, true);
+    const place = 1 + await User.countDocuments(ahead);
+    const last = place === data.players + (user ? 0 : 1);
+    const near = (filter, order, limit) => User.find(filter).select(`${RANK_FIELDS} week.xp`).sort(order).limit(limit).lean();
+    const [before, after] = await Promise.all([
+        place === 1 ? [] : near(ahead, REVERSE_WEEK, last ? 2 : 1),
+        last ? [] : near(sideOf(week.n, user, xp, false), WEEK_ORDER, place === 1 ? 2 : 1)
+    ]);
+    const rows = [...before.reverse(), user, ...after].map((player, i) => {
+        const you = i === before.length;
+        return { ...rankedRow(player, place - before.length + i, you ? xp : player.week.xp), you };
     });
+    const next = rows[before.length - 1];
+    if (next) {
+        const { username, profileUrl, profileAnimal, level, rankedXp } = next;
+        data.next = { username, profileUrl, profileAnimal, level, xp: rankedXp };
+        data.missing = rankedXp - xp + 1;
+    }
+    Object.assign(data, { xp, place, rows });
+    return send();
 }
 
 /**

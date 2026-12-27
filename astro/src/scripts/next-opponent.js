@@ -152,7 +152,8 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         const reward = await post('next-open', { guesses });
         if (!Array.isArray(reward?.opened)) return;
         for (const entry of guesses) keepGuess(entry.day, { receipt: null });
-        if (reward.economy) showReward(reward, $('no-value'), { quiet: true });
+        // The card says what it paid. Without one (they signed up after seeing the answer) the site's own coins do.
+        if (reward.economy) showReward(reward, day === undefined ? null : $('no-value'), { quiet: day !== undefined });
         return reward.opened.find((item) => item.day === day) || false;
     }
 

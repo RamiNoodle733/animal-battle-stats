@@ -12,6 +12,8 @@ day at the half hour somebody just played (four in the afternoon for whoever pla
 | `edge/push.mjs` | How a message is locked and signed (RFC 8291 and 8292) |
 
 - None comes on a day that is already played on that device: every finished day is passed on, and the next one is tomorrow's.
+- Whoever locked in a guess about the next day's animal ([next-opponent.md](next-opponent.md)) reads "Were you right?" that day.
+  The page leaves the day and the words in the browser's Cache Storage (`abs-next`), and `sw.js` looks there.
 - After five in a row without a game it stops and the address is deleted. The next finished day brings it back.
 - "Turn it off" deletes the address right away. So does switching it off in the browser, at the next reminder.
 - Safari on an iPhone only has notifications for sites on the home screen, and some people say no. They get the calendar:

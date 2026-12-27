@@ -218,8 +218,8 @@ async function nextPhoto(request, env, url) {
     if (!opponent) return missing();
     const head = request.method === 'HEAD';
     if (!look) {
-        const { slug, at, x, y, r } = opponent;
-        const answer = day > today ? { day, began: false } : { day, began: true, animal: slug, at, x, y, r };
+        const { slug, at, arena, x, y, r } = opponent;
+        const answer = day > today ? { day, began: false } : { day, began: true, animal: slug, at, arena, x, y, r };
         return finish(new Response(head ? null : JSON.stringify(answer), {
             headers: { 'Content-Type': 'application/json; charset=utf-8' }
         }), url, { cacheControl: 'no-store' });

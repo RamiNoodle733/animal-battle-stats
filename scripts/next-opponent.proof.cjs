@@ -115,7 +115,7 @@ async function run() {
     assert.deepEqual(fromAccount.opened, [{ ...guess(8), guess: guess(8).animal, right: true, coins: 300, xp: 60 }]);
     assert.deepEqual((await open(token, early)).opened, []);
     const final = await read();
-    assert.equal(final.economy.nextGuess, null);
+    assert.equal(final.economy.next.guess, null);
     assert.equal(final.lifetimeXp, before.lifetimeXp + 130);
     assert.equal(final.battlePoints, before.battlePoints + 650 + paid.levelCoins + tried.levelCoins + fromAccount.levelCoins);
     assert.deepEqual((await claims()).map(c => [c.sourceId, c.bpAwarded, c.xpAwarded]), [['6', 300, 60], ['7', 50, 10], ['8', 300, 60]]);

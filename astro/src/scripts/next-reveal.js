@@ -68,7 +68,7 @@ async function zoom(view, { day, x, y, r }, still, here) {
 
 export async function reveal({ root, answer, animals, guess, owed, today, still, payment, here }) {
     const $ = (key) => root.querySelector(`[data-no-${key}]`);
-    const { animal, day, at } = answer;
+    const { animal, day, at, arena } = answer;
     const who = animals.get(animal);
     const current = day === today;
     const first = current && at === 0;
@@ -93,6 +93,7 @@ export async function reveal({ root, answer, animals, guess, owed, today, still,
     const thumbnail = card.querySelector('img');
     thumbnail.onerror = () => { thumbnail.hidden = true; };
     thumbnail.src = `/api/next/${day}/1.webp`;
+    if (arena === 'water') for (const part of root.querySelectorAll('.nr-back [data-water]')) part[part.localName === 'img' ? 'src' : 'srcset'] = part.dataset.water;
     if (current) {
         $('art').onerror = () => { $('art').onerror = null; $('art').src = who.i; };
         $('art').src = who.m;

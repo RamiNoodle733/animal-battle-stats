@@ -5,8 +5,8 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 <section class="nr" data-no-reveal hidden>
     <div class="nr-stage">
         <picture class="nr-back" aria-hidden="true">
-            <source media="(max-width: 760px)" srcset={art('land-800')} />
-            <img src={art('land')} width="1600" height="900" alt="" />
+            <source media="(max-width: 760px)" srcset={art('land-800')} data-water={art('water-800')} />
+            <img src={art('land')} data-water={art('water')} width="1600" height="900" alt="" />
         </picture>
         <div class="nr-camera" data-no-camera></div>
         <div class="nr-head"><h2 data-no-who>???</h2><span data-no-at></span><i></i></div>

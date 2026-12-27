@@ -34,9 +34,9 @@ test('the next 400 days all have six looks at the first eligible opponent', () =
         const fights = deal(day, pools);
         const at = fights.findIndex(({ slug }) => byId.has(hide(slug)));
         assert.ok(at >= 0, `day ${day}`);
-        const { slug } = fights[at];
+        const { slug, arena } = fights[at];
         const photo = byId.get(hide(slug));
-        assert.deepEqual(nextOpponent(day), { day, slug, at, ...photo });
+        assert.deepEqual(nextOpponent(day), { day, slug, at, arena, ...photo });
         for (let look = 1; look <= 6; look++) assert.ok(fs.statSync(photoPath(photo.id, look)).size > 0);
     }
 });
@@ -57,7 +57,7 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
     const { handle } = await import('../edge/worker.mjs');
     let now = dayStart(6) - 1;
     t.mock.method(Date, 'now', () => now);
-    const { id, slug, at, x, y, r } = nextOpponent(6);
+    const { id, slug, at, arena, x, y, r } = nextOpponent(6);
     const requests = [];
     const env = { ASSETS: { fetch(request) {
         const file = new URL(request.url).pathname;
@@ -100,7 +100,7 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
     }
     assert.deepEqual(requests, ['GET', 'HEAD'].map(method => [method, `/images/zoom/${id}/1.webp`]));
     now++;
-    assert.deepEqual(await (await ask('6')).json(), { day: 6, began: true, animal: slug, at, x, y, r });
+    assert.deepEqual(await (await ask('6')).json(), { day: 6, began: true, animal: slug, at, arena, x, y, r });
     for (let look = 1; look <= 6; look++) {
         const photo = await ask(`6/${look}.webp`);
         assert.deepEqual(Buffer.from(await photo.arrayBuffer()), fs.readFileSync(photoPath(id, look)));

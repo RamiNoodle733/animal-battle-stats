@@ -18,6 +18,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     rare_start, rare_finish                  Rare Spawn, today's seven questions
     rare_more_start, rare_more_finish        Rare Spawn without a limit
     mystery_start, mystery_finish            Mystery Fighter, today's animal
+    size_start, size_finish                  Wrong Size, first answer and final score of five animals
+    share                                    a share, including a Wrong Size picture or friend link
     zoom_start, zoom_finish                  Way Too Close, a round of five photos
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen

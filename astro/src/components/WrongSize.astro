@@ -1,0 +1,128 @@
+---
+import DailyThree from './DailyThree.astro';
+import OnRoblox from './OnRoblox.astro';
+import { article } from '../lib/catalog.js';
+import { creditFor } from '../lib/credits.js';
+import { figure, pool, sizesOf } from '../lib/sizes.js';
+import { picture, photoPlace } from '../lib/size-html.mjs';
+import { DEALT, spoken } from '../lib/wrong-size.mjs';
+import slugs from '../../../data/wrong-size.json';
+
+// Only this page ships the deck. Stick to the units and the measured part published on the animal page.
+const animals = new Map(pool.map((animal) => [animal.slug, animal]));
+const list = slugs.slice(0, DEALT).map((s) => {
+    const animal = animals.get(s);
+    const { name, w, h, img, turn, left, hash, widths, at, kg } = figure(animal);
+    const { height, length, up, as } = sizesOf(animal);
+    const special = { wide: 'wide', wingspan: 'wingspan', 'leg span': 'leg span', shell: 'shell length', body: 'body length', legs: 'body length', tentacles: 'with tentacles' };
+    const label = height ? 'tall' : special[as] || 'long';
+    const kind = label === 'body length' ? 'long' : label;
+    const noun = article(name) + ' ' + spoken(name);
+    const source = creditFor(s);
+    const credit = source?.license.startsWith('CC BY') ? `Photo cutout by ABS from ${source.artist} · ${source.license}` : '';
+    return { s, name, noun, w, h, img, turn, left, hash, widths, at, kg, cm: height || length, kind, label, up, credit };
+});
+const [first] = list;
+---
+<section class="ws" data-wrong-size data-phase="load" aria-label="Wrong Size">
+    <script type="application/json" is:inline data-deck set:html={JSON.stringify(list).replace(/</g, '\\u003c')} />
+    <div class="ws-play">
+        <header>
+            <h1>Wrong Size</h1>
+            <span data-count>1 of 5</span>
+            <b data-total>0 points</b>
+        </header>
+        <p class="ws-dare" data-dare hidden></p>
+        <div class="ws-words" aria-live="polite">
+            <h2 data-title>This raccoon is the wrong size. Fix it.</h2>
+            <p data-hint>drag up or down</p>
+        </div>
+        <div class="ws-stage" data-stage role="group" aria-label="Drag up to grow or down to shrink. You can also use the arrow keys.">
+            <div class="ws-floor" data-floor>
+                <div class="ws-photo" data-reference data-land><span><img src="/images/human/human.svg" alt="" draggable="false" /></span></div>
+                <div class="ws-photo" data-ghost hidden><span><img alt="" draggable="false" /></span></div>
+                <div class="ws-photo" data-animal data-land><span style={first.left ? '' : 'transform:scaleX(-1)'}><img src={picture(first, first.widths.at(-1))} style={photoPlace(first)} alt="" fetchpriority="high" draggable="false" /></span></div>
+                <div class="ws-tag" data-ref-tag><b data-ref-name>Person</b><small data-units>1.75 m / 5 ft 9 in</small></div>
+                <b class="ws-tag" data-animal-tag>{first.name}</b>
+            </div>
+        </div>
+        <div class="ws-controls" data-controls>
+            <button type="button" class="btn" data-minus aria-label="Smaller">−</button>
+            <button type="button" class="btn btn-gold" data-submit>That's it</button>
+            <button type="button" class="btn" data-plus aria-label="Bigger">+</button>
+            <button type="button" class="btn btn-gold" data-next hidden>Next</button>
+        </div>
+    </div>
+    <div class="ws-end" data-end hidden>
+        <ul data-results aria-label="Your five animals"></ul>
+        <button type="button" class="btn btn-gold" data-again>Again</button>
+        <div class="ws-share">
+            <button type="button" class="btn" data-send>Send it to a friend</button>
+            <button type="button" class="btn" data-save>Save picture</button>
+        </div>
+        <p role="status" data-status></p>
+        <p data-best></p>
+        <DailyThree game="wrong-size" />
+        <OnRoblox />
+    </div>
+    <noscript>This game needs JavaScript.</noscript>
+</section>
+<script>
+    import '../scripts/wrong-size.js';
+</script>
+
+<style is:global>
+    .ws-page .screen { padding: 0; }
+    body.ws-page.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: minmax(0, 1fr); }
+    body.ws-page.on-air > :is(.hud, .dock, .site-footer) { display: none; }
+    .ws { width: min(100%, 980px); margin: auto; text-align: center; padding-inline: clamp(6px, 2vw, 16px); }
+    .ws-dare, .ws-words p { margin: 0; }
+    .ws [hidden] { display: none; }
+    .ws-play { display: flex; flex-direction: column; gap: clamp(5px, 1dvh, 10px); height: calc(100dvh - var(--hud-h) - var(--dock-h)); min-height: 350px; padding: 8px 0 12px; }
+    .ws header { display: flex; align-items: center; gap: clamp(8px, 3vw, 14px); font-size: clamp(.78rem, 3.65vw, .92rem); font-weight: 700; color: var(--text-2); white-space: nowrap; }
+    .ws h1 { margin-right: auto; font: 900 1.45rem/1 var(--font-display); text-transform: uppercase; color: #fff; }
+    .ws[data-phase="end"] header b { font: 900 2rem/1 var(--font-display); }
+    .ws header b, .ws-dare, .ws-words p, .ws-end strong { color: var(--gold-2); }
+    .ws-dare { font-size: .88rem; font-weight: 700; }
+    .ws-words { display: grid; align-content: center; height: clamp(94px, 15dvh, 148px); gap: 4px; flex: none; }
+    .ws-words h2 { font: 900 clamp(1.65rem, min(8.5vw, 5.8dvh), 3.6rem)/1 var(--font-display); text-wrap: balance; }
+    .ws-words p { font: 700 clamp(.9rem, 3.8vw, 1.18rem)/1.12 var(--font-body); text-wrap: balance; }
+    .ws:is([data-phase="answer"], [data-phase="end"]) h2 { font-size: clamp(1.35rem, min(7vw, 5dvh), 3rem); }
+    .ws-stage { position: relative; flex: 1; min-height: 0; border-radius: 12px; overflow: hidden; user-select: none; -webkit-user-select: none; background: radial-gradient(120% 90% at 50% 40%, #8d8475 0%, #6a6154 45%, #3a342c 100%); }
+    .ws[data-phase="ask"] .ws-stage { cursor: ns-resize; touch-action: none; }
+    .ws-stage[data-sea] { background: radial-gradient(120% 95% at 50% 20%, #5b93a5 0%, #2f6376 45%, #123240 100%); }
+    .ws-floor { position: absolute; inset: 0 0 54px; pointer-events: none; }
+    .ws-photo { position: absolute; left: 0; bottom: 0; transform-origin: 0 100%; will-change: transform; }
+    .ws-photo span, .ws-photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+    .ws-stage:not([data-sea]) [data-land]::before { content: ""; position: absolute; inset: auto 2% -4%; height: 8%; background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, .5), transparent); }
+    .ws [data-ghost] { opacity: .28; }
+    .ws-tag { position: absolute; left: 0; top: 100%; width: min(46%, 180px); padding-top: 6px; color: #fff; font: 800 clamp(1rem, 4vw, 1.26rem)/1.04 var(--font-display); text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+    .ws-tag small { display: block; margin-top: 3px; color: #ffe08a; font: 600 clamp(.72rem, 3vw, .88rem)/1.1 var(--font-body); }
+    /* The first animal and the person stand there while the script loads: fit() for the raccoon (52.4 by 42 cm, six times too big). */
+    .ws[data-phase="load"] .ws-floor { container-type: size; }
+    .ws[data-phase="load"] .ws-photo { --cm: min(.2311cqw, .377cqh); }
+    .ws[data-phase="load"] [data-reference] { width: calc(72.9167 * var(--cm)); height: calc(175 * var(--cm)); left: calc(47.75% - 193.66 * var(--cm)); }
+    .ws[data-phase="load"] [data-animal] { width: calc(314.4 * var(--cm)); height: calc(252 * var(--cm)); left: calc(52.25% - 120.74 * var(--cm)); }
+    .ws[data-phase="load"] [data-animal-tag] { left: 54%; }
+    .ws[data-phase="load"] [data-ref-tag] { left: max(0px, 12% - 90px); }
+    .ws-controls, .ws-share { display: flex; gap: 8px; width: min(100%, 540px); margin-inline: auto; }
+    .ws-controls .btn, .ws-end .btn { flex: 1; min-height: clamp(50px, 8dvh, 68px); padding: 0 5px; font-size: 1.8rem; touch-action: manipulation; }
+    .ws-controls .btn-gold { flex: 2.5; font-size: 1.5rem; }
+    .ws[data-phase="end"] .ws-play { height: auto; min-height: 0; }
+    .ws[data-phase="end"] .ws-stage { flex: none; height: clamp(210px, 39dvh, 420px); }
+    .ws-end { max-width: 640px; margin: auto; padding-bottom: 22px; }
+    .ws-end ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 0 0 12px; }
+    .ws-end li { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; overflow-wrap: anywhere; font: 800 clamp(.86rem, 3.5vw, 1.1rem)/1 var(--font-display); }
+    .ws-end li img { width: 100%; height: clamp(36px, 7dvh, 62px); object-fit: contain; }
+    .ws-end strong { margin-top: 4px; font-size: 1.4rem; }
+    .ws-end > .btn { width: min(100%, 540px); }
+    .ws-share { margin-block: 8px; }
+    .ws-share .btn { min-height: 46px; font-size: clamp(.93rem, 3.6vw, 1.18rem); letter-spacing: .02em; }
+    .ws-end > p { overflow-wrap: anywhere; color: var(--text-2); }
+    @media (max-height: 600px) {
+        .ws-words { height: 88px; }
+        .ws-words h2 { font-size: 1.48rem; }
+        .ws-words p { font-size: .83rem; }
+        .ws-play { padding-block: 5px 8px; }
+    }
+</style>

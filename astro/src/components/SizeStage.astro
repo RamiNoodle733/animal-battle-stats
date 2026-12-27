@@ -33,6 +33,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
         <ul data-line set:html={line.map((one, i) => figureHtml(one, places(i), { first: i === biggest })).join('')} />
         <div class="sz-bar" data-bar hidden><span><b data-bar-name></b><span data-bar-size></span></span><a data-bar-page href="/stats">All its stats</a><button type="button" data-bar-out>Take out</button></div>
     </div>
+    <a class="btn sz-game" href="/wrong-size">Think you know how big they are? Play Wrong Size</a>
     <p class="sz-note" data-note hidden={!line.some((one) => one.line)}>The gold line is how long an animal is when it’s curled up, cut off or seen from the front.</p>
     <p class="visually-hidden" role="status" data-said></p>
 
@@ -132,6 +133,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-bar > span { flex: 1; font-size: .85rem; line-height: 1.2; color: var(--text-2); }
     .sz-bar a, .sz-bar button { flex: none; min-height: 46px; display: inline-flex; align-items: center; padding: 0 8px; font: 700 .95rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+    .sz .sz-game { justify-self: center; padding: 6px 12px; font-size: 1rem; white-space: normal; text-align: center; }
     .sz-note { margin: -4px 0 0; font-size: .9rem; line-height: 1.35; color: var(--gold-2); }
     .sz-tools { display: grid; gap: 10px; }
     .sz-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }

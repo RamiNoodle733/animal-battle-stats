@@ -31,25 +31,2340 @@
   "Antlion": [
    "undur-undur"
   ],
-  "Bird-of-paradise": [
-   "cendrawasih",
-   "burung cendrawasih",
-   "burung surga"
-  ],
   "Tarsius": [
    "tarsius",
    "monyet hantu"
+  ],
+  "Q170311": [
+   "Badak Jawa"
+  ],
+  "Q29220": [
+   "Badak Sumatra"
+  ],
+  "Q40480": [
+   "Ular weling"
+  ],
+  "Q261485": [
+   "Ikan lamprey"
+  ],
+  "Q780": [
+   "Ayam"
+  ],
+  "Q9482": [
+   "Bajing"
+  ],
+  "Q191129": [
+   "Harimau Sumatra"
+  ],
+  "Q45614": [
+   "Anak kuda"
+  ],
+  "Q131528250": [
+   "Serak Jawa"
+  ],
+  "Q179333": [
+   "Cenderawasih"
+  ],
+  "Q503804": [
+   "Jenjang pasir"
+  ],
+  "Q41050": [
+   "Orangutan"
+  ],
+  "Q321087": [
+   "Kodok tebu"
+  ],
+  "Q26261793": [
+   "Tikus mondok"
+  ],
+  "Q7045": [
+   "Ikan dori"
+  ],
+  "Q1474329": [
+   "Kucing tabby"
+  ],
+  "Q5194": [
+   "Beruang air"
+  ],
+  "Q122759313": [
+   "Garangan Jawa"
+  ],
+  "Q370444": [
+   "Hiu Greenland"
+  ],
+  "Q39017": [
+   "Retriever"
+  ],
+  "Q1926485": [
+   "Gajah Sumatra"
+  ],
+  "Q38280": [
+   "Anjing gembala Jerman"
+  ],
+  "Q69909": [
+   "Ular tanah"
+  ],
+  "Q273331": [
+   "Pesut Mahakam"
+  ],
+  "Q836291": [
+   "Maleo"
+  ],
+  "Q194305": [
+   "Ikan manyung"
+  ],
+  "Q30197": [
+   "Macan tutul salju"
+  ],
+  "Q199765": [
+   "Orong-orong"
+  ],
+  "Q378330": [
+   "Cumi-cumi kolosal"
+  ],
+  "Q59166": [
+   "Koelakan"
+  ],
+  "Q18700": [
+   "Bangau paruh sepatu"
+  ],
+  "Q134964": [
+   "Marsupial Tasmania"
+  ],
+  "Q40581": [
+   "Ular welang"
+  ],
+  "Q25437": [
+   "Keluarga cerpelai"
+  ],
+  "Q756868": [
+   "Jalak Bali"
+  ],
+  "Q25345": [
+   "Cerpelai ekor pendek"
+  ],
+  "Q841950": [
+   "Macan tutul Jawa"
+  ],
+  "Q22299988": [
+   "Ular kawat"
+  ],
+  "Q82728": [
+   "Bison Amerika"
+  ],
+  "Q2703580": [
+   "Kobra Jawa",
+   "Ular kobra Jawa"
+  ],
+  "Q940337": [
+   "Kutu busuk"
+  ],
+  "Q39357": [
+   "Shih Tzu"
+  ],
+  "Q21824": [
+   "Ekidna"
+  ],
+  "Q48186": [
+   "Kobra raja"
+  ],
+  "Q131250": [
+   "Belalang sembah"
+  ],
+  "Q5479132": [
+   "Koati"
+  ],
+  "Q160": [
+   "Kelompok paus dan lumba-lumba"
+  ],
+  "Q21790": [
+   "Mamalia bertelur"
+  ],
+  "Q14400": [
+   "Allosaurus"
+  ],
+  "Q221094": [
+   "Singa Berber"
+  ],
+  "Q188438": [
+   "Dinosaurus teropoda"
+  ],
+  "Q216136": [
+   "Sanca kembang"
+  ],
+  "Q614824": [
+   "Kutilang"
+  ],
+  "Q39579": [
+   "Pomeranian"
+  ],
+  "Q42583": [
+   "Kucing Bengal"
+  ],
+  "Q48428": [
+   "Burung pemangsa"
+  ],
+  "Q177601": [
+   "Monyet makaka"
+  ],
+  "Q25441": [
+   "Hewan berongga"
+  ],
+  "Q128257": [
+   "Kelompok cumi-cumi"
+  ],
+  "Q186663": [
+   "Anjing laut macan tutul"
+  ],
+  "Q41181": [
+   "Elang emas"
+  ],
+  "Q2458690": [
+   "Ular kepala dua"
+  ],
+  "Q795558": [
+   "Elang Jawa"
+  ],
+  "Q173651": [
+   "Anjing liar Afrika"
+  ],
+  "Q33261": [
+   "Oselot"
+  ],
+  "Q1358": [
+   "Kerabat laba-laba"
+  ],
+  "Q1231177": [
+   "Hewan berkuku"
+  ],
+  "Q204861": [
+   "Ikan bertulang sejati"
+  ],
+  "Q515217": [
+   "Lovebird"
+  ],
+  "Q82738": [
+   "Rubah kutub"
+  ],
+  "Q1059263": [
+   "Kancil"
+  ],
+  "Q14443": [
+   "Ikan lemadang"
+  ],
+  "Q231439": [
+   "Undur-undur"
+  ],
+  "Q2495957": [
+   "Kucica"
+  ],
+  "Q1134438": [
+   "Sifonofor"
+  ],
+  "Q17517549": [
+   "Kucing Raas"
+  ],
+  "Q334855": [
+   "Udang mantis"
+  ],
+  "Q184389": [
+   "Serigala bersurai"
+  ],
+  "Q192930": [
+   "Cincila"
+  ],
+  "Q31431": [
+   "Burung paruh bengkok"
+  ],
+  "Q25364": [
+   "Udang-udangan"
+  ],
+  "Q15259690": [
+   "Kucing torti"
+  ],
+  "Q27075635": [
+   "Murai batu"
+  ],
+  "Q1078201": [
+   "Ikan sabuk"
+  ],
+  "Q5185": [
+   "Cacing gilig"
+  ],
+  "Q145016": [
+   "Beruang kungkang"
+  ],
+  "Q42630": [
+   "Kucing Siberia"
+  ],
+  "Q25833": [
+   "Mamalia berplasenta"
+  ],
+  "Q25363": [
+   "Buaya"
+  ],
+  "Q123141": [
+   "Ikan mas koki"
+  ],
+  "Q168745": [
+   "Buaya Nil"
+  ],
+  "Q29149": [
+   "Bulldog Prancis"
+  ],
+  "Q185864": [
+   "Keluarga musang"
+  ],
+  "Q26381": [
+   "Burung kukuk"
+  ],
+  "Q11687": [
+   "Laba-laba pelompat"
+  ],
+  "Q280590": [
+   "Monyet hitam Sulawesi"
+  ],
+  "Q127282": [
+   "Ikan bersirip kipas"
+  ],
+  "Q311682": [
+   "Hiu enam insang"
+  ],
+  "Q25431": [
+   "Lembu laut"
+  ],
+  "Q237260": [
+   "Beruang Kodiak"
+  ],
+  "Q207058": [
+   "Kadal Gila"
+  ],
+  "Q74017": [
+   "Jalak kerbau"
+  ],
+  "Q212398": [
+   "Kupu-kupu raja"
+  ],
+  "Q1614957": [
+   "Badak putih utara"
+  ],
+  "Q47482585": [
+   "Kucing liar Afrika"
+  ],
+  "Q184774": [
+   "Ayam hutan merah"
+  ],
+  "Q74941": [
+   "Kukang"
+  ],
+  "Q599672": [
+   "Orangutan Kalimantan"
+  ],
+  "Q42667": [
+   "Kucing hutan Norwegia"
+  ],
+  "Q83931": [
+   "Belalang kembara"
+  ],
+  "Q288485": [
+   "Perkutut Jawa"
+  ],
+  "Q252859": [
+   "Tawon laba-laba"
+  ],
+  "Q228241": [
+   "Lalat kuda"
+  ],
+  "Q221486": [
+   "Trucukan"
+  ],
+  "Q228002": [
+   "Amonit"
+  ],
+  "Q116686": [
+   "Tekukur"
+  ],
+  "Q266761": [
+   "Kacer"
+  ],
+  "Q645303": [
+   "Prenjak Jawa"
+  ],
+  "Q1075697": [
+   "Semut api"
+  ],
+  "Q1768403": [
+   "Ikan sapu-sapu"
+  ],
+  "Q130933": [
+   "Burung hantu elang Eurasia"
+  ],
+  "Q1875940": [
+   "Bunglon kebun"
+  ],
+  "Q25334": [
+   "Burung robin Eropa"
+  ],
+  "Q43375": [
+   "Lynx Eurasia"
+  ],
+  "Q146457": [
+   "Lynx Kanada"
+  ],
+  "Q25439": [
+   "Burung pelatuk"
+  ],
+  "Q42675": [
+   "Kucing Manx"
+  ],
+  "Q177349": [
+   "Semut rangrang"
+  ],
+  "Q466194": [
+   "Kecoak Jerman"
+  ],
+  "Q25407": [
+   "Lebah bumbel"
+  ],
+  "Q42654": [
+   "Kucing biru Rusia"
+  ],
+  "Q27485": [
+   "Lalat liang"
+  ],
+  "Q1358649": [
+   "Ular cincin emas"
+  ],
+  "Q124410": [
+   "Beruang hitam Asia"
+  ],
+  "Q514809": [
+   "Parkit Australia"
+  ],
+  "Q757833": [
+   "Kuda jantan"
+  ],
+  "Q372906": [
+   "Kakatua kecil jambul kuning"
+  ],
+  "Q207839": [
+   "Kura-kura Brasil"
+  ],
+  "Q933583": [
+   "Kungkang darat"
+  ],
+  "Q1497962": [
+   "Caplak kaki hitam"
+  ],
+  "Q225965": [
+   "Ulat hongkong"
+  ],
+  "Q543424": [
+   "Orangutan Sumatra"
+  ],
+  "Q168422": [
+   "Ikan paru-paru"
+  ],
+  "Q5883": [
+   "Laba-laba pemintal bundar"
+  ],
+  "Q3002564": [
+   "Udang vaname"
+  ],
+  "Q301676": [
+   "Monyet ekor panjang"
+  ],
+  "Q852229": [
+   "Lele Jawa"
+  ],
+  "Q42564025": [
+   "Orangutan Tapanuli"
+  ],
+  "Q42720": [
+   "Kucing anggora"
+  ],
+  "Q333103": [
+   "Paok pancawarna"
+  ],
+  "Q383963": [
+   "Kumbang moncong"
+  ],
+  "Q1104034": [
+   "Kuda betina"
+  ],
+  "Q25368": [
+   "Kerang"
+  ],
+  "Q80174": [
+   "Simpanse"
+  ],
+  "Q272206": [
+   "Bengkarung"
+  ],
+  "Q157683": [
+   "Ngengat elang"
+  ],
+  "Q44064": [
+   "Salmon sockeye"
+  ],
+  "Q3504550": [
+   "Beo Nias"
+  ],
+  "Q267996": [
+   "Kecoak Amerika"
+  ],
+  "Q337416": [
+   "Burung beo"
+  ],
+  "Q596325": [
+   "Ayam hutan hijau"
+  ],
+  "Q131044": [
+   "Angsa hitam"
+  ],
+  "Q259424": [
+   "Beo"
+  ],
+  "Q732775": [
+   "Puyuh gonggong"
+  ],
+  "Q5115915": [
+   "Kucing peternakan"
+  ],
+  "Q1861297": [
+   "Kepiting raja"
+  ],
+  "Q193106": [
+   "Paus berparuh"
+  ],
+  "Q129727": [
+   "Lynx Iberia"
+  ],
+  "Q883145": [
+   "Kadal lidah biru"
+  ],
+  "Q311534": [
+   "Udang pistol"
+  ],
+  "Q3866060": [
+   "Rusa kesturi"
+  ],
+  "Q3406": [
+   "Ikan siklid"
+  ],
+  "Q753860": [
+   "Lalat got"
+  ],
+  "Q2575002": [
+   "Kucing polidaktil"
+  ],
+  "Q244178": [
+   "Lebah madu kerdil"
+  ],
+  "Q2700085": [
+   "Udang galah"
+  ],
+  "Q1931739": [
+   "Cicak rumah",
+   "cecak rumah",
+   "cecak kayu",
+   "cicak kayu"
+  ],
+  "Q747278": [
+   "Cecak rumah"
+  ],
+  "Q179154": [
+   "Paus kelabu"
+  ],
+  "Q167435": [
+   "Ngengat atlas"
+  ],
+  "Q766568": [
+   "Weka-weka"
+  ],
+  "Q778615": [
+   "Kucing bergigi pedang"
+  ],
+  "Q584649": [
+   "Kobra Sumatra",
+   "Ular kobra Sumatra"
+  ],
+  "Q6403810": [
+   "Belanak angin"
+  ],
+  "Q733375": [
+   "Angsa terompet"
+  ],
+  "Q60520032": [
+   "Burung jagal"
+  ],
+  "Q389664": [
+   "Ibis sendok merah muda"
+  ],
+  "Q40802": [
+   "Kepiting"
+  ],
+  "Q200724": [
+   "Burung hantu kelabu"
+  ],
+  "Q217905": [
+   "Lalat bunga"
+  ],
+  "Q278307": [
+   "Ikan leter enam"
+  ],
+  "Q816345": [
+   "Ratu lebah"
+  ],
+  "Q375750": [
+   "Serigala Jepang"
+  ],
+  "Q972907": [
+   "Kukang Jawa"
+  ],
+  "Q726384": [
+   "Hiu karang sirip hitam"
+  ],
+  "Q208714": [
+   "Pelikan cokelat"
+  ],
+  "Q1809317": [
+   "Ikan pelagis"
+  ],
+  "Q21695": [
+   "Titihan"
+  ],
+  "Q25882": [
+   "Angsa kelabu"
+  ],
+  "Q26547": [
+   "Yak liar"
+  ],
+  "Q15220778": [
+   "Bandeng laut"
+  ],
+  "Q2084237": [
+   "Kucing bermata beda warna"
+  ],
+  "Q185167": [
+   "Kungkang tiga jari"
+  ],
+  "Q654130": [
+   "Kakap Nil"
+  ],
+  "Q1332088": [
+   "Belut undan"
+  ],
+  "Q25968": [
+   "Burung gereja Eurasia"
+  ],
+  "Q244277": [
+   "Berang-berang cakar kecil"
+  ],
+  "Q226900": [
+   "Burung kacamata"
+  ],
+  "Q220475": [
+   "Kobra"
+  ],
+  "Q271218": [
+   "Sanca"
+  ],
+  "Q184224": [
+   "Tikus got"
+  ],
+  "Q106133": [
+   "Tikus rumah"
+  ],
+  "Q1641012": [
+   "Tikus sawah"
+  ],
+  "Q654682": [
+   "Katak pohon hijau Australia"
+  ],
+  "Q856009": [
+   "Punggok cokelat"
+  ],
+  "Q859277": [
+   "Tarsius spektral"
+  ],
+  "Q3235994": [
+   "Ubur-ubur bulan"
+  ],
+  "Q2005098": [
+   "Keong mas"
+  ],
+  "Q217129": [
+   "Kakap Eropa"
+  ],
+  "Q165278": [
+   "Ikan tombak"
+  ],
+  "Q638242": [
+   "Kakatua hitam ekor merah"
+  ],
+  "Q1995662": [
+   "Laba-laba merak"
+  ],
+  "Q1431766": [
+   "Ikan hiu pelangi"
+  ],
+  "Q15872": [
+   "Cicak"
+  ],
+  "Q1427632": [
+   "Wader bintik dua"
+  ],
+  "Q310911": [
+   "Nyamuk Aedes"
+  ],
+  "Q158597": [
+   "Nyamuk Anopheles"
+  ],
+  "Q1148004": [
+   "Nyamuk demam berdarah"
+  ],
+  "Q169468": [
+   "Hiu zebra"
+  ],
+  "Q205477": [
+   "Makaw biru kuning"
+  ],
+  "Q30258": [
+   "Tawon Eropa"
+  ],
+  "Q726399": [
+   "Gurami"
+  ],
+  "Q831376": [
+   "Beluk watu"
+  ],
+  "Q5241216": [
+   "Eohippus"
+  ],
+  "Q3556338": [
+   "Tawon kendi"
+  ],
+  "Q10627": [
+   "Laba-laba serigala"
+  ],
+  "Q188622": [
+   "Anakonda",
+   "anaconda",
+   "ular anakonda",
+   "ular anaconda"
+  ],
+  "Q618026": [
+   "Beruk",
+   "beruk ekor pendek"
+  ],
+  "Q3229539": [
+   "Lalat hijau"
+  ],
+  "Q994014": [
+   "Bebek Peking",
+   "itik peking"
+  ],
+  "Q38383": [
+   "Bulldog",
+   "buldog"
+  ],
+  "Q6453151": [
+   "Kodok",
+   "katak puru",
+   "kodok puru",
+   "bangkong"
+  ],
+  "Q2935": [
+   "Anak sapi",
+   "pedet"
+  ],
+  "Q16529344": [
+   "Angsa",
+   "soang",
+   "anak angsa"
+  ],
+  "Q43489": [
+   "Alap-alap",
+   "falcon"
+  ],
+  "Q222951": [
+   "Ayam hutan"
+  ],
+  "Q907757": [
+   "Keong apel"
+  ],
+  "Q33140745": [
+   "Dara laut"
+  ],
+  "Q8329": [
+   "Parkit"
+  ],
+  "Q12648": [
+   "Kucing kampung",
+   "kucing domestik berbulu pendek"
+  ],
+  "Q27961539": [
+   "Sapi Bali"
+  ],
+  "Q795519": [
+   "Cucak hijau",
+   "cucak ijo"
+  ],
+  "Q1130274": [
+   "Tawon Jerman"
+  ],
+  "Q605431": [
+   "Sikep madu Asia"
+  ],
+  "Q1385338": [
+   "Kukang Bangka"
+  ],
+  "Q146375": [
+   "Katak puru Eropa"
+  ],
+  "Q486672": [
+   "Kura-kura Floreana",
+   "baning floreana"
+  ],
+  "Q754336": [
+   "Macan tutul Anatolia"
+  ],
+  "Q192705": [
+   "Hering raja"
+  ],
+  "Q319070": [
+   "Rubah Tibet"
+  ],
+  "Q695973": [
+   "Kijang Reeves"
+  ],
+  "Q833607": [
+   "Dik-dik Kirk"
+  ],
+  "Q798401": [
+   "Tuwur Asia"
+  ],
+  "Q36557": [
+   "Gajah sabana Afrika"
+  ],
+  "Q886736": [
+   "Sanca darah",
+   "ular bakas"
+  ],
+  "Q12745019": [
+   "Antelop topi"
+  ],
+  "Q208221": [
+   "Burung madu"
+  ],
+  "Q192231": [
+   "Kucing emas Afrika"
+  ],
+  "Q1930661": [
+   "Cicak batu"
+  ],
+  "Q612564": [
+   "Cicak terbang"
+  ],
+  "Q1766871": [
+   "Cicak gula"
+  ],
+  "Q31801": [
+   "Walet sarang putih"
+  ],
+  "Q1914208": [
+   "Kerbau liar"
+  ],
+  "Q214633": [
+   "Hamster winter white"
+  ],
+  "Q167367": [
+   "Kaki seribu",
+   "luwing",
+   "luing"
+  ],
+  "Q6120": [
+   "Landak mini"
+  ],
+  "Q2910062": [
+   "Katang Benggala"
+  ],
+  "Q27179": [
+   "Cerpelai cokelat Amerika"
+  ],
+  "Q209755": [
+   "Kuskus beruang Sulawesi"
+  ],
+  "Q2142057": [
+   "Katak pohon Eropa"
+  ],
+  "Q229337": [
+   "Rusa sambar"
+  ],
+  "Q30153": [
+   "Makerel Atlantik"
+  ],
+  "Q743214": [
+   "Makaw Spix"
+  ],
+  "Q20014035": [
+   "Kura-kura Galapagos"
+  ],
+  "Q213044": [
+   "Kucing merah Kalimantan"
+  ],
+  "Q285813": [
+   "Surili Jawa"
+  ],
+  "Q31965": [
+   "Cekakak Jawa"
+  ],
+  "Q5486353": [
+   "Gajah Jawa"
+  ],
+  "Q500278": [
+   "Gelatik Jawa"
+  ],
+  "Q200848": [
+   "Harimau Tiongkok Selatan"
+  ],
+  "Q596310": [
+   "Trulek Jawa"
+  ],
+  "Q729207": [
+   "Ikan Sumatera"
+  ],
+  "Q27074824": [
+   "Julang Sulawesi"
+  ],
+  "Q55605795": [
+   "Harimau Kalimantan"
+  ],
+  "Q1080880": [
+   "Landak Jawa"
+  ],
+  "Q828544": [
+   "Nuri bayan Maluku"
+  ],
+  "Q938385": [
+   "Pelanduk Jawa"
+  ],
+  "Q1467662": [
+   "Terwelu Jawa"
+  ],
+  "Q371183": [
+   "Bandotan Gabon"
+  ],
+  "Q948662": [
+   "Perling Papua"
+  ],
+  "Q719527": [
+   "Rajawali Papua"
+  ],
+  "Q728564": [
+   "Belida Jawa"
+  ],
+  "Q1938877": [
+   "Cupang Jawa"
+  ],
+  "Q1105350": [
+   "Ekek-geling Jawa"
+  ],
+  "Q3706886": [
+   "Badak Sumatera utara"
+  ],
+  "Q598677": [
+   "Dederuk Jawa"
+  ],
+  "Q568512": [
+   "Seriwang India"
+  ],
+  "Q25247": [
+   "Hudhud Eurasia"
+  ],
+  "Q247472": [
+   "Gagak Hawaii"
+  ],
+  "Q18845": [
+   "Kangkok Erasia"
+  ],
+  "Q850931": [
+   "Nuri Maluku"
+  ],
+  "Q428921": [
+   "Capungan Banggai"
+  ],
+  "Q116708": [
+   "Terik Asia"
+  ],
+  "Q1334311": [
+   "Kumbang badak Jepang"
+  ],
+  "Q606640": [
+   "Puyuh-gonggong Jawa"
+  ],
+  "Q1446363": [
+   "Biawak Maluku"
+  ],
+  "Q516665": [
+   "Serindit Melayu"
+  ],
+  "Q1193728": [
+   "Julang Papua"
+  ],
+  "Q40261": [
+   "Lembu laut Amerika utara"
+  ],
+  "Q1589071": [
+   "Pelanduk Jawa"
+  ],
+  "Q604404": [
+   "Tokhtor Sumatra"
+  ],
+  "Q28854396": [
+   "Opior Jawa"
+  ],
+  "Q1116302": [
+   "Elang Flores"
+  ],
+  "Q4661821": [
+   "Laba-laba jaring corong Sydney"
+  ],
+  "Q31874696": [
+   "Jalak suren Jawa"
+  ],
+  "Q39153": [
+   "Macan tutul Afrika"
+  ],
+  "Q539569": [
+   "Muncak kuning Kalimantan"
+  ],
+  "Q783361": [
+   "Titihan Australia"
+  ],
+  "Q1521298": [
+   "Tenggiri Melayu"
+  ],
+  "Q246763": [
+   "Julang Sumba"
+  ],
+  "Q782290": [
+   "Pesut Australia"
+  ],
+  "Q29578698": [
+   "Owa abu Kalimantan"
+  ],
+  "Q948184": [
+   "Biawak Timor"
+  ],
+  "Q4535": [
+   "Anjing laut Baikal"
+  ],
+  "Q2065516": [
+   "Mono-pohon Papua"
+  ],
+  "Q863166": [
+   "Luntur Jawa"
+  ],
+  "Q591305": [
+   "Gajah India"
+  ],
+  "Q189514": [
+   "Gajah hutan Afrika"
+  ],
+  "Q271705": [
+   "Gazel Thomson"
+  ],
+  "Q258964": [
+   "Anis Siberia"
+  ],
+  "Q1260277": [
+   "Elang Sulawesi"
+  ],
+  "Q109563481": [
+   "Yuhina Kalimantan"
+  ],
+  "Q254042": [
+   "Dhab Mesir"
+  ],
+  "Q26800": [
+   "Dara-laut Arktik"
+  ],
+  "Q52687525": [
+   "Laba-laba jaring corong Australia"
+  ],
+  "Q115045": [
+   "Susuh-batu Jawa"
+  ],
+  "Q795512": [
+   "Gagak Banggai"
+  ],
+  "Q268319": [
+   "Belalang sentadu Eropa"
+  ],
+  "Q267735": [
+   "Gagak Amerika"
+  ],
+  "Q1588876": [
+   "Gagak Sulawesi"
+  ],
+  "Q240167": [
+   "Cerpelai gunung Jawa"
+  ],
+  "Q2313277": [
+   "Astrapia Arfak"
+  ],
+  "Q1261141": [
+   "Paruh-kodok Jawa"
+  ],
+  "Q27935": [
+   "Siput api-api Eropa"
+  ],
+  "Q1272954": [
+   "Serindit Sulawesi"
+  ],
+  "Q1763804": [
+   "Landak Kalimantan"
+  ],
+  "Q994619": [
+   "Spurdog Jepang"
+  ],
+  "Q25432": [
+   "Pegar Eropa"
+  ],
+  "Q15125515": [
+   "Ular sinar-matahari Asia tenggara"
+  ],
+  "Q278912": [
+   "Cheetah Asia"
+  ],
+  "Q73893": [
+   "Wergan Jawa"
+  ],
+  "Q934646": [
+   "Nuri-raja Papua"
+  ],
+  "Q1267629": [
+   "Perkutut Australia"
+  ],
+  "Q3315372": [
+   "Raja-perling Sulawesi"
+  ],
+  "Q893969": [
+   "Hiu Kalimantan"
+  ],
+  "Q533894": [
+   "Hiu tidur Pasifik"
+  ],
+  "Q27075596": [
+   "Jalak Thailand"
+  ],
+  "Q1698713": [
+   "Mamut Kolumbia"
+  ],
+  "Q694319": [
+   "Berkik-gunung Amerika"
+  ],
+  "Q1085297": [
+   "Serindit Maluku"
+  ],
+  "Q684437": [
+   "Elang-ular Sulawesi"
+  ],
+  "Q136577": [
+   "Agas Antartika"
+  ],
+  "Q28752183": [
+   "Polak Alaska"
+  ],
+  "Q890912": [
+   "Jalak Cina"
+  ],
+  "Q643672": [
+   "Merpati-gunung Papua"
+  ],
+  "Q1741680": [
+   "Ekek-geling Kalimantan"
+  ],
+  "Q2230165": [
+   "Anis Timor"
+  ],
+  "Q26387": [
+   "Sidat Eropa"
+  ],
+  "Q28024462": [
+   "Jerapah Afrika selatan"
+  ],
+  "Q213047": [
+   "Kucing Andes"
+  ],
+  "Q26838": [
+   "Terwelu Eropa"
+  ],
+  "Q210872": [
+   "Lumba-lumba sungai Gangga"
+  ],
+  "Q257082": [
+   "Landak Sumatra"
+  ],
+  "Q920979": [
+   "Cumi-cumi Bangka"
+  ],
+  "Q456206": [
+   "Lembu laut Amazon"
+  ],
+  "Q1258056": [
+   "Kerak-basi Australia"
+  ],
+  "Q767088": [
+   "Tiong-batu Kalimantan"
+  ],
+  "Q96373665": [
+   "Lutung Sumatra hitam"
+  ],
+  "Q742727": [
+   "Anjing laut Kaspia"
+  ],
+  "Q468586": [
+   "Cheetah Amerika"
+  ],
+  "Q3021030": [
+   "Ular tali Irian"
+  ],
+  "Q795498": [
+   "Gosong Maluku"
+  ],
+  "Q301834": [
+   "Kalong Sulawesi"
+  ],
+  "Q795554": [
+   "Ciung-mungkal Jawa"
+  ],
+  "Q27603275": [
+   "Sempidan-merah Melayu"
+  ],
+  "Q148462": [
+   "Koati Amerika selatan"
+  ],
+  "Q635435": [
+   "Kadal pohon Borneo"
+  ],
+  "Q1073618": [
+   "Terik Australia"
+  ],
+  "Q795562": [
+   "Gagak Flores"
+  ],
+  "Q460967": [
+   "Robin Amerika"
+  ],
+  "Q665642": [
+   "Alap-alap Australia"
+  ],
+  "Q214835": [
+   "Rubah Benggala"
+  ],
+  "Q1586190": [
+   "Jalak Filipina"
+  ],
+  "Q783575": [
+   "Bakalau Pasifik"
+  ],
+  "Q695199": [
+   "Anjing laut Hawaii"
+  ],
+  "Q18925606": [
+   "Sikatan-bubik Sulawesi"
+  ],
+  "Q675962": [
+   "Punai Timor"
+  ],
+  "Q2576337": [
+   "Burung unta"
+  ],
+  "Q30588297": [
+   "Serak Jawa",
+   "burung hantu jawa",
+   "burung hantu gudang",
+   "burung hantu putih",
+   "burung serak jawa",
+   "burung hantu serak jawa"
+  ],
+  "Q74078": [
+   "Kacamata Jawa",
+   "pleci jawa",
+   "burung kacamata jawa"
+  ],
+  "Q839769": [
+   "Beruang cokelat Eurasia",
+   "beruang coklat eurasia"
+  ],
+  "Q80191": [
+   "Kucing batu"
+  ],
+  "Q863191": [
+   "Bondol Jawa",
+   "emprit jawa"
+  ],
+  "Q36197": [
+   "Bondol peking",
+   "pipit peking"
   ]
  },
  "also": {
-  "Q7372": [
-   "ikan hiu"
-  ],
   "Q146": [
-   "kucing kampung"
+   "induk kucing",
+   "meong",
+   "kucing oren",
+   "kucing jantan",
+   "kucing betina",
+   "kucing-kucing",
+   "kucing lokal",
+   "kucing oyen",
+   "kucing oranye",
+   "meng",
+   "ucing",
+   "kucing kampung",
+   "kucing rumahan",
+   "pus"
   ],
   "Q19939": [
+   "anak harimau",
+   "harimau jantan",
+   "harimau betina",
+   "macan loreng",
+   "harimau-harimau",
+   "maung",
+   "rimau",
+   "harimau belang",
    "macan"
+  ],
+  "Q147": [
+   "bayi kucing",
+   "kitten",
+   "anak-anak kucing"
+  ],
+  "Q144": [
+   "anjing kampung",
+   "anjing peliharaan",
+   "anjing jantan",
+   "anjing betina",
+   "anjing-anjing",
+   "anjing lokal"
+  ],
+  "Q39266": [
+   "bayi anjing",
+   "puppy"
+  ],
+  "Q6573": [
+   "hamster mini"
+  ],
+  "Q780": [
+   "ayam betina",
+   "anak ayam",
+   "induk ayam",
+   "ayam kampung",
+   "ayam negeri",
+   "ayam bangkok",
+   "ayam broiler",
+   "ayam potong",
+   "ayam cemani",
+   "ayam petelur",
+   "ayam jago",
+   "jago",
+   "pitik",
+   "ayam ras",
+   "ayam pedaging",
+   "ayam-ayam",
+   "kuthuk",
+   "hayam",
+   "anak ayam kampung",
+   "ayam kate"
+  ],
+  "Q22718": [
+   "aksolotl"
+  ],
+  "Q191129": [
+   "macan sumatra",
+   "macan sumatera"
+  ],
+  "Q18498": [
+   "serigala-serigala",
+   "serigala kelabu"
+  ],
+  "Q140": [
+   "singa jantan",
+   "singa betina",
+   "anak singa",
+   "singa-singa"
+  ],
+  "Q5113": [
+   "anak burung",
+   "piyik",
+   "burung-burung",
+   "manuk"
+  ],
+  "Q131528250": [
+   "burung hantu jawa",
+   "burung hantu putih",
+   "burung serak jawa",
+   "burung hantu serak jawa"
+  ],
+  "Q29099": [
+   "tekel",
+   "anjing sosis",
+   "dachshund mini"
+  ],
+  "Q14332": [
+   "t-rex",
+   "tyrannosaurus rex",
+   "tiranosaurus",
+   "tiranosaurus rex"
+  ],
+  "Q7378": [
+   "anak gajah",
+   "gajah jantan",
+   "gajah betina",
+   "gajah-gajah"
+  ],
+  "Q14334": [
+   "wolverin"
+  ],
+  "Q546583": [
+   "rayap tanah",
+   "laron",
+   "anai-anai"
+  ],
+  "Q830": [
+   "sapi jantan",
+   "sapi betina",
+   "sapi perah",
+   "sapi potong",
+   "sapi-sapi",
+   "sapi ternak",
+   "sapi pedaging",
+   "induk sapi"
+  ],
+  "Q686439": [
+   "ikan haruan",
+   "ikan bogo",
+   "kutuk",
+   "ikan kutuk",
+   "deleg"
+  ],
+  "Q1474329": [
+   "kucing belang"
+  ],
+  "Q48385308": [
+   "kepinding"
+  ],
+  "Q23390": [
+   "rusa jantan",
+   "rusa betina",
+   "anak rusa",
+   "rusa-rusa"
+  ],
+  "Q11946202": [
+   "kupu2"
+  ],
+  "Q13537131": [
+   "cumi raksasa",
+   "cumi2"
+  ],
+  "Q38686": [
+   "golden",
+   "anjing golden"
+  ],
+  "Q9394": [
+   "anak kelinci",
+   "kelinci-kelinci",
+   "kelinci jantan",
+   "kelinci betina",
+   "kelinci hias"
+  ],
+  "Q2102": [
+   "ular-ular",
+   "ulo",
+   "oray"
+  ],
+  "Q273331": [
+   "pesut"
+  ],
+  "Q9147": [
+   "anak penguin",
+   "pinguin",
+   "burung pinguin"
+  ],
+  "Q836291": [
+   "burung maleo"
+  ],
+  "Q34706": [
+   "leopard"
+  ],
+  "Q26773": [
+   "enggang",
+   "burung enggang",
+   "burung rangkong"
+  ],
+  "Q199765": [
+   "jangkrik tanah"
+  ],
+  "Q28425": [
+   "kelelawar-kelelawar",
+   "kelelawar kecil",
+   "kelelawar besar"
+  ],
+  "Q80378": [
+   "hiu tutul",
+   "hiu totol",
+   "hiu bintang",
+   "geger lintang",
+   "ikan hiu tutul"
+  ],
+  "Q5070208": [
+   "kanguru australia",
+   "kanguru-kanguru"
+  ],
+  "Q1367": [
+   "anak monyet",
+   "monyet-monyet"
+  ],
+  "Q2934": [
+   "kambing jantan",
+   "kambing betina",
+   "kambing kacang",
+   "anak kambing",
+   "cempe",
+   "cempe kambing",
+   "kambing-kambing",
+   "wedus",
+   "embe",
+   "wedhus"
+  ],
+  "Q38726": [
+   "labrador"
+  ],
+  "Q756868": [
+   "jalak putih bali"
+  ],
+  "Q83774": [
+   "berang berang raksasa"
+  ],
+  "Q79803": [
+   "marmut belanda"
+  ],
+  "Q311170": [
+   "nila",
+   "ikan nila merah",
+   "nila merah"
+  ],
+  "Q30178": [
+   "ubur2"
+  ],
+  "Q7368": [
+   "anak domba",
+   "domba jantan",
+   "domba betina",
+   "biri-biri",
+   "domba-domba"
+  ],
+  "Q48186": [
+   "king cobra",
+   "ular king cobra",
+   "ular kobra raja",
+   "ular king kobra",
+   "ular tedung selar"
+  ],
+  "Q131250": [
+   "walang sembah",
+   "belalang mantis"
+  ],
+  "Q1947892": [
+   "garengpung",
+   "tonggeret pohon",
+   "tenggeret"
+  ],
+  "Q633957": [
+   "ikan cakalang"
+  ],
+  "Q1357": [
+   "laba2",
+   "lancah",
+   "laba-laba rumah"
+  ],
+  "Q130966": [
+   "spino"
+  ],
+  "Q81110": [
+   "karper",
+   "ikan mas biasa",
+   "tombro",
+   "ikan tombro",
+   "ikan mas tombro"
+  ],
+  "Q216136": [
+   "piton retikulasi",
+   "ular piton batik",
+   "piton batik",
+   "ular sanca batik",
+   "ular sanca sawah"
+  ],
+  "Q3736439": [
+   "bebek betina",
+   "bebek jantan",
+   "anak bebek",
+   "anak itik",
+   "itik betina",
+   "itik jantan",
+   "itik-itik",
+   "bebek-bebek",
+   "itik peking",
+   "itik lokal",
+   "bebek kampung",
+   "meri"
+  ],
+  "Q614824": [
+   "ketilang",
+   "burung kutilang",
+   "burung ketilang"
+  ],
+  "Q53636": [
+   "kodok-kodok",
+   "katak-katak",
+   "kodok kecil",
+   "kodok hijau"
+  ],
+  "Q38358": [
+   "dobermann"
+  ],
+  "Q223044": [
+   "kura2"
+  ],
+  "Q39579": [
+   "pom",
+   "anjing pom",
+   "mini pom",
+   "pom pom"
+  ],
+  "Q10856": [
+   "dara",
+   "burung merpati",
+   "merpati putih",
+   "burung dara putih"
+  ],
+  "Q42583": [
+   "bengal"
+  ],
+  "Q2305997": [
+   "kucing kembang telon",
+   "kembang telon",
+   "kucing tiga warna",
+   "kucing calico",
+   "calico"
+  ],
+  "Q7369": [
+   "ikan lumba-lumba",
+   "lumba2"
+  ],
+  "Q4164940": [
+   "ikan laga",
+   "ikan aduan",
+   "ikan tempalo",
+   "tempalo",
+   "betta fish",
+   "cupang hias",
+   "cupang aduan",
+   "ikan cupang hias"
+  ],
+  "Q29164": [
+   "akita"
+  ],
+  "Q7386": [
+   "semut merah",
+   "semut hitam",
+   "ratu semut",
+   "semut pekerja",
+   "semut-semut"
+  ],
+  "Q38904": [
+   "poodle",
+   "toy poodle"
+  ],
+  "Q515217": [
+   "labet",
+   "burung lovebird",
+   "burung labet"
+  ],
+  "Q25327": [
+   "kepik merah",
+   "kumbang kepik",
+   "kepik koksi"
+  ],
+  "Q242851": [
+   "bebek manila",
+   "entog",
+   "mentog"
+  ],
+  "Q206070": [
+   "kepiting kenari"
+  ],
+  "Q29273": [
+   "bsh",
+   "british shorthair",
+   "kucing british shorthair"
+  ],
+  "Q1661828": [
+   "kecoa",
+   "coro",
+   "lipas",
+   "kecoak rumah",
+   "kecoa rumah"
+  ],
+  "Q14403": [
+   "raptor",
+   "velosiraptor"
+  ],
+  "Q72934": [
+   "ular taipan pedalaman"
+  ],
+  "Q1771943": [
+   "ikan gurame",
+   "ikan gurami",
+   "gurameh",
+   "gourami",
+   "ikan gurameh",
+   "ikan kalui"
+  ],
+  "Q862825": [
+   "ruak-ruak",
+   "burung ruak-ruak"
+  ],
+  "Q334855": [
+   "udang lipan"
+  ],
+  "Q42610": [
+   "persia",
+   "persian",
+   "kucing persian"
+  ],
+  "Q14384": [
+   "triseratops"
+  ],
+  "Q14388": [
+   "stego"
+  ],
+  "Q31431": [
+   "parrot"
+  ],
+  "Q59576": [
+   "lele lokal",
+   "ikan keli",
+   "keli",
+   "lele kampung"
+  ],
+  "Q7367": [
+   "jentik-jentik",
+   "jentik",
+   "nyamuk-nyamuk",
+   "nyamuk rumah"
+  ],
+  "Q27075635": [
+   "murai",
+   "burung murai",
+   "burung murai batu",
+   "murai batu medan"
+  ],
+  "Q581692": [
+   "bengkarung kebun",
+   "kadal kebun biasa"
+  ],
+  "Q42710": [
+   "kerbau air",
+   "kerbau jantan",
+   "kerbau betina",
+   "gudel",
+   "anak kerbau",
+   "kebo",
+   "munding",
+   "kabau",
+   "tedong",
+   "kerbau-kerbau",
+   "kerbau rawa",
+   "kerbau bule"
+  ],
+  "Q178202": [
+   "ikan gupi"
+  ],
+  "Q123141": [
+   "mas koki",
+   "koki",
+   "ikan koki",
+   "goldfish"
+  ],
+  "Q29149": [
+   "french bulldog"
+  ],
+  "Q11687": [
+   "laba-laba loncat",
+   "laba-laba lompat"
+  ],
+  "Q280590": [
+   "monyet hitam"
+  ],
+  "Q83902": [
+   "walang"
+  ],
+  "Q2751034": [
+   "anak tikus",
+   "tikus putih",
+   "tikus-tikus"
+  ],
+  "Q80066": [
+   "kinjeng",
+   "pepatung",
+   "papatong"
+  ],
+  "Q74017": [
+   "jalak kebo",
+   "burung jalak kerbau"
+  ],
+  "Q212398": [
+   "kupu-kupu monark"
+  ],
+  "Q102857": [
+   "tawon madu",
+   "lebah madu liar"
+  ],
+  "Q686698": [
+   "munchkin"
+  ],
+  "Q31448": [
+   "kakaktua",
+   "burung kakaktua",
+   "kakatua hitam"
+  ],
+  "Q25420": [
+   "kunang2"
+  ],
+  "Q723435": [
+   "sugar glider"
+  ],
+  "Q29564928": [
+   "angsa-angsa",
+   "angsa putih"
+  ],
+  "Q184774": [
+   "ayam hutan",
+   "ayam alas"
+  ],
+  "Q273291": [
+   "umang-umang",
+   "umang",
+   "kelomang darat"
+  ],
+  "Q207347": [
+   "anaconda hijau"
+  ],
+  "Q1994256": [
+   "ikan kuwe"
+  ],
+  "Q21206": [
+   "malamute",
+   "alaskan malamute"
+  ],
+  "Q1188841": [
+   "kumbang badak kelapa"
+  ],
+  "Q43012": [
+   "pacet"
+  ],
+  "Q655616": [
+   "biawak air asia"
+  ],
+  "Q17504": [
+   "dalmasia"
+  ],
+  "Q201701": [
+   "buntal"
+  ],
+  "Q9458574": [
+   "tawon vespa"
+  ],
+  "Q221486": [
+   "trucuk"
+  ],
+  "Q116686": [
+   "derkuku",
+   "burung tekukur"
+  ],
+  "Q266761": [
+   "burung kacer"
+  ],
+  "Q25312": [
+   "lalat-lalat"
+  ],
+  "Q645303": [
+   "prenjak",
+   "perenjak",
+   "burung prenjak",
+   "ciblek",
+   "burung ciblek"
+  ],
+  "Q1768403": [
+   "sapu-sapu"
+  ],
+  "Q219329": [
+   "anak penyu",
+   "penyu-penyu"
+  ],
+  "Q14397": [
+   "brakiosaurus"
+  ],
+  "Q39330": [
+   "yorkie"
+  ],
+  "Q466194": [
+   "kecoa jerman"
+  ],
+  "Q208490": [
+   "hiu kepala palu",
+   "hiu kepala martil"
+  ],
+  "Q651765": [
+   "domba merino"
+  ],
+  "Q514809": [
+   "kakatiel",
+   "cockatiel",
+   "falk",
+   "palek",
+   "burung falk"
+  ],
+  "Q31501": [
+   "kakatua hitam raja"
+  ],
+  "Q372906": [
+   "kakatua jambul kuning"
+  ],
+  "Q214462": [
+   "emprit",
+   "burung emprit",
+   "manuk emprit"
+  ],
+  "Q205329": [
+   "lumba-lumba amazon"
+  ],
+  "Q3442": [
+   "ikan oscar",
+   "oskar",
+   "oscar"
+  ],
+  "Q3002564": [
+   "udang vannamei",
+   "udang putih",
+   "udang vanamei"
+  ],
+  "Q14330": [
+   "diplodokus"
+  ],
+  "Q301676": [
+   "kera ekor panjang"
+  ],
+  "Q28031739": [
+   "kodok buduk",
+   "kodok puru",
+   "kodok budug",
+   "bangkong buduk"
+  ],
+  "Q42720": [
+   "angora",
+   "anggora",
+   "kucing angora",
+   "turkish angora",
+   "kucing anggora turki"
+  ],
+  "Q925444": [
+   "cumi-cumi humboldt"
+  ],
+  "Q751036": [
+   "enggang badak"
+  ],
+  "Q184138": [
+   "arabian horse",
+   "arabian",
+   "kuda arabian"
+  ],
+  "Q26582": [
+   "polecat eropa"
+  ],
+  "Q795519": [
+   "burung cucak ijo"
+  ],
+  "Q267996": [
+   "kecoa amerika"
+  ],
+  "Q337416": [
+   "beo"
+  ],
+  "Q38783": [
+   "corgi",
+   "welsh corgi",
+   "corgi pembroke",
+   "pembroke welsh corgi"
+  ],
+  "Q200339": [
+   "itik mandarin"
+  ],
+  "Q1742290": [
+   "kintamani",
+   "anjing kintamani bali",
+   "kintamani bali",
+   "anjing bali kintamani"
+  ],
+  "Q167435": [
+   "kupu-kupu atlas"
+  ],
+  "Q584649": [
+   "kobra sumatera",
+   "ular kobra sumatera"
+  ],
+  "Q569758": [
+   "nuri kepala hitam",
+   "burung kesturi"
+  ],
+  "Q40802": [
+   "kepiting-kepiting",
+   "kepiting laut"
+  ],
+  "Q168525": [
+   "anak katak",
+   "anak kodok",
+   "cebong",
+   "berudu katak"
+  ],
+  "Q217671": [
+   "kuda lipizzan"
+  ],
+  "Q916760": [
+   "udang karang",
+   "lobster laut"
+  ],
+  "Q27358": [
+   "kutu rambut"
+  ],
+  "Q214720": [
+   "shetland pony"
+  ],
+  "Q2573099": [
+   "cicak tembok"
+  ],
+  "Q1336863": [
+   "belut",
+   "ikan belut",
+   "welut",
+   "belut air tawar",
+   "lindung",
+   "ikan belut sawah"
+  ],
+  "Q226900": [
+   "pleci",
+   "burung pleci",
+   "kacamata"
+  ],
+  "Q220475": [
+   "ular kobra",
+   "ular tedung",
+   "ular sendok"
+  ],
+  "Q271218": [
+   "ular sanca",
+   "piton",
+   "ular piton",
+   "python",
+   "ular python"
+  ],
+  "Q1427632": [
+   "wader",
+   "ikan wader"
+  ],
+  "Q15872": [
+   "cicak-cicak",
+   "cecak-cecak"
+  ],
+  "Q158597": [
+   "nyamuk malaria"
+  ],
+  "Q310911": [
+   "nyamuk belang"
+  ],
+  "Q2005098": [
+   "keong emas",
+   "keong sawah"
+  ],
+  "Q205477": [
+   "macaw",
+   "makaw"
+  ],
+  "Q217129": [
+   "ikan kakap eropa"
+  ],
+  "Q226043": [
+   "enggang gading"
+  ],
+  "Q16546828": [
+   "gecko"
+  ],
+  "Q269728": [
+   "trenggiling sunda"
+  ],
+  "Q3556338": [
+   "tawon ndas"
+  ],
+  "Q29072": [
+   "corgi cardigan",
+   "cardigan welsh corgi",
+   "cardigan corgi"
+  ],
+  "Q127768": [
+   "klanceng",
+   "lanceng",
+   "teuweul",
+   "trigona",
+   "lebah tanpa sengat",
+   "lebah kelulut",
+   "lebah klanceng",
+   "lebah trigona",
+   "kelanceng"
+  ],
+  "Q21744": [
+   "falcon"
+  ],
+  "Q192158": [
+   "hiu mako",
+   "mako sirip pendek"
+  ],
+  "Q828544": [
+   "bayan",
+   "burung bayan",
+   "nuri bayan"
+  ],
+  "Q42237": [
+   "ikan belanak"
+  ],
+  "Q7256090": [
+   "burung nuri"
+  ],
+  "Q1267153": [
+   "burung celepuk reban"
+  ],
+  "Q2716137": [
+   "ular sanca bodo"
+  ],
+  "Q370444": [
+   "ikan hiu greenland"
+  ],
+  "Q37595": [
+   "australian cattle dog"
+  ],
+  "Q937536": [
+   "hamster ekor panjang"
+  ],
+  "Q210826": [
+   "kuda thoroughbred"
+  ],
+  "Q37686": [
+   "chameleon"
+  ],
+  "Q1517781": [
+   "udang-udang"
+  ],
+  "Q106728": [
+   "hiu mulut besar"
+  ],
+  "Q30153": [
+   "ikan makerel atlantik"
+  ],
+  "Q187958": [
+   "pinguin adelie"
+  ],
+  "Q682379": [
+   "betet",
+   "burung betet"
+  ],
+  "Q244813": [
+   "pinguin afrika"
+  ],
+  "Q182209": [
+   "pinguin raja"
+  ],
+  "Q620656": [
+   "kuda appaloosa"
+  ],
+  "Q844058": [
+   "clydesdale"
+  ],
+  "Q2275335": [
+   "katak sawah"
+  ],
+  "Q149017": [
+   "kelinci peliharaan"
+  ],
+  "Q256860": [
+   "leopard gecko"
+  ],
+  "Q387344": [
+   "lele afrika"
+  ],
+  "Q1937949": [
+   "wader pari"
+  ],
+  "Q15696207": [
+   "kembung"
+  ],
+  "Q47328": [
+   "cengkerik",
+   "jangkerik",
+   "jengkrik"
+  ],
+  "Q179333": [
+   "cendrawasih"
+  ],
+  "Q214633": [
+   "winter white"
+  ],
+  "Q183686": [
+   "ikan torani"
+  ],
+  "Q1348685": [
+   "mujaer",
+   "ikan mujaer"
+  ],
+  "Q38280": [
+   "german shepherd"
+  ],
+  "Q41489": [
+   "bunglon kebun"
+  ],
+  "Q430": [
+   "dino",
+   "dinosaurus-dinosaurus"
+  ],
+  "Q25222": [
+   "burung-burung hantu"
+  ],
+  "Q726": [
+   "jaran"
+  ],
+  "Q41631": [
+   "tikus curut",
+   "mencurut"
+  ],
+  "Q192710": [
+   "tenuk",
+   "tapir melayu"
+  ],
+  "Q40152": [
+   "gurita-gurita"
+  ],
+  "Q378846": [
+   "ikan mas koi"
+  ],
+  "Q378330": [
+   "cumi kolosal"
+  ],
+  "Q25439": [
+   "pelatuk"
+  ],
+  "Q7045": [
+   "dori",
+   "dory"
+  ],
+  "Q2339200": [
+   "kadut"
+  ],
+  "Q2673545": [
+   "koros"
+  ],
+  "Q2338867": [
+   "jali"
+  ],
+  "Q10282840": [
+   "derik"
+  ],
+  "Q2702835": [
+   "picung"
+  ],
+  "Q179377": [
+   "napoleon"
+  ],
+  "Q1178471": [
+   "mola-mola"
+  ],
+  "Q13194939": [
+   "kod"
+  ],
+  "Q14443": [
+   "lemadang"
+  ],
+  "Q218891": [
+   "tambakan"
+  ],
+  "Q221035": [
+   "kiper"
+  ],
+  "Q26617": [
+   "walet"
+  ],
+  "Q859277": [
+   "tangkasi"
+  ],
+  "Q795542": [
+   "cendrawasih merah",
+   "burung cendrawasih merah"
+  ],
+  "Q668679": [
+   "cendrawasih biru",
+   "burung cendrawasih biru"
+  ],
+  "Q2935": [
+   "anak lembu"
+  ],
+  "Q20014035": [
+   "kura-kura raksasa galapagos"
+  ],
+  "Q184224": [
+   "tikus selokan"
+  ],
+  "Q6146274": [
+   "ikan tuna"
+  ],
+  "Q74363": [
+   "ikan kuda laut"
+  ],
+  "Q1551982": [
+   "ular gadung hijau"
+  ],
+  "Q31646": [
+   "raja udang"
+  ],
+  "Q139141": [
+   "ikan kakap"
+  ],
+  "Q1889210": [
+   "ikan kakap merah"
+  ],
+  "Q74411": [
+   "ikan kakap putih"
+  ],
+  "Q263271": [
+   "ular hijau"
+  ],
+  "Q2274076": [
+   "sloth"
+  ],
+  "Q33609": [
+   "beruang-beruang"
   ]
  },
  "drop": [
@@ -63,11 +2378,650 @@
   "Q12255877",
   "Q184820",
   "Q1960850",
-  "Q163794"
+  "Q163794",
+  "Q1348449",
+  "Q506524",
+  "Q371086",
+  "Q141490808"
  ],
  "hide": [
-  "Hantu Kelabu"
+  "Adephaga",
+  "Amonit",
+  "Amphipoda",
+  "Anelida",
+  "Anguilla",
+  "Anjing gembala",
+  "Anjing laut sejati",
+  "Anjing luar angkasa Soviet",
+  "Anser",
+  "Antelop topi",
+  "Apokrita",
+  "Argonaut",
+  "Armadilo peri merah muda",
+  "Artamus leucorynchus",
+  "Aspidelaps",
+  "Aurelia aurita",
+  "Averostra",
+  "Avialae",
+  "Barbary lion",
+  "Basa",
+  "Basiliscus",
+  "Belemnitida",
+  "Betet-biara",
+  "Biru-laut ekor-blorok",
+  "Blibong pendeta",
+  "Bondol haji",
+  "Bunting ortolan",
+  "Burung air",
+  "Burung gereja",
+  "Burung gereja Eurasia",
+  "Burung Grouse",
+  "Burung hantu elang firaun",
+  "Burung hantu peri",
+  "Burung jagal",
+  "Burung laut",
+  "Burung paruh bengkok",
+  "Burung pemangsa",
+  "Burung pengicau",
+  "Burung penyanyi",
+  "Burung-buah",
+  "Caniformia",
+  "Ceratophrys",
+  "Cestoda",
+  "Chimaera",
+  "Chlamydoselachus",
+  "Chrysaora",
+  "Cina-cina",
+  "Clupeida",
+  "Coelurosauria",
+  "Cryolophosaurus ellioti",
+  "Cryptodira",
+  "Dekapoda",
+  "Dinosaurus",
+  "Dinosaurus berbulu",
+  "Dinosaurus teropoda",
+  "Echiura",
+  "Ekinodermata",
+  "Elang gyr",
+  "Elasmobranchii",
+  "Entelodont",
+  "Eohippus",
+  "Equid",
+  "Feliformia",
+  "Gannet utara",
+  "Geoffroy's Cat",
+  "Geometridae",
+  "Glis",
+  "Gojirasaurus",
+  "Gouldian finch",
+  "Grackle ekor-besar",
+  "Halkyon",
+  "Helminthe",
+  "Hering Dunia Baru",
+  "Hering Dunia Lama",
+  "Hewan akuatik",
+  "Hewan berkantung",
+  "Hewan berkuku",
+  "Hewan berkuku ganjil",
+  "Hewan berkuku genap",
+  "Hewan berongga",
+  "Hewan pemamah biak",
+  "Hewan pengerat",
+  "Hiu ekor merah",
+  "Hiu gergaji",
+  "Homotherium",
+  "Huso baerii",
+  "Hylobates",
+  "Ichthyosaurus",
+  "Iganyana",
+  "Ikan air tawar",
+  "Ikan asan",
+  "Ikan bersirip kipas",
+  "Ikan bertulang rawan",
+  "Ikan bertulang sejati",
+  "Ikan biarawan",
+  "Ikan demersal",
+  "Ikan genghis khan",
+  "Ikan giru Ocellaris",
+  "Ikan hantu hitam",
+  "Ikan hiu pelangi",
+  "Ikan laut",
+  "Ikan laut dalam",
+  "Ikan mas perak",
+  "Ikan pelagis",
+  "Indricotherium",
+  "Injel kambing",
+  "Injel ratu",
+  "Isopoda",
+  "Jabad",
+  "Jagal hitam",
+  "Jagal papua",
+  "Jagal punggung-hitam",
+  "Jalak Brahmana",
+  "Kadal Gila",
+  "Kampret",
+  "Kardinal utara",
+  "Katang Benggala",
+  "Kelompok cumi-cumi",
+  "Kelompok paus dan lumba-lumba",
+  "Keluarga cerpelai",
+  "Keluarga hamster",
+  "Keluarga ikan arwana",
+  "Keluarga musang",
+  "Kepiting merah pulau natal",
+  "Kerabat laba-laba",
+  "Ketilang Darwin",
+  "Kokokan laut",
+  "Kolubrid",
+  "Kopepoda",
+  "Kucing besar",
+  "Kucing Ojos Azules",
+  "Kucing peternakan",
+  "Kumbang kotoran",
+  "Kumbang mei",
+  "Kutu buku",
+  "Laba-laba janda hitam",
+  "Lampropeltis",
+  "Leopardus",
+  "Lepidoptera",
+  "Leporidae",
+  "Lernaea",
+  "Leviathan",
+  "Lovebird",
+  "Lutra",
+  "Magpie erasia",
+  "Makaw hyacinth",
+  "Mallophaga",
+  "Mamalia",
+  "Mamalia berplasenta",
+  "Mamalia bertelur",
+  "Marsupial Tasmania",
+  "Mbetapa",
+  "Megafauna",
+  "Mistle thrush",
+  "Monyet Dunia Baru",
+  "Monyet Dunia Lama",
+  "Monyet kapusin",
+  "Moorish idol",
+  "Mosasauridae",
+  "Muskrat",
+  "Myriapoda",
+  "Neornithes",
+  "Ngengat kepala maut",
+  "Notoryctes",
+  "Nyamuk Aedes",
+  "Nyamuk Anopheles",
+  "Oligochaeta",
+  "Ornithischia",
+  "Osedax",
+  "Oxalaia",
+  "Paraves",
+  "Pauropoda",
+  "Penghisap madu",
+  "Penyu raksasa tempurung lunak Yangtze",
+  "Pierini",
+  "Planaria",
+  "Plecoptera",
+  "Plesiosauria",
+  "Pleurodira",
+  "Polychaeta",
+  "Poorwill biasa",
+  "Primata",
+  "Proboscidea",
+  "Procyonidae",
+  "Pteropoda",
+  "Pterygota",
+  "Pulmonata",
+  "Quoll",
+  "Rat-tailed maggot",
+  "Ratite",
+  "Reptil laut",
+  "Royal gramma",
+  "Rubah arktik",
+  "Rusa Père David",
+  "Salmaniti",
+  "Sapi taurus",
+  "Saurischia",
+  "Sauropoda",
+  "Sauroposeidon",
+  "Sceliphrini",
+  "Scleractinia",
+  "Scolecophidia",
+  "Scyphozoa",
+  "Semut api impor merah",
+  "Semut gila kuning",
+  "Serangga",
+  "Serangga sejati",
+  "Serigala bering",
+  "Shinisaurus",
+  "Sifonofor",
+  "Simiiformes",
+  "Singa marsupial",
+  "Singapura",
+  "Siprinide",
+  "Sivapithecus",
+  "Skombride",
+  "Sprattus",
+  "St. Bernard",
+  "Stargazer",
+  "Strepsirrhini",
+  "Symphyla",
+  "Taenia solium",
+  "Tawon eropa",
+  "Thai",
+  "Thylacinid",
+  "Thysanoptera",
+  "Titanosauria",
+  "Tyrannosauroidea",
+  "Udang-udangan",
+  "Ular berbisa",
+  "Ular-terbang firdaus",
+  "Unggas",
+  "Van"
  ],
  "top": 790,
- "low": 20
+ "low": 20,
+ "without": {
+  "Q4504": [
+   "NAGA"
+  ],
+  "Q9482": [
+   "tupai"
+  ],
+  "Q179333": [
+   "burung surga"
+  ],
+  "Q81228": [
+   "kadal"
+  ],
+  "Q81214": [
+   "paus",
+   "ikan paus"
+  ],
+  "Q33609": [
+   "beruang"
+  ],
+  "Q26261793": [
+   "Rat-taupe"
+  ],
+  "Q830": [
+   "lembu",
+   "anak sapi",
+   "anak lembu"
+  ],
+  "Q13537131": [
+   "cumi-cumi",
+   "cumi"
+  ],
+  "Q182599": [
+   "amomogusaluscroco",
+   "buaya"
+  ],
+  "Q28425": [
+   "kalong"
+  ],
+  "Q1367": [
+   "kera"
+  ],
+  "Q80479": [
+   "cerpelai"
+  ],
+  "Q82728": [
+   "kerbau"
+  ],
+  "Q183035": [
+   "sapi bali"
+  ],
+  "Q48186": [
+   "kobra"
+  ],
+  "Q14400": [
+   "ullosaurus"
+  ],
+  "Q216136": [
+   "sanca",
+   "piton"
+  ],
+  "Q223044": [
+   "penyu"
+  ],
+  "Q48428": [
+   "velociraptor"
+  ],
+  "Q189868": [
+   "monyet dukun"
+  ],
+  "Q46076": [
+   "tegalan"
+  ],
+  "Q31431": [
+   "burung beo",
+   "nuri",
+   "bayan",
+   "betet"
+  ],
+  "Q145016": [
+   "sloth"
+  ],
+  "Q131567": [
+   "marmut"
+  ],
+  "Q121221": [
+   "burung kesturi"
+  ],
+  "Q74941": [
+   "kungkang"
+  ],
+  "Q42627": [
+   "kucing batu"
+  ],
+  "Q16546828": [
+   "cecak",
+   "cicak"
+  ],
+  "Q1875940": [
+   "bakteri"
+  ],
+  "Q1536199": [
+   "pari",
+   "ikan pari"
+  ],
+  "Q1497962": [
+   "parasitologi tentang ixodes scapularis"
+  ],
+  "Q225965": [
+   "ulat jerman"
+  ],
+  "Q3504550": [
+   "udin flora"
+  ],
+  "Q5115915": [
+   "peternakan kucing"
+  ],
+  "Q244178": [
+   "lebah klanceng",
+   "klanceng"
+  ],
+  "Q972907": [
+   "kungkang jawa"
+  ],
+  "Q654130": [
+   "ikan kakap eropa"
+  ],
+  "Q127216": [
+   "elang",
+   "rajawali"
+  ],
+  "Q1431766": [
+   "Me"
+  ],
+  "Q5241216": [
+   "Orang berdendang dipentasnya"
+  ],
+  "Q177601": [
+   "beruk"
+  ],
+  "Q25312": [
+   "lalat hijau"
+  ],
+  "Q3736439": [
+   "bebek peking"
+  ],
+  "Q12745019": [
+   "topi"
+  ],
+  "Q29149": [
+   "bulldog"
+  ],
+  "Q29564928": [
+   "soang",
+   "anak angsa"
+  ],
+  "Q53636": [
+   "kodok puru",
+   "bangkong"
+  ],
+  "Q1914208": [
+   "kerbau air"
+  ],
+  "Q81110": [
+   "ikan kancra"
+  ],
+  "Q486672": [
+   "Kura-kura Galapagos",
+   "Kura-kura raksasa Galapagos"
+  ],
+  "Q206070": [
+   "kepiting",
+   "ketam"
+  ],
+  "Q743214": [
+   "makaw"
+  ],
+  "Q1130274": [
+   "tawon eropa"
+  ],
+  "Q30153": [
+   "ikan kembung"
+  ],
+  "Q212771": [
+   "wader"
+  ],
+  "Q2703580": [
+   "ular sendok"
+  ],
+  "Q321087": [
+   "kodok"
+  ]
+ },
+ "as": [
+  [
+   "elang",
+   "Q795558"
+  ],
+  [
+   "paus",
+   "Q81214"
+  ],
+  [
+   "ikan paus",
+   "Q81214"
+  ],
+  [
+   "cumi-cumi",
+   "Q13537131"
+  ],
+  [
+   "cumi",
+   "Q13537131"
+  ],
+  [
+   "piton",
+   "Q271218"
+  ],
+  [
+   "taipan",
+   "Q72934"
+  ],
+  [
+   "ular taipan",
+   "Q72934"
+  ],
+  [
+   "pelanduk",
+   "Q1059263"
+  ],
+  [
+   "pari",
+   "Q1536199"
+  ],
+  [
+   "kalong",
+   "Q649684"
+  ],
+  [
+   "ikan sepat",
+   "Q9361548"
+  ],
+  [
+   "ikan arwana",
+   "Q19968954"
+  ],
+  [
+   "ikan bandeng laut",
+   "Q15220778"
+  ],
+  [
+   "ular air",
+   "Q29913594"
+  ],
+  [
+   "sanca",
+   "Q271218"
+  ],
+  [
+   "cacing",
+   "Q47253"
+  ],
+  [
+   "kerang",
+   "Q1192868"
+  ],
+  [
+   "kera",
+   "Q102470"
+  ],
+  [
+   "lembu",
+   "Q473194"
+  ],
+  [
+   "kuau",
+   "Q214169"
+  ],
+  [
+   "beludak",
+   "Q651012"
+  ],
+  [
+   "viper",
+   "Q651012"
+  ],
+  [
+   "buaya",
+   "Q25363"
+  ],
+  [
+   "kobra",
+   "Q220475"
+  ],
+  [
+   "kepiting",
+   "Q40802"
+  ],
+  [
+   "parkit",
+   "Q121221"
+  ],
+  [
+   "ular sanca",
+   "Q271218"
+  ],
+  [
+   "ular kobra",
+   "Q220475"
+  ],
+  [
+   "ular piton",
+   "Q271218"
+  ],
+  [
+   "ular hijau",
+   "Q263271"
+  ],
+  [
+   "makaw",
+   "Q205477"
+  ],
+  [
+   "ikan kakap",
+   "Q139141"
+  ],
+  [
+   "ikan pari",
+   "Q1536199"
+  ],
+  [
+   "anakonda",
+   "Q207347"
+  ],
+  [
+   "beruang",
+   "Q33609"
+  ],
+  [
+   "ketam",
+   "Q40802"
+  ],
+  [
+   "kadal",
+   "Q581692"
+  ],
+  [
+   "anak sapi",
+   "Q830"
+  ],
+  [
+   "pedet",
+   "Q830"
+  ],
+  [
+   "anak lembu",
+   "Q830"
+  ],
+  [
+   "kodok",
+   "Q53636"
+  ],
+  [
+   "bangkong",
+   "Q28031739"
+  ],
+  [
+   "angsa",
+   "Q29564928"
+  ],
+  [
+   "soang",
+   "Q29564928"
+  ],
+  [
+   "anak angsa",
+   "Q29564928"
+  ],
+  [
+   "bebek peking",
+   "Q3736439"
+  ],
+  [
+   "burung kacamata",
+   "Q74078"
+  ],
+  [
+   "pleci",
+   "Q74078"
+  ],
+  [
+   "burung pleci",
+   "Q74078"
+  ],
+  [
+   "kacamata",
+   "Q74078"
+  ],
+  [
+   "ayam hutan",
+   "Q184774"
+  ]
+ ]
 }

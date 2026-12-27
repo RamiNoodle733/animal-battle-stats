@@ -1,0 +1,245 @@
+import { FIRST, again, friend, ratio, result, roundOf, spoken, verdict } from '../lib/wrong-size.mjs';
+import { feet, metres, personOf } from '../lib/line-up.mjs';
+import { picture } from '../lib/size-html.mjs';
+import { measure } from './analytics.js';
+import { still } from './animal-arrives.js';
+import { drawThree } from './daily-three.js';
+import { makeStage } from './wrong-size-stage.js';
+import { draw } from './wrong-size-picture.js';
+
+const root = document.querySelector('[data-wrong-size]');
+const get = (name) => root.querySelector(`[data-${name}]`);
+const list = JSON.parse(get('deck').textContent);
+const box = get('stage'), stage = makeStage(box);
+const BEST = 'abs-wrong-size-best';
+let best = 0, visited = false;
+try {
+    best = Number(localStorage.getItem(BEST)) || 0;
+    visited = localStorage.getItem('abs-wrong-size-visited') === 'yes';
+    localStorage.setItem('abs-wrong-size-visited', 'yes');
+} catch { /* A private round works without storage. */ }
+
+let dare;
+let code, round, results, sum, factor, file, words, link;
+const asking = () => root.dataset.phase === 'ask';
+const topOfGame = () => {
+    root.closest('main').scrollTop = 0;
+    window.scrollTo(0, 0);
+};
+function ask() {
+    const index = results.length, { one, factor: start } = round[index];
+    factor = start;
+    get('count').textContent = `${index + 1} of 5`;
+    get('total').textContent = `${sum} points`;
+    get('title').textContent = `This ${spoken(one.name)} is the wrong size. Fix it.`;
+    get('hint').textContent = 'drag up or down';
+    get('dare').hidden = !dare || index !== 0;
+    if (dare) get('dare').textContent = `A friend got ${dare.points} of 500. Beat that.`;
+    get('next').hidden = true;
+    for (const name of ['minus', 'plus', 'submit']) get(name).hidden = false;
+    root.dataset.phase = 'ask';
+    stage.show(one, start);
+    const next = round[index + 1]?.one;
+    if (next) new Image().src = picture(next, next.widths.at(-1));
+}
+
+function start(which) {
+    code = which;
+    round = roundOf(code, list);
+    results = [];
+    sum = 0;
+    file = null;
+    get('status').textContent = '';
+    get('end').hidden = true;
+    get('controls').hidden = false;
+    get('count').hidden = false;
+    ask();
+}
+
+const fingers = new Map();
+let hold;
+function stop() {
+    clearTimeout(hold);
+    fingers.clear();
+}
+async function submit() {
+    if (!asking()) return;
+    stop();
+    root.dataset.phase = 'moving';
+    if (!results.length) measure('size_start', { game: dare ? 'friend' : 'own' });
+    const { one } = round[results.length];
+    const answer = result(one, factor, list);
+    results.push(answer);
+    await stage.answer();
+    if (results.at(-1) !== answer) return;
+    root.dataset.phase = 'answer';
+    get('title').textContent = `${one.name}: ${metres(one.cm)} ${one.label}${one.up ? ' standing up' : ''} (${feet(one.cm)})`;
+    get('hint').textContent = answer.line;
+    for (const name of ['minus', 'plus', 'submit']) get(name).hidden = true;
+    get('next').hidden = false;
+    get('next').focus({ preventScroll: true });
+    const before = sum;
+    sum += answer.score;
+    const began = performance.now();
+    function count(now) {
+        if (root.dataset.phase !== 'answer' || results.at(-1) !== answer) return;
+        const t = still.matches || !answer.score ? 1 : Math.min(1, Math.max(0, now - began) / 360);
+        const earned = Math.round(t * answer.score);
+        get('total').textContent = `+${earned} · ${before + earned} points`;
+        if (t < 1) requestAnimationFrame(count);
+    }
+    count(began);
+}
+function next() {
+    if (root.dataset.phase !== 'answer') return;
+    if (results.length === round.length) finish();
+    else {
+        ask();
+        get('submit').focus({ preventScroll: true });
+    }
+    topOfGame();
+}
+
+function finish() {
+    document.body.classList.remove('on-air');
+    root.dataset.phase = 'end';
+    get('controls').hidden = get('count').hidden = get('dare').hidden = true;
+    get('end').hidden = false;
+    get('total').textContent = `${sum} of 500`;
+    const worst = results.reduce((a, b) => ratio(a.factor) >= ratio(b.factor) ? a : b);
+    get('title').textContent = 'You ' + worst.caption;
+    get('hint').textContent = verdict(sum);
+    stage.show(worst.one, worst.factor, personOf());
+    get('results').replaceChildren(...results.map(({ one, score }) => {
+        const item = document.createElement('li'), points = document.createElement('strong');
+        const img = new Image();
+        img.alt = '';
+        img.src = picture(one, one.widths[0]);
+        points.textContent = '+' + score;
+        item.append(img, one.name, points);
+        return item;
+    }));
+    best = Math.max(best, sum);
+    try { localStorage.setItem(BEST, String(best)); } catch { /* Kept in memory. */ }
+    get('best').textContent = `Best on this device: ${best} of 500.` + (dare ? ` Your friend got ${dare.points}.` : '');
+    drawThree();
+    measure('size_finish', { points: sum });
+    words = `I ${worst.caption} ${sum} of 500. Your turn:`;
+    link = `${location.origin}/wrong-size#beat-${sum}-${code}`;
+    // Prepare before the tap. Safari needs the original user gesture to send a file.
+    get('send').disabled = get('save').disabled = true;
+    draw(worst).catch(() => null).then((image) => {
+        if (!results.includes(worst)) return;
+        file = image;
+        get('send').disabled = false;
+        get('save').disabled = !file;
+        if (!file) get('status').textContent = 'The picture didn’t load. You can still send the link.';
+    });
+    get('again').focus({ preventScroll: true });
+}
+
+function change(to) {
+    if (asking()) factor = stage.change(to);
+}
+const distance = () => {
+    const [a, b] = fingers.values();
+    return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+};
+box.addEventListener('pointerdown', (event) => {
+    if (!asking() || event.button !== 0 || fingers.size >= 2) return;
+    document.body.classList.add('on-air');
+    if (event.isTrusted) box.setPointerCapture(event.pointerId);
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+});
+box.addEventListener('pointermove', (event) => {
+    const previous = fingers.get(event.pointerId);
+    if (!previous) return;
+    const old = fingers.size === 2 ? distance() : 0;
+    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    change(factor * (old ? distance() / old : 2 ** ((previous.y - event.clientY) / 90)));
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(type, (event) => fingers.delete(event.pointerId));
+box.addEventListener('wheel', (event) => {
+    if (!asking()) return;
+    event.preventDefault();
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? box.clientHeight : 1);
+    change(factor * 2 ** (-pixels / 360));
+}, { passive: false });
+
+for (const name of ['minus', 'plus']) {
+    const button = get(name), direction = name === 'plus' ? 1 : -1;
+    const step = (amount) => change(factor * (1 + direction * amount));
+    button.addEventListener('pointerdown', (event) => {
+        if (!asking() || event.button !== 0) return;
+        clearTimeout(hold);
+        if (event.isTrusted) button.setPointerCapture(event.pointerId);
+        step(.03);
+        let times = 0;
+        function repeat() {
+            step(Math.min(.12, .03 + times++ * .005));
+            hold = setTimeout(repeat, 65);
+        }
+        hold = setTimeout(repeat, 380);
+    });
+    for (const type of ['lostpointercapture', 'pointerup', 'pointercancel']) button.addEventListener(type, () => clearTimeout(hold));
+    button.addEventListener('click', (event) => { if (!event.detail) step(.03); });
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+window.addEventListener('blur', stop);
+document.addEventListener('visibilitychange', stop);
+document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.target.closest('input, textarea, select, a, [contenteditable], dialog, .sheet')) return;
+    if (event.target !== document.body && !root.contains(event.target)) return;
+    if (event.key === 'Enter' && (asking() || root.dataset.phase === 'answer')) {
+        event.preventDefault();
+        if (!event.repeat) { if (asking()) submit(); else next(); }
+    } else if (asking() && /^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+        event.preventDefault();
+        change(factor * (1 + (/Up|Right/.test(event.key) ? 1 : -1) * (event.shiftKey ? .1 : .02)));
+    }
+});
+get('submit').addEventListener('click', submit);
+get('next').addEventListener('click', next);
+get('again').addEventListener('click', () => {
+    dare = null;
+    start(again(code));
+    topOfGame();
+    get('submit').focus({ preventScroll: true });
+});
+
+get('send').addEventListener('click', async () => {
+    const message = { files: [file], text: words, url: link };
+    try {
+        if (file && navigator.share && navigator.canShare?.(message)) {
+            await navigator.share(message);
+            measure('share', { method: 'native', content_type: 'wrong_size' });
+            return;
+        }
+    } catch (error) { if (error?.name === 'AbortError') return; }
+    try {
+        await navigator.clipboard.writeText(words + ' ' + link);
+        measure('share', { method: 'copy', content_type: 'wrong_size' });
+        get('status').textContent = 'Copied. Paste it to a friend.';
+    } catch { get('status').textContent = words + ' ' + link; }
+});
+get('save').addEventListener('click', () => {
+    if (!file) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    measure('share', { method: 'save', content_type: 'wrong_size' });
+});
+function openFriend() {
+    const sent = friend(location.hash);
+    if (!sent) return false;
+    stop();
+    dare = sent;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    start(dare.code);
+    topOfGame();
+    return true;
+}
+window.addEventListener('hashchange', openFriend);
+if (!openFriend()) start(visited ? again() : FIRST);

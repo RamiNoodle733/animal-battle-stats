@@ -108,6 +108,10 @@ const jsonLd = [
                     <i aria-hidden="true">+{WORTH[0]}</i>
                     <span><b>Way Too Close</b><small>What animal is it?</small></span>
                 </a>
+                <a href="/wrong-size" class="gh-daily gh-bracket">
+                    <i aria-hidden="true"><img src="/images/human/human.svg" width="20" height="48" alt="" /><img src={getAnimal('raccoon').img.thumb} width="76" height="54" alt="" /></i>
+                    <span><b>Wrong Size</b><small>Fix the animal</small></span>
+                </a>
                 <a href="/dont-wake-the-lion" class="gh-daily gh-lion">
                     <img class="gh-arena" src="/images/lion/roar-s.webp" width="720" height="524" alt="" />
                     <span><b>Don’t Wake the Lion</b><small>Party game</small></span>
@@ -175,9 +179,9 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: repeat(7, 1.12fr) 1fr; gap: 8px; }
+    .gh-rounds { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
     .gh-rounds a {
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 100px; padding: 5px 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 100px; padding: 5px 2px;
         border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
         background: linear-gradient(160deg, #164e6ac9, #11151be8 70%);
     }
@@ -194,6 +198,7 @@ const jsonLd = [
     .gh-beat i img { width: auto; min-width: 0; height: 84%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
     .gh-bracket i { display: flex; justify-content: center; gap: 6px; height: 38px; }
     .gh-bracket i img { width: auto; min-width: 0; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
+    .gh-rounds a[href="/wrong-size"] i img:first-child { height: 52%; align-self: flex-end; }
     .gh-rounds a:hover, .gh-rounds a:focus-visible { border-color: var(--gold-2); }
     .gh-rounds a:not(.gh-daily) > img { width: 76px; height: 38px; object-fit: contain; filter: drop-shadow(0 3px 4px #0009); }
     .gh-rounds b { display: block; color: white; font: 900 clamp(1.15rem, 1.5vw, 1.45rem)/1 var(--font-display); text-transform: uppercase; text-wrap: balance; }
@@ -228,7 +233,7 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    /* seven tiles next to the title: the second line would wrap and push the first Play button off a laptop's screen */
+    /* nine tiles next to the title: the second line would wrap and push the first Play button off a laptop's screen */
     @media (min-width: 1041px) and (max-width: 1599px) {
         .gh-rounds small { display: none; }
     }
@@ -242,8 +247,9 @@ const jsonLd = [
         .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
-        .gh-rounds { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-        .gh-rounds a { grid-column: span 3; min-height: 66px; padding-block: 2px; }
+        .gh-rounds { grid-template-columns: repeat(20, minmax(0, 1fr)); column-gap: 3px; }
+        .gh-rounds a:nth-child(-n+5) { grid-column: span 4; }
+        .gh-rounds a { grid-column: span 5; min-height: 66px; padding-block: 2px; }
         .gh-rounds small { display: none; }
         .gh-rounds a:not(.gh-daily) > img { height: 34px; }
         :is(.gh-mystery, .gh-rare, .gh-close) i { height: 34px; font-size: 2.6rem; }
@@ -253,7 +259,7 @@ const jsonLd = [
         .faq p { font-size: 0.86rem; padding: 0 12px 12px; }
     }
     @media (max-width: 560px) {
-        .gh-rounds { gap: 5px; }
+        .gh-rounds { row-gap: 5px; }
         .gh-rounds a { gap: 1px; min-height: 48px; padding: 3px 1px; }
         .gh-rounds a:not(.gh-daily) > img { width: 56px; height: 26px; }
         .gh-rounds b { font-size: clamp(.82rem, 3.9vw, 1.2rem); }

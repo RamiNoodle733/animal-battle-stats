@@ -295,6 +295,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                                 <figcaption>To scale, next to {beside.beside}. <a href={`/animal-size-comparison#${animal.slug}`}>Put it next to other animals</a></figcaption>
                             </figure>
                         )}
+                        <a class="link size-game" href="/wrong-size">Would you have known? Play Wrong Size</a>
                         <div class="vitals">
                             {bodyTiles.map((tile) => (
                                 <div class={`vital v-${tile.key}`}>
@@ -771,7 +772,8 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     /* Size & speed (lib/body.js): the animal beside a person (lib/sizes.js), then each measure next to
        everyday things and where it ranks among all the animals. */
     .body-sec { margin-top: 4px; }
-    .scale { margin: 0 0 10px; }
+    .scale { margin: 0; }
+    .size-game { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 10px; font-size: .86rem; }
     .scale img { display: block; width: 100%; height: auto; border-radius: 12px; }
     .scale figcaption { margin-top: 4px; font-size: 0.86rem; color: var(--text-2); }
     .scale a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }

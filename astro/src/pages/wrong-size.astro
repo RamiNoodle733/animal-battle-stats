@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import WrongSize from '../components/WrongSize.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+
+const path = '/wrong-size';
+const title = 'Wrong Size | Animal Size Guessing Game';
+const description = 'Drag a real animal photo to its true size next to a person. Get five right for 500 points, then send the same five to a friend. Free, no daily limit.';
+const questions = [
+    ['How do the points work?', 'Get within 5% for 100 points. Twice as big or half as big both get 42. Five animals add up to 500.'],
+    ['Where do the sizes come from?', 'We use the same average adult sizes as on our animal pages. For animals on four legs, height is measured at the shoulder.'],
+    ['Is there a daily limit?', 'No. Press Again for another five whenever you want.'],
+    ['Can a friend play the same five?', 'Yes. Send the link at the end. Your friend gets the same animals in the same order, starting at the same sizes.'],
+    ['Is it like Size It Up?', 'The idea is the same as in Size It Up by Magnitudle: drag until the size is right. Ours is only about animals, uses real photos and has no daily limit.']
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication', name: 'Wrong Size', alternateName: 'Animal size guessing game', url: absoluteUrl(path),
+        applicationCategory: 'GameApplication', operatingSystem: 'Any (web browser)',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', SITE.url + '/'], ['Games', absoluteUrl('/games')], ['Wrong Size', absoluteUrl(path)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/wrong-size/preview.jpg')} imageAlt="Wrong Size: a raccoon much bigger than the person beside it" active="games" biome="arena" bodyClass="ws-page" jsonLd={jsonLd}>
+    <WrongSize />
+    <div class="ws-more">
+        {questions.map(([q, a]) => <section><h2>{q}</h2><p>{a}</p></section>)}
+        <a class="link" href="/animal-size-comparison">Compare animals side by side</a>
+        <a class="link" href="/credits">Photo credits</a>
+        <MoreToDo here={path} />
+    </div>
+</Base>
+<style>
+    .ws-more { max-width: 740px; padding: 24px 16px 48px; margin: auto; }
+    .ws-more section { margin-bottom: 20px; }
+    .ws-more h2 { font: 900 1.6rem/1.1 var(--font-display); }
+    .ws-more p { margin-top: 6px; line-height: 1.5; color: var(--text-2); }
+    .ws-more > a { display: block; padding-block: 10px; }
+</style>

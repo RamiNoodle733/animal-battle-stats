@@ -238,8 +238,8 @@ describe('Don’t Wake the Lion', { concurrency: true, timeout: 240000 }, () => 
         assert.equal(await ann.locator('[data-pay-part="join"]').isVisible(), false);
         assert.deepEqual(ann.wrong, []);
 
+        // (No reload: he comes from an empty page, and the address loses its old code as soon as the page knows.)
         await ben.goto(`${SITE}${PAGE}#10101`);
-        await ben.reload();
         await until(async () => (await ben.words('note')) === 'That party is over. Start a new one.', 'the old code');
     });
 });

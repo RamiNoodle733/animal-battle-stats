@@ -8,11 +8,11 @@ jobs:
   more:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { code: [es, fr, it, pl, pt] } }
+    strategy: { fail-fast: false, matrix: { code: [de, es, fr, it, pl, pt], part: [0, 1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: node more.mjs ${{ matrix.code }}
+      - run: node more.mjs ${{ matrix.code }} ${{ matrix.part }} 3
       - uses: actions/upload-artifact@v4
-        with: { name: "redirects-${{ matrix.code }}", path: "redirects-*.json", retention-days: 5 }
+        with: { name: "redirects-${{ matrix.code }}-${{ matrix.part }}", path: "redirects-*.json", retention-days: 5 }

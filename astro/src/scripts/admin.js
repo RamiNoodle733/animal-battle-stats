@@ -69,9 +69,11 @@ function rowHtml(user) {
     const latest = user.latest;
     const activity = latest ? [latest.username && latest.username !== user.username ? latest.username + ' · ' + user.username : '',
         latest.type.replaceAll('_', ' '), latest.page].filter(Boolean).join(' · ') : 'No events recorded';
+    // The name everybody sees comes first. A hidden one stands here as it is, its chip says what others see.
+    const shown = user.hidden ? user.displayName || user.username : user.shownAs || user.username;
     return `<div class="adm-row${user.hidden ? ' is-hidden' : ''}" data-user="${escapeHtml(user.id)}">
-        <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>${user.shownAs && user.shownAs !== user.username ? ' · ' + escapeHtml(user.shownAs) : ''}
-        <small>${escapeHtml(user.displayName || '–')} · Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
+        <div class="who"><b><a href="${profile}">${escapeHtml(shown)}</a></b>
+        <small>${shown !== user.username ? `Signs in as ${escapeHtml(user.username)} · ` : ''}Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
         <div class="state">${state.join('')}${reason}${user.contact ? `<small>${escapeHtml(user.contact)}${user.needsPublicName ? ' · Name pending' : ''}</small>` : ''}</div></div>
         <div class="activity">
             ${view.you.owner ? `<strong>${escapeHtml(user.location || 'Location unavailable')}</strong>

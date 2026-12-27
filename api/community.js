@@ -449,7 +449,7 @@ async function handleAdminAnalytics(req, res) {
             events: page.map(event => {
                 const current = accounts.match(event);
                 return { ...buildOwnerEventDetails(event), accountId: current ? String(current._id) : event.accountId,
-                    currentName: current?.username };
+                    currentName: current?.username, shownAs: current && publicName(current) };
             }),
             total,
             nextCursor: hasMore ? String(page.at(-1)._id) + (personal ? '.' + (+new Date(page.at(-1).occurredAt)) : '') : null,
@@ -549,7 +549,9 @@ async function handleAdminOverview(req, res) {
 
     const ids = present.map((row) => row.userId).filter(Boolean);
     ids.push(...players.map(row => row.accountId).filter(Boolean));
-    const names = new Map((ids.length ? await User.find({ _id: { $in: ids } }).select('username').lean() : []).map((user) => [String(user._id), user.username]));
+    const people = ids.length ? await User.find({ _id: { $in: ids } }).select('username displayName profileAnimal').lean() : [];
+    const names = new Map(people.map((user) => [String(user._id), user.username]));
+    const shown = new Map(people.map((user) => [String(user._id), publicName(user)]));
     const missing = players.map(row => row.accountId).filter(id => id && !names.has(String(id)));
     if (missing.length) {
         const copies = await require('../lib/models/DeletedAccount').find({ _id: { $in: missing }, expiresAt: { $gt: now } }).select('user.username').lean();
@@ -601,7 +603,7 @@ async function handleAdminOverview(req, res) {
             }),
             referrers: [...hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([host, count]) => ({ host, count })),
             players: players.map(row => ({ username: row.username || row._id, events: row.count, last: row.last,
-                accountId: row.accountId, currentName: names.get(String(row.accountId)) }))
+                accountId: row.accountId, currentName: names.get(String(row.accountId)), shownAs: shown.get(String(row.accountId)) }))
         }
     });
 }

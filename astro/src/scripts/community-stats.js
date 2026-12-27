@@ -356,7 +356,10 @@ export function mountStats(root, { avatar }) {
         if (event.accountId || !isGuest(event.username)) {
             const name = event.currentName || event.username;
             const url = '#events/' + encodeURIComponent(name) + '/' + (event.accountId || 'open');
-            return `<b><a href="${escapeHtml(url)}">${escapeHtml(event.username)}${name !== event.username ? ' · ' + escapeHtml(name) : ''}</a></b>`;
+            // The name everybody sees comes first, the one for signing in and an older one after it.
+            const seen = event.shownAs || event.username;
+            const also = [...new Set([event.username, name])].filter((other) => other !== seen);
+            return `<b><a href="${escapeHtml(url)}">${[seen, ...also].map(escapeHtml).join(' · ')}</a></b>`;
         }
         return event.visitor
             ? `<button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}" title="Show only this visitor">Guest ${escapeHtml(event.visitor)}</button>`
@@ -458,7 +461,7 @@ export function mountStats(root, { avatar }) {
             const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
             const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
             const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
-            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.currentName || first.username;
+            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.shownAs || first.currentName || first.username;
             return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
                 <summary><span class="what">▸ <b>${escapeHtml(name)}</b> · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
                 <span class="when"><small>${ago(first.occurredAt)}</small></span>

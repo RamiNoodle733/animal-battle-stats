@@ -25,6 +25,9 @@ export function offerJoin(panel, back) {
     for (const link of panel.querySelectorAll('[data-join-with]')) {
         const by = link.dataset.joinWith;
         link.href = `/api/auth?action=${by}-start&returnTo=${back}`;
+        const words = link.querySelector('span');
+        words.dataset.short = by === 'google' ? 'Google' : 'Roblox'; // on a phone (abs.css)
+        link.setAttribute('aria-label', words.textContent);
         signIns().then((offered) => { link.hidden = !offered[by] || (inside && by === 'google'); });
     }
     if ('asked' in panel.dataset) return;

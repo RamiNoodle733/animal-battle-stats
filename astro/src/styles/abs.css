@@ -622,6 +622,13 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 /* Roblox: the green Play button and the black Roblox sign-in button. */
 .btn-play { --plate: url("/images/ui/btn-green.png"); --fg: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); }
 .btn-roblox { --plate: var(--plate-steel); --fg: #fff; }
+/* The ways to an account on a phone: Google and Roblox side by side, so that the one that needs neither is in sight as well (scripts/join.js). */
+@media (max-width: 560px) {
+    [data-pay-part="join"][data-pay-part]:is(.xd-join, .rs-join) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :is(.xd-join, .rs-join):has([data-join-with][hidden]) > [data-join-with] { grid-column: 1 / -1; }
+    [data-join-with] > [data-short] { font-size: 0; }
+    [data-join-with] > [data-short]::after { content: attr(data-short); font-size: 1.12rem; }
+}
 .btn .rbx-mark { flex: none; width: 18px; height: 18px; }
 .btn-lg .rbx-mark { width: 22px; height: 22px; }
 .btn[aria-disabled="true"] { opacity: 0.55; filter: none; transform: none; cursor: default; pointer-events: none; }

@@ -173,8 +173,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="xd-new" data-pay-part="new" hidden></p>
                 <div class="xd-join" data-pay-part="join" hidden>
                     <div data-join-why></div>
-                    <a class="btn btn-white" href="/signup" data-join-with="google" aria-label="Continue with Google" hidden><GoogleMark size={20} /><span data-short="Google">Continue with Google</span></a>
-                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" aria-label="Continue with Roblox" hidden><RobloxMark size={20} /><span data-short="Roblox">Continue with Roblox</span></a>
+                    <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+                    <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
                     <a class="btn" href={`/signup?returnTo=${encodeURIComponent(Astro.url.pathname)}`} data-join-email style="grid-column:1/-1;white-space:normal">Just a name and a password</a>
                     <p><a class="xd-link" href="/login" data-join-login>Log in</a></p>
                 </div>
@@ -547,7 +547,11 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-join .btn { min-height: 46px; gap: 9px; font-size: 1.12rem; text-transform: none; letter-spacing: .01em; }
     .xd-join .xd-link { min-height: 32px; }
     /* after an extra round: smaller, so that the next one stays on the first screen of a phone */
-    .extra .xd-join { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .extra .xd-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
+    .extra .xd-join > div { flex: 1 0 100%; }
+    .extra .xd-join > .btn { flex: 1 1 40%; min-height: 44px; }
+    .extra .xd-join > [data-join-email] { flex: 1 1 62%; padding-inline: 6px; font-size: 1rem; }
+    .extra .xd-join > p { flex: 0 1 auto; }
     .extra [data-short] { font-size: 0; }
     .extra [data-short]::after { content: attr(data-short); font-size: 1.12rem; }
     .xd-run { font-weight: 700; color: #ffe9ad; }

@@ -627,6 +627,11 @@ async function handle(req, res) {
     const started = Date.now();
     const [pathname, search] = splitUrl(req.url || '/');
     decorateResponse(req, res);
+    // takeEdgeClaims strips every x-abs-* header. This endpoint has its own
+    // signature and must never pass through ordinary API error/request logging.
+    if (pathname === '/api/backup-stream') {
+        return require('../lib/backup').stream(req, res, serveNotFound, EDGE_SECRET);
+    }
     const edge = takeEdgeClaims(req);
     const receivedHeaders = pathname === '/healthz' ? { ...req.headers } : null;
     normalizeClientHeaders(req, edge);

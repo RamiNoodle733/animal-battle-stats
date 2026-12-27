@@ -236,6 +236,12 @@ export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
     const read = isRead(request.method);
+    if (pathname === '/api/backup-stream' || pathname.startsWith('/api/backup-stream/')) {
+        return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (/^\/api\/backup(\/|$)/.test(pathname)) {
+        return env.BACKUP ? env.BACKUP.fetch(request) : unavailable(503, 'Backups are unavailable.');
+    }
     if (pathname === '/api/next' || pathname.startsWith('/api/next/')) return nextPhoto(request, env, url);
 
     // The backend's health check. /healthz?edge=1 shows whether the backend

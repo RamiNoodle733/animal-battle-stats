@@ -306,6 +306,8 @@ Progress flows from the game to the site, read only (Roblox only allows in-game 
 
 ## Data Flow
 
+At 09:17 UTC a private Cloudflare Worker wakes the server and saves its encrypted MongoDB stream in SQLite. Only the owner's offline key can open a copy. The site exposes a small status at `/api/backup` and signed downloads. See [backup and recovery](docs/backup.md) for the retention rules, restore drill and key changes.
+
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                 BUILD (npm run build)                     │

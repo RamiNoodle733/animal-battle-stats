@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'stats', 'salamander.html'));
 // (whole words, also beside an accent: a Spanish "mastín del Tíbet" isn't one)
-const GAMBLING = /(?<!\p{L})(odds|bets?|betting|wagers?|wagering|gambl\w*)(?!\p{L})/iu;
+const GAMBLING = /(?<![\p{L}\p{N}_])(odds|bets?|betting|wagers?|wagering|gambl\w*)(?![\p{L}\p{N}_])/iu;
 
 const { cleanText } = require('../lib/wording');
 const roster = require('../animal_stats.json');

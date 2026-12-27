@@ -18,7 +18,7 @@ export const headingOf = (letter) => `Animals that start with ${letter.toUpperCa
 const COVER = { d: 'Dolphin', g: 'Giraffe', i: 'Ibex', k: 'Koala', l: 'Lion', m: 'Moose', v: 'Vulture' };
 const KINDS = {
     mammals: 'Mammals', birds: 'Birds', water: 'Fish and water animals', reptiles: 'Reptiles and amphibians', insects: 'Insects and spiders',
-    breeds: 'Dog, cat and horse breeds', dinosaurs: 'Dinosaurs', others: 'Other animals'
+    breeds: 'Dog, cat and horse breeds', farmBreeds: 'Farm breeds', dinosaurs: 'Dinosaurs', others: 'Other animals'
 };
 const credits = JSON.parse(fs.readFileSync(path.resolve('data', 'rare', 'credits.json'), 'utf8'));
 const pages = new Map(animals.map(({ name, slug }) => [keyOf(name), `/stats/${slug}`]));

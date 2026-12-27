@@ -68,3 +68,52 @@ test('display spelling preserves stable list names and regional meanings', async
         ['spider', 'daddy long legs', 'Daddy longlegs'], ['insect', 'daddy long legs', 'Crane fly']
     ]) assert.equal(judge(id, word, await book(word)).name, name, word);
 });
+
+test('the farm box knows every breed and shows the sixty most viewed', async () => {
+    const { breeds } = await import('../scripts/rare-names/breeds.mjs');
+    const { judgeBoard, rankOf } = await import('../astro/src/lib/common-spawn.mjs');
+    const board = { id: 'farm', ...require('../data/boards.json').farm };
+    const { bookOf, filesFor, judgeBy, judge, keyOf, pointsOf } = await rules;
+    const { names, also } = require('../data/rare/traits/farm.json');
+    const rule = { only: new Set([...names, ...also]) };
+    const featured = require('../data/rare-lists.json').farm.kinds.farmBreeds;
+    assert.deepEqual(featured.map(([name]) => name), [...breeds].sort((a, b) => b.views - a.views).slice(0, 60).map(b => b.name));
+    const books = new Map();
+    for (const { name, views, groups, questions, farm } of breeds) {
+        const ids = filesFor(name);
+        if (!books.has(ids.join())) books.set(ids.join(), bookOf(...ids.map(id => require(path.join(dir, id + '.json')))));
+        const words = books.get(ids.join());
+        const got = judgeBy(rule, name, words);
+        assert.equal(got.name, name, name);
+        const rank = rankOf(board, judgeBoard(rule, board, name, words));
+        assert.equal(rank <= 10 ? board.top[rank - 1]?.[0] : board.more[rank - 11], farm, name);
+        assert.equal(got.slip, undefined, name);
+        assert.equal(got.points, pointsOf(got.looks), name);
+        const entry = words.get(keyOf(name)).find(one => one.animal[0] === name).animal;
+        if (entry[6]?.farm) {
+            assert.equal(got.looks, views, name);
+            assert.equal(got.photo, 0, name);
+        }
+        assert.equal(judge(groups.includes('M') ? 'mammal' : 'anybird', name, words).name, name, name);
+        if (groups.includes('u')) assert.equal(judge('duck', name, words).name, name, name);
+        for (const id of ['place', 'colour', 'food', 'named', 'body', 'job']) {
+            assert.equal(judge(id, name, words).is === 'yes', questions.split(' ').includes(id), id + ': ' + name);
+        }
+    }
+});
+
+test('farm aliases keep the breed, and shared words keep their earlier meanings', async () => {
+    const { judge } = await rules;
+    for (const [id, word, expected] of [
+        ['mammal', 'holstein cows', 'Holstein Friesian'], ['mammal', 'jersey cow', 'Jersey cattle'],
+        ['mammal', 'ankole cattle', 'Ankole cattle'], ['mammal', 'holland lop bunny', 'Holland Lop rabbit'],
+        ['mammal', 'angora', 'Turkish Angora'], ['horse', 'charolais', 'Charolais horse'],
+        ['mammal', 'charolais', 'Cattle'], ['anybird', 'leghorn hen', 'Leghorn chicken'],
+        ['anybird', 'silkies', 'Silkie'], ['anybird', 'orpington', 'Orpington chicken'],
+        ['mammal', 'boer goats', 'Boer goat'], ['mammal', 'alpine goat', 'Alpine goat']
+    ]) {
+        const got = judge(id, word, await book(word));
+        assert.equal(got.name, expected, word);
+        assert.equal(got.slip, undefined, word);
+    }
+});

@@ -2,6 +2,7 @@
 // never contribute views, affect the raw suffix pass, or enter the popular shard.
 import { filesFor, keyOf } from '../../astro/src/lib/rare.mjs';
 import { pairs } from './files.mjs';
+import { addBreeds } from './breeds.mjs';
 
 export function extend(shards, views) {
     const byName = new Map();
@@ -62,4 +63,5 @@ export function extend(shards, views) {
         const previous = row.info[6] ||= {};
         (previous[id] ||= {})[word] = Number(points);
     }
+    addBreeds(shards, byName, add);
 }

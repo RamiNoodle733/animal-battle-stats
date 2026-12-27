@@ -14,8 +14,26 @@ No step downloads anything, changes photos, rewrites the calendar or builds anot
 | `node scripts/rare-names/fixture.mjs` | Write `test/fixtures/rare-answers.json`. Refuses to drop a previous assertion, hide a refusal or accept a negative. |
 | `node --import ./scripts/json-hook.mjs scripts/build-lion.mjs` | Rebuild the photo answers for Don't Wake the Lion. |
 | `node --import ./scripts/json-hook.mjs scripts/build-letters.mjs` | Rebuild the letter pages' data. |
+| `node --import ./scripts/json-hook.mjs scripts/rare-lists/traits.mjs` | Refresh the farm answer box and its featured breeds when the breed source changes. |
 | `node --import ./scripts/json-hook.mjs scripts/build-rare-lists.mjs` | Rebuild the question pages' data using the existing traits. |
+| `node --import ./scripts/json-hook.mjs scripts/build-boards.mjs` | Rebuild Common Spawn. The breed import should leave the same boards in the same order. |
 | `node --test --test-concurrency=1 test/rare-names.test.js test/rare-spawn.test.js test/letters.test.js` | Check exact animals, scores, refusals, the lists and baby names. |
+
+## Farm breeds
+
+`breeds.json` is the reviewed November 2026 extract, sorted by human page views.
+Each row contains the kind, views, name without the kind, matching word questions
+and any alternate names. An initial `!` requires a kind, as in `!Polish` for
+Polish chicken. Existing exact spellings still win. Use the name players see
+when deciding place, colour, food, named, job and body. The game's substring
+search otherwise finds e.g. “chin” in “Cochin”. Only the 60 most viewed breeds
+are featured on the farm page. All the others are accepted in its box.
+
+`breeds.mjs` runs after the old scoring pass. A breed already present retains its
+published record, even when the separate page count differs. The four zero-view
+pages use the usual 100-point cap. Charolais and Limousin have no cattle counts
+in this dump. On the mammal and farm questions they use Cattle. Their horse
+answers remain available. Bantam already has a poultry page.
 
 ## Source files and the first reconstruction
 

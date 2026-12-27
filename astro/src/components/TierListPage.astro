@@ -5,10 +5,12 @@ import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
+import RobloxFive from './RobloxFive.astro';
 import RobloxMark from './RobloxMark.astro';
 import TierMaker from './TierMaker.astro';
 import { getAnimal, animals, GROUPS, TIERS, POWER_WEIGHTS, fmtScore } from '../lib/catalog.js';
 import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
+import { AGES } from '../lib/five.mjs';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
@@ -140,6 +142,13 @@ const jsonLd = [
                         </div>
                     </section>
                 )}
+                {game && (
+                    <section class="tl-five" aria-labelledby="tl-five-title">
+                        <h2 id="tl-five-title">We make Roblox games too</h2>
+                        <p>Free, ages {AGES} and older for now</p>
+                        <RobloxFive place="tiers" sizes="(max-width: 480px) 100vw, 20vw" />
+                    </section>
+                )}
             </div>
         </section>
 
@@ -196,7 +205,9 @@ const jsonLd = [
     .tl-game { margin: 0 0 12px; font-size: 0.92rem; line-height: 1.45; color: var(--text-2); }
     .tl-game b { color: var(--text); }
     .tl-fights { margin-top: 18px; }
-    .tl-fights h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
+    .tl-five { margin: 28px 0 10px; }
+    .tl-five p { margin: 0 0 10px; font-size: .92rem; color: var(--text-2); }
+    :is(.tl-fights, .tl-five) h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
     .tl-fights ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px; }
     .tl-fights li a { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 6px; min-height: 58px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); text-align: center; transition: background 0.15s; }
     .tl-fights li a:hover { background: rgba(255, 255, 255, 0.11); }

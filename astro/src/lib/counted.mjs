@@ -2,7 +2,7 @@
 // what happened and nothing else (scripts/analytics.js). A round that isn't the day's own one counts under a name of its own, with "_more".
 // Our five Roblox games (lib/five.mjs): taps on each by the place they stand in, and how often the card under a finished round was seen.
 export const ROBLOX = ['dig_out', 'launch_an_ai', 'filthy', 'big_swing', 'bubble_brawl'];
-export const PLACES = ['page', 'home', 'games', 'round'];
+export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];

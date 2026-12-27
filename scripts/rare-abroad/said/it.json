@@ -10,7 +10,7 @@
   "turn": "{i} di {n}",
   "name_an_animal": "Trova un animale",
   "your_animal": "Il tuo animale",
-  "placeholder": "scrivi un animale",
+  "placeholder": "scrivi il nome dell’animale",
   "go": "Vai",
   "pig": "Qui niente maiali. Provane un altro.",
   "human": "bel tentativo.",
@@ -20,7 +20,7 @@
   "zero": "{s} secondi, zero animali.",
   "next": "Avanti",
   "see_score": "Vedi il punteggio",
-  "timeout_line": "avanti il prossimo. scrivi qualsiasi cosa.",
+  "timeout_line": "tempo scaduto. avanti il prossimo.",
   "looks": "{looks} visite su Wikipedia a novembre",
   "you": "Tu: {name}",
   "photo": "Foto: {name}",
@@ -28,7 +28,7 @@
   "best_new": "Il tuo miglior round finora.",
   "best": "Il tuo record: {best}",
   "beat_friend": "Hai battuto il tuo amico, {a} a {b}.",
-  "same_friend": "Come il tuo amico: {a}.",
+  "same_friend": "Tu e il tuo amico avete fatto {a} punti.",
   "friend_had": "Il tuo amico ha fatto {b}.",
   "nothing": "Niente",
   "send": "Mandalo a un amico",
@@ -39,7 +39,7 @@
   "share_day": "Rare Spawn n. {no}: {sum} su {max}",
   "share_more": "Rare Spawn: {sum} su {max}",
   "can_you": "Riesci a fare di più?",
-  "same_questions": "Stesse domande per te. Riesci a fare di più?",
+  "same_questions": "Le domande sono le stesse. Riesci a fare di più?",
   "copied": "Copiato. Mandalo a un amico.",
   "dare_today": "Un amico oggi ha fatto {points} punti. Fai di meglio.",
   "dare": "Un amico ha fatto {points} punti. Fai di meglio.",
@@ -56,9 +56,9 @@
  },
  "jokes": {
   "common": [
-   "bro ha davvero detto {name}.",
-   "{name}. che coraggio.",
-   "{name}, la sapevano pure i sassi."
+   "hai scritto «{name}». ci sta.",
+   "«{name}». che coraggio.",
+   "«{name}». la sapevano pure i sassi."
   ],
   "uncommon": [
    "ok, ci sta.",
@@ -66,18 +66,18 @@
    "si inizia a ragionare."
   ],
   "rare": [
-   "aspetta, e questo chi lo conosce.",
+   "ma questo chi lo conosce?",
    "ok, questa era bella.",
    "qualcuno qui stava attento."
   ],
   "epic": [
-   "comportamento da guardiano dello zoo.",
-   "ma chi le sa ste cose.",
+   "lavori allo zoo?",
+   "ma chi le sa queste cose?",
    "ok, calma."
   ],
   "legendary": [
-   "ma come fai a saperlo.",
-   "nessuno era pronto a questo.",
+   "ma come fai a saperlo?",
+   "questa non me l’aspettavo.",
    "va bene, lo zoo è tuo."
   ]
  },
@@ -85,30 +85,30 @@
   "lo zoo l'hai visto solo dal parcheggio.",
   "allo zoo ci hai fatto giusto un giro.",
   "tu guardi video di animali alle 3 di notte.",
-  "ok, chi ha fatto entrare il guardiano dello zoo.",
+  "chi ha fatto entrare il guardiano dello zoo?",
   "ormai ti cacciano da tutti i quiz sugli animali."
  ],
  "page": {
-  "title": "Rare Spawn: un gioco tipo Krillion in italiano, con animali",
+  "title": "Rare Spawn: un gioco di animali tipo Krillion in italiano",
   "description": "Trova un animale a cui non pensa nessuno. {n} domande al giorno da {s} secondi: più è raro, più punti fai. In italiano, gratis, senza registrarti.",
   "title_endless": "Rare Spawn senza limiti: tipo Krillion in italiano",
-  "description_endless": "Il gioco di animali dove vincono le risposte rare, quanti round vuoi. In italiano, gratis, senza registrarti e senza limiti al giorno.",
+  "description_endless": "Trova un animale che non viene in mente a nessuno. Gioca tutte le volte che vuoi, in italiano, gratis e senza registrarti.",
   "faq": [
    {
     "q": "Come si gioca a Rare Spawn?",
-    "a": "Ti arriva una domanda come “Trova un gufo o una civetta” e hai {s} secondi. Scrivi un animale. Meno gente lo cerca, più punti vale: da 10 per uno che conoscono tutti a 100 per uno che non conosce quasi nessuno. Ogni giorno ci sono {n} domande, quindi il massimo è {max}."
+    "a": "Hai {s} secondi per rispondere a una domanda come “Trova un gufo o una civetta”. Scrivi il nome di un animale. Meno persone lo cercano, più punti fai, da 10 a 100. Ogni giorno ci sono {n} domande e puoi fare al massimo {max} punti."
    },
    {
     "q": "Da dove vengono i punti?",
-    "a": "Da quante volte è stata aperta la pagina di un animale su Wikipedia in italiano a novembre 2026. Con {top} visite o più sono 10 punti, con {low} o meno sono 100. {easy}: {easyLooks} visite, quindi {easyPoints} punti. {hard}: {hardLooks} visite, quindi {hardPoints} punti."
+    "a": "Dipende dalle visite alla pagina dell’animale su Wikipedia in italiano a novembre 2026. Con almeno {top} visite fai 10 punti, con {low} o meno ne fai 100. Ecco due esempi. «{easy}» ha avuto {easyLooks} visite, quindi vale {easyPoints} punti. «{hard}» ha avuto {hardLooks} visite, quindi vale {hardPoints} punti."
    },
    {
     "q": "Come si fa un punteggio alto?",
-    "a": "Non dire il primo che ti viene in mente, perché ci pensano tutti. Una specie o una razza precisa di solito vale più del gruppo intero. E se non ti viene niente, scrivi qualsiasi cosa: un animale comune è sempre meglio di niente."
+    "a": "Prova a pensare a un animale meno conosciuto. Una specie o una razza precisa spesso vale più del nome generico. Se il tempo sta per scadere, scrivi il primo animale che ti viene in mente. Meglio pochi punti che zero."
    },
    {
     "q": "Quali animali valgono?",
-    "a": "Più di {count}: specie, razze, gruppi interi come “gufo” o “civetta” e i nomi che si usano tutti i giorni. I piccoli errori di battitura vanno bene."
+    "a": "Il gioco riconosce più di {count} animali. Puoi scrivere il nome di una specie o di una razza, ma vanno bene anche nomi comuni come “gufo” e “civetta”. Il gioco riconosce anche piccoli errori di battitura."
    },
    {
     "q": "Posso giocare più di una volta al giorno?",
@@ -116,13 +116,13 @@
    },
    {
     "q": "È Krillion?",
-    "a": "No. Krillion è un altro gioco, in inglese, e non ha niente a che fare con noi. L'idea è la stessa: più la risposta è rara, meglio è. Il nostro è solo sugli animali, è in italiano, mostra una foto vera dell'animale quando ce l'abbiamo e non c'è niente a pagamento."
+    "a": "No. Krillion è un altro gioco, in inglese. Anche qui le risposte più rare valgono più punti. Rare Spawn è in italiano, è gratis e si gioca solo con gli animali. Quando abbiamo una foto dell’animale, te la mostriamo."
    }
   ],
-  "unlimited_link": "Rare Spawn senza limiti al giorno",
+  "unlimited_link": "Rare Spawn senza limiti",
   "daily_link": "Le sette domande di oggi",
   "fights_link": "L'altro gioco del giorno: trova un animale che vince lo scontro per un pelo",
-  "krillion_link": "Altro sui giochi tipo Krillion",
+  "krillion_link": "Altri giochi come Krillion",
   "more_heading": "Altri giochi"
  },
  "asks": {
@@ -143,8 +143,8 @@
    "Quello non è un orso."
   ],
   "whale": [
-   "Una balena o un delfino",
-   "Né balena, né delfino."
+   "Un cetaceo, come la balena o il delfino",
+   "Quello non è un cetaceo."
   ],
   "snake": [
    "Un serpente",
@@ -175,16 +175,16 @@
    "Quello non è un pipistrello."
   ],
   "crab": [
-   "Un granchio, un gambero o un'aragosta",
-   "Né granchio, né gambero, né aragosta."
+   "Un crostaceo, come il granchio o il gambero",
+   "Quello non è un crostaceo."
   ],
   "dino": [
    "Un dinosauro",
    "Quello non è un dinosauro."
   ],
   "squid": [
-   "Un polpo o un calamaro",
-   "Né polpo, né calamaro."
+   "Un cefalopode, come il polpo o la seppia",
+   "Quello non è un cefalopode."
   ],
   "butterfly": [
    "Una farfalla o una falena",
@@ -219,7 +219,7 @@
    "Quello non è un pinguino."
   ],
   "lizard": [
-   "Una lucertola o un sauro",
+   "Un sauro, come la lucertola o il geco",
    "Quello non è un sauro."
   ],
   "turtle": [
@@ -227,8 +227,8 @@
    "Quella non è una tartaruga."
   ],
   "raptor": [
-   "Un'aquila, un falco o una poiana",
-   "Né aquila, né falco, né poiana."
+   "Un rapace diurno, come l’aquila o il falco",
+   "Quello non è un rapace diurno."
   ],
   "horse": [
    "Una razza di cavallo",
@@ -240,7 +240,7 @@
   ],
   "wolf": [
    "Un lupo, una volpe o un cane selvatico",
-   "Né lupo, né volpe, né cane selvatico."
+   "Non è né un lupo né una volpe né un cane selvatico."
   ],
   "anybird": [
    "Un uccello",
@@ -259,8 +259,8 @@
    "Quello non è un rettile."
   ],
   "amphibian": [
-   "Una rana, un tritone o una salamandra",
-   "Né rana, né tritone, né salamandra."
+   "Un anfibio, come la rana o il tritone",
+   "Quello non è un anfibio."
   ],
   "colour": [
    "Con un colore nel nome",
@@ -287,52 +287,52 @@
    "In quel nome non ci sono luoghi."
   ],
   "size": [
-   "Con una misura nel nome, tipo nano",
-   "In quel nome non ci sono misure."
+   "Con una parola che indica le dimensioni",
+   "Il nome non dice quanto è grande."
   ],
   "direction": [
-   "Con nord, sud, est o ovest nel nome",
-   "In quel nome non ci sono direzioni."
+   "Con una direzione nel nome, come nord o est",
+   "Nel nome non ci sono direzioni."
   ],
   "number": [
    "Con un numero nel nome",
    "In quel nome non ci sono numeri."
   ],
   "sky": [
-   "Con il meteo o il cielo nel nome",
-   "In quel nome non c'è né meteo né cielo."
+   "Con parole come “sole” o “neve” nel nome",
+   "Il nome non richiama il cielo né il meteo."
   ],
   "water": [
-   "Con un mare, fiume o lago nel nome",
-   "In quel nome non c'è acqua."
+   "Con una parola legata all’acqua nel nome",
+   "Il nome non ha a che fare con l’acqua."
   ],
   "plant": [
-   "Con una pianta nel nome",
-   "In quel nome non ci sono piante."
+   "Con il nome di una pianta o di un fiore",
+   "Nel nome non ci sono piante o fiori."
   ],
   "four": [
-   "Esattamente quattro lettere",
+   "Con un nome di quattro lettere",
    "Non sono quattro lettere."
   ],
   "five": [
-   "Esattamente cinque lettere",
+   "Con un nome di cinque lettere",
    "Non sono cinque lettere."
   ],
   "six": [
-   "Esattamente sei lettere",
+   "Con un nome di sei lettere",
    "Non sono sei lettere."
   ],
   "long": [
-   "Una parola sola, almeno dieci lettere",
-   "Non è una parola di dieci lettere."
+   "Con un nome di almeno 10 lettere, senza spazi",
+   "Serve una sola parola di almeno 10 lettere."
   ],
   "double": [
    "Con una doppia",
-   "Lì non ci sono doppie."
+   "Nel nome non ci sono doppie."
   ],
   "same": [
    "Che inizia e finisce con la stessa lettera",
-   "Non inizia e finisce allo stesso modo."
+   "La prima e l’ultima lettera sono diverse."
   ],
   "has": [
    "Con la {letter} nel nome",
@@ -795,7 +795,7 @@
    "giganti",
    "gigantesco",
    "gigantesca",
-   "gigantesci",
+   "giganteschi",
    "gigantesche",
    "grande",
    "grandi",
@@ -1295,7 +1295,13 @@
    "ilochero",
    "ilocheri"
   ],
-  "own": ["uria", "alca", "pumi", "botia", "tonna"],
+  "own": [
+   "uria",
+   "alca",
+   "pumi",
+   "botia",
+   "tonna"
+  ],
   "no_pig": [
    "porcellino d'india",
    "porcellini d'india",
@@ -1416,22 +1422,59 @@
    "no",
    "nome",
    "animale",
-   "test"
+   "test",
+   "mare",
+   "penna",
+   "sole",
+   "sasso",
+   "stella",
+   "dente",
+   "pallone",
+   "calcio",
+   "forno",
+   "palla",
+   "scarpe",
+   "forchetta",
+   "mouse",
+   "colore",
+   "neve",
+   "giallo",
+   "bianco",
+   "rosso",
+   "vino",
+   "cavolo",
+   "parola",
+   "ferro",
+   "braccio",
+   "chicco",
+   "racchetta",
+   "zaino",
+   "quaderno",
+   "foglio",
+   "divano",
+   "tappeto",
+   "cuscino",
+   "specchio",
+   "cucchiaio",
+   "bicchiere",
+   "palazzo",
+   "frigorifero",
+   "stadio"
   ]
  },
  "letters": {
   "title": "Animali con la {L}: {count} nomi per Nomi, cose, città",
   "h1": "Animali con la {L}",
-  "description": "{some} e altri {count} animali che iniziano con la {L}, dai più conosciuti a quelli che non scrive nessuno. Con foto e punti.",
-  "intro": "Eccone {count}, ognuno con i suoi punti: meno gente cerca un animale, più vale. {easy}: {easyPoints} punti. {hard}: {hardPoints} punti.",
+  "description": "Cerchi animali con la {L} per Nomi, cose, città? Qui trovi {count} nomi, tra cui {some}, con foto e punti.",
+  "intro": "Qui trovi {count} nomi. Meno persone cercano un animale, più punti vale. «{easy}» vale {easyPoints} punti, «{hard}» ne vale {hardPoints}.",
   "know": "Ne sai uno più raro?",
   "box": "Un animale con la {L}",
   "hint": "Meno gente lo cerca, più punti fai.",
-  "game": "Questo è Rare Spawn, il nostro gioco del giorno gratis. {s} secondi a domanda, senza registrarti.",
+  "game": "Gioca a Rare Spawn. Hai {s} secondi per ogni domanda. È gratis e non serve registrarsi.",
   "rare": "Animali rari con la {L}",
-  "rare_note": "Rari come risposta: non li cerca quasi nessuno, quindi valgono più punti.",
+  "rare_note": "Questi animali vengono cercati poco su Wikipedia, quindi valgono più punti.",
   "uncommon": "Animali meno comuni con la {L}",
-  "known": "Animali famosi con la {L}",
+  "known": "Animali più conosciuti con la {L}",
   "group_mammals": "Mammiferi con la {L}",
   "group_birds": "Uccelli con la {L}",
   "group_fish": "Pesci e animali marini con la {L}",
@@ -1439,8 +1482,8 @@
   "group_insects": "Insetti e ragni con la {L}",
   "group_dinos": "Dinosauri con la {L}",
   "all": "Animali dalla A alla Z",
-  "all_title": "Animali dalla A alla Z: {count} animali per lettera",
+  "all_title": "Animali dalla A alla Z: {count} nomi divisi per lettera",
   "all_intro": "{count} animali, da quelli che conoscono tutti a quelli che non cerca quasi nessuno. Scegli una lettera.",
-  "party_game": "Per giocare a Nomi, cose, città, quando ti serve un animale"
+  "party_game": "Ti serve un animale per Nomi, cose, città?"
  }
 }

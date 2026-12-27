@@ -2272,7 +2272,7 @@ async function handleMe(req, res) {
     res.status(200).json({
         success: true,
         data: {
-            user: { ...buildUserPayload(user), untracked, unseen: await require('../lib/news').unseen(user._id) },
+            user: { ...buildUserPayload(user), untracked, unseen: await require('../lib/news').unseen(user) },
             token: session
         }
     });

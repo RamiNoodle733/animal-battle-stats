@@ -7,7 +7,35 @@ const mongoose = require('mongoose');
 const { roots, activity, descendants, discussion } = require('../lib/threads');
 const Notice = require('../lib/models/Notice');
 const User = require('../lib/models/User');
-const { tell, recipients, unseen, openNews } = require('../lib/news');
+const { LINES, tell, recipients, unseen, openNews } = require('../lib/news');
+
+test('a line for everybody shows once to each account that was there, and lines on file are whole', async t => {
+    for (const { at, words, href } of LINES) {
+        assert.ok(at.getTime() > 0 && words.length < 90 && /^\/[\w#/-]*$/.test(href), words);
+    }
+    const now = Date.UTC(2026, 11, 29);
+    t.mock.method(Date, 'now', () => now);
+    t.after(() => LINES.splice(LINES.findIndex(line => line.words === 'test'), 1));
+    LINES.push({ at: new Date(now - 1000), words: 'test', href: '/rewards' });
+    t.mock.method(Notice, 'countDocuments', async () => 2);
+    t.mock.method(Notice, 'find', () => ({ sort() { return this; }, limit: () => ({ lean: async () => [] }) }));
+    t.mock.method(Notice, 'updateMany', async () => {});
+    const saves = [];
+    t.mock.method(User, 'updateOne', async (query, change) => saves.push(change.$set.newsAt.getTime()));
+    const old = { _id: id(), createdAt: new Date(now - 9e8) };
+    const fresh = { _id: id(), createdAt: new Date(now - 500) };
+    const before = LINES.filter(line => line.at >= old.createdAt && line.at <= now).length;
+    assert.equal(await unseen(old), 2 + before);
+    assert.equal(await unseen(fresh), 2);
+    const row = (await openNews(old)).find(line => line.words === 'test');
+    assert.deepEqual([row.kind, row.href, row.unseen], ['line', '/rewards', true]);
+    assert.deepEqual(saves, [now]);
+    old.newsAt = new Date(now);
+    assert.equal(await unseen(old), 2);
+    assert.equal((await openNews(old)).find(line => line.words === 'test').unseen, false);
+    assert.deepEqual(saves, [now]);
+    assert.ok(!(await openNews(fresh)).some(line => line.words === 'test'));
+});
 
 test('both models stamp new roots at creation and leave replies unstamped', async t => {
     for (const Model of [require('../lib/models/Comment'), require('../lib/models/ChatMessage')]) {
@@ -115,14 +143,14 @@ test('news only reads and clears the authenticated account, preserving this visi
     const req = { method: 'POST', headers: {}, query: { action: 'news', to: String(b) }, body: { userId: String(b) } };
     await handler(req, res);
     assert.equal(res.code, 401);
-    assert.equal(await unseen(a), 51);
+    assert.equal(await unseen({ _id: a }), 51);
     req.headers.authorization = 'Bearer ' + token;
     await handler(req, res);
     assert.equal(res.code, 200);
     assert.equal(res.body.data.length, 50);
     assert.ok(res.body.data.every(row => row.unseen && row.person.authorUsername === 'Somebody'));
-    assert.equal(await unseen(a), 0);
-    assert.equal(await unseen(b), 1);
+    assert.equal(await unseen({ _id: a }), 0);
+    assert.equal(await unseen({ _id: b }), 1);
     assert.ok((await openNews({ _id: a })).every(row => !row.unseen));
     req.query.action = 'reported';
     req.method = 'GET';

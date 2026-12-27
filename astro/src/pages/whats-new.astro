@@ -4,7 +4,7 @@ import { SITE } from '../lib/site.js';
 ---
 <Base title={`What's new | ${SITE.name}`} path="/whats-new" description="Your replies and game updates." noindex>
     <section class="news">
-        <h1>What's new</h1>
+        <h1 class="screen-title">What's new</h1>
         <div data-news aria-live="polite">Loading…</div>
     </section>
 </Base>
@@ -28,6 +28,7 @@ import { SITE } from '../lib/site.js';
         return `<article class="${row.unseen ? 'unseen' : ''}">
             ${showPerson ? await person(row.person, 'row') : ''}
             <a class="news-link" href="${escapeHtml(row.href)}">${row.unseen ? '<span class="visually-hidden">New. </span>' : ''}${escapeHtml(words)}
+                ${row.said ? '<q>' + escapeHtml(row.said) + '</q>' : ''}
                 <time>${ago(row.createdAt)}</time>
             </a></article>`;
     }
@@ -53,6 +54,8 @@ import { SITE } from '../lib/site.js';
     .news :global(.news-link) { color: var(--text); flex: 1 1 125px; }
     .news :global(.news-link::after) { content: ''; position: absolute; inset: 0; }
     .news :global(a.person) { position: relative; z-index: 1; }
+    .news h1 { margin-bottom: 16px; }
+    .news :global(q) { display: block; color: var(--text-2); overflow-wrap: anywhere; }
     .news :global(time) { display: block; color: var(--muted); font-size: 14px; }
     .news :global(.btn) { min-height: 44px; }
 </style>

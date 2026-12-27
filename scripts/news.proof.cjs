@@ -94,6 +94,7 @@ async function run() {
     assert.equal(await badge(a), 2);
     const visit = await open(a);
     assert.ok(visit.every(r => r.unseen));
+    for (const post of [first, second]) assert.equal(visit.find(r => r.href.endsWith(post._id)).said, post.content);
     const anonymous = visit.find(r => r.href.endsWith(first._id));
     assert.equal(anonymous.person.authorUsername, 'Somebody');
     assert.ok(!JSON.stringify(anonymous).includes(b.user.username));

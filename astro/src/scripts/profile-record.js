@@ -132,7 +132,7 @@ export function showRecord(box, stats, animals, streak, yours, guest = false, ga
         else while (bar.nextSibling) bar.nextSibling.remove();
         box.insertAdjacentHTML('beforeend', game && game !== 'extreme' ? otherHtml(game, games[game], animals, guest)
             : stats.rounds ? recordHtml(stats, animals, streak, yours, guest, Number(box.dataset.roster))
-                : streak ? '<div class="pr-tiles">' + tile(streak, 'Days in a row') + '</div>' : '<p>Your stats start with your first round.</p>');
+                : (streak ? '<div class="pr-tiles">' + tile(streak, 'Days in a row') + '</div>' : '') + '<p>Your stats start with your first round.</p>');
         bindKeep(box);
     }
     for (const game of order) {

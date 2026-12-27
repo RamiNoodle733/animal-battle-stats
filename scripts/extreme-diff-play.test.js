@@ -672,7 +672,7 @@ test('a guest sees the level an account would start with: in the header, on the 
 test('signed in, an extra round goes to the account by its number, and the eleventh says why it pays nothing', ready, async () => {
     const bodies = [];
     const left = (n) => ({ last: 1, streak: 2, game: paidGame, extra: { left: n, played: 10 - n, top: 300 } });
-    const paid = { action: 'extreme_round', coins: 50, xp: 40, days: [], rounds: { rounds: [4711], coins: 50, xp: 40 }, levelsGained: [], levelCoins: 0, wallet: 950, progression: { level: 3, xp: 10, xpToNext: 45 }, economy: { ...player().economy, extreme: extreme(left(0)) } };
+    const paid = { action: 'extreme_round', coins: 50, xp: 40, days: [], rounds: { rounds: [4711], coins: 50, xp: 40 }, levelsGained: [], levelCoins: 0, wallet: 950, progression: { level: 3, xp: 10, xpToNext: 30 }, economy: { ...player().economy, extreme: extreme(left(0)) } };
     const route = async (page) => {
         await api({ 'GET me': () => [200, { user: player(left(1)) }], 'POST extreme': () => [200, paid] })(page);
         page.on('request', (request) => { if (request.url().endsWith('action=extreme')) bodies.push(request.postDataJSON()); });
@@ -683,7 +683,7 @@ test('signed in, an extra round goes to the account by its number, and the eleve
     const picks = await another(page, 7);
     assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks }] }], 'no score is ever sent');
     assert.deepEqual([await text(page, '[data-pay-lines]'), await text(page, '[data-pay-coins]'), await text(page, '[data-pay-xp]')], ['50Extra round', '50', '40 XP']);
-    assert.match(await text(page, '[data-pay-part="levels"]'), /^Level 310 \/ 45 XP$/);
+    assert.match(await text(page, '[data-pay-part="levels"]'), /^Level 310 \/ 30 XP20 XP to level 4: the forest$/);
     assert.deepEqual((await keptRounds(page)).wait, []);
     assert.equal(await text(page, '[data-again]'), 'Play 7 more');
     await another(page, 7, 12);

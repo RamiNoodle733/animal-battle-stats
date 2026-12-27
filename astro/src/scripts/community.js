@@ -416,6 +416,10 @@ async function drawPlayers(table) {
         rows.push(you);
     }
     const top = Math.max(1, rows[0]?.rankedXp || 0, you?.rankedXp || 0);
+    // Whoever is further down sees the best four and themselves on the first screen. The button opens the rest.
+    const at = rows.findIndex((row) => row && (row.you || mine(row)));
+    table.folded = !table.open && at > 6;
+    if (table.folded) rows.splice(0, rows.length, ...rows.slice(0, 4), null, ...rows.slice(at - 1, at + 2));
     const html = await Promise.all(rows.map(async (row, index) => {
         if (!row) return '<li class="player-gap">•••</li>';
         const own = row.you || mine(row) || (loaded < 0 && !guest && row.rank === you?.rank);
@@ -431,7 +435,10 @@ async function drawPlayers(table) {
             ${own && guest ? `<a class="take" href="/signup?returnTo=%2Fcommunity%23${table.name === 'all' ? 'all' : 'players'}">Take ${ordinal(rank)} place</a>` : ''}
         </li>`;
     }));
-    if (board === table) playerList.innerHTML = html.join('');
+    if (board !== table) return;
+    playerList.innerHTML = html.join('');
+    morePlayers.hidden = !table.folded && table.offset === null;
+    morePlayers.textContent = table.folded ? 'Show everybody' : 'Load more players';
 }
 
 // No personal endpoint for all time. Find the page by XP and level, then check public profiles within a tie.
@@ -486,7 +493,11 @@ async function personalRows(table) {
     await drawPlayers(table);
 }
 
-morePlayers.addEventListener('click', loadPlayers);
+morePlayers.addEventListener('click', () => {
+    if (!board.folded) return loadPlayers();
+    board.open = true;
+    drawPlayers(board);
+});
 async function loadPlayers() {
     const table = board;
     if (table.loading || table.offset === null) return;
@@ -507,8 +518,6 @@ async function loadPlayers() {
         emptyWeek.hidden = !weekly || early || Boolean(shown);
         head.parentElement.hidden = !shown;
         playerCount.textContent = shown ? `${fmt(shown)} players${table.offset === null ? ' · End of rankings' : ' loaded'}` : weekly ? '' : 'No players yet.';
-        morePlayers.hidden = table.offset === null;
-        morePlayers.textContent = 'Load more players';
         await drawPlayers(table);
         if (first && !early) personalRows(table).catch(() => {});
     } catch {

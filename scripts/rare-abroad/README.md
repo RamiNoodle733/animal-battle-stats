@@ -11,7 +11,7 @@ raw data is too big for the repo and lives in `.cache/rare-abroad` (not in Git).
 | `merge.mjs` | Puts all of it together: `got/labels.json`, and `got/looks.json` with the month's look-ups of an animal's page and of every title that leads there |
 | `pages.mjs [codes]` | Everyday words whose own page hangs on another item ("Schleiereule"). Run `merge.mjs` again afterwards |
 | `prep.mjs [codes]` | `<code>/all.json`: every animal with its names there and its look-ups there |
-| `build.mjs <first day> [codes]` | `names/*.json`, `game.json`, `page.json`, `ladders.json`, and `.cache/rare-abroad/<code>/built.json`, `ladders.txt`. The first day never changes once it has been out |
+| `build.mjs <first day> [codes]` | `names/*.json`, `game.json`, `page.json`, `ladders.json`, and `.cache/rare-abroad/<code>/built.json`, `ladders.txt`. A language that has days keeps them (they are out, and friends' links count on them); the first day is only for a new one |
 | `typed.mjs [codes]` | Which of the answers people would type (`typed/<code>.json`) are refused: `<code>/refused.txt`, `slips.txt` (a word taken for a slip of another one) and `plain.txt` (what an everyday word gets) |
 | `check.mjs [codes]` | The best-known animals for somebody who speaks the language: `<code>/check.txt` |
 | `letters.mjs [codes]` | `letters.json`, what "Tiere mit N" shows, and `<code>/shown.txt` |

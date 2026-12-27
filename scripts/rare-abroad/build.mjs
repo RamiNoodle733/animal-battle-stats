@@ -1,4 +1,4 @@
-// Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…]
+// Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…] [--new-days]
 import fs from 'node:fs';
 import { cache, here, ours, root } from './where.mjs';
 
@@ -6,7 +6,8 @@ const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); }
 const { ABROAD, flat, makeTongue, WORDS } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 const en = await import(`file:///${root}/astro/src/lib/rare.mjs`);
 const { FAMILY } = await import(`file:///${root}/scripts/families.mjs`);
-const FIRST = Number(process.argv[2] || 6), codes = process.argv.slice(3).length ? process.argv.slice(3) : ABROAD;
+const NEW_DAYS = process.argv.includes('--new-days'), args = process.argv.slice(2).filter((a) => a !== '--new-days');
+const FIRST = Number(args[0] || 6), codes = args.length > 1 ? args.slice(1) : ABROAD;
 const own = ours(), ourOwn = new Map(own.map((o) => [o.q, o])), byOwn = new Map(own.map((o) => [o.n, o.q]));
 const enName = new Map(); // an English name -> our animal
 for (const f of fs.readdirSync(`${root}/data/rare/names`)) { const { animals, names } = read(`${root}/data/rare/names/${f}`); for (const line of names) { const at = line.lastIndexOf('|'); const a = animals[line.slice(at + 1)]; const k = en.keyOf(line.slice(0, at)); const its = (one) => (en.keyOf(one[0]) === k ? 1e9 : 0) + one[1]; if (!enName.has(k) || its(enName.get(k)) < its(a)) enName.set(k, a); } } // ("crow" is the crow first, and only then what a rooster does)
@@ -148,12 +149,16 @@ for (const code of codes) {
     // ---- the days
     const groups = { kind: kinds.filter((id) => ladders[id]), word: WORDS.filter((id) => ladders[id]), letter: letters.filter((id) => ladders[id]), odd: ['four', 'five', 'six', 'long', 'double', 'same', ...['x', 'y', 'z', 'q', 'k', 'w', 'j'].map((l) => `has${l}`)].filter((id) => ladders[id]) };
     const EASY = ['cat', 'dog', 'bear', 'snake', 'anybird', 'insect', 'mammal', 'shark', 'whale', 'anyfish', 'duck', 'wolf'].filter((id) => ladders[id]);
+    // Out since December 26, 2026: what friends compare never changes, and a round from a link stays the round it was. So a language keeps its days;
+    // only a language that is new gets some (or all of them with --new-days, before a release).
+    const kept = NEW_DAYS ? null : read(`${out}/game.json`, {}).plan;
+    if (kept) { const gone = [...new Set(kept.days.join(' ').split(' '))].filter((id) => !ladders[id]); if (gone.length) throw new Error(`${code}: its days ask for ${gone.join(', ')}, and that has no examples any more`); }
     const next = rng(code.charCodeAt(0) * 7919 + code.charCodeAt(1)); const last = new Map(); const days = [];
-    for (let day = 0; day < 440; day += 1) { const today = [];
+    for (let day = 0; day < 440 && !kept; day += 1) { const today = [];
         const deal = (list) => { const free = list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > Math.min(3 + (list.length > 14 ? 3 : 0), list.length / 2)); const pool = (free.length ? free : list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > 3)).sort((a, b) => (last.get(a) ?? -99) - (last.get(b) ?? -99)); const id = pool[Math.floor(next() * Math.max(1, Math.ceil(pool.length / 2)))]; last.set(id, day); today.push(id); };
         deal(EASY); deal(groups.word); deal(groups.kind); deal(groups.letter); deal(groups.kind); deal(groups.odd); deal(groups.letter); if (today.some((id) => !id) || new Set(today).size !== 7) throw new Error(`${code} day ${day}: ${today}`);
         const [a, b, c, d, e, f, g] = today; days.push((day % 2 ? [a, b, c, d, f, e, g] : [a, d, c, b, e, g, f]).join(' ')); }
-    game.plan = { first: FIRST, days };
+    game.plan = kept || { first: FIRST, days };
     fs.writeFileSync(`${out}/game.json`, JSON.stringify(game)); fs.writeFileSync(`${out}/page.json`, JSON.stringify({ ...raw.page, letters: raw.letters })); fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
     fs.writeFileSync(`${cache}/${code}/built.json`, JSON.stringify(all.map(({ q, n, v, g, looks, p, name, names, latin }) => ({ q, n, v, g, looks, p, name, names, latin }))));
     fs.writeFileSync(`${cache}/${code}/ladders.txt`, Object.entries(ladders).map(([id, rows]) => `${id} (${T.askOf(id)[0]}): ${rows.map(([n, l]) => `${n} ${T.pointsOf(l)}`).join(', ')}`).join('\n'));

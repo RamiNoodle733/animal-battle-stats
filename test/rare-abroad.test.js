@@ -131,6 +131,16 @@ test('the points follow the look-ups, and every question has examples the game i
     }
 });
 
+// The days are out: what friends compare never changes, and a round from a link stays the round it was.
+const OUT = {
+    de: [5, 'dog i spider place owl b six', 'wolf body crab s whale e b'],
+    es: [5, 'dog d snake body spider g hasx', 'anybird sky bee j seal b h'],
+    fr: [5, 'dog e squid food spider g six', 'cat job seal d lizard o l'],
+    it: [5, 'snake l butterfly job cat f five', 'duck plant marsupial k dog b z'],
+    pl: [5, 'cat f dino place insect i four', 'shark job dino d parrot i t'],
+    pt: [5, 'cat i bear food owl b four', 'anybird water raptor u penguin o t'],
+};
+
 test('every day has seven different questions, and none comes back within three days', async () => {
     const { SIZE } = await english;
     const { newRound, questionsOn, roundOf } = await days;
@@ -143,9 +153,7 @@ test('every day has seven different questions, and none comes back within three 
             for (const id of today) for (const back of [1, 2, 3]) assert.ok(!(questionsOn(day - back, plan) || []).includes(id), `${code} day ${day}: ${id} again after ${back}`);
         }
         for (let turn = 0; turn < 40; turn += 1) assert.equal(new Set(roundOf(newRound(plan.first + turn, plan), plan)).size, SIZE);
-        // The first day is out: what friends compare never changes, and a round from a link stays the round it was.
-        assert.equal(plan.days[0], answers[code].first, code);
-        assert.deepEqual(roundOf('k7m2x', plan).join(' '), answers[code].round, code);
+        assert.deepEqual([plan.first, plan.days[0], roundOf('k7m2x', plan).join(' ')], OUT[code], `${code}: its days are out`);
     }
 });
 

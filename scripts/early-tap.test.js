@@ -46,7 +46,7 @@ async function open(t, at) {
 const PLACES = [
     ['/random-animal-generator', '[data-random] [data-new]', () => document.querySelector('[data-said]').textContent.trim()],
     ['/random-animal-generator', '[data-count-btn="2"]', () => document.querySelectorAll('[data-animals] > li').length === 2],
-    ['/rankings/strongest', 'button[data-group]:text-is("Mammals")', () => document.querySelector('button[data-group][aria-pressed="true"]').textContent === 'Mammals'],
+    ['/rankings/toughest', 'button[data-group]:text-is("Mammals")', () => document.querySelector('button[data-group][aria-pressed="true"]').textContent === 'Mammals'],
     ['/', '[data-open-search]', () => document.querySelector('#search-dialog').getClientRects().length > 0],
     ['/tier-list', '[data-sheet-toggle]:visible', () => [...document.querySelectorAll('[data-sheet-toggle]')].some((button) => button.getAttribute('aria-expanded') === 'true')]
 ];

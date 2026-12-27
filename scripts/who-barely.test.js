@@ -200,9 +200,13 @@ test('somebody whose browser speaks Portuguese gets the way from the English tie
     }
 });
 
+test('the strongest animals lead straight into a fight', async (t) => {
+    const page = await open(t, '/rankings/strongest', { now: noon('orca') });
+    await tapAndWatch(page, page.locator('[data-barely="orca"] .wb-three a').first());
+});
+
 test('a ranking asks under its first five, and the card follows sorting, filters and search', async (t) => {
-    const now = noon('orca', 'hippopotamus');
-    const page = await open(t, '/rankings/strongest', { now });
+    const page = await open(t, '/rankings/toughest', { now: noon('blue-whale') });
     const at = () => page.evaluate(() => {
         const row = document.querySelector('[data-ask-row]');
         const shown = [...row.parentElement.children].filter((one) => !one.hidden);
@@ -214,14 +218,14 @@ test('a ranking asks under its first five, and the card follows sorting, filters
     assert.equal(start.place, 5);
     assert.ok(start.before.includes(start.about), 'about one of the five above it');
     await page.locator('[data-ask-row]').scrollIntoViewIfNeeded();
-    await photo(page, 'strongest-phone');
+    await photo(page, 'toughest-phone');
     const room = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-ask-row] td')).padding);
     assert.equal(await room(), '8px 6px 9px', 'not stuck to its neighbours');
     await page.locator('[data-ask-row] p.wb-q').click();
-    assert.match(page.url(), /rankings\/strongest$/, 'the row itself leads nowhere');
+    assert.match(page.url(), /rankings\/toughest$/, 'the row itself leads nowhere');
     assert.equal(await room(), '8px 6px 9px', 'and nothing jumps on a tap');
-    // By name the orca is far down the list, and so is its question. Otherwise it stands after the orca, never above the sixth.
-    for (const [what, hidden] of [['name', true], ['speed', false], ['attack', false]]) {
+    // The blue whale is outside the opening rows by name and speed, but visible by attack.
+    for (const [what, hidden] of [['name', true], ['speed', true], ['attack', false]]) {
         await page.locator(`[data-rank-by="${what}"]`).click();
         await page.clock.runFor(100); // the list follows one picture after the button
         const now = await at();

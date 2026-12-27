@@ -4,6 +4,7 @@ import { CHECKED, OTHERS } from '../lib/krillion-list.mjs';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin, menToWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
+import { rankingAnswer } from '../lib/ranking-meta.js';
 import { PAIRS } from '../lib/matchups.js';
 import { ABROAD, FIGHTS, pathOf } from '../lib/fights-abroad.mjs';
 import { TIER_WORDS, tierPath } from '../lib/tiers-abroad.mjs';
@@ -47,7 +48,7 @@ export function GET() {
     lines.push(`- The same tier list in other languages: ${Object.entries(TIER_WORDS).map(([code, { heading }]) => `[${heading}](${SITE.url}${tierPath(code)})`).join(', ')}`);
     for (const game of ANIMAL_GAMES) lines.push(`- [${game.name} tier list](${SITE.url}/tier-list/${game.key}): the animals of a Roblox game by ${game.maker}, ranked by how strong the real ones are`);
     lines.push(`- [Strongest animals / power rankings](${SITE.url}/rankings): ranked by power index`);
-    for (const category of CATEGORIES) lines.push(`- [${category.label}](${SITE.url}/rankings/${category.slug}): ${category.intro}`);
+    for (const category of CATEGORIES) lines.push(`- [${category.label}](${SITE.url}/rankings/${category.slug}): ${rankingAnswer(category.slug)?.description.join(' ') || category.intro}`);
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);
     lines.push(`- Who would win, in other languages: ${FIGHTS.length} animal fights people look up (lion vs tiger, gorilla vs lion, gorilla vs bear and so on), each with the winner, how many of the loser it would take and both animals' numbers. ${Object.keys(ABROAD).map((code) => `[${TONGUES[code]}](${SITE.url}${pathOf(code)})`).join(', ')}`);
     lines.push(`- [All animals](${SITE.url}/stats): searchable database`);

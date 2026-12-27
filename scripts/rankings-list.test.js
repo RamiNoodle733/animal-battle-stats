@@ -60,10 +60,11 @@ async function toTheEnd(page, count) {
 }
 
 test('sorted, filtered and searched, the list shows the right animals in the right order', async (t) => {
-    const page = await open(t, '/rankings');
+    const page = await open(t, '/rankings/toughest');
     const all = await everybody(page);
     assert.ok(all.length > 300);
-    await shows(page, all, 'as it opens');
+    assert.equal(await page.locator('[data-rank-by="defense"]').getAttribute('aria-pressed'), 'true');
+    await shows(page, all, 'by defense as it opens');
     await page.locator('[data-rank-by="attack"]').tap();
     const strongest = [...all].sort(by('attack'));
     await shows(page, strongest, 'by attack');

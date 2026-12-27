@@ -1,0 +1,201 @@
+---
+import AllRankings from './AllRankings.astro';
+import AnimalImage from './AnimalImage.astro';
+import MoreToDo from './MoreToDo.astro';
+import WhoBarely from './WhoBarely.astro';
+import { barely } from '../lib/barely.js';
+import { getAnimal, fmtWeight } from '../lib/catalog.js';
+import { creditOf } from '../lib/letters.js';
+import { extinct, newtons, rankingPhoto as photoOf } from '../lib/ranking-meta.js';
+import { SITE } from '../lib/site.js';
+import words from '../../../data/ranking-answers.json';
+import '../styles/ranking-answer.css';
+
+const { answer, list, category } = Astro.props;
+const { h1, lead, answers, top, table, ask, sections, claims, all } = answer;
+const living = list.filter((animal) => !extinct(animal));
+const metric = (animal) => `${category.stat} ${category.show(animal)}`;
+const weight = (animal) => fmtWeight(animal.weight_kg)?.metric;
+const source = (key) => {
+    const [title, href] = words.sources[key];
+    return { name: title.split(/[:,]/)[0], href };
+};
+
+const rare = (id) => `/images/rare/${id}.webp`;
+const photos = new Map();
+const tiles = answers.map((tile) => {
+    const animal = getAnimal(tile.animal);
+    const photo = tile.photo || photoOf(tile.animal);
+    if (photo) photos.set(photo, tile.name);
+    const arena = animal && (barely(animal.slug)?.arena || (animal.traits.land < 2 ? 'water' : 'land'));
+    return { ...tile, animal, photo, arena };
+});
+const questions = sections.map((section) => {
+    const pictures = (section.animals || []).map(getAnimal).map((animal) => ({
+        animal, name: animal.name, photo: photoOf(animal.slug)
+    }));
+    for (const [photo, name] of section.photos || []) pictures.push({ photo, name });
+    for (const { photo, name } of pictures) if (photo) photos.set(photo, name);
+    return { ...section, pictures };
+});
+
+const biteRows = table && list.map((animal) => {
+    const { newtons: force, position, basis, source } = animal.bite;
+    const photo = photoOf(animal.slug);
+    if (photo) photos.set(photo, animal.name);
+    // Some references give an earlier paper followed by the one the link opens.
+    const authors = source.authors.split(', reported in ').at(-1);
+    const author = authors.split(/,| & | et al\./)[0];
+    const pounds = Math.round(force / 4.448222);
+    return {
+        animal, basis, author, year: source.year, team: source.year && author !== authors,
+        place: extinct(animal) ? 'extinct' : living.indexOf(animal) + 1,
+        src: photo ? rare(photo) : animal.img.thumb,
+        teeth: position.split(' (')[0], href: source.doi ? `https://doi.org/${source.doi}` : source.url,
+        pounds: pounds ? pounds.toLocaleString('en-US') : '<1'
+    };
+});
+const credits = [...photos].map(([id, name]) => ({ name, ...creditOf(id) }));
+const [before, after] = claims?.foot.split('Write to us') || [];
+---
+<article class="ranking-answer">
+    <header>
+        <h1>{h1}</h1>
+        <p class="ra-lead">{lead}</p>
+        <div class="ra-tiles">
+            {tiles.map(({ href, label, animal, arena, photo, name, says }) => {
+                const Tile = href ? 'a' : 'div';
+                return (
+                    <Tile href={href}>
+                        <div class="ra-scene" style={photo ? undefined : `background-image:url(/images/games/extreme-diff/${arena}-800.webp)`}>
+                            {photo
+                                ? <img src={rare(photo)} width="560" height="420" alt={name} />
+                                : <AnimalImage class="ra-cutout" animal={animal} alt={name} sizes="(min-width: 860px) 260px, 46vw" priority />}
+                        </div>
+                        <span>{label}</span>
+                        <b>{name}</b>
+                        <p>{says}</p>
+                    </Tile>
+                );
+            })}
+        </div>
+    </header>
+
+    {top && (
+        <section>
+            <h2>{top.heading}</h2>
+            <p>{top.note}</p>
+            <ol class="ra-top">
+                {living.slice(0, 10).map((animal, index) => (
+                    <li>
+                        <strong>{index + 1}</strong>
+                        <AnimalImage animal={animal} alt={animal.name} sizes="(min-width: 640px) 150px, 96px" />
+                        <div>
+                            <h3><a href={`/stats/${animal.slug}`}>{animal.name}</a></h3>
+                            <small>{weight(animal)} · {metric(animal)}</small>
+                            <p>{top.says[animal.slug]}</p>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+            <p>{top.extinct}</p>
+        </section>
+    )}
+
+    {table && (
+        <section>
+            <h2 id="bite-list">{table.heading}</h2>
+            <p>{table.note}</p>
+            <table class="ra-bites" aria-labelledby="bite-list">
+                <thead><tr>
+                    {['Place', 'Animal', 'Newtons', 'Pounds of force', 'Basis', 'Position', 'Source'].map((label) => <th scope="col">{label}</th>)}
+                </tr></thead>
+                <tbody>
+                    {biteRows.map(({ animal, place, src, pounds, basis, teeth, href, author, team, year }) => (
+                        <tr>
+                            <td>{place}</td>
+                            <th scope="row"><a href={`/stats/${animal.slug}`}><img src={src} width="64" height="48" alt={animal.name} loading="lazy" />{animal.name}</a></th>
+                            <td>{newtons(animal)}</td>
+                            <td>{pounds} lbf</td>
+                            <td class:list={{ measured: basis === 'measured' }}>{basis}</td>
+                            <td>{teeth}</td>
+                            <td><a href={href} rel="noopener"><span>{author}{team && <span class="ra-team"> et al.</span>}{year && ` ${year}`}</span></a></td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </section>
+    )}
+
+    <WhoBarely animal={getAnimal(ask)} namePhotos />
+
+    <div class="ra-questions">
+        {questions.map(({ id, q, a, pictures, more, sources }) => (
+            <section>
+                <h2 id={id}>{q}</h2>
+                <p>{a}</p>
+                {pictures.length > 0 && (
+                    <div class="ra-pictures">
+                        {pictures.map(({ animal, name, photo }) => {
+                            const Picture = animal ? 'a' : 'div';
+                            return (
+                                <Picture href={animal && `/stats/${animal.slug}`}>
+                                    {photo
+                                        ? <img src={rare(photo)} width="96" height="72" alt={name} loading="lazy" />
+                                        : <AnimalImage animal={animal} alt={name} sizes="96px" />}
+                                    {name}
+                                </Picture>
+                            );
+                        })}
+                    </div>
+                )}
+                {more && <a class="ra-more" href={more[0]}>{more[1]}</a>}
+                {sources.length > 0 && <div class="ra-sources">Sources: {sources.map(source).map(({ name, href }) => <a href={href} rel="noopener">{name}</a>)}</div>}
+            </section>
+        ))}
+    </div>
+
+    {claims && (
+        <section class="ra-claims">
+            <h2>{claims.heading}</h2>
+            <p>{claims.note}</p>
+            <ul>
+                {claims.list.map(([claim, finding, key]) => (
+                    <li>
+                        <b>{claim}</b>
+                        <p>{finding}</p>
+                        {key && <a href={source(key).href} rel="noopener">{source(key).name}</a>}
+                    </li>
+                ))}
+            </ul>
+            <p>{before}<a class="ra-more" href={`mailto:${SITE.email}`}>Write to us</a>{after}</p>
+        </section>
+    )}
+
+    {all && (
+        <section>
+            <h2>{all.heading}</h2>
+            <p>{all.note}</p>
+            <ol class="ra-all">
+                {list.map((animal, index) => (
+                    <li>
+                        <span>{index + 1}</span>
+                        <a href={`/stats/${animal.slug}`}>{animal.name}{extinct(animal) && ' (extinct)'}</a>
+                        <span>{weight(animal)}</span>
+                        <b>{metric(animal)}</b>
+                    </li>
+                ))}
+            </ol>
+            <a class="btn btn-gold" href={all.more[0]}>{all.more[1]}</a>
+        </section>
+    )}
+
+    <AllRankings />
+    {credits.length > 0 && (
+        <details class="ra-credits">
+            <summary>Who took the photos</summary>
+            {credits.map(({ name, href, by, license }) => <p>{name}: <a href={href} target="_blank" rel="noopener">{by}</a>, {license}.</p>)}
+        </details>
+    )}
+    <MoreToDo namePhotos />
+</article>

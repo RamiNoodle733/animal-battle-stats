@@ -10,7 +10,7 @@ import MoreToDo from './MoreToDo.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { animals, GROUPS, TIERS, STATS, researchedCount, fmtScore, fmtWeight, fmtSpeed, fmtLength, fmtBite } from '../lib/catalog.js';
-import { CATEGORIES } from '../lib/categories.js';
+import AllRankings from './AllRankings.astro';
 
 const { sort = 'rank', heading = 'Animal Database', list = animals, about = null } = Astro.props;
 // Every ranking is one sort of this table: [key, chip label, heading].
@@ -139,13 +139,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                 </details>
             )}
             {/* Every ranking has its own page: plain links, so people and search engines reach them all from here. */}
-            <nav class="db-more" aria-label="All rankings">
-                <b>All rankings</b>
-                <a href="/rankings">Power rankings</a>
-                {CATEGORIES.map((category) => <a href={`/rankings/${category.slug}`}>{category.label}</a>)}
-                <a href="/tier-list">Tier list</a>
-                <a href="/most-mid">The most mid animal</a>
-            </nav>
+            <AllRankings />
         </div>
 
         <div class="tray" data-tray hidden>
@@ -512,10 +506,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-rank-rail button[aria-pressed="true"] { color: #1d1400; border-color: transparent; background: none; border-image: var(--plate-gold) 24 fill / 8px / 0 stretch; }
     .db-about { margin: 8px 16px 20px; padding: 0 4px; font-size: 0.86rem; }
     .db-about p { color: var(--text-2); }
-    .db-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 16px 20px; padding: 0 4px; font-size: 0.86rem; }
-    .db-more b { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); }
-    .db-more a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
-    .db-more a:hover { color: #fff; }
     .c-tier { width: 50px; }
     .c-tier .tier-badge { vertical-align: middle; }
     .db-table td.c-pwr { width: 64px; font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: #fff; }

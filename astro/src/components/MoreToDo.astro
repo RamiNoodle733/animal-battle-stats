@@ -5,7 +5,7 @@ import { getAnimal } from '../lib/catalog.js';
 import { ALL, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
 import { called } from '../lib/rare-lists.mjs';
 
-const { here, class: className, name } = Astro.props;
+const { here, class: className, name, namePhotos = false } = Astro.props;
 const letter = name?.[0].toLowerCase();
 const seen = new Set();
 // each with the photo of a rare one from it, never the same twice
@@ -38,7 +38,7 @@ const THINGS = [
 )}
 <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>
-    <ul>{THINGS.filter(([href]) => href.split('#')[0] !== here).map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt="" loading="lazy" /><b>{words}</b></a></li>)}</ul>
+    <ul>{THINGS.filter(([href]) => href.split('#')[0] !== here).map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt={namePhotos ? getAnimal(slug).name : ''} loading="lazy" /><b>{words}</b></a></li>)}</ul>
 </nav>
 
 <style>

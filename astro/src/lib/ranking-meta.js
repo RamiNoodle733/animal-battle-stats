@@ -1,7 +1,9 @@
 // Titles, descriptions, FAQ and structured data for the ranking pages
-// (/rankings and /rankings/<category>). Each one is the Animal Database,
-// opened already sorted by its ranking.
-import { animals, fmtScore, POWER_WEIGHTS } from './catalog.js';
+// (/rankings and /rankings/<category>).
+import { animals, getAnimal, fmtScore, POWER_WEIGHTS } from './catalog.js';
+import words from '../../../data/ranking-answers.json';
+import measures from '../../../data/animal-measures.json';
+import { NEVER_OURS } from './extreme-diff.mjs';
 import { leaderboard } from './categories.js';
 import { SITE, absoluteUrl } from './site.js';
 import { fitTitle, fitDescription } from './seo.js';
@@ -15,8 +17,23 @@ export const DB_SORT = Object.freeze({
     weight_kg: 'weight', speed_mps: 'speed', bite_force_n: 'bite', length_cm: 'length'
 });
 
-// "The Orca (94), ahead of the African Elephant (92) and the Sperm Whale (90). The Megalodon would lead with 100, but it is extinct."
-const extinct = (animal) => animal.profile?.conservationStatus === 'Extinct';
+export const extinct = (animal) => animal.profile?.conservationStatus === 'Extinct';
+// The extinct shark's cutout is an illustration. Use the museum jaw on these pages.
+export const rankingPhoto = (slug) => slug === 'megalodon' ? 'Q163873' : null;
+const eligible = (animal) => !NEVER_OURS.includes(animal.slug);
+const bites = Object.entries(measures.animals)
+    .filter(([, record]) => record.bite)
+    .map(([slug, { bite }]) => ({ ...getAnimal(slug), bite }))
+    .filter(eligible)
+    .sort((a, b) => b.bite.newtons - a.bite.newtons || a.rank - b.rank);
+
+export function rankingAnswer(slug) {
+    if (!words[slug]?.answers) return null;
+    return JSON.parse(JSON.stringify(words[slug]).replaceAll('{all}', animals.length).replaceAll('{bites}', bites.length));
+}
+
+export const newtons = (animal) => `${animal.bite.newtons.toLocaleString('en-US')} N`;
+
 const inWater = (animal) => animal.group === 'sea' || /whale|dolphin|orca|seal|sea lion|walrus|narwhal|manatee/i.test(animal.name);
 function leaders(ranked, show) {
     const alive = ranked.filter((animal) => !extinct(animal));
@@ -36,9 +53,19 @@ function leaders(ranked, show) {
 
 export function rankingPage(category = null) {
     const year = new Date().getFullYear();
+    const path = category ? `/rankings/${category.slug}` : '/rankings';
+    const answer = rankingAnswer(category?.slug);
+    if (answer) {
+        const { h1: heading, sections, table } = answer;
+        const list = table ? bites : leaderboard(category).filter(eligible).slice(0, 100);
+        const description = fitDescription(answer.description);
+        return {
+            path, heading, answer, list, title: fitTitle(answer.title), description,
+            jsonLd: structuredData(path, heading, description, list, table ? newtons : category.show, sections)
+        };
+    }
     const ranked = category ? leaderboard(category) : animals;
     const show = category ? category.show : (animal) => fmtScore(animal.powerIndex);
-    const path = category ? `/rankings/${category.slug}` : '/rankings';
     const heading = category ? category.label : 'Power rankings';
     // A title that fits a search result: the long labels drop "in the World", and every one drops the site name before it is cut off.
     const label = category ? titleCase(category.label) : '';
@@ -68,7 +95,15 @@ export function rankingPage(category = null) {
     // The table lists every animal: the ranked ones first, then the rest.
     const rest = animals.filter((animal) => !ranked.includes(animal));
     const list = [...ranked, ...rest];
-    const jsonLd = [
+    return {
+        path, heading, title, description, list, jsonLd: structuredData(path, heading, description, ranked.slice(0, 100), show, faq, ranked.length),
+        sort: category ? DB_SORT[category.key] || 'rank' : 'rank',
+        about: { intro: category ? category.intro : null, faq }
+    };
+}
+
+function structuredData(path, heading, description, ranked, show, faq, numberOfItems = ranked.length) {
+    return [
         {
             '@type': 'CollectionPage',
             url: absoluteUrl(path),
@@ -78,16 +113,11 @@ export function rankingPage(category = null) {
             mainEntity: {
                 '@type': 'ItemList',
                 name: heading,
-                numberOfItems: ranked.length,
+                numberOfItems,
                 itemListOrder: 'https://schema.org/ItemListOrderDescending',
-                itemListElement: ranked.slice(0, 100).map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
+                itemListElement: ranked.map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
             }
         },
         { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
     ];
-    return {
-        path, heading, title, description, jsonLd, list,
-        sort: category ? DB_SORT[category.key] || 'rank' : 'rank',
-        about: { intro: category ? category.intro : null, faq }
-    };
 }

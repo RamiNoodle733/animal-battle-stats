@@ -86,6 +86,17 @@ test('it takes the right answers people type, in every language', async () => {
     assert.deepEqual(refused, []);
 });
 
+test('a word that shares its stem with a better known animal is its own animal, a female or a plural isn’t', async () => {
+    for (const [code, id, typed, name] of [
+        ['es', 'c', 'caballa', 'Caballa'], ['es', 'c', 'caballo', 'Caballo'], ['pt', 'l', 'lagarto', 'Lagarto-monitor'], ['pt', 'c', 'cavala', 'Cavala'], ['pt', 'g', 'gata', 'Gato'],
+        ['it', 'u', 'uria', 'Uria'], ['it', 'a', 'alca', 'Alca'], ['pl', 'g', 'gil', 'Gil zwyczajny'], ['de', 'e', 'eulen', 'Eule']
+    ]) assert.equal((await speak(code)).ask(id, typed).name, name, `${code} ${typed}`);
+    // "bola" is a ball, and "bois" are oxen
+    const { ask } = await speak('pt');
+    assert.equal(ask('b', 'bola').is, 'unknown');
+    assert.equal(ask('b', 'bois').is, 'yes');
+});
+
 test('it refuses what is no answer', async () => {
     const taken = [];
     for (const code of CODES) {

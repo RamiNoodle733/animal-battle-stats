@@ -132,6 +132,7 @@ export function makeTongue(code, said, count) {
             * [Symbol.iterator]() { for (const page of all) yield* page; }
         };
     }
+    const itself = set(words.own || []);
     const nice = (text) => text.replace(/^./u, (first) => first.toLocaleUpperCase(code));
     // The animal under the name that fits: its own one, or the one that was typed
     function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
@@ -140,8 +141,16 @@ export function makeTongue(code, said, count) {
         const shown = typed ? nice(text) : own ? nice(name) : null;
         return shown && { name: shown, looks, photo, points: pointsOf(looks || 0), ...(as && { as: nice(as) }) };
     }
-    // The one that goes by that name first, then the best known. An animal without a page never comes before one that has one.
-    const best = (rule, found, key) => { const named = (one) => one.looks !== null && keyOf(one.name) === key; return (found || []).map((one) => fit(rule, one)).filter(Boolean).sort((a, b) => named(b) - named(a) || (b.looks || 0) - (a.looks || 0))[0]; };
+    // The one that goes by that name first, then the best known. An animal without a page never comes before one that has one. Of two kinds
+    // with the same stem the one spelled like that counts, a "lagarto" (lizard) is no "lagarta" (caterpillar), unless it's much rarer: a
+    // "gata" is a cat. words.own has the rare ones that are meant all the same: "caballa" is a mackerel and no "caballo".
+    const best = (rule, found, key, text) => {
+        const named = ({ got }) => got.looks !== null && keyOf(got.name) === key;
+        const all = (found || []).map((one) => ({ text: flat(one.text), groups: one.animal[3], got: fit(rule, one) })).filter(({ got }) => got).sort((a, b) => named(b) - named(a) || (b.got.looks || 0) - (a.got.looks || 0));
+        const top = all[0];
+        const own = text && top && !all.some((one) => one.text === text && one.groups === top.groups) && all.find((one) => one.text === text && one.got.looks !== null && (one.got.points <= top.got.points + 15 || itself.has(text)));
+        return (own || top)?.got;
+    };
     const sound = (key) => SOUND[code].reduce((text, [from, to]) => text.replace(from, to), key).replace(/(.)\1+/g, '$1');
 
     /* ---------------------------------------------------------------- the verdict */
@@ -165,8 +174,10 @@ export function makeTongue(code, said, count) {
         if (isPig(text) && (pigs.includes(text) || !book.get(key))) return { is: 'pig' };
         const rule = askOf(id)[2];
         const yes = (found) => ({ is: 'yes', ...found });
-        const exact = book.get(key);
-        const first = best(rule, exact, key);
+        // ("bola" is a ball, although "bois" has the same stem)
+        const found = book.get(key);
+        const exact = nothing.has(text) && !found?.some((one) => flat(one.text) === text) ? undefined : found;
+        const first = best(rule, exact, key, text);
         if (first) return yes(first);
         // "Tisch" is no slip of "Fisch"
         if (nothing.has(text)) return { is: exact ? 'no' : 'unknown' };

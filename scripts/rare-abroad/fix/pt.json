@@ -58,10 +58,6 @@
    "Boto-vermelho",
    "Boto"
   ],
-  "Hyrax": [
-   "Hírax",
-   "Damão"
-  ],
   "Tardigrade": [
    "Tardígrado",
    "Urso-d'água"
@@ -70,8 +66,7 @@
    "Corvo"
   ],
   "Lovebird": [
-   "Agapórnis",
-   "Periquito-namorado"
+   "Agapórnis"
   ],
   "Scallop": [
    "Vieira"
@@ -101,7 +96,6 @@
   "Barn owl": [
    "Coruja-das-torres",
    "Suindara",
-   "Coruja-da-igreja",
    "Rasga-mortalha"
   ],
   "Iguanodon": [
@@ -115,8 +109,8 @@
    "Lampreia"
   ],
   "Skunk": [
-   "Gambá-listrado",
-   "Cangambá"
+   "Cangambá",
+   "Gambá-listrado"
   ],
   "Clownfish": [
    "Peixe-palhaço"
@@ -189,7 +183,7 @@
    "Equidna"
   ],
   "Chimaera": [
-   "Quimera"
+   "Peixe-rato"
   ],
   "Whiptail stingray": [
    "Raia-de-ferrão"
@@ -210,6 +204,995 @@
   ],
   "Ptarmigan": [
    "Lagópode"
+  ],
+  "Q29099": [
+   "Dachshund",
+   "Salsicha",
+   "Cachorro-salsicha",
+   "Linguicinha",
+   "Salsichinha",
+   "Teckel"
+  ],
+  "Q173128": [
+   "Texugo-do-mel"
+  ],
+  "Q39266": [
+   "Filhote de cachorro",
+   "Cachorrinho",
+   "Cãozinho"
+  ],
+  "Q167367": [
+   "Piolho-de-cobra",
+   "Gongolo",
+   "Embuá",
+   "Mil-pés"
+  ],
+  "Q39579": [
+   "Lulu-da-pomerânia",
+   "Lulu"
+  ],
+  "Q13676": [
+   "Tesourinha"
+  ],
+  "Q25407": [
+   "Mamangava"
+  ],
+  "Q1060764": [
+   "Lacraia"
+  ],
+  "Q251842": [
+   "Galinha-d'angola",
+   "Capote",
+   "Galinha-pintada",
+   "Cocá",
+   "Galinha-da-guiné"
+  ],
+  "Q2388549": [
+   "Damão"
+  ],
+  "Q2369129": [
+   "Merluza-negra"
+  ],
+  "Q37612": [
+   "Pit bull",
+   "Pitbull"
+  ],
+  "Q25265": [
+   "Felino"
+  ],
+  "Q3745367": [
+   "Anta"
+  ],
+  "Q1585995": [
+   "Graúna"
+  ],
+  "Q188717": [
+   "Tigre-dentes-de-sabre"
+  ],
+  "Q777422": [
+   "Maritaca"
+  ],
+  "Q135119": [
+   "Choco"
+  ],
+  "Q2751034": [
+   "Rato",
+   "Camundongo",
+   "Ratinho"
+  ],
+  "Q643213": [
+   "Tigre-branco"
+  ],
+  "Q467382": [
+   "Cobra-de-duas-cabeças"
+  ],
+  "Q26261793": [
+   "Rato-toupeira"
+  ],
+  "Q25341": [
+   "Pássaro"
+  ],
+  "Q752389": [
+   "Krait"
+  ],
+  "Q38990": [
+   "Pinscher miniatura",
+   "Pinscher"
+  ],
+  "Q4758": [
+   "Cobra-cega",
+   "Cecília"
+  ],
+  "Q202406": [
+   "Hadoque"
+  ],
+  "Q7375": [
+   "Camelo"
+  ],
+  "Q549": [
+   "Peixe-betta",
+   "Betta"
+  ],
+  "Q25306": [
+   "Carnívoro"
+  ],
+  "Q14384": [
+   "Tricerátops"
+  ],
+  "Q216191": [
+   "Tatuzinho-de-jardim"
+  ],
+  "Q271218": [
+   "Píton"
+  ],
+  "Q18227870": [
+   "Tâmia",
+   "Esquilo-listrado"
+  ],
+  "Q1064372": [
+   "Canário-da-terra"
+  ],
+  "Q188438": [
+   "Terópode"
+  ],
+  "Q1114471": [
+   "Társio"
+  ],
+  "Q184858": [
+   "Urubu"
+  ],
+  "Q83310": [
+   "Camundongo-doméstico"
+  ],
+  "Q220475": [
+   "Naja"
+  ],
+  "Q383963": [
+   "Gorgulho"
+  ],
+  "Q727919": [
+   "Esperança"
+  ],
+  "Q59166": [
+   "Celacanto"
+  ],
+  "Q506144": [
+   "Peixe-jacaré"
+  ],
+  "Q524799": [
+   "Corruíra"
+  ],
+  "Q828079": [
+   "Saltador-do-lodo"
+  ],
+  "Q180552": [
+   "Mangalarga Marchador",
+   "Marchador"
+  ],
+  "Q1315837": [
+   "Bicho-de-conta"
+  ],
+  "Q1270495": [
+   "Chincoã"
+  ],
+  "Q215760": [
+   "Golfinho-oceânico"
+  ],
+  "Q21790": [
+   "Monotremado"
+  ],
+  "Q540649": [
+   "Polvo-de-anéis-azuis"
+  ],
+  "Q38783": [
+   "Welsh corgi pembroke"
+  ],
+  "Q14400": [
+   "Alossauro"
+  ],
+  "Q18510948": [
+   "Carnotauro"
+  ],
+  "Q3758978": [
+   "Mobelha"
+  ],
+  "Q732753": [
+   "Anhuma",
+   "Inhuma"
+  ],
+  "Q25228": [
+   "Enguia"
+  ],
+  "Q1329239": [
+   "Caranguejo-ferradura"
+  ],
+  "Q205256": [
+   "Mosca-tsé-tsé"
+  ],
+  "Q2938105": [
+   "Guaiamum"
+  ],
+  "Q184224": [
+   "Ratazana",
+   "Rato-de-esgoto",
+   "Rato-marrom"
+  ],
+  "Q1228564": [
+   "Típula"
+  ],
+  "Q228241": [
+   "Mutuca"
+  ],
+  "Q912336": [
+   "Gamo"
+  ],
+  "Q29273": [
+   "British shorthair",
+   "Britânico de pelo curto"
+  ],
+  "Q21098": [
+   "Bloodhound"
+  ],
+  "Q15715881": [
+   "Urutau"
+  ],
+  "Q2702031": [
+   "Curimbatá"
+  ],
+  "Q25363": [
+   "Crocodiliano"
+  ],
+  "Q220457": [
+   "Craca"
+  ],
+  "Q466194": [
+   "Barata-alemã"
+  ],
+  "Q5185": [
+   "Nematoide"
+  ],
+  "Q14524890": [
+   "Turu"
+  ],
+  "Q861966": [
+   "Besouro-do-esterco"
+  ],
+  "Q52687525": [
+   "Aranha-teia-de-funil-australiana"
+  ],
+  "Q83483": [
+   "Ouriço-do-mar"
+  ],
+  "Q127768": [
+   "Abelha-sem-ferrão"
+  ],
+  "Q127282": [
+   "Peixe de nadadeiras raiadas"
+  ],
+  "Q141490808": [
+   "Gato-tilcaio"
+  ],
+  "Q1234846": [
+   "Gralha-de-nuca-cinzenta"
+  ],
+  "Q883145": [
+   "Lagarto-de-língua-azul"
+  ],
+  "Q228002": [
+   "Amonite"
+  ],
+  "Q38856": [
+   "Pelado-mexicano",
+   "Xoloitzcuintle"
+  ],
+  "Q3866060": [
+   "Cervo-almiscarado"
+  ],
+  "Q752173": [
+   "Ave-do-terror"
+  ],
+  "Q41631": [
+   "Musaranho"
+  ],
+  "Q937595": [
+   "Lusitano"
+  ],
+  "Q38819": [
+   "Braco-húngaro",
+   "Vizsla"
+  ],
+  "Q11687": [
+   "Aranha-saltadora",
+   "Aranha-saltadeira",
+   "Aranha-papa-moscas"
+  ],
+  "Q14443": [
+   "Dourado-do-mar"
+  ],
+  "Q15102590": [
+   "Arganaz"
+  ],
+  "Q1416438": [
+   "Mosquito-palha"
+  ],
+  "Q4979192": [
+   "Bovino"
+  ],
+  "Q19111": [
+   "Amblipígio"
+  ],
+  "Q1134438": [
+   "Sifonóforo"
+  ],
+  "Q530397": [
+   "Aligátor"
+  ],
+  "Q210826": [
+   "Puro-sangue inglês"
+  ],
+  "Q185864": [
+   "Civeta"
+  ],
+  "Q17510": [
+   "West highland white terrier",
+   "Westie",
+   "West terrier"
+  ],
+  "Q82243": [
+   "Viúva-marrom"
+  ],
+  "Q53099": [
+   "Damão"
+  ],
+  "Q128001": [
+   "Anta"
+  ],
+  "Q583074": [
+   "Cágado"
+  ],
+  "Q38999": [
+   "Schnauzer miniatura"
+  ],
+  "Q165115": [
+   "Equino"
+  ],
+  "Q15259690": [
+   "Gato escaminha",
+   "Gato com pelagem de casco de tartaruga"
+  ],
+  "Q4535": [
+   "Foca-do-baikal"
+  ],
+  "Q174273": [
+   "Efémera"
+  ],
+  "Q468015": [
+   "Suindara"
+  ],
+  "Q203472": [
+   "Fragata"
+  ],
+  "Q756859": [
+   "Tubarão-lixa"
+  ],
+  "Q25431": [
+   "Vaca-marinha"
+  ],
+  "Q97149323": [
+   "Aratassauro"
+  ],
+  "Q42566": [
+   "Bombaim"
+  ],
+  "Q381271": [
+   "Piolho-púbico"
+  ],
+  "Q1577680": [
+   "Piraíba"
+  ],
+  "Q26381": [
+   "Cuco"
+  ],
+  "Q214415": [
+   "Atum-rabilho"
+  ],
+  "Q1452250": [
+   "Papa-léguas"
+  ],
+  "Q26050": [
+   "Tordo"
+  ],
+  "Q45969": [
+   "Quaga"
+  ],
+  "Q7355290": [
+   "Pinguim-de-penacho-amarelo"
+  ],
+  "Q8154335": [
+   "Guarda-rios",
+   "Martim-pescador"
+  ],
+  "Q535498": [
+   "Rato-twister"
+  ],
+  "Q288720": [
+   "Lagarto-de-chifres"
+  ],
+  "Q641142": [
+   "Besouro-rinoceronte"
+  ],
+  "Q3808922": [
+   "Piolho-do-mar"
+  ],
+  "Q58903": [
+   "Boi-highland"
+  ],
+  "Q19119": [
+   "Pseudoescorpião"
+  ],
+  "Q185239": [
+   "Gálago"
+  ],
+  "Q183350": [
+   "Pulgão"
+  ],
+  "Q75713": [
+   "Mixina"
+  ],
+  "Q17076044": [
+   "Lapa"
+  ],
+  "Q184067": [
+   "Lebre-assobiadora"
+  ],
+  "Q284352": [
+   "Aranha-marrom"
+  ],
+  "Q7415384": [
+   "Gorgulho"
+  ],
+  "Q191816": [
+   "Esturjão-beluga"
+  ],
+  "Q83931": [
+   "Gafanhoto"
+  ],
+  "Q19826010": [
+   "Sagui-pigmeu"
+  ],
+  "Q74941": [
+   "Lóris-lento"
+  ],
+  "Q273071": [
+   "Jerboa"
+  ],
+  "Q972452": [
+   "Tamanduá"
+  ],
+  "Q273291": [
+   "Caranguejo-ermitão"
+  ],
+  "Q2910062": [
+   "Krait-comum"
+  ],
+  "Q131264": [
+   "Terizinossauro"
+  ],
+  "Q174199": [
+   "Golfinho-nariz-de-garrafa"
+  ],
+  "Q10995": [
+   "Aranha-pernalta",
+   "Aranha-de-pernas-longas",
+   "Aranha-de-porão"
+  ],
+  "Q375790": [
+   "Casuar-do-sul"
+  ],
+  "Q42563": [
+   "Gato-da-birmânia"
+  ],
+  "Q26387": [
+   "Enguia-europeia"
+  ],
+  "Q58910": [
+   "Vaca holandesa"
+  ],
+  "Q478759": [
+   "Jacaré"
+  ],
+  "Q26046": [
+   "Marta-europeia"
+  ],
+  "Q14330": [
+   "Diplodoco"
+  ],
+  "Q214508": [
+   "Ave-elefante"
+  ],
+  "Q310943": [
+   "Percebe"
+  ],
+  "Q1247379": [
+   "Cobra-marinha-de-barriga-amarela"
+  ],
+  "Q833940": [
+   "Beijupirá"
+  ],
+  "Q192095": [
+   "Tartaruga-cabeçuda"
+  ],
+  "Q38688": [
+   "Schnauzer gigante"
+  ],
+  "Q214096": [
+   "Ave-lira"
+  ],
+  "Q13098211": [
+   "Tiranossauro-rex"
+  ],
+  "Q37534": [
+   "Akita americano"
+  ],
+  "Q33666": [
+   "Lírio-do-mar"
+  ],
+  "Q3222766": [
+   "Brontossauro"
+  ],
+  "Q199765": [
+   "Grilo-toupeira",
+   "Paquinha"
+  ],
+  "Q244813": [
+   "Pinguim-africano"
+  ],
+  "Q645804": [
+   "Borboleta-azul"
+  ],
+  "Q130888": [
+   "Mosca-da-fruta"
+  ],
+  "Q185628": [
+   "Tripes"
+  ],
+  "Q5883": [
+   "Aranha-tecedeira",
+   "Tecedeira"
+  ],
+  "Q47328": [
+   "Grilo"
+  ],
+  "Q192662": [
+   "Biqueirão",
+   "Aliche"
+  ],
+  "Q189804": [
+   "Caprino"
+  ],
+  "Q38063": [
+   "Cocker spaniel americano"
+  ],
+  "Q82288": [
+   "Peixe-bolha"
+  ],
+  "Q1527843": [
+   "Baleia-franca"
+  ],
+  "Q108235": [
+   "Arganaz"
+  ],
+  "Q21372658": [
+   "Borboleta-morfo-azul"
+  ],
+  "Q301777": [
+   "Íbis-hadada"
+  ],
+  "Q185230": [
+   "Morcego-da-fruta",
+   "Morcego-das-frutas",
+   "Morcego-fruteiro",
+   "Morcego-frugívoro"
+  ],
+  "Q131145": [
+   "Estauricossauro"
+  ],
+  "Q602961": [
+   "Tachã-cinzenta"
+  ],
+  "Q130880": [
+   "Compsógnato"
+  ],
+  "Q208304": [
+   "Corruíra"
+  ],
+  "Q856342": [
+   "Bugio-preto"
+  ],
+  "Q949603": [
+   "Gralha-de-barriga-branca"
+  ],
+  "Q272206": [
+   "Escinco"
+  ],
+  "Q157683": [
+   "Mariposa-esfinge"
+  ],
+  "Q2638301": [
+   "Ave-elefante"
+  ],
+  "Q1031529": [
+   "Campolina"
+  ],
+  "Q38383": [
+   "Buldogue inglês",
+   "Bulldog inglês",
+   "Buldogue",
+   "Bulldog",
+   "Buldog"
+  ],
+  "Q136842": [
+   "Tubarão-sardo",
+   "Marracho"
+  ],
+  "Q1640189": [
+   "Perereca-verde-americana",
+   "Perereca-verde"
+  ],
+  "Q2213167": [
+   "Rã-pimenta"
+  ],
+  "Q954868": [
+   "Sapo-de-chifre-argentino"
+  ],
+  "Q600042": [
+   "Morcego-nariz-de-folha"
+  ],
+  "Q737413": [
+   "Morcego-de-ferradura-grande"
+  ],
+  "Q723413": [
+   "Morcego-rato-grande"
+  ],
+  "Q1232698": [
+   "Lula-europeia",
+   "Lula-comum"
+  ],
+  "Q630864": [
+   "Borboleta-oitenta-e-oito",
+   "Borboleta-88"
+  ],
+  "Q666035": [
+   "Traça-dos-cereais"
+  ],
+  "Q102857": [
+   "Abelha-do-mel",
+   "Abelha-melífera"
+  ],
+  "Q1165550": [
+   "Abelha-carpinteira"
+  ],
+  "Q270098": [
+   "Canguru-cinzento-oriental",
+   "Canguru-cinzento"
+  ],
+  "Q510022": [
+   "Canguru-cinzento-ocidental"
+  ],
+  "Q214633": [
+   "Hamster-anão-russo"
+  ],
+  "Q204179": [
+   "Pombo-doméstico",
+   "Pombo-correio"
+  ],
+  "Q842956": [
+   "Carapau",
+   "Xixarro",
+   "Chicharro"
+  ],
+  "Q2720712": [
+   "Carapau-do-cabo"
+  ],
+  "Q524682": [
+   "Carapau-do-cunene"
+  ],
+  "Q2286852": [
+   "Badejo"
+  ],
+  "Q188387": [
+   "Biqueirão",
+   "Aliche"
+  ],
+  "Q461432": [
+   "Anchova",
+   "Enchova"
+  ],
+  "Q311673": [
+   "Dourado",
+   "Dourado-do-rio"
+  ],
+  "Q504796": [
+   "Cangulo"
+  ],
+  "Q123478185": [
+   "Marlim",
+   "Espadim"
+  ],
+  "Q2698032": [
+   "Calango"
+  ],
+  "Q207114": [
+   "Golfinho-comum"
+  ],
+  "Q578204": [
+   "Camarão-tigre-gigante",
+   "Camarão-tigre"
+  ],
+  "Q3932093": [
+   "Pitu"
+  ],
+  "Q940883": [
+   "Varano-crocodilo"
+  ],
+  "Q2487930": [
+   "Jiboia-arborícola"
+  ],
+  "Q1995662": [
+   "Aranha-pavão"
+  ],
+  "Q591480": [
+   "Pinguim-de-penacho"
+  ],
+  "Q147128": [
+   "Arganaz-cinzento"
+  ],
+  "Q939613": [
+   "Tubarão-de-rio"
+  ],
+  "Q615290": [
+   "Vespa-serra"
+  ],
+  "Q468544": [
+   "Rato-do-mato",
+   "Rato-da-madeira"
+  ],
+  "Q27075785": [
+   "Verdilhão"
+  ],
+  "Q53752": [
+   "Rã-de-vidro",
+   "Sapo-de-vidro"
+  ],
+  "Q53696": [
+   "Perereca",
+   "Rela"
+  ],
+  "Q55475": [
+   "Jia"
+  ],
+  "Q214287": [
+   "Foca-de-capuz"
+  ],
+  "Q190691": [
+   "Morcego-hematófago"
+  ],
+  "Q2142057": [
+   "Rela-comum"
+  ],
+  "Q131166": [
+   "Criolofossauro"
+  ],
+  "Q15274050": [
+   "Lóris"
+  ],
+  "Q173651": [
+   "Mabeco",
+   "Cachorro-selvagem-africano"
+  ],
+  "Q194526": [
+   "Quoll-de-cauda-pintada"
+  ],
+  "Q170466": [
+   "Bútio-vespeiro"
+  ],
+  "Q42604": [
+   "Siamês",
+   "Siamesa",
+   "Siameses",
+   "Gato siamês"
+  ],
+  "Q387728": [
+   "Abelha-africanizada"
+  ],
+  "Q578524": [
+   "Abelha-negra-europeia",
+   "Abelha-europeia"
+  ],
+  "Q59905": [
+   "Borboleta-rabo-de-andorinha",
+   "Borboleta-cauda-de-andorinha"
+  ],
+  "Q2663244": [
+   "Borboleta-tigre"
+  ],
+  "Q108712": [
+   "Rela-ibérica"
+  ],
+  "Q207839": [
+   "Tigre-d'água-de-orelha-vermelha"
+  ],
+  "Q38096": [
+   "Cão da serra da Estrela"
+  ],
+  "Q38559": [
+   "Cão de água português"
+  ],
+  "Q245181": [
+   "Cathartesaura"
+  ],
+  "Q902912": [
+   "Pinguim-listrado"
+  ],
+  "Q100196": [
+   "Arqueópterix"
+  ],
+  "Q312009": [
+   "Mariposa-caveira"
+  ],
+  "Q1587690": [
+   "Cobra-d'água"
+  ],
+  "Q1315611": [
+   "Lesma-do-mar"
+  ],
+  "Q186942": [
+   "Damão-de-bocage"
+  ],
+  "Q600654": [
+   "Foca-do-caribe"
+  ],
+  "Q695199": [
+   "Foca-do-havaí"
+  ],
+  "Q26864": [
+   "Água-viva-da-lua"
+  ],
+  "Q192573": [
+   "Hidrópote",
+   "Cervo-d'água"
+  ],
+  "Q1421385": [
+   "Sapo-de-chifre"
+  ],
+  "Q171953": [
+   "Galinha-d'angola"
+  ],
+  "Q651361": [
+   "Polvo-comum"
+  ],
+  "Q617087": [
+   "Bilby"
+  ],
+  "Q675781": [
+   "Peixe-cachimbo"
+  ],
+  "Q742727": [
+   "Foca-do-cáspio"
+  ],
+  "Q747278": [
+   "Lagartixa-doméstica"
+  ],
+  "Q463154": [
+   "Arara-azul",
+   "Arara"
+  ],
+  "Q208549": [
+   "Lobo-marinho-do-mediterrâneo"
+  ],
+  "Q1340206": [
+   "Mico"
+  ],
+  "Q654682": [
+   "Perereca-verde-australiana"
+  ],
+  "Q589455": [
+   "Besouro-coveiro"
+  ],
+  "Q135592": [
+   "Peixe-joia"
+  ],
+  "Q733595": [
+   "Lesma-do-mar"
+  ],
+  "Q750027": [
+   "Pomba-carpideira"
+  ],
+  "Q378085": [
+   "Belemnita"
+  ],
+  "Q786955": [
+   "Rã-morango"
+  ],
+  "Q38027": [
+   "Pequeno cão-leão"
+  ],
+  "Q463135": [
+   "Cacatua-branca"
+  ],
+  "Q19816375": [
+   "Tamanduaí"
+  ],
+  "Q1375753": [
+   "Peixe-lápis"
+  ],
+  "Q1051743": [
+   "Xaréu"
+  ],
+  "Q45556": [
+   "Cobra-constritora"
+  ],
+  "Q287881": [
+   "Gambá",
+   "Mucura",
+   "Saruê",
+   "Sarué"
+  ],
+  "Q131431": [
+   "Néon",
+   "Tetra-néon"
+  ],
+  "Q20907545": [
+   "Mabeco-da-áfrica-ocidental"
+  ],
+  "Q237046": [
+   "Dourada",
+   "Dourada-do-mar"
+  ],
+  "Q5588049": [
+   "Dourada-da-amazônia"
+  ],
+  "Q5113": [
+   "Ave",
+   "Pássaro",
+   "Passarinho"
+  ],
+  "Q33602": [
+   "Panda-gigante",
+   "Urso-panda"
+  ],
+  "Q74363": [
+   "Cavalo-marinho",
+   "Hipocampo"
+  ],
+  "Q9458574": [
+   "Vespa",
+   "Marimbondo",
+   "Maribondo"
+  ],
+  "Q207347": [
+   "Sucuri-verde",
+   "Sucuri",
+   "Anaconda"
+  ],
+  "Q15856": [
+   "Proteu",
+   "Proteus"
+  ],
+  "Q193407": [
+   "Besouro-das-folhas",
+   "Vaquinha"
+  ],
+  "Q81228": [
+   "Lagarto-monitor",
+   "Lagartinho"
+  ],
+  "Q671550": [
+   "Tiê-sangue"
+  ],
+  "Firefly": [
+   "Vaga-lume",
+   "Pirilampo"
   ]
  },
  "also": {
@@ -311,7 +1294,7 @@
    "Noitibó"
   ],
   "Dung beetle": [
-   "Rola-bosta"
+   "Besouro-do-esterco"
   ],
   "Common marmoset": [
    "Uistiti",
@@ -388,8 +1371,7 @@
    "Marimbondo-caçador"
   ],
   "Hawk moth": [
-   "Mariposa-esfinge",
-   "Bruxa"
+   "Mariposa-esfinge"
   ],
   "Glasswing butterfly": [
    "Borboleta-transparente"
@@ -403,6 +1385,331 @@
   ],
   "Pallas's long-tongued bat": [
    "Morcego-beija-flor"
+  ],
+  "Q144": [
+   "Cadelinha",
+   "Cachorra",
+   "Cãozinho",
+   "Cachorrinha",
+   "Cão doméstico",
+   "Cachorrinho"
+  ],
+  "Q19707": [
+   "Jumentinho",
+   "Jerico",
+   "Burrico",
+   "Burrinho",
+   "Jumenta",
+   "Burra"
+  ],
+  "Q35255": [
+   "Sussuarana"
+  ],
+  "Q38686": [
+   "Golden"
+  ],
+  "Q726": [
+   "Potrinho",
+   "Cavalinho",
+   "Poldra"
+  ],
+  "Q37808": [
+   "Fila"
+  ],
+  "Q830": [
+   "Vaca leiteira",
+   "Terneiro",
+   "Bezerra",
+   "Bezerrinho",
+   "Novilha",
+   "Vitelo",
+   "Vitela",
+   "Gado",
+   "Bezerrinha",
+   "Boizinho",
+   "Vitelinho"
+  ],
+  "Q2703241": [
+   "Lagartixa-de-parede",
+   "Lagartixa-doméstica"
+  ],
+  "Q247774": [
+   "Hirara"
+  ],
+  "Q39330": [
+   "Yorkie",
+   "York",
+   "Yorkshire"
+  ],
+  "Q370444": [
+   "Tubarão-da-gronelândia"
+  ],
+  "Q129026": [
+   "Grande-branco"
+  ],
+  "Q780": [
+   "Pintainho",
+   "Franguinho",
+   "Galinha-caipira",
+   "Galo-caipira",
+   "Galinha poedeira",
+   "Franga"
+  ],
+  "Q7368": [
+   "Borrego",
+   "Borrega",
+   "Cordeirinho"
+  ],
+  "Q47793": [
+   "Cacuso",
+   "Cacusso"
+  ],
+  "Q205477": [
+   "Araruna",
+   "Canindé"
+  ],
+  "Q3736439": [
+   "Patinha"
+  ],
+  "Q25317": [
+   "Coruja-do-celeiro"
+  ],
+  "Q6573": [
+   "Hamsterzinho"
+  ],
+  "Q2934": [
+   "Cabritinho"
+  ],
+  "Q862089": [
+   "Girafinha"
+  ],
+  "Q42712": [
+   "Gato sem pelo",
+   "Esfinge"
+  ],
+  "Q220475": [
+   "Cobra-naja"
+  ],
+  "Q38945": [
+   "Cachorro vira-lata"
+  ],
+  "Q180552": [
+   "Mangalarga"
+  ],
+  "Q724987": [
+   "Cocota"
+  ],
+  "Q192158": [
+   "Anequim"
+  ],
+  "Q184224": [
+   "Ratazana-de-esgoto"
+  ],
+  "Q38096": [
+   "Serra da estrela"
+  ],
+  "Q215887": [
+   "Veado-da-cauda-branca"
+  ],
+  "Q28358": [
+   "Codorniz"
+  ],
+  "Q1416438": [
+   "Flebotomíneo"
+  ],
+  "Q1265542": [
+   "Nambu-chororó"
+  ],
+  "Q42654": [
+   "Azul da Rússia"
+  ],
+  "Q38084": [
+   "Braco alemão"
+  ],
+  "Q1232528": [
+   "Percherão"
+  ],
+  "Q2668397": [
+   "Coleiro"
+  ],
+  "Q10995": [
+   "Aranha-de-perna-longa"
+  ],
+  "Q123141": [
+   "Kinguio"
+  ],
+  "Q625475": [
+   "Cágado-de-pescoço-de-cobra"
+  ],
+  "Q743973": [
+   "Pogona"
+  ],
+  "Q1945889": [
+   "Traça-da-roupa"
+  ],
+  "Q742292": [
+   "Pato-de-pequim"
+  ],
+  "Q25882": [
+   "Ganso doméstico"
+  ],
+  "Q752188": [
+   "Sapateira"
+  ],
+  "Q26764": [
+   "Borboleta-do-repolho"
+  ],
+  "Q649127": [
+   "Lobo-marinho-de-dois-pelos"
+  ],
+  "Q213021": [
+   "Pinguim-de-papua"
+  ],
+  "Q217494": [
+   "Pinguim-de-macarrão",
+   "Pinguins-macaroni"
+  ],
+  "Q142985": [
+   "Tartaruga-de-água-doce"
+  ],
+  "Q214720": [
+   "Pônei de Shetland",
+   "Shetland"
+  ],
+  "Q514553": [
+   "Cavalo bretão"
+  ],
+  "Q7955": [
+   "Abissínio"
+  ],
+  "Q42670": [
+   "Savannah"
+  ],
+  "Q358337": [
+   "Corvina"
+  ],
+  "Q1289807": [
+   "Pescadinha"
+  ],
+  "Q139487": [
+   "Kudu-maior",
+   "Kudu"
+  ],
+  "Q651765": [
+   "Ovelha merina"
+  ],
+  "Q1270229": [
+   "Zabelê"
+  ],
+  "Q1142526": [
+   "Andirá-açu"
+  ],
+  "Q1815581": [
+   "Morcego-bulldog"
+  ],
+  "Q5233994": [
+   "Camarão-sete-barbas"
+  ],
+  "Q1623471": [
+   "Wallaroo"
+  ],
+  "Q839769": [
+   "Urso-pardo-europeu"
+  ],
+  "Q124410": [
+   "Urso-negro-do-himalaia",
+   "Urso-do-himalaia"
+  ],
+  "Q654718": [
+   "Sapo-de-unha-africano"
+  ],
+  "Q2698166": [
+   "Siri-mole"
+  ],
+  "Q5570": [
+   "Bully"
+  ],
+  "Q388952": [
+   "Frisão"
+  ],
+  "Q182209": [
+   "Pinguins-reis"
+  ],
+  "Q179863": [
+   "Flamingo-rosa"
+  ],
+  "Q217671": [
+   "Lipizzaner"
+  ],
+  "Q157683": [
+   "Mandarová",
+   "Mandarová-da-mandioca"
+  ],
+  "Q1517781": [
+   "Gamba",
+   "Gambas",
+   "Camarão-rosa"
+  ],
+  "Q478691": [
+   "Abelha mandaçaia",
+   "Mandaçaia",
+   "Abelha-mandaçaia"
+  ],
+  "Q127768": [
+   "Mandaguari"
+  ],
+  "Q651244": [
+   "Cobra-coral-verdadeira"
+  ],
+  "Q215343": [
+   "Foca-elefante"
+  ],
+  "Q42583": [
+   "Bengala"
+  ],
+  "Q81825": [
+   "Lagartinha"
+  ],
+  "Q141490808": [
+   "Gato-tilcayo"
+  ],
+  "Q170713": [
+   "Cobra-de-água"
+  ],
+  "Q7375": [
+   "Camela"
+  ],
+  "Q42659": [
+   "Mainecoon"
+  ],
+  "Q20907545": [
+   "Cachorro-selvagem-africano"
+  ],
+  "Q1300841": [
+   "Xexéu-de-bananeira",
+   "Xexéu-de-banana"
+  ],
+  "Q2802649": [
+   "Xaréu-real-do-atlântico"
+  ],
+  "Q1051743": [
+   "Xaréu comum",
+   "Xaréu-comum"
+  ],
+  "Q38533": [
+   "Cocker inglês"
+  ],
+  "Q184138": [
+   "Puro-sangue árabe"
+  ],
+  "Q140": [
+   "Leoa africana"
+  ],
+  "Q251842": [
+   "Pintada-da-guiné"
+  ],
+  "Q171953": [
+   "Pintada"
   ]
  },
  "as": [
@@ -435,14 +1742,6 @@
    "House cricket"
   ],
   [
-   "Rã",
-   "Common frog"
-  ],
-  [
-   "Perereca",
-   "European tree frog"
-  ],
-  [
    "Baleia",
    "Blue whale"
   ],
@@ -465,10 +1764,6 @@
   [
    "Peixe-palhaço",
    "Ocellaris clownfish"
-  ],
-  [
-   "Tigre albino",
-   "Tiger"
   ],
   [
    "Tigre branco",
@@ -525,6 +1820,70 @@
   [
    "Besouro do esterco",
    "Dung beetle"
+  ],
+  [
+   "Siri",
+   "Q2698166"
+  ],
+  [
+   "Coral",
+   "Q171446"
+  ],
+  [
+   "Carapau",
+   "Q842956"
+  ],
+  [
+   "Perereca",
+   "Q53696"
+  ],
+  [
+   "Rã",
+   "Q53636"
+  ],
+  [
+   "Anequim",
+   "Q192158"
+  ],
+  [
+   "Kudu",
+   "Q139487"
+  ],
+  [
+   "Zabelê",
+   "Q1270229"
+  ],
+  [
+   "Abutre",
+   "Q446728"
+  ],
+  [
+   "Cachorro-selvagem-africano",
+   "Q20907545"
+  ],
+  [
+   "Urso-do-himalaia",
+   "Q124410"
+  ],
+  [
+   "Mandarová",
+   "Q157683"
+  ],
+  [
+   "Arara",
+   "Q463154"
+  ],
+  [
+   "Siri-mole",
+   "Q2698166"
+  ],
+  [
+   "Cobra-d'água",
+   "Q170713"
+  ],
+  [
+   "Calango",
+   "Q2698032"
   ]
  ],
  "drop": [
@@ -532,7 +1891,15 @@
   "Marine life",
   "Pecari tajacu",
   "Sea life",
-  "Sus"
+  "Sus",
+  "Q730371",
+  "Q39223",
+  "Q102470",
+  "Q131759",
+  "Q506524",
+  "Q131710",
+  "Q1541069",
+  "Q21834"
  ],
  "not": [
   "stonefish",
@@ -543,10 +1910,1455 @@
   "red eyed tree frog": "Agalychnis callidryas"
  },
  "hide": [
+  "Aardonyx",
+  "Abrictosaurus",
+  "Abrocomídeos",
+  "Abydosaurus",
+  "Acanthopholis",
+  "Acanturídeo",
+  "Achatina",
+  "Achelousaurus",
+  "Acherontia",
+  "Acheroraptor",
+  "Achillesaurus",
+  "Achillobator",
+  "Acridídeos",
+  "Acrochordus",
+  "Actinopodídeos",
+  "Aculeado",
+  "Adamantisaurus",
+  "Adéfagos",
+  "Adelolophus",
+  "Adeopapposaurus",
+  "Aerosteon riocoloradensis",
+  "Aethinose",
+  "Afidídeos",
+  "Afrolychas braueri",
+  "Afrovenator",
+  "Agamídeos",
+  "Agathaumas",
+  "Agelenídeos",
+  "Agnosphitys",
+  "Agrosaurus",
+  "Agujaceratops",
+  "Agulha-preto",
+  "Agustinia",
+  "Alano español",
+  "Alaskacephale",
+  "Albalophosaurus yamaguchiorum",
+  "Albertaceratops",
+  "Albertonykus",
+  "Alcyonaria",
+  "Aleirodídeo",
+  "Alestídeos",
+  "Aletinofídeos",
+  "Aletopelta",
+  "Alicella gigantea",
+  "Aligatoríneos",
+  "Alioramus",
+  "Alma-negra",
+  "Alnashetri cerropoliciensis",
+  "Altirhinus",
+  "Altispinax",
+  "Alvarezsaurus",
+  "Alwalkeria",
+  "Amargasaurus",
+  "Amaurobiídeos",
+  "Amblipígio",
+  "Ambopteryx",
+  "Ambystoma",
+  "Ammosaurus",
+  "Ammospermophilus",
+  "Amphicoelias",
+  "Amphicoelias fragillimus",
+  "Amygdalodon",
+  "Anabisetia",
+  "Anatotitan",
+  "Anchiornis",
+  "Andrenídeos",
+  "Anelídeo",
+  "Anfisbenídeos",
+  "Angolatitan adamastor",
+  "Anguídeos",
+  "Anguimorfos",
+  "Angus",
+  "Anifenídeos",
+  "Animantarx",
+  "Ankylopollexia",
+  "Anocentor",
+  "Anodontosaurus",
+  "Anomalurídeos",
+  "Anomaluromorfos",
+  "Anoplura",
+  "Anta",
+  "Antarctopelta",
+  "Antilopíneos",
+  "Antozoário",
+  "Apídeos",
+  "Aplastodiscus",
+  "Apocrita",
+  "Apodiforme",
+  "Apterigoto",
+  "Aquilops",
+  "Araneomorfa",
+  "Archaeopteryx",
+  "Archaeornithomimus asiaticus",
+  "Arcostemados",
+  "Arctiíneos",
+  "Argasídeo",
+  "Ariídeo",
+  "Ariolimax",
+  "Arqueídeos",
+  "Arqueoceto",
+  "Arqueognatos",
+  "Arsinoitherium",
+  "Ascalafídeos",
+  "Ascaris",
+  "Asfaltovenator",
+  "Asiatyrannus",
+  "Asilídeos",
+  "Aspidelaps",
+  "Astrapotheria",
+  "Astrodon johnstoni",
+  "Atelídeos",
+  "Atelíneos",
+  "Atipídeos",
+  "Atlantosaurus",
+  "Atlantoxerus",
+  "Atractaspidídeos",
+  "Atrociraptor",
+  "Aublysodon",
+  "Aulostomus",
+  "Auquenorrincos",
+  "Auratus Azul",
+  "Aurelia",
+  "Aurornis xui",
+  "Australotitan",
+  "Australovenator wintonensis",
+  "Austrocheirus isasii",
+  "Austroposeidon",
+  "Austroraptor",
+  "Avahi",
+  "Ave aquática",
+  "Ave de capoeira",
+  "Avebrevicauda",
+  "Averostra",
+  "Avialae",
+  "Aviatyrannis",
+  "Azhdarchídeo",
+  "Babuíno-anúbis",
+  "Bacurau-do-são-francisco",
+  "Bagaraatan",
+  "Bagualosaurus agudoensis",
+  "Balaur bondoc",
+  "Balenóptero",
+  "Bambiraptor",
+  "Baptornis",
+  "Barsboldia",
+  "Bashanosaurus",
+  "Basiliscus",
+  "Batrachoseps aridus",
+  "Baurutitan",
+  "Beija-moça",
+  "Beishanlong grandis",
+  "Belemnite",
+  "Berthasaura",
+  "Besouro-hércules",
+  "Besouro-titã",
+  "Betilídeos",
+  "Bibionídeos",
+  "Bicentenaria argentina",
+  "Bico-duro",
+  "Bistahieversor sealeyi",
+  "Bivalve",
+  "Blatídeo",
+  "Boídeo",
+  "Boiga",
+  "Boíneos",
+  "Bombicídeos",
+  "Bombiliídea",
+  "Bonitasaura",
+  "Borealopelta",
+  "Boreídeos",
+  "Bothrocophias hyopropa",
+  "Bovino",
+  "Brachycephalus",
+  "Brachylophosaurus",
+  "Brachyplatystoma",
+  "Brachytrachelopan",
+  "Braconídeos",
+  "Braquíceros",
+  "Braquiossaurídeo",
+  "Bravoceratops polyphemus",
+  "Breagyps",
+  "Brentídeos",
+  "Brontoscorpio",
+  "Bruhathkayosaurus",
+  "Bufo alvarius",
+  "Bufo americanus",
+  "Buitreraptor",
+  "Buprestídeo",
+  "Buriolestes",
+  "Butídeos",
+  "Cacajao ayresii",
   "Cação-bruxa",
+  "Cação-rola-rola",
+  "Caçote",
+  "Calanoida",
+  "Califorídeos",
+  "Callovosaurus",
+  "Cama",
+  "Camarasaurus",
+  "Camelo híbrido",
+  "Camposaurus",
+  "Cangulo-titã",
+  "Caniformia",
+  "Cão antitanque",
+  "Cão de assistência",
+  "Cão de assistência para autistas",
+  "Cão de Guarda de Moscou",
+  "Cão de presa",
+  "Cão de trenó",
+  "Cão pastor",
+  "Cão potcako",
+  "Cão semisselvagem",
+  "Capreolíneos",
+  "Capromiídeos",
+  "Carabídeos",
+  "Caracídeos",
+  "Caraciforme",
+  "Carangídeo",
+  "Caranguejos de água doce",
+  "Caraxíneos",
+  "Carcarrinídeos",
+  "Cardeal",
+  "Cardeal-amarelo",
+  "Cardeal-tecelão-vermelho",
+  "Carinatae",
+  "Carnívoro",
+  "Castorídeos",
+  "Catarrinos",
+  "Cathartesaura",
+  "Caudipteryx",
+  "Causus",
+  "Cecidomiídeos",
+  "Cedarosaurus",
+  "Cerambicídeo",
+  "Cerasinops",
+  "Ceratops",
+  "Ceratosuchops",
+  "Cercocebus",
+  "Cercopídeo",
+  "Cercopitecíneos",
+  "Ceriantharia",
+  "Cervinini",
+  "Changyuraptor yangi",
+  "Chaoyangsaurus",
+  "Charonia",
+  "Charonosaurus",
+  "Chenanisaurus",
+  "Chilantaisaurus",
+  "Chilesaurus diegosuarezi",
+  "Chimarrogale",
+  "Chirostenotes",
+  "Chlamydoselachus",
+  "Chlorocebus",
+  "Chrysopelea",
+  "Ciarídeos",
+  "Cicadelídeos",
+  "Cicindelídeos",
+  "Ciclídeo",
+  "Cidnídeos",
+  "Cienídeo",
+  "Cifozoário",
+  "Cimicídeos",
+  "Cirrata",
+  "Cirurgião-aquiles",
+  "Citipati",
+  "Clerídeos",
+  "Clitelados",
+  "Coahuilaceratops",
+  "Coelurus",
+  "Coliadíneos",
+  "Colubrídeo",
+  "Concavenator",
+  "Conchas de Cerithium",
+  "Condorraptor",
+  "Condylarthra",
+  "Confuciusornis",
+  "Conger",
+  "Congrídeos",
+  "Conolophus",
+  "Conus",
+  "Coracídeo",
+  "Coral-chifre-de-veado",
+  "Coreídeos",
+  "Corinídeos",
+  "Cornu aspersum",
+  "Coronosaurus",
+  "Corvídeo",
+  "Corythosaurus",
+  "Crambídeo",
+  "Cretolamna",
+  "Cricetídeos",
+  "Cricetulus",
+  "Crisomelídeos",
+  "Crisopídeo",
+  "Cristatusaurus",
+  "Ctenizídeos",
+  "Ctenodactilídeos",
+  "Cucujídeos",
+  "Dacentrurus",
+  "Dahalokely tokana",
+  "Dakotaraptor",
+  "Dasyatis",
+  "Daurlong",
+  "Deinocheirus",
+  "Deinodon",
+  "Deinopídeos",
+  "Deltadromeus",
+  "Demersal",
+  "Demostylia",
+  "Dendrobates tinctorius \"azureus\"",
+  "Dendrohyrax",
+  "Dermestídeos",
+  "Dermoquelídeos",
+  "Diabloceratops",
+  "Diabo-da-tasmânia",
+  "Diabo-espinhoso",
+  "Diamantinasaurus matildae",
+  "Dibamídeos",
+  "Diceratops",
+  "Dicrurini",
+  "Dictiópteros",
+  "Didelfiídeos",
+  "Dilong",
+  "Dinheirosaurus lourinhanensis",
+  "Dinorauro Anhangüera",
+  "Diodontídeo",
+  "Diplomys rufodorsalis",
+  "Dipodomys",
+  "Ditiscídeos",
+  "Ditrísio",
+  "Docoglossa",
+  "Doença do corropio",
+  "Dogue de Bordéus",
+  "Dracaena",
+  "Draconyx loureiroi",
+  "Dracoraptor",
+  "Dracovenator",
+  "Dragão-barbudo",
+  "Dragão-d'água-chinês",
+  "Dragão-de-komodo",
+  "Dragão-marinho-comum",
+  "Dragão-marinho-folhado",
+  "Dreadnoughtus",
+  "Drepanidini",
+  "Dromaeosauroides",
+  "Drosofilídeos",
+  "Dryas julia",
+  "Dryptosaurus",
+  "Duriavenator",
+  "Dynamoterror",
+  "Dyscophus",
+  "East Siberian brown bear",
+  "Echinodon",
+  "Echiura",
+  "Edmontonia",
+  "Einiosaurus",
+  "Ekrixinatosaurus",
+  "Elapídeos",
+  "Elasmobrânquio",
+  "Elaterídeo",
+  "Eleftherozoa",
+  "Embalonurídeos",
+  "Embioptera",
+  "Emidídeos",
+  "Enantiornithes",
+  "Endopterigotos",
+  "Ensifera",
+  "Entelegíneo",
+  "Entelodontídeos",
+  "Enteropneusta",
+  "Eoabelisaurus mefi",
+  "Eocursor",
+  "Eodromaeus",
+  "Eohippus",
+  "Eosimiídeos",
+  "Eotriceratops",
+  "Eotyrannus",
+  "Epanterias",
+  "Epidexipteryx hui",
+  "Equimiídeos",
+  "Equino",
+  "Erebídeos",
+  "Eresídeos",
+  "Eretizontídeos",
+  "Erinaceídeos",
+  "Eritrinídeos",
+  "Erlikosaurus",
+  "Escandêncio",
+  "Escarabeoides",
+  "Escaravelho-sagrado",
+  "Escincomorfos",
+  "Escolecofídeos",
+  "Escolopacídeo",
+  "Escombrídeo",
+  "Escutelerídeos",
+  "Escutigerídeos",
+  "Escutigeromorfos",
+  "Esfecídeos",
+  "Espalacídeos",
+  "Esparídeo",
+  "Esqualiforme",
+  "Esquizômidos",
+  "Estafilinídeo",
+  "Esternorrincos",
+  "Estratiomídeos",
+  "Estrepsípteros",
+  "Estrepsirrinos",
+  "Estrigídeo",
+  "Eucarida",
+  "Eucestoda",
+  "Eugeneodontida",
+  "Euhelopus",
+  "Eulemur",
+  "Euornithes",
+  "Eurypygimorphae",
+  "Eustreptospondylus",
+  "Evaniídeos",
+  "Falconídeo",
+  "Falconiforme",
+  "Felíneo",
+  "Felino",
+  "Filipe",
+  "Fissípedes",
+  "Foca-monge-das-caraíbas",
+  "Foca-monge-do-havaí",
+  "Foca-monge-do-mediterrâneo",
+  "Formicariídeos",
+  "Formicíneos",
+  "Formiga-faraó",
+  "Formigas esclavagistas",
+  "Freira-da-madeira",
+  "Freira-de-garganta-branca",
+  "Freira-do-bugio",
+  "Fringilídeos de Darwin",
+  "Fruitadens haagarorum",
+  "Fukuiraptor",
+  "Fukuisaurus",
+  "Fulgorídeos",
+  "Gadídeos",
+  "Galináceo",
+  "Gansus",
+  "Gastônia",
+  "Gastropoda",
+  "Gato de navio",
+  "Gato de olho ímpar",
+  "Gavialídeos",
+  "Gecarcinídeos",
+  "Geconídeo",
+  "Genyodectes",
+  "Geoemidídeos",
+  "Geofilomorfo",
+  "Geometrídeo",
+  "Geotrupídeos",
+  "Gerrídeo",
+  "Gigantoraptor",
+  "Gigantura",
+  "Gimnotídeos",
+  "Giraffatitan",
+  "Girinídeos",
+  "Glaucidium",
+  "Gnafosídeos",
+  "Gnathovorax",
+  "Gojirasaurus",
+  "Golfinhos-fluviais americanos",
+  "Goliathus",
+  "Gomphothere",
+  "Gondwanatitan",
+  "Gorilinos",
+  "Graptemys",
+  "Griffon de Bruxelas",
+  "Gryposaurus monumentensis",
+  "Guaiamum",
+  "Gualicho shinyae",
+  "Guanlong",
+  "Guemesia",
+  "Hadrossaurídeo",
+  "Haemachatus",
+  "Haemonchus spp.",
+  "Halictídeos",
+  "Halszkaraptor",
+  "Haniídeos",
+  "Haplorrhini",
+  "Harpia",
+  "Harpymimus okladnikovi",
+  "Hedilídeos",
+  "Helodermatídeo",
+  "Hemidactylus",
+  "Herpailurus",
+  "Hesperiídeos",
+  "Hesperonychus elizabethae",
+  "Hesperornis",
+  "Heteroconchia",
+  "Heteromiídeos",
   "Hibridismo caprino x ovino",
+  "Hidrofilídeos",
+  "Himenóptero",
+  "Hipoboscídeos",
+  "Hippocamelus",
+  "Hippodraco",
+  "Histricídeos",
+  "Histricognatos",
+  "Histricomorfos",
+  "Homalocephale",
+  "Homoptera",
+  "Homotherium",
+  "Huppe",
+  "Hyainailurus",
+  "Hydromys chrysogastes",
+  "Hylobates",
+  "Hypsilophodon",
+  "Iangoquirópteros",
+  "Iberospinus",
+  "Íbis-eremita",
+  "Íbis-sagrado",
+  "Íbis-sagrado-de-madagascar",
+  "Ichthyovenator",
+  "Icneumonídeos",
+  "Ictalurídeos",
+  "Icterídeos",
+  "Icterus",
+  "Ida",
+  "Idiopídeos",
+  "Idiurus",
+  "Iguana-terrestre-de-santa-fé",
+  "Iguanacolossus",
+  "Iguanídeos",
+  "Iguanodontia",
+  "Iguanodontídeos",
+  "Ilokelesia",
+  "Impteroquirópteros",
+  "Indosuchus",
+  "Indricotherium",
+  "Inhambu-anhangá",
+  "Insectivora",
+  "Inseparável-acollarado",
+  "Invertebrados marinhos",
+  "Irritator",
+  "Itemirus",
+  "Ixodídeos",
+  "Jacu-chifrudo",
+  "Jakapil",
+  "Jinfengopteryx",
+  "João-porca",
+  "Jobaria",
+  "Jumento",
+  "Juratyrant langhami",
+  "Juravenator",
+  "Kelmayisaurus",
+  "Khaan",
+  "Kileskus aristotocus",
+  "Kiwa",
+  "Koreaceratops",
+  "Kosmoceratops",
+  "Krait Malasiana",
+  "Kribensis",
+  "Kritosaurus",
+  "Kryptops",
+  "Kurupi",
+  "Labocania",
+  "Lacertídeo",
+  "Lacraia Dragão",
+  "Lactophrys quadricornis",
+  "Lagartixa de coleira do campo",
+  "Lagartixa-satânica-cauda-de-folha",
+  "Lagarto de pés escamosos",
+  "Lamnídeos",
+  "Lamniforme",
+  "Lampris",
+  "Lampropeltis",
+  "Lapampasaurus cholinoi",
+  "Larídeo",
+  "Lasiocampídeos",
+  "Latenivenatrix",
+  "Leaellynasaura",
+  "Leopardus",
+  "Leptotiflopídeos",
+  "Lesma-fantasma",
+  "Liaoceratops",
+  "Libelulídeo",
+  "Licenídeos",
+  "Licídeos",
+  "Ligabuesaurus",
+  "Liliensternus",
+  "Limaysaurus",
+  "Limusaurus inextricabilis",
+  "Linheraptor exquisitus",
+  "Linifiídeos",
+  "Lithostrotia",
+  "Litobiomorfos",
+  "Llukalkan",
+  "Lokiceratops",
+  "Lombriz perrona",
+  "Lophocebus",
+  "Lophura",
+  "Loriculus",
+  "Lourinhanosaurus",
+  "Lourinhasaurus",
+  "Louva-a-deus",
+  "Lucernariida",
+  "Lula-vampira",
+  "Lumbricídeos",
+  "Lumbriculida",
+  "Lurdusaurus",
+  "Lusotitan",
+  "Lusovenator",
+  "Lutjanídeos",
+  "Lythronax",
+  "Macaco-negro",
+  "Machairoceratops",
+  "Macroinvertebrados bentônicos",
+  "Macronaria",
+  "Madtsoiídeos",
+  "Magnapaulia laticaudus",
+  "Magnapinna",
+  "Maip",
+  "Majungasaurus",
+  "Malacostraca",
+  "Mamo",
+  "Mantellisaurus",
+  "Mantídeo",
+  "Mantispídeos",
+  "Mantofasmatídeos",
+  "Mapusaurus",
+  "Mariposa-esfinge",
+  "Mariposas-das-preguiças",
+  "Marreca-pé-na-bunda",
+  "Masiakasaurus",
+  "Massospondylus",
+  "Maxakalisaurus topai",
+  "Maxilópodes",
+  "Mecicobotriídeos",
+  "Mecóptero",
+  "Medusa-da-lua",
+  "Medusa-de-pintas",
+  "Medusaceratops lokii",
+  "Mefitídeo",
+  "Megalania",
+  "Megalopigídeos",
+  "Megalops",
+  "Megaloptera",
+  "Megapnosaurus",
+  "Megaquilídeos",
+  "Megaraptor",
+  "Melifagídeos",
+  "Melitídeos",
+  "Melogale",
+  "Meloídeos",
+  "Membracídeo",
+  "Meraxes",
+  "Mesonqídeo",
+  "Mesostigmados",
+  "Mesotelas",
+  "Metriacanthosaurus",
+  "Micrastur",
+  "Microceratus",
+  "Micropterus",
+  "Microraptor",
+  "Mictofídeo",
+  "Migalomorfas",
+  "Millepora",
+  "Mimarídeos",
+  "Minmi",
+  "Miragaia longicollum",
+  "Miriapoda",
+  "Mirídeo",
+  "Mirmicíneos",
+  "Missulena",
+  "Mitrata",
+  "Mixófagos",
+  "Mixozoários",
+  "Mocho-de-brama",
+  "Mocho-duende",
+  "Monodontídeos",
+  "Mononykus",
+  "Moreia-dragão-do-Pacífico",
+  "Morelia",
+  "Moros intrepidus",
+  "Motacilídeos",
+  "Mula",
+  "Mulídeos",
+  "Murusraptor",
+  "Muscídeo",
+  "Mutilídeos",
+  "Myrmecia",
+  "Mysida",
+  "Mytilis",
+  "Najash rionegrina",
+  "Nandu-de-darwin",
+  "Nanosaurus",
+  "Nanotyrannus",
+  "Nanuqsaurus",
+  "Não-pode-parar",
+  "Nasutoceratops titusi",
+  "Nectarinniídeo",
+  "Necturus",
+  "Nefilíneos",
+  "Neimongosaurus",
+  "Nematocera",
+  "Neofema",
+  "Neogale frenata",
+  "Neognatas",
+  "Neoptera",
+  "Neornithes",
+  "Neovenator",
+  "Nephila",
+  "Nepídeos",
+  "Nesomiídeos",
+  "Neuróptero",
+  "Ninfalídea",
+  "Niponossaurus",
+  "Noasaurus",
+  "Noctuídeo",
+  "Nomascus",
+  "Nothronychus",
+  "Nothrotheriops",
+  "Notodontídeos",
+  "Notomys",
+  "Notoungulados",
+  "Nqwebasaurus thwazi",
+  "Nudibrânquio",
+  "Numenius",
+  "Numidídeos",
+  "Nyasasaurus parringtoni",
+  "Nyctalus",
+  "Ochoto argentata",
+  "Octodontídeos",
+  "Odonata",
+  "Odontochely",
+  "Odontoforídeos",
+  "Odontomachus",
+  "Oecophylla",
+  "Ojoceratops fowleri",
+  "Oligoqueto",
+  "Olorotitan",
+  "Onchopristis",
+  "Oncorhynchus",
+  "Opisthobranchia",
+  "Opisthocoelicaudia",
+  "Opistotelas",
+  "Orcaella",
+  "Orelha",
+  "Oribatida",
+  "Oriolini",
+  "Orionides",
+  "Orkoraptor",
+  "Ornithodesmus",
+  "Ornithoscelida",
+  "Ornithothoraces",
+  "Ornithurae",
+  "Orodromeus",
+  "Ortalis",
+  "Ortóptero",
+  "Oryctodromeus cubicularis",
+  "Oryzomys kelloggi",
+  "Osedax",
+  "Ostafrikasaurus crassiserratus",
+  "Ostraciídeo",
+  "Otariídeos",
+  "Otus",
+  "Ou",
+  "Oxalaia",
+  "Oxiúro",
+  "Paenungulata",
+  "Paleocastor",
+  "Paleoterídeo",
+  "Palpígrado",
+  "Pampadromaeus",
+  "Papioninos",
+  "Paquiderme",
+  "Paralititan",
+  "Paramachairodus",
+  "Paraves",
+  "Parksosaurus",
+  "Parvicursor remotus",
+  "Pássaro-lira soberba",
+  "Patagosaurus",
+  "Patagotitan",
+  "Pāua",
+  "Paurópode",
+  "Paussíneos",
+  "Pawpawsaurus",
+  "Peciliídeos",
+  "Pegomastax africana",
+  "Peixe tropical",
+  "Peixe-anjo-bicolor",
+  "Peixe-anjo-rainha",
+  "Peixe-frade",
+  "Peixinho-do-buraco-do-diabo",
+  "Pelophylax kl. esculentus",
+  "Pentatomídeo",
+  "Peromyscus",
+  "Petrobrasaurus",
+  "Pharaoh hound",
+  "Pheidole",
+  "Phigys solitarius",
+  "Piatnitzkysaurus",
+  "Pierídeos",
+  "Pigopodídeos",
+  "Piliocolobus",
+  "Pimelodídeos",
+  "Pintadinho",
+  "Piolho-púbico",
+  "Pipistrellus",
+  "Piranha-do-São-Francisco",
+  "Piranha-preta",
+  "Piranha-vermelha",
+  "Pirrocorídeos",
+  "Pisaurídeos",
+  "Piteciídeos",
+  "Pitta",
+  "Pixixica",
+  "Plecoptera",
+  "Pleurodira",
+  "Pleuronectídeos",
+  "Podocnemidídeos",
+  "Polidésmidos",
+  "Polífago",
+  "Polistíneos",
+  "Polixênidos",
+  "Polyommatus",
+  "Pomacantídeos",
+  "Pomacentrídeos",
+  "Pompilídeos",
+  "Pongíneo",
+  "Porcelanídeos",
+  "Porco-espinho-do-cabo",
+  "Porco-espinho-indiano",
+  "Portunídeos",
+  "Potamotrigonídeos",
+  "Procelariídeo",
+  "Proceratosaurus",
+  "Pronolagus",
+  "Prosobrânquios",
+  "Prossímio",
+  "Protarchaeopteryx robusta",
+  "Protostegídeos",
+  "Prototério",
+  "Pseudemys",
+  "Psicodídeos",
+  "Psilídeo",
+  "Psiquídeos",
+  "Psitacídeo",
+  "Psitaculídeos",
+  "Psittacopasseres",
+  "Psocoptera",
+  "Pterigoto",
+  "Pteropoda",
+  "Pulmonado",
+  "Pycnonemosaurus",
+  "Pygostylia",
+  "Pyroraptor",
+  "Pyrrhocorax",
+  "Qianzhousaurus",
+  "Queloniídeos",
+  "Quetodontídeos",
+  "Quilmesaurus",
+  "Quimera",
+  "Quironomídeos",
   "Rabiforcado-de-natal",
+  "Rafidiópteros",
+  "Rafidoforídeos",
+  "Rahonavis",
+  "Rajasaurus",
+  "Rajídeos",
+  "Ralídeos",
+  "Ramapithecus",
+  "Rapetosaurus",
+  "Raptor",
+  "Raptorex",
+  "Rato-da-madeira",
+  "Rato-do-mato",
+  "Ratufa",
   "Rebanho bovino",
-  "Tuim-santo"
- ]
+  "Rebbachisaurus",
+  "Reduviídeos",
+  "Regaliceratops",
+  "Réptil marinho",
+  "Rheobatrachus",
+  "Richardoestesia",
+  "Riodinídeos",
+  "Riparovenator",
+  "Rivulídeos",
+  "Rola",
+  "Rola-birmana",
+  "Rola-carpideira",
+  "Rola-comum",
+  "Rola-da-china",
+  "Rola-de-amadoa",
+  "Rola-de-banda-grená",
+  "Rola-de-colar-duplo",
+  "Rola-de-crista",
+  "Rola-de-olho-vermelho",
+  "Rola-de-peito-rosa",
+  "Rola-de-reichenow",
+  "Rola-de-socorro",
+  "Rola-do-cabo",
+  "Rola-do-mar",
+  "Rola-do-senegal",
+  "Rola-gemedora",
+  "Rola-oriental",
+  "Rola-rosada",
+  "Rola-turca",
+  "Rola-vinácea",
+  "Rola-zebrada",
+  "Rudista",
+  "Rugops",
+  "Rugosa",
+  "Rutelíneos",
+  "Sabellida",
+  "Saci-faisão",
+  "Saichania",
+  "Saimiri",
+  "Salmão truta fario",
+  "Salmonídeo",
+  "Salvelinus",
+  "Sanhaço-de-glaucous",
+  "Santanachelys gaffneyi",
+  "Santanaraptor",
+  "São-bernardo",
+  "Sarcofagídeos",
+  "Sarcosaurus",
+  "Sardini",
+  "Sarna-do-queijo",
+  "Saturnalia",
+  "Saturniídeos",
+  "Sauromalus",
+  "Sauroniops pachytholus",
+  "Sauropelta",
+  "Saurophaganax",
+  "Sauroposeidon",
+  "Saurornithoides",
+  "Saurornitholestes",
+  "Scansoriopteryx",
+  "Sciurumimus albersdoerferi",
+  "Scolopendrida",
+  "Scomberomorini",
+  "Scutellosaurus",
+  "Segisaurus",
+  "Selenopídeos",
+  "Semicossyphus",
+  "Sepiolida",
+  "Ser abissal",
+  "Serranídeos",
+  "Serrasalmídeos",
+  "Shaochilong",
+  "Shuvuuia",
+  "Siamosaurus",
+  "Siamotyrannus",
+  "Siamraptor",
+  "Siats",
+  "Sicariídeos",
+  "Sigilmassasaurus",
+  "Silurídeo",
+  "Sínfilo",
+  "Singnatídeos",
+  "Sinocalliopteryx",
+  "Sinoceratops",
+  "Sinornithosaurus",
+  "Sinosauropteryx",
+  "Sinosaurus",
+  "Sinotyrannus kazuoensis",
+  "Sinovenator changii",
+  "Sinraptor",
+  "Sirfídeo",
+  "Sistrurus",
+  "Sitta",
+  "Skorpiovenator",
+  "Somphospondyli",
+  "Sopapo",
+  "Spatangoida",
+  "Spheniscus",
+  "Spiclypeus",
+  "Spicomellus",
+  "Squalus",
+  "Star tortoise",
+  "Stegoceras",
+  "Stegouros",
+  "Stellasaurus",
+  "Stenonychosaurus",
+  "Stenopodidea",
+  "Streptospondilus",
+  "Struthiosaurus",
+  "Stupendemys geographicus",
+  "Stygimoloch",
+  "Supersaurus",
+  "Suzhousaurus megatherioides",
+  "Sylvilagus",
+  "Syrinx aruana",
+  "Tachiraptor",
+  "Tamanduaís anões",
+  "Tameryraptor",
+  "Tântalo-branco",
+  "Tanycolagreus",
+  "Tapuiasaurus",
+  "Taquinídeos",
+  "Tarchia",
+  "Tartaruga Bolson",
+  "Tartarugas-gigantes-do-Índico",
+  "Tawa hallae",
+  "Teiídeos",
+  "Terafosíneos",
+  "Teratophoneus",
+  "Teridiídeos",
+  "Terrapin",
+  "Testudo",
+  "Tetra-cardeal",
+  "Tetragnatídeos",
+  "Tetraniquídeos",
+  "Thanatotheristes",
+  "Thanos simonattoi",
+  "Thecodontosaurus",
+  "Thelotornis",
+  "Thylogale",
+  "Tianyulong confuciusi",
+  "Tianyuraptor ostromi",
+  "Tiflopídeo",
+  "Timimus",
+  "Tineídeo",
+  "Tipulídeos",
+  "Tisanuro",
+  "Titanoceratops",
+  "Toda",
+  "Tomopteris",
+  "Trachinotus",
+  "Tratayenia",
+  "Tricomicterídeos",
+  "Tricóptero",
+  "Trigonosaurus pricei",
+  "Trinisaura santamartaensis",
+  "Trioniquídeos",
+  "Tritão",
+  "Tritão-alpino",
+  "Tritão-da-califórnia",
+  "Tritão-de-crista",
+  "Tritão-de-crista-do-danúbio",
+  "Tritão-ibérico",
+  "Tritão-marmoreado",
+  "Tritão-marmoreado-pigmeu",
+  "Tritão-palmado",
+  "Tropidurídeos",
+  "Tsaagan",
+  "Tsintaosaurus",
+  "Tubarão-cornudo",
+  "Tubarão-epaulette",
+  "Tubarão-fantasma",
+  "Tubulidentata",
+  "Tuim-santo",
+  "Turanoceratops",
+  "Tylocephale",
+  "Tyrannotitan chubutensis",
+  "Uberabatitan ribeiroi",
+  "Udanoceratops",
+  "Uloborídeos",
+  "Ulughbegsaurus",
+  "Unenlagia",
+  "Unicórnio gigante",
+  "Unionoida",
+  "Uraniídeos",
+  "Utahceratops",
+  "Utahraptor",
+  "Vaca-loura",
+  "Vagaceratops",
+  "Valdosaurus",
+  "Vallibonavenatrix",
+  "Vampyromorphida",
+  "Varanídeo",
+  "Variraptor",
+  "Varroatose",
+  "Veado-almiscareiro",
+  "Veado-bororó",
+  "Veado-bororó-do-sul",
+  "Veado-campeiro",
+  "Veado-da-barbária",
+  "Veado-de-rabo-preto",
+  "Veado-mateiro",
+  "Veado-mateiro-pequeno",
+  "Veado-mula",
+  "Veado-roxo",
+  "Veado-virá",
+  "Vegavis",
+  "Venenosaurus",
+  "Vespersaurus",
+  "Vespertilionídeos",
+  "Vespídeos",
+  "Vespíneos",
+  "Veterupristisaurus",
+  "Víbora-da-morte",
+  "Vicugna",
+  "Viperíneos",
+  "Vira-bosta-picumã",
+  "Vireonídeos",
+  "Vulcanodon",
+  "Wannanosaurus",
+  "Zalmoxes",
+  "Zby",
+  "Zhenyuanlong",
+  "Zhuchengtyrannus",
+  "Zigentomos",
+  "Zizhongosaurus",
+  "Zoantário",
+  "Zoanthidea",
+  "Zodariídeos",
+  "Zoothera",
+  "Zoraptera",
+  "Zoropsídeos",
+  "Zuniceratops",
+  "Zuolong",
+  "Zupaysaurus",
+  "Zygolophodon",
+  "Ν. nakayamai"
+ ],
+ "without": {
+  "Q475711": [
+   "Peixe-escorpião",
+   "Peixe dragão"
+  ],
+  "Q743214": [
+   "arara",
+   "araras"
+  ],
+  "Q651244": [
+   "Cobra-coral-falsa"
+  ],
+  "Q42196": [
+   "Baleiaazull",
+   "Maior mamífero"
+  ],
+  "Q2703241": [
+   "Calango"
+  ],
+  "Q121439": [
+   "Mão pelada"
+  ],
+  "Q159426": [
+   "Baleia unicórnio",
+   "Unicórnio do mar"
+  ],
+  "Q38698": [
+   "mol",
+   "mop"
+  ],
+  "Q515217": [
+   "Piriquitos",
+   "Pássaro do amor",
+   "Periquito-namorado"
+  ],
+  "Q1767197": [
+   "Maranduvá"
+  ],
+  "Q48186": [
+   "naja",
+   "najas",
+   "cobra-naja",
+   "cobras-naja",
+   "cobra-de-capelo",
+   "cobras-de-capelo",
+   "cobra-capelo"
+  ],
+  "Q1367": [
+   "macacão"
+  ],
+  "Q2751034": [
+   "ratazana",
+   "ratazanas",
+   "ratão",
+   "ratões"
+  ],
+  "Q29149": [
+   "buldogue",
+   "buldogues",
+   "bulldog",
+   "bulldogs",
+   "buldog",
+   "buldogs",
+   "bulldogue",
+   "bulldogues",
+   "bull dog",
+   "bull dogs"
+  ],
+  "Q643213": [
+   "Tigre albino"
+  ],
+  "Q43365": [
+   "Nuno Flores"
+  ],
+  "Q7375": [
+   "dromedário",
+   "dromedários",
+   "camelo árabe",
+   "camelo de uma corcova",
+   "camelo de uma corcunda",
+   "camelo de uma bossa"
+  ],
+  "Q201235": [
+   "Raia-eletrica"
+  ],
+  "Q122069": [
+   "Cabra-montês"
+  ],
+  "Q216191": [
+   "Tatu-bola"
+  ],
+  "Q125525": [
+   "Poto susio"
+  ],
+  "Q80066": [
+   "lava bunda",
+   "cavalo do diabo",
+   "Donzelinha"
+  ],
+  "Q40802": [
+   "siri",
+   "siris"
+  ],
+  "Q5559352": [
+   "mero"
+  ],
+  "Q838955": [
+   "Arara-azul-pequena"
+  ],
+  "Q171004": [
+   "urso pardo"
+  ],
+  "Q83483": [
+   "Bolacha da praia"
+  ],
+  "Q38819": [
+   "Braco húngaro de pelo duro"
+  ],
+  "Q14443": [
+   "Dourado"
+  ],
+  "Q191968": [
+   "ave mais abundante da Terra antes de ser extinta"
+  ],
+  "Q381271": [
+   "Ftiríase"
+  ],
+  "Q27358": [
+   "Febre das Trincheiras"
+  ],
+  "Q245181": [
+   "Urubu-de-cabeça-vermelha",
+   "Cathartes aura"
+  ],
+  "Q191816": [
+   "Esturjão-branco",
+   "Cola de peixe"
+  ],
+  "Q174199": [
+   "Golfinho-comum"
+  ],
+  "Q37520": [
+   "Cão D'Água Australiano"
+  ],
+  "Q1265722": [
+   "Pica-pau-verde-barrado or Pica-pau-carijó"
+  ],
+  "Q47501": [
+   "tucano-de-bico-verde"
+  ],
+  "Q654130": [
+   "Perca-europeia"
+  ],
+  "Q5051697": [
+   "Fila"
+  ],
+  "Q37838": [
+   "Braco alemão"
+  ],
+  "Q578204": [
+   "Camarão-trigre-gigante"
+  ],
+  "Q190691": [
+   "Morcego-vampiro"
+  ],
+  "Q1375753": [
+   "Lápis"
+  ],
+  "Q2712325": [
+   "Cobra D´água"
+  ],
+  "Q3932093": [
+   "Camarão-de-água-doce"
+  ],
+  "Q5588049": [
+   "Dourada"
+  ],
+  "Q168903": [
+   "Urus"
+  ],
+  "Q671550": [
+   "Brasil"
+  ],
+  "Q251842": [
+   "Pintada"
+  ]
+ },
+ "words": {
+  "place": [
+   "angolana",
+   "cunene",
+   "cabo verde",
+   "moçambicano",
+   "moçambicana",
+   "moçambique",
+   "luanda",
+   "do congo",
+   "brasileiros",
+   "portugueses",
+   "portuguesas",
+   "açores",
+   "madeira",
+   "alentejo",
+   "gaúcho",
+   "gaúcha",
+   "paulista",
+   "mineira",
+   "baiano",
+   "baiana",
+   "nordeste",
+   "gronelândia",
+   "austrália",
+   "áfrica",
+   "ásia",
+   "europa",
+   "américa",
+   "portugal",
+   "espanha",
+   "frança",
+   "alemanha",
+   "itália",
+   "inglaterra",
+   "escócia"
+  ],
+  "body": [
+   "patas",
+   "bicos",
+   "olhudo",
+   "barbatanas",
+   "bochechas",
+   "barbilhões",
+   "caudas",
+   "cabeças",
+   "peitoral",
+   "costela",
+   "costelas",
+   "guelras",
+   "nadadeiras",
+   "espora",
+   "esporas",
+   "cabeludo",
+   "barbado",
+   "lombo"
+  ],
+  "plant": [
+   "palmeiras",
+   "mangue",
+   "árvores",
+   "coqueiros",
+   "orquídeas",
+   "capins",
+   "ervas",
+   "canas",
+   "eucaliptos",
+   "bambus",
+   "carvalhos",
+   "pinheiros"
+  ],
+  "colour": [
+   "cinzentos",
+   "cinzentas",
+   "rosadas",
+   "rosados",
+   "dourados",
+   "douradas",
+   "prateados",
+   "prateadas",
+   "castanhos",
+   "castanhas",
+   "ruivos",
+   "ruivas",
+   "azulado",
+   "azulada",
+   "alaranjados",
+   "alaranjadas",
+   "esverdeado",
+   "esverdeada",
+   "avermelhado",
+   "avermelhada"
+  ],
+  "job": [
+   "pescadora",
+   "caçadora",
+   "tecedeira",
+   "mineira",
+   "lavadeiro",
+   "soldados",
+   "guerreira",
+   "carpinteira",
+   "operária",
+   "operárias",
+   "pescadores",
+   "guarda-rios",
+   "pastora"
+  ],
+  "water": [
+   "litoral",
+   "costeiros",
+   "costeiras",
+   "litorâneo",
+   "maré",
+   "estuário",
+   "manguezais",
+   "lodaçal",
+   "marítima",
+   "marés",
+   "ribeira",
+   "ribeiras",
+   "ribeiros",
+   "riachos",
+   "pântanos",
+   "brejos",
+   "mangues",
+   "lagunas",
+   "praias",
+   "recifes",
+   "fluviais"
+  ],
+  "size": [
+   "gigantesca",
+   "gigantescos",
+   "gigantescas",
+   "pigmeus",
+   "pigmeias",
+   "anãs",
+   "miniaturas",
+   "médios",
+   "médias",
+   "miúdos",
+   "miúdas"
+  ]
+ },
+ "no_words": {
+  "ends": [
+   "estrela"
+  ],
+  "food": [
+   "doce"
+  ]
+ }
 }

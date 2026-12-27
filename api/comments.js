@@ -16,7 +16,7 @@ const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
-const { serializeCommunityItem } = require('../lib/community-serializer');
+const { publicPosts, serializeCommunityItem } = require('../lib/community-serializer');
 const { publicProfileUrl } = require('../lib/player-profile');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { collectDescendantIds } = require('../lib/community-tree');
@@ -164,7 +164,6 @@ async function handleGet(req, res) {
                 users.forEach(u => {
                     userMap[u._id.toString()] = {
                         displayName: publicName(u),
-                        username: u.username,
                         profileUrl: publicProfileUrl(u),
                         profileAnimal: u.profileAnimal
                     };
@@ -200,7 +199,7 @@ async function handleGet(req, res) {
             success: true,
             count: totalCount,
             truncated,
-            data: tree
+            data: await publicPosts(tree)
         });
     } catch (error) {
         console.error('handleGet error:', error);
@@ -246,7 +245,7 @@ async function handlePost(req, res) {
     const commentData = {
         content: publicContent,
         authorId: user.id,
-        authorUsername: userDoc ? publicName(userDoc) : user.username,
+        authorUsername: publicName(userDoc || user),
         profileAnimal: userDoc?.profileAnimal || null,
         isAnonymous: !!isAnonymous,
         upvotes: [],
@@ -271,7 +270,7 @@ async function handlePost(req, res) {
         
         // Record the reply (with the actual username even for anonymous, for moderation)
         const displayName = isAnonymous ? `Anonymous (${user.username})` : user.username;
-        const parentAuthor = parent.isAnonymous ? 'Anonymous' : parent.authorUsername;
+        const parentAuthor = parent.isAnonymous ? 'Anonymous' : publicName({ username: parent.authorUsername, profileAnimal: parent.profileAnimal });
         notificationType = 'comment_reply';
         notificationData = {
             user: displayName,
@@ -342,7 +341,7 @@ async function handlePost(req, res) {
 
     return res.status(201).json({
         success: true,
-        data: serializeCommunityItem(comment, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) }),
+        data: (await publicPosts([serializeCommunityItem(comment, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) })]))[0],
         reward
     });
 }
@@ -433,7 +432,7 @@ async function handlePatch(req, res) {
                      comment.downvotes.some(id => id.toString() === userId) ? 'down' : null;
 
     if (userVote === normalizedAction) {
-        const authorName = comment.isAnonymous ? 'Anonymous' : comment.authorUsername;
+        const authorName = comment.isAnonymous ? 'Anonymous' : publicName({ username: comment.authorUsername, profileAnimal: comment.profileAnimal });
         await recordSiteEvent(`comment_${action}`, {
             user: user.username,
             commentAuthor: authorName,

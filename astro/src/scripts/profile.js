@@ -302,7 +302,7 @@ async function loadStaffView(role) {
     const about = result.ok && result.body.data;
     if (!about) return;
     const date = (value) => (value ? new Date(value).toLocaleString() : 'Not recorded');
-    $('[data-p-staff-summary]').textContent = `@${about.username} · ${about.role || 'user'}${about.owner ? ' · Owner' : ''} · Joined ${date(about.createdAt)} · Last login ${date(about.lastLogin)}`;
+    $('[data-p-staff-summary]').textContent = `@${about.username}${about.shownAs && about.shownAs !== about.username ? ' · ' + about.shownAs : ''} · ${about.role || 'user'}${about.owner ? ' · Owner' : ''} · Joined ${date(about.createdAt)} · Last login ${date(about.lastLogin)}`;
     $('[data-p-staff-status]').textContent = [about.hidden ? `Name hidden (${about.shownAs})` : 'Name visible', about.mutedUntil ? `Muted until ${date(about.mutedUntil)}` : 'Not muted', about.reason, about.mutedReason].filter(Boolean).join(' · ');
     $('[data-p-manage]').href = `/admin?filter=all&q=${encodeURIComponent(about.username)}`;
     $('[data-p-staff]').hidden = false;
@@ -370,11 +370,5 @@ if (own) document.addEventListener('abs:reward', ({ detail }) => {
 loadAnimalIndex().then((list) => {
     animals = new Map(list.flatMap((animal) => [[animal.s, animal], [animal.n.toLowerCase(), animal]]));
     if (!own) return loadPublic();
-    const guest = () => (window.ABS_UNSURE ? loadOwn() : location.replace(loginHere()));
-    if (window.ABS_AUTH === 'user') loadOwn();
-    else if (window.ABS_AUTH === 'guest') guest();
-    else {
-        document.addEventListener('abs:user', loadOwn, { once: true });
-        document.addEventListener('abs:guest', guest, { once: true });
-    }
+    return visitor.then(user => user || window.ABS_UNSURE ? loadOwn() : location.replace(loginHere()));
 });

@@ -282,6 +282,7 @@ const badge = document.querySelector('[data-rewards-badge]');
 
 // Calls /api/auth?action=... as the signed-in player. Resolves { ok, status, body }.
 // token: null leaves who it is to the cookie.
+const savingScores = new Set();
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
@@ -289,7 +290,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     // A stalled connection never fails, it just never answers.
     const stop = new AbortController();
     const patience = setTimeout(() => stop.abort(), 20000);
-    return fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal })
+    const request = fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal })
         .then(async (response) => {
             // An answer that can't be read is no answer. A broken page sent as 200 must not pass for a saved score or a guest.
             const answer = await response.json().catch(() => null);
@@ -297,6 +298,11 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
         })
         .catch(() => ({ ok: false, status: 0, body: {} }))
         .finally(() => clearTimeout(patience));
+    if (method === 'POST' && ['extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion'].includes(action)) {
+        savingScores.add(request);
+        request.finally(() => savingScores.delete(request));
+    }
+    return request;
 }
 
 function paintBadge(ready) {
@@ -448,7 +454,7 @@ export function showReward(reward, from = null, { quiet = false } = {}) {
     const user = window.ABS_USER;
     if (user) {
         if (typeof reward.wallet === 'number') user.battlePoints = reward.wallet;
-        if (reward.progression) Object.assign(user, { level: reward.progression.level, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext });
+        if (reward.progression) Object.assign(user, { level: reward.progression.level, xp: reward.progression.xp, xpToNext: reward.progression.xpToNext, lifetimeXp: reward.progression.lifetimeXp ?? user.lifetimeXp });
         if (reward.economy) user.economy = reward.economy;
         paintChip(user);
         paintAccountStreak(reward.economy?.extreme, reward.action === 'extreme_diff' && reward.coins > 0);
@@ -477,6 +483,12 @@ export const visitor = new Promise((resolve) => {
     document.addEventListener('abs:guest', () => resolve(null), { once: true });
 });
 
+// Score panels can submit before dialogs, while everything else waits for abs:ready.
+export const scoreVisitor = new Promise(resolve => {
+    document.addEventListener('abs:user', ({ detail }) => resolve(detail), { once: true });
+    document.addEventListener('abs:guest', () => resolve(null), { once: true });
+});
+
 // What a guest writes before logging in waits in this tab: { text, anonymous, replyTo, to }. It's there until somebody is
 // logged in with nothing left to ask them, because choosing a name loads the page again.
 export function draft(key) {
@@ -489,8 +501,8 @@ export function draft(key) {
 
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
-async function saveGames(user) {
-    if (/^\/(extreme-diff$|beat\/)/.test(location.pathname) || !user.economy?.extreme) return;
+async function saveGames(user, beforeChoice = false) {
+    if ((!beforeChoice && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
     if (!games.length && !rounds.length) return;
@@ -575,9 +587,12 @@ if (chip) {
         document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
         paintChip(user);
         paintAccountStreak(user.economy?.extreme);
-        if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
+        if (user.needsPublicName && !['/vs-chat', '/rare-spawn/chat', '/common-spawn/chat', '/join'].includes(location.pathname.replace(/\/$/, ''))) {
             const { chooseName } = await import('./choose-name.js').catch(() => ({}));
-            if (chooseName?.(user)) return;
+            if (chooseName && await chooseName(user, () => {
+                document.dispatchEvent(new Event('abs:save-scores'));
+                return Promise.allSettled([saveGames(user, true), savePicks(), ...savingScores]);
+            })) return;
         }
         document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
     });
@@ -610,6 +625,10 @@ export async function whoNow() {
         freshFights(!finished(savedGame(today)));
         return null;
     }
+    if (window.ABS_USER.needsPublicName && !who.user.needsPublicName && document.querySelector('.name-dialog[open]')) {
+        location.reload();
+        return null;
+    }
     window.ABS_TOKEN = who.token || null;
     paintChip(Object.assign(window.ABS_USER, who.user));
     paintAccountStreak(who.user.economy?.extreme);
@@ -630,7 +649,7 @@ function catchUp(cameBack) {
 }
 document.addEventListener('visibilitychange', () => catchUp(false));
 window.addEventListener('storage', ({ key }) => {
-    if (key !== 'abs:in') return;
+    if (key !== 'abs:in' && key !== 'abs:name') return;
     elsewhere = true;
     catchUp(false);
 });

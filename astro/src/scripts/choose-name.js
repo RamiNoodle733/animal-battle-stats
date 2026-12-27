@@ -1,61 +1,113 @@
-import { authApi, escapeHtml } from './site.js';
+import { authApi, escapeHtml, loadAnimalIndex } from './site.js';
 import { measure } from './analytics.js';
+import { nameField } from './name-field.js';
 
-export function chooseName(user) {
-    const key = `abs-name-later-${user.id}`;
-    try { if (sessionStorage.getItem(key)) return false; } catch { /* optional */ }
+const active = new Set(['pick', 'fight', 'verdict', 'ask', 'show', 'answer', 'moving', 'move', 'found', 'play', 'ready', 'rest']);
+function playing() {
+    return document.querySelector('.is-fighting, [data-tourney] [data-pane="fight"]:not([hidden]), [data-stage][data-phase]:not([hidden])')
+        || [...document.querySelectorAll('[data-phase]')].some(node => active.has(node.dataset.phase) && node.getClientRects().length);
+}
+
+function afterRound() {
+    return new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+            if (playing()) return;
+            observer.disconnect();
+            resolve();
+        });
+        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'data-phase'] });
+    });
+}
+
+export async function chooseName(user, saveGames) {
     const dialog = document.createElement('dialog');
-    // An iPhone from before 2022 can't open it. The player keeps the name they have, and the page goes on.
     if (!dialog.showModal) return false;
+    do {
+        if (playing()) await afterRound();
+        await Promise.race([saveGames(), new Promise(resolve => setTimeout(resolve, 4000))]);
+    } while (playing());
+    if (!user.needsPublicName) return false;
+
+    // A Roblox name is only offered here. Until its owner taps it, nobody else sees it.
+    const wanted = user.roblox?.username;
+    const free = wanted && wanted !== user.username && await Promise.race([
+        authApi('name&name=' + encodeURIComponent(wanted)).then(({ ok, body }) => ok && body.free).catch(() => false),
+        new Promise(resolve => setTimeout(resolve, 2500))
+    ]);
+
     dialog.className = 'name-dialog';
     dialog.setAttribute('aria-labelledby', 'name-title');
     const offer = user.hasEmail && !user.emailNotifications?.enabled && !user.emailNotifications?.unsubscribedAt;
-    dialog.innerHTML = `<form style="display:grid;gap:14px">
-        <div><p class="eyebrow">Your player profile</p>
-        <h2 class="screen-title" id="name-title" style="font-size:2rem">Pick your player name</h2></div>
-        <p class="small">This is how you’ll appear in comments, fights and the rankings. Use a nickname and keep your real name private.</p>
+    dialog.innerHTML = `<form>
+        <h2 class="screen-title" id="name-title">Pick your name</h2>
+        ${user.hasStandIn ? `<p>You’re ${escapeHtml(user.username)} right now.</p>` : ''}
+        <p class="small">Everybody sees it next to your score. Don’t use your real name.</p>
         <label class="small">Public username
-            <input class="field" style="display:block;width:100%;margin:6px 0" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="e.g. SnowLeopard7" aria-describedby="name-help" />
-            <span id="name-help">3–20 letters, numbers or underscores. You can change it in Profile.</span>
+            <input class="field" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" aria-describedby="name-help" />
+            <span id="name-help" class="visually-hidden">3 to 20 letters, numbers or underscores.</span>
         </label>
+        <div class="name-preview"><span hidden></span><img width="34" height="34" alt="" hidden /><b></b><strong></strong></div>
         ${offer ? '<label class="small"><input type="checkbox" name="updates" /> Email me about new features and game updates. Optional, unsubscribe anytime.</label>' : ''}
         <p role="alert" class="small" hidden></p>
-        <div class="btn-row"><button class="btn btn-gold" type="submit">Save my name</button>
-        <button class="btn btn-sm" type="button" data-keep>Keep ${escapeHtml(user.username)}</button>
-        <button class="btn btn-sm" type="button" data-later>Later</button></div>
+        <div class="name-action"><button class="btn btn-gold" type="submit">That’s me</button></div>
     </form>`;
     const form = dialog.querySelector('form');
+    const input = form.elements.handle;
     const error = form.querySelector('[role="alert"]');
-    let busy = false;
-    async function save(keep) {
-        if (busy) return;
-        busy = true;
-        const username = form.elements.handle.value.trim();
-        const changes = keep ? { keepPublicName: true } : { username, displayName: username, keepPublicName: username === user.username };
-        if (form.elements.updates?.checked) changes.updates = true;
+    const [place, photo, name, xp] = form.querySelector('.name-preview').children;
+    input.value = free ? wanted : user.username;
+    xp.textContent = Number(user.lifetimeXp ?? user.xp ?? 0).toLocaleString('en-US') + ' XP';
+    loadAnimalIndex().then(list => {
+        const animal = list.find(a => a.n === user.profileAnimal);
+        if (animal) { photo.src = animal.i; photo.hidden = false; }
+    }).catch(() => {});
+    fetch('/api/community?action=week', { credentials: 'same-origin', cache: 'no-store' })
+        .then(response => response.ok && response.json()).then(({ data }) => {
+            if (!(data?.place > 0)) return;
+            place.textContent = '#' + data.place;
+            place.hidden = false;
+            xp.textContent = Number(data.xp).toLocaleString('en-US') + ' XP';
+        }).catch(() => {});
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (input.readOnly) return;
+        input.readOnly = true;
+        const username = input.value.trim();
+        const body = { username, firstChoice: true };
+        if (form.elements.updates?.checked) body.updates = true;
         for (const button of form.querySelectorAll('button')) button.disabled = true;
-        const result = await authApi('profile', { method: 'PUT', body: changes });
-        if (result.ok) {
-            measure('player_name_selected', { choice: keep ? 'keep' : 'custom' });
+        const result = await authApi('profile', { method: 'PUT', body });
+        if ((result.ok && result.body.success) || result.body.code === 'already_chosen') {
+            if (result.ok) {
+                measure('player_name_selected', { choice: username === user.username ? 'suggested' : 'custom' });
+                try { localStorage.setItem('abs:name', String(Date.now())); } catch { /* storage blocked */ }
+            }
             location.reload();
             return;
         }
-        busy = false;
+        input.readOnly = false;
         for (const button of form.querySelectorAll('button')) button.disabled = false;
         error.hidden = false;
         error.textContent = result.body.error || 'Could not save your name. Try again.';
-        form.elements.handle.focus();
-    }
-    form.addEventListener('submit', (event) => { event.preventDefault(); save(false); });
-    form.querySelector('[data-keep]').addEventListener('click', () => save(true));
-    form.querySelector('[data-later]').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
-    dialog.addEventListener('close', () => {
-        try { sessionStorage.setItem(key, '1'); } catch { /* optional */ }
-        dialog.remove();
-        document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
     });
-    document.body.appendChild(dialog);
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    document.body.append(dialog);
+    nameField(input, value => { name.textContent = value; error.hidden = true; });
+    const viewport = window.visualViewport;
+    if (viewport) {
+        const fit = () => {
+            dialog.style.setProperty('--view-height', viewport.height + 'px');
+            dialog.style.top = viewport.offsetTop + 'px';
+            dialog.style.bottom = Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + 'px';
+        };
+        viewport.addEventListener('resize', fit);
+        viewport.addEventListener('scroll', fit);
+        fit();
+    }
     dialog.showModal();
+    input.select();
     return true;
 }

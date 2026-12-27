@@ -75,7 +75,8 @@ test('a new Google account gets an account here, under a neutral name, and goes 
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.data.to, `${SITE}/extreme-diff?lang=de&auth_event=sign_up&auth_method=google`);
     const [user] = api.saved;
-    assert.match(user.username, /^trainer_\d{4}$/);
+    assert.match(user.username, /^[A-Za-z]+\d{2,4}$/);
+    assert.equal(user.publicNameChosen, false);
     assert.equal(user.email, 'ana@example.com');
     assert.equal(user.emailVerified, true);
     assert.deepEqual([user.authProviders[0].provider, user.authProviders[0].providerUserId], ['google', '1001']);
@@ -152,6 +153,8 @@ test('the page hears for whom to ask, and the way to Google and back ends as bef
     const end = await api.call('google-callback', { method: 'GET', query: { code: 'abc', state }, headers: { cookie } });
     assert.deepEqual([end.statusCode, end.getHeader('Location'), api.code], [302, `${SITE}/collection?auth_event=sign_up&auth_method=google`, 'abc']);
     assert.equal(session(end).username, api.saved[0].username);
+    assert.match(api.saved[0].username, /^[A-Za-z]+\d{2,4}$/);
+    assert.equal(api.saved[0].publicNameChosen, false);
     const cancelled = await api.call('google-callback', { method: 'GET', query: { error: 'access_denied', state }, headers: { cookie } });
     assert.match(cancelled.getHeader('Location'), /\/login\?google_error=cancelled&message=.*returnTo=%2Fcollection$/);
     const stale = await api.call('google-callback', { method: 'GET', query: { code: 'abc', state } });

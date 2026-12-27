@@ -1,5 +1,6 @@
 // Only downloaded on a tap, along with its styles and the selected language.
 import '../styles/join-form.css';
+import { nameField } from './name-field.js';
 import { authApi, keepAsking } from './site.js';
 import { measure } from './analytics.js';
 import { accountWords } from './account-words.js';
@@ -59,6 +60,7 @@ export async function openJoin(button) {
     button.parentElement.classList.add('joining');
     button.setAttribute('aria-expanded', 'true');
     button.after(form);
+    nameField(username);
     username.focus({ preventScroll: true });
     form.scrollIntoView({ block: 'nearest' });
 }

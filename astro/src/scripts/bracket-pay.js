@@ -5,7 +5,7 @@ import { PAY as BRACKET_PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
-import { authApi, escapeHtml as esc, showReward, visitor } from './site.js';
+import { authApi, escapeHtml as esc, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
 const count = (number) => number.toLocaleString('en-US');
@@ -123,11 +123,14 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         else invite(first);
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
-    visitor.then((user) => {
+    scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
         // Somebody who just made an account comes back to a new bracket: the finished one is saved all the same.
         draw();
+    });
+    document.addEventListener('abs:save-scores', () => {
+        if (!open && !sending && player && pending().length) settle(false);
     });
 
     return {

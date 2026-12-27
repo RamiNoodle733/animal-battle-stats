@@ -5,7 +5,7 @@ import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { still } from './extreme-diff-show.js';
 import { count, say } from '../lib/tongue.mjs';
 import { offerJoin, signIns } from './join.js';
-import { authApi, escapeHtml as esc, showReward, visitor } from './site.js';
+import { authApi, escapeHtml as esc, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
 // a line whose <a> leads to this address
@@ -140,13 +140,16 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         else invite(fresh);
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
-    visitor.then((user) => {
+    scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
         // Finished on another device already: that is the game that counts today.
         const game = player?.economy[action]?.game;
         if (game && ours(game) && !finishedOn(today())) return take(game);
         draw();
+    });
+    document.addEventListener('abs:save-scores', () => {
+        if (!open && !sending && player?.economy[action] && waiting(player.economy[action].last).length) settle(false);
     });
 
     return {

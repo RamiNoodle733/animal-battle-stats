@@ -40,7 +40,7 @@
 
 const { connectToDatabase } = require('../lib/mongodb');
 const User = require('../lib/models/User');
-const { canonicalProfileAnimal, randomProfileAnimal } = require('../lib/profile-animals');
+const { canonicalProfileAnimal, randomNamedAnimal, randomProfileAnimal } = require('../lib/profile-animals');
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
@@ -65,7 +65,8 @@ const { giveNumber, playerNumbers } = require('../lib/player-numbers');
 const { setCorsHeaders } = require('../lib/cors');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { consumeRateLimit, clearRateLimit, clientAddress } = require('../lib/distributed-rate-limit');
-const { hiddenName, isNameHidden, validatePublicName } = require('../lib/moderation');
+const { isMachineName, nameCheck, nameQuery, standInTaken, startingName } = require('../lib/names');
+const { hiddenName, isNameHidden, publicName, publicUsername, validatePublicName } = require('../lib/moderation');
 const { AdminError, ensureOwnerRole, flagBrokenName, isMuted, isOwnerAccount, listUsers, playerDetails, sendPlayerUpdate, runAction, summary: adminSummary } = require('../lib/admin');
 const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/shows');
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
@@ -249,9 +250,6 @@ function clearGoogleStateCookie(res) {
     appendSetCookie(res, `${GOOGLE_STATE_COOKIE}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}`);
 }
 
-// Finds a username whatever its capitals.
-const anyCase = (name) => new RegExp(`^${String(name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-
 function signSessionToken(user) {
     return signToken(
         { userId: user._id, username: user.username },
@@ -294,7 +292,8 @@ function buildUserPayload(user) {
 
     return {
         id: user._id,
-        username: user.username,
+        username: publicUsername(user),
+        hasStandIn: isMachineName(user.username),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
@@ -310,7 +309,7 @@ function buildUserPayload(user) {
         coins: user.battlePoints || 0,
         economy: economySummary(normalizeEconomy(user.economy)),
         ownedProfileAnimals: Object.keys(normalizeCollection(user.economy).cards),
-        displayName: user.displayName,
+        displayName: publicName(user),
         avatar: user.avatar,
         role: user.role,
         requiresUsernameChange: Boolean(user.requiresUsernameChange),
@@ -410,6 +409,16 @@ module.exports = async function handler(req, res) {
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 return await handleAddEmail(req, res);
 
+            case 'name': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+                const budget = await consumeRateLimit({ scope: 'name', identity: clientAddress(req), max: 60, windowMs: 60000 });
+                if (!budget.allowed) return res.status(429).json({ free: false, ideas: [], error: 'Too many checks. Try again in a minute.' });
+                const actor = getAuthenticatedUserFromRequest(req);
+                const user = actor && await User.findById(actor.id).select('username profileAnimal').lean();
+                const name = typeof req.query.name === 'string' ? req.query.name.trim().slice(0, 21) : '';
+                return res.status(200).json(await nameCheck(User, name, user));
+            }
             case 'signup':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -719,31 +728,11 @@ function addOrUpdateGoogleProvider(user, googleProfile) {
     });
 }
 
-// A new Google account's public name is a neutral one ("trainer_4821"), never taken from the
-// email address or the person's real name: usernames and display names show on leaderboards,
-// comments and chat. Ask for their own choice on the first page after the redirect.
-function googleUsername() {
-    return buildUniqueUsername(`trainer_${crypto.randomInt(1000, 10000)}`, 'trainer');
-}
-
-// A free username close to `preferred`; `prefix` names the fallbacks (google_user, google_1a2b...).
-async function buildUniqueUsername(preferred, prefix = 'google') {
-    const fallback = `${prefix}_user`;
-    const base = String(preferred || fallback)
-        .replace(/[^a-zA-Z0-9_]/g, '_')
-        .replace(/_+/g, '_')
-        .replace(/^_+|_+$/g, '')
-        .slice(0, 16) || fallback;
-    const normalizedBase = base.length >= 3 ? base : `${base}_abs`;
-
-    for (let index = 0; index < 50; index += 1) {
-        const suffix = index === 0 ? '' : String(index);
-        const candidate = `${normalizedBase}${suffix}`.slice(0, 20);
-        const exists = await User.exists({ username: { $regex: new RegExp(`^${candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } });
-        if (!exists) return candidate;
-    }
-
-    return `${prefix}_${crypto.randomBytes(5).toString('hex')}`.slice(0, 20);
+// Never the name from Google, GitHub or Roblox: nobody sees that before its owner has tapped it in the name box.
+async function firstIdentity() {
+    const profileAnimal = randomNamedAnimal();
+    const username = await startingName(User, profileAnimal);
+    return { profileAnimal, username, displayName: username, publicNameChosen: false };
 }
 
 async function fetchGoogleProfile(req, code) {
@@ -932,12 +921,9 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         return googleErrorAddress(req, state, 'existing_account', 'An account already uses that email. Log in first, then use Link Google account from your profile.');
     }
 
-    const username = await googleUsername();
     const user = new User({
-        username,
+        ...await firstIdentity(),
         email: googleProfile.email,
-        publicNameChosen: false,
-        displayName: username,
         emailVerified: true,
         authProviders: [{
             provider: GOOGLE_PROVIDER,
@@ -994,7 +980,7 @@ async function handleDeleteAccount(req, res) {
         }
     } else {
         const typed = String(req.body?.confirm || '').trim().toLowerCase();
-        if (typed !== String(user.username).toLowerCase()) {
+        if (typed !== String(publicUsername(user)).toLowerCase()) {
             return res.status(400).json({ success: false, error: 'Type your username to confirm.' });
         }
     }
@@ -1120,8 +1106,7 @@ async function handleGithubCallback(req, res) {
             user = linked;
         } else {
             if (await User.exists({ email })) return githubError(req, res, state, 'existing_account', 'An ABS account already uses that email. Log in to it, then link GitHub in Account settings.');
-            const username = await buildUniqueUsername(profile.login, 'github');
-            user = new User({ username, displayName: username, email, emailVerified: true });
+            user = new User({ ...await firstIdentity(), email, emailVerified: true });
             created = true;
         }
         const provider = findLinkedProvider(user, 'github');
@@ -1392,14 +1377,10 @@ async function handleRobloxCallback(req, res) {
             return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'roblox' }));
         }
 
-        // First Roblox sign-in: a new account named after the Roblox player.
-        const preferred = validatePublicName(robloxProfile.username, { newName: true }).valid ? robloxProfile.username : '';
-        const username = await buildUniqueUsername(preferred, 'roblox');
-        const displayName = validatePublicName(robloxProfile.displayName, { newName: true }).valid ? robloxProfile.displayName : username;
+        // First Roblox sign-in. The name box offers the Roblox name.
         const user = new User({
-            username,
+            ...await firstIdentity(),
             email: `roblox-${robloxProfile.sub}@${NO_EMAIL_DOMAIN}`,
-            displayName: displayName.slice(0, 30),
             emailVerified: false
         });
         applyRobloxLink(user, robloxProfile);
@@ -1786,7 +1767,7 @@ async function handleLogin(req, res) {
     const user = await User.findOne({
         $or: [
             { email: normalizedLogin },
-            { username: anyCase(login) }
+            nameQuery(login.trim())
         ]
     }).select('+password');
 
@@ -1860,7 +1841,7 @@ async function handleSignup(req, res) {
 
     // A name is taken in any capitals, because everything that looks a player up ignores them.
     const existingUser = await User.findOne({
-        $or: [...(normalizedEmail ? [{ email: normalizedEmail }] : []), { username: anyCase(username) }]
+        $or: [...(normalizedEmail ? [{ email: normalizedEmail }] : []), nameQuery(username)]
     });
 
     if (existingUser) {
@@ -1882,7 +1863,12 @@ async function handleSignup(req, res) {
         ...verification?.fields
     });
 
-    await user.save();
+    try {
+        await user.save();
+    } catch (error) {
+        if (error?.code !== 11000 || !error.keyPattern?.username) throw error;
+        return res.status(400).json({ success: false, error: 'An account with this username already exists' });
+    }
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 
     const mailed = verification ? await mailVerification(req, user, verification.token) : false;
@@ -2301,7 +2287,13 @@ async function handleUpdateProfile(req, res) {
     const { displayName, username, profileAnimal } = req.body || {};
     const choosingName = needsPublicName(user);
     const originalUsername = user.username;
-    await ensureProfileCard(User, user);
+    if (req.body?.firstChoice === true && !choosingName) {
+        return res.status(409).json({ success: false, code: 'already_chosen', error: 'Your name has already been saved.' });
+    }
+    if (req.body?.firstChoice === true && (typeof username !== 'string' || isMachineName(username.trim()))) {
+        return res.status(400).json({ success: false, error: 'Pick a public username.' });
+    }
+    if (!choosingName) await ensureProfileCard(User, user);
     let publicNameChanged = false;
 
     if (username !== undefined && typeof username !== 'string') {
@@ -2332,11 +2324,7 @@ async function handleUpdateProfile(req, res) {
         }
 
         // Check if username is already taken (by another user)
-        const escapedUsername = newUsername.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const existingUser = await User.findOne({ 
-            username: { $regex: new RegExp(`^${escapedUsername}$`, 'i') },
-            _id: { $ne: user._id }
-        });
+        const existingUser = await User.findOne({ ...nameQuery(newUsername), _id: { $ne: user._id } });
         if (existingUser) {
             return res.status(400).json({ success: false, error: 'Username is already taken' });
         }
@@ -2348,7 +2336,7 @@ async function handleUpdateProfile(req, res) {
             change => new Date(change.changedAt) > oneWeekAgo
         );
         
-        if (!user.requiresUsernameChange && recentChanges.length >= 3) {
+        if (!choosingName && !user.requiresUsernameChange && recentChanges.length >= 3) {
             const oldestChange = recentChanges[0];
             const resetDate = new Date(new Date(oldestChange.changedAt).getTime() + 7 * 24 * 60 * 60 * 1000);
             return res.status(400).json({ 
@@ -2359,15 +2347,11 @@ async function handleUpdateProfile(req, res) {
             });
         }
 
-        // Record the change
-        // Only the rolling policy window is operationally relevant; pruning here
-        // prevents a lifetime of rename records from growing the account document.
-        user.usernameChanges = recentChanges;
-        user.usernameChanges.push({
-            oldUsername: user.username,
-            newUsername: newUsername,
-            changedAt: new Date()
-        });
+        if (isMachineName(originalUsername)) user.startedAs = originalUsername;
+        if (!choosingName) {
+            user.usernameChanges = recentChanges;
+            user.usernameChanges.push({ oldUsername: user.username, newUsername, changedAt: new Date() });
+        }
 
         // Update username
         user.username = newUsername;
@@ -2389,6 +2373,9 @@ async function handleUpdateProfile(req, res) {
         const displayNameModeration = validatePublicName(newDisplayName, { newName: !isOwnerAccount(user) });
         if (!displayNameModeration.valid) {
             return res.status(400).json({ success: false, error: displayNameModeration.error });
+        }
+        if (newDisplayName !== user.username && await standInTaken(User, newDisplayName, user._id)) {
+            return res.status(400).json({ success: false, error: 'That name is already taken.' });
         }
         
         user.displayName = newDisplayName;
@@ -2415,7 +2402,9 @@ async function handleUpdateProfile(req, res) {
         }
     }
 
-    if (choosingName && (publicNameChanged || req.body?.keepPublicName === true)) {
+    if (choosingName && username !== undefined && !isMachineName(user.username)) {
+        user.displayName = user.username;
+        user.$where = { username: originalUsername, publicNameChosen: user.publicNameChosen ?? { $exists: false }, requiresUsernameChange: { $ne: true } };
         user.publicNameChosen = true;
         // Only an explicit, unchecked-by-default choice can subscribe a new player.
         if (req.body?.updates === true && hasRealEmail(user) && !user.emailNotifications?.unsubscribedAt) {
@@ -2444,6 +2433,7 @@ async function handleUpdateProfile(req, res) {
     try {
         await user.save();
     } catch (error) {
+        if (choosingName && error.name === 'DocumentNotFoundError') return res.status(409).json({ success: false, code: 'already_chosen' });
         if (error?.code === 11000) return res.status(409).json({ success: false, error: 'Username is already taken' });
         throw error;
     }
@@ -2474,7 +2464,6 @@ async function handleUpdateProfile(req, res) {
             ...(refreshedToken ? { token: refreshedToken } : {}),
             user: {
                 ...buildUserPayload(user),
-                displayName: user.displayName || user.username,
                 xpToNext: xpNeeded,
                 usernameChangesRemaining,
                 xpProgress,
@@ -2516,7 +2505,7 @@ async function handleFlagRename(req, res) {
 
     const targetQuery = userId
         ? { _id: userId }
-        : { username: { $regex: new RegExp(`^${String(username).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') } };
+        : nameQuery(username);
 
     const targetUser = await User.findOne(targetQuery);
     if (!targetUser) {
@@ -2666,11 +2655,7 @@ async function handleGetPublicProfile(req, res) {
         return res.status(400).json({ success: false, error: 'Username is required' });
     }
 
-    const escapedUsername = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const user = await User.findOne({ 
-        username: { $regex: new RegExp(`^${escapedUsername}$`, 'i') }
-    });
-    
+    const user = await User.findOne(nameQuery(username));
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2689,8 +2674,8 @@ async function handleGetPublicProfile(req, res) {
         success: true,
         data: {
             user: {
-                username: hidden ? hiddenName(user).replace(' ', '_').toLowerCase() : user.username,
-                displayName: hidden ? hiddenName(user) : user.displayName || user.username,
+                username: hidden ? hiddenName(user).replace(' ', '_').toLowerCase() : publicUsername(user),
+                displayName: publicName(user),
                 hidden,
                 profileAnimal: user.profileAnimal || null,
                 level: user.level || 1,
@@ -2724,20 +2709,19 @@ async function handleCollection(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const username = typeof req.query.username === 'string' ? req.query.username.trim().slice(0, 40) : '';
     if (username) {
-        const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        let user = await User.findOne({ username: { $regex: new RegExp(`^${escaped}$`, 'i') } }).select('username displayName economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
+        let user = await User.findOne(nameQuery(username)).select('username displayName profileAnimal economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
         if (!user) return res.status(404).json({ success: false, error: 'Player not found' });
         // A stale game card is refreshed first, so cards from the game show up here too.
         if (user.roblox?.userId && (await syncPlayer(user, { maxAge: PUBLIC_MAX_AGE })).added?.length) {
-            user = await User.findById(user._id).select('username displayName economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
+            user = await User.findById(user._id).select('username displayName profileAnimal economy roblox robloxGame censoredAt requiresUsernameChange moderationReason censoredBy').lean();
         }
         const hidden = isNameHidden(user);
         const { cards } = normalizeCollection(user.economy);
         return res.status(200).json({
             success: true,
             data: {
-                player: hidden ? hiddenName(user) : user.displayName || user.username,
-                username: hidden ? null : user.username,
+                player: publicName(user),
+                username: hidden ? null : publicUsername(user),
                 ...collectionSummary(user.economy),
                 cards: Object.fromEntries(Object.entries(cards).map(([slug, entry]) => [slug, { from: entry.from }])),
                 roblox: robloxBinder(user)

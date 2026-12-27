@@ -65,7 +65,7 @@ function rowHtml(user) {
     const latest = user.latest;
     const activity = latest ? `${latest.type.replaceAll('_', ' ')}${latest.page ? ` · ${latest.page}` : ''}` : 'No events recorded';
     return `<div class="adm-row${user.hidden ? ' is-hidden' : ''}" data-user="${escapeHtml(user.id)}">
-        <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>
+        <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>${user.shownAs && user.shownAs !== user.username ? ' · ' + escapeHtml(user.shownAs) : ''}
         <small>${escapeHtml(user.displayName || '–')} · Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
         <div class="state">${state.join('')}${reason}${user.contact ? `<small>${escapeHtml(user.contact)}${user.needsPublicName ? ' · Name pending' : ''}</small>` : ''}</div></div>
         <div class="activity">

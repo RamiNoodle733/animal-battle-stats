@@ -50,6 +50,8 @@ test('name-only signup creates a session and never sends mail, even with updates
         const { user, mailed } = result.body.data;
         assert.deepEqual([user.email, user.hasEmail, user.emailVerified, mailed], [null, false, false, false]);
         const stored = saved.at(-1);
+        assert.equal(stored.username, body.username);
+        assert.equal(user.needsPublicName, false);
         assert.match(stored.email, /^name-[a-f0-9]{16}@no-email\.invalid$/);
         assert.ok(!stored.emailVerificationTokenHash && !stored.emailVerificationExpiresAt);
         assert.ok(!stored.emailNotifications.enabled && !stored.emailNotifications.newFeatures);

@@ -25,7 +25,7 @@ const { dayIndex, qualifiesForReplyGoal } = require('../lib/economy');
 const { awardUserReward } = require('../lib/rewards');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
-const { serializeCommunityItem } = require('../lib/community-serializer');
+const { publicPosts, serializeCommunityItem } = require('../lib/community-serializer');
 const { publicProfileUrl } = require('../lib/player-profile');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { collectDescendantIds } = require('../lib/community-tree');
@@ -223,7 +223,6 @@ async function handleGetFeed(req, res) {
     users.forEach(u => {
         userMap[u._id.toString()] = {
             displayName: publicName(u),
-            username: u.username,
             profileUrl: publicProfileUrl(u),
             profileAnimal: u.profileAnimal
         };
@@ -265,7 +264,7 @@ async function handleGetFeed(req, res) {
         count: finalComments.length,
         total: totalCount,
         hasMore: skip + finalComments.length < totalCount,
-        data: finalComments
+        data: await publicPosts(finalComments)
     });
 }
 
@@ -310,7 +309,6 @@ async function handleGet(req, res) {
     users.forEach(u => {
         userMap[u._id.toString()] = {
             displayName: publicName(u),
-            username: u.username,
             profileUrl: publicProfileUrl(u),
             profileAnimal: u.profileAnimal
         };
@@ -327,7 +325,7 @@ async function handleGet(req, res) {
     return res.status(200).json({
         success: true,
         count: tree.length,
-        data: tree
+        data: await publicPosts(tree)
     });
 }
 
@@ -379,7 +377,7 @@ async function handlePost(req, res) {
     const message = await ChatMessage.create({
         content: publicContent,
         authorId: user.id,
-        authorUsername: userDoc ? publicName(userDoc) : user.username,
+        authorUsername: publicName(userDoc || user),
         profileAnimal: userDoc?.profileAnimal || null,
         isAnonymous: Boolean(isAnonymous),
         parentId: parentId || null,
@@ -404,14 +402,14 @@ async function handlePost(req, res) {
     // Record the chat message in the site's event log
     const msgType = parentId ? 'chat_reply' : 'chat_message';
     await recordSiteEvent(msgType, {
-        user: userDoc?.displayName || user.username,
+        user: publicName(userDoc || user),
         content: publicContent
     }, req);
 
     return res.status(201).json({
         success: true,
         reward,
-        data: { ...serializeCommunityItem(message, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) }), replies: [] }
+        data: (await publicPosts([{ ...serializeCommunityItem(message, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) }), replies: [] }]))[0]
     });
 }
 

@@ -36,15 +36,15 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     function row({ place: at, score, name, username, animal, number, you }) {
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
-        const who = guest ? say('You, no name yet') : you ? say('You') : name ? esc(name) : say('a guest');
-        const back = encodeURIComponent(location.pathname + location.search);
-        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
+        const who = guest ? say('You, no name yet') : you ? say('You') : esc(name || '');
+        return `<li class="${you ? 'is-me' : ''}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="${signup()}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
+    const signup = () => `/signup?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     const rows = () => world.top.map(row).join('');
 
     function drawStart() {
         const [first, second] = startWords(world);
-        line.innerHTML = `<span>${first}</span><span>${second}${world.finished ? ` <button class="xd-link" type="button" data-best-open>${say('See the best')}</button>` : ''}</span>`;
+        line.innerHTML = `<span>${first}</span><span>${second}${world.top.length ? ` <button class="xd-link" type="button" data-best-open>${say('See the best')}</button>` : ''}</span>`;
     }
     function drawOver() {
         const { mine } = world;
@@ -52,7 +52,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         if (mine) {
             const [where, among] = placeWords(world, before);
             place.classList.toggle('long', where.length > 26);
-            place.innerHTML = `<b>${where}</b><small>${among}</small>`;
+            place.innerHTML = `<b>${where}</b><small>${mine.guest ? `<a class="xd-link" href="${signup()}">${among}</a>` : among}</small>`;
         }
         $('[data-best]').hidden = !world.top.length;
         $('[data-best-rows]').innerHTML = rows();

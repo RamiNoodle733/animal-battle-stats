@@ -855,11 +855,11 @@ test('the place among everybody who finished today, and the ten best', ready, as
     };
 
     // Before playing: how many, the score to beat, and who has it.
-    const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, next: 5, finished: 4, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300)] }] }) });
+    const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, next: 5, finished: 4, players: 2, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300, { name: 'Otter', username: 'Otter' })] }] }) });
     await before.waitForFunction(() => /finished today/.test(document.querySelector('[data-world]').textContent), null, { timeout: 5000 });
-    assert.match(await text(before, '[data-world]'), /^4 people on the site have finished today\.The best is 455\./);
+    assert.match(await text(before, '[data-world]'), /^4 people on the site have finished today\.The score to beat is 455\./);
     await before.locator('[data-best-open]').tap();
-    assert.deepEqual(await before.locator('[data-best-all] b').allInnerTexts(), ['<b>Moss</b>', 'a guest'], 'a name is only ever text');
+    assert.deepEqual(await before.locator('[data-best-all] b').allInnerTexts(), ['<b>Moss</b>', 'Otter'], 'a name is only ever text');
     assert.match(await text(before, '[data-best-next]'), /Player 5 is next/, 'what the number tags are');
     await before.locator('[data-best-sheet] [data-close]').tap();
     assert.deepEqual(before.broken, []);
@@ -867,19 +867,20 @@ test('the place among everybody who finished today, and the ten best', ready, as
 
     // After the last fight, and again later that day.
     const bodies = [];
-    const page = await visit({ now, script: kept, route: api({ ...guest, 'POST world': (nth) => [200, { day, next: 5, finished: nth === 1 ? 31 : 40, best: 700, mine: { place: nth === 1 ? 9 : 12, score: 348, below: 3, staff: false }, top: nth === 1 ? [row(1, 700), row(9, 348, { you: true })] : [row(1, 700)] }] }) });
+    const page = await visit({ now, script: kept, route: api({ ...guest, 'POST world': (nth) => [200, { day, next: 5, finished: 31, players: 11, best: 700, mine: { place: nth === 1 ? 9 : 12, score: 348, below: 3, staff: false, guest: true }, top: [row(1, 700, { name: 'Moss', username: 'Moss' }), row(nth === 1 ? 9 : 12, 348, { you: true })] }] }) });
     page.on('request', (request) => { if (request.method() === 'POST' && /action=world/.test(request.url())) bodies.push(request.postDataJSON()); });
     await phase(page, 'over');
-    await page.waitForFunction(() => /on the site/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
-    assert.equal(await text(page, '[data-place]'), '9th on the site todayof 31 people so far');
-    assert.match(await sent(page), /^9th on Animal Battle Stats today\nEXTREME DIFF day 3/);
-    assert.match(await page.locator('[data-best-rows] .is-me').innerText(), /You, no name yet\s+Sign up/i, 'a guest among the ten best is asked to sign up');
+    await page.waitForFunction(() => /is yours/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+    assert.equal(await text(page, '[data-place]'), '9th place is yoursMake a free account to get on the list.');
+    assert.equal(await page.locator('[data-place] a').getAttribute('href'), '/signup?returnTo=%2Fextreme-diff');
+    assert.match(await sent(page), /^Good for 9th on today’s Animal Battle Stats leaderboard\nEXTREME DIFF day 3/);
+    assert.match(await page.locator('[data-best-rows] .is-me').innerText(), /You, no name yet\s+Sign up/i, 'a guest sees their place on the list, and how to take it');
     const share = await page.locator('[data-share]').boundingBox();
     assert.ok(share.y + share.height < page.viewportSize().height, 'the share button is still on the first screen');
     await page.reload();
     await phase(page, 'over');
-    await page.waitForFunction(() => /passed/.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
-    assert.equal(await text(page, '[data-place]'), '12th on the site now3 people passed you. 40 people so far');
+    await page.waitForFunction(() => /12th/.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+    assert.equal(await text(page, '[data-place]'), '12th place is yoursMake a free account to get on the list.');
     assert.equal(new Set(bodies.map(({ token }) => token)).size, 1, 'a reload is the same person');
     assert.deepEqual(Object.keys(bodies[0]).sort(), ['day', 'picks', 'token'], 'no score is ever sent');
     assert.match(bodies[0].token, /^[0-9a-f]{32}$/);
@@ -895,7 +896,7 @@ test('the place among everybody who finished today, and the ten best', ready, as
     await page.context().close();
 
     // While the server is down, and before the first day that was counted whole, the screens are what they were.
-    for (const [on, answers] of [[now, guest], [NOON, { ...guest, 'GET world': () => [200, { day: 1, finished: 1, best: 1, top: [], mine: null }], 'POST world': () => [200, { day: 1, finished: 1, best: 348, mine: { place: 1, score: 348, below: 0, staff: false }, top: [] }] }]]) {
+    for (const [on, answers] of [[now, guest], [NOON, { ...guest, 'GET world': () => [200, { day: 1, finished: 1, players: 1, best: 1, top: [], mine: null }], 'POST world': () => [200, { day: 1, finished: 1, players: 0, best: null, mine: { place: 1, score: 348, below: 0, staff: false, guest: true }, top: [] }] }]]) {
         const quiet = await visit({ now: on, script: kept.replace(`diff-${day}`, `diff-${on === now ? day : 1}`), route: api(answers) });
         await phase(quiet, 'over');
         await quiet.waitForTimeout(400);
@@ -908,13 +909,13 @@ test('the place among everybody who finished today, and the ten best', ready, as
 });
 
 test('one of the first hundred: what a guest would get, and the number landing once', ready, async () => {
-    const world = (next, top = []) => [200, { day: 2, finished: 9, best: 455, mine: { place: 2, score: 348, below: 7, staff: false }, top, next }];
+    const world = (next, top = [], guest = false) => [200, { day: 2, finished: 9, players: 8, best: 455, mine: { place: 2, score: 348, below: 6, staff: false, guest }, top, next }];
     const now = NOON + 24 * 60 * MINUTE;
     const kept = `if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', 1); localStorage.setItem('abs-extreme-diff-2', JSON.stringify({ picks: ${JSON.stringify(PICKS)} })); }`;
     for (const [next, said] of [[5, /^5You’d be Player 5Make a free account to keep it and start your streak\. Only the first 100 people get a number\.$/], [null, /^Make a free account to keep it and start your streak\.$/]]) {
-        const page = await visit({ now, script: kept, route: api({ 'GET me': () => [200, { user: null }], 'POST world': () => world(next) }) });
+        const page = await visit({ now, script: kept, route: api({ 'GET me': () => [200, { user: null }], 'POST world': () => world(next, [], true) }) });
         await phase(page, 'over');
-        await page.waitForFunction(() => /on the site/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
+        await page.waitForFunction(() => /is yours/i.test(document.querySelector('[data-place]').textContent), null, { timeout: 5000 });
         await page.clock.runFor(2500);
         assert.match((await page.locator('[data-join-why]').innerText()).replace(/\s*\n\s*/g, '').replace(/^Player/i, ''), said);
         assert.deepEqual(page.broken, []);

@@ -44,8 +44,8 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     // Different games that could really have been played that day
     const some = (seed, on = rounds) => { const used = new Set(); return on.map(({ slug, arena }, i) => { const can = [...fighters[arena].keys()].filter((s) => s !== slug && !used.has(s)); const pick = can[(seed * 7919 + i * 104729) % can.length]; used.add(pick); return pick; }); };
     const scoreOf = async (picks, on = day, at = now) => (await checkGames([{ day: on, picks }], at))[0].score;
-    const plain = async (score, on = day) => { const all = await Finish.find({ day: on }).lean(); return { finished: all.length, place: all.filter((r) => r.score > score).length + 1, below: all.filter((r) => r.score < score).length }; };
-    const matches = async (data, on = day) => { const p = await plain(data.mine.score, on); assert.deepEqual({ finished: data.finished, place: data.mine.place, below: data.mine.below }, p); };
+    const plain = async (score, on = day) => { const all = await Finish.find({ day: on }).lean(); const listed = all.filter((r) => r.userId); return { finished: all.length, players: listed.length, place: listed.filter((r) => r.score > score).length + 1, below: listed.filter((r) => r.score < score).length }; };
+    const matches = async (data, on = day) => { const p = await plain(data.mine.score, on); assert.deepEqual({ finished: data.finished, players: data.players, place: data.mine.place, below: data.mine.below }, p); };
     const newUser = (name, more = {}) => User.create({ username: name, displayName: name, email: `${name}@example.test`, password: 'x'.repeat(60), ...more });
     const fresh = () => Promise.all([Finish.deleteMany({}), Bucket.deleteMany({})]);
 
@@ -61,7 +61,8 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     assert.equal(d.top[0].you, true);
     assert.equal(d.top[0].name, null);
     await matches(d);
-    ok(`one guest: 1st with ${d.mine.score}`);
+    assert.deepEqual([d.players, d.best, d.mine.guest, (await world.standing(day)).top], [0, null, true, []], 'nobody else sees a guest');
+    ok(`one guest: 1st place would be theirs with ${d.mine.score}`);
     d = await world.finish({ day, picks: some(2), token: token(), address: '10.0.0.1' }, now);
     assert.equal(d.finished, 2);
     await matches(d);
@@ -90,7 +91,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     await fresh();
     const fifty = await Promise.all(Array.from({ length: 50 }, (_, i) => world.finish({ day, picks: some(i + 10), token: token(), address: `10.1.${i}.1` }, now)));
     assert.equal(await Finish.countDocuments({ day }), 50);
-    for (const each of fifty) { assert.ok(each.mine.place >= 1 && each.mine.place <= each.finished, 'never a place past the number of people'); assert.equal(each.mine.below + each.mine.place <= each.finished, true); } ok('50 finish at once: 50 people, no impossible place');
+    for (const each of fifty) { assert.deepEqual([each.mine.place, each.mine.below, each.players], [1, 0, 0], 'only accounts are on the list'); } ok('50 finish at once: 50 people, no impossible place');
     // The same person 20 times at once
     const t2 = token();
     const twenty = await Promise.all(Array.from({ length: 20 }, () => world.finish({ day, picks: some(99), token: t2, address: '10.2.0.1' }, now)));
@@ -115,6 +116,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     d = await world.finish({ userId: ann._id, day, picks, token: t3, address: '10.3.0.1' }, now);
     assert.equal(d.finished, 2);
     await matches(d);
+    assert.deepEqual([d.players, d.mine.guest, d.top.length], [1, false, 1], 'and on the list from then on');
     ok('a guest who signs up is still one person, before and after the game is saved');
     // Two devices on one account, the second with other picks
     d = await world.finish({ userId: ann._id, day, picks: some(23), token: token(), address: '10.3.0.9' }, now);
@@ -163,7 +165,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
 
     // Ties: the better place for everyone
     await fresh();
-    const rows = [500, 500, 400, 400, 400, 100].map((score, i) => ({ _id: `${day}:g:tie${i}`, day, score, at: new Date(now + i), expiresAt: new Date(now + 1e9) }));
+    const rows = [500, 500, 400, 400, 400, 100].map((score, i) => ({ _id: `${day}:u:tie${i}`, userId: new mongoose.Types.ObjectId(), day, score, at: new Date(now + i), expiresAt: new Date(now + 1e9) }));
     await Finish.insertMany(rows);
     d = await world.standing(day, { row: rows[4]._id, score: 400 });
     assert.deepEqual(d.top.map((r) => r.place), [1, 1, 3, 3, 3, 6]);
@@ -173,12 +175,12 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     ok('ties share the better place');
     // 1,001 people
     await fresh();
-    await Finish.insertMany(Array.from({ length: 1001 }, (_, i) => ({ _id: `${day}:g:big${i}`, day, score: (i * 37) % 701, at: new Date(now + i), expiresAt: new Date(now + 1e9) })));
+    await Finish.insertMany(Array.from({ length: 1001 }, (_, i) => ({ _id: `${day}:u:big${i}`, userId: new mongoose.Types.ObjectId(), day, score: (i * 37) % 701, at: new Date(now + i), expiresAt: new Date(now + 1e9) })));
     const started = Date.now();
-    d = await world.standing(day, { row: `${day}:g:big500`, score: (500 * 37) % 701 });
+    d = await world.standing(day, { row: `${day}:u:big500`, score: (500 * 37) % 701 });
     const took = Date.now() - started;
     assert.equal(d.finished, 1001);
-    assert.equal(d.top.length, 10);
+    assert.equal(d.top.length, d.top.findIndex((r) => r.you) === 10 ? 11 : 10);
     await matches(d);
     ok(`1,001 people counted in ${took} ms: ${d.mine.place}, ${d.mine.below} below`);
 

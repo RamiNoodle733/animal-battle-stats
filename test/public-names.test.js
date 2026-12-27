@@ -99,7 +99,8 @@ test('name action is private and limited, first choice is free and a stale tab c
     const db = require.resolve('../lib/mongodb');
     require.cache[db] = { id: db, filename: db, loaded: true, exports: { connectToDatabase: async () => {} } };
     t.after(() => { delete require.cache[db]; });
-    t.mock.method(require('../lib/site-events'), 'recordSiteEvent', async () => {});
+    const events = [];
+    t.mock.method(require('../lib/site-events'), 'recordSiteEvent', async (type, data, _req, id) => { events.push([type, data, String(id)]); });
     let budget;
     t.mock.method(require('../lib/distributed-rate-limit'), 'consumeRateLimit', async policy => {
         budget = policy;
@@ -135,6 +136,10 @@ test('name action is private and limited, first choice is free and a stale tab c
     assert.equal(user.startedAs, old.username);
     assert.equal(user.$where.username, old.username);
     assert.equal(user.usernameChanges.length, 0);
+    assert.deepEqual(user.nameHistory.map((change) => [change.oldUsername, change.newUsername, change.by]), [[old.username, 'Megalodon7642', undefined]]);
+    assert.ok(user.nameHistory[0].changedAt instanceof Date);
+    assert.doesNotMatch(JSON.stringify(picked.answer), /nameHistory|trainer_/);
+    assert.deepEqual(events, [['profile_update', { username: 'Megalodon7642', oldName: old.username, newName: 'Megalodon7642' }, String(old._id)]]);
     assert.equal(picked.answer.data.user.needsPublicName, false);
     assert.equal((await call({ firstChoice: true, username: 'AnotherTab83' })).code, 409);
     assert.equal(user.username, 'Megalodon7642');

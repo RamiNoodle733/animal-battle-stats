@@ -908,7 +908,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         await alreadyLinkedUser.save();
         const token = signSessionToken(alreadyLinkedUser);
         setAuthCookie(res, token);
-        await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req);
+        await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req, alreadyLinkedUser._id);
         return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
     }
 
@@ -941,7 +941,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
     await user.save();
     const token = signSessionToken(user);
     setAuthCookie(res, token);
-    await recordSiteEvent('signup', { username: user.username }, req);
+    await recordSiteEvent('signup', { username: user.username }, req, user._id);
     return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'sign_up', auth_method: 'google' });
 }
 
@@ -1121,7 +1121,7 @@ async function handleGithubCallback(req, res) {
         user.lastLogin = new Date();
         await user.save();
         setAuthCookie(res, signSessionToken(user));
-        if (state.mode !== 'link') await recordSiteEvent(created ? 'signup' : 'login', { username: user.username }, req);
+        if (state.mode !== 'link') await recordSiteEvent(created ? 'signup' : 'login', { username: user.username }, req, user._id);
         const target = getSafeReturnPath(state.returnTo);
         return redirectTo(res, buildRedirectUrl(req, target, state.mode === 'link' ? { github_linked: '1' } : { auth_event: created ? 'sign_up' : 'login', auth_method: 'github' }));
     } catch (error) {
@@ -1378,7 +1378,7 @@ async function handleRobloxCallback(req, res) {
             alreadyLinkedUser.lastLogin = new Date();
             await alreadyLinkedUser.save();
             setAuthCookie(res, signSessionToken(alreadyLinkedUser));
-            await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req);
+            await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req, alreadyLinkedUser._id);
             return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'roblox' }));
         }
 
@@ -1392,7 +1392,7 @@ async function handleRobloxCallback(req, res) {
 
         await user.save();
         setAuthCookie(res, signSessionToken(user));
-        await recordSiteEvent('signup', { username: user.username }, req);
+        await recordSiteEvent('signup', { username: user.username }, req, user._id);
         const destination = getSafeReturnPath(state.returnTo);
         return redirectTo(res, buildRedirectUrl(req, destination === '/' ? '/profile' : destination, {
             roblox_welcome: destination === '/' ? '1' : undefined, auth_event: 'sign_up', auth_method: 'roblox'
@@ -1827,7 +1827,7 @@ async function handleLogin(req, res) {
     const token = signSessionToken(user);
     setAuthCookie(res, token);
 
-    await recordSiteEvent('login', { username: user.username }, req);
+    await recordSiteEvent('login', { username: user.username }, req, user._id);
 
     res.status(200).json({
         success: true,
@@ -1912,7 +1912,7 @@ async function handleSignup(req, res) {
     const token = signSessionToken(user);
     setAuthCookie(res, token);
 
-    await recordSiteEvent('signup', { username: user.username }, req);
+    await recordSiteEvent('signup', { username: user.username }, req, user._id);
 
     res.status(201).json({
         success: true,
@@ -2384,6 +2384,7 @@ async function handleUpdateProfile(req, res) {
         }
 
         if (isMachineName(originalUsername)) user.startedAs = originalUsername;
+        user.nameHistory = [...(user.nameHistory || []), { oldUsername: originalUsername, newUsername, changedAt: new Date() }];
         if (!choosingName) {
             user.usernameChanges = recentChanges;
             user.usernameChanges.push({ oldUsername: user.username, newUsername, changedAt: new Date() });
@@ -2478,7 +2479,7 @@ async function handleUpdateProfile(req, res) {
     const refreshedToken = user.username !== originalUsername ? signSessionToken(user) : null;
     if (refreshedToken) {
         setAuthCookie(res, refreshedToken);
-        await recordSiteEvent('profile_update', { username: user.username }, req);
+        await recordSiteEvent('profile_update', { username: user.username, oldName: originalUsername, newName: user.username }, req, user._id);
     }
     res.setHeader('Cache-Control', 'private, no-store');
 

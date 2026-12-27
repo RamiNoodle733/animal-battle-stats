@@ -178,6 +178,31 @@ async function run() {
     assert.equal((await ask('auth?action=login', '', { login: old, password })).user.id, user.id);
     visible(await ask('chat?feed=true'), chosen);
     assert.deepEqual(await snapshot(), before);
+
+    // One person stays one person: every event carries the account, whatever it was called then.
+    const SiteActivity = require('../lib/models/SiteActivity');
+    const newcomer = await signIn('google');
+    const { user: start } = await ask('auth?action=me', newcomer);
+    const firstPick = 'Dune' + providerId();
+    await ask('auth?action=profile', newcomer, { firstChoice: true, username: firstPick }, 'PUT');
+    const later = 'Moss' + providerId();
+    await ask('auth?action=profile', newcomer, { username: later }, 'PUT');
+    const admin = 'Reef' + providerId();
+    await require('../lib/admin').runAction({ _id: id, role: 'admin', username: chosen }, { op: 'rename', userId: start.id, username: admin });
+    // Somebody else takes the first name, and an old event knows only a name.
+    const other2 = await call('auth?action=signup', '', { username: start.username, password });
+    assert.equal(other2.status, 201);
+    const stranger = (await other2.json()).data.user.id;
+    await SiteActivity.collection.insertOne({ eventType: 'site_visit', username: admin, occurredAt: new Date(now) });
+    const mine = await SiteActivity.find({ accountId: start.id }).sort({ occurredAt: 1, _id: 1 }).lean();
+    assert.deepEqual(mine.filter((event) => event.eventType !== 'login').map((event) => [event.eventType, event.username, event.metadata?.oldName]), [
+        ['signup', start.username, undefined], ['profile_update', firstPick, start.username], ['profile_update', later, firstPick], ['profile_update', admin, later]
+    ]);
+    const { nameHistory } = await User.findById(start.id).lean();
+    assert.deepEqual(nameHistory.map((change) => [change.oldUsername, change.newUsername, String(change.by || '')]), [[start.username, firstPick, ''], [firstPick, later, ''], [later, admin, String(id)]]);
+    await require('../lib/account-deletion').deleteAccount(start.id);
+    assert.equal(await SiteActivity.countDocuments({ $or: [{ accountId: start.id }, { username: admin }] }), 0);
+    assert.equal(await SiteActivity.countDocuments({ accountId: stranger, username: start.username }), 1);
     console.log('All sign-ins, views, aliases and the unchanged save passed.');
 }
 

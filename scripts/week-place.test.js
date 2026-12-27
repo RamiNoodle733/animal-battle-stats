@@ -70,7 +70,11 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         const url = new URL(route.request().url());
         if (url.origin !== live) return route.abort();
         const { pathname, search, searchParams } = url;
-        if (!pathname.startsWith('/api/')) return route.fulfill({ response: await route.fetch({ url: origin + pathname + search }) });
+        if (!pathname.startsWith('/api/')) {
+            const answer = await fetch(origin + pathname + search);
+            const body = Buffer.from(await answer.arrayBuffer());
+            return route.fulfill({ status: answer.status, contentType: answer.headers.get('content-type') || undefined, body }).catch(() => { /* the page is closed already */ });
+        }
         if (/^\/api\/next\/\d+\/1.webp$/.test(pathname)) return route.fulfill({ path: path.join(__dirname, '..', 'images', 'zoom', id, '1.webp'), contentType: 'image/webp' });
         const action = searchParams.get('action');
         const ok = (data) => route.fulfill({ json: { success: true, data } });
@@ -146,9 +150,9 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
             const gold = getComputedStyle(mine).backgroundColor === getComputedStyle(sample).backgroundColor;
             sample.remove();
             const buttons = [...mine.querySelectorAll('button')];
-            return gold && mine.getBoundingClientRect().height === 88 &&
+            return gold && mine.getBoundingClientRect().height === 102 &&
                 document.querySelector('.week-place li:not(.is-me)').getBoundingClientRect().height === 44 &&
-                (buttons.length === 1 || (buttons[0].offsetTop !== buttons[1].offsetTop) === (innerWidth < 360)) &&
+                (buttons.length === 1 || buttons[0].offsetTop === buttons[1].offsetTop) &&
                 [...document.querySelectorAll('.week-place, .wp-actions button')].every((el) => el.scrollWidth <= el.clientWidth + 1);
         }));
         await page.locator('[data-week-play]').click();
@@ -317,12 +321,31 @@ test('outside the first page, the pair below the dots joins the list on load mor
     const { page, go } = await visit(t, { store: {}, user: account(), place: 34, week });
     await go('/community#players');
     await page.locator('.player-gap + .player + .is-me').waitFor();
+    const more = page.locator('[data-player-more]');
+    assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3', '4', '33', '34']);
+    assert.equal(await more.textContent(), 'Show everybody');
+    await more.click();
+    await page.locator(table + ' .player').nth(31).waitFor();
     assert.deepEqual((await page.locator(table + ' .pos').allTextContents()).slice(-3), ['30', '33', '34']);
-    await page.locator('[data-player-more]').click();
+    assert.equal(await more.textContent(), 'Load more players');
+    await more.click();
     await page.locator('[data-player-more]').waitFor({ state: 'hidden' });
     await page.locator('.player-gap').waitFor({ state: 'detached' });
     assert.equal(await page.locator(table + ' .is-me').count(), 1);
     assert.equal(await page.locator(table + ' .player').count(), 34);
+});
+
+test('14th sees the best four and the rows around them, then everybody', async (t) => {
+    const week = Array.from({ length: 20 }, (_, i) => row(i + 1, i === 13 ? me : 'animal_' + i, 500 - i));
+    const { page, go } = await visit(t, { store: {}, user: account(), place: 14, week });
+    await go('/community#players');
+    await page.locator('.player-gap').waitFor();
+    assert.deepEqual(await page.locator(table + ' .pos').allTextContents(), ['1', '2', '3', '4', '13', '14', '15']);
+    assert.ok(await page.locator(table + ' .is-me').evaluate((mine) => mine.getBoundingClientRect().bottom < innerHeight));
+    await page.locator('[data-player-more]').click();
+    await page.locator('.player-gap').waitFor({ state: 'detached' });
+    assert.equal(await page.locator(table + ' .player').count(), 20);
+    assert.ok(await page.locator('[data-player-more]').isHidden());
 });
 
 test('the weekly guest offer returns to the table', async (t) => {

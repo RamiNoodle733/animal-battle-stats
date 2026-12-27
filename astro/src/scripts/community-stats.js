@@ -388,6 +388,7 @@ export function mountStats(root, { avatar }) {
             case 'roblox_cards': return `brought <b>${Number(d.count) || 0}</b> card${Number(d.count) === 1 ? '' : 's'} over from Roblox <small>· ${escapeHtml(d.cards || '')}</small>`;
             case 'card_collected': return `collected the <b>${escapeHtml(d.card || '?')}</b> card <small>· ${escapeHtml({ starter: 'starter', daily: 'card of the day', call: 'fight call', tournament: 'tournament', shop: 'bought', roblox: 'Roblox' }[d.from] || d.from || '')}</small>`;
             case 'prestige': return `prestiged to ${d.prestige || '?'}`;
+            case 'profile_update': return d.oldName ? `changed the name from <b>${escapeHtml(d.oldName)}</b> to <b>${escapeHtml(d.newName)}</b>${d.by ? ' <small>· by staff</small>' : ''}` : 'changed the name';
             default: return escapeHtml((EVENT_NAMES[event.eventType] || event.eventType).toLowerCase());
         }
     }

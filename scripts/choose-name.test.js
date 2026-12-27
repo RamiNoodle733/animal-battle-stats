@@ -88,7 +88,7 @@ test('saved first, selected, mandatory, live at phone width and answered once ac
     await page.keyboard.press('Escape');
     assert.ok(await page.locator(panel).isVisible());
     await page.waitForSelector('.name-preview img:not([hidden])');
-    await page.getByText('#7', { exact: true }).waitFor();
+    await page.locator('.name-preview').getByText('7', { exact: true }).waitFor();
     assert.match(await page.locator('.name-preview').innerText(), /136 XP/);
     await input.fill('Taken99');
     await page.locator('.name-feedback').getByText('Taken', { exact: true }).waitFor();

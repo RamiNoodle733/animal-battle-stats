@@ -148,6 +148,32 @@ test('the Referer header is only a fallback for the page-reported referrer', () 
     }).referrer, 'https://www.google.com/');
 });
 
+test('an event belongs to the signed-in account, never to one the browser names', async () => {
+    process.env.JWT_SECRET ||= require('node:crypto').randomBytes(32).toString('hex');
+    const [mine, fresh, faked] = ['a', 'b', 'c'].map((digit) => digit.repeat(24));
+    const token = require('../lib/auth').signToken({ userId: mine, username: 'Capybara27' }, { expiresIn: 60 });
+    const req = { headers: { authorization: 'Bearer ' + token } };
+    const state = stubStore();
+    try {
+        await recordSiteEvent('site_visit', { username: 'Capybara27', page: '/', accountId: faked }, req);
+        await recordSiteEvent('comment', { user: 'Anonymous', target: 'Lion', content: 'hi' }, req);
+        // Somebody signs up while an older sign-in is still in the browser.
+        await recordSiteEvent('signup', { username: 'Otter31' }, req, fresh);
+        await recordSiteEvent('level_up', { username: 'Otter31', level: 2 }, null, fresh);
+        await recordSiteEvent('site_visit', { username: 'Anonymous', page: '/', accountId: faked }, { headers: {} });
+        assert.deepEqual(state.created.map((payload) => payload.accountId), [mine, mine, fresh, fresh, undefined]);
+        assert.ok(!('accountId' in state.created[4]), 'a guest has none');
+        assert.doesNotMatch(JSON.stringify(state.created), new RegExp(faked));
+        await recordSiteEvent('profile_update', { username: 'BisonFan', oldName: 'Otter31', newName: 'BisonFan' }, req, fresh);
+        assert.deepEqual([state.created[5].metadata.oldName, state.created[5].metadata.newName], ['Otter31', 'BisonFan']);
+        const saved = new SiteActivity(state.created[2]);
+        assert.equal(String(saved.accountId), fresh);
+        assert.equal(new SiteActivity(state.created[4]).toObject().accountId, undefined);
+    } finally {
+        state.restore();
+    }
+});
+
 test('a failed write is reported and never thrown', async () => {
     const state = stubStore({ failWrite: true });
     const originalError = console.error;

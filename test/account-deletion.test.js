@@ -53,7 +53,7 @@ test('deleting an account removes its data, the replies under its posts and its 
         return { deletedCount: 1 };
     };
     for (const name of MODELS) for (const op of OPS.filter((op) => op !== 'findById')) models[name][op] = record(name, op);
-    models.User.findById = async (id) => (String(id) === String(userId) ? { _id: userId, username: 'tiger_fan' } : null);
+    models.User.findById = async (id) => (String(id) === String(userId) ? { _id: userId, username: 'tiger_fan', startedAs: 'trainer_1234' } : null);
     try {
         delete require.cache[require.resolve('../lib/account-deletion')];
         const { deleteAccount } = require('../lib/account-deletion');
@@ -70,7 +70,9 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
         const [, , { players }, left] = calls.find(([name]) => name === 'PlayerNumbers');
         assert.deepEqual([String(players), left], [String(userId), { $set: { 'players.$': null } }], 'their player number, which nobody else ever gets');
-        assert.equal(deleted('SiteActivity')[0].username, 'tiger_fan', 'their visit records');
+        assert.deepEqual(deleted('SiteActivity')[0], { $or: [
+            { accountId: userId }, { accountId: { $exists: false }, username: { $in: ['tiger_fan', 'trainer_1234'] } }
+        ] }, 'their visit records, whatever they were called, and nobody else\'s under the same name');
         assert.equal(deleted('Presence')[0].$or[0]._id, `user:${userId}`);
         const all = calls.filter(([, op]) => op === 'updateMany');
         assert.deepEqual(all.filter(([name]) => name === 'User').map(([, , filter, change]) => [filter, change]), [[{ rivals: userId }, { $pull: { rivals: userId } }]], 'off everyone else\'s list of rivals');

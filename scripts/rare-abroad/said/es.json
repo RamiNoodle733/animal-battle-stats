@@ -100,7 +100,7 @@
    },
    {
     "q": "¿De dónde salen los puntos?",
-    "a": "Contamos las visitas a la página de cada animal en Wikipedia en español durante noviembre de 2026. Con {top} visitas o más ganas 10 puntos. Con {low} o menos ganas 100. Por ejemplo, {easy} tuvo {easyLooks} visitas y da {easyPoints} puntos. {hard} tuvo {hardLooks} y da {hardPoints}."
+    "a": "Contamos las visitas a la página de cada animal en Wikipedia en español durante noviembre de 2026. Con {top} visitas o más ganas 10 puntos. Con {low} o menos ganas 100. Por ejemplo: {easy}, {easyLooks} visitas, {easyPoints} puntos. {hard}, {hardLooks} visitas, {hardPoints} puntos."
    },
    {
     "q": "¿Cómo consigo una puntuación alta?",
@@ -1650,7 +1650,7 @@
   "title": "Animales con {L}: {count} nombres para Stop o Basta",
   "h1": "Animales con {L}",
   "description": "{some} y muchos más. Descubre {count} animales con {L}, con fotos y puntos para jugar a Stop o Basta.",
-  "intro": "Aquí tienes {count} nombres. Cuanto menos se busque un animal en Wikipedia, más puntos da. Por ejemplo, {easy} da {easyPoints} puntos y {hard} da {hardPoints}.",
+  "intro": "Aquí tienes {count} nombres. Cuanto menos se busque un animal en Wikipedia, más puntos da. Por ejemplo: {easy}, {easyPoints} puntos. {hard}, {hardPoints} puntos.",
   "know": "¿Conoces alguno más raro?",
   "box": "Un animal con {L}",
   "hint": "Cuanto menos lo busquen en Wikipedia, más puntos ganas.",

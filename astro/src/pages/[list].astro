@@ -4,7 +4,7 @@
 import RarePage from '../components/RarePage.astro';
 import { ALL, listPage } from '../lib/letters.js';
 import { ASKS } from '../lib/rare.mjs';
-import { LISTS, called, examples } from '../lib/rare-lists.mjs';
+import { LISTS, boxOf, called, examples, wantedOf } from '../lib/rare-lists.mjs';
 import { fitDescription, fitTitle } from '../lib/seo.js';
 
 export const getStaticPaths = () => LISTS.map((one) => ({ params: { list: one.path.slice(1) }, props: { one } }));
@@ -14,8 +14,8 @@ const list = examples(one.id, listPage(one));
 const { names, some } = list;
 const what = called(one, 'x').slice(2); // "animals with stripes"
 const heading = called(one, 'Rare and niche');
-const wanted = one.single || `${one.what === 'birds' ? 'a bird' : 'an animal'} ${one.words}`;
-const words = wanted[0].toUpperCase() + wanted.slice(1);
+const wanted = wantedOf(one);
+const words = boxOf(one);
 const big = (text) => text.replace(/(^|[ -])(?!(?:and|or|the|to|in|on|a|an) )(\p{L})/gu, (all, gap, letter) => gap + letter.toUpperCase());
 ---
 <RarePage

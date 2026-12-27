@@ -82,9 +82,9 @@ test('animals with stripes: the page’s own list decides', async (t) => {
 });
 
 test('the question fits both the hint and the box', async (t) => {
-    for (const [path, wanted, answer] of [['/spiny-animals', 'a spiny animal', 'hedgehog'], ['/rare-crustaceans', 'a crustacean', 'lobster'], ['/animals-with-a-color-in-their-name', 'an animal with a color in its name', 'red panda']]) {
+    for (const [path, wanted, answer, box] of [['/spiny-animals', 'a spiny animal', 'hedgehog'], ['/rare-crustaceans', 'a crustacean', 'lobster'], ['/animals-with-a-color-in-their-name', 'an animal with a color in its name', 'red panda', 'With a color in its name']]) {
         const page = await open(t, path);
-        assert.equal(await at(page, 'word').getAttribute('placeholder'), wanted[0].toUpperCase() + wanted.slice(1));
+        assert.equal(await at(page, 'word').getAttribute('placeholder'), box || wanted[0].toUpperCase() + wanted.slice(1));
         assert.equal(await page.locator('.kh h2').textContent(), `Stuck on ${wanted} in Krillion?`);
         await type(page, answer);
         await at(page, 'got').waitFor();

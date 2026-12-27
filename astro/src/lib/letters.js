@@ -7,7 +7,7 @@ import letters from '../../../data/letters.json';
 import lists from '../../../data/rare-lists.json';
 import { animals } from './catalog.js';
 import { bookOf, filesFor, fits, keyOf, kindOf, pointsOf } from './rare.mjs';
-import { GROUPS, LISTS, called } from './rare-lists.mjs';
+import { GROUPS, LISTS, called, example } from './rare-lists.mjs';
 
 export const ALL = '/animals-a-to-z';
 export const LETTERS = Object.keys(letters);
@@ -59,7 +59,7 @@ export function listsOf(name) {
     const book = bookOf(...filesFor(name).filter((start) => fs.existsSync(path.resolve('data', 'rare', 'names', `${start}.json`))).map((start) => read('names', `${start}.json`)));
     const [me] = (book.get(key) || []).map(({ animal }) => animal).sort((a, b) => (keyOf(b[0]) === key) - (keyOf(a[0]) === key) || b[1] - a[1]);
     const hidden = (one) => [...one.hide || ''].some((group) => me[3].includes(group));
-    return me ? members.filter(([one, names]) => !hidden(one) && (names ? names.has(me[0]) : fits(one.ask, me[0], me[3]))).map(([one]) => one) : [];
+    return me ? members.filter(([one, names]) => !hidden(one) && example(one.id, me[0]) && (names ? names.has(me[0]) : fits(one.ask, me[0], me[3]))).map(([one]) => one) : [];
 }
 // photos of a list's rare animals, the rarest first
-export const rarePhotos = ({ id }, but) => [...lists[id].uncommon, ...lists[id].rare].reverse().filter(([name]) => keyOf(name) !== keyOf(but)).map(([, , photo]) => photo);
+export const rarePhotos = ({ id }, but) => [...lists[id].uncommon, ...lists[id].rare].reverse().filter(([name]) => keyOf(name) !== keyOf(but) && example(id, name)).map(([, , photo]) => photo);

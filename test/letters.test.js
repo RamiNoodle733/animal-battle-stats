@@ -91,6 +91,16 @@ test('every list by question has its animals, and the box takes each of them', a
     })) for (const word of words.split(',')) assert.equal(say(of(id), word).is, 'no', `${id}: ${word}`);
 });
 
+test('one animal is said in the singular, and it fits into the box', async () => {
+    const { LISTS, boxOf, wantedOf } = await import('../astro/src/lib/rare-lists.mjs');
+    for (const list of LISTS) {
+        assert.match(wantedOf(list), /^(an?|deer) /, list.id);
+        assert.doesNotMatch(wantedOf(list), /^an? (animal|bird) that (?!can)\w+[^s] /, `${wantedOf(list)}: one animal eats, two eat`);
+        assert.ok(boxOf(list).length <= 27, boxOf(list));
+    }
+    assert.equal(LISTS.find(({ id }) => id === 'bee').path, '/rare-ants-bees-and-wasps');
+});
+
 test('every photo is there, with whoever took it, and once per list', () => {
     const pages = { ...letters, ...lists };
     for (const letter of Object.keys(pages)) {
@@ -130,7 +140,7 @@ test('the pages stand on the site: one per letter, all of them linked', built, (
 });
 
 test('the lists by question stand on the site and lead to each other', built, async () => {
-    const { LISTS, called } = await import('../astro/src/lib/rare-lists.mjs');
+    const { LISTS, boxOf, called, wantedOf } = await import('../astro/src/lib/rare-lists.mjs');
     const all = html('animals-a-to-z');
     const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
     for (const list of LISTS) {
@@ -138,12 +148,10 @@ test('the lists by question stand on the site and lead to each other', built, as
         assert.ok(all.includes(`href="${list.path}"`), list.path);
         assert.ok(map.includes(`${list.path}<`), list.path);
         const title = page.match(/<title>([^<]*)<\/title>/)[1];
-        assert.match(title, /^Rare and Niche [\w’ -]+: \d+ Names( \| Animal Battle Stats)?$/);
+        assert.match(title, /^Rare and Niche [\w’, -]+: \d+ Names( \| Animal Battle Stats)?$/);
         assert.ok(title.length <= 65, title);
-        if (list.single) {
-            assert.ok(page.includes(`Stuck on ${list.single} in Krillion?`), list.path);
-            assert.ok(page.includes(`placeholder="${list.single[0].toUpperCase() + list.single.slice(1)}"`), list.path);
-        }
+        assert.ok(page.includes(`Stuck on ${wantedOf(list)} in Krillion?`), list.path);
+        assert.ok(page.includes(`placeholder="${boxOf(list)}"`), list.path);
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, list.path);
         assert.ok(page.includes(`${called(list, 'Rare and niche')}</h1>`), list.path);
         for (const other of LISTS) assert.ok(page.includes(`href="${other.path}"`), `${list.path} to ${other.path}`);

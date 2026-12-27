@@ -160,7 +160,9 @@ for (const code of codes) {
         deal(EASY); deal(groups.word); deal(groups.kind); deal(groups.letter); deal(groups.kind); deal(groups.odd); deal(groups.letter); if (today.some((id) => !id) || new Set(today).size !== 7) throw new Error(`${code} day ${day}: ${today}`);
         const [a, b, c, d, e, f, g] = today; days.push((day % 2 ? [a, b, c, d, f, e, g] : [a, d, c, b, e, g, f]).join(' ')); }
     game.plan = kept || { first: FIRST, days };
-    fs.writeFileSync(`${out}/game.json`, JSON.stringify(game)); fs.writeFileSync(`${out}/page.json`, JSON.stringify({ ...raw.page, letters: raw.letters })); fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
+    // (French puts a space before : ; ? ! that must not end up at the end of a line)
+    const tidy = (text) => (code === 'fr' ? text.replace(/ (?=[:;?!»])/g, '\u00a0').replace(/« /g, '«\u00a0') : text);
+    fs.writeFileSync(`${out}/game.json`, tidy(JSON.stringify(game))); fs.writeFileSync(`${out}/page.json`, tidy(JSON.stringify({ ...raw.page, letters: raw.letters }))); fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
     fs.writeFileSync(`${cache}/${code}/built.json`, JSON.stringify(all.map(({ q, n, v, g, looks, p, name, names, latin }) => ({ q, n, v, g, looks, p, name, names, latin }))));
     fs.writeFileSync(`${cache}/${code}/ladders.txt`, Object.entries(ladders).map(([id, rows]) => `${id} (${T.askOf(id)[0]}): ${rows.map(([n, l]) => `${n} ${T.pointsOf(l)}`).join(', ')}`).join('\n'));
     fs.writeFileSync(`${cache}/${code}/plain.txt`, `${plainly.map(([word, a]) => `${word} counts like ${a.names[0]} (${a.n}) ${T.pointsOf(a.looks)}`).join('\n')}\n\nnothing to count like: ${short.join(', ')}\n`);

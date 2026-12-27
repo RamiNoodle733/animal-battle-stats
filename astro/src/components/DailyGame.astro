@@ -16,9 +16,11 @@ const named = (animal) => `${/^(?!eu)[aeiou]/i.test(animal.name) ? 'an' : 'a'} $
 const turned = (animal) => !facing.left.includes(animal.slug);
 const them = opener(built);
 // The first opponents of the next six weeks travel with the page, so it opens on today's animal
-// however long ago it was built, instead of swapping one for another in front of you.
+// however long ago it was built, instead of swapping one for another in front of you. They are written backwards:
+// one of tomorrow's is a riddle at the end of today's round (NextOpponent.astro), and nobody should read it here by accident.
 const openers = Array.from({ length: 42 }, (_, ahead) => opener(built + ahead))
     .map((animal) => [animal.slug, named(animal), (animal.img.variants[1] || animal.img.variants[0]).src, animal.img.ar, animal.img.k, turned(animal)]);
+const later = [...JSON.stringify(openers)].reverse().join('');
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
 // On the home page this is the first thing anyone sees, so its pictures load ahead of the cards below.
 const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: 'lazy' };
@@ -38,11 +40,17 @@ const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: '
     </span>
     <span class="btn btn-gold" data-dg-go>{stage ? 'Play' : 'Play today’s fights'}</span>
 </a>
-<script is:inline define:vars={{ built, midnight: dayStart(built), openers }}>
+<script is:inline define:vars={{ built, midnight: dayStart(built), later }}>
     const ahead = Math.floor((Date.now() - midnight) / 86400000);
-    if (ahead && openers[ahead]) {
-        const link = document.currentScript.previousElementSibling;
-        const [slug, name, src, ar, k, turned] = openers[ahead];
+    const link = document.currentScript.previousElementSibling;
+    // Whoever locked in a guess about today's hidden animal sees it in the game first (scripts/extreme-diff-today.js).
+    try {
+        const { guess, opened } = JSON.parse(localStorage.getItem('abs-next-' + (built + ahead)));
+        if (guess && !opened) link.classList.add('dg-wait');
+    } catch { /* no guess */ }
+    const opener = ahead && JSON.parse([...later].reverse().join(''))[ahead];
+    if (opener) {
+        const [slug, name, src, ar, k, turned] = opener;
         const img = link.querySelector('[data-dg-art] img');
         link.dataset.day = built + ahead;
         link.dataset.slug = slug;
@@ -66,6 +74,8 @@ const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: '
     .dg-them::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -5px; height: 13px; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent); }
     .dg-them :global(img) { --fit: 1; position: relative; display: block; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); }
     .dg-them :global(.turned) { scale: -1 1; }
+    .dg-wait :is(.dg-words, .dg-art), .dg-out .dg-art { visibility: hidden; }
+    .dg-out .dg-back { object-position: 50% 50%; }
 
     /* the home page: the arena, with whoever is up next in it. It gives up some height in a short window. */
     .dg-stage { --tall: clamp(172px, 27vh, 206px); container: stage / inline-size; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; align-items: end; gap: 0 10px; min-height: var(--tall); padding: 11px; transition: border-color 0.15s; }

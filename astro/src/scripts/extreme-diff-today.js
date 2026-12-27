@@ -3,6 +3,7 @@
 // waiting for a guest, or the rival to beat. And a word from whoever is in the arena.
 import { ROUNDS, dayNumber, untilNext, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { visitor } from './site.js';
+import { readGuess } from '../lib/next-guess.mjs';
 
 const TAUNTS = ['send whoever', 'who wants it', 'bring a friend', 'be so serious rn', 'you sure about this', 'anybody?? hello??', 'still undefeated btw', 'i woke up like this'];
 const taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
@@ -28,7 +29,21 @@ try { named = JSON.parse(localStorage.getItem(`abs-rare-${today}`)).typed.length
 let guessed = false;
 try { guessed = JSON.parse(localStorage.getItem(`abs-mystery-${today}`)).tries.length > 0; } catch { /* not yet, or storage is blocked */ }
 
+// They locked in a guess about today's hidden animal (scripts/next-opponent.js) and haven't seen it yet. Then nothing here
+// gives it away: the card shows the same close-up again.
+let waiting = false;
+function checkGuess(account) {
+    const kept = readGuess(today);
+    waiting = !kept?.opened && Boolean(kept?.guess || account?.day === today);
+}
+checkGuess();
+window.addEventListener('pageshow', ({ persisted }) => {
+    if (!persisted) return;
+    checkGuess(window.ABS_USER?.economy?.nextGuess);
+    draw();
+});
 function lines({ note, go }) {
+    if (waiting) return { ask: 'Were you right?', note: 'The hidden animal is out', go: 'Look' };
     if (score !== null) {
         const mine = { ask: `You got ${score} today`, note: `New fights in ${untilNext(Date.now())}`, go: 'See score', say: 'same time tomorrow?' };
         const ahead = rivals.filter((rival) => rival.today.score > score).at(-1);
@@ -55,13 +70,24 @@ function draw() {
             const node = link.node.querySelector(`[data-dg-${name}]`);
             if (node) node.textContent = text;
         }
-        link.node.querySelector('[data-dg-say]')?.removeAttribute('hidden');
+        link.node.querySelector('[data-dg-say]')?.toggleAttribute('hidden', waiting);
+        const back = link.node.querySelector('.dg-back');
+        if (waiting !== link.node.classList.contains('dg-out')) {
+            if (waiting) link.arena = back.src;
+            back.src = waiting ? `/api/next/${today}/1.webp` : link.arena;
+        }
+        link.node.classList.toggle('dg-out', waiting);
+        link.node.classList.remove('dg-wait');
     }
 }
 draw();
 
 // The account knows the streak, and games finished on another device.
 visitor.then(async (user) => {
+    if (user?.economy?.nextGuess) {
+        checkGuess(user.economy.nextGuess);
+        draw();
+    }
     const account = user?.economy?.extreme;
     if (!account) return;
     ({ streak, saving } = account);
@@ -97,7 +123,7 @@ if (wrong.length) {
                 img.classList.toggle('turned', !facing.left.includes(slug));
                 question.find((part) => part.matches?.('[data-dg-name]')).textContent = `${/^(?!eu)[aeiou]/i.test(animal.n) ? 'an' : 'a'} ${animal.n}`;
                 const back = node.querySelector('.dg-back');
-                if (arena === 'water') back.src = back.dataset.water;
+                if (arena === 'water' && !waiting) back.src = back.dataset.water;
             }
         }).catch(() => {});
 }

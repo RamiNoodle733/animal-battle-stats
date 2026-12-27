@@ -14,6 +14,7 @@ export const ONCE = new Set([
 export const COUNTED = new Set([
     ...ONCE,
     'rare_animals_play',
+    'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',
     ...GAMES.flatMap((game) => [`${game}_start`, `${game}_finish`]),
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is

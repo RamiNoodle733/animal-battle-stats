@@ -1,0 +1,84 @@
+---
+import UiIcon from './UiIcon.astro';
+---
+<section class="no" data-next-opponent hidden>
+    <div class="no-pic">
+        <img data-no-photo width="800" height="600" alt="" />
+        <p class="no-boss"><b>???</b><span data-no-left></span><i></i></p>
+    </div>
+    <form autocomplete="off" data-no-pick>
+        <label for="no-input">You fight this next.<br />What is it?</label>
+        <div class="no-field">
+            <UiIcon name="search" />
+            <input id="no-input" data-no-input type="text" inputmode="text" enterkeyhint="go" placeholder="Type your guess" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" role="combobox" aria-expanded="false" aria-controls="no-list" aria-autocomplete="list" />
+        </div>
+        <ul class="xd-list" id="no-list" role="listbox" aria-label="Animals" data-no-list></ul>
+        <p class="xd-fine" role="status" data-no-hint></p>
+        <button class="btn btn-gold btn-lg" type="submit"><span><span>Lock it in</span><small data-no-prize></small></span></button>
+    </form>
+    <div class="no-locked" data-no-locked hidden>
+        <p data-no-name role="status"></p>
+        <p data-no-wait></p>
+        <a class="btn btn-gold btn-lg" href="/extreme-diff" data-no-out hidden>Look</a>
+        <div data-no-remind></div>
+        <div data-no-guest hidden><p data-no-offer></p></div>
+    </div>
+</section>
+
+<style>
+    .no { width: 100%; text-align: left; }
+    .no-pic { position: relative; background: #24150f; }
+    .no-pic img:not(.ready) { visibility: hidden; }
+    .no-pic img { display: block; width: 100%; height: clamp(180px, 33vh, 300px); height: clamp(180px, 33svh, 300px); object-fit: cover; }
+    .no-pic::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 7, 5, .78), transparent 40%, transparent 72%, #0f0c0a); }
+    .no-boss { position: absolute; inset: 12px 16px auto; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; overflow-wrap: anywhere; }
+    .no-boss b { font: 900 1.7rem/1 var(--font-display); letter-spacing: .06em; text-shadow: 0 2px 6px #000; }
+    .no-boss span { font-size: .9rem; font-weight: 600; color: #efe6d6; text-shadow: 0 1px 4px #000; }
+    .no-boss i { grid-column: 1 / -1; height: 18px; background: linear-gradient(180deg, #ff7a66, #e2321f 45%, #b51d10); border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706, 0 4px 10px rgba(0, 0, 0, .5); }
+    .no form, .no-locked { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 6px 16px 0; }
+    .no label, [data-no-name] { overflow-wrap: anywhere; font: 900 clamp(1.8rem, 8.8vw, 2.4rem)/.98 var(--font-display); text-shadow: 0 2px 10px #000; }
+    .no-field { position: relative; display: flex; align-items: center; }
+    .no-field > :global(.ui-icon) { position: absolute; left: 16px; width: 22px; height: 22px; color: #55585f; }
+    .no-field input { flex: 1; min-width: 0; height: 56px; padding: 0 16px 0 50px; font: 700 1.25rem/1 var(--font-body, inherit); color: #111; background: #fff; border: 0; border-radius: 10px; outline: 0; }
+    .no-field input:focus { box-shadow: 0 0 0 3px var(--extreme, #ffc21f); }
+    .no-field input::placeholder { color: #767a83; }
+    .no form .btn, .no-locked :global(.xd-next .btn) { white-space: normal; width: 100%; min-height: 66px; padding-block: 8px; font-size: 1.6rem; line-height: 1; }
+    .no .btn small { display: block; margin-top: 4px; font: 700 .92rem/1.1 var(--font-body); letter-spacing: 0; text-transform: none; }
+    .no .xd-list { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
+    .no .xd-list:empty, .no [data-no-hint]:empty { display: none; }
+    [data-no-guest] { text-align: center; }
+    [data-no-offer] { margin-bottom: 8px; text-wrap: balance; }
+    .no-locked :global([data-countdown]), .no-locked :global([data-join-why]) { display: none; }
+    @media (min-width: 761px) { .no-pic img { height: clamp(140px, 20vh, 240px); } }
+    @media (max-width: 360px) { .no form .btn small { font-size: .8rem; } .no-locked :global(.xd-next .btn) { font-size: 1.35rem; } }
+</style>
+<style is:global>
+    .no-paid { display: flex; align-items: center; gap: 5px; font: 900 1.25rem/1 var(--font-display); white-space: nowrap; }
+    .no-paid b { color: var(--extreme, #ffc21f); }
+    /* The end of a round: the score in two lines, then the next opponent. */
+    @media (max-width: 760px) {
+        .xd-page.xd-ending .hud-right > *:not(.hud-menu, .hud-streak), .xd-page.xd-ending .dock { display: none !important; }
+        .xd-page.xd-ending .hud-right > .hud-menu { display: grid !important; }
+        .xd-page.xd-ending .hud .brand-word { display: flex !important; }
+        .xd-ending .xd-over { padding: 14px 0 28px; }
+        .xd-ending .xd-result { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; gap: 7px 14px; text-align: left; }
+        .xd-ending .xd-result > * { grid-column: 1 / -1; }
+        .xd-ending .xd-result > :is(.xd-mark, .xd-fine[data-kind]) { display: none; }
+        .xd-ending .xd-result > h2 { padding-inline: 16px; font-size: clamp(1.7rem, 8.6vw, 2.3rem); }
+        .xd-ending .xd-result > .xd-total { grid-area: 2 / 1 / 4 / 2; align-self: center; padding-left: 16px; }
+        .xd-ending .xd-result > .xd-total b { font-size: 3.6rem; }
+        .xd-ending .xd-result > .xd-strip { grid-area: 2 / 2; align-self: end; padding-right: 16px; gap: 4px; }
+        .xd-ending .xd-result > .no-paid { grid-area: 3 / 2; justify-self: end; padding-right: 16px; }
+        .xd-ending .xd-result > .xd-strip li { width: 20px; height: 20px; }
+        .xd-ending .xd-result > .no { margin-top: 6px; }
+        .xd-ending .xd-result > :not(h2, .xd-total, .xd-strip, .no-paid, .no) { justify-self: center; max-width: calc(100% - 32px); text-align: center; }
+        .xd-ending .xd-result > :is(.xd-pay, .xd-actions) { width: auto; margin-inline: 16px; justify-self: stretch; }
+    }
+    @media (max-width: 360px) {
+        .xd-ending .xd-result { column-gap: 4px; }
+        .xd-ending .xd-result > .xd-total b { font-size: 2.7rem; }
+        .xd-ending .xd-result > .xd-total small { font-size: 1.15rem; }
+        .xd-ending .xd-result > .xd-strip li { width: 17px; height: 17px; }
+        .xd-ending .no-paid { font-size: 1.05rem; }
+    }
+</style>

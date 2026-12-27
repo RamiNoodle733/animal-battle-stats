@@ -9,6 +9,8 @@ import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import AnimalImage from './AnimalImage.astro';
 import DailyThree from './DailyThree.astro';
+import NextReveal from './NextReveal.astro';
+import NextOpponent from './NextOpponent.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { stamped } from '../lib/games.js';
 import { ROUNDS, SECONDS, LABELS, fight } from '../lib/extreme-diff.mjs';
@@ -34,10 +36,21 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         <source media="(max-width: 760px)" srcset={art('land-800')} />
         <img src={art('land')} width="1600" height="900" alt="" fetchpriority="high" />
     </picture></div>
-    {/* Somebody who tapped an animal on another page goes straight to that fight: no opening screen flashes by meanwhile. */}
-    <script is:inline>if (location.hash.length > 1) document.currentScript.parentElement.dataset.coming = '';</script>
+    {/* Somebody who tapped an animal on another page goes straight to that fight, and somebody who guessed yesterday to the
+        answer (scripts/next-opponent.js): no opening screen flashes by meanwhile. */}
+    <script is:inline>
+        (() => {
+            let guessed = false;
+            try {
+                const { guess, opened } = JSON.parse(localStorage.getItem('abs-next-' + Math.floor((Date.now() - Date.UTC(2026, 11, 22)) / 86400000)));
+                guessed = guess && !opened;
+            } catch { /* no guess */ }
+            if (guessed || location.hash.length > 1) document.currentScript.parentElement.dataset.coming = '';
+        })();
+    </script>
 
     <div class="xd-intro" data-screen="intro">
+        <NextReveal />
         <h1><img class="xd-logo" src={art('logo')} srcset={`${art('logo-400')} 400w, ${art('logo-640')} 640w, ${art('logo')} 900w`} sizes="(max-width: 760px) 213px, 400px" width="900" height="597" alt="Extreme Diff" fetchpriority="high" /></h1>
         <p class="xd-tag">Name an animal that wins the fight,<br />but only barely.</p>
         <p class="xd-friend xd-dare" data-friend hidden></p>
@@ -146,8 +159,15 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
-            <p class="xd-place" data-place role="status" hidden></p>
+            <p class="no-paid" data-no-paid hidden><img src="/images/ui/icons/coin.svg" width="22" height="22" alt="" /><b></b> <span></span></p>
             <p class="xd-friend" data-friend-result hidden></p>
+            <NextOpponent />
+            <div class="xd-actions">
+                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
+                <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
+            </div>
+            <p class="xd-status" role="status" data-status></p>
+            <p class="xd-place" data-place role="status" hidden></p>
             {/* The friends somebody plays with every day (scripts/extreme-diff-league.js). */}
             <section class="xl" data-league aria-labelledby="xl-name" hidden>
                 <h3 id="xl-name" data-league-name></h3>
@@ -180,11 +200,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 </div>
                 <p class="visually-hidden" role="status" data-pay-status></p>
             </div>
-            <div class="xd-actions">
-                <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
-                <button class="btn btn-lg" type="button" data-again>Play 7 more</button>
-            </div>
-            <p class="xd-status" role="status" data-status></p>
             <DailyThree game="extreme-diff" />
             <section class="xl-card" data-league-card hidden>
                 <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>

@@ -28,6 +28,10 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     mystery_start, mystery_finish            Mystery Fighter, today's animal
     size_start, size_finish                  Wrong Size, first answer and final score of five animals
     share                                    a share, including a Wrong Size picture or friend link
+    next_seen, next_locked                  Tomorrow’s close-up half in view once a day, then a guess locked in
+    next_remind                             A reminder turned on or a calendar tapped from that close-up
+    next_open, next_right, next_wrong       A guess revealed and its result, once per guess
+    daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and UTC day
     zoom_start, zoom_finish                  Way Too Close, a round of five photos
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen

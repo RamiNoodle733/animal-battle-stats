@@ -9,8 +9,8 @@ import { sfx } from './sfx.js';
 
 // blocked(slug): why an animal can't enter, or nothing. look(animal): the one that would go in now, or null.
 // pick(slug): it was sent. hint(): what to say while nothing is typed.
-export function makePicker(root, { blocked, look, pick, hint }) {
-    const $ = (selector) => root.querySelector(selector);
+export function makePicker(root, { blocked, look, pick, hint, prefix = '' }) {
+    const $ = (selector) => root.querySelector(selector.replace('data-', 'data-' + prefix));
     const [input, list] = [$('[data-input]'), $('[data-list]')];
     const touch = matchMedia('(pointer: coarse)');
     let roster = [];
@@ -68,6 +68,7 @@ export function makePicker(root, { blocked, look, pick, hint }) {
     $('[data-pick]').addEventListener('submit', (event) => {
         event.preventDefault();
         if (matches[active]) choose(matches[active].s, list.children[active]);
+        else if (opened && prefix && !input.value.trim()) input.focus();
         else if (opened) sfx.error();
     });
     input.addEventListener('input', suggest);
@@ -79,16 +80,25 @@ export function makePicker(root, { blocked, look, pick, hint }) {
         highlight();
     });
     // The keyboard takes half a phone's screen.
-    input.addEventListener('focus', () => { if (touch.matches) { root.classList.add('typing'); setTimeout(toTop, 60); } });
+    input.addEventListener('focus', () => { if (touch.matches && !prefix) { root.classList.add('typing'); setTimeout(toTop, 60); } });
     input.addEventListener('blur', () => root.classList.remove('typing'));
     // Tapping an animal must not close the keyboard first, or the list would move from under the finger.
     list.addEventListener('mousedown', (event) => event.preventDefault());
     list.addEventListener('click', (event) => {
         const item = event.target.closest('li');
-        if (item) choose(item.dataset.slug, item);
+        if (item && prefix) {
+            const selected = matches.find((animal) => animal.s === item.dataset.slug);
+            if (!selected) return;
+            input.value = selected.n;
+            matches = [selected];
+            active = 0;
+            list.replaceChildren();
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+        } else if (item) choose(item.dataset.slug, item);
     });
-    $('[data-panic]').addEventListener('mousedown', (event) => event.preventDefault());
-    $('[data-panic]').addEventListener('click', () => {
+    $('[data-panic]')?.addEventListener('mousedown', (event) => event.preventDefault());
+    $('[data-panic]')?.addEventListener('click', () => {
         // A second quick press was meant for the turn that just ended.
         if (Date.now() - opened < 400) return;
         const open = roster.filter((animal) => !blocked(animal.s));

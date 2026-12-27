@@ -103,6 +103,10 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
+    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back']) {
+        assert.equal(countedAs(name), name);
+        assert.ok(read('docs/tally.md').includes(name));
+    }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
     assert.equal(countedAs('slow_tap', { page_kind: '/' }), '');

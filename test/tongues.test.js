@@ -93,7 +93,7 @@ test('the way to the games that only exist in English shows in English only', ()
 test('the seven fights of the day: every line in every language, and jokes for every moment', async () => {
     assert.deepEqual(Object.keys(DAILY).sort(), Object.keys(FILES).sort());
     const wanted = new Set();
-    for (const file of ['scripts/extreme-diff.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
+    for (const file of ['scripts/extreme-diff.js', 'scripts/next-opponent.js', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);
@@ -101,6 +101,7 @@ test('the seven fights of the day: every line in every language, and jokes for e
         'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.']; // written by a script, or part of a line
     for (const line of standing(read('astro', 'src', 'components', 'ExtremeDiff.astro'))) if (!english.includes(line)) wanted.add(line);
     for (const line of ['Name an animal that wins the fight,<br>but only barely.', 'Say you’re fighting a <b>gray wolf</b>', 'How Extreme Diff works']) wanted.add(line);
+    for (const line of ['You fight this next.<br>What is it?', 'Type your guess', 'Lock it in', 'The hidden animal is out', 'Look']) wanted.add(line);
     const page = read('astro', 'src', 'pages', 'extreme-diff.astro');
     for (const [line] of page.matchAll(/^ {4}\{ q: .*$/gm)) if (!line.includes('onlyHere')) for (const [, , said] of line.matchAll(/\b(q|a|text): '([^']+)'/g)) wanted.add(said);
     wanted.add('By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s 60, and with 90 left it’s 10. Losing or drawing scores nothing. A perfect day is 700.');

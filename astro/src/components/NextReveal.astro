@@ -1,0 +1,66 @@
+---
+import { stamped } from '../lib/games.js';
+const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
+---
+<section class="nr" data-no-reveal hidden>
+    <div class="nr-stage">
+        <picture class="nr-back" aria-hidden="true">
+            <source media="(max-width: 760px)" srcset={art('land-800')} />
+            <img src={art('land')} width="1600" height="900" alt="" />
+        </picture>
+        <div class="nr-camera" data-no-camera></div>
+        <div class="nr-head"><h2 data-no-who>???</h2><span data-no-at></span><i></i></div>
+        <div class="nr-card" data-no-card role="status" hidden>
+            <img width="84" height="63" alt="" />
+            <b data-no-answer></b>
+            <strong data-no-value></strong>
+        </div>
+        <img class="nr-art" data-no-art alt="" hidden />
+    </div>
+    <a class="xd-link" data-no-sign href="/signup?returnTo=%2Fextreme-diff" hidden></a>
+    <p data-no-question hidden></p>
+</section>
+<style is:global>
+    @media (max-width: 760px) {
+        body:is(.xd-ending, .xd-revealing) { --dock-h: 0px; }
+        .xd-page.xd-revealing .hud-right > *:not(.hud-menu, .hud-streak), .xd-page.xd-revealing .dock { display: none !important; }
+        .xd-page.xd-revealing .hud-right > .hud-menu { display: grid !important; }
+        .xd-page.xd-revealing .hud .brand-word { display: flex !important; }
+    }
+    .xd-revealing .xd .xd-intro { justify-content: flex-start; padding: 0 0 12px; gap: 10px; }
+    .xd-revealing .xd-intro > :not(.nr, .xd-play, .xd-running) { display: none; }
+    .xd-revealing .xd-play { width: min(480px, 100% - 32px); min-width: 0; white-space: normal; }
+    .xd-revealing .xd-intro .xd-play:not(:disabled) { animation: none; }
+    .xd-revealing .xd-play:disabled { visibility: hidden; }
+    .nr { width: min(100%, 512px); text-align: left; overflow-wrap: anywhere; }
+    .nr-stage { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 9px; padding: 12px 16px 8px; height: clamp(235px, 54vh, 470px); height: clamp(235px, 54svh, 470px); overflow: hidden; }
+    .nr-back, .nr-back img, .nr-camera, .nr-camera img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .nr-back { z-index: -2; }
+    .nr-camera { z-index: -1; background: #24150f; overflow: hidden; }
+    .nr-camera img { will-change: transform; }
+    .nr-stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#0f0c0ad9, transparent 50%, transparent 80%, #0f0c0a); }
+    .nr-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 6px; text-shadow: 0 2px 6px #000; }
+    .nr-head h2 { font: 900 clamp(1.3rem, 7.2vw, 2rem)/1 var(--font-display); }
+    .nr-head span { color: #efe6d6; font-size: .9rem; font-weight: 600; }
+    .nr-head i { grid-column: 1 / -1; height: 18px; background: linear-gradient(180deg, #ff7a66, #e2321f 45%, #b51d10); border: 2px solid #f4ecdc; border-radius: 3px; box-shadow: 0 0 0 2px #0a0706, 0 4px 10px #0008; }
+    .nr-card { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; color: #211500; background: var(--extreme, #ffc21f); border-radius: 10px; font: 900 clamp(1.2rem, 6.8vw, 1.65rem)/1 var(--font-display); }
+    .nr-card img { width: min(26%, 84px); height: auto; border-radius: 6px; }
+    .nr-card b { flex: 1; }
+    .nr-card strong { white-space: pre; text-align: right; font-size: .86em; }
+    .nr-card.wrong b { font: 700 .96rem/1.15 var(--font-body); }
+    .nr-art { flex: 1; height: 0; min-height: 0; width: 100%; object-fit: contain; filter: drop-shadow(0 14px 9px #0009); }
+    .nr [data-no-sign] { display: block; text-align: center; padding: 6px 12px; }
+    .nr [data-no-question] { padding: 6px 16px; font: 900 clamp(1.7rem, 10vw, 2.6rem)/.98 var(--font-display); text-wrap: balance; }
+    .nr [data-no-question] b { color: var(--extreme); }
+    .nr.past .nr-stage { height: auto; background: #17100b; }
+    .nr.past .nr-back, .nr.past .nr-head i, .nr.past .nr-stage::before { display: none; }
+    .nr.past .nr-camera { position: relative; order: 1; aspect-ratio: 4/3; height: auto; }
+    @media (max-height: 720px) {
+        .nr-stage { height: 49svh; gap: 7px; }
+        .nr [data-no-question] { font-size: clamp(1.35rem, 4.3svh, 1.8rem); }
+        .nr-card img { width: 20%; }
+        .nr.past .nr-camera { max-height: 42svh; }
+        .nr.past .nr-camera img { object-fit: contain; }
+        .xd-revealing .xd .xd-intro { gap: 6px; }
+    }
+</style>

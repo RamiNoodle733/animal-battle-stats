@@ -63,6 +63,7 @@ export function makeReminder({ box, today, back, run }) {
     }
 
     tap.addEventListener('click', async () => {
+        const next = box.closest('[data-next-opponent]');
         tap.disabled = true;
         // Some browsers put the question behind a small icon. The calendar is offered while it waits there.
         const waiting = setTimeout(() => { failed = true; draw(true); }, 8000);
@@ -71,6 +72,7 @@ export function makeReminder({ box, today, back, run }) {
             if (answer === 'granted') {
                 await tell(await address(true), reminderTime(Date.now()));
                 measure('reminder_on');
+                if (next) measure('next_remind');
             } else measure('reminder_no');
             failed = false;
         } catch {
@@ -94,6 +96,7 @@ export function makeReminder({ box, today, back, run }) {
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         write({ ...read(), day: today });
         measure('reminder_add');
+        if (box.closest('[data-next-opponent]')) measure('next_remind');
     });
 
     // Every finished day is passed on: none comes on a day that is played, and the time follows summer and winter.
@@ -124,8 +127,12 @@ export function makeReminder({ box, today, back, run }) {
         // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
         const has = kept.used || (kept.day < today && today - kept.day < 7);
         calendar.hidden = !over || running || !tap.hidden || has || !calendars;
+        const next = box.closest('[data-next-opponent]');
+        for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
+        tap.querySelector('span').textContent = say(next ? 'Tell me if I was right' : 'Remind me every day');
+        if (next) next.closest('.xd-result').querySelector('[data-share]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);
         if (calendar.hidden) return;
-        calendar.querySelector('span').textContent = failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say('Remind me every day');
+        calendar.querySelector('span').textContent = failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say(next ? 'Tell me if I was right' : 'Remind me every day');
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         calendar.target = calendar.getAttribute('href').startsWith(FILE) ? '' : '_blank';
     }

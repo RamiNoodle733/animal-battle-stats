@@ -16,6 +16,7 @@ import { makeRivals } from './extreme-diff-rivals.js';
 import { makeLeague } from './extreme-diff-league.js';
 import { makeWorld } from './extreme-diff-world.js';
 import { makeReminder } from './extreme-diff-remind.js';
+import { makeNext } from './next-opponent.js';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
@@ -161,6 +162,7 @@ function drawScore() {
 function screen(name, phase = name) {
     for (const node of root.querySelectorAll('[data-screen]')) node.hidden = node.dataset.screen !== name;
     root.dataset.phase = phase;
+    opponent.screen(name === 'over' && !game.practice && game.day === today);
 }
 const toTop = () => {
     window.scrollTo({ top: 0 });
@@ -499,6 +501,9 @@ function over({ replay = false } = {}) {
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('[data-share]').hidden = game.practice;
+    const actions = $('.xd-actions');
+    if (game.practice) $('[data-pay]').after(actions, $('[data-status]'));
+    else $('[data-next-opponent]').after(actions, $('[data-status]'));
     $('.xd-result').classList.toggle('extra', game.practice);
     $('[data-again]').classList.toggle('btn-gold', game.practice);
     $('[data-yesterday]').hidden = today < 1;
@@ -541,6 +546,7 @@ function drawRecord() {
     countdown();
 }
 function countdown() {
+    opponent.countdown();
     const node = $('[data-countdown]');
     remind(finishedOn(today) && !newDay());
     if (newDay()) {
@@ -669,6 +675,7 @@ const pay = makePay({
     onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); if (root.dataset.phase === 'over') drawAgain(); },
     onNumber: (number) => world.numbered(number)
 });
+const opponent = makeNext({ root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still, showIntro: () => screen('intro') });
 
 // Today's game, from the fight it has got to.
 function goOn() {
@@ -823,6 +830,7 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
     if (foe) warm(foe, tapped); else start();
+    opponent.load(roster, search, animals);
     if (together) {
         history.replaceState(null, '', location.pathname + location.search);
         league.start();

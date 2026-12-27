@@ -21,6 +21,14 @@ export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.c
 export function makePay({ root, today, still, scored, restart, onStreak, onNumber, friendName }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
+    const join = $('[data-pay-part="join"]');
+    const brief = root.querySelector('[data-no-paid]');
+    function dailyPay(day) {
+        brief.hidden = Boolean(extra) || !day?.coins;
+        if (brief.hidden) return;
+        brief.querySelector('b').textContent = '+' + day.coins + ' BP';
+        brief.querySelector('span').textContent = '+' + day.xp + ' XP';
+    }
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
     let extra = null; // after an extra round { counts, few }: it pays, or it had too few animals in it. After the day's seven null
@@ -150,7 +158,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         await node.firstElementChild.animate([{ transform: 'scale(3.4) rotate(-16deg)', opacity: 0 }, { transform: 'scale(.94) rotate(3deg)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 340, easing: 'ease-in' }).finished;
     }
     function drawJoin() {
-        const node = $('[data-join-why]');
+        const node = join.querySelector('[data-join-why]');
         const number = !extra && next;
         node.classList.toggle('xd-number', Boolean(number));
         node.innerHTML = number ? numberHtml(next, [say('You’d be Player {n}', { n: next }), `${esc(why)} ${say('Only the first 100 people get a number.')}`]) : esc(why);
@@ -177,7 +185,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     // The account's own game for today takes the place of the one on this device. False when storage is blocked.
     function keep(game) {
         try {
-            localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true }));
+            const elsewhere = !finished(savedGame(today));
+            localStorage.setItem(saveKey(today), JSON.stringify({ picks: game.picks, startedAt: null, score: game.score, saved: true, ...(elsewhere && { elsewhere }) }));
             return true;
         } catch { return false; }
     }
@@ -222,6 +231,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         }
         if (!extra && theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
+        dailyPay(paid.find(({ day }) => day === today) || reward.economy.extreme.game);
         if (extra && !paid.length && !reward.rounds) return hide();
         if (!paid.length && !reward.rounds) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
             : note(linked(say('These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>'), location.pathname));
@@ -244,6 +254,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
 
     function paidAlready(game) {
+        dailyPay(game);
         clear('paid');
         numbers(linesOf([game]), game.xp, game.coins);
         part('levels');
@@ -269,6 +280,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const free = newSave();
         const own = kept.filter(({ day }) => !savedGame(day).saved);
         const paid = addGames(free, own, today).filter(({ coins }) => coins);
+        dailyPay(paid.find(({ day }) => day === today));
         const rounds = canKeep() ? keptRounds().wait.length : 0;
         if (!paid.length && !rounds) {
             if (extra) return extra.few ? unpaid() : hide();
@@ -284,13 +296,13 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (rounds) lines.push(lineOf(rounds));
         clear('guest');
         numbers(lines, total('xp'), total('coins'));
-        part('join');
+        join.hidden = false;
         why = extra ? say(rounds < EXTRA.most ? 'Make a free account to keep it.' : 'That’s the most that can wait here. Make a free account to keep it.') : (streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: streak })
             : friendName() ? say('Make a free account to keep it and take on {name} every day.', { name: friendName() }) : say('Make a free account to keep it and start your streak.'))
             // An account with a save of its own only takes the last two days (lib/extreme-pay.mjs).
             + (own.length < kept.length || paid.some(({ day }) => day < today - 1) ? ` ${say('An account you already have takes today’s and yesterday’s scores.')}` : '');
         drawJoin();
-        offerJoin(panel, back());
+        offerJoin(join, back());
         if (fresh && !still && (!extra || extra.counts)) {
             // An extra round drops onto what is waiting already.
             const had = extra ? total('coins') - EXTRA.coins : 0;
@@ -389,6 +401,16 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
             hide();
             draw(fresh);
+        },
+        moveJoin(target) {
+            if (target && !target.contains(join)) {
+                target.append(join);
+                join.hidden = false;
+                offerJoin(join, back());
+            } else if (!target && !panel.contains(join)) {
+                $('[data-pay-status]').before(join);
+                join.hidden = panel.dataset.pay !== 'guest';
+            }
         },
         more,
         hide() { open = false; hide(); },

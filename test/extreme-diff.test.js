@@ -218,8 +218,10 @@ test('the home page opens on the right animal, even weeks after it was built', b
     for (const file of ['index.html', 'powerscaling.html']) {
         const html = page(file);
         const day = Number(html.match(/data-daily-game data-day="(-?\d+)"/)[1]);
-        const openers = JSON.parse(html.match(/const openers = (\[\[.+?\]\]);/)[1]);
+        const later = JSON.parse(html.match(/const later = ("(?:[^"\\]|\\.)+");/)[1]);
+        const openers = JSON.parse([...later].reverse().join(''));
         assert.equal(openers.length, 42, file);
+        assert.ok(!html.includes(`"${openers[1][1]}"`), `${file} names tomorrow’s first opponent`);
         openers.forEach(([slug, name, picture], ahead) => {
             assert.equal(slug, deal(day + ahead, pools)[0].slug, `${file}, ${ahead} days on`);
             assert.match(name, /^an? [A-Z]/);

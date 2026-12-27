@@ -27,7 +27,7 @@
 
 .ln-more { display: grid; gap: 12px; }
 .ln-more h2 { margin: 0; }
-.ln-more p + h2 { margin-top: 12px; }
+.ln-more :is(p, div) + h2 { margin-top: 12px; }
 .ln-more p { max-width: 68ch; }
 .ln-credits { font-size: .9rem; color: var(--text-2); }
 .ln-credits summary { min-height: 44px; align-content: center; cursor: pointer; }

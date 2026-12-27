@@ -21,9 +21,10 @@ const big = (text) => text.replace(/(^|[ -])(?!(?:and|or|the|to|in|on|a|an) )(\p
     list={list}
     heading={heading}
     title={fitTitle(`${big(heading)}: ${names.length} Names`)}
-    description={fitDescription([`${some.join(', ')} and ${names.length - some.length} more ${what}.`, 'From the rarest to the ones everybody knows, with photos and points.', 'Try your own.'])}
+    description={fitDescription([`${some.join(', ')} and ${names.length - some.length} more ${what}.`, 'For Krillion, word games or school.', 'With photos and points for each.'])}
     called={(how) => called(one, how)}
     knows={what}
+    wanted={one.words ? `${one.what === 'birds' ? 'a bird' : 'an animal'} ${one.words}` : one.single}
     note={one.note}
     box={one.ask ? { ask: one.ask, words: ASKS[one.ask][0].replace(/, like.*/, ''), no: ASKS[one.ask][1] } : { only: one.id, words: `${one.what === 'birds' ? 'A bird' : 'An animal'} ${one.words}`, no: 'We don’t have that one on this list.' }}
     up={{ name: 'Animals A to Z', path: ALL }}

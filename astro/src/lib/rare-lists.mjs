@@ -38,9 +38,10 @@ const LIVE = [
     { id: 'europe', path: '/animals-native-to-europe', words: 'native to Europe', cover: 'European badger' }
 ];
 const KIND = [
-    ['shark', 'sharks'], ['dog', 'dog breeds'], ['anybird', 'birds'], ['raptor', 'birds of prey'], ['owl', 'owls'], ['anyfish', 'fish'], ['insect', 'insects'], ['spider', 'spiders'], ['snake', 'snakes'],
-    ['frog', 'frogs and toads'], ['reptile', 'reptiles'], ['mammal', 'mammals'], ['whale', 'whales and dolphins'], ['dino', 'dinosaurs']
-].map(([ask, what]) => ({ id: ask, ask, what, path: `/rare-${what.replace(/ /g, '-')}` }));
+    ['shark', 'sharks', 'a shark'], ['dog', 'dog breeds', 'a dog breed'], ['anybird', 'birds', 'a bird'], ['raptor', 'birds of prey', 'a bird of prey'], ['owl', 'owls', 'an owl'], ['anyfish', 'fish', 'a fish'],
+    ['insect', 'insects', 'an insect'], ['spider', 'spiders', 'a spider'], ['snake', 'snakes', 'a snake'], ['frog', 'frogs and toads', 'a frog or a toad'], ['reptile', 'reptiles', 'a reptile'], ['mammal', 'mammals', 'a mammal'],
+    ['whale', 'whales and dolphins', 'a whale or a dolphin'], ['dino', 'dinosaurs', 'a dinosaur']
+].map(([ask, what, single]) => ({ id: ask, ask, what, single, path: `/rare-${what.replace(/ /g, '-')}` }));
 const SPELL = [['four', 4], ['five', 5]].map(([ask, n]) => ({ id: ask, ask, words: `with ${n} letters`, path: `/${n}-letter-animals` }));
 
 export const GROUPS = [['By what they have', HAVE], ['By what they do', DO], ['By where they live', LIVE], ['By kind', KIND], ['By their name', SPELL]];

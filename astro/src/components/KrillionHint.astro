@@ -1,0 +1,19 @@
+---
+// People look for "krillion animal with stripes" and "name an animal with webbed feet krillion": that game asks for them, and our lists have the
+// rare ones. It isn't ours and we don't know its points, so this says so.
+//   wanted: "an animal with stripes"    best: up to three rare names from the list    all: this is the page with every list
+const { wanted = 'an animal', best = [], all = false } = Astro.props;
+const names = best.length > 1 ? `${best.slice(0, -1).join(', ')} or ${best.at(-1)}` : best[0];
+---
+<div class="kh">
+    <h2>Stuck on {wanted} in Krillion?</h2>
+    <p>Krillion isn’t ours. It’s another daily game where the rarer answer gets more, and it asks for animals too. It counts points its own way, so take ours as a hint: 100 means hardly anybody looks that animal up.{names && ` For a “one in a Krillion” answer, start with ${names}.`}</p>
+    {!all && <p><a href="/games-like-krillion/animals#lists">Rare animals for the other questions</a></p>}
+</div>
+
+<style>
+    .kh { display: grid; justify-items: start; gap: 8px; max-width: 72ch; }
+    .kh h2 { margin: 0; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .015em; }
+    .kh p { margin: 0; line-height: 1.55; color: var(--text-2); }
+    .kh a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+</style>

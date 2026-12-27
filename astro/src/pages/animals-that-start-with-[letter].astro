@@ -18,9 +18,10 @@ const { names, some } = list;
     list={list}
     heading={headingOf(letter)}
     title={fitTitle(`Rare and Obscure Animals That Start With ${big}: ${names.length} Names`)}
-    description={fitDescription([`${some.join(', ')} and ${names.length - some.length} more animals that start with ${big}.`, 'From the rarest to the ones everybody knows, with photos and points.', 'Try your own.'])}
+    description={fitDescription([`${some.join(', ')} and ${names.length - some.length} more animals that start with ${big}.`, 'For Krillion, word games or school.', 'With photos and points for each.'])}
     called={(how) => `${how} animals that start with ${big}`}
     knows={`animals that start with ${big}`}
+    wanted={`an animal that starts with ${big}`}
     box={{ letter, words: `An animal with ${big}`, no: `That doesn’t start with ${big}.` }}
     up={{ name: 'Animals A to Z', path: ALL }}
 >

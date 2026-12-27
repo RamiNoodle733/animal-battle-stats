@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import KrillionHint from '../../components/KrillionHint.astro';
+import ListLinks from '../../components/ListLinks.astro';
 import RareTaste from '../../components/RareTaste.astro';
 import { MODEL, getAnimal, rosterSize } from '../../lib/catalog.js';
 import { stamped } from '../../lib/games.js';
@@ -84,6 +86,7 @@ const jsonLd = [
             <div class="lk-rare">
                 <RareTaste tongue={code} />
                 <p class="lk-note">{rare[1]}</p>
+                {code === 'en' && <p><a class="lk-link" href="#lists">Stuck on an animal in Krillion? Here are the rare ones</a></p>}
             </div>
             <header>
                 <h2>{FIGHT[code]}</h2>
@@ -126,6 +129,11 @@ const jsonLd = [
             <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
         </section>
         {code === 'en' && (
+            <section id="lists">
+                <KrillionHint all />
+            </section>
+            <ListLinks title="Rare animals for every question" />
+            <p><a class="lk-link" href="/animals-a-to-z">Rare animals by letter, A to Z</a></p>
             <section>
                 <h2>More games</h2>
                 <p>In Mystery Fighter, also ours, one animal hides every day. Send others to fight it, and every fight tells you more. You get {TRIES} tries.</p>

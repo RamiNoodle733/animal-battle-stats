@@ -1,6 +1,7 @@
 ---
 // /animals-a-to-z: one tile for every letter's page (animals-that-start-with-[letter].astro).
 import Base from '../layouts/Base.astro';
+import KrillionHint from '../components/KrillionHint.astro';
 import ListLinks from '../components/ListLinks.astro';
 import MoreToDo from '../components/MoreToDo.astro';
 import { ALL as path, LETTERS, headingOf, letterPage, pathOf } from '../lib/letters.js';
@@ -41,6 +42,7 @@ const jsonLd = [
                 </li>
             ))}
         </ul>
+        <KrillionHint all />
         <ListLinks />
         <MoreToDo here={path} />
     </article>

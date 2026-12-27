@@ -93,8 +93,9 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
         // a versioned image (the battle card files) is one file, not a crawl trap
         const versionedImage = link.pathname.startsWith('/images/') && [...link.searchParams.keys()].join() === 'v';
         if (link.search && !versionedImage) {
-            // The two games and the chat bot's fights in another language, and You vs. the computer: a handful of addresses, and each page names the plain one as its own.
-            const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'], '/fight': ['lang'] }[link.pathname];
+            // The two games and the chat bot's fights in another language, You vs. the computer, and Common Spawn running by itself on a stream:
+            // a handful of addresses, and each page names the plain one as its own.
+            const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'], '/fight': ['lang'], '/common-spawn/chat': ['auto'] }[link.pathname];
             if (game) {
                 assert.ok([...link.searchParams.keys()].every((key) => game.includes(key)), `query trap ${link.href}`);
                 const lang = link.searchParams.get('lang');

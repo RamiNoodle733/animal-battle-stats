@@ -80,8 +80,10 @@ async function fits(page, safe = false) {
             if (!box.width || !box.height) continue;
             const [x, y, end] = safe ? [.13, .14, .61] : [0, 0, 1];
             const label = node.tagName + ' ' + node.textContent.slice(0, 40);
-            if (box.left < x * innerWidth - .5 || box.right > (1 - x) * innerWidth + .5 || box.top < y * innerHeight - .5 || box.bottom > end * innerHeight + .5) errors.push([label, box.toJSON()]);
             const css = getComputedStyle(node);
+            // Room for the tail of a letter, borrowed from the neighbour by a negative margin: nothing of the line itself stands there.
+            const [above, below] = [css.marginTop, css.marginBottom].map((margin) => Math.max(0, -parseFloat(margin)));
+            if (box.left < x * innerWidth - .5 || box.right > (1 - x) * innerWidth + .5 || box.top + above < y * innerHeight - .5 || box.bottom - below > end * innerHeight + .5) errors.push([label, box.toJSON()]);
             // The headline font's own box is a little higher than a tight line of it.
             if (node.matches('[data-animal], [data-says], [data-ask], [data-lines] li, [data-lines] li span, [data-best] li, .cc-url') &&
                 (node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1 + .2 * parseFloat(css.fontSize))) errors.push(['clipped', label]);

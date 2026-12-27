@@ -158,9 +158,15 @@ test('the actual reward transaction saves a device once, and the gift cannot gro
             claims.add(row.claimKey);
         }
     });
+    const written = [];
+    t.mock.method(require('../lib/models/GameRound'), 'find', () => ({ lean: () => written }));
+    t.mock.method(require('../lib/models/GameRound'), 'insertMany', async (rows, { session }) => {
+        assert.ok(session.withTransaction);
+        written.push(...rows);
+    });
     const stamp = dayStart(5) + 1000;
     const batch = { extreme: [extreme(2), extreme(5)], mystery: [games.mystery[2](3), games.mystery[2](5)],
-        rare: [games.rare[2](4), games.rare[2](5)] };
+        rare: [4, 5].map(d => ({ ...games.rare[2](d), picks: [['Cat', 50], ['Owl', 50], ['Dog', 50], ['Elk', 50]] })) };
     const result = await claimGames('one', batch, stamp);
     assert.deepEqual(result.days.filter(d => d.day === 5).map(d => d.streak), [4, 4, 4]);
     assert.deepEqual(user.economy.run, { last: 5, days: 4, best: 4, shield: null });
@@ -168,6 +174,7 @@ test('the actual reward transaction saves a device once, and the gift cannot gro
     assert.equal(user.economy.mystery.streak, 2);
     assert.equal(user.economy.rare.streak, 2);
     assert.equal(claims.size, 6);
+    assert.deepEqual(written.map(r => r.game), ['mystery', 'mystery', 'rare', 'rare']);
     const before = user.toObject();
     assert.equal((await claimGames('one', batch, stamp)).xp, 0);
     assert.deepEqual(user.toObject(), before);

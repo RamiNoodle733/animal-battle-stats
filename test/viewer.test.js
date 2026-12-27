@@ -92,13 +92,13 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
         assert.equal(filter._id, state.copy.tallyId);
         state.numbers = update.$setOnInsert;
     });
-    for (const key of ['XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound']) {
+    for (const key of ['XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound']) {
         t.mock.method(model(key), 'find', () => ({ lean: async () => [{ d: 1 }] }));
     }
     for (const key of ['ChatMessage', 'Comment']) t.mock.method(model(key), 'find', async () => []);
     for (const key of ['Comment', 'ChatMessage', 'User', 'Notice']) t.mock.method(model(key), 'updateMany', async () => ({}));
     for (const key of ['PlayerNumbers', 'SaveBackup']) t.mock.method(model(key), key === 'PlayerNumbers' ? 'updateOne' : 'deleteOne', async () => ({}));
-    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
+    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
         t.mock.method(model(key), 'deleteMany', async () => {
             assert.ok(state.copy && state.numbers);
             if (key === 'LeagueMember' && !state.failed) { state.failed = true; throw new Error('retry'); }
@@ -120,7 +120,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
     assert.equal(before.by, 'person');
     assert.equal(before.expiresAt - before.deletedAt, 30 * 86400000);
     assert.equal(before.expiresAt, state.expiry);
-    for (const key of ['xp', 'rewards', 'finishes', 'rounds']) assert.equal(before[key].length, 1);
+    for (const key of ['xp', 'rewards', 'finishes', 'rounds', 'games']) assert.equal(before[key].length, 1);
     for (const Model of [Deleted, Activity]) assert.ok(Model.schema.indexes().some(([fields, opts]) => fields.expiresAt === 1 && opts.expireAfterSeconds === 0));
     assert.deepEqual(tally({ ...before, deletedAt: new Date('2026-12-27T20:15Z') }),
         { joined: 20260115, left: 20261227, method: 1, level: 5, rounds: 3, days: 2 });
@@ -129,7 +129,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
 for (const conflict of ['none', 'name', 'email', 'race', 'purge']) test('manage a private copy · ' + conflict, async t => {
     const id = new Types.ObjectId();
     const user = { _id: id, username: 'River', level: 4, economy: { extreme: { played: 2 } }, authProviders: [] };
-    const copy = { _id: id, user, rewards: [{ _id: 1 }], rounds: [{ _id: 2 }], xp: [], finishes: [], expiresAt: new Date(Date.now() + 50000) };
+    const copy = { _id: id, user, rewards: [{ _id: 1 }], rounds: [{ _id: 2 }], games: [{ _id: 3 }], xp: [], finishes: [], expiresAt: new Date(Date.now() + 50000) };
     const writes = [];
     t.mock.method(Deleted, 'findOne', filter => ({ lean: async () => sift(filter)(copy) ? copy : null }));
     t.mock.method(Deleted, 'updateOne', async () => ({ matchedCount: 1 }));
@@ -138,8 +138,8 @@ for (const conflict of ['none', 'name', 'email', 'race', 'purge']) test('manage 
         if (conflict === 'email' && filter.$or?.[0] && 'email' in filter.$or[0]) return true;
         return conflict === 'name' && Boolean(filter.username?.test('River'));
     });
-    for (const name of ['RewardClaim', 'ExtremeRound']) t.mock.method(model(name).collection, 'bulkWrite', async () => writes.push(name));
-    for (const name of ['RewardClaim', 'ExtremeRound']) t.mock.method(model(name), 'deleteMany', async filter => {
+    for (const name of ['RewardClaim', 'ExtremeRound', 'GameRound']) t.mock.method(model(name).collection, 'bulkWrite', async () => writes.push(name));
+    for (const name of ['RewardClaim', 'ExtremeRound', 'GameRound']) t.mock.method(model(name), 'deleteMany', async filter => {
         assert.equal(String(filter.u || filter.userId), String(id));
         writes.push('undo ' + name);
     });
@@ -164,7 +164,7 @@ for (const conflict of ['none', 'name', 'email', 'race', 'purge']) test('manage 
     if (conflict === 'purge') return assert.deepEqual(writes, ['purge', 'DeletedAccount']);
     if (conflict === 'race') {
         assert.equal(result.status, 409);
-        return assert.deepEqual(writes, ['RewardClaim', 'ExtremeRound', 'undo RewardClaim', 'undo ExtremeRound']);
+        return assert.deepEqual(writes, ['RewardClaim', 'ExtremeRound', 'GameRound', 'undo RewardClaim', 'undo ExtremeRound', 'undo GameRound']);
     }
     if (conflict !== 'none') {
         assert.equal(result.status, 409);
@@ -175,7 +175,7 @@ for (const conflict of ['none', 'name', 'email', 'race', 'purge']) test('manage 
         assert.equal(user.nameHistory[0].oldUsername, 'River');
     }
     assert.match(result.message, /Comments, messages and votes/);
-    assert.deepEqual(writes, ['RewardClaim', 'ExtremeRound', 'user', 'events', 'AccountTally', 'DeletedAccount']);
+    assert.deepEqual(writes, ['RewardClaim', 'ExtremeRound', 'GameRound', 'user', 'events', 'AccountTally', 'DeletedAccount']);
     copy.expiresAt = new Date(0);
     assert.equal((await manageCopy(body)).status, 404);
 });

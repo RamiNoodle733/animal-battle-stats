@@ -2,6 +2,7 @@
 // by round. The rules are in lib/bracket.mjs, every bracket is in data/animal-brackets.json, and the arena is the one of You vs. your chat.
 //
 // The animal on place p fights next in fight p >> 1, on side p & 1. Place 16 + n is the winner of fight n, so 30 is the champion.
+import { gameLink } from './game-link.js';
 import engineModule from '../../../js/battle-engine.js';
 import data from '../../../data/animal-brackets.json';
 import { FIGHTS, MOST, ROUNDS, encode, factsOf, pairOf, pick, play, readLink, roomFor, roundOf, score, whyOf, winnersOf } from '../lib/bracket.mjs';
@@ -275,6 +276,9 @@ function finish(first) {
     buttons({ end: true });
     draw();
     if (game.watch) pay.hide(); else pay.show(first);
+    gameLink($('[data-end] .ab-press'),
+        game.watch ? null : { game: 'bracket', id, picks: encode(game.picks) },
+        { right: count, champion: mine()[14] === fights[14].winner }, first);
     mark();
     if (!first) return;
     if (game.watch || mine()[14] === fights[14].winner) { sfx.win(); show.confetti(70); } else sfx.lose();

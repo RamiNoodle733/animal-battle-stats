@@ -1,4 +1,31 @@
-# Extreme Diff lifetime record
+# Lifetime game records
+
+Open `/profile#record` for the most played game first. A result link such as `/profile?game=rare#record` opens that game. The row scrolls sideways. Only games with a finish or evidence of an earlier best appear. Averages wait for two rounds. The buttons work with Tab, Enter and Space.
+
+## Games other than Extreme Diff
+
+A finished round has a game, a key, the play day and the small set of results needed for the record. The device holds the newest 400 per game under `abs-record-<game>`. Storage failures keep a copy for the open page. Finishing a round or visiting the guest profile loads the code on demand. Sign-in sends waiting answers to `/api/auth?action=game-record` in batches of up to 60. A failed upload stays on this browser for the same account. Only the positions in `kept` and `refused` leave the queue. An empty array prevents importing old games again.
+
+The server takes the account from the signed request. It skips invalid answers and entries larger than 4 KB individually. In `game_rounds` the unique index on account, game and key prevents double counting, including retries and overlaps with payments. The document ID reserves one of 60 slots per game and account per UTC day. Daily games use the day played. All other games use the upload day for the limit. Extra rows beyond the limit wait on the device for another day. Nothing expires. These records grant no points, levels, items or leaderboard places.
+
+The shared counter in `lib/game-record.mjs` applies these rules.
+
+* Mystery Fighter counts each hidden animal, including each step in a run and a friend's challenge. A miss counts as eight tries. Fewest tries covers finds only. The server checks the animal, arena and tries. Today's daily tries stay out of the public favorite.
+* Rare Spawn combines languages. The key includes the language and either the day or the round code. The server deals the questions again and checks names, duplicate answers and points. Skips are empty. The same photo ID joins names across languages when available. The highest scoring animal is the rarest.
+* A Way Too Close round has five photos. Missing one uses all six looks and breaks the run. A run can continue into the next round.
+* Common Spawn deals the same three boards and judges each name again. Each top ten spot counts once. Other accepted names count toward the favorite. The one-board preview stays out.
+* Wrong Size scores the five final scale factors again. Average error is the mean absolute difference from real size as a percentage of real size. A perfect answer earns 100 points.
+* Could you beat it? counts a finished list ID once. The first two tiers count as yes. The heaviest comes from the animal list.
+* Tournament bracket counts a finished bracket ID once. Watch-only games stay out. The server runs the 15 fights and compares each predicted winner, including the champion. Accuracy uses calls with known outcomes.
+* Don't Wake the Lion counts parties the player joined, keyed by room code and game number. Solo practice and spectators stay out. Old paid totals are kept separately from new parties.
+
+The shared daily reward transaction writes replayed Mystery Fighter and Rare Spawn rounds. The bracket transaction also writes its result. Their payment rules stay the same. A second device upload can add an unpaid round but cannot replace a stored result. GET returns totals only. Public GET with `&username=` excludes Way Too Close, Could you beat it? and lion parties, which are marked `own`. They cannot be checked in full. Only the owner sees old device highs without answers, kept in `recordBests` on the account. They never add a round or change a checked score.
+
+Older account days, the most recent answers and finished list IDs fill gaps. Old Rare Spawn days lack a language except for the latest save. A matching day and score counts once. Old list IDs cannot tell us which choices were made. The browser imports finished unsaved daily games, lists, brackets and the last complete zoom round once. Old highs alone have no date. Account deletion removes rows by `u`. If the owner chose a private copy, it includes the rows for 30 days and returns them with the account.
+
+After a site build, run `node scripts/game-record.proof.cjs <local replica set URI ending in -test>` for real HTTP and database checks. Run `node --test scripts/game-record.test.js` for the two phone sizes with local pages or `ORIGIN`.
+
+## Extreme Diff lifetime record
 
 The last pick saves a round under `abs-rounds` before the fight animation. Four or more animals must have entered. Warm-ups, themed sets and chat games never enter the record. Guests keep the newest 600 rounds on their device. Blocked storage lasts only for the open page. The first visit imports old daily picks and waiting extras during idle time. Old extras had no date, so they use the import day.
 

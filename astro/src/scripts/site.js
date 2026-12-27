@@ -257,6 +257,7 @@ const badge = document.querySelector('[data-rewards-badge]');
 // Calls /api/auth?action=... as the signed-in player. Resolves { ok, status, body }.
 // token: null leaves who it is to the cookie.
 const savingScores = new Set();
+export const scoresSettled = () => Promise.allSettled([...savingScores]);
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
@@ -576,6 +577,16 @@ export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
 // It comes back to this very view: some pages keep the open tab or card in the address.
 export const loginHere = (back = location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
+let recordUpload;
+export const gamesUploaded = () => recordUpload;
+function uploadRecords(user) {
+    try {
+        if (!Object.keys(localStorage).some(key => /^abs-record-/.test(key) ? localStorage.getItem(key)?.length > 2 :
+            /^(abs-(?:(?:rare-(?:[a-z]{2}-)?|mystery-)(?:\d+|best)|bracket-\d+|zoom|common-best|wrong-size-best)|abs:beat)$/.test(key) && !localStorage.getItem('abs-record-mystery'))) return;
+    } catch { return; }
+    recordUpload = import('./game-record.mjs').then(m => m.syncGames(user, authApi, loadAnimalIndex)).catch(() => false);
+}
+
 async function signedIn(who) {
     const { user } = who;
     window.ABS_USER = user;
@@ -583,6 +594,7 @@ async function signedIn(who) {
     window.ABS_AUTH = 'user';
     keepAsking(true);
     const imported = await importGames(user, dayNumber(Date.now()), authApi).catch(() => null);
+    uploadRecords(user);
     if (imported) {
         showReward(imported);
         const { counted, day, streak } = imported.economy.extreme;

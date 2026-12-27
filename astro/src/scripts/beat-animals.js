@@ -1,5 +1,6 @@
 // Runs /animals-i-could-beat-in-a-fight (components/BeatAnimals.astro): one animal after the other walks in, a tap on a tier sends it there, and
 // after the last one the numbers go through the list. The rules, the lists and what a link means are in lib/beat.mjs.
+import { gameLink } from './game-link.js';
 import { LISTS, PAY, POLL, SIZE, TIERS, between, isDone, judge, linkOf, readLink, says, takesOn, tierOf, verdict, worst } from '../lib/beat.mjs';
 import { photoPlace, picture } from '../lib/size-html.mjs';
 import { measure } from './analytics.js';
@@ -169,6 +170,7 @@ async function finish(first) {
     $('[data-pair]').hidden = true;
     $('[data-result]').hidden = false;
     pay.show(first);
+    gameLink($('[data-line]'), { game: 'beat', id, picks }, null, first);
     $('[data-undo]').hidden = true;
     $('[data-line]').textContent = '';
     $('[data-sum]').textContent = '';

@@ -519,7 +519,8 @@ module.exports = async function handler(req, res) {
                 return await handleEconomyAction(req, res, action);
 
             case 'record':
-                return await handleRecord(req, res);
+            case 'game-record':
+                return await handleRecord(req, res, action === 'game-record');
 
             case 'daily-games':
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -1545,29 +1546,32 @@ async function handleExtreme(req, res) {
     }
 }
 
-async function handleRecord(req, res) {
+async function handleRecord(req, res, games) {
     res.setHeader('Cache-Control', 'private, no-store');
     const fail = (status, error) => res.status(status).json({ success: false, error });
     if (!['GET', 'POST'].includes(req.method)) return fail(405, 'Method not allowed');
     const actor = getAuthenticatedUserFromRequest(req);
     const username = req.method === 'GET' && typeof req.query.username === 'string' && req.query.username.trim().slice(0, 40);
     if (!actor && !username) return fail(401, 'Log in to see your record.');
+    if (games && req.method === 'POST' && (req.query.username || req.body?.username || req.body?.userId)) return fail(400, 'Only your own rounds can be saved.');
     const rounds = req.body?.rounds;
-    if (req.method === 'POST' && (!Array.isArray(rounds) || !rounds.length || rounds.length > BATCH)) {
+    const best = games && req.method === 'POST' ? require('../lib/game-record.mjs').oldBests(req.body?.best) : {};
+    if (req.method === 'POST' && (!Array.isArray(rounds) || (!rounds.length && !Object.keys(best).length) || rounds.length > BATCH)) {
         return fail(400, 'Send 1 to 60 rounds.');
     }
     const identity = actor ? `user:${actor.id}` : `net:${clientAddress(req)}`;
     const windowMs = actor ? 3600000 : 86400000;
-    const budget = await consumeRateLimit({ scope: 'record-' + req.method, identity, max: actor ? 60 : 300, windowMs });
+    const budget = await consumeRateLimit({ scope: (games ? 'game-record-' : 'record-') + req.method, identity, max: actor ? (games ? 240 : 60) : 300, windowMs });
     if (!budget.allowed) {
         res.setHeader('Retry-After', String(windowMs / 1000));
         return fail(429, 'Too many requests. Try again later.');
     }
     const query = username ? findPublicPlayer(username) : User.findById(actor.id);
-    const user = await query.select('economy.extreme economy.rounds.top').lean();
+    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion +recordBests' : 'economy.extreme economy.rounds.top').lean();
     if (!user) return fail(404, 'User not found');
     const own = String(user._id) === actor?.id;
-    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, own);
+    const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
+    const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own);
     if (username && !own) {
         res.setHeader('Cache-Control', 'private, max-age=60');
         res.setHeader('Vary', 'Cookie, Authorization');
@@ -1589,7 +1593,7 @@ async function handleBracket(req, res) {
         return res.status(400).json({ success: false, error: 'That isn’t a finished bracket.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids) });
+        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids, Date.now(), sent) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });

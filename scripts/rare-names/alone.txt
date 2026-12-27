@@ -1,0 +1,61 @@
+# Standalone names and their missing or corrected groups.
+Anago	f
+Anoa	M
+Aquatic mammal	M
+Blue tegu	zx
+Bullfinch	v
+Cama	M
+Candiru	f
+Carolina dog	dWM
+Chevrotain	eM
+Chub	f
+Cisco	f
+Coquí	gA
+Crested fireback	v
+Cuscus	mM
+Dingo	dWM
+Eared nightjar	v
+Flameback	v
+Francolin	v
+Geoduck	-
+Guillemot	v
+ʻAkepa	v
+Kākāriki	pv
+Koolakamba	M
+Linnet	v
+Linsang	M
+Mahseer	f
+Mamo	v
+Mangabey	M
+Mara	rM
+Marron	k
+Mbuna	f
+Meadowlark	v
+Miniature Zebu	M
+Musk deer	eM
+New Guinea singing dog	dWM
+Noddy	v
+Parrotlet	pv
+Petrel	v
+Pitohui	v
+Plaice	f
+Przewalski's horse	HM
+Puffleg	v
+Red seabream	f
+Redfin danio	f
+Redstart	v
+Scissortail rasbora	f
+Sea lamprey	f
+Shearwater	v
+Shoveler	uv
+Silver dollar	f
+Siskin	v
+Solitaire	v
+St Bathans mammal	M
+Stint	v
+Tahr	M
+Tarantula hawk	yi
+Thrasher	v
+Towhee	v
+Treepie	v
+Whiting	f

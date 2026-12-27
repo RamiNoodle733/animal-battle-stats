@@ -1,0 +1,2 @@
+# Existing animal and additional group for which it is also a valid answer.
+Carolina Dog	W

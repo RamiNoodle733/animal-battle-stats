@@ -1,0 +1,21 @@
+# New display name, group codes and exact page supplying its November views.
+Askal	dM	Askal
+Bantam	v	Bantam (poultry)
+Boxelder bug	i	Boisea
+Chiton	-	Plaxiphora aurata
+Coffee berry borer	i	Hypothenemus hampei
+Hāpuku	f	Hāpuku
+Heelsplitter	-	Carolina heelsplitter
+Ichthyoplankton	-	Ichthyoplankton
+Kingklip	f	Kingklip
+Kissing bug	i	Triatoma
+Ozark hellbender	A	Ozark hellbender
+Shorthead redhorse	f	Shorthead redhorse
+Six-spotted tiger beetle	i	Cicindela sexguttata
+Snakefish	f	Snakefish
+Sun beetle	i	Pachnoda marginata
+Sunshine bass	f	Hybrid striped bass
+Tarakihi	f	Tarakihi
+Trilobite	-	Trilobite
+Velvet worm	-	Onychophora
+Working dog	dM	Working dog

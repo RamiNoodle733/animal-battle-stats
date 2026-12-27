@@ -1,0 +1,14 @@
+# Corrected guesses only. Question, exact spelling, new animal, old result, old points from the published judge.
+anybird	cockies	Cockatoo	Chicken	10
+anyfish	kingklip	Kingklip	Pink cusk-eel	100
+b	bantam	Bantam	Bantam sunfish	100
+b	bullock	Cattle	Bullockia	100
+bird	moonbird	Red knot	Moorbird	74
+c	ctenophore	Comb jelly	Ctenophorus	100
+colour	black labs	Labrador Retriever	Black crab	74
+dog	frenchies	French Bulldog	French Spaniel	96
+h	hogget	Sheep	Hoglet	100
+hasq	tasmanian quoll	Eastern quoll	Brown quail	88
+insect	skeeter	Mosquito	Crane fly	42
+k	king prawn	Penaeus	King brown snake	54
+k	kingklip	Kingklip	Kingclip	100

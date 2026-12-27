@@ -1,0 +1,206 @@
+# Additional typed word and the existing animal to use. A word can have several valid targets.
+abby	Abyssinian cat
+african greys	Grey parrot
+anky	Ankylosaurus
+aqh	American Quarter Horse
+arui	Barbary sheep
+aspin	Askal
+aussie shepherd	Australian Shepherd
+aussies	Australian Shepherd
+baby penguin	Penguin
+baldie	Bald eagle
+bangda	Indian mackerel
+barra	Barramundi
+barracudas	Barracuda
+bat pup	Bat
+beardie	Bearded dragon
+beardies	Bearded dragon
+beef cow	Cattle
+belgian mal	Belgian Shepherd
+belted cow	Belted Galloway
+belugas	Beluga whale
+bengals	Bengal cat
+black lab	Labrador Retriever
+black labs	Labrador Retriever
+black mambas	Black mamba
+blue ringed octopuses	Blue-ringed octopus
+blue tongue	Blue-tongued skink
+boas	Boa
+bronzie	Copper shark
+brown bear cub	Brown bear
+bsh	British Shorthair
+buffalo	African buffalo
+buffalo	Water buffalo
+buffaloes	African buffalo
+buffaloes	American bison
+buffaloes	Water buffalo
+bull elk	Elk
+bullock	Cattle
+bullocks	Cattle
+burros	Donkey
+calves	Cattle
+cape buffaloes	African buffalo
+cav	Cavalier King Charles Spaniel
+chocolate lab	Labrador Retriever
+clownfishes	Clownfish
+cob	Welsh Pony and Cob
+cockies	Cockatoo
+cocky	Cockatoo
+cottonmoth	Cottonmouth
+cow elk	Elk
+coyote pup	Coyote
+crested geckos	Crested gecko
+ctenophore	Comb jelly
+daddy long legs	Crane fly
+dairy cow	Cattle
+dalag	Snakehead
+daphnia	Water flea
+deer calf	Deer
+desi dog	Indian pariah dog
+devons	Devon Rex
+diamondback rattler	Eastern diamondback rattlesnake
+dilis	Anchovy
+diplo	Diplodocus
+dobies	Dobermann
+doggo	Dog
+doxies	Dachshund
+duckling	Duck
+dumbo octopuses	Dumbo octopus
+eaglet	Eagle
+egyptian maus	Egyptian Mau
+elk calf	Elk
+elvers	Eel
+falcon chick	Falcon
+fallow buck	Fallow deer
+fancy mice	Fancy mouse
+farm dog	Working dog
+fillies	Horse
+filly	Horse
+fox cub	Fox
+fox kit	Fox
+frenchies	French Bulldog
+gators	American alligator
+gelding	Horse
+genypterus capensis	Kingklip
+giant african land snail	Giant african snail
+giant pacific octopuses	Giant Pacific octopus
+giga	Giganotosaurus
+ginger tom	Cat
+giraffe calf	Giraffe
+gnus	Wildebeest
+green iguanas	Green iguana
+green mambas	Eastern green mamba
+grevy's zebras	Grévy's zebra
+grey kangaroos	Eastern grey kangaroo
+grizzly cub	Grizzly bear
+himmy	Himalayan cat
+hito	Walking catfish
+hogget	Sheep
+hooded cobra	Indian cobra
+house geckos	Common house gecko
+huntsman	Huntsman spider
+indian cobras	Indian cobra
+indie dog	Indian pariah dog
+james's flamingos	James's flamingo
+jesus lizard	Common basilisk
+jumping jack ant	Jack jumper ant
+kakapos	Kākāpō
+katla	Catla
+keas	Kea
+kelpies	Australian Kelpie
+king prawn	Penaeus
+knot	Red knot
+lab	Labrador Retriever
+lapu lapu	Grouper
+leopard geckos	Leopard gecko
+lioness	Lion
+lionesses	Lion
+makos	Mako shark
+maya	Eurasian tree sparrow
+maya bird	Eurasian tree sparrow
+merino sheep	Merino
+miller moth	Moth
+mimic octopuses	Mimic octopus
+moonbird	Red knot
+moose calf	Moose
+mouse pup	Mouse
+mouser	Cat
+mozzie	Mosquito
+mozzies	Mosquito
+mule deer buck	Mule deer
+muley	Mule deer
+muleys	Mule deer
+newf	Newfoundland dog
+newfies	Newfoundland dog
+northern	Northern pike
+owl chick	Owl
+panda cub	Giant panda
+peeper	Spring peeper
+penguin chick	Penguin
+pitty	Pit bull
+pup	Puppy
+pygmy hippos	Pygmy hippopotamus
+querquedule	Garganey
+rabbit kit	Rabbit
+rainbow boas	Rainbow boa
+red parrot	Red lory
+red stag	Red deer
+reindeer calf	Reindeer
+roo	Kangaroo
+roos	Kangaroo
+rosellas	Rosella
+rotties	Rottweiler
+ruru	Morepork
+saltie	Saltwater crocodile
+satanic leaf tailed gecko	Uroplatus phantasticus
+sea lion pup	Sea lion
+sea turtle hatchling	Sea turtle
+seaweed crab	Kelp crab
+shibas	Shiba Inu
+shih tzus	Shih Tzu
+shovel nosed snake	Southern shovel-nosed snake
+skeeters	Mosquito
+snapper	Snapping turtle
+speckled trout	Spotted sea trout
+squab	Pigeon
+squirrel kit	Squirrel
+stego	Stegosaurus
+stegos	Stegosaurus
+tamban	Sardinella
+tasmanian quoll	Eastern quoll
+tb	Thoroughbred
+teal ducks	Eurasian teal
+tegus	Tegu
+tod	Fox
+tokay geckos	Tokay gecko
+tom turkey	Turkey
+tortoise hatchling	Tortoise
+trike	Triceratops
+turkish angoras	Turkish Angora
+two spotted octopus	California two-spot octopus
+urson	North American porcupine
+vaquitas	Vaquita
+vizslas	Vizsla
+vogelkop gardener bowerbird	Vogelkop bowerbird
+wallaroos	Wallaroo
+walrus calf	Walrus
+water buffalo calf	Water buffalo
+water fleas	Water flea
+waterdog	Mudpuppy
+wedgie	Wedge-tailed eagle
+weenie dog	Dachshund
+weim	Weimaraner
+western gorillas	Western gorilla
+westies	West Highland White Terrier
+wether	Sheep
+whitetail buck	White-tailed deer
+winkle	Common periwinkle
+wolf cub	Wolf
+wolf pup	Wolf
+woodies	Wood duck
+xolos	Xoloitzcuintle
+yearling	Horse
+yellow lab	Labrador Retriever
+yorkies	Yorkshire Terrier
+zebra danios	Zebrafish
+zebus	Zebu

@@ -1,0 +1,36 @@
+# Page title and the everyday name to display.
+Agkistrodon piscivorus	Cottonmouth
+Batomorphi	Ray
+Beluga (sturgeon)	Beluga sturgeon
+Bombyx mori	Silkworm
+Calliphoridae	Blowfly
+Canidae	Canidae
+Cardinalis	Cardinal
+Coccinellidae	Ladybug
+Columbidae	Dove
+Common kingfisher	Kingfisher
+Common raccoon dog	Raccoon dog
+Drosophila melanogaster	Fruit fly
+Equidae	Equidae
+Felidae	Felidae
+Gorilla	Gorilla
+Grimpoteuthis	Dumbo octopus
+Hirudo medicinalis	Medicinal leech
+Lagopus	Ptarmigan
+Latrodectus	Black widow
+Leopardus	Leopardus
+Lophius	Monkfish
+Machairodontinae	Saber-toothed cat
+Ornithischia	Ornithischia
+Pachycephalosaurus	Pachycephalosaurus
+Phalangeriformes	Possum
+Phasmatodea	Stick insect
+Poecile	Chickadee
+Pythonidae	Python
+Rock dove	Pigeon
+Sirenia	Sea cow
+Synanceia	Stonefish
+Taurotragus	Eland
+Tetraodontidae	Pufferfish
+Western barn owl	Barn owl
+Western honey bee	Honey bee

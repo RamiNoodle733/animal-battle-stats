@@ -1,0 +1,7 @@
+# Similar endings that must not set the score of the shorter name.
+Electric eel
+Horseshoe crab
+Mantis shrimp
+Pit bull
+Sea cow
+Steller's sea cow

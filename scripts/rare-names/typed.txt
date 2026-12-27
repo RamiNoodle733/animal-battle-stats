@@ -1,0 +1,8087 @@
+# English answers to try, including original spelling mistakes and regional words. One question and answer per line.
+a: aardvark
+a: aardwolf
+a: abalone
+a: aberdeen angus
+a: addax
+a: adder
+a: adelie penguin
+a: african civet
+a: african grey
+a: african leopard
+a: african manatee
+a: african snail
+a: africanis
+a: agouti
+a: akbash
+a: albatross
+a: alligator
+a: alpaca
+a: american cheetah
+a: american cocker spaniel
+a: amphipod
+a: anchovy
+a: angelfish
+a: anglerfish
+a: anteater
+a: antelope
+a: antlion
+a: aphid
+a: arabian leopard
+a: arapaima
+a: arctic char
+a: argali
+a: armadillo
+a: asp
+a: aspin
+a: aussie
+a: avocet
+a: axolotl
+amphibian: alpine newt
+amphibian: alpine newts
+amphibian: alpine salamander
+amphibian: argentine horned frog
+amphibian: asian common toad
+amphibian: axolotl
+amphibian: axolotls
+amphibian: blue spotted salamander
+amphibian: bullfrog
+amphibian: bullfrogs
+amphibian: caecilian
+amphibian: caecilians
+amphibian: california newt
+amphibian: california red legged frog
+amphibian: cane toad
+amphibian: cane toads
+amphibian: chinese edible frog
+amphibian: chinese giant salamander
+amphibian: common frog
+amphibian: common frogs
+amphibian: common toad
+amphibian: crested newt
+amphibian: dyeing poison dart frog
+amphibian: eastern banjo frog
+amphibian: eastern newt
+amphibian: eft
+amphibian: efts
+amphibian: european tree frog
+amphibian: fire bellied newt
+amphibian: fire bellied toad
+amphibian: fire salamander
+amphibian: fire salamanders
+amphibian: frog
+amphibian: froglets
+amphibian: frogs
+amphibian: giant salamander
+amphibian: glass frog
+amphibian: goliath frog
+amphibian: great crested newt
+amphibian: great crested newts
+amphibian: hellbender
+amphibian: hellbenders
+amphibian: helmeted water toad
+amphibian: iberian ribbed newt
+amphibian: japanese giant salamander
+amphibian: leopard frog
+amphibian: lungless salamander
+amphibian: marbled salamander
+amphibian: mole salamander
+amphibian: mud puppy
+amphibian: mudpuppies
+amphibian: mudpuppy
+amphibian: newt
+amphibian: newts
+amphibian: northern crested newt
+amphibian: olm
+amphibian: pacman frog
+amphibian: palmate newt
+amphibian: peron's tree frog
+amphibian: poison dart frog
+amphibian: poison dart frogs
+amphibian: polliwogs
+amphibian: rabbs' fringe limbed treefrog
+amphibian: red backed salamander
+amphibian: red eft
+amphibian: red efts
+amphibian: red eyed tree frog
+amphibian: red salamander
+amphibian: ribbed newt
+amphibian: rough skinned newt
+amphibian: salamander
+amphibian: salamanders
+amphibian: siren
+amphibian: slimy salamander
+amphibian: smooth newt
+amphibian: smooth newts
+amphibian: spotted salamander
+amphibian: spotted salamanders
+amphibian: spring peeper
+amphibian: spring peepers
+amphibian: tadpole
+amphibian: tadpoles
+amphibian: texas blind salamander
+amphibian: tiger salamander
+amphibian: tiger salamanders
+amphibian: toad
+amphibian: toads
+amphibian: tree frog
+amphibian: tree frogs
+amphibian: wallace's flying frog
+amphibian: waterdog
+amphibian: wood frog
+anybird: albatross
+anybird: american coot
+anybird: american crow
+anybird: american flamingo
+anybird: american goldfinch
+anybird: american white ibis
+anybird: arctic tern
+anybird: asian koel
+anybird: atlantic puffin
+anybird: auk
+anybird: australian brushturkey
+anybird: avocet
+anybird: bald eagle
+anybird: bantams
+anybird: barn swallow
+anybird: bee eater
+anybird: bellbird
+anybird: bird of paradise
+anybird: bittern
+anybird: black guillemot
+anybird: blackbird
+anybird: blackbirds
+anybird: blackcaps
+anybird: blue footed booby
+anybird: blue jay
+anybird: blue jays
+anybird: blue tit
+anybird: blue tits
+anybird: bluebird
+anybird: booby
+anybird: bowerbird
+anybird: budgie
+anybird: bulbul
+anybird: bullfinch
+anybird: bunting
+anybird: bustard
+anybird: butcherbird
+anybird: buzzard
+anybird: canada jay
+anybird: canary
+anybird: cardinal
+anybird: cardinals
+anybird: cassowary
+anybird: catbird
+anybird: cedar waxwing
+anybird: chaffinch
+anybird: chaffinches
+anybird: chick
+anybird: chickadee
+anybird: chickadees
+anybird: chicken
+anybird: chicks
+anybird: chooks
+anybird: chukar partridge
+anybird: cinereous vulture
+anybird: coal tits
+anybird: cockatiel
+anybird: cockatoo
+anybird: cockies
+anybird: common crane
+anybird: common cuckoo
+anybird: common grackle
+anybird: common hoopoe
+anybird: common loon
+anybird: common myna
+anybird: common mynah
+anybird: common nightingale
+anybird: common swift
+anybird: condor
+anybird: coot
+anybird: cormorant
+anybird: coucal
+anybird: cowbird
+anybird: crane
+anybird: crossbill
+anybird: crow
+anybird: crows
+anybird: cuckoo
+anybird: curlew
+anybird: currawong
+anybird: cygnet
+anybird: dipper
+anybird: dodo
+anybird: domestic canary
+anybird: dove
+anybird: doves
+anybird: drongo
+anybird: duck
+anybird: dunlin
+anybird: eagle
+anybird: egret
+anybird: elephant bird
+anybird: emu
+anybird: eurasian bullfinch
+anybird: eurasian chaffinch
+anybird: eurasian coot
+anybird: eurasian jay
+anybird: eurasian wren
+anybird: european goldfinch
+anybird: european turtle dove
+anybird: falcon
+anybird: fantails
+anybird: feral pigeons
+anybird: fieldfare
+anybird: finch
+anybird: finches
+anybird: flamingo
+anybird: flycatcher
+anybird: frigatebird
+anybird: frogmouth
+anybird: galahs
+anybird: gannet
+anybird: godwit
+anybird: goldcrest
+anybird: golden pheasant
+anybird: goldfinch
+anybird: goldfinches
+anybird: goose
+anybird: gosling
+anybird: grackle
+anybird: grackles
+anybird: great tit
+anybird: great tits
+anybird: great white pelican
+anybird: grebe
+anybird: green peafowl
+anybird: greenfinch
+anybird: grouse
+anybird: guillemot
+anybird: guinea fowl
+anybird: gulls
+anybird: hadada
+anybird: hadeda
+anybird: hadeda ibis
+anybird: hamerkop
+anybird: hawk
+anybird: hen
+anybird: hens
+anybird: heron
+anybird: herring gull
+anybird: himalayan monal
+anybird: hoatzin
+anybird: hoopoe
+anybird: hornbill
+anybird: house sparrows
+anybird: hummingbird
+anybird: hummingbirds
+anybird: ibis
+anybird: inaccessible island rail
+anybird: indian roller
+anybird: indian vulture
+anybird: jackdaw
+anybird: jay
+anybird: jays
+anybird: kauaʻi ʻōʻō
+anybird: kestrel
+anybird: kestrels
+anybird: killdeer
+anybird: kingbird
+anybird: kingfisher
+anybird: kinglet
+anybird: kite
+anybird: kiwi
+anybird: koel
+anybird: kookaburra
+anybird: kookaburras
+anybird: kori bustard
+anybird: lapwing
+anybird: lark
+anybird: laughing gull
+anybird: laughing kookaburra
+anybird: linnet
+anybird: loon
+anybird: lyrebird
+anybird: macaw
+anybird: magpie
+anybird: magpie lark
+anybird: magpies
+anybird: marabou stork
+anybird: maya
+anybird: maya bird
+anybird: moa
+anybird: mockingbird
+anybird: moorhen
+anybird: mourning dove
+anybird: mourning doves
+anybird: myna
+anybird: mynahs
+anybird: nighthawk
+anybird: nightingale
+anybird: noisy miner
+anybird: nuthatch
+anybird: oriole
+anybird: orioles
+anybird: ortolan bunting
+anybird: osprey
+anybird: ostrich
+anybird: owl
+anybird: oystercatcher
+anybird: pacific koel
+anybird: parrot
+anybird: partridge
+anybird: peacock
+anybird: pelican
+anybird: penguin
+anybird: petrel
+anybird: pheasant
+anybird: philippine eagle
+anybird: phoebe
+anybird: pied wagtail
+anybird: pigeon
+anybird: pipit
+anybird: pitohui
+anybird: plover
+anybird: potoo
+anybird: ptarmigan
+anybird: puffin
+anybird: pukeko
+anybird: pullets
+anybird: quail
+anybird: raven
+anybird: ravens
+anybird: razorbill
+anybird: red winged blackbird
+anybird: redstart
+anybird: rhea
+anybird: roadrunner
+anybird: robin
+anybird: robin redbreast
+anybird: robins
+anybird: rock ptarmigan
+anybird: rodrigues solitaire
+anybird: rook
+anybird: rooster
+anybird: roosters
+anybird: sanderling
+anybird: sandpiper
+anybird: sarus crane
+anybird: scarlet ibis
+anybird: seagull
+anybird: seagulls
+anybird: secretary bird
+anybird: seriema
+anybird: shearwater
+anybird: shoebill
+anybird: shrike
+anybird: siskin
+anybird: skua
+anybird: snipe
+anybird: snowy owl
+anybird: solitaire
+anybird: song thrushes
+anybird: sparrow
+anybird: sparrows
+anybird: spoonbill
+anybird: spotted dove
+anybird: squabs
+anybird: starling
+anybird: starlings
+anybird: stilt
+anybird: stork
+anybird: sun bird
+anybird: swallow
+anybird: swallows
+anybird: swan
+anybird: swans
+anybird: swift
+anybird: swifts
+anybird: takahē
+anybird: tanager
+anybird: tern
+anybird: thrush
+anybird: tinamou
+anybird: titmouse
+anybird: toco toucan
+anybird: tom turkey
+anybird: toucan
+anybird: treecreeper
+anybird: tui
+anybird: turkey
+anybird: turkey hen
+anybird: turkey vulture
+anybird: turnstone
+anybird: vireo
+anybird: vulture
+anybird: wagtail
+anybird: wagtails
+anybird: warbler
+anybird: waxeye
+anybird: waxwing
+anybird: weaver
+anybird: weaver bird
+anybird: whippoorwill
+anybird: white wagtail
+anybird: whooping crane
+anybird: willie wagtail
+anybird: willy wagtail
+anybird: wood pigeons
+anybird: woodcock
+anybird: woodpecker
+anybird: woodpeckers
+anybird: wren
+anybird: wrens
+anybird: zebra finch
+anyfish: alaska pollock
+anyfish: albacore
+anyfish: alligator gar
+anyfish: american eel
+anyfish: anchovy
+anyfish: angelfish
+anyfish: angler fish
+anyfish: anglerfish
+anyfish: arapaima
+anyfish: archerfish
+anyfish: arctic char
+anyfish: arowana
+anyfish: atlantic blue marlin
+anyfish: atlantic cod
+anyfish: atlantic mackerel
+anyfish: atlantic salmon
+anyfish: bangda
+anyfish: bangus
+anyfish: barra
+anyfish: barracuda
+anyfish: barramundi
+anyfish: barreleye
+anyfish: basa
+anyfish: bass
+anyfish: beluga sturgeon
+anyfish: betta
+anyfish: betta fish
+anyfish: bichir
+anyfish: blenny
+anyfish: blobfish
+anyfish: blue catfish
+anyfish: blue tang
+anyfish: bluefin tuna
+anyfish: bluefish
+anyfish: bluegill
+anyfish: bluegills
+anyfish: bombay duck
+anyfish: bonefish
+anyfish: bonito
+anyfish: bowfin
+anyfish: boxfish
+anyfish: bream
+anyfish: brook trout
+anyfish: brown trout
+anyfish: bullhead
+anyfish: burbot
+anyfish: butterflyfish
+anyfish: candiru
+anyfish: capelin
+anyfish: carp
+anyfish: catfish
+anyfish: channel cat
+anyfish: char
+anyfish: characin
+anyfish: chinook
+anyfish: chinook salmon
+anyfish: chub
+anyfish: chum salmon
+anyfish: cichlid
+anyfish: clown fish
+anyfish: clownfish
+anyfish: cobia
+anyfish: cod
+anyfish: codfish
+anyfish: coelacanth
+anyfish: coho
+anyfish: coho salmon
+anyfish: common carp
+anyfish: common sole
+anyfish: conger eel
+anyfish: crappie
+anyfish: crappies
+anyfish: croaker
+anyfish: dace
+anyfish: dalag
+anyfish: damselfish
+anyfish: danio
+anyfish: dilis
+anyfish: discus
+anyfish: dorado
+anyfish: drum
+anyfish: eel
+anyfish: eels
+anyfish: electric eel
+anyfish: electric ray
+anyfish: elver
+anyfish: escolar
+anyfish: european eel
+anyfish: european seabass
+anyfish: flathead
+anyfish: flathead catfish
+anyfish: flounder
+anyfish: flying fish
+anyfish: galunggong
+anyfish: gar
+anyfish: gilthead bream
+anyfish: glass eel
+anyfish: goby
+anyfish: goldfish
+anyfish: grayling
+anyfish: great white shark
+anyfish: grouper
+anyfish: gudgeon
+anyfish: guppies
+anyfish: guppy
+anyfish: haddock
+anyfish: hagfish
+anyfish: hake
+anyfish: halibut
+anyfish: hammerhead
+anyfish: hapuku
+anyfish: herring
+anyfish: hilsa
+anyfish: hito
+anyfish: hoki
+anyfish: iridescent shark
+anyfish: john dory
+anyfish: kabeljou
+anyfish: kahawai
+anyfish: katla
+anyfish: king salmon
+anyfish: kingfish
+anyfish: kingklip
+anyfish: koi
+anyfish: lamprey
+anyfish: lapu lapu
+anyfish: largemouth
+anyfish: largemouth bass
+anyfish: leafy sea dragon
+anyfish: ling
+anyfish: lingcod
+anyfish: lionfish
+anyfish: lumpfish
+anyfish: lungfish
+anyfish: mackerel
+anyfish: mahi mahi
+anyfish: manta ray
+anyfish: marlin
+anyfish: menhaden
+anyfish: milkfish
+anyfish: minnow
+anyfish: mola mola
+anyfish: mollies
+anyfish: molly
+anyfish: monkfish
+anyfish: moorish idol
+anyfish: moray eel
+anyfish: mudskipper
+anyfish: mullet
+anyfish: muskie
+anyfish: neon tetra
+anyfish: nile perch
+anyfish: nile tilapia
+anyfish: oarfish
+anyfish: ocean sunfish
+anyfish: orange roughy
+anyfish: oscar
+anyfish: pacific cod
+anyfish: paddlefish
+anyfish: parrotfish
+anyfish: pelican eel
+anyfish: perch
+anyfish: pickerel
+anyfish: pike
+anyfish: pink salmon
+anyfish: pipefish
+anyfish: piranha
+anyfish: plaice
+anyfish: platy
+anyfish: pleco
+anyfish: pollack
+anyfish: pollock
+anyfish: pomfret
+anyfish: pompano
+anyfish: porcupinefish
+anyfish: puffer
+anyfish: pufferfish
+anyfish: rainbow trout
+anyfish: ray
+anyfish: red drum
+anyfish: red mullet
+anyfish: red salmon
+anyfish: red snapper
+anyfish: redfish
+anyfish: regal tang
+anyfish: remora
+anyfish: roach
+anyfish: rockfish
+anyfish: rohu
+anyfish: sailfish
+anyfish: salmon
+anyfish: sardine
+anyfish: sauger
+anyfish: sawfish
+anyfish: sculpin
+anyfish: sea bass
+anyfish: sea bream
+anyfish: sea dragon
+anyfish: seahorse
+anyfish: shark
+anyfish: shorthead redhorse
+anyfish: siamese fighting fish
+anyfish: silver salmon
+anyfish: skate
+anyfish: skipjack tuna
+anyfish: smallmouth
+anyfish: smallmouth bass
+anyfish: smelt
+anyfish: snakehead
+anyfish: snapper
+anyfish: snoek
+anyfish: sockeye
+anyfish: sockeye salmon
+anyfish: sole
+anyfish: speckled trout
+anyfish: spotted eagle ray
+anyfish: steelhead
+anyfish: stickleback
+anyfish: stingray
+anyfish: stonefish
+anyfish: striped bass
+anyfish: striper
+anyfish: sturgeon
+anyfish: sunfish
+anyfish: surmai
+anyfish: swordfish
+anyfish: swordtail
+anyfish: tailor
+anyfish: tamban
+anyfish: tarakihi
+anyfish: tarpon
+anyfish: tench
+anyfish: tetra
+anyfish: tetras
+anyfish: tilapia
+anyfish: trevally
+anyfish: triggerfish
+anyfish: trout
+anyfish: tuna
+anyfish: turbot
+anyfish: wahoo
+anyfish: walleye
+anyfish: weever
+anyfish: whale shark
+anyfish: white sturgeon
+anyfish: whitefish
+anyfish: whiting
+anyfish: wolf eel
+anyfish: wolffish
+anyfish: wrasse
+anyfish: yellow perch
+anyfish: yellowtail
+anyfish: yellowtail amberjack
+anyfish: zander
+anyfish: zebrafish
+b: badger
+b: baldie
+b: bangus
+b: bankhar dog
+b: bantam
+b: barbary sheep
+b: barnacle
+b: barra
+b: barracuda
+b: bass
+b: bat
+b: beagle
+b: beaver
+b: bee
+b: beefalo
+b: beetle
+b: biewer terrier
+b: bilby
+b: bison
+b: black russian terrier
+b: blackbird
+b: blackbuck
+b: blesbok
+b: blue lacy
+b: blue wildebeest
+b: bluebottle
+b: bluegill
+b: bobbit worm
+b: bobcat
+b: bodega cat
+b: bolonka
+b: bonefish
+b: bonobo
+b: bouvier des flandres
+b: bowerbird
+b: brumby
+b: brush turkey
+b: buck
+b: budgie
+b: buffalo
+b: buffaloes
+b: bull
+b: bull and terrier
+b: bullock
+b: bully kutta
+b: bunny
+b: burro
+bat: bat pup
+bat: bats
+bat: big brown bat
+bat: big brown bats
+bat: black flying fox
+bat: blossom bat
+bat: brown bat
+bat: brown long eared bat
+bat: bulldog bat
+bat: bumblebee bat
+bat: common bent wing bat
+bat: common pipistrelle
+bat: common vampire bat
+bat: eastern red bat
+bat: egyptian fruit bat
+bat: false vampire bat
+bat: fishing bat
+bat: flying fox
+bat: flying foxes
+bat: free tailed bat
+bat: fruit bat
+bat: fruit bats
+bat: ghost bat
+bat: golden crowned flying fox
+bat: great flying fox
+bat: greater horseshoe bat
+bat: greater mouse eared bat
+bat: greater noctule bat
+bat: grey headed flying fox
+bat: hammer headed bat
+bat: hammerhead bat
+bat: hawaiian hoary bat
+bat: hoary bat
+bat: honduran white bat
+bat: horseshoe bat
+bat: horseshoe bats
+bat: indian flying fox
+bat: indiana bat
+bat: large flying fox
+bat: leaf nosed bat
+bat: lesser horseshoe bat
+bat: little brown bat
+bat: little brown bats
+bat: long eared bat
+bat: long eared bats
+bat: mauritian flying fox
+bat: megabat
+bat: megabats
+bat: mexican free tailed bat
+bat: microbat
+bat: microbats
+bat: mouse eared bat
+bat: noctule
+bat: painted bat
+bat: pallid bat
+bat: pipistrelle
+bat: pipistrelle bat
+bat: pipistrelles
+bat: red bat
+bat: silver haired bat
+bat: small flying fox
+bat: spectacled flying fox
+bat: spectral bat
+bat: spotted bat
+bat: straw coloured fruit bat
+bat: townsend's big eared bat
+bat: tricolored bat
+bat: vampire bat
+bat: vampire bats
+bat: vesper bat
+bat: white bat
+bear: abc islands bear
+bear: agriotherium
+bear: ailuropoda melanoleuca
+bear: alaska peninsula brown bear
+bear: alaskan brown bear
+bear: american black bear
+bear: american black bears
+bear: andean bear
+bear: arctodus simus
+bear: asiatic black bear
+bear: atlas bear
+bear: balochistan black bear
+bear: bear
+bear: bear cub
+bear: bear cubs
+bear: bears
+bear: black bear
+bear: black bears
+bear: blak bear
+bear: brown bear
+bear: brown bear cub
+bear: brown bears
+bear: bruin
+bear: california grizzly bear
+bear: cantabrian brown bear
+bear: cave bear
+bear: cave bears
+bear: cinnamon bear
+bear: cinnamon bears
+bear: east siberian brown bear
+bear: eurasian brown bear
+bear: florida black bear
+bear: formosan black bear
+bear: giant panda
+bear: giant pandas
+bear: glacier bear
+bear: gobi bear
+bear: grizly
+bear: grizly bear
+bear: grizzlies
+bear: grizzly
+bear: grizzly bear
+bear: grizzly bears
+bear: grizzly cub
+bear: himalayan bear
+bear: himalayan black bear
+bear: himalayan brown bear
+bear: honey bear
+bear: ice bear
+bear: japanese black bear
+bear: kamchatka bear
+bear: kamchatka brown bear
+bear: kermode
+bear: kermode bear
+bear: kodiac
+bear: kodiak
+bear: kodiak bear
+bear: kodiak bears
+bear: kodiaks
+bear: louisiana black bear
+bear: malayan sun bear
+bear: marsican bear
+bear: marsican brown bear
+bear: mexican grizzly bear
+bear: moon bear
+bear: moon bears
+bear: panda
+bear: panda bear
+bear: panda cub
+bear: pandas
+bear: pandda
+bear: polar bare
+bear: polar bear
+bear: polar bear cub
+bear: polar bears
+bear: pollar bear
+bear: polr bear
+bear: pygmy giant panda
+bear: qinling panda
+bear: short faced bear
+bear: short-faced bear
+bear: sloth bear
+bear: sloth bears
+bear: spectacled bear
+bear: spectacled bears
+bear: spirit bear
+bear: spirit bears
+bear: sun bear
+bear: sun bears
+bear: syrian bear
+bear: syrian brown bear
+bear: tibetan blue bear
+bear: tremarctos ornatus
+bear: ursus
+bear: ursus americanus
+bear: ursus arctos
+bear: ursus arctos horribilis
+bear: ursus etruscus
+bear: ursus maritimus
+bear: ursus spelaeus
+bear: ursus thibetanus
+bear: ussuri black bear
+bear: ussuri brown bear
+beast: alligator gar
+beast: alligator snapping turtle
+beast: ant lion
+beast: ant lions
+beast: antbird
+beast: anteater
+beast: antelope
+beast: antlion
+beast: arctic fox
+beast: bat eared fox
+beast: batfish
+beast: bearcat
+beast: bearded dragon
+beast: bird eating spider
+beast: bird spider
+beast: bluebird
+beast: bull dog
+beast: bull shark
+beast: bull sharks
+beast: bull terriers
+beast: bulldog
+beast: bulldog ant
+beast: bullfrog
+beast: bullfrogs
+beast: bullshark
+beast: bumblebe
+beast: bumblebee
+beast: butterfly
+beast: butterfly fish
+beast: butterfly rays
+beast: camel spider
+beast: cat shark
+beast: catbird
+beast: catfish
+beast: catshark
+beast: chicken hawks
+beast: cowbird
+beast: cowfish
+beast: crab eating fox
+beast: crab eating macaque
+beast: crab spider
+beast: crayfish
+beast: crocodile monitor
+beast: cuttlefish
+beast: deer mouse
+beast: dogfish
+beast: dogfish sharks
+beast: dogwhelk
+beast: dolphinfish
+beast: dragonflie
+beast: dragonfly
+beast: dragonfy
+beast: duck-billed platypus
+beast: eagle owl
+beast: eagle ray
+beast: earthworm
+beast: elefant seal
+beast: elephant bird
+beast: elephant seal
+beast: elephant seals
+beast: elephant shrew
+beast: elephant shrews
+beast: firefly
+beast: fish eagles
+beast: flying fox
+beast: flying foxes
+beast: fox squirrel
+beast: fox squirrels
+beast: frogfish
+beast: fruit bat
+beast: giraffe weevil
+beast: glowworm
+beast: goat antelope
+beast: goatfish
+beast: goliath birdeater
+beast: ground squirrel
+beast: hawk moth
+beast: hawkfish
+beast: hermit crab
+beast: hermitcrab
+beast: hog badger
+beast: hogfish
+beast: honey badgers
+beast: horse fly
+beast: horse mackerel
+beast: horseflies
+beast: horsefly
+beast: horseshoe crab
+beast: hummingbird
+beast: jellyfish
+beast: kangaroo rat
+beast: king cobras
+beast: kingfisher
+beast: komodo dragon
+beast: ladybird
+beast: ladybug
+beast: leopard frog
+beast: leopard gecko
+beast: leopard geckos
+beast: leopard seal
+beast: leopard seals
+beast: lionfish
+beast: mantis shrimp
+beast: mockingbird
+beast: mole rat
+beast: monitor lizard
+beast: monkey eating eagle
+beast: monkeyface prickleback
+beast: mosquitofish
+beast: mouse deer
+beast: owl butterfly
+beast: owl monkey
+beast: pack rat
+beast: panther chameleon
+beast: parrotfish
+beast: peacock bass
+beast: pig deer
+beast: prairie dog
+beast: prairie dogs
+beast: prairy dog
+beast: rabbitfish
+beast: raccoon dog
+beast: rat snake
+beast: rat terriers
+beast: ratfish
+beast: rattlesnake
+beast: rattlsnake
+beast: red fox
+beast: rhino beetle
+beast: rhinoceros beetle
+beast: sawfish
+beast: sawfly
+beast: sea cow
+beast: sea eagle
+beast: sea horses
+beast: sea lion
+beast: sea lions
+beast: sea otters
+beast: sea snake
+beast: sea snakes
+beast: seacow
+beast: seahorse
+beast: sheepdog
+beast: sheepshead
+beast: snailfish
+beast: snake eagle
+beast: snake eel
+beast: snow goose
+beast: sparrowhawk
+beast: spider crabs
+beast: spider monkey
+beast: spider monkeys
+beast: squirrel fish
+beast: squirrel monkey
+beast: stag beetle
+beast: starfish
+beast: swordfish
+beast: tasmanian wolf
+beast: tiger beetle
+beast: tiger salamander
+beast: tiger shark
+beast: tiger sharks
+beast: tigerfish
+beast: tigershark
+beast: tree frog
+beast: turkey vulture
+beast: turtle dove
+beast: water snake
+beast: whale shark
+beast: whale sharks
+beast: wildcat
+beast: wolf spider
+beast: wolf spiders
+beast: wolffish
+beast: zebra danio
+beast: zebra finches
+beast: zebra fish
+beast: zebra shark
+beast: zebra sharks
+beast: zebrafich
+beast: zebrafish
+bee: african bee
+bee: africanized bees
+bee: ant
+bee: argentine ant
+bee: army ant
+bee: army ants
+bee: asian giant hornet
+bee: australian hornet
+bee: bald faced hornet
+bee: bee
+bee: black ant
+bee: black ants
+bee: black garden ant
+bee: buckfast bee
+bee: bull ant
+bee: bull ants
+bee: bullet ant
+bee: bumble bee
+bee: bumblebee
+bee: bumblebees
+bee: carpenter ant
+bee: carpenter bee
+bee: carpenter bees
+bee: cicada killer
+bee: cockroach wasp
+bee: common wasp
+bee: crazy ant
+bee: crazy ants
+bee: cuckoo wasp
+bee: drone
+bee: eastern honey bee
+bee: electric ant
+bee: emerald cockroach wasp
+bee: european hornet
+bee: executioner wasp
+bee: fig wasp
+bee: fire ant
+bee: fire ants
+bee: flying ant
+bee: flying ants
+bee: fungus growing ant
+bee: gall wasp
+bee: garden ant
+bee: german wasp
+bee: giant honey bee
+bee: giant hornet
+bee: green ants
+bee: green head ant
+bee: green tree ant
+bee: harvester ants
+bee: honey bee
+bee: honeybee
+bee: honeybees
+bee: hornet
+bee: hornets
+bee: jack jumper ant
+bee: japanese hornet
+bee: killer bee
+bee: killer bees
+bee: leaf cutter ant
+bee: leafcutter ant
+bee: leafcutter ants
+bee: leafcutter bee
+bee: mason bee
+bee: mason bees
+bee: meat ant
+bee: mining bee
+bee: mud dauber
+bee: mud daubers
+bee: murder hornet
+bee: odorous house ant
+bee: orchid bee
+bee: paper wasp
+bee: paper wasps
+bee: pavement ants
+bee: pharaoh ant
+bee: potter wasp
+bee: queen ant
+bee: queen ants
+bee: queen bee
+bee: queen bees
+bee: rasberry crazy ant
+bee: red ant
+bee: red ants
+bee: resin bee
+bee: sand wasp
+bee: sawfly
+bee: soldier ant
+bee: spider wasp
+bee: stingless bee
+bee: sugar ant
+bee: sugar ants
+bee: sweat bee
+bee: sweat bees
+bee: tarantula hawk
+bee: velvet ant
+bee: vulture bee
+bee: wasp
+bee: wasps
+bee: weaver ant
+bee: wood ant
+bee: wood ants
+bee: worker ants
+bee: worker bee
+bee: yellow jacket
+bee: yellowjackets
+bird: antbird
+bird: australasian figbird
+bird: bee hummingbird
+bird: bellbird
+bird: black butcherbird
+bird: blackbird
+bird: blackbirds
+bird: blackbrid
+bird: blakbird
+bird: blue bird
+bird: bluebird
+bird: bluebirds
+bird: bowerbird
+bird: brewer's blackbird
+bird: bristlebird
+bird: brown headed cowbird
+bird: butcher bird
+bird: butcherbird
+bird: capuchinbird
+bird: cat bird
+bird: catbird
+bird: common blackbird
+bird: cowbird
+bird: dodo bird
+bird: dollarbird
+bird: eastern kingbird
+bird: eastern whipbird
+bird: elephant bird
+bird: fernbird
+bird: figbird
+bird: fischer's lovebird
+bird: friarbird
+bird: frigatbird
+bird: frigate bird
+bird: frigatebird
+bird: go away bird
+bird: grassbird
+bird: gray catbird
+bird: great frigatebird
+bird: grey butcherbird
+bird: grey go away bird
+bird: humminbird
+bird: humming bird
+bird: hummingbird
+bird: hummingbirds
+bird: hummingbrid
+bird: jaybird
+bird: kingbird
+bird: kiwi bird
+bird: ladybird
+bird: ladybrid
+bird: long tailed widowbird
+bird: long wattled umbrellabird
+bird: love bird
+bird: lovebird
+bird: lovebrd
+bird: lyrebird
+bird: magnificent frigatebird
+bird: mistletoebird
+bird: mockinbird
+bird: mockingbird
+bird: mockingbrd
+bird: mockingbrid
+bird: moonbird
+bird: mountain bluebird
+bird: mouse bird
+bird: mousebird
+bird: myna bird
+bird: new zealand bellbird
+bird: oilbird
+bird: ovenbird
+bird: palestine sunbird
+bird: pied butcherbird
+bird: puffbird
+bird: purple sunbird
+bird: red billed tropicbird
+bird: red tailed tropicbird
+bird: red wattlebird
+bird: red winged blackbird
+bird: redbird
+bird: riflebird
+bird: ruby throated hummingbird
+bird: satin bowerbird
+bird: scrubbird
+bird: seabird
+bird: seabirds
+bird: secretary bird
+bird: shiny cowbird
+bird: shoebill bird
+bird: shorebird
+bird: shorebirds
+bird: snakebird
+bird: snowbird
+bird: songbird
+bird: songbirds
+bird: southern giant hummingbird
+bird: sunbird
+bird: superb lyrebird
+bird: surfbird
+bird: tailorbird
+bird: thornbird
+bird: thunderbird
+bird: tropicbird
+bird: umbrellabird
+bird: waterbird
+bird: waterbirds
+bird: wattlebird
+bird: weaver bird
+bird: weaverbird
+bird: western bluebird
+bird: white bellbird
+bird: white tailed tropicbird
+body: african clawed frog
+body: armadillo
+body: backswimmer
+body: bar tailed godwit
+body: bearded dragon
+body: bearded dragons
+body: bearded vulture
+body: big eared bat
+body: big horn sheep
+body: bigeye thresher
+body: bigeye tuna
+body: bigfin reef squid
+body: bighead carp
+body: bighorn sheep
+body: bighorne sheep
+body: bigmouth buffalo
+body: black footed cat
+body: black footed ferret
+body: black footed ferrets
+body: black headed gull
+body: black necked swan
+body: blackfin tuna
+body: blue footed boobies
+body: blue footed booby
+body: blue tongue skink
+body: bluefin tuna
+body: bluefn tuna
+body: bobtail squid
+body: bonefish
+body: bonehead
+body: bottle nose dolphins
+body: bottlenose dolphin
+body: bullhead
+body: bullhead catfish
+body: chinstrap pengiun
+body: chinstrap penguin
+body: clawed frog
+body: copperhead
+body: cottonmouth
+body: crossbill
+body: cutthroat trout
+body: daddy longlegs
+body: dark eyed junco
+body: dogface pufferfish
+body: duck billed platypus
+body: eared grebe
+body: earless monitor
+body: earless seal
+body: earless seel
+body: earwg
+body: earwig
+body: elbow crab
+body: eyed hawk-moth
+body: eyelash viper
+body: fantail
+body: fathead minnow
+body: feather star
+body: featherback
+body: fin whale
+body: finback whale
+body: fingerfish
+body: finless porpoise
+body: flathead catfish
+body: gizard shad
+body: gizzard shad
+body: goldeneye
+body: hairstreak
+body: hairtail
+body: hairy frog
+body: hairy frogfish
+body: hairy-nosed wombat
+body: hamerhead shark
+body: hammerhead
+body: hammerhead shark
+body: hammerheads
+body: handfish
+body: hanfish
+body: hardhead catfish
+body: heart urchin
+body: heelsplitter
+body: hog nosed bat
+body: hognose snake
+body: horn shark
+body: hornbill
+body: hornbills
+body: horned frog
+body: horned lizard
+body: humpback whale
+body: hunchback whale
+body: jawfish
+body: large billed crow
+body: largemouth bass
+body: leatherback
+body: leatherback turtle
+body: legless lizard
+body: lion's mane jellyfish
+body: long beaked echidna
+body: long eared owl
+body: long eared owls
+body: long necked turtle
+body: long nosed bandicoot
+body: long tailed tits
+body: longfin inshore squid
+body: longfin mako
+body: longhorn beetle
+body: longhorns
+body: longneck
+body: longneck turtle
+body: longnose
+body: longnose gar
+body: longnoze gar
+body: longtail tuna
+body: lung fish
+body: lungfish
+body: lungfysh
+body: palm civet
+body: peruvian hairless dog
+body: pig nosed turtle
+body: pink-footed goose
+body: pinkfoot goose
+body: potbelly seahorse
+body: proboscis monkey
+body: pronghorn
+body: rattail
+body: red bellied black snake
+body: red bellied piranha
+body: red eared sliders
+body: red tailed hawk
+body: red tailed hawks
+body: red-bellied woodpecker
+body: red-eyed tree frog
+body: redback spider
+body: redbreast
+body: redfin pickerel
+body: redhead duck
+body: redlip blenny
+body: redtail shark
+body: ring necked pheasants
+body: ring tailed lemur
+body: ring tailed lemurs
+body: ringneck pheasant
+body: ringtail
+body: ringtail lemur
+body: ringtail possum
+body: robin redbreast
+body: saber toothed tiger
+body: sabertooth
+body: scaly foot gastropod
+body: scissortail
+body: sharptooth catfish
+body: sheepshead
+body: shoebill
+body: short beaked echidna
+body: short eared owl
+body: shorthead redhorse
+body: shovelnose shark
+body: silverback
+body: smallmouth bass
+body: snake necked turtle
+body: snout moth
+body: snub-nosed monkey
+body: spadefoot toad
+body: spoonbill
+body: spoonbills
+body: spotfin lionfish
+body: star nosed mole
+body: sticklebacks
+body: stingray
+body: straight tusked elephant
+body: swallowtail
+body: sweetlips
+body: swordtail
+body: tailed frog
+body: tailorbird
+body: thick-knee
+body: thornback ray
+body: toe-biter
+body: tongeufish
+body: tonguefish
+body: toothcarp
+body: tuskfish
+body: wagtail
+body: white headed eagle
+body: white tailed deer
+body: white-cheeked turaco
+body: whitefin shark
+body: wide mouth frog
+body: yellow bellied marmots
+body: yellow billed shrike
+body: yellow eyed penguins
+body: yellowbelly sea snake
+body: yellowhead blackbird
+butterfly: atlas moth
+butterfly: bagworm moth
+butterfly: balkan fritillary
+butterfly: birdwing
+butterfly: black swallowtail
+butterfly: blue morpho
+butterfly: bogong moth
+butterfly: brimstone
+butterfly: buckeye
+butterfly: cabbage moths
+butterfly: cabbage white
+butterfly: cabbage white butterflies
+butterfly: cabbage whites
+butterfly: caterpillar
+butterfly: caterpillars
+butterfly: cecropia moth
+butterfly: cinnabar moth
+butterfly: clothes moth
+butterfly: clothes moths
+butterfly: codling moth
+butterfly: comma
+butterfly: common blue
+butterfly: death head moth
+butterfly: death's head hawkmoth
+butterfly: elephant hawk moth
+butterfly: emperor moth
+butterfly: fall armyworm
+butterfly: fritillary
+butterfly: geometer moth
+butterfly: giant leopard moth
+butterfly: giant silk moth
+butterfly: glasswing butterfly
+butterfly: gulf fritillary
+butterfly: gypsy moth
+butterfly: hawk moth
+butterfly: hawk moths
+butterfly: holly blue
+butterfly: hornworm
+butterfly: hummingbird hawk moth
+butterfly: indian meal moth
+butterfly: large blue
+butterfly: large yellow underwing
+butterfly: luna moth
+butterfly: luna moths
+butterfly: meadow brown
+butterfly: monarch
+butterfly: monarch butterflies
+butterfly: monarch butterfly
+butterfly: monarchs
+butterfly: mopane worm
+butterfly: morpho
+butterfly: morpho butterfly
+butterfly: moth
+butterfly: mourning cloak
+butterfly: mourning cloaks
+butterfly: orange tip
+butterfly: painted ladies
+butterfly: painted lady
+butterfly: pantry moth
+butterfly: peacock butterfly
+butterfly: peacocks
+butterfly: pearl bordered fritillary
+butterfly: peppered moth
+butterfly: pine processionary
+butterfly: polyphemus moth
+butterfly: queen alexandra's birdwing
+butterfly: red admiral
+butterfly: red admirals
+butterfly: ringlet
+butterfly: silk moth
+butterfly: silk moths
+butterfly: silkworm
+butterfly: skipper
+butterfly: skippers
+butterfly: small tortoiseshell
+butterfly: small whites
+butterfly: speckled wood
+butterfly: sphinx moth
+butterfly: spongy moth
+butterfly: swallowtail
+butterfly: swallowtail butterfly
+butterfly: swallowtails
+butterfly: tiger moth
+butterfly: tiger moths
+butterfly: tiger swallowtail
+butterfly: tobacco hornworm
+butterfly: tomato hornworm
+butterfly: tussock moth
+butterfly: viceroy
+butterfly: witchetty grub
+butterfly: zebra butterfly
+butterfly: zebra longwing
+c: cacomistle
+c: calf
+c: canaan dog
+c: cane toad
+c: cape lion
+c: carabao
+c: caracal
+c: cardigan welsh corgi
+c: carp
+c: cashmere goat
+c: caterpillar
+c: catfish
+c: cattle
+c: cave hyena
+c: chacma baboon
+c: chambered nautilus
+c: chameleon
+c: cheetah
+c: chick
+c: chicken
+c: chihuahua
+c: chipmunk
+c: chiton
+c: chook
+c: chough
+c: cicada
+c: clam
+c: clownfish
+c: clumber spaniel
+c: cockatoo
+c: cockerel
+c: cod
+c: colt
+c: comb jellies
+c: comb jelly
+c: common murre
+c: congo peafowl
+c: copepod
+c: corgi
+c: cow
+c: coyote
+c: crawdad
+c: crayfish
+c: crow
+c: ctenophore
+c: cub
+cat: abyssinian
+cat: african wildcat
+cat: african wildcats
+cat: alley cat
+cat: american lion
+cat: andean mountain cat
+cat: asian golden cat
+cat: asiatic cheetah
+cat: barbary lion
+cat: barn cat
+cat: bay cat
+cat: bengal
+cat: bengal cat
+cat: bengall
+cat: bengals
+cat: bicolor cat
+cat: birman
+cat: black footed cat
+cat: black panther
+cat: black-footed cat
+cat: bobcat
+cat: bobcats
+cat: british shorthair
+cat: burmese
+cat: calico cat
+cat: canada lynx
+cat: canadian lynx
+cat: caracal
+cat: carcal
+cat: caspian tiger
+cat: cat
+cat: cave lion
+cat: chausie
+cat: cheeta
+cat: cheetah
+cat: cheetahs
+cat: chetah
+cat: chinese mountain cat
+cat: clouded leopard
+cat: colocolo
+cat: cougar
+cat: cougars
+cat: domestic shorthair
+cat: european wildcat
+cat: felis chaus
+cat: felis silvestris lybica
+cat: feral cat
+cat: fishing cat
+cat: flat headed cat
+cat: flat-headed cat
+cat: florida panthers
+cat: geoffroy's cat
+cat: geoffroys cat
+cat: ginger cat
+cat: ginger tom
+cat: guiña
+cat: homotherium
+cat: house cat
+cat: housecat
+cat: iberian lynx
+cat: jaguar
+cat: jaguarundi
+cat: javan tiger
+cat: jungle cat
+cat: jungle cats
+cat: kitten
+cat: kittens
+cat: kitty
+cat: kitty cat
+cat: kodkod
+cat: leapord
+cat: leopard
+cat: leopard cat
+cat: leptailurus serval
+cat: liger
+cat: lion
+cat: lion cub
+cat: lioness
+cat: lionesses
+cat: lynx
+cat: machairodus
+cat: maine coon
+cat: maine coons
+cat: manul
+cat: manx
+cat: marbled cat
+cat: margay
+cat: marmalade cat
+cat: moggie
+cat: moggies
+cat: moggy
+cat: mountain lion
+cat: mountain lions
+cat: mouser
+cat: munchkin
+cat: ocelet
+cat: ocelot
+cat: ocelott
+cat: ocicat
+cat: oncilla
+cat: pallas cat
+cat: pallas's cat
+cat: pampas cat
+cat: panther
+cat: panthers
+cat: persian
+cat: persian cat
+cat: persian leopard
+cat: persien
+cat: polydactyl cat
+cat: puma
+cat: puss
+cat: ragdoll
+cat: ragdolls
+cat: russian bleu
+cat: russian blue
+cat: rusty spotted cat
+cat: rusty-spotted cat
+cat: saber tooth tiger
+cat: saber toothed cat
+cat: sabertooth
+cat: sand cat
+cat: savanah cat
+cat: savannah cat
+cat: scimitar cat
+cat: scottish fold
+cat: scottish wildcat
+cat: serval
+cat: ship's cat
+cat: siamese
+cat: siamese cat
+cat: siberian tiger
+cat: smilodon
+cat: snow leapord
+cat: snow leopard
+cat: snow leopards
+cat: south china tiger
+cat: sphynx
+cat: sunda clouded leopard
+cat: tabbey
+cat: tabbies
+cat: tabby
+cat: tabby cat
+cat: tiger
+cat: tiger cub
+cat: tigon
+cat: tigress
+cat: tilcayo
+cat: tom cat
+cat: tomcat
+cat: tortie
+cat: tortoiseshell cat
+cat: tuxedo cat
+cat: white tiger
+cat: wildcat
+cat: wildcats
+catbreed: abby
+catbreed: abyssinian
+catbreed: abyssinian cat
+catbreed: abyssinians
+catbreed: aegean cat
+catbreed: american bobtail
+catbreed: american curl
+catbreed: american shorthair
+catbreed: american shorthairs
+catbreed: american wirehair
+catbreed: arabian mau
+catbreed: balinese
+catbreed: balinese cat
+catbreed: bengal
+catbreed: bengal cat
+catbreed: bengal cats
+catbreed: bengals
+catbreed: birman
+catbreed: birman cats
+catbreed: bombay
+catbreed: bombay cat
+catbreed: british blue
+catbreed: british longhair
+catbreed: british short hair
+catbreed: british shorthair
+catbreed: british shorthairs
+catbreed: bsh
+catbreed: burmese
+catbreed: burmese cats
+catbreed: burmilla
+catbreed: chantilly tiffany
+catbreed: chartreux
+catbreed: chausie
+catbreed: cornish rex
+catbreed: cornish rexes
+catbreed: cymric
+catbreed: devon rex
+catbreed: devon rexes
+catbreed: devons
+catbreed: domestic longhair
+catbreed: domestic shorthair
+catbreed: donskoy
+catbreed: donskoy cat
+catbreed: egyptian mau
+catbreed: egyptian maus
+catbreed: european shorthair
+catbreed: exotic
+catbreed: exotic shorthair
+catbreed: exotic shorthairs
+catbreed: hairless cat
+catbreed: havana brown
+catbreed: highlander cat
+catbreed: himalayan
+catbreed: himalayans
+catbreed: himmy
+catbreed: japanese bobtail
+catbreed: kanaani cat
+catbreed: khao manee
+catbreed: korat
+catbreed: laperm
+catbreed: lykoi
+catbreed: maine coon
+catbreed: maine coons
+catbreed: manx
+catbreed: manx cats
+catbreed: meezer
+catbreed: minuet
+catbreed: minuet cat
+catbreed: munchkin
+catbreed: munchkin cat
+catbreed: munchkins
+catbreed: napoleon
+catbreed: nebelung
+catbreed: neva masquerade
+catbreed: norwegian forest cat
+catbreed: norwegian forest cats
+catbreed: ocicat
+catbreed: oriental shorthair
+catbreed: orientals
+catbreed: persian
+catbreed: persian cat
+catbreed: persians
+catbreed: peterbald
+catbreed: pixie bob
+catbreed: ragamuffin
+catbreed: ragamuffin cat
+catbreed: ragamuffins
+catbreed: ragdoll
+catbreed: ragdolls
+catbreed: russian blue
+catbreed: russian blues
+catbreed: savannah
+catbreed: savannah cat
+catbreed: savannah cats
+catbreed: scottish fold
+catbreed: scottish folds
+catbreed: scottish straight
+catbreed: selkirk rex
+catbreed: serengeti
+catbreed: siamese
+catbreed: siamese cat
+catbreed: siamese cats
+catbreed: siberian
+catbreed: siberian cat
+catbreed: singapura
+catbreed: singapura cat
+catbreed: snowshoe
+catbreed: snowshoe cat
+catbreed: somali
+catbreed: somali cat
+catbreed: sphinx cat
+catbreed: sphynx
+catbreed: sphynx cats
+catbreed: sphynxes
+catbreed: thai cat
+catbreed: tonkinese
+catbreed: tonkinese cat
+catbreed: toyger
+catbreed: traditional persian
+catbreed: turkish angora
+catbreed: turkish angoras
+catbreed: turkish van
+catbreed: turkish vans
+catbreed: wegie
+clothes: australian ringneck
+clothes: belted cow
+clothes: belted galloway
+clothes: belted kingfisher
+clothes: belted kingfishers
+clothes: black capped chickadees
+clothes: black crowned night heron
+clothes: blackcaps
+clothes: bluespotted ribbontail ray
+clothes: boa constrictor
+clothes: bonnet macaque
+clothes: bonnethead shark
+clothes: booted eagle
+clothes: booted eagles
+clothes: bootlace worm
+clothes: cape buffalo
+clothes: capped langur
+clothes: capuchin monkey
+clothes: capybara
+clothes: chinese mitten crab
+clothes: chinstrap penguin
+clothes: chinstrap penguins
+clothes: collared aracari
+clothes: collared dove
+clothes: collared doves
+clothes: collared kingfisher
+clothes: collared lizard
+clothes: collared lizards
+clothes: collared pika
+clothes: common collared lizard
+clothes: crowned crane
+clothes: crowned eagle
+clothes: crowned eagles
+clothes: crowned pigeon
+clothes: curly coated retriever
+clothes: flat coated retriever
+clothes: garter snakes
+clothes: golden crowned kinglet
+clothes: golden mantled ground squirrel
+clothes: gray crowned crane
+clothes: grey crowned crane
+clothes: hatchetfish
+clothes: helmeted guineafowl
+clothes: helmeted hornbill
+clothes: hood
+clothes: hooded cobra
+clothes: hooded crow
+clothes: hooded crows
+clothes: hooded mergansers
+clothes: hooded pitohui
+clothes: hooded rats
+clothes: hooded seal
+clothes: hooded seals
+clothes: hooded vulture
+clothes: mantled guereza
+clothes: mantled howler
+clothes: masked boobies
+clothes: masked booby
+clothes: masked lapwing
+clothes: masked owl
+clothes: masked palm civet
+clothes: masked shrew
+clothes: mitten crab
+clothes: red crowned cranes
+clothes: ribbon eel
+clothes: ring necked dove
+clothes: ring necked parakeets
+clothes: ring necked pheasants
+clothes: ring tailed lemur
+clothes: ring tailed lemurs
+clothes: ringtails
+clothes: shoebill
+clothes: slipper lobster
+clothes: slipper shell
+clothes: smooth coated otter
+clothes: sockeye salmon
+clothes: soft coated wheaten terrier
+clothes: spectacled bear
+clothes: spectacled bears
+clothes: spectacled caiman
+clothes: spectacled cobra
+clothes: spectacled owl
+clothes: veiled chameleon
+clothes: victoria crowned pigeon
+clothes: white crowned sparrow
+clothes: yellow crowned night heron
+clothes: yellowjackets
+colour: amberjack
+colour: australian white ibis
+colour: azure kingfisher
+colour: black bear
+colour: black bears
+colour: black billed magpie
+colour: black cat
+colour: black footed cat
+colour: black footed ferrets
+colour: black labs
+colour: black mamba
+colour: black marlin
+colour: black panther
+colour: black rhino
+colour: black rhinoceros
+colour: black swan
+colour: black swans
+colour: black tailed jackrabbit
+colour: black vulture
+colour: black widow
+colour: black-footed cat
+colour: blackbird
+colour: blackbirds
+colour: blackbuck
+colour: blackcap
+colour: blackfish
+colour: blakbird
+colour: blue crab
+colour: blue dragon
+colour: blue heeler
+colour: blue jay
+colour: blue jays
+colour: blue marlin
+colour: blue ringed octopus
+colour: blue shark
+colour: blue tang
+colour: blue tit
+colour: blue tits
+colour: blue whale
+colour: blue whales
+colour: bluebird
+colour: bluebottle
+colour: bluebuck
+colour: bluefin tuna
+colour: bluefish
+colour: bluegill
+colour: bluetick coonhound
+colour: brown bear
+colour: brown bears
+colour: brown pelican
+colour: brown recluse
+colour: brown trout
+colour: carmine bee-eater
+colour: cerulean warbler
+colour: chestnut munia
+colour: chestnut-backed chickadee
+colour: chocolate labs
+colour: copper rockfish
+colour: copper shark
+colour: copperhead
+colour: coral snake
+colour: crimson rosella
+colour: crimsun rosella
+colour: emerald tree boa
+colour: ginger cats
+colour: golden eagle
+colour: golden jackal
+colour: golden retriever
+colour: golden retrievers
+colour: golden snub nosed monkey
+colour: goldeneye
+colour: goldfinch
+colour: goldfinches
+colour: goldfish
+colour: gray whale
+colour: gray wolf
+colour: gray wolves
+colour: great white
+colour: great white shark
+colour: green anaconda
+colour: green iguana
+colour: green mamba
+colour: green sea turtle
+colour: green sea turtles
+colour: green tree frog
+colour: green tree frogs
+colour: green turtle
+colour: greenfinch
+colour: greenland shark
+colour: greenshank
+colour: gren turtle
+colour: grey heron
+colour: grey herons
+colour: grey seal
+colour: grey whale
+colour: grey wolf
+colour: grey wolves
+colour: greyhound
+colour: greyhounds
+colour: indigo bunting
+colour: indigo snake
+colour: ivory billed woodpecker
+colour: ivory gull
+colour: lilac-breasted roller
+colour: northern red snapper
+colour: northern white rhinoceros
+colour: orange cat
+colour: orange cats
+colour: orange roughy
+colour: orangutan
+colour: pink dolphin
+colour: pink fairy armadillo
+colour: pink river dolphin
+colour: pink salmon
+colour: purple finches
+colour: purple martin
+colour: red ant
+colour: red deer
+colour: red fox
+colour: red foxes
+colour: red heeler
+colour: red junglefowl
+colour: red kangaroo
+colour: red panda
+colour: red pandas
+colour: red squirrel
+colour: red squirrels
+colour: red tail shark
+colour: red tailed hawk
+colour: red wolf
+colour: redback spider
+colour: redbird
+colour: redear sunfish
+colour: redfish
+colour: redfox
+colour: redpoll
+colour: redstart
+colour: redtail hawk
+colour: redwing
+colour: roseate spoonbill
+colour: rufous hummingbird
+colour: sable antelope
+colour: scarlet ibis
+colour: scarlet macaw
+colour: scarlet macaws
+colour: silver arowana
+colour: silver fox
+colour: silver foxes
+colour: silverback
+colour: silverback gorilla
+colour: silverfish
+colour: silvr fox
+colour: turquoise-browed motmot
+colour: vermilion flycatcher
+colour: vermillion flycatcher
+colour: violet sabrewing
+colour: whit tiger
+colour: white nosed coati
+colour: white rhino
+colour: white rhinoceros
+colour: white shark
+colour: white sharks
+colour: white stork
+colour: white tiger
+colour: white tigers
+colour: white-tailed deer
+colour: whitebait
+colour: whitefish
+colour: whitetail deer
+colour: whitethroat
+colour: wild water buffalo
+colour: yellow eyed penguins
+colour: yellow jacket
+colour: yellow labs
+colour: yellowfin tuna
+colour: yellowjacket
+colour: yellowtail
+colour: yelow perch
+colour: yelowhammer
+crab: american lobster
+crab: atlantic horseshoe crab
+crab: blue crab
+crab: blue crabs
+crab: blue lobster
+crab: brine shrimp
+crab: brown crab
+crab: california spiny lobster
+crab: caridean shrimp
+crab: christmas island crab
+crab: cleaner shrimp
+crab: coconut crab
+crab: coconut crabs
+crab: common shrimp
+crab: crab
+crab: crabs
+crab: crawdad
+crab: crawdads
+crab: crawfish
+crab: crayfish
+crab: decorator crab
+crab: dungeness crab
+crab: dungeness crabs
+crab: edible crab
+crab: electric blue crayfish
+crab: fiddler crab
+crab: fiddler crabs
+crab: florida stone crab
+crab: freshwater crab
+crab: freshwater crayfish
+crab: ghost crab
+crab: green crab
+crab: harlequin shrimp
+crab: hermit crab
+crab: hermit crabs
+crab: horseshoe crab
+crab: horseshoe crabs
+crab: japanese spider crab
+crab: jonah crab
+crab: king crab
+crab: king crabs
+crab: king prawn
+crab: krill
+crab: land crab
+crab: langoustine
+crab: langoustines
+crab: lobster
+crab: lobsters
+crab: mangrove horseshoe crab
+crab: mantis shrimp
+crab: marbled crayfish
+crab: mud crab
+crab: mud crabs
+crab: mudbugs
+crab: noble crayfish
+crab: opilio crab
+crab: pea crab
+crab: peacock mantis shrimp
+crab: pistol shrimp
+crab: pistol shrimps
+crab: porcelain crab
+crab: prawn
+crab: prawns
+crab: red crab
+crab: red king crab
+crab: robber crab
+crab: rock lobster
+crab: rock lobsters
+crab: sand bubbler crab
+crab: sand crab
+crab: sand crabs
+crab: scampi
+crab: shrimp
+crab: shrimps
+crab: signal crayfish
+crab: skeleton shrimp
+crab: snow crab
+crab: snow crabs
+crab: soft shell crab
+crab: spider crab
+crab: spider crabs
+crab: spiny lobster
+crab: spiny lobsters
+crab: squat lobster
+crab: stone crab
+crab: swimming crab
+crab: tasmanian giant crab
+crab: terrestrial crab
+crab: tiger prawn
+crab: tiger prawns
+crab: tiger shrimp
+crab: vampire crab
+crab: velvet crab
+crab: whiteleg shrimp
+crab: yabbies
+crab: yabby
+crab: yeti crab
+d: dab
+d: dachshund
+d: dalmatian
+d: dalmatian pelican
+d: damselfly
+d: dandie dinmont terrier
+d: danish–swedish farmdog
+d: daphnia
+d: darter
+d: deer
+d: demoiselle crane
+d: desert bighorn sheep
+d: dingo
+d: dinosaur
+d: diver
+d: dobsonfly
+d: dodo
+d: doe
+d: dog
+d: dogfish
+d: dolphin
+d: domestic short haired cat
+d: donkey
+d: dorado
+d: dormouse
+d: dove
+d: doxie
+d: dragonfly
+d: drake
+d: duck
+d: duckling
+d: dugong
+d: duiker
+d: dunlin
+d: dunnock
+d: dusky capped flycatcher
+d: dwarf cassowary
+d: dwarf cat
+d: dwarf elephant
+d: dwarf pufferfish
+deer: alaska moose
+deer: axis deer
+deer: barasingha
+deer: black tailed deer
+deer: blacktail
+deer: boreal woodland caribou
+deer: brocket
+deer: brocket deer
+deer: buck
+deer: bucks
+deer: bull elk
+deer: bull moose
+deer: caribou
+deer: chital
+deer: cow elk
+deer: cow moose
+deer: deer calf
+deer: doe
+deer: does
+deer: eastern elk
+deer: eld's deer
+deer: elk
+deer: elk calf
+deer: european fallow deer
+deer: fallow buck
+deer: fallow deer
+deer: fawn
+deer: fawns
+deer: hind
+deer: hinds
+deer: hog deer
+deer: huemul
+deer: irish elk
+deer: javan rusa
+deer: key deer
+deer: marsh deer
+deer: moose
+deer: moose calf
+deer: mule deer
+deer: mule deer buck
+deer: muley
+deer: muleys
+deer: muntjac
+deer: muntjacs
+deer: musk deer
+deer: pampas deer
+deer: pere davids deer
+deer: persian fallow deer
+deer: philippine deer
+deer: pudu
+deer: red deer
+deer: red stag
+deer: reeves's muntjac
+deer: reindeer
+deer: reindeer calf
+deer: rocky mountain elk
+deer: roe
+deer: roe buck
+deer: roe deer
+deer: roosevelt elk
+deer: sambar
+deer: sambar deer
+deer: sika deer
+deer: spotted deer
+deer: stag
+deer: stags
+deer: svalbard reindeer
+deer: swamp deer
+deer: tufted deer
+deer: tule elk
+deer: visayan spotted deer
+deer: wapiti
+deer: water deer
+deer: white tailed deer
+deer: white tails
+deer: whitetail
+deer: whitetail buck
+deer: whitetail deer
+deer: whitetails
+dino: acrocanthosaurus
+dino: alamosaurus
+dino: albertosaurus
+dino: allo
+dino: allosaurus
+dino: amargasaurus
+dino: anky
+dino: ankylosaurus
+dino: apatosaur
+dino: apatosaurus
+dino: aquilops
+dino: aratasaurus
+dino: archaeopteryx
+dino: argentinosaurus
+dino: baryonyx
+dino: brachio
+dino: brachiosaur
+dino: brachiosaurus
+dino: bronto
+dino: brontosaur
+dino: brontosaurus
+dino: bruhathkayosaurus
+dino: camarasaurus
+dino: carcharodontosaurus
+dino: carnotaurus
+dino: ceratopsian
+dino: ceratosaurus
+dino: coelophysis
+dino: compsognathus
+dino: corythosaurus
+dino: cryolophosaurus
+dino: daspletosaurus
+dino: deinonychus
+dino: dilophosaurus
+dino: diplo
+dino: diplodocus
+dino: dryptosaurus
+dino: duck billed dinosaur
+dino: edmontosaurus
+dino: eoraptor
+dino: euoplocephalus
+dino: gallimimus
+dino: giga
+dino: giganotosaurus
+dino: gorgosaurus
+dino: hadrosaurus
+dino: herrerasaurus
+dino: iguanodon
+dino: iguanodons
+dino: kentrosaurus
+dino: maiasaura
+dino: majungasaurus
+dino: mamenchisaurus
+dino: mapusaurus
+dino: megalosaurus
+dino: megaraptor
+dino: microraptor
+dino: ornithomimus
+dino: oviraptor
+dino: pachycephalosaurus
+dino: pachyrhinosaurus
+dino: parasaur
+dino: parasaurolophus
+dino: patagotitan
+dino: plateosaurus
+dino: protoceratops
+dino: psittacosaurus
+dino: rajasaurus
+dino: raptor
+dino: raptors
+dino: sauropod
+dino: sauropods
+dino: sinosauropteryx
+dino: spino
+dino: spinosaurus
+dino: stego
+dino: stegos
+dino: stegosaur
+dino: stegosaurus
+dino: styracosaurus
+dino: suchomimus
+dino: t rex
+dino: t rexes
+dino: tarbosaurus
+dino: therizinosaurus
+dino: theropod
+dino: theropods
+dino: titanosaur
+dino: titanosaurs
+dino: titanosaurus
+dino: torvosaurus
+dino: trex
+dino: triceratops
+dino: trike
+dino: trikes
+dino: troodon
+dino: tyrannosaurs
+dino: tyrannosaurus
+dino: tyrannosaurus rex
+dino: utahraptor
+dino: utahraptors
+dino: velociraptor
+dino: velociraptors
+direction: eastern bluebird
+direction: eastern box turtle
+direction: eastern box turtles
+direction: eastern brown snake
+direction: eastern brown snakes
+direction: eastern chipmunk
+direction: eastern coral snake
+direction: eastern cottontail
+direction: eastern diamondback rattlesnakes
+direction: eastern gorilla
+direction: eastern gray squirrels
+direction: eastern green mamba
+direction: eastern grey kangaroo
+direction: eastern grey squirrel
+direction: eastern lowland gorilla
+direction: eastern newt
+direction: eastern quolls
+direction: eastern racer
+direction: eastern screech owls
+direction: eastern whip poor will
+direction: eastern wolf
+direction: north american beaver
+direction: north american cougar
+direction: north american porcupine
+direction: north american river otter
+direction: north american river otters
+direction: north atlantic right whale
+direction: north island brown kiwi
+direction: northern bobwhite
+direction: northern cardinal
+direction: northern cardinals
+direction: northern cassowary
+direction: northern elephant seal
+direction: northern elephant seals
+direction: northern flicker
+direction: northern flickers
+direction: northern gannet
+direction: northern giraffe
+direction: northern goshawk
+direction: northern goshawks
+direction: northern lapwing
+direction: northern leopard frog
+direction: northern mockingbird
+direction: northern mockingbirds
+direction: northern nutcracker
+direction: northern pike
+direction: northern short tailed shrew
+direction: northern white rhino
+direction: south american coati
+direction: south american sea lion
+direction: south american sea lions
+direction: south american tapir
+direction: southern cassowaries
+direction: southern cassowary
+direction: southern elephant seal
+direction: southern elephant seals
+direction: southern flying squirrel
+direction: southern flying squirrels
+direction: southern ground hornbill
+direction: southern right whale
+direction: southern right whales
+direction: southern stingray
+direction: southern tamandua
+direction: southern white rhino
+direction: southern white rhinoceros
+direction: west african crocodile
+direction: west african lion
+direction: west highland white terrier
+direction: west highland white terriers
+direction: west indian manatee
+direction: western black rhinoceros
+direction: western cattle egret
+direction: western diamondback rattlesnake
+direction: western diamondback rattlesnakes
+direction: western gorilla
+direction: western gorillas
+direction: western grey kangaroo
+direction: western lowland gorilla
+direction: western lowland gorillas
+direction: western meadowlark
+direction: western meadowlarks
+direction: western tanager
+dog: affenpincher
+dog: affenpinscher
+dog: afghan hound
+dog: airedale terrier
+dog: akita
+dog: alaskan klee kai
+dog: alaskan malamute
+dog: alsatian
+dog: american bully
+dog: american pit bull terrier
+dog: american staffordshire terrier
+dog: amstaff
+dog: askal
+dog: aspin
+dog: aussie
+dog: aussie shepherd
+dog: aussies
+dog: australian kelpie
+dog: australian shepherd
+dog: azawakh
+dog: basenji
+dog: basset hound
+dog: basset hounds
+dog: beagle
+dog: beagle dog
+dog: beagles
+dog: beauceron
+dog: bedlington terrier
+dog: belgian mal
+dog: belgian malinois
+dog: bergamasco
+dog: berger picard
+dog: bernese mountain dog
+dog: bichon frise
+dog: black and tan coonhound
+dog: black mouth cur
+dog: bloodhound
+dog: blue heeler
+dog: boerboels
+dog: border collie
+dog: border collies
+dog: borzoi
+dog: boston terriers
+dog: boxer
+dog: boxers
+dog: bulldog
+dog: bullmastiffs
+dog: cairn terrier
+dog: cane corso
+dog: cardigan corgi
+dog: catahoula leopard dog
+dog: caucasian shepherd dog
+dog: cav
+dog: cavalier
+dog: cavalier king charles spaniel
+dog: cavapoo
+dog: cavoodle
+dog: central asian shepherd dog
+dog: cesky terrier
+dog: chihuahau
+dog: chihuahua
+dog: chihuahuas
+dog: chinook
+dog: chiwawa
+dog: chow chow
+dog: cockapoo
+dog: cocker spaniel
+dog: collie
+dog: collies
+dog: corgi
+dog: corgis
+dog: coton de tulear
+dog: dachshund
+dog: dachshund dog
+dog: dachshunds
+dog: dachsund
+dog: dalmatian
+dog: dalmatians
+dog: dalmation
+dog: dandie dinmont
+dog: desi dog
+dog: doberman
+dog: doberman pinscher
+dog: dobermans
+dog: dobies
+dog: dogo argentino
+dog: dogue de bordeaux
+dog: doxies
+dog: dutch shepherd
+dog: english bulldog
+dog: english cocker spaniel
+dog: english mastiff
+dog: entlebucher
+dog: farm dog
+dog: finnish spitz
+dog: french bulldog
+dog: french bulldogs
+dog: frenchie
+dog: frenchies
+dog: german shepherd
+dog: german shepherd dog
+dog: german shepherds
+dog: german shorthaired pointer
+dog: golden retriever
+dog: golden retrievers
+dog: goldendodle
+dog: goldendoodle
+dog: great dane
+dog: greyhound
+dog: griffon bruxellois
+dog: groodle
+dog: gsd
+dog: harrier
+dog: havanese
+dog: heelers
+dog: huskies
+dog: husky
+dog: husky dog
+dog: indian pariah
+dog: indie dog
+dog: irish setter
+dog: irish wolfhound
+dog: italian greyhound
+dog: jack russell
+dog: jack russell terrier
+dog: jack russells
+dog: kai ken
+dog: kangal
+dog: kangal shepherd dog
+dog: kelpies
+dog: komondor
+dog: kooikerhondje
+dog: lab
+dog: labarador
+dog: labradoodle
+dog: labradoodles
+dog: labrador
+dog: labrador retrievers
+dog: labrodor
+dog: labs
+dog: lagotto romagnolo
+dog: leonberger
+dog: lhasa apso
+dog: lowchen
+dog: lurcher
+dog: lurchers
+dog: malamute
+dog: malinois
+dog: maltese
+dog: maltipoo
+dog: maremmano abruzzese sheepdog
+dog: mastiff
+dog: mini schnauzer
+dog: miniature pinscher
+dog: miniature poodles
+dog: mudi
+dog: mutt
+dog: newf
+dog: newfie
+dog: newfies
+dog: newfoundland
+dog: norwegian lundehund
+dog: otterhound
+dog: papillon
+dog: pekingese
+dog: pembroke corgi
+dog: pembroke welsh corgi
+dog: pharaoh hound
+dog: pit bull
+dog: pitbull
+dog: pittie
+dog: pitty
+dog: pointer
+dog: pomeranian
+dog: pomeranian dog
+dog: poms
+dog: poodle
+dog: presa canario
+dog: pug
+dog: puggles
+dog: pugs
+dog: puli
+dog: pumi
+dog: pyrenean mountain dog
+dog: queensland heeler
+dog: rat terrier
+dog: red heeler
+dog: rhodesian ridgeback
+dog: ridgeback
+dog: rottie
+dog: rotties
+dog: rottweiler
+dog: rottweilers
+dog: rotweiler
+dog: rough collie
+dog: saint bernard
+dog: saluki
+dog: samoyed
+dog: sausage dog
+dog: sausage dogs
+dog: schipperke
+dog: schnauzer
+dog: schnauzers
+dog: scottish deerhound
+dog: sealyham terrier
+dog: setter
+dog: shar pei
+dog: shetland sheepdog
+dog: shiba
+dog: shiba inu
+dog: shibas
+dog: shih tzu
+dog: shih tzus
+dog: shihtzu
+dog: siberian husky
+dog: sloughi
+dog: spoodle
+dog: springer spaniel
+dog: st bernard
+dog: staffies
+dog: staffordshire bull terrier
+dog: staffy
+dog: standard poodle
+dog: terrier
+dog: thai ridgeback
+dog: tibetan mastiff
+dog: toy poodles
+dog: vizsla
+dog: vizslas
+dog: weenie dog
+dog: weim
+dog: weimaraner
+dog: weimeraner
+dog: westie
+dog: westies
+dog: whippet
+dog: whippets
+dog: wiener dog
+dog: wolfhound
+dog: xl bully
+dog: xolo
+dog: xoloitzcuintli
+dog: yorkie
+dog: yorkies
+dog: yorkshire terrier
+double: aardvark
+double: alligator
+double: ammonite
+double: annelid
+double: armadillo
+double: baboon
+double: bandicoot
+double: baracuda
+double: barracuda
+double: bass
+double: bee
+double: beetle
+double: booby
+double: buffalo
+double: bull
+double: bullfrog
+double: bumblebee
+double: butterfly
+double: cassowary
+double: cattle
+double: cheetah
+double: chickadee
+double: chimpanzee
+double: chinchilla
+double: cockatoo
+double: collared dove
+double: collie
+double: common ostrich
+double: common raven
+double: dall sheep
+double: deer
+double: eel
+double: ferret
+double: gazelle
+double: giraffe
+double: goose
+double: gorilla
+double: grasshopper
+double: grizzly bear
+double: gull
+double: highland cattle
+double: hippo
+double: hippopotamus
+double: hornbill
+double: hummingbird
+double: humphead wrasse
+double: jackrabbit
+double: jellyfish
+double: kangaroo
+double: killer whale
+double: kitten
+double: kitty
+double: kookaburra
+double: leech
+double: llama
+double: loon
+double: mallard
+double: mammoth
+double: meerkat
+double: millipede
+double: mongoose
+double: moose
+double: mussel
+double: opossum
+double: otter
+double: parrot
+double: passenger pigeon
+double: passerine
+double: placental mammal
+double: poodle
+double: possum
+double: puffer fish
+double: puffin
+double: puppy
+double: pygmy hippopotamus
+double: quokka
+double: rabbit
+double: raccoon
+double: raccoon dog
+double: rattlesnake
+double: reindeer
+double: rooster
+double: rottweiler
+double: saanen
+double: sand dollar
+double: sandhill crane
+double: scallop
+double: seagull
+double: sheep
+double: snapper
+double: sparrow
+double: spoonbill
+double: spotted hyena
+double: squirrel
+double: swallow
+double: terrier
+double: trapdoor spider
+double: tree frog
+double: wallaby
+double: weevil
+double: wood louse
+double: woodpecker
+double: woolly mammoth
+double: woolly rhinoceros
+duck: american black duck
+duck: australian wood duck
+duck: bar headed goose
+duck: barnacle goose
+duck: bean goose
+duck: black bellied whistling duck
+duck: black swan
+duck: black swans
+duck: brant
+duck: brent goose
+duck: bufflehead
+duck: cackling goose
+duck: call duck
+duck: canada geese
+duck: canada goose
+duck: canadian goose
+duck: canvasback
+duck: canvasbacks
+duck: cape barren goose
+duck: cayuga duck
+duck: chinese goose
+duck: common eider
+duck: common goldeneye
+duck: common merganser
+duck: cygnet
+duck: cygnets
+duck: domestic duck
+duck: domestic goose
+duck: domestic muscovy duck
+duck: duck
+duck: duckling
+duck: ducklings
+duck: egyptian goose
+duck: eider
+duck: eiders
+duck: emden goose
+duck: emperor goose
+duck: eurasian teal
+duck: eurasian wigeon
+duck: gadwall
+duck: ganders
+duck: geese
+duck: goldeneye
+duck: goose
+duck: gosling
+duck: goslings
+duck: greater white fronted goose
+duck: greylag geese
+duck: greylag goose
+duck: harlequin duck
+duck: hawaiian goose
+duck: indian runner
+duck: indian runner duck
+duck: king eider
+duck: long tailed duck
+duck: magpie goose
+duck: mallard
+duck: mallard drake
+duck: mallards
+duck: mandarin duck
+duck: merganser
+duck: mergansers
+duck: muscovy duck
+duck: muscovy ducks
+duck: mute swan
+duck: mute swans
+duck: nene
+duck: northern pintail
+duck: northern shoveler
+duck: pekin duck
+duck: pintail
+duck: pintails
+duck: pochard
+duck: redhead
+duck: ruddy duck
+duck: ruddy shelduck
+duck: runner duck
+duck: scaup
+duck: shelduck
+duck: shoveler
+duck: smew
+duck: snow geese
+duck: snow goose
+duck: swan
+duck: swan goose
+duck: swans
+duck: teal
+duck: teal duck
+duck: teal ducks
+duck: toulouse goose
+duck: trumpeter swan
+duck: tufted duck
+duck: tundra swan
+duck: whistling duck
+duck: white swan
+duck: whooper swan
+duck: wigeon
+duck: wild goose
+duck: wood duck
+duck: wood ducks
+duck: woodies
+e: eagle
+e: eagle owl
+e: earthworm
+e: earwig
+e: eastern grey kangaroo
+e: echidna
+e: eel
+e: egret
+e: eland
+e: electric eel
+e: elephant
+e: elephant fish
+e: elephant seal
+e: elephant shrew
+e: elk
+e: elver
+e: emperor penguin
+e: emu
+e: english setter
+e: ermine
+e: etruscan shrew
+e: eurasian bittern
+e: eurasian nuthatch
+e: eurasian skylark
+e: eurasier
+e: european bee eater
+e: european conger
+e: european hedgehog
+e: european herring gull
+e: european mink
+e: european mole
+e: european nightjar
+e: european perch
+e: european robin
+e: ewe
+f: falcon
+f: fancy mouse
+f: fantail
+f: farm cat
+f: farm dog
+f: fawn
+f: fennec
+f: ferret
+f: ferret badger
+f: fiddler crab
+f: field mouse
+f: field spaniel
+f: fila brasileiro
+f: filly
+f: finch
+f: finnish lapphund
+f: fire ant
+f: firebrat
+f: firefly
+f: fish
+f: flamingo
+f: flathead grey mullet
+f: flea
+f: flesh fly
+f: flounder
+f: fly
+f: flying fox
+f: foal
+f: forest cobra
+f: fox
+f: francolin
+f: frenchie
+f: freshwater snail
+f: frog
+f: fruit bat
+f: fruit fly
+f: fuegian dog
+f: funnel web spider
+f: fur seal
+fish: american paddlefish
+fish: angelfish
+fish: angler fish
+fish: anglerfish
+fish: antarctic toothfish
+fish: archerfish
+fish: atlantic wolffish
+fish: australian lungfish
+fish: batfish
+fish: betta fish
+fish: bettafish
+fish: billfish
+fish: black triggerfish
+fish: blobfish
+fish: blowfish
+fish: bluefish
+fish: bonefish
+fish: boxfish
+fish: butterfish
+fish: butterflyfish
+fish: catfish
+fish: catfsh
+fish: cavefish
+fish: channel catfish
+fish: chinese paddlefish
+fish: clounfish
+fish: clown fish
+fish: clownfish
+fish: codfish
+fish: cowfish
+fish: crawfish
+fish: crayfish
+fish: cutlassfish
+fish: cuttlefish
+fish: damselfish
+fish: dogfish
+fish: driftfish
+fish: elephantfish
+fish: filefish
+fish: flatfish
+fish: flying fish
+fish: freshwater angelfish
+fish: frogfish
+fish: garfish
+fish: ghostfish
+fish: giant catfish
+fish: giant oarfish
+fish: giant sunfish
+fish: glassfish
+fish: goatfish
+fish: gold fish
+fish: goldfish
+fish: guitarfish
+fish: hagfish
+fish: hatchetfish
+fish: helmet jellyfish
+fish: jawfish
+fish: jellyfish
+fish: jellyfsh
+fish: jewelfish
+fish: killifish
+fish: kingfish
+fish: knifefish
+fish: koi fish
+fish: ladyfish
+fish: lanternfish
+fish: lionfish
+fish: lionfsh
+fish: lizardfish
+fish: lungfish
+fish: mekong giant catfish
+fish: milkfish
+fish: monkfish
+fish: mudfish
+fish: needlefish
+fish: oarfish
+fish: ocean sunfish
+fish: ocellaris clownfish
+fish: paddlefish
+fish: parrotfish
+fish: patagonian toothfish
+fish: pilot fish
+fish: pipefish
+fish: puffer fish
+fish: pufferfish
+fish: pufferfsh
+fish: pupfish
+fish: rabbitfish
+fish: ratfish
+fish: red lionfish
+fish: red lipped batfish
+fish: redfish
+fish: redtoothed triggerfish
+fish: reef triggerfish
+fish: ribbonfish
+fish: rockfish
+fish: sablefish
+fish: sailfish
+fish: sawfish
+fish: scorpionfish
+fish: shellfish
+fish: siamese fighting fish
+fish: silverfish
+fish: snailfish
+fish: snakefish
+fish: spearfish
+fish: squirrelfish
+fish: starfish
+fish: stonefish
+fish: sunfish
+fish: surgeonfish
+fish: swordfish
+fish: swordfsh
+fish: telescopefish
+fish: tigerfish
+fish: tilefish
+fish: toothfish
+fish: triggerfish
+fish: true jellyfish
+fish: trumpetfish
+fish: trunkfish
+fish: unicornfish
+fish: walking catfish
+fish: weatherfish
+fish: wels catfish
+fish: whitefish
+fish: wolffish
+fish: zebrafish
+five: addax
+five: adder
+five: akita
+five: bears
+five: betta
+five: bison
+five: bongo
+five: booby
+five: boxer
+five: bream
+five: bruin
+five: camel
+five: chick
+five: chimp
+five: civet
+five: coati
+five: cobra
+five: coley
+five: conch
+five: coral
+five: corgi
+five: coypu
+five: crane
+five: dingo
+five: drake
+five: drill
+five: ducks
+five: eagle
+five: egret
+five: eider
+five: eland
+five: feist
+five: filly
+five: finch
+five: flies
+five: fossa
+five: frogs
+five: gayal
+five: gecko
+five: genet
+five: gnats
+five: goats
+five: goose
+five: grebe
+five: guppy
+five: heron
+five: hinny
+five: hippo
+five: horse
+five: husky
+five: hyena
+five: hyrax
+five: ilish
+five: indri
+five: junco
+five: kitty
+five: koala
+five: krait
+five: lambs
+five: leech
+five: lemur
+five: lions
+five: llama
+five: loach
+five: loris
+five: louse
+five: macaw
+five: maleo
+five: mamba
+five: manta
+five: molly
+five: monal
+five: moose
+five: moray
+five: mouse
+five: munia
+five: mynah
+five: newts
+five: noddy
+five: nyala
+five: okapi
+five: otter
+five: panda
+five: perch
+five: pipit
+five: platy
+five: potto
+five: prawn
+five: puppy
+five: quail
+five: ratel
+five: raven
+five: rhino
+five: roach
+five: robin
+five: sable
+five: saiga
+five: saola
+five: seals
+five: sengi
+five: serow
+five: shark
+five: sheep
+five: shrew
+five: skate
+five: skink
+five: skunk
+five: sloth
+five: snail
+five: snake
+five: spitz
+five: sprat
+five: squid
+five: stoat
+five: stork
+five: swift
+five: takin
+five: tapir
+five: tayra
+five: tetra
+five: tiger
+five: toads
+five: trout
+five: viper
+five: vireo
+five: wader
+five: whale
+five: whelk
+five: worms
+five: wrens
+five: zebra
+food: anteater
+food: appel snail
+food: apple snail
+food: apple snails
+food: banan spider
+food: banana slug
+food: banana slugs
+food: banana spider
+food: banana spiders
+food: bananaquit
+food: bean beetle
+food: bean goose
+food: berry bug
+food: biston betularia
+food: blue faced honeyeater
+food: butter fly
+food: butterfish
+food: butterfly
+food: cabbage butterfly
+food: cabbage moths
+food: cabbage white
+food: cabbage white butterfly
+food: cabbage whites
+food: candy crab
+food: cheese mite
+food: cherry barb
+food: cherry shrimp
+food: chicken snake
+food: chocolate lab
+food: chocolate labs
+food: cinnamon bear
+food: clam shrimp
+food: cleaner shrimp
+food: coconut crab
+food: coconut crabs
+food: codfish
+food: coffee berry borer
+food: coffee snake
+food: colorado potato beetle
+food: cookiecutter shark
+food: cookiecutter sharks
+food: corn earworm
+food: corn snake
+food: corn snakes
+food: corncrake
+food: crab eating macaque
+food: crabeater seal
+food: duck-billed platypus
+food: egg eating snake
+food: fig wasp
+food: fish eagle
+food: flour beetle
+food: fruit bat
+food: fruit dove
+food: fruit fly
+food: giant clam
+food: greater sage grouse
+food: ham ster
+food: hamster
+food: herring gull
+food: honey badger
+food: honey badgers
+food: honey bear
+food: honey bee
+food: honey buzzard
+food: honey possum
+food: honeybe
+food: honeybee
+food: honeybees
+food: honeycreeper
+food: honeyeater
+food: honeyguide
+food: hony bee
+food: japanese rice fish
+food: jelly fishes
+food: jellyfish
+food: jellyfsh
+food: kiwi
+food: lemon damselfish
+food: lemon shark
+food: lemon sharks
+food: lemon sole
+food: mackerel shark
+food: mantis shrimp
+food: microstomus kitt
+food: milk sharks
+food: milk snake
+food: milk snakes
+food: milkfish
+food: milksnake
+food: nutcracker
+food: nuthatch
+food: nutmeg mannikin
+food: olive baboon
+food: olive ridley
+food: olive ridley sea turtle
+food: orange cats
+food: orange clownfish
+food: orange roughy
+food: orange-bellied parrot
+food: oystercatcher
+food: pancake tortoise
+food: pea crab
+food: pea crabs
+food: pea weevils
+food: peach-faced lovebird
+food: peachface lovebird
+food: peanut worm
+food: pepper moth
+food: peppered moth
+food: peppermint shrimp
+food: pinapplefish
+food: pineapple fish
+food: pineapplefish
+food: potato beetle
+food: potato beetles
+food: potato bug
+food: pumpkinseed
+food: pumpkinseed sunfish
+food: rice rat
+food: rice weevil
+food: ricefish
+food: salmon shark
+food: saltwater crocodiles
+food: sausage dog
+food: sausage dogg
+food: sea cucumber
+food: sea cucumbers
+food: sea cucumbr
+food: strawberry poison dart frog
+food: strawberry poison dart frogs
+food: strawberry poison frog
+food: sugar ants
+food: sugar glider
+food: sugar gliders
+food: tomato clownfish
+food: tomato frog
+food: tomato frogs
+food: turkey
+food: turkey vulture
+food: wheatear
+four: aidi
+four: anoa
+four: ants
+four: arui
+four: asps
+four: bass
+four: bear
+four: bees
+four: boas
+four: buck
+four: bull
+four: calf
+four: cama
+four: carp
+four: cats
+four: char
+four: chub
+four: clam
+four: colt
+four: coot
+four: crab
+four: crow
+four: dace
+four: deer
+four: dodo
+four: dogs
+four: douc
+four: dove
+four: duck
+four: ewes
+four: fawn
+four: fish
+four: flea
+four: foal
+four: fowl
+four: frog
+four: fugu
+four: gaur
+four: gnat
+four: goat
+four: gull
+four: hake
+four: hare
+four: hawk
+four: hind
+four: huia
+four: ʻiʻiwi
+four: ibex
+four: ibis
+four: joey
+four: kaka
+four: kite
+four: kiwi
+four: knot
+four: kudu
+four: lamb
+four: lark
+four: lice
+four: ling
+four: lion
+four: loon
+four: lynx
+four: mare
+four: mink
+four: mite
+four: mole
+four: moth
+four: mule
+four: myna
+four: newt
+four: omul
+four: opah
+four: orca
+four: orfe
+four: oryx
+four: oxen
+four: paca
+four: pacu
+four: pāua
+four: pika
+four: pike
+four: pony
+four: puku
+four: puli
+four: puma
+four: rail
+four: rhea
+four: rook
+four: rudd
+four: ruff
+four: saki
+four: scup
+four: seal
+four: shad
+four: skua
+four: slug
+four: smew
+four: sole
+four: sora
+four: stag
+four: swan
+four: tahr
+four: tang
+four: teal
+four: tern
+four: tick
+four: titi
+four: toad
+four: toads
+four: topi
+four: tosa
+four: tuna
+four: vole
+four: wasp
+four: weka
+four: wolf
+four: worm
+four: wren
+four: zebu
+frog: african bullfrogs
+frog: african clawed frog
+frog: african dwarf frog
+frog: american bullfrog
+frog: american green tree frog
+frog: american toad
+frog: american toads
+frog: australian green tree frog
+frog: banded bullfrog
+frog: blue poison dart frog
+frog: budgetts frog
+frog: bull frog
+frog: bullfrog
+frog: bullfrogs
+frog: cane toad
+frog: cane toads
+frog: chorus frog
+frog: clawed frog
+frog: colorado river toad
+frog: common coquí
+frog: common frog
+frog: common frogs
+frog: common surinam toad
+frog: common toad
+frog: coquí
+frog: crab eating frog
+frog: cuban tree frog
+frog: dart frog
+frog: dart frogs
+frog: darwins frog
+frog: desert rain frog
+frog: dumpy tree frog
+frog: edible frog
+frog: fire bellied toad
+frog: flying frog
+frog: froglet
+frog: gastric brooding frog
+frog: glass frog
+frog: glass frogs
+frog: golden poison frog
+frog: golden toad
+frog: goliath
+frog: goliath frog
+frog: gray treefrog
+frog: green frog
+frog: green tree frogs
+frog: horned frog
+frog: horned frogs
+frog: leopard frog
+frog: leopard frogs
+frog: marsh frog
+frog: midwife toad
+frog: mountain chicken
+frog: natterjack toad
+frog: pacific tree frog
+frog: pacman frog
+frog: pacman frogs
+frog: panamanian golden frog
+frog: peeper
+frog: poison dart frog
+frog: poison dart frogs
+frog: polliwog
+frog: pool frog
+frog: purple frog
+frog: rain frog
+frog: red eyed tree frog
+frog: red eyed tree frogs
+frog: south american horned frog
+frog: spadefoot toad
+frog: spring peeper
+frog: spring peepers
+frog: surinam toad
+frog: tadpoles
+frog: titicaca water frog
+frog: toad
+frog: toadlet
+frog: tomato frog
+frog: tomato frogs
+frog: tree frog
+frog: tree frogs
+frog: treefrog
+frog: true toad
+frog: water holding frog
+frog: whites tree frog
+frog: wood frog
+frog: wood frogs
+frog: wyoming toad
+g: galah
+g: galunggong
+g: gander
+g: gar
+g: garden snail
+g: gaur
+g: gecko
+g: gelada
+g: gemsbok
+g: gerbil
+g: german pinscher
+g: german wirehaired pointer
+g: giant african land snail
+g: giant african snail
+g: giant tube worm
+g: gibbon
+g: giraffe
+g: glass eel
+g: glass eels
+g: glyptodont
+g: gnat
+g: goat
+g: golden lion tamarin
+g: golden mole
+g: golden tiger
+g: goldfinch
+g: goldfish
+g: gomphothere
+g: goose
+g: goose barnacle
+g: gopher
+g: gorilla
+g: gosling
+g: grasshopper
+g: gray langur
+g: great skua
+g: greater prairie chicken
+g: green lacewing
+g: greyhound
+g: grizzly
+g: groundhog
+g: grouper
+g: grouse
+g: guinea fowl
+g: guppy
+h: hadada ibis
+h: haddock
+h: hairy woodpecker
+h: hake
+h: halibut
+h: hamadryas baboon
+h: hamster
+h: hard clam
+h: hare
+h: hartebeest
+h: hawaiian crow
+h: hawk
+h: heartworm
+h: heath hen
+h: hedgehog
+h: heifer
+h: hen
+h: herding dog
+h: herring
+h: himalayan sheepdog
+h: himalayan tahr
+h: himalayan vulture
+h: hind
+h: hippo
+h: hogget
+h: hokkaido
+h: honey bee
+h: hoopoe
+h: hornet
+h: horse
+h: hound
+h: house centipede
+h: house centipedes
+h: house crow
+h: house sparrow
+h: housefly
+h: huhu beetle
+h: hummingbird
+h: huntaway
+h: huntsman
+h: husky
+h: hyena
+hasq: abert's squirrel
+hasq: american quarter horse
+hasq: barbary macaque
+hasq: black giant squirrel
+hasq: bobtail squid
+hasq: bobtail squids
+hasq: bobwhite quail
+hasq: buttonquail
+hasq: california quail
+hasq: celebes crested macaque
+hasq: chongqing dog
+hasq: colossal squid
+hasq: colossal squids
+hasq: common quail
+hasq: eastern quoll
+hasq: equine
+hasq: firefly squid
+hasq: flying squirrel
+hasq: flying squirrels
+hasq: fox squirrel
+hasq: gambel's quail
+hasq: giant squid
+hasq: giant squids
+hasq: giant squirrel
+hasq: gray squirrel
+hasq: grey squirrel
+hasq: grey squirrels
+hasq: ground squirrel
+hasq: harlequin ducks
+hasq: humboldt squid
+hasq: humboldt squids
+hasq: indian palm squirrel
+hasq: japanese dwarf flying squirrel
+hasq: japanese macaque
+hasq: japanese macaques
+hasq: japanese quail
+hasq: lion tailed macaque
+hasq: macaque
+hasq: macaques
+hasq: mosquito
+hasq: mosquitoes
+hasq: northern flying squirrel
+hasq: ocean quahog
+hasq: quagga
+hasq: quagga mussel
+hasq: quagga mussels
+hasq: quahog
+hasq: quahogs
+hasq: quail
+hasq: quails
+hasq: quaker parrot
+hasq: quaker parrots
+hasq: quarter horse
+hasq: quarter horses
+hasq: queen angelfish
+hasq: queen ant
+hasq: queen ants
+hasq: queen bee
+hasq: queen bees
+hasq: queen conch
+hasq: queen snake
+hasq: queen snakes
+hasq: queensland lungfish
+hasq: querquedule
+hasq: quetzal
+hasq: quetzals
+hasq: quokka
+hasq: quokkas
+hasq: quoll
+hasq: quolls
+hasq: red squirrel
+hasq: red squirrels
+hasq: resplendent quetzal
+hasq: rhesus macaque
+hasq: rhesus macaques
+hasq: squab
+hasq: squabs
+hasq: squid
+hasq: squids
+hasq: squirrel
+hasq: squirrel glider
+hasq: squirrel monkey
+hasq: squirrel monkeys
+hasq: squirrelfish
+hasq: squirrels
+hasq: tambaqui
+hasq: tasmanian quoll
+hasq: tibetan macaque
+hasq: tiger quoll
+hasq: vampire squid
+hasq: vaquita
+hasq: vaquitas
+hasq: white squirrel
+hasx: addax
+hasx: alpine ibex
+hasx: american foxhound
+hasx: arabian oryx
+hasx: archaeopteryx
+hasx: arctic fox
+hasx: arctic foxes
+hasx: axolotl
+hasx: axolotls
+hasx: bat eared fox
+hasx: bezoar ibex
+hasx: bohemian waxwing
+hasx: box jellyfish
+hasx: box turtle
+hasx: box turtles
+hasx: boxer
+hasx: boxers
+hasx: boxfish
+hasx: canada lynx
+hasx: cedar waxwing
+hasx: cornish rex
+hasx: devon rex
+hasx: dexter cattle
+hasx: english foxhound
+hasx: eurasian lynx
+hasx: fennec fox
+hasx: fennec foxes
+hasx: flying fox
+hasx: flying foxes
+hasx: fox
+hasx: fox squirrel
+hasx: fox squirrels
+hasx: fox terrier
+hasx: foxes
+hasx: foxhound
+hasx: gray fox
+hasx: grey foxes
+hasx: hyrax
+hasx: iberian ibex
+hasx: iberian lynx
+hasx: ibex
+hasx: ibexes
+hasx: kit fox
+hasx: kit foxes
+hasx: lynx
+hasx: lynx spider
+hasx: lynxes
+hasx: manx cat
+hasx: manx shearwater
+hasx: mexican agouti
+hasx: mexican beaded lizard
+hasx: mexican black kingsnake
+hasx: mexican hairless dogs
+hasx: mexican long nosed armadillo
+hasx: mexican raccoon
+hasx: mexican redknee tarantula
+hasx: mexican wolf
+hasx: mexican wolves
+hasx: musk ox
+hasx: musk oxen
+hasx: muskox
+hasx: nubian ibex
+hasx: oryx
+hasx: oryxes
+hasx: ox
+hasx: oxen
+hasx: oxpeckers
+hasx: phylloxera
+hasx: red fox
+hasx: red foxes
+hasx: rock hyrax
+hasx: saxon
+hasx: scimitar oryx
+hasx: sherman's fox squirrel
+hasx: siberian ibex
+hasx: silver fox
+hasx: silver foxes
+hasx: sixgill shark
+hasx: sixgill sharks
+hasx: smooth fox terrier
+hasx: sphinx
+hasx: sphynx
+hasx: sphynx cat
+hasx: swift fox
+hasx: t rex
+hasx: texas longhorn
+hasx: toy fox terrier
+hasx: tyrannosaurus rex
+hasx: vixen
+hasx: wax moth
+hasx: waxwing
+hasx: wire fox terrier
+hasx: xerus
+hasx: xoloitzcuintles
+hasx: xoloitzcuintli
+hasx: xolos
+hasz: amazon parrot
+hasz: amazon parrots
+hasz: amazon river dolphin
+hasz: amazonian manatee
+hasz: anole lizards
+hasz: appenzeller
+hasz: arizona bark scorpion
+hasz: borzoi
+hasz: borzois
+hasz: brazilian wandering spider
+hasz: bronze whaler shark
+hasz: buzzard
+hasz: buzzards
+hasz: chimpanzee
+hasz: chimpanzees
+hasz: common buzzard
+hasz: cozumel raccoon
+hasz: czechoslovakian wolfdog
+hasz: dorcas gazelle
+hasz: dzo
+hasz: frilled lizard
+hasz: frilled lizards
+hasz: gazelle
+hasz: gazelles
+hasz: german spitz
+hasz: giant schnauzers
+hasz: grevy's zebra
+hasz: grizzlies
+hasz: grizzly
+hasz: grizzly bear
+hasz: grizzly bears
+hasz: hazel dormouse
+hasz: hoatzin
+hasz: honey buzzard
+hasz: horned lizard
+hasz: horned lizards
+hasz: ibizan hound
+hasz: indian spitz
+hasz: japanese spitz
+hasz: laizhou hong
+hasz: legless lizard
+hasz: lipizzan
+hasz: lipizzaner
+hasz: lizard
+hasz: lizardfish
+hasz: lizards
+hasz: luzon bleeding heart
+hasz: miniature schnauzers
+hasz: monitor lizard
+hasz: monitor lizards
+hasz: mountain zebra
+hasz: new zealand eagle ray
+hasz: ozark hellbender
+hasz: pacific razor clam
+hasz: plains zebra
+hasz: przewalski's horse
+hasz: quetzal
+hasz: resplendent quetzal
+hasz: schnauzer
+hasz: shih tzu
+hasz: shih tzus
+hasz: spitz
+hasz: standard schnauzer
+hasz: thomsons gazelle
+hasz: turkey buzzard
+hasz: viviparous lizard
+hasz: vizsla
+hasz: vizslas
+hasz: western chimpanzee
+hasz: zander
+hasz: zanzibar leopard
+hasz: zebra
+hasz: zebra danios
+hasz: zebra finch
+hasz: zebra finches
+hasz: zebra mussel
+hasz: zebra mussels
+hasz: zebra shark
+hasz: zebra sharks
+hasz: zebrafish
+hasz: zebras
+hasz: zebroid
+hasz: zebu
+hasz: zokor
+hasz: zonkey
+hasz: zorilla
+horse: akhal teke
+horse: american belgian draft
+horse: american paint horse
+horse: american quarter horse
+horse: american quarter horses
+horse: american saddlebred
+horse: andalusian
+horse: andalusian horse
+horse: appaloosa
+horse: appaloosas
+horse: aqh
+horse: arabian
+horse: arabian horse
+horse: arabian horses
+horse: arabians
+horse: ardennes
+horse: barb horse
+horse: belgian
+horse: belgian draft
+horse: belgian horse
+horse: black forest horse
+horse: breton
+horse: brumbies
+horse: brumby
+horse: camargue
+horse: camargue horse
+horse: canadian horse
+horse: chincoteague pony
+horse: cleveland bay
+horse: clydesdale
+horse: clydesdale horse
+horse: clydesdales
+horse: cob
+horse: connemara
+horse: connemara pony
+horse: criollo
+horse: criollo horse
+horse: dartmoor pony
+horse: draft horse
+horse: draught horse
+horse: dutch warmblood
+horse: exmoor pony
+horse: falabella
+horse: fell pony
+horse: ferghana horse
+horse: finnhorse
+horse: fjord
+horse: fjord horse
+horse: florida cracker horse
+horse: friesian
+horse: friesian horse
+horse: friesians
+horse: gypsy cob
+horse: gypsy vanner
+horse: hackney
+horse: haflinger
+horse: haflingers
+horse: hanoverian
+horse: hanoverian horse
+horse: heck horse
+horse: highland pony
+horse: holsteiner
+horse: icelandic
+horse: icelandic horse
+horse: irish cob
+horse: irish sport horse
+horse: kathiawari horse
+horse: knabstrupper
+horse: konik
+horse: lipizzaner
+horse: lipizzaners
+horse: lusitano
+horse: marwari
+horse: marwari horse
+horse: miniature horse
+horse: miniature horses
+horse: missouri fox trotter
+horse: mongolian horse
+horse: morgan
+horse: morgan horse
+horse: morgans
+horse: mustang
+horse: mustangs
+horse: new forest pony
+horse: nisean horse
+horse: nokota horse
+horse: noriker
+horse: norwegian fjord
+horse: oldenburg
+horse: orlov trotter
+horse: paint
+horse: paint horse
+horse: paso fino
+horse: percheron
+horse: percherons
+horse: pony
+horse: przewalski's horse
+horse: quarter horse
+horse: quarter horses
+horse: sable island horse
+horse: saddlebred
+horse: selle francais
+horse: shetland
+horse: shetland ponies
+horse: shetland pony
+horse: shetlands
+horse: shire
+horse: shire horse
+horse: shires
+horse: standardbred
+horse: standardbreds
+horse: suffolk punch
+horse: tb
+horse: tennessee walkers
+horse: tennessee walking horse
+horse: thoroughbred
+horse: thoroughbreds
+horse: trakehner
+horse: turkoman horse
+horse: warmblood
+horse: welsh
+horse: welsh cob
+horse: welsh ponies
+horse: welsh pony
+horse: welsh pony and cob
+horse: yakutian horse
+i: ibex
+i: ibis
+i: icelandic sheepdog
+i: ichthyosaur
+i: iguana
+i: impala
+i: imperial eagle
+i: imperial woodpecker
+i: inchworm
+i: indian cobra
+i: indian elephant
+i: indian grey mongoose
+i: indian jackal
+i: indian leopard
+i: indian mackerel
+i: indian myna
+i: indian pangolin
+i: indian paradise flycatcher
+i: indian peafowl
+i: indian rhino
+i: indigo bunting
+i: indochinese leopard
+i: indochinese tiger
+i: insect
+i: interior alaskan wolf
+i: iriomote cat
+i: irish setter
+i: irish terrier
+i: irish wolfhound
+i: irukandji jellyfish
+i: island fox
+i: isopod
+i: ivory gull
+insect: american cockroach
+insect: ant
+insect: antlion
+insect: ants
+insect: aphid
+insect: aphids
+insect: asian hornet
+insect: assassin bug
+insect: bark beetle
+insect: bed bug
+insect: bedbugs
+insect: bee
+insect: beetle
+insect: biting midge
+insect: black fly
+insect: blowflies
+insect: blowfly
+insect: bluebottle
+insect: bluebottles
+insect: boll weevil
+insect: bombardier beetle
+insect: booklice
+insect: botfly
+insect: boxelder bug
+insect: brown marmorated stink bug
+insect: bug
+insect: bumblebee
+insect: bumblebees
+insect: butterflies
+insect: butterfly
+insect: caddisfly
+insect: carpenter ants
+insect: carpet beetle
+insect: carpet beetles
+insect: cicada
+insect: cicadas
+insect: click beetle
+insect: clothes moths
+insect: cluster fly
+insect: cochineal
+insect: cockchafer
+insect: cockroach
+insect: cockroaches
+insect: crane flies
+insect: crane fly
+insect: cricket
+insect: crickets
+insect: daddy long legs
+insect: damselfly
+insect: darkling beetle
+insect: dragonflies
+insect: dragonfly
+insect: drain flies
+insect: dung beetle
+insect: dung beetles
+insect: earwig
+insect: earwigs
+insect: emerald ash borer
+insect: european mantis
+insect: fireflies
+insect: firefly
+insect: flea
+insect: fleas
+insect: flies
+insect: fly
+insect: froghopper
+insect: fruit flies
+insect: fruit fly
+insect: fungus gnat
+insect: german cockroach
+insect: giant water bug
+insect: glowworm
+insect: gnat
+insect: gnats
+insect: goliath beetle
+insect: grasshopper
+insect: grasshoppers
+insect: green bottles
+insect: greenflies
+insect: ground beetle
+insect: head lice
+insect: head louse
+insect: hercules beetle
+insect: honeypot ant
+insect: hornet
+insect: hornets
+insect: horse fly
+insect: horseflies
+insect: house flies
+insect: house fly
+insect: houseflies
+insect: housefly
+insect: hoverfly
+insect: ichneumon wasp
+insect: japanese beetle
+insect: june bug
+insect: june bugs
+insect: kabutomushi
+insect: katydid
+insect: kissing bug
+insect: kissing bugs
+insect: lacewing
+insect: ladybird
+insect: ladybirds
+insect: ladybug
+insect: ladybug beetle
+insect: ladybugs
+insect: lanternfly
+insect: leaf insect
+insect: leafhopper
+insect: lice
+insect: lightning bug
+insect: locust
+insect: locusts
+insect: louse
+insect: maggot
+insect: mantis
+insect: mayflies
+insect: mayfly
+insect: mealworm
+insect: mealworms
+insect: mealybug
+insect: midge
+insect: midges
+insect: mole cricket
+insect: mosquito
+insect: mosquitoes
+insect: moth
+insect: mozzie
+insect: mozzies
+insect: nits
+insect: no see ums
+insect: pantry moths
+insect: parasitoid wasp
+insect: pond skater
+insect: potato beetle
+insect: praying mantis
+insect: praying mantises
+insect: predaceous diving beetle
+insect: red imported fire ant
+insect: rhinoceros beetle
+insect: roach
+insect: roaches
+insect: rove beetle
+insect: sandflies
+insect: sandfly
+insect: scale insect
+insect: scarab
+insect: scarab beetle
+insect: shield bug
+insect: silverfish
+insect: skeeter
+insect: skeeters
+insect: spittlebug
+insect: spotted lanternfly
+insect: squash bug
+insect: stag beetle
+insect: stick bugs
+insect: stick insect
+insect: stink bug
+insect: stink bugs
+insect: termite
+insect: termites
+insect: thrips
+insect: treehopper
+insect: true bug
+insect: tsetse fly
+insect: varied carpet beetle
+insect: walking stick
+insect: walking sticks
+insect: wasp
+insect: wasps
+insect: water boatman
+insect: water bug
+insect: water strider
+insect: weevil
+insect: weevils
+insect: western conifer seed bug
+insect: whirligig beetle
+insect: white ants
+insect: yellow crazy ant
+j: jabiru
+j: jack mackerel
+j: jack russell
+j: jack russell terrier
+j: jackal
+j: jackdaw
+j: jackrabbit
+j: jagdterrier
+j: jaguar
+j: jaguarundi
+j: jämthund
+j: japanese badger
+j: japanese chin
+j: japanese eel
+j: japanese marten
+j: japanese otter
+j: japanese quail
+j: japanese serow
+j: japanese weasel
+j: javan green magpie
+j: javan leopard
+j: javanese cat
+j: jay
+j: jellyfish
+j: jenny
+j: joey
+j: john dory
+j: jumping jack ant
+j: jumping spider
+j: junco
+j: june bug
+j: jungle babbler
+j: jungle cat
+job: archerfish
+job: army ant
+job: ashy tailorbird
+job: assassin bug
+job: australian shepherd
+job: barber fish
+job: baya weaver
+job: belgian shepherd
+job: bishop
+job: bishop bird
+job: blue grenadier
+job: bluestreak cleaner wrasse
+job: boatswain bird
+job: bombardier beetle
+job: boxer
+job: boxers
+job: buffalo weaver
+job: butcher bird
+job: butcherbird
+job: butcherbirds
+job: cardinal
+job: carpentar ant
+job: carpenter ant
+job: carpenter ants
+job: carpenter bee
+job: carpenter bees
+job: carpenter moth
+job: cleaner shrimp
+job: cleaner shrimps
+job: cleaner wrasse
+job: clown fish
+job: clownfish
+job: collared kingfisher
+job: common tailorbird
+job: cooper's hawk
+job: cooper's hawks
+job: coopers hawk
+job: córdoba fighting dog
+job: dark-necked tailorbird
+job: digger wasp
+job: doctor fish
+job: doctorfish
+job: driver ant
+job: drummer fish
+job: emperor penguin
+job: emperor penguins
+job: emperor scorpion
+job: emperor tamarin
+job: fiddler crab
+job: fisher
+job: fisher cat
+job: fishers
+job: fishing cat
+job: forester moth
+job: gardener bowerbird
+job: gardener snake
+job: gardner bowerbird
+job: german sheperd
+job: german shepherd
+job: german shepherds
+job: golden retriever
+job: golden retrievers
+job: golden-backed weaver
+job: grenadier
+job: guam kingfisher
+job: harvester ant
+job: hermit crab
+job: honey guide
+job: huntsman
+job: huntsman spider
+job: huntsman spiders
+job: indo pacific king mackerel
+job: king cobra
+job: king cobras
+job: king crab
+job: king mackerel
+job: king penguin
+job: king penguins
+job: kingfisher
+job: labrador retriever
+job: labrador retrievers
+job: lawyer fish
+job: lesser masked weaver
+job: mason bee
+job: mason bees
+job: mason wasp
+job: miller moth
+job: miller moths
+job: millerbird
+job: miner bee
+job: miner bird
+job: miniature american shepherd
+job: mining bee
+job: monk seal
+job: monkfish
+job: nurse shark
+job: nurse sharks
+job: orchard mason bee
+job: parson's chameleon
+job: pilot fish
+job: pilot whale
+job: pilot whales
+job: pilotfish
+job: pointers
+job: potter wasp
+job: potter wasps
+job: queen angelfish
+job: queen ants
+job: queen bees
+job: red admiral
+job: red mason bee
+job: red-headed weaver
+job: robber fly
+job: ruby crowned kinglet
+job: sawyer beetle
+job: sawyer beetles
+job: scout ant
+job: secretary bird
+job: secretary birds
+job: sergeant major
+job: setters
+job: sexten beetle
+job: sexton beetle
+job: silver-spotted skipper
+job: skipper butterflies
+job: skipper butterfly
+job: sociable weaver
+job: soldier ant
+job: soldier ants
+job: soldier beetle
+job: soldier beetles
+job: soldier crab
+job: soldier crabs
+job: soldier fly
+job: soldierfish
+job: spanish fighting bull
+job: suregonfish
+job: surgeon fish
+job: surgeonfish
+job: tailor
+job: tailorbird
+job: tailorbirds
+job: tailorbrid
+job: thick-billed weaver
+job: trumpeter swan
+job: village weaver
+job: vitelline masked weaver
+job: vogelkop gardener bowerbird
+job: weaver ant
+job: weaver ants
+job: weaver bird
+job: weaver birds
+job: weaver finch
+job: weaverbird
+job: white shepherd
+job: white swiss shepherd dog
+job: white throated kingfisher
+job: worker bee
+job: worker bees
+k: kagu
+k: kaka
+k: kākā
+k: kakapo
+k: kākāpō
+k: kakapo parrot
+k: kakariki
+k: kalong
+k: kaluga
+k: kangaroo
+k: kangaroo mouse
+k: kangaroo rat
+k: kangaroos
+k: kangeroo
+k: karakachan dog
+k: karelian bear dog
+k: katydid
+k: katydids
+k: kea
+k: kea parrot
+k: keel-billed toucan
+k: keeshond
+k: kellas cat
+k: kelpfish
+k: kelpie
+k: kenyan sand boa
+k: kererū
+k: kermode bear
+k: kerry blue terrier
+k: kestrel
+k: khao manee
+k: kiang
+k: kid
+k: kiger mustang
+k: kihansi spray toad
+k: killdeer
+k: killer whale
+k: killifish
+k: king brown
+k: king brown snake
+k: king charles spaniel
+k: king cobra
+k: king cobra snake
+k: king crab
+k: king of the salmon
+k: king penguin
+k: king prawn
+k: king quail
+k: king salmon
+k: king snake
+k: king vulture
+k: kingbird
+k: kingfish
+k: kingfisher
+k: kingfisher bird
+k: kingklip
+k: kinglet
+k: kingsnake
+k: kinkajoo
+k: kinkajou
+k: kipunji
+k: kishu
+k: kiskadee
+k: kissing bugs
+k: kissing gourami
+k: kit fox
+k: kite
+k: kitefin shark
+k: kitten
+k: kittens
+k: kittiwake
+k: kittlitz's murrelet
+k: kitty
+k: kiwi
+k: kiwi bird
+k: klipspringer
+k: knifefish
+k: knobbed hornbill
+k: knysna seahorse
+k: koala
+k: koala bear
+k: koalas
+k: kob
+k: kobus kob
+k: kodiak bear
+k: koel
+k: kogia breviceps
+k: koi
+k: koi fish
+k: kokako
+k: kokanee
+k: kokanee salmon
+k: kokoni
+k: kombai dog
+k: komodo dragon
+k: komondor
+k: kookabura
+k: kookaburra
+k: kookaburras
+k: koolie
+k: korean jindo
+k: kouprey
+k: kowari
+k: krait
+k: kribenis
+k: krill
+k: kudu
+k: kudu bull
+k: kuhli loach
+k: kunming dog
+k: kurilian bobtail
+k: kuvasz
+l: lab
+l: labrador
+l: ladybird
+l: ladybug
+l: lamb
+l: lamprey
+l: langur
+l: lap dog
+l: lappet faced vulture
+l: lapu lapu
+l: lapwing
+l: lar gibbon
+l: largemouth
+l: largetooth sawfish
+l: laughing dove
+l: laysan albatross
+l: leech
+l: lemming
+l: lemur
+l: leopard
+l: leopard seal
+l: lesser capybara
+l: limpkin
+l: linsang
+l: lion
+l: lion cub
+l: lion tamarin
+l: lioness
+l: little auk
+l: little blue penguin
+l: lizard
+l: llama
+l: lobster
+l: locust
+l: loggerhead shrike
+l: long tailed chinchilla
+l: longhorn
+l: loon
+l: lorikeet
+l: louse
+l: lynx
+l: lyrebird
+lizard: ackie monitor
+lizard: agama
+lizard: anole
+lizard: anoles
+lizard: argentine tegu
+lizard: armadillo girdled lizard
+lizard: armadillo lizard
+lizard: asian water monitor
+lizard: basilisk
+lizard: bearded dragon
+lizard: bearded dragons
+lizard: beardie
+lizard: beardies
+lizard: bengal monitor
+lizard: black and white tegu
+lizard: blue tongue
+lizard: blue tongue skink
+lizard: blue tongued skink
+lizard: blue tongued skinks
+lizard: brown anole
+lizard: caiman lizard
+lizard: chameleon
+lizard: chameleons
+lizard: chinese water dragon
+lizard: chuckwalla
+lizard: collared lizard
+lizard: common basilisk
+lizard: common house gecko
+lizard: common lizard
+lizard: common slow worm
+lizard: crested gecko
+lizard: crested geckos
+lizard: day gecko
+lizard: draco lizard
+lizard: fence lizard
+lizard: fence lizards
+lizard: five lined skink
+lizard: flying dragon
+lizard: flying lizard
+lizard: frill neck lizard
+lizard: frilled lizard
+lizard: frilled lizards
+lizard: gargoyle gecko
+lizard: gecko
+lizard: geckos
+lizard: gila monster
+lizard: glass lizard
+lizard: goanna
+lizard: goannas
+lizard: green anole
+lizard: green iguana
+lizard: green iguanas
+lizard: horned lizard
+lizard: horned toad
+lizard: house gecko
+lizard: house geckos
+lizard: iguana
+lizard: iguanas
+lizard: jesus lizard
+lizard: komodo dragon
+lizard: komodo dragons
+lizard: lace monitor
+lizard: leaf tailed gecko
+lizard: legless lizard
+lizard: leopard gecko
+lizard: leopard geckos
+lizard: marine iguana
+lizard: mediterranean house gecko
+lizard: megalania
+lizard: monitor
+lizard: monitor lizard
+lizard: monitor lizards
+lizard: monitors
+lizard: mosasaurus
+lizard: mourning gecko
+lizard: nano chameleon
+lizard: new caledonian giant gecko
+lizard: new mexico whiptail
+lizard: nile monitor
+lizard: panther chameleon
+lizard: perentie
+lizard: plumed basilisk
+lizard: racerunner
+lizard: sand lizard
+lizard: sand lizards
+lizard: satanic leaf tailed gecko
+lizard: savannah monitor
+lizard: sheltopusik
+lizard: skink
+lizard: skinks
+lizard: slow worm
+lizard: tegu
+lizard: tegus
+lizard: texas horned lizard
+lizard: thorny devil
+lizard: tokay gecko
+lizard: tokay geckos
+lizard: uromastyx
+lizard: veiled chameleon
+lizard: wall lizard
+lizard: water dragon
+lizard: water monitor
+lizard: whiptail
+long: affenpinscher
+long: alligators
+long: anglerfish
+long: ankylosaurus
+long: archaeopteryx
+long: armadillos
+long: barracudas
+long: blackbirds
+long: bluebottle
+long: brachiosaurus
+long: budgerigar
+long: bullmastiff
+long: bumblebees
+long: bushmaster
+long: butterflies
+long: butterflyfish
+long: caterpillar
+long: cephalopod
+long: chameleons
+long: chimpanzee
+long: chimpanzees
+long: chinchilla
+long: cockroaches
+long: copperhead
+long: cottonmouth
+long: crocodiles
+long: crocodylia
+long: crustacean
+long: cuttlefish
+long: dachshunds
+long: dalmatians
+long: deathstalker
+long: dragonflies
+long: echinoderm
+long: frigatebird
+long: goldendoodle
+long: grasshopper
+long: grasshoppers
+long: greenfinch
+long: groundhogs
+long: hammerhead
+long: hartebeest
+long: hippopotamus
+long: hummingbird
+long: hummingbirds
+long: jackrabbits
+long: junglefowl
+long: kingfishers
+long: kookaburra
+long: kookaburras
+long: labradoodle
+long: leatherback
+long: loggerhead
+long: millipedes
+long: mockingbird
+long: mosquitoes
+long: muskellunge
+long: muttonbird
+long: nightingale
+long: nightingales
+long: orangutans
+long: oystercatcher
+long: parrotfish
+long: periwinkle
+long: polychaete
+long: pomeranian
+long: porcupines
+long: prairiedog
+long: pseudoscorpion
+long: pufferfish
+long: rattlesnake
+long: rattlesnakes
+long: rhinoceros
+long: rhinoceroses
+long: roadrunner
+long: rottweiler
+long: salamander
+long: salamanders
+long: sidewinder
+long: silverfish
+long: siphonophore
+long: sparrowhawk
+long: spinosaurus
+long: stegosaurus
+long: stickleback
+long: tarantulas
+long: tardigrade
+long: thoroughbred
+long: triceratops
+long: triggerfish
+long: tyrannosaurus
+long: velociraptor
+long: velociraptors
+long: weimaraner
+long: whippoorwill
+long: wildebeest
+long: wildebeests
+long: wolverines
+long: woodchucks
+long: woodpecker
+long: woodpeckers
+long: xoloitzcuintli
+long: yellowhammer
+long: yellowjacket
+m: macaw
+m: maggot
+m: magpie
+m: mahi mahi
+m: malayan tiger
+m: mallard
+m: mallard duck
+m: malleefowl
+m: manatee
+m: manchester terrier
+m: manta ray
+m: mare
+m: marlin
+m: masai giraffe
+m: maw worm
+m: meadowlark
+m: meerkat
+m: merino
+m: mice
+m: midge
+m: milkfish
+m: miniature bull terrier
+m: mink
+m: minnow
+m: moggy
+m: mole
+m: molossian hound
+m: mongoose
+m: monkey
+m: moose
+m: mosquito
+m: moth
+m: mountain beaver
+m: mountain cur
+m: mountain hare
+m: mountain lion
+m: mouse
+m: mud crab
+m: mudpuppy
+m: mule
+m: mussel
+m: myna
+mammal: aardvark
+mammal: aardwolf
+mammal: african buffalo
+mammal: alpaca
+mammal: american buffalo
+mammal: anteater
+mammal: antelope
+mammal: ape
+mammal: armadillo
+mammal: aspin
+mammal: aurochs
+mammal: aye aye
+mammal: baboon
+mammal: badger
+mammal: banteng
+mammal: bat
+mammal: bear
+mammal: bear cub
+mammal: beaver
+mammal: beef cow
+mammal: beluga
+mammal: billy
+mammal: billy goat
+mammal: binturong
+mammal: bison
+mammal: blue whale
+mammal: bobcat
+mammal: bonobo
+mammal: border terrier
+mammal: bovine
+mammal: bracco italiano
+mammal: brittany spaniel
+mammal: bucks
+mammal: buffalo
+mammal: buffaloes
+mammal: bull
+mammal: bullocks
+mammal: bulls
+mammal: bunnies
+mammal: burros
+mammal: calves
+mammal: camel
+mammal: cape buffalo
+mammal: capybara
+mammal: carabao
+mammal: caracal
+mammal: cat
+mammal: cats
+mammal: chamois
+mammal: cheetah
+mammal: chimpanzee
+mammal: chimps
+mammal: chinchilla
+mammal: chipmunk
+mammal: civet
+mammal: coati
+mammal: colts
+mammal: colugo
+mammal: columbian mammoth
+mammal: common eland
+mammal: cougar
+mammal: cow
+mammal: cows
+mammal: coyote
+mammal: dairy cow
+mammal: deer
+mammal: dik dik
+mammal: dingo
+mammal: does
+mammal: dog
+mammal: doggo
+mammal: dogs
+mammal: dolphin
+mammal: dolphin calf
+mammal: domestic rabbit
+mammal: donkey
+mammal: donkeys
+mammal: dugong
+mammal: echidna
+mammal: eland
+mammal: elephant
+mammal: elephant calf
+mammal: elephant shrew
+mammal: elk
+mammal: elk calf
+mammal: equine
+mammal: eurasian otter
+mammal: ewes
+mammal: farm dog
+mammal: fawns
+mammal: ferret
+mammal: fillies
+mammal: filly
+mammal: fisher
+mammal: foals
+mammal: fossa
+mammal: fox
+mammal: free ranging dog
+mammal: galago
+mammal: gazelle
+mammal: gelding
+mammal: genet
+mammal: gerbil
+mammal: gibbon
+mammal: giraffe
+mammal: giraffe calf
+mammal: gnu
+mammal: gnus
+mammal: goat
+mammal: gorilla
+mammal: gorillas
+mammal: groundhog
+mammal: guanaco
+mammal: guinea pig
+mammal: hamster
+mammal: hare
+mammal: hares
+mammal: hedgehog
+mammal: heifers
+mammal: hinds
+mammal: hippo
+mammal: hippopotamus
+mammal: hippos
+mammal: holstein friesian
+mammal: honey badger
+mammal: horse
+mammal: horses
+mammal: house cat
+mammal: hyena
+mammal: hyrax
+mammal: ibex
+mammal: impala
+mammal: jackal
+mammal: jaguar
+mammal: jenny
+mammal: jerboa
+mammal: joeys
+mammal: kangaroo
+mammal: kids
+mammal: kinkajou
+mammal: kittens
+mammal: kitties
+mammal: kitty
+mammal: koala
+mammal: kudu
+mammal: lagomorph
+mammal: lambs
+mammal: lemming
+mammal: lemur
+mammal: leopard
+mammal: leveret
+mammal: lion
+mammal: lion cub
+mammal: lioness
+mammal: lionesses
+mammal: llama
+mammal: loris
+mammal: lynx
+mammal: mammoth
+mammal: manatee
+mammal: mandrill
+mammal: mares
+mammal: markhor
+mammal: marmoset
+mammal: marmot
+mammal: marten
+mammal: mastodon
+mammal: meerkat
+mammal: merino sheep
+mammal: mink
+mammal: mole
+mammal: mongoose
+mammal: monkey
+mammal: monotreme
+mammal: moose
+mammal: moose calf
+mammal: mouflon
+mammal: mountain goat
+mammal: mouse
+mammal: mule
+mammal: muskox
+mammal: muskrat
+mammal: nanny
+mammal: nanny goat
+mammal: narwhal
+mammal: neapolitan mastiff
+mammal: nilgai
+mammal: numbat
+mammal: nutria
+mammal: ocelot
+mammal: okapi
+mammal: onager
+mammal: opossum
+mammal: orangutan
+mammal: orangutans
+mammal: orca
+mammal: oryx
+mammal: otter
+mammal: ox
+mammal: oxen
+mammal: panda
+mammal: pandas
+mammal: pangolin
+mammal: panther
+mammal: patterdale terrier
+mammal: pika
+mammal: platypus
+mammal: polar bear
+mammal: polar bears
+mammal: ponies
+mammal: porcupine
+mammal: prairie dog
+mammal: primate
+mammal: puma
+mammal: puppies
+mammal: quokka
+mammal: rabbit
+mammal: rabbit kit
+mammal: raccoon
+mammal: rams
+mammal: rat
+mammal: red panda
+mammal: reindeer
+mammal: rhino
+mammal: rhinos
+mammal: roos
+mammal: ruminant
+mammal: sable
+mammal: sea cow
+mammal: sea lion
+mammal: sea otter
+mammal: seal
+mammal: seal pup
+mammal: serval
+mammal: sheep
+mammal: shrew
+mammal: simian
+mammal: skunk
+mammal: sloth
+mammal: sperm whale
+mammal: springbok
+mammal: squirrel
+mammal: stag
+mammal: stallions
+mammal: steers
+mammal: steller's sea cow
+mammal: stoat
+mammal: striped skunk
+mammal: sugar glider
+mammal: sumatran orangutan
+mammal: tabby
+mammal: tapanuli orangutan
+mammal: tapir
+mammal: tarpan
+mammal: tarsier
+mammal: tasmanian devil
+mammal: tenrec
+mammal: tibetan terrier
+mammal: tiger
+mammal: tigress
+mammal: tomcats
+mammal: turnspit dog
+mammal: vicuna
+mammal: vole
+mammal: wallabies
+mammal: wallaby
+mammal: walrus
+mammal: walruses
+mammal: water buffalo
+mammal: water buffalo calf
+mammal: water buffaloes
+mammal: weasel
+mammal: wether
+mammal: whale
+mammal: whale calf
+mammal: wild bactrian camel
+mammal: wild sheep
+mammal: wildebeest
+mammal: wolf
+mammal: wolf pup
+mammal: wolverine
+mammal: wombat
+mammal: yak
+mammal: yearling
+mammal: zebra
+mammal: zebus
+marsupial: antechinus
+marsupial: antilopine kangaroo
+marsupial: bandicoot
+marsupial: bandicoots
+marsupial: bare nosed wombat
+marsupial: bennetts wallaby
+marsupial: bettong
+marsupial: bilbies
+marsupial: bilby
+marsupial: brush tail possum
+marsupial: brushtail possum
+marsupial: common brushtail possum
+marsupial: common opossum
+marsupial: common ringtail possum
+marsupial: common wallaroo
+marsupial: common wombat
+marsupial: cuscus
+marsupial: dibbler
+marsupial: diprotodon
+marsupial: dunnart
+marsupial: eastern barred bandicoot
+marsupial: eastern grey kangaroo
+marsupial: eastern greys
+marsupial: eastern quoll
+marsupial: fat tailed dunnart
+marsupial: feathertail glider
+marsupial: gilbert's potoroo
+marsupial: greater bilby
+marsupial: greater glider
+marsupial: grey kangaroo
+marsupial: grey kangaroos
+marsupial: hairy nosed wombat
+marsupial: honey possum
+marsupial: joey
+marsupial: joeys
+marsupial: kangaroo
+marsupial: kangaroos
+marsupial: koala
+marsupial: koala bear
+marsupial: koalas
+marsupial: marsupial mole
+marsupial: monito del monte
+marsupial: musky rat kangaroo
+marsupial: northern hairy nosed wombat
+marsupial: numbat
+marsupial: numbats
+marsupial: opossum
+marsupial: opossums
+marsupial: pademelon
+marsupial: pademelons
+marsupial: phascogale
+marsupial: planigale
+marsupial: possum
+marsupial: possums
+marsupial: potoroo
+marsupial: pygmy possum
+marsupial: quenda
+marsupial: quokka
+marsupial: quokkas
+marsupial: quoll
+marsupial: quolls
+marsupial: rat kangaroo
+marsupial: red kangaroo
+marsupial: red kangaroos
+marsupial: red necked wallaby
+marsupial: ringtail possum
+marsupial: ringtail possums
+marsupial: rock wallaby
+marsupial: roos
+marsupial: spotted quoll
+marsupial: squirrel glider
+marsupial: sugar glider
+marsupial: sugar gliders
+marsupial: swamp wallaby
+marsupial: tasmanian devil
+marsupial: tasmanian devils
+marsupial: tasmanian quoll
+marsupial: tasmanian tiger
+marsupial: thylacine
+marsupial: tree kangaroo
+marsupial: tree kangaroos
+marsupial: virginia opossum
+marsupial: wallabies
+marsupial: wallaby
+marsupial: wallaroo
+marsupial: wallaroos
+marsupial: water opossum
+marsupial: western grey kangaroo
+marsupial: wombat
+marsupial: wombats
+marsupial: woylie
+marsupial: yellow footed rock wallaby
+n: narwhal
+n: native hen
+n: nautiloid
+n: nautilus
+n: needlefish
+n: nene
+n: neon tetra
+n: new zealand fur seal
+n: new zealand longfin eel
+n: newfie
+n: newfoundland
+n: newt
+n: nighthawk
+n: nightingale
+n: nightjar
+n: nile crocodile
+n: nilgiri tahr
+n: norfolk terrier
+n: north african elephant
+n: northern bald ibis
+n: northern pike
+n: northern snakehead
+n: northern tamandua
+n: norway rat
+n: norwegian elkhound
+n: norwich terrier
+n: nudibranch
+n: numbat
+n: nurse shark
+n: nuthatch
+n: nutria
+named: adelie penguins
+named: allen's hummingbird
+named: anna's hummingbird
+named: baird's tapir
+named: belcher's sea snake
+named: bennett's wallaby
+named: bewick's swan
+named: blanding's turtle
+named: boykin spaniels
+named: bryde's whale
+named: budgett's frog
+named: burchell's zebra
+named: burmeister's porpoise
+named: campbell's dwarf hamster
+named: cavalier king charles spaniels
+named: clark's nutcracker
+named: commerson's dolphin
+named: cooper's hawk
+named: cooper's hawks
+named: coquerel's sifaka
+named: cuvier's beaked whale
+named: cuvier's dwarf caiman
+named: dabry's sturgeon
+named: dall sheep
+named: dall's porpoise
+named: darwin's bark spider
+named: darwin's fox
+named: darwin's frog
+named: darwin's rhea
+named: darwins finch
+named: doberman
+named: dobermanns
+named: dobermans
+named: fea's viper
+named: gee's golden langur
+named: geoffroy's cat
+named: geoffroy's spider monkey
+named: goodman's mouse lemur
+named: gordon setters
+named: gouldian finches
+named: grant's gazelle
+named: grevy's zebra
+named: grevy's zebras
+named: haast's eagle
+named: harris's hawk
+named: hector's dolphin
+named: hermann's tortoise
+named: humboldt penguin
+named: humboldt penguins
+named: humboldt squid
+named: humboldt squids
+named: jack russell terrier
+named: jack russell terriers
+named: jack russells
+named: jackson's chameleon
+named: james's flamingo
+named: james's flamingos
+named: kemp's ridley sea turtle
+named: king charles spaniel
+named: king charles spaniels
+named: kirk's dik dik
+named: lady amherst's pheasant
+named: lear's macaw
+named: lyall's wren
+named: morelet's crocodile
+named: morgan horses
+named: pallas cat
+named: pallas's cat
+named: parson russell terrier
+named: pere david's deer
+named: peters's elephantnose fish
+named: plott hounds
+named: przewalski's horse
+named: przewalski's horses
+named: queen alexandra's birdwing
+named: risso's dolphin
+named: ross's goose
+named: rothschild's giraffe
+named: rüppell's vulture
+named: russell's viper
+named: spix's macaw
+named: st bernards
+named: steller's jay
+named: steller's jays
+named: steller's sea cow
+named: steller's sea eagle
+named: steller's sea eagles
+named: steller's sea lion
+named: stellers sea eagle
+named: swainson's hawk
+named: thompsons gazelle
+named: thomson's gazelle
+named: thomson's gazelles
+named: verreaux's sifaka
+named: white's tree frog
+named: wilson's bird of paradise
+named: wilson's warbler
+number: black four eyed opossum
+number: bluntnose sixgill sharks
+number: broadnose sevengill shark
+number: brown four eyed opossum
+number: brown throated three toed sloth
+number: centipede
+number: centipedes
+number: double barred finch
+number: double crested cormorants
+number: eurasian three toed woodpecker
+number: five lined skink
+number: four eyed fish
+number: four horned antelope
+number: four toed hedgehog
+number: gray four eyed opossum
+number: hoffmann's two toed sloth
+number: linnaeus's two toed sloth
+number: millipede
+number: millipedes
+number: nine banded armadillo
+number: nine banded armadillos
+number: northern two lined salamander
+number: one humped camel
+number: pygmy three toed sloth
+number: seven gill shark
+number: seven spot ladybird
+number: seven spotted ladybug
+number: sevengill shark
+number: sharpnose sevengill shark
+number: six banded armadillo
+number: six gill shark
+number: six lined racerunner
+number: six spot burnet
+number: six spotted fishing spider
+number: six spotted tiger beetle
+number: sixgill shark
+number: sixgill sharks
+number: ten lined june beetle
+number: ten spined stickleback
+number: thirteen lined ground squirrel
+number: three banded armadillo
+number: three spined stickleback
+number: three spot gourami
+number: three toed box turtle
+number: three toed horse
+number: three toed sloth
+number: three toed sloths
+number: three toed woodpecker
+number: three wattled bellbird
+number: two barred crossbill
+number: two humped camel
+number: two lined salamander
+number: two spot ladybird
+number: two spotted ladybird
+number: two spotted octopus
+number: two spotted spider mite
+number: two toed amphiuma
+number: two toed sloth
+number: two toed sloths
+o: ʻōʻū
+o: oarfish
+o: ocelot
+o: octocoral
+o: octopus
+o: odd eyed cat
+o: oilfish
+o: ojos azules
+o: okapi
+o: okarito kiwi
+o: okinawa rail
+o: old english sheepdog
+o: olde english bulldogge
+o: olingo
+o: olinguito
+o: olm
+o: opossum
+o: orangutan
+o: orca
+o: oriental shorthair
+o: oriole
+o: ornate eagle ray
+o: oryx
+o: osprey
+o: ostrich
+o: otter
+o: otter shrew
+o: otterhound
+o: owl
+o: owl chick
+o: owlet
+o: ox
+o: oxen
+o: oyster
+o: oystercatcher
+owl: american barn owl
+owl: australian boobook
+owl: barking owls
+owl: barn owl
+owl: barn owls
+owl: barred owl
+owl: barred owls
+owl: bay owl
+owl: blakiston's fish owl
+owl: boobook
+owl: boreal owl
+owl: burrowing owl
+owl: burrowing owls
+owl: eagle owl
+owl: eagle owls
+owl: eastern barn owl
+owl: elf owl
+owl: elf owls
+owl: eurasian eagle owl
+owl: eurasian scops owl
+owl: fish owl
+owl: forest owlet
+owl: great grey owl
+owl: great grey owls
+owl: great horned owl
+owl: great horned owls
+owl: greater sooty owl
+owl: grey owl
+owl: hawk owl
+owl: horned owl
+owl: indian eagle owl
+owl: laughing owl
+owl: little owl
+owl: little owls
+owl: long eared owl
+owl: long eared owls
+owl: masked owl
+owl: morepork
+owl: northern hawk owl
+owl: northern saw whet owl
+owl: northern white faced owl
+owl: owlet
+owl: owlets
+owl: philippine eagle owl
+owl: powerful owl
+owl: pygmy owl
+owl: ruru
+owl: saw whet owl
+owl: scops owl
+owl: screech owl
+owl: screech owls
+owl: short eared owl
+owl: short eared owls
+owl: snow owl
+owl: snowy owl
+owl: snowy owls
+owl: spectacled owl
+owl: spotted owl
+owl: spotted owls
+owl: tawny owl
+owl: tawny owls
+owl: ural owl
+owl: verreaux's eagle owl
+owl: white owl
+p: pack rat
+p: panda
+p: pangolin
+p: panther
+p: parakeet
+p: parasitic worm
+p: parrot
+p: peacock
+p: peafowl
+p: peahen
+p: peeper
+p: pelican
+p: penguin
+p: perch
+p: pheasant
+p: philippine tarsier
+p: pigeon
+p: pike
+p: pilchard
+p: pinworm
+p: plains bison
+p: plankton
+p: platypus
+p: pointing dog
+p: pollock
+p: pony
+p: poodle
+p: possum
+p: pouched rat
+p: prairie dog
+p: prawn
+p: puffin
+p: pukeko
+p: puli dog
+p: puma
+p: pup
+p: puppy
+p: pye dog
+p: pyrenean mastiff
+p: python
+parrot: african grays
+parrot: african grey
+parrot: african grey parrot
+parrot: african greys
+parrot: alexandrine parakeet
+parrot: amazon parrot
+parrot: australian king parrot
+parrot: blue and gold macaw
+parrot: blue and yellow macaw
+parrot: blue and yellow macaws
+parrot: blue macaw
+parrot: budgerigar
+parrot: budgerigars
+parrot: budgie
+parrot: budgies
+parrot: caique
+parrot: carolina parakeet
+parrot: cockatiel
+parrot: cockatiels
+parrot: cockatoo
+parrot: cockatoos
+parrot: cocky
+parrot: collared lory
+parrot: conure
+parrot: conures
+parrot: corella
+parrot: eastern rosella
+parrot: eclectus
+parrot: eclectus parrot
+parrot: eclectus parrots
+parrot: galah
+parrot: galahs
+parrot: gang gang cockatoo
+parrot: glaucous macaw
+parrot: glossy black cockatoo
+parrot: green cheek conure
+parrot: green cheeked parakeet
+parrot: green parakeet
+parrot: green parrot
+parrot: green winged macaw
+parrot: grey parrot
+parrot: hyacinth macaw
+parrot: indian ringneck
+parrot: indian ringnecks
+parrot: jenday conure
+parrot: kaka
+parrot: kakapo
+parrot: kakapos
+parrot: kea
+parrot: keas
+parrot: lorikeet
+parrot: lorikeets
+parrot: lory
+parrot: lovebird
+parrot: lovebirds
+parrot: macaw
+parrot: macaws
+parrot: military macaw
+parrot: moluccan cockatoo
+parrot: monk parakeet
+parrot: nanday conure
+parrot: palm cockatoo
+parrot: parakeet
+parrot: parakeets
+parrot: parrotlet
+parrot: pesquet's parrot
+parrot: pink cockatoo
+parrot: pionus
+parrot: quaker parrot
+parrot: rainbow lorikeet
+parrot: rainbow lorikeets
+parrot: red and green macaw
+parrot: red crowned amazon
+parrot: red parrot
+parrot: red tailed black cockatoo
+parrot: red vented cockatoo
+parrot: ring necked parakeet
+parrot: ringneck
+parrot: ringneck parakeet
+parrot: rosella
+parrot: rosellas
+parrot: rosy faced lovebird
+parrot: salmon crested cockatoo
+parrot: scarlet macaw
+parrot: scarlet macaws
+parrot: senegal parrot
+parrot: spix's macaw
+parrot: sulfur crested cockatoo
+parrot: sulphur crested cockatoo
+parrot: sun conure
+parrot: thick billed parrot
+parrot: umbrella cockatoo
+parrot: white cockatoo
+parrot: yellow crested cockatoo
+parrot: yellow tailed black cockatoo
+penguin: adelie
+penguin: adelie penguin
+penguin: adelie penguins
+penguin: african
+penguin: african penguin
+penguin: african penguins
+penguin: baby penguin
+penguin: black footed penguin
+penguin: blue penguin
+penguin: blue penguins
+penguin: chinstrap
+penguin: chinstrap penguin
+penguin: chinstrap penguins
+penguin: crested penguin
+penguin: emperor
+penguin: emperor penguin
+penguin: emperor penguins
+penguin: erect crested penguin
+penguin: fairy penguin
+penguin: fairy penguins
+penguin: fiordland penguin
+penguin: galapagos
+penguin: galapagos penguin
+penguin: galapagos penguins
+penguin: gentoo
+penguin: gentoo penguin
+penguin: gentoo penguins
+penguin: giant penguin
+penguin: hoiho
+penguin: humboldt
+penguin: humboldt penguin
+penguin: humboldt penguins
+penguin: jackass penguin
+penguin: king
+penguin: king penguin
+penguin: king penguins
+penguin: korora
+penguin: little blue penguin
+penguin: little blue penguins
+penguin: little penguin
+penguin: little penguins
+penguin: macaroni
+penguin: macaroni penguin
+penguin: macaroni penguins
+penguin: magellanic penguin
+penguin: magellanic penguins
+penguin: northern rockhopper penguin
+penguin: penguin chick
+penguin: penguins
+penguin: rockhopper
+penguin: rockhopper penguin
+penguin: rockhopper penguins
+penguin: rockhoppers
+penguin: royal
+penguin: royal penguin
+penguin: snares penguin
+penguin: yellow eyed penguin
+penguin: yellow eyed penguins
+place: adelie penguin
+place: african bush elephant
+place: african elephant
+place: african elephants
+place: african forest elephant
+place: african grey parrot
+place: african lion
+place: african penguin
+place: african wild dog
+place: african wild dogs
+place: alaska king crab
+place: alaskan malamute
+place: alaskan malamutes
+place: amazon river dolphin
+place: american alligator
+place: american alligators
+place: american badger
+place: american bison
+place: american black bear
+place: american black bears
+place: american bulldog
+place: american crocodile
+place: american curl
+place: american eagle
+place: american marten
+place: american robins
+place: american woodcock
+place: amur leopard
+place: andean condor
+place: antarctic krill
+place: arabian camel
+place: arabian horse
+place: arctic fox
+place: arctic foxes
+place: arctic hares
+place: arctic wolf
+place: arctic wolves
+place: asian black bear
+place: asian elephant
+place: asian elephants
+place: asian palm civet
+place: asiatic lion
+place: atlantic salmon
+place: australian cattle dogs
+place: australian magpie
+place: australian shepherd
+place: australian shepherds
+place: baltimore oriole
+place: barbary macaque
+place: belgian malinois
+place: bengal tiger
+place: bengal tigers
+place: bornean orangutan
+place: boston terrier
+place: brazilian wandering spider
+place: british shorthairs
+place: burmese python
+place: california condor
+place: california condors
+place: canada geese
+place: canada goose
+place: canadian goose
+place: canary
+place: cape buffaloes
+place: carolina wren
+place: chihuahua
+place: chinese alligator
+place: chinese giant salamander
+place: cuban crocodile
+place: dalmatian
+place: dalmatian dog
+place: egyptian mau
+place: english bulldog
+place: english bulldogs
+place: english springer spaniel
+place: european badger
+place: european bison
+place: european pine marten
+place: european polecat
+place: european rabbit
+place: european robin
+place: florida panther
+place: florida panthers
+place: french bulldog
+place: french bulldogs
+place: galapagos tortoise
+place: galapagos tortoises
+place: german shepherd
+place: german shepherds
+place: great dane
+place: greenland shark
+place: guinea fowl
+place: guinea pig
+place: havanese dog
+place: hawaiian goose
+place: himalayan cat
+place: icelandic horse
+place: indian cobras
+place: indian elephant
+place: indian elephants
+place: indian pariah dog
+place: indian rhinoceros
+place: irish setters
+place: irish wolfhound
+place: japanese macaque
+place: japanese spider crab
+place: java sparrow
+place: javan rhinoceros
+place: kentucky warbler
+place: komodo dragon
+place: komodo dragons
+place: labrador
+place: labrador retriever
+place: labrador retrievers
+place: madagascar hissing cockroach
+place: maine coon
+place: maine coons
+place: malayan tapir
+place: maltese dog
+place: manx cat
+place: mexican wolf
+place: new zealand fur seals
+place: newfoundland
+place: newfoundland dogs
+place: nile crocodile
+place: nile crocodiles
+place: norwegian forest cat
+place: pacific cod
+place: patagonian mara
+place: persian cat
+place: persian cats
+place: philippine eagle
+place: philippine eagles
+place: pyrenean ibex
+place: rottweiler
+place: russian blue
+place: scottish terrier
+place: shetland pony
+place: siamese cat
+place: siamese cats
+place: siberian husky
+place: siberian tiger
+place: siberian tigers
+place: sumatran rhino
+place: sumatran tiger
+place: swedish vallhund
+place: sydney funnel web spider
+place: tasmanian devil
+place: tasmanian devils
+place: texas longhorn
+place: texas longhorns
+place: tibetan antelope
+place: tibetan mastiff
+place: turkey
+place: turkish angora
+place: virginia opossum
+place: welsh corgi
+place: western capercaillie
+place: yorkshire terrier
+place: yorkshire terriers
+plant: acorn woodpecker
+plant: african palm civet
+plant: apple snails
+plant: bamboo lemur
+plant: bamboo rat
+plant: bamboo shark
+plant: bamboo sharks
+plant: banana slug
+plant: banana slugs
+plant: bearded reedling
+plant: birch mouse
+plant: bramble shark
+plant: bush baby
+plant: bush dog
+plant: bush stone curlew
+plant: bushmaster
+plant: cabbage white
+plant: cabbage whites
+plant: cactus wren
+plant: cane toad
+plant: cane toads
+plant: cedar waxwing
+plant: cherry barb
+plant: cherry shrimp
+plant: coconut crab
+plant: coconut crabs
+plant: common wood pigeon
+plant: corn snake
+plant: corn snakes
+plant: cotton mouth
+plant: cottonmouth
+plant: cottonmouths
+plant: cottontail
+plant: cottontail rabbit
+plant: downy woodpecker
+plant: eurasian green woodpecker
+plant: eurasian tree sparrow
+plant: eurasian woodcock
+plant: fig wasp
+plant: flower mantis
+plant: grass carp
+plant: grass snake
+plant: grass snakes
+plant: grasshopper
+plant: grasshoppers
+plant: great spotted woodpecker
+plant: green tree python
+plant: kelp bass
+plant: kelp gull
+plant: leaf cutter ant
+plant: leaf insect
+plant: leaf insects
+plant: leaf sheep
+plant: leaf tailed gecko
+plant: leaf tailed geckos
+plant: leafcutter ants
+plant: leafy sea dragon
+plant: leafy seadragon
+plant: lemon shark
+plant: moss frog
+plant: mulberry silkworm
+plant: oak toad
+plant: oleander hawk moth
+plant: orchid mantis
+plant: palm civet
+plant: palm cockatoo
+plant: peach faced lovebirds
+plant: pileated woodpecker
+plant: pine marten
+plant: pine martens
+plant: potato beetle
+plant: potato beetles
+plant: pumpkinseed
+plant: pumpkinseeds
+plant: red eyed tree frog
+plant: red headed woodpecker
+plant: reed warbler
+plant: rose breasted grosbeak
+plant: rose chafer
+plant: rose ringed parakeets
+plant: rosella
+plant: seaweed crab
+plant: strawberry poison dart frog
+plant: sunflower star
+plant: thorny devil
+plant: tree frog
+plant: tree frogs
+plant: tree kangaroo
+plant: tree kangaroos
+plant: tree shrew
+plant: tree snakes
+plant: treeing walker coonhound
+plant: vine snake
+plant: willow ptarmigan
+plant: wood ants
+plant: wood bison
+plant: wood duck
+plant: wood ducks
+plant: wood frog
+plant: wood frogs
+plant: wood louse
+plant: wood stork
+plant: woodchucks
+plant: woodlice
+plant: woodpecker
+plant: woodpeckers
+plant: woodworm
+q: quagga
+q: quagga mussel
+q: quahog
+q: quail
+q: quaker parrot
+q: quarter horse
+q: queen angelfish
+q: queen ant
+q: queen bee
+q: queen butterfly
+q: queen conch
+q: queen parrotfish
+q: queen snake
+q: queen triggerfish
+q: queenfish
+q: queensland heeler
+q: queensland lungfish
+q: quetzal
+q: quokka
+q: quoll
+q: qurdbasar
+r: rabbit
+r: raccoon
+r: rafeiro do alentejo
+r: rainbow lorikeet
+r: rainbow trout
+r: rajapalayam dog
+r: ram
+r: rams
+r: rat
+r: rattlesnake
+r: raven
+r: ray
+r: red billed chough
+r: red deer
+r: red fox
+r: red grouse
+r: red gurnard
+r: red panda
+r: red seabream
+r: red whiskered bulbul
+r: redback
+r: redbone coonhound
+r: redtail catfish
+r: redworm
+r: reindeer
+r: reticulated giraffe
+r: rhino
+r: ringtail
+r: roach
+r: roadrunner
+r: roadrunners
+r: robin
+r: roborovski dwarf hamster
+r: rohu
+r: roly poly
+r: roo
+r: rook
+r: roos
+r: rooster
+r: rottie
+r: ruffed grouse
+r: russian toy
+raptor: african fish eagle
+raptor: american goshawk
+raptor: american kestrel
+raptor: amur falcon
+raptor: bald eagle
+raptor: bald eagles
+raptor: bat hawk
+raptor: bateleur
+raptor: bearded vulture
+raptor: black eagle
+raptor: black kite
+raptor: black winged kite
+raptor: bonelli's eagle
+raptor: booted eagle
+raptor: brahminy kite
+raptor: broad winged hawk
+raptor: buzzard
+raptor: buzzards
+raptor: caracara
+raptor: caracaras
+raptor: changeable hawk eagle
+raptor: chanting goshawk
+raptor: chicken hawk
+raptor: common buzzard
+raptor: common kestrel
+raptor: condor
+raptor: coopers hawk
+raptor: crested honey buzzard
+raptor: crested serpent eagle
+raptor: crowned eagle
+raptor: eagle
+raptor: eagles
+raptor: eaglet
+raptor: eaglets
+raptor: eastern imperial eagle
+raptor: eurasian goshawk
+raptor: eurasian sparrowhawk
+raptor: european honey buzzard
+raptor: falcon
+raptor: falcon chick
+raptor: falcons
+raptor: ferruginous hawk
+raptor: fighting eagle
+raptor: fish eagle
+raptor: fish eagles
+raptor: fish hawk
+raptor: golden eagle
+raptor: golden eagles
+raptor: goshawk
+raptor: goshawks
+raptor: gyrfalcon
+raptor: harpy eagle
+raptor: harrier
+raptor: harriers
+raptor: harris hawk
+raptor: hawk
+raptor: hawks
+raptor: hen harrier
+raptor: hobby
+raptor: honey buzzard
+raptor: imperial eagle
+raptor: kestrel
+raptor: kestrels
+raptor: kite
+raptor: kites
+raptor: lanner falcon
+raptor: marsh harrier
+raptor: martial eagle
+raptor: merlin
+raptor: merlins
+raptor: new zealand falcon
+raptor: northern harrier
+raptor: osprey
+raptor: ospreys
+raptor: pallid harrier
+raptor: papuan eagle
+raptor: peregrine falcon
+raptor: peregrine falcons
+raptor: peregrines
+raptor: philippine eagle
+raptor: prairie falcon
+raptor: red kite
+raptor: red shouldered hawk
+raptor: red tailed hawk
+raptor: red tailed hawks
+raptor: red tails
+raptor: rough legged buzzard
+raptor: rough legged hawk
+raptor: saker falcon
+raptor: sea eagle
+raptor: secretary bird
+raptor: serpent eagle
+raptor: sharp shinned hawk
+raptor: snake eagle
+raptor: spanish eagle
+raptor: spanish imperial eagle
+raptor: sparrowhawk
+raptor: sparrowhawks
+raptor: steller's sea eagle
+raptor: stellers sea eagle
+raptor: steppe eagle
+raptor: swainson's hawk
+raptor: swallow tailed kite
+raptor: swamp harrier
+raptor: tawny eagle
+raptor: verreaux's eagle
+raptor: vulture
+raptor: wedge tailed eagle
+raptor: wedge tails
+raptor: wedgie
+raptor: white bellied sea eagle
+raptor: white tailed eagle
+reptile: adder
+reptile: alligator
+reptile: alligator snapping turtles
+reptile: alligators
+reptile: american alligator
+reptile: anaconda
+reptile: anole
+reptile: anoles
+reptile: asp
+reptile: australian scrub python
+reptile: ball python
+reptile: basilisk
+reptile: bearded dragon
+reptile: black caiman
+reptile: black mamba
+reptile: boa
+reptile: boa constrictor
+reptile: boas
+reptile: box turtle
+reptile: bull snake
+reptile: burmese python
+reptile: caiman
+reptile: caimans
+reptile: california kingsnake
+reptile: chameleon
+reptile: chameleons
+reptile: chinese alligator
+reptile: cobra
+reptile: common watersnake
+reptile: copperhead
+reptile: coral snake
+reptile: corn snake
+reptile: cottonmouth
+reptile: crocodile
+reptile: crocodiles
+reptile: crocs
+reptile: dimetrodon
+reptile: dinosaur
+reptile: dwarf crocodile
+reptile: false gharial
+reptile: freshwater crocodile
+reptile: frilled lizard
+reptile: garter snake
+reptile: gators
+reptile: gavial
+reptile: gecko
+reptile: geckos
+reptile: gharial
+reptile: gila monster
+reptile: grass snake
+reptile: green anoles
+reptile: green mamba
+reptile: hognose snake
+reptile: ichthyosaur
+reptile: iguana
+reptile: iguanas
+reptile: inland taipan
+reptile: king cobra
+reptile: king snake
+reptile: komodo dragon
+reptile: komodo dragons
+reptile: krait
+reptile: leopard gecko
+reptile: lizard
+reptile: lizards
+reptile: many banded krait
+reptile: marine iguana
+reptile: milk snake
+reptile: monitor lizard
+reptile: monitors
+reptile: mosasaur
+reptile: nile crocodile
+reptile: nile crocodiles
+reptile: orinoco crocodile
+reptile: philippine crocodile
+reptile: plesiosaur
+reptile: pteranodon
+reptile: pterodactyl
+reptile: pterosaur
+reptile: python
+reptile: pythons
+reptile: quetzalcoatlus
+reptile: rat snake
+reptile: rattlers
+reptile: rattlesnake
+reptile: red eared sliders
+reptile: red spitting cobra
+reptile: reticulated python
+reptile: saltie
+reptile: salties
+reptile: saltwater crocodile
+reptile: sea snake
+reptile: sea turtle
+reptile: sea turtles
+reptile: siamese crocodile
+reptile: sidewinder
+reptile: skink
+reptile: skinks
+reptile: snake
+reptile: snakes
+reptile: snapping turtle
+reptile: spider tailed horned viper
+reptile: spinosaurus
+reptile: t rex
+reptile: taipan
+reptile: tegu
+reptile: tegus
+reptile: terrapin
+reptile: terrapins
+reptile: thorny devil
+reptile: tortoise
+reptile: tortoises
+reptile: triceratops
+reptile: tuatara
+reptile: turtle
+reptile: turtles
+reptile: tyrannotitan
+reptile: velociraptor
+reptile: viper
+reptile: water dragon
+reptile: western hognose snake
+reptile: yacare caiman
+rodent: agouti
+rodent: alpine marmot
+rodent: american red squirrel
+rodent: bamboo rat
+rodent: bank vole
+rodent: beaver
+rodent: beavers
+rodent: black rat
+rodent: black rats
+rodent: black squirrel
+rodent: brown rat
+rodent: brown rats
+rodent: capybara
+rodent: capybaras
+rodent: cavies
+rodent: cavy
+rodent: chinchilla
+rodent: chinchillas
+rodent: chipmunk
+rodent: chipmunks
+rodent: common degu
+rodent: coypu
+rodent: deer mouse
+rodent: degu
+rodent: dormice
+rodent: dormouse
+rodent: dumbo rat
+rodent: dwarf hamster
+rodent: edible dormouse
+rodent: eurasian beaver
+rodent: european edible dormouse
+rodent: european hamster
+rodent: fancy mice
+rodent: fancy rat
+rodent: field mice
+rodent: field mouse
+rodent: field vole
+rodent: flying squirrel
+rodent: fox squirrel
+rodent: gambian pouched rat
+rodent: gerbil
+rodent: gerbils
+rodent: giant squirrel
+rodent: golden hamster
+rodent: gopher
+rodent: gophers
+rodent: gray squirrel
+rodent: grey squirrel
+rodent: grey squirrels
+rodent: ground squirrel
+rodent: ground squirrels
+rodent: groundhog
+rodent: groundhogs
+rodent: guinea pig
+rodent: guinea pigs
+rodent: hamster
+rodent: hamsters
+rodent: harvest mouse
+rodent: house mice
+rodent: house mouse
+rodent: hutia
+rodent: indian giant squirrel
+rodent: jerboa
+rodent: jumping mouse
+rodent: kangaroo rat
+rodent: laboratory rat
+rodent: lemming
+rodent: lemmings
+rodent: mara
+rodent: marmot
+rodent: marmots
+rodent: mice
+rodent: mole rat
+rodent: mongolian gerbil
+rodent: mouse
+rodent: mouse pup
+rodent: muskrat
+rodent: muskrats
+rodent: naked mole rat
+rodent: norway rat
+rodent: nutria
+rodent: paca
+rodent: pack rat
+rodent: pack rats
+rodent: patagonian mara
+rodent: pocket gopher
+rodent: polynesian rat
+rodent: porcupine
+rodent: porcupines
+rodent: prairie dog
+rodent: prairie dogs
+rodent: rakali
+rodent: rat
+rodent: rats
+rodent: red squirrel
+rodent: red squirrels
+rodent: roof rats
+rodent: sewer rat
+rodent: spiny mouse
+rodent: squirrel
+rodent: squirrel kit
+rodent: squirrels
+rodent: syrian hamster
+rodent: tree squirrel
+rodent: viscacha
+rodent: vole
+rodent: voles
+rodent: water rats
+rodent: water vole
+rodent: winter white dwarf hamster
+rodent: wood mouse
+rodent: wood rat
+rodent: woodchuck
+rodent: woodchucks
+s: salmon
+s: sardine
+s: šarplaninac
+s: scent hound
+s: scorpion
+s: sea lion
+s: sea turtle
+s: seagull
+s: seal
+s: shark
+s: sheep
+s: sheepdog
+s: shepherd
+s: shrew
+s: shrimp
+s: siamang
+s: siberian rubythroat
+s: skink
+s: skunk
+s: skye terrier
+s: sled dog
+s: slug
+s: snail
+s: snake
+s: snapper
+s: solenodon
+s: somali ostrich
+s: sparrow
+s: spider
+s: sponge
+s: springbok
+s: squid
+s: squirrel
+s: sri lankan elephant
+s: stag
+s: starfish
+s: steer
+s: steppe bison
+s: steppe mammoth
+s: stick insect
+s: stickleback
+s: stingray
+s: stink badger
+s: stoat
+s: stoats
+s: striped polecat
+s: sunbird
+s: swan
+same: agama
+same: akita
+same: alpaca
+same: amoeba
+same: anaconda
+same: angora
+same: anhinga
+same: arapaima
+same: atlantic bluefin tuna
+same: blue crab
+same: dachshund
+same: eagle
+same: egyptian vulture
+same: ermine
+same: eurasian collared dove
+same: eurasian griffon vulture
+same: eurasian magpie
+same: european hare
+same: ewe
+same: gosling
+same: greenland dog
+same: ground hog
+same: groundhog
+same: gun dog
+same: hagfish
+same: hawkfish
+same: hogfish
+same: house finch
+same: kodiak
+same: land snail
+same: leopard seal
+same: little owl
+same: nicobar pigeon
+same: red deer
+same: red setter
+same: reindeer
+same: roadrunner
+same: roe deer
+same: rooster
+same: rottweiler
+same: sea bass
+same: sea snakes
+same: seals
+same: sharks
+same: skunks
+same: slow loris
+same: snakes
+same: snowy albatross
+same: spiders
+same: springboks
+same: sumatran rhinoceros
+same: swallows
+same: swans
+same: tabby cat
+same: tit
+same: tomcat
+same: trout
+same: western jackdaw
+same: yellow canary
+seal: antarctic fur seal
+seal: arctic ringed seal
+seal: australian sea lion
+seal: baikal seal
+seal: bearded seal
+seal: california sea lion
+seal: cape fur seal
+seal: caspian seal
+seal: common seal
+seal: crabeater seal
+seal: eared seal
+seal: elephant seal
+seal: elephant seals
+seal: freshwater seal
+seal: fur seal
+seal: fur seals
+seal: galápagos fur seal
+seal: galapagos sea lion
+seal: gray seal
+seal: grey seal
+seal: grey seals
+seal: guadalupe fur seal
+seal: harbor seal
+seal: harbour seals
+seal: harp seal
+seal: harp seals
+seal: hawaiian monk seal
+seal: hooded seal
+seal: hooded seals
+seal: ice seal
+seal: japanese sea lion
+seal: juan fernández fur seal
+seal: ladoga ringed seal
+seal: leopard seal
+seal: leopard seals
+seal: mediterranean monk seal
+seal: monk seal
+seal: monk seals
+seal: new zealand sea lion
+seal: northern elephant seal
+seal: northern fur seal
+seal: ribbon seal
+seal: ringed seal
+seal: ross seal
+seal: saimaa ringed seal
+seal: sea lion
+seal: sea lion pup
+seal: sea lions
+seal: seal
+seal: seal pup
+seal: sealion
+seal: seals
+seal: south american fur seal
+seal: south american sea lion
+seal: southern elephant seal
+seal: southern elephant seals
+seal: spotted seal
+seal: spotted seals
+seal: steller sea lion
+seal: subantarctic fur seal
+seal: ungava seal
+seal: walrus
+seal: walrus calf
+seal: walruses
+seal: weddell seal
+seal: weddell seals
+shark: angel shark
+shark: basking shark
+shark: basking sharks
+shark: bigeye thresher
+shark: bigeyed sixgill shark
+shark: black tip shark
+shark: blacktip
+shark: blacktip reef shark
+shark: blacktip shark
+shark: blacktips
+shark: blue pointer
+shark: blue shark
+shark: blue sharks
+shark: bonnethead
+shark: bramble shark
+shark: bronze whaler
+shark: bronzie
+shark: bull shark
+shark: bull sharks
+shark: bullhead shark
+shark: bullshark
+shark: carcharocles megalodon
+shark: carcharodon carcharias
+shark: caribbean reef shark
+shark: carpet shark
+shark: cat shark
+shark: catshark
+shark: common thresher
+shark: cookie cutter shark
+shark: cookiecutter
+shark: cookiecutter shark
+shark: copper shark
+shark: cow shark
+shark: crocodile shark
+shark: dogfish
+shark: dogfish shark
+shark: dusky shark
+shark: dwarf lantern shark
+shark: dwarf lanternshark
+shark: epaulette shark
+shark: frilled shark
+shark: galapagos shark
+shark: ganges shark
+shark: goblin shark
+shark: great hammerhead
+shark: great hammerheads
+shark: great whit shark
+shark: great white
+shark: great white shark
+shark: great whites
+shark: greenlad shark
+shark: greenland shark
+shark: greenland sharks
+shark: grey nurse
+shark: grey reef shark
+shark: ground shark
+shark: gummy shark
+shark: gummy sharks
+shark: hamerhead
+shark: hammerhead
+shark: hammerhead shark
+shark: hammerhead sharks
+shark: hammerheads
+shark: hammerhed shark
+shark: horn shark
+shark: houndshark
+shark: kitefin shark
+shark: lantern shark
+shark: lemon shark
+shark: lemon sharks
+shark: leopard shark
+shark: leopard sharks
+shark: longfin mako
+shark: longfin mako shark
+shark: mako
+shark: mako shark
+shark: makos
+shark: megalodon
+shark: megamouth
+shark: megamouth shark
+shark: milk sharks
+shark: nervous shark
+shark: nurse shark
+shark: nurse sharks
+shark: oceanic whitetip
+shark: oceanic whitetips
+shark: pacific sleeper shark
+shark: pelagic thresher
+shark: pocket shark
+shark: porbeagle
+shark: port jackson
+shark: port jackson shark
+shark: portuguese dogfish
+shark: pygmy shark
+shark: ragged tooth shark
+shark: ragged-tooth shark
+shark: reef shark
+shark: reef sharks
+shark: requiem shark
+shark: rhincodon typus
+shark: river shark
+shark: salmon shark
+shark: sand shark
+shark: sand tiger
+shark: sand tiger shark
+shark: sand tigers
+shark: sand tigre
+shark: sandbar shark
+shark: sandbar sharks
+shark: saw shark
+shark: sawshark
+shark: scalloped hammerhead
+shark: school shark
+shark: sevengill shark
+shark: shark
+shark: sharpnose shark
+shark: shortfin mako
+shark: shortfin mako shark
+shark: silky shark
+shark: six gill shark
+shark: sixgill shark
+shark: sleeper shark
+shark: small spotted catshark
+shark: smooth hammerhead
+shark: smooth hound
+shark: southern sleeper shark
+shark: speartooth shark
+shark: spinner shark
+shark: spiny dogfish
+shark: spotted wobbegong
+shark: tasselled wobbegong
+shark: tawny nurse shark
+shark: thresher
+shark: thresher shark
+shark: threshers
+shark: tiger shark
+shark: tiger sharks
+shark: tope
+shark: whale shark
+shark: whale sharks
+shark: whaler shark
+shark: white pointer
+shark: white pointers
+shark: white sharks
+shark: white tip shark
+shark: whitetip reef shark
+shark: winghead shark
+shark: wobbegong
+shark: wobbegongs
+shark: wobegong
+shark: zambezi shark
+shark: zebra shark
+size: asian small clawed otter
+size: atlantic goliath grouper
+size: big brown bat
+size: big brown bats
+size: big cat
+size: big cats
+size: bighorn sheep
+size: colossal squid
+size: continental toy spaniel
+size: dwarf crocodile
+size: dwarf hamster
+size: dwarf hamsters
+size: dwarf rabbit
+size: giant african snail
+size: giant anteater
+size: giant anteaters
+size: giant armadillo
+size: giant centipede
+size: giant clam
+size: giant clams
+size: giant gippsland earthworm
+size: giant grouper
+size: giant hornet
+size: giant isopod
+size: giant otter
+size: giant otters
+size: giant pacific octopus
+size: giant pacific octopuses
+size: giant panda
+size: giant panda bear
+size: giant pandas
+size: giant salamander
+size: giant squid
+size: giant squids
+size: giant squirrel
+size: giant tortoise
+size: giant tortoises
+size: giant trevally
+size: giant water bug
+size: great ape
+size: great apes
+size: great auk
+size: great blue heron
+size: great blue herons
+size: great bustard
+size: great cormorant
+size: great dane
+size: great danes
+size: great egret
+size: great grey owl
+size: great hammerhead
+size: great hammerheads
+size: great hornbill
+size: great horned owl
+size: great horned owls
+size: great indian bustard
+size: great pyrenees
+size: great tailed grackle
+size: great white shark
+size: great white sharks
+size: greater coucal
+size: greater flamingo
+size: greater kudu
+size: greater rhea
+size: greater roadrunner
+size: greater swiss mountain dog
+size: largemouth bass
+size: least weasel
+size: lesser flamingo
+size: lesser kudu
+size: lesser panda
+size: little blue penguins
+size: little brown bat
+size: little brown bats
+size: little egret
+size: little egrets
+size: little owl
+size: little owls
+size: little penguin
+size: long eared owl
+size: long eared owls
+size: long tailed tits
+size: long tailed weasel
+size: mini poodle
+size: miniature horses
+size: miniature poodle
+size: miniature schnauzer
+size: miniature schnauzers
+size: pygmy goat
+size: pygmy hippo
+size: pygmy hippos
+size: pygmy marmoset
+size: pygmy marmosets
+size: pygmy owl
+size: short eared owl
+size: short eared owls
+size: short tail stingray
+size: short tailed weasel
+size: smallmouth bass
+size: toy poodle
+size: toy poodles
+sky: bali starling
+sky: basket star
+sky: brittle star
+sky: cloud leopard
+sky: cloud rat
+sky: clouded leopard
+sky: clouded leopards
+sky: clouded monitor
+sky: cloudy catshark
+sky: comet moths
+sky: common starling
+sky: desert rain frog
+sky: electric eel
+sky: formosan clouded leopard
+sky: frostfish
+sky: ice fish
+sky: icefish
+sky: lightning bug
+sky: lightning bugs
+sky: luna moth
+sky: luna moths
+sky: moon bear
+sky: moon bears
+sky: moon jellies
+sky: moon jelly
+sky: moon jellyfish
+sky: moon snail
+sky: moonfish
+sky: northern star coral
+sky: northern storm petrel
+sky: ocean sunfish
+sky: ochre sea star
+sky: rain frog
+sky: rain frogs
+sky: rainbow bee eater
+sky: rainbow boa
+sky: rainbow boas
+sky: rainbow lorikeet
+sky: rainbow lorikeets
+sky: rainbow parrotfish
+sky: rainbow shark
+sky: rainbow trout
+sky: rainbowfish
+sky: sea star
+sky: sea stars
+sky: silken windhound
+sky: skylark
+sky: snow bunting
+sky: snow crab
+sky: snow fox
+sky: snow geese
+sky: snow goose
+sky: snow leopard
+sky: snow leopards
+sky: snow monkey
+sky: snow sheep
+sky: snowshoe hare
+sky: snowshoe hares
+sky: snowy egrets
+sky: snowy owl
+sky: snowy owls
+sky: star nosed mole
+sky: star nosed moles
+sky: star tortoise
+sky: starfish
+sky: stargazer
+sky: starling
+sky: storm petrel
+sky: storm petrels
+sky: sun bear
+sky: sun bears
+sky: sun beetle
+sky: sun conure
+sky: sun conures
+sky: sun spider
+sky: sunbird
+sky: sunbirds
+sky: sunfish
+sky: sunflower sea star
+sky: sunflower star
+sky: sunshine bass
+sky: thunderbird
+sky: violet backed starling
+sky: white cloud mountain minnow
+sky: wind scorpion
+sky: windowpane oyster
+snake: adder
+snake: adders
+snake: anaconda
+snake: anacondah
+snake: anacondas
+snake: anakonda
+snake: asp
+snake: ball python
+snake: ball pythons
+snake: ballpython
+snake: banded krait
+snake: black mamba
+snake: black mambas
+snake: black racer
+snake: black snake
+snake: blood python
+snake: boa
+snake: boa constrictor
+snake: boa constrictors
+snake: bomslang
+snake: boomslang
+snake: boomslangs
+snake: brown snake
+snake: brown snakes
+snake: brown tree snake
+snake: bull snake
+snake: burmese python
+snake: bushmaster
+snake: cape cobra
+snake: carpet python
+snake: carpet pythons
+snake: central african rock python
+snake: checkered keelback
+snake: coastal taipan
+snake: cobra
+snake: cobras
+snake: common garter snake
+snake: common krait
+snake: copperhead
+snake: copperheads
+snake: copperhed
+snake: coral snake
+snake: corn snake
+snake: corn snakes
+snake: cottonmoth
+snake: cottonmouth
+snake: cottonmouths
+snake: death adder
+snake: dekay's brown snake
+snake: diamondback
+snake: diamondback rattler
+snake: diamondback rattlesnake
+snake: dubois' sea snake
+snake: dugite
+snake: eastern brown snake
+snake: eastern browns
+snake: eastern copperhead
+snake: eastern diamondback
+snake: eastern hognose snake
+snake: eastern indigo snake
+snake: eastern massasauga
+snake: egyptian cobra
+snake: emerald tree boa
+snake: eyelash viper
+snake: fer-de-lance
+snake: flying snake
+snake: gaboon viper
+snake: garter snake
+snake: garter snakes
+snake: golden lancehead
+snake: gopher snake
+snake: grass snake
+snake: grass snakes
+snake: green anaconda
+snake: green mamba
+snake: green mambas
+snake: green tree python
+snake: hognose
+snake: hognose snake
+snake: hognose snakes
+snake: horned adder
+snake: horned viper
+snake: indian python
+snake: inland taipan
+snake: jararaca
+snake: keelback
+snake: king brown
+snake: king cobra
+snake: king cobras
+snake: king snake
+snake: kingsnake
+snake: krait
+snake: kraits
+snake: mamba
+snake: mamushi
+snake: mangrove snake
+snake: massasauga
+snake: milk snake
+snake: milksnake
+snake: monocled cobra
+snake: naja naja
+snake: pit viper
+snake: puff adder
+snake: puff adders
+snake: pyhton
+snake: python
+snake: pythons
+snake: pyton
+snake: racer
+snake: rat snake
+snake: rat snakes
+snake: rattelsnake
+snake: rattle snake
+snake: rattlers
+snake: rattlesnake
+snake: rattlesnakes
+snake: red belly black snake
+snake: resticulated python
+snake: reticulatd python
+snake: reticulated python
+snake: rhinoceros viper
+snake: ribbon snake
+snake: ring necked snake
+snake: ringneck snake
+snake: rinkhals
+snake: rosy boa
+snake: royal python
+snake: rubber boa
+snake: russells viper
+snake: san francisco garter snake
+snake: sand boa
+snake: saw scaled viper
+snake: saw-scaled viper
+snake: sea krait
+snake: sea snake
+snake: shield-nosed snake
+snake: sidewinder
+snake: spitting cobra
+snake: sunbeam snake
+snake: taipan
+snake: taipans
+snake: tiger keelback
+snake: tiger snake
+snake: timber rattlesnake
+snake: titanoboa
+snake: tree snake
+snake: vine snake
+snake: viper
+snake: wart snake
+snake: water moccasin
+snake: water moccasins
+snake: western diamondback
+snake: whipsnake
+snake: yellow anaconda
+snake: yellow bellied sea snake
+snake: yellow lipped sea krait
+spider: american house spider
+spider: australian funnel web spider
+spider: banana spider
+spider: bird eating spider
+spider: black house spider
+spider: black widow
+spider: black widows
+spider: brazilian wandering spider
+spider: brown recluse
+spider: brown recluse spider
+spider: brown recluses
+spider: cellar spider
+spider: cellar spiders
+spider: cobweb spider
+spider: crab spider
+spider: crab spiders
+spider: cross spider
+spider: daddy long legs
+spider: daddy long legs spider
+spider: diving bell spider
+spider: domestic house spider
+spider: false widow
+spider: false widows
+spider: fishing spider
+spider: fishing spiders
+spider: funnel web
+spider: funnel web spider
+spider: funnel webs
+spider: garden spider
+spider: garden spiders
+spider: giant house spider
+spider: giant huntsman spider
+spider: golden orb weaver
+spider: golden silk orb weaver
+spider: goliath bird eater
+spider: goliath birdeater
+spider: grass spider
+spider: hobo spider
+spider: house spider
+spider: house spiders
+spider: huntsman
+spider: huntsman spider
+spider: huntsman spiders
+spider: huntsmans
+spider: joro spider
+spider: jumping spider
+spider: jumping spiders
+spider: katipō
+spider: lynx spider
+spider: malaysian earthtiger tarantula
+spider: mouse spider
+spider: orb weaver
+spider: orb weaver spider
+spider: orb weavers
+spider: peacock spider
+spider: peacock tarantula
+spider: raft spider
+spider: recluse
+spider: recluse spider
+spider: redback
+spider: redback spider
+spider: redback spiders
+spider: redbacks
+spider: sac spider
+spider: spitting spider
+spider: sydney funnel web
+spider: tarantula
+spider: tarantulas
+spider: trapdoor spider
+spider: trapdoor spiders
+spider: triangulate cobweb spider
+spider: velvet spider
+spider: wandering spider
+spider: wasp spider
+spider: water spider
+spider: white tailed spider
+spider: whitetail spider
+spider: widow
+spider: wolf spider
+spider: wolf spiders
+spider: woodlouse spider
+spider: yellow sac spider
+spider: zebra spider
+squid: argonaut
+squid: armhook squid
+squid: arrow squid
+squid: bigfin squid
+squid: blanket octopus
+squid: blue lined octopus
+squid: blue ringed octopus
+squid: blue ringed octopuses
+squid: bobtail squid
+squid: bobtail squids
+squid: broadclub cuttlefish
+squid: calamari
+squid: calamari squid
+squid: california two spot octopus
+squid: caribbean reef octopus
+squid: caribbean reef squid
+squid: coconut octopus
+squid: colossal squid
+squid: colossal squids
+squid: common cuttlefish
+squid: common octopus
+squid: cuttlefish
+squid: day octopus
+squid: dumbo octopus
+squid: dumbo octopuses
+squid: east pacific red octopus
+squid: european squid
+squid: firefly squid
+squid: flapjack octopus
+squid: flying squid
+squid: giant octopus
+squid: giant pacific octopus
+squid: giant pacific octopuses
+squid: giant squid
+squid: giant squids
+squid: glass octopus
+squid: glass squid
+squid: greater blue ringed octopus
+squid: hawaiian bobtail squid
+squid: humboldt squid
+squid: humboldt squids
+squid: japanese flying squid
+squid: kraken
+squid: larger pacific striped octopus
+squid: market squid
+squid: mimic octopus
+squid: mimic octopuses
+squid: nautilus
+squid: nautiluses
+squid: neon flying squid
+squid: octopi
+squid: octopus
+squid: octopuses
+squid: pacific octopus
+squid: reef squid
+squid: robust clubhook squid
+squid: seven arm octopus
+squid: southern blue ringed octopus
+squid: squid
+squid: squids
+squid: umbrella octopus
+squid: vampire squid
+squid: veined octopus
+squid: whip lash squid
+t: t rex
+t: tabby
+t: tadpole
+t: tamaraw
+t: tamarin
+t: tarantula
+t: tautog
+t: tawny frogmouth
+t: tawny owl
+t: techichi
+t: tegu
+t: termite
+t: terrapin
+t: terrier
+t: thick billed raven
+t: thrasher
+t: thrush
+t: tibetan spaniel
+t: tick
+t: tiger
+t: tiger cub
+t: tiger shark
+t: tilapia
+t: toad
+t: tom turkey
+t: tomcat
+t: tortie
+t: tortoise
+t: toucan
+t: tree frog
+t: trilobite
+t: trilobites
+t: trout
+t: tsavo lion
+t: tube worm
+t: tufted capuchin
+t: tufted puffin
+t: tui
+t: tūī
+t: tuna
+t: turaco
+t: turkey
+t: turtle
+t: tyrant flycatcher
+tool: archerfish
+tool: arrow crab
+tool: arrowana
+tool: axolotl
+tool: bow fin
+tool: bowfin
+tool: bowhead whale
+tool: bowhead whales
+tool: bullet ants
+tool: cannonball jellyfish
+tool: chain dogfish
+tool: clown knifefish
+tool: clown triggerfish
+tool: common torpedo
+tool: cutlassfish
+tool: dart frog
+tool: drill
+tool: drill monkey
+tool: eurasian spoonbill
+tool: fork tailed drongo
+tool: great hammerheads
+tool: hammer headed bat
+tool: hammerhead
+tool: hammerhead bats
+tool: hammerhead shark
+tool: hammerhead sharks
+tool: hammerhead worms
+tool: hatchetfish
+tool: hookworm
+tool: knifefish
+tool: lagoon triggerfish
+tool: lancetfish
+tool: longnose lancetfish
+tool: nail tail wallaby
+tool: needlefish
+tool: northern pike
+tool: paddlefish
+tool: pike
+tool: pin tailed whydah
+tool: pinscher
+tool: pistol shrimp
+tool: pistol shrimps
+tool: poison dart frog
+tool: poison dart frogs
+tool: razor bills
+tool: razor clam
+tool: razor clams
+tool: razorbill
+tool: sabre toothed cats
+tool: saw scaled viper
+tool: saw shark
+tool: saw whet owl
+tool: sawfish
+tool: sawfly
+tool: scalpel
+tool: scissor tailed flycatcher
+tool: shovel nosed guitarfish
+tool: shovel nosed snake
+tool: shoveler
+tool: shovelhead shark
+tool: spear nosed bat
+tool: spearfish
+tool: spiny lobster
+tool: spoon billed sandpiper
+tool: spoon worm
+tool: spoonbill
+tool: spoonbills
+tool: sword billed hummingbird
+tool: swordfish
+tool: titan triggerfish
+tool: trap jaw ants
+tool: trapdoor spiders
+tool: triggerfish
+tool: wedge tailed eagle
+tool: wedge tailed eagles
+tool: whiptail lizard
+tool: whiptail stingray
+tool: whipworm
+tool: white throated needletail
+tool: wire fox terrier
+tool: yellow faced whipsnake
+turtle: african spurred tortoise
+turtle: aldabra giant tortoise
+turtle: aldabra tortoise
+turtle: alligator snappers
+turtle: alligator snapping turtle
+turtle: amazon mata mata
+turtle: archelon
+turtle: blandings turtle
+turtle: box turtle
+turtle: box turtles
+turtle: central asian tortoise
+turtle: chinese softshell turtle
+turtle: common snapping turtle
+turtle: cooter
+turtle: desert tortoise
+turtle: diamondback terrapin
+turtle: eastern box turtle
+turtle: eastern long necked turtle
+turtle: flatback sea turtle
+turtle: florida softshell turtle
+turtle: galapagos tortoise
+turtle: giant tortoise
+turtle: giant tortoises
+turtle: gopher tortoise
+turtle: greek tortoise
+turtle: green sea turtle
+turtle: green turtle
+turtle: green turtles
+turtle: hawksbill
+turtle: hawksbill sea turtle
+turtle: hawksbills
+turtle: hermann's tortoise
+turtle: hoan kiem turtle
+turtle: indian flapshell turtle
+turtle: indian star tortoise
+turtle: kemp's ridley
+turtle: leatherback
+turtle: leatherback sea turtle
+turtle: leatherbacks
+turtle: leopard tortoise
+turtle: loggerhead
+turtle: loggerhead sea turtle
+turtle: loggerheads
+turtle: map turtle
+turtle: map turtles
+turtle: mata mata
+turtle: matamata
+turtle: megalochelys atlas
+turtle: mud turtle
+turtle: mud turtles
+turtle: musk turtle
+turtle: musk turtles
+turtle: north american box turtle
+turtle: olive ridley
+turtle: painted turtle
+turtle: painted turtles
+turtle: pancake tortoise
+turtle: pig nosed turtle
+turtle: pinta island tortoise
+turtle: pond slider
+turtle: pond turtle
+turtle: radiated tortoise
+turtle: red eared slider
+turtle: red eared sliders
+turtle: red footed tortoise
+turtle: ridley sea turtle
+turtle: russian tortoise
+turtle: sea turtle
+turtle: sea turtle hatchling
+turtle: sea turtles
+turtle: slider
+turtle: sliders
+turtle: snake necked turtle
+turtle: snapper
+turtle: snapping turtle
+turtle: snapping turtles
+turtle: softshell turtle
+turtle: softshell turtles
+turtle: spiny softshell turtle
+turtle: spotted turtle
+turtle: star tortoise
+turtle: stinkpot
+turtle: sulcata
+turtle: sulcata tortoise
+turtle: terrapin
+turtle: terrapins
+turtle: tortoise
+turtle: tortoise hatchling
+turtle: tortoises
+turtle: turtle
+turtle: turtles
+turtle: vallarta mud turtle
+turtle: wood turtle
+turtle: yangtze giant softshell turtle
+turtle: yellow bellied slider
+u: uakari
+u: udzungwa forest partridge
+u: ugandan kob
+u: uinta ground squirrel
+u: ukrainian levkoy
+u: ultramarine flycatcher
+u: ultramarine lorikeet
+u: ulysses butterfly
+u: umbrella bird
+u: umbrellabird
+u: ungava brown bear
+u: unicornfish
+u: unstriped ground squirrel
+u: upland buzzard
+u: upland goose
+u: upland moa
+u: upland sandpiper
+u: urchin
+u: urial
+u: uromastyx
+u: uromastyx hardwickii
+u: ursine tree kangaroo
+u: urson
+u: urutu
+u: ussuri dhole
+u: utah prairie dog
+u: utahraptor
+v: vampire bat
+v: vampire squid
+v: van cat
+v: vaquita
+v: varied thrush
+v: veiled chameleon
+v: velociraptor
+v: velvet ant
+v: velvet worm
+v: venezuelan troupial
+v: verdin
+v: vervet
+v: vervet monkey
+v: vicuna
+v: vietnamese javan rhinoceros
+v: vine snake
+v: vinegaroon
+v: viper
+v: viperfish
+v: virginia opossum
+v: vixen
+v: vizsla
+v: vogelkop lophorina
+v: volcano rabbit
+v: vole
+v: voles
+v: volpino italiano
+v: vulture
+w: wahoo
+w: wallaby
+w: wallaroo
+w: walleye
+w: walrus
+w: warbler
+w: wasp
+w: water buffalo
+w: water flea
+w: water fleas
+w: water scorpion
+w: waxeye
+w: weasel
+w: weevil
+w: welsh springer spaniel
+w: welsh terrier
+w: western long beaked echidna
+w: western rockhopper penguin
+w: weta
+w: wētā
+w: whale
+w: whale louse
+w: whale shark
+w: white backed vulture
+w: white lion
+w: white shark
+w: whitebait
+w: whitefly
+w: wild goat
+w: wild yak
+w: wildebeest
+w: willy wagtail
+w: winkle
+w: winkles
+w: wirehaired pointing griffon
+w: wolf
+w: wolf cub
+w: wolf pup
+w: wombat
+w: woodchuck
+w: woodlice
+w: woodlouse
+w: woodpecker
+w: worm
+w: wren
+water: amazon parrot
+water: amazon river dolphin
+water: amazon river dolphins
+water: asian swamp eel
+water: atlantic puffins
+water: australasian swamphen
+water: baikal seal
+water: bay scallop
+water: bay scallops
+water: brook trout
+water: buffalo
+water: california sea lion
+water: chesapeake bay retriever
+water: creek chub
+water: cross river gorilla
+water: european water vole
+water: freshwater crocodile
+water: freshwater crocodiles
+water: giant oceanic manta ray
+water: green sea turtle
+water: irish water spaniel
+water: lake sturgeon
+water: lake trout
+water: lake whitefish
+water: lakeland terrier
+water: leafy sea dragon
+water: marsh deer
+water: marsh frogs
+water: marsh harrier
+water: nile crocodile
+water: nile crocodiles
+water: north american river otter
+water: ocean sunfish
+water: oceanic whitetip shark
+water: pacific salmon
+water: pond turtle
+water: pond turtles
+water: portuguese water dog
+water: reef sharks
+water: river dolphin
+water: river dolphins
+water: river otter
+water: river otters
+water: river trout
+water: saltwater crocodile
+water: saltwater crocodiles
+water: sea anemone
+water: sea anemones
+water: sea bass
+water: sea bream
+water: sea cow
+water: sea cucumber
+water: sea cucumbers
+water: sea dragon
+water: sea eagle
+water: sea eagles
+water: sea hare
+water: sea horse
+water: sea horses
+water: sea lamprey
+water: sea lion
+water: sea lions
+water: sea louse
+water: sea mink
+water: sea otter
+water: sea otters
+water: sea robin
+water: sea slug
+water: sea snail
+water: sea snake
+water: sea snakes
+water: sea spider
+water: sea star
+water: sea stars
+water: sea trout
+water: sea turtle
+water: sea turtles
+water: sea urchin
+water: sea urchins
+water: seagull
+water: seagulls
+water: seahorse
+water: spanish water dog
+water: steller's sea lion
+water: swamp eel
+water: swamp rabbit
+water: swamp wallabies
+water: swamp wallaby
+water: swamphen
+water: water buffalo
+water: water buffaloes
+water: water bug
+water: water dragons
+water: water fleas
+water: water moccasin
+water: water moccasins
+water: water monitor
+water: water rats
+water: water snake
+water: water strider
+water: water voles
+water: waterbuck
+whale: amazon river dolphin
+whale: baiji
+whale: baird's beaked whale
+whale: baleen whale
+whale: beaked whale
+whale: beluga
+whale: beluga whale
+whale: beluga whales
+whale: belugas
+whale: beluge
+whale: belugga
+whale: blainville's beaked whale
+whale: blue whale
+whale: blue whales
+whale: boto
+whale: bottlenose
+whale: bottlenose dolphin
+whale: bottlenose dolphins
+whale: bottlnose dolphin
+whale: bowhead
+whale: bowhead whale
+whale: bryde's whale
+whale: brydes whale
+whale: commerson's dolphin
+whale: commersons dolphin
+whale: common bottlenose dolphin
+whale: common dolphin
+whale: common dolphins
+whale: common minke whale
+whale: cuvier's beaked whale
+whale: cuviers beaked whale
+whale: delphinus delphis
+whale: dolfin
+whale: dolphin
+whale: dolphin calf
+whale: dolphine
+whale: dolphins
+whale: dusky dolphin
+whale: dwarf sperm whale
+whale: false killer whale
+whale: fin whale
+whale: fin whales
+whale: franciscana
+whale: fraser's dolphin
+whale: ganges river dolphin
+whale: ginkgo-toothed beaked whale
+whale: gray whale
+whale: gray whales
+whale: greenland right whale
+whale: grey whale
+whale: harbor porpoise
+whale: harbour porpoises
+whale: heaviside's dolphin
+whale: hector's dolphin
+whale: hectors dolphin
+whale: hourglass dolphin
+whale: humback whale
+whale: humpback
+whale: humpback dolphin
+whale: humpback whale
+whale: humpback whales
+whale: humpbacks
+whale: humpbak
+whale: humpbak whale
+whale: indo pacific humpback dolphin
+whale: indus river dolphin
+whale: irrawaddy dolphin
+whale: irrawady dolphin
+whale: killer whale
+whale: killer whales
+whale: long-finned pilot whale
+whale: longman's beaked whale
+whale: maui dolphin
+whale: mekong dolphin
+whale: melon-headed whale
+whale: mesoplodon bidens
+whale: minke
+whale: minke whale
+whale: minke whales
+whale: narwal
+whale: narwhal
+whale: narwhals
+whale: north atlantic right whale
+whale: north pacific right whale
+whale: oceanic dolphin
+whale: omura's whale
+whale: orca
+whale: orcas
+whale: pacific white-sided dolphin
+whale: peale's dolphin
+whale: pilot whale
+whale: pilot whales
+whale: pink dolphin
+whale: pink river dolphin
+whale: porpoise
+whale: porpoises
+whale: pygmy killer whale
+whale: pygmy right whale
+whale: pygmy sperm whale
+whale: rice's whale
+whale: right whale
+whale: right whales
+whale: risso's dolphin
+whale: rissos dolphin
+whale: river dolphin
+whale: river dolphins
+whale: rorqual
+whale: rough-toothed dolphin
+whale: sei whale
+whale: shepherd's beaked whale
+whale: short finned pilot whale
+whale: southern right whale
+whale: sowerby's beaked whale
+whale: spade toothed whale
+whale: sperm wale
+whale: sperm whale
+whale: sperm whales
+whale: spinner dolphin
+whale: spotted dolphin
+whale: strap toothed whale
+whale: striped dolphin
+whale: toothed whale
+whale: tucuxi
+whale: vaquita
+whale: whale
+whale: whale calf
+whale: whales
+whale: wholphin
+whale: yangtze finless porpoise
+wolf: african painted dog
+wolf: african wild dog
+wolf: african wild dogs
+wolf: african wolf
+wolf: alaskan wolf
+wolf: andean fox
+wolf: arabian wolf
+wolf: arctic fox
+wolf: arctic foxes
+wolf: arctic wolf
+wolf: arctic wolves
+wolf: bat eared fox
+wolf: bengal fox
+wolf: black backed jackal
+wolf: black wolf
+wolf: blanford's fox
+wolf: bush dog
+wolf: cape fox
+wolf: cape hunting dog
+wolf: carolina dog
+wolf: corsac fox
+wolf: coydog
+wolf: coyote
+wolf: coyote pup
+wolf: coyotes
+wolf: coywolf
+wolf: cozumel fox
+wolf: crab eating fox
+wolf: cross fox
+wolf: culpeo
+wolf: darwin's fox
+wolf: desert fox
+wolf: dhole
+wolf: dholes
+wolf: dingo
+wolf: dingoes
+wolf: dingos
+wolf: dire wolf
+wolf: dog fox
+wolf: domesticated silver fox
+wolf: eastern wolf
+wolf: ethiopian wolf
+wolf: eurasian wolf
+wolf: falkland islands wolf
+wolf: fennec
+wolf: fennec fox
+wolf: fennec foxes
+wolf: fox
+wolf: fox cub
+wolf: fox kit
+wolf: foxes
+wolf: golden jackal
+wolf: gray fox
+wolf: gray wolf
+wolf: grey fox
+wolf: grey wolf
+wolf: grey wolves
+wolf: himalayan wolf
+wolf: hokkaido wolf
+wolf: iberian wolf
+wolf: indian wolf
+wolf: island fox
+wolf: italian wolf
+wolf: jackal
+wolf: jackals
+wolf: japanese raccoon dog
+wolf: japanese wolf
+wolf: kit fox
+wolf: kit foxes
+wolf: maned wolf
+wolf: maned wolves
+wolf: mexican wolf
+wolf: mongolian wolf
+wolf: new guinea singing dog
+wolf: northwestern wolf
+wolf: painted dog
+wolf: painted dogs
+wolf: painted wolf
+wolf: pampas fox
+wolf: pleistocene wolf
+wolf: polar fox
+wolf: raccoon dog
+wolf: red fox
+wolf: red foxes
+wolf: red wolf
+wolf: rüppell's fox
+wolf: short eared dog
+wolf: side striped jackal
+wolf: silver fox
+wolf: silver foxes
+wolf: south american fox
+wolf: south american gray fox
+wolf: steppe wolf
+wolf: swift fox
+wolf: swift foxes
+wolf: tanuki
+wolf: tibetan fox
+wolf: timber wolf
+wolf: timber wolves
+wolf: tod
+wolf: tundra wolf
+wolf: vancouver coastal sea wolf
+wolf: vixen
+wolf: vixens
+wolf: white wolf
+wolf: wild dog
+wolf: wild dogs
+wolf: wolf
+wolf: wolf cub
+wolf: wolf pup
+wolf: wolves
+y: yabbies
+y: yabby
+y: yak
+y: yaks
+y: yakutian laika
+y: yarara
+y: yellow baboon
+y: yellow bellied sapsucker
+y: yellow billed cuckoo
+y: yellow billed magpie
+y: yellow boxfish
+y: yellow eyed penguin
+y: yellow footed green pigeon
+y: yellow headed amazon
+y: yellow lab
+y: yellow legged gull
+y: yellow mongoose
+y: yellow perch
+y: yellow rumped warbler
+y: yellow spotted monitor
+y: yellow spotted rock hyrax
+y: yellow tang
+y: yellow throated marten
+y: yellow wagtail
+y: yellow warbler
+y: yellowfin tuna
+y: yellowhammer
+y: yellowjacket
+y: yellowtail
+y: york chocolate
+y: yorkie
+y: yorkshire terrier
+z: zander
+z: zangersheide
+z: zanzibar red colobus
+z: zebra
+z: zebra danio
+z: zebra dove
+z: zebra duiker
+z: zebra finch
+z: zebra longwing
+z: zebra moray
+z: zebra mussel
+z: zebra shark
+z: zebra spider
+z: zebra spitting cobra
+z: zebra swallowtail
+z: zebra turkeyfish
+z: zebrafish
+z: zebras
+z: zebu
+z: zerdava
+z: zhoukoudian wolf
+z: ziege
+z: zig zag eel
+z: zigzag heron
+z: zitting cisticola
+z: zone tailed hawk
+z: zooplankton
+z: zorilla
+z: żubroń

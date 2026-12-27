@@ -1,0 +1,17 @@
+# Known group, missing group, pattern and match priority.
+f	s	(lanternshark|catshark|sawshark|angelshark|dogfish|(^| )tiger shark|bristle shark)$	15
+M	b	(^| )(black|brown|polar|sun|sloth) bear$	8
+M	c	(^| )(lynx|cougar|wildcat|lion|tiger|leopard|jaguar|tiger cat)$|^nari.o cat$|^panthera 	5
+M	e	(^| )(deer|moose|elk|wapiti)$	4
+M	h	(^| )(bat|myotis|pipistrelle|serotine|flying fox)$	3
+M	m	(^| )(opossum|possum|ringtail possum|bandicoot|dasyure|dunnart|kangaroo|wallaby|wallaroo|pademelon|potoroo|bettong|cuscus|glider|koala|wombat|quokka|quoll|numbat|bilby|antechinus|planigale|phascogale|ningaui|mulgara|kowari|kultarr)$	1
+M	r	(^| )(vole|rat|mouse|dormouse|porcupine|lemming|agouti|squirrel|hamster|marmot|gopher|cavy|chipmunk|jerboa|gerbil|chinchilla)$	2
+M	W	(^| )(dhole|wolf|jackal)$	6
+M	w	(^| )whale$	7
+v	o	(^| )(owl|owlet|boobook)$	11
+v	p	(^| )(parrot|macaw|cockatoo|amazon|parakeet|corella|lorikeet|parrotlet)$	12
+v	P	(^| )penguin$	13
+v	R	(^| )(eagle|hawk|falcon|harrier|goshawk|caracara|kestrel|buzzard|sparrowhawk)$	10
+v	u	(^| )(goose|duck|merganser|shelduck|swan)$	9
+x	t	(^| |mulch )slider$	16
+z	n	(snake|viper|python|copperhead|(^| )boa|racer|cobra|adder)$	14

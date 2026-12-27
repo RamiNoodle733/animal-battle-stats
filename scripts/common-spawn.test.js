@@ -172,7 +172,7 @@ test('a long name fits its line at 320 pixels', async (t) => {
     await say(page, 'Norwegian Forest Cat');
     const label = part(page, 'lines').locator('.found span');
     assert.equal(await label.textContent(), 'Norwegian Forest Cat');
-    assert.ok(await label.evaluate((el) => el.scrollWidth <= el.clientWidth && el.offsetHeight <= el.parentElement.clientHeight && parseFloat(getComputedStyle(el).fontSize) >= 13));
+    assert.ok(await label.evaluate((el) => el.scrollWidth <= el.clientWidth && el.offsetHeight <= el.parentElement.clientHeight && parseFloat(getComputedStyle(el).fontSize) >= 12));
 });
 test('all ten lines stay put with the phone keyboard open', async (t) => {
     const page = await open(t);

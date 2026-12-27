@@ -73,12 +73,11 @@ function display(row, figure, large = true) {
 function fitName(label) {
     label.style.fontSize = '';
     label.classList.remove('two');
-    // Rather two lines than letters nobody can read.
-    if (label.clientWidth && label.scrollWidth > label.clientWidth * 1.25) label.classList.add('two');
-    if (label.clientWidth && label.scrollWidth > label.clientWidth) {
-        const size = parseFloat(getComputedStyle(label).fontSize);
-        label.style.fontSize = `${size * (label.clientWidth - 1) / label.scrollWidth}px`;
-    }
+    if (!label.clientWidth) return;
+    // Rather two lines than letters nobody can read. Every system draws letters a little wider or narrower, so measure until it fits.
+    if (label.scrollWidth > label.clientWidth * 1.25) label.classList.add('two');
+    let size = parseFloat(getComputedStyle(label).fontSize);
+    while (size > 10 && (label.scrollWidth > label.clientWidth || label.offsetHeight > label.parentElement.clientHeight)) label.style.fontSize = `${size -= .5}px`;
 }
 const fitNames = () => $('lines').querySelectorAll('span').forEach(fitName);
 new ResizeObserver(fitNames).observe($('lines'));

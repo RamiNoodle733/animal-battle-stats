@@ -232,7 +232,8 @@ test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist',
         const plain = (text) => text.replace(/&#?\w+;/g, '’');
         assert.ok(plain(title).length <= 65 && plain(description).length <= 160, `${code}${end}: ${title.length}, ${description.length}`);
         assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /\{(n|s|max|top|low|easy|hard|more|count)\w*\}/, `${code}${end}: a gap nobody filled`);
-        assert.ok(!html.includes('data-league'), `${code}: leagues are in English only`);
+        // a small style sheet stands in the page itself, so only the markup counts
+        assert.ok(!html.replace(/<style[\s\S]*?<\/style>/g, '').includes('data-league'), `${code}: leagues are in English only`);
     }
     for (const code of CODES) assert.ok(page(`games-like-krillion/${code}`).includes(`href="/${code}/rare-spawn"`), `${code}: the way from the Krillion page`);
 });

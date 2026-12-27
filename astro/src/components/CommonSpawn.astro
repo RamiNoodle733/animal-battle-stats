@@ -77,7 +77,8 @@ const board = boards[first];
     .cs li { display: flex; align-items: center; gap: 8px; height: clamp(34px, 4.7vh, 48px); overflow: hidden; background: #262a32; border-radius: 8px; text-align: left; padding: 0 8px; }
     .cs li b { flex: none; width: 1.1em; text-align: center; color: var(--text-2); font: 900 1.2rem/1 var(--font-display); }
     .cs li img { flex: none; width: 46px; height: 100%; object-fit: cover; }
-    .cs li span { flex: 1; min-width: 0; font: 800 1.5rem/1 var(--font-display); white-space: nowrap; }
+    /* no transition: with reduced motion every change would take a moment, and the size is measured right after it */
+    .cs li span { flex: 1; min-width: 0; font: 800 1.5rem/1 var(--font-display); white-space: nowrap; transition-property: none; }
     .cs li span.two { font-size: 1rem; line-height: .95; white-space: normal; }
     .cs li[data-hint]::after { content: attr(data-hint); flex: 1; text-align: center; color: var(--text-2); font: 800 1.55rem/1 var(--font-display); }
     .cs li.found { background: var(--gold); color: #101114; }

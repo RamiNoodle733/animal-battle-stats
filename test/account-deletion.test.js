@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity'];
+const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
 
 function response() {
     return {
@@ -76,7 +76,10 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(deleted('Presence')[0].$or[0]._id, `user:${userId}`);
         const all = calls.filter(([, op]) => op === 'updateMany');
         assert.deepEqual(all.filter(([name]) => name === 'User').map(([, , filter, change]) => [filter, change]), [[{ rivals: userId }, { $pull: { rivals: userId } }]], 'off everyone else\'s list of rivals');
-        const updates = all.filter(([name]) => name !== 'User');
+        assert.deepEqual(deleted('Notice')[0], { to: userId });
+        assert.deepEqual(deleted('Notice')[1].post.$in, [ownComment, replyToIt, ownMessage]);
+        assert.deepEqual(all.find(([name]) => name === 'Notice').slice(2), [{ from: userId }, { $unset: { from: 1 } }]);
+        const updates = all.filter(([, , query]) => query.$or);
         assert.deepEqual(updates.map(([name]) => name).sort(), ['ChatMessage', 'Comment'], 'their votes on other posts are taken back');
         assert.ok(updates.every(([, , , , options]) => options.updatePipeline), 'pipeline updates are allowed explicitly');
         const last = calls.at(-1);

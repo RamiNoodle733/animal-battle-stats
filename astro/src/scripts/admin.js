@@ -187,6 +187,7 @@ async function init() {
     }
     gate.hidden = true;
     app.hidden = false;
+    if (view.you.owner) loadReports();
     loadList();
 }
 
@@ -210,6 +211,33 @@ for (const selector of ['[data-sort]', '[data-topic]']) $(selector).addEventList
 $('[data-search]').elements.q.addEventListener('search', (event) => {
     if (!event.target.value && view.q) { view.q = ''; view.page = 1; loadList(); }
 });
+async function loadReports() {
+    const section = $('#reported');
+    const list = $('[data-reports]');
+    section.hidden = false;
+    const result = await authApi('reported');
+    if (!result.ok) { list.textContent = 'Could not load reports.'; return; }
+    list.innerHTML = result.body.data.map(row => `<article data-post="${escapeHtml(row.id)}" data-type="${escapeHtml(row.type)}">
+        <b>${escapeHtml(row.writer)}</b> · ${row.count} ${row.count === 1 ? 'report' : 'reports'}
+        <p>${escapeHtml(row.content)}</p>
+        <button class="btn" data-decision="keep">Keep</button>
+        <button class="btn" data-decision="hide">Hide</button>
+    </article>`).join('') || 'No reports to review.';
+    if (location.hash === '#reported') section.scrollIntoView();
+}
+
+$('[data-reports]').addEventListener('click', async event => {
+    const button = event.target.closest('[data-decision]');
+    if (!button) return;
+    const post = button.closest('article');
+    for (const b of post.querySelectorAll('button')) b.disabled = true;
+    const result = await authApi('review', { method: 'POST', body: {
+        id: post.dataset.post, type: post.dataset.type, decision: button.dataset.decision
+    } });
+    if (!result.ok) toast('Could not save your decision.');
+    await loadReports();
+});
+
 $('[data-prev]').addEventListener('click', () => { view.page = Math.max(1, view.page - 1); loadList(); });
 $('[data-next]').addEventListener('click', () => { view.page += 1; loadList(); });
 rows.addEventListener('click', (event) => {

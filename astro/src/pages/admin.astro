@@ -38,6 +38,10 @@ import { SITE } from '../lib/site.js';
                 <div class="panel"><span>Staff</span><b data-stat="staff">–</b></div>
             </div>
 
+            <section id="reported" hidden>
+                <h2>Reported</h2>
+                <div data-reports aria-live="polite"></div>
+            </section>
             <section class="panel adm-list">
                 <div class="tabs" role="tablist" aria-label="Player lists">
                     <button type="button" role="tab" aria-selected="true" data-filter="all"><Icon name="friends" size={22} />All players</button>

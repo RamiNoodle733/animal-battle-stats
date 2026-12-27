@@ -133,7 +133,7 @@ test('no rounds offers play only to the owner', async t => {
     const record = addUp([]);
     const page = await visit(t, '/profile', { user: player, record });
     await page.getByText('Your stats start with your first round.').waitFor();
-    assert.equal(await page.getByText('Play today’s seven fights').getAttribute('href'), '/extreme-diff');
+    assert.equal(await page.locator('[data-p-record] .btn').count(), 0, 'the card above already has the button');
     const other = await visit(t, '/profile/TestEmu', { record });
     await other.locator('[data-profile][data-state=public]').waitFor();
     await other.waitForLoadState('networkidle');

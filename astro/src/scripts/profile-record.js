@@ -60,7 +60,7 @@ function animate(box) {
 export function showRecord(box, stats, animals, streak, yours, guest = false) {
     if (!stats.rounds && !yours) return;
     box.innerHTML = stats.rounds ? recordHtml(stats, animals, streak, yours, guest, Number(box.dataset.roster))
-        : '<p>Your stats start with your first round.</p><a class="btn btn-gold" href="/extreme-diff">Play today’s seven fights</a>';
+        : '<p>Your stats start with your first round.</p>';
     const keep = box.querySelector('[data-keep]');
     keep?.addEventListener('click', async () => {
         measure('record_keep');

@@ -21,12 +21,14 @@
 .name-preview { display: flex; gap: 10px; align-items: center; min-height: 50px; padding: 6px 12px; background: var(--gold); border-radius: 10px; color: #171108; }
 .name-preview > span { font: 900 1.25rem/1 var(--font-display); }
 .name-preview img { width: 46px; height: 34px; object-fit: contain; }
-.name-preview b { min-width: 0; overflow-wrap: anywhere; }
+.name-preview b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .name-preview strong { margin-left: auto; white-space: nowrap; font: 900 1.15rem/1 var(--font-display); }
 .name-dialog [role=alert] { color: var(--red); }
 .name-dialog .name-action { position: sticky; bottom: 0; padding-block: 8px; background: #17191d; margin-bottom: -8px; }
 .name-dialog button[type=submit] { width: 100%; min-height: 46px; }
 @media (max-width: 380px) {
     .name-dialog form { padding: 12px; gap: 10px; }
-    .name-preview { font-size: .9rem; gap: 6px; }
+    .name-preview { font-size: .88rem; gap: 6px; padding-inline: 10px; }
+    .name-preview img { width: 34px; }
+    .name-preview strong { font-size: 1.05rem; }
 }

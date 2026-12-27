@@ -17,6 +17,9 @@ import { TODAY, todaysPair, ROBLOX_MATCHUPS } from '../lib/roblox-matchups.js';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 import { FIVE, TILE } from '../lib/five.mjs';
+import { FIRST } from '../lib/week.mjs';
+import { saveKey } from '../lib/extreme-diff-day.mjs';
+import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { mirrorArt } from '../../../lib/challenge.mjs';
 
 const ring = [...animals.filter((animal) => animal.tier === 'S'), ...animals.filter((animal) => animal.tier === 'A')].slice(0, 12);
@@ -87,6 +90,20 @@ const jsonLd = [
             <nav class="main-menu" aria-label="Main menu">
                 <div class="games">
                     <DailyGame look="stage" />
+                    <div class="week-mine" data-week-mine hidden></div>
+                    <script is:inline define:vars={{ first: FIRST, days: PAID_DAYS, prefix: saveKey('') }}>
+                        // Reserve the place before paint on devices with an account or play waiting to be saved.
+                        if (Date.now() >= first) {
+                            const slot = document.currentScript.previousElementSibling;
+                            try {
+                                const today = Number(slot.parentElement.querySelector('[data-daily-game]').dataset.day);
+                                slot.hidden = !(/[?&]auth_event=/.test(location.search) || localStorage.getItem('abs:in') ||
+                                    localStorage.getItem('abs:level') || localStorage.getItem('abs-pending-votes')?.includes('"fight"') ||
+                                    JSON.parse(localStorage.getItem('abs-extreme-rounds'))?.wait?.length ||
+                                    Array.from({ length: days }, (_, i) => today - i).some(day => localStorage.getItem(prefix + day)));
+                            } catch { slot.hidden = false; }
+                        }
+                    </script>
                     <a class="rbx-way" href="/roblox-games" data-roblox-place="home">
                         <span class="rbx-art"><img src={TILE} width="520" height="366" alt="" decoding="async" /></span>
                         <RobloxMark size={30} />
@@ -160,27 +177,27 @@ const jsonLd = [
                 </a>
             </div>
 
-            <div class="ticker enter-3" aria-label="Recently researched">
-                <span class="tk-label"><Icon name="book" size={20} />Just researched</span>
-                <div class="tk-track">
-                    <div class="tk-run">
-                        {[...fresh, ...fresh].map((animal) => <a href={`/stats/${animal.slug}`}>{animal.name} <b>{animal.tier}</b></a>)}
-                    </div>
-                </div>
-            </div>
+            <div class="week-strip" data-week-strip><a href="/community#players">Who’s leading this week?</a></div>
             <HomeGames />
         </section>
     </div>
     {/* A computer shows the home page as one screen; a phone scrolls anyway. */}
     <MoreToDo class="home-todo" />
+    <p class="new-animals">New animals: {fresh.map((animal, index) => (
+        <>{index > 0 && ', '}<a href={`/stats/${animal.slug}`}>{animal.name}</a></>
+    ))}</p>
     <script type="application/json" id="home-data" set:html={JSON.stringify({ today: TODAY })}></script>
 </Base>
 
 <script>
-    import { loadAnimalIndex } from '../scripts/site.js';
+    import { loadAnimalIndex, visitor, waitingSaved } from '../scripts/site.js';
+    import { measure } from '../scripts/analytics.js';
+    import { startWeekHome } from '../scripts/watch-week.js';
     import { mirrorArt } from '../../../lib/challenge.mjs';
     import { setRobloxButton } from '../scripts/roblox-matchup.js';
     import { matchupUrl, pairForDay, pairHref } from '../lib/matchup-link.js';
+
+    startWeekHome(visitor, waitingSaved, measure);
 
     // Swap a server-rendered image for another animal, keeping equal-area sizing.
     function swapArt(img, animal) {
@@ -333,6 +350,7 @@ const jsonLd = [
     /* The two games, each opening on its own picture: today's fight in the arena, and ours on Roblox. */
     .games { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: inherit; }
     .rbx-way {
+        grid-area: 1 / 2;
         position: relative; display: grid; grid-template: minmax(84px, 1fr) auto auto / auto minmax(0, 1fr); align-items: center; gap: 4px 7px; overflow: hidden; isolation: isolate;
         padding: 0 11px 10px;
         background: var(--hex) 0 0 / var(--hex-size), linear-gradient(180deg, #222429, #16171b);
@@ -373,6 +391,10 @@ const jsonLd = [
     .mm.vote small { color: var(--text-2); }
     .home-search { cursor: text; gap: 10px; color: var(--muted); text-align: left; }
     .home-search span { flex: 1; }
+    .home-search kbd { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+        .home-search kbd { display: inline-flex; }
+    }
     .home-debates { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 0.76rem; color: var(--text-2); }
     .home-debates > span { flex-basis: 100%; font-weight: 800; color: var(--muted); }
     .debate-strip { display: contents; }
@@ -426,14 +448,30 @@ const jsonLd = [
     .mid-pic { position: absolute; right: 12px; bottom: 10px; width: 40%; height: calc(100% - 48px); display: grid; place-items: end center; container-type: size; }
     .mid-pic :global(img) { --fit: 1.1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
 
-    .ticker { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 10px; background: rgba(9, 10, 12, 0.65); border: 1px solid var(--line); border-radius: 10px; }
-    .tk-label { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-2); }
-    .tk-track { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-    .tk-run { display: flex; gap: 22px; width: max-content; animation: marquee 40s linear infinite; }
-    .tk-run a { font-size: 0.82rem; font-weight: 700; white-space: nowrap; color: var(--text-2); }
-    .tk-run a:hover { color: #fff; }
-    .tk-run b { color: var(--gold-2); font-family: var(--font-display); }
-    @keyframes marquee { to { transform: translateX(-50%); } }
+    .week-mine { grid-column: 1 / -1; min-width: 0; height: 44px; }
+    .week-strip { min-width: 0; height: 62px; container-type: inline-size; }
+    .week-strip :global(a) { background: rgba(9, 10, 12, 0.65); border: 1px solid var(--line); border-radius: 10px; }
+    .week-mine :global(a), .week-strip :global(a) {
+        display: flex; align-items: center; justify-content: center; height: 100%; text-align: center;
+        font: 700 clamp(0.9rem, 4.6cqw, 1.08rem)/1.12 var(--font-display); color: var(--gold-2);
+    }
+    .week-mine :global(b), .week-strip :global(b) { font: 700 0.83rem/1.1 var(--font-body); color: var(--text); }
+    .week-mine :global(span) { min-width: 0; overflow-wrap: anywhere; }
+    .week-mine :global(a:hover), .week-strip :global(a:hover), .new-animals a:hover { text-decoration: underline; }
+    /* Full-height, indivisible pairs. Only complete finishers fit on the first line. */
+    .week-strip :global(.leaders) { flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 12px; }
+    .week-strip :global(.leaders > span:first-child) { font: 800 0.8rem/1.2 var(--font-body); color: var(--muted); }
+    .week-strip :global(.leaders > span:last-child) { display: flex; flex-wrap: wrap; column-gap: clamp(12px, 4cqw, 28px); width: 100%; height: 24px; overflow: clip; }
+    .week-strip :global(.leaders > span:last-child > span) { display: flex; align-items: center; gap: 5px; height: 24px; white-space: nowrap; flex: none; }
+    /* A wide screen shows the home page as one screen, so there the label and the names share a line. */
+    @media (min-width: 901px) {
+        .week-strip { height: 40px; }
+        .week-strip :global(.leaders) { flex-direction: row; align-items: center; gap: 18px; }
+        .week-strip :global(.leaders > span:first-child) { flex: none; }
+        .week-strip :global(.leaders > span:last-child) { flex: 1; width: auto; min-width: 0; }
+    }
+    .new-animals { margin: 8px auto; max-width: 1500px; overflow-x: auto; white-space: nowrap; font-size: 0.8rem; line-height: 1.6; color: var(--muted); }
+    .new-animals a { color: var(--text-2); }
 
     @media (max-width: 1100px) { .carousel { --radius: 380px; } .ring { width: 160px; height: 213px; } }
     /* Laptops: the two games across, the rest of the menu in pairs, so all of it shows without scrolling. */
@@ -502,7 +540,7 @@ const jsonLd = [
         /* A phone stacks the pair: the fight across the top, then Roblox as a strip with its picture cut in at the end. */
         @container (max-width: 439.98px) {
             .games { grid-template-columns: minmax(0, 1fr); }
-            .rbx-way { grid-template-rows: auto auto; align-content: center; column-gap: 12px; min-height: 66px; padding: 8px 13px; }
+            .rbx-way { grid-area: auto; grid-template-rows: auto auto; align-content: center; column-gap: 12px; min-height: 66px; padding: 8px 13px; }
             .rbx-way > :global(svg) { grid-row: 1 / 3; width: 30px; height: 30px; }
             .rbx-way b { font-size: 1.38rem; }
             .rbx-way small { grid-column: 2; }
@@ -532,6 +570,6 @@ const jsonLd = [
         .tiles .mid { grid-column: 1 / -1; min-height: 148px; }
     }
     @media (min-width: 901px) {
-        :global(.home-todo) { display: none; }
+        :global(.home-todo), .new-animals { display: none; }
     }
 </style>

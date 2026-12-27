@@ -169,6 +169,20 @@ test('an empty week has room for a guest without adding them to the count', asyn
     assert.equal((await place('142', session(0))).place, null);
 });
 
+test('home returns the same first three as the table or the same neighbors as a game in a single response', async (t) => {
+    const users = table(t);
+    const home = async (xp, headers) => (await get({ action: 'week', home: '1', xp }, headers)).data;
+    const leaders = (await board('week', { limit: '3' })).data;
+    assert.deepEqual((await home()).rows, leaders);
+    assert.deepEqual((await home('250', session(5))).rows, leaders);
+    assert.deepEqual(await home('80'), await place('80'));
+    for (const i of [0, 2, 1, 4]) assert.deepEqual(await home(undefined, session(i)), await place(undefined, session(i)));
+    for (const size of [2, 1, 0]) {
+        for (const user of users) if (!leaders.slice(0, size).some(row => row.username === publicName(user))) user.week = undefined;
+        assert.deepEqual((await home()).rows, leaders.slice(0, size));
+    }
+});
+
 test('only positive grants enter the current week on the same save and session', async (t) => {
     const user = new User({ level: 90, lifetimeXp: 1000 });
     assert.equal(user.week, undefined);

@@ -897,13 +897,20 @@ async function handleWeek(req, res) {
     const value = req.query.xp;
     const guestXp = typeof value === 'string' && /^\d+$/.test(value) && Number(value) <= 20000 ? Number(value) : 0;
     const xp = user ? (user.week?.n === week.n ? user.week.xp : 0) : guestXp;
+    const near = (filter, order, limit) => User.find(filter).select(`${RANK_FIELDS} week.xp`).sort(order).limit(limit).lean();
     data.players = await User.countDocuments(thisWeek(week.n));
-    if (!(xp > 0)) return send();
+    if (!(xp > 0)) {
+        // An account can have no points yet. Give home the public rows in the same trip.
+        if (req.query.home === '1' && data.players) {
+            const leaders = await near(thisWeek(week.n), WEEK_ORDER, 3);
+            data.rows = leaders.map((player, i) => rankedRow(player, i + 1, player.week.xp));
+        }
+        return send();
+    }
 
     const ahead = sideOf(week.n, user, xp, true);
     const place = 1 + await User.countDocuments(ahead);
     const last = place === data.players + (user ? 0 : 1);
-    const near = (filter, order, limit) => User.find(filter).select(`${RANK_FIELDS} week.xp`).sort(order).limit(limit).lean();
     const [before, after] = await Promise.all([
         place === 1 ? [] : near(ahead, REVERSE_WEEK, last ? 2 : 1),
         last ? [] : near(sideOf(week.n, user, xp, false), WEEK_ORDER, place === 1 ? 2 : 1)

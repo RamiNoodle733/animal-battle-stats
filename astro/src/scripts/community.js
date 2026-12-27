@@ -10,7 +10,8 @@ import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
-import { ordinal, playerLink, weekPlace } from './player-link.js';
+import { playerLink, weekPlace } from './player-link.js';
+import { ordinal, passLine } from '../lib/week-standing.mjs';
 
 const hub = document.querySelector('[data-hub]');
 const animalsPromise = loadAnimalIndex().then((list) => new Map(list.map((animal) => [animal.n.toLowerCase(), animal])));
@@ -431,7 +432,7 @@ async function drawPlayers(table) {
             <span class="pname">${own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
             <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
-            ${missing > 0 ? `<small class="pass">${fmt(missing)} XP more and you pass ${escapeHtml(before.username)}</small>` : ''}
+            ${missing > 0 ? `<small class="pass">${escapeHtml(passLine(missing, before.username))}</small>` : ''}
             ${own && guest ? `<a class="take" href="/signup?returnTo=%2Fcommunity%23${table.name === 'all' ? 'all' : 'players'}">Take ${ordinal(rank)} place</a>` : ''}
         </li>`;
     }));

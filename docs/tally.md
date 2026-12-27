@@ -39,6 +39,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     week_join                               account made from that place
     daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and UTC day
     zoom_start, zoom_finish                  Way Too Close, a round of five photos
+    zoo_open_potter_park, zoo_guess_potter_park   first real visit and first guess per device at this zoo
+    zoo_done_potter_park, zoo_send_potter_park, zoo_on_potter_park   finish, successful share or copy, daily game link, once per local day
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen
     signup_seen, signup_begun                guest opens signup, first input
@@ -55,7 +57,10 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
 
 Each signup and offer step counts once per page view. No field values go to the counter.
 
-It counts rounds, not people: somebody who plays two of them counts twice.
+Most games count rounds. The zoo examples keep their own marks on the device. Replace `potter_park` above with
+`sedgwick_county`, `milwaukee_county`, `brevard`, `hogle`, `akron`, `franklin_park`, `blank_park`, `fort_wayne` or `tulsa`.
+An open needs an interaction or five visible seconds. Visiting any example with `#us` excludes the device across all ten.
+Automated browsers and devices that cannot store marks send nothing. Only the event name goes to the counter.
 
 ## Try it here
 

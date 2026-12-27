@@ -2,6 +2,8 @@
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
 import { sfx, isSoundOn, setSound } from './sfx.js';
 import { overPage } from './over-page.js';
+import { searchAnimals, escapeHtml } from '../lib/animal-search.mjs';
+export { searchAnimals, escapeHtml };
 import './track.js';
 import './analytics.js';
 import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
@@ -38,40 +40,11 @@ export function loadAnimalIndex() {
     return indexPromise;
 }
 
-function normalize(value) {
-    return String(value || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
-}
-
-export function searchAnimals(list, query, limit = 12) {
-    const q = normalize(query).trim();
-    if (!q) return list.slice(0, limit);
-    const results = [];
-    for (const animal of list) {
-        const name = normalize(animal.n);
-        const sci = normalize(animal.sci);
-        let score = 0;
-        if (name === q) score = 100;
-        // The last word says what the animal is: "lion" is the African Lion before the Lionfish.
-        else if (name.endsWith(` ${q}`)) score = 90;
-        else if (name.startsWith(q)) score = 80;
-        else if (name.split(/[\s-]+/).some((word) => word.startsWith(q))) score = 60;
-        else if (name.includes(q)) score = 40;
-        else if (sci.includes(q)) score = 30;
-        else if (normalize(animal.t).startsWith(q) || normalize(animal.c).startsWith(q)) score = 10;
-        if (score) results.push({ animal, score: score - animal.r / 1000 });
-    }
-    return results.sort((a, b) => b.score - a.score).slice(0, limit).map((entry) => entry.animal);
-}
-
 // Equal-area sizing variables for an animal image (see .animal-art in abs.css).
 export function artVars(animal) {
     const ar = Number(animal?.ar) || 1;
     const k = Number(animal?.k) || 1;
     return `--ar:${ar};--k:${k}`;
-}
-
-export function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
 export function toast(message) {

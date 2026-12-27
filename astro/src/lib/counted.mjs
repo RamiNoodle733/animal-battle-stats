@@ -5,6 +5,7 @@ export const ROBLOX = ['dig_out', 'launch_an_ai', 'filthy', 'big_swing', 'bubble
 export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
+const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
@@ -13,6 +14,7 @@ export const ONCE = new Set([
 ]);
 export const COUNTED = new Set([
     ...ONCE,
+    ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
     'week_more', 'week_join', 'record_keep',
     'rare_animals_play',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',

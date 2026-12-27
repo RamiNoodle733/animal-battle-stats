@@ -1,4 +1,4 @@
-// The pages for what people ask before they answer a game: "obscure animals with stripes", "rare animals native to Australia", "rare sharks".
+// The pages for what people ask before they answer a game: "animals with stripes niche", "rare animals native to Australia", "rare sharks".
 // Each one is a list like those of the letters (letters.js, data/rare-lists.json, scripts/build-rare-lists.mjs).
 //   only: the animals stand in data/rare/traits/<id>.json      ask: a question of Rare Spawn decides (ASKS in rare.mjs)
 //   what, words: "animals" "with stripes"      try: what the box asks for      cover: the well-known one on top      note: one thing worth knowing

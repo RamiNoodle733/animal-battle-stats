@@ -1,6 +1,6 @@
 ---
 // /animals-with-stripes, /animals-native-to-australia, /rare-sharks and the others (lib/rare-lists.mjs), each like a letter's page
-// (components/RarePage.astro). When a game asks for "an animal with stripes", people look up the obscure ones.
+// (components/RarePage.astro). When a game asks for "an animal with stripes", people look up the rare ones, and "niche" is the word they add.
 import RarePage from '../components/RarePage.astro';
 import { ALL, listPage } from '../lib/letters.js';
 import { ASKS } from '../lib/rare.mjs';
@@ -13,7 +13,7 @@ const { one } = Astro.props;
 const list = listPage(one);
 const { names, some } = list;
 const what = called(one, 'x').slice(2); // "animals with stripes"
-const heading = called(one, 'Rare and obscure');
+const heading = called(one, 'Rare and niche');
 const big = (text) => text.replace(/(^|[ -])(?!(?:and|or|the|to|in|on|a|an) )(\p{L})/gu, (all, gap, letter) => gap + letter.toUpperCase());
 ---
 <RarePage

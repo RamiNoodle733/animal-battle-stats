@@ -12,8 +12,14 @@ like Rare Spawn, so every page puts the rare ones first and shows what each is w
 | `astro/src/components/RarePage.astro` | The page itself, with the box from `LetterTry.astro` and `astro/src/scripts/letter-try.js` |
 | `test/letters.test.js`, `scripts/letters.test.js` | The game judges every name the way the page shows it; the box takes what people type first |
 
-A new list: add it to `rare-lists.mjs`, put its animals into `data/rare/traits`, run `build-rare-lists.mjs`, and give its address a date in
-`data/page-updates.json`.
+A new list: add it to `rare-lists.mjs`, say in `scripts/rare-lists/traits.mjs` which animals belong to it, and give its address a date in
+`data/page-updates.json`. Then:
+
+    node --import ./scripts/json-hook.mjs scripts/rare-lists/traits.mjs
+    node --import ./scripts/json-hook.mjs scripts/build-rare-lists.mjs
+
+The raw lists `traits.mjs` reads (families from Wikidata, Wikipedia's categories) lie in `.cache/rare-lists` and aren't in Git. The word people add
+most to such a search is "niche", then "rare", then "obscure" (Google's search box, December 26, 2026).
 
 Where the traits come from: whole families that share the trait (Wikidata, December 2026), categories of English Wikipedia, animals whose own article
 says it, and names that say it themselves ("striped", "spotted"). Every shown name was read once more against its list. An animal that isn't on a list

@@ -92,7 +92,7 @@ test('the pages stand on the site: one per letter, all of them linked', built, (
         assert.ok(all.includes(`href="/animals-that-start-with-${letter}"`), letter);
         const page = html(`animals-that-start-with-${letter}`);
         const big = letter.toUpperCase();
-        assert.match(page, new RegExp(`<title>Rare and Obscure Animals That Start With ${big}: \\d+ Names</title>`));
+        assert.match(page, new RegExp(`<title>Rare and Niche Animals That Start With ${big}: \\d+ Names</title>`));
         assert.match(page, new RegExp(`<h1[^>]*>Animals that start with ${big}</h1>`));
         assert.ok(page.includes(`Mammals that start with ${big}`), letter);
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, letter);
@@ -112,10 +112,10 @@ test('the lists by question stand on the site and lead to each other', built, as
         assert.ok(all.includes(`href="${list.path}"`), list.path);
         assert.ok(map.includes(`${list.path}<`), list.path);
         const title = page.match(/<title>([^<]*)<\/title>/)[1];
-        assert.match(title, /^Rare and Obscure [\w’ -]+: \d+ Names( \| Animal Battle Stats)?$/);
+        assert.match(title, /^Rare and Niche [\w’ -]+: \d+ Names( \| Animal Battle Stats)?$/);
         assert.ok(title.length <= 65, title);
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, list.path);
-        assert.ok(page.includes(`${called(list, 'Rare and obscure')}</h1>`), list.path);
+        assert.ok(page.includes(`${called(list, 'Rare and niche')}</h1>`), list.path);
         for (const other of LISTS) assert.ok(page.includes(`href="${other.path}"`), `${list.path} to ${other.path}`);
         for (const [, href] of page.matchAll(/href="(\/stats\/[a-z0-9-]+)"/g)) assert.ok(fs.existsSync(path.join(dist, `${href}.html`)), href);
         if (list.only) assert.ok(fs.existsSync(path.join(dist, 'data', 'rare', 'traits', `${list.id}.json`)), list.id);

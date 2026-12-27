@@ -18,7 +18,7 @@ const { rows: [known, uncommon, rare], lists, photos, names, three, count } = li
 const [first, last] = [three[0], three.at(-1)];
 const best = rare.filter((one) => !three.includes(one)).sort((a, b) => b.points - a.points).slice(0, 3).map(({ name }) => name);
 const parts = [
-    { heading: called('Rare'), row: rare, note: 'Rare as an answer: hardly anybody looks these up, so they get the most points.' },
+    { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most points.' },
     { heading: called('Less common'), row: uncommon },
     { heading: called('Well-known'), row: known }
 ].map((part) => ({ ...part, row: part.row.filter((one) => !three.includes(one)) })).filter(({ row }) => row.length);

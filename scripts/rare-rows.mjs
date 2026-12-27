@@ -27,7 +27,7 @@ const LEAVE = new Set((`Bristleworm sting,British finches,Escargot de Quimper,Kt
     + `Pteriida,Pinworm,Queen,Ratite,Rudist,Re'em,Re’em,Rhombifera,Ringipleura,Radiole,Simian,Stygofauna,Symphylan,Shellfish,Siren,Thenus,Tyta,Telescope,Threadworm,`
     + `Semicossyphus,Benthoctopus,Sepia,Trionychia,Raninoida,Lobodontine seals,Denebola,Cetothere,Megalenhydris,Abyssinian,Hipparionine,Hippocamelus,Arenahippus,Cavallo Romano della Maremma Laziale,Vlaamperd,Arenberg-Nordkirchen,Zygophyseter,Brygmophyseter,Miomastodon,Coandumirim,Blunt-snouted dolphin,Minyobates,Haplophryne,Icadyptes,`
     + `Vicugna,Vampyromorphida,Velifer,Varanus,Vieraella,Vegavis,Xenarthra,Xenungulates,Zona`).split(','));
-const SHY = /\b(god|goddess|buddha|demon|satan|satanic|witch|ghost|magic|gay|booby|tits?|cock|ass|shag|dick|nun|virgin|jesus|evil|hell|idol|sorcerer|wizard|voodoo|zombie|mummy|slave|nazi|crappies?|negro|gypsy)\b/i;
+const SHY = /\b(god|goddess|buddha|demon|devil['’]s|christmas|easter|halloween|satan|satanic|witch|ghost|magic|gay|booby|tits?|cock|ass|shag|dick|nun|virgin|jesus|evil|hell|idol|sorcerer|wizard|voodoo|zombie|mummy|slave|nazi|crappies?|negro|gypsy)\b/i;
 // Latin names are what everybody calls a dinosaur, but not its family.
 const CLAN = /(idae|inae|ini|oidea|oidei|ischia|poda|formes|morpha|theria|sauria|raptora|dromia|cephalia|phora|saurs?|ales|ptera|tetanurae|avialae|averostra|avetheropoda|coelurosauria)$/;
 
@@ -80,8 +80,10 @@ export function rowsOf(all, rule, { more = [], scientific = false, cover } = {})
     for (const one of more) if (!good.some(([name]) => flat(name) === flat(one[0]))) good.push([...one]);
     // ("North American jaguar" counts like the jaguar there: a second name for a famous animal, so it isn't one of its own here)
     for (const one of good) {
-        const { is, looks, photo } = judged(rule, one[0]);
-        [one[1], one[2]] = is === 'yes' && pointsOf(one[1]) - pointsOf(looks) < 25 ? [looks, photo] : [0, 0];
+        const { is, looks, photo, points } = judged(rule, one[0]);
+        // List examples derive points from views alone. Keep corrected guesses with a
+        // different historical score in the answer box, where the game can show it.
+        [one[1], one[2]] = is === 'yes' && points === pointsOf(looks) && pointsOf(one[1]) - points < 25 ? [looks, photo] : [0, 0];
     }
     good.sort((a, b) => b[1] - a[1]);
     while (good.length && !good.at(-1)[1]) good.pop();

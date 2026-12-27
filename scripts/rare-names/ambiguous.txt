@@ -1,0 +1,9 @@
+# Originally suggested negatives with a valid second meaning. Kept out of the negative assertions.
+anyfish: dolphin
+butterfly: bee
+crab: clam
+insect: scorpion
+lizard: snake
+rodent: opossum
+rodent: rabbit
+spider: ant

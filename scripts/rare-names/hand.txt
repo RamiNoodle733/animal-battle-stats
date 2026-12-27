@@ -1,0 +1,308 @@
+# Page : groups, alias = page, exclusive alias == page, score as > page. Last column preserves original tie order.
+Aberdeen Angus : M	190
+abyssinian = Abyssinian cat	243
+Ainsworth's salamander : A	122
+Alabio duck : uv	117
+Alpaca : M	129
+Amberjack : f	159
+American mountain deer : eM	110
+angler = Anglerfish	247
+angus = Aberdeen Angus	200
+Argentine black and white tegu : zx	269
+argentine tegu = Argentine black and white tegu	271
+Argopecten irradians : -	304
+Arowana : f	223
+asp = Vipera aspis	218
+aussie = Australian Shepherd	59
+Aussiedoodle : dM	25
+Australian lungfish : f	303
+Bali duck : uv	116
+Bandicoot : mM	142
+Bass (fish) : f	130
+basset == Basset Hound	242
+Bay dog : dM	106
+bay scallop = Argopecten irradians	296
+Beaver beetle : i	118
+belgian horse = Belgian Draught	284
+beluga == Beluga whale	260
+Bernedoodle : dM	24
+berner = Bernese Mountain Dog	75
+berry bug = Trombiculidae	57
+Bicolor cat : cM	8
+Big cat : cM	294
+Bird of prey : Rv	153
+black and white tegu = Argentine black and white tegu	270
+Black cat : cM	1
+black cat = Black cat	81
+Black panther : cM	3
+Blackfish : f	109
+blue morpho = Morpho menelaus	281
+bluebottle = Calliphora vomitoria	300
+Boa (genus) > Boa constrictor	230
+Bonito : f	225
+bootlace worm = Lineus longissimus	297
+Boto : wM	83
+Bream : f	158
+bruin = Bear	77
+buck = Deer	278
+Bull > Cattle	233
+bull moose = Moose	280
+buzzard = Common buzzard	199
+Caecilian : A	262
+Calf : M	148
+Calf (animal) > Cattle	231
+calico = Calico cat	285
+Calico cat : cM	6
+canary = Domestic canary	198
+Candiru : f	156
+Caracat : cM	103
+Carpenter fish : f	124
+Catch dog : dM	108
+Caterpillar : li	137
+Cavachon : dM	20
+Cavapoo : dM	15
+Cave lion : cM	100
+chick = Chicken	178
+chicken hawk = Cooper's hawk	283
+Chipmunk : Mr	220
+Civet : M	140
+cloud leopard = Clouded leopard	295
+clown = Clownfish	252
+Coati : M	139
+Cockapoo : dM	14
+Coelacanth : f	185
+Colt (horse) : M	131
+Common buzzard : Rv	192
+Common degu : rM	266
+Confused moth : li	123
+Copper rockfish : f	127
+corn earworm = Helicoverpa zea	216
+Cow > Cattle	232
+Crane fly : i	272
+Cricket (insect) : i	203
+croc = Crocodile	173
+Cyprus cat : CcM	104
+daddy long legs = Pholcidae	182
+daddy longlegs = Pholcidae	181
+degu = Common degu	267
+Desert fox : WM	121
+Dimetrodon : x	307
+dobie = Dobermann	74
+doe = Deer	279
+Dog : M	138
+dogfish = Squalidae	183
+Domestic canary : v	191
+domestic goose = Goose	306
+Doryteuthis pealeii : q	212
+doxie = Dachshund	68
+Draft horse : HM	44
+drone ant = Ant	49
+drumfish = Sciaenidae	51
+drummer fish = Sciaenidae	50
+Egyptian asp = Egyptian cobra	219
+elbow crab = Parthenopidae	84
+Elops : f	93
+emperor = Emperor penguin	251
+Epargyreus clarus : li	209
+Eucestoda : -	188
+Eurohound : dM	107
+Feathered dinosaur : Dx	171
+Feist (dog type) : dM	227
+fer-de-lance = Bothrops asper	89
+Feral cat : cM	10
+fighting bull = Spanish Fighting Bull	255
+flying ant = Ant	275
+Foal : M	132
+Foal > Horse	234
+frenchie = French Bulldog	64
+Fugu : f	155
+Fulgoridae : i	273
+Fungus gnat : i	166
+gardener bowerbird = Vogelkop bowerbird	56
+Gerbil : rM	206
+giant african snail = Lissachatina fulica	293
+ginger cat = Cat	79
+Glowworm : i	168
+Gnat : i	164
+Golden tiger : cM	4
+Goldendoodle : dM	12
+gosling = Goose	228
+Grassbird : v	98
+grayling = Thymallus	292
+great ape = Gorilla	229
+great white = Great white shark	184
+gsd = German Shepherd	61
+Guinea fowl : v	204
+Hake : f	134
+hammerhead = Hammerhead shark	238
+Hardhead catfish : f	126
+Helicoverpa zea : li	211
+Herding dog : dM	38
+hermit == Hermit crab	245
+Hognose : nx	87
+holstein = Holstein Friesian	202
+Holstein Friesian : M	194
+Horse : M	128
+Hound : dM	27
+Husky : dM	37
+Hydrophiini : nx	170
+Ibex : M	141
+ichthyosaur = Ichthyosauria	265
+Ichthyosauria : x	264
+joey = Kangaroo	179
+Kellas cat : cM	102
+Kelpfish : f	99
+Kinglet : v	288
+Kitten : cM	9
+Kitten > Cat	236
+kodiak = Kodiak bear	302
+Koi : f	154
+Kudu : M	146
+Labradoodle : dM	13
+Lamprey : f	135
+lanternfly = Spotted lanternfly	274
+Lap dog : dM	40
+lemon = Lemon shark	240
+Lineus longissimus : -	305
+ling = Common ling	291
+Loach : f	222
+loggerhead = Loggerhead sea turtle	298
+longfin inshore squid = Doryteuthis pealeii	217
+longhorn = Texas Longhorn	201
+Lurcher : dM	76
+Maggot : i	172
+Malagasy forest cat : cM	112
+Maltipoo : dM	16
+man of war = Portuguese man o' war	176
+mangrove snake = Boiga dendrophila	91
+Mare : M	133
+Marine mammal : M	147
+marmalade cat = Cat	80
+Marmoset : M	143
+mason wasp = Potter wasp	52
+Mastiff : dM	28
+Menhaden : f	161
+Merino : M	189
+mexican red knee tarantula = Brachypelma hamorii	257
+mexican redknee tarantula = Brachypelma hamorii	258
+Midge : i	165
+moggie = Moggy	82
+monarch = Monarch butterfly	241
+Monochamus : i	208
+moray == Moray eel	244
+Morkie : dM	21
+Mudfish : f	92
+Myna : v	150
+Myripristinae : f	53
+narwal = Narwhal	174
+newfie = Newfoundland dog	63
+northern goshawk = Eurasian goshawk	254
+orange cat = Cat	78
+orchard mason bee = Osmia lignaria	215
+Osmia lignaria : yi	210
+panther = Black panther	180
+Panthera spelaea : cM	101
+Paramo horned owl : ov	113
+peacock butterfly = Aglais io	282
+Phacellodomus : v	97
+Phalangeriformes > Virginia opossum	237
+Pinworm (parasite) : -	226
+Pit bull : dM	36
+Plesiosaur : x	263
+Pointing dog : dM	34
+poison dart = Poison dart frog	248
+pom = Pomeranian dog	72
+pomeranian = Pomeranian dog	299
+Pomeranian duck : uv	115
+Pomsky : dM	18
+Pony : HM	43
+portuguese man of war = Portuguese man o' war	177
+potato bug = Colorado potato beetle	58
+Poultry : v	151
+proboscis = Proboscis monkey	249
+Puggle : dM	17
+Puppy : dM	11
+Puppy > Dog	235
+Queen bee : yi	41
+queensland lungfish = Australian lungfish	301
+Quetzal : v	149
+Racehorse : HM	45
+rainbow = Rainbow trout	250
+Red mullet : f	162
+redfin pickerel = American pickerel	86
+Retriever : dM	30
+Ribbon snake : nx	88
+robin redbreast = European robin	85
+Rockfish : f	224
+roly poly = Armadillidiidae	175
+rottie = Rottweiler	73
+Rubyfish : f	120
+sausage dog = Dachshund	70
+sawyer beetle = Monochamus	213
+Scent hound : dM	33
+Schnauzer : dM	221
+Schnoodle : dM	19
+scout ant = Ant	47
+sea sponge = Sponge	197
+Seabird : v	95
+Serengeti wolf : WM	119
+Setter : dM	35
+Sheepadoodle : dM	23
+sheltie = Shetland Sheepdog	67
+Shetland goose : uv	114
+shield-nosed snake = Aspidelaps	90
+Sighthound : dM	32
+silver-spotted skipper = Epargyreus clarus	214
+skipjack = Skipjack tuna	246
+Sled dog : dM	39
+snapper = Lutjanidae	289
+snowbird = Dark-eyed junco	94
+soldier ant = Ant	46
+Soldier crab : k	125
+soldier fish = Myripristinae	55
+soldierfish = Myripristinae	54
+Spaniel : dM	29
+Spanish Fighting Bull : M	259
+spanish fighting bull = Spanish Fighting Bull	256
+Spitz : dM	31
+Sponge : -	186
+Sprat : f	160
+staffie = Staffordshire Bull Terrier	65
+staffy = Staffordshire Bull Terrier	66
+Stallion : M	205
+Steelhead : f	157
+Sushkin's goose : uv	105
+Tabby cat : cM	5
+Tadpole : gA	207
+Tamanend's bottlenose dolphin : wM	111
+tanuki = Japanese raccoon dog	286
+tapeworm = Eucestoda	195
+Tardigrade : -	187
+Tegu : zx	268
+Terrier : dM	26
+Texas Longhorn : M	193
+thresher = Thresher shark	239
+Tortoiseshell cat : cM	7
+Tuatara : x	261
+vampire = Vampire bat	253
+Viscacha : rM	144
+Wader : v	152
+Wallaroo : mM	145
+water bear = Tardigrade	196
+Waterbird : v	96
+westie = West Highland White Terrier	62
+Wētā : i	167
+white swan = Mute swan	276
+White tiger : cM	2
+wiener dog = Dachshund	69
+wild dog = African wild dog	287
+wild goose = Goose	277
+Witchetty grub : li	169
+worker ant = Ant	48
+Worker bee : yi	42
+xolo = Xoloitzcuintle	60
+Yellowjacket : yi	163
+yellowtail = Yellowtail amberjack	290
+yorkie = Yorkshire Terrier	71
+Yorkipoo : dM	22
+Zebu : M	136

@@ -1,0 +1,311 @@
+# Real refusals by question, including wrong lengths, coat colours, and non-animals.
+amphibian: lizard
+anybird: bat
+anybird: tasmanian quoll
+anyfish: jellyfish
+bat: flying squirrel
+bat: moth
+bear: gummy bear
+bear: koala bear
+bear: pand
+bear: red panda
+bear: teddy bear
+bear: water bear
+beast: cheetah
+beast: dog
+beast: moose
+beast: sheep shark
+beast: wolf
+bee: beetle
+bird: bat
+bird: bird
+bird: dickey bird
+bird: early bird
+bird: hummingbat
+bird: jailbird
+body: anteater
+body: bald eagle
+body: eagle eye
+body: kneecap
+body: mouth brooder
+body: mouthbrooder
+body: panda
+body: razorback
+body: snapping turtle
+body: thumb
+body: tiger
+body: unicorn
+cat: dog
+cat: fox
+cat: hello kitty
+cat: table
+catbreed: beagle
+catbreed: calico
+catbreed: lion
+catbreed: tabby
+catbreed: tortoiseshell
+catbreed: tuxedo cat
+clothes: black footed ferret
+clothes: collared peccary
+clothes: glove
+clothes: lion
+clothes: mask
+clothes: wolf
+clothes: zebra
+colour: fire ant
+colour: lion
+colour: violet
+colour: zebra
+crab: scorpion
+deer: antelope
+deer: bambi
+deer: horse
+deer: kudu
+dino: komodo dragon
+dino: mammoth
+dino: pterodactyl
+dog: canis lupus familiaris
+dog: cat
+dog: hot dog
+dog: hyena
+double: anteater
+double: bobcat
+double: cobra
+double: cockroach
+double: greyhound
+double: hyena
+double: komodo dragon
+double: macaroni penguin
+double: mosquito
+double: narwhal
+double: osprey
+double: penguin
+double: pheasant
+double: pigeon
+double: piranha
+double: sea turtle
+double: tarantula hawk
+duck: geoduck
+duck: heron
+duck: rubber duck
+fish: shark
+fish: whale
+five: beagle
+five: cicada
+five: fox
+five: ox
+five: oyster
+five: saluki
+food: blueberry poison frog
+food: breadfruit bat
+food: dyscophus antongilii
+food: gingerbread
+food: grapefruit bat
+food: pepper shrimp
+food: pizza
+food: tiger
+food: tomato tree frog
+food: wolf
+four: akita
+four: bilby
+four: boar
+four: boxer
+four: coati
+four: crane
+four: eland
+four: hogs
+four: koi
+four: squid
+four: zebra
+frog: axolotl
+frog: newt
+hasx: bobcat lynx
+hasx: bronx
+hasx: coccyx
+hasx: dachshund
+hasx: phoenix
+hasz: komodo dragon
+hasz: puzzle
+hasz: wild boar
+horse: bronco
+horse: buckskin
+horse: donkey
+horse: palomino
+horse: pinto
+horse: zebra
+insect: crab
+insect: house centipede
+insect: tarantula
+insect: water flea
+job: panda
+job: prairie dog
+job: ranger
+job: wolf
+job: xylocopa violacea
+k: cat
+k: lion
+lizard: corn snake
+lizard: crocodile
+lizard: salamander
+long: barracuda
+long: blackbird
+long: bowerbird
+long: bumblebee
+long: butterfly
+long: cassowary
+long: centipede
+long: chaffinch
+long: clownfish
+long: cockroach
+long: crocodile
+long: dachshund
+long: damselfly
+long: dragonfly
+long: dromedary
+long: goldfinch
+long: groundhog
+long: jellyfish
+long: marmoset
+long: millipede
+long: orangutan
+long: peregrine
+long: porcupine
+long: sandpiper
+long: schnauzer
+long: spoonbill
+long: springbok
+long: swordfish
+long: tarantula
+long: wolverine
+long: woodchuck
+long: woodlouse
+mammal: crocodile
+mammal: human
+mammal: peccary
+mammal: penguin
+mammal: pig
+mammal: warthog
+marsupial: beaver
+marsupial: flying squirrel
+marsupial: lion
+marsupial: platypus
+named: lion
+named: wolf
+number: lion
+number: spider
+number: two headed snake
+owl: eagle
+owl: night owl
+owl: nightjar
+parrot: pigeon
+parrot: toucan
+penguin: puffin
+place: goliath birdeater
+place: lion
+place: wolf
+plant: barley
+plant: carnation
+plant: lion
+plant: stick insect
+plant: tulip
+plant: wolf
+raptor: barn hawk
+raptor: night hawk
+raptor: owl
+raptor: raven
+reptile: eel
+reptile: frog
+rodent: hedgehog
+rodent: shrew
+same: abalone
+same: albacore
+same: anchovy
+same: antelope
+same: armadillo
+same: aye aye
+same: bobcat
+same: cat
+same: chameleon
+same: chinese crested
+same: clam
+same: cougar
+same: dog
+same: dolphin
+same: eel
+same: eland
+same: electric eel
+same: elephant
+same: elephant seal
+same: emu
+same: giant squid
+same: golden eagle
+same: gray wolf
+same: great dane
+same: great egret
+same: great pyrenees
+same: grizzly
+same: hedgehog
+same: hog
+same: hyacinth macaw
+same: komodo dragon
+same: lobster
+same: loggerhead
+same: magpie
+same: mammoth
+same: narwhal
+same: nautilus
+same: newfoundland
+same: noddy
+same: nurse shark
+same: rat
+same: red panda
+same: sawfish
+same: seahorse
+same: siamese
+same: tarantula
+same: tasmanian devil
+same: termite
+same: tibetan antelope
+same: tibetan mastiff
+same: toucan
+same: walrus
+same: wild cow
+seal: manatee
+seal: otter
+shark: dolphin
+shark: loan shark
+size: giraffe
+size: lion
+size: tiny frog
+size: wolf
+sky: crescent moon
+sky: hail
+sky: lion
+sky: polar star
+sky: wolf
+snake: cobr
+snake: dragon
+snake: eel
+spider: camel spider
+spider: house centipede
+spider: scorpion
+squid: jellyfish
+tool: blade
+tool: bow
+tool: crossbill
+tool: crossbow
+tool: cutthroat trout
+tool: hornbill
+tool: lion
+tool: mallard
+tool: pin
+tool: razorback
+tool: wolf
+turtle: crocodile
+water: hippo
+water: lion
+water: wolf
+whale: tuna
+whale: whale shark
+wolf: hyena
+wolf: poodle

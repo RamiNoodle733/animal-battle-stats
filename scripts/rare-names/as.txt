@@ -1,0 +1,12 @@
+# No separate measurement. Display name, groups and measured animal or group to count as.
+Belted Galloway	M	Cattle
+Comb jelly	-	Marine invertebrate
+Dwarf rabbit	M	Rabbit
+Glass eel	f	Eel
+House centipede	-	Scutigera coleoptrata
+Plankton	-	Ichthyoplankton
+Pygmy goat	M	Goat
+Saanen	M	Goat
+Squash bug	i	Leaf-footed bug
+Water flea	-	Crustacean
+Zooplankton	-	Ichthyoplankton

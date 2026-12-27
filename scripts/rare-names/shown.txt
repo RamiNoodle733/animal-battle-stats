@@ -1,0 +1,5 @@
+# Stable list key and corrected English display spelling. Both must normalize to the same answer.
+Daddy long legs	Daddy longlegs
+Equines	Equine
+Giant african snail	Giant African snail
+Roly poly	Roly-poly

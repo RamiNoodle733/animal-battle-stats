@@ -1,0 +1,292 @@
+# Extra page and its groups, recovered from the December English release.
+Acorn worm	-
+Actaeon beetle	i
+African goose	uv
+Alley cat	cM
+American carrion beetle	i
+Amphibious fish	f
+Ancona duck	uv
+Angelfish	f
+Ant nest beetle	i
+Anti-tank dog	dM
+Arcticfox	WM
+Army ant	yi
+Armyworm	i
+Assistance dog	dM
+Atlantic horseshoe crab	k
+Australian native bees	yi
+Autism assistance dog	dM
+Avian vampire fly	i
+Axehandle hound	dM
+Aylesbury duck	uv
+Banana spider	a
+Barn owl	ov
+Bay checkerspot butterfly	li
+Bearcat	M
+Bee beetle	i
+Black adder	nx
+Black bear	bM
+Black carpet beetle	i
+Black moth	li
+Black rat snake	nx
+Black wolf	WM
+Blackfox	WM
+Blandford fly	i
+Blekinge duck	uv
+Blind fish	f
+Blobfish	f
+Blood worm	-
+Bloody-nosed beetle	i
+Blue butterfly	li
+Blue lobster	k
+Blue-browed fig parrot	pv
+Bodega cat	cM
+Bollworm	i
+Booted eagles	Rv
+Bornean tiger	cM
+Brain worm	-
+Brine shrimp	k
+Cabbage worm	-
+Call duck	uv
+Cardinal beetle	i
+Carpet snake	nx
+Carriage dog	dM
+Carrot fly	i
+Catshark	sf
+Cayuga duck	uv
+Central Park mandarin duck	uv
+Cheese fly	i
+Chinese bird spider	a
+Chinese goose	uv
+Christmas beetle	i
+Citrus long-horned beetle	i
+Clam shrimp	k
+Cleaner fish	f
+Cluster fly	i
+Coldwater fish	f
+Common horse fly	i
+Companion parrot	pv
+Confused flour beetle	i
+Conservancy fairy shrimp	k
+Cromwell chafer beetle	i
+Cross fox	WM
+Cutworm	i
+Czech goose	uv
+Death adder	nx
+Decorator crab	k
+Deep-sea fish	f
+Deer botfly	i
+Deer fly	i
+Delhi Sands flower-loving fly	i
+Demersal fish	f
+Destructive flour beetle	i
+Detection dog	dM
+Devilfish	f
+Diabetes alert dog	dM
+Diving bird	v
+Dobsonfly	i
+Duclair duck	uv
+Dwarf Burmese python	nx
+Dwarf cat	cM
+Egg-fish goldfish	f
+Eight treasure duck	uv
+Electric fish	f
+Elm leaf beetle	i
+Emden goose	uv
+False potato beetle	i
+Fancy mouse	rM
+Fanged deer	eM
+Farm cat	cM
+Faroese goose	uv
+Feeder fish	f
+Feral parrot	pv
+Figeater beetle	i
+Flange-bearing frog	gA
+Flightless dung beetle	i
+Flightless fruit fly	i
+Forage fish	f
+Forbidden City cats	cM
+Free-ranging dog	dM
+Freshwater shark	f
+Fruitbat	hM
+FVB mouse	rM
+Gadfly	i
+Ghost shrimp	k
+Ghostfish	f
+Gliding ant	yi
+Goatsnake	nx
+Gold-digging ant	yi
+Goldenrod gall fly	i
+Goldenrod soldier beetle	i
+Gooney bird	v
+Grass owl	ov
+Gray squirrel	rM
+Green frog	gA
+Greenfly	i
+Gulper eel	f
+Gun dog	dM
+Hangingfly	i
+Harlequin beetle	i
+Harvest mouse	rM
+Havapoo	dM
+Hearing dog	dM
+Hessian fly	i
+Honey bear	bM
+Honeypot ant	yi
+Horseshoe crab	k
+Huhu beetle	i
+Humanized mouse	rM
+Hummingbird moth	li
+Hunt terrier	dM
+Ice seal	SM
+Indian pariah dog	dM
+Indian Runner duck	uv
+Insular flying fox	hM
+June beetle	i
+Kaikadi dog	dM
+Kangaroo dog	dM
+Killer bees	yi
+Kuchi dog	dM
+Laboratory rat	rM
+Lampfish	f
+Legless lizard	zx
+Lesser house fly	i
+Long-legged frog	gA
+Long-necked seal	SM
+Magpie duck	uv
+Maguey worm	li
+Maltese cat	CcM
+Maneless lion	cM
+Mangrove crab	k
+Mangrove horseshoe crab	k
+Marine worm	-
+Masked owl	ov
+McNab dog	dM
+Megabat	hM
+Mexican bean beetle	i
+Milkweed leaf beetle	i
+Moellenkampi beetle	i
+Mole-rat	rM
+Monkey beetle	i
+Moon moth	li
+Mountain pine beetle	i
+Mud crab	k
+Mud shrimp	k
+Mydas fly	i
+Native American dogs	dM
+New Zealand bat fly	i
+North Pacific humpback whale	wM
+NSG mouse	rM
+Nude mouse	rM
+Odd-eyed cat	cM
+Old World warbler	v
+Oncomouse	rM
+Orpington duck	uv
+Paleolithic dog	dM
+Panfish	f
+Parasitic ant	yi
+Parasitic worm	-
+Pekin duck	uv
+Pelagic fish	f
+Philippine hawk-owl	ov
+Pilgrim goose	uv
+Pink dolphin	wM
+Polydactyl cat	cM
+Pomeranian dog	dM
+Pomeranian goose	uv
+Pontic eagle	Rv
+Potcake dog	dM
+Powderpost beetle	i
+Psychiatric assistance dog	dM
+Pussycat	cM
+Queen ant	yi
+Railroad worm	i
+Rain beetle	i
+Ramshorn snail	-
+Raspberry beetle	i
+Red crab	k
+Red flour beetle	i
+Red-eyed tree frog	gA
+Redbird	v
+Rez dog	dM
+Rock spider	a
+Roman goose	uv
+Rosapoo	dM
+Rouen duck	uv
+Rough fish	f
+Russian honey bee	yi
+Salt Creek tiger beetle	i
+Santa Fe Island tortoise	tx
+Saxony duck	uv
+Scania goose	uv
+Sea spider	-
+Sea worm	-
+Sea-lion	SM
+Search and rescue dog	dM
+Sebastopol goose	uv
+Semi-slug	-
+Seneca white deer	eM
+Shetland duck	uv
+Ship's cat	cM
+Silver Spring monkeys	M
+Slave-making ant	yi
+Sleuth hound	dM
+Sloth moth	li
+Small hive beetle	i
+Social spider	a
+Soft-shell crab	k
+Spanish fly	i
+Spider beetle	i
+Spontaneously hypertensive rat	rM
+Spookyfish	f
+Spotted lanternfly	i
+Squat lobster	k
+Squirrel fish	f
+Subspecies of brown bear	bM
+Suckerfish	f
+Swamp adder	nx
+Swamp rat	rM
+Tambov wolf	WM
+Tansy beetle	i
+Teacup dog	dM
+Telephone-pole beetle	i
+Ten-lined June beetle	i
+Terrorbird	v
+Texas red wolf	WM
+Therapy dog	dM
+Thistle tortoise beetle	i
+Threadworm	-
+Tiger bee fly	i
+Tiger beetle	i
+Tomcat	cM
+Toulouse goose	uv
+Toxic bird	v
+Trapdoor spider	a
+Tree rat	rM
+Tropical fish	f
+Turnspit dog	dM
+Twente goose	uv
+Ungava brown bear	bM
+Unisexual mole salamander	A
+Upland game bird	v
+Vacanti mouse	rM
+Vampire fish	f
+Van cat	cM
+Varied carpet beetle	i
+Venomous fish	f
+Wading bird	v
+Walking fish	f
+Walnut twig beetle	i
+Warble fly	i
+Warren hound	dM
+Water-penny beetle	i
+White lion	cM
+White squirrel	rM
+Wild mouse	rM
+Wolf fish	f
+Woolly bear	i
+Woolly mouse	rM
+Working cat	cM
+Working terrier	dM
+Yellow-bellied black snake	nx
+Zhangcha duck	uv

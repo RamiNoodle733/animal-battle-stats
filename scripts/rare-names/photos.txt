@@ -1,0 +1,28 @@
+# Later photo assignments by name and monthly views. Zero removes a stale link.
+Australian lungfish	3726	Q782345
+Banana spider	1398	Q4853876
+Banded sugar ant	1458	x2b6782d58
+Bogong moth	7530	x68541afa6
+Bullsnake	3905	x0f49d7a80
+Calidris	944	0
+Deer fly	1275	Q21214073
+Floreana giant tortoise	1405	Q486672
+Guan	762	Q397644
+Hagfish	19222	x75e3f02ae
+Löwchen	2057	Q38027
+Malayan sun bear	1528	xbbe4d8690
+Mason bee	2550	Q975164
+Mexican redknee tarantula	2135	Q55644211
+Noddy	1753	Q3877663
+Odd-eyed cat	3713	Q2084237
+Parasitoid wasp	7546	x3fc74363e
+Pitta	177	Q217472
+Queen ant	2910	Q1209437
+Ruff	2372	Q420637
+Social spider	1850	Q4430278
+Southern black racer	1796	x7cdf0b1df
+Stint	569	Q30838
+Umbrellabird	2225	Q859561
+Viceroy	2485	Q244741
+Vireo	341	Q748220
+Wheel spider	1394	Q2525560

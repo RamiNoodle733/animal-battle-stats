@@ -126,8 +126,8 @@ export const ASKS = {
     size: ['A size in its name', 'There’s no size in that name.', word(SIZES, ['colossal', 'huge', 'titan', 'broad', 'narrow', 'wide', 'slender', 'thick', 'stout'])],
     direction: ['North, south, east or west in its name', 'No direction in that name.', word(['north', 'south', 'east', 'west'])],
     number: ['A number in its name', 'There’s no number in that name.', word(NUMBERS, ['centi', 'milli'])],
-    clothes: ['Something you wear in its name', 'There’s nothing to wear in that name.', word(CLOTHES, ['chinstrap', 'shawl', 'garter', 'skirt', 'bridle', 'armor', 'armour'])],
-    tool: ['A tool or a weapon in its name', 'There’s no tool in that name.', word(TOOLS, ['dart', 'wedge', 'chain', 'wire', 'saber', 'sabre', 'bullet', 'paddle', 'pike', 'compass', 'screw', 'trapdoor', 'trapjaw'])],
+    clothes: ['Something you wear in its name', 'There’s nothing to wear in that name.', word(CLOTHES, ['chinstrap', 'shawl', 'garter', 'skirt', 'bridle', 'armor', 'armour', 'boa'])],
+    tool: ['A tool or a weapon in its name', 'There’s no tool in that name.', word(TOOLS, ['dart', 'wedge', 'chain', 'wire', 'saber', 'sabre', 'bullet', 'paddle', 'pike', 'compass', 'screw', 'trapdoor', 'trapjaw', 'ax'])],
     sky: ['Weather or the sky in its name', 'There’s no weather in that name.', word(SKY, ['luna', 'lunar', 'solar', 'comet', 'aurora', 'blizzard', 'cyclone', 'hurricane'])],
     water: ['A sea, a river or a lake in its name', 'There’s no water in that name.', word(WATER, ['atlantic', 'pacific', 'mediterranean', 'caribbean', 'arctic', 'baltic', 'caspian', 'adriatic', 'aegean', 'baikal', 'nile', 'amazon', 'ganges', 'mekong', 'yangtze', 'mississippi', 'congo', 'orinoco', 'chesapeake', 'pool', 'tidal'])],
     plant: ['A plant in its name', 'There’s no plant in that name.', word(PLANTS, ['vine', 'oleander', 'bramble', 'thorn', 'thorny', 'weedy', 'seaweed', 'kelp', 'fern', 'cypress', 'eucalyptus', 'jasmine', 'daisy', 'poppy', 'lavender', 'saffron', 'marigold', 'primrose', 'buttercup', 'magnolia', 'larch', 'hemlock', 'chestnut', 'hickory', 'beech', 'walnut', 'almond', 'sedge', 'strawberry', 'garlic', 'onion', 'cucumber', 'carrot', 'lettuce'])],
@@ -218,6 +218,7 @@ const THING = /^(hot ?dogs?|corn ?dogs?|(teddy|gummy|care|yogi|build a) ?bears?|
 const HUMAN = /^(humans?|people|persons?|man|men|me|myself|homo sapiens)$/;
 
 // The verdict on what somebody typed: { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'.
+const questionOf = new Map(Object.entries(ASKS).map(([id, ask]) => [ask[2], id]));
 export const judge = (id, typed, book) => judgeBy(ASKS[id][2], typed, book);
 // The same for a rule of its own: judgeBy({ only: new Set(['Okapi', 'Numbat']) }, 'okapi', book).
 export function judgeBy(rule, typed, book) {
@@ -232,7 +233,18 @@ export function judgeBy(rule, typed, book) {
     const one = single(said);
     const exact = known && [...known, ...known.flatMap(({ animal }) => [{ text: one, animal }, { text: said, animal }])];
     const first = best(rule, exact, key);
-    if (first) return yes(first);
+    if (first) {
+        const id = questionOf.get(rule);
+        // A corrected spelling guess keeps the published score for that question
+        // and spelling alone. Looks and photo always describe the real animal.
+        for (const { animal } of known) {
+            const extra = animal[6];
+            if (!extra || !id || animal[1] !== first.looks) continue;
+            if (extra.shown && animal[0] === first.name) first.name = extra.shown;
+            if (extra[id]?.[said]) first.points = extra[id][said];
+        }
+        return yes(first);
+    }
     // "goblin" for a shark, "barn" for an owl. A real animal stays that animal, unless the longer name starts with it: "tiger" is a tiger shark.
     for (const end of rule.ends || []) {
         const found = best(rule, book.get(key + end));

@@ -1,0 +1,32 @@
+# Ending and group when taxonomy is missing. Last column gives match priority.
+(^| )(\w*[^f ]owl|owl|owlet)$	ov	3
+(^| )(\w*bird|\w*fowl|hen|rooster|chicken|turkey|quail|pheasant|partridge|grouse|pigeon|dove|sparrow|finch|robin|wren|thrush|warbler|crow|raven|jay|magpie|gull|tern|heron|egret|stork|crane|ibis|pelican|cormorant|gannet|puffin|auk|swallow|swift|martin|kingfisher|woodpecker|toucan|hornbill|cuckoo|lark|starling|oriole|tanager|cardinal|bunting|plover|sandpiper|snipe|rail|coot|ostrich|emu|rhea|cassowary|kiwi|tit|chickadee|nuthatch|babbler|peafowl|peacock)$	v	14
+(^| )(\w*crab|shrimp|prawn|lobster|crayfish|crawfish|krill)$	k	19
+(^| )(ant|\w*bee|wasp|hornet|\w+ ant)$	yi	15
+(^| )(cat|lion|tiger|leopard|cheetah|cougar|puma|lynx|bobcat|jaguar|panther|\w*cat)$	cM	23
+(^| )(deer|elk|moose|reindeer|caribou)$	eM	25
+(^| )(horse|pony|foal)$	HM	29
+(^| )(rat|mouse|squirrel|chipmunk|hamster|gerbil|vole|lemming|porcupine|beaver|marmot|gopher)$	rM	28
+(^| )(wolf|fox|jackal|coyote|dingo|wild dog|wild dogs)$	WM	24
+(^| )bat$	hM	26
+(^| )bear$|(^| )grizzly$	bM	22
+(^| )seal$|sea lion$|walrus$	SM	21
+^(?!.*(star|jelly|cray|cuttle|silver|shell|craw)fish$).*fish$|(^| )(salmon|trout|tuna|bass|carp|cod|eel|ray|perch|pike|sturgeon|herring|sardine|anchovy|mackerel|snapper|grouper|halibut|flounder|sole|marlin|seahorse|minnow|shiner|goby|tetra|cichlid|guppy|barracuda|piranha|haddock|pollock|tilapia|barramundi)$	f	30
+beetle$|fly$|(^| )bug$|cricket$|grasshopper$|locust$|cicada$|termite$|cockroach$|mantis$|mosquito$|weevil$|aphid$|flea$|(^| )(louse|lice)$	i	17
+butterfly$|(^| )moth$|\wmoth$|caterpillar$	li	16
+crocodile$|alligator$|caiman$	x	9
+duck$|goose$|(^| )swan$|shelduck$|mallard$	uv	11
+eagle$|hawk$|falcon$|vulture$|buzzard$|harrier$|osprey$|kestrel$|condor$|(^| )kite$	Rv	10
+frog$|toad$	gA	4
+kangaroo$|wallaby$|possum$|(^| )koala$|wombat$	mM	27
+lizard$|gecko$|iguana$|skink$|chameleon$|goanna$	zx	7
+monkey$|(^| )(ape|goat|sheep|cow|cattle|ox|bull|buffalo|bison|antelope|gazelle|donkey|mule|camel|llama|rabbit|hare|bunny|hedgehog|mole|shrew|otter|weasel|badger|skunk|raccoon|mongoose|elephant|rhinoceros|giraffe|hippopotamus|lemur|sloth|armadillo|anteater)$	M	31
+newt$|salamander$	A	5
+octopus$|squid$|cuttlefish$|nautilus$	q	20
+parrot$|macaw$|cockatoo$|parakeet$|lorikeet$|cockatiel$|conure$|lovebird$|budgerigar$	pv	12
+penguin$	Pv	13
+shark$|hammerhead$|wobbegong$|dogfish$	sf	1
+snake$|viper$|cobra$|python$|(^| )boa$|adder$|mamba$|anaconda$|krait$|taipan$|copperhead$	nx	6
+spider$|tarantula$	a	18
+turtle$|tortoise$|terrapin$	tx	8
+whale$|dolphin$|porpoise$|narwhal$|^orca$	wM	2

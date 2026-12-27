@@ -1195,15 +1195,7 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
 }
 
 /* A question over the page (scripts/choose-name.js). */
-.name-dialog {
-    width: min(560px, calc(100vw - 24px));
-    padding: 20px;
-    color: var(--text);
-    background: linear-gradient(180deg, #2e3137, #101114);
-    border: 1px solid rgba(255, 215, 0, 0.45);
-    border-radius: 18px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 215, 0, 0.15);
-}
+.name-dialog { color: var(--text); border-radius: 18px; }
 .name-dialog::backdrop { background: rgba(4, 4, 6, 0.75); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .name-dialog[open] { animation: dialog-in 0.35s var(--spring); }
 @keyframes dialog-in { from { opacity: 0; transform: scale(0.9) translateY(10px); } }

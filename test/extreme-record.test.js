@@ -113,7 +113,7 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
     assert.equal(await ask(Array(BATCH + 1).fill(daily)), 400);
     assert.equal(await ask(Array(60).fill(daily)), 404);
     assert.equal(await ask(), 404);
-    t.mock.method(User, 'findOne', ({ username }) => ({ select: () => ({ lean: () => username.$regex.test('TestFrog') ? { _id: userId } : null }) }));
+    t.mock.method(User, 'findOne', ({ username }) => ({ select: () => ({ lean: () => username.test('TestFrog') ? { _id: userId } : null }) }));
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => [extra] }) }));
     assert.equal(await ask(null, false, 'Test(Frog)'), 404);
     assert.equal(await ask(null, false, ' testfrog '), 200);

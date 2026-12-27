@@ -135,7 +135,10 @@ export function makeRivals({ root, today, animalNamed }) {
 
     /* ---------------------------------------------------------------- the account's list */
 
-    function known() { try { return JSON.parse(localStorage.getItem(KNOWN)) || []; } catch { return []; } }
+    function known() {
+        try { return (JSON.parse(localStorage.getItem(KNOWN)) || []).filter(row => !/^trainer_/i.test(row.username) && !/^trainer_/i.test(row.displayName)); }
+        catch { return []; }
+    }
     function remember() {
         try {
             if (list?.rivals.length) localStorage.setItem(KNOWN, JSON.stringify(list.rivals.slice(0, 3).map(({ username, displayName, animal }) => ({ username, displayName, animal }))));

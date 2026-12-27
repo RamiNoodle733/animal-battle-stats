@@ -7,7 +7,8 @@ const { readFile } = require('node:fs/promises');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { BARS, weeksOf } = require('../astro/src/lib/extreme-diff-calendar.mjs');
 const { MAX_SCORE } = require('../astro/src/lib/extreme-diff.mjs');
-const { isNameHidden } = require('../lib/moderation');
+const { nameQuery } = require('../lib/names');
+const { isNameHidden, publicName, publicUsername } = require('../lib/moderation');
 const { unpackGrades } = require('../lib/extreme-pay.mjs');
 const { publicLooks, showcase } = require('../lib/player-profile');
 const User = require('../lib/models/User');
@@ -70,10 +71,10 @@ async function loadSvg(file) {
 async function findPlayer(username) {
     // Loaded here: scripts/render/package-render.js reads this file's artwork, and has no database.
     await require('../lib/mongodb').connectToDatabase();
-    const user = await User.findOne({ username: new RegExp(`^${username}$`, 'i') }).select('username displayName level profileAnimal economy requiresUsernameChange').lean();
+    const user = await User.findOne(nameQuery(username)).select('username displayName level profileAnimal economy requiresUsernameChange').lean();
     if (!user || isNameHidden(user)) return null;
     // The font has Western letters only, and a username is always made of those.
-    const name = /^[\x20-\x7e\xa1-\xff]+$/.test(user.displayName || '') ? user.displayName : user.username;
+    const name = /^[\x20-\x7e\xa1-\xff]+$/.test(publicName(user)) ? publicName(user) : publicUsername(user);
     return { name, level: user.level || 1, title: publicLooks(user).title, animal: user.profileAnimal, extreme: showcase(user.economy).extreme };
 }
 

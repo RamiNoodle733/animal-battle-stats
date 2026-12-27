@@ -347,10 +347,11 @@ export function mountStats(root, { avatar }) {
     const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return null; } };
     const external = (url) => url && url !== 'Direct' && !/animalbattlestats\.com/.test(url);
     const isGuest = (name) => !name || name === 'Anonymous';
+    const staffName = row => [row.username || row.who, row.shownAs].filter(Boolean).join(' · ');
 
     // Who did it: a player (their profile) or a guest by their tag (tap to follow them).
     function whoHtml(event) {
-        if (!isGuest(event.username)) return `<b>${link(`/profile/${encodeURIComponent(event.username)}`, event.username)}</b>`;
+        if (!isGuest(event.username)) return `<b>${link(`/profile/${encodeURIComponent(event.username)}`, staffName(event))}</b>`;
         return event.visitor
             ? `<button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}" title="Show only this visitor">Guest ${escapeHtml(event.visitor)}</button>`
             : '<b>Guest</b>';
@@ -403,7 +404,7 @@ export function mountStats(root, { avatar }) {
         if (Array.isArray(event.path) && event.path.length) add('Their visit', event.path.map(escapeHtml).join(' → '));
         if (d.lastVisitAt) add('Last visit', `${escapeHtml(ago(d.lastVisitAt))}${d.visitNumber ? ` · this is visit ${d.visitNumber}` : ''}`);
         if (external(event.referrer)) add('Came from', link(event.referrer, event.referrer));
-        if (!isGuest(event.username)) add('Player', `${link(`/profile/${encodeURIComponent(event.username)}`, event.username)} · <button type="button" class="link-btn" data-ev-player="${escapeHtml(event.username)}">only their events</button>`);
+        if (!isGuest(event.username)) add('Player', `${link(`/profile/${encodeURIComponent(event.username)}`, staffName(event))} · <button type="button" class="link-btn" data-ev-player="${escapeHtml(event.username)}">only their events</button>`);
         if (event.visitor) add('Visitor', `Guest ${escapeHtml(event.visitor)} · <button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}">only this visitor</button>`);
         add('Where', escapeHtml([event.location?.city, event.location?.region, countryName(event.location?.country)].filter((part) => part && part !== 'Unknown').join(', ')));
         add('Device', escapeHtml([event.device, event.browser, event.os, event.screenSize, event.language].filter(Boolean).join(' · ')));
@@ -639,7 +640,7 @@ export function mountStats(root, { avatar }) {
             const online = data.online || [];
             set('[data-ev-online-n]', online.length ? `${fmt(online.length)} now` : '');
             $('[data-ev-online]').innerHTML = online.length
-                ? online.map((row) => `<li><span><span class="dot"></span>${playerLink(row.player ? `/profile/${encodeURIComponent(row.who)}` : null, row.who)}<br />${row.pageLabel ? link(row.pageUrl, row.pageLabel) : '<small>somewhere</small>'}</span><small>${ago(row.lastSeen)}</small></li>`).join('')
+                ? online.map((row) => `<li><span><span class="dot"></span>${playerLink(row.player ? `/profile/${encodeURIComponent(row.who)}` : null, staffName(row))}<br />${row.pageLabel ? link(row.pageUrl, row.pageLabel) : '<small>somewhere</small>'}</span><small>${ago(row.lastSeen)}</small></li>`).join('')
                 : '<li class="muted small">Nobody right now.</li>';
             const t = data.today || {};
             const tiles = [['Page views', t.pageViews], ['Visits', t.visits], ['Visitors', t.visitors], ['Sign-ups', t.signups], ['Logins', t.logins], ['Fights', t.fights], ['Votes', t.votes], ['Comments', t.comments], ['Arena chat', t.chat], ['Tournaments', t.tournaments]];
@@ -647,7 +648,7 @@ export function mountStats(root, { avatar }) {
             $('[data-ev-pages]').innerHTML = bars((data.topPages || []).map((row) => ({ label: `${link(row.url, row.label)} <small>${escapeHtml(row.kind)}</small>`, value: row.views, note: `${fmt(row.visitors)} visitors` })), { empty: 'No page views today.' });
             $('[data-ev-refs]').innerHTML = bars((data.referrers || []).map((row) => ({ label: escapeHtml(row.host), value: row.count })), { empty: 'Everyone came straight in this week.' });
             $('[data-ev-players]').innerHTML = (data.players || []).length
-                ? data.players.map((row) => `<li><span>${playerLink(`/profile/${encodeURIComponent(row.username)}`, row.username)} <button type="button" class="link-btn" data-ev-player="${escapeHtml(row.username)}">Events</button></span><small>${fmt(row.events)} events · ${ago(row.last)}</small></li>`).join('')
+                ? data.players.map((row) => `<li><span>${playerLink(`/profile/${encodeURIComponent(row.username)}`, staffName(row))} <button type="button" class="link-btn" data-ev-player="${escapeHtml(row.username)}">Events</button></span><small>${fmt(row.events)} events · ${ago(row.last)}</small></li>`).join('')
                 : '<li class="muted small">No signed-in players today.</li>';
         } catch {
             $('[data-ev-online]').innerHTML = '<li class="muted small">Live numbers are unavailable right now.</li>';
@@ -657,7 +658,7 @@ export function mountStats(root, { avatar }) {
     // Settings: the accounts hidden from Events and the Roblox game link.
     function paintSettings(data) {
         $('[data-ev-ignored]').innerHTML = (data.excludedAccounts || []).length
-            ? data.excludedAccounts.map((row) => `<li>${playerLink(`/profile/${encodeURIComponent(row.username)}`, row.username)}<button type="button" class="btn btn-sm" data-ev-unignore="${escapeHtml(row.username)}">Show in Events</button></li>`).join('')
+            ? data.excludedAccounts.map((row) => `<li>${playerLink(`/profile/${encodeURIComponent(row.username)}`, staffName(row))}<button type="button" class="btn btn-sm" data-ev-unignore="${escapeHtml(row.username)}">Show in Events</button></li>`).join('')
             : '<li class="muted small">No saved view exclusions. Every account is tracked.</li>';
         filters.elements.exclude.value = (data.excludedAccounts || []).map((row) => row.username).join(', ');
         const roblox = data.roblox;

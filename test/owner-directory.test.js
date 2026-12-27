@@ -21,10 +21,13 @@ function query(result) {
 }
 test('generated Google handles get a choice and deliberate player names stay put', () => {
     assert.equal(needsPublicName(player), true);
-    for (const change of [{ publicNameChosen: true }, { username: 'MyName' }, { authProviders: [] },
-        { displayName: 'BlueWolf' }, { requiresUsernameChange: true }, { usernameChanges: [{}] }]) {
-        assert.equal(needsPublicName({ ...player, ...change }), false);
+    for (const change of [{ publicNameChosen: true }, { authProviders: [] }, { usernameChanges: [{}] }]) {
+        assert.equal(needsPublicName({ ...player, ...change }), true);
     }
+    assert.equal(needsPublicName({ ...player, displayName: 'BlueWolf' }), false);
+    assert.equal(needsPublicName({ ...player, requiresUsernameChange: true }), false);
+    assert.equal(needsPublicName({ username: 'MyName' }), false);
+    assert.equal(needsPublicName({ username: 'Otter75', publicNameChosen: false }), true);
 });
 test('contact status separates verified opt-ins, placeholders, unsubscribes and unverified email', () => {
     assert.equal(contactStatus(player).status, 'Opted in');

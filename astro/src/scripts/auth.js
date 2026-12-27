@@ -16,6 +16,7 @@ import { guestLevel } from '../lib/guest-level.mjs';
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
 const form = root.querySelector('[data-form]');
+if (mode === 'signup') import('./name-field.js').then(({ nameField }) => nameField(form.elements.username));
 const submit = root.querySelector('[data-submit]');
 const note = root.querySelector('[data-note]');
 const optional = form.querySelector('[data-optional]');

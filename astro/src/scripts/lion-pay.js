@@ -5,7 +5,7 @@ import { GAMES, KEPT_DAYS, paying, payFor } from '../../../lib/lion-pay.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
 import { kept } from './room-link.js';
-import { authApi, showReward, visitor } from './site.js';
+import { authApi, showReward, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
 const KEY = 'abs:lion-pay';
@@ -99,7 +99,7 @@ export function makeLionPay(root) {
         else invite();
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
-    visitor.then((user) => {
+    scoreVisitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
         draw(); // somebody who just made an account is back for what was waiting

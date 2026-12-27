@@ -76,7 +76,8 @@ async function run() {
     assert.equal(first.length, 12);
     assert.deepEqual(await post(rounds), answer);
     assert.deepEqual(await stored(), first);
-    const stats = await ask('record', undefined, token);
+    const { week, ...stats } = await ask('record', undefined, token);
+    assert.ok(week === null || week.place === 1);
     assert.deepEqual(stats, addUp(expected));
     assert.equal(stats.extra, 11);
     assert.equal((await ask('record&username=' + username.toLowerCase())).rounds, 12);

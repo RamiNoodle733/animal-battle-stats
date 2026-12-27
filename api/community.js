@@ -26,6 +26,7 @@ const { waitUntil } = require('@vercel/functions');
 const { robloxSnapshot } = require('../lib/roblox-game');
 const { ITEM_BY_ID } = require('../lib/economy');
 const { publicName } = require('../lib/moderation');
+const { staffRows } = require('../lib/community-serializer');
 const { publicProfileUrl } = require('../lib/player-profile');
 const { readGlobeVisitors } = require('../lib/globe-visitors');
 const { describePage } = require('../lib/page-labels');
@@ -428,7 +429,7 @@ async function handleAdminAnalytics(req, res) {
     return res.status(200).json({
         success: true,
         data: {
-            events: page.map(buildOwnerEventDetails),
+            events: await staffRows(page.map(buildOwnerEventDetails)),
             total,
             nextCursor: hasMore ? String(page[page.length - 1]._id) : null,
             filters: {
@@ -536,7 +537,7 @@ async function handleAdminOverview(req, res) {
     return res.status(200).json({
         success: true,
         data: {
-            online,
+            online: await staffRows(online, 'who'),
             today: {
                 pageViews: counts.site_visit || 0,
                 visits: landings,
@@ -555,7 +556,7 @@ async function handleAdminOverview(req, res) {
                 return { page: row._id.page, search: row._id.search || null, label: place.label, kind: place.kind, url: place.url, views: row.count, visitors: row.visitors };
             }),
             referrers: [...hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([host, count]) => ({ host, count })),
-            players: players.map((row) => ({ username: row._id, events: row.count, last: row.last }))
+            players: await staffRows(players.map((row) => ({ username: row._id, events: row.count, last: row.last })))
         }
     });
 }
@@ -587,12 +588,12 @@ async function handleAdminSettings(req, res) {
     if (!await requireAdministrator(req, res)) return null;
     const actor = getAuthUser(req);
 
-    const exactName = (name) => ({ $regex: `^${escapeRegex(name)}$`, $options: 'i' });
+    const { nameQuery } = require('../lib/names');
     const payload = async (settings, extra = {}) => ({
         success: true,
         data: {
             ignored: [],
-            excludedAccounts: settings.excludedAccounts,
+            excludedAccounts: await staffRows(settings.excludedAccounts),
             roblox: req.method === 'GET' && req.query.preferencesOnly !== '1' ? await robloxLinkStatus(User) : undefined,
             ...extra
         }
@@ -612,7 +613,7 @@ async function handleAdminSettings(req, res) {
 
         if (op === 'exclude') {
             if (listed) return res.status(200).json(await payload(settings, { message: `${listed.username} is already left out.` }));
-            const user = await User.findOne({ username: exactName(username) }).select('username').lean();
+            const user = await User.findOne(nameQuery(username)).select('username').lean();
             if (!user) return res.status(404).json({ success: false, error: `No player is called ${username}` });
             settings = await tracking.saveTrackingSettings({
                 ...settings,

@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 
 process.env.JWT_SECRET ||= 'test-secret-that-is-long-enough-for-hmac-verification';
 
+const { animalWord } = require('../lib/names');
 const User = require('../lib/models/User');
 const { signToken, verifyToken, verifyPurposeToken } = require('../lib/auth');
 
@@ -194,7 +195,19 @@ async function callback(handler, { action = 'roblox-start', session, query = {} 
     return { res, verifier: verifyPurposeToken(stateCookie, 'roblox-oauth').verifier };
 }
 
-test('a first Roblox sign-in creates an account named after the Roblox player, with no email', () => withApi(CONFIGURED, async (handler) => {
+test('a reserved Roblox login falls back to a free animal name', () => withApi(CONFIGURED, async (handler) => {
+    let saved;
+    User.findOne = async () => null;
+    User.exists = async () => null;
+    User.prototype.save = async function () { saved = this; };
+    await withFetch([ROBLOX_ROUTES[0], [ROBLOX_ROUTES[1][0], [200, { sub: '73290418', preferred_username: 'trainer_9041' }]]], async () => {
+        await callback(handler);
+        assert.match(saved.username, /^[A-Za-z]+\d{2,4}$/);
+        assert.equal(saved.publicNameChosen, false);
+    });
+}));
+
+test('a first Roblox sign-in creates an account under a free animal name, with no email, and keeps the Roblox name for the name box', () => withApi(CONFIGURED, async (handler) => {
     const saved = [];
     User.findOne = async () => null;
     User.exists = async () => null;
@@ -211,8 +224,10 @@ test('a first Roblox sign-in creates an account named after the Roblox player, w
 
         assert.equal(saved.length, 1);
         const user = saved[0];
-        assert.equal(user.username, 'TigerKid_22');
-        assert.equal(user.displayName, 'Tiger Kid');
+        assert.match(user.username, /^[A-Za-z]+\d{2,4}$/);
+        assert.equal(user.displayName, user.username);
+        assert.ok(user.username.startsWith(animalWord(user.profileAnimal)), 'name and picture are the same animal');
+        assert.equal(user.publicNameChosen, false);
         assert.equal(user.email, 'roblox-1516563360@no-email.invalid');
         assert.deepEqual(user.authProviders.map((provider) => [provider.provider, provider.providerUserId]), [['roblox', '1516563360']]);
         assert.equal(user.roblox.userId, '1516563360');
@@ -221,7 +236,7 @@ test('a first Roblox sign-in creates an account named after the Roblox player, w
 
         assert.equal(res.getHeader('Location'), 'https://animalbattlestats.com/profile?roblox_welcome=1&auth_event=sign_up&auth_method=roblox');
         const session = cookieValue(res, 'abs_auth_token');
-        assert.equal(verifyToken(session.value).username, 'TigerKid_22');
+        assert.equal(verifyToken(session.value).username, user.username);
     });
 }));
 

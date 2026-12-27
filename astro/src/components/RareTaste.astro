@@ -32,4 +32,8 @@ const rows = own ? own.example.rows : owls.slice(-3);
     .rt strong { display: block; padding: 2px 0 8px; font: 900 2.1rem/1 var(--font-display); }
     .rt-common strong { color: #a7adb8; } .rt-uncommon strong { color: #46a758; } .rt-rare strong { color: #3d8bea; } .rt-epic strong { color: #a65be0; } .rt-legendary strong { color: #f6b400; }
     .rt .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 1.42rem; }
+    /* Russian borrows wider letters (scripts/tongue-ru.js) */
+    .rt:lang(ru) p { font-size: 1.16rem; line-height: 1.1; }
+    .rt:lang(ru) b { font-size: clamp(.62rem, 3.1vw, .8rem); line-height: 1.16; }
+    .rt:lang(ru) .btn { font-size: 1.12rem; }
 </style>

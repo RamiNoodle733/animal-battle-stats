@@ -1,0 +1,2104 @@
+{
+ "names": {
+  "aardvark": {
+   "name": "Aardvark",
+   "also": [
+    "Babi tanah"
+   ]
+  },
+  "aardwolf": {
+   "name": "Golo",
+   "also": []
+  },
+  "african-elephant": {
+   "name": "Gajah Afrika",
+   "also": []
+  },
+  "african-grey-parrot": {
+   "name": "nuri abu-abu Afrika",
+   "also": [
+    "beo abu-abu Afrika"
+   ]
+  },
+  "african-lion": {
+   "name": "singa Afrika",
+   "also": [
+    "singa"
+   ]
+  },
+  "african-wild-dog": {
+   "name": "anjing liar Afrika",
+   "also": []
+  },
+  "africanized-honey-bee": {
+   "name": "Lebah madu Afrikanisasi",
+   "also": [
+    "Lebah pembunuh"
+   ]
+  },
+  "albatross": {
+   "name": "Albatros",
+   "also": []
+  },
+  "alligator": {
+   "name": "aligator",
+   "also": []
+  },
+  "alligator-snapping-turtle": {
+   "name": "kura-kura aligator",
+   "also": []
+  },
+  "alpaca": {
+   "name": "alpaka",
+   "also": []
+  },
+  "american-pit-bull-terrier": {
+   "name": "pitbull",
+   "also": []
+  },
+  "anaconda": {
+   "name": "anakonda",
+   "also": []
+  },
+  "anglerfish": {
+   "name": "ikan sungut ganda",
+   "also": []
+  },
+  "anteater": {
+   "name": "Pemakan semut",
+   "also": []
+  },
+  "arapaima": {
+   "name": "Arapaima",
+   "also": []
+  },
+  "arctic-fox": {
+   "name": "Rubah arktik",
+   "also": [
+    "rubah kutub"
+   ]
+  },
+  "arctic-wolf": {
+   "name": "serigala kutub",
+   "also": []
+  },
+  "armadillo": {
+   "name": "Armadilo",
+   "also": []
+  },
+  "army-ant": {
+   "name": "Semut tentara",
+   "also": []
+  },
+  "asian-elephant": {
+   "name": "Gajah Asia",
+   "also": []
+  },
+  "axolotl": {
+   "name": "Axolotl",
+   "also": []
+  },
+  "baboon": {
+   "name": "Babun",
+   "also": []
+  },
+  "bactrian-camel": {
+   "name": "Unta Baktria",
+   "also": [
+    "Unta Bactrian"
+   ]
+  },
+  "badger": {
+   "name": "teledu",
+   "also": []
+  },
+  "bald-eagle": {
+   "name": "elang botak",
+   "also": []
+  },
+  "ball-python": {
+   "name": "Sanca bola",
+   "also": []
+  },
+  "barn-owl": {
+   "name": "serak jawa",
+   "also": [
+    "burung hantu gudang"
+   ]
+  },
+  "barracuda": {
+   "name": "Barakuda",
+   "also": []
+  },
+  "basking-shark": {
+   "name": "Hiu penjemur",
+   "also": [
+    "Hiu raksasa"
+   ]
+  },
+  "bearded-dragon": {
+   "name": "kadal berjanggut",
+   "also": []
+  },
+  "bearded-vulture": {
+   "name": "hering berjanggut",
+   "also": []
+  },
+  "beaver": {
+   "name": "biwara",
+   "also": []
+  },
+  "belgian-malinois": {
+   "name": "malinois",
+   "also": []
+  },
+  "beluga-whale": {
+   "name": "Paus Beluga",
+   "also": []
+  },
+  "bengal-tiger": {
+   "name": "Harimau Benggala",
+   "also": []
+  },
+  "betta-fish": {
+   "name": "ikan cupang",
+   "also": [
+    "cupang"
+   ]
+  },
+  "bighorn-sheep": {
+   "name": "domba bertanduk besar",
+   "also": [
+    "Domba tanduk-besar"
+   ]
+  },
+  "binturong": {
+   "name": "binturong",
+   "also": [
+    "Binturung",
+    "musang binturong"
+   ]
+  },
+  "bison": {
+   "name": "bison",
+   "also": []
+  },
+  "black-bear": {
+   "name": "Beruang hitam Amerika",
+   "also": []
+  },
+  "black-caiman": {
+   "name": "Kaiman hitam",
+   "also": []
+  },
+  "black-footed-cat": {
+   "name": "Kucing berkaki hitam",
+   "also": []
+  },
+  "black-mamba": {
+   "name": "Mamba hitam",
+   "also": []
+  },
+  "black-necked-spitting-cobra": {
+   "name": "kobra leher hitam",
+   "also": []
+  },
+  "black-panther": {
+   "name": "Macan kumbang",
+   "also": []
+  },
+  "black-rhinoceros": {
+   "name": "badak hitam",
+   "also": []
+  },
+  "black-widow": {
+   "name": "laba-laba janda hitam",
+   "also": []
+  },
+  "blue-ringed-octopus": {
+   "name": "Gurita cincin biru",
+   "also": []
+  },
+  "blue-whale": {
+   "name": "Paus biru",
+   "also": [
+    "ikan paus biru"
+   ]
+  },
+  "boa-constrictor": {
+   "name": "Ular boa pembelit",
+   "also": []
+  },
+  "bobcat": {
+   "name": "Bobcat",
+   "also": []
+  },
+  "bombardier-beetle": {
+   "name": "kumbang bombardir",
+   "also": []
+  },
+  "bongo": {
+   "name": "Bongo",
+   "also": []
+  },
+  "bonobo": {
+   "name": "bonobo",
+   "also": [
+    "Pan paniscus",
+    "simpanse kerdil"
+   ]
+  },
+  "boomslang": {
+   "name": "Boomslang",
+   "also": []
+  },
+  "bottlenose-dolphin": {
+   "name": "Lumba-lumba hidung botol",
+   "also": []
+  },
+  "bowhead-whale": {
+   "name": "Paus kepala busur",
+   "also": []
+  },
+  "box-jellyfish": {
+   "name": "Ubur-ubur kotak",
+   "also": []
+  },
+  "brazilian-wandering-spider": {
+   "name": "laba-laba pengembara Brasil",
+   "also": []
+  },
+  "brown-hyena": {
+   "name": "Hiena cokelat",
+   "also": []
+  },
+  "budgerigar": {
+   "name": "parkit",
+   "also": []
+  },
+  "bull-shark": {
+   "name": "Hiu banteng",
+   "also": []
+  },
+  "bullet-ant": {
+   "name": "Semut peluru",
+   "also": []
+  },
+  "bullfrog": {
+   "name": "Katak lembu",
+   "also": []
+  },
+  "bushmaster": {
+   "name": "ular bushmaster",
+   "also": []
+  },
+  "camel": {
+   "name": "unta",
+   "also": []
+  },
+  "camel-spider": {
+   "name": "Laba-laba unta",
+   "also": []
+  },
+  "canary": {
+   "name": "burung kenari",
+   "also": []
+  },
+  "cape-buffalo": {
+   "name": "Kerbau afrika",
+   "also": []
+  },
+  "capuchin-monkey": {
+   "name": "monyet kapusin",
+   "also": []
+  },
+  "capybara": {
+   "name": "kapibara",
+   "also": []
+  },
+  "caracal": {
+   "name": "karakal",
+   "also": [
+    "caracal"
+   ]
+  },
+  "cassowary": {
+   "name": "Kasuari",
+   "also": []
+  },
+  "caucasian-shepherd-dog": {
+   "name": "anjing gembala Kaukasia",
+   "also": []
+  },
+  "chameleon": {
+   "name": "kameleon",
+   "also": []
+  },
+  "cheetah": {
+   "name": "citah",
+   "also": [
+    "cheetah"
+   ]
+  },
+  "chimpanzee": {
+   "name": "simpanse",
+   "also": []
+  },
+  "chinchilla": {
+   "name": "Chinchilla",
+   "also": []
+  },
+  "clouded-leopard": {
+   "name": "Macan dahan",
+   "also": []
+  },
+  "cockatiel": {
+   "name": "parkit Australia",
+   "also": []
+  },
+  "cockatoo": {
+   "name": "Kakatua",
+   "also": []
+  },
+  "coconut-crab": {
+   "name": "kepiting kelapa",
+   "also": [
+    "ketam kenari"
+   ]
+  },
+  "colossal-squid": {
+   "name": "Cumi-cumi kolossal",
+   "also": [
+    "Cumi-cumi kolosal"
+   ]
+  },
+  "common-death-adder": {
+   "name": "ular maut",
+   "also": []
+  },
+  "common-eland": {
+   "name": "Eland",
+   "also": []
+  },
+  "condor": {
+   "name": "kondor",
+   "also": []
+  },
+  "corn-snake": {
+   "name": "ular jagung",
+   "also": []
+  },
+  "cougar": {
+   "name": "puma",
+   "also": []
+  },
+  "coyote": {
+   "name": "Koyote",
+   "also": [
+    "Coyote"
+   ]
+  },
+  "crow": {
+   "name": "gagak",
+   "also": [
+    "burung gagak"
+   ]
+  },
+  "crowned-eagle": {
+   "name": "elang mahkota",
+   "also": []
+  },
+  "cuttlefish": {
+   "name": "Sotong",
+   "also": []
+  },
+  "deathstalker-scorpion": {
+   "name": "kalajengking kuning",
+   "also": []
+  },
+  "dhole": {
+   "name": "Ajak",
+   "also": [
+    "Anjing hutan",
+    "Ajag"
+   ]
+  },
+  "dingo": {
+   "name": "Dingo",
+   "also": []
+  },
+  "donkey": {
+   "name": "Keledai",
+   "also": []
+  },
+  "dragonfly": {
+   "name": "capung",
+   "also": []
+  },
+  "dumbo-octopus": {
+   "name": "gurita dumbo",
+   "also": []
+  },
+  "eastern-brown-snake": {
+   "name": "Ular cokelat timur",
+   "also": []
+  },
+  "eclectus-parrot": {
+   "name": "Nuri-bayan",
+   "also": []
+  },
+  "electric-eel": {
+   "name": "Belut listrik",
+   "also": [
+    "sidat listrik"
+   ]
+  },
+  "elephant-seal": {
+   "name": "gajah laut",
+   "also": []
+  },
+  "elk": {
+   "name": "Elk",
+   "also": []
+  },
+  "emperor-penguin": {
+   "name": "Penguin kaisar",
+   "also": [
+    "Pinguin Kaisar"
+   ]
+  },
+  "emperor-scorpion": {
+   "name": "Kalajengking kaisar",
+   "also": []
+  },
+  "emu": {
+   "name": "Emu",
+   "also": []
+  },
+  "ethiopian-wolf": {
+   "name": "Serigala Etiopia",
+   "also": []
+  },
+  "eurasian-eagle-owl": {
+   "name": "Burung hantu-elang Eurasia",
+   "also": [
+    "Burung hantu elang eurasia"
+   ]
+  },
+  "false-killer-whale": {
+   "name": "Paus pembunuh palsu",
+   "also": []
+  },
+  "fancy-rat": {
+   "name": "Tikus peliharaan",
+   "also": []
+  },
+  "fennec-fox": {
+   "name": "rubah fennec",
+   "also": []
+  },
+  "ferret": {
+   "name": "Ferret",
+   "also": [
+    "Feret"
+   ]
+  },
+  "fighting-bull": {
+   "name": "banteng aduan",
+   "also": []
+  },
+  "fin-whale": {
+   "name": "Paus Sirip",
+   "also": []
+  },
+  "fisher": {
+   "name": "martes nelayan",
+   "also": []
+  },
+  "flamingo": {
+   "name": "Flamingo",
+   "also": []
+  },
+  "flying-fox": {
+   "name": "kalong",
+   "also": []
+  },
+  "flying-squirrel": {
+   "name": "Bajing terbang",
+   "also": []
+  },
+  "fossa": {
+   "name": "Fossa",
+   "also": [
+    "Fosa"
+   ]
+  },
+  "gaboon-viper": {
+   "name": "Bandotan gabon",
+   "also": []
+  },
+  "galapagos-tortoise": {
+   "name": "kura-kura Galapagos",
+   "also": []
+  },
+  "gaur": {
+   "name": "Gaur",
+   "also": [
+    "Seladang"
+   ]
+  },
+  "gazelle": {
+   "name": "Gazel",
+   "also": []
+  },
+  "gecko": {
+   "name": "tokek",
+   "also": []
+  },
+  "german-shepherd": {
+   "name": "Anjing gembala jerman",
+   "also": [
+    "herder",
+    "anjing herder"
+   ]
+  },
+  "gharial": {
+   "name": "Gavial",
+   "also": []
+  },
+  "giant-centipede": {
+   "name": "kelabang raksasa",
+   "also": []
+  },
+  "giant-forest-hog": {
+   "name": "babi hutan raksasa",
+   "also": []
+  },
+  "giant-otter": {
+   "name": "berang-berang raksasa",
+   "also": []
+  },
+  "giant-panda": {
+   "name": "panda",
+   "also": [
+    "panda raksasa"
+   ]
+  },
+  "giant-squid": {
+   "name": "Cumi-cumi raksasa",
+   "also": []
+  },
+  "gibbon": {
+   "name": "owa",
+   "also": []
+  },
+  "gila-monster": {
+   "name": "Monster gila",
+   "also": [
+    "Kadal Raksasa Gila"
+   ]
+  },
+  "giraffe": {
+   "name": "Jerapah",
+   "also": []
+  },
+  "goblin-shark": {
+   "name": "hiu hidung panjang",
+   "also": []
+  },
+  "golden-eagle": {
+   "name": "Elang Emas",
+   "also": []
+  },
+  "goldfish": {
+   "name": "Ikan mas hias",
+   "also": []
+  },
+  "goliath-birdeater": {
+   "name": "tarantula raksasa",
+   "also": []
+  },
+  "goliath-grouper": {
+   "name": "kerapu raksasa Atlantik",
+   "also": []
+  },
+  "goliath-tigerfish": {
+   "name": "ikan macan raksasa",
+   "also": []
+  },
+  "goose": {
+   "name": "angsa",
+   "also": []
+  },
+  "gorilla": {
+   "name": "Gorila",
+   "also": []
+  },
+  "gray-wolf": {
+   "name": "serigala abu-abu",
+   "also": [
+    "serigala"
+   ]
+  },
+  "great-horned-owl": {
+   "name": "Burung hantu bertanduk besar",
+   "also": [
+    "Beluk besar"
+   ]
+  },
+  "great-white-shark": {
+   "name": "hiu putih",
+   "also": [
+    "hiu putih besar",
+    "ikan hiu putih"
+   ]
+  },
+  "green-anaconda": {
+   "name": "Anakonda hijau",
+   "also": []
+  },
+  "greenland-shark": {
+   "name": "Hiu greenland",
+   "also": []
+  },
+  "greyhound": {
+   "name": "anjing greyhound",
+   "also": []
+  },
+  "grizzly-bear": {
+   "name": "beruang grizzly",
+   "also": []
+  },
+  "guanaco": {
+   "name": "Guanako",
+   "also": []
+  },
+  "guinea-pig": {
+   "name": "marmut",
+   "also": []
+  },
+  "gyrfalcon": {
+   "name": "Elang gyr",
+   "also": []
+  },
+  "hammerhead-shark": {
+   "name": "Hiu martil",
+   "also": []
+  },
+  "harpy-eagle": {
+   "name": "Elang harpy",
+   "also": []
+  },
+  "hedgehog": {
+   "name": "landak mini",
+   "also": []
+  },
+  "hellbender": {
+   "name": "salamander raksasa Amerika",
+   "also": []
+  },
+  "hercules-beetle": {
+   "name": "kumbang badak raksasa",
+   "also": []
+  },
+  "hippopotamus": {
+   "name": "Kuda nil",
+   "also": [
+    "Kudanil"
+   ]
+  },
+  "honey-badger": {
+   "name": "luak madu",
+   "also": []
+  },
+  "hornet": {
+   "name": "tabuhan",
+   "also": []
+  },
+  "house-cat": {
+   "name": "kucing",
+   "also": [
+    "kucing peliharaan",
+    "kucing domestik",
+    "kucing rumah"
+   ]
+  },
+  "howler-monkey": {
+   "name": "Monyet pelolong",
+   "also": []
+  },
+  "humboldt-squid": {
+   "name": "Cumi-cumi jumbo",
+   "also": []
+  },
+  "hummingbird": {
+   "name": "Kolibri",
+   "also": []
+  },
+  "humpback-whale": {
+   "name": "Paus bungkuk",
+   "also": []
+  },
+  "huntsman-spider": {
+   "name": "Laba-laba pemburu",
+   "also": []
+  },
+  "hyacinth-macaw": {
+   "name": "Makaw hyacinth",
+   "also": []
+  },
+  "hyena": {
+   "name": "Hiena",
+   "also": []
+  },
+  "ibex": {
+   "name": "ibeks",
+   "also": []
+  },
+  "iguana": {
+   "name": "Iguana",
+   "also": []
+  },
+  "impala": {
+   "name": "Impala",
+   "also": [
+    "Aepyceros melampus"
+   ]
+  },
+  "indian-cobra": {
+   "name": "Kobra India",
+   "also": [
+    "Ular-sendok India"
+   ]
+  },
+  "indian-rhinoceros": {
+   "name": "Badak India",
+   "also": []
+  },
+  "inland-taipan": {
+   "name": "Taipan pedalaman",
+   "also": []
+  },
+  "jackal": {
+   "name": "jakal",
+   "also": []
+  },
+  "jaguar": {
+   "name": "jaguar",
+   "also": []
+  },
+  "jaguarundi": {
+   "name": "Jaguarundi",
+   "also": []
+  },
+  "japanese-macaque": {
+   "name": "Monyet Jepang",
+   "also": []
+  },
+  "japanese-spider-crab": {
+   "name": "Kepiting laba-laba Jepang",
+   "also": []
+  },
+  "kangal": {
+   "name": "anjing kangal",
+   "also": []
+  },
+  "kangaroo": {
+   "name": "Kanguru",
+   "also": []
+  },
+  "kea": {
+   "name": "Kea",
+   "also": []
+  },
+  "king-cobra": {
+   "name": "kobra raja",
+   "also": [
+    "ular lanang",
+    "king kobra"
+   ]
+  },
+  "king-crab": {
+   "name": "Kepiting Raja",
+   "also": []
+  },
+  "kiwi": {
+   "name": "burung kiwi",
+   "also": []
+  },
+  "koala": {
+   "name": "koala",
+   "also": []
+  },
+  "kodiak-bear": {
+   "name": "Beruang kodiak",
+   "also": [
+    "Ursus arctos middendorffi"
+   ]
+  },
+  "komodo-dragon": {
+   "name": "komodo",
+   "also": []
+  },
+  "kookaburra": {
+   "name": "Kukabura",
+   "also": []
+  },
+  "kudu": {
+   "name": "kudu besar",
+   "also": []
+  },
+  "ladybug": {
+   "name": "kumbang koksi",
+   "also": []
+  },
+  "leatherback-sea-turtle": {
+   "name": "penyu belimbing",
+   "also": []
+  },
+  "leopard": {
+   "name": "Macan tutul",
+   "also": []
+  },
+  "leopard-gecko": {
+   "name": "Tokek Leopard",
+   "also": []
+  },
+  "leopard-seal": {
+   "name": "anjing laut macan",
+   "also": []
+  },
+  "lionfish": {
+   "name": "ikan singa",
+   "also": []
+  },
+  "llama": {
+   "name": "Lama",
+   "also": []
+  },
+  "lobster": {
+   "name": "lobster",
+   "also": []
+  },
+  "lynx": {
+   "name": "lynx",
+   "also": []
+  },
+  "macaw": {
+   "name": "makaw",
+   "also": []
+  },
+  "magpie": {
+   "name": "kucica erasia",
+   "also": []
+  },
+  "maine-coon": {
+   "name": "Kucing Maine Coon",
+   "also": [
+    "Maine coon"
+   ]
+  },
+  "mako-shark": {
+   "name": "Hiu mako sirip pendek",
+   "also": [
+    "Hiu mako sirip-pendek"
+   ]
+  },
+  "manatee": {
+   "name": "lembu laut",
+   "also": []
+  },
+  "mandrill": {
+   "name": "mandril",
+   "also": []
+  },
+  "maned-wolf": {
+   "name": "serigala bersurai",
+   "also": []
+  },
+  "manta-ray": {
+   "name": "Pari manta",
+   "also": []
+  },
+  "mantis-shrimp": {
+   "name": "Udang sentadu",
+   "also": []
+  },
+  "markhor": {
+   "name": "Markhor",
+   "also": []
+  },
+  "marlin": {
+   "name": "Marlin",
+   "also": []
+  },
+  "martial-eagle": {
+   "name": "Elang martial",
+   "also": []
+  },
+  "meerkat": {
+   "name": "Mirkat",
+   "also": []
+  },
+  "megalodon": {
+   "name": "megalodon",
+   "also": [
+    "Megalodon Carcharodon"
+   ]
+  },
+  "mexican-red-knee-tarantula": {
+   "name": "tarantula lutut merah Meksiko",
+   "also": []
+  },
+  "monarch-butterfly": {
+   "name": "Kupu-kupu Raja",
+   "also": [
+    "Kupu-kupu monarch"
+   ]
+  },
+  "mongoose": {
+   "name": "garangan",
+   "also": []
+  },
+  "monitor-lizard": {
+   "name": "Biawak",
+   "also": []
+  },
+  "moose": {
+   "name": "rusa moose",
+   "also": []
+  },
+  "moray-eel": {
+   "name": "belut moray",
+   "also": []
+  },
+  "mosquito": {
+   "name": "nyamuk",
+   "also": []
+  },
+  "mountain-goat": {
+   "name": "kambing gunung",
+   "also": []
+  },
+  "musk-ox": {
+   "name": "lembu kesturi",
+   "also": []
+  },
+  "naked-mole-rat": {
+   "name": "Tikus tanah telanjang",
+   "also": []
+  },
+  "narwhal": {
+   "name": "narwhal",
+   "also": [
+    "paus tanduk",
+    "paus ekacula"
+   ]
+  },
+  "nautilus": {
+   "name": "Nautilus",
+   "also": []
+  },
+  "nile-crocodile": {
+   "name": "Buaya sungai Nil",
+   "also": [
+    "Buaya nil",
+    "Buaya Nil"
+   ]
+  },
+  "northern-goshawk": {
+   "name": "Elang alap eurasia",
+   "also": []
+  },
+  "ocean-sunfish": {
+   "name": "ikan mola-mola",
+   "also": []
+  },
+  "oceanic-whitetip-shark": {
+   "name": "Hiu koboi",
+   "also": []
+  },
+  "ocelot": {
+   "name": "Ocelot",
+   "also": [
+    "Oselot"
+   ]
+  },
+  "octopus": {
+   "name": "gurita",
+   "also": []
+  },
+  "okapi": {
+   "name": "Okapi",
+   "also": []
+  },
+  "opossum": {
+   "name": "Oposum",
+   "also": []
+  },
+  "orangutan": {
+   "name": "Orang utan",
+   "also": [
+    "orangutan"
+   ]
+  },
+  "orca": {
+   "name": "paus pembunuh",
+   "also": [
+    "Orka",
+    "Orca",
+    "seguni",
+    "orka"
+   ]
+  },
+  "oryx": {
+   "name": "Oryx",
+   "also": []
+  },
+  "osprey": {
+   "name": "elang tiram",
+   "also": []
+  },
+  "ostrich": {
+   "name": "burung unta",
+   "also": []
+  },
+  "otter": {
+   "name": "Berang-berang",
+   "also": []
+  },
+  "pallas-s-cat": {
+   "name": "Kucing Pallas",
+   "also": []
+  },
+  "pangolin": {
+   "name": "Tenggiling",
+   "also": []
+  },
+  "peacock": {
+   "name": "Merak",
+   "also": [
+    "burung merak"
+   ]
+  },
+  "pelican": {
+   "name": "pelikan",
+   "also": []
+  },
+  "peregrine-falcon": {
+   "name": "alap-alap kawah",
+   "also": [
+    "Falco peregrinus",
+    "Falcon Peregrine"
+   ]
+  },
+  "philippine-eagle": {
+   "name": "Elang Filipina",
+   "also": []
+  },
+  "piranha": {
+   "name": "Piranha",
+   "also": []
+  },
+  "platypus": {
+   "name": "platipus",
+   "also": []
+  },
+  "poison-dart-frog": {
+   "name": "Katak beracun",
+   "also": []
+  },
+  "polar-bear": {
+   "name": "beruang kutub",
+   "also": [
+    "beruang es"
+   ]
+  },
+  "porcupine": {
+   "name": "Landak",
+   "also": []
+  },
+  "portuguese-man-o-war": {
+   "name": "ubur-ubur api",
+   "also": []
+  },
+  "praying-mantis": {
+   "name": "Belalang sentadu",
+   "also": []
+  },
+  "proboscis-monkey": {
+   "name": "bekantan",
+   "also": []
+  },
+  "pronghorn": {
+   "name": "antilop tanduk bercabang",
+   "also": []
+  },
+  "pufferfish": {
+   "name": "Ikan buntal",
+   "also": []
+  },
+  "puffin": {
+   "name": "Puffin",
+   "also": []
+  },
+  "pygmy-hippopotamus": {
+   "name": "Kuda nil kerdil",
+   "also": []
+  },
+  "python": {
+   "name": "sanca",
+   "also": [
+    "ular sanca",
+    "piton"
+   ]
+  },
+  "quokka": {
+   "name": "Kuoka",
+   "also": []
+  },
+  "quoll": {
+   "name": "Quoll",
+   "also": []
+  },
+  "rabbit": {
+   "name": "kelinci",
+   "also": []
+  },
+  "raccoon": {
+   "name": "rakun",
+   "also": [
+    "Rakun biasa"
+   ]
+  },
+  "rattlesnake": {
+   "name": "Ular derik",
+   "also": []
+  },
+  "raven": {
+   "name": "gagak besar",
+   "also": []
+  },
+  "red-deer": {
+   "name": "rusa merah",
+   "also": []
+  },
+  "red-eared-slider": {
+   "name": "Kura-kura brazil",
+   "also": []
+  },
+  "red-eyed-tree-frog": {
+   "name": "katak pohon mata merah",
+   "also": []
+  },
+  "red-fox": {
+   "name": "Rubah merah",
+   "also": []
+  },
+  "red-panda": {
+   "name": "panda merah",
+   "also": []
+  },
+  "red-tailed-hawk": {
+   "name": "Elang ekor-merah",
+   "also": [
+    "Buteo jamaicensis"
+   ]
+  },
+  "reindeer": {
+   "name": "rusa kutub",
+   "also": []
+  },
+  "reticulated-python": {
+   "name": "Ular sanca kembang",
+   "also": [
+    "Ular sawah",
+    "sanca batik"
+   ]
+  },
+  "rhinoceros": {
+   "name": "badak",
+   "also": []
+  },
+  "ring-tailed-lemur": {
+   "name": "Lemur ekor cincin",
+   "also": [
+    "Lemur ekor-cincin"
+   ]
+  },
+  "rosy-faced-lovebird": {
+   "name": "betet muka salem",
+   "also": []
+  },
+  "rottweiler": {
+   "name": "Rottweiler",
+   "also": []
+  },
+  "russell-s-viper": {
+   "name": "beludak Russell",
+   "also": []
+  },
+  "russian-tortoise": {
+   "name": "Kura-kura rusia",
+   "also": []
+  },
+  "sable-antelope": {
+   "name": "Palahala",
+   "also": []
+  },
+  "sailfish": {
+   "name": "Ikan Layaran",
+   "also": []
+  },
+  "salamander": {
+   "name": "Salamander",
+   "also": []
+  },
+  "saltwater-crocodile": {
+   "name": "Buaya muara",
+   "also": [
+    "Buaya air asin",
+    "amomogusaluscroco"
+   ]
+  },
+  "sand-cat": {
+   "name": "Kucing pasir",
+   "also": []
+  },
+  "saw-scaled-viper": {
+   "name": "Beludak sisik gergaji",
+   "also": []
+  },
+  "sawfish": {
+   "name": "Ikan gergaji",
+   "also": []
+  },
+  "sea-lion": {
+   "name": "Singa laut",
+   "also": []
+  },
+  "sea-otter": {
+   "name": "Berang-berang laut",
+   "also": []
+  },
+  "seal": {
+   "name": "Anjing laut",
+   "also": []
+  },
+  "secretary-bird": {
+   "name": "Burung sekretaris",
+   "also": []
+  },
+  "serval": {
+   "name": "Serval",
+   "also": []
+  },
+  "shoebill": {
+   "name": "Bangau paruh-sepatu",
+   "also": [
+    "Bangau paruh sepatu"
+   ]
+  },
+  "siberian-tiger": {
+   "name": "Harimau Siberia",
+   "also": [
+    "Harimau Amur"
+   ]
+  },
+  "skunk": {
+   "name": "sigung",
+   "also": []
+  },
+  "sloth": {
+   "name": "kungkang",
+   "also": []
+  },
+  "sloth-bear": {
+   "name": "beruang sloth",
+   "also": []
+  },
+  "snapping-turtle": {
+   "name": "kura-kura penggigit",
+   "also": []
+  },
+  "snow-leopard": {
+   "name": "Macan Tutul Salju",
+   "also": []
+  },
+  "snowy-owl": {
+   "name": "burung hantu salju",
+   "also": []
+  },
+  "south-american-coati": {
+   "name": "Koati amerika selatan",
+   "also": []
+  },
+  "southern-ground-hornbill": {
+   "name": "Rangkong tanah selatan",
+   "also": []
+  },
+  "spectacled-bear": {
+   "name": "Beruang berkacamata",
+   "also": []
+  },
+  "sperm-whale": {
+   "name": "paus sperma",
+   "also": []
+  },
+  "spider-monkey": {
+   "name": "Monyet laba-laba",
+   "also": []
+  },
+  "stag-beetle": {
+   "name": "kumbang rusa",
+   "also": []
+  },
+  "steller-s-sea-eagle": {
+   "name": "Elang-laut Steller",
+   "also": [
+    "Elang laut steller"
+   ]
+  },
+  "stingray": {
+   "name": "ikan pari",
+   "also": []
+  },
+  "stoat": {
+   "name": "cerpelai ekor-pendek",
+   "also": [
+    "ermine",
+    "stoat"
+   ]
+  },
+  "stonefish": {
+   "name": "ikan batu",
+   "also": []
+  },
+  "stork": {
+   "name": "Bangau",
+   "also": []
+  },
+  "striped-hyena": {
+   "name": "Hiena bergaris",
+   "also": []
+  },
+  "sugar-glider": {
+   "name": "bajing gula",
+   "also": []
+  },
+  "sun-bear": {
+   "name": "beruang madu",
+   "also": [
+    "Helarctos malayanus"
+   ]
+  },
+  "sun-conure": {
+   "name": "Bayan matahari",
+   "also": []
+  },
+  "swan": {
+   "name": "angsa putih",
+   "also": []
+  },
+  "swordfish": {
+   "name": "Todak",
+   "also": [
+    "Ikan todak",
+    "Ikan pedang"
+   ]
+  },
+  "sydney-funnel-web-spider": {
+   "name": "Laba-laba jaring corong sydney",
+   "also": []
+  },
+  "syrian-hamster": {
+   "name": "Hamster Suriah",
+   "also": []
+  },
+  "takin": {
+   "name": "Takin",
+   "also": []
+  },
+  "tapir": {
+   "name": "Tapir",
+   "also": []
+  },
+  "tarantula-hawk": {
+   "name": "tawon tarantula",
+   "also": []
+  },
+  "tasmanian-devil": {
+   "name": "marsupial Tasmania",
+   "also": []
+  },
+  "thresher-shark": {
+   "name": "Hiu tikus",
+   "also": []
+  },
+  "tibetan-mastiff": {
+   "name": "Mastif Tibet",
+   "also": []
+  },
+  "tiger-shark": {
+   "name": "Hiu macan",
+   "also": [
+    "hiu harimau"
+   ]
+  },
+  "titan-beetle": {
+   "name": "kumbang tanduk panjang raksasa",
+   "also": []
+  },
+  "toucan": {
+   "name": "Tukan",
+   "also": []
+  },
+  "tuna": {
+   "name": "Tuna",
+   "also": []
+  },
+  "vampire-bat": {
+   "name": "kelelawar pengisap darah",
+   "also": []
+  },
+  "vampire-squid": {
+   "name": "cumi-cumi laut dalam",
+   "also": []
+  },
+  "vulture": {
+   "name": "hering",
+   "also": []
+  },
+  "wallaby": {
+   "name": "Walabi",
+   "also": [
+    "Wallaby"
+   ]
+  },
+  "walrus": {
+   "name": "Walrus",
+   "also": []
+  },
+  "warthog": {
+   "name": "babi gembol",
+   "also": []
+  },
+  "water-buffalo": {
+   "name": "kerbau",
+   "also": []
+  },
+  "wedge-tailed-eagle": {
+   "name": "rajawali ekor-baji",
+   "also": []
+  },
+  "wels-catfish": {
+   "name": "Lele wels",
+   "also": []
+  },
+  "whale-shark": {
+   "name": "hiu paus",
+   "also": [
+    "ikan hiu paus"
+   ]
+  },
+  "wild-boar": {
+   "name": "babi hutan",
+   "also": []
+  },
+  "wild-horse": {
+   "name": "Kuda liar",
+   "also": []
+  },
+  "wild-turkey": {
+   "name": "Kalkun liar",
+   "also": []
+  },
+  "wildebeest": {
+   "name": "gnu",
+   "also": []
+  },
+  "wolverine": {
+   "name": "wolverine",
+   "also": []
+  },
+  "wombat": {
+   "name": "Wombat",
+   "also": []
+  },
+  "yak": {
+   "name": "Yak",
+   "also": []
+  },
+  "yellow-naped-amazon": {
+   "name": "nuri tengkuk kuning",
+   "also": []
+  },
+  "zebra": {
+   "name": "zebra",
+   "also": []
+  }
+ },
+ "general": {
+  "bear": {
+   "name": "beruang",
+   "also": []
+  },
+  "shark": {
+   "name": "hiu",
+   "also": [
+    "ikan hiu"
+   ]
+  },
+  "whale": {
+   "name": "paus",
+   "also": [
+    "ikan paus"
+   ]
+  },
+  "elephant": {
+   "name": "gajah",
+   "also": []
+  },
+  "rhino": {
+   "name": "badak",
+   "also": []
+  },
+  "crocodile": {
+   "name": "buaya",
+   "also": []
+  },
+  "seal": {
+   "name": "anjing laut",
+   "also": []
+  },
+  "tiger": {
+   "name": "harimau",
+   "also": [
+    "macan"
+   ]
+  },
+  "buffalo": {
+   "name": "kerbau",
+   "also": []
+  },
+  "lion": {
+   "name": "singa",
+   "also": []
+  },
+  "leopard": {
+   "name": "macan tutul",
+   "also": []
+  },
+  "squid": {
+   "name": "cumi-cumi",
+   "also": [
+    "cumi"
+   ]
+  },
+  "turtle": {
+   "name": "kura-kura",
+   "also": [
+    "penyu"
+   ]
+  },
+  "tortoise": {
+   "name": "kura-kura darat",
+   "also": []
+  },
+  "wolf": {
+   "name": "serigala",
+   "also": []
+  },
+  "dog": {
+   "name": "anjing",
+   "also": []
+  },
+  "hyena": {
+   "name": "hiena",
+   "also": []
+  },
+  "python": {
+   "name": "sanca",
+   "also": [
+    "piton"
+   ]
+  },
+  "panda": {
+   "name": "panda",
+   "also": []
+  },
+  "otter": {
+   "name": "berang-berang",
+   "also": []
+  },
+  "cobra": {
+   "name": "kobra",
+   "also": []
+  },
+  "eel": {
+   "name": "sidat",
+   "also": []
+  },
+  "snake": {
+   "name": "ular",
+   "also": []
+  },
+  "viper": {
+   "name": "beludak",
+   "also": []
+  },
+  "monkey": {
+   "name": "monyet",
+   "also": [
+    "kera"
+   ]
+  },
+  "eagle": {
+   "name": "elang",
+   "also": [
+    "rajawali"
+   ]
+  },
+  "owl": {
+   "name": "burung hantu",
+   "also": []
+  },
+  "fox": {
+   "name": "rubah",
+   "also": []
+  },
+  "hawk": {
+   "name": "elang alap",
+   "also": []
+  },
+  "crab": {
+   "name": "kepiting",
+   "also": [
+    "ketam"
+   ]
+  },
+  "cat": {
+   "name": "kucing",
+   "also": [
+    "pus"
+   ]
+  },
+  "octopus": {
+   "name": "gurita",
+   "also": []
+  },
+  "parrot": {
+   "name": "burung beo",
+   "also": [
+    "nuri"
+   ]
+  },
+  "spider": {
+   "name": "laba-laba",
+   "also": []
+  },
+  "rat": {
+   "name": "tikus besar",
+   "also": []
+  },
+  "scorpion": {
+   "name": "kalajengking",
+   "also": []
+  },
+  "frog": {
+   "name": "katak",
+   "also": [
+    "kodok"
+   ]
+  },
+  "ant": {
+   "name": "semut",
+   "also": []
+  },
+  "beetle": {
+   "name": "kumbang",
+   "also": []
+  },
+  "ox": {
+   "name": "lembu",
+   "also": []
+  },
+  "dolphin": {
+   "name": "lumba-lumba",
+   "also": []
+  },
+  "antelope": {
+   "name": "antelop",
+   "also": []
+  },
+  "camel": {
+   "name": "unta",
+   "also": []
+  },
+  "panther": {
+   "name": "macan kumbang",
+   "also": []
+  },
+  "ray": {
+   "name": "pari",
+   "also": [
+    "ikan pari"
+   ]
+  },
+  "goat": {
+   "name": "kambing",
+   "also": []
+  },
+  "boar": {
+   "name": "babi hutan",
+   "also": []
+  },
+  "horse": {
+   "name": "kuda",
+   "also": []
+  },
+  "deer": {
+   "name": "rusa",
+   "also": []
+  },
+  "sheep": {
+   "name": "domba",
+   "also": []
+  },
+  "badger": {
+   "name": "teledu",
+   "also": []
+  },
+  "lizard": {
+   "name": "kadal",
+   "also": []
+  },
+  "falcon": {
+   "name": "alap-alap",
+   "also": []
+  },
+  "shrimp": {
+   "name": "udang",
+   "also": []
+  },
+  "penguin": {
+   "name": "penguin",
+   "also": []
+  },
+  "jellyfish": {
+   "name": "ubur-ubur",
+   "also": []
+  },
+  "turkey": {
+   "name": "kalkun",
+   "also": []
+  },
+  "vulture": {
+   "name": "burung nasar",
+   "also": []
+  },
+  "lemur": {
+   "name": "lemur",
+   "also": []
+  },
+  "squirrel": {
+   "name": "bajing",
+   "also": [
+    "tupai"
+   ]
+  },
+  "centipede": {
+   "name": "kelabang",
+   "also": [
+    "lipan"
+   ]
+  },
+  "mantis": {
+   "name": "belalang sentadu",
+   "also": []
+  },
+  "bat": {
+   "name": "kelelawar",
+   "also": [
+    "kalong"
+   ]
+  },
+  "butterfly": {
+   "name": "kupu-kupu",
+   "also": []
+  },
+  "tarantula": {
+   "name": "tarantula",
+   "also": []
+  },
+  "bee": {
+   "name": "lebah",
+   "also": []
+  },
+  "hamster": {
+   "name": "hamster",
+   "also": []
+  },
+  "gecko": {
+   "name": "tokek",
+   "also": []
+  },
+  "macaw": {
+   "name": "makaw",
+   "also": []
+  },
+  "catfish": {
+   "name": "lele",
+   "also": [
+    "ikan lele"
+   ]
+  },
+  "mouse": {
+   "name": "tikus",
+   "also": [
+    "mencit"
+   ]
+  },
+  "sparrow": {
+   "name": "burung gereja",
+   "also": []
+  },
+  "starfish": {
+   "name": "bintang laut",
+   "also": []
+  },
+  "porpoise": {
+   "name": "meres",
+   "also": []
+  },
+  "bulldog": {
+   "name": "bulldog",
+   "also": []
+  },
+  "crayfish": {
+   "name": "lobster air tawar",
+   "also": []
+  },
+  "rooster": {
+   "name": "ayam jantan",
+   "also": []
+  },
+  "chicken": {
+   "name": "ayam",
+   "also": []
+  },
+  "duck": {
+   "name": "bebek",
+   "also": [
+    "itik"
+   ]
+  },
+  "cow": {
+   "name": "sapi",
+   "also": []
+  },
+  "calf": {
+   "name": "anak sapi",
+   "also": []
+  },
+  "pigeon": {
+   "name": "merpati",
+   "also": [
+    "burung dara"
+   ]
+  },
+  "robin": {
+   "name": "burung robin",
+   "also": []
+  },
+  "finch": {
+   "name": "pipit",
+   "also": []
+  },
+  "heron": {
+   "name": "kuntul",
+   "also": []
+  },
+  "crane": {
+   "name": "burung jenjang",
+   "also": []
+  },
+  "ibis": {
+   "name": "ibis",
+   "also": []
+  },
+  "buzzard": {
+   "name": "elang buteo",
+   "also": []
+  },
+  "quail": {
+   "name": "puyuh",
+   "also": []
+  },
+  "pheasant": {
+   "name": "kuau",
+   "also": []
+  },
+  "marten": {
+   "name": "martes",
+   "also": []
+  },
+  "mink": {
+   "name": "cerpelai mink",
+   "also": []
+  },
+  "weasel": {
+   "name": "cerpelai",
+   "also": []
+  },
+  "mole": {
+   "name": "tikus mondok",
+   "also": []
+  },
+  "vole": {
+   "name": "tikus ladang",
+   "also": []
+  },
+  "hare": {
+   "name": "terwelu",
+   "also": []
+  },
+  "pony": {
+   "name": "kuda poni",
+   "also": []
+  },
+  "mule": {
+   "name": "bagal",
+   "also": []
+  },
+  "newt": {
+   "name": "kadal air",
+   "also": []
+  },
+  "toad": {
+   "name": "kodok",
+   "also": []
+  },
+  "cricket": {
+   "name": "jangkrik",
+   "also": []
+  },
+  "grasshopper": {
+   "name": "belalang",
+   "also": []
+  },
+  "moth": {
+   "name": "ngengat",
+   "also": []
+  },
+  "wasp": {
+   "name": "tawon",
+   "also": []
+  },
+  "fly": {
+   "name": "lalat",
+   "also": []
+  },
+  "flea": {
+   "name": "pinjal",
+   "also": []
+  },
+  "tick": {
+   "name": "caplak",
+   "also": []
+  },
+  "worm": {
+   "name": "cacing",
+   "also": []
+  },
+  "slug": {
+   "name": "siput telanjang",
+   "also": []
+  },
+  "snail": {
+   "name": "siput",
+   "also": [
+    "bekicot"
+   ]
+  },
+  "clam": {
+   "name": "kerang",
+   "also": []
+  },
+  "prawn": {
+   "name": "udang besar",
+   "also": []
+  },
+  "salmon": {
+   "name": "salmon",
+   "also": []
+  },
+  "trout": {
+   "name": "ikan trout",
+   "also": []
+  },
+  "cod": {
+   "name": "ikan kod",
+   "also": []
+  },
+  "carp": {
+   "name": "ikan mas",
+   "also": []
+  },
+  "perch": {
+   "name": "ikan kakap eropa",
+   "also": []
+  },
+  "pike": {
+   "name": "ikan tombak",
+   "also": []
+  },
+  "dodo": {
+   "name": "dodo",
+   "also": []
+  },
+  "raptor": {
+   "name": "velociraptor",
+   "also": []
+  },
+  "mammoth": {
+   "name": "mamut",
+   "also": []
+  },
+  "dinosaur": {
+   "name": "dinosaurus",
+   "also": []
+  },
+  "beagle": {
+   "name": "beagle",
+   "also": []
+  },
+  "husky": {
+   "name": "husky",
+   "also": []
+  },
+  "poodle": {
+   "name": "pudel",
+   "also": []
+  },
+  "seagull": {
+   "name": "camar",
+   "also": []
+  }
+ },
+ "kinds": {
+  "ikan": [
+   "goldfish",
+   "betta-fish",
+   "pufferfish",
+   "piranha"
+  ]
+ },
+ "never": [
+  "computer",
+  "internet",
+  "google",
+  "wikipedia",
+  "youtube"
+ ]
+}

@@ -211,7 +211,7 @@ const html = (name) => fs.readFileSync(path.join(dist, `${name}.html`), 'utf8');
 test('baby names are in the lists and sitemap, with the full page under 70 KB gzipped', built, () => {
     const page = html('baby-animal-names');
     assert.ok(require('node:zlib').gzipSync(page).length < 70 * 1024);
-    assert.match(page, /<title>Rare and Niche Baby Animal Names: 84 From Cub to Puggle<\/title>/);
+    assert.ok(page.includes(`<title>Rare and Niche Baby Animal Names: ${JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'baby-names.json'), 'utf8')).words.length} From Cub to Puggle</title>`));
     for (const name of ['animals-a-to-z', 'animals-with-stripes', 'animals-that-start-with-n']) assert.ok(html(name).includes('href="/baby-animal-names"'), name);
     assert.ok(!html('teachers').includes('href="/baby-animal-names"'));
     assert.ok(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/baby-animal-names<'));

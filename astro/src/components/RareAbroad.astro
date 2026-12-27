@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import RareSpawn from './RareSpawn.astro';
 import RareTongues from './RareTongues.astro';
 import { stamped } from '../lib/games.js';
-import { pathIn, rareIn, versions } from '../lib/rare-tongues.js';
+import { fightIn, pathIn, rareIn, versions } from '../lib/rare-tongues.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const { code, endless = false } = Astro.props;
@@ -18,7 +18,7 @@ const [how, points, high, which, often, krillion] = page.faq.map(({ q, a }) => [
 const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];
 const links = [
     endless ? [pathIn(code), page.daily_link] : [pathIn(code, true), page.unlimited_link],
-    [`/extreme-diff?lang=${code}`, page.fights_link],
+    [fightIn(code), page.fights_link],
     [`/games-like-krillion/${code}`, page.krillion_link]
 ];
 const jsonLd = [

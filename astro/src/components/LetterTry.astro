@@ -41,7 +41,7 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     .lt-box input { min-width: 0; height: 56px; padding: 0 14px; border: 0; background: none; color: #fff; font: 800 1.55rem/1 var(--font-display); letter-spacing: .01em; outline: 0; }
     .lt-box input::placeholder { color: #b9bdc7; opacity: 1; }
     .lt-box:focus-within { border-color: var(--gold-2); }
-    .lt-box button { width: 74px; border: 0; background: #fff; color: #101114; font: 900 1.55rem/1 var(--font-display); cursor: pointer; }
+    .lt-box button { min-width: 74px; padding: 0 12px; border: 0; background: #fff; color: #101114; font: 900 1.55rem/1 var(--font-display); cursor: pointer; }
     .lt .lt-says { min-height: 1.5em; margin-top: 8px; font-size: 1.04rem; font-weight: 600; color: var(--gold-2); }
     .lt-got { margin-top: 10px; }
     .lt-animal { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 14px; }
@@ -57,6 +57,12 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
     .lt-go { padding-top: 12px; }
     .lt-go .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 1.42rem; }
     .lt .lt-small { margin-top: 8px; font-size: .95rem; color: var(--text-2); }
+    /* Russian borrows wider letters (scripts/tongue-ru.js) */
+    .lt:lang(ru) label { font-size: 1.28rem; line-height: 1.1; }
+    .lt:lang(ru) .lt-box :is(input, button) { font-size: 1.12rem; }
+    .lt:lang(ru) .lt-kind { font-size: .98rem; }
+    .lt:lang(ru) .lt-card b { font-size: 1.26rem; line-height: 1.06; }
+    .lt-go .btn:lang(ru) { font-size: 1.12rem; }
     @media (prefers-reduced-motion: no-preference) {
         .lt-card:global(.step) { animation: lt-step .22s; }
         .lt-box:global(.no) { animation: lt-no .3s; }

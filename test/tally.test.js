@@ -95,6 +95,9 @@ test('the day’s own game counts under its name, every other round with “_mor
     assert.equal(countedAs('rare_finish', { game: 'more', tongue: 'pt' }), 'rare_finish_pt');
     assert.equal(countedAs('letters_try', { letter: 'n', tongue: undefined }), 'letters_try');
     assert.equal(countedAs('letters_play', { letter: 'n', tongue: 'pl' }), 'letters_play_pl');
+    for (const tongue of ['ru', 'tr', 'nl', 'sv', 'id']) for (const event of ['rare_start', 'rare_finish', 'letters_try', 'letters_play']) {
+        assert.equal(countedAs(event, { tongue }), `${event}_${tongue}`);
+    }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');

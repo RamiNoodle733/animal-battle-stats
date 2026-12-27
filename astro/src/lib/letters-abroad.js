@@ -4,16 +4,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { TONGUES_OF_RARE, fill, rareIn } from './rare-tongues.js';
+import { flat, spell } from './rare-abroad.mjs';
 import { kindOf } from './rare.mjs';
 
 const WAYS = {
+    ru: ['zhivotnye-na-bukvu-', 'zhivotnye-ot-a-do-ya'], tr: ['', 'a-dan-z-ye-hayvanlar', '-ile-baslayan-hayvanlar'],
+    nl: ['dieren-met-', 'dieren-van-a-tot-z'], sv: ['djur-pa-', 'djur-fran-a-till-oe'], id: ['hewan-dari-huruf-', 'hewan-dari-a-sampai-z'],
     de: ['tiere-mit-', 'tiere-von-a-bis-z'], es: ['animales-con-', 'animales-de-la-a-a-la-z'], fr: ['animaux-en-', 'animaux-de-a-a-z'],
     it: ['animali-con-la-', 'animali-dalla-a-alla-z'], pl: ['zwierzeta-na-', 'zwierzeta-od-a-do-z'], pt: ['animais-com-', 'animais-de-a-a-z']
 };
-// letters of their own, and what an address calls them
-const SPELLED = { ñ: 'enie', ł: 'l-przekreslone', ś: 's-z-kreska', ż: 'z-z-kropka' };
-const BASE = { ñ: 'n', ł: 'l', ś: 's', ż: 'z' };
 const MORE = {
+    ru: { others: 'Другие животные на букву {L}', photos: 'Авторы фотографий' }, tr: { others: '{L} ile başlayan diğer hayvanlar', photos: 'Fotoğrafları çekenler' },
+    nl: { others: 'Andere dieren met de {L}', photos: 'Wie de foto’s heeft gemaakt' }, sv: { others: 'Andra djur på {L}', photos: 'Fotografer' },
+    id: { others: 'Hewan lain dari huruf {L}', photos: 'Fotografer' },
     de: { others: 'Andere Tiere mit {L}', photos: 'Wer die Fotos gemacht hat' }, es: { others: 'Otros animales con {L}', photos: 'Quién hizo las fotos' },
     fr: { others: 'Autres animaux en {L}', photos: 'Qui a pris les photos' }, it: { others: 'Altri animali con la {L}', photos: 'Chi ha scattato le foto' },
     pl: { others: 'Inne zwierzęta na {L}', photos: 'Autorzy zdjęć' }, pt: { others: 'Outros animais com {L}', photos: 'Quem tirou as fotos' }
@@ -29,7 +32,7 @@ const credits = JSON.parse(fs.readFileSync(path.resolve('data', 'rare', 'credits
 export const TONGUES_OF_LETTERS = TONGUES_OF_RARE.filter((code) => fs.existsSync(path.resolve('data', 'rare', 'abroad', code, 'letters.json')));
 export const lettersOf = (code) => Object.keys(read(code));
 export const allPath = (code) => `/${code}/${WAYS[code][1]}`;
-export const pathOf = (code, letter) => `/${code}/${WAYS[code][0]}${SPELLED[letter] || letter}`;
+export const pathOf = (code, letter) => `/${code}/${WAYS[code][0]}${spell(letter)}${WAYS[code][2] || ''}`;
 export const headingOf = (code, letter) => rareIn(code).page.letters.h1.replace('{L}', letter.toLocaleUpperCase(code));
 
 export function letterIn(code, letter) {
@@ -56,7 +59,7 @@ export function letterIn(code, letter) {
         heading: put(said.h1), title: put(said.title), description: put(said.description, { count: names.length - some.length }), intro: put(said.intro), party: `${said.party_game}.`,
         where: [faq[1].q, text(faq[1].a)], photosBy: MORE[code].photos,
         box: {
-            letter, ask: BASE[letter] || letter, words: put(said.box), no: put(game.asks.starts[1]), tongue: code,
+            letter, ask: flat(letter), words: put(said.box), no: put(game.asks.starts[1]), tongue: code,
             say: { know: said.know, go: game.lines.Go, hint: said.hint, play: text(game.lines['Play today’s {n}']), game: text(said.game), offline: game.lines['No connection. Tap {go} again.'].replace('{go}', game.lines.Go) }
         }
     };

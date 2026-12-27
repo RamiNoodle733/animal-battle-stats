@@ -36,6 +36,8 @@ const {
     bodyClass = '',
     lang = 'en' // of what the page itself says. The header and the menu are English everywhere
 } = Astro.props;
+// Turkish writes a big i with a dot: without this, capitals turn the English menu into "ANİMALS"
+const english = lang === 'tr' ? 'en' : undefined;
 
 const canonical = absoluteUrl(canonicalPath || path);
 const socialImageUrl = new URL(absoluteUrl(image));
@@ -212,7 +214,7 @@ const year = new Date().getFullYear();
         <a class="skip-link" href="#main">Skip to content</a>
         <div class="arena" aria-hidden="true"></div>
 
-        <header class="hud">
+        <header class="hud" lang={english}>
             <a class="brand" href="/" aria-label="Animal Battle Stats home">
                 <img src={SITE.logoHeader} alt="" width="40" height="40" />
                 <span class="brand-word"><b>Animal Battle</b><span>Stats</span></span>
@@ -255,7 +257,7 @@ const year = new Date().getFullYear();
             <slot />
         </main>
 
-        <nav class="dock" aria-label="Quick">
+        <nav class="dock" aria-label="Quick" lang={english}>
             {DOCK.map((item) => (
                 <a href={item.href} aria-label={item.label} class={item.key === 'extreme-diff' ? 'dock-main' : undefined} aria-current={active === item.key ? 'page' : undefined}>
                     <UiIcon name={item.icon} size={22} />
@@ -269,7 +271,7 @@ const year = new Date().getFullYear();
             </button>
         </nav>
 
-        <aside class="sheet" id="more-sheet" aria-label="Menu">
+        <aside class="sheet" id="more-sheet" aria-label="Menu" lang={english}>
             <div class="sheet-head">
                 <h2 class="panel-title">Menu</h2>
                 <button class="hud-btn" type="button" data-sheet-toggle aria-label="Close menu"><UiIcon name="close" size={18} /></button>
@@ -297,7 +299,7 @@ const year = new Date().getFullYear();
             <p class="fine">© {year} {SITE.name} · v{version} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/credits">Photo credits</a><br />Hypothetical matchups for fun and learning. Never approach wild animals.<br />Roblox is a trademark of Roblox Corporation. This site is not affiliated with or endorsed by Roblox.</p>
         </aside>
 
-        <dialog class="search-dialog" id="search-dialog" aria-label="Search animals">
+        <dialog class="search-dialog" id="search-dialog" aria-label="Search animals" lang={english}>
             <div class="search-field">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
                 <input type="search" placeholder={`Search ${rosterSize} animals, or "lion vs tiger"`} aria-label="Search animals" autocomplete="off" spellcheck="false" data-search-input />

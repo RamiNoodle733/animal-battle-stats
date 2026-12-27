@@ -14,7 +14,9 @@ export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => va
 export const pathIn = (code, endless = false) => `${code === 'en' ? '' : `/${code}`}/rare-spawn${endless ? '/unlimited' : ''}`;
 // for Google: the same page in every language
 export const versions = (endless = false) => [['x-default', pathIn('en', endless)], ...['en', ...TONGUES_OF_RARE].map((code) => [code, pathIn(code, endless)])];
-export const nameOf = (code) => TONGUES[code];
+const names = { ...TONGUES, tr: 'Türkçe', nl: 'Nederlands', sv: 'Svenska', id: 'Bahasa Indonesia' };
+export const nameOf = (code) => names[code];
+export const fightIn = (code) => (TONGUES[code] ? `/extreme-diff?lang=${code}` : '/extreme-diff?lang=en');
 
 const kept = new Map();
 export function rareIn(code) {

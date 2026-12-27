@@ -54,5 +54,10 @@
 .ln-ways { display: grid; justify-items: start; margin: 0; padding: 0; list-style: none; }
 .ln-ways a { display: inline-flex; align-items: center; min-height: 44px; }
 .ln-say p + p { margin-top: 6px; }
+/* Russian borrows wider letters (scripts/tongue-ru.js) */
+.ln:lang(ru) h1 { font-size: clamp(1.7rem, 6vw, 3rem); line-height: 1.08; }
+.ln:lang(ru) h2 { font-size: clamp(1.2rem, 3.4vw, 1.65rem); line-height: 1.12; }
+.ln:lang(ru) :is(.ln-three, .ln-photos) b { font-size: clamp(.66rem, 3.1vw, .84rem); line-height: 1.16; }
+.ln:lang(ru) .ln-bar a { font-size: 1.12rem; }
 @media (min-width: 760px) { .ln-bar { grid-template-columns: repeat(15, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .ln-bar { grid-template-columns: repeat(29, minmax(0, 1fr)); gap: 5px; } }

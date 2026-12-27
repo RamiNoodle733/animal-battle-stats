@@ -32,3 +32,8 @@ export function ours() {
     }
     return own;
 }
+
+export const baseFile = (code) => {
+    const site = `${root}/data/tongues/${code}.json`;
+    return fs.existsSync(site) ? site : `${here}/base/${code}.json`;
+};

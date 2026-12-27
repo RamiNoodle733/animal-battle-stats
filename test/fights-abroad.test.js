@@ -57,15 +57,16 @@ test('the addresses are plain, no two are the same, and nothing else is built ne
     const { ABROAD, FIGHTS, pathOf } = await words;
     const letters = await import('../astro/src/lib/letters-abroad.js');
     const seen = new Set();
-    for (const code of Object.keys(ABROAD)) {
-        for (const at of [undefined, ...FIGHTS].map((fight) => pathOf(code, fight))) {
+    for (const code of new Set([...Object.keys(ABROAD), ...letters.TONGUES_OF_LETTERS])) {
+        const fights = ABROAD[code] ? FIGHTS : [];
+        for (const at of (ABROAD[code] ? [undefined, ...fights] : []).map((fight) => pathOf(code, fight))) {
             assert.match(at, /^\/[a-z]{2}(\/[a-z]+(-[a-z]+)+)?$/);
             assert.ok(!seen.has(at), `${at} twice`);
             seen.add(at);
         }
         // beside them stand the tier list and, where Rare Spawn speaks the language, the game and its animals by letter
         const game = letters.TONGUES_OF_LETTERS.includes(code) ? ['rare-spawn', 'rare-spawn.html', ...[letters.allPath(code), ...letters.lettersOf(code).map((letter) => letters.pathOf(code, letter))].map((at) => `${at.split('/')[2]}.html`)] : [];
-        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...FIGHTS.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), 'tier-list.html', ...game].sort(), code);
+        assert.deepEqual(fs.readdirSync(path.join(dist, code)).sort(), [...fights.map((fight) => `${pathOf(code, fight).split('/')[2]}.html`), ...(ABROAD[code] ? ['tier-list.html'] : []), ...game].sort(), code);
     }
     assert.equal(seen.size, Object.keys(ABROAD).length * (FIGHTS.length + 1));
 });

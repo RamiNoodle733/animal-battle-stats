@@ -1,0 +1,57 @@
+{
+ "names": {
+  "Q7372": [
+   "köpek balığı",
+   "köpekbalığı",
+   "köpekbalıkları"
+  ],
+  "Q140": [
+   "aslan",
+   "Afrika aslanı"
+  ],
+  "Q18498": [
+   "kurt",
+   "bozkurt"
+  ],
+  "Q129026": [
+   "büyük beyaz köpek balığı",
+   "beyaz köpekbalığı"
+  ],
+  "Q34505": [
+   "su aygırı",
+   "hipopotam"
+  ],
+  "Mantis": [
+   "peygamberdevesi",
+   "peygamber devesi",
+   "mantis"
+  ]
+ },
+ "also": {
+  "Q38280": [
+   "Alman kurdu",
+   "Alman çoban köpeği"
+  ]
+ },
+ "as": [
+  [
+   "bulldog",
+   "English Bulldog"
+  ]
+ ],
+ "drop": [
+  "Q42712",
+  "Q38090",
+  "Q522449",
+  "Q27074710",
+  "Q1588583",
+  "Q923969",
+  "Q1589875",
+  "Q27075943",
+  "Q903937",
+  "Q1960850"
+ ],
+ "hide": [
+  "uğur böceği"
+ ]
+}

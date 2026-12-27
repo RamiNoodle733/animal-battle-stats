@@ -6,7 +6,7 @@ import LetterTry from './LetterTry.astro';
 import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
 import { allIn, allPath, headingOf, letterIn, lettersOf, pathOf } from '../lib/letters-abroad.js';
-import { pathIn, rareIn } from '../lib/rare-tongues.js';
+import { fightIn, pathIn, rareIn } from '../lib/rare-tongues.js';
 import { SITE, absoluteUrl } from '../lib/site.js';
 
 const { code, letter } = Astro.props;
@@ -21,7 +21,7 @@ const jsonLd = [
     { '@type': 'ItemList', name: heading, inLanguage: code, numberOfItems: items.length, itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item })) },
     { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }
 ];
-const links = [[pathIn(code), text(rareIn(code).game.lines['Play today’s {n}'])], [pathIn(code, true), unlimited], [`/extreme-diff?lang=${code}`, fights], [`/games-like-krillion/${code}`, krillion]];
+const links = [[pathIn(code), text(rareIn(code).game.lines['Play today’s {n}'])], [pathIn(code, true), unlimited], [fightIn(code), fights], [`/games-like-krillion/${code}`, krillion]];
 ---
 <Base title={title} description={one ? one.description : all.intro} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" jsonLd={jsonLd} active="animals" biome="arena">
     <article class="ln" lang={code}>
@@ -84,5 +84,6 @@ const links = [[pathIn(code), text(rareIn(code).game.lines['Play today’s {n}']
 </Base>
 <script>
     // Letters the site's fonts don't bring along (scripts/tongue.js)
-    if (document.documentElement.lang === 'pl') import('../scripts/tongue-pl.js');
+    if (document.documentElement.lang === 'ru') import('../scripts/tongue-ru.js');
+    if (['pl', 'tr'].includes(document.documentElement.lang)) import('../scripts/tongue-pl.js');
 </script>

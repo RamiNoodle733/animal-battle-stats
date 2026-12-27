@@ -28,7 +28,7 @@ GitHub both are the workflow "Pictures of every language").
 
 ## Rare Spawn
 
-`/de/rare-spawn`, `/es/rare-spawn`, `/fr/rare-spawn`, `/it/rare-spawn`, `/pl/rare-spawn` and `/pt/rare-spawn` are the same game with everything else
+`/de/rare-spawn`, `/es/rare-spawn`, `/fr/rare-spawn`, `/it/rare-spawn`, `/pl/rare-spawn`, `/pt/rare-spawn`, `/ru/rare-spawn`, `/tr/rare-spawn`, `/nl/rare-spawn`, `/sv/rare-spawn` and `/id/rare-spawn` are the same game with everything else
 of their own: the questions of each day, the animals' names, and the points, which go by how often people opened an animal's page on the
 Wikipedia of that language in November 2026. Each has `/unlimited` too. A day pays once per account, whatever language it was played in.
 
@@ -44,3 +44,14 @@ Wikipedia of that language in November 2026. Each has `/unlimited` too. A day pa
 
 A day that has been out never changes, and new days go to the end of the plan. `test/rare-abroad.test.js` has right and wrong answers in every
 language, `scripts/rare-abroad.test.js` plays a day in each of them.
+
+
+Russian, Turkish, Dutch, Swedish and Indonesian start on day 7. Russian shares the site's fighter names.
+For the other four, `scripts/rare-abroad/base/` supplies names only for Rare Spawn. Their fight links open in English.
+The account and score lines for these editions live in `scripts/rare-abroad/said/extra.json`.
+
+`spell` in `astro/src/lib/rare-abroad.mjs` is the permanent ASCII spelling table shared by page addresses and names files.
+A whole spelling comes before any part number, as in `zh0.json`. Russian ё shares е, while й stays separate.
+Letter pages keep Swedish Å, Ä, Ö and Turkish Ç, Ş, Ö, Ü, I, İ distinct. Game questions use the plain letter.
+Regenerate with `node scripts/rare-abroad/build.mjs 7 ru tr nl sv id` and the matching `letters.mjs` command.
+`updates.mjs` dates new addresses only.

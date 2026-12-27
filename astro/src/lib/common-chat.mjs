@@ -145,7 +145,7 @@ export function inbox(read, accept) {
             }).finally(() => globalThis.clearTimeout(timer)));
         }
         const answer = seen.get(key);
-        tail = tail.then(() => answer).then((got) => accept(person, name, got));
+        tail = tail.then(() => answer).then((got) => accept(person, name, got, key));
         return tail;
     };
 }

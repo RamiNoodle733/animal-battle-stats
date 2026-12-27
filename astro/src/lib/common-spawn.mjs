@@ -76,10 +76,12 @@ export function rankOf({ top, more, id = '' }, got) {
     const place = more.indexOf(animal);
     return place < 0 ? null : place + 11;
 }
-export function forgotten(missed) {
+// said: everything typed in the round, with what it stood for. Whoever said "dog" on another board did think of the dog.
+export function forgotten(missed, said = new Map()) {
+    const thought = (row) => [...said].some(([text, got]) => text.replace(/s$/, '') === row[0].toLowerCase().replace(/s$/, '') || (got.name && rankOf({ top: [row], more: [] }, got)));
     // Stable sort keeps the earlier board first when the places match.
     const unique = new Map();
-    for (const { row } of [...missed].sort((a, b) => a.index - b.index)) {
+    for (const { row } of missed.filter(({ row }) => !thought(row)).sort((a, b) => a.index - b.index)) {
         if (!unique.has(animalOf(row))) unique.set(animalOf(row), row);
         if (unique.size === 4) break;
     }

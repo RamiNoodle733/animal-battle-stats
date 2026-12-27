@@ -10,7 +10,7 @@ const words = require('../data/rare-animals.json');
 const credits = require('../data/rare/credits.json');
 const endangered = require('../data/rare/traits/endangered.json').names;
 const dist = path.join(__dirname, '..', 'dist');
-const built = { skip: !fs.existsSync(dist) };
+const built = { skip: !fs.existsSync(path.join(dist, 'index.html')) };
 const html = (page) => fs.readFileSync(path.join(dist, page + '.html'), 'utf8');
 
 let page, lists, letters, rules, rows, answers;

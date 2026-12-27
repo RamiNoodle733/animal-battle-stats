@@ -88,6 +88,10 @@ test('late messages can only open covered lines, and the highest forgotten line 
     assert.equal(forgotten(missed)[0][0], 'Chicken');
     missed.push(other.reveal(1));
     assert.equal(forgotten(missed)[0][0], 'Zebra');
+    // Said on another board, also as one kind of it, or typed where it was wrong: nobody forgot that one.
+    assert.equal(forgotten(missed, new Map([['zebras', { is: 'no' }]]))[0][0], 'Chicken');
+    assert.equal(forgotten(missed, new Map([['plains zebra', { is: 'yes', name: 'Plains zebra' }]]))[0][0], 'Chicken');
+    assert.equal(forgotten(missed, new Map([['zebra', { is: 'no' }], ['bantam', { is: 'yes', name: 'Bantam' }]])).some(([name]) => /Zebra|Chicken/.test(name)), false);
 });
 
 test('live on YouTube a line that turned over by itself still gets a name, and an answer to the last board is no mistake', async () => {

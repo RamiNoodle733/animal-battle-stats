@@ -144,7 +144,9 @@ function ask(id) {
     const mine = turn = { ends: started + duration * 1000, active: false };
     const judge = latecomer(read, boards, id, live && previous);
     previous = id;
-    mine.deliver = inbox(judge, (person, name, got) => {
+    const { said } = match;
+    mine.deliver = inbox(judge, (person, name, got, text) => {
+        if (got.is !== 'offline') said.set(text, got.before ? { name: got.before } : got);
         if (turn !== mine || game.claims.length === 10) return;
         if (got.is === 'offline') {
             if (person === 'me') react(name, 'No connection. Try again.');
@@ -162,8 +164,6 @@ function ask(id) {
         }
         if (got.before && !delayed && Date.now() - started < 20000) {
             react(name, `${got.before} was right, just too late.`);
-            const last = match.games.at(-1); // somebody did think of it, so the end doesn't call it forgotten
-            if (last) last.missed = last.missed.filter(({ row }) => row[0] !== got.before);
             return;
         }
         const result = game.say(person, name, got, delayed);
@@ -265,7 +265,7 @@ function table() {
         }
         return row;
     }));
-    const [forgot] = forgotten(match.games.flatMap(({ missed, claims }) => missed.filter(({ row }) => !claims.some((claim) => claim.row === row))));
+    const [forgot] = forgotten(match.games.flatMap(({ missed, claims }) => missed.filter(({ row }) => !claims.some((claim) => claim.row === row))), match.said);
     $('forgot').hidden = !forgot;
     if (forgot) {
         picture($('forgot-photo'), forgot[1], true);
@@ -274,7 +274,7 @@ function table() {
     return scores;
 }
 async function play() {
-    match = { number: 1 + Math.floor(Math.random() * 999999), ids: dealBoards(lately), at: 0, games: [] };
+    match = { number: 1 + Math.floor(Math.random() * 999999), ids: dealBoards(lately), at: 0, games: [], said: new Map() };
     lately = [...lately, ...match.ids].slice(-24);
     measure('common_chat_start', { chat: from(), auto });
     for (const [at, id] of match.ids.entries()) {

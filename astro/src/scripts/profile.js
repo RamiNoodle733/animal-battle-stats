@@ -41,7 +41,7 @@ function paintWho() {
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
-    $('[data-p-meta]').textContent = about[0]?.toUpperCase() + about.slice(1);
+    $('[data-p-meta]').textContent = (about[0]?.toUpperCase() ?? '') + about.slice(1);
     $('[data-p-rbx]').hidden = !player.robloxLinked;
     $('[data-p-number]').hidden = !player.number;
     if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);

@@ -50,7 +50,7 @@ async function ask(action, player, body) {
     assert.ok(result.success);
     return result.data;
 }
-const signup = () => ask('signup', null, { username: 'Run' + randomBytes(6).toString('hex'), password: randomBytes(16).toString('hex') });
+const signup = () => ask('signup', null, { username: 'Run' + [...randomBytes(9)].map(b => 'bcdghjkmnpqrtvwx'[b & 15]).join(''), password: randomBytes(16).toString('hex') });
 const read = player => User.findById(player.user.id).select('economy level xp lifetimeXp battlePoints').lean();
 async function run() {
     fighters = fightersOf(require('../dist/data/animals-lite.json'));

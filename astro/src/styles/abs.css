@@ -381,14 +381,14 @@ body.game {
 .menu .new-dot { top: calc(50% - 16px); right: 1px; }
 .dock .new-dot { top: 4px; left: calc(50% + 9px); }
 
-/* Your streak in Extreme Diff: lit once today's is played (scripts/site.js). First in the row, so nothing
+/* Daily games: lit once today's is played (scripts/site.js). First in the row, so nothing
    moves when it comes on. */
 .hud-streak { display: flex; flex: none; align-items: center; gap: 1px; height: 40px; padding: 0 6px 0 2px; font: 900 1.45rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .hud-streak[hidden] { display: none; }
 .hud-streak img { width: 26px; height: 26px; filter: grayscale(1) brightness(0.62); }
 .hud-streak:hover { color: #fff; }
 .hud-streak.is-lit { color: #fff; }
-.hud-streak.is-lit img { filter: drop-shadow(0 0 7px rgba(255, 158, 20, 0.6)); }
+.hud-streak.is-lit img { filter: none; }
 @media (max-width: 420px) {
     .hud-streak { padding-right: 2px; }
 }

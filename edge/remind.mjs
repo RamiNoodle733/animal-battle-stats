@@ -50,7 +50,8 @@ export class Reminders {
         if (!keys || !Number.isSafeInteger(at) || at < now - 5 * MINUTE || at > now + 2 * DAY) return false;
         const today = dayNumber(now);
         const last = day === today || day === today - 1 ? day : null;
-        const run = Number.isSafeInteger(streak) && streak > 0 && streak <= today + 1 ? streak : 0;
+        // Runs inherited from the gift ladder can predate the first daily game.
+        const run = Number.isSafeInteger(streak) && streak > 0 && streak <= Math.floor(now / 86400000) + 1 ? streak : 0;
         if (this.ctx.storage.sql.databaseSize > FULL && !this.ask('SELECT 1 FROM reminders WHERE address = ?', address).length) return false;
         this.ask(`INSERT INTO reminders (address, p256dh, auth, lang, next, last, streak, unanswered) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
             ON CONFLICT (address) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang,

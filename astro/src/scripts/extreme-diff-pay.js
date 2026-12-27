@@ -2,8 +2,9 @@
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { makeWeek } from './week-place.js';
-import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
-import { canKeep, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed } from '../../../lib/extreme-pay.mjs';
+import { preview } from '../lib/device-run.mjs';
+import { canKeep, onThisDevice, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
@@ -12,8 +13,7 @@ import { offerJoin, signIns } from './join.js';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-// What the streak adds the day after a day that made it `streak` long.
-export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.coins;
+export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1)) * STREAK.coins;
 
 // scored(day): a finished game on this device as { day, picks, score, grades }, or null.
 // restart(): show the game kept on this device again, once it is no longer the one on screen.
@@ -290,12 +290,12 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             const game = finished(savedGame(day)) ? scored(day) : null;
             if (game) kept.push(game);
         }
-        const save = newSave();
-        addGames(save, kept, today);
         // A game that is on an account already gives a new one nothing, no longer streak either.
         const free = newSave();
         const own = kept.filter(({ day }) => !savedGame(day).saved);
-        const paid = addGames(free, own, today).filter(({ coins }) => coins);
+        const days = addGames(free, own, today);
+        const { streak } = preview('extreme', days, today);
+        const paid = days.filter(({ coins }) => coins);
         dailyPay(paid.find(({ day }) => day === today));
         const rounds = canKeep() ? keptRounds().wait.length : 0;
         if (!paid.length && !rounds) {
@@ -304,9 +304,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
                 : kept.some(({ day }) => savedGame(day).saved) ? linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), loginLink())
                 : say('Send in at least 4 animals and the day counts.'));
         }
-        const { streak: here, saving: missed } = streakNow(save, today);
-        paintStreak({ streak: here, saving: missed, played: save.last === today }, fresh);
-        const { streak } = streakNow(free, today);
+        paintStreak(onThisDevice(today), fresh);
         const total = (key) => paid.reduce((sum, day) => sum + day[key], rounds * EXTRA[key]);
         const lines = paid.length ? linesOf(paid) : [];
         if (rounds) lines.push(lineOf(rounds));

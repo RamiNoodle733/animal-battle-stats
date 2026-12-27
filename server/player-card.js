@@ -141,15 +141,15 @@ async function drawPlayer(root, player, animal, day = null) {
     }
 
     /* ---- all of it: best score and streak, then the week they are on, one bar for each fight */
-    function theirWeek({ played, top, streak, best, days, day: today }) {
+    function theirWeek({ played, top, streak, best, calendar, days, day: today }) {
         ctx.drawImage(logo, LEFT, 240, 190, 126);
-        if (played) {
+        if (played || streak) {
             const first = LEFT + 216;
             text(String(top), first, 326, 108, { color: GOLD });
             const second = first + Math.max(ctx.measureText(String(top)).width, 112) + 32;
             text(`Best of ${MAX_SCORE}`, first, 366, 30, { color: SOFT });
             text(String(streak || best), second, 326, 108);
-            text(streak ? 'Day streak' : 'Best streak', second, 366, 30, { color: SOFT });
+            text(streak ? 'Days in a row' : 'Best streak', second, 366, 30, { color: SOFT });
         } else {
             text('Seven new fights', LEFT + 216, 298, 48, { most: WIDE - 216 });
             text('every day', LEFT + 216, 352, 48, { color: GOLD });
@@ -157,9 +157,11 @@ async function drawPlayer(root, player, animal, day = null) {
         const gap = 9;
         const cell = (WIDE - gap * 6) / 7;
         const from = 424;
-        for (const [index, one] of weeksOf(days, today, streak).at(-1).entries()) {
+        for (const [index, one] of weeksOf(days, today, streak, calendar).at(-1).entries()) {
             const x = LEFT + index * (cell + gap);
-            if (one.state === 'played') {
+            if (one.daily) {
+                text(String(one.day + 1), x + cell / 2, from + 72, 38, { align: 'center', color: GOLD });
+            } else if (one.state === 'played') {
                 box(x, from, cell, 118, 9, '#2c241c');
                 text(String(one.score), x + cell / 2, from + 45, 41, { align: 'center', most: cell - 6 });
                 const bar = (cell - 12 - 2 * 6) / 7;

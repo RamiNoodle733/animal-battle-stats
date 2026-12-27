@@ -11,7 +11,7 @@ day at the half hour somebody just played (four in the afternoon for whoever pla
 | `edge/remind.mjs`, `edge/remind.wrangler.jsonc` | Keeps the addresses and sends, in a Cloudflare Worker of its own (`abs-remind`). The site's Worker passes `/api/remind` on to it |
 | `edge/push.mjs` | How a message is locked and signed (RFC 8291 and 8292) |
 
-- None comes on a day that is already played on that device: every finished day is passed on, and the next one is tomorrow's.
+- Finish any daily game and the day counts. Extreme Diff, Mystery Fighter and Rare Spawn in any language share one number. A qualifying finish tells this device's reminder to skip today and use the shared number tomorrow. Extra and unlimited rounds and the daily gift do not count.
 - Whoever locked in a guess about the next day's animal ([next-opponent.md](next-opponent.md)) reads "Were you right?" that day.
   The page leaves the day and the words in the browser's Cache Storage (`abs-next`), and `sw.js` looks there.
 - After five in a row without a game it stops and the address is deleted. The next finished day brings it back.

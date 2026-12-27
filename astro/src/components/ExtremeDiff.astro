@@ -86,6 +86,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         <p class="xd-running" data-running hidden></p>
         <p class="xd-world" data-world></p>
         <div class="xd-foot">
+            <p class="xd-fine" data-day-run hidden></p>
             <p class="xd-fine" data-day>New every day: {ROUNDS} fights, {SECONDS} seconds each</p>
             <a class="xd-link" href="/extreme-diff-meaning" data-meaning>What’s extreme diff?</a>
             <button class="xd-link" type="button" data-yesterday-first hidden>See yesterday’s answers</button>
@@ -562,7 +563,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-say { line-height: 1.35; text-wrap: balance; }
     .xd-sum { display: grid; gap: 7px; }
     .xd-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-    .xd-adds li { position: relative; font-size: .8rem; line-height: 1.2; color: var(--text-2); }
+    .xd-adds li { position: relative; font-size: max(14px, .875rem); line-height: 1.2; color: var(--text-2); }
     .xd-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
     .xd-adds li + li::before { content: "+"; position: absolute; left: 0; translate: -50% 0; font: 900 1.4rem/1.1 var(--font-display); }
     .xd-adds .wait { opacity: 0; }

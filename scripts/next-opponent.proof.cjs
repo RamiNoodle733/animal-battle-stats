@@ -67,7 +67,7 @@ async function run() {
     economy.today.n.vote = 2;
     await User.collection.updateOne({ _id: userId }, { $set: { economy } });
     const before = await read();
-    const rest = ({ battlePoints, level, xp, lifetimeXp, updatedAt, __v, economy: { next, ...saved }, ...other }) => ({ ...other, saved });
+    const rest = ({ battlePoints, level, xp, lifetimeXp, updatedAt, __v, week, economy: { next, run, ...saved }, ...other }) => ({ ...other, saved });
     const unchanged = (value, original) => assert.ok(require('node:util').isDeepStrictEqual(rest(value), rest(original)), 'unrelated save data changed');
     day = 6;
     const late = await ask('next-guess', guess(6), null, 409);

@@ -28,6 +28,7 @@ export function showOwnerDetails(root, player) {
         <small>Linked accounts · ${escapeHtml(data.linked.join(', ') || 'None')}${data.needsPublicName ? ' · Name pending' : ''}</small>
         <small>${number(data.xp)} XP · ${number(data.lifetimeXp)} lifetime XP · ${number(data.bp)} BP · Prestige ${number(data.prestige)}</small>
         <small>Best streaks · ${number(data.bestCalls)} correct calls · ${number(data.bestDays)} days</small>
+        <small>${number(data.days)} days in a row</small>
     </section>
     <section><b>${escapeHtml(data.located?.place || 'Location unavailable')}</b>
         ${data.located ? `<small>Approximate · last recorded ${date(data.located.at)}</small>` : ''}

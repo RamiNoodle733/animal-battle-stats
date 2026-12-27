@@ -13,7 +13,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
 | **Animals I could beat** | An opinion to send around | 5 lists of 20 animals to sort into five tiers | The same for everybody who finishes a list, for the first one of a day |
 | **Don't Wake the Lion** | Something to play with friends at the same time | Live parties of 2 to 8 | A bit less than the daily games, for three games a day |
-| **Streak** | Not wanting to miss a day | Days in a row with a finished Extreme Diff | Adds to every payout, unlocks looks |
+| **Streak** | Days in a row | Finish any daily game and the day counts. | Adds to each daily game's payout and unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Paid actions and games | Your level and both rankings |
 | **Level** | The number people see next to your name | XP | A few BattlePoints each time |
 | **BattlePoints (BP)** | The only thing you spend | Everything you do | Frames, titles and cards, by name |
@@ -32,6 +32,16 @@ The first week starts Sunday, December 27, 2026 at 6 PM Central. Every Monday at
 
 The all-time table uses lifetime XP, then level. BattlePoints are private and neither table pays anything.
 
+## Days in a row
+
+Finish any daily game and the day counts. The list in `lib/daily-run.mjs` covers Extreme Diff (all seven fights, at least four animals sent), Mystery Fighter (find the animal or use all eight tries) and Rare Spawn (all seven questions, at least four accepted answers, in any language). Extra, unlimited and friend-made rounds and the daily gift cannot add days.
+
+Each UTC date counts once. Every qualifying game that day gets 20 BP and 5 XP for each day after the first, up to ten bonus days. The shield covers one missed date when you next finish a game, then recharges for seven days. A covered date adds no points or days.
+
+`economy.run` holds the last game date, days, best and last shield use. The first read compares the combined history with the live game and old gift counters and keeps the best record. The old per-game saves and gift steps continue independently for rollback. The highest shared run unlocks the day rewards below.
+
+Guests see the combined days on their device. On sign-in, the server replays unclaimed games together before paying them. The first import can bring 60 days of history per game. Only the last seven dates pay. Later claims for that game can add today and yesterday in order.
+
 ## What Extreme Diff pays
 
 Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is waiting; the server uses them to pay.
@@ -49,7 +59,6 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 - For comparison, the best daily gift is 250 BP and 50 XP, and the quest chest pays 150 BP and 90 XP. So even a bad day of Extreme Diff is about the biggest payout on the site.
 - A first finish with a score of 100 or more pays for the first frame in the shop (300 BP) on the spot. The whole shop of looks (12,200 BP) is about three weeks of playing. Every card by name (about 51,000 BP more) takes about three and a half months.
 - A game with fewer than four animals sent in pays nothing and does not count for the streak.
-- One missed day a week is saved by the streak shield. Only accounts have it.
 - Each day pays once per account. The server deals the day's fights again, plays the picks it was sent and works out the score itself. The browser's score is never read.
 - A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. The server checks that each game could have been played, but only the device knows when it was, so it brings 60 days at most.
 - After that, only today's and yesterday's games are taken, in order: once today's is saved, yesterday's can't be added.
@@ -77,9 +86,8 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 | Each day in a row after the first, up to 10 | 20 | 5 |
 
 - Found on the fourth try, third day in a row: 640 BP and 120 XP, the same as a normal day of Extreme Diff.
-- It has a streak of its own. Missing it never costs the Extreme Diff streak.
 - Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
-- Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+- Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`).
 
 ## What Rare Spawn pays
 
@@ -92,10 +100,9 @@ Rules: `payFor` in `astro/src/lib/rare-day.mjs`, used by the browser and the ser
 | Each day in a row after the first, up to 10 | 20 | 5 |
 
 - A normal day (score 250, third day in a row) pays 390 BP and 95 XP. The most one day can pay is 1,000 BP and 180 XP.
-- It has a streak of its own. Missing it never costs the Extreme Diff streak.
 - It's a free contest about what somebody knows, and everybody is paid for their own score. More questions after the seven pay nothing.
 - A game with fewer than four animals pays nothing and doesn't count for the streak.
-- Each day pays once per account. The browser sends the words somebody typed, and the server judges every one of them again with the day's questions (`lib/rare.js`). A first save brings the last seven days from the device; after that only today and yesterday.
+- Each day pays once per account. The browser sends the words somebody typed, and the server judges every one of them again with the day's questions (`lib/rare.js`).
 
 ## What a party of Don't Wake the Lion pays
 
@@ -157,7 +164,7 @@ The Rewards page shows the next one as a health bar that fills a piece a day.
 
 ## Merged or cut
 
-- **The daily login ladder** has the same job as Extreme Diff's streak, so it is one small row now, the daily gift, with the same numbers. Its run, with the missed day its shield can still save, carries into the account's one streak the first time a player saves a game, so nobody starts over. The window that opened over other pages to claim it is gone.
+- **The daily gift** keeps its seven payment steps. Taking it does not advance the daily games or spend their shield.
 - **The daily goals** (three calls, three votes, one reply) were quests under another name. The 60 BP and 80 XP they paid are in the first quest and the chest, so a full day pays the same as before.
 - **The Season Pass** ended on December 1, 2026. Season 1 looks stay with the people who earned them, and tiers they reached can still be claimed.
 

@@ -1,7 +1,7 @@
 // Rivals: the players someone wants to beat in Extreme Diff (lib/rivals.js). The same rows show on the game's
 // start and score screens (extreme-diff-rivals.js) and on a profile (profile.js). Looks: styles/rivals.css.
 import { unpackGrades } from '../../../lib/extreme-pay.mjs';
-import { say as inWords } from '../lib/tongue.mjs';
+import { say as inWords, tongue } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { authApi, escapeHtml as esc, toast } from './site.js';
 import { sfx } from './sfx.js';
@@ -23,7 +23,7 @@ const picture = (animal, none = '') => `<span class="rv-pic">${animal ? `<img sr
 // person: a rival as the server sends one, or the player as { me: true, today }. wait: what to show without a score.
 export function rowHtml(person, animal, { wait = inWords(person.me ? 'Your turn' : 'Not yet') } = {}) {
     const { me, username, displayName, today, streak } = person;
-    const about = me ? '' : record(person) || (streak > 1 ? inWords('{n}-day streak', { n: streak }) : '');
+    const about = me ? '' : record(person) || (streak ? inWords(tongue() === 'en' ? '{n} days in a row' : '{n}-day streak', { n: streak }) : '');
     const under = `${today ? strip(today.grades) : ''}${about}`;
     const inside = `${picture(animal, me ? '?' : '')}<span class="rv-who"><b>${me ? inWords('You') : esc(displayName)}</b>${under ? `<small>${under}</small>` : ''}</span>${today ? `<strong>${today.score}</strong>` : `<em>${wait}</em>`}`;
     return `<li class="${me ? 'is-me' : ''}">${me ? `<span class="rv-row">${inside}</span>` : `<a class="rv-row" href="/profile/${encodeURIComponent(username)}">${inside}</a>`}</li>`;

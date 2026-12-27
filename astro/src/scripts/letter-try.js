@@ -7,6 +7,8 @@ const form = document.querySelector('[data-letter-try]');
 const $ = (name) => form.querySelector(`[data-${name}]`);
 const { letterTry: page, ask, letter, only, tongue } = form.dataset;
 const input = $('word');
+const compare = form.dataset.compare && JSON.parse(form.dataset.compare);
+if (compare) measure('rare_animals_open');
 const GAMES = import.meta.glob('../../../data/rare/abroad/??/game.json');
 
 // What this page asks for, in English. The game has no question about X, "an X in its name" stands in for it.
@@ -21,14 +23,18 @@ async function english() {
             judge: (typed, book) => babyAnswer(typed, book, lookup)
         };
     }
+    const looked = ({ looks }) => `${looks.toLocaleString('en-US')} look-ups on Wikipedia in November`;
+    if (compare) {
+        const { anyAnimal, comparison } = await import('../lib/rare-answer.mjs');
+        return { rules, cards, names: cards.names, not, judge: anyAnimal, looked, comparison };
+    }
     const { traitWord } = await import('../lib/trait-word.mjs');
     const rule = only ? { only: await cards.file(`traits/${only}`).then(({ names, also }) => new Set([...names, ...also])) } : rules.ASKS[ask][2];
     return {
         rules: { ...rules, filesFor: (typed) => rules.filesFor(traitWord(only, typed)) }, cards, names: cards.names,
         judge: (typed, book) => rules.judgeBy(rule, traitWord(only, typed), book),
         starts: (name) => rules.flat(name)[0] === letter,
-        not,
-        looked: ({ looks }) => `${looks.toLocaleString('en-US')} look-ups on Wikipedia in November`
+        not, looked
     };
 }
 async function abroad() {
@@ -66,7 +72,7 @@ form.addEventListener('submit', async (event) => {
     const typed = input.value.trim();
     if (!typed) { input.focus(); return; }
     const mine = ++turn;
-    if (page === 'baby') $('got').hidden = true;
+    if (page === 'baby' || compare) $('got').hidden = true;
     let now;
     let got;
     try {
@@ -88,7 +94,10 @@ form.addEventListener('submit', async (event) => {
     if (letter && got.is === 'yes' && !now.starts(got.name)) got = { is: 'no' };
     if (got.is !== 'yes') { no(now.not[got.is] || form.dataset.no); return; }
     const { rules, cards } = now;
-    measure('letters_try', { letter: page, tongue });
+    if (compare) {
+        measure('rare_animals_try');
+        $('comparison').textContent = now.comparison(got.looks, compare);
+    } else measure('letters_try', { letter: page, tongue });
     $('says').textContent = rules.lineFor(rules.kindOf(got.points).id, got.name, turn);
     $('looks').textContent = `${now.looked(got)}${got.as ? ` (${got.as})` : ''}`;
     $('name').textContent = got.name;
@@ -99,4 +108,8 @@ form.addEventListener('submit', async (event) => {
 });
 
 // From here into the game, with the box or without it
-document.addEventListener('click', (event) => { if (event.target.closest?.('[data-letter-play]')) measure('letters_play', { letter: page, tongue }); });
+document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('[data-letter-play]')) return;
+    if (compare) measure('rare_animals_play');
+    else measure('letters_play', { letter: page, tongue });
+});

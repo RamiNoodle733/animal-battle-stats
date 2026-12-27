@@ -1,4 +1,5 @@
 ---
+import RareAnimalsLink from '../components/RareAnimalsLink.astro';
 import Base from '../layouts/Base.astro';
 import KrillionHint from '../components/KrillionHint.astro';
 import LetterTry from '../components/LetterTry.astro';
@@ -97,6 +98,7 @@ const jsonLd = [
             <h2>Where do these come from?</h2>
             <p>We checked <a href="https://en.wikipedia.org/wiki/List_of_animal_names">Wikipedia’s list of animal names</a> and <a href="https://en.wiktionary.org/">Wiktionary</a> in December 2026. We sorted the words by how familiar we think they are. “Rare” is our judgment, not a measurement.</p>
         </section>
+        <p><RareAnimalsLink /></p>
         <ListLinks here={path} />
         <details class="ln-credits">
             <summary>Who took the photos</summary>

@@ -19,6 +19,7 @@ import { brackets } from '../../../data/animal-brackets.json';
 import { ordinal } from '../lib/most-mid.mjs';
 import { FACTS, KINDS, pathOf as kindPath } from '../lib/random-animals.js';
 import { SETS, pathOf as sizesPath } from '../lib/sizes.js';
+import rareAnimals from '../../../data/rare-animals.json';
 import { LISTS, called } from '../lib/rare-lists.mjs';
 import { TONGUES_OF_LETTERS, allPath } from '../lib/letters-abroad.js';
 import { TONGUES_OF_RARE, nameOf, pathIn } from '../lib/rare-tongues.js';
@@ -52,6 +53,7 @@ export function GET() {
     lines.push(`- [Who would win? matchup simulator](${SITE.url}/compare): compare any two animals, groups of any size, or a random matchup (for example ${SITE.url}/compare?a=human&b=gorilla&na=10)`);
     lines.push(`- Who would win, in other languages: ${FIGHTS.length} animal fights people look up (lion vs tiger, gorilla vs lion, gorilla vs bear and so on), each with the winner, how many of the loser it would take and both animals' numbers. ${Object.keys(ABROAD).map((code) => `[${TONGUES[code]}](${SITE.url}${pathOf(code)})`).join(', ')}`);
     lines.push(`- [All animals](${SITE.url}/stats): searchable database`);
+    lines.push(`- [${rareAnimals.h1}](${SITE.url}/rare-animals): ${rareAnimals.description.join(' ')}`);
     lines.push(`- [Animals A to Z](${SITE.url}/animals-a-to-z): one page per letter, like [animals that start with N](${SITE.url}/animals-that-start-with-n), with photos from the best known to the rarest, all names by kind, and points for how few people look each one up. The same by question: ${LISTS.map((list) => `[${called(list, 'x').slice(2)}](${SITE.url}${list.path})`).join(', ')}`);
     lines.push(`- [Animal wheel](${SITE.url}/animal-wheel): spin it and get a random real animal with its photo, weight and three sourced facts, free. By kind, or with your own 2 to 24 animals on it, and a link to share.`);
     lines.push(`- [Random animal generator](${SITE.url}/random-animal-generator): one, two, four or six random real animals with pictures, weights and a sourced fact, free. Also only ${KINDS.filter((kind) => kind.key).map((kind) => `[${kind.label.toLowerCase()}](${SITE.url}${kindPath(kind.key)})`).join(', ')}`);

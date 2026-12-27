@@ -35,6 +35,72 @@ async function open(t, address, size = { width: 360, height: 640 }) {
 const type = async (page, words) => { await at(page, 'word').fill(words); await at(page, 'word').press('Enter'); };
 const says = (page, words) => page.waitForFunction((want) => document.querySelector('[data-letter-try] [data-says]').textContent.includes(want), words);
 
+for (const [width, height] of [[390, 844], [320, 568], [768, 1024], [1366, 768]]) {
+    test(`Rare animals at ${width} by ${height}: read the names, jump by letter and try an answer`, async (t) => {
+        const page = await open(t, '/rare-animals', { width, height });
+        await page.evaluate(() => document.fonts.ready);
+        const article = page.locator('.rar');
+        const layout = await article.evaluate((root) => {
+            const tiles = [...root.querySelectorAll('.rar-tiles li')].map((tile) => tile.getBoundingClientRect());
+            const bottom = document.querySelector('.dock').getBoundingClientRect().top || innerHeight;
+            return {
+                columns: tiles.filter((tile) => tile.top === tiles[0].top).length,
+                firstScreen: root.querySelector('.rar-first img').getBoundingClientRect().top >= 0 && tiles[0].top < bottom
+            };
+        });
+        assert.equal(layout.columns, width >= 860 ? 4 : 2);
+        if (width === 390) assert.ok(layout.firstScreen);
+        await article.locator('.rar-jump a[href="#letters"]').click();
+        const grid = article.locator('.rar-grid');
+        assert.equal(await grid.isVisible(), width < 860);
+        if (width < 860) {
+            const links = grid.locator('a');
+            assert.equal(await links.count(), 26);
+            assert.ok(await links.evaluateAll((items) => items.every((a) => a.offsetWidth >= 44 && a.offsetHeight >= 44)));
+            await grid.locator('a[href="#letter-n"]').click();
+            await page.waitForFunction(() => {
+                const box = document.querySelector('#letter-n h3').getBoundingClientRect();
+                return location.hash === '#letter-n' && box.top >= document.querySelector('.hud').getBoundingClientRect().bottom &&
+                    box.bottom <= (document.querySelector('.dock').getBoundingClientRect().top || innerHeight);
+            });
+            assert.equal(await page.locator('#letter-n h3 a').getAttribute('href'), '/animals-that-start-with-n');
+        }
+
+        await type(page, 'numbat');
+        await at(page, 'got').waitFor();
+        assert.equal(await at(page, 'name').textContent(), 'Numbat');
+        assert.equal(await at(page, 'comparison').textContent(), 'Rarer than 3 of the 48 here.');
+        await article.locator('.ln-credits summary').click();
+        const clipped = await article.evaluate((root) => {
+            const main = root.closest('main');
+            const bad = [];
+            if (document.documentElement.scrollWidth > innerWidth || main.scrollWidth > main.clientWidth) bad.push('page');
+            for (const node of root.querySelectorAll('[data-rare-name], [data-name], .rar-left strong')) {
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const parent = node.parentElement.getBoundingClientRect();
+                for (const rect of range.getClientRects()) {
+                    if (rect.left < Math.max(0, parent.left) - 1 || rect.right > Math.min(innerWidth, parent.right) + 1) bad.push(node.textContent);
+                }
+            }
+            return bad;
+        });
+        assert.deepEqual(clipped, []);
+        await article.evaluate(async (root) => {
+            for (const img of root.querySelectorAll('img')) {
+                if (!img.complete) {
+                    img.scrollIntoView({ block: 'center' });
+                    await new Promise((resolve) => requestAnimationFrame(resolve));
+                }
+            }
+        });
+        await page.waitForFunction(() => [...document.querySelectorAll('.rar img[src*="/images/rare/"]')].every((img) => img.complete && img.naturalWidth > 0));
+        assert.deepEqual(page.wrong, []);
+        await at(page, 'letter-play').click();
+        await page.waitForURL(/\/rare-spawn$/);
+    });
+}
+
 test('type an animal and see its points, then play', async (t) => {
     const page = await open(t, '/animals-that-start-with-n');
     await type(page, 'wolf');

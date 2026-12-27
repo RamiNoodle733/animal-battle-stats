@@ -1,0 +1,4 @@
+---
+const { sources } = Astro.props;
+---
+{sources && <p class="rar-sources">Source: {sources.map(([label, href]) => <a href={href} rel="noopener">{label}</a>)}</p>}

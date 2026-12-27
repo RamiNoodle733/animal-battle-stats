@@ -18,6 +18,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     rare_start, rare_finish                  Rare Spawn, today's seven questions
     rare_more_start, rare_more_finish        Rare Spawn without a limit
     rare_untimed                             first round started with No timer in Rare Spawn Unlimited, once per page view
+    rare_animals_open                        Rare animals opened, once per page view
+    rare_animals_try                         first animal scored on Rare animals, once per page view
+    rare_animals_play                        taps on the Rare Spawn button on Rare animals
     common_start, common_finish              Common Spawn, first answer and final score of a three-board round
     common_chat_start, common_chat_finish    Common Spawn for a chat, rounds begun and rounds finished with a scorer
     common_chat_room                         a phone room opened for Common Spawn

@@ -1,17 +1,15 @@
 ---
 // The way from one list of animals to the others: "with stripes", "native to Australia", "sharks" (lib/rare-lists.mjs). here: the page it stands on. title: its heading there.
-import { GROUPS, called } from '../lib/rare-lists.mjs';
+import { GROUPS, shortName } from '../lib/rare-lists.mjs';
 
 const { here, title = 'More lists of animals' } = Astro.props;
-// under "By what they have" the word "animals" says nothing new
-const short = (list) => (list.words && (list.what || 'animals') === 'animals' ? list.words : called({ what: 'animals', words: '', ...list })).replace(/^./, (first) => first.toUpperCase());
 ---
 <nav class="ll" aria-labelledby="ll-title">
     <h2 id="ll-title">{title}</h2>
     {GROUPS.map(([name, lists]) => (
         <h3>{name}</h3>
         <ul>
-            {lists.map((list) => <li><a href={list.path} aria-current={list.path === here ? 'page' : undefined}>{short(list)}</a></li>)}
+            {lists.map((list) => <li><a href={list.path} aria-current={list.path === here ? 'page' : undefined}>{shortName(list)}</a></li>)}
             {name === 'By their name' && <li><a href="/baby-animal-names" aria-current={here === '/baby-animal-names' ? 'page' : undefined}>Baby animal names</a></li>}
         </ul>
     ))}

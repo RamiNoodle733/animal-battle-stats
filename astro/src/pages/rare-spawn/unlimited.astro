@@ -1,6 +1,7 @@
 ---
 // /rare-spawn/unlimited: Rare Spawn without a day. "Unlimited" is the word people type most behind the name of a game like this (Google
 // Trends, December 2026). scripts/rare-spawn.js deals the rounds, and a friend's link brings the same seven questions.
+import RareAnimalsLink from '../../components/RareAnimalsLink.astro';
 import Base from '../../layouts/Base.astro';
 import RareSpawn from '../../components/RareSpawn.astro';
 import RareTongues from '../../components/RareTongues.astro';
@@ -54,6 +55,7 @@ const jsonLd = [
             </section>
         ))}
         <p><a class="link" href="/common-spawn">Try Common Spawn: find the top ten animals</a></p>
+        <p><RareAnimalsLink /></p>
         <RareTongues endless />
         <MoreToDo here="/rare-spawn" />
     </div>

@@ -8,6 +8,9 @@ import KrillionHint from './KrillionHint.astro';
 import LetterTry from './LetterTry.astro';
 import ListLinks from './ListLinks.astro';
 import MoreToDo from './MoreToDo.astro';
+import RareAnimalsLink from './RareAnimalsLink.astro';
+import RarePoints from './RarePoints.astro';
+import { bestOf } from '../lib/letters.js';
 import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
 import { SIZE } from '../lib/rare.mjs';
@@ -17,7 +20,7 @@ const { path, list, heading, title, description, called, box, knows, wanted, not
 const { rows: [known, uncommon, rare], lists, photos, names, three, count } = list;
 const [first, last] = [three[0], three.at(-1)];
 // what somebody came for, right under the heading; the hint further down has three others
-const best = [last, ...rare.filter((one) => !three.includes(one)).sort((a, b) => b.points - a.points)].map(({ name }) => name);
+const best = bestOf(list).map(({ name }) => name);
 const parts = [
     { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most points.' },
     { heading: called('Less common'), row: uncommon },
@@ -82,8 +85,8 @@ const jsonLd = [
         <section class="ln-more">
             <KrillionHint wanted={wanted} best={best.length > 7 ? best.slice(5, 8) : best.slice(0, 3)} />
             {note && <><h2>Good to know</h2><p>{note}</p></>}
-            <h2>Where do the points come from?</h2>
-            <p>From how often people opened an animal’s page on English Wikipedia in November 2026. 50,000 look-ups or more are 10 points, 1,000 or fewer are 100. Rare Spawn, our free daily game, uses the same points: it asks for an animal {SIZE} times, and the rarer your answer, the more you get.</p>
+            <p><RareAnimalsLink /></p>
+            <RarePoints />
             <p>The game knows {count.toLocaleString('en-US')} {knows}, scientific names included. If yours isn’t in the lists, try it in the box at the top.</p>
             <p><a class="btn btn-gold btn-lg" href="/rare-spawn" data-letter-play>Play today’s {SIZE} questions</a></p>
         </section>

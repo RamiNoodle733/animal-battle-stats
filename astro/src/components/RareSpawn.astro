@@ -6,6 +6,7 @@ import GoogleMark from './GoogleMark.astro';
 import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
 import UiIcon from './UiIcon.astro';
+import RareAnimalsLink from './RareAnimalsLink.astro';
 import AnimalImage from './AnimalImage.astro';
 import DailyThree from './DailyThree.astro';
 import { getAnimal } from '../lib/catalog.js';
@@ -124,6 +125,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
         <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>
         {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
+        {english && <p><RareAnimalsLink kind="resultLink" /></p>}
         {english && <section class="xl-card" data-league-card hidden>
             <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
             <h2>Play this with your friends every day</h2>

@@ -4,6 +4,7 @@
 // itself is You vs. the computer (/vs-chat?solo). Next to it, in English: the list of games (pages/games-like-krillion.astro).
 import fs from 'node:fs';
 import path from 'node:path';
+import RareAnimalsLink from '../../components/RareAnimalsLink.astro';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
 import KrillionHint from '../../components/KrillionHint.astro';
@@ -132,6 +133,7 @@ const jsonLd = [
             <section id="lists">
                 <KrillionHint all />
             </section>
+            <p><RareAnimalsLink /></p>
             <ListLinks title="Rare animals for every question" />
             <p><a class="lk-link" href="/animals-a-to-z">Rare animals by letter, A to Z</a></p>
             <section>

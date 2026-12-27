@@ -113,9 +113,9 @@ test('the day’s own game counts under its name, every other round with “_mor
     for (const event of said) assert.ok(COUNTED.has(event), event);
 });
 
-test('signup, game offers and starting untimed play count once per page and never under automation', async () => {
+test('signup, game offers, untimed play and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed'];
+    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try'];
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
     for (const webdriver of [false, true]) {
@@ -125,7 +125,8 @@ test('signup, game offers and starting untimed play count once per page and neve
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
-        for (const name of [...names, ...names]) measure(name);
-        assert.deepEqual(sent, webdriver ? [] : names.map((name) => ['/api/tally', name]));
+        const taps = ['rare_animals_play', 'rare_animals_play'];
+        for (const name of [...names, ...names, ...taps]) measure(name);
+        assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
     }
 });

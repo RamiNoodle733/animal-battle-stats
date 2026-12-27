@@ -79,6 +79,7 @@ export const wantedOf = ({ what, words, single }) => single || `${what === 'bird
 export const boxOf = (list) => { const text = wantedOf(list); return (text.length > 25 ? text.replace(/^an animal (that )?/, '') : text).replace(/^./, (first) => first.toUpperCase()); };
 // "Rare animals with stripes", "Rare sharks"
 export const called = ({ what, words }, how = '') => `${how ? `${how} ${what}` : what.replace(/^./, (first) => first.toUpperCase())} ${words}`.trim();
+export const shortName = (list) => (list.words && (list.what || 'animals') === 'animals' ? list.words : called({ what: 'animals', words: '', ...list })).replace(/^./, (first) => first.toUpperCase());
 
 // Some game questions are broader than their page. Keep those answers in the game and out of the examples.
 const omit = {

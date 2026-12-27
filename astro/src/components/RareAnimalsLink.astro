@@ -1,0 +1,11 @@
+---
+import words from '../../../data/rare-animals.json';
+
+const { kind } = Astro.props;
+const label = kind ? words[kind].replace('{count}', words.animals.length) : words.h1;
+---
+<a class="rare-animals-link" href="/rare-animals">{label}</a>
+
+<style>
+    .rare-animals-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+</style>

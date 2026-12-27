@@ -6,6 +6,7 @@
 // The fight is on neutral ground, both sides at full ability; the Arena switch
 // moves it onto land or into deep water as a what-if.
 // scripts/versus.js runs the screen; a/b are the fighters on first paint.
+import RareAnimalsLink from './RareAnimalsLink.astro';
 import KeepOffer from './KeepOffer.astro';
 import UiIcon from './UiIcon.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -217,6 +218,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     <div data-verdict-text>{analysis && result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
                     <div class="math" data-math set:html={analysis ? math : ''}></div>
                     {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p>{item.more && <a href={`/rankings/${item.more[0]}`}>{item.more[1]}</a>}</details>)}</div>}
+                    {analysis && <p><RareAnimalsLink kind="matchupLink" /></p>}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Win chances come from the Animal Battle Stats model. The fight is on neutral ground, with both sides at full ability and fighting to win: six researched ratings weighted and compared head to head, plus body weight and a short list of specialist edges. <a class="link" href="/about#model">How it works</a></p>
                 </div>

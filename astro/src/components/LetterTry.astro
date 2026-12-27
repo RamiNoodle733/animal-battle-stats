@@ -4,7 +4,7 @@
 // no: what it says to an animal that doesn't fit. tongue: another language, with its own `say` (components/LettersAbroad.astro).
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 
-const { letter, ask, only, words, no, tongue, say } = Astro.props;
+const { letter, ask, only, words, no, tongue, say, compare } = Astro.props;
 const text = say || {
     know: 'Know a rarer one?', go: 'Go', hint: 'The fewer people look it up, the more points.', play: `Play today’s ${SIZE} questions`,
     game: `That’s Rare Spawn, our free daily game. ${SECONDS} seconds each, no sign-up.`, offline: 'No connection. Tap Go again.'
@@ -12,8 +12,9 @@ const text = say || {
 // the game's question for this letter
 const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
 ---
-<form class="lt" data-letter-try={letter || ask || only} data-ask={asks} data-letter={letter} data-only={only} data-no={no} data-tongue={tongue} data-offline={text.offline} autocomplete="off">
-    <label for="lt-word">{text.know}</label>
+<form class="lt" data-letter-try={compare ? 'any' : letter || ask || only} data-compare={compare && JSON.stringify(compare)} data-ask={asks} data-letter={letter} data-only={only} data-no={no} data-tongue={tongue} data-offline={text.offline} autocomplete="off">
+    {compare ? <h2><label for="lt-word">{compare.h2}</label></h2> : <label for="lt-word">{text.know}</label>}
+    {compare && <p>{compare.says}</p>}
     <div class="lt-box" data-box>
         <input id="lt-word" data-word type="text" maxlength="60" placeholder={words} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
         <button type="submit">{text.go}</button>
@@ -25,9 +26,10 @@ const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
             <span class="lt-kind" data-kind></span>
             <p><b data-name></b><strong data-points></strong></p>
         </div>
-        <p class="lt-looks" data-looks></p></>}
+        <p class="lt-looks" data-looks></p>
+        {compare && <p class="lt-says" data-comparison aria-live="polite"></p>}</>}
     </div>
-    <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{text.play}</a></p>
+    <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{compare ? compare.play.replace('{size}', SIZE) : text.play}</a></p>
     <p class="lt-small">{text.game}</p>
 </form>
 

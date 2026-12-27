@@ -47,6 +47,8 @@ function page({ count, known, uncommon, rare, kinds }, cover, words, only) {
 }
 export const letterPage = (letter) => ({ letter, ...page(letters[letter], COVER[letter], `that start with ${letter.toUpperCase()}`) });
 export const listPage = (one) => page(lists[one.id], one.cover, one.words, `More ${called(one, 'x').slice(2)}`);
+// The names immediately under the heading, including the rare one from the three photos.
+export const bestOf = ({ three, rows: [, , rare] }) => [three.at(-1), ...rare.filter((one) => !three.includes(one)).sort((a, b) => b.points - a.points)];
 
 // The lists an animal of ours is on, the shortest list first: "with stripes" says more about a tiger than "mammals". Only the very animal
 // counts here, not every one its name could mean.
@@ -54,10 +56,19 @@ const read = (...file) => JSON.parse(fs.readFileSync(path.resolve('data', 'rare'
 const spelled = new Set(GROUPS.at(-1)[1].map(({ id }) => id)); // "with 5 letters" says nothing about an animal
 const members = LISTS.filter(({ id }) => !spelled.has(id)).sort((a, b) => lists[a.id].count - lists[b.id].count)
     .map((one) => [one, one.only && new Set(read('traits', `${one.id}.json`).names)]);
-export function listsOf(name) {
+function entryOf(name) {
     const key = keyOf(name);
     const book = bookOf(...filesFor(name).filter((start) => fs.existsSync(path.resolve('data', 'rare', 'names', `${start}.json`))).map((start) => read('names', `${start}.json`)));
     const [me] = (book.get(key) || []).map(({ animal }) => animal).sort((a, b) => (keyOf(b[0]) === key) - (keyOf(a[0]) === key) || b[1] - a[1]);
+    return me;
+}
+export function animalOf(name) {
+    const entry = entryOf(name);
+    if (entry?.[0] !== name || !entry[2]) throw new Error(`Missing Rare Spawn photo or name: ${name}`);
+    return { ...show(entry), looks: entry[1], id: entry[2], groups: entry[3] };
+}
+export function listsOf(name) {
+    const me = entryOf(name);
     const hidden = (one) => [...one.hide || ''].some((group) => me[3].includes(group));
     return me ? members.filter(([one, names]) => !hidden(one) && example(one.id, me[0]) && (names ? names.has(me[0]) : fits(one.ask, me[0], me[3]))).map(([one]) => one) : [];
 }

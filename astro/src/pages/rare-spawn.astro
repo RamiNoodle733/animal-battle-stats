@@ -2,6 +2,7 @@
 // /rare-spawn: seven questions a day, the same for everybody. Name an animal, and the fewer people look it up, the more points
 // (components/RareSpawn.astro). In December 2026 "krillion animals" was looked up about 28,000 times a month (Google Trends), and
 // nobody had a game like that with animals only.
+import RareAnimalsLink from '../components/RareAnimalsLink.astro';
 import Base from '../layouts/Base.astro';
 import RareSpawn from '../components/RareSpawn.astro';
 import RareTongues from '../components/RareTongues.astro';
@@ -68,6 +69,7 @@ const jsonLd = [
                 <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
             </section>
         ))}
+        <p><RareAnimalsLink /></p>
         <RareTongues />
         <MoreToDo here={here} />
     </div>

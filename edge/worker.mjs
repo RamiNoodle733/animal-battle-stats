@@ -26,6 +26,8 @@ import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
 import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
+import { dayNumber } from '../astro/src/lib/extreme-diff-day.mjs';
+import { nextOpponent } from '../lib/next-opponent.mjs';
 import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
@@ -204,10 +206,37 @@ async function photoNow(env, url) {
     return null;
 }
 
+async function nextPhoto(request, env, url) {
+    const missing = () => finish(new Response(null, { status: 404 }), url, { cacheControl: 'no-store' });
+    const match = /^\/api\/next\/(0|[1-9]\d*)(?:\/([1-6])\.webp)?$/.exec(url.pathname);
+    if (!isRead(request.method) || !match) return missing();
+    const day = Number(match[1]);
+    const look = match[2];
+    const today = dayNumber(Date.now());
+    if (day > today + 1 || (!look && day < today - 14) || (day > today && look && look !== '1')) return missing();
+    const opponent = nextOpponent(day);
+    if (!opponent) return missing();
+    const head = request.method === 'HEAD';
+    if (!look) {
+        const { slug, at, x, y, r } = opponent;
+        const answer = day > today ? { day, began: false } : { day, began: true, animal: slug, at, x, y, r };
+        return finish(new Response(head ? null : JSON.stringify(answer), {
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+        }), url, { cacheControl: 'no-store' });
+    }
+    const asset = new URL(`/images/zoom/${opponent.id}/${look}.webp`, url);
+    const photo = await env.ASSETS.fetch(new Request(asset, { method: request.method, redirect: 'manual' }));
+    if (photo.status !== 200) return missing();
+    // Asset redirects, validators and other headers could identify the original.
+    return finish(new Response(head ? null : photo.body, { headers: { 'Content-Type': 'image/webp' } }),
+        url, { cacheControl: 'public, max-age=31536000, immutable' });
+}
+
 export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
     const read = isRead(request.method);
+    if (pathname === '/api/next' || pathname.startsWith('/api/next/')) return nextPhoto(request, env, url);
 
     // The backend's health check. /healthz?edge=1 shows whether the backend
     // accepted this script's secret, and the visitor it was told about.

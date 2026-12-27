@@ -26,6 +26,8 @@
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
  * POST /api/auth?action=rare - Save finished Rare Spawn games { games: [{ day, typed }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
+ * POST /api/auth?action=next-guess - Lock in tomorrow’s guess { day, animal }
+ * POST /api/auth?action=next-open - Open saved guesses and guest receipts { guesses: [{ day, animal, receipt }] }
  * POST /api/auth?action=bracket - Save finished animal brackets { brackets: [{ id, picks }] }; the first of a day pays
  * POST /api/auth?action=beat - Save finished lists of animals somebody could beat { lists: [{ id, picks }] }; the first of a day pays
  * POST /api/auth?action=beat-count - Count one finished list { id, picks }, a guest's too, and get what everybody said
@@ -45,11 +47,13 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
-const { checkGames, checkRounds } = require('../lib/extreme');
+const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
+const { validGuess, signGuess } = require('../lib/next-guess');
+const { nextOpponent } = require('../lib/next-opponent.mjs');
 const { checkMysteries } = require('../lib/mystery');
 const { checkRares } = require('../lib/rare');
 const { readGame } = require('../lib/lion');
@@ -338,13 +342,13 @@ module.exports = async function handler(req, res) {
     }
 
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action),
         // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
-        requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap'].includes(req.query?.action)
+        requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
@@ -495,6 +499,11 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleExtreme(req, res);
+
+            case 'next-guess':
+            case 'next-open':
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleNext(req, res, action);
 
             case 'mystery':
                 if (req.method !== 'POST') {
@@ -1574,6 +1583,41 @@ async function handleBeatCount(req, res) {
     const data = await beat.count({ id, picks, address: clientAddress(req) });
     if (!data) return res.status(400).json({ success: false, error: 'That isn’t a finished list.' });
     return res.status(200).json({ success: true, data });
+}
+
+async function handleNext(req, res, action) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const user = getAuthenticatedUserFromRequest(req);
+    const fail = (status, message, extra) => res.status(status).json({ success: false, error: message, message, ...extra });
+    if (action === 'next-open' && !user) return fail(401, 'Log in to open your guesses.');
+    const identity = user ? `user:${user.id}` : `net:${clientAddress(req)}`;
+    const windowMs = user ? 3600000 : 86400000;
+    const budget = await consumeRateLimit({ scope: action, identity, max: user ? 60 : 300, windowMs });
+    if (!budget.allowed) {
+        res.setHeader('Retry-After', String(Math.ceil(windowMs / 1000)));
+        return fail(429, 'Too many requests. Try again later.');
+    }
+    const now = Date.now();
+    try {
+        if (action === 'next-open') {
+            const guesses = req.body?.guesses ?? [];
+            if (!Array.isArray(guesses)) return fail(400, 'Send a list of guesses.');
+            return res.status(200).json({ success: true, data: await claimNext(user.id, guesses.slice(0, 10), now) });
+        }
+        const { day, animal } = req.body || {};
+        const today = dayNumber(now);
+        if (Number.isSafeInteger(day) && day >= 0 && day <= today) {
+            return fail(409, 'That day has already begun.', { began: true });
+        }
+        if (day !== today + 1 || !validGuess({ day, animal }) || !nextOpponent(day)) {
+            return fail(400, 'Choose an animal for tomorrow’s fights.');
+        }
+        const data = user ? { guess: await keepNext(user.id, { day, animal }, now) } : { receipt: signGuess({ day, animal }) };
+        return res.status(200).json({ success: true, data });
+    } catch (error) {
+        if (error instanceof RewardError) return fail(error.status, error.message);
+        throw error;
+    }
 }
 
 // Mystery Fighter (/mystery-fighter): the animals sent in finished games on this device. lib/mystery.js looks up who was hiding.

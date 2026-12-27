@@ -7,6 +7,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | Thing | Its one job | Where it comes from | Where it goes |
 |---|---|---|---|
 | **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
+| **Next opponent** | A reason to come back tomorrow | One of tomorrow’s seven opponents, seen from very close | A bit more than the best daily gift when it’s right |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
 | **Rare Spawn** | Something to play after the seven fights, and to send | Seven questions a day, the same for everybody | A little less than an Extreme Diff day |
 | **Animal Bracket** | Something to send to friends or a class | 61 numbered brackets of 16 animals, the same for everybody | The same for everybody who finishes one, for the first one of a day |
@@ -46,6 +47,17 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 - Each day pays once per account. The server deals the day's fights again, plays the picks it was sent and works out the score itself. The browser's score is never read.
 - A new account brings along what was already played on that device: every day counts for the streak and history, and the last seven days are paid. The server checks that each game could have been played, but only the device knows when it was, so it brings 60 days at most.
 - After that, only today's and yesterday's games are taken, in order: once today's is saved, yesterday's can't be added.
+
+## What Next opponent pays
+
+After the seven fights, guess the animal in the close-up before midnight UTC. The first guess on the account counts, even if a guest brings a different guess with a signed receipt. When the new day starts, the photo zooms out. Open it then or up to seven days later. Each day pays once per account.
+
+| Result | BattlePoints | XP |
+|---|---|---|
+| Right | 300 | 60 |
+| Wrong | 50 | 10 |
+
+The amounts in `astro/src/lib/next-pay.mjs` are fixed. This adds nothing to streaks, quests or titles.
 
 ## What Mystery Fighter pays
 

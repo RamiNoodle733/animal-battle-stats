@@ -470,7 +470,7 @@ function verdict(result, { mine, them, missed, words, wet }) {
 // Seven more, and what they pay as long as they do.
 function drawAgain() {
     const todays = game.themed && !finishedOn(today);
-    $('[data-again]').innerHTML = `<span>${say(todays ? 'Play today’s 7' : 'Play 7 more')}${!todays && pay.more() > 0 ? `<small>+${EXTRA.coins} BP</small>` : ''}</span>`;
+    $('[data-again]').innerHTML = `<span>${say(todays ? 'Play today’s 7' : 'Play 7 more fights')}${!todays && pay.more() > 0 ? `<small>+${EXTRA.coins} BP +${EXTRA.xp} XP</small>` : ''}</span>`;
 }
 // An extra round, and how it did against the best one so far.
 function extraLine(score) {
@@ -507,11 +507,7 @@ function over({ replay = false } = {}) {
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
     $('[data-share]').hidden = game.practice;
-    const actions = $('.xd-actions');
-    if (game.practice) $('[data-pay]').after(actions, $('[data-status]'));
-    else $('[data-next-opponent]').after(actions, $('[data-status]'));
     $('.xd-result').classList.toggle('extra', game.practice);
-    $('[data-again]').classList.toggle('btn-gold', game.practice);
     $('[data-yesterday]').hidden = today < 1;
     drawRecord();
     if (game.themed) pay.hide(); else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score }, !replay); else pay.show(!replay);
@@ -662,8 +658,11 @@ function running() {
 }
 function start(guess = false) {
     begin(today, false);
-    if (game.picks.length === ROUNDS && !wanted) over({ replay: true });
-    else if (guess && !opponent.pending(animals)) screen('guess');
+    const done = game.picks.length === ROUNDS && !wanted;
+    if (guess && !opponent.pending(animals)) {
+        $('[data-guess-play]').textContent = say(done ? 'Play 7 more fights' : 'Play today’s fights');
+        screen('guess');
+    } else if (done) over({ replay: true });
     else intro();
 }
 // The game kept for today has changed under this page. An extra round goes on, and a fight is seen through first:
@@ -698,15 +697,14 @@ $('[data-guess-next]').addEventListener('click', (event) => {
     event.preventDefault();
     if (newDay()) return location.reload();
     clearInterval(ticking);
-    if (finishedOn(today)) start();
-    else screen('guess');
+    start(true);
     toTop();
 });
 $('[data-guess-play]').addEventListener('click', () => {
     measure('guess_play');
     history.replaceState(history.state, '', location.pathname + location.search);
     if (newDay()) return location.reload();
-    start();
+    if (finishedOn(today)) extra(); else start();
     toTop();
 });
 
@@ -882,10 +880,7 @@ Promise.all([loadAnimalIndex(), learned, accountReady]).then(([loaded, reader]) 
 // follows a game that another tab has taken further.
 function checkDay() {
     if (document.hidden || !roster.length) return;
-    if (root.dataset.phase === 'guess') {
-        if (!newDay() && finishedOn(today)) return start();
-        return opponent.countdown();
-    }
+    if (root.dataset.phase === 'guess') return opponent.countdown();
     if (root.dataset.phase === 'over') countdown();
     if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;

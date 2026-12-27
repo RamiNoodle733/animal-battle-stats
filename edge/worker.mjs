@@ -28,6 +28,7 @@ import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
 import { dayNumber } from '../astro/src/lib/extreme-diff-day.mjs';
 import { nextOpponent } from '../lib/next-opponent.mjs';
+import { LOOK } from '../astro/src/lib/next-pay.mjs';
 import { fileOf } from '../astro/src/lib/zoom.mjs';
 import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
 
@@ -214,7 +215,7 @@ async function nextPhoto(request, env, url) {
     const day = Number(match[1]);
     const look = match[2];
     const today = dayNumber(Date.now());
-    if (day > today + 1 || (!look && day < today - 14) || (day > today && look && look !== '1')) return missing();
+    if (day > today + 1 || (!look && day < today - 14) || (day > today && look && look !== '1' && look !== String(LOOK))) return missing();
     const opponent = nextOpponent(day);
     if (!opponent) return missing();
     const head = request.method === 'HEAD';

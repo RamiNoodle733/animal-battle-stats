@@ -62,7 +62,7 @@ import UiIcon from './UiIcon.astro';
 <style is:global>
     .no-paid { display: flex; align-items: center; gap: 5px; font: 900 1.25rem/1 var(--font-display); white-space: nowrap; }
     .no-paid b { color: var(--extreme, #ffc21f); }
-    /* The end of a round: the score in two lines, then the next opponent. */
+    /* The end of a round: the score in two lines, then the way to seven more fights. */
     @media (max-width: 760px) {
         .xd-page.xd-ending .hud-right > *:not(.hud-menu, .hud-streak), .xd-page.xd-ending .dock { display: none !important; }
         .xd-page.xd-ending .hud-right > .hud-menu { display: grid !important; }
@@ -78,8 +78,7 @@ import UiIcon from './UiIcon.astro';
         .xd-ending .xd-finish .xd-strip { gap: 4px; }
         .xd-ending .xd-result > .no-paid { grid-area: 3 / 2; justify-self: end; padding-right: 16px; }
         .xd-page.xd-ending .xd-finish li { width: 20px; height: 20px; }
-        .xd-ending .xd-result > .no { margin-top: 6px; }
-        .xd-ending .xd-result > :not(h2, .xd-total, .xd-finish, .no-paid, .no, .week-place) { justify-self: center; max-width: calc(100% - 32px); text-align: center; }
+        .xd-ending .xd-result > :not(h2, .xd-total, .xd-finish, .no-paid, .week-place) { justify-self: center; max-width: calc(100% - 32px); text-align: center; }
         .xd-ending .xd-result > :is(.xd-pay, .xd-actions, .week-place) { width: auto; margin-inline: 16px; justify-self: stretch; }
     }
     @media (max-width: 360px) {

@@ -43,7 +43,11 @@ for (const code of codes) {
     words.job = [...new Set([...words.job, ...CLERGY[code]])];
     // ---- the animals, each with the name it goes by first
     const drop = new Set((fix.drop || []).map(known)), swine = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} }).isPig;
-    let all = read(`${cache}/${code}/all.json`).filter((a) => !drop.has(a.q) && !PIGS.test(a.n) && !(a.looks === null && VAGUE.test(a.n))); const by = new Map(all.map((a) => [a.q, a]));
+    let all = read(`${cache}/${code}/all.json`).filter((a) => !drop.has(a.q) && !PIGS.test(a.n) && !(a.looks === null && VAGUE.test(a.n)));
+    // Two of our English names can lead to the same animal ("African wild dog", "painted dog"): one entry that knows what both know.
+    const once = new Map();
+    for (const a of all) { const had = once.get(a.q); if (!had) once.set(a.q, a); else { had.g = [...new Set(had.g + a.g)].join(''); had.names = [...new Set([...had.names, ...a.names])]; had.p ||= a.p; } }
+    all = [...once.values()]; const by = new Map(all.map((a) => [a.q, a]));
     const gone = read(`${cache}/${code}/all.json`).filter((a) => swine(a.names[0]) && !PIGS.test(a.n)).map((a) => `${a.names[0]} (${a.n})`);
     // the pages Wikidata doesn't lead to from the English word: "Schleiereule", "Klapperschlangen"
     const seenHere = read(`${cache}/got/looks.json`)[code];

@@ -11,6 +11,7 @@
       "listed": 35,
       "except": null,
       "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cheetah", "cougar", "elephant-seal", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "salamander", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
+      "added": ["cheetah", "elephant-seal", "harpy-eagle", "kangaroo", "porcupine", "salamander"],
       "fights": ["polar-bear-vs-elephant-seal", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle", "gray-wolf-vs-kangaroo", "honey-badger-vs-porcupine"]
     },
     {

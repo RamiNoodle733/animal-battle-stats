@@ -74,7 +74,7 @@ test('every line of the game is in every language, with its gaps and its tags', 
         for (const [line, said] of Object.entries(lines)) {
             assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
             assert.ok(said.trim() === said && said, `${code}: ${line}`);
-            assert.doesNotMatch(said, /—/, `${code}: ${line} => ${said}`);
+            assert.doesNotMatch(said, /[—–]/, `${code}: ${line} => ${said}`);
         }
     }
 });
@@ -113,7 +113,7 @@ test('the seven fights of the day: every line in every language, and jokes for e
         for (const [line, said] of Object.entries(lines)) {
             assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
             assert.ok(said.trim() === said && said, `${code}: ${line}`);
-            assert.doesNotMatch(said, /—/, `${code}: ${line} => ${said}`);
+            assert.doesNotMatch(said, /[—–]/, `${code}: ${line} => ${said}`);
         }
         assert.deepEqual(Object.keys(jokes).sort(), moments, code);
         const all = Object.entries(jokes).flatMap(([moment, said]) => said.map((joke) => [moment, joke]));
@@ -127,13 +127,18 @@ test('the seven fights of the day: every line in every language, and jokes for e
 
 test('the page to make an account: every line, in each language that has them', () => {
     const wanted = new Set(linesIn(read('astro', 'src', 'scripts', 'auth.js')));
+    const accounts = load('account');
+    assert.deepEqual(Object.keys(accounts).sort(), Object.keys(FILES).sort());
+    for (const file of ['profile-settings.js', 'join-form.js']) {
+        for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
+    }
     const page = read('astro', 'src', 'components', 'AuthScreen.astro');
     for (const [, heading, sub] of page.matchAll(/heading: '([^']+)', sub: '([^']+)'/g)) for (const line of [heading, sub]) wanted.add(line);
     for (const [, title, about] of page.matchAll(/\['\w+', '([^']+)', '([^']+)'\]/g)) for (const line of [title, about]) wanted.add(line);
     const legal = 'By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).';
     assert.ok(page.includes(legal.replace('<a>terms', '<a class="link" href="/terms">terms').replace('<a>privacy', '<a class="link" href="/privacy">privacy')), 'the first link is the terms, the second the privacy page');
     for (const line of standing(page).filter((said) => !['Account', ','].includes(said))) if (!legal.replace(/<\/?a>/g, '|').split('|').some((part) => part.trim() === line)) wanted.add(line);
-    for (const line of [legal, 'Save your score', 'Create account', 'Send reset link', 'Save password']) wanted.add(line);
+    for (const line of [legal, 'or just a name and a password', 'or use email or username', 'Password', 'You already have an email.', 'Save your score', 'Create account', 'Send reset link', 'Save password']) wanted.add(line);
     const server = read('api', 'auth.js') + read('lib', 'moderation.js');
     for (const line of ['Unable to complete this request. Please check your details and try again later.', 'That name, email or password is wrong. If you use Google sign-in, Roblox sign-in or GitHub sign-in, continue with that button.',
         'That name isn\\\'t allowed here. Please choose another one.', 'Please provide a valid email address', 'Reset link is invalid or expired.']) {
@@ -143,12 +148,12 @@ test('the page to make an account: every line, in each language that has them', 
     assert.ok(server.includes('`An account with this ${field} already exists`'));
     for (const field of ['email', 'username']) wanted.add(`An account with this ${field} already exists`);
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
-    for (const [code, { lines }] of Object.entries(load('account'))) {
+    for (const [code, { lines }] of Object.entries(accounts)) {
         assert.deepEqual([...wanted].filter((line) => !Object.hasOwn(lines, line)), [], `${code}: missing`);
         assert.deepEqual(Object.keys(lines).filter((line) => !wanted.has(line)), [], `${code}: said nowhere`);
         for (const [line, said] of Object.entries(lines)) {
             assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
-            assert.doesNotMatch(said, /—/, `${code}: ${line}`);
+            assert.doesNotMatch(said, /[—–]/, `${code}: ${line}`);
             assert.equal(DAILY[code]?.lines[line] ?? said, said, `${code}: the daily game says it differently: ${line}`);
         }
     }
@@ -212,4 +217,20 @@ test('a chat in its own language is understood, and small talk is no vote', buil
             assert.deepEqual(talk.map((text) => [text, find(text)?.slug]).filter(([, slug]) => slug), [], `${code}: small talk that became a vote`);
         }
     } finally { speak(); }
+});
+
+test('every game offers a name and password, including all localized Rare Spawn editions', () => {
+    const line = 'Just a name and a password';
+    for (const game of ['ExtremeDiff', 'AnimalBracket', 'BeatAnimals', 'KeepOffer', 'LionGame', 'MysteryFighter', 'RareSpawn']) {
+        const source = read('astro', 'src', 'components', game + '.astro');
+        assert.ok(source.includes(line) && source.includes('/signup?returnTo=') && source.includes('data-join-email'), game);
+    }
+    const extra = JSON.parse(read('data', 'rare', 'join.json'));
+    const needed = [...linesIn(read('astro', 'src', 'scripts', 'join-form.js')), 'An account with this username already exists', "That name isn't allowed here. Please choose another one."];
+    for (const code of [...Object.keys(DAILY).filter((code) => code !== 'ja'), 'tr', 'nl', 'sv', 'id']) {
+        const game = JSON.parse(read('data', 'rare', 'abroad', code, 'game.json'));
+        assert.ok(game.lines[line] && game.lines[line] === (DAILY[code]?.lines[line] || JSON.parse(read('scripts', 'rare-abroad', 'said', 'extra.json'))[code][line]));
+        const words = DAILY[code] ? load('account')[code].lines : extra[code];
+        for (const key of needed) assert.ok(words[key] && !/[—–]/.test(words[key]), code + ' ' + key);
+    }
 });

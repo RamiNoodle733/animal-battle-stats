@@ -24,7 +24,7 @@ const idOf = (who) => (/^Q\d+$/.test(who) ? who : byOwn.get(who) || qOf(who));
 const SOURCE = read(`${here}/said/source.json`), EXTRA = read(`${here}/said/extra.json`);
 // the lines day-pay.js takes from the daily game
 const PAY = ['{n} days in a row', 'Level {n}', 'Top level', 'Saving your score…', 'You’ve been logged out. <a>Log in</a> and this score gets saved.', 'Your score couldn’t be saved to your account.', 'Try again', 'This score is on an account. <a>Log in</a> to keep the streak going.',
-    'Make a free account to keep it, and your {n}-day streak.', 'Make a free account to keep it.', 'Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.', 'Continue with Google', 'Continue with Roblox', 'Sign up with email', 'Log in', 'Language'];
+    'Make a free account to keep it, and your {n}-day streak.', 'Make a free account to keep it.', 'Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.', 'Continue with Google', 'Continue with Roblox', 'Just a name and a password', 'Log in', 'Language'];
 const THING = {
     ru: /мясо|породы|разведени|список|молоко|охота|шерсть|история|укус|анатомия/i,
     tr: /\b(eti|sütü|avı|derisi|listesi|cinsleri|türleri|zehri)\b/i,

@@ -129,3 +129,38 @@ test('the sign-in pages ask right away, but no player and nobody who is typing',
     await typing.waitForTimeout(4000);
     assert.equal(typing.loads, 0, 'half filled in');
 });
+
+test('the score offer takes only a name and password, keeps mistakes by the field and returns to the same game', async (t) => {
+    const at = '/extreme-diff?lang=en';
+    const page = await open(t, at, { script: FINISHED });
+    const sent = [];
+    await page.route('**/api/auth?action=signup', (route) => {
+        sent.push(route.request().postDataJSON());
+        return route.fulfill(sent.length === 1
+            ? { status: 400, json: { success: false, error: 'An account with this username already exists' } }
+            : { status: 201, json: { success: true, data: { mailed: false } } });
+    });
+    await page.locator('button[data-join-email]').click();
+    const form = page.locator('.join-form');
+    const name = form.locator('[name=username]');
+    const password = form.locator('[name=password]');
+    const keep = form.getByRole('button', { name: 'Keep it' });
+    await name.fill('QuietHeron');
+    await password.fill('short');
+    await keep.click();
+    assert.equal(await password.evaluate((node) => node.previousElementSibling.textContent), 'Passwords need at least 8 characters.');
+    assert.equal(sent.length, 0);
+    await page.waitForTimeout(2000);
+    assert.equal(page.loads, 0, 'one tap stays away from the form');
+    await password.fill('herons-fly');
+    await keep.click();
+    await form.locator('[name=username][aria-invalid=true]').waitFor();
+    assert.equal(await name.evaluate((node) => node.previousElementSibling.textContent), 'An account with this username already exists');
+    assert.equal(page.url(), origin + at);
+    await name.fill('AnotherHeron');
+    await Promise.all([page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()), keep.click()]);
+    assert.equal(page.url(), origin + at);
+    assert.deepEqual(sent[1], { username: 'AnotherHeron', password: 'herons-fly' });
+    assert.equal(await page.evaluate(() => localStorage.getItem('abs:in')), '1');
+    assert.deepEqual(page.wrong, []);
+});

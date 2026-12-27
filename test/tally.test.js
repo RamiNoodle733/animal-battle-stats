@@ -109,3 +109,20 @@ test('the day’s own game counts under its name, every other round with “_mor
     assert.equal(said.size, 15, `${[...said]}`);
     for (const event of said) assert.ok(COUNTED.has(event), event);
 });
+
+test('signup and game offer steps count once, without field data, and never under automation', async () => {
+    const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
+    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login'];
+    assert.deepEqual([...ONCE], names);
+    const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
+    for (const webdriver of [false, true]) {
+        const sent = [];
+        const measure = require('node:vm').runInNewContext(source + '\nmeasure', {
+            countedAs, ONCE, URLSearchParams, document: { addEventListener() {} }, window: {},
+            navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
+            location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
+        });
+        for (const name of [...names, ...names]) measure(name);
+        assert.deepEqual(sent, webdriver ? [] : names.map((name) => ['/api/tally', name]));
+    }
+});

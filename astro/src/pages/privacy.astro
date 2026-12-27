@@ -5,7 +5,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-25';
+const UPDATED = '2026-12-26';
 // The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
@@ -50,7 +50,7 @@ const SECTIONS = [
         </ul>
         <h3>When you make an account</h3>
         <ul>
-            <li>Your username, display name and email address, and your password, which is stored only as a bcrypt hash. Nobody, including us, can read it.</li>
+            <li>Your username and display name. We store an email only if you add one or use a sign-in that shares one. If you set a password, we store only its bcrypt hash. Nobody, including us, can read it.</li>
             <li><strong>Sign in with GitHub:</strong> your GitHub user id and verified email address. We request profile and email access only, never repository access. We do not store GitHub access tokens.</li>
             <li><strong>Sign in with Google:</strong> your Google account id and email address. Google sends your name and picture with them, and we don't keep those. We never get your Google password. When we offer you an account, your browser may show your Google account in a small box (Google's one-tap sign-in). We hear from it only if you tap to continue.</li>
             <li><strong>Sign in with Roblox</strong> or connect Roblox: your Roblox user id, username and display name. Roblox doesn't share your email or password with us.</li>
@@ -183,14 +183,14 @@ const SECTIONS = [
             <li>Hide or show your Roblox name on your public profile.</li>
             <li>Delete your own comments and chat messages.</li>
             <li><strong>Delete your account:</strong> Profile → Settings → Account → Delete account, with your password (or your username typed out, for an account that signs in with Google or Roblox). It deletes your account, cards, BattlePoints, level, votes, fight calls, places in Extreme Diff leagues, comments and chat messages (with the replies under them), your votes on other people's posts and your visit records, straight away. Fight-call totals keep your picks only as anonymous counts, and messages already sent to our team's activity feed stay there.</li>
-            <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
+            <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address if you added one, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
         </ul>
         <p>Depending on where you live (for example the EU, the UK or California), you may have more rights over your data, such as objecting to how it's used or complaining to a data protection authority. Email us and we'll help.</p>
     </section>
 
     <section id="children">
         <h2>Children</h2>
-        <p>Anyone can use the site, and there's no minimum age for an account. We ask for as little as possible: a username, and an email address for verification, password resets and any notifications you choose (or Google or Roblox sign-in instead). We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Settings → Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
+        <p>Anyone can use the site, and there's no minimum age for an account. A username and password are enough. You can add an email for password resets and any updates you choose. You can also sign in with Google, GitHub or Roblox. We never ask for a real name, birthday, photo or location. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. A parent or guardian can delete their child's account from the profile (Settings → Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it.</p>
     </section>
 
     <section id="security">

@@ -6,7 +6,12 @@ export const PLACES = ['page', 'home', 'games', 'round'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'mystery', 'mystery_more', 'zoom', 'beat', 'bracket', 'rare_chat', 'lion'];
+export const ONCE = new Set([
+    'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
+    'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login'
+]);
 export const COUNTED = new Set([
+    ...ONCE,
     ...GAMES.flatMap((game) => [`${game}_start`, `${game}_finish`]),
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is

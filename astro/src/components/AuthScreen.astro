@@ -15,7 +15,7 @@ const { mode } = Astro.props;
 const COPY = {
     login: { title: 'Log in', path: '/login', heading: 'Welcome back', sub: 'Open your card collection, call fights and join the community.' },
     signup: { title: 'Create account', path: '/signup', heading: 'Start your collection', sub: 'Get a free welcome animal card, pick a starter and collect a new card every day.' },
-    forgot: { title: 'Reset password', path: '/forgot-password', heading: 'Forgot your password?', sub: 'Enter your email and we will send you a reset link.' },
+    forgot: { title: 'Reset password', path: '/forgot-password', heading: 'Forgot your password?', sub: 'A reset link needs an email on your account.' },
     reset: { title: 'Choose a new password', path: '/reset-password', heading: 'New password', sub: 'Pick a new password for your account.' }
 };
 const copy = COPY[mode];
@@ -59,44 +59,52 @@ const PERKS = [
                 {(mode === 'login' || mode === 'signup') && (
                     <div class="provider-row" data-providers-row hidden>
                     <div class="provider-choices">
-                    <a class="btn btn-roblox provider" href="/api/auth?action=roblox-start" data-roblox hidden><RobloxMark size={22} /><span>Continue with Roblox</span></a>
-                    <a class="btn btn-white provider" href="/api/auth?action=google-start" data-google hidden>
+                    <a class="btn btn-roblox provider" href="/api/auth?action=roblox-start" aria-label="Continue with Roblox" data-roblox hidden><RobloxMark size={22} /><span>{mode === 'signup' ? 'Roblox' : 'Continue with Roblox'}</span></a>
+                    <a class="btn btn-white provider" href="/api/auth?action=google-start" aria-label="Continue with Google" data-google hidden>
                         <GoogleMark size={22} />
-                        <span>Continue with Google</span>
+                        <span>{mode === 'signup' ? 'Google' : 'Continue with Google'}</span>
                     </a>
-                    <a class="btn provider" href="/api/auth?action=github-start" data-github hidden>Continue with GitHub</a>
+                    {mode === 'login' && <a class="btn provider" href="/api/auth?action=github-start" data-github hidden>Continue with GitHub</a>}
                     </div>
                     <p class="small muted" data-provider-status role="status"></p>
-                    <div class="or"><span>or use email</span></div>
+                    <div class="or"><span>{mode === 'signup' ? 'or just a name and a password' : 'or use email or username'}</span></div>
                     </div>
                 )}
 
                 {/* The button is off until auth.js listens, and a form that goes out without it never puts a password in the address. */}
                 <form class="auth-form" data-form method="post" novalidate>
-                    {mode === 'login' && (<>
+                    {mode === 'login' && (
                         <label class="fld"><span>Email or username</span><input name="login" type="text" autocomplete="username" required maxlength="120" /></label>
-                        <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="current-password" required maxlength="200" /></label>
-                        <div class="under"><label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label><a class="link small" href="/forgot-password" data-keep-return>Forgot password?</a></div>
-                    </>)}
-                    {mode === 'signup' && (<>
-                        <label class="fld"><span>Username</span><input name="username" type="text" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" /><small>3 to 20 letters, numbers or underscores. Shown on leaderboards.</small></label>
-                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /><small>Used to verify your account and reset your password. Never shown publicly.</small></label>
-                        <label class="fld"><span>Password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
-                        <label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label>
-                    </>)}
-                    {mode === 'signup' && <label class="small"><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>}
+                    )}
+                    {mode === 'signup' && (
+                        <label class="fld"><span>Username</span><input name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" /><small>3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.</small></label>
+                    )}
+                    {mode !== 'forgot' && (
+                        <div class="fld">
+                            <label for="auth-password">{mode === 'reset' ? 'New password' : 'Password'}</label>
+                            <div class="password">
+                                <input id="auth-password" name="password" type="password" autocomplete={mode === 'login' ? 'current-password' : 'new-password'} required minlength={mode === 'login' ? undefined : 8} maxlength="200" />
+                                <button type="button" class="link" data-show-password aria-pressed="false">Show</button>
+                            </div>
+                            {mode !== 'login' && <small>At least 8 characters.</small>}
+                        </div>
+                    )}
+                    {mode === 'login' && <a class="link small" href="/forgot-password" data-keep-return>Forgot password?</a>}
                     {mode === 'forgot' && (
                         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200" /></label>
                     )}
-                    {mode === 'reset' && (<>
-                        <label class="fld"><span>New password</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /><small>At least 8 characters.</small></label>
+                    {mode === 'reset' && (
                         <label class="fld"><span>Repeat password</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200" /></label>
-                        <label class="small show"><input type="checkbox" data-show-password /> <span>Show password</span></label>
-                    </>)}
-                    <button class="btn btn-hot btn-lg auth-submit" type="submit" data-submit disabled>
+                    )}
+                    <button class="btn btn-gold btn-lg auth-submit" type="submit" data-submit disabled>
                         <Icon name={mode === 'signup' ? 'plus' : mode === 'login' ? 'arrow' : 'check'} size={26} />
                         <span>{mode === 'login' ? 'Log in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Save password'}</span>
                     </button>
+                    {mode === 'signup' && <details class="optional" data-optional>
+                        <summary>Add an email (optional)</summary>
+                        <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
+                        <label class="small" data-updates hidden><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>
+                    </details>}
                 </form>
 
                 {(mode === 'login' || mode === 'signup') && (<>
@@ -139,14 +147,18 @@ const PERKS = [
     .auth-note.error { border-color: rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.1); color: #ffc2c8; }
     .auth-form { display: grid; gap: 10px; }
     .fld { display: grid; gap: 4px; }
-    .fld > span { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
+    .fld > span, .fld > label { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
     .fld input { height: 44px; padding: 0 12px; font: inherit; color: var(--text); background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35); }
     .fld input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(246, 180, 0, 0.18); }
     .fld input[aria-invalid="true"] { border-color: var(--red); }
     .fld small { font-size: 0.72rem; color: var(--dim); }
-    .under { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; }
-    .show { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 32px; margin-top: -4px; cursor: pointer; }
-    .under .link { margin-top: -4px; padding-block: 6px; }
+    .fld, .fld input, .auth-form, .optional { min-width: 0; }
+    .password { position: relative; }
+    .password input { width: 100%; padding-right: 7rem; }
+    .password button { position: absolute; inset: 0 0 0 auto; padding: 0 12px; background: none; border: 0; font-size: .82rem; cursor: pointer; }
+    .optional summary { padding: 10px 0; font-size: .87rem; color: var(--text-2); cursor: pointer; }
+    .optional .fld { margin-bottom: 8px; }
+    .or[hidden] { display: none; }
     .small { font-size: 0.8rem; }
     .auth-submit { width: 100%; margin-top: 4px; }
     .auth-submit[disabled] { filter: grayscale(0.6) brightness(0.8); pointer-events: none; }
@@ -159,6 +171,19 @@ const PERKS = [
     .provider { width: 100%; min-width: 0; font-size: 1.05rem; text-transform: none; letter-spacing: 0.02em; }
     .provider-row p:empty { display: none; }
     @media (max-width: 520px) { .provider-choices { grid-template-columns: minmax(0, 1fr); } }
+    [data-mode="signup"] .provider-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    [data-mode="signup"] .provider { grid-column: auto; padding-inline: 6px; min-height: 44px; }
+    [data-mode="signup"] .provider-choices:has([data-google][hidden]) [data-roblox],
+    [data-mode="signup"] .provider-choices:has([data-roblox][hidden]) [data-google] { grid-column: 1 / -1; }
+    [data-mode="signup"] .or { letter-spacing: .04em; text-transform: none; text-align: center; }
+    @media (max-width: 900px) {
+        [data-mode="signup"] .auth-body { padding: 10px 12px; gap: 8px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+        [data-mode="signup"] .auth-form, [data-mode="signup"] .provider-row { gap: 6px; }
+        [data-mode="signup"] .auth-sub { font-size: .84rem; line-height: 1.25; }
+        [data-mode="signup"] .auth-why img { width: 46px; }
+        [data-mode="signup"] .fld { gap: 2px; line-height: 1.2; }
+        [data-mode="signup"] .auth-submit { margin: 0; min-height: 46px; }
+    }
     .legal, .back { margin: 0; text-align: center; color: var(--dim); }
     .legal a { white-space: nowrap; }
     .auth-body :global(:is(.xd-tongue, .xd-wrong)) { justify-self: center; margin: 0; }

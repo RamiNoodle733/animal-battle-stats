@@ -53,7 +53,10 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
     await page.waitForSelector('[data-providers-row]:not([hidden])', { state: 'attached', timeout: 15000 }).catch(() => { /* the pages for a lost password have none */ });
     return page;
 }
-const fill = async (page, values) => { for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value); };
+async function fill(page, values) {
+    if ('email' in values) await page.locator('details[data-optional]').evaluateAll((all) => all.forEach((node) => { node.open = true; }));
+    for (const [name, value] of Object.entries(values)) await page.fill(`[name="${name}"]`, value);
+}
 // After a tap on a link the old page fades out on top of the new one for a moment, and takes the taps.
 const faded = (page) => page.waitForFunction(() => !CSS.supports('selector(:active-view-transition)') || !document.documentElement.matches(':active-view-transition'), null, { timeout: 15000 });
 // In the middle of the screen first: at the edge the site's bottom bar takes the tap.
@@ -91,8 +94,9 @@ test('a new account: mistakes are said, the server gets what was typed, and the 
     assert.deepEqual(page.sent, []);
     await fill(page, NEW);
     assert.equal(await page.getAttribute('[name="password"]', 'type'), 'password');
-    await page.locator('[data-show-password]').check();
+    await page.locator('[data-show-password]').click();
     assert.equal(await page.getAttribute('[name="password"]', 'type'), 'text', 'typed once, so it can be looked at');
+    assert.equal(await page.getAttribute('[data-show-password]', 'aria-pressed'), 'true');
     await send(page);
     await page.waitForURL((url) => url.pathname === '/extreme-diff', { timeout: 15000 });
     assert.deepEqual(page.sent, [['signup', { username: NEW.username, email: NEW.email, password: NEW.password, updates: false }]]);
@@ -116,7 +120,7 @@ test('before the script is there nothing typed can end up in the address', { tim
     await context.close();
 });
 
-test('inside TikTok there is no Google button that Google refuses: email first, and how to get to a browser', { timeout: 60000 }, async () => {
+test('inside TikTok there is no Google button that Google refuses: the form first, and how to get to a browser', { timeout: 60000 }, async () => {
     const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/19D50 musical_ly_27.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US BytedanceWebview/d8a21c6';
     const order = (page) => page.evaluate(() => ['[data-google]', '[data-roblox]', '[data-submit]'].map((one) => [one.slice(6, -1), document.querySelector(one).getBoundingClientRect()]).filter(([, box]) => box.height).sort((a, b) => a[1].top - b[1].top).map(([name]) => name));
     for (const [link, wanted, options] of [['/signup', ['submit', 'roblox'], { agent }], ['/login', ['submit', 'roblox'], { agent }], ['/signup', ['roblox', 'google', 'submit'], {}]]) {
@@ -142,6 +146,9 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     assert.equal(await note(page), wrong);
     assert.deepEqual(page.sent, [['login', { login: 'quiet_heron', password: 'not-it' }]]);
     assert.match(await page.locator('[data-google]').getAttribute('href'), /action=google-start/);
+    assert.ok(await page.locator('[data-github]').isVisible());
+    await page.locator('[data-show-password]').click();
+    assert.equal(await page.getAttribute('[name=password]', 'type'), 'text');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 
@@ -156,6 +163,8 @@ test('logging in, and a lost password', { timeout: 90000 }, async () => {
     await fill(reset, { password: 'three-long-words', confirm: 'three-long-word' });
     await send(reset);
     assert.equal(await note(reset), 'The two passwords do not match.');
+    await reset.locator('[data-show-password]').click();
+    assert.equal(await reset.getAttribute('[name=confirm]', 'type'), 'text');
     await fill(reset, { confirm: 'three-long-words' });
     await send(reset);
     await reset.waitForURL((url) => url.pathname === '/login', { timeout: 15000 });
@@ -177,7 +186,7 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
             .map((node) => node.textContent.replace(/\s+/g, ' ').trim())
             .filter((text) => translated.includes(text)), Object.keys(lines).filter((line) => lines[line] !== line));
         assert.deepEqual(left, [], 'still English');
-        assert.equal(await page.locator('[data-provider-status]').textContent(), lines['{names} sign-in is not available yet. Choose another option above or use email and password.'].replace('{names}', 'Roblox'));
+        assert.equal(await page.locator('[data-provider-status]').textContent(), lines['{names} is unavailable. Use a name and password.'].replace('{names}', 'Roblox'));
         const links = await page.locator('.legal a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.className.includes('link'), link.textContent]));
         const [, terms, privacy] = lines['By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).'].match(/<a>(.+?)<\/a>.*<a>(.+?)<\/a>/);
         assert.deepEqual(links, [['/terms', true, terms], ['/privacy', true, privacy]]);
@@ -406,4 +415,59 @@ test('a page left open shows the right player after another tab logged out, and 
     await page.waitForFunction(() => window.ABS_USER?.username === 'TestHeron', null, { timeout: 15000 });
     assert.deepEqual(page.broken, []);
     await page.context().close();
+});
+
+for (const [width, height] of [[390, 844], [360, 740]]) {
+    test('just a name and password above the phone bar at ' + width, async (t) => {
+        const page = await visit('/signup?returnTo=/games', { answers: { signup: [201, { success: true, data: { mailed: false } }] } });
+        t.after(() => page.context().close());
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => document.fonts.ready);
+        await faded(page);
+        assert.equal(await page.locator('[data-github]').count(), 0);
+        assert.equal(await page.locator('[name=email]').isVisible(), false);
+        assert.equal(await page.locator('[name=email]').getAttribute('required'), null);
+        assert.equal(await page.locator('[data-form] input:visible').count(), 2);
+        const providers = await page.locator('.provider').evaluateAll((all) => all.map((node) => [node.innerText.trim(), node.ariaLabel, node.getBoundingClientRect().top]));
+        assert.deepEqual(providers.map(([text, label]) => [text, label]), [['Roblox', 'Continue with Roblox'], ['Google', 'Continue with Google']]);
+        assert.equal(providers[0][2], providers[1][2]);
+        assert.ok(await page.locator('[data-submit]').evaluate((button) => {
+            const box = button.getBoundingClientRect();
+            return !scrollY && !button.closest('.auth-body').scrollTop && box.bottom <= innerHeight &&
+                [box.top + 3, box.bottom - 3].every((y) => button.contains(document.elementFromPoint(innerWidth / 2, y)));
+        }));
+        await page.locator('[data-optional] summary').click();
+        assert.equal(await page.locator('[name=email]').isVisible(), true);
+        assert.equal(await page.locator('[name=updates]').isVisible(), false);
+        await fill(page, { ...NEW, email: 'invalid' });
+        assert.equal(await page.locator('[name=updates]').isVisible(), true);
+        await page.locator('[data-optional] summary').click();
+        await send(page);
+        assert.equal(await note(page), 'Enter a valid email address.');
+        assert.equal(await page.locator('[name=email]').isVisible(), true);
+        await page.locator('[name=email]').fill('');
+        assert.equal(await page.locator('[name=updates]').isVisible(), false);
+        await send(page);
+        await page.waitForURL('**/games');
+        assert.deepEqual(page.sent, [['signup', { username: NEW.username, password: NEW.password }]]);
+        assert.deepEqual(page.broken, []);
+    });
+}
+
+test('an account with no email can add one from settings and still connect Google', async (t) => {
+    const page = await visit('/login', { answers: { 'add-email': [200, { success: true, data: { email: NEW.email, mailed: true } }] } });
+    t.after(() => page.context().close());
+    const user = { ...OTTER, hasEmail: false, email: null, titles: [], mains: [], collection: { best: [], count: 0 },
+        extreme: { ...OTTER.economy.extreme, days: [], played: 0, best: 0 } };
+    await page.route(/action=(me|profile)$/, (route) => route.fulfill({ json: { success: true, data: { user } } }));
+    await page.goto(site + '/profile?tab=account');
+    await page.locator('[data-add-email]').waitFor();
+    assert.equal(await page.locator('[data-p-email]').textContent(), 'No email yet');
+    assert.ok(await page.locator('[data-account-provider=google]').isVisible());
+    await page.locator('[data-add-email] input').fill(NEW.email);
+    await page.locator('[data-add-email] button').click();
+    await page.locator('[data-add-email]').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('[data-p-email]').textContent(), NEW.email);
+    assert.equal(await page.locator('[data-p-verified]').textContent(), 'Not verified');
+    assert.deepEqual(page.sent, [['add-email', { email: NEW.email }]]);
 });

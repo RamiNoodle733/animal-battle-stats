@@ -100,7 +100,7 @@ const ROBLOX_OAUTH_SCOPES = ['openid', 'profile'];
 const ROBLOX_STATE_COOKIE = 'abs_roblox_oauth';
 const ROBLOX_STATE_MAX_AGE_SECONDS = 10 * 60;
 const ROBLOX_OAUTH_BASE = 'https://apis.roblox.com/oauth/v1';
-// Roblox never shares an email address. Accounts created by Roblox sign-in get a
+// Roblox and name-only accounts have no email. Each gets a
 // unique address on the reserved .invalid TLD (RFC 2606), so nothing can ever be
 // delivered to it; the API reports these accounts as having no email.
 const NO_EMAIL_DOMAIN = 'no-email.invalid';
@@ -258,11 +258,13 @@ function signSessionToken(user) {
 function isValidEmail(value) {
     return typeof value === 'string'
         && value.length <= 254
+        && hasRealEmail({ email: value })
         && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
 }
 
 function hasRealEmail(user) {
-    return Boolean(user?.email) && !String(user.email).endsWith(`@${NO_EMAIL_DOMAIN}`);
+    const address = normalizeIdentifier(user?.email).replace(/\.+$/, '');
+    return Boolean(address) && !address.endsWith(`@${NO_EMAIL_DOMAIN}`) && !address.endsWith(`.${NO_EMAIL_DOMAIN}`);
 }
 
 function robloxAccountPayload(user) {
@@ -281,7 +283,7 @@ function robloxAccountPayload(user) {
 function buildUserPayload(user) {
     const authProviders = (user.authProviders || []).map((provider) => ({
         provider: provider.provider,
-        email: provider.email,
+        email: hasRealEmail(provider) ? provider.email : null,
         linkedAt: provider.linkedAt
     }));
     const roblox = robloxAccountPayload(user);
@@ -400,6 +402,10 @@ module.exports = async function handler(req, res) {
                 }
                 return await handleLogin(req, res);
             
+            case 'add-email':
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleAddEmail(req, res);
+
             case 'signup':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -851,7 +857,7 @@ async function handleGoogleCallback(req, res) {
 
 // Signs the Google account in, makes an account for it or links it to the one that is open, and says which page comes next.
 async function useGoogleProfile(req, res, state, googleProfile) {
-    if (!googleProfile.emailVerified) {
+    if (!googleProfile.emailVerified || !isValidEmail(googleProfile.email)) {
         return googleErrorAddress(req, state, 'unverified_email', 'Google did not verify this email address.');
     }
 
@@ -882,7 +888,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         const previous = findLinkedProvider(currentUser, GOOGLE_PROVIDER);
         if (previous && previous.providerUserId !== googleProfile.sub) return googleErrorAddress(req, state, 'already_linked', 'Disconnect your existing Google account first.');
         addOrUpdateGoogleProvider(currentUser, googleProfile);
-        // Accounts made by Roblox sign-in have no email; adopt Google's verified one if it is free.
+        // A player without email can adopt Google's verified one if it is free.
         if (!hasRealEmail(currentUser) && !await User.exists({ email: googleProfile.email, _id: { $ne: currentUser._id } })) {
             currentUser.email = googleProfile.email;
         }
@@ -1089,7 +1095,7 @@ async function handleGithubCallback(req, res) {
         const emails = await emailsResponse.json();
         const verified = Array.isArray(emails) ? emails.filter((entry) => entry.verified && typeof entry.email === 'string') : [];
         const email = normalizeIdentifier((verified.find((entry) => entry.primary) || verified[0])?.email);
-        if (!Number.isSafeInteger(profile.id) || profile.id <= 0 || !email) return githubError(req, res, state, 'unverified_email', 'Add a verified email to GitHub, then try again.');
+        if (!Number.isSafeInteger(profile.id) || profile.id <= 0 || !isValidEmail(email)) return githubError(req, res, state, 'unverified_email', 'Add a verified email to GitHub, then try again.');
         const identity = String(profile.id);
         const linked = await User.findOne({ authProviders: { $elemMatch: { provider: 'github', providerUserId: identity } } });
         let user;
@@ -1732,6 +1738,7 @@ async function handleLogin(req, res) {
         });
     }
 
+    if (!hasRealEmail({ email: normalizedLogin })) return res.status(401).json({ success: false, error: INVALID_LOGIN_ERROR });
     const user = await User.findOne({
         $or: [
             { email: normalizedLogin },
@@ -1783,11 +1790,10 @@ async function handleSignup(req, res) {
     }
 
     if (typeof username !== 'string' || !username.trim()
-        || typeof email !== 'string' || !normalizedEmail
         || typeof password !== 'string' || !password) {
         return res.status(400).json({
             success: false,
-            error: 'Please provide username, email, and password'
+            error: 'Please provide a username and password'
         });
     }
 
@@ -1796,10 +1802,13 @@ async function handleSignup(req, res) {
         return res.status(400).json({ success: false, error: passwordError });
     }
 
-    if (!isValidEmail(normalizedEmail)) {
+    if ((email !== undefined && typeof email !== 'string') || (normalizedEmail && !isValidEmail(normalizedEmail))) {
         return res.status(400).json({ success: false, error: 'Please provide a valid email address' });
     }
 
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+        return res.status(400).json({ success: false, error: 'Usernames are 3 to 20 letters, numbers or underscores.' });
+    }
     const usernameModeration = validatePublicName(username, { newName: true });
     if (!usernameModeration.valid) {
         return res.status(400).json({ success: false, error: usernameModeration.error });
@@ -1807,7 +1816,7 @@ async function handleSignup(req, res) {
 
     // A name is taken in any capitals, because everything that looks a player up ignores them.
     const existingUser = await User.findOne({
-        $or: [{ email: normalizedEmail }, { username: anyCase(username) }]
+        $or: [...(normalizedEmail ? [{ email: normalizedEmail }] : []), { username: anyCase(username) }]
     });
 
     if (existingUser) {
@@ -1818,28 +1827,21 @@ async function handleSignup(req, res) {
         });
     }
 
-    const { token: verificationToken, tokenHash } = createOneTimeToken();
+    const verification = normalizedEmail ? newVerification() : null;
     const user = new User({
         username,
-        email: normalizedEmail,
+        email: normalizedEmail || `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
         publicNameChosen: true,
-        ...(req.body.updates === true ? { emailNotifications: { enabled: true, newFeatures: true } } : {}),
+        ...(normalizedEmail && req.body.updates === true ? { emailNotifications: { enabled: true, newFeatures: true } } : {}),
         password,
         emailVerified: false,
-        emailVerificationTokenHash: tokenHash,
-        emailVerificationExpiresAt: new Date(Date.now() + VERIFICATION_TOKEN_HOURS * 60 * 60 * 1000)
+        ...verification?.fields
     });
 
     await user.save();
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 
-    // The account exists from here on, so a mail service that fails or hangs must not turn this into an error.
-    let patience;
-    const mailed = await Promise.race([
-        sendVerificationEmail(req, user, verificationToken).then(() => true),
-        new Promise((resolve) => { patience = setTimeout(resolve, 6000, false); })
-    ]).catch((error) => { console.error('Verification email not sent:', error.message); return false; });
-    clearTimeout(patience);
+    const mailed = verification ? await mailVerification(req, user, verification.token) : false;
 
     const token = signSessionToken(user);
     setAuthCookie(res, token);
@@ -1857,13 +1859,67 @@ async function handleSignup(req, res) {
     });
 }
 
+function newVerification() {
+    const { token, tokenHash } = createOneTimeToken();
+    return { token, fields: {
+        emailVerificationTokenHash: tokenHash,
+        emailVerificationExpiresAt: new Date(Date.now() + VERIFICATION_TOKEN_HOURS * 60 * 60 * 1000)
+    } };
+}
+
+async function mailVerification(req, user, verificationToken) {
+    // The account exists from here on, so a mail service that fails or hangs must not turn this into an error.
+    let patience;
+    const mailed = await Promise.race([
+        sendVerificationEmail(req, user, verificationToken).then(() => true),
+        new Promise((resolve) => { patience = setTimeout(resolve, 6000, false); })
+    ]).catch((error) => { console.error('Verification email not sent:', error.message); return false; });
+    clearTimeout(patience);
+    return mailed;
+}
+
+async function handleAddEmail(req, res) {
+    const auth = getAuthenticatedRequestUser(req);
+    if (!auth) return res.status(401).json({ success: false, error: 'Authentication required' });
+    const email = normalizeIdentifier(req.body?.email);
+    if (!await consumeAuthAttempt('signup', req, email || auth.id, SIGNUP_LIMIT)) {
+        res.setHeader('Retry-After', String(Math.ceil(SIGNUP_LIMIT.windowMs / 1000)));
+        return res.status(429).json({ success: false, error: GENERIC_AUTH_ERROR });
+    }
+    if (typeof req.body?.email !== 'string' || !isValidEmail(email)) {
+        return res.status(400).json({ success: false, error: 'Please provide a valid email address' });
+    }
+    const current = await User.findById(auth.id);
+    if (!current || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+    }
+    const already = () => res.status(409).json({ success: false, error: 'You already have an email.' });
+    if (hasRealEmail(current)) return already();
+    const taken = () => res.status(400).json({ success: false, error: 'An account with this email already exists' });
+    if (await User.exists({ email })) return taken();
+    const { token, fields } = newVerification();
+    // Match the original placeholder too: only one of two simultaneous requests can win.
+    let user;
+    try {
+        user = await User.findOneAndUpdate({ _id: current._id, email: current.email },
+            { $set: { email, emailVerified: false, ...fields } }, { returnDocument: 'after', runValidators: true });
+    } catch (error) {
+        if (error.code === 11000) return taken();
+        throw error;
+    }
+    if (!user) return already();
+    await clearAuthAttempt('signup', req, email, SIGNUP_LIMIT);
+    const mailed = await mailVerification(req, user, token);
+    return res.status(200).json({ success: true, data: { email, mailed } });
+}
+
 // ==================== EMAIL VERIFICATION ====================
 async function handleVerifyEmail(req, res) {
     const source = req.method === 'GET' ? req.query : req.body;
     const email = normalizeIdentifier(source.email);
     const token = String(source.token || '');
 
-    if (!email || !token) {
+    if (!hasRealEmail({ email }) || !token) {
         return res.status(400).json({ success: false, error: 'Verification link is invalid or expired.' });
     }
 
@@ -1899,7 +1955,7 @@ async function handleForgotPassword(req, res) {
         message: 'If an account matches that email, a password reset link has been sent.'
     };
 
-    if (!email) {
+    if (!hasRealEmail({ email })) {
         return res.status(200).json(genericResponse);
     }
 
@@ -1946,7 +2002,7 @@ async function handleResetPassword(req, res) {
         return res.status(400).json({ success: false, error: passwordError });
     }
 
-    if (!email || !token) {
+    if (!hasRealEmail({ email }) || !token) {
         return res.status(400).json({ success: false, error: 'Reset link is invalid or expired.' });
     }
 

@@ -9,7 +9,7 @@ import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
 import { count, say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
-import { oneTap } from './one-tap.js';
+import { oneTap, stopOneTap } from './one-tap.js';
 import { firstCard } from '../lib/first-card.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 
@@ -18,13 +18,29 @@ const mode = root.dataset.mode;
 const form = root.querySelector('[data-form]');
 const submit = root.querySelector('[data-submit]');
 const note = root.querySelector('[data-note]');
+const optional = form.querySelector('[data-optional]');
+if (optional) {
+    const updates = form.querySelector('[data-updates]');
+    const sync = () => {
+        updates.hidden = !form.elements.email.value.trim();
+        if (updates.hidden) form.elements.updates.checked = false;
+    };
+    form.elements.email.addEventListener('input', sync);
+    optional.addEventListener('toggle', sync);
+    sync();
+}
 const params = new URLSearchParams(location.search);
 
 const returnTo = authReturn.safeReturnPath(params.get('returnTo'));
 
 // The player's own language, when we have the words (data/tongues/account).
 const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'));
-learned.then((reader) => { if (reader) translate(root); });
+learned.then((reader) => {
+    if (!reader) return;
+    translate(root);
+    // The language chooser is also a details element, so translate() skips those by default.
+    if (optional) translate(optional);
+});
 chooser(root, learned);
 
 function show(message, error = false) {
@@ -68,13 +84,22 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
     .catch(() => null);
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
+if (mode === 'signup') {
+    guest.then(() => measure('signup_seen'));
+    form.addEventListener('input', ({ target }) => {
+        if (target.value && target.type !== 'checkbox') measure('signup_begun');
+    });
+    for (const by of ['google', 'roblox']) root.querySelector(`[data-${by}]`).addEventListener('click', () => measure(`signup_${by}`));
+}
 if (providerRow) {
+    form.addEventListener('input', () => stopOneTap(providerRow), { once: true });
     const buttons = { google: root.querySelector('[data-google]'), roblox: root.querySelector('[data-roblox]'), github: root.querySelector('[data-github]') };
+    if (!buttons.github) delete buttons.github;
     Object.entries(buttons).forEach(([name, button]) => { button.href = `/api/auth?action=${name}-start&returnTo=${encodeURIComponent(returnTo)}`; });
     // Offer each provider only once the server confirms it is configured.
     learned.then(() => providers).then((data) => {
-        // Inside TikTok, Instagram and the like Google turns its sign-in away: email comes first there, and a line says where it works.
-        const refused = Boolean(data?.google) && insideApp(navigator.userAgent, navigator.standalone);
+        // Inside TikTok, Instagram and the like Google turns its sign-in away: the form comes first there, and a line says where it works.
+        const refused = insideApp(navigator.userAgent, navigator.standalone);
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
         if (refused) form.after(providerRow);
         providerRow.hidden = false;
@@ -83,11 +108,11 @@ if (providerRow) {
         const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
         const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
         const names = unavailable.join(', ');
-        root.querySelector('[data-provider-status]').textContent = refused ? say('Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.') + (waiting ? ` ${say('Your score is only saved here, so use email to keep it.')}` : '')
-            : !data ? say('Other sign-in options could not load. Email and password are available.')
+        root.querySelector('[data-provider-status]').textContent = refused ? say('Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.') + (waiting ? ` ${say('Use a name and password here to keep your score.')}` : '')
+            : !data ? say('Other sign-ins could not load. Use a name and password.')
             : !unavailable.length ? ''
-            : say(anyAvailable ? '{names} sign-in is not available yet. Choose another option above or use email and password.' : '{names} sign-in is not available yet. Use email and password.', { names });
-        providerRow.querySelector('.or').hidden = refused || !['google', 'roblox', 'github'].some((name) => data?.[name]);
+            : say('{names} is unavailable. Use a name and password.', { names });
+        providerRow.querySelector('.or').hidden = refused || !anyAvailable;
     });
 }
 
@@ -113,8 +138,11 @@ learned.then(() => {
     }
     if (mode === 'reset' && (!params.get('email') || !params.get('token'))) show(say('This reset link is incomplete. Request a new one from the forgot password page.'), true);
 });
-root.querySelector('[data-show-password]')?.addEventListener('change', (event) => {
-    ['password', 'confirm'].forEach((name) => { if (form.elements[name]) form.elements[name].type = event.target.checked ? 'text' : 'password'; });
+root.querySelector('[data-show-password]')?.addEventListener('click', ({ currentTarget }) => {
+    const reveal = currentTarget.getAttribute('aria-pressed') !== 'true';
+    currentTarget.setAttribute('aria-pressed', String(reveal));
+    currentTarget.textContent = say(reveal ? 'Hide' : 'Show');
+    for (const name of ['password', 'confirm']) if (form.elements[name]) form.elements[name].type = reveal ? 'text' : 'password';
 });
 // The link's email and token are read above; keep them out of the address bar and history.
 if (mode === 'reset' && location.search) history.replaceState(null, '', location.pathname);
@@ -143,6 +171,7 @@ function fields() {
 // What went wrong stands where the player is looking: above the field it is about, above the one they are typing in, or
 // above the button. At the top of the page nobody on a phone saw it.
 function wrong(message, name) {
+    if (name === 'email' && optional) optional.open = true;
     const field = form.elements[name];
     const input = field || (document.activeElement?.closest('.fld') ? document.activeElement : null);
     (input?.closest('.fld') || submit).before(note);
@@ -167,6 +196,8 @@ const FIELD_OF = {
     'That name isn\'t allowed here. Please choose another one.': 'username'
 };
 
+const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !/[@.]no-email\.invalid\.*$/i.test(email);
+
 function validate(values) {
     form.querySelectorAll('[aria-invalid]').forEach((input) => { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); });
     if (mode === 'login') {
@@ -175,10 +206,10 @@ function validate(values) {
     }
     if (mode === 'signup') {
         if (!/^[A-Za-z0-9_]{3,20}$/.test(values.username || '')) return invalid('username', say('Usernames are 3 to 20 letters, numbers or underscores.'));
-        if (!/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
         if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
+        if (values.email && !validEmail(values.email)) return invalid('email', say('Enter a valid email address.'));
     }
-    if (mode === 'forgot' && !/^\S+@\S+\.\S+$/.test(values.email || '')) return invalid('email', say('Enter a valid email address.'));
+    if (mode === 'forgot' && !validEmail(values.email)) return invalid('email', say('Enter a valid email address.'));
     if (mode === 'reset') {
         if ((values.password || '').length < 8) return invalid('password', say('Passwords need at least 8 characters.'));
         if (values.password !== values.confirm) return invalid('confirm', say('The two passwords do not match.'));
@@ -196,10 +227,12 @@ form.addEventListener('submit', async (event) => {
     show('');
     let result;
     if (mode === 'login') result = await post('login', { login: values.login.trim(), password: values.password });
-    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), email: values.email.trim(), password: values.password, updates: values.updates === 'on' });
+    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), password: values.password, ...(values.email && { email: values.email.trim(), updates: values.updates === 'on' }) });
     else if (mode === 'forgot') result = await post('forgot-password', { email: values.email.trim() });
     else result = await post('reset-password', { email: params.get('email'), token: params.get('token'), password: values.password });
-    submitting = false; submit.disabled = false; form.removeAttribute('aria-busy');
+    submitting = false;
+    submit.disabled = result.ok && ['login', 'signup'].includes(mode);
+    form.removeAttribute('aria-busy');
 
     if (!result.ok) {
         wrong(result.error, result.about);
@@ -214,7 +247,7 @@ form.addEventListener('submit', async (event) => {
         location.href = returnTo;
     } else if (mode === 'signup') {
         measure('sign_up', { method: 'password' });
-        toast(say(emailOn && result.mailed ? 'Account created. Check your email to verify it.' : 'Account created.'));
+        toast(say(values.email && emailOn && result.mailed ? 'Account created. Check your email to verify it.' : 'Account created.'));
         setTimeout(() => { location.href = returnTo === '/' ? '/collection' : returnTo; }, 900);
     } else if (mode === 'forgot') {
         form.reset();

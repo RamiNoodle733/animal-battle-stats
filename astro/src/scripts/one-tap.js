@@ -6,6 +6,12 @@ import { insideApp } from '../lib/in-app.mjs';
 import { measure } from './analytics.js';
 import { authApi } from './site.js';
 
+// Once a player starts their own form, even a late Google script must stay out of the way.
+export function stopOneTap(panel) {
+    panel.dataset.typing = '';
+    panel.dispatchEvent(new Event('abs:stop-one-tap'));
+}
+
 const SEEN = 'abs:one-tap';
 let seen = false;
 function first() {
@@ -15,7 +21,7 @@ function first() {
 
 // `panel`: what it comes with. `back`: the page to come back to, ready for an address, as in the links beside it.
 export async function oneTap(clientId, panel, back, context = 'signup') {
-    const there = () => window.ABS_AUTH !== 'user' && panel.getClientRects().length > 0;
+    const there = () => !('typing' in panel.dataset) && window.ABS_AUTH !== 'user' && panel.getClientRects().length > 0;
     if (!clientId || !('IdentityCredential' in window) || insideApp(navigator.userAgent, navigator.standalone) || !there() || !first()) return;
     const loaded = await new Promise((done) => {
         document.head.append(Object.assign(document.createElement('script'), { src: 'https://accounts.google.com/gsi/client', onload: () => done(true), onerror: () => done(false) }));
@@ -28,6 +34,7 @@ export async function oneTap(clientId, panel, back, context = 'signup') {
         cancel_on_tap_outside: false,
         use_fedcm_for_prompt: true,
         async callback({ credential }) {
+            if (!there()) return;
             measure('one_tap');
             for (const way of panel.querySelectorAll('[href*="google-start"]')) way.classList.add('is-waiting');
             const { body } = await authApi('google-tap', { method: 'POST', body: { credential, returnTo: decodeURIComponent(back) } });
@@ -37,6 +44,12 @@ export async function oneTap(clientId, panel, back, context = 'signup') {
     });
     id.prompt();
     // Somebody plays on: the box doesn't stand over the next fight.
-    const watch = new ResizeObserver(() => { if (!there()) { watch.disconnect(); id.cancel(); } });
+    const watch = new ResizeObserver(() => { if (!there()) cancel(); });
+    function cancel() {
+        watch.disconnect();
+        panel.removeEventListener('abs:stop-one-tap', cancel);
+        id.cancel();
+    }
+    panel.addEventListener('abs:stop-one-tap', cancel);
     watch.observe(panel);
 }

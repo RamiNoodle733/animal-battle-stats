@@ -1,10 +1,12 @@
-import { countedAs } from '../lib/counted.mjs';
+import { countedAs, ONCE } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const live = /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
 const pagePath = location.pathname.replace(/^\/(profile|beat|league)\/.*/, '/$1');
+const sent = new Set();
 export function measure(name, parameters = {}) {
-    if (!live) return;
+    if (!live || sent.has(name)) return;
+    if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(name);
     window.gtag?.('event', name, parameters);
     // Our own counter gets the name alone, so today's games can be counted today (edge/tally.mjs).
     const own = countedAs(name, parameters);

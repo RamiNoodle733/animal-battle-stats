@@ -55,7 +55,7 @@ const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
-const { BATCH, readRecord, saveRecord } = require('../lib/extreme-rounds');
+const { BATCH, countKept, keepPlayed, readRecord, saveRecord } = require('../lib/extreme-rounds');
 const { validGuess, signGuess } = require('../lib/next-guess');
 const { nextOpponent } = require('../lib/next-opponent.mjs');
 const { checkMysteries } = require('../lib/mystery');
@@ -520,6 +520,9 @@ module.exports = async function handler(req, res) {
 
             case 'record':
                 return await handleRecord(req, res);
+
+            case 'record-check':
+                return await handleRecordCheck(req, res);
 
             case 'daily-games':
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -1535,7 +1538,10 @@ async function handleExtreme(req, res) {
     try {
         const data = await claimExtreme(authUser.id, games, Date.now(), rounds);
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
-        const number = games.length ? await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null;
+        const [number] = await Promise.all([
+            games.length ? giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null,
+            keepPlayed(authUser.id, games, rounds).catch((error) => console.warn('Rounds not kept yet:', error.message))
+        ]);
         return res.status(200).json({ success: true, data: { ...data, number } });
     } catch (error) {
         if (error instanceof RewardError) {
@@ -1543,6 +1549,14 @@ async function handleExtreme(req, res) {
         }
         throw error;
     }
+}
+
+// Two numbers for the check after a release (docs/extreme-record.md), counted at most once a minute.
+let lastCount = null;
+async function handleRecordCheck(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!lastCount || Date.now() - lastCount.at > 60000) lastCount = { at: Date.now(), data: await countKept() };
+    return res.status(200).json({ success: true, data: lastCount.data });
 }
 
 async function handleRecord(req, res) {

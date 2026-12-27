@@ -96,6 +96,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     </div>
 
     <div class="xd-guess" data-screen="guess" hidden>
+        {/* Whoever comes for the answer finds it here, with or without a guess of their own. */}
+        <p class="xd-last" data-last hidden><img data-last-photo width="800" height="600" alt="" /><b data-last-name></b></p>
         <NextOpponent />
         <button class="btn btn-lg" type="button" data-guess-play>Play today’s fights</button>
     </div>
@@ -348,6 +350,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     /* the opening */
     .xd[data-direct] .xd-intro { display: none; }
     .xd-guess { width: min(100%, 560px); margin-inline: auto; padding-bottom: 16px; overflow-wrap: anywhere; }
+    .xd-last:not([hidden]) { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 16px; }
+    .xd-last img { width: 56px; height: 42px; object-fit: cover; border-radius: 6px; }
+    .xd-last b { min-width: 0; font-size: 1.05rem; line-height: 1.15; }
     .xd-guess .btn { max-width: 100%; white-space: normal; padding-inline: 12px; }
     .xd-guess .xd-next { width: 100%; grid-template-columns: minmax(0, 1fr); }
     .xd-guess > .btn { display: flex; width: calc(100% - 32px); margin: 12px auto 0; }

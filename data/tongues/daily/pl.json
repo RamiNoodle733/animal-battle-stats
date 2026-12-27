@@ -35,6 +35,7 @@
 "Were you right?":"Udało się trafić?",
 "The hidden animal is out":"Widać już ukryte zwierzę",
 "Look":"Zobacz",
+"Last one: {animal}":"Poprzednie: {animal}",
 "The hidden animal is out, and 7 new fights are waiting.":"Widać już ukryte zwierzę. Czeka 7 nowych walk.",
 "Name an animal that wins the fight,<br>but only barely.":"Podaj zwierzę, które wygra walkę,<br>ale ledwo, ledwo.",
 "Say you’re fighting a <b>gray wolf</b>":"Twój rywal to <b>wilk</b>",

@@ -33,3 +33,5 @@ An unanswered earlier guess gets its reveal first. “Guess the next one” lead
 
 `node scripts/next-opponent.proof.cjs "mongodb://127.0.0.1:27017/abs-next-test?replicaSet=rs"` pays on a test database, and
 `node --test scripts/next-opponent.test.js` plays it in a browser after a build.
+
+`/guess` also names the last animal on top of the page ("Last one: Hedgehog", the whole photo beside it), for everybody, also without a guess. Whoever still has a guess about it sees the answer first (`last()` in `next-opponent.js`).

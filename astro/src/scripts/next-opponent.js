@@ -52,6 +52,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     let failed = false;
     let daily = false;
     let seenToday = false;
+    let askedLast = false;
     const current = () => dayNumber(Date.now()) === today;
     forgetOld(today);
     if (back) once('daily_back', today);
@@ -183,6 +184,18 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         });
     }
 
+    // The guess page names the last animal for everybody. Whoever still has a guess about it gets the answer first.
+    async function last() {
+        if (askedLast || !animals || !guessing()) return;
+        askedLast = true;
+        const [answer] = await Promise.all([answerFor(today), visitor]);
+        const animal = answer && animals.get(answer.animal);
+        if (!animal || waiting(animals) !== undefined) return;
+        $('last-photo').src = `/api/next/${today}/6.webp`;
+        $('last-name').textContent = say('Last one: {animal}', { animal: animal.n });
+        $('last').hidden = false;
+    }
+
     // A receipt survives seeing the answer as a guest, until the account gets it.
     async function open() {
         if (attempted) return;
@@ -248,6 +261,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             $('no-prize').textContent = say('+{bp} BP and +{xp} XP if you’re right', { bp: NEXT.right.coins, xp: NEXT.right.xp });
             $('no-offer').textContent = say('With a free account it pays +{bp} BP if you’re right.', { bp: NEXT.right.coins });
             sync();
+            last();
         },
         screen(over) {
             daily = over || guessing();
@@ -262,6 +276,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
                 seen?.disconnect();
             } else if (loaded && !seenToday) seen?.observe(box);
             draw();
+            last();
         },
         countdown
     };

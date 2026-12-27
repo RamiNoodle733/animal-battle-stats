@@ -52,8 +52,11 @@ import UiIcon from './UiIcon.astro';
     @media (min-width: 761px) { .no-pic img { height: clamp(140px, 20vh, 240px); } }
     :global(.xd-guess) .no-pic img { height: 40vh; height: 40svh; }
     :global(.xd-guess) .no.guessed .no-pic img { height: 30vh; height: 30svh; }
+    /* The line about the last animal takes its height from the photo, so nothing below it moves when it comes. */
+    :global(.xd-last:not([hidden])) + .no:not(.guessed) .no-pic img { height: calc(40vh - 54px); height: calc(40svh - 54px); }
     @media (max-height: 640px) {
         :global(.xd-guess) .no-pic img { height: 31vh; height: 31svh; }
+        :global(.xd-last:not([hidden])) + .no:not(.guessed) .no-pic img { height: calc(31vh - 54px); height: calc(31svh - 54px); }
         :global(.xd-guess) .no form { gap: 8px; }
         :global(.xd-guess) .no label { font-size: 1.55rem; }
     }

@@ -93,7 +93,8 @@ async function lock(page, word) {
 
 const direct = (page) => page.goto(origin + '/extreme-diff#guess');
 // The page asks for it early and the game once more, which a browser answers from its cache.
-const onlyTheClose = (photos) => assert.ok(photos.length && photos.every(([day, look]) => day === 2 && look === LOOK), JSON.stringify(photos));
+// Of the next animal only that one look, and the whole photo only of the last one (day 1 has begun).
+const onlyTheClose = (photos) => assert.ok(photos.some(([day]) => day === 2) && photos.every(([day, look]) => day === 2 ? look === LOOK : day === 1 && look === 6), JSON.stringify(photos));
 
 test('the direct photo opens first, and the score comes without it', async (t) => {
     const { page, photos, broken } = await visit(t, { saved: false });
@@ -243,13 +244,28 @@ test('an unlocked photo refreshes at midnight even with a half-typed name', asyn
     assert.deepEqual(broken, []);
 });
 
+test('the guess page names the last animal, with a guess and without one', async (t) => {
+    const { page, broken } = await visit(t, { saved: false });
+    await direct(page);
+    const line = page.locator('.xd-guess [data-last]');
+    await line.waitFor();
+    assert.match(await line.innerText(), /^Last one: Hedgehog$/i);
+    await page.waitForFunction(() => document.querySelector('[data-last-photo]').naturalWidth === 800);
+    await page.fill('#no-input', 'lion');
+    await page.keyboard.press('Enter');
+    await page.locator('.xd-guess [data-no-locked]').waitFor();
+    assert.ok(await line.isVisible());
+    assert.deepEqual(broken, []);
+});
+
 for (const [width, height] of [[320, 568], [375, 812], [1366, 768]]) {
     test(`direct photo fits at ${width} x ${height}`, async (t) => {
         const { page, broken } = await visit(t, { width, height, saved: false });
         for (const lang of ['en', 'de', 'es', 'fr', 'it', 'ja', 'pl', 'pt', 'ru']) {
             await page.goto(origin + '/extreme-diff?lang=' + lang + '#guess');
             await page.locator('.xd-guess [data-no-photo].ready').waitFor();
-            const visible = ['.hud', '.no-pic', '.no label', '#no-input', '[data-no-pick] button'];
+            await page.locator('[data-last-name]').filter({ hasText: /\S/ }).waitFor();
+            const visible = ['.hud', '[data-last]', '.no-pic', '.no label', '#no-input', '[data-no-pick] button'];
             if (lang !== 'en') assert.equal(await page.locator('[data-extreme]').getAttribute('lang'), lang);
             await fits(page, ['.xd-guess', '.no', '[data-guess-play]', ...visible]);
             if (width > 320) visible.push('[data-guess-play]');
@@ -258,7 +274,8 @@ for (const [width, height] of [[320, 568], [375, 812], [1366, 768]]) {
                 assert.ok(rect.y >= -1 && rect.y + rect.height <= height + 1, lang + ' ' + selector + ' ' + JSON.stringify(rect));
             }
             const pic = await page.locator('.no-pic').boundingBox();
-            if (width === 375) assert.ok(Math.abs(pic.height - height * .4) <= 2);
+            const last = await page.locator('[data-last]').boundingBox();
+            if (width === 375) assert.ok(Math.abs(pic.height + last.height - height * .4) <= 2);
             if (width > 760) assert.ok(Math.abs(pic.width - 560) <= 1 && Math.abs(pic.x * 2 + pic.width - width) < 20);
         }
         assert.deepEqual(broken, []);
@@ -291,7 +308,7 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await page.locator('[data-no-locked]').waitFor();
         assert.equal(await page.locator('#no-input').isVisible(), false);
         assert.equal((await kept(page)).guess, guess);
-        assert.ok(state.photos.every(([, look]) => look === LOOK));
+        onlyTheClose(state.photos);
         await page.clock.setSystemTime(dayStart(2) + 60000);
         await page.goto(origin + '/');
         await page.locator('[data-dg-ask]').filter({ hasText: 'Were you right?' }).first().waitFor();
@@ -337,7 +354,7 @@ test('the server still says tomorrow, then a missed day shows just the photo', a
     await checked;
     await page.locator('[data-play]:enabled').waitFor();
     assert.equal((await kept(page)).opened, false);
-    assert.ok(state.photos.every(([, look]) => look === LOOK));
+    onlyTheClose(state.photos);
     state.began = true;
     await page.clock.setSystemTime(dayStart(3) + 1000);
     await page.reload();

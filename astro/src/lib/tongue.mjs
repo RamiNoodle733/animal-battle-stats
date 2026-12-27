@@ -22,7 +22,7 @@ export function speak(code = 'en', file = {}) {
 }
 
 // In English one of something loses its s. The other languages word their lines so that any number fits.
-const ONE = [[/\b1 (point|vote|viewer|second|day)s\b/, '1 $1'], [/^1 people are/, '1 person is'], [/^1 people (on the site )?have/, (_, where = '') => `1 person ${where}has`], [/\b1 people\b/, '1 person']];
+const ONE = [[/\b1 (point|vote|viewer|second|day|player)s\b/, '1 $1'], [/^1 people are/, '1 person is'], [/^1 people (on the site )?have/, (_, where = '') => `1 person ${where}has`], [/\b1 people\b/, '1 person']];
 // A line in this language, with its {gaps} filled in.
 export function say(line, values = {}) {
     const said = (Object.hasOwn(spoken.lines, line) ? spoken.lines[line] : line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');

@@ -75,7 +75,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
             const body = Buffer.from(await answer.arrayBuffer());
             return route.fulfill({ status: answer.status, contentType: answer.headers.get('content-type') || undefined, body }).catch(() => { /* the page is closed already */ });
         }
-        if (/^\/api\/next\/\d+\/1.webp$/.test(pathname)) return route.fulfill({ path: path.join(__dirname, '..', 'images', 'zoom', id, '1.webp'), contentType: 'image/webp' });
+        if (/^\/api\/next\/\d+\/[1-6]\.webp$/.test(pathname)) return route.fulfill({ path: path.join(__dirname, '..', 'images', 'zoom', id, path.basename(pathname)), contentType: 'image/webp' });
         const action = searchParams.get('action');
         const ok = (data) => route.fulfill({ json: { success: true, data } });
         if (action === 'me') return ok({ user: state.user });
@@ -114,8 +114,9 @@ async function geometry(page) {
         const rect = (what) => document.querySelector(what).getBoundingClientRect();
         const { top, bottom, height } = rect('[data-week-place]');
         const score = rect('[data-strip]').bottom;
-        const photo = rect('[data-next-opponent]').top;
-        return { top, bottom, height, score, photo };
+        const more = rect('[data-again]').bottom;
+        const pay = rect('.xd-pay').top;
+        return { top, bottom, height, score, more, pay };
     });
 }
 
@@ -125,10 +126,10 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         const state = await visit(t, { width, height, user: member ? account() : null, hold: hold.promise });
         const { page } = state;
         await state.go();
-        await page.locator('[data-no-photo].ready').waitFor();
         await page.locator(block + '[aria-busy="true"] li:nth-child(3)').waitFor();
         const before = await geometry(page);
-        assert.ok(before.score <= before.top && before.bottom <= before.photo);
+        assert.ok(before.score <= before.more && before.more <= before.top && before.bottom <= before.pay);
+        assert.ok(before.more <= height, 'seven more fights are on the first screen');
         hold.resolve();
         await page.locator(ready).waitFor();
         assert.deepEqual(await geometry(page), before);
@@ -138,9 +139,8 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         assert.deepEqual(await page.locator('.wp-line > strong').allTextContents(), ['201 XP', '142 XP', '112 XP']);
         assert.equal(await page.locator('.wp-hint').textContent(), '60 XP more and you pass rhino_szn');
         assert.match(await page.locator(block + ' .is-me').textContent(), /You/);
-        assert.ok(await page.locator('[data-again]').isHidden());
-        assert.ok(await page.locator('.xd-actions').evaluate((actions) => Math.abs(actions.clientWidth - actions.querySelector('[data-share]').offsetWidth) <= 1));
-        assert.equal(await page.locator('[data-week-play]').textContent(), 'One more round+40 XP');
+        assert.equal(await page.locator('[data-week-play]').count(), 0, 'the big button above is the way to one more round');
+        assert.equal(await page.locator('[data-again].btn-gold').textContent(), 'Play 7 more fights+50 BP +40 XP');
         assert.equal(await page.locator('[data-week-join]').count(), member ? 0 : 1);
         assert.ok(await page.evaluate(() => {
             const mine = document.querySelector('.week-place .is-me');
@@ -152,10 +152,10 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
             const buttons = [...mine.querySelectorAll('button')];
             return gold && mine.getBoundingClientRect().height === 102 &&
                 document.querySelector('.week-place li:not(.is-me)').getBoundingClientRect().height === 44 &&
-                (buttons.length === 1 || buttons[0].offsetTop === buttons[1].offsetTop) &&
+                (buttons.length < 2 || buttons[0].offsetTop === buttons[1].offsetTop) &&
                 [...document.querySelectorAll('.week-place, .wp-actions button')].every((el) => el.scrollWidth <= el.clientWidth + 1);
         }));
-        await page.locator('[data-week-play]').click();
+        await page.locator('[data-again]').click();
         await page.locator('[data-extreme][data-phase="pick"]').waitFor();
         assert.deepEqual(state.errors, []);
     });
@@ -181,8 +181,8 @@ test('signup stays here and the account waits for payment, with each step counte
     assert.equal(await page.locator('.week-place h3').textContent(), 'You’re 14th this week');
     assert.equal(await page.locator('[data-week-join]').count(), 0);
     assert.deepEqual(state.calls, ['152', 'saving', 'paid', 'account']);
-    await page.locator('[data-week-play]').click();
-    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen', 'week_join', 'week_more']);
+    await page.locator('[data-again]').click();
+    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen', 'week_join']);
     assert.deepEqual(state.errors, []);
 });
 
@@ -243,7 +243,7 @@ test('German place and offer', async (t) => {
     assert.equal(await page.locator('.week-place h3').textContent(), 'Du wärst diese Woche auf Platz 14');
     assert.equal(await page.locator('.wp-hint').textContent(), 'Noch 60 XP und du bist vor rhino_szn');
     assert.equal(await page.locator('[data-week-join]').textContent(), 'Platz 14 sichern');
-    assert.match(await page.locator('[data-week-play]').textContent(), /Noch eine Runde/);
+    assert.match(await page.locator('[data-again]').textContent(), /^Noch 7 spielen/);
 });
 
 const rare = { typed: Array(7).fill('tiger'), picks: Array(7).fill(null) };
@@ -383,7 +383,7 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     await state.go();
     await page.locator(ready).waitFor();
     await page.waitForFunction(() => window.counts.includes('week_seen'));
-    await page.locator('[data-week-play]').click();
+    await page.locator('[data-again]').click();
     const choice = page.locator('[data-list] li:not([aria-disabled])').first();
     for (const query of ['cat', 'dog', 'shark', 'bear', 'wolf', 'whale', 'fox']) {
         await page.locator('[data-extreme][data-phase=pick]').waitFor();
@@ -395,7 +395,7 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     await page.locator(ready).waitFor();
     assert.deepEqual(state.calls, ['142', String(142 + EXTRA.xp)]);
     assert.equal(await page.locator('.week-place .is-me strong').textContent(), '182 XP');
-    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen', 'week_more']);
+    assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen']);
     assert.deepEqual(state.errors, []);
 });
 

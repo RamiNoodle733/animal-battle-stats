@@ -4,6 +4,7 @@
 import { ROUNDS, dayNumber, untilNext, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { visitor } from './site.js';
 import { readGuess } from '../lib/next-guess.mjs';
+import { LOOK } from '../lib/next-pay.mjs';
 
 const TAUNTS = ['send whoever', 'who wants it', 'bring a friend', 'be so serious rn', 'you sure about this', 'anybody?? hello??', 'still undefeated btw', 'i woke up like this'];
 const taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
@@ -75,7 +76,7 @@ function draw() {
         const back = link.node.querySelector('.dg-back');
         if (waiting !== link.node.classList.contains('dg-out')) {
             if (waiting) link.arena = back.src;
-            back.src = waiting ? `/api/next/${today}/1.webp` : link.arena;
+            back.src = waiting ? `/api/next/${today}/${LOOK}.webp` : link.arena;
         }
         link.node.classList.toggle('dg-out', waiting);
         link.node.classList.remove('dg-wait');

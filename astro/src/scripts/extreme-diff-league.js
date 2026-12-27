@@ -163,9 +163,6 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         box.hidden = !table;
         root.classList.toggle('tabled', Boolean(table));
         $('[data-league-card]').hidden = Boolean(table) || !counted || asking;
-        // One gold button at a time: the next opponent's comes first (next-opponent.js).
-        const guessing = [...root.querySelectorAll('[data-next-opponent] .btn-gold')].some((button) => button.offsetParent);
-        $('[data-share]').classList.toggle('btn-gold', !table && !guessing);
         if (!table) return;
         // Somebody who came by the link sees where they'd stand, and their row waits for a name.
         const joining = Boolean(invite);

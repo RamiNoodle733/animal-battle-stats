@@ -1,5 +1,5 @@
 import { say, tongue, one } from '../lib/tongue.mjs';
-import { NEXT } from '../lib/next-pay.mjs';
+import { LOOK, NEXT } from '../lib/next-pay.mjs';
 import { escapeHtml as esc } from './site.js';
 import { isSoundOn, sfx } from './sfx.js';
 
@@ -92,7 +92,7 @@ export async function reveal({ root, answer, animals, guess, owed, today, still,
     play.disabled = true;
     const thumbnail = card.querySelector('img');
     thumbnail.onerror = () => { thumbnail.hidden = true; };
-    thumbnail.src = `/api/next/${day}/1.webp`;
+    thumbnail.src = `/api/next/${day}/${LOOK}.webp`;
     if (arena === 'water') for (const part of root.querySelectorAll('.nr-back [data-water]')) part[part.localName === 'img' ? 'src' : 'srcset'] = part.dataset.water;
     if (current) {
         $('art').onerror = () => { $('art').onerror = null; $('art').src = who.i; };

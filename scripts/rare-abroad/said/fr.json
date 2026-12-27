@@ -3,14 +3,14 @@
   "pitch": "Trouve un animal auquel personne ne pense. Moins les gens le cherchent, plus tu marques de points.",
   "unlimited": "Illimité",
   "example": "Trouve une chouette ou un hibou",
-  "play_today": "Jouer les {n} questions du jour",
+  "play_today": "Répondre aux {n} questions du jour",
   "play": "Jouer",
   "small": "{n} questions de {s} secondes, les mêmes pour tous. Gratuit, sans inscription.",
-  "small_endless": "Gratuit, sans inscription, sans limite par jour. {n} questions par manche, {s} secondes chacune.",
+  "small_endless": "Autant de manches que tu veux. {n} questions par manche, {s} secondes chacune. Gratuit, sans inscription.",
   "turn": "{i} sur {n}",
   "name_an_animal": "Trouve un animal",
   "your_animal": "Ton animal",
-  "placeholder": "écris un animal",
+  "placeholder": "écris le nom d’un animal",
   "go": "OK",
   "pig": "Pas de cochons dans ce jeu. Essaie autre chose.",
   "human": "bien tenté.",
@@ -20,14 +20,14 @@
   "zero": "{s} secondes, zéro animal.",
   "next": "Suivant",
   "see_score": "Voir mon score",
-  "timeout_line": "question suivante. écris n’importe quel animal.",
-  "looks": "Consultations Wikipédia en novembre : {looks}",
+  "timeout_line": "à la prochaine, tente au moins un nom.",
+  "looks": "{looks} vues sur Wikipédia en novembre",
   "you": "Toi : {name}",
   "photo": "Photo : {name}",
   "of": "sur {max}",
   "best_new": "Ta meilleure manche jusqu’ici.",
   "best": "Ton record : {best}",
-  "beat_friend": "Tu bats ton ami, {a} à {b}.",
+  "beat_friend": "Tu bats ton ami {a} à {b}.",
   "same_friend": "Égalité avec ton ami : {a}.",
   "friend_had": "Score de ton ami : {b}.",
   "nothing": "Rien",
@@ -39,7 +39,7 @@
   "share_day": "Rare Spawn n° {no} : {sum} sur {max}",
   "share_more": "Rare Spawn : {sum} sur {max}",
   "can_you": "Tu peux faire mieux ?",
-  "same_questions": "Les mêmes questions pour toi. Tu peux faire mieux ?",
+  "same_questions": "À toi de jouer. Mêmes questions, tu fais mieux ?",
   "copied": "Copié. Envoie-le à un ami.",
   "dare_today": "Un ami a fait {points} aujourd’hui. Fais mieux.",
   "dare": "Un ami a fait {points}. Fais mieux.",
@@ -68,43 +68,43 @@
   "rare": [
    "attends, qui connaît ça ?",
    "ok, celle-là était propre.",
-   "ça suivait en SVT."
+   "ça écoutait en cours de bio."
   ],
   "epic": [
-   "comportement de soigneur de zoo.",
-   "qui sait ça comme ça ?",
+   "tu bosses au zoo ou quoi ?",
+   "t’avais ça en tête, comme ça ?",
    "ok, on se calme."
   ],
   "legendary": [
-   "mais tu sors ça d’où.",
+   "mais tu sors ça d’où ?",
    "personne était prêt.",
-   "ok, le zoo est à toi."
+   "le zoo peut t’appeler."
   ]
  },
  "verdicts": [
-  "t’as regardé le plan du zoo une fois.",
-  "t’as fait un zoo dans ta vie.",
-  "toi tu regardes des vidéos d’animaux à 3h.",
-  "ok, qui a laissé entrer le soigneur.",
-  "t’es banni de tous les quiz d’animaux."
+  "on commence par le plan du zoo ?",
+  "on reste sur les classiques.",
+  "toi, tu regardes des vidéos d’animaux à 3 h du mat.",
+  "qui a laissé jouer le soigneur ?",
+  "les prochains quiz, c’est toi qui les écris."
  ],
  "page": {
   "title": "Krillion en français ? Rare Spawn, un jeu du même genre",
   "description": "Trouve un animal auquel personne ne pense. {n} questions par jour, {s} secondes chacune. Plus c’est rare, plus tu marques de points. En français, gratuit.",
   "title_endless": "Rare Spawn illimité : comme Krillion en français, sans fin",
-  "description_endless": "Le jeu d’animaux où les réponses rares gagnent, autant de manches que tu veux. En français, gratuit, sans inscription ni limite.",
+  "description_endless": "Trouve un animal auquel personne ne pense et marque un maximum de points. Joue en français, gratuitement, sans inscription et sans limite.",
   "faq": [
    {
     "q": "Comment on joue à Rare Spawn ?",
-    "a": "Tu reçois une question comme « Trouve une chouette ou un hibou » et tu as {s} secondes. Écris un seul animal. Moins les gens le cherchent, plus il rapporte : de 10 points pour un animal que tout le monde connaît à 100 pour un animal que presque personne ne connaît. Il y a {n} questions par jour, donc {max} points au maximum."
+    "a": "Tu as {s} secondes pour répondre à chaque question, par exemple « Trouve une chouette ou un hibou ». Écris le nom d’un seul animal. Moins les gens le cherchent, plus tu marques de points, de 10 à 100. Avec {n} questions par jour, tu peux marquer jusqu’à {max} points."
    },
    {
     "q": "D’où viennent les points ?",
-    "a": "Du nombre de fois où la page d’un animal a été ouverte sur Wikipédia en français en novembre 2026. À partir de {top} consultations, c’est 10 points. À {low} ou moins, c’est 100. Un exemple facile : {easy}, {easyLooks} consultations, {easyPoints} points. Un difficile : {hard}, {hardLooks} consultations, {hardPoints} points."
+    "a": "On compte les vues de chaque page sur Wikipédia en français en novembre 2026. À partir de {top} vues, tu marques 10 points. Avec {low} vues ou moins, tu en marques 100. Par exemple, « {easy} » a eu {easyLooks} vues, donc {easyPoints} points. Pour « {hard} », {hardLooks} vues, donc {hardPoints} points."
    },
    {
     "q": "Comment faire un gros score ?",
-    "a": "Ne donne pas le premier qui te vient en tête, parce que tout le monde pense à celui-là. Une espèce ou une race précise rapporte souvent plus que le groupe entier. Et si rien ne vient, écris n’importe quoi : un animal commun vaut toujours mieux que rien."
+    "a": "Essaie de trouver une réponse moins évidente que la première qui te vient en tête. Une espèce ou une race précise rapporte souvent plus de points. Si tu sèches, donne quand même un nom qui marche. C’est toujours mieux que zéro."
    },
    {
     "q": "Quels animaux comptent ?",
@@ -116,10 +116,10 @@
    },
    {
     "q": "C’est Krillion ?",
-    "a": "Non. Krillion est un autre jeu, en anglais, et il n’a aucun lien avec nous. L’idée est la même : plus ta réponse est rare, mieux c’est. Le nôtre parle seulement d’animaux, il est en français, il montre une vraie photo de l’animal quand on en a une, et rien n’y est payant."
+    "a": "Non. Krillion est un jeu en anglais sans lien avec nous. Le principe est le même. Plus ta réponse est rare, plus tu marques de points. Ici, on joue en français, uniquement avec des animaux. On te montre une vraie photo quand on en a une. Tout est gratuit."
    }
   ],
-  "unlimited_link": "Rare Spawn sans limite par jour",
+  "unlimited_link": "Jouer à Rare Spawn en illimité",
   "daily_link": "Les sept questions du jour",
   "fights_link": "L’autre jeu du jour : trouve un animal qui gagne le combat de justesse",
   "krillion_link": "En savoir plus sur les jeux comme Krillion",
@@ -143,8 +143,8 @@
    "Ça, ce n’est pas un ours."
   ],
   "whale": [
-   "Une baleine ou un dauphin",
-   "Ni une baleine, ni un dauphin."
+   "Un cétacé, comme une baleine ou un dauphin",
+   "Ça, ce n’est pas un cétacé."
   ],
   "snake": [
    "Un serpent",
@@ -167,7 +167,7 @@
    "Ni un canard, ni une oie, ni un cygne."
   ],
   "deer": [
-   "Un cervidé, comme le cerf",
+   "Un cervidé, comme le cerf ou l’élan",
    "Ça, ce n’est pas un cervidé."
   ],
   "bat": [
@@ -175,16 +175,16 @@
    "Ça, ce n’est pas une chauve-souris."
   ],
   "crab": [
-   "Un crabe, une crevette ou un homard",
-   "Ni crabe, ni crevette, ni homard."
+   "Un crustacé, comme un crabe ou une crevette",
+   "Ça, ce n’est pas un crustacé."
   ],
   "dino": [
    "Un dinosaure",
    "Ça, ce n’est pas un dinosaure."
   ],
   "squid": [
-   "Une pieuvre ou un calamar",
-   "Ni une pieuvre, ni un calamar."
+   "Un céphalopode, comme la pieuvre ou le calamar",
+   "Ça, ce n’est pas un céphalopode."
   ],
   "butterfly": [
    "Un papillon, de jour ou de nuit",
@@ -215,8 +215,8 @@
    "Ça, ce n’est pas un rongeur."
   ],
   "penguin": [
-   "Un manchot ou un pingouin",
-   "Ça, ce n’est pas un manchot ni un pingouin."
+   "Un manchot, comme le manchot empereur",
+   "Ça, ce n’est pas un manchot."
   ],
   "lizard": [
    "Un lézard",
@@ -227,20 +227,20 @@
    "Ça, ce n’est pas une tortue."
   ],
   "raptor": [
-   "Un aigle, une buse ou un faucon",
-   "Ni aigle, ni buse, ni faucon."
+   "Un rapace diurne, comme la buse ou le faucon",
+   "Ça, ce n’est pas un rapace diurne."
   ],
   "horse": [
-   "Une race de cheval",
-   "Ça, ce n’est pas une race de cheval."
+   "Une race de cheval ou de poney",
+   "Ce n’est ni une race de cheval ni une race de poney."
   ],
   "catbreed": [
    "Une race de chat",
    "Ça, ce n’est pas une race de chat."
   ],
   "wolf": [
-   "Un loup, un renard ou un chien sauvage",
-   "Ni loup, ni renard, ni chien sauvage."
+   "Un loup, un renard ou un autre canidé sauvage",
+   "Ce n’est ni un loup, ni un renard, ni un autre canidé sauvage."
   ],
   "anybird": [
    "Un oiseau",
@@ -259,8 +259,8 @@
    "Ça, ce n’est pas un reptile."
   ],
   "amphibian": [
-   "Une grenouille, un triton ou une salamandre",
-   "Ni grenouille, ni triton, ni salamandre."
+   "Un amphibien, comme la grenouille ou le triton",
+   "Ça, ce n’est pas un amphibien."
   ],
   "colour": [
    "Une couleur dans son nom",
@@ -275,7 +275,7 @@
    "Il n’y a pas d’aliment dans ce nom."
   ],
   "job": [
-   "Un métier ou un titre dans son nom, comme roi",
+   "Un métier ou un titre dans son nom",
    "Ni métier ni titre dans ce nom."
   ],
   "beast": [
@@ -287,24 +287,24 @@
    "Il n’y a pas de lieu dans ce nom."
   ],
   "size": [
-   "Une taille dans son nom, comme grand ou nain",
+   "Un mot comme « grand » ou « nain » dans son nom",
    "Il n’y a pas de taille dans ce nom."
   ],
   "direction": [
-   "Nord, sud, est ou ouest dans son nom",
-   "Pas de point cardinal dans ce nom."
+   "Une direction dans son nom, comme « nord »",
+   "Aucune direction dans ce nom."
   ],
   "number": [
    "Un nombre dans son nom",
    "Il n’y a pas de nombre dans ce nom."
   ],
   "sky": [
-   "La météo ou le ciel dans son nom",
+   "Un mot lié au ciel ou à la météo dans son nom",
    "Ni météo ni ciel dans ce nom."
   ],
   "water": [
-   "Mer, rivière ou lac dans son nom",
-   "Ni mer, ni rivière, ni lac dans ce nom."
+   "Un mot lié à l’eau dans son nom",
+   "Aucun mot lié à l’eau dans ce nom."
   ],
   "plant": [
    "Une plante dans son nom",
@@ -324,7 +324,7 @@
   ],
   "long": [
    "Un seul mot, dix lettres ou plus",
-   "Ce n’est pas un seul mot de dix lettres."
+   "Il faut un seul mot d’au moins dix lettres."
   ],
   "double": [
    "Deux lettres identiques à la suite",
@@ -332,7 +332,7 @@
   ],
   "same": [
    "Qui commence et finit par la même lettre",
-   "Le début et la fin ne collent pas."
+   "La première et la dernière lettre sont différentes."
   ],
   "has": [
    "La lettre {letter} dans son nom",
@@ -589,7 +589,6 @@
    "fève",
    "pois",
    "champignon",
-   "feuille",
    "raisin",
    "myrtille",
    "groseille"
@@ -641,7 +640,6 @@
    "corsaire",
    "pirate",
    "matelot",
-   "marin",
    "pêcheur",
    "chasseur",
    "berger",
@@ -659,7 +657,6 @@
    "menuisier",
    "forgeron",
    "maçon",
-   "tisserin",
    "tisserand",
    "couturière",
    "tailleur",
@@ -685,7 +682,6 @@
    "jongleur",
    "clown",
    "arlequin",
-   "veuve",
    "maître"
   ],
   "place": [
@@ -906,7 +902,6 @@
    "neiges",
    "neigeux",
    "pluie",
-   "pluvier",
    "orage",
    "orages",
    "tonnerre",
@@ -938,7 +933,6 @@
    "cyclone",
    "ouragan",
    "typhon",
-   "rosée",
    "aurore",
    "aube",
    "crépuscule",
@@ -1001,7 +995,6 @@
    "nil",
    "amazone",
    "congo",
-   "niger",
    "gange",
    "mékong",
    "danube",
@@ -1013,8 +1006,7 @@
    "zambèze",
    "baïkal",
    "tanganyika",
-   "malawi",
-   "victoria"
+   "malawi"
   ],
   "plant": [
    "arbre",
@@ -1043,7 +1035,6 @@
    "fougère",
    "fleur",
    "fleurs",
-   "rose",
    "lys",
    "lis",
    "tulipe",
@@ -1285,7 +1276,16 @@
    "madame",
    "personne",
    "mec",
-   "gars"
+   "gars",
+   "personnes",
+   "gens",
+   "garçons",
+   "filles",
+   "humaines",
+   "femmes",
+   "êtres humains",
+   "enfant",
+   "enfants"
   ],
   "nothing": [
    "table",
@@ -1311,7 +1311,6 @@
    "Marseille",
    "France",
    "Belgique",
-   "Suisse",
    "Canada",
    "Italie",
    "lundi",
@@ -1361,20 +1360,172 @@
    "non",
    "nom",
    "animal",
-   "test"
+   "test",
+   "balle",
+   "ballon",
+   "tapis",
+   "verre",
+   "carte",
+   "stylo",
+   "cahier",
+   "valise",
+   "clavier",
+   "écran",
+   "soleil",
+   "ciel",
+   "lune",
+   "terre",
+   "travail",
+   "jouer",
+   "argent",
+   "chanson",
+   "poupée",
+   "canapé",
+   "salle",
+   "montre",
+   "drap",
+   "cadeau",
+   "photo",
+   "blanc",
+   "noir",
+   "grand",
+   "petit",
+   "marche",
+   "banane",
+   "salade",
+   "gâteau",
+   "tasse",
+   "cactus",
+   "brosse",
+   "paires",
+   "ligne",
+   "papa",
+   "maman",
+   "frère",
+   "sœur",
+   "sandwich",
+   "radio",
+   "route",
+   "classe",
+   "forêt",
+   "matin",
+   "soir",
+   "plage",
+   "montagne",
+   "neige",
+   "bureau",
+   "plafond",
+   "rêve",
+   "nuit",
+   "idée",
+   "carotte",
+   "courgette",
+   "frite",
+   "pote",
+   "ami",
+   "crêpe",
+   "viande",
+   "famille",
+   "comète",
+   "bâtiment",
+   "frigo",
+   "bouteille",
+   "yaourt",
+   "piano",
+   "coeur",
+   "mange",
+   "poivre",
+   "manger",
+   "piscine",
+   "télé",
+   "console",
+   "autobus",
+   "casquette",
+   "tableau",
+   "drôle",
+   "triste",
+   "internet",
+   "vague",
+   "plante",
+   "faim",
+   "piste",
+   "pente",
+   "masque",
+   "plume",
+   "vêtement",
+   "doigt",
+   "police",
+   "pont",
+   "bague",
+   "moustache",
+   "sucre",
+   "farine",
+   "grands",
+   "petits",
+   "grande",
+   "grandes",
+   "petite",
+   "petites",
+   "ordinateur portable",
+   "stylo bleu",
+   "devoir",
+   "cartable",
+   "chaussures",
+   "portable",
+   "caméra",
+   "poubelles",
+   "feuilles",
+   "cahiers",
+   "crayons",
+   "fourchette",
+   "cuillère",
+   "assiette",
+   "douche",
+   "voitures",
+   "chaussettes",
+   "chaises",
+   "livres",
+   "tables",
+   "avions",
+   "maisons",
+   "bananes",
+   "téléphones",
+   "ordinateurs",
+   "cuisines",
+   "salades",
+   "pommes",
+   "pommes de terre",
+   "ballons",
+   "balles",
+   "caillou",
+   "cailloux",
+   "fenêtres",
+   "portes",
+   "litre",
+   "matelas",
+   "couverture",
+   "oreiller",
+   "chausson",
+   "étoiles filantes",
+   "familles",
+   "écoles",
+   "écolier",
+   "pain au chocolat",
+   "sapin",
+   "feuille"
   ]
  },
  "letters": {
   "title": "Animaux en {L} : {count} noms pour le petit bac",
   "h1": "Animaux en {L}",
-  "description": "{some} et {count} autres animaux en {L}, de ceux que tout le monde connaît à ceux que personne n’écrit. Avec photos et points.",
+  "description": "Quels animaux commencent par {L} ? Retrouve {some} parmi les {count} noms proposés, avec des photos et les points du jeu.",
   "intro": "En voici {count}, chacun avec ses points : moins les gens cherchent un animal, plus il vaut. {easy} : {easyPoints} points. {hard} : {hardPoints} points.",
   "know": "Tu en connais un plus rare ?",
   "box": "Un animal en {L}",
   "hint": "Moins les gens le cherchent, plus tu marques de points.",
   "game": "C’est Rare Spawn, notre jeu gratuit du jour. {s} secondes par question, sans inscription.",
   "rare": "Animaux rares en {L}",
-  "rare_note": "Rares comme réponses : presque personne ne les cherche, donc ils rapportent le plus de points.",
+  "rare_note": "Peu de gens les cherchent sur Wikipédia, alors ils rapportent plus de points.",
   "uncommon": "Animaux moins communs en {L}",
   "known": "Animaux connus en {L}",
   "group_mammals": "Mammifères en {L}",
@@ -1384,8 +1535,8 @@
   "group_insects": "Insectes et araignées en {L}",
   "group_dinos": "Dinosaures en {L}",
   "all": "Animaux de A à Z",
-  "all_title": "Animaux de A à Z : {count} animaux par lettre",
+  "all_title": "Animaux de A à Z, {count} noms classés par lettre",
   "all_intro": "{count} animaux, de ceux que tout le monde connaît à ceux que presque personne ne cherche. Choisis une lettre.",
-  "party_game": "Pour le petit bac, où chacun écrit une ville, un fleuve et un animal"
+  "party_game": "Pour le petit bac, le jeu où chacun cherche une ville, un fleuve et un animal qui commencent par la même lettre"
  }
 }

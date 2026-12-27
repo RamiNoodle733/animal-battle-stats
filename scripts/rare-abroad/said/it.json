@@ -2,7 +2,7 @@
  "lines": {
   "pitch": "Trova un animale a cui non pensa nessuno. Meno gente lo cerca, più punti fai.",
   "unlimited": "Senza limiti",
-  "example": "Trova un gufo",
+  "example": "Trova un gufo o una civetta",
   "play_today": "Gioca le {n} di oggi",
   "play": "Gioca",
   "small": "Gratis, senza registrarti. {s} secondi a domanda, le stesse {n} per tutti.",
@@ -96,7 +96,7 @@
   "faq": [
    {
     "q": "Come si gioca a Rare Spawn?",
-    "a": "Ti arriva una domanda come “Trova un gufo” e hai {s} secondi. Scrivi un animale. Meno gente lo cerca, più punti vale: da 10 per uno che conoscono tutti a 100 per uno che non conosce quasi nessuno. Ogni giorno ci sono {n} domande, quindi il massimo è {max}."
+    "a": "Ti arriva una domanda come “Trova un gufo o una civetta” e hai {s} secondi. Scrivi un animale. Meno gente lo cerca, più punti vale: da 10 per uno che conoscono tutti a 100 per uno che non conosce quasi nessuno. Ogni giorno ci sono {n} domande, quindi il massimo è {max}."
    },
    {
     "q": "Da dove vengono i punti?",
@@ -108,7 +108,7 @@
    },
    {
     "q": "Quali animali valgono?",
-    "a": "Più di {count}: specie, razze, gruppi interi come “gufo” e i nomi che si usano tutti i giorni. I piccoli errori di battitura vanno bene."
+    "a": "Più di {count}: specie, razze, gruppi interi come “gufo” o “civetta” e i nomi che si usano tutti i giorni. I piccoli errori di battitura vanno bene."
    },
    {
     "q": "Posso giocare più di una volta al giorno?",

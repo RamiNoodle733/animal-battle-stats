@@ -2,7 +2,7 @@
  "lines": {
   "pitch": "Trouve un animal auquel personne ne pense. Moins les gens le cherchent, plus tu marques.",
   "unlimited": "Illimité",
-  "example": "Trouve une chouette",
+  "example": "Trouve une chouette ou un hibou",
   "play_today": "Jouer les {n} du jour",
   "play": "Jouer",
   "small": "Gratuit, sans inscription. {s} secondes par question, les mêmes {n} pour tous.",
@@ -96,7 +96,7 @@
   "faq": [
    {
     "q": "Comment on joue à Rare Spawn ?",
-    "a": "Tu reçois une question comme « Trouve une chouette » et tu as {s} secondes. Écris un seul animal. Moins les gens le cherchent, plus il rapporte : de 10 points pour un animal que tout le monde connaît à 100 pour un animal que presque personne ne connaît. Il y a {n} questions par jour, donc {max} points au maximum."
+    "a": "Tu reçois une question comme « Trouve une chouette ou un hibou » et tu as {s} secondes. Écris un seul animal. Moins les gens le cherchent, plus il rapporte : de 10 points pour un animal que tout le monde connaît à 100 pour un animal que presque personne ne connaît. Il y a {n} questions par jour, donc {max} points au maximum."
    },
    {
     "q": "D’où viennent les points ?",
@@ -108,7 +108,7 @@
    },
    {
     "q": "Quels animaux comptent ?",
-    "a": "Plus de {count} : des espèces, des races, des groupes entiers comme « chouette » et les noms qu’on utilise tous les jours. Les petites fautes d’orthographe passent."
+    "a": "Plus de {count} : des espèces, des races, des groupes entiers comme « chouette » ou « hibou » et les noms qu’on utilise tous les jours. Les petites fautes d’orthographe passent."
    },
    {
     "q": "On peut jouer plus d’une fois par jour ?",

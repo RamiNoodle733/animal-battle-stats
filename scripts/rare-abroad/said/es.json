@@ -2,7 +2,7 @@
  "lines": {
   "pitch": "Di un animal que a nadie más se le ocurra. Cuanta menos gente lo busque, más puntos.",
   "unlimited": "Sin límite",
-  "example": "Di un búho",
+  "example": "Di un búho o una lechuza",
   "play_today": "Jugar las {n} de hoy",
   "play": "Jugar",
   "small": "Gratis y sin registro. {s} segundos cada una, las mismas {n} para todos.",
@@ -96,7 +96,7 @@
   "faq": [
    {
     "q": "¿Cómo se juega Rare Spawn?",
-    "a": "Te sale una pregunta como “Di un búho” y tienes {s} segundos. Escribe un animal. Cuanta menos gente lo busque, más puntos da: desde 10 por uno que todos conocen hasta 100 por uno que casi nadie conoce. Cada día hay {n} preguntas, así que el máximo es {max}."
+    "a": "Te sale una pregunta como “Di un búho o una lechuza” y tienes {s} segundos. Escribe un animal. Cuanta menos gente lo busque, más puntos da: desde 10 por uno que todos conocen hasta 100 por uno que casi nadie conoce. Cada día hay {n} preguntas, así que el máximo es {max}."
    },
    {
     "q": "¿De dónde salen los puntos?",
@@ -108,7 +108,7 @@
    },
    {
     "q": "¿Qué animales cuentan?",
-    "a": "Más de {count}: especies, razas, grupos enteros como “búho” y los nombres que la gente usa a diario. Las pequeñas faltas de ortografía no importan."
+    "a": "Más de {count}: especies, razas, grupos enteros como “búho” o “lechuza” y los nombres que la gente usa a diario. Las pequeñas faltas de ortografía no importan."
    },
    {
     "q": "¿Se puede jugar más de una vez al día?",

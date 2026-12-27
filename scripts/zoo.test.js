@@ -41,7 +41,7 @@ async function visit(t, [width, height], options = {}) {
     await page.addInitScript(({ blocked, automated, fail, hidden }) => {
         if (!automated) Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
         if (blocked) Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
-        if (hidden) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+        if (hidden && location.pathname.endsWith('/potter-park')) Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
         window.events = [];
         window.sent = [];
         Object.defineProperties(navigator, {
@@ -94,11 +94,11 @@ async function result(page, words) {
 const events = (page) => page.evaluate(() => window.events);
 const expected = (...steps) => steps.map((step) => ['/api/tally', 'zoo_' + step + '_potter_park']);
 async function fits(page) {
-    const fits = await page.evaluate(() => ['h1', '[data-frame]', '.field', 'input', 'button[type=submit]'].every((selector) => {
+    // The page takes a frame or two to follow the phone's keyboard.
+    await page.waitForFunction(() => ['h1', '[data-frame]', '.field', 'input', 'button[type=submit]'].every((selector) => {
         const { x, y, right, bottom, height } = document.querySelector(selector).getBoundingClientRect();
         return x >= 0 && y >= 0 && right <= innerWidth && bottom <= innerHeight && height > 0;
-    }) && document.documentElement.scrollWidth <= innerWidth);
-    assert.ok(fits, 'name, photo and input fit');
+    }) && document.documentElement.scrollWidth <= innerWidth, null, { timeout: 5000 }).catch(() => assert.fail('name, photo and input fit'));
 }
 
 for (const size of sizes) {

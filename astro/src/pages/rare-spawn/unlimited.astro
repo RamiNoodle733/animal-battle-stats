@@ -3,11 +3,13 @@
 // Trends, December 2026). scripts/rare-spawn.js deals the rounds, and a friend's link brings the same seven questions.
 import Base from '../../layouts/Base.astro';
 import RareSpawn from '../../components/RareSpawn.astro';
+import RareTongues from '../../components/RareTongues.astro';
 import MoreToDo from '../../components/MoreToDo.astro';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { stamped } from '../../lib/games.js';
 import { known, owls } from '../../lib/rare-pictures.js';
 import { SECONDS, SIZE } from '../../lib/rare.mjs';
+import { versions } from '../../lib/rare-tongues.js';
 
 const here = '/rare-spawn/unlimited';
 const title = 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit';
@@ -39,6 +41,9 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-unlimited" biome="arena" jsonLd={jsonLd}>
+    <Fragment slot="head">
+        {versions(true).map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
+    </Fragment>
     <RareSpawn example={{ ask: 'Name an owl', rows: owls.slice(-3) }} endless />
     <div class="rs-more">
         {questions.map(({ q, a, link }) => (
@@ -47,6 +52,7 @@ const jsonLd = [
                 <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
             </section>
         ))}
+        <RareTongues endless />
         <MoreToDo here="/rare-spawn" />
     </div>
 </Base>

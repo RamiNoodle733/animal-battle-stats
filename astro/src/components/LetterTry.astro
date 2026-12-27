@@ -1,18 +1,24 @@
 ---
 // The box on "Animals that start with N" and "Animals with stripes": type one and see its points, judged by the rules of Rare Spawn
 // (scripts/letter-try.js). letter: its letter, ask: a question of the game, or only: a list in data/rare/traits. words: what it asks for,
-// no: what it says to an animal that doesn't fit.
+// no: what it says to an animal that doesn't fit. tongue: another language, with its own `say` (components/LettersAbroad.astro).
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 
-const { letter, ask, only, words, no } = Astro.props;
+const { letter, ask, only, words, no, tongue, say } = Astro.props;
+const text = say || {
+    know: 'Know a rarer one?', go: 'Go', hint: 'The fewer people look it up, the more points.', play: `Play today’s ${SIZE} questions`,
+    game: `That’s Rare Spawn, our free daily game. ${SECONDS} seconds each, no sign-up.`, offline: 'No connection. Tap Go again.'
+};
+// the game's question for this letter
+const asks = tongue ? ask : letter === 'x' ? 'hasx' : letter || ask;
 ---
-<form class="lt" data-letter-try={letter || ask || only} data-ask={letter === 'x' ? 'hasx' : letter || ask} data-letter={letter} data-only={only} data-no={no} autocomplete="off">
-    <label for="lt-word">Know a rarer one?</label>
+<form class="lt" data-letter-try={letter || ask || only} data-ask={asks} data-letter={letter} data-only={only} data-no={no} data-tongue={tongue} data-offline={text.offline} autocomplete="off">
+    <label for="lt-word">{text.know}</label>
     <div class="lt-box" data-box>
         <input id="lt-word" data-word type="text" maxlength="60" placeholder={words} autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-        <button type="submit">Go</button>
+        <button type="submit">{text.go}</button>
     </div>
-    <p class="lt-says" data-says role="status">The fewer people look it up, the more points.</p>
+    <p class="lt-says" data-says role="status">{text.hint}</p>
     <div class="lt-got" data-got hidden>
         <div class="lt-card" data-card>
             <img data-photo width="560" height="420" alt="" />
@@ -21,8 +27,8 @@ const { letter, ask, only, words, no } = Astro.props;
         </div>
         <p class="lt-looks" data-looks></p>
     </div>
-    <p class="lt-go"><a class="btn btn-gold btn-lg" href="/rare-spawn" data-letter-play>Play today’s {SIZE} questions</a></p>
-    <p class="lt-small">That’s Rare Spawn, our free daily game. {SECONDS} seconds each, no sign-up.</p>
+    <p class="lt-go"><a class="btn btn-gold btn-lg" href={tongue ? `/${tongue}/rare-spawn` : '/rare-spawn'} data-letter-play>{text.play}</a></p>
+    <p class="lt-small">{text.game}</p>
 </form>
 
 <style is:global>

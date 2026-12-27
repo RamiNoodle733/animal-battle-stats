@@ -1,0 +1,162 @@
+// Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…]
+import fs from 'node:fs';
+import { cache, here, ours, root } from './where.mjs';
+
+const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (or !== undefined && e.code === 'ENOENT') return or; throw new Error(`${f}: ${e.message}`); } };
+const { ABROAD, flat, makeTongue, WORDS } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
+const en = await import(`file:///${root}/astro/src/lib/rare.mjs`);
+const { FAMILY } = await import(`file:///${root}/scripts/families.mjs`);
+const FIRST = Number(process.argv[2] || 6), codes = process.argv.slice(3).length ? process.argv.slice(3) : ABROAD;
+const own = ours(), ourOwn = new Map(own.map((o) => [o.q, o])), byOwn = new Map(own.map((o) => [o.n, o.q]));
+const enName = new Map(); // an English name -> our animal
+for (const f of fs.readdirSync(`${root}/data/rare/names`)) { const { animals, names } = read(`${root}/data/rare/names/${f}`); for (const line of names) { const at = line.lastIndexOf('|'); const a = animals[line.slice(at + 1)]; const k = en.keyOf(line.slice(0, at)); const its = (one) => (en.keyOf(one[0]) === k ? 1e9 : 0) + one[1]; if (!enName.has(k) || its(enName.get(k)) < its(a)) enName.set(k, a); } } // ("crow" is the crow first, and only then what a rooster does)
+// ("Condor" is a plain word in English: it counts as the Andean condor)
+const plainOf = (english) => enName.get(en.keyOf(english))?.[5];
+const qOf = (english) => { const a = enName.get(en.keyOf(english)); return a && (a[5] && byOwn.get(a[5]) || byOwn.get(a[0])); };
+// Every pig and peccary, by its English name. ("Hirschferkel" and "Tubarão-porco" are none.)
+const PIGS = /\b(wild boar|boar|warthog|babirusa|peccar(y|ies)|pecari|suinae|potamochoerus|bushpig|forest hog|river hog|pygmy hog|sus)\b/i;
+// "Giftschlange" and "Tropenfisch" are no animal of their own where they have no page
+const VAGUE = /^(venomous|pelagic|marine|freshwater|deep-sea|tropical|blind|feathered|placental|coldwater|forage|demersal|antarctic|electric|walking|amphibious|toxic|parasitic|sea worm|sea snail|land snail|big cat|cavefish|saber-toothed predator|cleaner fish|egg-fish|waterbird|seabird|diving bird|true parrot|free-ranging|soft-shell crab)\b/i;
+// a correction names its animal by its id or by its English name
+const idOf = (who) => (/^Q\d+$/.test(who) ? who : byOwn.get(who) || qOf(who));
+const SOURCE = read(`${here}/said/source.json`), EXTRA = read(`${here}/said/extra.json`);
+// the lines day-pay.js takes from the daily game
+const PAY = ['{n} days in a row', 'Level {n}', 'Top level', 'Saving your score…', 'You’ve been logged out. <a>Log in</a> and this score gets saved.', 'Your score couldn’t be saved to your account.', 'Try again', 'This score is on an account. <a>Log in</a> to keep the streak going.',
+    'Make a free account to keep it, and your {n}-day streak.', 'Make a free account to keep it.', 'Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.', 'Continue with Google', 'Continue with Roblox', 'Sign up with email', 'Log in', 'Language'];
+const BAD = { de: /teufel|gott|dämon|geist|hexe|satan|christ|kreuz|jesus|madonna|heilig|pfaff|toten/i, es: /diablo|dios|demonio|fantasma|bruja|satan|cristo|jesu|virgen|santo|santa|muerte|puta|zorra|perra|cabr[oó]n/i, pt: /diabo|deus|dem[oô]nio|fantasma|bruxa|satan|cristo|jesus|virgem|santo|santa|morte|veado|piranha|cadela/i,
+    fr: /diable|dieu|d[ée]mon|fant[ôo]me|sorci|satan|christ|j[ée]sus|vierge|saint|mort\b|chienne|pute/i, it: /diavol|dio\b|dea\b|demon|fantasma|strega|satan|cristo|ges[uù]|madonna|santo|santa|morte|troia|vacca|cagna/i, pl: /diabe|b[oó]g|demon|duch|wied[źz]m|szatan|chryst|jezus|matk|święt|trup|śmier|suka/i };
+// what leads to an animal's page but is no animal: its meat, its breeding, its hunt
+const THING = { de: /(fleisch|zucht|sport|haltung|kot|milch|leder|fell|jagd|braten|rennen|haut|öl|tran|allergie|krankheit|schule|futter|stall|eier?|zahn|horn|geweih|gebiss|stamm(baum)?|geschichte|liste|gewicht|wurf|zaun|bestand|plage|biss|stich|gift|seuche|kunde|system|name|namen)$|^(liste|geschichte|anatomie)\b/i,
+    es: /\b(carne|leche|caza|cr[ií]a|piel|huevos?|lista|anatom[ií]a|historia|cuerno|colmillo|veneno|picadura|mordedura|sangre|aceite|carrera|adiestramiento|raza|razas|reproducci[oó]n|evoluci[oó]n)\b/i, pt: /\b(carne|leite|ca[çc]a|cria[çc][aã]o|pele|ovos?|lista|anatomia|hist[oó]ria|chifre|veneno|picada|mordida|sangue|[oó]leo|corrida|adestramento|ra[çc]as?|reprodu[çc][aã]o|evolu[çc][aã]o)\b/i,
+    fr: /\b(viande|[ée]levage|lait|chasse|peau|œufs?|oeufs?|liste|anatomie|histoire|corne|venin|piq[uû]re|morsure|sang|huile|course|dressage|races?|reproduction|[ée]volution)\b/i, it: /\b(carne|latte|allevamento|caccia|pelle|uov[ao]|lista|anatomia|storia|corno|veleno|puntura|morso|sangue|olio|corsa|addestramento|razz[ae]|riproduzione|evoluzione)\b/i,
+    pl: /\b(mi[ęe]so|mleko|hodowla|polowani[ea]|jaj[oa]|sk[óo]ra|lista|anatomia|historia|r[óo]g|jad|ugryzienie|u[żz][ąa]dlenie|krew|olej|wy[śs]cigi?|tresura|rasy?|rozmna[żz]anie|ewolucja)\b/i };
+const rng = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+for (const code of codes) {
+    const raw = read(`${here}/said/${code}.json`), fix = read(`${here}/fix/${code}.json`, {}), wrong = [], leadsTo = new Map(), known = (who) => { const q = leadsTo.get(en.keyOf(who)) || idOf(who); if (!q) wrong.push(who); return q; }, tongues = read(`${root}/data/tongues/${code}.json`), daily = read(`${root}/data/tongues/daily/${code}.json`).lines;
+    const words = { ...raw.words }; for (const [id, more] of Object.entries(fix.words || {})) words[id] = [...new Set([...words[id], ...more])];
+    for (const [id, less] of Object.entries(fix.no_words || {})) words[id] = words[id].filter((w) => !less.includes(w));
+    // ---- the animals, each with the name it goes by first
+    const drop = new Set((fix.drop || []).map(known)), swine = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} }).isPig;
+    let all = read(`${cache}/${code}/all.json`).filter((a) => !drop.has(a.q) && !PIGS.test(a.n) && !(a.looks === null && VAGUE.test(a.n))); const by = new Map(all.map((a) => [a.q, a]));
+    const gone = read(`${cache}/${code}/all.json`).filter((a) => swine(a.names[0]) && !PIGS.test(a.n)).map((a) => `${a.names[0]} (${a.n})`);
+    // the pages Wikidata doesn't lead to from the English word: "Schleiereule", "Klapperschlangen"
+    const seenHere = read(`${cache}/got/looks.json`)[code];
+    for (const [word, [q, title, asked]] of Object.entries(read(`${cache}/got/pages.json`, {})[code] || {})) {
+        const a = enName.get(en.keyOf(word)), name = title.replace(/\s*\([^)]*\)/g, '').trim(); if (!a || drop.has(q) || swine(name) || swine(asked) || (fix.not || []).includes(word)) continue;
+        if (!by.has(q)) { const one = { q, n: a[0], v: a[1], g: a[3], looks: seenHere[q] ?? 0, ...(a[2] && { p: a[2] }), names: [...new Set([asked, name])] }; all.push(one); by.set(q, one); }
+        leadsTo.set(en.keyOf(word), q);
+    }
+    const put = (q, names, first = false) => { let a = by.get(q); if (!a && ourOwn.has(q) && names.length) { const { n, v, g, p } = ourOwn.get(q); a = { q, n, v, g, looks: null, ...(p && { p }), names: [] }; all.push(a); by.set(q, a); } if (!a) return false; const list = names.filter(Boolean); a.names = first ? [...new Set([...list, ...a.names])] : [...new Set([...a.names, ...list])]; if (first) { a.sure = 1; delete a.latin; } return true; };
+    let fighters = 0; const lost = [], plainOnes = [];
+    for (const [slug, { name, also = [] }] of Object.entries(tongues.names)) { const q = leadsTo.get(en.keyOf(slug.replace(/-/g, ' '))) || qOf(slug.replace(/-/g, ' ')); const a = q && by.get(q); if (!a) { lost.push(slug); continue; } if (plainOf(slug.replace(/-/g, ' '))) { plainOnes.push([name, q], ...also.map((one) => [one, q])); continue; } if (a.sure) { put(q, [name, ...also]); continue; } put(q, [name, ...also], true); fighters += 1; }
+    for (const [word, { name, also = [] }] of Object.entries(tongues.general)) { const q = leadsTo.get(en.keyOf(word)) || qOf(word); if (q) put(q, [name, ...also], !plainOf(word) && !by.get(q)?.sure); }
+    for (const [who, names] of Object.entries(fix.names || {})) { const q = known(who); if (q && !put(q, names, true)) wrong.push(who); for (const one of own.filter((o) => o.n === who && o.q !== q && by.has(o.q))) put(one.q, names, true); for (const a of all) if (a.q === q || a.n === who) a.hand = 1; }
+    for (const [who, names] of Object.entries(fix.also || {})) { const q = known(who); if (q && !put(q, names)) wrong.push(who); }
+    const as = (fix.as || []).map(([word, who]) => [word, known(who)]).filter(([, q]) => q);
+    // ---- one animal, not many: "Ameise" for "Ameisen", when the language's own pages know that name too
+    const leads = read(`${cache}/redirects/${code}.json`, {}), { keyOf: like } = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} });
+    const many = { de: /(e|en|n|s|er)$/, es: /e?s$/, pt: /(s|is)$/, fr: /[sx]$/, it: /[ie]$/, pl: /[yie]$/ }[code], order = (t) => (code === 'it' ? 'oaei'.indexOf(flat(t).at(-1)) : code === 'pl' ? Number(many.test(flat(t))) : 0);
+    for (const a of all) { const first = a.names[0], key = like(first); if (a.hand || a.latin || !many.test(flat(first))) continue;
+        const one = [first, ...a.names, ...(leads[a.q] || [])].filter((n) => like(n) === key && flat(n) !== 'souri' && !/[0-9(]/.test(n)).filter((n) => { const x = flat(n), y = flat(first), cut = (t) => t.split(' ').slice(0, -1).join(' '); return code === 'it' || (x.length < y.length && (code !== 'de' || cut(x) === cut(y)) && (code !== 'pl' || !/e$/.test(y) || !/a$/.test(x))); })
+            .sort((x, y) => (code === 'it' ? order(x) - order(y) : a.names.includes(y) - a.names.includes(x) || flat(y).length - flat(x).length))[0]; if (one && flat(one) !== flat(first)) a.names = [one, ...a.names]; }
+    // ---- the scale: as many animals above the two ends as in English, among those everybody has
+    const paged = all.filter((a) => a.looks !== null && !a.latin).map((a) => a.looks).sort((a, b) => b - a);
+    const round = (x) => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
+    const top = fix.top || round(paged[110]), low = fix.low || Math.max(20, round(top / 50));
+    // ---- the words that say what kind of animal it is: "hai" is a shark
+    const base = makeTongue(code, { ...raw, words }, { top, low, heads: {} });
+    const { keyOf, stem, nice } = base; const real = all.filter((a) => !a.latin);
+    const sizeOf = {}; for (const a of real) for (const g of a.g) sizeOf[g] = (sizeOf[g] || 0) + 1;
+    const heads = {};
+    // is it the last part of a German name, or the first word of any other? "Geier" isn't in "Papageien", and a "Schildkröte" is no "Kröte"
+    const ends = words.ends.map((one) => flat(one)).filter((one) => !one.includes(' '));
+    const headOf = (word) => { const whole = flat(word), w = stem(whole); if (code !== 'de') return (name) => stem(flat(name).split(' ')[0]) === w;
+        const is = new RegExp(`${whole}(e|en|n|s|er|es)?$`), longer = ends.filter((one) => one !== whole && one.endsWith(whole)).map((one) => new RegExp(`${one}(e|en|n|s|er|es)?$`)); return (name) => { const t = flat(name).split(' ').at(-1); return is.test(t) && !longer.some((one) => one.test(t)); }; };
+    for (const word of words.ends) { const w = stem(flat(word)); if (w.length < 2 || w.includes(' ')) continue; const its = headOf(word), with_ = real.filter((a) => (code === 'de' ? its(a.names[0]) : flat(a.names[0]).split(' ').map(stem).includes(w))); if (with_.length < 3) continue; const n = {}; for (const a of with_) for (const g of a.g) n[g] = (n[g] || 0) + 1;
+        const right = Object.entries(n).filter(([g, k]) => k >= with_.length * .7 && !'Mx'.includes(g)).sort((a, b) => sizeOf[a[0]] - sizeOf[b[0]])[0] || Object.entries(n).filter(([, k]) => k >= with_.length * .8).sort((a, b) => sizeOf[a[0]] - sizeOf[b[0]])[0]; if (right) heads[w] = right[0]; }
+    // ---- a plain word counts like the best-known animal it stands for: "Ente" like the mallard, and "Pfau" too, which has no page of its own
+    const worth = (looks) => base.pointsOf(looks || 0), plainly = [], short = [];
+    const asIs = new Map(); for (const a of all) for (const n of a.names) { const k = keyOf(n); if (!asIs.has(k)) asIs.set(k, []); asIs.get(k).push(a); }
+    const ask = [...Object.entries(tongues.general).map(([word, { name }]) => [name, enName.get(en.keyOf(word))?.[3]]), ...words.ends.map((w) => [w, heads[stem(flat(w))]]),
+        ...real.filter((a) => a.looks === null && en.pointsOf(a.v) <= 66 && !FAMILY.has(a.n)).map((a) => [a.names[0], a.g])];
+    const done = new Set(as.map(([word]) => keyOf(word)));
+    for (const [word, groups] of ask) {
+        const key = keyOf(word), its = headOf(word); if (key.length < 2 || done.has(key)) continue; done.add(key);
+        const mine = asIs.get(key) || [], own = Math.max(0, ...mine.filter((a) => keyOf(a.names[0]) === key).map((a) => a.looks || 0)) || Math.max(0, ...mine.map((a) => a.looks || 0));
+        if (worth(own) <= 30) continue;
+        const like = (a) => a.looks > 0 && a.looks > own && (!groups || [...groups].some((g) => g !== 'M' && g !== 'x' && a.g.includes(g)) || (/^[Mx]*$/.test(groups) && a.g.includes(groups[0])));
+        const kin = [...mine, ...(flat(word).includes(' ') ? [] : real.filter((a) => its(a.names[0])))].filter(like).sort((a, b) => b.looks - a.looks)[0];
+        if (kin && worth(kin.looks) <= worth(own) - 5) plainly.push([word, kin]); else if (!mine.length || own === 0) short.push(word);
+    }
+    const count = { top, low, known: all.length, heads };
+    const game = { lines: {}, kinds: raw.kinds, jokes: raw.jokes, verdicts: raw.verdicts, asks: raw.asks, words, count };
+    for (const [key, line] of Object.entries(SOURCE.lines)) game.lines[line] = raw.lines[key];
+    Object.assign(game.lines, EXTRA[code]);
+    for (const line of PAY) { game.lines[line] = daily[line] ?? tongues.lines[line]; if (!game.lines[line]) throw new Error(`${code}: ${line}`); }
+    const T = makeTongue(code, game, count);
+    // ---- the names files
+    const lines = new Map(), seen = new Map(), pigWords = new Set(raw.words.pig.map(flat));
+    const add = (text, a, entry) => { const key = keyOf(text); if (!key || key.length < 2 || pigWords.has(flat(text))) return; const id = `${key}|${entry[0]}|${entry[3]}|${entry[5] || ''}`; if (seen.has(id)) return; seen.set(id, 1); const letter = /[a-z]/.test(key[0]) ? key[0] : '0'; if (!lines.has(letter)) lines.set(letter, []); lines.get(letter).push([key, text, entry]); };
+    const people = new Set(words.human.map(flat)), isPeople = (text) => people.has(flat(text));
+    const never = new Set([...(tongues.never || []), ...(raw.words.nothing || [])].map(flat)); let led = 0;
+    for (const [who, names] of Object.entries(fix.without || {})) { const a = by.get(known(who)); if (a) a.names = a.names.filter((n) => !names.some((x) => flat(x) === flat(n))); else wrong.push(who); }
+    // (a fish that goes by a pig's name gets its other name)
+    all = all.filter((a) => { a.names = a.names.filter((n) => !pigWords.has(flat(n))); return a.names.length; });
+    for (const a of all) { a.name = nice(a.names[0]); a.entry = [a.name, a.looks, a.p || 0, a.g, ...(a.latin ? [1] : [])]; for (const n of a.names) add(n, a, a.entry); }
+    const mine = new Set([...seen.keys()].map((id) => id.split('|')[0]));
+    for (const a of all) for (const other of leads[a.q] || []) { const n = other.replace(/\s*\([^)]*\)/g, '').trim(), k = keyOf(n); if (!k || k.length < 3 || mine.has(k) || n.length > 40 || /[0-9:\/,;"]/.test(n) || n.split(/\s+/).length > 4 || THING[code].test(n) || never.has(flat(n))) continue; add(n, a, a.entry); mine.add(k); led += 1; }
+    // "Ammenhai" is the "Atlantischer Ammenhai", and "erizo" the "erizo común": the best-known one that has no shorter name of its own
+    const small = /^(de|del|della|dei|delle|degli|di|da|do|dos|das|du|des|d|la|le|les|el|los|las|il|lo|gli|a|o|os|as|al|au|aux|en|em|et|e|y|z|i|w|na|und|mit|von|der|die|das|zu)$/; let shorter = 0;
+    for (const a of all.filter((one) => one.looks > 0 && !one.latin).sort((x, y) => y.looks - x.looks).slice(0, 3000)) for (const n of a.names) {
+        const breed = /[dHC]/.test(a.g), parts = n.split(breed ? /[\s-]+/ : /\s+/); if (parts.length < 2 || parts.length > 5) continue; // ("Labrador Retriever", "Savannah-Katze")
+        for (let k = parts.length - 1; k > 0; k -= 1) { const some = code === 'de' && !breed ? parts.slice(-k) : parts.slice(0, k); if (small.test(flat(code === 'de' && !breed ? some[0] : some.at(-1)))) continue; const text = some.join(' '), key = keyOf(text);
+            if (flat(text).length < 4 || mine.has(key) || never.has(flat(text)) || base.isPig(text) || isPeople(text)) continue; add(text, a, [nice(text), a.looks, a.p || 0, a.g, 0, a.name]); mine.add(key); shorter += 1; }
+    }
+    const plain = []; for (const [word, q] of [...plainOnes, ...as, ...plainly.map(([word, a]) => [word, a.q])]) { const a = by.get(q); if (!a) { plain.push(word); continue; } if (keyOf(word) === keyOf(a.name)) continue; const entry = [nice(word), a.looks, a.p || 0, a.g, 0, a.name]; add(word, a, entry); }
+    const out = `${root}/data/rare/abroad/${code}`; fs.rmSync(`${out}/names`, { recursive: true, force: true }); fs.mkdirSync(`${out}/names`, { recursive: true });
+    // a letter with many names: its best-known animals in one file, the others by their second letter (all animals with the same name stay together)
+    const pack = (rows) => { const animals = [], names = [], at = new Map(); for (const [, text, entry] of rows) { if (!at.has(entry)) { at.set(entry, animals.length); animals.push(entry); } names.push(`${text}|${at.get(entry)}`); } return { animals, names }; };
+    const files = new Map(), weigh = (rows) => { const { animals, names } = pack(rows); return JSON.stringify(animals).length + JSON.stringify(names).length; }; count.split = {};
+    for (const [letter, rows] of lines) {
+        if (weigh(rows) <= 190e3) { files.set(letter, pack(rows)); continue; }
+        const same = new Map(); for (const row of rows) same.set(row[0], [...(same.get(row[0]) || []), row]);
+        const best = (key) => Math.max(...same.get(key).map(([, , entry]) => entry[1] || 0)), top = new Set(); let size = 0;
+        for (const key of [...same.keys()].map((key) => [key, best(key)]).sort((x, y) => y[1] - x[1]).map(([key]) => key)) { size += weigh(same.get(key)); if (size > 125e3) break; top.add(key); }
+        files.set(letter, pack(rows.filter(([key]) => top.has(key))));
+        const second = new Map(); for (const row of rows.filter(([key]) => !top.has(key)).sort((x, y) => (x[0][1] < y[0][1] ? -1 : x[0][1] > y[0][1] ? 1 : 0))) second.set(row[0][1], [...(second.get(row[0][1]) || []), row]);
+        let part = [], cuts = '', at = 0; for (const [two, some] of second) { if (part.length && weigh([...part, ...some]) > 165e3) { files.set(`${letter}${at}`, pack(part)); at += 1; cuts += two; part = []; } part.push(...some); }
+        files.set(`${letter}${at}`, pack(part)); count.split[letter] = cuts; if (at > 9) throw new Error(`${code} ${letter}: too many pieces`);
+    }
+    let bytes = 0; for (const [letter, { animals, names }] of files) { const text = JSON.stringify({ animals, names }); bytes += text.length; fs.writeFileSync(`${out}/names/${letter}.json`, text); }
+    // ---- which questions have enough animals, and their examples
+    const pointsOf = (a) => T.pointsOf(a.looks || 0);
+    // (an example is what the game itself says to that name)
+    const takes = (id, a) => { const got = T.judge(id, a.name, T.bookOf(...T.filesFor(a.name, id).map((f) => files.get(f) || { animals: [], names: [] }))); return got.is === 'yes' && got.name === a.name && got.points === pointsOf(a); };
+    const NO_KIND = /^(ship's cat|free-ranging|feral|stray|working|herding|sheepdog|shepherd dog|guard dog|sled dog|hunting dog|hunting cat|lap dog|guide dog|war |police dog|street dog|pariah|wild cat|queen bee|puppy|kitten|foal|calf|chick|lab rat|laboratory|fancy rat|pet )/i;
+    const good = real.filter((a) => !NO_KIND.test(a.n) && a.p && a.looks > 0 && a.name.length <= 26 && !BAD[code].test(a.name) && !/[ií]dol|(idae|inae|iformes?|id[ée]s?|[íi]deos?|idi|owate|oidea|oidei|odea|tini)$/i.test(a.name) && !FAMILY.has(a.n) && !/^(pig|boar|human)/i.test(a.n));
+    const token = (name, list) => { const t = name.toLowerCase().split(/[^\p{L}]+/u); return list.some((w) => w.length > 2 && t.some((x) => (code === 'de' ? x.startsWith(w) || (w.length > 4 && x.endsWith(w)) : x === w))); };
+    const letters = 'abcdefghijklmnopqrstuvwxyz'.split(''), kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
+    const ladders = {}, enough = {}, report = [];
+    for (const id of [...kinds, ...WORDS, 'four', 'five', 'six', 'long', 'double', 'same', ...['x', 'y', 'z', 'q', 'k', 'w', 'j'].map((l) => `has${l}`), ...letters]) {
+        const fit = good.filter((a) => T.fits(id, a.name, a.g) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
+        const known = real.filter((a) => a.looks && pointsOf(a) <= 62 && T.fits(id, a.name, a.g)).length;
+        enough[id] = [known, fit.length];
+        if (known < 6 || fit.length < 5) { report.push(`${id} ${known}/${fit.length}`); continue; }
+        const picked = []; for (const want of [22, 48, 72, 96]) { const one = fit.filter((a) => !picked.includes(a) && !picked.some((p) => p.name.split(' ')[0] === a.name.split(' ')[0] && p.name.split(' ')[1] === a.name.split(' ')[1])).sort((a, b) => Math.abs(pointsOf(a) - want) - Math.abs(pointsOf(b) - want) || a.name.length - b.name.length).find((a) => takes(id, a)); if (one) picked.push(one); }
+        ladders[id] = picked.sort((a, b) => b.looks - a.looks).map((a) => [a.name, a.looks, a.p]);
+    }
+    // ---- the days
+    const groups = { kind: kinds.filter((id) => ladders[id]), word: WORDS.filter((id) => ladders[id]), letter: letters.filter((id) => ladders[id]), odd: ['four', 'five', 'six', 'long', 'double', 'same', ...['x', 'y', 'z', 'q', 'k', 'w', 'j'].map((l) => `has${l}`)].filter((id) => ladders[id]) };
+    const EASY = ['cat', 'dog', 'bear', 'snake', 'anybird', 'insect', 'mammal', 'shark', 'whale', 'anyfish', 'duck', 'wolf'].filter((id) => ladders[id]);
+    const next = rng(code.charCodeAt(0) * 7919 + code.charCodeAt(1)); const last = new Map(); const days = [];
+    for (let day = 0; day < 440; day += 1) { const today = [];
+        const deal = (list) => { const free = list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > Math.min(3 + (list.length > 14 ? 3 : 0), list.length / 2)); const pool = (free.length ? free : list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > 3)).sort((a, b) => (last.get(a) ?? -99) - (last.get(b) ?? -99)); const id = pool[Math.floor(next() * Math.max(1, Math.ceil(pool.length / 2)))]; last.set(id, day); today.push(id); };
+        deal(EASY); deal(groups.word); deal(groups.kind); deal(groups.letter); deal(groups.kind); deal(groups.odd); deal(groups.letter); if (today.some((id) => !id) || new Set(today).size !== 7) throw new Error(`${code} day ${day}: ${today}`);
+        const [a, b, c, d, e, f, g] = today; days.push((day % 2 ? [a, b, c, d, f, e, g] : [a, d, c, b, e, g, f]).join(' ')); }
+    game.plan = { first: FIRST, days };
+    fs.writeFileSync(`${out}/game.json`, JSON.stringify(game)); fs.writeFileSync(`${out}/page.json`, JSON.stringify({ ...raw.page, letters: raw.letters })); fs.writeFileSync(`${out}/ladders.json`, JSON.stringify(ladders));
+    fs.writeFileSync(`${cache}/${code}/built.json`, JSON.stringify(all.map(({ q, n, v, g, looks, p, name, names, latin }) => ({ q, n, v, g, looks, p, name, names, latin }))));
+    fs.writeFileSync(`${cache}/${code}/ladders.txt`, Object.entries(ladders).map(([id, rows]) => `${id} (${T.askOf(id)[0]}): ${rows.map(([n, l]) => `${n} ${T.pointsOf(l)}`).join(', ')}`).join('\n'));
+    fs.writeFileSync(`${cache}/${code}/plain.txt`, `${plainly.map(([word, a]) => `${word} counts like ${a.names[0]} (${a.n}) ${T.pointsOf(a.looks)}`).join('\n')}\n\nnothing to count like: ${short.join(', ')}\n`);
+    console.log(code, 'animals', all.length, 'fighters', fighters, 'more names from redirects', led, 'shorter', shorter, 'not found', lost.length, lost.slice(0, 12).join(','), '| top', top, 'low', low, '| files', files.size, Math.round(bytes / 1024), 'KB, largest', Math.max(...[...files.values()].map((f) => JSON.stringify([f.animals, f.names]).length)) >> 10, 'KB | heads', Object.keys(heads).length, '| left out:', report.join(', '), '| plain words', plainly.length, 'without', short.length, plain.join(','), '| corrections without an animal', wrong.join(', '), '| have a word for a pig in their name', gone.length, '| day 1:', days[0]);
+}

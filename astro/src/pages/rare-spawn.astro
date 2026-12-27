@@ -4,12 +4,14 @@
 // nobody had a game like that with animals only.
 import Base from '../layouts/Base.astro';
 import RareSpawn from '../components/RareSpawn.astro';
+import RareTongues from '../components/RareTongues.astro';
 import MoreToDo from '../components/MoreToDo.astro';
 import { ALLDLE, SITE, absoluteUrl } from '../lib/site.js';
 import { stamped } from '../lib/games.js';
 import { known, owls } from '../lib/rare-pictures.js';
 import { FINISH } from '../lib/rare-day.mjs';
 import { KINDS, SECONDS, SIZE } from '../lib/rare.mjs';
+import { versions } from '../lib/rare-tongues.js';
 
 const example = { ask: 'Name an owl', rows: owls.slice(-3) };
 const [easy, hard] = [owls[0], owls.at(-1)];
@@ -54,7 +56,10 @@ const jsonLd = [
 ];
 ---
 <Base title={title} description={description} path={here} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn: three owls, from Uncommon to Legendary" active="rare-spawn" biome="arena" jsonLd={jsonLd}>
-    <meta slot="head" name="alldle-verify" content={ALLDLE} />
+    <Fragment slot="head">
+        <meta name="alldle-verify" content={ALLDLE} />
+        {versions().map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
+    </Fragment>
     <RareSpawn example={example} />
     <div class="rs-more">
         {questions.map(({ q, a, link }) => (
@@ -63,6 +68,7 @@ const jsonLd = [
                 <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a></>}</p>
             </section>
         ))}
+        <RareTongues />
         <MoreToDo here={here} />
     </div>
 </Base>

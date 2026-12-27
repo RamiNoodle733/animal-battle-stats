@@ -1,0 +1,728 @@
+{
+ "names": {
+  "Cat": [
+   "Gatto",
+   "Gatto domestico",
+   "Gattino",
+   "Gatta",
+   "Micio"
+  ],
+  "Dog": [
+   "Cane",
+   "Cagnolino",
+   "Cucciolo"
+  ],
+  "Cattle": [
+   "Mucca",
+   "Toro",
+   "Bue",
+   "Vitello",
+   "Bovino",
+   "Manzo",
+   "Vacca"
+  ],
+  "Sheep": [
+   "Pecora",
+   "Agnello",
+   "Montone",
+   "Ariete"
+  ],
+  "Goat": [
+   "Capra",
+   "Capretto",
+   "Caprone",
+   "Capra domestica"
+  ],
+  "Horse": [
+   "Cavallo",
+   "Cavalla",
+   "Puledro",
+   "Giumenta",
+   "Stallone"
+  ],
+  "Chicken": [
+   "Gallina",
+   "Pollo",
+   "Gallo",
+   "Pulcino"
+  ],
+  "Opossum": [
+   "Opossum"
+  ],
+  "Przewalski's horse": [
+   "Cavallo di Przewalski",
+   "Takhi"
+  ],
+  "European eel": [
+   "Anguilla",
+   "Anguilla europea"
+  ],
+  "Shrew": [
+   "Toporagno"
+  ],
+  "Maremmano-Abruzzese Sheepdog": [
+   "Pastore maremmano abruzzese",
+   "Pastore maremmano",
+   "Maremmano"
+  ],
+  "African wild dog": [
+   "Licaone"
+  ],
+  "Cape wild dog": [
+   "Licaone del Capo"
+  ],
+  "Chadian wild dog": [
+   "Licaone del Ciad"
+  ],
+  "East African wild dog": [
+   "Licaone dell'Africa orientale"
+  ],
+  "Dodo": [
+   "Dodo",
+   "Dronte"
+  ],
+  "Manis": [
+   "Pangolino"
+  ],
+  "Naked mole-rat": [
+   "Eterocefalo glabro",
+   "Eterocefalo",
+   "Ratto talpa nudo"
+  ],
+  "Roe deer": [
+   "Capriolo"
+  ],
+  "Forficula auricularia": [
+   "Forbicina",
+   "Forfecchia",
+   "Forbicetta"
+  ],
+  "European fallow deer": [
+   "Daino"
+  ],
+  "Dachshund": [
+   "Bassotto",
+   "Bassotto tedesco"
+  ],
+  "Poodle": [
+   "Barboncino",
+   "Barbone"
+  ],
+  "Nutria": [
+   "Nutria"
+  ],
+  "Squirrel": [
+   "Scoiattolo"
+  ],
+  "Bat": [
+   "Pipistrello"
+  ],
+  "Frog": [
+   "Rana"
+  ],
+  "Three-toed sloth": [
+   "Bradipo tridattilo",
+   "Bradipo"
+  ],
+  "Scolopendra": [
+   "Scolopendra"
+  ],
+  "Whale": [
+   "Balena"
+  ],
+  "Woodlouse": [
+   "Porcellino di terra",
+   "Onisco"
+  ],
+  "Peacock butterfly": [
+   "Vanessa io",
+   "Occhio di pavone"
+  ],
+  "Raccoon dog": [
+   "Cane procione",
+   "Nittereute"
+  ],
+  "Barn owl": [
+   "Barbagianni"
+  ],
+  "Common house mosquito": [
+   "Zanzara comune"
+  ],
+  "Iguanodon": [
+   "Iguanodonte",
+   "Iguanodon"
+  ],
+  "Crow": [
+   "Corvo",
+   "Cornacchia"
+  ],
+  "Lamprey": [
+   "Lampreda"
+  ],
+  "Anatolian Shepherd": [
+   "Pastore dell'Anatolia",
+   "Kangal"
+  ],
+  "Alpaca": [
+   "Alpaca"
+  ],
+  "Mediterranean recluse spider": [
+   "Ragno violino"
+  ],
+  "European mouflon": [
+   "Muflone"
+  ],
+  "Pinworm": [
+   "Ossiuro"
+  ],
+  "Aurochs": [
+   "Uro"
+  ],
+  "Asian hornet": [
+   "Calabrone asiatico",
+   "Vespa velutina"
+  ],
+  "Oriental hornet": [
+   "Calabrone orientale",
+   "Vespa orientale"
+  ],
+  "Greater roadrunner": [
+   "Corridore della strada",
+   "Roadrunner"
+  ],
+  "Western cattle egret": [
+   "Airone guardabuoi"
+  ],
+  "Crocodylia": [
+   "Coccodrillo"
+  ],
+  "European polecat": [
+   "Puzzola"
+  ],
+  "Fire salamander": [
+   "Salamandra pezzata"
+  ],
+  "African sacred ibis": [
+   "Ibis sacro"
+  ],
+  "Green whip snake": [
+   "Biacco"
+  ],
+  "Barnacle": [
+   "Cirripede",
+   "Balano",
+   "Dente di cane"
+  ],
+  "Bloodhound": [
+   "Bloodhound",
+   "Cane di Sant'Uberto"
+  ],
+  "American bison": [
+   "Bisonte americano",
+   "Bisonte"
+  ],
+  "Water buffalo": [
+   "Bufalo",
+   "Bufalo d'acqua"
+  ],
+  "Thylacine": [
+   "Tilacino",
+   "Tigre della Tasmania"
+  ],
+  "French Bulldog": [
+   "Bulldog francese",
+   "Bouledogue francese"
+  ],
+  "Andean condor": [
+   "Condor delle Ande",
+   "Condor"
+  ],
+  "Titanosauria": [
+   "Titanosauro"
+  ],
+  "Flying snake": [
+   "Serpente volante"
+  ],
+  "Pygmy owl": [
+   "Civetta nana"
+  ],
+  "Crab spider": [
+   "Ragno granchio"
+  ],
+  "Water deer": [
+   "Idropote"
+  ],
+  "Hawk moth": [
+   "Sfinge",
+   "Sfingide"
+  ],
+  "Mourning cloak": [
+   "Antiopa"
+  ],
+  "Botfly": [
+   "Estro"
+  ],
+  "Pademelon": [
+   "Pademelon"
+  ],
+  "Skink": [
+   "Scinco"
+  ],
+  "Viviparous lizard": [
+   "Lucertola vivipara"
+  ],
+  "African spurred tortoise": [
+   "Testuggine africana",
+   "Testuggine dagli speroni"
+  ],
+  "Snapping turtle": [
+   "Tartaruga azzannatrice"
+  ],
+  "Cooper's hawk": [
+   "Sparviere di Cooper"
+  ],
+  "Bluebird": [
+   "Uccello azzurro"
+  ],
+  "Caiman": [
+   "Caimano"
+  ],
+  "Blue marlin": [
+   "Marlin azzurro"
+  ],
+  "Soft tick": [
+   "Zecca molle"
+  ],
+  "Giant water bug": [
+   "Cimice d'acqua gigante"
+  ],
+  "Bee fly": [
+   "Bombilio"
+  ],
+  "White-tailed deer": [
+   "Cervo dalla coda bianca",
+   "Cervo della Virginia"
+  ],
+  "Kissing gourami": [
+   "Gourami baciatore"
+  ],
+  "Old World flycatcher": [
+   "Pigliamosche"
+  ],
+  "Katydid": [
+   "Cavalletta verde"
+  ],
+  "Hoopoe": [
+   "Upupa"
+  ],
+  "Common hoopoe": [
+   "Upupa"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Ape regina",
+   "Fuco",
+   "Ape operaia"
+  ],
+  "Tadpole": [
+   "Girino"
+  ],
+  "Caterpillar": [
+   "Bruco"
+  ],
+  "Asp": [
+   "Aspide",
+   "Vipera aspis",
+   "Vipera comune"
+  ],
+  "Common frog": [
+   "Rana temporaria"
+  ],
+  "Wasp spider": [
+   "Argiope",
+   "Ragno vespa"
+  ],
+  "Crab spider": [
+   "Ragno granchio"
+  ],
+  "Peacock spider": [
+   "Ragno pavone"
+  ],
+  "Flying fox": [
+   "Volpe volante"
+  ],
+  "Serotine bat": [
+   "Serotino"
+  ],
+  "Langoustine": [
+   "Scampo",
+   "Scampi"
+  ],
+  "Maja squinado": [
+   "Granseola",
+   "Grancevola"
+  ],
+  "European spider crab": [
+   "Granseola"
+  ],
+  "Edible crab": [
+   "Granciporro"
+  ],
+  "Musky octopus": [
+   "Moscardino"
+  ],
+  "Eledone moschata": [
+   "Moscardino"
+  ],
+  "Callistoctopus macropus": [
+   "Polpessa"
+  ],
+  "Pieris brassicae": [
+   "Cavolaia"
+  ],
+  "Emperor moth": [
+   "Pavonia"
+  ],
+  "Scarce swallowtail": [
+   "Podalirio"
+  ],
+  "Moth": [
+   "Tignola",
+   "Falena"
+  ],
+  "Red wood ant": [
+   "Formica rossa"
+  ],
+  "Formica rufa": [
+   "Formica rossa"
+  ],
+  "Leafcutter ant": [
+   "Formica tagliafoglie"
+  ],
+  "Potter wasp": [
+   "Vespa vasaia"
+  ],
+  "Southern rockhopper penguin": [
+   "Pinguino dal ciuffo"
+  ],
+  "European green lizard": [
+   "Ramarro",
+   "Ramarro orientale"
+  ],
+  "Western green lizard": [
+   "Ramarro",
+   "Ramarro occidentale"
+  ],
+  "Thorny devil": [
+   "Moloch"
+  ],
+  "European Shorthair": [
+   "Soriano",
+   "Europeo"
+  ],
+  "Norwegian Forest Cat": [
+   "Norvegese delle foreste",
+   "Gatto delle foreste norvegesi"
+  ],
+  "Burmese cat": [
+   "Birmano"
+  ],
+  "Caecilian": [
+   "Cecilia"
+  ],
+  "Hamster": [
+   "Hamster",
+   "Criceto"
+  ],
+  "Huchen": [
+   "Hucho"
+  ],
+  "South Andean deer": [
+   "Huemul"
+  ],
+  "Hutia": [
+   "Hutia"
+  ],
+  "Havanese dog": [
+   "Havanese"
+  ],
+  "Harrier": [
+   "Harrier"
+  ],
+  "Seahorse": [
+   "Ippocampo",
+   "Cavalluccio marino"
+  ],
+  "Stick insect": [
+   "Insetto stecco"
+  ],
+  "Jacamar": [
+   "Jacamar"
+  ],
+  "Junco": [
+   "Junco"
+  ],
+  "Jerboa": [
+   "Jerboa",
+   "Gerboa"
+  ],
+  "Koi": [
+   "Koi",
+   "Carpa koi"
+  ],
+  "Kinkajou": [
+   "Kinkajou",
+   "Cercoletto"
+  ],
+  "Naja": [
+   "Naia"
+  ],
+  "Quail": [
+   "Quaglia"
+  ],
+  "Red-billed quelea": [
+   "Quelea"
+  ],
+  "Gray fox": [
+   "Urocione",
+   "Volpe grigia"
+  ],
+  "Wobbegong": [
+   "Wobbegong"
+  ],
+  "Wrasse": [
+   "Wrasse",
+   "Labride"
+  ],
+  "Green swordtail": [
+   "Xifoforo"
+  ],
+  "Carpenter bee": [
+   "Xilocopa",
+   "Ape legnaiola"
+  ],
+  "Zebu": [
+   "Zebù",
+   "Zebu"
+  ],
+  "Tyrannosaurus": [
+   "T-rex"
+  ],
+  "Porcupine": [
+   "Istrice",
+   "Porcospino"
+  ],
+  "Ant": [
+   "Formica operaia"
+  ],
+  "European free-tailed bat": [
+   "Molosso di Cestoni",
+   "Molosso"
+  ],
+  "Atlantic blue marlin": [
+   "Marlin",
+   "Marlin azzurro",
+   "Marlin blu"
+  ],
+  "Tarantula hawk": [
+   "Vespa delle tarantole"
+  ],
+  "Army ant": [
+   "Formica legionaria"
+  ],
+  "Brachypelma smithi": [
+   "Tarantola messicana dalle ginocchia rosse",
+   "Tarantola dalle ginocchia rosse"
+  ],
+  "Gerbil": [
+   "Gerbillo",
+   "Zerbillo"
+  ],
+  "Jaguarundi": [
+   "Yaguarondi"
+  ]
+ },
+ "as": [
+  [
+   "Pony",
+   "Pony"
+  ],
+  [
+   "Verme",
+   "Earthworm"
+  ],
+  [
+   "Vespa",
+   "European hornet"
+  ],
+  [
+   "Cavallo",
+   "Horse"
+  ],
+  [
+   "Gamberetto",
+   "Shrimp"
+  ],
+  [
+   "Riccio",
+   "European hedgehog"
+  ],
+  [
+   "Talpa",
+   "European mole"
+  ],
+  [
+   "Trota",
+   "Rainbow trout"
+  ],
+  [
+   "Oca",
+   "Greylag goose"
+  ],
+  [
+   "Rospo",
+   "Common toad"
+  ],
+  [
+   "Lepre",
+   "European hare"
+  ],
+  [
+   "Razza",
+   "Stingray"
+  ],
+  [
+   "Barracuda",
+   "Barracuda"
+  ],
+  [
+   "Piranha",
+   "Red-bellied piranha"
+  ],
+  [
+   "Scarabeo",
+   "Scarabaeus sacer"
+  ],
+  [
+   "Lucciola",
+   "Firefly"
+  ],
+  [
+   "Lucertola",
+   "Common wall lizard"
+  ],
+  [
+   "Testuggine",
+   "Hermann's tortoise"
+  ],
+  [
+   "Avvoltoio",
+   "Eurasian griffon vulture"
+  ],
+  [
+   "Martora",
+   "European pine marten"
+  ],
+  [
+   "Tigre bianca",
+   "Tiger"
+  ],
+  [
+   "Leone bianco",
+   "Lion"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Welsh Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Pipistrello vampiro",
+   "Common vampire bat"
+  ],
+  [
+   "Tacchino domestico",
+   "Turkey"
+  ],
+  [
+   "Cocker spaniel",
+   "English Cocker Spaniel"
+  ],
+  [
+   "Schnauzer",
+   "Giant Schnauzer"
+  ],
+  [
+   "Topo",
+   "House mouse"
+  ],
+  [
+   "Quaglia",
+   "Common quail"
+  ],
+  [
+   "Bisonte",
+   "American bison"
+  ],
+  [
+   "Scimmia",
+   "Chimpanzee"
+  ],
+  [
+   "Acaro",
+   "Mite"
+  ],
+  [
+   "Fagiano",
+   "Common pheasant"
+  ],
+  [
+   "Husky",
+   "Siberian Husky"
+  ],
+  [
+   "Tilapia",
+   "Nile tilapia"
+  ],
+  [
+   "Zibetto",
+   "African civet"
+  ],
+  [
+   "Gattino",
+   "Cat"
+  ],
+  [
+   "Cucciolo",
+   "Dog"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Marine life",
+  "Sea life",
+  "Sus"
+ ],
+ "not": [
+  "king crab",
+  "boar",
+  "wild boar"
+ ],
+ "pages": {
+  "red eyed tree frog": "Agalychnis callidryas",
+  "galapagos tortoise": "Chelonoidis nigra",
+  "army ant": "Dorylinae"
+ },
+ "hide": [
+  "Occhio di santa Lucia",
+  "Pettine di Venere",
+  "Verme albero di Natale",
+  "Idolo moresco",
+  "Barchetta di San Pietro",
+  "Conchiglia di San Giacomo"
+ ]
+}

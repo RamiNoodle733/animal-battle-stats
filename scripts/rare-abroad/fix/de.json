@@ -1,0 +1,473 @@
+{
+ "names": {
+  "Cat": [
+   "Katze",
+   "Hauskatze",
+   "Kätzchen",
+   "Kater"
+  ],
+  "Dog": [
+   "Hund",
+   "Haushund",
+   "Welpe",
+   "Hündin",
+   "Rüde"
+  ],
+  "Cattle": [
+   "Rind",
+   "Hausrind",
+   "Kuh",
+   "Stier",
+   "Bulle",
+   "Kalb",
+   "Färse",
+   "Ochse"
+  ],
+  "Sheep": [
+   "Schaf",
+   "Hausschaf",
+   "Lamm",
+   "Widder",
+   "Schafbock"
+  ],
+  "Goat": [
+   "Ziege",
+   "Hausziege",
+   "Zicklein",
+   "Ziegenbock",
+   "Geiß",
+   "Geißbock"
+  ],
+  "Horse": [
+   "Pferd",
+   "Hauspferd",
+   "Fohlen",
+   "Stute",
+   "Hengst",
+   "Wallach",
+   "Ross"
+  ],
+  "Chicken": [
+   "Huhn",
+   "Haushuhn",
+   "Henne",
+   "Hahn",
+   "Küken",
+   "Hühnchen",
+   "Gockel"
+  ],
+  "Ragdoll": [
+   "Ragdoll",
+   "Ragdoll-Katze"
+  ],
+  "Cane Corso": [
+   "Cane Corso"
+  ],
+  "Corvus": [
+   "Krähe",
+   "Krähen",
+   "Raben und Krähen"
+  ],
+  "Common slow worm": [
+   "Blindschleiche",
+   "Westliche Blindschleiche"
+  ],
+  "Galago": [
+   "Galago",
+   "Buschbaby"
+  ],
+  "Persian cat": [
+   "Perserkatze",
+   "Perser"
+  ],
+  "Bengal cat": [
+   "Bengalkatze",
+   "Bengale"
+  ],
+  "Chartreux": [
+   "Kartäuser",
+   "Kartäuserkatze"
+  ],
+  "Savannah cat": [
+   "Savannah-Katze",
+   "Savannah"
+  ],
+  "Birman": [
+   "Birma-Katze",
+   "Birma",
+   "Birmakatze"
+  ],
+  "Sphynx cat": [
+   "Sphynx-Katze",
+   "Sphynx",
+   "Sphinx",
+   "Nacktkatze"
+  ],
+  "Megamouth shark": [
+   "Riesenmaulhai"
+  ],
+  "European badger": [
+   "Dachs",
+   "Europäischer Dachs"
+  ],
+  "Seahorse": [
+   "Seepferdchen"
+  ],
+  "Nurse shark": [
+   "Ammenhai",
+   "Atlantischer Ammenhai"
+  ],
+  "Iguanodon": [
+   "Iguanodon"
+  ],
+  "Stegosaurus": [
+   "Stegosaurus"
+  ],
+  "Brachiosaurus": [
+   "Brachiosaurus"
+  ],
+  "Parasaurolophus": [
+   "Parasaurolophus"
+  ],
+  "European edible dormouse": [
+   "Siebenschläfer"
+  ],
+  "Sciurus": [
+   "Eichhörnchen"
+  ],
+  "Presa Canario": [
+   "Dogo Canario",
+   "Presa Canario"
+  ],
+  "Woodlouse": [
+   "Assel",
+   "Kellerassel"
+  ],
+  "Bird": [
+   "Vogel"
+  ],
+  "Oceanic dolphin": [
+   "Delfin",
+   "Delphin"
+  ],
+  "Camelid": [
+   "Kamel"
+  ],
+  "Ant": [
+   "Ameise"
+  ],
+  "Lampona": [
+   "Weißschwanzspinne"
+  ],
+  "Tarantula": [
+   "Vogelspinne"
+  ],
+  "Mammal": [
+   "Säugetier"
+  ],
+  "Mediterranean monk seal": [
+   "Mittelmeer-Mönchsrobbe",
+   "Mönchsrobbe"
+  ],
+  "Common carp": [
+   "Karpfen",
+   "Karpf"
+  ],
+  "Right whale": [
+   "Glattwal",
+   "Eubalaena"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Drohne",
+   "Bienenkönigin",
+   "Arbeiterin",
+   "Wildbiene",
+   "Arbeitsbiene"
+  ],
+  "Tadpole": [
+   "Kaulquappe"
+  ],
+  "Caterpillar": [
+   "Raupe"
+  ],
+  "Firefly": [
+   "Johanniswürmchen",
+   "Glühwürmchen",
+   "Leuchtkäfer"
+  ],
+  "Marmoset": [
+   "Uistiti",
+   "Krallenaffe"
+  ],
+  "Octopus": [
+   "Pulpo"
+  ],
+  "Langoustine": [
+   "Scampi",
+   "Kaisergranat",
+   "Kaiserhummer",
+   "Scampo"
+  ],
+  "Scallop": [
+   "Jakobsmuschel",
+   "Pilgermuschel"
+  ],
+  "Common spadefoot": [
+   "Knoblauchkröte"
+  ],
+  "Indian Runner duck": [
+   "Laufente",
+   "Indische Laufente"
+  ],
+  "Kitti's hog-nosed bat": [
+   "Hummelfledermaus"
+  ],
+  "Peacock butterfly": [
+   "Pfauenauge"
+  ],
+  "Painted lady": [
+   "Distelfalter"
+  ],
+  "American Quarter Horse": [
+   "Viertelpferd",
+   "Quarterhorse"
+  ],
+  "Roe deer": [
+   "Kitz",
+   "Rehkitz",
+   "Rehbock",
+   "Ricke"
+  ],
+  "Labrador Retriever": [
+   "Labrador"
+  ],
+  "Common basilisk": [
+   "Basilisk"
+  ],
+  "Jewel beetle": [
+   "Juwelenkäfer",
+   "Prachtkäfer"
+  ],
+  "Clam": [
+   "Venusmuschel"
+  ],
+  "Zebu": [
+   "Zebu",
+   "Buckelrind"
+  ],
+  "Loriini": [
+   "Lori"
+  ],
+  "Lion": [
+   "Löwenbaby"
+  ],
+  "Tyrannosaurus": [
+   "T-Rex",
+   "Tyrannosaurus Rex"
+  ],
+  "Jaguarundi": [
+   "Wieselkatze"
+  ],
+  "Alpaca": [
+   "Alpaka"
+  ],
+  "Greylag goose": [
+   "Gans",
+   "Hausgans"
+  ],
+  "Common house mosquito": [
+   "Schnake"
+  ],
+  "House mouse": [
+   "Maus"
+  ],
+  "Atlantic blue marlin": [
+   "Marlin",
+   "Blauer Marlin"
+  ],
+  "Slug": [
+   "Nacktschnecke"
+  ]
+ },
+ "as": [
+  [
+   "Pferd",
+   "Horse"
+  ],
+  [
+   "Mücke",
+   "Mosquito"
+  ],
+  [
+   "Stechmücke",
+   "Mosquito"
+  ],
+  [
+   "Grashüpfer",
+   "Grasshopper"
+  ],
+  [
+   "Stachelrochen",
+   "Stingray"
+  ],
+  [
+   "Wurm",
+   "Earthworm"
+  ],
+  [
+   "Muschel",
+   "Mussel"
+  ],
+  [
+   "Rind",
+   "Cattle"
+  ],
+  [
+   "Meise",
+   "Great tit"
+  ],
+  [
+   "Kröte",
+   "Common toad"
+  ],
+  [
+   "Viper",
+   "Adder"
+  ],
+  [
+   "Krabbe",
+   "European green crab"
+  ],
+  [
+   "Käfer",
+   "Beetle"
+  ],
+  [
+   "Garnele",
+   "Shrimp"
+  ],
+  [
+   "Frosch",
+   "Common frog"
+  ],
+  [
+   "Pfau",
+   "Indian peafowl"
+  ],
+  [
+   "Nashorn",
+   "White rhinoceros"
+  ],
+  [
+   "Ziege",
+   "Goat"
+  ],
+  [
+   "Wespe",
+   "Vespula vulgaris"
+  ],
+  [
+   "Gans",
+   "Greylag goose"
+  ],
+  [
+   "Barsch",
+   "European perch"
+  ],
+  [
+   "Hase",
+   "European hare"
+  ],
+  [
+   "Kaninchen",
+   "European rabbit"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Welsh Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Weißer Tiger",
+   "Tiger"
+  ],
+  [
+   "Weißer Löwe",
+   "Lion"
+  ],
+  [
+   "Schwarze Katze",
+   "Cat"
+  ],
+  [
+   "Laborratte",
+   "Brown rat"
+  ],
+  [
+   "Tegu",
+   "Argentine black and white tegu"
+  ],
+  [
+   "Bärin",
+   "Brown bear"
+  ],
+  [
+   "Natter",
+   "Grass snake"
+  ],
+  [
+   "Bettwanze",
+   "Cimex lectularius"
+  ],
+  [
+   "Mistkäfer",
+   "Dung beetle"
+  ],
+  [
+   "Milbe",
+   "Mite"
+  ],
+  [
+   "Tilapia",
+   "Nile tilapia"
+  ],
+  [
+   "Kätzchen",
+   "Cat"
+  ],
+  [
+   "Welpe",
+   "Dog"
+  ],
+  [
+   "Köhler",
+   "Pollock"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Canidae",
+  "Felidae",
+  "Leporidae",
+  "Marine life",
+  "Sea life"
+ ],
+ "not": [
+  "fighting bull",
+  "boar",
+  "wild boar"
+ ],
+ "hide": [
+  "Heiliger Pillendreher",
+  "Cavalli della Madonna",
+  "Feenbarsch",
+  "Bierschnegel",
+  "Blaukronennymphe",
+  "Falsche Vampire"
+ ]
+}

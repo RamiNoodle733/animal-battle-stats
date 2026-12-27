@@ -1,0 +1,24 @@
+---
+// The way to Rare Spawn and to the animals by letter from the other pages of a language (/de, /de/tier-list). code: the language. Nothing
+// where the game doesn't speak it.
+import { TONGUES_OF_LETTERS, allPath } from '../lib/letters-abroad.js';
+import { TONGUES_OF_RARE, pathIn, rareIn } from '../lib/rare-tongues.js';
+
+const { code } = Astro.props;
+const own = TONGUES_OF_RARE.includes(code) && rareIn(code);
+---
+{own && (
+    <section class="ral">
+        <h2>Rare Spawn</h2>
+        <p>{own.game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.']}</p>
+        <p><a class="btn btn-lg" href={pathIn(code)}>{own.text(own.game.lines['Play today’s {n}'])}</a></p>
+        {TONGUES_OF_LETTERS.includes(code) && <p><a class="ral-all" href={allPath(code)}>{own.page.letters.all}</a></p>}
+    </section>
+)}
+
+<style>
+    .ral { display: grid; justify-items: start; gap: 10px; }
+    .ral h2 { margin: 0; font: 900 clamp(1.5rem, 4vw, 2rem)/1.05 var(--font-display); letter-spacing: .02em; }
+    .ral p { margin: 0; line-height: 1.55; color: var(--text-2); }
+    .ral-all { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
+</style>

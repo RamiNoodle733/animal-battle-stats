@@ -1,0 +1,552 @@
+{
+ "names": {
+  "Cat": [
+   "Gato",
+   "Gato-doméstico",
+   "Gatinho",
+   "Gata"
+  ],
+  "Dog": [
+   "Cachorro",
+   "Cão",
+   "Cadela",
+   "Filhote de cachorro",
+   "Cachorrinho"
+  ],
+  "Cattle": [
+   "Vaca",
+   "Boi",
+   "Touro",
+   "Bezerro",
+   "Novilho",
+   "Garrote",
+   "Gado bovino"
+  ],
+  "Sheep": [
+   "Ovelha",
+   "Carneiro",
+   "Cordeiro"
+  ],
+  "Goat": [
+   "Cabra",
+   "Bode",
+   "Cabrito"
+  ],
+  "Horse": [
+   "Cavalo",
+   "Égua",
+   "Potro",
+   "Poldro",
+   "Garanhão",
+   "Potra"
+  ],
+  "Chicken": [
+   "Galinha",
+   "Galo",
+   "Frango",
+   "Pintinho",
+   "Pinto"
+  ],
+  "Great kiskadee": [
+   "Bem-te-vi"
+  ],
+  "Penelope": [
+   "Jacu"
+  ],
+  "Amazon river dolphin": [
+   "Boto-cor-de-rosa",
+   "Boto-vermelho",
+   "Boto"
+  ],
+  "Hyrax": [
+   "Hírax",
+   "Damão"
+  ],
+  "Tardigrade": [
+   "Tardígrado",
+   "Urso-d'água"
+  ],
+  "Crow": [
+   "Corvo"
+  ],
+  "Lovebird": [
+   "Agapórnis",
+   "Periquito-namorado"
+  ],
+  "Scallop": [
+   "Vieira"
+  ],
+  "Onager": [
+   "Onagro"
+  ],
+  "Crab-eating fox": [
+   "Cachorro-do-mato",
+   "Graxaim"
+  ],
+  "Bed bug": [
+   "Percevejo-de-cama",
+   "Percevejo"
+  ],
+  "Tupinambis": [
+   "Teiú",
+   "Teju",
+   "Tegu"
+  ],
+  "Bat": [
+   "Morcego"
+  ],
+  "Raccoon dog": [
+   "Cão-guaxinim"
+  ],
+  "Barn owl": [
+   "Coruja-das-torres",
+   "Suindara",
+   "Coruja-da-igreja",
+   "Rasga-mortalha"
+  ],
+  "Iguanodon": [
+   "Iguanodonte",
+   "Iguanodon"
+  ],
+  "Barn swallow": [
+   "Andorinha-das-chaminés"
+  ],
+  "Lamprey": [
+   "Lampreia"
+  ],
+  "Skunk": [
+   "Gambá-listrado",
+   "Cangambá"
+  ],
+  "Clownfish": [
+   "Peixe-palhaço"
+  ],
+  "Flamingo": [
+   "Flamingo"
+  ],
+  "Vulture": [
+   "Abutre"
+  ],
+  "Gecko": [
+   "Lagartixa",
+   "Osga"
+  ],
+  "Labrador Retriever": [
+   "Labrador",
+   "Retriever do Labrador"
+  ],
+  "Grasshopper": [
+   "Gafanhoto"
+  ],
+  "Bernese Mountain Dog": [
+   "Bernese",
+   "Boiadeiro de Berna"
+  ],
+  "Mammal": [
+   "Mamífero"
+  ],
+  "Canidae": [
+   "Canídeo"
+  ],
+  "Kiwi": [
+   "Kiwi",
+   "Quivi",
+   "Quiuí"
+  ],
+  "Basa": [
+   "Panga",
+   "Peixe-panga"
+  ],
+  "Black fly": [
+   "Borrachudo"
+  ],
+  "Cane toad": [
+   "Sapo-cururu",
+   "Sapo"
+  ],
+  "Head louse": [
+   "Piolho"
+  ],
+  "Northern pike": [
+   "Lúcio"
+  ],
+  "Beaked whale": [
+   "Baleia-bicuda"
+  ],
+  "Crab spider": [
+   "Aranha-caranguejo"
+  ],
+  "Goose barnacle": [
+   "Percebe"
+  ],
+  "Orchid bee": [
+   "Abelha-das-orquídeas"
+  ],
+  "Damselfly": [
+   "Donzelinha"
+  ],
+  "Echidna": [
+   "Equidna"
+  ],
+  "Chimaera": [
+   "Quimera"
+  ],
+  "Whiptail stingray": [
+   "Raia-de-ferrão"
+  ],
+  "Lungfish": [
+   "Peixe-pulmonado"
+  ],
+  "Starling": [
+   "Estorninho"
+  ],
+  "Termite": [
+   "Cupim",
+   "Térmita"
+  ],
+  "Oarfish": [
+   "Peixe-remo",
+   "Regaleco"
+  ],
+  "Ptarmigan": [
+   "Lagópode"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Zangão",
+   "Abelha-rainha",
+   "Abelha operária"
+  ],
+  "Tadpole": [
+   "Girino"
+  ],
+  "Caterpillar": [
+   "Lagarta"
+  ],
+  "Shark": [
+   "Cação"
+  ],
+  "Coral snake": [
+   "Coral",
+   "Cobra-coral"
+  ],
+  "Poison dart frog": [
+   "Rã-flecha",
+   "Sapo-flecha"
+  ],
+  "Glass frog": [
+   "Rã-de-vidro",
+   "Perereca-de-vidro"
+  ],
+  "Common Surinam toad": [
+   "Sapo-pipa"
+  ],
+  "Pipa pipa": [
+   "Sapo-pipa"
+  ],
+  "Surinam toad": [
+   "Sapo-pipa"
+  ],
+  "Jumping spider": [
+   "Papa-moscas",
+   "Aranha-saltadora"
+  ],
+  "Macrobrachium carcinus": [
+   "Pitu"
+  ],
+  "European spider crab": [
+   "Santola"
+  ],
+  "Maja squinado": [
+   "Santola"
+  ],
+  "Giant Pacific octopus": [
+   "Polvo-gigante"
+  ],
+  "Morpho": [
+   "Morpho",
+   "Borboleta-azul"
+  ],
+  "Gray four-eyed opossum": [
+   "Cuíca"
+  ],
+  "White-eared opossum": [
+   "Timbu",
+   "Saruê"
+  ],
+  "Harp seal": [
+   "Foca-harpa"
+  ],
+  "Hooded seal": [
+   "Foca-de-capuz"
+  ],
+  "Loriini": [
+   "Lóris"
+  ],
+  "Common basilisk": [
+   "Basilisco"
+  ],
+  "Campolina": [
+   "Campolina"
+  ],
+  "Lusitano": [
+   "Lusitano",
+   "Puro-sangue lusitano"
+  ],
+  "Bengal cat": [
+   "Bengal"
+  ],
+  "Common degu": [
+   "Degu"
+  ],
+  "Komodo dragon": [
+   "Komodo"
+  ],
+  "Kinkajou": [
+   "Kinkajou",
+   "Jupará"
+  ],
+  "European nightjar": [
+   "Noitibó"
+  ],
+  "Dung beetle": [
+   "Rola-bosta"
+  ],
+  "Common marmoset": [
+   "Uistiti",
+   "Sagui"
+  ],
+  "Wahoo": [
+   "Wahoo",
+   "Cavala-wahoo"
+  ],
+  "Common waxbill": [
+   "Waxbill",
+   "Bico-de-lacre"
+  ],
+  "Crevalle jack": [
+   "Xaréu"
+  ],
+  "Atlantic horse mackerel": [
+   "Xixarro",
+   "Chicharro"
+  ],
+  "Zebu": [
+   "Zebu"
+  ],
+  "Fox": [
+   "Zorro"
+  ],
+  "Two-toed sloth": [
+   "Unau"
+  ],
+  "Tyrannosaurus": [
+   "T-rex"
+  ],
+  "Pied tamarin": [
+   "Xauim",
+   "Sauim"
+  ],
+  "Ant": [
+   "Formiga operária"
+  ],
+  "Argentine horned frog": [
+   "Sapo-de-chifre"
+  ],
+  "Hermit crab": [
+   "Bernardo-eremita"
+  ],
+  "Mouse": [
+   "Rato",
+   "Camundongo",
+   "Ratinho"
+  ],
+  "Brown recluse spider": [
+   "Aranha-marrom"
+  ],
+  "Flying fox": [
+   "Morcego-frugívoro",
+   "Raposa-voadora"
+  ],
+  "Stingless bee": [
+   "Jataí",
+   "Uruçu",
+   "Arapuá",
+   "Irapuá",
+   "Abelha-sem-ferrão"
+  ],
+  "Hog-nosed skunk": [
+   "Zorrilho",
+   "Jaratataca"
+  ],
+  "European squid": [
+   "Calamar"
+  ],
+  "Tarantula hawk": [
+   "Vespa-caçadora",
+   "Marimbondo-caçador"
+  ],
+  "Hawk moth": [
+   "Mariposa-esfinge",
+   "Bruxa"
+  ],
+  "Glasswing butterfly": [
+   "Borboleta-transparente"
+  ],
+  "Greta oto": [
+   "Borboleta-transparente"
+  ],
+  "Brachypelma smithi": [
+   "Tarântula-de-joelhos-vermelhos",
+   "Caranguejeira-de-joelhos-vermelhos"
+  ],
+  "Pallas's long-tongued bat": [
+   "Morcego-beija-flor"
+  ]
+ },
+ "as": [
+  [
+   "Cavalo",
+   "Horse"
+  ],
+  [
+   "Pônei",
+   "Pony"
+  ],
+  [
+   "Boi",
+   "Cattle"
+  ],
+  [
+   "Arraia",
+   "Stingray"
+  ],
+  [
+   "Raia",
+   "Stingray"
+  ],
+  [
+   "Codorna",
+   "Common quail"
+  ],
+  [
+   "Grilo",
+   "House cricket"
+  ],
+  [
+   "Rã",
+   "Common frog"
+  ],
+  [
+   "Perereca",
+   "European tree frog"
+  ],
+  [
+   "Baleia",
+   "Blue whale"
+  ],
+  [
+   "Mosca",
+   "Housefly"
+  ],
+  [
+   "Víbora",
+   "Adder"
+  ],
+  [
+   "Libélula",
+   "Dragonfly"
+  ],
+  [
+   "Vaga-lume",
+   "Firefly"
+  ],
+  [
+   "Peixe-palhaço",
+   "Ocellaris clownfish"
+  ],
+  [
+   "Tigre albino",
+   "Tiger"
+  ],
+  [
+   "Tigre branco",
+   "Tiger"
+  ],
+  [
+   "Leão branco",
+   "Lion"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Welsh Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Camarão-gigante",
+   "Shrimp"
+  ],
+  [
+   "Vespa",
+   "Wasp"
+  ],
+  [
+   "Lebre",
+   "European hare"
+  ],
+  [
+   "Ganso",
+   "Greylag goose"
+  ],
+  [
+   "Arenque",
+   "Atlantic herring"
+  ],
+  [
+   "Veado",
+   "Pampas deer"
+  ],
+  [
+   "Sépia",
+   "Common cuttlefish"
+  ],
+  [
+   "Choco",
+   "Common cuttlefish"
+  ],
+  [
+   "Siba",
+   "Common cuttlefish"
+  ],
+  [
+   "Besouro do esterco",
+   "Dung beetle"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Marine life",
+  "Pecari tajacu",
+  "Sea life",
+  "Sus"
+ ],
+ "not": [
+  "stonefish",
+  "wild boar",
+  "boar"
+ ],
+ "pages": {
+  "red eyed tree frog": "Agalychnis callidryas"
+ },
+ "hide": [
+  "Cação-bruxa",
+  "Hibridismo caprino x ovino",
+  "Rabiforcado-de-natal",
+  "Rebanho bovino",
+  "Tuim-santo"
+ ]
+}

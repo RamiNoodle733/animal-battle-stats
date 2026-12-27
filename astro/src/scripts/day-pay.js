@@ -3,25 +3,27 @@
 // keeps it by making an account.
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { still } from './extreme-diff-show.js';
+import { count, say } from '../lib/tongue.mjs';
 import { offerJoin, signIns } from './join.js';
 import { authApi, escapeHtml as esc, showReward, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
-const count = (number) => number.toLocaleString('en-US');
+// a line whose <a> leads to this address
+const linked = (line, href) => line.replace('<a>', `<a class="link" href="${href}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : ms));
 
 // action: what the server calls the game, and its place in the economy. labels: a word for each part of the pay. rules: { addDays, newSave }.
 // today(): the day on screen. finishedOn(day): a finished game on this device, with `saved`, or null. send(game): what the server needs of it.
 // same(a, b): is it the same game? markSaved(days): these are on an account now. take(game): the account has another game for today, so
-// that one shows.
-export function makeDayPay({ root, action, labels, rules, today, finishedOn, send, same, markSaved, take }) {
+// that one shows. ours(game): the account's game belongs to this page.
+export function makeDayPay({ root, action, labels, rules, today, finishedOn, send, same, markSaved, take, ours = () => true }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => root.querySelector(selector);
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
 
-    const labelOf = ({ key }, streak) => labels[key] || `${streak} days in a row`;
+    const labelOf = ({ key }, streak) => say(labels[key] || '{n} days in a row', { n: streak });
 
     // The parts can stand anywhere in the game. The panel shows as long as one of its own does.
     function part(...names) {
@@ -35,9 +37,9 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     }
     function level({ level: at, xp, xpToNext }) {
         const top = !Number.isFinite(xpToNext);
-        $('[data-pay-level]').textContent = `Level ${at}`;
+        $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
-        $('[data-pay-left]').textContent = top ? 'Top level' : `${count(xp)} / ${count(xpToNext)} XP`;
+        $('[data-pay-left]').textContent = top ? say('Top level') : `${count(xp)} / ${count(xpToNext)} XP`;
     }
     // Several days at once are added up. Each number drops in, and the total counts up with it.
     // A level gained on the way pays a little too, and has a line of its own.
@@ -45,7 +47,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const sum = {};
         for (const { lines } of days) for (const line of lines) sum[line.key] = (sum[line.key] || 0) + line.coins;
         const rows = Object.entries(sum).map(([key, paid]) => [paid, labelOf({ key }, days.at(-1).streak)]);
-        if (levelCoins) rows.push([levelCoins, `Level ${newLevel}`]);
+        if (levelCoins) rows.push([levelCoins, say('Level {n}', { n: newLevel })]);
         const list = $('[data-pay-lines]');
         list.innerHTML = rows.map(([paid, label]) => `<li><b>${count(paid)}</b>${esc(label)}</li>`).join('');
         $('[data-pay-xp]').textContent = `${count(xp)} XP`;
@@ -84,20 +86,20 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const account = player.economy[action];
         if (!account) return hide();
         // The account's own game of this day. A page left open over midnight still has yesterday's here.
-        const theirs = account.game?.day === today() ? account.game : null;
+        const theirs = account.game?.day === today() && ours(account.game) ? account.game : null;
         if (theirs && !same(theirs, finishedOn(today()))) return take(theirs);
         const games = waiting(account.last);
         if (!games.length) return theirs ? paid([theirs], theirs, window.ABS_USER, false) : hide();
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
-        note('Saving it to your account…');
+        note(say('Saving your score…'));
         sending = authApi(action, { method: 'POST', body: { games: games.map(send) } });
         const result = await sending;
         sending = null;
         const reward = result.ok ? result.body.data : null;
         if (!reward) {
             if (!open) return;
-            return note(result.status === 401 ? `You’ve been logged out. <a class="link" href="${logIn()}">Log in</a> and it gets saved.`
-                : 'It couldn’t be saved to your account. <button class="xd-link" type="button" data-pay-retry>Try again</button>');
+            return note(result.status === 401 ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), logIn())
+                : `${say('Your score couldn’t be saved to your account.')} <button class="xd-link" type="button" data-pay-retry>${say('Try again')}</button>`);
         }
         markSaved(games.map(({ day }) => day));
         player.economy = reward.economy;
@@ -122,10 +124,10 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const games = waiting(null);
         const save = rules.newSave();
         const days = rules.addDays(save, games);
-        if (!days.length) return finishedOn(today())?.saved ? note(`This one is on an account. <a class="link" href="${logIn()}">Log in</a>`) : hide();
+        if (!days.length) return finishedOn(today())?.saved ? note(linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), logIn())) : hide();
         const total = (key) => days.reduce((sum, day) => sum + day[key], 0);
         part('sum', 'join');
-        $('[data-pay-why]').textContent = save.streak > 1 ? `Make a free account to keep it, and your ${save.streak}-day streak.` : 'Make a free account to keep it.';
+        $('[data-pay-why]').textContent = save.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: save.streak }) : say('Make a free account to keep it.');
         offerJoin(panel, back());
         await numbers(days, { coins: total('coins'), xp: total('xp') }, fresh);
     }
@@ -134,7 +136,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     function draw(fresh = false) {
         if (!open || player === undefined) return;
         if (player) settle(fresh);
-        else if (window.ABS_UNSURE) note('It’s safe on this device, but the server isn’t answering. Refresh the page to see your BattlePoints.');
+        else if (window.ABS_UNSURE) note(linked(say('Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname));
         else invite(fresh);
     }
     panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
@@ -143,7 +145,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         if (!player) signIns();
         // Finished on another device already: that is the game that counts today.
         const game = player?.economy[action]?.game;
-        if (game && !finishedOn(today())) return take(game);
+        if (game && ours(game) && !finishedOn(today())) return take(game);
         draw();
     });
 

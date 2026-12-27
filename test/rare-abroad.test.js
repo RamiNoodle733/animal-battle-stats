@@ -1,0 +1,201 @@
+// Rare Spawn in other languages (/de/rare-spawn …; astro/src/lib/rare-abroad.mjs, data/rare/abroad): every line is there, a right answer is
+// taken in every language, a real animal never becomes another one, and the server judges like the page.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+const root = path.resolve(__dirname, '..');
+const source = (...file) => fs.readFileSync(path.join(root, 'astro', 'src', ...file), 'utf8');
+const folder = path.join(root, 'data', 'rare', 'abroad');
+const read = (code, file) => JSON.parse(fs.readFileSync(path.join(folder, code, `${file}.json`), 'utf8'));
+const CODES = fs.readdirSync(folder).sort();
+const answers = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'rare-answers-abroad.json'), 'utf8'));
+const abroad = import('../astro/src/lib/rare-abroad.mjs');
+const english = import('../astro/src/lib/rare.mjs');
+const days = import('../astro/src/lib/rare-day.mjs');
+
+const made = new Map();
+async function speak(code) {
+    if (made.has(code)) return made.get(code);
+    const { makeTongue } = await abroad;
+    const game = read(code, 'game');
+    const rules = makeTongue(code, game, game.count);
+    const files = new Map();
+    const letters = fs.readdirSync(path.join(folder, code, 'names')).map((file) => file.replace('.json', ''));
+    const names = (letter) => {
+        if (!files.has(letter)) files.set(letter, letters.includes(letter) ? read(code, `names/${letter}`) : { animals: [], names: [] });
+        return files.get(letter);
+    };
+    const ask = (id, typed) => {
+        const starts = rules.filesFor(typed, id);
+        return starts.length ? rules.judge(id, typed, rules.bookOf(...starts.map(names))) : { is: 'unknown' };
+    };
+    made.set(code, { game, rules, ask, letters, names });
+    return made.get(code);
+}
+
+test('the six languages are the ones the page knows', async () => {
+    assert.deepEqual(CODES, [...(await abroad).ABROAD].sort());
+});
+
+// What the code says through say(…), also when it picks one of two lines
+function linesIn(code) {
+    const lines = new Set();
+    for (const { index } of code.matchAll(/\bsay\(/g)) {
+        let depth = 0;
+        let end = index + 3;
+        do { if (code[end] === '(') depth += 1; if (code[end] === ')') depth -= 1; end += 1; } while (depth);
+        for (const [, , said] of code.slice(index, end).matchAll(/(['`])((?:(?!\1)[^\\]|\\.)*)\1/g)) if (/^[A-Z{]|\s/.test(said) && /[a-z]{2}/i.test(said.replace(/\{\w+\}/g, '')) && !said.includes('${') && !said.startsWith('<')) lines.add(said);
+    }
+    return lines;
+}
+
+test('every line of the game is there in every language, with its gaps and its links', () => {
+    const wanted = new Set(['Playing today', 'Your points', 'Language', 'Name an owl']);
+    for (const file of [['scripts', 'rare-spawn.js'], ['scripts', 'day-pay.js'], ['components', 'RareSpawn.astro']]) for (const line of linesIn(source(...file))) wanted.add(line);
+    assert.ok(wanted.size > 50, `only ${wanted.size} lines found in the code`);
+    const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
+    for (const code of CODES) {
+        const { lines, kinds, jokes, verdicts, asks } = read(code, 'game');
+        assert.deepEqual([...wanted].filter((line) => !lines[line]), [], `${code}: missing`);
+        for (const [line, said] of Object.entries(lines)) {
+            assert.deepEqual(parts(said), parts(line), `${code}: ${line} => ${said}`);
+            assert.ok(said.trim() === said && said, `${code}: ${line}`);
+        }
+        assert.deepEqual(Object.keys(kinds), ['common', 'uncommon', 'rare', 'epic', 'legendary'], code);
+        assert.equal(verdicts.length, 5, code);
+        for (const said of Object.values(jokes)) assert.ok(said.length >= 3 && said.every((joke) => joke.length <= 70), code);
+        for (const [id, [ask, no]] of Object.entries(asks)) assert.ok(ask.length <= 48 && no, `${code} ${id}: ${ask}`);
+        assert.doesNotMatch(JSON.stringify([lines, jokes, verdicts, asks, read(code, 'page')]), /[—–]/, `${code}: no dashes in anything public`);
+    }
+});
+
+test('it takes the right answers people type, in every language', async () => {
+    const refused = [];
+    for (const code of CODES) {
+        const { ask } = await speak(code);
+        const { right } = answers[code];
+        assert.ok(Object.values(right).flat().length > 700, code);
+        for (const [id, list] of Object.entries(right)) for (const typed of list) {
+            const { is } = ask(id, typed);
+            if (is !== 'yes') refused.push(`${code} ${id}: ${typed} (${is})`);
+        }
+    }
+    assert.deepEqual(refused, []);
+});
+
+test('it refuses what is no answer', async () => {
+    const taken = [];
+    for (const code of CODES) {
+        const { ask, game, rules } = await speak(code);
+        for (const [id, list] of Object.entries(answers[code].wrong)) for (const typed of list) {
+            const { is, name } = ask(id, typed);
+            if (is === 'yes') taken.push(`${code} ${id}: ${typed} (${name})`);
+        }
+        for (const typed of ['blorptonk', 'asdfghjkl', 'qwerty', 'zzzzzz', 'lkjhgf', 'skibidi', 'computer', 'grimblewhomp', ...answers[code].nothing]) for (const id of [...(answers[code].nothing.includes(typed) ? Object.keys(game.asks).filter((id) => !['has', 'starts'].includes(id)) : game.plan.days[0].split(' ')), rules.keyOf(typed)[0]]) {
+            const { is, name } = ask(id, typed);
+            if (is === 'yes') taken.push(`${code} ${id}: ${typed} became ${name}`);
+        }
+    }
+    assert.deepEqual(taken, []);
+});
+
+test('pigs and people get their own answer', async () => {
+    for (const code of CODES) {
+        const { ask, game } = await speak(code);
+        const pigs = new Set(game.words.pig);
+        for (const typed of game.words.pig) assert.equal(ask('mammal', typed).is, 'pig', `${code}: ${typed}`);
+        for (const typed of game.words.human.slice(0, 6)) assert.equal(ask('mammal', typed).is, 'human', `${code}: ${typed}`);
+        for (const file of fs.readdirSync(path.join(folder, code, 'names'))) for (const [name] of JSON.parse(fs.readFileSync(path.join(folder, code, 'names', file), 'utf8')).animals) assert.ok(!pigs.has(name.toLowerCase()), `${code}: ${name}`);
+    }
+});
+
+test('the points follow the look-ups, and every question has examples the game itself takes', async () => {
+    for (const code of CODES) {
+        const { ask, rules, game } = await speak(code);
+        const { top, low, known } = game.count;
+        assert.deepEqual([rules.pointsOf(top * 3), rules.pointsOf(top), rules.pointsOf(low), rules.pointsOf(0)], [10, 10, 100, 100], code);
+        assert.ok(top > low * 20 && known > 5000, `${code}: ${top}, ${low}, ${known}`);
+        const ladders = read(code, 'ladders');
+        for (const id of new Set(game.plan.days.flatMap((line) => line.split(' ')))) {
+            assert.ok(ladders[id]?.length >= 3, `${code} ${id}: ${ladders[id]?.length} examples`);
+            for (const [name, looks, photo] of ladders[id]) {
+                const got = ask(id, name);
+                assert.equal(got.is, 'yes', `${code} ${id}: its own example ${name}`);
+                assert.equal(got.points, rules.pointsOf(looks), `${code} ${id}: ${name} is worth ${got.points} in the game`);
+                assert.ok(fs.existsSync(path.join(root, 'images', 'rare', `${photo}.webp`)), `${code} ${id}: ${name} has no photo`);
+            }
+        }
+    }
+});
+
+test('every day has seven different questions, and none comes back within three days', async () => {
+    const { SIZE } = await english;
+    const { newRound, questionsOn, roundOf } = await days;
+    for (const code of CODES) {
+        const { game: { plan } } = await speak(code);
+        assert.ok(plan.days.length >= 420, code);
+        for (let day = plan.first; day < plan.first + plan.days.length; day += 1) {
+            const today = questionsOn(day, plan);
+            assert.equal(new Set(today).size, SIZE, `${code} day ${day}`);
+            for (const id of today) for (const back of [1, 2, 3]) assert.ok(!(questionsOn(day - back, plan) || []).includes(id), `${code} day ${day}: ${id} again after ${back}`);
+        }
+        for (let turn = 0; turn < 40; turn += 1) assert.equal(new Set(roundOf(newRound(plan.first + turn, plan), plan)).size, SIZE);
+        // The first day is out: what friends compare never changes, and a round from a link stays the round it was.
+        assert.equal(plan.days[0], answers[code].first, code);
+        assert.deepEqual(roundOf('k7m2x', plan).join(' '), answers[code].round, code);
+    }
+});
+
+test('each file with names stays small enough for a phone, and its photos are there', async () => {
+    const photos = new Set(fs.readdirSync(path.join(root, 'images', 'rare', 's')).map((file) => file.replace('.webp', '')));
+    for (const code of CODES) {
+        const { letters, names } = await speak(code);
+        for (const letter of letters) {
+            const size = zlib.gzipSync(fs.readFileSync(path.join(folder, code, 'names', `${letter}.json`))).length;
+            assert.ok(size < 70 * 1024, `${code} ${letter}: ${Math.round(size / 1024)} KB`);
+            for (const [name, , photo] of names(letter).animals) assert.ok(!photo || photos.has(photo), `${code}: ${name} has no photo ${photo}`);
+        }
+    }
+});
+
+test('the server judges a game in its own language and pays a day once', async () => {
+    const { checkRares, replay } = require('../lib/rare');
+    const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
+    for (const code of CODES) {
+        const { game } = await speak(code);
+        const ladders = read(code, 'ladders');
+        const used = new Set();
+        const typed = game.plan.days[0].split(' ').map((id) => { const [name] = ladders[id].find(([one]) => !used.has(one)); used.add(name); return name; });
+        const mine = replay({ day: game.plan.first, typed, tongue: code });
+        assert.equal(mine.tongue, code);
+        assert.ok(mine.picks.every(Boolean), `${code}: ${JSON.stringify(mine.picks)}`);
+        assert.equal(mine.points, mine.picks.reduce((sum, [, points]) => sum + points, 0));
+        const now = dayStart(game.plan.first) + 3600000;
+        assert.equal(checkRares([{ day: game.plan.first, typed, tongue: code }, { day: game.plan.first, typed }], now).length, 1, 'one a day, whatever language');
+    }
+    for (const tongue of ['xx', 'en ', '../de', { de: 1 }, 5]) assert.equal(replay({ day: 6, typed: Array(7).fill('tiger'), tongue }), null, String(tongue));
+});
+
+test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist', 'de', 'rare-spawn.html')) && 'dist/ isn’t built' }, async () => {
+    const page = (address) => fs.readFileSync(path.join(root, 'dist', `${address}.html`), 'utf8');
+    const at = (code, end) => `https://animalbattlestats.com${code === 'en' ? '' : `/${code}`}/rare-spawn${end}`;
+    for (const end of ['', '/unlimited']) for (const code of ['en', ...CODES]) {
+        const html = page(`${code === 'en' ? '' : `${code}/`}rare-spawn${end}`);
+        assert.ok(html.includes(`<html lang="${code}"`), code);
+        assert.ok(html.includes(`<link rel="canonical" href="${at(code, end)}"`), code);
+        const others = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]));
+        assert.deepEqual(others, { 'x-default': at('en', end), ...Object.fromEntries(['en', ...CODES].map((other) => [other, at(other, end)])) }, `${code}${end}`);
+        for (const other of ['en', ...CODES]) assert.ok(html.includes(`href="${at(other, end).replace('https://animalbattlestats.com', '')}" lang="${other}"`), `${code}${end}: no way to ${other}`);
+        if (code === 'en') continue;
+        const [, title] = /<title>([^<]+)<\/title>/.exec(html);
+        const [, description] = /<meta name="description" content="([^"]+)"/.exec(html);
+        const plain = (text) => text.replace(/&#?\w+;/g, '’');
+        assert.ok(plain(title).length <= 65 && plain(description).length <= 160, `${code}${end}: ${title.length}, ${description.length}`);
+        assert.doesNotMatch(html.replace(/<script[\s\S]*?<\/script>/g, ''), /\{(n|s|max|top|low|easy|hard|more|count)\w*\}/, `${code}${end}: a gap nobody filled`);
+        assert.ok(!html.includes('data-league'), `${code}: leagues are in English only`);
+    }
+    for (const code of CODES) assert.ok(page(`games-like-krillion/${code}`).includes(`href="/${code}/rare-spawn"`), `${code}: the way from the Krillion page`);
+});

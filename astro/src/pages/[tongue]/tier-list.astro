@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
+import RareAbroadLink from '../../components/RareAbroadLink.astro';
 import TierBoard from '../../components/TierBoard.astro';
 import { STATS, TIERS, animals, fmtScore, getAnimal } from '../../lib/catalog.js';
 import { ABROAD, FIGHTS, pathOf, sentence } from '../../lib/fights-abroad.mjs';
@@ -106,6 +107,7 @@ const jsonLd = [
             <a class="btn btn-gold btn-lg" href={playFor(code)}>{like.play}</a>
             <p>{like.note}</p>
         </section>
+        <RareAbroadLink code={code} />
         <section class="faq">
             {how.map(([question, answer], index) => <details open={index === 0}><summary>{question}</summary><p>{answer}</p></details>)}
         </section>

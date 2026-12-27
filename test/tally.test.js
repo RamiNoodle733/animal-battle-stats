@@ -91,6 +91,11 @@ test('the day’s own game counts under its name, every other round with “_mor
     assert.equal(countedAs('puzzle_start', { mode: 'team' }), ''); // six orcas, nine wolves
     assert.equal(countedAs('rare_start', { game: 'day' }), 'rare_start');
     assert.equal(countedAs('rare_finish', { game: 'more', points: 300 }), 'rare_more_finish');
+    assert.equal(countedAs('rare_start', { game: 'day', tongue: 'de' }), 'rare_start_de');
+    assert.equal(countedAs('rare_finish', { game: 'more', tongue: 'pt' }), 'rare_finish_pt');
+    assert.equal(countedAs('letters_try', { letter: 'n', tongue: undefined }), 'letters_try');
+    assert.equal(countedAs('letters_play', { letter: 'n', tongue: 'pl' }), 'letters_play_pl');
+    assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');

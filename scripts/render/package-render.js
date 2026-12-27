@@ -41,6 +41,7 @@ const RUNTIME_FILES = [
     // And for Rare Spawn (lib/rare.js).
     'astro/src/lib/rare.mjs',
     'astro/src/lib/rare-day.mjs',
+    'astro/src/lib/rare-abroad.mjs',
     'astro/src/lib/again.mjs',
     // And for the animal bracket (lib/bracket.js).
     'astro/src/lib/bracket.mjs',

@@ -25,3 +25,22 @@ A new line goes into the code in English, as `say('...')` or in the page, and in
 missing. `node scripts/tongue-pictures.cjs <folder>` plays a match in every language and shows each step, what doesn't
 fit and what is still English, and `node scripts/daily-pictures.cjs <folder>` does it for the seven fights of the day (on
 GitHub both are the workflow "Pictures of every language").
+
+## Rare Spawn
+
+`/de/rare-spawn`, `/es/rare-spawn`, `/fr/rare-spawn`, `/it/rare-spawn`, `/pl/rare-spawn` and `/pt/rare-spawn` are the same game with everything else
+of their own: the questions of each day, the animals' names, and the points, which go by how often people opened an animal's page on the
+Wikipedia of that language in November 2026. Each has `/unlimited` too. A day pays once per account, whatever language it was played in.
+
+| File | What it is |
+|---|---|
+| `data/rare/abroad/<language>/game.json` | Every line by its English one, the names of the five kinds, the comments, the verdicts, each question with what it says to an animal that doesn't fit, the words the questions look for (colours, jobs, body parts), the scale of the points, and the days |
+| `data/rare/abroad/<language>/names/<letter>.json` | What people type and the animal it is, by the first letter. A letter with many names comes in pieces: `c.json` has its best-known animals, `c0.json`, `c1.json` … the others by their second letter (`count.split` in `game.json`), so a phone never fetches much |
+| `data/rare/abroad/<language>/ladders.json`, `page.json`, `letters.json` | The examples after an answer, what the pages say, and the animals of every letter |
+| `astro/src/lib/rare-abroad.mjs` | The rules: which names are the same word ("Löwe", "Löwen"), what fits a question, slips of the finger. The page and the server (`lib/rare.js`) both use it |
+| `astro/src/lib/rare-tongues.js`, `letters-abroad.js` | What the pages are built from |
+
+"Tiere mit N", "animales con N" and so on (`astro/src/pages/[tongue]/[letters].astro`) show the same animals by letter.
+
+A day that has been out never changes, and new days go to the end of the plan. `test/rare-abroad.test.js` has right and wrong answers in every
+language, `scripts/rare-abroad.test.js` plays a day in each of them.

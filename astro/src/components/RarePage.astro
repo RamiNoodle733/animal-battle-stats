@@ -7,6 +7,7 @@ import Base from '../layouts/Base.astro';
 import LetterTry from './LetterTry.astro';
 import ListLinks from './ListLinks.astro';
 import MoreToDo from './MoreToDo.astro';
+import '../styles/rare-list.css';
 import { stamped } from '../lib/games.js';
 import { SIZE } from '../lib/rare.mjs';
 import { SITE, absoluteUrl } from '../lib/site.js';
@@ -89,50 +90,3 @@ const jsonLd = [
         <MoreToDo here={path} />
     </article>
 </Base>
-
-<style>
-    .ln { display: grid; gap: clamp(24px, 3.2vw, 36px); grid-template-columns: minmax(0, 1fr); max-width: 1240px; margin: 0 auto; padding: clamp(4px, 1.4vw, 18px) clamp(2px, 1vw, 10px) 32px; }
-    .ln p { margin: 0; line-height: 1.5; color: var(--text-2); }
-    .ln h1 { margin: 0 0 8px; font: 900 clamp(2.4rem, 8vw, 4rem)/.98 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
-    .ln h2 { margin: 0 0 10px; font: 900 clamp(1.55rem, 4.4vw, 2.1rem)/1.04 var(--font-display); letter-spacing: .015em; text-wrap: balance; }
-    .ln header { display: grid; gap: 14px 34px; grid-template-columns: minmax(0, 1fr); }
-    .ln-say p { max-width: 62ch; font-size: clamp(1.02rem, 2.2vw, 1.16rem); }
-    .ln .ln-note { margin: -4px 0 10px; }
-    .ln-three, .ln-photos, .ln-names { margin: 0; padding: 0; list-style: none; }
-
-    /* a photo, its name, its points: the color says how rare it is */
-    .ln-three, .ln-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-    .ln-three li, .ln-photos li { position: relative; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; border-radius: 10px; background: #16181d; }
-    .ln-three img, .ln-photos img { display: block; width: 100%; height: auto; aspect-ratio: 1.2; object-fit: cover; }
-    .ln-three b, .ln-photos b { padding: 7px 8px 0; font: 800 1.06rem/1.06 var(--font-display); letter-spacing: .01em; overflow-wrap: break-word; hyphens: auto; }
-    .ln-three strong, .ln-photos strong { padding: 4px 8px 8px; font: 900 1.7rem/1 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
-    .ln-photos a { color: #fff; text-decoration: none; }
-    .ln-photos a::after { content: ""; position: absolute; inset: 0; }
-    .ln-photos li:has(a):hover { background: #22262e; }
-
-    .ln-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
-    .ln-names li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 5px 0; border-bottom: 1px solid #22252c; line-height: 1.2; }
-    .ln-names span { overflow-wrap: break-word; hyphens: auto; }
-    .ln-names a { display: block; padding: 6px 0; margin: -6px 0; color: #fff; text-underline-offset: 3px; text-decoration-color: #6d7380; }
-    .ln-names strong { font: 900 1.2rem/1 var(--font-display); color: var(--kind); font-variant-numeric: tabular-nums; }
-
-    .ln-more { display: grid; gap: 12px; }
-    .ln-more h2 { margin: 0; }
-    .ln-more p + h2 { margin-top: 12px; }
-    .ln-more p { max-width: 68ch; }
-    .ln-credits { font-size: .9rem; color: var(--text-2); }
-    .ln-credits summary { min-height: 44px; align-content: center; cursor: pointer; }
-    .ln-credits a { color: inherit; }
-    .ln > :global(.todo) { width: 100%; margin-top: 0; }
-    @media (min-width: 640px) {
-        .ln-photos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-        .ln-names { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 26px; }
-    }
-    @media (min-width: 960px) {
-        .ln header { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
-        .ln-three { grid-row: 2; align-self: start; }
-        .ln header > :global(.lt) { grid-column: 2; grid-row: 1 / span 2; }
-        .ln-photos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-        .ln-names { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 30px; }
-    }
-</style>

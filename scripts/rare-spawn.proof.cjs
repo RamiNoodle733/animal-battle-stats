@@ -142,6 +142,29 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     assert.deepEqual(answer.data.economy.rare.game.typed, week.at(-1).typed);
     ok(`a new account brings its week along: 7 days, ${sum('coins')} BattlePoints and ${sum('xp')} XP, just what the page had promised (${took} ms)`);
 
+    /* ---------------- the same day in every other language */
+    const { ABROAD } = require('../astro/src/lib/rare-abroad.mjs');
+    const abroad = await newUser('Traveller');
+    for (const tongue of ABROAD) {
+        const own = require(`../data/rare/abroad/${tongue}/game.json`).plan;
+        const examples = require(`../data/rare/abroad/${tongue}/ladders.json`);
+        const typed = [];
+        for (const id of questionsOn(day, own)) typed.push(examples[id].map(([name]) => name.toLowerCase()).find((name) => !typed.includes(name)));
+        const one = { day, typed, tongue };
+        const worth = replay(one);
+        assert.ok(worth.picks.every(Boolean), `${tongue}: ${typed}`);
+        const player = await newUser(`Only${tongue.toUpperCase()}`);
+        answer = await ask(player, { games: [one] });
+        assert.deepEqual([answer.status, answer.data.days.length, answer.data.coins - answer.data.levelCoins], [200, 1, FINISH.coins + worth.points], tongue);
+        assert.deepEqual([answer.data.economy.rare.game.tongue, answer.data.economy.rare.game.typed], [tongue, typed]);
+        answer = await ask(player, { games: [game(day)] });
+        assert.deepEqual([answer.status, answer.data.days], [200, []], `${tongue}: the same day in English`);
+        assert.equal((await ask(player, { games: [{ ...one, tongue: 'xx' }] })).status, 400);
+    }
+    answer = await ask(abroad, { games: [game(day), { ...game(day), tongue: 'de' }] });
+    assert.equal(answer.data.days.length, 1);
+    ok(`${ABROAD.length} other languages: each pays by its own points, and a day once, whatever language it was played in`);
+
     /* ---------------- who sees what */
     const seen = await (await fetch(`${origin}/api/auth?action=user&username=OneWeek`)).text();
     assert.match(seen, /OneWeek/);

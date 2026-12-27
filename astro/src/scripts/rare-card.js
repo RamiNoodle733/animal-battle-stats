@@ -7,16 +7,19 @@ import { sfx } from './sfx.js';
 export const file = (name) => fetch(`/data/rare/${name}.json`).then((response) => { if (!response.ok) throw new Error(response.status); return response.json(); });
 const files = new Map();
 // The names that start like this, asked for as soon as somebody types. Two letters no animal starts with have no file.
-export function names(start) {
-    if (!files.has(start)) {
-        files.set(start, fetch(`/data/rare/names/${start}.json`).then((response) => {
+// folder: 'names' in English, 'de/names' in German.
+export const namesIn = (folder) => (start) => {
+    const at = `${folder}/${start}`;
+    if (!files.has(at)) {
+        files.set(at, fetch(`/data/rare/${at}.json`).then((response) => {
             if (response.status === 404) return { animals: [], names: [] };
             if (!response.ok) throw new Error(response.status);
             return response.json();
-        }).catch((error) => { files.delete(start); throw error; }));
+        }).catch((error) => { files.delete(at); throw error; }));
     }
-    return files.get(start);
-}
+    return files.get(at);
+};
+export const names = namesIn('names');
 export const photo = (id) => `/images/rare/${id}.webp`;
 export const small = (id) => `/images/rare/s/${id}.webp`;
 // The name on the card. A long word makes itself smaller before it runs into its points: "Metriacanthosaurus".
@@ -24,8 +27,8 @@ export const write = (node, name) => { node.textContent = name; node.style.setPr
 export const again = (element, name) => { element.classList.remove(name); void element.offsetWidth; element.classList.add(name); };
 
 // The number runs up and slows down at the end. At every new kind the whole card changes color and takes a hit, each one harder.
-// alive(): false once something else is on the card.
-export function climb({ card, number, kind }, points, alive = () => true, pace = 1) {
+// alive(): false once something else is on the card. nameOf: what a kind is called in another language.
+export function climb({ card, number, kind, nameOf = (id) => KINDS.find((one) => one.id === id).name }, points, alive = () => true, pace = 1) {
     let stage = -1;
     const paint = (now) => {
         const next = KINDS.indexOf(kindOf(now));
@@ -34,7 +37,7 @@ export function climb({ card, number, kind }, points, alive = () => true, pace =
         stage = next;
         card.className = card.className.replace(/ ?rs-(common|uncommon|rare|epic|legendary)/g, '');
         card.classList.add(`rs-${KINDS[next].id}`);
-        kind.textContent = KINDS[next].name;
+        kind.textContent = nameOf(KINDS[next].id);
         [sfx.select, sfx.countdown, sfx.hit, sfx.crit, sfx.ko][next]();
         if (next) again(card, 'step');
     };

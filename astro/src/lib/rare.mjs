@@ -156,7 +156,7 @@ export const lineFor = (kind, name, turn) => LINES[kind][turn % LINES[kind].leng
 export const verdict = (total) => ['you looked at the zoo map once.', 'you’ve been to one zoo.', 'you watch animal videos at 3am.', 'ok, who let the zookeeper in.', 'you’re banned from every animal quiz.'][Math.min(4, Math.floor(total / 140))];
 
 // how many slips there are between two words: a wrong, missing, extra or swapped letter
-function slips(a, b, most) {
+export function slips(a, b, most) {
     if (Math.abs(a.length - b.length) > most) return most + 1;
     const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= b.length; j++) d[0][j] = j;

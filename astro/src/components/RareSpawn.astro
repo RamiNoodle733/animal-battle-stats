@@ -1,6 +1,7 @@
 ---
 // Rare Spawn (/rare-spawn): name an animal nobody else thinks of, seven questions a day. scripts/rare-spawn.js runs it, lib/rare.mjs has the
-// questions and the points, lib/rare-day.mjs the day.
+// questions and the points, lib/rare-day.mjs the day. In another language (tongue, with its `lines`) the leagues, the version for a stream and
+// the way to the other two daily games are left out.
 import GoogleMark from './GoogleMark.astro';
 import OnRoblox from './OnRoblox.astro';
 import RobloxMark from './RobloxMark.astro';
@@ -9,22 +10,27 @@ import AnimalImage from './AnimalImage.astro';
 import DailyThree from './DailyThree.astro';
 import { getAnimal } from '../lib/catalog.js';
 import { FACES, LONG } from '../lib/league.mjs';
+import { TONGUES_OF_RARE, pathIn } from '../lib/rare-tongues.js';
 import { SECONDS, SIZE } from '../lib/rare.mjs';
 import '../styles/rivals.css';
 import '../styles/league.css';
 
 // endless: /rare-spawn/unlimited, one round after the other and no day
-const { example, endless = false } = Astro.props;
+const { example, endless = false, tongue = 'en', lines = {} } = Astro.props;
+const english = tongue === 'en';
+// for somebody whose browser speaks it (scripts/rare-spawn.js)
+const IN = { de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
+const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 // Who stands beside the players of a league, on the card that offers one.
 const faces = FACES.slice(0, 4).map(getAnimal);
 ---
-<section class="rs" data-rare data-phase="start" data-endless={endless ? '' : undefined} aria-label={endless ? 'Rare Spawn Unlimited' : 'Rare Spawn'}>
+<section class="rs" data-rare data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
     <div class="rs-start" data-view="start">
-        <h1>Rare Spawn{endless && <small>{' '}Unlimited</small>}</h1>
-        <p class="rs-pitch">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p>
+        <h1>Rare Spawn{endless && <small>{' '}{say('Unlimited')}</small>}</h1>
+        <p class="rs-pitch">{say('Name an animal nobody else thinks of. The fewer people look it up, the more points.')}</p>
         <p class="rs-dare" data-dare hidden></p>
-        <p class="rs-league-dare" data-league-dare hidden></p>
-        <div class="rs-lobby" data-league-lobby hidden></div>
+        {english && <p class="rs-league-dare" data-league-dare hidden></p>}
+        {english && <div class="rs-lobby" data-league-lobby hidden></div>}
         <div class="rs-example" data-example>
             <h2>{example.ask}</h2>
             <ol>
@@ -37,19 +43,20 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 ))}
             </ol>
         </div>
-        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>{endless ? 'Play' : `Play today’s ${SIZE}`}</button></p>
-        <p class="rs-small">{endless ? `Free, no sign-up, no daily limit. ${SIZE} questions a round, ${SECONDS} seconds each.` : `Free, no sign-up. ${SECONDS} seconds each, the same ${SIZE} for everyone.`}</p>
-        <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>{endless ? say('Play') : say('Play today’s {n}', { n: SIZE })}</button></p>
+        <p class="rs-small">{say(endless ? 'Free, no sign-up, no daily limit. {n} questions a round, {s} seconds each.' : 'Free, no sign-up. {s} seconds each, the same {n} for everyone.', { n: SIZE, s: SECONDS })}</p>
+        {english && <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>}
+        {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
     </div>
 
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
-        <p class="rs-top"><span data-turn>1 of {SIZE}</span><b data-clock aria-hidden="true">{SECONDS}</b></p>
-        <h2><small>Name an animal</small><span data-ask></span></h2>
+        <p class="rs-top"><span data-turn>{say('{i} of {n}', { i: 1, n: SIZE })}</span><b data-clock aria-hidden="true">{SECONDS}</b></p>
+        <h2><small>{say('Name an animal')}</small><span data-ask></span></h2>
         <label class="rs-box" data-box>
-            <span class="visually-hidden">Your animal</span>
+            <span class="visually-hidden">{say('Your animal')}</span>
             <i data-drain aria-hidden="true"></i>
-            <input type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder="type an animal" />
-            <button type="submit">Go</button>
+            <input type="text" data-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" placeholder={say('type an animal')} />
+            <button type="submit">{say('Go')}</button>
         </label>
         <p class="rs-says" data-says role="status"></p>
         <ol class="rs-slots" data-slots aria-hidden="true"></ol>
@@ -67,12 +74,12 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rs-line" data-line role="status"></p>
         <p class="rs-looks" data-looks></p>
         <ol class="rs-ladder" data-ladder></ol>
-        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-next>Next</button></p>
+        <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-next>{say('Next')}</button></p>
         <p class="rs-credit" data-credit></p>
     </div>
 
     <div class="rs-end" data-view="end" hidden tabindex="-1">
-        <p class="rs-total"><b data-total>0</b> of {SIZE * 100}</p>
+        <p class="rs-total"><b data-total>0</b> {say('of {max}', { max: SIZE * 100 })}</p>
         <p class="rs-line" data-verdict></p>
         <p class="rs-best" data-best hidden></p>
         <p class="rs-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="30" height="30" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
@@ -80,7 +87,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <ol class="rs-tiles" data-tiles></ol>
         <p class="rs-dared" data-dared hidden></p>
         {/* The friends somebody plays with every day (scripts/extreme-diff-league.js). */}
-        <section class="xl" data-league aria-labelledby="rs-league" hidden>
+        {english && <section class="xl" data-league aria-labelledby="rs-league" hidden>
             <h2 id="rs-league" data-league-name></h2>
             <div class="xl-others" data-league-others hidden></div>
             <div class="xl-tabs">
@@ -92,34 +99,34 @@ const faces = FACES.slice(0, 4).map(getAnimal);
                 <ol class="rv-list" data-league-rows></ol>
                 <div class="xl-foot" data-league-foot></div>
             </form>
-        </section>
-        <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send it to a friend</span></button></p>
-        <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>
+        </section>}
+        <p class="rs-go rs-send"><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>{say('Send it to a friend')}</span></button></p>
+        {english && <p class="rs-go rs-live"><a class="btn btn-lg" href="/rare-spawn/chat#friends" data-live><UiIcon name="users" /><span>Play it live with friends</span></a></p>}
         <div class="rs-pay" data-pay hidden>
             <p data-pay-part="say" role="status" hidden></p>
             <ol class="rs-adds" data-pay-part="sum" data-pay-lines hidden></ol>
             <div class="rs-join" data-pay-part="join" hidden>
                 <p data-pay-why></p>
-                <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
-                <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
-                <p><a class="rs-link" href="/signup" data-join-email>Sign up with email</a><a class="rs-link" href="/login" data-join-login>Log in</a></p>
+                <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>{say('Continue with Google')}</span></a>
+                <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>{say('Continue with Roblox')}</span></a>
+                <p><a class="rs-link" href="/signup" data-join-email>{say('Sign up with email')}</a><a class="rs-link" href="/login" data-join-login>{say('Log in')}</a></p>
             </div>
         </div>
-        {!endless && <DailyThree game="rare-spawn" />}
-        <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{SIZE} more questions</button></p>
-        <section class="xl-card" data-league-card hidden>
+        {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
+        <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>
+        {english && <section class="xl-card" data-league-card hidden>
             <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
             <h2>Play this with your friends every day</h2>
             <p>The same seven questions, one table, no sign-up.</p>
             <button class="btn btn-white" type="button" data-league-start>Start a league</button>
-        </section>
+        </section>}
         <p class="rs-until" data-until></p>
-        <p>{endless ? <a class="rs-link" href="/rare-spawn">Today’s {SIZE}, the same for everyone</a> : <button class="rs-link" type="button" data-today hidden>Back to today’s score</button>}</p>
-        <OnRoblox done={!endless} />
+        <p>{endless ? <a class="rs-link" href={english ? '/rare-spawn' : `/${tongue}/rare-spawn`}>{say('Today’s {n}, the same for everyone', { n: SIZE })}</a> : <button class="rs-link" type="button" data-today hidden>{say('Back to today’s score')}</button>}</p>
+        {english && <OnRoblox done={!endless} />}
     </div>
-    <noscript><p>This game needs JavaScript.</p></noscript>
+    <noscript><p>{say('This game needs JavaScript.')}</p></noscript>
 
-    <dialog class="rs-sheet xl-sheet" data-league-sheet aria-labelledby="rs-sheet-title">
+    {english && <dialog class="rs-sheet xl-sheet" data-league-sheet aria-labelledby="rs-sheet-title">
         <form data-league-make autocomplete="off">
             <h2 id="rs-sheet-title">Start a league</h2>
             <p>You and your friends get the same seven questions every day and one table for all of you.</p>
@@ -143,7 +150,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             <button class="btn btn-gold btn-lg" type="button" data-league-send>Send the link to your friends</button>
             <button class="rs-link" type="button" data-close>Done</button>
         </div>
-    </dialog>
+    </dialog>}
 </section>
 
 <style is:global>
@@ -159,13 +166,18 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     .rs-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: min(100%, 760px); margin: 0 auto; padding: 24px 16px 48px; }
     .rs-more h2 { margin: 0 0 6px; font: 900 1.5rem/1.05 var(--font-display); letter-spacing: .01em; }
     .rs-more p { margin: 0; line-height: 1.5; color: var(--text-2); }
+    .rs-ways { display: grid; justify-items: start; margin: 0; padding: 0; list-style: none; }
+    .rs-ways a { display: inline-flex; align-items: center; min-height: 44px; }
+    .rs-tongues { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    .rs-tongues a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .rs-tongues [aria-current] { color: #fff; font-weight: 700; text-decoration: none; }
     .rs-pitch { margin: 10px auto 0; max-width: 19em; font-size: 1.16rem; line-height: 1.3; font-weight: 600; text-wrap: balance; }
     .rs-example { margin-top: 14px; }
     .rs-example h2 { font: 800 1.35rem/1 var(--font-display); color: var(--text-2); }
     .rs-example ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
     .rs-example li { position: relative; overflow: hidden; border-radius: 10px; background: #16181d; }
     .rs-example img { display: block; width: 100%; height: auto; aspect-ratio: 1.12; object-fit: cover; }
-    .rs-example b { display: block; padding: 7px 5px 0; font: 800 1.02rem/1.05 var(--font-display); min-height: 2.5em; }
+    .rs-example b { display: block; padding: 7px 5px 0; font: 800 1.02rem/1.05 var(--font-display); min-height: 2.5em; overflow-wrap: anywhere; hyphens: auto; }
     .rs-example strong { display: block; padding: 3px 0 6px; font: 900 1.9rem/1 var(--font-display); color: var(--kind); }
     .rs-go { margin-top: 16px; }
     .rs-go .btn { width: 100%; justify-content: center; }

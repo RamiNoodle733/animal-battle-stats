@@ -28,8 +28,8 @@ jobs:
           - { name: Pages in Safari, run: npx playwright install --with-deps webkit > /dev/null && node scripts/live-pages.cjs webkit }
           - { name: Lion in Chrome, run: node --test scripts/lion.test.js }
           - { name: Lion in Safari, run: npx playwright install --with-deps webkit > /dev/null && BROWSER=webkit node --test scripts/lion.test.js }
-          - { name: Rare Spawn in Chrome, run: ORIGIN=$SITE node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js }
-          - { name: Rare Spawn in Safari, run: npx playwright install --with-deps webkit > /dev/null && ORIGIN=$SITE BROWSER=webkit node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js }
+          - { name: Rare Spawn in Chrome, run: ORIGIN=$SITE node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js scripts/rare-abroad.test.js }
+          - { name: Rare Spawn in Safari, run: npx playwright install --with-deps webkit > /dev/null && ORIGIN=$SITE BROWSER=webkit node --test --test-concurrency=1 scripts/rare-spawn.test.js scripts/rare-chat.test.js scripts/letters.test.js scripts/rare-abroad.test.js }
           - { name: Other games in Chrome, run: ORIGIN=$SITE node --test --test-concurrency=1 scripts/mystery-fighter.test.js scripts/zoom.test.js scripts/animal-bracket.test.js scripts/extreme-diff-league.test.js scripts/who-barely.test.js scripts/early-tap.test.js scripts/style-order.test.js }
           - { name: Other games in Safari, run: npx playwright install --with-deps webkit > /dev/null && ORIGIN=$SITE BROWSER=webkit node --test --test-concurrency=1 scripts/mystery-fighter.test.js scripts/zoom.test.js scripts/animal-bracket.test.js scripts/extreme-diff-league.test.js scripts/who-barely.test.js scripts/early-tap.test.js }
     steps:

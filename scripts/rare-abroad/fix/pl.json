@@ -1,0 +1,533 @@
+{
+ "names": {
+  "Cat": [
+   "Kot",
+   "Kot domowy",
+   "Kotek",
+   "Kociak",
+   "Kotka",
+   "Kocur"
+  ],
+  "Dog": [
+   "Pies",
+   "Piesek",
+   "Szczeniak",
+   "Szczenię"
+  ],
+  "Cattle": [
+   "Krowa",
+   "Byk",
+   "Cielę",
+   "Wół",
+   "Jałówka",
+   "Bydło domowe"
+  ],
+  "Sheep": [
+   "Owca",
+   "Baran",
+   "Jagnię",
+   "Owieczka",
+   "Owca domowa"
+  ],
+  "Goat": [
+   "Koza",
+   "Kozioł",
+   "Koźlę",
+   "Koza domowa"
+  ],
+  "Horse": [
+   "Koń",
+   "Klacz",
+   "Ogier",
+   "Źrebak",
+   "Źrebię",
+   "Wałach",
+   "Koń domowy"
+  ],
+  "Chicken": [
+   "Kura",
+   "Kogut",
+   "Kurczak",
+   "Kurczę",
+   "Pisklę",
+   "Kura domowa"
+  ],
+  "Axolotl": [
+   "Aksolotl",
+   "Aksolotl meksykański"
+  ],
+  "Lion": [
+   "Lew",
+   "Lew afrykański",
+   "Lwica"
+  ],
+  "Tiger": [
+   "Tygrys",
+   "Tygrys azjatycki"
+  ],
+  "Bee": [
+   "Pszczoła"
+  ],
+  "Lemur": [
+   "Lemur"
+  ],
+  "Hare": [
+   "Zając"
+  ],
+  "Wolf": [
+   "Wilk",
+   "Wilk szary"
+  ],
+  "Raccoon dog": [
+   "Jenot",
+   "Jenot azjatycki"
+  ],
+  "Peacock butterfly": [
+   "Rusałka pawik"
+  ],
+  "Bat": [
+   "Nietoperz"
+  ],
+  "Red fox": [
+   "Lis rudy",
+   "Lis"
+  ],
+  "Common raven": [
+   "Kruk",
+   "Kruk zwyczajny"
+  ],
+  "House sparrow": [
+   "Wróbel",
+   "Wróbel zwyczajny"
+  ],
+  "Eurasian magpie": [
+   "Sroka",
+   "Sroka zwyczajna"
+  ],
+  "Goldcrest": [
+   "Mysikrólik",
+   "Mysikrólik zwyczajny"
+  ],
+  "Great tit": [
+   "Bogatka",
+   "Sikora bogatka",
+   "Bogatka zwyczajna"
+  ],
+  "Eurasian blue tit": [
+   "Modraszka",
+   "Sikora modra",
+   "Modraszka zwyczajna"
+  ],
+  "Common buzzard": [
+   "Myszołów",
+   "Myszołów zwyczajny"
+  ],
+  "Red squirrel": [
+   "Wiewiórka",
+   "Wiewiórka pospolita"
+  ],
+  "Snow leopard": [
+   "Pantera śnieżna",
+   "Irbis",
+   "Irbis śnieżny"
+  ],
+  "Woodlouse": [
+   "Stonoga"
+  ],
+  "Barn owl": [
+   "Płomykówka zwyczajna",
+   "Płomykówka"
+  ],
+  "Iguanodon": [
+   "Iguanodon"
+  ],
+  "Seahorse": [
+   "Konik morski",
+   "Hipokampus"
+  ],
+  "Giraffe": [
+   "Żyrafa"
+  ],
+  "Merino": [
+   "Merynos"
+  ],
+  "Beagle": [
+   "Beagle"
+  ],
+  "Cestode": [
+   "Tasiemiec"
+  ],
+  "Molossian hound": [
+   "Molos"
+  ],
+  "Mason bee": [
+   "Murarka"
+  ],
+  "Skink": [
+   "Scynk"
+  ],
+  "Snapping turtle": [
+   "Żółw jaszczurowaty"
+  ],
+  "Turaco": [
+   "Turak"
+  ],
+  "Gar": [
+   "Niszczuka"
+  ],
+  "Wolf spider": [
+   "Pogoniec"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Truteń",
+   "Królowa pszczół",
+   "Robotnica"
+  ],
+  "Tadpole": [
+   "Kijanka"
+  ],
+  "Caterpillar": [
+   "Gąsienica"
+  ],
+  "Yorkshire Terrier": [
+   "York"
+  ],
+  "Hammerhead shark": [
+   "Rekin młotogłowy",
+   "Młot",
+   "Rekin młot"
+  ],
+  "Nurse shark": [
+   "Rekin wąsaty"
+  ],
+  "Common spadefoot": [
+   "Grzebiuszka",
+   "Grzebiuszka ziemna",
+   "Huczek"
+  ],
+  "Roe deer": [
+   "Sarna",
+   "Sarenka",
+   "Koziołek"
+  ],
+  "Egyptian fruit bat": [
+   "Rudawka",
+   "Rudawka nilowa"
+  ],
+  "Common pipistrelle": [
+   "Karlik",
+   "Karlik malutki"
+  ],
+  "European crayfish": [
+   "Rak szlachetny"
+  ],
+  "Astacus astacus": [
+   "Rak szlachetny",
+   "Rak"
+  ],
+  "Langoustine": [
+   "Langustynka",
+   "Homarzec"
+  ],
+  "Spinycheek crayfish": [
+   "Rak pręgowany"
+  ],
+  "Faxonius limosus": [
+   "Rak pręgowany"
+  ],
+  "Mimic octopus": [
+   "Ośmiornica mimik"
+  ],
+  "Common brimstone": [
+   "Cytrynek",
+   "Latolistek cytrynek"
+  ],
+  "Gonepteryx rhamni": [
+   "Cytrynek",
+   "Latolistek cytrynek"
+  ],
+  "Old World swallowtail": [
+   "Paź",
+   "Paź królowej",
+   "Pazik"
+  ],
+  "Papilio machaon": [
+   "Paź",
+   "Paź królowej"
+  ],
+  "Acherontia atropos": [
+   "Trupia główka"
+  ],
+  "Moth": [
+   "Ćma",
+   "Mól"
+  ],
+  "Red wood ant": [
+   "Mrówka rudnica"
+  ],
+  "Formica rufa": [
+   "Mrówka rudnica"
+  ],
+  "Arabian horse": [
+   "Arab",
+   "Koń arabski"
+  ],
+  "Hucul pony": [
+   "Hucuł",
+   "Koń huculski"
+  ],
+  "Silesian horse": [
+   "Ślązak",
+   "Koń śląski"
+  ],
+  "Lipizzan": [
+   "Lipican",
+   "Koń lipicański"
+  ],
+  "Persian cat": [
+   "Pers"
+  ],
+  "Bengal cat": [
+   "Bengalski",
+   "Bengal"
+  ],
+  "Tyrannosaurus": [
+   "T-rex"
+  ],
+  "Mute swan": [
+   "Łabędź"
+  ],
+  "Oyster": [
+   "Ostryga"
+  ],
+  "Clam": [
+   "Małż"
+  ],
+  "Mussel": [
+   "Omułek"
+  ],
+  "Echidna": [
+   "Echidna",
+   "Kolczatka"
+  ],
+  "Electric eel": [
+   "Elektryczny węgorz",
+   "Węgorz elektryczny"
+  ],
+  "Elephant bird": [
+   "Epiornis",
+   "Mamutak"
+  ],
+  "Francolin": [
+   "Frankolin"
+  ],
+  "Stoat": [
+   "Hermelin",
+   "Gronostaj"
+  ],
+  "Gar": [
+   "Niszczuka"
+  ],
+  "Common bleak": [
+   "Ukleja"
+  ],
+  "Zebu": [
+   "Zebu"
+  ],
+  "Slug": [
+   "Ślimak nagi"
+  ],
+  "Mink": [
+   "Norka"
+  ],
+  "European robin": [
+   "Rudzik"
+  ],
+  "Caecilian": [
+   "Marszczelec"
+  ],
+  "Ant": [
+   "Mrówka robotnica",
+   "Królowa mrówek"
+  ],
+  "Tarantula hawk": [
+   "Osa tarantulowa"
+  ],
+  "Army ant": [
+   "Mrówka legionistka"
+  ],
+  "Dog": [
+   "Suka"
+  ],
+  "Rousettus aegyptiacus": [
+   "Rudawka nilowa"
+  ]
+ },
+ "as": [
+  [
+   "Kucyk",
+   "Pony"
+  ],
+  [
+   "Konik",
+   "Pony"
+  ],
+  [
+   "Kuc",
+   "Pony"
+  ],
+  [
+   "Płaszczka",
+   "Stingray"
+  ],
+  [
+   "Rak",
+   "Astacus astacus"
+  ],
+  [
+   "Sikora",
+   "Great tit"
+  ],
+  [
+   "Świerszcz",
+   "House cricket"
+  ],
+  [
+   "Nornik",
+   "Common vole"
+  ],
+  [
+   "Pirania",
+   "Red-bellied piranha"
+  ],
+  [
+   "Krewetka",
+   "Shrimp"
+  ],
+  [
+   "Bawół",
+   "Water buffalo"
+  ],
+  [
+   "Ropucha",
+   "Common toad"
+  ],
+  [
+   "Trzmiel",
+   "Bumblebee"
+  ],
+  [
+   "Małpa",
+   "Rhesus macaque"
+  ],
+  [
+   "Czarna pantera",
+   "Leopard"
+  ],
+  [
+   "Norka",
+   "American mink"
+  ],
+  [
+   "Amerykański pitbulterier",
+   "American Staffordshire Terrier"
+  ],
+  [
+   "Pitbull",
+   "American Staffordshire Terrier"
+  ],
+  [
+   "Krewetka królewska",
+   "Shrimp"
+  ],
+  [
+   "Biały tygrys",
+   "Tiger"
+  ],
+  [
+   "Biały lew",
+   "Lion"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Welsh Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Cocker-spaniel",
+   "English Cocker Spaniel"
+  ],
+  [
+   "Husky",
+   "Siberian Husky"
+  ],
+  [
+   "Alpaka",
+   "Vicugna pacos"
+  ],
+  [
+   "Halibut",
+   "Atlantic halibut"
+  ],
+  [
+   "Szczur hodowlany",
+   "Brown rat"
+  ],
+  [
+   "Sroka",
+   "Eurasian magpie"
+  ],
+  [
+   "Wrona",
+   "Hooded crow"
+  ],
+  [
+   "Tilapia",
+   "Nile tilapia"
+  ],
+  [
+   "Osa",
+   "Vespula vulgaris"
+  ],
+  [
+   "Kocię",
+   "Cat"
+  ],
+  [
+   "Szczeniak",
+   "Dog"
+  ],
+  [
+   "Gołąb udomowiony",
+   "Feral pigeon"
+  ],
+  [
+   "Kruk lub wrona",
+   "Common raven"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Marine life",
+  "Sea life",
+  "Sus"
+ ],
+ "not": [
+  "boar",
+  "wild boar"
+ ],
+ "pages": {
+  "barn owl": "Płomykówka zwyczajna"
+ },
+ "hide": [
+  "Czarownik",
+  "Idolkowate",
+  "Czarnuchy",
+  "Zjawa"
+ ]
+}

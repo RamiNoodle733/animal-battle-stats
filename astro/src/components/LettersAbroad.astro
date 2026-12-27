@@ -1,0 +1,88 @@
+---
+// "Tiere mit N" and "Tiere von A bis Z" in the languages of Rare Spawn (lib/letters-abroad.js, pages/[tongue]/[letters].astro). It looks like
+// the English pages (RarePage.astro). code: the language, letter: its letter, or none for the page with all of them.
+import Base from '../layouts/Base.astro';
+import LetterTry from './LetterTry.astro';
+import '../styles/rare-list.css';
+import { stamped } from '../lib/games.js';
+import { allIn, allPath, headingOf, letterIn, lettersOf, pathOf } from '../lib/letters-abroad.js';
+import { pathIn, rareIn } from '../lib/rare-tongues.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { code, letter } = Astro.props;
+const { page: { letters: said, krillion_link: krillion, unlimited_link: unlimited, fights_link: fights }, text } = rareIn(code);
+const one = letter && letterIn(code, letter);
+const all = !letter && allIn(code);
+const { heading, title } = one || all;
+const here = letter ? pathOf(code, letter) : allPath(code);
+const crumbs = [[SITE.name, `${SITE.url}/`], [said.all, absoluteUrl(allPath(code))], ...(letter ? [[heading, absoluteUrl(here)]] : [])];
+const items = one ? one.names.map((name) => ({ name })) : all.letters.map(({ letter: other }) => ({ name: headingOf(code, other), url: absoluteUrl(pathOf(code, other)) }));
+const jsonLd = [
+    { '@type': 'ItemList', name: heading, inLanguage: code, numberOfItems: items.length, itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, ...item })) },
+    { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }
+];
+const links = [[pathIn(code), text(rareIn(code).game.lines['Play today’s {n}'])], [pathIn(code, true), unlimited], [`/extreme-diff?lang=${code}`, fights], [`/games-like-krillion/${code}`, krillion]];
+---
+<Base title={title} description={one ? one.description : all.intro} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" jsonLd={jsonLd} active="animals" biome="arena">
+    <article class="ln" lang={code}>
+        <header>
+            <div class="ln-say">
+                <h1>{heading}</h1>
+                <p>{one ? one.intro : all.intro}</p>
+                {one && <p>{one.party}</p>}
+            </div>
+            {one && (
+                <ol class="ln-three">
+                    {one.three.map(({ name, photo, points, kind }) => (
+                        <li class={`rs-${kind}`}><img src={photo} width="560" height="420" alt={name} /><b>{name}</b><strong>+{points}</strong></li>
+                    ))}
+                </ol>
+                <LetterTry {...one.box} />
+            )}
+        </header>
+        <nav class="ln-bar" aria-label={said.all}>
+            {lettersOf(code).map((other) => <a href={pathOf(code, other)} title={headingOf(code, other)} aria-current={other === letter ? 'page' : undefined}>{other.toLocaleUpperCase(code)}</a>)}
+        </nav>
+        {all && (
+            <ul class="ln-photos">
+                {all.letters.map(({ letter: other, cover, names }, i) => (
+                    <li><img src={cover.photo} width="560" height="420" alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async" /><b><a href={pathOf(code, other)}>{headingOf(code, other)}</a></b><small>{names.slice(0, 3).join(', ')}</small></li>
+                ))}
+            </ul>
+        )}
+        {one?.parts.map(({ heading: over, row, note }) => (
+            <section>
+                <h2>{over}</h2>
+                {note && <p class="ln-note">{note}</p>}
+                <ul class="ln-photos">
+                    {row.map(({ name, photo, points, kind }) => (
+                        <li class={`rs-${kind}`}><img src={photo} width="560" height="420" alt={name} loading="lazy" decoding="async" /><b>{name}</b><strong>+{points}</strong></li>
+                    ))}
+                </ul>
+            </section>
+        ))}
+        {one?.lists.map(({ heading: over, names }) => (
+            <section>
+                <h2>{over}</h2>
+                <ul class="ln-names">
+                    {names.map(({ name, points, kind }) => <li class={`rs-${kind}`}><span>{name}</span><strong>{points}</strong></li>)}
+                </ul>
+            </section>
+        ))}
+        <section class="ln-more">
+            {one && <><h2>{one.where[0]}</h2><p>{one.where[1]}</p></>}
+            <h2>{said.more || rareIn(code).page.more_heading}</h2>
+            <ul class="ln-ways">{links.map(([href, words]) => <li><a class="link" href={href} data-letter-play={href === pathIn(code) ? '' : undefined}>{words}</a></li>)}{one && <li><a class="link" href={allPath(code)}>{said.all}</a></li>}</ul>
+        </section>
+        {one && (
+            <details class="ln-credits">
+                <summary>{one.photosBy}</summary>
+                <p>{one.photos.map(({ name, credit }, i) => <>{i > 0 && ' '}{name}: <a href={credit.href} target="_blank" rel="noopener">{credit.by}</a>, {credit.license}.</>)}</p>
+            </details>
+        )}
+    </article>
+</Base>
+<script>
+    // Letters the site's fonts don't bring along (scripts/tongue.js)
+    if (document.documentElement.lang === 'pl') import('../scripts/tongue-pl.js');
+</script>

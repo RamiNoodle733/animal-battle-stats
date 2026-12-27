@@ -1,0 +1,58 @@
+---
+// Rare Spawn in another language: the seven of the day (/de/rare-spawn) and round after round (/de/rare-spawn/unlimited). In December 2026
+// people looked for "krillion auf deutsch", "krillion en español" or "krillion po polsku" every day, and nobody had a game like that in their
+// language. The questions, the animals and the points are that language's own (lib/rare-abroad.mjs).
+import Base from '../layouts/Base.astro';
+import RareSpawn from './RareSpawn.astro';
+import RareTongues from './RareTongues.astro';
+import { stamped } from '../lib/games.js';
+import { pathIn, rareIn, versions } from '../lib/rare-tongues.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const { code, endless = false } = Astro.props;
+const { game, page, example, text } = rareIn(code);
+const here = pathIn(code, endless);
+const title = text(endless ? page.title_endless : page.title);
+const description = text(endless ? page.description_endless : page.description);
+const [how, points, high, which, often, krillion] = page.faq.map(({ q, a }) => [text(q), text(a)]);
+const questions = endless ? [often, how, points, krillion] : [how, points, high, which, often, krillion];
+const links = [
+    endless ? [pathIn(code), page.daily_link] : [pathIn(code, true), page.unlimited_link],
+    [`/extreme-diff?lang=${code}`, page.fights_link],
+    [`/games-like-krillion/${code}`, page.krillion_link]
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication',
+        name: 'Rare Spawn',
+        url: absoluteUrl(here),
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)',
+        inLanguage: code,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        description
+    },
+    { '@type': 'FAQPage', inLanguage: code, mainEntity: questions.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [[SITE.name, `${SITE.url}/`], ...(endless ? [['Rare Spawn', absoluteUrl(pathIn(code))]] : []), [endless ? `Rare Spawn ${game.lines.Unlimited}` : 'Rare Spawn', absoluteUrl(here)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={here} lang={code} image={stamped('/images/games/rare-spawn/preview.jpg')} imageAlt="Rare Spawn" active={endless ? 'rare-unlimited' : 'rare-spawn'} biome="arena" jsonLd={jsonLd}>
+    <Fragment slot="head">
+        {versions(endless).map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
+    </Fragment>
+    <RareSpawn example={example} endless={endless} tongue={code} lines={game.lines} />
+    <div class="rs-more" lang={code}>
+        {questions.map(([question, answer]) => <section><h2>{question}</h2><p>{answer}</p></section>)}
+        <section>
+            <h2>{page.more_heading}</h2>
+            <ul class="rs-ways">{links.map(([href, words]) => <li><a class="link" href={href}>{words}</a></li>)}</ul>
+        </section>
+        <RareTongues here={code} endless={endless} label={game.lines.Language} />
+    </div>
+</Base>
+<script>
+    import '../scripts/rare-spawn.js';
+</script>

@@ -1,14 +1,17 @@
 ---
 // A taste of Rare Spawn for other pages: one question, three answers with their photo and their points, and the way in.
 import { owls } from '../lib/rare-pictures.js';
+import { pathIn, rareIn } from '../lib/rare-tongues.js';
 import { SIZE } from '../lib/rare.mjs';
 
-const { endless = false } = Astro.props;
+const { endless = false, tongue = 'en' } = Astro.props;
+const own = tongue === 'en' ? null : rareIn(tongue);
+const rows = own ? own.example.rows : owls.slice(-3);
 ---
 <div class="rt">
-    <p>“Name an owl.”</p>
+    <p>{own ? own.example.ask : '“Name an owl.”'}</p>
     <ol>
-        {owls.slice(-3).map(({ name, photo, points, kind }) => (
+        {rows.map(({ name, photo, points, kind }) => (
             <li class={`rt-${kind}`}>
                 <img src={photo} width="320" height="240" alt="" />
                 <b>{name}</b>
@@ -16,7 +19,7 @@ const { endless = false } = Astro.props;
             </li>
         ))}
     </ol>
-    <a class="btn btn-gold btn-lg" href={endless ? '/rare-spawn/unlimited' : '/rare-spawn'}>{endless ? 'Play without a limit' : `Play today’s ${SIZE}`}</a>
+    <a class="btn btn-gold btn-lg" href={pathIn(tongue, endless)}>{own ? own.text(own.game.lines['Play today’s {n}']) : endless ? 'Play without a limit' : `Play today’s ${SIZE}`}</a>
 </div>
 
 <style>
@@ -25,7 +28,7 @@ const { endless = false } = Astro.props;
     .rt ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
     .rt li { overflow: hidden; text-align: center; background: #16181d; border-radius: 11px; }
     .rt img { display: block; width: 100%; height: auto; aspect-ratio: 1.25; object-fit: cover; }
-    .rt b { display: grid; align-items: center; min-height: 2.5em; padding: 6px 5px 0; font: 800 1.08rem/1.04 var(--font-display); }
+    .rt b { display: grid; align-items: center; min-height: 2.5em; padding: 6px 5px 0; font: 800 1.08rem/1.04 var(--font-display); overflow-wrap: anywhere; hyphens: auto; }
     .rt strong { display: block; padding: 2px 0 8px; font: 900 2.1rem/1 var(--font-display); }
     .rt-common strong { color: #a7adb8; } .rt-uncommon strong { color: #46a758; } .rt-rare strong { color: #3d8bea; } .rt-epic strong { color: #a65be0; } .rt-legendary strong { color: #f6b400; }
     .rt .btn { width: 100%; justify-content: center; min-height: 58px; font-size: 1.42rem; }

@@ -1,0 +1,677 @@
+{
+ "names": {
+  "Cat": [
+   "Gato",
+   "Gato doméstico",
+   "Gatito",
+   "Gata"
+  ],
+  "Dog": [
+   "Perro",
+   "Perro doméstico",
+   "Cachorro",
+   "Perra"
+  ],
+  "Cattle": [
+   "Vaca",
+   "Toro",
+   "Buey",
+   "Ternero",
+   "Becerro",
+   "Novillo",
+   "Res",
+   "Ternera",
+   "Bovino"
+  ],
+  "Sheep": [
+   "Oveja",
+   "Cordero",
+   "Carnero",
+   "Borrego"
+  ],
+  "Goat": [
+   "Cabra",
+   "Cabrito",
+   "Chivo",
+   "Macho cabrío"
+  ],
+  "Horse": [
+   "Caballo",
+   "Yegua",
+   "Potro",
+   "Potra",
+   "Potranca",
+   "Potrillo",
+   "Semental"
+  ],
+  "Chicken": [
+   "Gallina",
+   "Pollo",
+   "Gallo",
+   "Pollito",
+   "Pollo doméstico"
+  ],
+  "Chilean recluse spider": [
+   "Araña de rincón",
+   "Araña violinista",
+   "Araña violín"
+  ],
+  "Cane Corso": [
+   "Cane corso",
+   "Mastín italiano"
+  ],
+  "European rabbit": [
+   "Conejo común",
+   "Conejo europeo",
+   "Conejo"
+  ],
+  "Vaquita": [
+   "Vaquita marina"
+  ],
+  "Nasua": [
+   "Coatí",
+   "Nasua"
+  ],
+  "Felidae": [
+   "Felino",
+   "Félido"
+  ],
+  "Latrodectus mactans": [
+   "Viuda negra",
+   "Capulina"
+  ],
+  "Centipede": [
+   "Ciempiés"
+  ],
+  "Bat": [
+   "Murciélago"
+  ],
+  "Honey badger": [
+   "Ratel",
+   "Tejón melero",
+   "Tejón de la miel"
+  ],
+  "Architeuthis": [
+   "Calamar gigante"
+  ],
+  "Giant squid": [
+   "Calamar gigante"
+  ],
+  "Horse-fly": [
+   "Tábano"
+  ],
+  "Southern lapwing": [
+   "Tero",
+   "Queltehue",
+   "Tero común",
+   "Treile"
+  ],
+  "Woodlouse": [
+   "Cochinilla de humedad",
+   "Bicho bolita",
+   "Cochinilla"
+  ],
+  "European robin": [
+   "Petirrojo",
+   "Petirrojo europeo"
+  ],
+  "Crested caracara": [
+   "Carancho",
+   "Caracara",
+   "Carcará"
+  ],
+  "Great white shark": [
+   "Tiburón blanco",
+   "Gran tiburón blanco"
+  ],
+  "Coelacanth": [
+   "Celacanto"
+  ],
+  "Sponge": [
+   "Esponja",
+   "Esponja de mar",
+   "Porífero"
+  ],
+  "Bumblebee": [
+   "Abejorro"
+  ],
+  "Echidna": [
+   "Equidna"
+  ],
+  "Shark": [
+   "Tiburón"
+  ],
+  "Wolf spider": [
+   "Araña lobo"
+  ],
+  "Cicadidae": [
+   "Cigarra",
+   "Chicharra"
+  ],
+  "Cicada": [
+   "Cigarra",
+   "Chicharra",
+   "Coyuyo"
+  ],
+  "Barn swallow": [
+   "Golondrina común"
+  ],
+  "Lamprey": [
+   "Lamprea"
+  ],
+  "Electrophorus electricus": [
+   "Anguila eléctrica"
+  ],
+  "Lemur": [
+   "Lémur"
+  ],
+  "Siamese cat": [
+   "Gato siamés"
+  ],
+  "Barn owl": [
+   "Lechuza común",
+   "Lechuza blanca",
+   "Lechuza de campanario"
+  ],
+  "Iguanodon": [
+   "Iguanodon",
+   "Iguanodonte"
+  ],
+  "Ladybug": [
+   "Mariquita",
+   "Vaquita de San Antonio",
+   "Catarina",
+   "Chinita"
+  ],
+  "Peacock butterfly": [
+   "Mariposa pavo real"
+  ],
+  "Raccoon": [
+   "Mapache"
+  ],
+  "Skunk": [
+   "Mofeta",
+   "Zorrillo",
+   "Zorrino"
+  ],
+  "Cockroach": [
+   "Cucaracha"
+  ],
+  "Whale": [
+   "Ballena"
+  ],
+  "Vulpini": [
+   "Zorro"
+  ],
+  "Fox": [
+   "Zorro"
+  ],
+  "Canis familiaris": [
+   "Perro",
+   "Canis familiaris",
+   "Perra",
+   "Cachorro"
+  ],
+  "Pinworm": [
+   "Oxiuro"
+  ],
+  "Lion": [
+   "León",
+   "León africano",
+   "Leona"
+  ],
+  "Albatross": [
+   "Albatros"
+  ],
+  "Tardigrade": [
+   "Oso de agua",
+   "Tardígrado"
+  ],
+  "Rhea": [
+   "Ñandú"
+  ],
+  "Crustacean": [
+   "Crustáceo"
+  ],
+  "American bison": [
+   "Bisonte americano",
+   "Bisonte"
+  ],
+  "Water buffalo": [
+   "Búfalo de agua",
+   "Búfalo"
+  ],
+  "Northern giraffe": [
+   "Jirafa",
+   "Jirafa del norte"
+  ],
+  "Phoenicopterus": [
+   "Flamenco",
+   "Flamencos",
+   "Fenicóptero"
+  ],
+  "Antarctic fur seal": [
+   "Lobo marino antártico",
+   "Oso marino antártico"
+  ],
+  "Common vampire bat": [
+   "Vampiro común",
+   "Murciélago vampiro común"
+  ],
+  "Queen angelfish": [
+   "Pez ángel reina"
+  ],
+  "Remora": [
+   "Rémora"
+  ],
+  "Hoatzin": [
+   "Hoatzin",
+   "Hoacín"
+  ],
+  "Grebe": [
+   "Somormujo",
+   "Zampullín"
+  ],
+  "Starling": [
+   "Estornino"
+  ],
+  "Tarsier": [
+   "Tarsero",
+   "Tarsio"
+  ],
+  "Pademelon": [
+   "Pademelon"
+  ],
+  "Genet": [
+   "Gineta",
+   "Jineta"
+  ],
+  "Tiger snake": [
+   "Serpiente tigre"
+  ],
+  "Soft tick": [
+   "Garrapata blanda"
+  ],
+  "Mouse spider": [
+   "Araña ratón"
+  ],
+  "Horned lizard": [
+   "Lagarto cornudo"
+  ],
+  "European pond turtle": [
+   "Galápago europeo"
+  ],
+  "Snapping turtle": [
+   "Tortuga mordedora"
+  ],
+  "Pack rat": [
+   "Rata cambalachera"
+  ],
+  "Opossum": [
+   "Zarigüeya"
+  ],
+  "Roly poly": [
+   "Bicho bola",
+   "Cochinilla de la humedad"
+  ],
+  "Yellow sac spider": [
+   "Araña de saco amarillo"
+  ],
+  "Midwife toad": [
+   "Sapo partero"
+  ],
+  "Freshwater angelfish": [
+   "Pez ángel",
+   "Escalar"
+  ],
+  "Monitor lizard": [
+   "Varano"
+  ],
+  "Cochineal": [
+   "Cochinilla del carmín",
+   "Grana cochinilla"
+  ],
+  "Termite": [
+   "Termita",
+   "Comején"
+  ],
+  "Lark": [
+   "Alondra"
+  ],
+  "Eared seal": [
+   "Otárido"
+  ],
+  "Jumping spider": [
+   "Araña saltarina",
+   "Saltícido"
+  ],
+  "House gecko": [
+   "Salamanquesa rosada"
+  ],
+  "Daddy long legs": [
+   "Araña patona",
+   "Araña de patas largas"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Abeja reina",
+   "Zángano",
+   "Abeja obrera",
+   "Obrera"
+  ],
+  "Tadpole": [
+   "Renacuajo"
+  ],
+  "Caterpillar": [
+   "Oruga",
+   "Gusano"
+  ],
+  "Frog": [
+   "Rana"
+  ],
+  "Brown bear": [
+   "Osezno"
+  ],
+  "Coral snake": [
+   "Coral",
+   "Coralillo",
+   "Serpiente coral",
+   "Coralito"
+  ],
+  "Bothrops asper": [
+   "Mapaná",
+   "Terciopelo",
+   "Equis",
+   "Nauyaca"
+  ],
+  "Tropical screech owl": [
+   "Currucutú"
+  ],
+  "Flying fox": [
+   "Zorro volador",
+   "Zorro volador de la India"
+  ],
+  "Langoustine": [
+   "Cigala"
+  ],
+  "Edible crab": [
+   "Buey de mar"
+  ],
+  "European squid": [
+   "Chipirón"
+  ],
+  "Pieris rapae": [
+   "Mariposa blanca"
+  ],
+  "Bandicoot": [
+   "Bandicut"
+  ],
+  "Jerboa": [
+   "Jerbo"
+  ],
+  "African penguin": [
+   "Pingüino africano",
+   "Pingüino de El Cabo"
+  ],
+  "Tarentola mauritanica": [
+   "Salamanquesa",
+   "Salamanquesa común"
+  ],
+  "Common house gecko": [
+   "Cuija",
+   "Salamanquesa asiática",
+   "Besucona"
+  ],
+  "Argentine black and white tegu": [
+   "Tegu",
+   "Tegú",
+   "Lagarto overo"
+  ],
+  "Pond slider": [
+   "Hicotea",
+   "Jicotea"
+  ],
+  "Sphynx cat": [
+   "Esfinge",
+   "Gato esfinge"
+  ],
+  "European Shorthair": [
+   "Común europeo",
+   "Gato común europeo"
+  ],
+  "Milk snake": [
+   "Falsa coral"
+  ],
+  "Common snipe": [
+   "Narceja",
+   "Agachadiza"
+  ],
+  "Wallaby": [
+   "Ualabí",
+   "Walabí"
+  ],
+  "Wallaroo": [
+   "Wallaroo"
+  ],
+  "Wahoo": [
+   "Wahoo",
+   "Peto"
+  ],
+  "West Highland White Terrier": [
+   "West terrier",
+   "Westy"
+  ],
+  "Swordfish": [
+   "Xifias",
+   "Pez espada"
+  ],
+  "Green swordtail": [
+   "Xifóforo"
+  ],
+  "Carpenter bee": [
+   "Xilocopa",
+   "Abeja carpintera"
+  ],
+  "Sabine's gull": [
+   "Xema"
+  ],
+  "Giant Pacific octopus": [
+   "Pulpo gigante"
+  ],
+  "Ant": [
+   "Hormiga obrera",
+   "Hormiga reina"
+  ],
+  "Red-eyed tree frog": [
+   "Rana de ojos rojos",
+   "Rana verde de ojos rojos"
+  ],
+  "Monarch butterfly": [
+   "Monarca"
+  ],
+  "Wasp spider": [
+   "Araña tigre"
+  ],
+  "Tyrannosaurus": [
+   "T-rex",
+   "Tiranosaurio rex"
+  ],
+  "Two-toed sloth": [
+   "Unau"
+  ],
+  "Hawk moth": [
+   "Esfinge",
+   "Mariposa esfinge"
+  ],
+  "Black ant": [
+   "Hormiga negra"
+  ],
+  "Lasius niger": [
+   "Hormiga negra"
+  ],
+  "Welsh Corgi": [
+   "Welsh corgi",
+   "Corgi"
+  ],
+  "Atlantic blue marlin": [
+   "Marlín",
+   "Marlín azul"
+  ],
+  "Tarantula hawk": [
+   "Avispa caza tarántulas",
+   "Avispa cazatarántulas"
+  ]
+ },
+ "as": [
+  [
+   "Lagarto",
+   "Ocellated lizard"
+  ],
+  [
+   "Lagartija",
+   "Common wall lizard"
+  ],
+  [
+   "Caballo",
+   "Horse"
+  ],
+  [
+   "Lobo",
+   "Wolf"
+  ],
+  [
+   "Conejo",
+   "European rabbit"
+  ],
+  [
+   "Raya",
+   "Stingray"
+  ],
+  [
+   "Buitre",
+   "Eurasian griffon vulture"
+  ],
+  [
+   "Tiburón",
+   "Shark"
+  ],
+  [
+   "Pavo",
+   "Domestic turkey"
+  ],
+  [
+   "Carpa",
+   "Common carp"
+  ],
+  [
+   "Poni",
+   "Pony"
+  ],
+  [
+   "Polilla",
+   "Moth"
+  ],
+  [
+   "Avispa",
+   "Wasp"
+  ],
+  [
+   "Mosquito",
+   "Mosquito"
+  ],
+  [
+   "Cangrejo",
+   "Crab"
+  ],
+  [
+   "Perro",
+   "Canis familiaris"
+  ],
+  [
+   "Flamenco",
+   "Greater flamingo"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Corgi galés",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Tigre blanco",
+   "Tiger"
+  ],
+  [
+   "León blanco",
+   "Lion"
+  ],
+  [
+   "Bisonte",
+   "American bison"
+  ],
+  [
+   "Ratón",
+   "House mouse"
+  ],
+  [
+   "Ardilla",
+   "Red squirrel"
+  ],
+  [
+   "Ganso",
+   "Greylag goose"
+  ],
+  [
+   "Ácaro",
+   "Mite"
+  ],
+  [
+   "Escarabajo pelotero",
+   "Dung beetle"
+  ],
+  [
+   "Faisán",
+   "Common pheasant"
+  ],
+  [
+   "Topo",
+   "European mole"
+  ],
+  [
+   "Lamprea",
+   "Sea lamprey"
+  ],
+  [
+   "Bandicut",
+   "Bandicoot"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Marine life",
+  "Pecari tajacu",
+  "Sea life"
+ ],
+ "not": [
+  "boar",
+  "wild boar"
+ ],
+ "pages": {
+  "barn owl": "Tyto alba",
+  "red eyed tree frog": "Agalychnis callidryas",
+  "mexican red knee tarantula": "Brachypelma smithi"
+ },
+ "hide": [
+  "Gusano árbol de navidad",
+  "Idolo moro",
+  "Ídolo moro",
+  "Liebre De Espiritu Santo",
+  "Bruja",
+  "Corvino apóstol",
+  "Paloma de san Nicolas.",
+  "Nifa Mexicana"
+ ]
+}

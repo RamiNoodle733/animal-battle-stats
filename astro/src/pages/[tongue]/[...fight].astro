@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
+import RareAbroadLink from '../../components/RareAbroadLink.astro';
 import { MODEL, STATS, animals, getAnimal, matchup, rosterSize } from '../../lib/catalog.js';
 import { PREVIEW_FILE, matchupPreview } from '../../lib/card.js';
 import { fight as clash } from '../../lib/extreme-diff.mjs';
@@ -194,6 +195,7 @@ const jsonLd = [
                 <a class="btn btn-lg" href={`/extreme-diff?lang=${code}`}>{like.daily[2]}</a>
             </section>
         )}
+        <RareAbroadLink code={code} />
 
         {fight ? (
             <section>

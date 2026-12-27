@@ -1,20 +1,41 @@
 ---
 // The other games of the day, under the score of one (scripts/daily-three.js). game: the one this stands in. English only, like
 // the pages it leads to. Whoever is done with all three gets the photo game, which never runs out.
+// Extreme Diff and Rare Spawn also exist in other languages, and there each of the two leads to the other. tongue: the language of the page,
+// when that is settled already (/de/rare-spawn). /extreme-diff can change it any time, so it brings the way for each.
+import fs from 'node:fs';
+import path from 'node:path';
 import { rarest } from '../lib/rare-pictures.js';
+import { TONGUES_OF_RARE, pathIn, rareIn } from '../lib/rare-tongues.js';
 import { stamped } from '../lib/games.js';
 import { FIRST, roundOf } from '../lib/zoom.mjs';
 import photos from '../../../data/zoom.json';
 
-const { game } = Astro.props;
+const { game, tongue } = Astro.props;
 const arena = stamped('/images/games/extreme-diff/land-800.webp');
 const GAMES = [
     { id: 'extreme-diff', name: 'Extreme Diff', words: 'Name an animal that wins, but only barely', photo: arena, logo: stamped('/images/games/extreme-diff/logo-400.webp') },
     { id: 'rare-spawn', name: 'Rare Spawn', words: 'Name an animal nobody else thinks of', photo: rarest.photo, sign: `+${rarest.points}` },
     { id: 'mystery-fighter', name: 'Mystery Fighter', words: 'Guess today’s hidden animal', photo: arena, sign: '?' }
 ];
+const [diff, rare] = GAMES;
+const daily = (code) => JSON.parse(fs.readFileSync(path.resolve('data', 'tongues', 'daily', `${code}.json`), 'utf8')).lines;
+const abroad = game === 'extreme-diff'
+    ? TONGUES_OF_RARE.map((code) => ({ ...rare, code, href: pathIn(code), words: rareIn(code).game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'].split(/(?<=[.!])\s/)[0].replace(/\.$/, '') }))
+    : tongue ? [{ ...diff, code: tongue, href: `/extreme-diff?lang=${tongue}`, words: daily(tongue)['Name an animal that wins the fight,<br>but only barely.'].replace('<br>', ' ').replace(/\.$/, '') }] : [];
 ---
-<section class="dt" data-three={game} aria-labelledby="dt-title" hidden>
+{abroad.length > 0 && (
+    <div class="dt dt-abroad">
+        {abroad.map(({ id, code, href, name, words, photo, logo, sign }) => (
+            <a class={`dt-${id}`} href={href} lang={code} hreflang={code} data-sfx="go">
+                <img src={photo} width="800" height="450" alt="" loading="lazy" />
+                {logo ? <img class="dt-logo" src={logo} width="400" height="265" alt="" loading="lazy" /> : <i aria-hidden="true">{sign}</i>}
+                <span><b>{name}</b><small>{words}</small></span>
+            </a>
+        ))}
+    </div>
+)}
+{!tongue && <section class="dt" data-three={game} aria-labelledby="dt-title" hidden>
     <h2 id="dt-title" data-three-count></h2>
     {GAMES.filter(({ id }) => id !== game).map(({ id, name, words, photo, logo, sign }) => (
         <a class={`dt-${id}`} href={`/${id}`} data-three-game={id} data-sfx="go">
@@ -28,11 +49,16 @@ const GAMES = [
         <img src={`/images/zoom/${roundOf(FIRST, photos)[0].id}/1.webp`} width="800" height="600" alt="" loading="lazy" />
         <span><b>Way Too Close</b><small>Guess the animal from much too near. No daily limit</small></span>
     </a>
-</section>
+</section>}
 
 <style>
     .dt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(100%, 430px); margin: 14px auto 6px; }
     .dt:not(:lang(en)) { display: none; }
+    .dt.dt-abroad { display: none; }
+    .dt.dt-abroad:not(:lang(en)) { display: grid; }
+    .dt.dt-abroad a { display: none; }
+    :global(html[lang="de"]) .dt-abroad a[lang="de"], :global(html[lang="es"]) .dt-abroad a[lang="es"], :global(html[lang="fr"]) .dt-abroad a[lang="fr"],
+    :global(html[lang="it"]) .dt-abroad a[lang="it"], :global(html[lang="pl"]) .dt-abroad a[lang="pl"], :global(html[lang="pt"]) .dt-abroad a[lang="pt"] { display: flex; }
     .dt h2 { margin: 0; font: 900 1.75rem/1 var(--font-display); letter-spacing: .01em; text-align: center; color: var(--gold-2); }
     .dt p { margin: 0; font-weight: 700; text-align: center; color: var(--text-2); }
     .dt p:empty { display: none; }

@@ -11,7 +11,8 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'stats', 'salamander.html'));
-const GAMBLING = /\b(odds|bets?|betting|wagers?|wagering|gambl\w*)\b/i;
+// (whole words, also beside an accent: a Spanish "mastín del Tíbet" isn't one)
+const GAMBLING = /(?<!\p{L})(odds|bets?|betting|wagers?|wagering|gambl\w*)(?!\p{L})/iu;
 
 const { cleanText } = require('../lib/wording');
 const roster = require('../animal_stats.json');

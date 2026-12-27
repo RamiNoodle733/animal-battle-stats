@@ -19,6 +19,8 @@ import { ordinal } from '../lib/most-mid.mjs';
 import { FACTS, KINDS, pathOf as kindPath } from '../lib/random-animals.js';
 import { SETS, pathOf as sizesPath } from '../lib/sizes.js';
 import { LISTS, called } from '../lib/rare-lists.mjs';
+import { TONGUES_OF_LETTERS, allPath } from '../lib/letters-abroad.js';
+import { TONGUES_OF_RARE, nameOf, pathIn } from '../lib/rare-tongues.js';
 
 const pct = (value) => `${Math.round(value * 100)}%`;
 
@@ -59,6 +61,7 @@ export function GET() {
     lines.push(`- [Extreme Diff](${SITE.url}/extreme-diff): a free daily browser game. Seven animals a day, the same for everyone; for each, name an animal that beats it as narrowly as possible. New fights at midnight UTC, no sign-up. Friends, a class or an office can play in one table, a league, from one link, also without sign-up`);
     lines.push(`- [Rare Spawn](${SITE.url}/rare-spawn): a free daily animal trivia game where rare answers win. Seven questions a day, 25 seconds each, the same for everyone. Name an animal that fits, and the fewer people looked it up on Wikipedia in November 2026, the more points, 10 to 100. New at midnight UTC, no sign-up`);
     lines.push(`- [Rare Spawn Unlimited](${SITE.url}/rare-spawn/unlimited): the same game without a daily limit, free and without sign-up. Seven new questions as often as you like, and a link that gives a friend the same seven`);
+    lines.push(`- Rare Spawn in ${TONGUES_OF_RARE.map((code) => `[${nameOf(code)}](${SITE.url}${pathIn(code)})`).join(', ')}: the same game in that language, with its own animal names and its own seven questions a day, scored by how often people open an animal's page on that language's Wikipedia. Each also without a daily limit, at /unlimited. ${TONGUES_OF_LETTERS.length ? `Animals by letter in the same languages: ${TONGUES_OF_LETTERS.map((code) => `${SITE.url}${allPath(code)}`).join(', ')}` : ''}`);
     lines.push(`- [Rare Spawn for your chat](${SITE.url}/rare-spawn/chat): the same game for streamers, free and without sign-up. A whole chat answers one question at a time, an animal belongs to whoever says it first, and the rarest one takes the round. Viewers type in Twitch chat, or on their phone at ${SITE.url}/join with the code on the screen, so it works on YouTube, TikTok, Kick and in a classroom`);
     lines.push(`- [Mystery Fighter](${SITE.url}/mystery-fighter): a free daily animal guessing game, like Wordle with fights. One hidden animal a day, the same for everyone. Every animal you send fights it, and the fight tells who won, whether the hidden one is heavier or lighter, and whether the two are the same kind, live in the same places and eat the same. Eight tries, and you can hide an animal for a friend. New at midnight UTC, no sign-up`);
     lines.push(`- [Guess the animal, unlimited](${SITE.url}/mystery-fighter/unlimited): the same game without a daily limit, free and without sign-up. One hidden animal after the other until one gets away, and a link that gives a friend the same animals in the same order`);

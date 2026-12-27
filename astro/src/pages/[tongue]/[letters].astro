@@ -1,0 +1,10 @@
+---
+// /de/tiere-mit-n, /es/animales-con-n … and the page with all letters, /de/tiere-von-a-bis-z (components/LettersAbroad.astro)
+import LettersAbroad from '../../components/LettersAbroad.astro';
+import { TONGUES_OF_LETTERS, allPath, lettersOf, pathOf } from '../../lib/letters-abroad.js';
+
+export const getStaticPaths = () => TONGUES_OF_LETTERS.flatMap((tongue) => [undefined, ...lettersOf(tongue)].map((letter) => ({
+    params: { tongue, letters: (letter ? pathOf(tongue, letter) : allPath(tongue)).split('/').pop() }, props: { letter }
+})));
+---
+<LettersAbroad code={Astro.params.tongue} letter={Astro.props.letter} />

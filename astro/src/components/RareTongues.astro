@@ -1,0 +1,9 @@
+---
+// Rare Spawn in every language it speaks. here: the language of this page.
+import { TONGUES_OF_RARE, nameOf, pathIn } from '../lib/rare-tongues.js';
+
+const { here = 'en', endless = false, label = 'Language' } = Astro.props;
+---
+<nav class="rs-tongues" aria-label={label}>
+    {['en', ...TONGUES_OF_RARE].map((code) => <a href={pathIn(code, endless)} lang={code} hreflang={code} aria-current={code === here ? 'page' : undefined}>{nameOf(code)}</a>)}
+</nav>

@@ -1,0 +1,8 @@
+---
+// /de/rare-spawn/unlimited, /es/rare-spawn/unlimited … (components/RareAbroad.astro)
+import RareAbroad from '../../../components/RareAbroad.astro';
+import { TONGUES_OF_RARE } from '../../../lib/rare-tongues.js';
+
+export const getStaticPaths = () => TONGUES_OF_RARE.map((tongue) => ({ params: { tongue } }));
+---
+<RareAbroad code={Astro.params.tongue} endless />

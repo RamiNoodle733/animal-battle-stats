@@ -15,7 +15,8 @@ import { TRIES } from '../../lib/mystery.mjs';
 import { OTHERS } from '../../lib/krillion-list.mjs';
 import { OURS } from '../../lib/games-like.js';
 import { SECONDS, SIZE } from '../../lib/rare.mjs';
-import { LIKE, LIST, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { FIGHT, LIKE, LIST, pathFor, playFor, roomFor } from '../../lib/like-krillion.mjs';
+import { TONGUES_OF_RARE, rareIn } from '../../lib/rare-tongues.js';
 import { ABROAD, pathOf } from '../../lib/fights-abroad.mjs';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 
@@ -27,6 +28,11 @@ const file = code === 'en' ? { names: {}, lines: {} } : JSON.parse(fs.readFileSy
 const say = (line, n) => (file.lines[line] || line).replace('{n}', n);
 const daily = code === 'en' || fs.existsSync(path.resolve('data/tongues/daily', `${code}.json`)); // the daily game speaks it too
 const nameOf = (animal) => { const name = file.names[animal.slug]?.name || animal.name; return name[0].toLocaleUpperCase(code) + name.slice(1); };
+
+// Rare Spawn in this language, on top: its two lines are the game's own
+const own = TONGUES_OF_RARE.includes(code) ? rareIn(code) : null;
+const rare = code === 'en' ? ['Name an animal nobody else thinks of. The fewer people look it up, the more points.', `Rare Spawn: ${SIZE} questions a day, ${SECONDS} seconds each, and ${SIZE} more as often as you like. Free, no sign-up.`]
+    : own && [own.game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'], own.text(own.game.lines['Free, no sign-up. {s} seconds each, the same {n} for everyone.'])];
 
 const wolf = getAnimal('gray-wolf');
 const [far, near] = ['leopard', 'ibex'].map((slug) => { const animal = getAnimal(slug); return { animal, ...fight(MODEL, animal, wolf, 'land') }; });
@@ -72,15 +78,15 @@ const jsonLd = [
     <article class="lk" lang={code}>
         <header>
             <h1>{said.heading}</h1>
-            {code === 'en' ? <p class="lk-lead">Name an animal nobody else thinks of. The fewer people look it up, the more points.</p> : <p class="lk-lead">{said.lead}</p>}
+            <p class="lk-lead">{rare ? rare[0] : said.lead}</p>
         </header>
-        {code === 'en' && (
+        {rare && (
             <div class="lk-rare">
-                <RareTaste />
-                <p class="lk-note">Rare Spawn: {SIZE} questions a day, {SECONDS} seconds each, and {SIZE} more as often as you like. Free, no sign-up.</p>
+                <RareTaste tongue={code} />
+                <p class="lk-note">{rare[1]}</p>
             </div>
             <header>
-                <h2>Or make them fight</h2>
+                <h2>{FIGHT[code]}</h2>
                 <p class="lk-lead">{said.lead}</p>
             </header>
         )}
@@ -176,6 +182,7 @@ const jsonLd = [
     .g-extreme { --g: #ffc933; } .g-high { --g: #45d86a; } .g-mid { --g: #4aa8ff; } .g-low { --g: #ab8dff; } .g-no { --g: #dfe3ea; }
     .lk-game .btn { min-width: min(100%, 320px); min-height: 62px; font-size: 1.6rem; }
     .lk .lk-note { font-size: .95rem; color: #fff; text-shadow: 0 1px 5px #000; }
+    .lk :global(.rt) + .lk-note { margin-top: 12px; color: var(--text-2); text-shadow: none; }
     .lk-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--gold-2); text-decoration: underline; text-underline-offset: 3px; }
     .lk .lk-ours { font-size: .92rem; }
     .lk nav { display: flex; flex-wrap: wrap; gap: 0 18px; }

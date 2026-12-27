@@ -66,7 +66,10 @@ export function addDays(save, games) {
 
 // One day's game: { typed: ["lion", null, …], picks: [{ name, looks, photo, points }], saved }, in the order of the questions. `typed` is what
 // the server judges again, null where the time ran out. `saved`: an account already has it.
-const saveKey = (day) => `abs-rare-${day}`;
+// Each language has questions and names of its own, so its games are kept beside the English ones: abs-rare-de-6.
+let own = '';
+export const playIn = (code) => { own = code === 'en' ? '' : `${code}-`; };
+const saveKey = (day) => `abs-rare-${own}${day}`;
 const here = new Map(); // storage can be blocked, so the last one also stays here until the page closes
 const whole = (game) => Array.isArray(game?.typed) && Array.isArray(game.picks) && game.typed.length === game.picks.length && game.typed.length <= SIZE;
 export function savedGame(day) {
@@ -81,13 +84,13 @@ export function keepGame(day, { typed, picks, saved = false }) {
     try { globalThis.localStorage.setItem(saveKey(day), JSON.stringify({ typed, picks, saved })); } catch { /* storage is blocked */ }
 }
 // The most points a round without a limit ever got on this device. Says whether this one is a new best.
-const BEST = 'abs-rare-best';
+const bestKey = () => `abs-rare-${own}best`;
 let best = 0;
 export function keepBest(points) {
-    try { best = Math.max(best, Number(globalThis.localStorage.getItem(BEST)) || 0); } catch { /* storage is blocked */ }
+    try { best = Math.max(best, Number(globalThis.localStorage.getItem(bestKey())) || 0); } catch { /* storage is blocked */ }
     const before = best;
     best = Math.max(best, points);
-    try { globalThis.localStorage.setItem(BEST, String(best)); } catch { /* storage is blocked */ }
+    try { globalThis.localStorage.setItem(bestKey(), String(best)); } catch { /* storage is blocked */ }
     return { best, before };
 }
 export const finished = (game) => game.typed.length === SIZE;

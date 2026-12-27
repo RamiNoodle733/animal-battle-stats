@@ -1,0 +1,219 @@
+// Rare Spawn in other languages (/de/rare-spawn, /es/rare-spawn …). The game is the one of lib/rare.mjs: seven questions, 25 seconds, 10 to
+// 100 points. What a language does its own way is here: how names are compared, what fits a question, and that the points go by how often
+// people open an animal's page on the Wikipedia of that language. The page and the server (lib/rare.js) use the same rules.
+// data/rare/abroad/<language>/: game.json (every word, count: { top, low, known, heads }, the days), page.json, ladders.json, letters.json and names/<letter>.json.
+import { GROUPS, KINDS, slips } from './rare.mjs';
+
+export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt'];
+
+const OTHER = { ß: 'ss', ł: 'l', ø: 'o', æ: 'ae', œ: 'oe', đ: 'd', ı: 'i', þ: 'th', ð: 'd' };
+const bare = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ');
+// letters without accents and nothing else: "Weißer Hai" is "weisser hai"
+export const flat = (text) => bare(text).replace(/[ßłøæœđıþð]/g, (one) => OTHER[one]).replace(/[^a-z0-9]+/g, ' ').trim();
+// with its accents, for the words inside a name: there is no "rot" in "Kröte"
+const spoken = (text) => text.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// One animal or many, he or she: "Löwe" and "Löwen", "gato" and "gatas", "gatto" and "gatti" are the same. `least`: what has to be left of a word.
+const cut = (word, end, least = 3) => { const short = word.replace(end, ''); return short.length >= least ? short : word; };
+const STEM = {
+    de(word) {
+        let now = word.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+        for (let before = ''; before !== now;) { before = now; now = cut(now, /(en|er|em|es|e|n|s)$/); }
+        return now;
+    },
+    es: (word) => cut(cut(word, /s$/), /[aeo]$/).replace(/z$/, 'c'),
+    pt: (word) => cut(cut(word.replace(/[oa][ea]s$|aos$/, 'ao').replace(/([aeou])is$/, '$1l').replace(/ns$/, 'm'), /s$/), /[aeo]$/),
+    fr: (word) => cut(word.replace(/eaux$/, 'eau').replace(/([^e])aux$/, '$1al'), /[sx]$/),
+    it: (word) => cut(word, /[aeio]{1,2}$/, 2).replace(/([cg])h$/, '$1'),
+    pl: (word) => cut(word, /(ow|ie|[aeioy])$/)
+};
+// Words that sound the same: "caballo" and "cavallo", "Fuchs" and "Fux"
+const SOUND = {
+    de: [[/ph/g, 'f'], [/th/g, 't'], [/v/g, 'f'], [/chs/g, 'x'], [/ck/g, 'k'], [/tz/g, 'z'], [/y/g, 'i'], [/ie/g, 'i'], [/dt/g, 't'], [/([aou])h/g, '$1']],
+    es: [[/v/g, 'b'], [/ch/g, '1'], [/h/g, ''], [/ll/g, 'y'], [/c([ei])/g, 's$1'], [/z/g, 's'], [/qu/g, 'k'], [/c/g, 'k'], [/g([ei])/g, 'j$1'], [/w/g, 'gu']],
+    pt: [[/ch/g, 'x'], [/h/g, ''], [/c([ei])/g, 's$1'], [/z/g, 's'], [/qu/g, 'k'], [/c/g, 'k'], [/g([ei])/g, 'j$1'], [/ou/g, 'o'], [/y/g, 'i']],
+    fr: [[/ph/g, 'f'], [/th/g, 't'], [/y/g, 'i'], [/eau|au/g, 'o'], [/ai|ei/g, 'e'], [/qu/g, 'k'], [/c([ei])/g, 's$1'], [/c/g, 'k'], [/h/g, ''], [/e$/g, '']],
+    it: [[/h/g, ''], [/qu|cu/g, 'k'], [/c([aou])/g, 'k$1'], [/y/g, 'i']],
+    pl: [[/rz/g, 'z'], [/ch/g, 'h'], [/w/g, 'f'], [/u/g, 'o'], [/om|on|em|en/g, (one) => (one[0] === 'o' ? 'a' : 'e')]]
+};
+
+// The questions that ask for a kind of animal, for a word in its name and for its letters
+const KIND = { ...GROUPS, anybird: 'v', anyfish: 'f' };
+export const WORDS = ['colour', 'body', 'food', 'job', 'place', 'size', 'direction', 'number', 'sky', 'water', 'plant', 'beast'];
+const whole = (name) => flat(name).replace(/ /g, '');
+const SPELLED = {
+    four: (name) => whole(name).length === 4,
+    five: (name) => whole(name).length === 5,
+    six: (name) => whole(name).length === 6,
+    long: (name) => /^[a-z]{10,}$/.test(flat(name)),
+    double: (name) => /([a-z])\1/.test(bare(name)),
+    same: (name) => whole(name).length > 1 && whole(name)[0] === whole(name).at(-1)
+};
+
+// said and count: the two files of the language. What comes back has the names and the ways of lib/rare.mjs.
+export function makeTongue(code, said, count) {
+    const stem = STEM[code];
+    const keyOf = (text) => flat(text).split(' ').map(stem).join('');
+    const { words } = said;
+    const set = (list) => new Set(list.map(flat));
+    const articles = set(words.articles);
+    // what somebody typed, without "der" or "mi" in front
+    const clean = (typed) => { const parts = flat(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
+    const heads = new Map(Object.entries(count.heads)); // "hai": "s", the word that says what kind of animal it is, by its stem
+    const headsOf = (group) => [...heads].filter(([, of]) => of === group).map(([word]) => word);
+
+    /* ---------------------------------------------------------------- the questions */
+
+    // In German a word stands inside another one ("Rotfuchs"). Elsewhere it is a word of its own, or the start or the end of one ("petirrojo").
+    const within = code === 'de'
+        ? (token, word) => (word.length > 3 ? token.includes(word) : token.startsWith(word) || token.endsWith(word))
+        : (token, word) => token === word || (word.length > 3 && (token.startsWith(word) || token.endsWith(word)));
+    const holds = (list) => {
+        const all = [...new Set(list.map(spoken))].filter(Boolean);
+        return (name) => { const text = spoken(name); const tokens = text.split(' '); return all.some((word) => (word.includes(' ') ? ` ${text} `.includes(` ${word} `) : tokens.some((token) => within(token, word)))); };
+    };
+    const inName = Object.fromEntries(WORDS.filter((id) => id !== 'beast').map((id) => [id, holds(words[id])]));
+    const animal = holds(words.ends);
+    const alone = set(words.ends);
+    inName.beast = (name) => !alone.has(flat(name)) && animal(name); // "Tiger" alone is no answer, there has to be another animal in it
+    const rules = new Map();
+    // [the question, what it says to a real animal that doesn't fit, who fits]
+    function askOf(id) {
+        if (rules.has(id)) return rules.get(id);
+        const [, way, letter] = /^(has)?([a-z])$/.exec(id) || [];
+        const fill = (lines) => lines.map((line) => line.replace('{letter}', letter.toUpperCase()));
+        const ask = letter ? [...fill(said.asks[way || 'starts']), { fits: way ? (name) => whole(name).includes(letter) : (name) => whole(name)[0] === letter }]
+            : [...said.asks[id], KIND[id] ? { group: KIND[id] } : { fits: SPELLED[id] || inName[id] }];
+        rules.set(id, ask);
+        return ask;
+    }
+    const right = (rule, name, groups) => (rule.group ? groups.includes(rule.group) : rule.fits(name));
+    const fits = (id, name, groups) => right(askOf(id)[2], name, groups);
+
+    /* ---------------------------------------------------------------- the names */
+
+    const pointsOf = (looks) => Math.round(Math.max(10, Math.min(100, 10 + 90 * Math.log(count.top / Math.max(1, looks)) / Math.log(count.top / count.low))));
+    const letterOf = (key) => (/[a-z]/.test(key[0]) ? key[0] : '0');
+    // A letter with many names comes in pieces: "c" has its best-known animals, and "c0", "c1" … the others by their second letter
+    const partOf = (key) => { const cuts = count.split?.[letterOf(key)]; return cuts === undefined || key.length < 2 ? '' : String([...cuts].filter((cut) => key[1] >= cut).length); };
+    // The files somebody's word needs. "blanco" can be a "tiburón blanco", and "pez koi" is a "koi".
+    function filesFor(typed, id) {
+        const text = clean(typed);
+        const key = keyOf(text);
+        if (!key) return [];
+        const parts = text.split(' ');
+        const group = id && askOf(id)[2].group;
+        const needed = [...new Set([key, ...(parts.length > 1 ? parts.map(stem) : []), ...(group ? headsOf(group).slice(0, 3) : [])].filter(Boolean).map((one) => letterOf(one) + partOf(one)))].slice(0, 6);
+        return [...new Set(needed.flatMap((file) => (file.length > 1 ? [file[0], file] : [file])))];
+    }
+    // names/<letter>.json and its pieces: { animals: [[name, look-ups or null, photo or 0, groups, latin, as]], names: ["what people type|animal"] }
+    // Reading one takes a phone a moment, so each file is read once, and a book is only the files somebody needs side by side. All animals
+    // with the same name are in the same file.
+    const pages = new WeakMap();
+    function pageOf(file) {
+        if (pages.has(file)) return pages.get(file);
+        const page = new Map();
+        for (const line of file.names) {
+            const at = line.lastIndexOf('|');
+            const text = line.slice(0, at);
+            const one = file.animals[line.slice(at + 1)];
+            const key = keyOf(text);
+            const had = page.get(key);
+            if (!had) page.set(key, [{ text, animal: one }]);
+            else had.push({ text, animal: one });
+        }
+        pages.set(file, page);
+        return page;
+    }
+    function bookOf(...files) {
+        const all = files.map(pageOf);
+        return {
+            get: (key) => all.map((page) => page.get(key)).find(Boolean),
+            * [Symbol.iterator]() { for (const page of all) yield* page; }
+        };
+    }
+    const nice = (text) => text.replace(/^./u, (first) => first.toLocaleUpperCase(code));
+    // The animal under the name that fits: its own one, or the one that was typed
+    function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
+        const own = right(rule, name, groups);
+        const typed = (own ? latin : !rule.group) && right(rule, text, groups);
+        const shown = typed ? nice(text) : own ? nice(name) : null;
+        return shown && { name: shown, looks, photo, points: pointsOf(looks || 0), ...(as && { as: nice(as) }) };
+    }
+    // The one that goes by that name first, then the best known. An animal without a page never comes before one that has one.
+    const best = (rule, found, key) => { const named = (one) => one.looks !== null && keyOf(one.name) === key; return (found || []).map((one) => fit(rule, one)).filter(Boolean).sort((a, b) => named(b) - named(a) || (b.looks || 0) - (a.looks || 0))[0]; };
+    const sound = (key) => SOUND[code].reduce((text, [from, to]) => text.replace(from, to), key).replace(/(.)\1+/g, '$1');
+
+    /* ---------------------------------------------------------------- the verdict */
+
+    const humans = set(words.human);
+    const nothing = set(words.nothing || []);
+    // "Wildschwein" is one, "Meerschweinchen" isn't
+    const pigs = words.pig.map(flat);
+    const others = words.no_pig.map(flat);
+    const isPig = (text) => {
+        if (others.some((word) => ` ${text} `.includes(` ${word} `) || (word.length > 4 && text.replace(/ /g, '').includes(word.replace(/ /g, ''))))) return false;
+        return pigs.some((word) => ` ${text} `.includes(` ${word} `) || (code === 'de' && word.length > 4 && text.includes(word)));
+    };
+    // { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'
+    function judge(id, typed, book) {
+        const text = clean(typed);
+        const key = keyOf(text);
+        if (key.length < 2) return { is: 'unknown' };
+        if (humans.has(text)) return { is: 'human' };
+        // (a wild horse is a "dziki koń", and "dzik" alone is the pig)
+        if (isPig(text) && (pigs.includes(text) || !book.get(key))) return { is: 'pig' };
+        const rule = askOf(id)[2];
+        const yes = (found) => ({ is: 'yes', ...found });
+        const exact = book.get(key);
+        const first = best(rule, exact, key);
+        if (first) return yes(first);
+        // "Tisch" is no slip of "Fisch"
+        if (nothing.has(text)) return { is: exact ? 'no' : 'unknown' };
+        // "blanco" for a shark, "Hammer" too. A real animal stays that animal.
+        if (rule.group && !exact) for (const head of headsOf(rule.group)) {
+            const found = best(rule, book.get(head + key)) || best(rule, book.get(key + head));
+            if (found) return yes(found);
+        }
+        // "pez koi", "perro labrador", "Labrador Hund": that word only says what it is
+        const parts = text.split(' ');
+        for (const [at, part] of parts.length > 1 ? parts.entries() : []) {
+            const group = heads.get(stem(part));
+            const own = group && (book.get(keyOf(parts.filter((_, index) => index !== at).join(' '))) || []).filter(({ animal: [, , , groups] }) => groups.includes(group));
+            const found = own && best(rule, own);
+            if (found) return yes(found);
+        }
+        if (exact) return { is: 'no' };
+        if (key.length < 4) return { is: 'unknown' };
+        // The start of a name with one more word: "ballena joro" isn't, "águila cabeza" is
+        const longer = [];
+        for (const [, found] of book) for (const one of found) if (one.text.length > text.length && flat(one.text).startsWith(`${text} `) && flat(one.text).split(' ').length === parts.length + 1) longer.push(one);
+        const begun = parts.length > 1 && best(rule, longer);
+        if (begun) return yes(begun);
+        // A slip of the finger: the nearest name counts. If that is a real animal that doesn't fit, it stays that animal, and what kind of animal
+        // somebody said has to be there too: a "requin blanc" never becomes a "héron blanc".
+        const kinds = [...heads.keys()].filter((head) => head.length > 2 && (parts.length > 1 ? parts.some((part) => stem(part) === head) : key.length > head.length + 2 && key.endsWith(head)));
+        const heard = sound(key);
+        let near = null;
+        let real = 9;
+        for (const [name, found] of book) {
+            if (Math.abs(name.length - key.length) > 3 || !kinds.every((head) => name.includes(head))) continue;
+            const long = Math.max(key.length, name.length);
+            const most = long >= 13 ? 3 : long >= 8 ? 2 : long >= 5 ? 1 : 0;
+            const far = sound(name) === heard ? 1 : slips(key, name, most);
+            if (far > most) continue;
+            real = Math.min(real, far);
+            if (near && far > near.far) continue;
+            const own = best(rule, found);
+            if (own && (!near || far < near.far || (own.looks || 0) > (near.right.looks || 0))) near = { far, right: own, name };
+        }
+        return near && near.far <= real ? { ...yes(near.right), slip: { of: near.name, far: near.far } } : { is: 'unknown' };
+    }
+
+    /* ---------------------------------------------------------------- what it says */
+
+    const lineFor = (kind, name, turn) => said.jokes[kind][turn % said.jokes[kind].length].replace('{name}', name.toLocaleLowerCase(code));
+    const verdict = (total) => said.verdicts[Math.min(4, Math.floor(total / 140))];
+    const kindName = (id) => said.kinds[id] || KINDS.find((kind) => kind.id === id).name;
+    return { code, askOf, judge, bookOf, filesFor, fits, keyOf, stem, clean, pointsOf, lineFor, verdict, kindName, nice, isPig: (typed) => isPig(clean(typed)) };
+}

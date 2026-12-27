@@ -1,0 +1,508 @@
+{
+ "names": {
+  "Cat": [
+   "Chat",
+   "Chat domestique",
+   "Chaton",
+   "Chatte",
+   "Matou"
+  ],
+  "Dog": [
+   "Chien",
+   "Chiot",
+   "Chienne"
+  ],
+  "Cattle": [
+   "Vache",
+   "Taureau",
+   "Bœuf",
+   "Veau",
+   "Génisse",
+   "Bovin"
+  ],
+  "Sheep": [
+   "Mouton",
+   "Brebis",
+   "Agneau",
+   "Bélier"
+  ],
+  "Goat": [
+   "Chèvre",
+   "Chevreau",
+   "Bouc",
+   "Biquette"
+  ],
+  "Horse": [
+   "Cheval",
+   "Jument",
+   "Poulain",
+   "Pouliche",
+   "Étalon",
+   "Hongre"
+  ],
+  "Chicken": [
+   "Poule",
+   "Coq",
+   "Poulet",
+   "Poussin",
+   "Poule domestique"
+  ],
+  "Brown recluse spider": [
+   "Araignée violoniste",
+   "Recluse brune",
+   "Araignée recluse"
+  ],
+  "Cane Corso": [
+   "Cane corso",
+   "Chien de cour italien"
+  ],
+  "Fire salamander": [
+   "Salamandre tachetée"
+  ],
+  "Bat": [
+   "Chauve-souris"
+  ],
+  "African wild dog": [
+   "Lycaon",
+   "Cynhyène"
+  ],
+  "Cape wild dog": [
+   "Lycaon du Cap"
+  ],
+  "Chadian wild dog": [
+   "Lycaon du Tchad"
+  ],
+  "East African wild dog": [
+   "Lycaon d'Afrique de l'Est"
+  ],
+  "Salamandra": [
+   "Salamandre"
+  ],
+  "Opossum": [
+   "Opossum"
+  ],
+  "Lepidopteran": [
+   "Lépidoptère",
+   "Papillon"
+  ],
+  "Barramundi": [
+   "Barramundi"
+  ],
+  "Earless seal": [
+   "Phoque"
+  ],
+  "Owl": [
+   "Hibou",
+   "Chouette"
+  ],
+  "Raccoon dog": [
+   "Chien viverrin"
+  ],
+  "Iguanodon": [
+   "Iguanodon"
+  ],
+  "Barn owl": [
+   "Effraie des clochers",
+   "Chouette effraie",
+   "Dame blanche"
+  ],
+  "Pyrenean Mountain Dog": [
+   "Montagne des Pyrénées",
+   "Patou",
+   "Chien de montagne des Pyrénées"
+  ],
+  "Peacock butterfly": [
+   "Paon-du-jour",
+   "Paon du jour"
+  ],
+  "Woodlouse": [
+   "Cloporte"
+  ],
+  "Skunk": [
+   "Moufette",
+   "Mouffette"
+  ],
+  "Bee": [
+   "Abeille"
+  ],
+  "Coral snake": [
+   "Serpent corail"
+  ],
+  "Cod": [
+   "Morue",
+   "Cabillaud"
+  ],
+  "Donkey": [
+   "Âne",
+   "Ânesse",
+   "Baudet",
+   "Âne domestique"
+  ],
+  "Primate": [
+   "Primate"
+  ],
+  "Genet": [
+   "Genette"
+  ],
+  "Garden dormouse": [
+   "Lérot"
+  ],
+  "Australian Shepherd": [
+   "Berger australien",
+   "Aussie"
+  ],
+  "Common wood pigeon": [
+   "Pigeon ramier",
+   "Palombe"
+  ],
+  "Minois dryas": [
+   "Minois dryas"
+  ],
+  "Carpet shark": [
+   "Requin-tapis"
+  ],
+  "Chevrotain": [
+   "Chevrotain"
+  ],
+  "Hermit crab": [
+   "Bernard-l'ermite",
+   "Pagure"
+  ],
+  "Giant isopod": [
+   "Isopode géant"
+  ],
+  "Mealybug": [
+   "Cochenille farineuse"
+  ],
+  "Horned lizard": [
+   "Lézard cornu"
+  ],
+  "Swift": [
+   "Martinet"
+  ],
+  "Grouse": [
+   "Tétras"
+  ],
+  "Pollock": [
+   "Lieu"
+  ],
+  "Skate": [
+   "Raie"
+  ],
+  "Whiptail stingray": [
+   "Pastenague"
+  ],
+  "Hard tick": [
+   "Tique dure"
+  ],
+  "Drain fly": [
+   "Mouche des éviers"
+  ],
+  "Jackdaw": [
+   "Choucas"
+  ],
+  "Swallow": [
+   "Hirondelle"
+  ],
+  "Bee-eater": [
+   "Guêpier"
+  ],
+  "Scarab beetle": [
+   "Scarabée"
+  ],
+  "Garter snake": [
+   "Couleuvre rayée"
+  ],
+  "Hoopoe": [
+   "Huppe"
+  ],
+  "Sea krait": [
+   "Tricot rayé"
+  ],
+  "Cane toad": [
+   "Crapaud buffle"
+  ],
+  "Daddy long legs": [
+   "Pholque"
+  ],
+  "Orchid bee": [
+   "Abeille à orchidées",
+   "Euglossine"
+  ]
+ },
+ "also": {
+  "Bee": [
+   "Reine des abeilles",
+   "Faux-bourdon",
+   "Ouvrière"
+  ],
+  "Tadpole": [
+   "Têtard"
+  ],
+  "Caterpillar": [
+   "Chenille"
+  ],
+  "Small-spotted catshark": [
+   "Roussette",
+   "Petite roussette"
+  ],
+  "Flying fox": [
+   "Roussette",
+   "Renard volant"
+  ],
+  "Asp": [
+   "Aspic",
+   "Vipère aspic"
+  ],
+  "Latrodectus geometricus": [
+   "Veuve brune"
+  ],
+  "Edible crab": [
+   "Tourteau",
+   "Crabe dormeur"
+  ],
+  "Prawn": [
+   "Gambas",
+   "Bouquet"
+  ],
+  "Fiddler crab": [
+   "Crabe violoniste"
+  ],
+  "Velociraptor": [
+   "Raptor"
+  ],
+  "Giant Pacific octopus": [
+   "Poulpe géant",
+   "Pieuvre géante"
+  ],
+  "Morpho": [
+   "Morpho"
+  ],
+  "Painted lady": [
+   "Belle-dame",
+   "Belle dame",
+   "Vanesse des chardons"
+  ],
+  "Ant": [
+   "Fourmi volante"
+  ],
+  "Bandicoot": [
+   "Bandicoot"
+  ],
+  "Common brushtail possum": [
+   "Possum"
+  ],
+  "Red kangaroo": [
+   "Kangourou roux"
+  ],
+  "Loriini": [
+   "Lori"
+  ],
+  "Common wall lizard": [
+   "Lézard des murailles",
+   "Lézard"
+  ],
+  "Shetland pony": [
+   "Shetland",
+   "Poney Shetland"
+  ],
+  "Common blackbird": [
+   "Merle"
+  ],
+  "Barn swallow": [
+   "Hirondelle",
+   "Hirondelle rustique"
+  ],
+  "Grey parrot": [
+   "Jacquot"
+  ],
+  "Jerboa": [
+   "Jerboa",
+   "Gerboise"
+  ],
+  "Kob": [
+   "Kob",
+   "Cobe de Buffon"
+  ],
+  "Klipspringer": [
+   "Klipspringer",
+   "Oréotrague"
+  ],
+  "Brown noddy": [
+   "Noddi",
+   "Noddi brun"
+  ],
+  "North American porcupine": [
+   "Urson"
+  ],
+  "Uakari": [
+   "Uakari"
+  ],
+  "Common minnow": [
+   "Vairon"
+  ],
+  "Wallaby": [
+   "Walibi",
+   "Wallaby"
+  ],
+  "Jaguarundi": [
+   "Yaguarondi",
+   "Yaguarundi"
+  ],
+  "Zebu": [
+   "Zébu"
+  ],
+  "Clam": [
+   "Palourde"
+  ],
+  "Langoustine": [
+   "Langoustine"
+  ],
+  "Common toad": [
+   "Crapaud"
+  ],
+  "Tyrannosaurus": [
+   "T-rex"
+  ],
+  "Mute swan": [
+   "Cygne"
+  ],
+  "Hermit crab": [
+   "Bernard l'hermite",
+   "Bernard-l'ermite"
+  ],
+  "Brachypelma smithi": [
+   "Mygale à genoux rouges",
+   "Mygale mexicaine à genoux rouges"
+  ]
+ },
+ "as": [
+  [
+   "Sirène",
+   "Siren"
+  ],
+  [
+   "Cheval",
+   "Horse"
+  ],
+  [
+   "Poney",
+   "Pony"
+  ],
+  [
+   "Brochet",
+   "Northern pike"
+  ],
+  [
+   "Moule",
+   "Blue mussel"
+  ],
+  [
+   "Coq",
+   "Chicken"
+  ],
+  [
+   "Couleuvre",
+   "Grass snake"
+  ],
+  [
+   "Panthère",
+   "Leopard"
+  ],
+  [
+   "Bœuf",
+   "Cattle"
+  ],
+  [
+   "Chameau",
+   "Bactrian camel"
+  ],
+  [
+   "Luciole",
+   "Firefly"
+  ],
+  [
+   "Conque",
+   "Conch"
+  ],
+  [
+   "Marsouin",
+   "Harbour porpoise"
+  ],
+  [
+   "Mouche",
+   "Housefly"
+  ],
+  [
+   "Mésange",
+   "Great tit"
+  ],
+  [
+   "Croisé",
+   "Dog"
+  ],
+  [
+   "Bâtard",
+   "Dog"
+  ],
+  [
+   "Tigre blanc",
+   "Tiger"
+  ],
+  [
+   "Lion blanc",
+   "Lion"
+  ],
+  [
+   "Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Welsh Corgi",
+   "Pembroke Welsh Corgi"
+  ],
+  [
+   "Vautour",
+   "Eurasian griffon vulture"
+  ],
+  [
+   "Hibou",
+   "Eurasian eagle-owl"
+  ],
+  [
+   "Oie",
+   "Greylag goose"
+  ],
+  [
+   "Lièvre",
+   "European hare"
+  ],
+  [
+   "Acarien",
+   "Mite"
+  ]
+ ],
+ "drop": [
+  "Aquatic animal",
+  "Marine life",
+  "Odd-eyed cat",
+  "Sea life",
+  "Sus"
+ ],
+ "not": [
+  "boar",
+  "wild boar"
+ ],
+ "hide": [
+  "Jumbie teta",
+  "Irène vierge",
+  "Ninoxe de Christmas",
+  "Faisan vénéré"
+ ],
+ "without": {
+  "Haddock": [
+   "Âne",
+   "Ane"
+  ]
+ }
+}

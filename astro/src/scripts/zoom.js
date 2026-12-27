@@ -3,7 +3,7 @@
 // wider one lies under the closer one, and both grow or shrink around the same point.
 import photos from '../../../data/zoom.json';
 import { CODE, unhide } from '../lib/again.mjs';
-import { FULL, LOOKS, PHOTOS, WORTH, keep, kept, newRound, roundOf } from '../lib/zoom.mjs';
+import { FULL, LOOKS, PHOTOS, WORTH, fileOf, keep, kept, newRound, roundOf } from '../lib/zoom.mjs';
 import { measure } from './analytics.js';
 import { drawThree } from './daily-three.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -28,7 +28,6 @@ let turn = 0; // goes up with every photo, so whatever still runs for the last o
 
 let looks = []; // the <img> of every look that was needed so far
 let z = 1; // look 1 is the closest. Between two looks both are there.
-const file = (id, look) => `/images/zoom/${id}/${look}.webp`;
 function load(look) {
     if (look > LOOKS || !photo) return Promise.resolve();
     if (!looks[look]) {
@@ -36,7 +35,7 @@ function load(look) {
         image.alt = '';
         image.decoding = 'async';
         image.style.zIndex = LOOKS - look;
-        image.src = file(photo.id, look);
+        image.src = fileOf(photo, look);
         image.hidden = true;
         looks[look] = image;
         $('view').append(image);
@@ -175,7 +174,7 @@ async function over(points) {
     $('credit').textContent = '';
     if (points) sfx.win();
     $('name').focus({ preventScroll: true });
-    if (game.got.length < PHOTOS) new Image().src = file(round[game.got.length].id, 1);
+    if (game.got.length < PHOTOS) new Image().src = fileOf(round[game.got.length], 1);
     const [by, license, terms, source] = (await credits())[id] || [];
     if (now !== turn || !by) return;
     const link = (words, url) => (url ? `<a href="${esc(url)}" rel="noopener" target="_blank">${esc(words)}</a>` : esc(words));
@@ -208,7 +207,7 @@ function finish(fresh) {
     $('dared').hidden = theirs === null;
     if (theirs !== null) $('dared').textContent = sum > theirs ? `You beat your friend, ${sum} to ${theirs}.` : sum === theirs ? `The same as your friend: ${sum}.` : `Your friend got ${theirs}.`;
     const called = (id) => animals.get(unhide(id))?.n || '';
-    $('tiles').innerHTML = round.map(({ id }, place) => `<li><img src="${file(id, LOOKS)}" width="160" height="120" alt="" /><b style="--long: ${Math.max(...called(id).split(/[\s-]/).map((word) => word.length))}">${esc(called(id))}</b><strong class="${game.got[place] ? '' : 'none'}">+${game.got[place]}</strong></li>`).join('');
+    $('tiles').innerHTML = round.map(({ id, v }, place) => `<li><img src="${fileOf({ id, v }, LOOKS)}" width="160" height="120" alt="" /><b style="--long: ${Math.max(...called(id).split(/[\s-]/).map((word) => word.length))}">${esc(called(id))}</b><strong class="${game.got[place] ? '' : 'none'}">+${game.got[place]}</strong></li>`).join('');
     drawThree();
     picker.toTop();
     $('sum').focus({ preventScroll: true });

@@ -13,7 +13,8 @@ const { signGuess, hasReceipt } = require('../lib/next-guess');
 const pools = require('../data/extreme-diff-fighters.json');
 const photos = require('../data/zoom.json');
 const root = path.join(__dirname, '..');
-const photoPath = (id, look) => path.join(root, 'images', 'zoom', id, `${look}.webp`);
+const { fileOf } = require('../astro/src/lib/zoom.mjs');
+const photoPath = (id, look) => path.join(root, fileOf(photos.find((photo) => photo.id === id), look));
 
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/abs-next-test';

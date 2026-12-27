@@ -1,6 +1,7 @@
 // Way Too Close (/guess-the-animal): guess the animal from a zoomed in photo. Five photos a round, six looks at each, the closest one first.
 // scripts/zoom.js runs it. data/zoom.json has the photos: { id: the animal's name mixed up (again.mjs), x, y: the point that stays where it
-// is while the camera moves back, r: how much more every look shows }. The files are images/zoom/<id>/<look>.webp.
+// is while the camera moves back, r: how much more every look shows, v: looks 2 to 6 were cut again }. The files are images/zoom/<id>/<look>.webp,
+// and <look>-<v>.webp after another cut: pictures are kept for a year under one address. Look 1 never changes, somebody may have guessed from it.
 import { dealer, newCode, shuffled } from './again.mjs';
 
 export const PHOTOS = 5;
@@ -8,6 +9,7 @@ export const PHOTOS = 5;
 export const WORTH = Object.freeze([100, 80, 60, 40, 20, 10]);
 export const LOOKS = WORTH.length;
 export const FULL = PHOTOS * WORTH[0];
+export const fileOf = ({ id, v }, look) => `/images/zoom/${id}/${look}${v && look > 1 ? `-${v}` : ''}.webp`;
 
 // The code of a round always brings the same photos, so a friend gets them too. A code of five letters deals from the first DEALT photos:
 // new ones go to the end of the list and need a longer code, or every link that somebody sent would change.

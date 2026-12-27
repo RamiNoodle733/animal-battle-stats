@@ -28,6 +28,7 @@ import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
 import { dayNumber } from '../astro/src/lib/extreme-diff-day.mjs';
 import { nextOpponent } from '../lib/next-opponent.mjs';
+import { fileOf } from '../astro/src/lib/zoom.mjs';
 import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
@@ -224,7 +225,7 @@ async function nextPhoto(request, env, url) {
             headers: { 'Content-Type': 'application/json; charset=utf-8' }
         }), url, { cacheControl: 'no-store' });
     }
-    const asset = new URL(`/images/zoom/${opponent.id}/${look}.webp`, url);
+    const asset = new URL(fileOf(opponent, look), url);
     const photo = await env.ASSETS.fetch(new Request(asset, { method: request.method, redirect: 'manual' }));
     if (photo.status !== 200) return missing();
     // Asset redirects, validators and other headers could identify the original.

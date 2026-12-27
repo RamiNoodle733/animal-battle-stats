@@ -11,7 +11,7 @@ const playwright = require('playwright');
 const cardUnder = require('./on-roblox-card');
 const photos = require('../data/zoom.json');
 const { unhide } = require('../astro/src/lib/again.mjs');
-const { FIRST, LOOKS, PHOTOS, WORTH, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
+const { FIRST, LOOKS, PHOTOS, WORTH, fileOf, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
 
 const safari = process.env.BROWSER === 'webkit';
 let server, browser, origin, animals;
@@ -76,7 +76,7 @@ test('a whole round on a phone: found at once, found later, sent, given up, and 
     const page = await open(t);
     const round = roundOf(FIRST, photos);
     const slugs = round.map(({ id }) => unhide(id));
-    const file = (at, look) => `/images/zoom/${round[at].id}/${look}.webp`;
+    const file = (at, look) => fileOf(round[at], look);
     assert.deepEqual([await text(page, 'count'), await text(page, 'worth'), await text(page, 'look')], [`Photo 1 of ${PHOTOS}`, '+100', `Look 1 of ${LOOKS}`]);
     assert.deepEqual(await showing(page), [file(0, 1)]);
     await fits(page);
@@ -167,7 +167,7 @@ test('a reload goes on where it was', async (t) => {
     await page.reload();
     await phase(page, 'ask');
     assert.deepEqual([await text(page, 'count'), await text(page, 'worth')], [`Photo 2 of ${PHOTOS}`, '+80']);
-    assert.deepEqual(await showing(page), [`/images/zoom/${round[1].id}/2.webp`]);
+    assert.deepEqual(await showing(page), [fileOf(round[1], 2)]);
     assert.deepEqual(page.wrong, []);
 });
 
@@ -189,7 +189,8 @@ test('a friend gets the same five, and hears who was better', async (t) => {
 
 test('one photo from a friend: its own page starts with it, also in the middle of another round', async (t) => {
     const page = await open(t);
-    const { id } = photos.find((photo) => !roundOf(FIRST, photos).some((old) => old.id === photo.id));
+    const own = photos.find((photo) => !roundOf(FIRST, photos).some((old) => old.id === photo.id));
+    const { id } = own;
     const second = await open(t, { context: page.context(), address: `${HOME}/${id}` });
     assert.deepEqual(await showing(second), [`/images/zoom/${id}/1.webp`]);
     assert.equal(JSON.parse(await second.evaluate(() => localStorage.getItem('abs-zoom'))).code, roundFrom(id, photos));
@@ -209,7 +210,7 @@ test('on a laptop, with all its motion: typed, sent with Enter, and everything o
     await part(page, 'input').fill(animals.get(unhide(id)).n);
     await page.keyboard.press('Enter');
     await phase(page, 'found');
-    assert.deepEqual(await showing(page), [`/images/zoom/${id}/${LOOKS}.webp`]);
+    assert.deepEqual(await showing(page), [fileOf(own, LOOKS)]);
     const low = await part(page, 'next').evaluate((button) => button.getBoundingClientRect().bottom);
     assert.ok(low < LAPTOP.height, `Next photo ends at ${low}`);
     await fits(page);

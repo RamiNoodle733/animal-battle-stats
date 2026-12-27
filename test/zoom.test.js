@@ -10,7 +10,7 @@ const path = require('node:path');
 const photos = require('../data/zoom.json');
 const credits = require('../data/image-credits.json').animals;
 const { CODE, hide, unhide } = require('../astro/src/lib/again.mjs');
-const { DEALT, FIRST, FULL, LOOKS, PHOTOS, WORTH, keep, kept, newRound, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
+const { DEALT, FIRST, FULL, LOOKS, PHOTOS, WORTH, fileOf, keep, kept, newRound, roundFrom, roundOf } = require('../astro/src/lib/zoom.mjs');
 
 const root = path.join(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -20,13 +20,14 @@ test('every photo is of an animal we know, with a free license, and has all its 
     const known = new Set(require('../animal_stats.json').map((one) => one.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));
     assert.equal(new Set(ids(photos)).size, photos.length);
     assert.ok(photos.length >= DEALT, `${photos.length} photos`);
-    for (const { id, x, y, r } of photos) {
+    for (const photo of photos) {
+        const { id, x, y, r } = photo;
         const slug = unhide(id);
         assert.ok(known.has(slug) && hide(slug) === id, `${id}: ${slug}`);
         assert.ok(!/(^|-)(boar|warthog|hog)$/.test(slug), slug);
         assert.ok(x >= 0 && x <= 1 && y >= 0 && y <= 1 && r > 1.2 && r < 1.8, `${slug}: ${x} ${y} ${r}`);
         assert.match(credits[slug]?.license || '', /^(CC BY|CC0|Public domain)/, slug);
-        for (const name of [...Array.from({ length: LOOKS }, (_, look) => `${look + 1}.webp`), 'share.jpg']) {
+        for (const name of [...Array.from({ length: LOOKS }, (_, look) => path.basename(fileOf(photo, look + 1))), 'share.jpg']) {
             const file = path.join(root, 'images', 'zoom', id, name);
             assert.ok(fs.existsSync(file), `${slug}: ${name}`);
             assert.ok(fs.statSync(file).size < 260_000, `${slug}: ${name} is too big for a phone`);

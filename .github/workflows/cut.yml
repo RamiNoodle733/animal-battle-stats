@@ -1,18 +1,14 @@
-name: more names of animals per language
-on:
-  push:
-    branches: [claude/abs-cutouts]
-permissions:
-  contents: read
+name: Cutouts
+on: { push: { branches: [claude/abs-cutouts] } }
 jobs:
-  more:
+  words:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { code: [ru, tr, nl, sv, id, ja], part: [0] } }
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: node second-names.mjs ${{ matrix.code }} ${{ matrix.part }} 1
+      - run: node ngram.mjs ${{ matrix.part }} 8
       - uses: actions/upload-artifact@v4
-        with: { name: "redirects-${{ matrix.code }}-${{ matrix.part }}", path: "redirects-*.json", retention-days: 5 }
+        with: { name: "ngram-${{ matrix.part }}", path: out }

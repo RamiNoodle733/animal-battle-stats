@@ -26,6 +26,8 @@ Where to correct a language:
 
 - `said/<code>.json`: every line of the game and its pages, the questions, and the words the questions look for.
 - `typed/<code>.json`: about a thousand answers people would type, by question.
+- `shown.mjs`: words that keep a name out of the examples and off the letter pages (gods, demons, saints …). Such a name still counts
+  when somebody types it: "божья коровка" is a ladybug and nothing else. So never `drop` an everyday name because of such a word.
 - `fix/<code>.json`: `names` `{ id: ["the name to show", "other names"] }`, `also` `{ id: ["another name"] }`, `as` `[["Kuh", id]]` (a plain word that
   counts as an animal with a longer name), `drop` `[id]`, `hide` `["name never shown on a letter page"]`, `words` and `no_words`
   `{ colour: [...] }` (more or fewer words for a question), `top` and `low` (the look-ups worth 10 and 100 points).

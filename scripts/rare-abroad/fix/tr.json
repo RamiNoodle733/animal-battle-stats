@@ -21,22 +21,2004 @@
    "su aygırı",
    "hipopotam"
   ],
-  "Mantis": [
+  "Q261485": [
+   "taşemen"
+  ],
+  "Q39266": [
+   "yavru köpek"
+  ],
+  "Q754336": [
+   "Anadolu parsı"
+  ],
+  "Q584064": [
+   "balıkçı sansar"
+  ],
+  "Q192095": [
+   "caretta caretta",
+   "karetta karetta",
+   "karetta",
+   "caretta"
+  ],
+  "Q34706": [
+   "leopar"
+  ],
+  "Q25265": [
+   "kedi"
+  ],
+  "Q549": [
+   "beta balığı",
+   "betta"
+  ],
+  "Q33602": [
+   "panda"
+  ],
+  "Q21082": [
+   "Cane Corso"
+  ],
+  "Q29099": [
+   "Dachshund",
+   "daksund",
+   "sosis köpeği",
+   "sosis köpek"
+  ],
+  "Q131250": [
+   "mantis",
    "peygamberdevesi",
-   "peygamber devesi",
-   "mantis"
+   "peygamber devesi"
+  ],
+  "Q26842": [
+   "gümüş böceği"
+  ],
+  "Q14332": [
+   "tiranozor",
+   "Tyrannosaurus rex",
+   "tirannozor",
+   "tiranazor",
+   "tiranozor rex",
+   "T. rex"
+  ],
+  "Q321087": [
+   "aga kurbağası"
+  ],
+  "Q284352": [
+   "kahverengi yalnız örümcek"
+  ],
+  "Q780": [
+   "tavuk"
+  ],
+  "Q5194": [
+   "su ayısı"
+  ],
+  "Q506524": [
+   "amip"
+  ],
+  "Q21834": [
+   "keseli sıçan",
+   "opossum",
+   "oposum",
+   "keseli sıçangiller",
+   "Didelphidae"
+  ],
+  "Q159323": [
+   "yayın balığı"
+  ],
+  "Q129544": [
+   "dugong"
+  ],
+  "Q79803": [
+   "ginepig",
+   "gine pig",
+   "kobay faresi"
+  ],
+  "Q37624": [
+   "Belçika çoban köpeği"
+  ],
+  "Q242851": [
+   "Amerikan ördeği"
+  ],
+  "Q18700": [
+   "pabuç gagalı leylek"
+  ],
+  "Q134964": [
+   "Tazmanya canavarı",
+   "Tazmanya keseli sansarı"
+  ],
+  "Q25437": [
+   "sansar"
+  ],
+  "Q80479": [
+   "kuyruksüren"
+  ],
+  "Q25357": [
+   "kuzgun"
+  ],
+  "Q30535": [
+   "gökdoğan"
+  ],
+  "Q82728": [
+   "Amerikan bizonu"
+  ],
+  "Q42610": [
+   "İran kedisi"
+  ],
+  "Q42797": [
+   "manati"
+  ],
+  "Q38287": [
+   "Jack Russell teriyeri"
+  ],
+  "Q25324": [
+   "yaban köpeği",
+   "köpekgil",
+   "köpekgiller"
+  ],
+  "Q48385308": [
+   "tahtakurusu"
+  ],
+  "Q21824": [
+   "dikenli karıncayiyen",
+   "ekidna"
+  ],
+  "Q1228564": [
+   "çayır sineği"
+  ],
+  "Q38751": [
+   "Malta köpeği"
+  ],
+  "Q26913": [
+   "liman foku"
+  ],
+  "Q2305997": [
+   "üç renkli kedi"
+  ],
+  "Q160": [
+   "balina"
+  ],
+  "Q25341": [
+   "ötücü kuş"
+  ],
+  "Q21790": [
+   "tek delikli memeli"
+  ],
+  "Q179204": [
+   "pterozor"
+  ],
+  "Q43375": [
+   "Avrasya vaşağı"
+  ],
+  "Q220457": [
+   "deniz palamudu"
+  ],
+  "Q130966": [
+   "spinozor"
+  ],
+  "Q22712": [
+   "Przewalski atı"
+  ],
+  "Q39295": [
+   "Sibirya kurdu",
+   "Siberian Husky",
+   "Sibirya huskisi",
+   "huski"
+  ],
+  "Q46212": [
+   "aardvark"
+  ],
+  "Q2369129": [
+   "diş balığı"
+  ],
+  "Q7295": [
+   "Mısır mausu"
+  ],
+  "Q900949": [
+   "iskorpit"
+  ],
+  "Q206538": [
+   "karıncayiyen"
+  ],
+  "Q42667": [
+   "Norveç orman kedisi"
+  ],
+  "Q861966": [
+   "gübre böceği"
+  ],
+  "Q48428": [
+   "yırtıcı kuş"
+  ],
+  "Q177601": [
+   "makak"
+  ],
+  "Q102470": [
+   "insansı maymun"
+  ],
+  "Q25441": [
+   "sölenter"
+  ],
+  "Q128257": [
+   "kafadan bacaklı"
+  ],
+  "Q25407": [
+   "bombus arısı",
+   "bombus"
+  ],
+  "Q81228": [
+   "varan"
+  ],
+  "Q178973": [
+   "evcil gelincik"
+  ],
+  "Q25587": [
+   "fok",
+   "fok balığı"
+  ],
+  "Q38800": [
+   "Patterdale teriyeri"
+  ],
+  "Q1358": [
+   "örümceğimsi"
+  ],
+  "Q230177": [
+   "büyük kedi"
+  ],
+  "Q11721": [
+   "avcı örümceği"
+  ],
+  "Q7119": [
+   "tekir balığı"
+  ],
+  "Q204861": [
+   "kemikli balık"
+  ],
+  "Q206630": [
+   "kiraz kuşu"
+  ],
+  "Q10627": [
+   "kurt örümceği"
+  ],
+  "Q37848": [
+   "Boykin spanyeli"
+  ],
+  "Q530397": [
+   "aligatör",
+   "aligator"
+  ],
+  "Q36396": [
+   "sıçan"
+  ],
+  "Q25565": [
+   "karga"
+  ],
+  "Q900344": [
+   "trakonya"
+  ],
+  "Q146641": [
+   "sudak"
+  ],
+  "Q14403": [
+   "velosiraptor",
+   "raptor"
+  ],
+  "Q1311395": [
+   "deniz tarağı"
+  ],
+  "Q109535791": [
+   "Tonya finosu"
+  ],
+  "Q14384": [
+   "triseratops"
+  ],
+  "Q184389": [
+   "yeleli kurt",
+   "Chrysocyon brachyurus"
+  ],
+  "Q14388": [
+   "stegozor",
+   "stegosor"
+  ],
+  "Q210826": [
+   "İngiliz atı",
+   "safkan İngiliz atı"
+  ],
+  "Q223939": [
+   "nautilus"
+  ],
+  "Q1194382": [
+   "kırmızı ateş karıncası"
+  ],
+  "Q5185": [
+   "yuvarlak solucan"
+  ],
+  "Q649306": [
+   "Mısır kuyruksüreni"
+  ],
+  "Q42654": [
+   "Rus mavisi",
+   "Russian blue"
+  ],
+  "Q199758": [
+   "mavi alakarga"
+  ],
+  "Q181871": [
+   "mersin balığı"
+  ],
+  "Q29149": [
+   "Fransız buldoğu",
+   "Fransız bulldog",
+   "French bulldog"
+  ],
+  "Q185864": [
+   "misk kedisi"
+  ],
+  "Q26381": [
+   "guguk kuşu"
+  ],
+  "Q11687": [
+   "zıplayan örümcek",
+   "sıçrayan örümcek"
+  ],
+  "Q1452250": [
+   "yol koşucusu"
+  ],
+  "Q25431": [
+   "deniz ineği"
+  ],
+  "Q171446": [
+   "mercan"
+  ],
+  "Q102857": [
+   "bal arısı"
+  ],
+  "Q8154335": [
+   "yalıçapkını"
+  ],
+  "Q185239": [
+   "galago"
+  ],
+  "Q26114": [
+   "çulluk"
+  ],
+  "Q54696": [
+   "kumru"
+  ],
+  "Q127470": [
+   "deniz patlıcanı",
+   "deniz hıyarı"
+  ],
+  "Q143569": [
+   "unlu bit",
+   "pamuklu bit"
+  ],
+  "Q623169": [
+   "valabi"
+  ],
+  "Q216136": [
+   "ağlı piton"
+  ],
+  "Q288222": [
+   "büyük yüzgeçli kalamar"
+  ],
+  "Q41631": [
+   "sivri fare"
+  ],
+  "Q83931": [
+   "göçmen çekirge"
+  ],
+  "Q26490": [
+   "kerkenez"
+  ],
+  "Q273071": [
+   "Arap tavşanı"
+  ],
+  "Q3901247": [
+   "karabatak"
+  ],
+  "Q228283": [
+   "kedi"
+  ],
+  "Q83244": [
+   "kokarca"
+  ],
+  "Q312131": [
+   "mosazor"
+  ],
+  "Q81091": [
+   "Avrupa bizonu"
+  ],
+  "Q40621": [
+   "ankilozor"
+  ],
+  "Q147256": [
+   "deniz şakayığı"
+  ],
+  "Q184067": [
+   "ıslıklı tavşan",
+   "pika"
+  ],
+  "Q1075697": [
+   "ateş karıncası"
+  ],
+  "Q446728": [
+   "Eski Dünya akbabası"
+  ],
+  "Q25439": [
+   "ağaçkakan"
+  ],
+  "Q14397": [
+   "brakiyozor",
+   "brakiozor"
+  ],
+  "Q25420": [
+   "ateş böceği"
+  ],
+  "Q472616": [
+   "palyaço balığı"
+  ],
+  "Q26700": [
+   "kulaklı fok"
+  ],
+  "Q743214": [
+   "Spix arası"
+  ],
+  "Q28319": [
+   "pul kanatlı"
+  ],
+  "Q25371": [
+   "kıkırdaklı balık"
+  ],
+  "Q166812": [
+   "tatlı su levreği"
+  ],
+  "Q147267": [
+   "Virjinya opossumu"
+  ],
+  "Q108235": [
+   "yediuyur"
+  ],
+  "Q144144": [
+   "dişli balina"
+  ],
+  "Q244274": [
+   "koşnil"
+  ],
+  "Q8535351": [
+   "cüce geyik"
+  ],
+  "Q7962": [
+   "Amerikan kısa tüylü kedisi",
+   "American shorthair"
+  ],
+  "Q26838": [
+   "yaban tavşanı"
+  ],
+  "Q171052": [
+   "örümcek kuşu"
+  ],
+  "Q205329": [
+   "Amazon yunusu"
+  ],
+  "Q389250": [
+   "yer sincabı"
+  ],
+  "Q464424": [
+   "top piton",
+   "kraliyet pitonu"
+  ],
+  "Q1165550": [
+   "marangoz arısı"
+  ],
+  "Q14330": [
+   "diplodokus"
+  ],
+  "Q215760": [
+   "okyanus yunusu"
+  ],
+  "Q192662": [
+   "hamsi"
+  ],
+  "Q130888": [
+   "meyve sineği"
+  ],
+  "Q383963": [
+   "hortumlu böcek"
+  ],
+  "Q192754": [
+   "Hint kobrası"
+  ],
+  "Q25354": [
+   "alakarga"
+  ],
+  "Q836347": [
+   "geniş parmaklı keler"
+  ],
+  "Q183339": [
+   "kara antilop"
+  ],
+  "Q231439": [
+   "karınca aslanı"
+  ],
+  "Q183383": [
+   "kolugo"
+  ],
+  "Q599672": [
+   "Borneo orangutanı"
+  ],
+  "Q321976": [
+   "manta vatozu"
+  ],
+  "Q25402": [
+   "sessiz kuğu",
+   "beyaz kuğu"
+  ],
+  "Q104825": [
+   "köstebek"
+  ],
+  "Q188029": [
+   "çubuk böceği"
+  ],
+  "Q208304": [
+   "çit kuşu"
+  ],
+  "Q41694": [
+   "Hazer yılanı"
+  ],
+  "Q25438": [
+   "ak kuyruklu kartal"
+  ],
+  "Q912336": [
+   "alageyik"
+  ],
+  "Q312009": [
+   "kuru kafa kelebeği"
+  ],
+  "Q194240": [
+   "ötücü kuş"
+  ],
+  "Q183686": [
+   "uçan balık"
+  ],
+  "Q19171": [
+   "nandu"
+  ],
+  "Q42573": [
+   "Burma kedisi",
+   "Burmese"
+  ],
+  "Q325064": [
+   "ağaç kangurusu"
+  ],
+  "Q214034": [
+   "pisi balığı"
+  ],
+  "Q4535": [
+   "Baykal foku"
+  ],
+  "Q188879": [
+   "Atlantik somonu"
+  ],
+  "Q193106": [
+   "gagalı balina"
+  ],
+  "Q170831": [
+   "uzun kuyruklu baştankara"
+  ],
+  "Q203538": [
+   "şahin gagalı kaplumbağa"
+  ],
+  "Q14746702": [
+   "dev izopod"
+  ],
+  "Q311534": [
+   "tabanca karidesi"
+  ],
+  "Q271841": [
+   "hadrozor"
+  ],
+  "Q833503": [
+   "kral somonu"
+  ],
+  "Q3866060": [
+   "misk geyiği"
+  ],
+  "Q3406": [
+   "ciklet balığı",
+   "çiklit balığı"
+  ],
+  "Q753860": [
+   "lağım sineği"
+  ],
+  "Q261025": [
+   "çam kese böceği"
+  ],
+  "Q844058": [
+   "Clydesdale atı",
+   "Clydesdale"
+  ],
+  "Q747278": [
+   "ev gekosu"
+  ],
+  "Q502220": [
+   "papağan balığı"
+  ],
+  "Q5506425": [
+   "meyve yarasası"
+  ],
+  "Q5175068": [
+   "deniz koyunu"
+  ],
+  "Q23340": [
+   "tenrek"
+  ],
+  "Q18952": [
+   "deniz halkalı solucanı"
+  ],
+  "Q310537": [
+   "mikroraptor"
+  ],
+  "Q19119": [
+   "yalancı akrep"
+  ],
+  "Q26050": [
+   "ardıç kuşu"
+  ],
+  "Q27027": [
+   "mutur"
+  ],
+  "Q15302923": [
+   "Anadolu engereği"
+  ],
+  "Q1124833": [
+   "sokak köpeği"
+  ],
+  "Q26012": [
+   "baykuş"
+  ],
+  "Q26623": [
+   "su tavuğu"
+  ],
+  "Q29858": [
+   "tarla kuşu",
+   "toygar"
+  ],
+  "Q133325": [
+   "Pasifik somonu"
+  ],
+  "Q184858": [
+   "Yeni Dünya akbabası"
+  ],
+  "Q271623": [
+   "kitap biti"
+  ],
+  "Q159715": [
+   "tenya"
+  ],
+  "Q184616": [
+   "evcikli böcek"
+  ],
+  "Q26617": [
+   "sağan"
+  ],
+  "Q288720": [
+   "boynuzlu kertenkele"
+  ],
+  "Q3116028": [
+   "kuzeybatı kurdu"
+  ],
+  "Q25950": [
+   "ebabil"
+  ],
+  "Q212694": [
+   "mahmuzlu camgöz"
+  ],
+  "Q229084": [
+   "misk geyiği"
+  ],
+  "Q230502": [
+   "kız böceği"
+  ],
+  "Q756311": [
+   "Galapagos ispinozu"
+  ],
+  "Q752274": [
+   "toprak yaban arısı"
+  ],
+  "Q587145": [
+   "kır yarasası"
+  ],
+  "Q13428438": [
+   "Eski Dünya akbabası"
+  ],
+  "Q840849": [
+   "deve kuşu"
+  ],
+  "Q207796": [
+   "tuygun"
+  ],
+  "Q25978": [
+   "yağmur kuşu"
+  ],
+  "Q179983": [
+   "bağırtlak"
+  ],
+  "Q925103": [
+   "Türk hamsterı"
+  ],
+  "Q302215": [
+   "Çin timsah kertenkelesi"
+  ],
+  "Q652142": [
+   "kalkan böceği"
+  ],
+  "Q157875": [
+   "marangoz karıncası",
+   "marangoz karınca"
+  ],
+  "Q732737": [
+   "langur"
+  ],
+  "Q37934": [
+   "beyaz İsviçre çoban köpeği"
+  ],
+  "Q27112": [
+   "peçeli baykuş"
+  ],
+  "Q53752": [
+   "cam kurbağa"
+  ],
+  "Q243242": [
+   "yeşil kara kurbağası"
+  ],
+  "Q244377": [
+   "Mısır kobrası"
+  ],
+  "Q188854": [
+   "Arap bülbülü"
+  ],
+  "Q571443": [
+   "Antarktika krili"
+  ],
+  "Q59905": [
+   "kırlangıçkuyruk"
+  ],
+  "Q170713": [
+   "küpeli yılan",
+   "su yılanı"
+  ],
+  "Q127768": [
+   "iğnesiz arı"
+  ],
+  "Q38383": [
+   "İngiliz buldoğu",
+   "English bulldog",
+   "bulldog",
+   "buldog"
+  ],
+  "Q134301286": [
+   "yaban kedisi",
+   "orman kedisi"
+  ],
+  "Q11954112": [
+   "Himalaya kara ayısı",
+   "Himalaya ayısı"
+  ],
+  "Q3222766": [
+   "brontozor",
+   "Brontosaurus"
+  ],
+  "Q1196071": [
+   "collie"
+  ],
+  "Q45262": [
+   "elma kurdu"
+  ],
+  "Q244770": [
+   "gerbil"
+  ],
+  "Q27016": [
+   "su sıçanı"
+  ],
+  "Q996673": [
+   "karayılan"
+  ],
+  "Q1043473": [
+   "kürklü fok",
+   "deniz ayısı"
+  ],
+  "Q2189969": [
+   "örümcek yengeci"
+  ],
+  "Q2731073": [
+   "aynalı sazan"
+  ],
+  "Q156454": [
+   "atalanta kelebeği"
+  ],
+  "Q615290": [
+   "yaprak arısı"
+  ],
+  "Q1137615": [
+   "ev örümceği"
+  ],
+  "Q158699": [
+   "tavus kuşu kelebeği"
+  ],
+  "Q693690": [
+   "boğa"
+  ],
+  "Q232284": [
+   "karagöz",
+   "karagöz balığı"
+  ],
+  "Q38856": [
+   "Meksika tüysüz köpeği",
+   "xoloitzcuintli",
+   "xoloitzcuintle"
+  ],
+  "Q42563": [
+   "Birman kedisi",
+   "Birman"
+  ],
+  "Q571449": [
+   "Antarktika kürklü foku"
+  ],
+  "Q6408": [
+   "su kurbağası"
+  ],
+  "Q183364": [
+   "guguk kuşu"
+  ],
+  "Q55372": [
+   "kara kurbağası"
+  ],
+  "Q106133": [
+   "ev sıçanı",
+   "kara sıçan"
+  ],
+  "Q307047": [
+   "yeşil kertenkele"
+  ],
+  "Q186615": [
+   "duvar kertenkelesi"
+  ],
+  "Q213021": [
+   "Gentoo pengueni"
+  ],
+  "Q591480": [
+   "tepeli penguen"
+  ],
+  "Q45614": [
+   "tay",
+   "at yavrusu"
+  ],
+  "Q2935": [
+   "buzağı",
+   "inek yavrusu"
+  ],
+  "Q11748378": [
+   "inek"
+  ],
+  "Q16529344": [
+   "kaz",
+   "qaz"
+  ],
+  "Q916760": [
+   "langust"
+  ],
+  "Q286026": [
+   "sübye"
+  ],
+  "Q1597484": [
+   "kulak uyuzu akarı"
+  ],
+  "Q604663": [
+   "kurt balığı"
+  ],
+  "Q1975704": [
+   "ışıldak balığı"
+  ],
+  "Q4764": [
+   "turna"
+  ],
+  "Q14400": [
+   "allozor"
+  ],
+  "Q58910": [
+   "Holştayn"
+  ],
+  "Q757353": [
+   "büyük çekiç başlı köpek balığı"
+  ],
+  "Q42720": [
+   "Ankara kedisi"
+  ],
+  "Q1995662": [
+   "tavus kuşu örümceği"
+  ],
+  "Q3808922": [
+   "deniz biti"
+  ],
+  "Q134772": [
+   "tuzlu su karidesi"
+  ],
+  "Q852831": [
+   "ışık böceği"
+  ],
+  "Q131006": [
+   "bariyoniks"
+  ],
+  "Q309392": [
+   "kölofiz"
+  ],
+  "Q1934004": [
+   "kırmızı kara yengeci"
+  ],
+  "Q592165": [
+   "Karayip resif köpek balığı"
+  ],
+  "Q1861297": [
+   "kral yengeci"
+  ],
+  "Q159404": [
+   "Amerikan boğa kurbağası"
+  ],
+  "Q81900": [
+   "kalamar"
+  ],
+  "Q15879": [
+   "kertenkele"
+  ],
+  "Q1345952": [
+   "zümrüt kelebeği"
+  ],
+  "Q1342298": [
+   "pençeli kurbağa",
+   "Xenopus"
+  ],
+  "Q159543": [
+   "yedi benekli uğur böceği"
+  ],
+  "Q42724": [
+   "Türk Van kedisi"
+  ],
+  "Q261363": [
+   "kunduz"
+  ],
+  "Q3473576": [
+   "palamut"
+  ],
+  "Q47793": [
+   "tilapya"
+  ],
+  "Q337509": [
+   "bahçe örümceği"
+  ],
+  "Q37803": [
+   "Pirene dağ köpeği"
+  ],
+  "Q243727": [
+   "tarla faresi"
+  ],
+  "Q42630": [
+   "Sibirya kedisi"
+  ],
+  "Q10952397": [
+   "tarla faresi"
+  ],
+  "Q130980": [
+   "Iguanodon"
   ]
  },
  "also": {
   "Q38280": [
+   "schäferhund",
+   "deutscher schäferhund",
+   "alman çoban iti",
+   "kurt köpeği",
+   "Alman kurt köpeği",
+   "Alman kurdu köpeği",
    "Alman kurdu",
    "Alman çoban köpeği"
+  ],
+  "Q146": [
+   "pişik",
+   "pişiklər",
+   "kedicik",
+   "pisi pisi"
+  ],
+  "Q147": [
+   "pişik balası",
+   "kedi yavrusu"
+  ],
+  "Q140": [
+   "yavru aslan",
+   "şir"
+  ],
+  "Q910363": [
+   "torik",
+   "torik balığı"
+  ],
+  "Q144": [
+   "köpəklər",
+   "köpək",
+   "ev köpeği"
+  ],
+  "Q39266": [
+   "köpek yavrusu"
+  ],
+  "Q18498": [
+   "qurd"
+  ],
+  "Q461432": [
+   "çinekop",
+   "çinakop",
+   "kofana",
+   "sarıkanat",
+   "lüfer balığı"
+  ],
+  "Q42636": [
+   "skotiş",
+   "Scottish Fold kedisi"
+  ],
+  "Q29273": [
+   "britisch kurzhaar",
+   "bkh",
+   "britiş",
+   "British Shorthair kedisi",
+   "British kısa tüylü"
+  ],
+  "Q22718": [
+   "axolotl",
+   "aksolot"
+  ],
+  "Q129026": [
+   "weißer hai",
+   "büyük beyaz"
+  ],
+  "Q33602": [
+   "panda ayısı"
+  ],
+  "Q5113": [
+   "quş",
+   "kuş yavrusu"
+  ],
+  "Q121221": [
+   "wellensittich",
+   "welli",
+   "muhabbet",
+   "muhabbet kuşları"
+  ],
+  "Q1474329": [
+   "tekir kedi",
+   "tekir kedisi"
+  ],
+  "Q38508": [
+   "Sivas kangal",
+   "karabaş",
+   "kangal köpek"
+  ],
+  "Q42688": [
+   "ragdoll kedisi"
+  ],
+  "Q862089": [
+   "zürafə"
+  ],
+  "Q830": [
+   "inək balası",
+   "buzov",
+   "inək",
+   "inek yavrusu"
+  ],
+  "Q33609": [
+   "eisbär",
+   "ayı balası",
+   "beyaz ayı"
+  ],
+  "Q2102": [
+   "schlange",
+   "ilan"
+  ],
+  "Q388450": [
+   "qarğa"
+  ],
+  "Q42659": [
+   "maine coon katze",
+   "Maine Coon kedisi",
+   "meyn kun"
+  ],
+  "Q125525": [
+   "çaqqal"
+  ],
+  "Q3270185": [
+   "kokarca böceği"
+  ],
+  "Q514809": [
+   "nymphensittich",
+   "sultan"
+  ],
+  "Q780": [
+   "toyuq",
+   "xoruz",
+   "cücə",
+   "tavuk yavrusu"
+  ],
+  "Q188387": [
+   "Karadeniz hamsisi",
+   "hamsi balığı"
+  ],
+  "Q8331": [
+   "tülkü"
+  ],
+  "Q44299": [
+   "koyot",
+   "kojot"
+  ],
+  "Q38686": [
+   "goldın",
+   "goldın retriever"
+  ],
+  "Q152": [
+   "balıqlar",
+   "balıq"
+  ],
+  "Q25900": [
+   "dovşan"
+  ],
+  "Q28425": [
+   "fledermaus",
+   "yarasa yavrusu"
+  ],
+  "Q213383": [
+   "kuş örümceği"
+  ],
+  "Q653": [
+   "şivava",
+   "çivava",
+   "chiwawa"
+  ],
+  "Q6573": [
+   "hamster faresi",
+   "hamstır"
+  ],
+  "Q38904": [
+   "pudel",
+   "toy poodle",
+   "kaniş köpeği",
+   "fino"
+  ],
+  "Q39093": [
+   "rottweiler köpeği",
+   "rottweiller"
+  ],
+  "Q1661828": [
+   "ev hamam böceği"
+  ],
+  "Q165278": [
+   "turna"
+  ],
+  "Q39579": [
+   "zwergspitz",
+   "pom"
+  ],
+  "Q42604": [
+   "siamkatze",
+   "siamese"
+  ],
+  "Q5070208": [
+   "kanguru yavrusu"
+  ],
+  "Q127216": [
+   "adler",
+   "qartal"
+  ],
+  "Q2934": [
+   "keçi balası",
+   "keçi yavrusu"
+  ],
+  "Q38726": [
+   "lab"
+  ],
+  "Q38494": [
+   "Belçika kurdu",
+   "malinua"
+  ],
+  "Q159543": [
+   "gelin böceği",
+   "uç uç böceği"
+  ],
+  "Q686698": [
+   "munchkin"
+  ],
+  "Q7386": [
+   "ameise",
+   "qarışqa",
+   "kanatlı karınca",
+   "uçan karınca",
+   "işçi karınca"
+  ],
+  "Q42610": [
+   "perserkatze",
+   "persian"
+  ],
+  "Q38287": [
+   "jack rasıl"
+  ],
+  "Q42583": [
+   "bengal cat"
+  ],
+  "Q7368": [
+   "qoç",
+   "qoyun",
+   "quzu"
+  ],
+  "Q38751": [
+   "malteser",
+   "maltese terrier",
+   "malta teriyeri"
+  ],
+  "Q171004": [
+   "grizli"
+  ],
+  "Q123141": [
+   "goldfisch",
+   "japon",
+   "altın balık"
+  ],
+  "Q122783": [
+   "kara ayı",
+   "siyah ayı"
+  ],
+  "Q166794": [
+   "manul"
+  ],
+  "Q3736439": [
+   "ente",
+   "ördək",
+   "ördek palazı",
+   "ördek yavrusu",
+   "yavru ördek"
+  ],
+  "Q42667": [
+   "norwegische waldkatze",
+   "Norveç kedisi"
+  ],
+  "Q38570": [
+   "alabai"
+  ],
+  "Q10856": [
+   "taube",
+   "göyərçinlər",
+   "göyərçin"
+  ],
+  "Q21102": [
+   "bigıl"
+  ],
+  "Q220328": [
+   "graupapagei",
+   "jako papağanı",
+   "yako"
+  ],
+  "Q1211742": [
+   "tatlı su ıstakozu"
+  ],
+  "Q184479": [
+   "sübye"
+  ],
+  "Q29164": [
+   "akita inu"
+  ],
+  "Q5414": [
+   "danua köpeği",
+   "Alman dogu"
+  ],
+  "Q25327": [
+   "marienkäfer",
+   "gelin böceği",
+   "uç uç böceği"
+  ],
+  "Q72934": [
+   "taypan"
+  ],
+  "Q7391": [
+   "biene",
+   "erkek arı"
+  ],
+  "Q210826": [
+   "İngiliz"
+  ],
+  "Q185215": [
+   "piranha"
+  ],
+  "Q208060": [
+   "halkalı papağan"
+  ],
+  "Q134747": [
+   "ipek kurdu",
+   "ipek kelebeği"
+  ],
+  "Q858459": [
+   "corgi",
+   "welsh corgi"
+  ],
+  "Q14683": [
+   "spatz",
+   "sərçələr",
+   "serçe kuşu",
+   "sərçə"
+  ],
+  "Q207058": [
+   "boncuklu keler"
+  ],
+  "Q25348": [
+   "yeşil başlı ördek"
+  ],
+  "Q212398": [
+   "monark kelebeği"
+  ],
+  "Q25418": [
+   "saka"
+  ],
+  "Q29564928": [
+   "qu quşu",
+   "schwan",
+   "beyaz kuğu"
+  ],
+  "Q192524": [
+   "kanarya kuşu"
+  ],
+  "Q207347": [
+   "anaconda",
+   "anakonda yılanı"
+  ],
+  "Q184138": [
+   "ərəb atı",
+   "araber",
+   "safkan arap",
+   "safkan arap atı",
+   "arap atları"
+  ],
+  "Q188828": [
+   "midilli atı",
+   "pony",
+   "poni"
+  ],
+  "Q17504": [
+   "dalmatiner",
+   "dalmaçyalı köpek",
+   "dalmaçyalı"
+  ],
+  "Q7955": [
+   "abyssinian"
+  ],
+  "Q38959": [
+   "pekin köpeği"
+  ],
+  "Q129958": [
+   "kukumav kuşu"
+  ],
+  "Q42724": [
+   "türkisch van",
+   "Van kedisi",
+   "Van"
+  ],
+  "Q130933": [
+   "uhu",
+   "puhu kuşu",
+   "puhu baykuşu"
+  ],
+  "Q46360": [
+   "tosba"
+  ],
+  "Q208549": [
+   "Akdeniz foku yavrusu"
+  ],
+  "Q39330": [
+   "yorkie"
+  ],
+  "Q208490": [
+   "hammerhai",
+   "çekiç köpek balığı"
+  ],
+  "Q743214": [
+   "ara",
+   "macaw"
+  ],
+  "Q39122": [
+   "whippet köpeği"
+  ],
+  "Q53750": [
+   "ok kurbağası",
+   "zehirli kurbağa"
+  ],
+  "Q170177": [
+   "beyaz baykuş",
+   "kutup baykuşu",
+   "karlı baykuş"
+  ],
+  "Q205531": [
+   "iguana kertenkelesi"
+  ],
+  "Q81825": [
+   "kelebek tırtılı"
+  ],
+  "Q912404": [
+   "dev ahtapot"
+  ],
+  "Q182209": [
+   "kral pengueni"
+  ],
+  "Q38533": [
+   "koker",
+   "cocker",
+   "cocker spaniel",
+   "İngiliz koker"
+  ],
+  "Q211848": [
+   "mustang atı"
+  ],
+  "Q192158": [
+   "mako",
+   "mako köpek balığı",
+   "sivriburunlu camgöz"
+  ],
+  "Q192056": [
+   "engerek yılanı"
+  ],
+  "Q187958": [
+   "Adelie penguen"
+  ],
+  "Q228241": [
+   "at sineği"
+  ],
+  "Q17510": [
+   "west highland white terrier"
+  ],
+  "Q271218": [
+   "piton yılanı"
+  ],
+  "Q42555": [
+   "egzotik shorthair"
+  ],
+  "Q243761": [
+   "kızıl ara"
+  ],
+  "Q388952": [
+   "friesian"
+  ],
+  "Q131044": [
+   "siyah kuğu"
+  ],
+  "Q633957": [
+   "çizgili orkinos"
+  ],
+  "Q466602": [
+   "quarter horse",
+   "quarter atı"
+  ],
+  "Q25882": [
+   "gans",
+   "kaz yavrusu",
+   "qaz"
+  ],
+  "Q261025": [
+   "çam tırtılı"
+  ],
+  "Q80362": [
+   "çaylak"
+  ],
+  "Q256860": [
+   "leopar gecko"
+  ],
+  "Q27075864": [
+   "iskete"
+  ],
+  "Q26337": [
+   "pamuk köpek balığı"
+  ],
+  "Q168525": [
+   "kurbağa yavrusu"
+  ],
+  "Q159404": [
+   "boğa kurbağası"
+  ],
+  "Q489798": [
+   "andalusian"
+  ],
+  "Q217671": [
+   "lipizzan atı"
+  ],
+  "Q27358": [
+   "kafa biti"
+  ],
+  "Q39220": [
+   "fox terrier"
+  ],
+  "Q38063": [
+   "Amerikan koker"
+  ],
+  "Q20869": [
+   "karafatma"
+  ],
+  "Q112045": [
+   "Japon dev semenderi"
+  ],
+  "Q25384": [
+   "uzun kulaklı baykuş"
+  ],
+  "Q373558": [
+   "colpeo tilkisi"
+  ],
+  "Q42720": [
+   "türkisch angora",
+   "Ankara",
+   "angora",
+   "Türk angorası",
+   "Turkish angora"
+  ],
+  "Q26764": [
+   "beyaz lahana kelebeği"
+  ],
+  "Q1153386": [
+   "agama"
+  ],
+  "Q224151": [
+   "Humboldt penguen"
+  ],
+  "Q159323": [
+   "yayın"
+  ],
+  "Q179530": [
+   "kırlangıç kuyruğu kelebeği"
+  ],
+  "Q385932": [
+   "karadul örümceği"
+  ],
+  "Q23390": [
+   "geyiklər"
+  ],
+  "Q39002": [
+   "samoyet"
+  ],
+  "Q40152": [
+   "oktopus",
+   "ahtapod"
+  ],
+  "Q1995662": [
+   "tavuskuşu örümceği"
+  ],
+  "Q42710": [
+   "manda yavrusu",
+   "camış yavrusu"
+  ],
+  "Q15879": [
+   "keler"
+  ],
+  "Q29099": [
+   "dackel",
+   "rauhhaardackel"
+  ],
+  "Q29149": [
+   "französische bulldogge"
+  ],
+  "Q38967": [
+   "çoban iti"
+  ],
+  "Q4152281": [
+   "qurdbasar"
+  ],
+  "Q21080": [
+   "afgan tazı"
+  ],
+  "Q42654": [
+   "russisch blau"
+  ],
+  "Q42630": [
+   "sibirya orman kedisi"
+  ],
+  "Q79803": [
+   "meerschweinchen",
+   "meeri"
+  ],
+  "Q204175": [
+   "goldhamster"
+  ],
+  "Q9482": [
+   "eichhörnchen"
+  ],
+  "Q31431": [
+   "papagei",
+   "tutuquşu"
+  ],
+  "Q25234": [
+   "amsel"
+  ],
+  "Q2495957": [
+   "elster"
+  ],
+  "Q25222": [
+   "bayquş",
+   "eule"
+  ],
+  "Q39861": [
+   "qaranquş"
+  ],
+  "Q25393": [
+   "bülbül quşu"
+  ],
+  "Q214169": [
+   "qırqovul"
+  ],
+  "Q25352": [
+   "leylək"
+  ],
+  "Q2258881": [
+   "forelle"
+  ],
+  "Q2796766": [
+   "lachs",
+   "qızılbalıq"
+  ],
+  "Q81110": [
+   "karpfen",
+   "çəki balığı"
+  ],
+  "Q237046": [
+   "dorade"
+  ],
+  "Q217129": [
+   "wolfsbarsch",
+   "levrek balığı"
+  ],
+  "Q30153": [
+   "makrele"
+  ],
+  "Q178202": [
+   "guppy"
+  ],
+  "Q59576": [
+   "naqqa balığı"
+  ],
+  "Q131528250": [
+   "schleiereule"
+  ],
+  "Q9394": [
+   "kaninchen"
+  ],
+  "Q46076": [
+   "hase"
+  ],
+  "Q6120": [
+   "igel"
+  ],
+  "Q122069": [
+   "reh"
+  ],
+  "Q2751034": [
+   "maus"
+  ],
+  "Q726": [
+   "at balası"
+  ],
+  "Q19707": [
+   "eşşək"
+  ],
+  "Q19939": [
+   "pələng"
+  ],
+  "Q7372": [
+   "hai",
+   "köpəkbalığı",
+   "akula"
+  ],
+  "Q11946202": [
+   "schmetterling",
+   "kəpənək"
+  ],
+  "Q7367": [
+   "mücke",
+   "ağcaqanad"
+  ],
+  "Q25312": [
+   "fliege",
+   "milçək"
+  ],
+  "Q18398431": [
+   "çəyirtkə"
+  ],
+  "Q30258": [
+   "eşşəkarısı"
+  ],
+  "Q223044": [
+   "tısbağa",
+   "schildkröte",
+   "bağa"
+  ],
+  "Q53636": [
+   "qurbağa",
+   "frosch"
+  ],
+  "Q748655": [
+   "qarabağ atı"
+  ],
+  "Q36341": [
+   "braunbär"
+  ],
+  "Q7369": [
+   "delfin"
+  ],
+  "Q160": [
+   "wal",
+   "balina balası"
+  ],
+  "Q42196": [
+   "blauwal"
+  ],
+  "Q35517": [
+   "elch"
+  ],
+  "Q39624": [
+   "rentier"
+  ],
+  "Q9147": [
+   "pinguin"
+  ],
+  "Q1357": [
+   "hörümçək",
+   "spinne"
+  ],
+  "Q204646": [
+   "kalmar"
+  ],
+  "Q1517781": [
+   "garnele"
+  ],
+  "Q1038113": [
+   "hummer"
+  ],
+  "Q40802": [
+   "yengəc"
+  ],
+  "Q27532": [
+   "kərtənkələ"
+  ],
+  "Q25332": [
+   "balıkçıl kartal"
   ]
  },
  "as": [
   [
    "bulldog",
-   "English Bulldog"
+   "Q38383"
+  ],
+  [
+   "buldog",
+   "Q38383"
+  ],
+  [
+   "inek",
+   "Q830"
+  ],
+  [
+   "buzağı",
+   "Q830"
+  ],
+  [
+   "dana",
+   "Q830"
+  ],
+  [
+   "düve",
+   "Q830"
+  ],
+  [
+   "tosun",
+   "Q830"
+  ],
+  [
+   "kuzu",
+   "Q7368"
+  ],
+  [
+   "koç",
+   "Q7368"
+  ],
+  [
+   "toklu",
+   "Q7368"
+  ],
+  [
+   "oğlak",
+   "Q2934"
+  ],
+  [
+   "teke",
+   "Q2934"
+  ],
+  [
+   "manda",
+   "Q42710"
+  ],
+  [
+   "malak",
+   "Q42710"
+  ],
+  [
+   "horoz",
+   "Q780"
+  ],
+  [
+   "civciv",
+   "Q780"
+  ],
+  [
+   "piliç",
+   "Q780"
+  ],
+  [
+   "yarka",
+   "Q780"
+  ],
+  [
+   "tay",
+   "Q726"
+  ],
+  [
+   "sıpa",
+   "Q19707"
+  ],
+  [
+   "dişi aslan",
+   "Q140"
+  ],
+  [
+   "aslan yavrusu",
+   "Q140"
+  ],
+  [
+   "kaplan yavrusu",
+   "Q19939"
+  ],
+  [
+   "zürafa yavrusu",
+   "Q862089"
+  ],
+  [
+   "deve yavrusu",
+   "Q7375"
+  ],
+  [
+   "ayı",
+   "Q33609"
+  ],
+  [
+   "ayı yavrusu",
+   "Q33609"
+  ],
+  [
+   "geyik yavrusu",
+   "Q23390"
+  ],
+  [
+   "yavru geyik",
+   "Q23390"
+  ],
+  [
+   "kurt yavrusu",
+   "Q18498"
+  ],
+  [
+   "mako",
+   "Q192158"
+  ],
+  [
+   "turna",
+   "Q4764"
+  ],
+  [
+   "kaz",
+   "Q25882"
+  ],
+  [
+   "kertenkele",
+   "Q27532"
+  ],
+  [
+   "su kaplumbağası",
+   "Q207839"
+  ],
+  [
+   "kartal",
+   "Q127216"
+  ],
+  [
+   "arap",
+   "Q184138"
+  ],
+  [
+   "orman kedisi",
+   "Q134301286"
+  ],
+  [
+   "mercan",
+   "Q946838"
+  ],
+  [
+   "çapak",
+   "Q144534"
+  ],
+  [
+   "kalamar",
+   "Q204646"
+  ],
+  [
+   "camış",
+   "Q42710"
+  ],
+  [
+   "porsuk",
+   "Q27066"
+  ],
+  [
+   "keseli sıçan",
+   "Q147267"
+  ],
+  [
+   "opossum",
+   "Q147267"
+  ],
+  [
+   "oposum",
+   "Q147267"
+  ],
+  [
+   "boğa",
+   "Q830"
+  ],
+  [
+   "inek yavrusu",
+   "Q830"
+  ],
+  [
+   "keçi yavrusu",
+   "Q2934"
+  ],
+  [
+   "at yavrusu",
+   "Q726"
+  ],
+  [
+   "kurt köpeği",
+   "Q38280"
+  ],
+  [
+   "çinekop",
+   "Q461432"
+  ],
+  [
+   "çinakop",
+   "Q461432"
+  ],
+  [
+   "kofana",
+   "Q461432"
+  ],
+  [
+   "sarıkanat",
+   "Q461432"
+  ],
+  [
+   "torik",
+   "Q910363"
+  ],
+  [
+   "ördek yavrusu",
+   "Q3736439"
+  ],
+  [
+   "kaz yavrusu",
+   "Q25882"
+  ],
+  [
+   "işçi karınca",
+   "Q7386"
   ]
  ],
  "drop": [
@@ -49,11 +2031,496 @@
   "Q1589875",
   "Q27075943",
   "Q903937",
-  "Q1960850"
+  "Q1960850",
+  "Q141264",
+  "Q395540",
+  "Q1230015",
+  "Q730371",
+  "Q184389",
+  "Q141490808",
+  "Q21834"
  ],
  "hide": [
-  "uğur böceği"
+  "Aardonyx",
+  "aardvark",
+  "Abelisaurus",
+  "Abrictosaurus",
+  "Abrosaurus",
+  "Achelousaurus",
+  "Achillesaurus",
+  "Achillobator",
+  "Acrocanthosaurus",
+  "Adamantisaurus",
+  "Adasaurus",
+  "Aegyptosaurus",
+  "Alamosaurus",
+  "alapaha blue blood bulldog",
+  "Albertosaurus",
+  "Alioramus",
+  "Amargasaurus",
+  "amphisbaenia",
+  "Anchiornis huxleyi",
+  "anguilla",
+  "angut",
+  "Ankylosauria",
+  "Ankylosauridae",
+  "Apatosaurus",
+  "archaeoceti",
+  "Archaeopteryx",
+  "Argentinosaurus",
+  "argonot",
+  "arı şahinleri",
+  "asıl tilkiler",
+  "atalanta kelebeği",
+  "atgil",
+  "Atrociraptor",
+  "Aucasaurus",
+  "Aurornis",
+  "Austroraptor",
+  "Avaceratops",
+  "Averostra",
+  "Avetheropoda",
+  "Avialae",
+  "ayaksız iki yaşamlılar",
+  "ayı köpekleri",
+  "Bactrosaurus",
+  "Balaur bondoc",
+  "Bambiraptor",
+  "Barosaurus",
+  "Baryonyx",
+  "bayağı kardinal kuşu",
+  "big bend slider",
+  "bit sinekleri",
+  "bodega kedisi",
+  "boz-kutup ayısı melezi",
+  "büyük denizanaları",
+  "büyük kedi",
+  "büyük penguenler",
+  "Camarasaurus",
+  "Camptosaurus",
+  "Carcharodontosauridae",
+  "Carcharodontosaurus",
+  "Carnosauria",
+  "Carnotaurus",
+  "cennet balığı",
+  "cennet papağanı",
+  "cennetkuşu",
+  "Centrosaurus",
+  "Ceratopsia",
+  "Ceratopsidae",
+  "Ceratosauria",
+  "Ceratosaurus",
+  "cerberus",
+  "chahuis",
+  "challenger",
+  "Changyuraptor",
+  "chrysopelea",
+  "circus",
+  "Citipati",
+  "clypeasteroida",
+  "coelophysis",
+  "Coelurosauria",
+  "coloeus",
+  "Compsognathus",
+  "Concavenator",
+  "Confuciusornis",
+  "conolophus",
+  "convict cichlid",
+  "coryphaena",
+  "Corythosaurus",
+  "cryolophosaurus ellioti",
+  "cryptodira",
+  "çift toynaklı",
+  "çingene yengeci",
+  "çok bacaklılar",
+  "çöl çit kuşu",
+  "darwin nandusu",
+  "darwin tilkisi",
+  "Deinocheirus",
+  "Deinonychosauria",
+  "Deinonychus",
+  "deniz halkalı solucanı",
+  "deniz hıyarı",
+  "deniz memelileri",
+  "deniz sürüngeni",
+  "deniz yaşamı",
+  "derisi dikenli",
+  "dik burunlular",
+  "Dilophosauridae",
+  "Dilophosaurus",
+  "dişsiz memeliler",
+  "doğuran memeliler",
+  "Dracovenator",
+  "Dreadnoughtus",
+  "Dromaeosauridae",
+  "Dromaeosaurus",
+  "Dryosaurus",
+  "Dryptosaurus",
+  "düzkanatlılar",
+  "Edmontosaurus",
+  "elapid",
+  "elektra balinası",
+  "entelodont",
+  "Eodromaeus",
+  "Eoraptor",
+  "eosimiyen",
+  "Epanterias",
+  "eresus",
+  "Erlikosaurus",
+  "eskülap yılanı",
+  "etçil",
+  "eteneli",
+  "eubalaena",
+  "euplocephalus",
+  "Eutyrannosauria",
+  "eyelash viper",
+  "fıçıgözlüler",
+  "fıstığımsı solucanlar",
+  "fil sivri fareleri",
+  "firavun puhu",
+  "fischer'in cennet papağanı",
+  "Fukuiraptor",
+  "Futalognkosaurus",
+  "galapagos ispinozu",
+  "Gallimimus",
+  "gelin böceği",
+  "geviş getiren",
+  "gharial",
+  "Giganotosaurus",
+  "Gigantoraptor",
+  "Giraffatitan",
+  "giraffoid",
+  "Gojirasaurus",
+  "golyat böceği",
+  "gökçe peribülbülü",
+  "gökkuzgunumsular",
+  "Guanlong",
+  "gündüz yırtıcı kuşları",
+  "gymnophaps",
+  "haçlı bahçe örümceği",
+  "Hadrosaurus",
+  "hanoverian atı",
+  "hayalet sülük",
+  "helmint",
+  "Herrerasaurus",
+  "Hesperornis",
+  "Heterodontosaurus",
+  "hidralar",
+  "himalaya tavşanları",
+  "hirudo medicalis",
+  "hizmet köpeği",
+  "homotherium",
+  "hortumlular",
+  "Hypsilophodon",
+  "ırritator",
+  "ida",
+  "iki ön dişli",
+  "iki parmaklı tembel hayvanlar",
+  "incirrata",
+  "insansı maymun",
+  "jacobita",
+  "kabuklu",
+  "kafadan bacaklı",
+  "kanatlı böcek",
+  "kanatsız böcekler",
+  "kapuçin maymunu",
+  "karaca kardinal ispinozu",
+  "karayip keşiş foku",
+  "karındanbacaklılar",
+  "kazsılar",
+  "keçimsiler",
+  "kedimsi",
+  "kemikli balık",
+  "kemirici",
+  "Kentrosaurus",
+  "keseli",
+  "kınkanatlı",
+  "kulak uyuzu akarı",
+  "kunduzgil",
+  "kuru kafa kelebeği",
+  "kutsal aynak",
+  "küçük kedi",
+  "kümes hayvanı",
+  "kümes hayvanları",
+  "Lambeosaurus",
+  "leopardus",
+  "levreksiler",
+  "Liliensternus",
+  "lophura",
+  "loriler",
+  "lorisiler",
+  "Lythronax",
+  "madagaskar etçilleri",
+  "Maiasaura",
+  "Maip",
+  "Majungasaurus",
+  "malakostraka",
+  "Mamenchisaurus",
+  "Maniraptora",
+  "Maniraptoriformes",
+  "Maniraptoromorpha",
+  "Mapusaurus",
+  "marozi",
+  "Masiakasaurus",
+  "Massospondylus",
+  "mecoptera",
+  "megaladapis",
+  "megalops",
+  "Megalosauridae",
+  "Megalosauroidea",
+  "Megalosaurus",
+  "Megaraptor",
+  "Megaraptora",
+  "memeli",
+  "Meraxes gigas",
+  "Miragaia longicollum",
+  "miyasoid",
+  "molok",
+  "Monolophosaurus",
+  "myxini",
+  "nakalipithecus",
+  "Nanuqsaurus",
+  "nemli burunlu maymun",
+  "Neotheropoda",
+  "neotropikal papağan",
+  "Ornithomimus",
+  "osedax",
+  "otus",
+  "Ouranosaurus",
+  "Oviraptor",
+  "Oviraptorosauria",
+  "oxynotus centrina",
+  "ölümsüz denizanası",
+  "önmaymun",
+  "öpüşen gurami",
+  "örümceğimsi",
+  "ötücü kuş",
+  "Pachycephalosaurus",
+  "paenungulata",
+  "papaz balığı",
+  "papionin",
+  "Parasaurolophus",
+  "Paraves",
+  "pasifik deniz meleği",
+  "pauropoda",
+  "Pennaraptora",
+  "Pentaceratops",
+  "pigme denizatı",
+  "pigme ispermeçet balinası",
+  "pigme kariyaku",
+  "pigme tavşan",
+  "Pinacosaurus",
+  "pionites",
+  "Plateosaurus",
+  "plecoptera",
+  "pliobates",
+  "pollachius",
+  "polyxenida",
+  "predatör böceği",
+  "primat",
+  "Proceratosauridae",
+  "Proceratosaurus",
+  "Protoceratops",
+  "pseudalopex",
+  "psikiyatrik hizmet köpeği",
+  "psittacella",
+  "Psittacosaurus",
+  "pul kanatlı",
+  "Pyroraptor",
+  "Qianzhousaurus",
+  "raphidioptera",
+  "Raptorex",
+  "rhinopristiform",
+  "rhynchostruthus",
+  "ringhals",
+  "Rugops",
+  "Sarcosaurus",
+  "Saurophaganax",
+  "Sauropoda",
+  "Sauropodomorpha",
+  "Sauroposeidon",
+  "sazansılar",
+  "shansitherium",
+  "Shantungosaurus",
+  "sıçansılar",
+  "Siats",
+  "Sigilmassasaurus",
+  "simiyen",
+  "sinir kanatlılar",
+  "Sinoceratops",
+  "Sinraptor",
+  "siren",
+  "sivapithecus",
+  "Skorpiovenator",
+  "sovyet uzay köpeği",
+  "Spinosauridae",
+  "sprat",
+  "sprattus",
+  "Stegosauria",
+  "Stegosauridae",
+  "Struthiomimus",
+  "Styracosaurus",
+  "Suchomimus",
+  "symphyla",
+  "symphysodon",
+  "şarabi kumru",
+  "taeniopygia",
+  "Tarbosaurus",
+  "tatlı su balığı",
+  "tavuksular",
+  "Tawa hallae",
+  "tek delikli memeli",
+  "tenreksiler",
+  "terapi köpeği",
+  "teropod",
+  "testudo",
+  "Tetanurae",
+  "Therizinosauria",
+  "Therizinosaurus",
+  "thylogale",
+  "tilapinii",
+  "tilcayo",
+  "Timurlengia",
+  "Torosaurus",
+  "Torvosaurus",
+  "toynaklı",
+  "trachinotus",
+  "Troodon",
+  "Turanoceratops",
+  "turnamsılar",
+  "tuzlu su balığı",
+  "tüpburunlu kuşlar",
+  "Tyrannoraptora",
+  "Tyrannosauridae",
+  "Tyrannosauroidea",
+  "Tyrannotitan",
+  "uçucu kuşlar",
+  "uğur böceği",
+  "Ulughbegsaurus",
+  "Utahceratops",
+  "Utahraptor",
+  "uyuz böceği",
+  "varroa",
+  "vorombe titan",
+  "vulpavus",
+  "Wuerhosaurus",
+  "Xiongguanlong",
+  "yaban köpeği",
+  "Yangchuanosaurus",
+  "yedi benekli uğur böceği",
+  "yırtıcı balık",
+  "Yi",
+  "yunussular",
+  "Yutyrannus",
+  "zarkanatlılar",
+  "Zhuchengtyrannus",
+  "zıplayan kılkuyruklar",
+  "zırhlı memeli",
+  "Zupaysaurus"
  ],
  "top": 1200,
- "low": 24
+ "low": 24,
+ "without": {
+  "Q18498": [
+   "kiriş kurdu"
+  ],
+  "Q30153": [
+   "torik balığı"
+  ],
+  "Q173128": [
+   "porsuk"
+  ],
+  "Q125525": [
+   "Poto susio"
+  ],
+  "Q321087": [
+   "kara kurbağası"
+  ],
+  "Q1536199": [
+   "vatoz"
+  ],
+  "Q129544": [
+   "Batı Hint denizineği"
+  ],
+  "Q182599": [
+   "timsah"
+  ],
+  "Q39275": [
+   "fındık faresi"
+  ],
+  "Q82728": [
+   "manda"
+  ],
+  "Q38287": [
+   "parson russell teriyer",
+   "parson jack russell teriyer"
+  ],
+  "Q48385308": [
+   "tahtakurusu ısırması"
+  ],
+  "Q1192868": [
+   "deniz tarağı"
+  ],
+  "Q48428": [
+   "velosiraptor"
+  ],
+  "Q38800": [
+   "güzel"
+  ],
+  "Q172923": [
+   "keçiler"
+  ],
+  "Q36396": [
+   "Rattus rattus"
+  ],
+  "Q29149": [
+   "buldog"
+  ],
+  "Q503804": [
+   "turna"
+  ],
+  "Q25312": [
+   "sineğin başkalaşımı"
+  ],
+  "Q192205": [
+   "inek ile ilgili bilgi"
+  ],
+  "Q205329": [
+   "pembe porpoise"
+  ],
+  "Q1248772": [
+   "bakır kafalı çıngıraklı yılan"
+  ],
+  "Q42573": [
+   "Birman kedisi",
+   "Birman"
+  ],
+  "Q200848": [
+   "Kuzey Çin kaplanı"
+  ],
+  "Q179863": [
+   "Karaib flamingosu"
+  ],
+  "Q654130": [
+   "levrek"
+  ],
+  "Q302215": [
+   "sincap"
+  ],
+  "Q307047": [
+   "Yeşilistan"
+  ],
+  "Q2663244": [
+   "sultan"
+  ],
+  "Q1345952": [
+   "zümrüt"
+  ],
+  "Q1934004": [
+   "Christmas Adası Kırmızı Yengeci"
+  ],
+  "Q46212": [
+   "Karınca Yiyen"
+  ]
+ }
 }

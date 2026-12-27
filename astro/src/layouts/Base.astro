@@ -234,6 +234,9 @@ const year = new Date().getFullYear();
                 {!['/', '/extreme-diff', '/vs-chat', '/join'].includes(path) && <LiveNow look="chip" />}
                 <a class="hud-streak" href="/extreme-diff" data-hud-streak hidden><Icon name="fire" size={26} defer /><b data-hud-streak-n></b></a>
                 <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>
+                <a class="hud-btn hud-bell" href="/whats-new" aria-label="What's new" aria-current={path === '/whats-new' ? 'page' : undefined} data-bell hidden>
+                    <UiIcon name="bell" /><span class="rw-badge" hidden>0</span>
+                </a>
                 <button class="hud-btn" type="button" data-open-search aria-label="Search animals" title="Search (press /)">
                     <UiIcon name="search" />
                 </button>

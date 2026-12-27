@@ -295,7 +295,26 @@ export function keepAsking(yes) {
 // Somebody logged out or in, in another tab: this page may show the wrong player.
 let elsewhere = false;
 
+export function paintBell(count) {
+    const n = Math.max(0, Number(count) || 0);
+    const bell = document.querySelector('[data-bell]');
+    if (bell) {
+        bell.hidden = !window.ABS_USER;
+        document.querySelector('.hud-social').hidden = !bell.hidden;
+        const badge = bell.querySelector('.rw-badge');
+        badge.hidden = !n;
+        badge.textContent = n > 9 ? '9+' : String(n);
+        bell.setAttribute('aria-label', "What's new" + (n ? ', ' + n + ' unread' : ''));
+    }
+    document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\) /, '');
+    try {
+        const update = n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.();
+        update?.catch(() => {});
+    } catch { /* App badges may be disabled. */ }
+}
+
 function paintChip(user) {
+    paintBell(user.unseen);
     if (!chip) return;
     const level = Number(user.level) || 1;
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
@@ -580,6 +599,7 @@ if (chip) {
         const user = who?.user;
         if (!user) {
             window.ABS_AUTH = 'guest';
+            if (who) paintBell(0);
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
             chip.classList.remove('signed-in', 'is-asking');
             if (who) keepAsking(false);
@@ -641,7 +661,13 @@ function catchUp(cameBack) {
     if (moved && document.querySelector('[data-daily-game], [data-rw], [data-profile]')) return freshPage();
     whoNow().then((player) => { if (player) elsewhere = false; });
 }
-document.addEventListener('visibilitychange', () => catchUp(false));
+let awaySince;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { awaySince = Date.now(); return; }
+    const refresh = Boolean(window.ABS_USER && Date.now() - awaySince > 60000);
+    awaySince = undefined;
+    catchUp(refresh);
+});
 window.addEventListener('storage', ({ key }) => {
     if (key !== 'abs:in' && key !== 'abs:name') return;
     elsewhere = true;

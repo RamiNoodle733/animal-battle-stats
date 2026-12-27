@@ -16,8 +16,9 @@ const { setCorsHeaders } = require('../lib/cors');
 const { enforceRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const mongoose = require('mongoose');
 const { buildAtomicVotePipeline } = require('../lib/atomic-vote');
-const { publicPosts, serializeCommunityItem } = require('../lib/community-serializer');
-const { publicProfileUrl } = require('../lib/player-profile');
+const { publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = require('../lib/community-serializer');
+const threads = require('../lib/threads');
+const { tell } = require('../lib/news');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { collectDescendantIds } = require('../lib/community-tree');
 
@@ -62,41 +63,6 @@ module.exports = async function handler(req, res) {
     }
 };
 
-// Helper: Build comment tree with replies
-function buildCommentTree(comments) {
-    const commentMap = {};
-    const rootComments = [];
-    
-    // First pass: create map
-    comments.forEach(c => {
-        const comment = c.toObject ? c.toObject() : c;
-        comment.replies = [];
-        commentMap[comment._id.toString()] = comment;
-    });
-    
-    // Second pass: build tree
-    comments.forEach(c => {
-        const comment = commentMap[c._id.toString()];
-        if (comment.parentId) {
-            const parent = commentMap[comment.parentId.toString()];
-            if (parent) {
-                parent.replies.push(comment);
-            }
-        } else {
-            rootComments.push(comment);
-        }
-    });
-    
-    // Sort replies by oldest first (ascending createdAt)
-    Object.values(commentMap).forEach(comment => {
-        if (comment.replies.length > 0) {
-            comment.replies.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-        }
-    });
-    
-    return rootComments;
-}
-
 // GET: Get comments for an animal or comparison (with replies nested)
 async function handleGet(req, res) {
     try {
@@ -123,84 +89,13 @@ async function handleGet(req, res) {
             query.comparisonKey = comparison;
         }
 
-        if (thread) query._id = thread;
-        else query.parentId = null;
-        const comments = await Comment.find(query)
-            .sort({ createdAt: -1 })
-            .limit(limit)
-            .lean();
-        if (thread && !comments.length) return res.status(404).json({ success: false, error: 'This thread is no longer available.' });
-        // Page roots, then fetch their replies. A busy discussion must not lose
-        // its parent just because newer replies filled the root page limit.
-        let frontier = comments.map((comment) => comment._id);
-        const seen = new Set(frontier.map(String));
-        let truncated = false;
-        for (let depth = 0; frontier.length && depth < 20; depth += 1) {
-            const children = await Comment.find({ parentId: { $in: frontier }, isHidden: false })
-                .sort({ createdAt: 1 }).limit(1000 - comments.length).lean();
-            frontier = [];
-            for (const child of children) {
-                if (seen.has(String(child._id))) continue;
-                seen.add(String(child._id)); comments.push(child); frontier.push(child._id);
-            }
-            if (comments.length >= 1000 || (depth === 19 && frontier.length)) { truncated = true; break; }
-        }
-        // An explicit thread may start at a reply; display it as this view's root.
-        if (thread && comments[0]) comments[0].parentId = null;
-        
-        // Try to get current user data, but don't fail if User model has issues
-        const viewer = getAuthUser(req);
-        const userMap = {};
-        let canModerate = false;
-        try {
-            const User = require('../lib/models/User');
-            const authorIds = [...new Set(comments.map(c => c.authorId?.toString()).filter(Boolean))];
-            if (viewer?.id && !authorIds.includes(viewer.id)) authorIds.push(viewer.id);
-            if (authorIds.length > 0) {
-                const users = await User.find({ _id: { $in: authorIds } })
-                    .select('_id displayName username profileAnimal role requiresUsernameChange')
-                    .lean();
-                
-                users.forEach(u => {
-                    userMap[u._id.toString()] = {
-                        displayName: publicName(u),
-                        profileUrl: publicProfileUrl(u),
-                        profileAnimal: u.profileAnimal
-                    };
-                    if (viewer?.id === u._id.toString()) canModerate = ['admin', 'moderator'].includes(u.role);
-                });
-            }
-        } catch (userError) {
-            console.error('Error fetching user data for comments:', userError);
-            // Continue without user data - will use stored comment data
-        }
-
-        // Update comments with current user data
-        const updatedComments = comments.map(c => {
-            const authorId = c.authorId?.toString();
-            const currentUser = authorId ? userMap[authorId] : null;
-            return serializeCommunityItem({
-                ...c,
-            }, {
-                viewerId: viewer?.id,
-                canModerate,
-                authorUsername: currentUser?.displayName || c.authorUsername,
-                profileUrl: currentUser?.profileUrl,
-                profileAnimal: currentUser?.profileAnimal ?? c.profileAnimal
-            });
-        });
-        
-        const tree = buildCommentTree(updatedComments);
-        // Count ALL comments (including replies) for the total
-        const countQuery = { ...query }; delete countQuery.parentId;
-        const totalCount = thread ? comments.length : await Comment.countDocuments(countQuery);
-
-        return res.status(200).json({
-            success: true,
-            count: totalCount,
-            truncated,
-            data: await publicPosts(tree)
-        });
+        const page = { path: thread && await threads.ancestry(Comment, thread) };
+        const selected = thread ? page.path.slice(-1)
+            : await threads.roots(Comment, query, { limit });
+        if (thread && !selected.length) return res.status(404).json({ success: false, error: 'This thread is no longer available.' });
+        const data = await threads.discussion(Comment, selected, getAuthUser(req)?.id, page);
+        const count = thread ? data[0].replyCount + 1 : await Comment.countDocuments(query);
+        return res.status(200).json({ success: true, count, data, truncated: Boolean(page.truncated) });
     } catch (error) {
         console.error('handleGet error:', error);
         return res.status(500).json({ success: false, error: 'Failed to load comments' });
@@ -237,7 +132,7 @@ async function handlePost(req, res) {
 
     // Get user's profile info for display
     const User = require('../lib/models/User');
-    const userDoc = await User.findById(user.id).select('username displayName profileAnimal requiresUsernameChange mutedUntil');
+    const userDoc = await User.findById(user.id).select(PERSON_FIELDS + ' mutedUntil');
     if (isMuted(userDoc)) {
         return res.status(403).json({ success: false, error: 'You can\'t post comments right now.' });
     }
@@ -255,10 +150,12 @@ async function handlePost(req, res) {
     let notificationData;
     let rewardAction;
     let qualifyingReply = false;
+    let path;
 
     // If this is a reply, get parent info
     if (parentId) {
-        const parent = await Comment.findOne({ _id: parentId, isHidden: false });
+        path = await threads.ancestry(Comment, parentId);
+        const parent = path[0];
         if (!parent) {
             return res.status(404).json({ success: false, error: 'Parent comment not found' });
         }
@@ -268,9 +165,9 @@ async function handlePost(req, res) {
         commentData.animalName = parent.animalName;
         commentData.comparisonKey = parent.comparisonKey;
         
-        // Record the reply (with the actual username even for anonymous, for moderation)
-        const displayName = isAnonymous ? `Anonymous (${user.username})` : user.username;
-        const parentAuthor = parent.isAnonymous ? 'Anonymous' : publicName({ username: parent.authorUsername, profileAnimal: parent.profileAnimal });
+        // Record the reply
+        const displayName = isAnonymous ? 'Somebody' : publicName(userDoc || user);
+        const parentAuthor = parent.isAnonymous ? 'Somebody' : publicName({ username: parent.authorUsername, profileAnimal: parent.profileAnimal });
         notificationType = 'comment_reply';
         notificationData = {
             user: displayName,
@@ -313,8 +210,8 @@ async function handlePost(req, res) {
             return res.status(400).json({ success: false, error: 'Invalid target type' });
         }
         
-        // Record the new comment (with the actual username even for anonymous, for moderation)
-        const displayName = isAnonymous ? `Anonymous (${user.username})` : user.username;
+        // Record the new comment
+        const displayName = isAnonymous ? 'Somebody' : publicName(userDoc || user);
         notificationType = 'comment';
         notificationData = {
             user: displayName,
@@ -325,6 +222,7 @@ async function handlePost(req, res) {
     }
 
     const comment = await Comment.create(commentData);
+    if (path) await threads.replied(Comment, path, comment);
     let reward = null;
     try {
         reward = await awardUserReward({
@@ -337,11 +235,12 @@ async function handlePost(req, res) {
         console.error('Comment reward failed:', rewardError.message);
     }
 
+    if (isAnonymous && reward) delete reward.claimKey;
     await recordSiteEvent(notificationType, notificationData, req);
 
     return res.status(201).json({
         success: true,
-        data: (await publicPosts([serializeCommunityItem(comment, { viewerId: user.id, profileUrl: publicProfileUrl(userDoc) })]))[0],
+        data: (await publicPosts([serializeCommunityItem(comment, { viewerId: user.id, person: publicPerson(userDoc) })]))[0],
         reward
     });
 }
@@ -373,7 +272,7 @@ async function handleDelete(req, res) {
     }
 
     // Record the deletion
-    const displayName = comment.isAnonymous ? 'Anonymous' : user.username;
+    const displayName = comment.isAnonymous ? 'Somebody' : user.username;
     await recordSiteEvent('comment_deleted', {
         user: displayName,
         target: comment.animalName || comment.comparisonKey || 'Unknown',
@@ -386,6 +285,7 @@ async function handleDelete(req, res) {
         Comment.find({ parentId: { $in: parentIds } }).select('_id').lean()
     ));
     await Comment.deleteMany({ _id: { $in: [targetId, ...descendants] } });
+    await threads.changed(Comment, comment, [targetId, ...descendants]);
 
     return res.status(200).json({
         success: true,
@@ -427,12 +327,13 @@ async function handlePatch(req, res) {
     );
     if (!comment) return res.status(404).json({ success: false, error: 'Comment not found' });
 
+    await tell('agree', { post: comment, from: user.id, chat: false });
     const score = comment.upvotes.length - comment.downvotes.length;
     const userVote = comment.upvotes.some(id => id.toString() === userId) ? 'up' : 
                      comment.downvotes.some(id => id.toString() === userId) ? 'down' : null;
 
     if (userVote === normalizedAction) {
-        const authorName = comment.isAnonymous ? 'Anonymous' : publicName({ username: comment.authorUsername, profileAnimal: comment.profileAnimal });
+        const authorName = comment.isAnonymous ? 'Somebody' : publicName({ username: comment.authorUsername, profileAnimal: comment.profileAnimal });
         await recordSiteEvent(`comment_${action}`, {
             user: user.username,
             commentAuthor: authorName,

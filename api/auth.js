@@ -344,7 +344,7 @@ module.exports = async function handler(req, res) {
     }
 
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
@@ -376,6 +376,21 @@ module.exports = async function handler(req, res) {
         await connectToDatabase();
 
         switch (action) {
+            case 'report':
+            case 'reported':
+            case 'review':
+            case 'news': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                const token = getRequestToken(req);
+                const decoded = token && verifyToken(token);
+                const actor = decoded && await User.findById(decoded.id);
+                if ((action !== 'report' && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
+                    return res.status(401).json({ success: false, error: 'Log in again.' });
+                }
+                if (action !== 'news') return await require('../lib/reports').handle(req, res, actor);
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return res.status(200).json({ success: true, data: await require('../lib/news').openNews(actor) });
+            }
             case 'assign-profile-animals': {
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 const actor = getAuthenticatedUserFromRequest(req);
@@ -2257,7 +2272,7 @@ async function handleMe(req, res) {
     res.status(200).json({
         success: true,
         data: {
-            user: { ...buildUserPayload(user), untracked },
+            user: { ...buildUserPayload(user), untracked, unseen: await require('../lib/news').unseen(user._id) },
             token: session
         }
     });

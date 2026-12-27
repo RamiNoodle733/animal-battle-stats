@@ -67,7 +67,7 @@ test('anonymous community serialization removes profile linkage', () => {
         downvotes: []
     });
 
-    assert.equal(serialized.authorUsername, 'Anonymous');
+    assert.equal(serialized.authorUsername, 'Somebody');
     assert.equal(serialized.profileAnimal, null);
     assert.doesNotMatch(JSON.stringify(serialized), /account-id|Secret Name|Lion/);
 });

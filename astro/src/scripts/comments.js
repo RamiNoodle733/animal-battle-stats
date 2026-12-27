@@ -1,17 +1,10 @@
 // Comment thread for an animal (or a matchup), mounted into any container:
 //   mountComments(element, { animalName }) or mountComments(element, { comparisonKey })
 // Loads on first call and posts roots or nested replies with the session cookie.
-import { draft, escapeHtml, toast, loadAnimalIndex, showReward, loginHere, wayIn } from './site.js';
+import { draft, escapeHtml, toast, showReward, loginHere, wayIn } from './site.js';
 import { sfx } from './sfx.js';
-import { playerLink } from './player-link.js';
-
-function ago(value) {
-    const seconds = Math.max(1, Math.round((Date.now() - new Date(value).getTime()) / 1000));
-    for (const [size, label] of [[31536000, 'y'], [2592000, 'mo'], [86400, 'd'], [3600, 'h'], [60, 'm']]) {
-        if (seconds >= size) return `${Math.floor(seconds / size)}${label} ago`;
-    }
-    return 'just now';
-}
+import { person } from './person.js';
+import { dates, focusReply, replies, reportButton } from './discussion.js';
 
 function headers(json = false) {
     const result = { Accept: 'application/json' };
@@ -54,22 +47,19 @@ export function mountComments(root, target) {
         unnamed.checked = before.kept.anonymous;
         if (before.kept.to) replyIn(before.kept.replyTo, before.kept.to);
     }
-    const avatars = loadAnimalIndex().then((animals) => new Map(animals.map((animal) => [animal.n.toLowerCase(), animal.i])));
-
-    async function item(comment, depth, icons) {
-        const icon = comment.profileAnimal ? icons.get(comment.profileAnimal.toLowerCase()) : null;
-        const replies = await Promise.all((comment.replies || []).map((reply) => item(reply, depth + 1, icons)));
+    async function item(comment, depth) {
         return `<article class="cm${depth ? ' cm-reply' : ''}" data-id="${escapeHtml(comment._id)}">
-            <header>${playerLink(comment.isAnonymous ? null : comment.profileUrl, comment.isAnonymous ? 'Anonymous' : comment.authorUsername, icon && !comment.isAnonymous ? `<img class="cm-av" src="${icon}" alt="" width="30" height="30" loading="lazy">` : '<span class="cm-av"></span>')}<time>${ago(comment.createdAt)}</time></header>
-            <p>${escapeHtml(comment.content)}</p>
+            <header>${await person(comment)}${dates(comment)}</header>
+            <p>${depth && comment.parentUsername ? '<span class="answer-to">To ' + escapeHtml(comment.parentUsername) + ' · </span>' : ''}${escapeHtml(comment.content)}</p>
             <footer>
                 <button type="button" class="cm-vote${comment.userVote === 'up' ? ' on' : ''}" data-vote="upvote" aria-label="Upvote">▲</button>
                 <span class="cm-score" title="${Number(comment.upvoteCount) || 0} upvotes, ${Number(comment.downvoteCount) || 0} downvotes">${Number(comment.score) || 0}</span>
                 <button type="button" class="cm-vote down${comment.userVote === 'down' ? ' on' : ''}" data-vote="downvote" aria-label="Downvote">▼</button>
                 <button type="button" class="cm-link" data-reply>Reply</button>
+                ${reportButton(comment, 'comment')}
                 ${comment.canDelete ? '<button type="button" class="cm-link" data-delete>Delete</button>' : ''}
             </footer>
-            ${replies.join('')}
+            ${depth ? '' : await replies(comment, row => item(row, 1))}
         </article>`;
     }
 
@@ -80,10 +70,14 @@ export function mountComments(root, target) {
             if (!response.ok) throw new Error(String(response.status));
             const body = await response.json();
             if (target.onLoaded && body.data?.[0]) target.onLoaded(body.data[0]);
-            const icons = await avatars;
-            const items = await Promise.all((body.data || []).map((comment) => item(comment, 0, icons)));
+            if (target.threadId && body.data?.[0]) {
+                if (replyTo === target.threadId) replyTo = body.data[0]._id;
+                target.threadId = body.data[0]._id;
+            }
+            const items = await Promise.all((body.data || []).map((comment) => item(comment, 0)));
             list.innerHTML = items.length ? items.join('') : `<p class="cm-empty">No comments yet. Start the debate about ${escapeHtml(label)}.</p>`;
-            if (body.truncated) list.insertAdjacentHTML('beforeend', '<p class="cm-hint">This large discussion is showing its first 1,000 comments.</p>');
+            focusReply(list);
+            if (body.truncated) list.insertAdjacentHTML('beforeend', '<p class="cm-hint">Only part of this large discussion is shown.</p>');
         } catch {
             list.innerHTML = '<p class="cm-empty">Comments are unavailable right now.</p>';
         }
@@ -130,12 +124,10 @@ export function mountComments(root, target) {
             const response = await fetch(`/api/comments?id=${encodeURIComponent(comment.dataset.id)}`, { method: 'DELETE', credentials: 'same-origin', headers: headers() }).catch(() => null);
             const result = await response?.json().catch(() => ({}));
             if (!response?.ok || !result?.success) { sfx.error(); toast(result?.error || 'Could not delete. Try again.'); return; }
-            // The server removes the replies under it too, and so does removing the element.
-            if (replyTo === comment.dataset.id) {
-                replyTo = null;
-                text.placeholder = `What do you think about ${label}?`;
-            }
+            // Flattened replies may be siblings of the removed row. Reload the surviving tree.
+            resetReply();
             comment.remove();
+            if (!target.threadId || comment.dataset.id !== target.threadId) load();
             if (!list.querySelector('.cm')) list.innerHTML = `<p class="cm-empty">No comments yet. Start the debate about ${escapeHtml(label)}.</p>`;
             toast('Comment deleted');
             return;

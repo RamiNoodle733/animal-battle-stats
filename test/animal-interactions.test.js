@@ -41,7 +41,7 @@ test('the full roster can be voted on and discussed without legacy Mongo animal 
     for(const a of listAnimals()) {
         const v=res(); await votes(req({animalId:a._id,voteType:'up'}),v); assert.equal(v.code,200,a.name);
         const c=res(); await comments(req({targetType:'animal',animalName:a.name,content:'A test comment',isAnonymous:true}),c);
-        assert.equal(c.code,201,a.name);assert.equal(written.animalId,a._id);assert.equal(c.body.data.authorUsername,'Anonymous');assert.equal(c.body.data.profileAnimal,null);
+        assert.equal(c.code,201,a.name);assert.equal(written.animalId,a._id);assert.equal(c.body.data.authorUsername,'Somebody');assert.equal(c.body.data.profileAnimal,null);
     }
     const c=res();await comments(req({targetType:'comparison',comparisonKey:'Aardvark vs African Lion',content:'A matchup'}),c);assert.equal(c.code,201);
     const unknown=res();await votes(req({animalId:'ffffffffffffffffffffffff',voteType:'up'}),unknown);assert.equal(unknown.code,404);
@@ -50,7 +50,8 @@ test('the full roster can be voted on and discussed without legacy Mongo animal 
 test('thread reads keep an old root, direct replies and nested replies together without author identity leaks',async()=>{
     const root='507f1f77bcf86cd799439090', child='507f1f77bcf86cd799439091', nested='507f1f77bcf86cd799439092';
     const records=[{_id:root,parentId:null,content:'Old root',isAnonymous:true,authorUsername:'Private'}, {_id:child,parentId:root,content:'Reply'}, {_id:nested,parentId:child,content:'Nested reply'}];
-    Comment.find=(q)=>chain(q._id?records.filter(r=>r._id===q._id):records.filter(r=>q.parentId?.$in?.includes(r.parentId)));
+    Comment.findOne=(q)=>chain(records.find(r=>r._id===q._id));
+    Comment.find=(q)=>chain(records.filter(r=>q.parentId?.$in?.includes(r.parentId)));
     User.find=()=>chain([]);
     const response=res();await comments(req({}, {thread:root,limit:'1'},'GET'),response);
     assert.equal(response.code,200);assert.equal(response.body.data[0].replies[0].replies[0].content,'Nested reply');
@@ -65,6 +66,6 @@ test('Arena anonymous posting persists the flag and never exposes the profile pu
     let saved;
     ChatMessage.create=async(data)=>{saved=new ChatMessage(data);return saved;};
     const response=res();await chat(req({content:'Anonymous arena post',isAnonymous:true}),response);
-    assert.equal(response.code,201);assert.equal(saved.isAnonymous,true);assert.equal(response.body.data.authorUsername,'Anonymous');assert.equal(response.body.data.profileAnimal,null);
+    assert.equal(response.code,201);assert.equal(saved.isAnonymous,true);assert.equal(response.body.data.authorUsername,'Somebody');assert.equal(response.body.data.profileAnimal,null);
     const invalid=res();await chat(req({content:'Bad flag',isAnonymous:'true'}),invalid);assert.equal(invalid.code,400);
 });

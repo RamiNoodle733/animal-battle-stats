@@ -30,7 +30,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 
 The level everyone sees is the higher of the saved level and the level earned by lifetime XP on the current curve. Reading a profile never rewrites it. The next paying grant saves that lift and pays the missing level BattlePoints once, without counting old XP toward the week. Only levels reached with fresh XP appear in the end-of-round reveal. A prestige keeps the level, XP and places. Another prestige takes a full level 1 to 100 run’s worth of new XP.
 
-[Levels](/rewards#levels) shows the road. The level, name and photo credit for each place live in `data/grounds.json`. A player stands in the highest place they have opened until they choose one on their profile. The server checks the choice and saves only its slug in `economy.place`. A closed or unknown choice falls back to the highest open place. Guests see where their waiting XP would put them when they join.
+[Levels](/rewards#levels) shows the road. The level and name of each place live in `data/grounds.json`, the photo credits in `data/ground-credits.json` (only the rewards page loads those). A player stands in the highest place they have opened until they choose one on their profile. The server checks the choice and saves only its slug in `economy.place`. A closed or unknown choice falls back to the highest open place. Guests see where their waiting XP would put them when they join.
 
 The background follows the player in comments, rankings, leagues, rivals, the profile and their own Extreme Diff land fights. Water fights keep their usual scene. Places cost nothing and never change a result.
 

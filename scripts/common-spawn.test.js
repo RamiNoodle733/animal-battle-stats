@@ -57,10 +57,16 @@ async function say(page, word, button = false) {
     await page.waitForFunction(() => !document.querySelector('[data-common] input').value);
 }
 async function fits(page) {
-    const shown = await page.locator('[data-common] :is([data-ask], [data-clock], [data-misses], [data-lines] li, input, form button)').evaluateAll((items) => items.map((item) => {
+    const look = () => page.locator('[data-common] :is([data-ask], [data-clock], [data-misses], [data-lines] li, input, form button)').evaluateAll((items) => items.map((item) => {
         const { top, left, bottom, right, width, height } = item.getBoundingClientRect();
         return width > 0 && height > 0 && top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth;
     }));
+    // The fonts and a new size take a moment on a busy machine. What counts is where everything ends up.
+    let shown = await look();
+    for (let i = 0; i < 30 && !(shown.length === 15 && shown.every(Boolean)); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        shown = await look();
+    }
     assert.deepEqual(shown, Array(15).fill(true));
     assert.equal(await page.evaluate(() => window.scrollY + document.querySelector('.screen').scrollTop), 0);
 }

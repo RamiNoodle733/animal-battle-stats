@@ -80,7 +80,7 @@ const keepHtml = `<div class="pr-keep"><p>Without an account they’re gone when
             <button class="btn" type="button" data-keep data-join-email data-back="%2Fprofile%23record" aria-expanded="false">Keep them with a name and a password</button></div>`;
 
 function recordHtml(stats, animals, streak, yours, guest, roster) {
-    const { grades, top, rounds, closest } = stats;
+    const { grades, top, rounds, closest, early } = stats;
     const ends = [...LADDER.map(step => step.grade), 'loss'];
     if (grades.draw) ends.push('draw');
     const max = Math.max(1, ...ends.map(key => grades[key]));
@@ -91,13 +91,17 @@ function recordHtml(stats, animals, streak, yours, guest, roster) {
     const [slug, , wins] = stats.animals[0] || [];
     const main = animals.get(slug);
     const line = grades.extreme ? weekLine(stats.week) : `Win with ${LADDER[0].most} HP or less and it counts here.`;
+    const older = early ? `<p class="pr-early">${early.rounds === 1 ? '1 extra round is' : `${format.format(early.rounds)} extra rounds are`} older than these stats. ${early.extreme
+        ? `Their ${early.extreme === 1 ? 'extreme diff counts' : `${early.extreme} extreme diffs count`}, the other fights weren’t saved.` : 'Their fights weren’t saved yet.'}</p>` : '';
+    const nearest = early ? 'closest win on record' : 'closest win ever';
     return `${guest ? '<h2>Your stats on this device</h2>' : ''}
         <div class="pr-gold"><b>${count(grades.extreme)}</b><div>extreme diff${grades.extreme === 1 ? '' : 's'}
             ${line ? `<p>${line}</p>` : ''}</div></div>
         ${guest ? keepHtml : ''}
         <div class="pr-tiles">${tile(rounds, 'Rounds')}${tile(top.score, 'Best round')}${tile(streak, 'Days in a row')}</div>
+        ${older}
         <div><h2>${yours ? 'How your fights ended' : 'How the fights ended'}</h2><ol class="pr-bars">${bars}</ol></div>
-        ${winner && foe ? `<div><h2>${yours ? 'Your closest win ever' : 'Closest win ever'}</h2>
+        ${winner && foe ? `<div><h2>${yours ? `Your ${nearest}` : `C${nearest.slice(1)}`}</h2>
             <div class="pr-fight">${photo(winner, true)}<p>${esc(winner.n)} beat ${esc(foe.n)} with <strong>${Number(closest.hp)} HP</strong> left</p>${photo(foe, false)}</div></div>` : ''}
         <div class="pr-pair"><div><h2>${yours ? 'Your main' : 'Main'}</h2>
             ${main ? `${photo(main)}<b>${esc(main.n)}</b><p>${count(wins)} win${wins === 1 ? '' : 's'}</p>` : '<p>No animal known yet</p>'}</div>

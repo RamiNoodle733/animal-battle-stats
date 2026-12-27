@@ -5,6 +5,7 @@ import { STREAK } from '../../../lib/extreme-pay.mjs';
 import { ROUNDS, dayNumber, onThisDevice, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
 import { goal, grounds, nextGround, photo } from './ground.js';
+import credits from '../../../data/ground-credits.json';
 import { guestLevel, step } from '../lib/guest-level.mjs';
 import { drawStage, drawXp } from './player-stage.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, showReward, toast, visitor } from './site.js';
@@ -249,7 +250,8 @@ function paintRoad() {
     if (!hub) for (let n = 1; n < level; n++) xp -= step(n);
     $('[data-road-goal]').textContent = `Level ${level}. ${goal({ level, xp })}`;
     $('[data-road]').innerHTML = grounds.map(item => {
-        const { slug, name, credit } = item;
+        const { slug, name } = item;
+        const credit = credits[slug];
         const state = item === next ? 'Next' : item.level <= level ? 'Open' : 'Locked';
         const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);
         return `<li class="road-${state.toLowerCase()}">

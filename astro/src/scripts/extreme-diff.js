@@ -15,7 +15,6 @@ import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { remember } from './extreme-record.js';
-import { makeRivals } from './extreme-diff-rivals.js';
 import { makeWorld } from './extreme-diff-world.js';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
@@ -152,7 +151,7 @@ function drawScore() {
     $('[data-warm]').hidden = !warm;
     for (const node of root.querySelectorAll('.xd-pips, .xd-score')) node.hidden = warm;
     const total = totalOf(game.results);
-    const chase = game.practice ? null : rivals.chase(total, league?.scores());
+    const chase = game.practice ? null : rivals?.chase(total, league?.scores());
     $('[data-score]').textContent = total;
     $('[data-chase]').textContent = chase || say('points');
     $('[data-chase]').classList.toggle('chase', Boolean(chase));
@@ -651,7 +650,7 @@ function intro() {
     const back = today > 0 && finishedOn(today - 1);
     $('[data-yesterday-first]').hidden = !back;
     $('[data-meaning]').hidden = back || tongue() !== 'en';
-    rivals.intro(played);
+    rivals?.intro(played);
     if (league) league.intro();
     else $('[data-league-new]').hidden = false;
     world.intro();
@@ -684,25 +683,33 @@ function restart() {
     if (played && root.dataset.phase === 'over') toast(say('You already finished today. This is the score that counts.'));
 }
 const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // the server knows the English names
-const rivals = makeRivals({ root, today, animalNamed });
+// A friend's link, a league or rivals from an earlier visit need this at once, everybody else with the first pick.
+let rivals, loadingRivals;
+function prepareRivals() {
+    loadingRivals ||= import('./extreme-diff-rivals.js').then(({ makeRivals }) => {
+        rivals = makeRivals({ root, today, animalNamed });
+        if (game && root.dataset.phase === 'intro') rivals.intro(game.picks.length);
+    }).catch((error) => { loadingRivals = null; throw error; }); // the next try asks again
+    return loadingRivals;
+}
 // A guest with no league needs only the start button until they tap it.
 let league, loadingLeague;
 function prepareLeague() {
     loadingLeague ||= import('./extreme-diff-league.js').then(({ makeLeague }) => {
         league = makeLeague({ root, today: () => today, animalNamed, animalOf: slug => animals.get(slug), finished: () => scored(today) });
-    });
+    }).catch((error) => { loadingLeague = null; throw error; });
     return loadingLeague;
 }
 $('[data-league-new]').addEventListener('click', () => {
     if (!league) prepareLeague().then(() => league.start()).catch(retry);
 });
 const world = makeWorld({ root, today, animalNamed, onNext(number) { nextNumber = number; pay?.next(number); } });
-const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
+const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals?.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
 // A new visitor can start without downloading the score and guess screens.
 // Start fetching them at the first pick, well before the seventh verdict.
 let finish, pay, opponent, remind, loadingFinish, nextNumber;
 function prepareFinish() {
-    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague()]).then(([module]) => {
+    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals()]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
@@ -883,6 +890,8 @@ const accountReady = (direct && member || more) && Promise.race([visitor, new Pr
 const theme = location.hash && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
+let met = inLeague || location.pathname.startsWith('/beat/') || new URLSearchParams(location.search).has('beat');
+try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage is blocked */ }
 const returning = direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length
     || Array.from({ length: 9 }, (_, i) => readGuess(today + 1 - i)).some(Boolean);
@@ -890,7 +899,7 @@ visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);
 });
-Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague()]).then(([loaded, reader, themes]) => {
+Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague(), met && prepareRivals()]).then(([loaded, reader, themes]) => {
     sets = themes;
     made = sets && sets.setFrom(location.hash, tongue());
     wanted = Boolean(made);

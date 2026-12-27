@@ -34,6 +34,12 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     </div>
                 </PlayerStage>
                 <div class="pf-xp"><span class="pf-bar" data-p-xpbar><i></i></span><span data-p-xptext></span></div>
+                <a class="ground-next" href="/rewards#levels" data-ground-next></a>
+                <section class="pf-places" aria-labelledby="pf-places" hidden>
+                    <h2 id="pf-places">Where you stand</h2>
+                    <div data-places tabindex="0" role="group" aria-label="Places by level"></div>
+                    <p role="status"></p>
+                </section>
                 <p class="pf-meta"><span data-p-meta></span><span class="pf-rbx" data-p-rbx hidden><RobloxMark size={11} />Roblox</span></p>
                 <div class="pf-now" data-p-now></div>
                 <div class="pf-versus" data-p-versus hidden></div>
@@ -187,7 +193,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                         <button class="btn btn-sm" type="submit" disabled>Save password</button>
                     </form>
                 </details>
-                <div class="p-row p-prestige" data-p-prestige-row hidden><span><b>Prestige ready</b><span>Reset to level 1 for a prestige star and bonus BattlePoints.</span></span><button class="btn btn-gold btn-sm" type="button" data-p-prestige-btn>Prestige</button></div>
+                <div class="p-row p-prestige" data-p-prestige-row hidden><span><b>Prestige ready</b><span>Keep your level and claim a prestige star and bonus BattlePoints.</span></span><button class="btn btn-gold btn-sm" type="button" data-p-prestige-btn>Prestige</button></div>
                 <button class="btn btn-sm p-logout" type="button" data-p-logout><Icon name="close" size={20} />Log out</button>
                 <details class="p-delete" data-p-delete>
                     <summary class="sub-h">Delete account</summary>

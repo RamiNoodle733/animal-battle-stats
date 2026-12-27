@@ -21,7 +21,8 @@ const { sanitizeEventData, pseudonymize } = require('../lib/activity-logger');
 const { consumeRateLimit, requestIdentity } = require('../lib/distributed-rate-limit');
 const { enforceRequestSecurity } = require('../lib/request-security');
 const { began, weekOf, weekStart, weekEnd } = require('../astro/src/lib/week.mjs');
-const { xpToNext, calculateLevelFromTotalXp } = require('../lib/xpSystem');
+const { placeOf } = require('../lib/grounds');
+const { progressOf } = require('../lib/xpSystem');
 const { waitUntil } = require('@vercel/functions');
 const { robloxSnapshot } = require('../lib/roblox-game');
 const { ITEM_BY_ID } = require('../lib/economy');
@@ -805,7 +806,7 @@ module.exports = async function handler(req, res) {
     }
 };
 
-const RANK_FIELDS = 'username displayName profileAnimal level economy.title requiresUsernameChange';
+const RANK_FIELDS = 'username displayName profileAnimal level lifetimeXp economy.place economy.title requiresUsernameChange';
 const WEEK_ORDER = { 'week.xp': -1, 'week.at': 1, _id: 1 };
 const REVERSE_WEEK = { 'week.xp': 1, 'week.at': -1, _id: -1 };
 const thisWeek = (n) => ({ 'week.n': n, 'week.xp': { $gt: 0 } });
@@ -821,7 +822,8 @@ function rankedRow(user, rank, rankedXp) {
         username: user ? publicName(user) : null,
         profileUrl: publicProfileUrl(user),
         profileAnimal: user?.profileAnimal || null,
-        level: user ? user.level || 1 : calculateLevelFromTotalXp(rankedXp).level,
+        level: progressOf(user || { lifetimeXp: rankedXp }).level,
+        place: placeOf(user || { lifetimeXp: rankedXp }),
         title: ITEM_BY_ID.get(user?.economy?.title)?.name || null,
         rankedXp
     };
@@ -844,7 +846,7 @@ async function handleLeaderboard(req, res) {
         return res.status(200).json({ success: true, board, week, count: 0, nextOffset: null, data: [] });
     }
     const page = User.find(weekly ? thisWeek(week.n) : {})
-        .select(`${RANK_FIELDS} ${weekly ? 'week.xp' : 'xp lifetimeXp createdAt'}`)
+        .select(`${RANK_FIELDS} ${weekly ? 'week.xp' : 'xp createdAt'}`)
         .sort(weekly ? WEEK_ORDER : { lifetimeXp: -1, level: -1, _id: 1 });
     if (start) page.skip(start);
     const users = await page.limit(size + 1).lean();
@@ -854,8 +856,7 @@ async function handleLeaderboard(req, res) {
     const data = users.map((user, index) => {
         const rank = start + index + 1;
         if (weekly) return rankedRow(user, rank, user.week.xp);
-        const xp = user.xp || 0;
-        const needed = xpToNext(user.level || 1);
+        const { xp, xpToNext: needed } = progressOf(user);
         const lifetimeXp = user.lifetimeXp || 0;
         return {
             ...rankedRow(user, rank, lifetimeXp),
@@ -924,7 +925,7 @@ async function handleWeek(req, res) {
     const next = rows[before.length - 1];
     if (next) {
         const { username, profileUrl, profileAnimal, level, rankedXp } = next;
-        data.next = { username, profileUrl, profileAnimal, level, xp: rankedXp };
+        data.next = { username, profileUrl, profileAnimal, level, place: next.place, xp: rankedXp };
         data.missing = rankedXp - xp + 1;
     }
     Object.assign(data, { xp, place, rows });
@@ -953,7 +954,7 @@ async function handleGetPresence(req, res) {
 
     const users = members.length
         ? await User.find({ _id: { $in: members.map((row) => row.userId) } })
-            .select('username displayName profileAnimal requiresUsernameChange')
+            .select('username displayName profileAnimal requiresUsernameChange level lifetimeXp economy.place')
             .lean()
         : [];
     const usersById = new Map(users.map((user) => [String(user._id), user]));
@@ -965,6 +966,7 @@ async function handleGetPresence(req, res) {
             username: publicName(user),
             profileUrl: publicProfileUrl(user),
             profileAnimal: user.profileAnimal || null,
+            place: placeOf(user),
             page: publicPage(row.page)
         });
     }

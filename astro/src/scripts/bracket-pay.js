@@ -1,3 +1,4 @@
+import { showLevel } from './levels.js';
 // What a finished animal bracket pays (components/AnimalBracket.astro), and a finished list of animals somebody could beat
 // (components/BeatAnimals.astro): the same for everybody, right or wrong. The first one of a day pays, and each only once. A signed-in
 // player's go to the server (lib/rewards.js). A guest sees what is waiting, and keeps it by making an account.
@@ -26,6 +27,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
     let sending = null;
 
     function part(...names) {
+        root.querySelector('[data-ground-win]')?.remove();
         panel.hidden = false;
         for (const node of panel.querySelectorAll('[data-pay-part]')) node.hidden = !names.includes(node.dataset.payPart);
     }
@@ -33,7 +35,8 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }) {
+    function level({ level: at, xp, xpToNext }, reward) {
+        showLevel(root, { level: at, xp }, reward);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = `Level ${at}`;
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
@@ -104,7 +107,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         part('sum', 'levels');
         level(before);
         await numbers(reward, first);
-        level(reward.progression);
+        level(reward.progression, reward);
         if (reward.levelsGained?.length) sfx.win();
     }
 

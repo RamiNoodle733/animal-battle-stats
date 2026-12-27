@@ -1,6 +1,7 @@
 // Where you stand in Extreme Diff among everybody who finished today (components/ExtremeDiff.astro, lib/world.js): how
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
+import { person } from './person.js';
 import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
 import { say } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, tagHtml, visitor } from './site.js';
@@ -32,13 +33,13 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     }
     function keep(mine) { localStorage.setItem(KEPT, JSON.stringify(mine)); return mine; }
 
-    const face = (animal) => { const found = animal && animalNamed(animal); return `<span class="wb-face">${found ? `<img src="${found.i}" width="40" height="33" alt="" loading="lazy" />` : ''}</span>`; };
-    function row({ place: at, score, name, username, animal, number, you }) {
+    const face = (animal, player) => person(player, 'world', animal && animalNamed(animal)?.i || '');
+    function row({ place: at, score, name, username, animal, number, you, person: player }) {
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
         const who = guest ? say('You, no name yet') : you ? say('You') : name ? esc(name) : say('a guest');
         const back = encodeURIComponent(location.pathname + location.search);
-        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
+        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
     const rows = () => world.top.map(row).join('');
 

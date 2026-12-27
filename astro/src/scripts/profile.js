@@ -5,6 +5,8 @@ import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
 import { showRecord } from './profile-record.js';
+import { grounds, goal, photo } from './ground.js';
+import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
 import { artVars, authApi, escapeHtml as esc, gamesSaved, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
@@ -30,10 +32,12 @@ function paintWho() {
     const name = player.displayName || player.username;
     document.title = `${name} | Animal Battle Stats`;
     // Your own title and frame come with the economy; everyone else's are public fields.
-    const { title, frame } = own ? player.economy : player;
+    const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
-    drawStage(root, { name, title, frame, animal, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
+    $('[data-ground-next]').textContent = goal(player);
+    if (own) paintPlaces(place);
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
@@ -42,6 +46,39 @@ function paintWho() {
     $('[data-p-number]').hidden = !player.number;
     if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);
 }
+
+function paintPlaces(place) {
+    const strip = $('[data-places]');
+    strip.parentElement.hidden = false;
+    if (strip.dataset.level !== String(player.level)) {
+        strip.dataset.level = player.level;
+        strip.innerHTML = grounds.map(item => {
+            const locked = item.level > player.level;
+            return `<button type="button" data-place="${item.slug}" ${locked ? 'disabled' : ''} style="background-image:linear-gradient(#0002,#000b),url('${photo(item.slug)}')">
+                ${item.name}${locked ? `<small>Level ${item.level}</small>` : ''}</button>`;
+        }).join('');
+    }
+    for (const button of strip.children) button.setAttribute('aria-pressed', String(button.dataset.place === place));
+    const chosen = strip.querySelector('[aria-pressed="true"]');
+    if (chosen) strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.clientWidth) / 2;
+}
+
+$('[data-places]').addEventListener('click', async event => {
+    const button = event.target.closest('[data-place]');
+    const strip = event.currentTarget;
+    if (!button || strip.ariaBusy === 'true') return;
+    strip.ariaBusy = 'true';
+    const slug = button.dataset.place;
+    if (await stand(button, slug)) {
+        player.economy.place = slug;
+        player.economy.pickedPlace = true;
+        paintWho();
+        if (list) paintRivals();
+        strip.nextElementSibling.textContent = `${button.textContent.trim()} saved.`;
+    }
+    strip.ariaBusy = 'false';
+    button.focus({ preventScroll: true });
+});
 
 /* ---------------------------------------------------------------- what to do next */
 

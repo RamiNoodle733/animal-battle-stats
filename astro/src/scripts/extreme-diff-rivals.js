@@ -1,5 +1,6 @@
 // Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
 // rivals on the player's account, on the start screen and the score screen.
+import { person } from './person.js';
 import { MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
@@ -31,7 +32,7 @@ export function makeRivals({ root, today, animalNamed }) {
 
     /* ---------------------------------------------------------------- the friend whose link this is */
 
-    const face = () => { const animal = friend && animalNamed(friend.profileAnimal); return animal ? `<img src="${animal.i}" width="46" height="38" alt="" />` : ''; };
+    const face = () => { const animal = friend && animalNamed(friend.profileAnimal); return person(friend, 'friend', animal?.i || ''); };
     // Before playing: whose score it is, and the score. The place for it is kept while the server is asked.
     let asking = Boolean(sender);
     function drawDare() {
@@ -82,7 +83,7 @@ export function makeRivals({ root, today, animalNamed }) {
     function friendRow() {
         if (!friend || list?.rivals.some(({ username }) => username === friend.username)) return null;
         const [, score, grades] = friend.extreme.days.find(([day]) => day === today) || [];
-        return { ...friend.you, username: friend.username, displayName: friend.displayName, animal: friend.profileAnimal, streak: friend.extreme.streak, today: grades ? { score, grades } : null };
+        return { ...friend.you, place: friend.place, username: friend.username, displayName: friend.displayName, animal: friend.profileAnimal, streak: friend.extreme.streak, today: grades ? { score, grades } : null };
     }
 
     /* ---------------------------------------------------------------- the two screens */

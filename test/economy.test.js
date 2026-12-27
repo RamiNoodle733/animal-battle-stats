@@ -220,6 +220,33 @@ test('looks cost BattlePoints, are bought by name once, and only owned looks can
     }
 });
 
+test('a legacy grant lifts the save once without replaying old unlocks or changing the choice', async t => {
+    const { totalXpForLevel, getBpForLevelUp } = require('../lib/xpSystem');
+    const lifetimeXp = totalXpForLevel(8) + 2;
+    const h = harness({ level: 2, xp: 4, lifetimeXp, battlePoints: 77, economy: { owned: ['frame_statcard'], frame: 'frame_statcard' } });
+    t.after(h.restore);
+    t.mock.method(require('../lib/site-events'), 'recordSiteEvent', async () => {});
+    const before = h.user.toObject();
+    await assert.rejects(rewards.pickPlace(h.user._id, 'jungle'), { status: 400 });
+    assert.deepEqual(h.user.toObject(), before);
+    await rewards.pickPlace(h.user._id, 'forest');
+    assert.equal(h.user.level, 2);
+    assert.deepEqual(h.user.economy, { ...before.economy, place: 'forest' });
+    const reward = await rewards.claimDaily(h.user._id, NOW);
+    const bonus = [3, 4, 5, 6, 7, 8].reduce((sum, level) => sum + getBpForLevelUp(level), 0);
+    assert.equal(reward.levelCoins, bonus);
+    assert.deepEqual(reward.levelsGained, []);
+    assert.equal(reward.newLevel, 8);
+    assert.equal(h.user.battlePoints, 77 + bonus + 20);
+    assert.equal(h.user.lifetimeXp, lifetimeXp + 10);
+    assert.equal(h.user.xp, 12);
+    const second = await rewards.awardUserReward({ userId: h.user._id, action: 'vote', sourceId: 'Lion', now: NOW });
+    assert.equal(second.levelCoins, 0);
+    assert.equal(second.economy.place, 'forest');
+    assert.equal(second.economy.pickedPlace, true);
+    assert.equal(h.user.economy.frame, 'frame_statcard');
+});
+
 test('a level-up is recorded as a site event once, after the reward commits', async () => {
     const siteEvents = require('../lib/site-events');
     const original = siteEvents.recordSiteEvent;

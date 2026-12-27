@@ -80,6 +80,20 @@ test('prestige reward is guarded by the exact eligible state', async () => {
         Object.assign(eligibleUser, { prestige: 0, xp: 0 });
         await handler({ method: 'POST', query: { action: 'prestige' }, headers: { authorization: `Bearer ${token}` }, body: {} }, response());
         assert.deepEqual([updateFilter.prestige, updateFilter.xp], [{ $in: [0, null] }, { $in: [0, null] }]);
+        // A save already showing level 100 can take the same lift in this grant.
+        const { totalXpForLevel, getBpForLevelUp } = require('../lib/xpSystem');
+        Object.assign(eligibleUser, { level: 99, lifetimeXp: totalXpForLevel(100) + 8 });
+        User.findOneAndUpdate = async (filter, update) => {
+            assert.equal(filter.level, 99);
+            Object.assign(eligibleUser, update.$set);
+            eligibleUser.battlePoints += update.$inc.battlePoints;
+            return eligibleUser;
+        };
+        const prestige = () => handler({ method: 'POST', query: { action: 'prestige' }, headers: { authorization: `Bearer ${token}` }, body: {} }, response());
+        await prestige();
+        assert.deepEqual([eligibleUser.level, eligibleUser.xp, eligibleUser.prestige], [100, 8, 1]);
+        await prestige();
+        assert.equal(eligibleUser.battlePoints, 50 + 1000 + getBpForLevelUp(100));
     } finally {
         User.findById = originalFindById;
         User.findOneAndUpdate = originalFindOneAndUpdate;

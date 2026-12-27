@@ -1,3 +1,4 @@
+import { person } from './person.js';
 // The leagues somebody is in (lib/leagues.js, lib/league.mjs), on Extreme Diff's start and score screens: one table for a
 // group of friends, every day. A guest is known by a key that stays in this browser. The rows look like the rivals'
 // (styles/rivals.css), the rest is in styles/league.css. Rare Spawn has the same leagues, with tables of its own (scripts/rare-spawn.js).
@@ -101,7 +102,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
 
     /* ---------------------------------------------------------------- the rows */
 
-    const face = (row) => { const src = animalOf(row.animal)?.i || row.face; return src ? `<img src="${esc(src)}" width="46" height="38" alt="" />` : ''; };
+    const face = row => person(row.person, 'rival', animalOf(row.animal)?.i || row.face || '');
     const strip = (looks) => `<i class="rv-strip" aria-hidden="true">${looks.map((look) => `<i class="${look}"></i>`).join('')}</i>`;
     const about = (row, which) => (which === 'today' ? (row.today ? strip(game.looks(row.today.grades)) : '')
         : which === 'week' ? strip(Array.from({ length: 7 }, (_, day) => (row.on & (1 << day) ? 'g-extreme' : 'xl-off')))
@@ -116,7 +117,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         if (row.guest) return `<li class="is-me"><span class="rv-row xl-new">${place}${faceButton()}${nameField()}${score === null ? '' : end}</span></li>`;
         const under = table.old ? '' : about(row, which);
         const last = editing && table.yours && !you ? `<button class="rv-away" type="button" data-league-out="${esc(row.id)}" aria-label="${say('Take {name} out', { name: esc(row.name) })}">×</button>` : end;
-        return `<li class="${you ? 'is-me' : ''}"><span class="rv-row">${place}<span class="rv-pic">${face(row)}</span><span class="rv-who"><b>${esc(row.name)}</b>${under ? `<small>${under}</small>` : ''}</span>${last}</span></li>`;
+        return `<li class="${you ? 'is-me' : ''}"><span class="rv-row">${place}${face(row)}<span class="rv-who"><b>${esc(row.name)}</b>${under ? `<small>${under}</small>` : ''}</span>${last}</span></li>`;
     }
     // The best `most` rows, and this person's own.
     function top(rows, you, which, most) {

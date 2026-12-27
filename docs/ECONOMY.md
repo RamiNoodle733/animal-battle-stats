@@ -15,7 +15,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Don't Wake the Lion** | Something to play with friends at the same time | Live parties of 2 to 8 | A bit less than the daily games, for three games a day |
 | **Streak** | Days in a row | Finish any daily game and the day counts. | Adds to each daily game's payout and unlocks looks |
 | **XP** | How much you've played. Never spent, never lost | Paid actions and games | Your level and both rankings |
-| **Level** | The number people see next to your name | XP | A few BattlePoints each time |
+| **Level** | The number people see next to your name | XP | BattlePoints and new places for your animal |
 | **BattlePoints (BP)** | The only thing you spend | Everything you do | Frames, titles and cards, by name |
 | **Quests** | Three small jobs that show you the rest of the site | Dealt from the date, the same for everyone | BP, XP and a chest for all three |
 | **Rivals** | Somebody to beat today | Players you add by name, or whoever sent you a link | Their scores on your start and score screens |
@@ -25,6 +25,14 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 | **Player number** | Having been here first | The first 100 people to finish a day with an account, in that order | An ear tag on your profile and in the ten best |
 | **Frames** | How your player card looks | The shop, long streaks and one great day | Your profile |
 | **Cards** | Your collection, and your profile picture | Fights, tournaments, the card of the day, the shop | Your profile |
+
+## Levels and places
+
+The level everyone sees is the higher of the saved level and the level earned by lifetime XP on the current curve. Reading a profile never rewrites it. The next paying grant saves that lift and pays the missing level BattlePoints once, without counting old XP toward the week. Only levels reached with fresh XP appear in the end-of-round reveal. A prestige keeps the level, XP and places. Another prestige takes a full level 1 to 100 run’s worth of new XP.
+
+[Levels](/rewards#levels) shows the road. The level, name and photo credit for each place live in `data/grounds.json`. A player stands in the highest place they have opened until they choose one on their profile. The server checks the choice and saves only its slug in `economy.place`. A closed or unknown choice falls back to the highest open place. Guests see where their waiting XP would put them when they join.
+
+The background follows the player in comments, rankings, leagues, rivals, the profile and their own Extreme Diff land fights. Water fights keep their usual scene. Places cost nothing and never change a result.
 
 ## The week
 

@@ -178,3 +178,18 @@ button.pf-plate:hover { background: linear-gradient(100deg, #54400f, #2a2117 70%
     .pf-frame.look-frame { width: 100%; margin-top: 0; }
     .pf-rest { padding: 0; }
 }
+
+.pf-who { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.pf-places { min-width: 0; width: min(100%, 320px); }
+.pf-places h2 { font: 900 24px/1.1 var(--font-display); }
+.pf-places p { font-size: 14px; }
+[data-places] { position: relative; display: flex; gap: 8px; padding: 8px 3px; overflow-x: auto; scroll-snap-type: x proximity; }
+[data-places] button {
+    flex: 0 0 94px; min-height: 94px; border: 0; padding: 6px; border-radius: 10px;
+    scroll-snap-align: center; background: #221f1a center / cover; color: white;
+    font: 900 18px/1.1 var(--font-display); text-shadow: 0 1px 3px black;
+}
+[data-places] button:disabled { background-color: #0008; background-blend-mode: normal, multiply; opacity: 1; }
+[data-places] small { display: block; font: 600 14px/1.5 var(--font-body); }
+[data-places] [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--gold); color: var(--gold); }
+[data-places] button:focus-visible { outline: 2px solid white; }

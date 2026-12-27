@@ -1,3 +1,4 @@
+import { showLevel } from './levels.js';
 // What a party of Don't Wake the Lion pays, under its result. The room signs what somebody did (edge/party-room.mjs) and the server checks
 // that and pays (lib/lion.js). A guest keeps the signed games on this device until they make an account.
 import { makeWeek } from './week-place.js';
@@ -24,6 +25,7 @@ export function makeLionPay(root) {
     let sending = false;
 
     function part(...names) {
+        root.querySelector('[data-ground-win]')?.remove();
         const parts = [...root.querySelectorAll('[data-pay-part]')];
         for (const node of parts) node.hidden = !names.includes(node.dataset.payPart);
         panel.hidden = !parts.some((node) => !node.hidden && panel.contains(node));
@@ -32,7 +34,8 @@ export function makeLionPay(root) {
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }) {
+    function level({ level: at, xp, xpToNext }, reward) {
+        showLevel(root, { level: at, xp }, reward);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = `Level ${at}`;
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
@@ -78,7 +81,7 @@ export function makeLionPay(root) {
         part('sum', 'levels');
         level(before);
         numbers(reward);
-        level(reward.progression);
+        level(reward.progression, reward);
         if (reward.levelsGained?.length) sfx.win();
     }
     function invite() {

@@ -33,6 +33,9 @@ const SCREENS = [
     ['rankings', 'rankings.html'],
     ['roblox', 'roblox.html'],
     ['community', 'community.html'],
+    ['player', 'profile.html'],
+    ['rewards', 'rewards.html'],
+    ['extreme diff', 'extreme-diff.html'],
     ['tournament', 'tournament.html'],
     ['about', 'about.html']
 ].filter(([, file]) => file && fs.existsSync(path.join(dist, file)));

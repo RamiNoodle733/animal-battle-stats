@@ -285,7 +285,7 @@ export function makeSettings({ root, player, onChange, reload }) {
     });
     $('[data-password-form] button').disabled = false;
     $('[data-p-prestige-btn]').addEventListener('click', async () => {
-        if (!confirm('Prestige resets you to level 1 and awards a prestige star plus BattlePoints. Continue?')) return;
+        if (!confirm('Keep your level and claim a prestige star plus BattlePoints. Continue?')) return;
         const result = await post('prestige');
         if (!worked(result, 'Prestige failed.')) return;
         sfx.win();

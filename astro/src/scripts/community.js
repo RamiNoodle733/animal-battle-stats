@@ -12,7 +12,8 @@ import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
-import { playerLink, weekPlace } from './player-link.js';
+import { highest } from './ground.js';
+import { weekPlace } from './player-link.js';
 import { ordinal, passLine } from '../lib/week-standing.mjs';
 
 const hub = document.querySelector('[data-hub]');
@@ -37,12 +38,6 @@ function compact(value) {
 
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
 
-async function avatar(name) {
-    const animals = await animalsPromise;
-    const animal = name ? animals.get(String(name).toLowerCase()) : null;
-    return animal ? `<img class="av" src="${animal.i}" alt="" width="36" height="36" loading="lazy">` : '<span class="av av-blank"></span>';
-}
-
 // ---------------------------------------------------------------- views and tabs
 
 // Two views: the Arena (three columns) and World stats. Phones show one column
@@ -54,7 +49,7 @@ function showView(name, { remember = true } = {}) {
     hub.querySelectorAll('.hub-views [data-view-tab]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === name)));
     hub.querySelectorAll('[data-view-pane]').forEach((pane) => { pane.hidden = pane.dataset.viewPane !== name; });
     if (name === 'stats') {
-        stats ||= mountStats(statsRoot, { avatar });
+        stats ||= mountStats(statsRoot, { person });
         stats.start();
     } else stats?.stop();
     if (remember) history.replaceState(history.state, '', name === 'stats' ? `${location.pathname}#stats` : location.pathname);
@@ -449,9 +444,10 @@ async function drawPlayers(table) {
         const before = own && (ahead || rows[index - 1]);
         const missing = before && (place?.missing || before.rankedXp - row.rankedXp + 1);
         const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
+        const drawn = await person(own && guest ? { ...row, place: highest(levelOf(row.rankedXp))?.slug } : row, 'table');
         return `<li class="player${own ? ' is-me' : ''}">
-            <b class="pos">${fmt(rank)}</b>${await avatar(row.profileAnimal)}
-            <span class="pname">${own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
+            <b class="pos">${fmt(rank)}</b>${drawn.avatar}
+            <span class="pname">${own ? '<strong>You</strong>' : drawn.name}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
             <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
             ${missing > 0 ? `<small class="pass">${escapeHtml(passLine(missing, before.username))}</small>` : ''}

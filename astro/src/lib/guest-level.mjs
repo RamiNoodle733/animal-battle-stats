@@ -17,7 +17,7 @@ export function readPending(now = Date.now()) {
 // What a pick pays (ACTIONS.matchup_call in lib/economy.js) and the XP from one level to the next (lib/xpSystem.js). The server
 // has the last word on both; test/guest-level.test.js compares them.
 export const PICK = Object.freeze({ coins: 25, xp: 10, cap: 25 });
-const step = (level) => Math.max(25, Math.round((25 + 1.75 * (level - 1) + 0.01 * (level - 1) ** 2) / 5) * 5);
+export const step = (level) => Math.max(25, Math.round((25 + 1.75 * (level - 1) + 0.01 * (level - 1) ** 2) / 5) * 5);
 
 export function levelOf(xp) {
     let level = 1;

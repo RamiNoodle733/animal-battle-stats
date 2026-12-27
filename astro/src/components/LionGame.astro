@@ -117,7 +117,8 @@ const lion = (name) => ({ src: `/images/lion/${name}.webp`, srcset: `/images/lio
                 <p data-pay-why></p>
                 <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
                 <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
-                <p><a class="rs-link" href="/signup" data-join-email>Sign up with email</a><a class="rs-link" href="/login" data-join-login>Log in</a></p>
+                <a class="btn" href={`/signup?returnTo=${encodeURIComponent(Astro.url.pathname)}`} data-join-email style="grid-column:1/-1;white-space:normal">Just a name and a password</a>
+                <p><a class="rs-link" href="/login" data-join-login>Log in</a></p>
             </div>
         </div>
         <details class="lw-photos" data-photos><summary>Who took the photos</summary><p data-credits></p></details>

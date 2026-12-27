@@ -29,7 +29,7 @@ A web application that presents animal statistics in an engaging fighting game-s
 - **Scientific Data**: Weight, speed, lifespan, bite force, and more
 
 ### 🔐 User System
-- **Account Creation**: Sign up with email and password
+- **Account Creation**: Sign up with a username and password. Email is optional.
 - **User Authentication**: Secure JWT-based login
 - **Future Features**: Voting on stats, comments, fight predictions
 

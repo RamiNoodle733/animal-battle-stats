@@ -21,6 +21,10 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     zoom_start, zoom_finish                  Way Too Close, a round of five photos
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen
+    signup_seen, signup_begun                guest opens signup, first input
+    signup_google, signup_roblox             taps on the signup page
+    offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped
+    offer_google, offer_roblox               provider taps inside the game offer
     sign_up                                  a new account, however it was made
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
@@ -28,6 +32,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     roblox_page_filthy …                     taps that open one of our five Roblox games, by place (page, home, games, round) and game
     roblox_seen_filthy …                     the card under a finished round was on somebody's screen
     roblox_animals                           taps that open one of the two older animal games
+
+Each signup and offer step counts once per page view. No field values go to the counter.
 
 It counts rounds, not people: somebody who plays two of them counts twice.
 

@@ -67,7 +67,8 @@ const [first] = list;
                 <p data-pay-why>Make a free account to keep them.</p>
                 <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
                 <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
-                <p><a class="xd-link" href="/signup" data-join-email>Sign up with email</a><a class="xd-link" href="/login" data-join-login>Log in</a></p>
+                <a class="btn" href={`/signup?returnTo=${encodeURIComponent(Astro.url.pathname)}`} data-join-email style="grid-column:1/-1;white-space:normal">Just a name and a password</a>
+                <p><a class="xd-link" href="/login" data-join-login>Log in</a></p>
             </div>
         </div>
         <section class="bt-worst" data-worst hidden>

@@ -161,7 +161,7 @@ export function makeRivals({ root, today, animalNamed }) {
 
     // A guest who makes an account to take on the friend behind the link gets them as a rival.
     root.addEventListener('click', (event) => {
-        if (!friend || !event.target.closest('[data-pay-part="join"] a')) return;
+        if (!friend || !event.target.closest('[data-pay-part="join"] a, [data-join-email]')) return;
         try { sessionStorage.setItem(JOINED, friend.username); } catch { /* storage is blocked */ }
     });
     async function keepFriend() {

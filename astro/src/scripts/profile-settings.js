@@ -4,6 +4,7 @@ import { artVars, authApi as api, escapeHtml as esc, loadAnimalIndex, toast } fr
 import { ago, loadGame, trainerHtml } from './roblox-trainer.js';
 import { trackLogout } from './track.js';
 import { sfx } from './sfx.js';
+import { accountWords } from './account-words.js';
 import { insideApp } from '../lib/in-app.mjs';
 
 const count = (value) => Number(value || 0).toLocaleString('en-US');
@@ -177,10 +178,46 @@ export function makeSettings({ root, player, onChange, reload }) {
 
     /* ---------------------------------------------------------------- email and sign-ins */
 
+    const add = $('[data-add-email]');
+    const saveEmail = add.querySelector('button');
+    const emailNote = $('[data-email-note]');
+    let say = (line) => line;
+    if (me.hasEmail === false) {
+        let kept;
+        try { kept = localStorage.getItem('abs:tongue'); } catch { /* browser language */ }
+        const code = (new URLSearchParams(location.search).get('lang') || kept || navigator.language).split('-')[0];
+        accountWords(code).then((words) => {
+            say = words;
+            add.querySelector('span').textContent = say('Email');
+            add.querySelector('small').textContent = say('Only to get back in if you forget your password. Never shown to anyone.');
+            saveEmail.textContent = say('Add email');
+            paintAccount();
+        }).catch(() => { /* English still works offline */ });
+    }
+    saveEmail.disabled = false;
+    add.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (saveEmail.disabled || me.hasEmail !== false) return;
+        saveEmail.disabled = true;
+        const result = await post('add-email', { email: add.elements.email.value.trim() });
+        saveEmail.disabled = false;
+        emailNote.hidden = false;
+        if (!result.ok || !result.body.success) {
+            emailNote.textContent = result.status === 429 ? say('Too many attempts. Wait a few minutes and try again.')
+                : say(['Please provide a valid email address', 'An account with this email already exists', 'You already have an email.'].includes(result.body.error)
+                    ? result.body.error : 'Something went wrong. Please try again.');
+            add.elements.email.focus();
+            return;
+        }
+        const { email, mailed } = result.body.data;
+        change({ email, hasEmail: true, emailVerified: false });
+        emailNote.textContent = say(mailed ? 'Check your email to verify it.' : 'Email saved. We could not send the link.');
+    });
+
     function paintAccount() {
-        // Accounts made by Roblox sign-in have no email, so nothing to verify or notify.
         const hasEmail = me.hasEmail !== false;
-        $('[data-p-email]').textContent = hasEmail ? me.email || '–' : 'None (you sign in with Roblox)';
+        add.hidden = hasEmail;
+        $('[data-p-email]').textContent = hasEmail ? me.email || '–' : say('No email yet');
         const verified = $('[data-p-verified]');
         verified.hidden = !hasEmail || (ready.email === false && !me.emailVerified);
         verified.textContent = me.emailVerified ? 'Verified' : 'Not verified';

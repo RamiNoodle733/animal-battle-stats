@@ -1,0 +1,54 @@
+{
+ "tr": {
+  "Username": "Kullanıcı adı",
+  "Password": "Şifre",
+  "Keep it": "Kaydet",
+  "At least 8 characters.": "En az 8 karakter.",
+  "3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.": "3 ile 20 harf, rakam veya alt çizgi. Herkes görür, gerçek adını yazma.",
+  "Usernames are 3 to 20 letters, numbers or underscores.": "3 ile 20 harf, rakam veya alt çizgi kullan.",
+  "Passwords need at least 8 characters.": "Şifren en az 8 karakter olmalı.",
+  "An account with this username already exists": "Bu ad alınmış.",
+  "That name isn't allowed here. Please choose another one.": "Bu adı kullanamazsın. Başka bir ad seç.",
+  "Too many attempts. Wait a few minutes and try again.": "Çok fazla deneme. Birkaç dakika sonra tekrar dene.",
+  "Something went wrong. Please try again.": "Bir şey ters gitti. Tekrar dene."
+ },
+ "nl": {
+  "Username": "Gebruikersnaam",
+  "Password": "Wachtwoord",
+  "Keep it": "Bewaren",
+  "At least 8 characters.": "Minstens 8 tekens.",
+  "3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.": "3 tot 20 letters, cijfers of lage streepjes. Iedereen ziet dit, dus gebruik niet je echte naam.",
+  "Usernames are 3 to 20 letters, numbers or underscores.": "Gebruik 3 tot 20 letters, cijfers of lage streepjes.",
+  "Passwords need at least 8 characters.": "Je wachtwoord moet minstens 8 tekens hebben.",
+  "An account with this username already exists": "Die naam is al in gebruik.",
+  "That name isn't allowed here. Please choose another one.": "Die naam mag hier niet. Kies een andere.",
+  "Too many attempts. Wait a few minutes and try again.": "Te vaak geprobeerd. Probeer het over een paar minuten opnieuw.",
+  "Something went wrong. Please try again.": "Er ging iets mis. Probeer het opnieuw."
+ },
+ "sv": {
+  "Username": "Användarnamn",
+  "Password": "Lösenord",
+  "Keep it": "Spara",
+  "At least 8 characters.": "Minst 8 tecken.",
+  "3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.": "3 till 20 bokstäver, siffror eller understreck. Alla ser det, så ta inte ditt riktiga namn.",
+  "Usernames are 3 to 20 letters, numbers or underscores.": "Använd 3 till 20 bokstäver, siffror eller understreck.",
+  "Passwords need at least 8 characters.": "Lösenordet måste ha minst 8 tecken.",
+  "An account with this username already exists": "Det namnet är upptaget.",
+  "That name isn't allowed here. Please choose another one.": "Det namnet är inte tillåtet. Välj ett annat.",
+  "Too many attempts. Wait a few minutes and try again.": "För många försök. Försök igen om några minuter.",
+  "Something went wrong. Please try again.": "Något gick fel. Försök igen."
+ },
+ "id": {
+  "Username": "Nama pengguna",
+  "Password": "Kata sandi",
+  "Keep it": "Simpan",
+  "At least 8 characters.": "Minimal 8 karakter.",
+  "3 to 20 letters, numbers or underscores. Everybody can see it, so don't use your real name.": "3 sampai 20 huruf, angka, atau garis bawah. Semua bisa melihatnya, jangan pakai nama asli.",
+  "Usernames are 3 to 20 letters, numbers or underscores.": "Pakai 3 sampai 20 huruf, angka, atau garis bawah.",
+  "Passwords need at least 8 characters.": "Kata sandi minimal 8 karakter.",
+  "An account with this username already exists": "Nama ini sudah dipakai.",
+  "That name isn't allowed here. Please choose another one.": "Nama ini tidak boleh dipakai. Pilih yang lain.",
+  "Too many attempts. Wait a few minutes and try again.": "Terlalu banyak percobaan. Coba lagi dalam beberapa menit.",
+  "Something went wrong. Please try again.": "Ada masalah. Coba lagi."
+ }
+}

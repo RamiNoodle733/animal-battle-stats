@@ -7,12 +7,12 @@ const { runInNewContext } = require('node:vm');
 const source = readFileSync(join(__dirname, '../astro/src/scripts/analytics.js'), 'utf8');
 
 async function observe({ hostname = 'animalbattlestats.com', webdriver = false } = {}) {
-    const { countedAs } = await import('../astro/src/lib/counted.mjs');
+    const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const calls = [];
     const counted = [];
     const events = {};
     const page = {
-        URL, URLSearchParams, countedAs,
+        URL, URLSearchParams, countedAs, ONCE,
         location: { hostname, origin: `https://${hostname}`, pathname: '/compare', search: '?pick=b&challenge=1' },
         document: { addEventListener: (name, fn) => { events[name] = fn; } },
         window: { gtag: (...args) => calls.push(JSON.parse(JSON.stringify(args))) },

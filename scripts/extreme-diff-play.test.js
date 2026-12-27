@@ -1302,7 +1302,7 @@ test('Rewards and the home card never say fight 8 of 7', ready, async () => {
     }
 });
 
-test('an older phone, inside TikTok: a fight ends, and email stands where Google’s sign-in would', ready, async () => {
+test('an older phone, inside TikTok: a fight ends, and the name button stands where Google’s sign-in would', ready, async () => {
     const device = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/19D50 musical_ly_27.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US BytedanceWebview/d8a21c6' };
     const lacks = 'delete Array.prototype.at; delete String.prototype.at; delete Array.prototype.findLast; delete Object.hasOwn;';
     const route = (page) => page.route('**/api/**', (asked) => {
@@ -1326,7 +1326,7 @@ test('an older phone, inside TikTok: a fight ends, and email stands where Google
     await phase(done, 'over');
     await done.clock.runFor(2500);
     await done.waitForSelector('[data-join-with="roblox"]:not([hidden])');
-    assert.deepEqual((await done.locator('.xd-join > a').evaluateAll((links) => links.filter((link) => link.getBoundingClientRect().height).map((link) => link.textContent.trim()))), ['Sign up with email', 'Continue with Roblox']);
+    assert.deepEqual((await done.locator('.xd-join > :is(a, button)').evaluateAll((links) => links.filter((link) => link.getBoundingClientRect().height).map((link) => link.textContent.trim()))), ['Just a name and a password', 'Continue with Roblox']);
     assert.deepEqual(done.broken, []);
     await done.context().close();
 });

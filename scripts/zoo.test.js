@@ -61,7 +61,7 @@ async function visit(t, [width, height], options = {}) {
             errors.push(url.pathname);
             return route.abort();
         }
-        if (url.pathname === '/extreme-diff') return route.fulfill({ status: 204 });
+        if (url.pathname === '/guess-the-animal') return route.fulfill({ status: 204 });
         if (url.pathname.startsWith('/images/zoom/') && ++photo === 1) {
             if (options.broken) return route.abort();
             if (options.slow) await options.slow;
@@ -89,7 +89,7 @@ async function result(page, words) {
     assert.match(await page.textContent('[data-credit]'), /^Photo: .+, cropped$/);
     assert.ok((await page.textContent('[data-fact]')).length > 10);
     assert.match(await page.getAttribute('[data-view] img', 'src'), /\/6\.webp$/);
-    assert.equal(await page.getAttribute('[data-on]', 'href'), '/extreme-diff');
+    assert.equal(await page.getAttribute('[data-on]', 'href'), '/guess-the-animal');
 }
 const events = (page) => page.evaluate(() => window.events);
 const expected = (...steps) => steps.map((step) => ['/api/tally', 'zoo_' + step + '_potter_park']);

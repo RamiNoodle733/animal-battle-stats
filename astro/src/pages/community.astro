@@ -312,7 +312,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <p class="small muted" role="status" data-ev-options-status></p>
                         </details>
                         <p class="small" data-ev-summary role="status"></p>
-                        <p class="ev-visitor" data-ev-visitor hidden><span>Showing <b data-ev-visitor-name></b></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></p>
+                        <div class="ev-visitor" data-ev-visitor hidden><span data-ev-visitor-name></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></div>
                         <ol class="ev-list scroll" data-ev-list></ol>
                         <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button></div>
                     </div>
@@ -338,6 +338,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                             <p class="small muted">Linked players' game progress (animals, trainer level, trophies) is read from the game's saves through Open Cloud.</p>
                             <p class="ev-roblox" data-ev-roblox>Checking…</p>
                         </section>
+                        <p class="small muted" data-old-events role="status"></p>
                     </div>
                 </div>
             </section>
@@ -609,6 +610,9 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-check small) { color: var(--muted); font-size: 0.74rem; }
     .ev-visitor { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 10px; font-size: 0.8rem; background: rgba(246, 180, 0, 0.1); border: 1px solid rgba(246, 180, 0, 0.4); border-radius: 8px; }
     .ev-visitor[hidden] { display: none; }
+    .ev-visitor { flex-wrap: wrap; flex: none; }
+    [data-ev-visitor-name] { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+    .hub :global(.ev-list .what) { overflow-wrap: anywhere; }
 
     .ev-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .ev-select { min-width: 0; height: 34px; padding: 0 8px; color: var(--text); font: inherit; font-size: 0.8rem; background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 8px; }

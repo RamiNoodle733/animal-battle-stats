@@ -8,7 +8,7 @@ const gate = $('[data-admin-gate]');
 const rows = $('[data-rows]');
 const dialog = $('[data-dialog]');
 const search = new URLSearchParams(location.search);
-const initialFilter = ['all', 'names', 'muted', 'staff', 'recent', 'outreach'].includes(search.get('filter')) ? search.get('filter') : 'all';
+const initialFilter = ['all', 'names', 'muted', 'staff', 'recent', 'outreach', 'deleted'].includes(search.get('filter')) ? search.get('filter') : 'all';
 const view = { filter: initialFilter, q: (search.get('q') || '').trim().slice(0, 40), page: 1, total: 0, pageSize: 50, you: null };
 $('[data-search]').elements.q.value = view.q;
 document.querySelectorAll('[data-filter]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.filter === view.filter)));
@@ -29,7 +29,7 @@ async function loadSummary() {
     const data = result.body.data;
     for (const node of document.querySelectorAll('[data-stat]')) node.textContent = Number(data[node.dataset.stat] || 0).toLocaleString('en-US');
     view.you = data.you;
-    $('[data-activity-links]').hidden = data.you.role !== 'admin';
+    $('[data-activity-links]').hidden = $('[data-filter="deleted"]').hidden = !data.you.owner;
     $('[data-filter="outreach"]').hidden = !data.outreach;
     $('[data-email-tile]').hidden = !data.outreach;
     if (data.outreach) {
@@ -45,6 +45,10 @@ async function loadSummary() {
 }
 
 function rowHtml(user) {
+    const history = `/community#events/${encodeURIComponent(user.username)}/${encodeURIComponent(user.id)}`;
+    if (user.deletedAt) return `<div class="adm-row"><a href="${history}">${escapeHtml(user.username)}</a>
+        <span>Deleted on ${escapeHtml(fmtDate(user.deletedAt))}, by ${user.by === 'staff' ? 'staff' : 'the person'}</span>
+        <a class="btn btn-sm" href="${history}">Events</a></div>`;
     const isAdmin = view.you?.role === 'admin';
     const state = [];
     if (user.role !== 'user') state.push(`<span class="chip chip-cyan">${escapeHtml(user.role)}${user.owner ? ' · owner' : ''}</span>`);
@@ -63,19 +67,20 @@ function rowHtml(user) {
     const profile = `/profile/${encodeURIComponent(user.username)}`;
     const when = (value) => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Not recorded';
     const latest = user.latest;
-    const activity = latest ? `${latest.type.replaceAll('_', ' ')}${latest.page ? ` · ${latest.page}` : ''}` : 'No events recorded';
+    const activity = latest ? [latest.username && latest.username !== user.username ? latest.username + ' · ' + user.username : '',
+        latest.type.replaceAll('_', ' '), latest.page].filter(Boolean).join(' · ') : 'No events recorded';
     return `<div class="adm-row${user.hidden ? ' is-hidden' : ''}" data-user="${escapeHtml(user.id)}">
         <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>${user.shownAs && user.shownAs !== user.username ? ' · ' + escapeHtml(user.shownAs) : ''}
         <small>${escapeHtml(user.displayName || '–')} · Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
         <div class="state">${state.join('')}${reason}${user.contact ? `<small>${escapeHtml(user.contact)}${user.needsPublicName ? ' · Name pending' : ''}</small>` : ''}</div></div>
         <div class="activity">
             ${view.you.owner ? `<strong>${escapeHtml(user.location || 'Location unavailable')}</strong>
-            <small>${escapeHtml(activity)}${latest ? ` · ${escapeHtml(when(latest.at))}` : ''}</small>` : ''}
+            <small><a href="${history}">${escapeHtml(activity)}</a>${latest ? ` · ${escapeHtml(when(latest.at))}` : ''}</small>` : ''}
             <small>Last login · ${escapeHtml(when(user.lastLogin))}</small>
         </div>
         <div class="actions-wrap"><div class="acts">
             <a class="btn btn-sm" href="${profile}" target="_blank" rel="noopener">Profile</a>
-            ${isAdmin ? `<a class="btn btn-sm" href="/community#events/${encodeURIComponent(user.username)}">Events</a>` : ''}
+            ${view.you.owner ? `<a class="btn btn-sm" href="${history}">Events</a>` : ''}
         </div>${acts.length ? `<details${view.filter === 'names' || view.filter === 'muted' || view.q === user.username ? ' open' : ''}><summary>Moderate</summary><div class="acts">${acts.join('')}</div></details>` : ''}</div>
     </div>`;
 }
@@ -84,6 +89,7 @@ const cache = new Map();
 let requestNumber = 0;
 async function loadList() {
     const request = ++requestNumber;
+    $('[data-sort]').hidden = view.filter === 'deleted';
     $('[data-audience]').hidden = view.filter !== 'outreach' || !view.you?.owner;
     $('[data-prev]').disabled = $('[data-next]').disabled = true;
     $('[data-page]').textContent = '';
@@ -101,14 +107,18 @@ async function loadList() {
     view.pageSize = data.pageSize;
     cache.clear();
     data.users.forEach((user) => cache.set(user.id, user));
-    rows.innerHTML = data.users.length ? data.users.map(rowHtml).join('') : '<p class="adm-note">Nobody here.</p>';
+    const day = n => String(n).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3');
+    const counts = data.tallies?.length ? '<h3 class="sub-h">Anonymous totals</h3>' + data.tallies.map(t =>
+        `<p class="small">Joined ${day(t.joined)} · Left ${day(t.left)} · ${escapeHtml(t.method)} · Level ${t.level} · ${t.rounds} rounds · ${t.days} days</p>`).join('') : '';
+    rows.innerHTML = data.users.map(rowHtml).join('') + counts || '<p class="adm-note">Nobody here.</p>';
     const pages = Math.max(1, Math.ceil(view.total / view.pageSize));
-    $('[data-page]').textContent = `Page ${view.page} of ${pages} · ${view.total.toLocaleString('en-US')} players`;
+    $('[data-page]').textContent = `Page ${view.page} of ${pages} · ${view.total.toLocaleString('en-US')} ${view.filter === 'deleted' ? 'rows' : 'players'}`;
     $('[data-prev]').disabled = view.page <= 1;
     $('[data-next]').disabled = view.page >= pages;
     $('[data-list-note]').textContent = view.filter === 'names'
         ? 'Players whose username or display name breaks the name rules, and every name an admin hid. Hidden names show as "Player 1a2b" everywhere until the player renames.'
-        : `${view.total.toLocaleString()} matching players${view.you.owner ? ' · Locations are approximate, from the latest event with a location under this name.' : ''}`;
+        : view.filter === 'deleted' ? 'Private copies last 30 days. Search only finds copies.'
+        : `${view.total.toLocaleString()} matching players${view.you.owner ? ' · Locations are approximate, from the latest event with a location.' : ''}`;
 }
 
 // A small form in the dialog; resolves to the form values, or null when cancelled.

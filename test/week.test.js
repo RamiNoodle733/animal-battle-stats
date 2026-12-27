@@ -221,6 +221,7 @@ test('public profile, presence, chat, feed, comments and league keep balances pr
     privateBalance(league);
 
     mock('SiteActivity', []);
+    mock('DeletedAccount', []);
     const original = process.env.ABS_OWNER_USER_IDS;
     t.after(() => {
         if (original === undefined) delete process.env.ABS_OWNER_USER_IDS;

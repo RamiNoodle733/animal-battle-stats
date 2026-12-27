@@ -27,7 +27,8 @@ const originalTime = Date.now;
 const request = global.fetch;
 const providerId = () => String(randomInt(100000000, 999999999));
 const google = () => ({ sub: providerId(), email: fresh() + '@example.test', emailVerified: true });
-require('../lib/google-credential').readGoogleCredential = async () => google();
+let returning;
+require('../lib/google-credential').readGoogleCredential = async () => returning || google();
 let robloxName;
 global.fetch = async url => {
     const { hostname, pathname } = new URL(url);
@@ -181,29 +182,85 @@ async function run() {
 
     // One person stays one person: every event carries the account, whatever it was called then.
     const SiteActivity = require('../lib/models/SiteActivity');
+    const Deleted = require('../lib/models/DeletedAccount');
+    const Round = require('../lib/models/ExtremeRound');
+    const Claim = require('../lib/models/RewardClaim');
+    process.env.ABS_OWNER_USER_IDS = user.id;
+    await ask('auth?action=admin&op=summary', session);
+    const view = (name, accountId = '') => ask('community?action=admin-analytics&account=' + name + '&accountId=' + accountId, session);
     const newcomer = await signIn('google');
     const { user: start } = await ask('auth?action=me', newcomer);
+    assert.equal((await view(start.username)).person.id, start.id);
     const firstPick = 'Dune' + providerId();
     await ask('auth?action=profile', newcomer, { firstChoice: true, username: firstPick }, 'PUT');
+    assert.equal((await view(start.username)).person.username, firstPick);
     const later = 'Moss' + providerId();
     await ask('auth?action=profile', newcomer, { username: later }, 'PUT');
     const admin = 'Reef' + providerId();
-    await require('../lib/admin').runAction({ _id: id, role: 'admin', username: chosen }, { op: 'rename', userId: start.id, username: admin });
+    assert.equal((await view(firstPick)).person.username, later);
+    await ask('auth?action=admin', session, { op: 'rename', userId: start.id, username: admin });
     // Somebody else takes the first name, and an old event knows only a name.
     const other2 = await call('auth?action=signup', '', { username: start.username, password });
     assert.equal(other2.status, 201);
     const stranger = (await other2.json()).data.user.id;
-    await SiteActivity.collection.insertOne({ eventType: 'site_visit', username: admin, occurredAt: new Date(now) });
+    await SiteActivity.collection.insertOne({ eventType: 'site_visit', username: admin, occurredAt: new Date() });
     const mine = await SiteActivity.find({ accountId: start.id }).sort({ occurredAt: 1, _id: 1 }).lean();
     assert.deepEqual(mine.filter((event) => event.eventType !== 'login').map((event) => [event.eventType, event.username, event.metadata?.oldName]), [
         ['signup', start.username, undefined], ['profile_update', firstPick, start.username], ['profile_update', later, firstPick], ['profile_update', admin, later]
     ]);
     const { nameHistory } = await User.findById(start.id).lean();
     assert.deepEqual(nameHistory.map((change) => [change.oldUsername, change.newUsername, String(change.by || '')]), [[start.username, firstPick, ''], [firstPick, later, ''], [later, admin, String(id)]]);
-    await require('../lib/account-deletion').deleteAccount(start.id);
+    const reused = await view(start.username);
+    assert.equal(reused.person.id, stranger);
+    assert.ok(reused.person.others.some(row => row.id === start.id));
+    assert.ok(reused.events.length && reused.events.every(row => row.accountId === stranger));
+    const original = await view(start.username, start.id);
+    assert.equal(original.person.username, admin);
+    assert.equal(original.events.length, mine.length + 1);
+    assert.ok(original.events.every(row => row.accountId === start.id));
+    assert.ok((await ask('community?action=admin-old-events', session)).joinable >= 1);
+    let batch;
+    do {
+        batch = await ask('community?action=admin-old-events', session, {});
+        assert.ok(batch.joined > 0 && batch.joined <= 2000);
+    } while (batch.more);
+    assert.equal((await ask('community?action=admin-old-events', session, {})).joined, 0);
+    const uid = new mongoose.Types.ObjectId(start.id);
+    const beforeDelete = await User.collection.findOne({ _id: uid });
+    const key = fresh();
+    await Claim.create({ claimKey: key, userId: uid, action: 'proof' });
+    await Round.create({ _id: key, u: uid, at: new Date(), d: 1, x: 1, slot: 0 });
+    const post = await chat.create({ authorId: uid, authorUsername: admin, content: 'test' });
+    const erase = copy => ask('auth?action=delete-account', newcomer, { confirm: admin, copy });
+    await erase(true);
+    assert.equal((await call('auth?action=user&username=' + admin)).status, 404);
+    assert.ok(!await User.exists({ _id: uid }) && !await Round.exists({ u: uid }) && !await Claim.exists({ userId: uid }));
+    assert.ok(!await chat.exists({ _id: post._id }));
+    assert.ok(!JSON.stringify(await ask('community?action=leaderboard&limit=50')).includes(admin));
+    const gone = await view(firstPick);
+    assert.ok(gone.person.deletedAt && gone.person.email === beforeDelete.email);
+    assert.equal(gone.total, original.total);
+    const archived = await Deleted.findById(uid).lean();
+    assert.equal(archived.expiresAt - archived.deletedAt, 30 * 86400000);
+    assert.equal(await SiteActivity.countDocuments({ accountId: uid, expiresAt: archived.expiresAt }), original.total);
+    assert.equal((await call('community?action=admin-analytics&account=' + admin, other)).status, 403);
+    assert.ok((await ask('auth?action=admin&filter=deleted&q=' + admin, session)).users.some(row => row.id === start.id));
+    await ask('community?action=admin-account-copy', session, { op: 'restore', accountId: start.id });
+    const restored = await User.collection.findOne({ _id: uid });
+    assert.ok(BSON.serialize(restored).equals(BSON.serialize(beforeDelete)));
+    assert.ok(await Claim.exists({ claimKey: key }) && await Round.exists({ _id: key }));
+    assert.ok(!await SiteActivity.exists({ accountId: uid, expiresAt: { $exists: true } }));
+    assert.ok(!await Deleted.exists({ _id: uid }) && !await chat.exists({ _id: post._id }));
+    returning = { sub: restored.authProviders[0].providerUserId, email: restored.email, emailVerified: true };
+    const login = await call('auth?action=google-tap', '', { credential: fresh() });
+    assert.ok(login.ok);
+    assert.equal((await ask('auth?action=me', cookies(login))).user.id, start.id);
+    await ask('auth?action=delete-account', cookies(login), { confirm: admin });
+    assert.ok(!await Deleted.exists({ _id: uid }) && !await User.exists({ _id: uid }));
+    assert.ok(!await Claim.exists({ userId: uid }) && !await Round.exists({ u: uid }));
     assert.equal(await SiteActivity.countDocuments({ $or: [{ accountId: start.id }, { username: admin }] }), 0);
     assert.equal(await SiteActivity.countDocuments({ accountId: stranger, username: start.username }), 1);
-    console.log('All sign-ins, views, aliases and the unchanged save passed.');
+    console.log('Sign-ins, aliases, history, deletion, recovery and the unchanged save passed.');
 }
 
 run().catch(error => {

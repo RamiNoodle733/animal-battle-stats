@@ -326,7 +326,7 @@ export function makeSettings({ root, player, onChange, reload }) {
         const go = $('[data-p-delete-go]');
         go.disabled = true;
         const { password, confirm: typed } = Object.fromEntries(new FormData(goodbye));
-        const result = await post('delete-account', { password: password || '', confirm: typed || '' });
+        const result = await post('delete-account', { password: password || '', confirm: typed || '', copy: true });
         go.disabled = false;
         if (!result.ok) {
             sfx.error();

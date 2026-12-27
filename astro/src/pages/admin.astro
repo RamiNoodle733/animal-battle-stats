@@ -43,6 +43,7 @@ import { SITE } from '../lib/site.js';
                     <button type="button" role="tab" aria-selected="true" data-filter="all"><Icon name="friends" size={22} />All players</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="recent">New this week</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="outreach" hidden>Email audience</button>
+                    <button type="button" role="tab" aria-selected="false" data-filter="deleted" hidden>Deleted</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="names"><Icon name="alert" size={22} />Names to check</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="muted"><Icon name="lock" size={22} />Muted</button>
                     <button type="button" role="tab" aria-selected="false" data-filter="staff"><Icon name="shield" size={22} />Staff</button>
@@ -51,7 +52,6 @@ import { SITE } from '../lib/site.js';
                     <select class="field" data-topic aria-label="Email topic">
                         <option value="newFeatures">Features and game updates</option>
                         <option value="weeklyDigest">Weekly digest</option>
-                        <option value="commentReplies">Comment replies</option>
                         <option value="tournamentUpdates">Tournament updates</option>
                     </select>
                     <p class="small" data-mail-info></p>

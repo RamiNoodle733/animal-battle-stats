@@ -31,6 +31,7 @@ const clientIpHeader = String(argument('client-ip-header', '') || '').toLowerCas
 // What the server and the API handlers load at runtime (see require() calls in api/, lib/, js/).
 const RUNTIME_DIRS = ['api', 'lib', 'js', 'config', 'data', 'server'];
 const RUNTIME_FILES = [
+    'config/backup-keys.json',
     'astro/src/scripts/clip-quiz/questions.json',
     // Extreme Diff's rules: the server fights every game again before it pays (lib/extreme.js).
     'astro/src/lib/extreme-diff.mjs',

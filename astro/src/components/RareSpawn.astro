@@ -18,6 +18,9 @@ import '../styles/league.css';
 // endless: /rare-spawn/unlimited, one round after the other and no day
 const { example, endless = false, tongue = 'en', lines = {} } = Astro.props;
 const english = tongue === 'en';
+const canSwitch = endless && english;
+// Optional lines for languages that offer untimed rounds.
+const timer = { label: 'No timer', skip: 'Skip', note: 'Free, no sign-up, no daily limit. {n} questions a round, as long as you like for each.' };
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
 const IN = { ru: 'Играть на русском', tr: 'Türkçe oyna', nl: 'Speel in het Nederlands', sv: 'Spela på svenska', id: 'Main dalam bahasa Indonesia', de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
 const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
@@ -25,7 +28,7 @@ const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (
 const faces = FACES.slice(0, 4).map(getAnimal);
 ---
 <section class="rs" data-rare data-phase="start" data-endless={endless ? '' : undefined} data-tongue={english ? undefined : tongue} data-failed={english ? undefined : say('No connection. Refresh the page.')} lang={english ? undefined : tongue} aria-label={endless ? `Rare Spawn ${say('Unlimited')}` : 'Rare Spawn'}>
-    <div class="rs-start" data-view="start">
+    <div class:list={['rs-start', { 'rs-choice': canSwitch }]} data-view="start">
         <h1>Rare Spawn{endless && <small>{' '}{say('Unlimited')}</small>}</h1>
         <p class="rs-pitch">{say('Name an animal nobody else thinks of. The fewer people look it up, the more points.')}</p>
         <p class="rs-dare" data-dare hidden></p>
@@ -44,13 +47,18 @@ const faces = FACES.slice(0, 4).map(getAnimal);
             </ol>
         </div>
         <p class="rs-go"><button class="btn btn-gold btn-lg" type="button" data-play>{endless ? say('Play') : say('Play today’s {n}', { n: SIZE })}</button></p>
-        <p class="rs-small">{say(endless ? 'Free, no sign-up, no daily limit. {n} questions a round, {s} seconds each.' : 'Free, no sign-up. {s} seconds each, the same {n} for everyone.', { n: SIZE, s: SECONDS })}</p>
+        {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
+        <p class="rs-small" data-untimed-note={canSwitch ? say(timer.note, { n: SIZE }) : undefined}>{say(endless ? 'Free, no sign-up, no daily limit. {n} questions a round, {s} seconds each.' : 'Free, no sign-up. {s} seconds each, the same {n} for everyone.', { n: SIZE, s: SECONDS })}</p>
         {english && <p><button class="rs-link" type="button" data-league-new hidden>Play with friends</button></p>}
         {english && <p data-tongue-ways hidden>{TONGUES_OF_RARE.map((code) => <a class="rs-link" href={pathIn(code, endless)} lang={code} hreflang={code} hidden>{IN[code]}</a>)}</p>}
     </div>
 
     <form class="rs-ask" data-view="ask" hidden autocomplete="off">
-        <p class="rs-top"><span data-turn>{say('{i} of {n}', { i: 1, n: SIZE })}</span><b data-clock aria-hidden="true">{SECONDS}</b></p>
+        <p class="rs-top">
+            <span data-turn>{say('{i} of {n}', { i: 1, n: SIZE })}</span>
+            <b data-clock aria-hidden="true">{SECONDS}</b>
+            {canSwitch && <button type="button" data-skip hidden>{say(timer.skip)}</button>}
+        </p>
         <h2><small>{say('Name an animal')}</small><span data-ask></span></h2>
         <label class="rs-box" data-box>
             <span class="visually-hidden">{say('Your animal')}</span>
@@ -115,6 +123,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         </div>
         {!endless && <DailyThree game="rare-spawn" tongue={english ? undefined : tongue} />}
         <p class="rs-go rs-again"><button class="btn btn-lg" type="button" data-more>{say('{n} more questions', { n: SIZE })}</button></p>
+        {canSwitch && <label class="rs-switch"><input type="checkbox" role="switch" data-no-timer autocomplete="off" />{say(timer.label)}</label>}
         {english && <section class="xl-card" data-league-card hidden>
             <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
             <h2>Play this with your friends every day</h2>
@@ -184,6 +193,23 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     .rs-go .btn { width: 100%; justify-content: center; }
     .rs-go + .rs-go { margin-top: 9px; }
     .rs-small { margin-top: 10px; color: var(--text-2); }
+    .rs-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; font-weight: 700; cursor: pointer; }
+    .rs-switch input { appearance: none; margin: 0; width: 44px; height: 26px; padding: 3px; border: 1px solid #9297a1; border-radius: 16px; background: #24272d; cursor: pointer; }
+    .rs-switch input::before { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+    .rs-switch input:checked { background: var(--gold); border-color: var(--gold); }
+    .rs-switch input:checked::before { transform: translateX(18px); background: #17130a; }
+    .rs-switch input:focus-visible, .rs-top button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .rs-switch + .rs-small { margin-top: 0; }
+    .rs-round > .rs-switch { order: 2; align-self: center; }
+    .rs-top button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+    @media (max-height: 660px) {
+        .rs-choice h1 { font-size: 2.8rem; }
+        .rs-choice .rs-pitch { margin-top: 6px; font-size: 1rem; line-height: 1.2; }
+        .rs-choice :is(.rs-example, .rs-go) { margin-top: 8px; }
+        .rs-choice .rs-example img { max-height: 13vh; }
+        .rs-choice .rs-example b { font-size: .9rem; }
+        .rs-choice .rs-example strong { font-size: 1.55rem; }
+    }
     /* Russian borrows wider letters (scripts/tongue-ru.js) */
     .rs:lang(ru) .rs-ask h2 { font-size: clamp(1.6rem, 7.4vw, 2.6rem); line-height: 1.06; }
     .rs:lang(ru) .rs-ask h2 small { font-size: 1.02rem; }

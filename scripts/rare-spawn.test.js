@@ -11,7 +11,7 @@ const playwright = require('playwright');
 const cardUnder = require('./on-roblox-card');
 const plan = require('../data/rare-days.json');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
-const { ASKS, SIZE } = require('../astro/src/lib/rare.mjs');
+const { ASKS, SECONDS, SIZE } = require('../astro/src/lib/rare.mjs');
 const { payFor, roundOf } = require('../astro/src/lib/rare-day.mjs');
 const { replay } = require('../lib/rare');
 
@@ -99,6 +99,7 @@ const sum = async (page) => (await page.locator('[data-tiles] strong').allTextCo
 
 test('a whole day: seven answers, the page closed in the middle, the score, the text for a friend, seven more', async (t) => {
     const page = await open(t);
+    assert.equal(await page.locator('[data-no-timer], [data-skip]').count(), 0);
     assert.match(await text(page, 'play'), /^Play today’s 7$/);
     await press(page, 'play');
     for (const [at, typed] of TYPED.entries()) {
@@ -189,6 +190,105 @@ test('without a daily limit: a friend’s round, one more, the best score, and n
     assert.equal(await page.evaluate(() => Object.keys(localStorage).some((key) => /^abs-rare-\d/.test(key))), false, 'today’s seven are still open');
     assert.deepEqual(page.asked.filter(([action]) => action === 'POST rare'), []);
     assert.deepEqual(page.wrong, []);
+});
+
+test('Unlimited remembers No timer, protects an answer in flight and times the next round when switched back', async (t) => {
+    const page = await open(t, { path: '/rare-spawn/unlimited', hash: '#beat-150-k7m2x', ticking: true });
+    const toggle = page.getByRole('switch', { name: 'No timer' });
+    const settings = () => page.locator('[data-no-timer]').evaluateAll((inputs) => inputs.map((input) => input.checked));
+    const pause = async () => page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    const best = () => page.evaluate(() => localStorage.getItem('abs-rare-best'));
+    assert.equal(await toggle.isChecked(), false);
+    await page.locator('.rs-start .rs-switch').click({ position: { x: 70, y: 22 } });
+    assert.deepEqual(await settings(), [true, true]);
+    await page.evaluate(() => localStorage.setItem('abs-rare-best', '1'));
+    await pause();
+    await page.reload();
+    await page.clock.runFor(10); // Let Base.astro release taps before Play.
+    assert.equal(await toggle.isChecked(), true);
+    assert.equal(await text(page, 'untimed-note'), `Free, no sign-up, no daily limit. ${SIZE} questions a round, as long as you like for each.`);
+    await press(page, 'play');
+    const question = await text(page, 'ask');
+    assert.equal(question, ASKS.bear[0]);
+    assert.equal(await page.locator('[data-clock]').isHidden(), true);
+    assert.equal(await page.locator('[data-drain]').isHidden(), true);
+    assert.equal(await page.locator('[data-drain]').evaluate((bar) => bar.getAnimations().length), 0);
+    assert.ok((await page.getByRole('button', { name: 'Skip', exact: true }).boundingBox()).height >= 44);
+    await page.clock.runFor(60000);
+    assert.equal(await page.locator('[data-view="ask"]').isVisible(), true);
+    assert.equal(await text(page, 'ask'), question);
+    await press(page, 'skip');
+    assert.equal(await text(page, 'name'), 'Skipped.');
+    assert.equal(await text(page, 'points'), '+0');
+    await page.clock.resume();
+    await press(page, 'next');
+
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route('**/data/rare/names/*.json', async (route) => { await held; await route.fallback(); });
+    try {
+        await say(page, 'komodo dragon'); // Enter submits the animal even though Skip comes first.
+        await press(page, 'skip');
+        assert.equal(await page.locator('[data-view="ask"]').isVisible(), true);
+    } finally { release(); }
+    await phase(page, 'show');
+    assert.equal(await text(page, 'name'), 'Komodo dragon');
+    const score = Number(await text(page, 'points'));
+    assert.ok(score > 0);
+    await press(page, 'next');
+    for (let turn = 2; turn < SIZE; turn++) {
+        await press(page, 'skip');
+        await press(page, 'next');
+    }
+    await phase(page, 'end');
+    assert.equal(await text(page, 'total'), String(score));
+    assert.equal(await page.locator('[data-best]').isHidden(), true);
+    assert.equal(await best(), '1');
+    assert.equal(await toggle.isChecked(), true);
+    await toggle.click();
+    assert.deepEqual(await settings(), [false, false]);
+    assert.match(await text(page, 'untimed-note'), new RegExp(`${SECONDS} seconds each[.]$`));
+    await press(page, 'share');
+    await page.waitForFunction(() => window.copied.length === 1);
+    const lines = await page.evaluate(() => window.copied[0].split('\n'));
+    assert.equal(lines[0], `Rare Spawn: ${score} of ${SIZE * 100}, no timer`);
+    assert.equal(lines.at(-1), `${origin}/rare-spawn/unlimited#beat-${score}-k7m2x`);
+
+    await pause();
+    await press(page, 'more');
+    assert.equal(await page.locator('[data-skip]').isHidden(), true);
+    assert.equal(await page.locator('[data-clock]').isVisible(), true);
+    assert.equal(await page.locator('[data-drain]').isVisible(), true);
+    assert.equal(await text(page, 'clock'), String(SECONDS));
+    await page.clock.runFor(SECONDS * 1000 - 100);
+    assert.equal(await text(page, 'clock'), '1');
+    await page.clock.runFor(100);
+    assert.equal(await text(page, 'name'), `${SECONDS} seconds, zero animals.`);
+    assert.deepEqual(page.wrong, []);
+});
+
+test('Play and No timer fit above the dock on the first screen', async (t) => {
+    for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1366, height: 768 }]) {
+        const page = await open(t, { path: '/rare-spawn/unlimited', size });
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(await wide(page), 0);
+        const fits = await page.evaluate(() => {
+            const dock = document.querySelector('.dock').getBoundingClientRect();
+            const bottom = dock.height ? dock.top : innerHeight;
+            const start = document.querySelector('.rs-start');
+            const controls = [...start.querySelectorAll('[data-play], .rs-switch')];
+            return controls.length === 2 && controls.every((control) => {
+                const rect = control.getBoundingClientRect();
+                return rect.height >= 44 && rect.top >= 0 && rect.bottom <= bottom && rect.left >= 0 && rect.right <= innerWidth
+                    && [rect.top + 3, rect.bottom - 3].every((y) => control.contains(document.elementFromPoint(rect.left + rect.width / 2, y)));
+            }) && [...start.querySelectorAll('*')].every((node) => {
+                const rect = node.getBoundingClientRect();
+                return !rect.width || (rect.left >= 0 && rect.right <= innerWidth && node.scrollWidth <= node.clientWidth + 1);
+            });
+        });
+        assert.ok(fits, `${size.width}x${size.height}`);
+        await photo(page, `unlimited-${size.width}`);
+    }
 });
 
 test('what it says to a wrong answer, and to the same animal twice', async (t) => {

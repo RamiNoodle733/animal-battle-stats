@@ -33,7 +33,7 @@ const nameOf = (animal) => { if (!TONGUES[code]) return animal.name; const name 
 
 // Rare Spawn in this language, on top: its two lines are the game's own
 const own = TONGUES_OF_RARE.includes(code) ? rareIn(code) : null;
-const rare = code === 'en' ? ['Name an animal nobody else thinks of. The fewer people look it up, the more points.', `Rare Spawn: ${SIZE} questions a day, ${SECONDS} seconds each, and ${SIZE} more as often as you like. Free, no sign-up.`]
+const rare = code === 'en' ? ['Name an animal nobody else thinks of. The fewer people look it up, the more points.', `Rare Spawn: ${SIZE} questions a day, ${SECONDS} seconds each. In Unlimited, play as often as you like, with or without a timer. Free, no sign-up.`]
     : own && [own.game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'], own.text(own.game.lines['Free, no sign-up. {s} seconds each, the same {n} for everyone.'])];
 
 const wolf = getAnimal('gray-wolf');

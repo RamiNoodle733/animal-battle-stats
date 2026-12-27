@@ -1,5 +1,5 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them.",
+  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them. Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there.",
   "games": [
     {
       "key": "feral-animal-survival",
@@ -7,11 +7,11 @@
       "short": "FERAL",
       "maker": "Elasmonian Games",
       "universeId": 10771881861,
-      "read": "2026-12-25",
-      "listed": 29,
+      "read": "2026-12-27",
+      "listed": 35,
       "except": null,
-      "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cougar", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "hippopotamus", "honey-badger", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
-      "fights": ["polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle"]
+      "animals": ["african-elephant", "african-lion", "alligator", "bald-eagle", "bison", "black-panther", "cheetah", "cougar", "elephant-seal", "elk", "giant-otter", "gorilla", "gray-wolf", "grizzly-bear", "harpy-eagle", "hippopotamus", "honey-badger", "kangaroo", "king-cobra", "komodo-dragon", "orangutan", "otter", "peregrine-falcon", "polar-bear", "porcupine", "python", "red-deer", "red-fox", "red-panda", "rhinoceros", "salamander", "saltwater-crocodile", "siberian-tiger", "snapping-turtle", "vulture"],
+      "fights": ["polar-bear-vs-elephant-seal", "polar-bear-vs-siberian-tiger", "siberian-tiger-vs-african-lion", "polar-bear-vs-grizzly-bear", "siberian-tiger-vs-grizzly-bear", "saltwater-crocodile-vs-komodo-dragon", "hippopotamus-vs-rhinoceros", "black-panther-vs-cougar", "siberian-tiger-vs-gorilla", "grizzly-bear-vs-alligator", "gray-wolf-vs-african-lion", "otter-vs-honey-badger", "king-cobra-vs-snapping-turtle", "gray-wolf-vs-kangaroo", "honey-badger-vs-porcupine"]
     },
     {
       "key": "savannah-life",
@@ -24,6 +24,18 @@
       "except": "the warthog",
       "animals": ["african-elephant", "african-lion", "african-wild-dog", "baboon", "black-necked-spitting-cobra", "cape-buffalo", "cheetah", "flamingo", "giraffe", "hippopotamus", "hyena", "impala", "leopard", "nile-crocodile", "ostrich", "porcupine", "rhinoceros", "southern-ground-hornbill", "vulture", "wildebeest", "zebra"],
       "fights": ["african-elephant-vs-hippopotamus", "hyena-vs-african-lion", "leopard-vs-hyena", "african-elephant-vs-rhinoceros", "hippopotamus-vs-rhinoceros", "leopard-vs-cheetah", "cape-buffalo-vs-african-lion", "hyena-vs-african-wild-dog", "zebra-vs-wildebeest", "cape-buffalo-vs-giraffe", "baboon-vs-cheetah", "african-wild-dog-vs-baboon"]
+    },
+    {
+      "key": "pixel-savannah",
+      "name": "Pixel Savannah",
+      "short": "Pixel Savannah",
+      "maker": "Pixel Savannah’s own group",
+      "universeId": 10776357595,
+      "read": "2026-12-27",
+      "listed": 19,
+      "except": "the monkey",
+      "animals": ["african-elephant", "african-lion", "baboon", "bighorn-sheep", "cape-buffalo", "cheetah", "giant-panda", "golden-eagle", "gray-wolf", "hippopotamus", "hyena", "jaguar", "kangaroo", "red-deer", "reindeer", "rhinoceros", "siberian-tiger", "zebra"],
+      "fights": ["african-elephant-vs-rhinoceros", "siberian-tiger-vs-african-lion", "jaguar-vs-hyena", "african-elephant-vs-hippopotamus", "rhinoceros-vs-siberian-tiger", "hyena-vs-gray-wolf", "cape-buffalo-vs-african-lion", "siberian-tiger-vs-cape-buffalo", "jaguar-vs-african-lion", "gray-wolf-vs-kangaroo", "bighorn-sheep-vs-kangaroo", "gray-wolf-vs-red-deer"]
     }
   ]
 }

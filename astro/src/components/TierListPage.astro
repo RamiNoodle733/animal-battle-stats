@@ -24,7 +24,7 @@ const own = home && Object.fromEntries(Object.entries(TIER_WORDS).map(([code, { 
 const year = new Date().getFullYear();
 const heading = game ? `${game.name} tier list` : group ? `${group.label} tier list` : 'Animal tier list';
 const title = game
-    ? fitTitle(`${game.name} Tier List: Every Animal by Real Strength`)
+    ? fitTitle(`${game.name} Tier List: Best Animals by Real Strength`)
     : group
     ? `${group.label} Tier List ${year}: Strongest ${group.label} Ranked S to F | ${SITE.name}`
     : `Animal Tier List ${year}: ${animals.length} Animals Ranked S to F + Tier List Maker`;
@@ -40,7 +40,11 @@ const description = game
 const counts = Object.fromEntries(TIERS.map((tier) => [tier.id, list.filter((animal) => animal.tier === tier.id).length]));
 const pct = (value) => `${Math.round(value * 100)}%`;
 
+// The best one of each group beside the winner's own: "Among the birds it’s the Harpy Eagle, …"
+const bestOf = game && GROUPS.filter(({ key }) => key !== top[0].group).map(({ key, label }) => [label.toLowerCase(), list.find((animal) => animal.group === key)]).filter(([, animal]) => animal)
+    .map(([label, animal], i) => `${i ? 'a' : 'A'}mong the ${label} ${i ? '' : 'it’s '}the ${animal.name}`);
 const faq = game ? [
+    { q: `What is the best animal in ${game.short}?`, a: `If real strength decides, the ${top[0].name}. ${bestOf.length > 1 ? `${bestOf.slice(0, -1).join(', ')} and ${bestOf.at(-1)}` : bestOf}. How well each one does inside the game is up to its makers.` },
     { q: `What is the strongest animal in ${game.short}, in real life?`, a: `The ${top[0].name}, with a power index of ${fmtScore(top[0].powerIndex)} out of 100. Next come ${names(top.slice(1, 4))}.` },
     { q: `Is this ${game.short}’s own ranking?`, a: `No. In the game every animal has health and damage of its own, and those can be different. This page looks at the real animals: six researched ratings each, from 0 to 100. ${game.maker} makes ${game.short} and has nothing to do with this page.` },
     { q: `Where does the list of animals come from?`, a: `From ${game.short}’s page on Roblox, read on ${game.day}.${game.except ? ` It names ${game.listed}, and all but ${game.except} are here.` : ''} Where the game only says a short name, like rhino or elephant, this is the one we have the numbers for.` },

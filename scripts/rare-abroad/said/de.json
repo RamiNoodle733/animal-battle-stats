@@ -3,9 +3,9 @@
   "pitch": "Nenn ein Tier, auf das sonst keiner kommt. Je weniger Leute es nachschlagen, desto mehr Punkte.",
   "unlimited": "Endlos",
   "example": "Nenn eine Eule",
-  "play_today": "Die {n} von heute spielen",
+  "play_today": "Die {n} Fragen von heute spielen",
   "play": "Spielen",
-  "small": "Kostenlos, ohne Anmeldung. Je {s} Sekunden, für alle dieselben {n}.",
+  "small": "Kostenlos und ohne Anmeldung. Für alle dieselben {n} Fragen, je {s} Sekunden.",
   "small_endless": "Kostenlos, ohne Anmeldung, ohne Tageslimit. {n} Fragen pro Runde, je {s} Sekunden.",
   "turn": "{i} von {n}",
   "name_an_animal": "Nenn ein Tier",
@@ -20,30 +20,30 @@
   "zero": "{s} Sekunden, null Tiere.",
   "next": "Weiter",
   "see_score": "Zum Ergebnis",
-  "timeout_line": "nächste. tipp irgendwas.",
+  "timeout_line": "zeit um. weiter geht’s.",
   "looks": "{looks} Aufrufe auf Wikipedia im November",
   "you": "Du: {name}",
   "photo": "Foto: {name}",
   "of": "von {max}",
   "best_new": "Deine bisher beste Runde.",
   "best": "Dein Rekord: {best}",
-  "beat_friend": "Du schlägst deinen Freund, {a} zu {b}.",
-  "same_friend": "Genauso viel wie dein Freund: {a}.",
-  "friend_had": "Dein Freund hatte {b}.",
+  "beat_friend": "Du hast gegen deinen Freund {a} zu {b} gewonnen.",
+  "same_friend": "Gleichstand! Ihr habt beide {a} Punkte.",
+  "friend_had": "Dein Freund hatte {b} Punkte.",
   "nothing": "Nichts",
   "send": "An Freunde schicken",
   "more": "Noch {n} Fragen",
-  "until": "Die nächsten {n} kommen in {time}",
+  "until": "Die nächsten {n} Fragen kommen in {time}",
   "back_today": "Zurück zum Ergebnis von heute",
-  "todays": "Die {n} von heute, für alle gleich",
+  "todays": "Die {n} Fragen von heute sind für alle gleich",
   "share_day": "Rare Spawn Nr. {no}: {sum} von {max}",
   "share_more": "Rare Spawn: {sum} von {max}",
   "can_you": "Schaffst du mehr?",
-  "same_questions": "Dieselben Fragen für dich. Schaffst du mehr?",
-  "copied": "Kopiert. Schick es jemandem.",
-  "dare_today": "Ein Freund hat heute {points} geholt. Schlag das.",
-  "dare": "Ein Freund hat {points} geholt. Schlag das.",
-  "dare_same": "Ein Freund hat bei denselben Fragen {points} geholt. Schlag das.",
+  "same_questions": "Du bekommst dieselben Fragen. Schaffst du mehr?",
+  "copied": "Kopiert. Schick das Ergebnis einem Freund.",
+  "dare_today": "Ein Freund hat heute {points} Punkte geholt. Schaffst du mehr?",
+  "dare": "Ein Freund hat {points} Punkte geholt. Schaffst du mehr?",
+  "dare_same": "Ein Freund hat bei denselben Fragen {points} Punkte geholt. Schaffst du mehr?",
   "go_on": "Weiter mit Frage {i}",
   "no_script": "Dieses Spiel braucht JavaScript."
  },
@@ -57,66 +57,66 @@
  "jokes": {
   "common": [
    "bro hat echt {name} gesagt.",
-   "ok der war geschenkt.",
+   "ok, der war geschenkt.",
    "{name}. mutig."
   ],
   "uncommon": [
-   "ok nicht schlecht.",
+   "ok, nicht schlecht.",
    "na gut, zählt.",
    "es wird wärmer."
   ],
   "rare": [
-   "warte, wer kennt sowas.",
-   "ok der war stark.",
+   "warte, wer kennt das?",
+   "ok, der war stark.",
    "da hat wer aufgepasst."
   ],
   "epic": [
-   "tierpfleger-verhalten.",
-   "wer weiß sowas einfach.",
-   "ok chill mal."
+   "kurz im tierlexikon geblättert?",
+   "wer weiß sowas einfach so?",
+   "ok, chill mal."
   ],
   "legendary": [
-   "woher kennst du das bitte.",
-   "damit hat keiner gerechnet.",
-   "ok der zoo gehört jetzt dir."
+   "woher kennst du das bitte?",
+   "ok, damit hab ich nicht gerechnet.",
+   "steht das echt im lexikon?"
   ]
  },
  "verdicts": [
-  "du hast einmal auf den zooplan geguckt.",
-  "du warst genau einmal im zoo.",
-  "du schaust um 3 uhr nachts tiervideos.",
-  "ok wer hat den tierpfleger reingelassen.",
-  "du hast ab jetzt verbot bei jedem tierquiz."
+  "einmal am zoo vorbeigelaufen?",
+  "da geht noch was.",
+  "nachts um drei noch tiervideos?",
+  "wer hat den tierpfleger reingelassen?",
+  "wann kommt dein tierlexikon?"
  ],
  "page": {
   "title": "Rare Spawn: wie Krillion auf Deutsch, nur mit Tieren",
   "description": "Nenn ein Tier, auf das sonst keiner kommt. {n} Fragen am Tag, je {s} Sekunden, seltene Antworten bringen mehr. Auf Deutsch, gratis, ohne Anmeldung.",
   "title_endless": "Rare Spawn ohne Limit: wie Krillion auf Deutsch",
-  "description_endless": "Das Tierspiel, bei dem seltene Antworten gewinnen, so viele Runden du willst. Auf Deutsch, kostenlos, ohne Anmeldung, ohne Tageslimit.",
+  "description_endless": "Spiel so viele Runden Rare Spawn, wie du willst. Je seltener die Antwort, desto mehr Punkte. Auf Deutsch, kostenlos und ohne Anmeldung.",
   "faq": [
    {
     "q": "Wie spielt man Rare Spawn?",
-    "a": "Du bekommst eine Frage wie „Nenn eine Eule“ und hast {s} Sekunden. Tipp ein Tier ein. Je weniger Leute es nachschlagen, desto mehr Punkte gibt es: von 10 für eins, das alle kennen, bis 100 für eins, das kaum jemand kennt. Ein Tag hat {n} Fragen, mehr als {max} Punkte gehen also nicht."
+    "a": "Du hast pro Frage {s} Sekunden. Bei „Nenn eine Eule“ tippst du zum Beispiel „Uhu“ ein. Je seltener das Tier nachgeschlagen wird, desto mehr Punkte bekommst du, mindestens 10 und höchstens 100. Bei {n} Fragen am Tag sind also bis zu {max} Punkte drin."
    },
    {
     "q": "Woher kommen die Punkte?",
-    "a": "Daraus, wie oft im November 2026 die Seite eines Tiers in der deutschsprachigen Wikipedia geöffnet wurde. Ab {top} Aufrufen gibt es 10 Punkte, bis {low} Aufrufe gibt es 100. Beispiel {easy}: {easyLooks} Aufrufe, also {easyPoints} Punkte. Beispiel {hard}: {hardLooks} Aufrufe, also {hardPoints} Punkte."
+    "a": "Wir zählen, wie oft die Seite des Tiers im November 2026 in der deutschsprachigen Wikipedia aufgerufen wurde. Ab {top} Aufrufen gibt es 10 Punkte, bei höchstens {low} Aufrufen 100. Für „{easy}“ waren es {easyLooks} Aufrufe, also {easyPoints} Punkte. Für „{hard}“ waren es {hardLooks} Aufrufe, also {hardPoints} Punkte."
    },
    {
     "q": "Wie bekomme ich viele Punkte?",
-    "a": "Nimm nicht das Erste, das dir einfällt, denn daran denken alle. Eine genaue Art oder Rasse bringt meistens mehr als die ganze Gruppe. Und wenn dir nichts einfällt, tipp irgendwas: Ein gewöhnliches Tier ist immer noch besser als nichts."
+    "a": "Fällt dir eine bestimmte Art oder Rasse ein? Die bringt oft mehr Punkte als die ganze Gruppe. Wenn die Zeit knapp wird, tipp das erste passende Tier ein. Das bringt immer noch mehr als gar keine Antwort."
    },
    {
     "q": "Welche Tiere zählen?",
-    "a": "Mehr als {count}: Arten, Rassen, ganze Gruppen wie „Eule“ und die Namen, die man im Alltag benutzt. Kleine Tippfehler sind okay."
+    "a": "Wir kennen über {count} Tiere. Du kannst eine Art, eine Rasse oder eine ganze Gruppe wie „Eule“ nennen. Auch Alltagsnamen und kleine Tippfehler zählen."
    },
    {
     "q": "Kann ich öfter als einmal am Tag spielen?",
-    "a": "Ja. Nach den {n} von heute drückst du auf „{more}“, so oft du willst. Das ist kostenlos und ohne Limit."
+    "a": "Ja. Tipp nach den {n} Fragen von heute auf „{more}“. Du kannst kostenlos so viele Runden spielen, wie du willst."
    },
    {
     "q": "Ist das Krillion?",
-    "a": "Nein. Krillion ist ein eigenes Spiel auf Englisch und hat nichts mit uns zu tun. Die Idee ist dieselbe: Je seltener deine Antwort, desto besser. Bei uns geht es nur um Tiere, alles ist auf Deutsch, du siehst ein echtes Foto, wenn wir eins zum Tier haben, und nichts kostet Geld."
+    "a": "Nein. Krillion ist ein eigenständiges Spiel auf Englisch. Bei beiden Spielen bringen seltene Antworten mehr Punkte. Bei uns geht es nur um Tiere. Du spielst kostenlos auf Deutsch und siehst ein Foto, wenn wir eins vom Tier haben."
    }
   ],
   "unlimited_link": "Rare Spawn ohne Tageslimit",
@@ -127,8 +127,8 @@
  },
  "asks": {
   "cat": [
-   "Eine Katze, wild oder zahm",
-   "Das ist keine Katze."
+   "Ein Tier aus der Familie der Katzen",
+   "Das gehört nicht zur Familie der Katzen."
   ],
   "dog": [
    "Eine Hunderasse",
@@ -144,7 +144,7 @@
   ],
   "whale": [
    "Ein Wal oder Delfin",
-   "Das ist weder Wal noch Delfin."
+   "Das ist weder ein Wal noch ein Delfin."
   ],
   "snake": [
    "Eine Schlange",
@@ -155,8 +155,8 @@
    "Das ist keine Eule."
   ],
   "frog": [
-   "Ein Frosch oder eine Kröte",
-   "Das ist weder Frosch noch Kröte."
+   "Ein Frosch, eine Kröte oder eine Unke",
+   "Das ist weder ein Frosch noch eine Kröte noch eine Unke."
   ],
   "spider": [
    "Eine Spinne",
@@ -167,39 +167,39 @@
    "Das ist weder Ente noch Gans noch Schwan."
   ],
   "deer": [
-   "Ein Hirsch oder Reh",
-   "Das ist weder Hirsch noch Reh."
+   "Ein Tier aus der Familie der Hirsche",
+   "Das gehört nicht zur Familie der Hirsche."
   ],
   "bat": [
-   "Eine Fledermaus",
-   "Das ist keine Fledermaus."
+   "Eine Fledermaus oder ein Flughund",
+   "Das ist weder eine Fledermaus noch ein Flughund."
   ],
   "crab": [
-   "Ein Krebs, eine Garnele oder ein Hummer",
-   "Das ist weder Krebs noch Garnele noch Hummer."
+   "Ein Krebstier",
+   "Das ist kein Krebstier."
   ],
   "dino": [
    "Ein Dinosaurier",
    "Das ist kein Dinosaurier."
   ],
   "squid": [
-   "Ein Krake oder Kalmar",
-   "Das ist weder Krake noch Kalmar."
+   "Ein Kopffüßer wie Krake, Kalmar oder Sepia",
+   "Das ist kein Kopffüßer."
   ],
   "butterfly": [
    "Ein Schmetterling oder eine Motte",
    "Das ist weder Schmetterling noch Motte."
   ],
   "bee": [
-   "Eine Ameise, Biene oder Wespe",
-   "Das ist weder Ameise noch Biene noch Wespe."
+   "Eine Ameise, eine Biene oder eine Wespe",
+   "Das ist weder eine Ameise noch eine Biene noch eine Wespe."
   ],
   "insect": [
    "Ein Insekt",
    "Das ist kein Insekt."
   ],
   "marsupial": [
-   "Ein Beuteltier, wie das Känguru",
+   "Ein Beuteltier wie das Känguru",
    "Das ist kein Beuteltier."
   ],
   "seal": [
@@ -227,8 +227,8 @@
    "Das ist keine Schildkröte."
   ],
   "raptor": [
-   "Ein Adler, Bussard, Habicht oder Falke",
-   "Das ist kein Adler, Bussard, Habicht oder Falke."
+   "Ein Greifvogel oder ein Falke",
+   "Das ist weder ein Greifvogel noch ein Falke."
   ],
   "horse": [
    "Eine Pferderasse",
@@ -239,8 +239,8 @@
    "Das ist keine Katzenrasse."
   ],
   "wolf": [
-   "Ein Wolf, Fuchs oder Wildhund",
-   "Das ist weder Wolf noch Fuchs noch Wildhund."
+   "Ein Wolf, ein Fuchs oder ein Wildhund",
+   "Das ist weder ein Wolf noch ein Fuchs noch ein Wildhund."
   ],
   "anybird": [
    "Ein Vogel",
@@ -259,8 +259,8 @@
    "Das ist kein Reptil."
   ],
   "amphibian": [
-   "Ein Frosch, Molch oder Salamander",
-   "Das ist weder Frosch noch Molch noch Salamander."
+   "Eine Amphibie, etwa ein Frosch oder Molch",
+   "Das ist keine Amphibie."
   ],
   "colour": [
    "Mit einer Farbe im Namen",
@@ -275,8 +275,8 @@
    "In dem Namen steckt nichts zu essen."
   ],
   "job": [
-   "Mit Beruf oder Titel im Namen, wie König",
-   "In dem Namen steckt kein Beruf oder Titel."
+   "Mit einem Beruf oder Titel wie „König“ im Namen",
+   "In dem Namen steckt weder ein Beruf noch ein Titel."
   ],
   "beast": [
    "Mit einem anderen Tier im Namen",
@@ -287,8 +287,8 @@
    "In dem Namen steckt kein Ort."
   ],
   "size": [
-   "Mit einer Größe im Namen, wie Zwerg",
-   "In dem Namen steckt keine Größe."
+   "Mit einer Größenangabe wie „Zwerg“ im Namen",
+   "In dem Namen steckt keine Größenangabe."
   ],
   "direction": [
    "Mit Nord, Süd, Ost oder West im Namen",
@@ -299,12 +299,12 @@
    "In dem Namen steckt keine Zahl."
   ],
   "sky": [
-   "Mit Wetter oder Himmel im Namen",
-   "Kein Wetter und kein Himmel in dem Namen."
+   "Mit einem Wort zu Wetter oder Himmel im Namen",
+   "In dem Namen steckt nichts zu Wetter oder Himmel."
   ],
   "water": [
-   "Mit Meer, Fluss oder See im Namen",
-   "In dem Namen steckt kein Gewässer."
+   "Mit einem Wort rund ums Wasser im Namen",
+   "In dem Namen steckt kein Wort rund ums Wasser."
   ],
   "plant": [
    "Mit einer Pflanze im Namen",
@@ -323,16 +323,16 @@
    "Das sind nicht sechs Buchstaben."
   ],
   "long": [
-   "Ein Wort, mindestens zehn Buchstaben",
-   "Das ist nicht ein Wort mit zehn Buchstaben."
+   "Ein Wort mit mindestens zehn Buchstaben",
+   "Gesucht ist ein einziges Wort mit mindestens zehn Buchstaben."
   ],
   "double": [
    "Mit einem Doppelbuchstaben",
-   "Da steht kein Buchstabe doppelt."
+   "Da steht kein Buchstabe zweimal hintereinander."
   ],
   "same": [
-   "Erster und letzter Buchstabe gleich",
-   "Anfang und Ende sind nicht gleich."
+   "Mit demselben Buchstaben am Anfang und am Ende",
+   "Der erste und der letzte Buchstabe sind verschieden."
   ],
   "has": [
    "Mit einem {letter} im Namen",
@@ -480,7 +480,6 @@
    "rüssel",
    "stachel",
    "panzer",
-   "kamm",
    "herz",
    "knie",
    "daumen",
@@ -490,7 +489,21 @@
    "schnauze",
    "kiemen",
    "zitze",
-   "nagel"
+   "nagel",
+   "bauchig",
+   "rumpf",
+   "schädel",
+   "rippen",
+   "knochen",
+   "schnauz",
+   "pfote",
+   "tatze",
+   "schuppe",
+   "zehe",
+   "hörnig",
+   "kiemer",
+   "gesicht",
+   "kamm"
   ],
   "food": [
    "honig",
@@ -650,12 +663,6 @@
    "räuber",
    "pirat",
    "korsar",
-   "mönch",
-   "nonne",
-   "kardinal",
-   "bischof",
-   "abt",
-   "prediger",
    "einsiedler",
    "häuptling",
    "kommandant"
@@ -806,7 +813,18 @@
    "shetland",
    "yorkshire",
    "siam",
-   "burma"
+   "burma",
+   "schweizer",
+   "schweiz",
+   "österreichisch",
+   "tiroler",
+   "wiener",
+   "bayerisch",
+   "berner",
+   "appenzeller",
+   "schwarzwald",
+   "südamerikanisch",
+   "nordamerikanisch"
   ],
   "size": [
    "groß",
@@ -851,7 +869,6 @@
    "giganten",
    "koloss",
    "kolossal",
-   "mittel",
    "mittlere",
    "mittlerer",
    "mittelgroß"
@@ -895,7 +912,9 @@
    "südafrika",
    "westafrika",
    "südamerika",
-   "nordamerika"
+   "nordamerika",
+   "west",
+   "ost"
   ],
   "number": [
    "zwei",
@@ -1041,7 +1060,10 @@
    "yangtse",
    "mississippi",
    "donau",
-   "rhein"
+   "rhein",
+   "bodensee",
+   "elbe",
+   "weser"
   ],
   "plant": [
    "baum",
@@ -1206,7 +1228,49 @@
    "kalmar",
    "krake",
    "qualle",
-   "schnecke"
+   "schnecke",
+   "tiger",
+   "löwe",
+   "leopard",
+   "jaguar",
+   "panther",
+   "zebra",
+   "giraffe",
+   "elefant",
+   "nashorn",
+   "kamel",
+   "lama",
+   "dachs",
+   "aal",
+   "barsch",
+   "lachs",
+   "forelle",
+   "karpfen",
+   "hecht",
+   "wels",
+   "grille",
+   "bremse",
+   "floh",
+   "laus",
+   "wurm",
+   "schnegel",
+   "muschel",
+   "hahn",
+   "kuh",
+   "bock",
+   "stier",
+   "rabe",
+   "krähe",
+   "elster",
+   "wachtel",
+   "marder",
+   "wiesel",
+   "krokodil",
+   "büffel",
+   "biber",
+   "hamster",
+   "pudel",
+   "schwalbe"
   ],
   "articles": [
    "der",
@@ -1272,8 +1336,7 @@
    "pekaris",
    "babirusa"
   ],
-  "own": ["waler"],
-  "no_pig": [
+  "own": ["waler"], "no_pig": [
    "meerschweinchen",
    "stachelschwein",
    "stachelschweine",
@@ -1298,7 +1361,9 @@
    "weberknecht",
    "weberameise",
    "leberegel",
-   "bacheidechse"
+   "bacheidechse",
+   "meerschweinli",
+   "meerschweinderl"
   ],
   "human": [
    "mensch",
@@ -1387,7 +1452,6 @@
    "Fuß",
    "Kopf",
    "Auge",
-   "Nase",
    "Mund",
    "Ohr",
    "ja",
@@ -1401,20 +1465,112 @@
    "Tier",
    "Stadt",
    "Land",
-   "Fluss"
+   "Fluss",
+   "Karte",
+   "Fahne",
+   "Fischerei",
+   "Schlafen",
+   "Wald",
+   "Waldes",
+   "Blatt",
+   "Blätter",
+   "Wasserfall",
+   "Socken",
+   "Bluse",
+   "Becher",
+   "Katzenfutter",
+   "Himmel",
+   "Kohle",
+   "Morgen",
+   "Gerät",
+   "Kabel",
+   "Spiegel",
+   "Löffel",
+   "Fischeri",
+   "Teller",
+   "Messer",
+   "Gabel",
+   "Papierkorb",
+   "Telefon",
+   "Computer",
+   "Schrank",
+   "Kissen",
+   "Blumentopf",
+   "Schlüssel",
+   "Frage",
+   "Antwort",
+   "Tiername",
+   "Tastatur",
+   "Flasche",
+   "Schreibtisch",
+   "Bildschirm",
+   "Knopf",
+   "Boden",
+   "Schnee",
+   "Sommer",
+   "Winter",
+   "Freitag",
+   "Samstag",
+   "Mittwoch",
+   "Dienstag",
+   "Buchstabe",
+   "Blumen",
+   "Katzenstreu",
+   "Zucker",
+   "Schüssel",
+   "Kaffee",
+   "Suppe",
+   "Kartoffeln",
+   "Baumhaus",
+   "Treppe",
+   "Schüler",
+   "Brille",
+   "Stift",
+   "Wiese",
+   "Bäume",
+   "Licht",
+   "Wind",
+   "Zimmer",
+   "Decke",
+   "Straßenbahn",
+   "Spiele",
+   "Steine",
+   "Arbeiterin",
+   "Schlaf",
+   "Geräte",
+   "Great",
+   "Kärntner",
+   "Futter",
+   "Fahnen",
+   "Kartenspiel",
+   "Streifen",
+   "Strecke",
+   "Öl",
+   "Merker",
+   "Stühle",
+   "Luft",
+   "Spielen",
+   "Reine",
+   "Jack",
+   "Blue",
+   "Brill",
+   "Kohl",
+   "Künstler",
+   "Fischfilet",
+   "Schweizer"
   ]
  },
  "letters": {
-  "title": "Tiere mit {L}: {count} Tiernamen für Stadt Land Fluss",
+  "title": "Tiere mit {L}: {count} Tiernamen für Stadt, Land, Fluss",
   "h1": "Tiere mit {L}",
-  "description": "{some} und {count} weitere Tiere mit {L}, von denen, die alle kennen, bis zu denen, die keiner hinschreibt. Mit Fotos und Punkten.",
-  "intro": "Hier sind {count} davon, jedes mit seinen Punkten: Je weniger Leute ein Tier nachschlagen, desto mehr ist es wert. {easy} bringt {easyPoints}, {hard} {hardPoints}.",
+  "description": "{some} und {count} weitere Tiere mit {L} für Stadt, Land, Fluss. Mit Fotos und Punkten für seltene Antworten.",
+  "intro": "Hier findest du {count} Tiere mit ihren Punktzahlen. Je seltener ein Tier nachgeschlagen wird, desto mehr Punkte bringt es. Für „{easy}“ gibt es {easyPoints} Punkte, für „{hard}“ sind es {hardPoints}.",
   "know": "Kennst du ein selteneres?",
   "box": "Tier mit {L}",
   "hint": "Je weniger Leute es nachschlagen, desto mehr Punkte.",
-  "game": "Das ist Rare Spawn, unser kostenloses Tagesspiel. Je {s} Sekunden, ohne Anmeldung.",
+  "game": "Spiel Rare Spawn, unser kostenloses Tierspiel. Du hast {s} Sekunden pro Frage und brauchst kein Konto.",
   "rare": "Seltene Tiere mit {L}",
-  "rare_note": "Selten als Antwort: Die schlägt kaum jemand nach, deshalb bringen sie die meisten Punkte.",
+  "rare_note": "Diese Tiere werden selten nachgeschlagen. Deshalb bringen sie besonders viele Punkte.",
   "uncommon": "Weniger bekannte Tiere mit {L}",
   "known": "Bekannte Tiere mit {L}",
   "group_mammals": "Säugetiere mit {L}",
@@ -1425,7 +1581,7 @@
   "group_dinos": "Dinosaurier mit {L}",
   "all": "Tiere von A bis Z",
   "all_title": "Tiere von A bis Z: {count} Tiere nach Buchstaben",
-  "all_intro": "{count} Tiere, von denen, die alle kennen, bis zu denen, die kaum jemand nachschlägt. Wähl einen Buchstaben.",
-  "party_game": "Für Stadt Land Fluss, wenn du noch ein Tier brauchst"
+  "all_intro": "Hier findest du {count} Tiere von A bis Z. Wähl einen Buchstaben, um die Liste zu sehen.",
+  "party_game": "Wenn dir bei Stadt, Land, Fluss noch ein Tier fehlt"
  }
 }

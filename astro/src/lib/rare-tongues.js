@@ -16,7 +16,7 @@ export const pathIn = (code, endless = false) => `${code === 'en' ? '' : `/${cod
 export const versions = (endless = false) => [['x-default', pathIn('en', endless)], ...['en', ...TONGUES_OF_RARE].map((code) => [code, pathIn(code, endless)])];
 const names = { ...TONGUES, tr: 'Türkçe', nl: 'Nederlands', sv: 'Svenska', id: 'Bahasa Indonesia' };
 export const nameOf = (code) => names[code];
-export const fightIn = (code) => (TONGUES[code] ? `/extreme-diff?lang=${code}` : '/extreme-diff?lang=en');
+export const fightIn = (code) => (TONGUES[code] ? `/extreme-diff?lang=${code}` : '/extreme-diff');
 
 const kept = new Map();
 export function rareIn(code) {

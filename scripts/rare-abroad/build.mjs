@@ -1,7 +1,7 @@
 // Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…] [--new-days]
 import fs from 'node:fs';
 import { baseFile, cache, here, ours, root } from './where.mjs';
-import { BAD, FAMILY_NAME, FRESH } from './shown.mjs';
+import { BAD, CLERGY, FAMILY_NAME, FRESH } from './shown.mjs';
 
 const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (or !== undefined && e.code === 'ENOENT') return or; throw new Error(`${f}: ${e.message}`); } };
 const { ABROAD, alphabet, compounds, fileLetter, flat, makeTongue, WORDS } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
@@ -40,6 +40,7 @@ for (const code of codes) {
     const fresh = FRESH.includes(code);
     const words = { ...raw.words }; for (const [id, more] of Object.entries(fix.words || {})) words[id] = [...new Set([...words[id], ...more])];
     for (const [id, less] of Object.entries(fix.no_words || {})) words[id] = words[id].filter((w) => !less.includes(w));
+    words.job = [...new Set([...words.job, ...CLERGY[code]])];
     // ---- the animals, each with the name it goes by first
     const drop = new Set((fix.drop || []).map(known)), swine = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} }).isPig;
     let all = read(`${cache}/${code}/all.json`).filter((a) => !drop.has(a.q) && !PIGS.test(a.n) && !(a.looks === null && VAGUE.test(a.n))); const by = new Map(all.map((a) => [a.q, a]));
@@ -159,7 +160,7 @@ for (const code of codes) {
     const letters = [...alphabet(code)], inside = code === 'ru' ? [...'жцчшщыфй'] : ['x', 'y', 'z', 'q', 'k', 'w', 'j'], kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
     const ladders = {}, enough = {}, report = [];
     for (const id of [...kinds, ...WORDS, 'four', 'five', 'six', 'long', 'double', 'same', ...inside.map((l) => `has${l}`), ...letters]) {
-        const fit = good.filter((a) => T.fits(id, a.name, a.g) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
+        const fit = good.filter((a) => T.fits(id, a.name, a.g) && (id !== 'job' || !token(a.name, CLERGY[code])) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
         const known = real.filter((a) => a.looks && pointsOf(a) <= 62 && T.fits(id, a.name, a.g)).length;
         enough[id] = [known, fit.length];
         // The intro needs owls even where only a few are well known.

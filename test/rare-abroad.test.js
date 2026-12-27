@@ -275,13 +275,24 @@ test('local compounds and keyboard spellings, including Turkish dotted and dotle
     for (const [id, word] of [['owl', 'burung hantu'], ['snake', 'ular kobra'], ['anybird', 'burung elang']]) assert.equal(indonesian.ask(id, word).is, 'yes');
 });
 
+test('a monk seal and a cardinal have a job in their name, in every language', async () => {
+    const { CLERGY } = await import('../scripts/rare-abroad/shown.mjs');
+    for (const [code, word] of Object.entries({ de: 'Mönchsrobbe', es: 'foca monje', fr: 'phoque moine', it: 'foca monaca', pl: 'foka mniszka', pt: 'foca-monge', ru: 'тюлень-монах', nl: 'rode kardinaal', sv: 'munksäl', id: 'anjing laut biarawan' })) {
+        assert.ok(CLERGY[code].length);
+        assert.equal((await speak(code)).ask('job', word).is, 'yes', `${code}: ${word}`);
+    }
+});
+
 test('the five new editions have real examples, distinct letter addresses and working language links', async () => {
     const { allIn, pathOf, lettersOf } = await import('../astro/src/lib/letters-abroad.js');
     const { fightIn, nameOf, rareIn, versions } = await import('../astro/src/lib/rare-tongues.js');
+    const { playFor, roomFor } = await import('../astro/src/lib/like-krillion.mjs');
     for (const [code, route] of Object.entries({ ru: 'zhivotnye-na-bukvu-n', tr: 'n-ile-baslayan-hayvanlar', nl: 'dieren-met-n', sv: 'djur-pa-n', id: 'hewan-dari-huruf-n' })) {
         assert.equal(pathOf(code, code === 'ru' ? 'н' : 'n'), `/${code}/${route}`);
         assert.ok(nameOf(code));
-        assert.equal(fightIn(code), code === 'ru' ? '/extreme-diff?lang=ru' : '/extreme-diff?lang=en');
+        // a link names a language only when the fight game speaks it
+        assert.equal(fightIn(code), code === 'ru' ? '/extreme-diff?lang=ru' : '/extreme-diff');
+        for (const link of [fightIn(code), playFor(code), roomFor(code)]) assert.equal(link.includes('lang='), code === 'ru', link);
         const { example, page, text } = rareIn(code);
         assert.equal(new Set(example.rows.map((row) => row.name)).size, 3);
         for (const ending of ['', '_endless']) {

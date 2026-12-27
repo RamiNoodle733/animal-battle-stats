@@ -11,3 +11,11 @@ export const BAD = {
 // The five languages of December 27, 2026: names of whole families aren't shown either.
 export const FRESH = ['ru', 'tr', 'nl', 'sv', 'id'];
 export const FAMILY_NAME = /(овые|образные|гадрозавриды|giller|achtigen|fåglar|fiskar|ingar|familie)$/i;
+
+// "Mönchsrobbe" (monk seal) and "cardenal" have a job in their name, as in the English game. They always count, whatever a second
+// reading of the word lists takes out, and are no examples.
+export const CLERGY = {
+    de: ['mönch', 'mönchs', 'nonne', 'nonnen', 'kardinal', 'bischof', 'priester', 'pfarrer'], es: ['monje', 'monja', 'monjita', 'fraile', 'frailecillo', 'cardenal', 'cardenalito', 'obispo', 'sacerdote'],
+    fr: ['moine', 'nonne', 'nonnette', 'cardinal', 'évêque', 'prêtre'], it: ['monaco', 'monaca', 'frate', 'cardinale', 'vescovo', 'prete'], pl: ['mnich', 'mniszka', 'mniszek', 'kardynał', 'kardynałek', 'biskup'],
+    pt: ['monge', 'freira', 'freirinha', 'frade', 'cardeal', 'cardealzinho', 'bispo'], ru: ['монах', 'монахиня', 'монашка', 'монашенка', 'кардинал', 'епископ'], tr: ['keşiş', 'rahip', 'rahibe', 'kardinal', 'papaz'],
+    nl: ['monnik', 'monniks', 'nonnetje', 'kardinaal', 'kardinaals', 'bisschop'], sv: ['munk', 'nunna', 'kardinal', 'biskop', 'präst'], id: ['biarawan', 'biarawati', 'rahib', 'kardinal', 'uskup'] };

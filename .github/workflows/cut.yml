@@ -1,27 +1,19 @@
-name: look-ups per language
+name: animal names in parts
 on:
   push:
     branches: [claude/abs-cutouts]
 permissions:
   contents: read
 jobs:
-  month:
+  names:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
     steps:
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 mawk > /dev/null
-      - name: fetch the month
-        run: |
-          U=https://dumps.wikimedia.org/other/pageview_complete/monthly/2026/2026-11/pageviews-202611-user.bz2; N=3856644062; H=$((N / 2))
-          curl -sS -A 'animal-names-check/1.0' --retry 8 --retry-delay 10 -r 0-$((H - 1)) -o a.part $U & A=$!
-          curl -sS -A 'animal-names-check/1.0' --retry 8 --retry-delay 10 -r $H-$((N - 1)) -o b.part $U & B=$!
-          wait $A; wait $B; ls -la *.part; cat b.part >> a.part; rm b.part; [ $(stat -c %s a.part) = $N ]; date
-      - name: count
-        run: |
-          export LC_ALL=C; mkdir out
-          lbzip2 -dc a.part | grep -E '^(de|es|pt|fr|it|pl|ru|tr|nl|id|sv|ja)\.wikipedia ' | mawk '{ k = $1 " " $2; if (k != p) { if (s >= 8) { split(p, w, "."); print p "\t" s > ("out/" w[1] ".tsv") } p = k; s = 0 } s += $5 } END { if (s >= 8) { split(p, w, "."); print p "\t" s > ("out/" w[1] ".tsv") } }'
-          wc -l out/*; gzip -9 out/*.tsv; ls -la out; date
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node part.mjs ${{ matrix.part }} 12
       - uses: actions/upload-artifact@v4
-        with: { name: six, path: "out/de.tsv.gz\nout/es.tsv.gz\nout/pt.tsv.gz\nout/fr.tsv.gz\nout/it.tsv.gz\nout/pl.tsv.gz", retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: later, path: "out/ru.tsv.gz\nout/tr.tsv.gz\nout/nl.tsv.gz\nout/id.tsv.gz\nout/sv.tsv.gz\nout/ja.tsv.gz", retention-days: 14 }
+        if: always()
+        with: { name: "names-${{ matrix.part }}", path: "names-*.json", retention-days: 5 }

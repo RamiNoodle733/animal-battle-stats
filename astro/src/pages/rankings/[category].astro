@@ -1,7 +1,8 @@
 ---
-// /rankings/<category>: the Animal Database opened on that ranking.
+// A written answer when there is one, otherwise the sorted Animal Database.
 import Base from '../../layouts/Base.astro';
 import AnimalDatabase from '../../components/AnimalDatabase.astro';
+import RankingAnswer from '../../components/RankingAnswer.astro';
 import { CATEGORIES } from '../../lib/categories.js';
 import { rankingPage } from '../../lib/ranking-meta.js';
 import { sectionPreview, sectionAlt } from '../../lib/previews.js';
@@ -14,5 +15,7 @@ const { category } = Astro.props;
 const page = rankingPage(category);
 ---
 <Base title={page.title} description={page.description} path={page.path} image={sectionPreview(`rankings-${category.slug}`)} imageAlt={sectionAlt(`rankings-${category.slug}`)} jsonLd={page.jsonLd} active="animals">
-    <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about} />
+    {page.answer
+        ? <RankingAnswer answer={page.answer} list={page.list} category={category} />
+        : <AnimalDatabase sort={page.sort} heading={page.heading} list={page.list} about={page.about} />}
 </Base>

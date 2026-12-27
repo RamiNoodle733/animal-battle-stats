@@ -1,0 +1,17 @@
+---
+import { CATEGORIES } from '../lib/categories.js';
+---
+<nav class="db-more" aria-label="All rankings">
+    <b>All rankings</b>
+    <a href="/rankings">Power rankings</a>
+    {CATEGORIES.map((category) => <a href={`/rankings/${category.slug}`}>{category.label}</a>)}
+    <a href="/tier-list">Tier list</a>
+    <a href="/most-mid">The most mid animal</a>
+</nav>
+
+<style is:global>
+    .db-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 8px 16px 20px; padding: 0 4px; font-size: 0.86rem; }
+    .db-more b { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-2); }
+    .db-more a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+    .db-more a:hover { color: #fff; }
+</style>

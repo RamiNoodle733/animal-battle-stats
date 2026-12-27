@@ -8,7 +8,7 @@ import { stamped } from '../lib/games.js';
 import '../styles/barely.css';
 
 // `words` are another language's (pages/[tongue]/tier-list.astro).
-const { animal, class: className, words = null } = Astro.props;
+const { animal, class: className, words = null, namePhotos = false } = Astro.props;
 const card = barely(animal.slug);
 const ask = card && (words ? words.ask(animal, card.arena) : card.ask);
 const nameOf = (one) => words?.onTile(one).name || one.name;
@@ -22,7 +22,7 @@ const game = `${start}#${animal.slug}`;
         <div class="wb-ask">
             <p class="wb-q" set:html={ask} />
             <div class="wb-three" role="group" aria-label={ask.replace(/<[^>]+>/g, '')}>
-                {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt="" class="animal-art" /></span><b>{nameOf(pick)}</b></a>)}
+                {card.picks.map((pick) => <a href={`${game}/${pick.slug}`} data-sfx><span class="wb-art"><AnimalImage animal={pick} sizes="112px" alt={namePhotos ? nameOf(pick) : ''} class="animal-art" /></span><b>{nameOf(pick)}</b></a>)}
             </div>
             <a class="wb-any" href={game}>{words?.other || 'or type any other animal'}</a>
         </div>

@@ -27,6 +27,7 @@ import { toModel, mathHtml } from './fighter.js';
 import { paintRobloxMatchup, setRobloxButton } from './roblox-matchup.js';
 import { MAX_COUNT, matchupParams, readMatchup, cardPath, mirrorArt } from '../../../lib/challenge.mjs';
 import { crowd } from '../../../lib/crowd.mjs';
+import { mountUnits } from '../lib/matchup-units.mjs';
 import { fewest, inShort } from '../lib/tale.mjs';
 import { plural } from '../../../lib/animal-label.mjs';
 
@@ -70,16 +71,7 @@ const CALL_NOTE = 'Pick who wins, then watch the fight.';
 
 const label = (animal, count) => (count > 1 ? `${num(count)} ${plural(animal.n)}` : animal.n);
 
-function weightText(kg) {
-    if (!(kg > 0)) return '—';
-    if (kg < 0.001) return `${fmt(Math.round(kg * 1e7) / 10)} mg`;
-    if (kg < 1) return `${kg < 0.01 ? fmt(Math.round(kg * 10000) / 10) : Math.round(kg * 1000)} g`;
-    if (kg >= 1000) return `${(kg / 1000).toFixed(1)} t`;
-    return `${kg < 100 ? fmt(Math.round(kg * 10) / 10) : Math.round(kg)} kg`;
-}
-function lengthText(cm) { return cm > 0 ? (cm >= 100 ? `${(cm / 100).toFixed(2)} m` : `${fmt(cm)} cm`) : '—'; }
-function speedText(mps) { return mps > 0 ? `${Math.round(mps * 3.6)} km/h` : '—'; }
-function biteText(newtons) { return newtons > 0 ? `${Number(newtons).toLocaleString('en-US', { maximumFractionDigits: newtons < 10 ? 1 : 0 })} N` : '—'; }
+const paintMeasurements = mountUnits(root, paintRow);
 
 // The engine's full answer for the matchup on screen: counts and arena included.
 function scoreFight(a, b) {
@@ -338,19 +330,7 @@ function paintMatchup() {
         const vb = Number(b[short]) || 0;
         paintRow(root.querySelector(`[data-stat="${key}"]`), va, vb, fmt(va), fmt(vb));
     }
-    const ratio = (x, y) => { const max = Math.max(x || 0, y || 0); return max > 0 ? [((x || 0) / max) * 100, ((y || 0) / max) * 100] : [0, 0]; };
-    const facts = {
-        weight: [a.w, b.w, weightText(a.w), weightText(b.w)],
-        speed: [a.v, b.v, speedText(a.v), speedText(b.v)],
-        bite: [a.bf, b.bf, biteText(a.bf), biteText(b.bf)],
-        size: [a.len || a.ht, b.len || b.ht, lengthText(a.len || a.ht), lengthText(b.len || b.ht)]
-    };
-    for (const [key, [va, vb, ta, tb]] of Object.entries(facts)) {
-        const row = root.querySelector(`[data-fact="${key}"]`);
-        if (!row) continue;
-        const [pa, pb] = ratio(va, vb);
-        paintRow(row, va || 0, vb || 0, ta, tb, pa, pb);
-    }
+    paintMeasurements(a, b);
 
     root.querySelector('[data-in-short]').textContent = inShort(...[a, b].map((animal) => ({ name: animal.n, weight: animal.w, speed: animal.v, ...Object.fromEntries(STATS.map(([key, short]) => [key, animal[short]])) })));
 
@@ -931,7 +911,7 @@ for (const type of ['contextmenu', 'selectstart']) root.addEventListener(type, (
 const holdStill = (event) => { if (event.cancelable) event.preventDefault(); };
 const typing = (target) => target?.closest?.('input, textarea, select, [contenteditable="true"]');
 document.addEventListener('keydown', (event) => {
-    if (!state.fighting || ![' ', 'Enter'].includes(event.key) || typing(event.target)) return;
+    if (!state.fighting || ![' ', 'Enter'].includes(event.key) || typing(event.target) || event.target.closest?.('[data-units]')) return;
     event.preventDefault();
     setSpeed(true);
 });

@@ -26,6 +26,8 @@ Where to correct a language:
 
 - `said/<code>.json`: every line of the game and its pages, the questions, and the words the questions look for.
 - `typed/<code>.json`: about a thousand answers people would type, by question.
+- `words.own` in `said/<code>.json`: words that mean the animal spelled exactly like them, although a better-known one has the same stem
+  ("caballa" is a mackerel, no "caballo"). The build adds the clear ones by itself: "ворона" (crow) beside "ворон" (raven)
 - `shown.mjs`: words that keep a name out of the examples and off the letter pages (gods, demons, saints …). Such a name still counts
   when somebody types it: "божья коровка" is a ladybug and nothing else. So never `drop` an everyday name because of such a word.
 - `fix/<code>.json`: `names` `{ id: ["the name to show", "other names"] }`, `also` `{ id: ["another name"] }`, `as` `[["Kuh", id]]` (a plain word that

@@ -126,7 +126,7 @@ const jsonLd = [
         <section>
             <h2>{said.daily[0]}</h2>
             <p>{said.daily[1]}{!daily && `${code === 'ja' ? '' : ' '}${said.daily[3]}`}</p>
-            <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${!TONGUES[code] ? '?lang=en' : daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
+            <a class={daily ? 'btn btn-lg' : 'lk-link'} href={`/extreme-diff${TONGUES[code] && daily && code !== 'en' ? `?lang=${code}` : ''}`} hreflang={daily ? code : 'en'}>{said.daily[2]}</a>
         </section>
         {code === 'en' && (
             <section id="lists">

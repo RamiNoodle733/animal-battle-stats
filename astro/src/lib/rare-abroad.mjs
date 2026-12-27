@@ -169,12 +169,13 @@ export function makeTongue(code, said, count) {
     }
     // The one that goes by that name first, then the best known. An animal without a page never comes before one that has one. Of two kinds
     // with the same stem the one spelled like that counts, a "lagarto" (lizard) is no "lagarta" (caterpillar), unless it's much rarer: a
-    // "gata" is a cat. words.own has the rare ones that are meant all the same: "caballa" is a mackerel and no "caballo".
+    // "gata" is a cat. words.own has the ones that are meant all the same: "caballa" is a mackerel and no "caballo", "ворона" a crow and no "ворон".
     const best = (rule, found, key, text) => {
         const named = ({ got }) => got.looks !== null && keyOf(got.name) === key;
         const all = (found || []).map((one) => ({ text: flat(one.text), groups: one.animal[3], got: fit(rule, one) })).filter(({ got }) => got).sort((a, b) => named(b) - named(a) || (b.got.looks || 0) - (a.got.looks || 0));
         const top = all[0];
-        const own = text && top && !all.some((one) => one.text === text && one.groups === top.groups) && all.find((one) => one.text === text && one.got.looks !== null && (one.got.points <= top.got.points + 15 || itself.has(text)));
+        const exact = all.filter((one) => one.text === text);
+        const own = text && top && (itself.has(text) || !exact.some((one) => one.groups === top.groups)) && exact.find((one) => one.got.looks !== null && (one.got.points <= top.got.points + 15 || itself.has(text)));
         return (own || top)?.got;
     };
     const sound = (key) => SOUND[code].reduce((text, [from, to]) => text.replace(from, to), key).replace(/(.)\1+/g, '$1');

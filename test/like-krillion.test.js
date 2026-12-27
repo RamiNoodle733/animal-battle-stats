@@ -38,13 +38,13 @@ test('the pages know each other, and their buttons keep the language', { skip },
         const others = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(([, lang, href]) => [lang, href]));
         assert.deepEqual(others, { ...Object.fromEntries(Object.keys(LIKE).map((other) => [other, at(other)])), 'x-default': at('en') }, code);
         const supported = fs.existsSync(path.join(__dirname, '..', 'data', 'tongues', `${code}.json`));
-        const lang = code === 'en' ? '' : `lang=${supported ? code : 'en'}`;
+        const lang = code === 'en' || !supported ? '' : `lang=${code}`; // a link never names a language the site doesn't speak
         const links = [...html.matchAll(/href="(\/vs-chat[^"]*)"/g)].map(([, href]) => href.replaceAll('&amp;', '&'));
         assert.deepEqual(links.slice(-2), [`/vs-chat?solo&go${lang && `&${lang}`}`, `/vs-chat${lang && `?${lang}`}`], code);
         assert.doesNotMatch(html, /\{animals\}|\{n\}/, code);
         const speaks = code === 'en' || fs.existsSync(path.join(__dirname, '..', 'data', 'tongues', 'daily', `${code}.json`));
         if (code !== 'en') assert.equal(html.includes(LIKE[code].daily[3]), !speaks, `${code}: it says that the daily game is in English only as long as that’s true`);
-        assert.ok(html.includes(`href="/extreme-diff${(speaks || !supported) && lang ? `?${lang}` : ''}" hreflang="${speaks ? code : 'en'}"`), code);
+        assert.ok(html.includes(`href="/extreme-diff${speaks && lang ? `?${lang}` : ''}" hreflang="${speaks ? code : 'en'}"`), code);
     }
 });
 

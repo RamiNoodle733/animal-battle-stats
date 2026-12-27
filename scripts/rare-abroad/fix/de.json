@@ -176,13 +176,654 @@
   "Right whale": [
    "Glattwal",
    "Eubalaena"
+  ],
+  "Q185239": [
+   "Buschbaby"
+  ],
+  "Q147": [
+   "Kätzchen"
+  ],
+  "Q38910": [
+   "Lagotto Romagnolo"
+  ],
+  "Q1661828": [
+   "Kakerlake"
+  ],
+  "Q42046": [
+   "Hyäne"
+  ],
+  "Q10627": [
+   "Wolfsspinne"
+  ],
+  "Q26582": [
+   "Iltis"
+  ],
+  "Q26198": [
+   "Rabenkrähe"
+  ],
+  "Q845382": [
+   "Fledermauspapagei"
+  ],
+  "Q37716": [
+   "Basset Hound"
+  ],
+  "Q42636": [
+   "Scottish Fold"
+  ],
+  "Q19817309": [
+   "Kleiner Panda"
+  ],
+  "Q27191": [
+   "Wanze"
+  ],
+  "Q39315": [
+   "Shiba Inu"
+  ],
+  "Q7380": [
+   "Primat"
+  ],
+  "Q129544": [
+   "Dugong"
+  ],
+  "Q237046": [
+   "Dorade"
+  ],
+  "Q27022": [
+   "Pferd"
+  ],
+  "Q34718": [
+   "Nashorn"
+  ],
+  "Q191816": [
+   "Belugastör",
+   "Beluga-Stör",
+   "Hausen"
+  ],
+  "Q25565": [
+   "Rabenvogel"
+  ],
+  "Q37212": [
+   "Lemur"
+  ],
+  "Q25306": [
+   "Raubtier"
+  ],
+  "Q478759": [
+   "Kaiman"
+  ],
+  "Q36557": [
+   "Afrikanischer Elefant"
+  ],
+  "Q230177": [
+   "Großkatze"
+  ],
+  "Q4867740": [
+   "Schnecke"
+  ],
+  "Q38121": [
+   "Großer Schweizer Sennenhund"
+  ],
+  "Q29995": [
+   "Fischotter"
+  ],
+  "Q13676": [
+   "Ohrwurm"
+  ],
+  "Q15259690": [
+   "Schildpattkatze"
+  ],
+  "Q840750": [
+   "Wühlmaus"
+  ],
+  "Q7556": [
+   "Entenvogel"
+  ],
+  "Q28752183": [
+   "Alaska-Seelachs"
+  ],
+  "Q38496": [
+   "Boxer"
+  ],
+  "Q183686": [
+   "Fliegender Fisch"
+  ],
+  "Q2388549": [
+   "Schliefer"
+  ],
+  "Q21736": [
+   "Greifvogel"
+  ],
+  "Q130888": [
+   "Fruchtfliege"
+  ],
+  "Q184479": [
+   "Sepia"
+  ],
+  "Q25368": [
+   "Muschel"
+  ],
+  "Q26626": [
+   "Schnepfenvogel"
+  ],
+  "Q38655": [
+   "Deutscher Spitz"
+  ],
+  "Q192662": [
+   "Sardelle"
+  ],
+  "Q1413947": [
+   "Kreuzspinne"
+  ],
+  "Q188438": [
+   "Theropode"
+  ],
+  "Q37803": [
+   "Pyrenäenberghund"
+  ],
+  "Q38533": [
+   "Englischer Cocker Spaniel"
+  ],
+  "Q2305997": [
+   "Dreifarbige Katze"
+  ],
+  "Q10304508": [
+   "Zecke"
+  ],
+  "Q215388": [
+   "Königsboa"
+  ],
+  "Q26050": [
+   "Drossel"
+  ],
+  "Q1461873": [
+   "Candiru"
+  ],
+  "Q6184764": [
+   "Alligator"
+  ],
+  "Q42627": [
+   "Leopardkatze"
+  ],
+  "Q1076176": [
+   "Wespe"
+  ],
+  "Q548682": [
+   "Saibling"
+  ],
+  "Q3745367": [
+   "Tapir"
+  ],
+  "Q25341": [
+   "Sperlingsvogel"
+  ],
+  "Q609228": [
+   "Seehecht"
+  ],
+  "Q311392": [
+   "Felchen"
+  ],
+  "Q234150": [
+   "Lemming"
+  ],
+  "Q204861": [
+   "Knochenfisch"
+  ],
+  "Q1947892": [
+   "Zikade"
+  ],
+  "Q187958": [
+   "Adéliepinguin"
+  ],
+  "Q194240": [
+   "Singvogel"
+  ],
+  "Q214508": [
+   "Elefantenvogel"
+  ],
+  "Q38959": [
+   "Pekinese"
+  ],
+  "Q25228": [
+   "Aal"
+  ],
+  "Q39200": [
+   "Spanischer Wasserhund"
+  ],
+  "Q3901247": [
+   "Kormoran"
+  ],
+  "Q281008": [
+   "Degu"
+  ],
+  "Q460286": [
+   "Seeschlange"
+  ],
+  "Q192205": [
+   "Rind"
+  ],
+  "Q27584": [
+   "Fliege"
+  ],
+  "Q27532": [
+   "Eidechse"
+  ],
+  "Q228241": [
+   "Bremse"
+  ],
+  "Q174273": [
+   "Eintagsfliege"
+  ],
+  "Q29127": [
+   "Dänisch-Schwedischer Farmhund"
+  ],
+  "Q21154": [
+   "Auster"
+  ],
+  "Q26012": [
+   "Eule"
+  ],
+  "Q172923": [
+   "Ziege"
+  ],
+  "Q525589": [
+   "Lemming"
+  ],
+  "Q386633": [
+   "Miesmuschel"
+  ],
+  "Q37469": [
+   "Altdeutscher Hütehund"
+  ],
+  "Q26261793": [
+   "Maulwurfsratte"
+  ],
+  "Q515217": [
+   "Unzertrennlicher"
+  ],
+  "Q12294232": [
+   "Zibetkatze"
+  ],
+  "Q622542": [
+   "Sprotte"
+  ],
+  "Q6146274": [
+   "Thunfisch"
+  ],
+  "Q127960": [
+   "Großkatze"
+  ],
+  "Q1569770": [
+   "Strauß"
+  ],
+  "Q26773": [
+   "Nashornvogel"
+  ],
+  "Q208028": [
+   "Dorsch"
+  ],
+  "Q8154335": [
+   "Eisvogel"
+  ],
+  "Q2714907": [
+   "Hauskräuselspinne"
+  ],
+  "Q747827": [
+   "Klippenadler"
+  ],
+  "Q203472": [
+   "Fregattvogel"
+  ],
+  "Q459616": [
+   "Grindwal"
+  ],
+  "Q37878": [
+   "Bordeauxdogge"
+  ],
+  "Q137895": [
+   "Chilenische Einsiedlerspinne"
+  ],
+  "Q746136": [
+   "Barsch"
+  ],
+  "Q131407": [
+   "Nigersaurus"
+  ],
+  "Q5290058": [
+   "Seekatze"
+  ],
+  "Q184238": [
+   "Lachsfisch"
+  ],
+  "Q1944635": [
+   "Vogelspinnenwespe"
+  ],
+  "Q4468": [
+   "Grundel"
+  ],
+  "Q213036": [
+   "Hummelkolibri"
+  ],
+  "Q18227870": [
+   "Streifenhörnchen"
+  ],
+  "Q5261336": [
+   "Zeisig"
+  ],
+  "Q30085": [
+   "Adler"
+  ],
+  "Q52707770": [
+   "Vogelspinnenwespe"
+  ],
+  "Q21659": [
+   "Hühnervogel"
+  ],
+  "Q2473551": [
+   "Motte"
+  ],
+  "Q199765": [
+   "Maulwurfsgrille"
+  ],
+  "Q1886277": [
+   "Einsiedlerkrebs"
+  ],
+  "Q30223": [
+   "Fuchs"
+  ],
+  "Q539670": [
+   "Schermaus"
+  ],
+  "Q878388": [
+   "Gavial"
+  ],
+  "Q310390": [
+   "Riesenriemenfisch"
+  ],
+  "Q179333": [
+   "Paradiesvogel"
+  ],
+  "Q185237": [
+   "Star"
+  ],
+  "Q7130063": [
+   "Flusskrebs"
+  ],
+  "Q1202874": [
+   "Krake"
+  ],
+  "Q213336": [
+   "Flusspferd"
+  ],
+  "Q540454": [
+   "Anglerfisch"
+  ],
+  "Q211601": [
+   "Webervogel"
+  ],
+  "Q11717": [
+   "Sechsäugige Sandspinne"
+  ],
+  "Q192290": [
+   "Süßwasserpolyp"
+  ],
+  "Q842956": [
+   "Stöcker"
+  ],
+  "Q256400": [
+   "Basilisk"
+  ],
+  "Q27141": [
+   "Hering"
+  ],
+  "Q4610": [
+   "Zehnfußkrebs"
+  ],
+  "Q38126": [
+   "Japanischer Spitz"
+  ],
+  "Q72738": [
+   "Frosch"
+  ],
+  "Q148856": [
+   "Waschbär"
+  ],
+  "Q207767": [
+   "Sturmvogel"
+  ],
+  "Q27605": [
+   "Mücke"
+  ],
+  "Q19171": [
+   "Nandu"
+  ],
+  "Q273071": [
+   "Springmaus"
+  ],
+  "Q191102": [
+   "Agame"
+  ],
+  "Q201240": [
+   "Raufußhuhn"
+  ],
+  "Q42599": [
+   "Neva Masquerade"
+  ],
+  "Q650915": [
+   "Chinchilla"
+  ],
+  "Q670598": [
+   "Scheibenbauch"
+  ],
+  "Q1568770": [
+   "Australisches Wildkamel"
+  ],
+  "Q27112": [
+   "Schleiereule"
+  ],
+  "Q912336": [
+   "Damhirsch"
+  ],
+  "Q231439": [
+   "Ameisenjungfer"
+  ],
+  "Q45556": [
+   "Boa"
+  ],
+  "Q1394001": [
+   "Kronengecko"
+  ],
+  "Q131484": [
+   "Stegosaurier"
+  ],
+  "Q271218": [
+   "Python"
+  ],
+  "Q389250": [
+   "Erdhörnchen"
+  ],
+  "Q8356884": [
+   "Riesenwanze"
+  ],
+  "Q627153": [
+   "Arbeiterbiene"
+  ],
+  "Q202955": [
+   "Pirol"
+  ],
+  "Q975164": [
+   "Mauerbiene"
+  ],
+  "Q215603": [
+   "Laubenvogel"
+  ],
+  "Q55475": [
+   "Pfeiffrosch"
+  ],
+  "Q13320847": [
+   "Tarantel"
+  ],
+  "Q132833": [
+   "Grabwespe"
+  ],
+  "Q1196071": [
+   "Collie"
+  ],
+  "Q11788": [
+   "Bär"
+  ],
+  "Q15879": [
+   "Echse"
+  ],
+  "Q38383": [
+   "Englische Bulldogge",
+   "Bulldogge"
+  ],
+  "Q81900": [
+   "Kalmar",
+   "Kalamari",
+   "Calamares",
+   "Calamari"
+  ],
+  "Q159918": [
+   "Breitmaulnashorn"
+  ],
+  "Q2739129": [
+   "Kuskus"
+  ],
+  "Q2431915": [
+   "Xingu-Rochen"
+  ],
+  "Q2711833": [
+   "Yabby"
+  ],
+  "Q756678": [
+   "Yacare-Kaiman"
+  ],
+  "Q1758657": [
+   "Xingu-Panzerwels"
+  ],
+  "Q1766856": [
+   "Nachteidechse",
+   "Xantusnachtechse"
+  ],
+  "Q1202973": [
+   "Japanische Gelbschwanzmakrele",
+   "Yellowtail"
+  ],
+  "Q831376": [
+   "Sperlingskauz",
+   "Zwergkauz"
+  ],
+  "Q38923": [
+   "Jagdhund"
+  ],
+  "Q393179": [
+   "Zubron"
+  ],
+  "Q5123445": [
+   "Seelachs",
+   "Köhler"
+  ],
+  "Q3214630": [
+   "Zebrafink"
+  ],
+  "Q282198": [
+   "Wandelndes Blatt"
+  ],
+  "Q1342298": [
+   "Krallenfrosch"
+  ],
+  "Q745262": [
+   "Schlegelpinguin"
+  ],
+  "Q1019149": [
+   "Bärenkrebs"
+  ],
+  "Q39075724": [
+   "Barockpinto"
+  ],
+  "Q10795783": [
+   "Mönchssittich",
+   "Mönchsittich"
+  ],
+  "Q272582": [
+   "Brillenkaiman"
+  ],
+  "Q243359": [
+   "Bär"
+  ],
+  "Q1162447": [
+   "Viscacha",
+   "Viskacha"
+  ],
+  "Q15207720": [
+   "Engelhai",
+   "Engelshai"
+  ],
+  "Q245183": [
+   "Tigerpython"
+  ],
+  "Q1413190": [
+   "Kuskus",
+   "Kusu"
+  ],
+  "Q651012": [
+   "Viper"
+  ],
+  "Q1519757": [
+   "Glattnatter"
+  ],
+  "Q549291": [
+   "Fischuhu"
+  ],
+  "Q53696": [
+   "Laubfrosch"
+  ],
+  "Q826861": [
+   "Laubfrosch"
+  ],
+  "Q2496781": [
+   "Laubfrosch"
+  ],
+  "Q1762264": [
+   "Geburtshelferkröte"
+  ],
+  "Q10646": [
+   "Wanderspinne"
+  ],
+  "Q644255": [
+   "Edelhirsch"
+  ],
+  "Q1245731": [
+   "Dornfinger"
+  ],
+  "Q261844": [
+   "Blattschneiderbiene"
+  ],
+  "Q10730799": [
+   "Impala"
+  ],
+  "Q38869": [
+   "Korthals-Griffon"
+  ],
+  "Q37692": [
+   "Bosnischer Rauhaariger Laufhund",
+   "Barak"
+  ],
+  "Q18952": [
+   "Borstenwurm"
+  ],
+  "Q648200": [
+   "Doktorfisch"
+  ],
+  "Q1538889": [
+   "Sackmaul"
   ]
  },
  "also": {
   "Bee": [
    "Drohne",
    "Bienenkönigin",
-   "Arbeiterin",
    "Wildbiene",
    "Arbeitsbiene"
   ],
@@ -289,6 +930,423 @@
   ],
   "Slug": [
    "Nacktschnecke"
+  ],
+  "Q146": [
+   "Katzerl",
+   "Büsli",
+   "Büseli",
+   "Chatz",
+   "Kätzlein",
+   "Kätzle",
+   "Katerchen",
+   "Katzenbaby",
+   "Katzenkind",
+   "Katzenwelpe",
+   "Kätzli",
+   "Katzenkinder"
+  ],
+  "Q144": [
+   "Hundebaby",
+   "Hundli",
+   "Hündli",
+   "Wuffi",
+   "Hundewelpe",
+   "Hunderl",
+   "Welpen"
+  ],
+  "Q18498": [
+   "Wolfswelpe",
+   "Wolfsjunges"
+  ],
+  "Q140": [
+   "Löwenjunges",
+   "Löwenwelpe"
+  ],
+  "Q38726": [
+   "Labi",
+   "Labbi"
+  ],
+  "Q122069": [
+   "Schmalreh",
+   "Bockkitz",
+   "Geißkitz",
+   "Rehgeiß",
+   "Rehgeiss",
+   "Rehgais",
+   "Rehkalb",
+   "Rehkitze",
+   "Rehböcke"
+  ],
+  "Q8332": [
+   "Fuchswelpe",
+   "Jungfuchs",
+   "Fähe",
+   "Fuchsrüde"
+  ],
+  "Q29273": [
+   "BKH",
+   "Britisch-Kurzhaar-Katze"
+  ],
+  "Q38904": [
+   "Toypudel"
+  ],
+  "Q38686": [
+   "Goldie",
+   "Goldi"
+  ],
+  "Q38280": [
+   "Schäfi"
+  ],
+  "Q281124": [
+   "Eichkatzerl",
+   "Eichhörnli",
+   "Eichkatzl",
+   "Oachkatzl",
+   "Eichhörnle"
+  ],
+  "Q79794": [
+   "Hirschkalb",
+   "Alttier",
+   "Rotwild",
+   "Hirschkuh"
+  ],
+  "Q37629": [
+   "Aussie"
+  ],
+  "Q830": [
+   "Kalbin",
+   "Kälblein",
+   "Kälble",
+   "Kalbel",
+   "Mutterkuh",
+   "Jungbulle",
+   "Stierkalb",
+   "Chüeli",
+   "Kuhkalb",
+   "Kuhkälbchen",
+   "Rindli",
+   "Chue",
+   "Kuah"
+  ],
+  "Q7372": [
+   "Haifisch"
+  ],
+  "Q862089": [
+   "Giraffenbaby",
+   "Giraffenkalb"
+  ],
+  "Q2372824": [
+   "Elefantenkalb",
+   "Elefantenbaby"
+  ],
+  "Q159857": [
+   "Damtier",
+   "Damkalb"
+  ],
+  "Q25222": [
+   "Käuzchen"
+  ],
+  "Q685772": [
+   "Meeri",
+   "Meerschweinli",
+   "Meerschweinderl"
+  ],
+  "Q42667": [
+   "Norwegerkatze",
+   "Waldkatze",
+   "Norweger",
+   "NFO"
+  ],
+  "Q26547": [
+   "Jaks"
+  ],
+  "Q848706": [
+   "Truter",
+   "Trute",
+   "Truthenne"
+  ],
+  "Q8331": [
+   "Fuchsfähe",
+   "Fuchswelpe",
+   "Jungfuchs"
+  ],
+  "Q726": [
+   "Füllen",
+   "Stutfohlen",
+   "Hengstfohlen",
+   "Pferdli",
+   "Zuchtstute",
+   "Pferdle"
+  ],
+  "Q780": [
+   "Junghenne",
+   "Hahnküken",
+   "Hühnerküken",
+   "Kücken",
+   "Bibeli",
+   "Legehenne",
+   "Hühnlein",
+   "Gickerl",
+   "Glucke",
+   "Hendlküken",
+   "Hühnli"
+  ],
+  "Q5414": [
+   "Dogge"
+  ],
+  "Q42654": [
+   "Russe"
+  ],
+  "Q20793": [
+   "EKH",
+   "Europäische Kurzhaarkatze"
+  ],
+  "Q39285": [
+   "Staffy",
+   "Stafford",
+   "Staffi"
+  ],
+  "Q19707": [
+   "Eselchen",
+   "Eselfohlen",
+   "Eselin"
+  ],
+  "Q29149": [
+   "Franzose",
+   "Frenchie"
+  ],
+  "Q7368": [
+   "Lämmer",
+   "Hammel",
+   "Lämmchen",
+   "Lämmli",
+   "Schaflamm"
+  ],
+  "Q42604": [
+   "Siamkater",
+   "Siamese",
+   "Siamesin"
+  ],
+  "Q17504": [
+   "Dalmatinerhund"
+  ],
+  "Q9394": [
+   "Rammler",
+   "Kaninchenbaby",
+   "Häsli",
+   "Haserl",
+   "Chüngel",
+   "Chüngeli",
+   "Kaninchendame"
+  ],
+  "Q13676": [
+   "Ohrzwicker"
+  ],
+  "Q609630": [
+   "Hafi"
+  ],
+  "Q39330": [
+   "Yorkshire"
+  ],
+  "Q25882": [
+   "Wildgans",
+   "Gänseküken",
+   "Gansl",
+   "Gössel",
+   "Gösseln",
+   "Gänserich",
+   "Gänschen",
+   "Gänslein",
+   "Ganter"
+  ],
+  "Q38856": [
+   "Xolo"
+  ],
+  "Q262924": [
+   "Isländerpony"
+  ],
+  "Q7955": [
+   "Abessinier",
+   "Aby"
+  ],
+  "Q2934": [
+   "Geißlein",
+   "Gitz",
+   "Gitzi",
+   "Ziegenkitz",
+   "Geissli",
+   "Geißli",
+   "Ziegenlamm",
+   "Zickel",
+   "Geissbock"
+  ],
+  "Q53750": [
+   "Pfeilfrosch"
+  ],
+  "Q1945889": [
+   "Kleidungsmotte"
+  ],
+  "Q214720": [
+   "Shetty",
+   "Shettys"
+  ],
+  "Q187986": [
+   "Lachsforelle"
+  ],
+  "Q42610": [
+   "Perserkater"
+  ],
+  "Q42696": [
+   "OKH",
+   "Orientalische Kurzhaarkatze"
+  ],
+  "Q79803": [
+   "Meerschweinli",
+   "Meeri"
+  ],
+  "Q29268": [
+   "BLH",
+   "Britische Langhaarkatze"
+  ],
+  "Q38115": [
+   "Papillon"
+  ],
+  "Q168525": [
+   "Froschlarve"
+  ],
+  "Q857040": [
+   "Norweger"
+  ],
+  "Q27016": [
+   "Wasserschermaus",
+   "Wasserratte"
+  ],
+  "Q742292": [
+   "Entenküken",
+   "Entenkind",
+   "Entchen"
+  ],
+  "Q651244": [
+   "Korallenschlange"
+  ],
+  "Q148595": [
+   "Sandeidechse"
+  ],
+  "Q194312": [
+   "Fransenhai"
+  ],
+  "Q508013": [
+   "Bartfledermaus"
+  ],
+  "Q1058410": [
+   "Hummerkrabbe"
+  ],
+  "Q166812": [
+   "Egli",
+   "Kretzer"
+  ],
+  "Q551732": [
+   "Württemberger"
+  ],
+  "Q1502781": [
+   "Mecklenburger"
+  ],
+  "Q912404": [
+   "Riesenoktopus"
+  ],
+  "Q650656": [
+   "Beutelmaus"
+  ],
+  "Q2739129": [
+   "Kusu"
+  ],
+  "Q1271333": [
+   "Xantuskolibri"
+  ],
+  "Q2810848": [
+   "Yuma-Fledermaus"
+  ],
+  "Q125808676": [
+   "Yucatan-Hirsch"
+  ],
+  "Q81900": [
+   "Kalmare"
+  ],
+  "Q11788": [
+   "Bärenjunges",
+   "Bärenbaby"
+  ],
+  "Q130933": [
+   "Uhuküken"
+  ],
+  "Q2346039": [
+   "Thon"
+  ],
+  "Q61865": [
+   "Indischer Pfau"
+  ],
+  "Q25348": [
+   "Wildente"
+  ],
+  "Q167810": [
+   "Schrecke"
+  ],
+  "Q14330": [
+   "Diplodokus"
+  ],
+  "Q14332": [
+   "Tyrannosaurier"
+  ],
+  "Q14400": [
+   "Allosaurier"
+  ],
+  "Q130980": [
+   "Iguanodonten"
+  ],
+  "Q26838": [
+   "Hasenbaby",
+   "Häschen"
+  ],
+  "Q42627": [
+   "Leopardenkatze"
+  ],
+  "Q756678": [
+   "Yacarekaiman"
+  ],
+  "Q2716137": [
+   "Burmesischer Python"
+  ],
+  "Q38503": [
+   "Windspiel"
+  ],
+  "Q7367": [
+   "Mosquito"
+  ],
+  "Q27532": [
+   "Eidechs"
+  ],
+  "Q243359": [
+   "Bären"
+  ],
+  "Q2857311": [
+   "Seeforelle"
+  ],
+  "Q74363": [
+   "Seepferd"
+  ],
+  "Q36341": [
+   "Bärenbaby",
+   "Bärchen"
+  ],
+  "Q29099": [
+   "Dackelwelpe"
+  ],
+  "Q228241": [
+   "Rossbremse",
+   "Pferdebremse"
+  ],
+  "Q187958": [
+   "Adelie-Pinguin"
   ]
  },
  "as": [
@@ -358,7 +1416,7 @@
   ],
   [
    "Nashorn",
-   "White rhinoceros"
+   "Q34718"
   ],
   [
    "Ziege",
@@ -447,6 +1505,82 @@
   [
    "Köhler",
    "Pollock"
+  ],
+  [
+   "Engerling",
+   "Q186946"
+  ],
+  [
+   "Langhalssaurier",
+   "Q14416"
+  ],
+  [
+   "Xenops",
+   "Q1264527"
+  ],
+  [
+   "Xantusalk",
+   "Q3120531"
+  ],
+  [
+   "Zwergwidder",
+   "Q149017"
+  ],
+  [
+   "Zwergziege",
+   "Q2934"
+  ],
+  [
+   "Lebensmittelmotte",
+   "Q779383"
+  ],
+  [
+   "Weihe",
+   "Q25572"
+  ],
+  [
+   "Windspiel",
+   "Q38503"
+  ],
+  [
+   "Seeforelle",
+   "Q2857311"
+  ],
+  [
+   "Jungfisch",
+   "Q152"
+  ],
+  [
+   "Pinto",
+   "Q39075724"
+  ],
+  [
+   "Lurch",
+   "Q27465"
+  ],
+  [
+   "Amphibie",
+   "Q27465"
+  ],
+  [
+   "Collie",
+   "Q38650"
+  ],
+  [
+   "Seepferd",
+   "Q74363"
+  ],
+  [
+   "Bär",
+   "Q36341"
+  ],
+  [
+   "Hahn",
+   "Q780"
+  ],
+  [
+   "Schweizer Sennenhund",
+   "Q38121"
   ]
  ],
  "drop": [
@@ -455,7 +1589,17 @@
   "Felidae",
   "Leporidae",
   "Marine life",
-  "Sea life"
+  "Sea life",
+  "Q27414",
+  "Q506524",
+  "Q27070",
+  "Q178559",
+  "Q730371",
+  "Q207796",
+  "Q724987",
+  "Q756731",
+  "Q1328367",
+  "Q4748197"
  ],
  "not": [
   "fighting bull",
@@ -468,6 +1612,2022 @@
   "Feenbarsch",
   "Bierschnegel",
   "Blaukronennymphe",
-  "Falsche Vampire"
- ]
+  "Falsche Vampire",
+  "Äskulapnatter",
+  "Arfaknonne",
+  "Australischer Engelhai",
+  "Ameisenjungfern",
+  "Blaunacken-Paradiesvogel",
+  "Bastardmakrele",
+  "Basilisken",
+  "Basiliskenchamäleon",
+  "Callimedusa tomopterna",
+  "Dornteufel",
+  "Drachenköpfe",
+  "Don Sphynx",
+  "Drachenfisch",
+  "Drachenkopfverwandte",
+  "Darevskis Kreuzotter",
+  "Dunkle Pelomeduse",
+  "Elfenkauz",
+  "Engel-Antennenwels",
+  "Europäische Gottesanbeterin",
+  "Echte Kreuzspinnen",
+  "Fichtenkreuzschnabel",
+  "Fadenflossen-Kardinalbarsch",
+  "Flugdrache",
+  "Feenlämpchenspinne",
+  "Fledermaus-Azurjungfer",
+  "Gelbbrustnonne",
+  "Gottesanbeterin",
+  "Gartenkreuzspinne",
+  "Gemeine Venusmuschel",
+  "Harpyie",
+  "Hawaii-Mönchsrobbe",
+  "Humboldt-Totenkopfaffe",
+  "Hohlkreuzgarnele",
+  "Haariger Geisterpfeifenfisch",
+  "Helmbasilisk",
+  "Helm-Azurjungfer",
+  "Harpymimus",
+  "Italienische Äskulapnatter",
+  "Jungfernkranich",
+  "Jungferntaube",
+  "Jungferntrogon",
+  "Jobiparadieskrähe",
+  "Japanischer Drachenfisch",
+  "Japanischer Engelhai",
+  "Jungferngecko",
+  "Kreuzotter",
+  "Kreuzqualle",
+  "Königin-Engelfisch",
+  "Kiefernkardinal",
+  "Kardinalsgarnele",
+  "Kronenbasilisken",
+  "Kleine Binsenjungfer",
+  "Keilfleck-Mosaikjungfer",
+  "Kamillen-Mönch",
+  "Leviathan",
+  "Lattich-Mönch",
+  "Mönchsgeier",
+  "Mönchssittich",
+  "Marmorierte Kreuzspinne",
+  "Mittelamerikanischer Totenkopfaffe",
+  "Mönchsgrasmücke",
+  "Mythimna unipuncta",
+  "Nymphensittich",
+  "Nordiberische Kreuzotter",
+  "Nosferatu-Spinne",
+  "Nonne",
+  "Oliv-Bastardschildkröte",
+  "Orangekehlelfe",
+  "Obiparadieskrähe",
+  "Okavango-Pelomeduse",
+  "Östliche Moosjungfer",
+  "Peru-Kapuzineraffe",
+  "Paradiesvögel",
+  "Paradieskranich",
+  "Papuaparadiesvogel",
+  "Prachtelfe",
+  "Pyjama-Kardinalbarsch",
+  "Pharaoameise",
+  "Pfaffenhütchen-Gespinstmotte",
+  "Quelljungfern",
+  "Rotrücken-Zimtelfe",
+  "Rotkardinal",
+  "Robuster Geisterpfeifenfisch",
+  "Roter Apollo",
+  "Raue Venusmuschel",
+  "Sphynx-Katze",
+  "Seeteufel",
+  "Schuppendrachenfische",
+  "Stirnlappenbasilisk",
+  "Santa-Catalina-Klapperschlange",
+  "Streifenkreuzspinne",
+  "Speer-Azurjungfer",
+  "Sauroposeidon",
+  "Tasmanischer Teufel",
+  "Teufelskärpfling",
+  "Trottellumme",
+  "Tiefsee-Kardinalbarsche",
+  "Totenkopfschwärmer",
+  "Totengräber",
+  "Torf-Mosaikjungfer",
+  "Teichjungfern",
+  "Unsterbliche Qualle",
+  "Ungehaubte Kapuziner",
+  "Ultramarinbischof",
+  "Vampirfledermaus",
+  "Vampirtintenfisch",
+  "Veilchenkopfelfe",
+  "Venezuela-Kapuzineraffe",
+  "Vampirgrundfink",
+  "Viktoria-Paradiesvogel",
+  "Vulkanelfe",
+  "Violettkronennymphe",
+  "Vampirkrabbe",
+  "Vietnamesischer Kardinalfisch",
+  "Vierfleckkreuzspinne",
+  "Venusmuschel",
+  "Venuskammschnecke",
+  "Weißflügelvampir",
+  "Weihnachtsinsel-Krabbe",
+  "Weiße Geistermuräne",
+  "Weiße Baumnymphe",
+  "Weihnachtsbaumwurm",
+  "Yeti-Krabbe",
+  "Zwergelfe",
+  "Zweigestreifte Quelljungfer",
+  "Zierliche Moosjungfer",
+  "Zauberkegel",
+  "Ameisenjungfer",
+  "Basilisk",
+  "Paradiesvogel",
+  "Kloakentier",
+  "Primat",
+  "Paarhufer",
+  "Plazentasäuger",
+  "Kopffüßer",
+  "Hautflügler",
+  "Unpaarhufer",
+  "Wiederkäuer",
+  "Stirnwaffenträger",
+  "Schuppenkriechtier",
+  "Trockennasenprimat",
+  "Feuchtnasenprimat",
+  "Insektenfresser",
+  "Neukiefervögel",
+  "Neuflügler",
+  "Theropode",
+  "Schnabelkerf",
+  "Zehnfußkrebs",
+  "Rüsseltier",
+  "Raubtier",
+  "Spinnentier",
+  "Stachelhäuter",
+  "Rankenfußkrebs",
+  "Knochenfisch",
+  "Knorpelfisch",
+  "Arbeiterbiene",
+  "Nigersaurus",
+  "Zubron",
+  "Amerikanische Buschratten",
+  "Altwelt-Messerfische",
+  "Amerikanische Schaufelfußkröten",
+  "Australische Gespenstfledermaus",
+  "Australische Häschenratten",
+  "Afrikanische Felsenmäuse",
+  "Ammern",
+  "Altweltpapageien",
+  "Altweltgeier",
+  "Amadinen",
+  "Alopecoenas erythropterus",
+  "Atlantischer Engelhai",
+  "Argusfische",
+  "Achilles-Doktorfisch",
+  "Antarktisdrachenfische",
+  "Amerikanische Lanzenottern",
+  "Australische Kupferköpfe",
+  "Afrikanische Hornvipern",
+  "Amerikanische Kletternattern",
+  "Amerikanische Blindschlangen",
+  "Australische Laubfrösche",
+  "Asiatische Landschildkröten",
+  "Australische Trichternetzspinnen",
+  "Ausrufungszeichen",
+  "Alpenapollo",
+  "Avialae",
+  "Achillobator",
+  "Achillesaurus",
+  "Ajkaceratops kozmai",
+  "Apfelschnecken",
+  "Alcyonaria",
+  "Askariasis",
+  "Archenmuscheln",
+  "Atlantische Tritonschnecke",
+  "Arche Noah-Muschel",
+  "Altschnecken",
+  "Bathytoshia brevicaudata",
+  "Brahma-Kauz",
+  "Büschelbarsche",
+  "Borstenvögel",
+  "Blauspottdrosseln",
+  "Bärenkrebse",
+  "Blindhaie",
+  "Baikalgroppen",
+  "Bachlinge",
+  "Bambusottern",
+  "Buchstaben-Schmuckschildkröten",
+  "Baumschleichen",
+  "Basilisken-Klapperschlange",
+  "Berggrubenottern",
+  "Brackwespen",
+  "Braune Falltürspinnen",
+  "Blumenwanzen",
+  "Bauchsammlerbienen",
+  "Bodentrichterspinnen",
+  "Bodenspinnen",
+  "Blumentier",
+  "Blasenschnecken",
+  "Buntzecken",
+  "Bänderschnecken",
+  "Bandfüßer",
+  "Bohrmuscheln",
+  "Breitfußschnecken",
+  "Brontoscorpio anglicus",
+  "Bohr- und Griffelseeigel",
+  "Cryolophosaurus ellioti",
+  "Cyriopagopus lividum",
+  "Carrizal-Pfäffchen",
+  "Charadrius dealbatus",
+  "Cirrentragende Kraken",
+  "Chindongo saulosi",
+  "Coryphène Dauphin",
+  "Culter erythropterus",
+  "Centroscymnus owstoni",
+  "Chindongo flavus",
+  "Carbonemys cofrinii",
+  "Conolopuhus marthae",
+  "Cearadactylus atrox",
+  "Chaetopelma gracile",
+  "Chalicodoma pluto",
+  "Cataglyphis bombycinus",
+  "Chilasa clytia",
+  "Crabro cribarius",
+  "Citipati",
+  "Carinatae",
+  "Canalipalpata",
+  "Dinohyus",
+  "Darwinius masillae",
+  "Dunkler Totenkopfaffe",
+  "Dickschwanz-Springmäuse",
+  "Dayak-Flughunde",
+  "Donnervögel",
+  "Dickichtvögel",
+  "Dreieckskrabben",
+  "Drachenmuräne",
+  "Dianafisch",
+  "Dreiflossen-Schleimfische",
+  "Dreischwanzbarsche",
+  "Dornfische",
+  "Doppelschleichen",
+  "Dornschwanzagamen",
+  "Dimorphodon macronyx",
+  "Dakosaurus andiniensis",
+  "Dendrobates amazonicus",
+  "Doppelfingergeckos",
+  "Draco timorensis",
+  "Dendrobates galactonotus",
+  "Dendrobates castaneoticus",
+  "Drüsenameisen",
+  "Deckelschildläuse",
+  "Dolchwespen",
+  "Dungfliegen",
+  "Dornschrecken",
+  "Dracorex",
+  "Diabloceratops",
+  "Dracovenator",
+  "Dracopelta",
+  "Doppelfüßer",
+  "Dendrophylliina",
+  "Eisvögel",
+  "Echte Dornfinger",
+  "Echte Sackträger",
+  "Echte Ottern",
+  "Eierlegende Zahnkarpfen",
+  "Europäische Wassernattern",
+  "Erdschlangen",
+  "Eigentliche Bären",
+  "Echte Bandikutratte",
+  "Epagneul de Saint-Usuge",
+  "Echte Streifengrasmaus",
+  "Eigentliche Opossummäuse",
+  "Eigentliche Papageien",
+  "Echte Elstern",
+  "Edelfasane",
+  "Echte Gänse",
+  "Erddrosseln",
+  "Eigentliche Papageiamadinen",
+  "Engelhai",
+  "Echte Rochen",
+  "Echte Welse",
+  "Echte Heringe",
+  "Eingeweidefische",
+  "Eisfische",
+  "Engelfische",
+  "Einhorndorsche",
+  "Echte Salmler",
+  "Echte Kobra",
+  "Echte Frösche",
+  "Echte Salamander",
+  "Echte Sandboas",
+  "Echte Kröten",
+  "Eigentliche Salamander",
+  "Echte Vipern",
+  "Europäische Wassermolche",
+  "Erdvipern",
+  "Echte Chamäleons",
+  "Erdboas",
+  "Eigentliche Ruderfrösche",
+  "Eigentliche Zwergschlangen",
+  "Eigentliche Doppelschleichen",
+  "Europäische Gebirgsmolche",
+  "Eigentliche Scheibenzüngler",
+  "Echte Grille",
+  "Echte Webspinne",
+  "Echte Radnetzspinne",
+  "Eigentliche Falltürspinnen",
+  "Echte Bienen",
+  "Echte Laufkäfer",
+  "Echte Röhrenspinnen",
+  "Echte Finsterspinnen",
+  "Echte Tierläuse",
+  "Echte Fischernetzspinnen",
+  "Echte Streckspringer",
+  "Europäischer Brahmaspinner",
+  "Eulenspinner und Sichelflügler",
+  "Enantiornithes",
+  "Echte Bandwürmer",
+  "Erbsenmuscheln",
+  "Echte Birnschnecke",
+  "Eischnecken",
+  "Echte Wendeltreppe",
+  "Echte Tulpenschnecke",
+  "Flusshaie",
+  "Fransen-Drachenköpfe",
+  "Falsche Dornwelse",
+  "Fidschileguane",
+  "Feuerbauchmolche",
+  "Faltengeckos",
+  "Flachschildkröten",
+  "Fransenfingereidechsen",
+  "Fransenflügler",
+  "Fettspinnen",
+  "Finsterspinnen",
+  "Flussjungfer",
+  "Feldspinnen",
+  "Flussmuscheln",
+  "Federwürmer",
+  "Feuerborstenwürmer",
+  "Fußlose Seegurken",
+  "Feilenmuscheln",
+  "Flügelmuscheln",
+  "Gespenstschrecke",
+  "Glücksschwalbe",
+  "Gepanzerte Nebengelenktiere",
+  "Gespensterfisch",
+  "Galeerenfische",
+  "Gespenstfrösche",
+  "Großflügler",
+  "Grammostola aureostriata",
+  "Glasflügelwanzen",
+  "Glänzende Binsenjungfer",
+  "Gemeine Scheidenmuschel",
+  "Halbfinger-Geckos",
+  "Handfische",
+  "Höhlenflughunde",
+  "Höhlen-Langzungenflughunde",
+  "Höhere Krebse",
+  "Haarschwänze",
+  "Halsbandeidechsen",
+  "Höckerechsen",
+  "Hainosaurus pembinensis",
+  "Hakennasen-Lanzenottern",
+  "Halbblattfingergeckos",
+  "Helmköpfe",
+  "Hemimetabole Insekten",
+  "Huschspinnen",
+  "Herbst-Mosaikjungfer",
+  "Habrolepis caniphila",
+  "Halmwespen",
+  "Haarsterne",
+  "Hornschnecken",
+  "Helmschnecken",
+  "Harfenschnecken",
+  "Ibisvögel",
+  "Indianergoldhähnchen",
+  "Indopazifische Erdtauben",
+  "Indo-australische Kleintauben",
+  "Ivanacara adoketa",
+  "Indianerfische",
+  "Indische Weichschildkröten",
+  "Iguanodontia",
+  "Janjucetus hunderi",
+  "Jagdspinnen",
+  "Kammzähnerhaie",
+  "Klaffschnäbel",
+  "Kleiner Drachenkopf",
+  "Kleine Messerfische",
+  "Kehlphallusfische",
+  "Kreuzkröte",
+  "Kurzschwanzflugsaurier",
+  "Krokodilmolche",
+  "Krötenvipern",
+  "Knickzehenlaubfrösche",
+  "Krötenkopf-Lanzenottern",
+  "Kaskadenfrösche",
+  "Kreuzspinne",
+  "Kugelspinnen",
+  "Kleine Winkelspinnen",
+  "Kalkröhrenwürmer",
+  "Kreiselschnecken",
+  "Kammsterne",
+  "Körbchenmuscheln",
+  "Kugelmuscheln",
+  "Klappensterne",
+  "Kopfschildschnecken",
+  "Kugelschnecken",
+  "Laubheuschrecken",
+  "Luzon-Streifenratten",
+  "Laufvögel",
+  "Langschwanzpinguine",
+  "Lappenvögel",
+  "Lerchenstärlinge",
+  "Llallawavis scagliai",
+  "Linkshändige Einsiedlerkrebse",
+  "Landkrabben",
+  "Leierplattfische",
+  "Lungenlose Salamander",
+  "Laticauda schistorhyncha",
+  "Langschwanzeidechsen",
+  "Lidgeckos",
+  "Langfingerfrösche",
+  "Langschwanzagamen",
+  "Langkopfwespen",
+  "Luchsspinnen",
+  "Langbeinige Wasserspinnen",
+  "Langhornbienen",
+  "Löcherbienen",
+  "Lithostrotia",
+  "Lederkorallen",
+  "Landlungenschnecken",
+  "Laubschnecken",
+  "Makibären",
+  "Mohrenkopfpapagei",
+  "Mäuseverwandte",
+  "Makrelen und Thunfische",
+  "Mondbarsche",
+  "Madagaskarboas",
+  "Madagaskarleguane",
+  "Mosaikjungfern",
+  "Mohrenfalter",
+  "Manduca quinquemaculatus",
+  "Miniersackmotten",
+  "Macronaria",
+  "Meraxes",
+  "Mojoceratops perifania",
+  "Mondmuscheln",
+  "Mützenschnecken",
+  "Mitraschnecken",
+  "Napoleon-Lippfisch",
+  "Nilhechte",
+  "Nymphenfledermaus",
+  "Neuseelandfledermäuse",
+  "Nektarvögel",
+  "Neuweltpapageien",
+  "Neuwelt-Messerfische",
+  "Nagelhaie",
+  "Netzaugenfische",
+  "Neuwelt-Sumpfschildkröten",
+  "Nachtbaumnattern",
+  "Neuseeländische Urfrösche",
+  "Nacktfingergeckos",
+  "Nordamerikanische Rattennattern",
+  "Neuseeländische Braungeckos",
+  "Nasenfrösche",
+  "Netzflügler",
+  "Netzwanzen",
+  "Nasutoceratops titusi",
+  "Napfschnecken",
+  "Nadelschnecken",
+  "Nussmuscheln",
+  "Neuschnecken",
+  "Ohrgitterwelse",
+  "Octopus striolatus",
+  "Oncorhynchus biwaensis",
+  "Orientalische Vipern",
+  "Oman-Eidechsen",
+  "Ostamerikanische Wassermolche",
+  "Ornithurae",
+  "Ornithothoraces",
+  "Olivenschnecken",
+  "Pflanzenwespen",
+  "Pelikanverwandte",
+  "Paradieskasarka",
+  "Pseudozahnvögel",
+  "Prachtgrundkärpflinge",
+  "Panzerköpfe",
+  "Phobosuchus",
+  "Plattschwänze",
+  "Palmlanzenottern",
+  "Paläarktische Landschildkröten",
+  "Preondactylus apatomerus",
+  "Pelomedusenschildkröten",
+  "Pazifik-Boas",
+  "Papilio troilus",
+  "Pelzbienen",
+  "Polistes foederatus",
+  "Papilio glaucus",
+  "Paraves",
+  "Prosauropoda",
+  "Pygostylia",
+  "Pleuroploca gigantea",
+  "Pinselfüßer",
+  "Prachtsternschnecken",
+  "Pilzkorallen",
+  "Pfeffermuscheln",
+  "Pectinoida",
+  "Patellogastropoda",
+  "Pfriemschnecken",
+  "Punktschnecken",
+  "Quappenwelse",
+  "Quadratkrabben",
+  "Querzahnmolche",
+  "Rotschnabel-Jamaikasylphe",
+  "Rote Stummelaffen",
+  "Reisfinken",
+  "Rundkrabben",
+  "Regenfrösche",
+  "Ruderschlangen",
+  "Riedfrösche",
+  "Rhampholeon brevicaudatus",
+  "Raupenfliegen",
+  "Radnetzspinnen",
+  "Ruderwanzen",
+  "Röhrenblattläuse",
+  "Rindenwanzen",
+  "Rollwespen",
+  "Röhrenvogelspinnen",
+  "Rubeosaurus ovatus",
+  "Ruderschnecken",
+  "Rybomorky",
+  "Rhopilema esculenta",
+  "Riesen-Huhn",
+  "Rüssellose Egel",
+  "Riesenglanzschnecken",
+  "Segelechsen",
+  "Streckerspinnen",
+  "Scheinkobras",
+  "Sandratten",
+  "Santa-Marta-Kapuzineraffe",
+  "Stelzen und Pieper",
+  "Stachelflosser",
+  "Soldaten- und Husarenfische",
+  "Schönechsen",
+  "Schlammschildkröten",
+  "Scharnierschildkröten",
+  "Schwanzfrösche",
+  "Schildechsen",
+  "Scheinvipern",
+  "Seeschmetterlinge",
+  "Sonnenwölfe",
+  "Suncor-Nodosaurier",
+  "Stygimoloch",
+  "Spinops sternbergorum",
+  "Seelilien und Haarsterne",
+  "Schalentier",
+  "Sechsstrahlige Blumentiere",
+  "Schließmundschnecken",
+  "Scheidenmuscheln",
+  "Schraubenschnecken",
+  "Tilcayo",
+  "Turnspit Dog",
+  "Tundra Wolf",
+  "Trichterohren",
+  "Tyrannen",
+  "Trogone",
+  "Trompetervögel",
+  "Tiefseequappen",
+  "Tiefsee-Beilfische",
+  "Teufelsangler",
+  "Tiefseegarnelen",
+  "Tequila-Kärpfling",
+  "Tilapien",
+  "Tigerbarsche",
+  "Trompetenbarsche",
+  "Tupuxuara longicristatus",
+  "Turks-und-Caicos-Leguan",
+  "Taillenwespen",
+  "Tliltocatl albopilosus",
+  "Trugmotten",
+  "Tliltocatl sabulosus",
+  "Tyrannotitan chubutensis",
+  "Tianyuraptor ostromi",
+  "Tritonshorn",
+  "Tetracorallia",
+  "Tabulata",
+  "Turbanschnecken",
+  "Tellerschnecken",
+  "Tote Meerhand",
+  "Tritonschnecken",
+  "Tellmuscheln",
+  "Turmschnecken",
+  "Tollwut-Tarantel",
+  "Trogmuscheln",
+  "Täubchenschnecken",
+  "Uräusschlange",
+  "Urraubtier",
+  "Ukrainer",
+  "Uintatheria",
+  "Urkiefervögel",
+  "Unglückshäher",
+  "Unechte Dornhaie",
+  "Unken und Barbourfrösche",
+  "Urinsekt",
+  "Urameisen",
+  "Urbienen",
+  "Utetheisa bella",
+  "Urkiemer",
+  "Vielborster",
+  "Vireos",
+  "Vacanti-Maus",
+  "Vegavis iaai",
+  "Vasapapageien",
+  "Violettscheitel-Flaggensylphe",
+  "Vermivora peregrina",
+  "Vogel-Lippfische",
+  "Voeltzkowia mobydick",
+  "Vipera albizona",
+  "Vitalius chromatus",
+  "Vorona berivotrensis",
+  "Vorratsmilben",
+  "Verschiedenzähner",
+  "Vorderkiemerschnecken",
+  "Vielfraßschnecken",
+  "Weißfußmäuse",
+  "Wurzelratten",
+  "Wollfledermäuse",
+  "Weißgesicht-Scheidenschnabel",
+  "Weißfische",
+  "Walläuse",
+  "Wieselhaie",
+  "Weinroter Kampffisch",
+  "Weichschildkröten",
+  "Wassertrugnattern",
+  "Westamerikanische Wassermolche",
+  "Wolfszahnnattern",
+  "Walzenskinke",
+  "Wühlschlangen",
+  "Waldlanzenottern",
+  "Wendehalsfrösche",
+  "Wandelnde Blätter",
+  "Waffenfliegen",
+  "Wespenbienen",
+  "Wühlwölfe",
+  "Wurzelmundquallen",
+  "Wenigfüßer",
+  "Wenigborster",
+  "Wasserlungenschnecken",
+  "Wurmschnecken",
+  "Wasserdeckelschnecken",
+  "Wurmseegurken",
+  "Warzenschnecken",
+  "Walzenschnecken",
+  "Wendeltreppenschnecken",
+  "Yellowcheek Carp",
+  "Yuccamotten",
+  "Yanornis martini",
+  "Zwergreisratten",
+  "Zuckermäuse",
+  "Zwerghutias",
+  "Zinkenschnäbel",
+  "Zweigdrosslinge",
+  "Zehnarmige Tintenfische",
+  "Zwergbuntbarsche",
+  "Zwergkaiserfische",
+  "Zwergbarsche",
+  "Zweifarben Schleimfisch",
+  "Zwergnattern",
+  "Zungenlose",
+  "Zwergboas",
+  "Zwergschlangen",
+  "Zwergtejus",
+  "Zwergeidechsen",
+  "Zwergspinnen",
+  "Zwergzikaden",
+  "Zwergwespen",
+  "Zikadenwespen",
+  "Zartspinnen",
+  "Zottenschwänze",
+  "Zwergsechsaugenspinnen",
+  "Zweiaugenspinnen",
+  "Zwergfüßer",
+  "Zangensterne",
+  "Weihen",
+  "Mönchssittiche",
+  "Chirodropida",
+  "Otophysi",
+  "Pteriida",
+  "Eleutherozoen",
+  "Acherontia",
+  "Actinedida",
+  "Agriolimax",
+  "Achatinella",
+  "Belontia",
+  "Casmerodius",
+  "Caridea",
+  "Cichla",
+  "Chionoecetes",
+  "Cynoscion",
+  "Chondrostoma",
+  "Colias",
+  "Cheyletiella",
+  "Conus",
+  "Dorylus",
+  "Ceratiten",
+  "Krallenfrösche",
+  "Verwilderte Katze",
+  "Fruchtvampir",
+  "Riesenwanzen",
+  "Meerengel",
+  "Säugetier",
+  "Meerkatzenverwandte",
+  "Marderverwandte",
+  "Totenkopfaffe",
+  "Kapuzineraffe",
+  "Madagassische Raubtiere",
+  "Langschwanzmäuse",
+  "Nebengelenktiere",
+  "Requiemhaie",
+  "Großer Roter Drachenkopf",
+  "Backentaschenaffen",
+  "Neuweltgeier",
+  "Eigentliche Rinder",
+  "Mittelmeer-Mönchsrobbe",
+  "Südliche Seebären",
+  "Singzikaden",
+  "Makrelenhaie",
+  "Pharaonenhund",
+  "Kapuzinerkotinga",
+  "Heiliger Ibis",
+  "Amazonas-Flussdelfine",
+  "Gänsevögel",
+  "Katzenbären",
+  "Schneehühner",
+  "Katzenwelse",
+  "Schlafhaie",
+  "Ankylosauria",
+  "Achtarmige Tintenfische",
+  "Brachvögel",
+  "Schwertförmige Scheidenmuschel",
+  "Rotschwänze",
+  "Pachycephalosauria",
+  "Neuweltaffen",
+  "Stachelratten",
+  "Gotteslachs",
+  "Schreivögel",
+  "Waldmäuse",
+  "Kräuseljagdspinnen",
+  "Seefledermäuse",
+  "Gemeiner Vampir",
+  "Zwergpottwale",
+  "Rackenvögel",
+  "Brückenkreuzspinne",
+  "Spaltenkreuzspinne",
+  "Spottdrosseln",
+  "Schlammspringerverwandte",
+  "Blaugrüne Mosaikjungfer",
+  "Zwergohreulen",
+  "Amazonenpapageien",
+  "Edelfinken",
+  "Spechtvögel",
+  "Gründelwale",
+  "Asiatische Goldkatzen",
+  "Seedrache",
+  "Hörnchenverwandte",
+  "Waldkäuze",
+  "Karibische Mönchsrobbe",
+  "Eigentliche Kuhantilopen",
+  "Antennen-Harnischwelse",
+  "Schwarzspinnen",
+  "Coelurosauria",
+  "Schiffsbohrmuscheln",
+  "Schreitvögel",
+  "Mondfische",
+  "Eigentliche Enten",
+  "Australische Gespenstschrecke",
+  "Gemeiner Flugdrache",
+  "Stachellose Bienen",
+  "Schlangenhalsschildkröten",
+  "Kaffernbüffel",
+  "Gewöhnliche Galagos",
+  "Kugelfischverwandte",
+  "Dornhaie",
+  "Turteltauben",
+  "Kranichvögel",
+  "Atlantischer Teufelsrochen",
+  "Schlangenhalsvögel",
+  "Kurzkopfwespen",
+  "Kanareneidechsen",
+  "Strauchratten",
+  "Blauzungenskinke",
+  "Kardinalfisch",
+  "Kleidervögel",
+  "Pottwale",
+  "Heringshaie",
+  "Gezeitenspinnen",
+  "Steinkäuze",
+  "Katzenvögel",
+  "Puffottern",
+  "Eigentliche Eisvögel",
+  "Schwarz-weiße Stummelaffen",
+  "Tauchenten",
+  "Weiße Hexe",
+  "Plattköpfe",
+  "Giftvögel",
+  "Braque Saint-Germain",
+  "Schopfpinguine",
+  "Gepanzerter Teufelsfrosch",
+  "Carnosauria",
+  "Schlammteufel",
+  "Atlantik-Bastardschildkröte",
+  "Haiwelse",
+  "Asiatische Zibetkatzen",
+  "Fischernetzspinnen",
+  "Eigentliche Maulwürfe",
+  "Krokodileisfische",
+  "Gürtelwürmer",
+  "Kurzschnauzenbären",
+  "Götterbaum-Spinner",
+  "Baum- und Gleithörnchen",
+  "Biberverwandte",
+  "Ornithopoda",
+  "Schlundsackschnecken",
+  "Wehrvögel",
+  "Mörtel- und Blattschneiderbienen",
+  "Rezente Vögel",
+  "Seglervögel",
+  "Meerenten und Säger",
+  "Schwarzer Seeteufel",
+  "Buschkäuze",
+  "Miesmuscheln",
+  "Ceratosauria",
+  "Sandhaie",
+  "Grätenfische",
+  "Hornvögel und Hopfe",
+  "Schwarze Drachenfische",
+  "Graukardinal",
+  "Schmuckvögel",
+  "Krustenechsen",
+  "Zitronenhaie",
+  "Sussex Spaniel",
+  "Schwanzmeisen",
+  "Nacktkopf-Paradiesvogel",
+  "Panthera onca gombaszoegensis",
+  "Weißbauchpapageien",
+  "Riesenkreuzspinne",
+  "Oviraptorosauria",
+  "Langflügelpapageien",
+  "Mausvögel",
+  "Rebhühner",
+  "Feldheuschrecken",
+  "Südamerikanische Huftiere",
+  "Knotenameisen",
+  "Schopfaffe",
+  "Weißzahnspitzmäuse",
+  "Dickhäuter",
+  "Bergkrähen",
+  "Deinonychosauria",
+  "Federgeistchen",
+  "Kammzahnvampir",
+  "Gehörnte Geisterkrabbe",
+  "Randwanzen",
+  "Fischereisvögel",
+  "Gehörnte Kreuzspinne",
+  "Haubenkapuzineraffe",
+  "Dianameerkatze",
+  "Schleiereulen",
+  "Möwenverwandte",
+  "Bambusratten",
+  "Speispinnen",
+  "Schwebegarnelen",
+  "Gespinst- und Knospenmotten",
+  "Zwergfledermäuse",
+  "Stielquallen",
+  "Kescherspinnen",
+  "Quappen",
+  "Todesottern",
+  "Banggai-Kardinalbarsch",
+  "Wasserböcke",
+  "Schnurrvögel",
+  "Hinduracke",
+  "Dornschwanz-Agamen",
+  "Mönchsfisch",
+  "Laternenhaie",
+  "Skorpionswanzen",
+  "Meganisoptera",
+  "Edelsittiche",
+  "Eigentliche Natter",
+  "Brillenpinguine",
+  "Rautenpythons",
+  "Porzellankrebse",
+  "Süßwassermuscheln",
+  "Steinfische",
+  "Eigentliche Gimpel",
+  "Sechskiemerhaie",
+  "Sackkrebse",
+  "Schwarzottern",
+  "Panama-Kapuzineraffe",
+  "Agutis und Acouchis",
+  "Wanderspinnen",
+  "Ornithomimosauria",
+  "Solitäre Faltenwespen",
+  "Tannenzapfentiere",
+  "Rotzahnspitzmäuse",
+  "Halloweenkrabbe",
+  "Elektrische Welse",
+  "Wegschnecken",
+  "Scherenschnäbel",
+  "Salamanderverwandte",
+  "Feenseeschwalbe",
+  "Erdwachteln",
+  "Wüstenkärpflinge",
+  "Großpinguine",
+  "Grüne Flussjungfer",
+  "Langohrfledermäuse",
+  "Drusenköpfe",
+  "Honigvögel",
+  "Blindfische",
+  "Hufeisen-Azurjungfer",
+  "Mauereidechsen",
+  "Geißelgarnelen",
+  "Witwenvögel",
+  "Honigwespen",
+  "Bodenläuse",
+  "Sumpfkreuzspinne",
+  "Schwarzkopfpythons",
+  "Schuppenameisen",
+  "Staffelschwänze",
+  "Seekröten",
+  "Trugratten",
+  "Wurzelkrebse",
+  "Wirtelschwanzleguane",
+  "Moderne Froschlurche",
+  "Dornschwanzhörnchenverwandte",
+  "Rötelmäuse",
+  "Brillenvögel",
+  "Auerhühner",
+  "Zigarrenhaie",
+  "Panzer- und Schwielenwelse",
+  "Weißschulter-Kapuzineraffe",
+  "Kiefernkreuzschnabel",
+  "Steinhühner",
+  "Rundkopfzikaden",
+  "Taubenvögel",
+  "Schwarzer Apollo",
+  "Schlank- und Stummelaffen",
+  "Neuweltammern",
+  "Große Moosjungfer",
+  "Weihnachtsinsel-Ratte",
+  "Madagaskar-Mangusten",
+  "Thyreophora",
+  "Lachsbarsche",
+  "Furchenwale",
+  "Eigentliche Spitzhörnchen",
+  "Scheibenanemonen",
+  "Gopherschildkröten",
+  "Raufußkäuze",
+  "Mohrenklaffschnabel",
+  "Peitschennattern",
+  "Maskeneulen",
+  "Dickkopf-Groppen",
+  "Mönchskranich",
+  "Sandwespen",
+  "Königs-Feenbarsch",
+  "Eigentliche Störche",
+  "Graubindiger Mohrenfalter",
+  "Grassittiche",
+  "Palpenmotten",
+  "Spechtpapageien",
+  "Bandikutratten",
+  "Eidechsenfischverwandte",
+  "Stachelmakrelenverwandte",
+  "Beutelmeisen",
+  "Rotschwanzsittiche",
+  "Borstenzahndoktorfische",
+  "Hundsfische",
+  "Schwarz-Weiß-Delfine",
+  "Schmuckelfe",
+  "Weichwanzen",
+  "Seidenspinnen",
+  "Baumstachelratten",
+  "Bindenkreuzschnabel",
+  "Scharlachkardinal",
+  "Antarktisfische",
+  "Brauner Drachenkopf",
+  "Beutelnashörner",
+  "Sichelwanzen",
+  "Hüpfmäuse",
+  "Türkisfeenvogel",
+  "Frühe Adonislibelle",
+  "Eidechsennattern",
+  "Paradiessittich",
+  "Steckmuscheln",
+  "Eigentliche Sackspinnen",
+  "Würgerkrähen",
+  "Hainparadiesschnäpper",
+  "Haselhühner",
+  "Eigentliche Glanzstare",
+  "Mohrenmakak",
+  "Madagaskarfrösche",
+  "Ruderenten",
+  "Gemeine Becherjungfer",
+  "Antillenaffen",
+  "Westamerikanischer Kreuzwels",
+  "Leopardgeckos",
+  "Schwalbenstarverwandte",
+  "Maskenbienen",
+  "Königs-Paradiesvogel",
+  "Faulholzmotten",
+  "Grundwassertiere",
+  "Glattnasen-Freischwänze",
+  "Dickköpfe",
+  "Petersfische",
+  "Berghexe",
+  "Keilschwanzsittiche",
+  "Kräuselspinnen",
+  "Steinplattenspinnen",
+  "Seychellen-Paradiesschnäpper",
+  "Walzenschlangen",
+  "Asiatische Rennnattern",
+  "Cerapoda",
+  "Prachtparadiesvogel",
+  "Großer Paradiesvogel",
+  "Birkhühner",
+  "Muntjakhirsche",
+  "Schild-Paradiesvogel",
+  "Scharfnasenhaie",
+  "Schlammfliegen",
+  "Wimpelfische",
+  "Piratenspinnen",
+  "Tiefsee-Plattköpfe",
+  "Eichhörnchen-Galagos",
+  "Gallmilben",
+  "Kleine Gibbons",
+  "Schwarzköpfe",
+  "Streifenbasilisk",
+  "Schlankblindschlangen",
+  "Grünflügeltauben",
+  "Wasserpythons",
+  "Schottlandkreuzschnabel",
+  "Königskerzen-Mönch",
+  "Trauertauben",
+  "Paradies-Fruchttaube",
+  "Faulvögel",
+  "Kalifornischer Judenfisch",
+  "Gewöhnlicher Totenkopfaffe",
+  "Neotheropoda",
+  "Kardinalfische",
+  "Flughähne",
+  "Zinnoberkardinal",
+  "Riesenbaumratten",
+  "Adephaga",
+  "Kieferläuse",
+  "Kardinal",
+  "Weihnachtsinsel-Zwergfledermaus",
+  "Hühnerfasanen",
+  "Segellibellen",
+  "Raggi-Paradiesvogel",
+  "Grasnattern",
+  "Rotsteißpapageien",
+  "Kreuzwels",
+  "Zwergklapperschlangen",
+  "Schlangenschleichen",
+  "Kreuzenzian-Ameisenbläuling",
+  "Gemeine Haarschnecke",
+  "Barten-Drachenfisch",
+  "Blauparadiesvogel",
+  "Mittelmeer-Bastardmakrele",
+  "Millionenfische",
+  "Weihnachtsinsel-Spitzmaus",
+  "Blattvögel",
+  "Gehaubte Kapuziner",
+  "Seychellenfrösche",
+  "Königssittiche",
+  "Glockenvögel",
+  "Dickschwanzspitzmäuse",
+  "Waldrebhühner",
+  "Rennechsen",
+  "Laufsittiche",
+  "Brillenkäuze",
+  "Sandfische",
+  "Paradiesfische",
+  "Gemeine Binsenjungfer",
+  "Sumpfhühner",
+  "Bronzenattern",
+  "Eigentliche Kakadus",
+  "Wunderlampe",
+  "Fleckendelfine",
+  "Zwerggalagos",
+  "Hochlandkärpflinge",
+  "Kleiner Paradiesvogel",
+  "Afrikanische Maulwurfsratten",
+  "Asiatische Mangusten",
+  "Schneckennattern",
+  "Löffelenten",
+  "Minierfliegen",
+  "Schnepfenfliegen",
+  "Braune Mosaikjungfer",
+  "Eigentliche Streckerspinnen",
+  "Marschkaninchen",
+  "Kleinzahn-Sandtigerhaie",
+  "Marmorfische",
+  "Kletternattern",
+  "Rippenmolche",
+  "Antarktisdorsche",
+  "Riesenlippfische",
+  "Sattelkröten",
+  "Galápagos-Reisratten",
+  "Glas- oder Beilfische",
+  "Schwarzfische",
+  "Weidenjungfer",
+  "Gemeine Keiljungfer",
+  "Kleine Moosjungfer",
+  "Höckernattern",
+  "Schlankwelse",
+  "Avetheropoda",
+  "Papageischnäbel",
+  "Eigentliche Zwergfalken",
+  "Glanzvögel",
+  "Reiskärpflinge",
+  "Tritonshörner",
+  "Eigentliche Pirole",
+  "Skilfische",
+  "Eigentliche Fruchtvampire",
+  "Weihnachtsinsel-Buschkauz",
+  "Großvipern",
+  "Ruderfrösche",
+  "Sommerkardinal",
+  "Sägebarsche",
+  "Bratpfannen- und Banjowelse",
+  "Altweltliche Ährenfische",
+  "Brunnenkrebse",
+  "Buckel-Drachenkopf",
+  "Schmuck-Geisterpfeifenfisch",
+  "Aalmutterverwandte",
+  "Feldwebelfische",
+  "Bolivianischer Totenkopfaffe",
+  "Seidensängerverwandte",
+  "Madagaskar-Buntfrösche",
+  "Roter Paradiesvogel",
+  "Sandrennnattern",
+  "Afrikanische Bartvögel",
+  "Schwarzer Kapuziner",
+  "Kurzkopffrösche",
+  "Eissturmvögel",
+  "Plattwespen",
+  "Breitschwanz-Paradieshopf",
+  "Afrikanische Striemen-Grasmäuse",
+  "Winkelzahnmolche",
+  "Glasschleichen",
+  "Ameisenvögel",
+  "Brauner Kapuzineraffe",
+  "Boxerkrabben",
+  "Bindenschwanzfasanen",
+  "Millers Mönchsaffe",
+  "Satansaffe",
+  "Stachelschwanzleguane",
+  "Riedböcke",
+  "Riesenfischerspinnen",
+  "Weißbindiger Mohrenfalter",
+  "Keulhornbienen",
+  "Schopfkapuzineraffe",
+  "Hundskopfboas",
+  "Dickschwanzbeutelratten",
+  "Stachelwelse",
+  "Falkenlibellen",
+  "Grünkardinal",
+  "Madagaskar-Ratten",
+  "Präriehühner",
+  "Schmerlenwelse",
+  "Azarakapuzineraffe",
+  "Sternschnecken",
+  "Flachland-Taschenratten",
+  "Goldringelgrundeln",
+  "Asiatische Bartvögel",
+  "Schläfergrundeln",
+  "Grüngeckos",
+  "Walvögel",
+  "Lamellenzahnratten",
+  "Purpurkardinal",
+  "Bachschildkröten",
+  "Schwirlverwandte",
+  "Reisratten",
+  "Eigentliche Flösselhechte",
+  "Mauergeckos",
+  "Kiemensackwelse",
+  "Erdwanzen",
+  "Krausschwänze",
+  "Leuchtfische",
+  "Arenberg-Nordkirchener Pony",
+  "Sichelschwanz-Paradiesvogel",
+  "Deppes Hörnchen",
+  "Zwergminiermotten",
+  "Kragenhaie",
+  "Langflügelfledermäuse",
+  "Schmetterlingsagamen",
+  "Frankolinwachteln",
+  "Blasenkopffliegen",
+  "Amerikanische Gespenstfledermäuse",
+  "Stammhuftiere",
+  "Rindensackspinnen",
+  "Hechtbuntbarsche",
+  "Nacktsohlen-Rennmäuse",
+  "Rundaugen-Mohrenfalter",
+  "Springkrebse",
+  "Weißbauchratten",
+  "Bartfische",
+  "Dornwelse",
+  "Teufelswels",
+  "Greiffrösche",
+  "Bolyerschlangen",
+  "Kragenfasanen",
+  "Glattkopfleguane",
+  "Nonnensteinschmätzer",
+  "Eigentliche Paradiesvögel",
+  "Prachtsittiche",
+  "Segelflossendoktorfische",
+  "Schlankboas",
+  "Plattschweifsittiche",
+  "Spiegelgänse",
+  "Tomatenfrösche",
+  "Sensenfische",
+  "Eigentliche Nasenbeutler",
+  "Mopsfledermäuse",
+  "Starrbrust-Pelomeduse",
+  "Teufelsnachtschwalbe",
+  "Knotentragende Tritonschnecke",
+  "Korallenwelse",
+  "Lavendelparadiesvogel",
+  "Wüstenhühner",
+  "Rückenstreifen-Kapuziner",
+  "Beifußhühner",
+  "Schlanklibellen",
+  "Zwergschwarzbarsche",
+  "Springbarsche",
+  "Schlankmangusten",
+  "Winkelkopfagamen",
+  "Stephanie-Paradieselster",
+  "Schmalschnabelkardinal",
+  "Pharaonennachtschwalbe",
+  "Weißkopf-Kapuzineraffe",
+  "Großstörche",
+  "Spitznattern",
+  "Schildschwänze",
+  "Elfenschnäpper",
+  "Kletterfische und Buschfische",
+  "Bürstenhornblattwespen",
+  "Schwarzfußmangusten",
+  "Weiße Gespenstfledermaus",
+  "Andenkärpflinge",
+  "Amerikanische Feldtauben",
+  "Akepakleidervögel",
+  "Altfrösche",
+  "Andinobates dorisswansoni",
+  "Amerikanische Erdschildkröten",
+  "Ameisensackspinnen",
+  "Buntschwanzpapageien",
+  "Bodianus reticulatus",
+  "Borstenmäuler",
+  "Bathysphaera intacta",
+  "Brandungsbarsche",
+  "Blattfingergeckos",
+  "Bekreuzter Traubenwickler",
+  "Blutmilbe der Schlangen",
+  "Charmosyna pulchella",
+  "Dreizehen-Zwergspringmäuse",
+  "Dorschbarsche",
+  "Doppelanglerfische",
+  "Echte Katzen",
+  "Echte Hundsrobben",
+  "Eucladoceros giulii",
+  "Eomanis krebsi",
+  "Echte Hüpfmäuse",
+  "Eigentliche Glattnasen",
+  "Ecuador-Totenkopfaffe",
+  "Eosimias paukkaungensis",
+  "Echte Spechte",
+  "Echte Haie",
+  "Echte Teppichhaie",
+  "Eigentliche Kaiserfische",
+  "Echte Schmuckschildkröten",
+  "Echte Fliege",
+  "Echte Blattwespen",
+  "Echte Spinner",
+  "Erdkreuzspinne",
+  "Eigentliche Plattbauchspinnen",
+  "Funambulini",
+  "Flaggensylphe",
+  "Flaggenschwänze",
+  "Felsen- und Partnergarnelen",
+  "Forficula smyrnensis",
+  "Flügelförmige",
+  "Großaugenbarsche",
+  "Grunzbarsche",
+  "Gelenkschildkröten",
+  "Glänzende Venusmuschel",
+  "Hechtschleimfische",
+  "Hornfische",
+  "Heckenkreuzspinne",
+  "Kusuratten",
+  "Karmesinkardinal",
+  "Karpfen und Beilbauchfische",
+  "Kielschwanzleguane",
+  "Kronenwespen",
+  "Korbmuscheln",
+  "Lyrakaiserfische",
+  "Madagassische Flusspferde",
+  "Mammuthus lamarmorae",
+  "Maorigrasmücken",
+  "Maulwurfkrebse",
+  "Nymphenpitta",
+  "Neolamprologus pulcher",
+  "Neuweltliche Ährenfische",
+  "Nymphen-Zwergbarsch",
+  "Pestratten",
+  "Panthervögel",
+  "Putzergrundeln",
+  "Pseudocrenilabrini",
+  "Pelmatozoen",
+  "Rajah-Ratten",
+  "Rennnattern",
+  "Ranoidea dahlii",
+  "Südseegrasmücken",
+  "Sandhöhlenfische",
+  "Schwarze Glücksspinne",
+  "Stygiomedusa stauchi",
+  "Sonnensterne",
+  "Tiefseedorsche",
+  "Zehrwespen",
+  "Homotherium crenatidens",
+  "Shagya arab",
+  "Pollicipes polymerus",
+  "Ambulocetus natans",
+  "Propalaeotherium hassiacum",
+  "Geburtshelferkröten",
+  "Repenomamus giganticus",
+  "Genyornis newtoni",
+  "Eomaia scansoria",
+  "Teratornis incredibilis",
+  "Xanthopan morgani",
+  "Hadropithecus stenognathus",
+  "Pachycrocuta brevirostris",
+  "Locustella luscinoides",
+  "Grandala coelicolor",
+  "Nuralagus rex",
+  "Stupendemys geographicus",
+  "Wonambi naracoortensis",
+  "Misumenops tricuspidatus",
+  "Sordes pilosus",
+  "Notopteris macdonaldi",
+  "Scaphognathus crassirostris",
+  "Pseudotropheus estherae",
+  "Stachelwanzen",
+  "Reiterkrabben",
+  "Riesen-Querzahnmolche",
+  "Krötenkopfagamen",
+  "Skorpionfische",
+  "Xianglong zhaoi",
+  "Klippfische",
+  "Spitzschwanz-Paradieswitwe",
+  "Palmenflughunde",
+  "Schildkrötenköpfige Seeschlangen",
+  "Südamerikanische Riesenratten",
+  "Schnabelfische",
+  "Blattohrmäuse",
+  "Medusenfische",
+  "Diamantfinken",
+  "Kaffernsegler",
+  "Kürbisspinnen",
+  "Tauchsturmvögel",
+  "Neosauropoda",
+  "Weinrote Halsringtaube",
+  "Sanajeh indicus",
+  "Walköpfe",
+  "Schillerspinnen",
+  "Keulenwespen",
+  "Buschhornblattwespen",
+  "Preußenfische",
+  "Großschmetterlinge",
+  "Schillertangaren",
+  "Gelbbrust-Kapuziner",
+  "Tundraammern",
+  "Gnomen-Sperlingskauz",
+  "Grünschwanzsylphe",
+  "Fächerschwänze",
+  "Blattnasennattern",
+  "Bacchusreiher",
+  "Kardinals-Putzergarnele",
+  "Kardinalspecht",
+  "Walwelse",
+  "Equus francisci",
+  "Feensturmvogel",
+  "Purpurkehlnymphe",
+  "Listspinnen",
+  "Australische Mäuse",
+  "Bänderparadiesvogel",
+  "Tentakel-Drachenkopf",
+  "Dickschnabelsittiche",
+  "Erdsittiche",
+  "Mönchsaffe",
+  "Asiatische Krötenfrösche",
+  "Bänder- und Otterzivetten",
+  "Kurzschwanz-Hamsterratten",
+  "Goldvögel",
+  "Scherengarnelen",
+  "Perleidechsen",
+  "Gabeldorsche",
+  "Gondwanatheria",
+  "Afropithecus turkanensis",
+  "Baummäuse",
+  "Kletterfische",
+  "Elfenlori",
+  "Sumpfratten",
+  "Herbstspinnen",
+  "Spitzzahn-Doppelschleichen",
+  "Großschnabelpapageien",
+  "Schlammnestkrähen",
+  "Marañon-Kapuzineraffe",
+  "Weihnachts-Sturmtaucher",
+  "Gnomkleintenrek",
+  "Mittelamerikanische Wassermäuse",
+  "Windelschnecken",
+  "Falsche Katzenhaie",
+  "Astrapotheria",
+  "Feenlämpchenspinnen",
+  "Schneemäuse",
+  "Bandvögel",
+  "Fettmäuse",
+  "Gelbbauchpfäffchen",
+  "Strahlenparadiesvögel",
+  "Sägerücken-Engelhai",
+  "Speckled trout",
+  "Süßlippen und Grunzer",
+  "Schmalschwanz-Paradieselster",
+  "Elfenastrild",
+  "Kreuzdorn-Zipfelfalter",
+  "Breitschwanzelfe",
+  "Klaffmuscheln",
+  "Glaswelse",
+  "Stachelköpfe",
+  "Zweifarbfledermäuse",
+  "Blaubarsche",
+  "Grünrücken-Zimtelfe",
+  "Hindunachtschwalbe",
+  "Weberböcke",
+  "Streifenmäuse",
+  "Sandkorallen",
+  "Amerikanische Bartvögel",
+  "Atlasaurus imelakei",
+  "Goldkapuziner",
+  "Prinzen-Paradiesschnäpper",
+  "Schwarzbauchnonne",
+  "Buntleguane",
+  "Hummelelfe",
+  "Papilio cresphontes",
+  "Keilschwanzhühner",
+  "Pygocentrus notatus",
+  "Sivapithecus meteai",
+  "Argentinischer Engelhai",
+  "Afrikanische Kehlsack-Hornvögel",
+  "Silbermönch",
+  "Hosenbienen",
+  "Spornhühner",
+  "Palmtangaren",
+  "Breitflossenhaie",
+  "Mexikanische Horn-Lanzenottern",
+  "Diebsspinnen",
+  "Höhlenradnetzspinnen",
+  "Mohrenweihe",
+  "Schmalschnabelsittiche",
+  "Glossoptilus goldiei",
+  "Musendrosseln",
+  "Mittelmeerkärpflinge",
+  "Waldsteigerfrösche",
+  "Eigentliche Goldkuckucke",
+  "Afrikanische Ochsenfrösche",
+  "Schlingerhaie",
+  "Schwammkrabben",
+  "Weißbindiger Bergwald-Mohrenfalter",
+  "Blutkardinal",
+  "Phönixsturmvogel",
+  "Sackflügelfledermäuse",
+  "Putzer- und Marmorgarnelen",
+  "Falscher Apollo",
+  "Madagassische Ährenfische",
+  "Braunbrustnonne",
+  "Haarschwanzmaulwurf",
+  "Freischwanzfledermäuse",
+  "Kupferfadenelfe",
+  "Azurfeenvogel",
+  "Sunda-Riesenratten",
+  "Schwarzbussarde",
+  "Ameisendrosseln",
+  "Rotflügelsittiche",
+  "Großer Fruchtvampir",
+  "Feenliest",
+  "Paradieselstern",
+  "Langschnabelsittiche",
+  "Schabemaulbuntbarsche",
+  "Maskarenen-Paradiesschnäpper",
+  "Stejneger-Schnabelwal",
+  "Spatenfische",
+  "Schwarzgesicht-Scheidenschnabel",
+  "Mohrenlerche",
+  "Sternelfe",
+  "Ecuador-Kapuzineraffe",
+  "Kolumbien-Kapuzineraffe",
+  "Spitzmausratten",
+  "Bathytoshia centroura",
+  "Haarschwanzfledermäuse",
+  "Schuppenfingergeckos",
+  "Onychonycteris finneyi",
+  "Bindensittiche",
+  "Spatennasenhaie",
+  "Schlitzschnecken",
+  "Santa-Cruz-Taube",
+  "Seemäuse",
+  "Spindelbarsche",
+  "Berlepschparadiesvogel",
+  "Maskarenenfluchtvogel",
+  "Braune Fruchttauben",
+  "Glattschnecken",
+  "Glasmesserfische",
+  "Haarschopftaucher",
+  "Kuckuckstauben",
+  "Stärlingstangaren",
+  "Streifenkopftangaren",
+  "Anoiapithecus brevirostris",
+  "Singstare",
+  "Mohrenibis",
+  "Schleimköpfe",
+  "Schwarzkopfnonne",
+  "Schmalschwanz-Paradieshopf",
+  "Weißstirnkapuziner",
+  "Breitflügelfledermäuse",
+  "Dasycercus cristicauda",
+  "Borstenschwänze",
+  "Schmetterlingselfe",
+  "Stacheltaschenmäuse",
+  "Australische Hüpfmäuse",
+  "Schindlerfische",
+  "Neotropische Wasserratten",
+  "Himmelssylphe",
+  "Gebirgswühlmäuse",
+  "Kieleidechsen",
+  "Rauchkaiserfische",
+  "Strahlenparadiesvogel",
+  "Mönchswaldsänger",
+  "Rio-Cesar-Kapuzineraffe",
+  "Collins-Totenkopfaffe",
+  "Weißkopfnonne",
+  "Mosaikschwanzratten",
+  "Afrikanische Buschtauben",
+  "Bülbülgrasmücken und Sylviettas",
+  "Harz- und Wollbienen",
+  "Espiritu-Santo-Hase",
+  "Devillesittich",
+  "Eigentliche Stachelschwanzsegler",
+  "Tanzgarnelen",
+  "Sapeornis chaoyangensis",
+  "Salminus maxillosus",
+  "Sandkrabben",
+  "Breitkopfottern",
+  "Eigentliche Fischratten",
+  "Fettschwanz-Springmäuse",
+  "Elfenwaldsänger",
+  "Faltlippenfledermäuse",
+  "Südamerikanische Feldmäuse",
+  "Langschwanzsylphe",
+  "Pracht-Paradieselster",
+  "Australische Südfrösche",
+  "Hindublatthühnchen",
+  "Carola-Paradiesvogel",
+  "Pelzgroppen",
+  "Kastanienbrauner Kapuzineraffe",
+  "Rauhaar-Taschenmäuse",
+  "Diana-Koboldmaki",
+  "Bulldoggfledermäuse",
+  "Glanzparadieskrähe",
+  "Langschwanz-Klettermäuse",
+  "Flachschnäbel",
+  "Zwergbuschfische",
+  "Affengesichtflughunde",
+  "Paradieseisvögel",
+  "Sechskiemer-Sägehaie",
+  "Sulawesi-Regenbogenfische",
+  "Santa-Marta-Elfe",
+  "Wespenfische",
+  "Fächer-Paradieselster",
+  "Nacktohr-Totenkopfaffe",
+  "Bermuda-Engelfisch",
+  "Strauchschnecken",
+  "Schmätzertangaren",
+  "Kaapori-Kapuziner",
+  "Spix-Kapuzineraffe",
+  "Samtkaiserfische",
+  "Kaukasische Felseidechsen",
+  "Kaiser-Paradiesvogel",
+  "Weißkehlnymphe",
+  "Haubenperlhühner",
+  "Heidekraut-Wühlmäuse",
+  "Schallschwingentauben",
+  "Gebirgs-Taschenratten",
+  "Xiaotingia zhengi",
+  "Mönchs-Doktorfisch",
+  "Schmuckbartvögel",
+  "Gärtnervögel",
+  "Schützenfische",
+  "Bischofsweber",
+  "Sandboas",
+  "Kräuselparadieskrähe",
+  "Spreizschwänze",
+  "Krähenparadiesvogel",
+  "Weißohr-Riesenratten",
+  "Hochseedorsche",
+  "Nubiertrappe",
+  "Mohrennonne",
+  "Samtgeckos",
+  "Ponyfische",
+  "Fiederbartwelse",
+  "Ambon-Drachenkopf",
+  "Schwarzschwanzsylphe",
+  "Kragenlaubenvögel",
+  "Goldschwanzsylphe",
+  "Gouldelfe",
+  "Nymphenliest",
+  "Schwarzkopfnattern",
+  "Karibische Riesenreisratten",
+  "Amerikanische Wasserschildkröten",
+  "Indischer Falscher Vampir",
+  "Sumpfwölfe",
+  "Afrikanische Langohrfledermäuse",
+  "Menzbiers Murmeltier",
+  "Schneeammern",
+  "Reifelvögel",
+  "Kletterwelse",
+  "Surf clam",
+  "Dasyatis bennetti",
+  "Dickkopfnonne",
+  "Gelbschwanz-Paradieshopf",
+  "Feenastrild",
+  "Smaragdkehl-Sonnennymphe",
+  "Bürstenhaarmäuse",
+  "Santa-Marta-Rotschwanzsittich",
+  "Gascon Saintongeois",
+  "Pateobatis jenkinsii",
+  "Großmaul-Antennenwelse",
+  "Sepiola rondeleti",
+  "Schwalbennymphe",
+  "Dickschnabelnonne",
+  "Grabmäuse",
+  "Geisthai",
+  "Rotbrust-Paradiesschnäpper",
+  "Grasfinken",
+  "Große Sulawesi-Spitzmausratten",
+  "Großmaulwelse",
+  "Afrikanische Klettermäuse",
+  "Megalamphodus bentosi",
+  "Schwarzbrustnonne",
+  "Breitkopfmäuse",
+  "Blonder Mönchsaffe",
+  "Scherenschwanznymphe",
+  "Metriaclima callainos",
+  "Pracht- und Bodensalmler",
+  "Grasminiermotten",
+  "Gulf torpedo",
+  "Glückszaunkönig",
+  "Prachtnonne",
+  "Sankt-Lorenz-Rotzahnspitzmaus",
+  "Schmerlengrundeln",
+  "Santa-Marta-Kreischeule",
+  "Wurmgrundeln",
+  "Tropfenvögel",
+  "Roter Fruchtvampir",
+  "Rotschenkel-Flaggensylphe",
+  "Australische Kaninchenratten",
+  "Astraptes fulgerator",
+  "Atlantikstachelratten",
+  "Buschammern",
+  "Dinagat-Haarschwanzratte",
+  "Nonnenastrild",
+  "Paradiesliest",
+  "Brasilianischer Feenbarsch",
+  "Schopffische",
+  "Grünfadenelfe",
+  "Braunschwanz-Paradieshopf",
+  "Helena-Paradiesvogel",
+  "Eutyrannosauria",
+  "Beschuppte Schleimfische",
+  "Pfauenelfe",
+  "Nektarfledermäuse",
+  "Neuguinea-Beutelmäuse",
+  "Karru-Ratten",
+  "Seiden-Taschenmäuse",
+  "Weintaube",
+  "Sägedoktorfische",
+  "Stachlige Zwergwelse",
+  "Mäuseartige",
+  "Megaloceros",
+  "Azhdarchiden",
+  "Etmopterus",
+  "Hemichromis",
+  "Leontocebus",
+  "Limnopolypae",
+  "Mammutiden",
+  "Microgeophagus",
+  "Microlophus",
+  "Nereiden",
+  "Passerides",
+  "Pteromonodactylus",
+  "Polygonia",
+  "Philanthus",
+  "Trachinotus",
+  "Herkuleskäfer",
+  "Echte Gleithörnchen",
+  "Echte Doktorfische",
+  "Große Makis",
+  "Grünlinge",
+  "Goniopora spp.",
+  "Homo diluvii testis",
+  "Luftatmung bei Knochenfischen",
+  "Papilio ulysses georgius",
+  "Papilio polyxenes sadalus",
+  "Papilio alexanor hazarajatica",
+  "Pyrgus cinarae clorinda",
+  "Pocillopora spp.",
+  "St.-Helena-Sumpfhuhn",
+  "Sackmäuler",
+  "Seriatopora spp.",
+  "Echte Hunde",
+  "Echte Hirsche",
+  "St.-Helena-Wiedehopf",
+  "St.-Helena-Regenpfeifer",
+  "Echte Schönhörnchen",
+  "St.-Croix-Ara",
+  "Bufo bufo spinosus",
+  "Echte Rennmäuse",
+  "St.-Helena-Ralle",
+  "St.-Lucia-Schlankblindschlange",
+  "St.-Helena-Riesensturmvogel",
+  "Echte Dornschwanzhörnchen",
+  "Herkuleskeule",
+  "Herkules-Eisvogel",
+  "Blaue Monsterfächergarnele",
+  "Satyrtragopan",
+  "Flexiglossata",
+  "Dorcopsulus",
+  "Hydrocynus",
+  "Phoxinus",
+  "Eugeneodontida",
+  "Gammarida",
+  "Raia",
+  "Pholidocercus",
+  "Urtinotherium",
+  "Europäische Dachse",
+  "Eurasische Maulwürfe",
+  "Gewöhnliche Makis",
+  "Chalicotherien",
+  "Gomphotherien",
+  "Spitzmausmaulwürfe",
+  "Neuweltmaulwürfe",
+  "Fettschwalme",
+  "Deinotherien",
+  "Blauaugen",
+  "Papstfink",
+  "Altweltmaulwürfe",
+  "Mondaugen",
+  "Großblattnasen",
+  "Hundszungen",
+  "Höhlenschwalme",
+  "Stelzenrallen",
+  "Südostasiatische Maulwürfe",
+  "Schnepfenaale",
+  "Palaeotherien",
+  "Wurmaale",
+  "Taschennager",
+  "Halbschnäbler",
+  "Sägezahn-Schnepfenaale",
+  "Schlitznasen",
+  "Amazilia-Kolibris",
+  "Einkieferaale",
+  "Pater-David-Maulwurf",
+  "Binsenrallen",
+  "Hartstrahlenflundern",
+  "Echsenaale",
+  "Messeraale",
+  "Westamerikanische Maulwürfe",
+  "Grünaugen",
+  "Amerikanische Seezungen",
+  "Grubenaale",
+  "Entenschnabelaale",
+  "Keilfleckbärblinge",
+  "Adlerschnabelkolibris",
+  "Riesenmausmakis",
+  "Ostasiatische Maulwürfe",
+  "Sand-Messeraale",
+  "Kurzschwanzblattnasen",
+  "Altwelt-Rundblattnasen",
+  "Perlaugen",
+  "Kamm-Flundern",
+  "Neuflosser",
+  "Pelzlangusten",
+  "Pflugnasenchimären",
+  "Kurzschwanzgazellen",
+  "Afrikanische Buschhörnchen",
+  "Neuweltliche Zwerghörnchen"
+ ],
+ "without": {
+  "Q33609": [
+   "Bär",
+   "Bären"
+  ],
+  "Q42583": [
+   "Leopardenkatze"
+  ],
+  "Q69581": [
+   "Tiger"
+  ],
+  "Q129026": [
+   "Haifisch",
+   "Haifische"
+  ],
+  "Q42046": [
+   "Tüpfelhyäne",
+   "Tüpfelhyänen",
+   "Strandwolf"
+  ],
+  "Q23390": [
+   "Reh",
+   "Rehe",
+   "Rehbock",
+   "Rehböcke"
+  ],
+  "Q205015": [
+   "Forellenstör"
+  ],
+  "Q213383": [
+   "Tarantel",
+   "Taranteln"
+  ],
+  "Q171004": [
+   "Braunbär",
+   "Braunbären"
+  ],
+  "Q5113": [
+   "Vogelähnlich"
+  ],
+  "Q81228": [
+   "Echse",
+   "Echsen",
+   "Eidechse",
+   "Eidechsen",
+   "Eidechs",
+   "Eidex",
+   "Nilwaran"
+  ],
+  "Q27366": [
+   "Mustelidae"
+  ],
+  "Q165278": [
+   "Tigerhecht"
+  ],
+  "Q651765": [
+   "Spanische Wolle"
+  ],
+  "Q42636": [
+   "Scottish Straight"
+  ],
+  "Q27022": [
+   "Urpferd"
+  ],
+  "Q34718": [
+   "Breitmaulnashorn",
+   "Breitmaulnashörner"
+  ],
+  "Q2796766": [
+   "Seelachs"
+  ],
+  "Q43576": [
+   "Katze"
+  ],
+  "Q1934004": [
+   "Krabbenwanderung"
+  ],
+  "Q9394": [
+   "Hase",
+   "Hasen",
+   "Häschen"
+  ],
+  "Q15259690": [
+   "Schildpattmuster",
+   "tortoise"
+  ],
+  "Q43447": [
+   "Tausendfüßer",
+   "Tausendfüßler"
+  ],
+  "Q38655": [
+   "Zwergspitz",
+   "Pomeranian"
+  ],
+  "Q2305997": [
+   "Schildpattmuster",
+   "Torbie",
+   "Schildpatt-Katze"
+  ],
+  "Q1461873": [
+   "Penisfisch"
+  ],
+  "Q38421": [
+   "Riesenschnauzer"
+  ],
+  "Q235152": [
+   "Greifvogel"
+  ],
+  "Q42627": [
+   "Bengalkatze"
+  ],
+  "Q321087": [
+   "Krötenlecken"
+  ],
+  "Q214720": [
+   "Nederlands Appaloosa Pony"
+  ],
+  "Q37520": [
+   "Australischer Schäferhund"
+  ],
+  "Q311534": [
+   "Shrimpolumineszenz"
+  ],
+  "Q654130": [
+   "Barsch",
+   "Egli",
+   "Victoriasee-Barschfilet"
+  ],
+  "Q273291": [
+   "Steinkrebse"
+  ],
+  "Q25709": [
+   "Pfahlstellung"
+  ],
+  "Q48564": [
+   "Varroose",
+   "Varroatose",
+   "Varoose"
+  ],
+  "Q27742": [
+   "Pferd",
+   "Pferde"
+  ],
+  "Q658179": [
+   "oryx ant rilope"
+  ],
+  "Q149017": [
+   "Kaninchenzucht in Deutschland"
+  ],
+  "Q188660": [
+   "Zigeunerhuhn"
+  ],
+  "Q13537131": [
+   "Kalmar",
+   "Kalmare",
+   "Calamari"
+  ],
+  "Q627153": [
+   "Arbeiterin"
+  ],
+  "Q217129": [
+   "Bar",
+   "Bar noir",
+   "Bar Européen"
+  ],
+  "Q756678": [
+   "Brillenkaiman"
+  ],
+  "Q216136": [
+   "Python",
+   "Pythons",
+   "Pythonschlange",
+   "Pythonschlangen"
+  ],
+  "Q131250": [
+   "Gottesanbeter"
+  ],
+  "Q1122881": [
+   "Brill"
+  ],
+  "Q465786": [
+   "Schläfer"
+  ],
+  "Q663728": [
+   "Wauwau"
+  ],
+  "Q459180": [
+   "Eulen"
+  ],
+  "Q190691": [
+   "Vampir"
+  ]
+ }
 }

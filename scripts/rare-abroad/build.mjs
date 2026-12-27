@@ -1,7 +1,7 @@
 // Step 2 per language: names files, game.json, page.json, ladders.json -> W/data/rare/abroad/<code>. node build.mjs [first day] [codes…] [--new-days]
 import fs from 'node:fs';
 import { baseFile, cache, here, ours, root } from './where.mjs';
-import { BAD, FAMILY_NAME, FRESH } from './shown.mjs';
+import { BAD, CLERGY, FAMILY_NAME, FRESH } from './shown.mjs';
 
 const read = (f, or) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (or !== undefined && e.code === 'ENOENT') return or; throw new Error(`${f}: ${e.message}`); } };
 const { ABROAD, alphabet, compounds, fileLetter, flat, makeTongue, WORDS } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
@@ -40,6 +40,7 @@ for (const code of codes) {
     const fresh = FRESH.includes(code);
     const words = { ...raw.words }; for (const [id, more] of Object.entries(fix.words || {})) words[id] = [...new Set([...words[id], ...more])];
     for (const [id, less] of Object.entries(fix.no_words || {})) words[id] = words[id].filter((w) => !less.includes(w));
+    words.job = [...new Set([...words.job, ...CLERGY[code]])];
     // ---- the animals, each with the name it goes by first
     const drop = new Set((fix.drop || []).map(known)), swine = makeTongue(code, { ...raw, words }, { top: 6000, low: 120, heads: {} }).isPig;
     let all = read(`${cache}/${code}/all.json`).filter((a) => !drop.has(a.q) && !PIGS.test(a.n) && !(a.looks === null && VAGUE.test(a.n))); const by = new Map(all.map((a) => [a.q, a]));
@@ -123,7 +124,8 @@ for (const code of codes) {
     // (a fish that goes by a pig's name gets its other name)
     all = all.filter((a) => { a.names = a.names.filter((n) => !pigWords.has(flat(n))); return a.names.length; });
     for (const a of all) { a.name = nice(a.names[0]); a.entry = [a.name, a.looks, a.p || 0, a.g, ...(a.latin ? [1] : [])]; for (const n of a.names) add(n, a, a.entry); }
-    const mine = new Set([...seen.keys()].map((id) => id.split('|')[0]));
+    const byHand = new Set(as.map(([word]) => keyOf(word))); // fix.as says which animal a word means: nothing found by itself comes in between
+    const mine = new Set([...[...seen.keys()].map((id) => id.split('|')[0]), ...byHand]);
     for (const a of all) for (const other of leads[a.q] || []) { const n = other.replace(/\s*\([^)]*\)/g, '').trim(), k = keyOf(n); if (!k || k.length < 3 || mine.has(k) || n.length > 40 || /[0-9:\/,;"]/.test(n) || n.split(/\s+/).length > 4 || THING[code].test(n) || never.has(flat(n))) continue; add(n, a, a.entry); mine.add(k); led += 1; }
     // "Ammenhai" is the "Atlantischer Ammenhai", and "erizo" the "erizo común": the best-known one that has no shorter name of its own
     const small = /^(de|del|della|dei|delle|degli|di|da|do|dos|das|du|des|d|la|le|les|el|los|las|il|lo|gli|a|o|os|as|al|au|aux|en|em|et|e|y|z|i|w|na|und|mit|von|der|die|das|zu)$/; let shorter = 0;
@@ -132,7 +134,13 @@ for (const code of codes) {
         for (let k = parts.length - 1; k > 0; k -= 1) { const some = compounds(code) && !breed ? parts.slice(-k) : parts.slice(0, k); if (small.test(flat(compounds(code) && !breed ? some[0] : some.at(-1)))) continue; const text = some.join(' '), key = keyOf(text);
             if ((fresh && !breed && !heads[stem(flat(text))]) || flat(text).length < 4 || mine.has(key) || never.has(flat(text)) || base.isPig(text) || isPeople(text)) continue; add(text, a, [nice(text), a.looks, a.p || 0, a.g, 0, a.name]); mine.add(key); shorter += 1; }
     }
-    const plain = []; for (const [word, q] of [...plainOnes, ...as, ...plainly.map(([word, a]) => [word, a.q])]) { const a = by.get(q); if (!a) { plain.push(word); continue; } if (keyOf(word) === keyOf(a.name)) continue; const entry = [nice(word), a.looks, a.p || 0, a.g, 0, a.name]; add(word, a, entry); }
+    const plain = []; for (const [word, q] of [...as, ...[...plainOnes, ...plainly.map(([word, a]) => [word, a.q])].filter(([word]) => !byHand.has(keyOf(word)))]) { const a = by.get(q); if (!a) { plain.push(word); continue; } if (keyOf(word) === keyOf(a.name)) continue; const entry = [nice(word), a.looks, a.p || 0, a.g, 0, a.name]; add(word, a, entry); }
+    // Two of one group with the same stem, a "ворона" (crow) and a "ворон" (raven): each counts as itself, unless it's only more of the same ("Dachse")
+    const spelled = new Set((words.own || []).map(flat)), alike = new Map();
+    for (const rows of lines.values()) for (const [key, text, entry] of rows) if (entry[1] > 0 && !entry[4] && !entry[5]) alike.set(key, [...(alike.get(key) || []), [flat(text), entry]]);
+    for (const rows of alike.values()) { const [top, ...others] = [...new Set(rows.map(([, entry]) => entry))].sort((x, y) => y[1] - x[1]), best = flat(top[0]);
+        for (const one of others) { const name = flat(one[0]), plural = many.test(name) && (!many.test(best) || name.startsWith(best)); if (one[1] >= 40 && one[3] === top[3] && name !== best && !plural && worth(one[1]) <= worth(top[1]) + 15 && !rows.some(([text, entry]) => entry === top && text === name)) spelled.add(name); } }
+    words.own = [...spelled];
     const out = `${root}/data/rare/abroad/${code}`; fs.rmSync(`${out}/names`, { recursive: true, force: true }); fs.mkdirSync(`${out}/names`, { recursive: true });
     // a letter with many names: its best-known animals in one file, the others by their second letter (all animals with the same name stay together)
     const pack = (rows) => { const animals = [], names = [], at = new Map(); for (const [, text, entry] of rows) { if (!at.has(entry)) { at.set(entry, animals.length); animals.push(entry); } names.push(`${text}|${at.get(entry)}`); } return { animals, names }; };
@@ -159,7 +167,7 @@ for (const code of codes) {
     const letters = [...alphabet(code)], inside = code === 'ru' ? [...'жцчшщыфй'] : ['x', 'y', 'z', 'q', 'k', 'w', 'j'], kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
     const ladders = {}, enough = {}, report = [];
     for (const id of [...kinds, ...WORDS, 'four', 'five', 'six', 'long', 'double', 'same', ...inside.map((l) => `has${l}`), ...letters]) {
-        const fit = good.filter((a) => T.fits(id, a.name, a.g) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
+        const fit = good.filter((a) => T.fits(id, a.name, a.g) && (id !== 'job' || !token(a.name, CLERGY[code])) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
         const known = real.filter((a) => a.looks && pointsOf(a) <= 62 && T.fits(id, a.name, a.g)).length;
         enough[id] = [known, fit.length];
         // The intro needs owls even where only a few are well known.

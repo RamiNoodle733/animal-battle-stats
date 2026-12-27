@@ -166,7 +166,7 @@ export const LIKE = {
 export const LIST = '/games-like-krillion';
 export const pathFor = (code) => `${LIST}/${code === 'en' ? 'animals' : code}`;
 // Where its buttons go. Alone it starts at once, and the language comes along.
-export const playFor = (code) => `/vs-chat?solo&go${code === 'en' ? '' : `&lang=${TONGUES[code] ? code : 'en'}`}`;
-export const roomFor = (code) => `/vs-chat${code === 'en' ? '' : `?lang=${TONGUES[code] ? code : 'en'}`}`;
+export const playFor = (code) => `/vs-chat?solo&go${code === 'en' || !TONGUES[code] ? '' : `&lang=${code}`}`;
+export const roomFor = (code) => `/vs-chat${code === 'en' || !TONGUES[code] ? '' : `?lang=${code}`}`;
 // over the second game, where Rare Spawn comes first
 export const FIGHT = { ru: 'Или устрой бой', tr: 'Bir de hayvanları karşılaştır', nl: 'Of laat ze vechten', sv: 'Eller låt djuren mötas', id: 'Atau adu hewannya', en: 'Or make them fight', de: 'Oder lass sie kämpfen', es: 'O ponlos a pelear', fr: 'Ou fais-les se battre', it: 'Oppure falli combattere', pl: 'Albo niech walczą', pt: 'Ou coloque os bichos pra lutar' };

@@ -40,6 +40,17 @@ export function placeWords(world, before = null) {
     return [place, among];
 }
 
+// A guest who taps "Sign up" reads the same place on the next page. Only for this score on this day.
+export function keepSpot({ day, score, words }, store = globalThis.sessionStorage) {
+    try { store.setItem('abs-spot', JSON.stringify({ day, score, words })); } catch { /* storage is blocked */ }
+}
+export function spotOf(day, score, store = globalThis.sessionStorage) {
+    try {
+        const spot = JSON.parse(store.getItem('abs-spot'));
+        return spot && spot.day === day && spot.score === score && typeof spot.words === 'string' ? spot.words.slice(0, 80) : '';
+    } catch { return ''; }
+}
+
 // The first line of what gets shared, or nothing for staff and for anyone who isn't counted.
 export function shareWords(world) {
     if (!world?.mine || world.mine.staff) return '';

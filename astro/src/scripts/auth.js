@@ -6,6 +6,7 @@ import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
 import { dayNumber, savedGame, waits } from '../lib/extreme-diff-day.mjs';
+import { spotOf } from '../lib/extreme-world.mjs';
 import { count, say, speaks, tongue } from '../lib/tongue.mjs';
 import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
@@ -58,8 +59,9 @@ if (returnTo !== '/') {
 // Someone who just finished Extreme Diff is here to keep it, so this page says so.
 const today = dayNumber(Date.now());
 const waiting = /^\/(extreme-diff|beat\/|rewards)/.test(returnTo) && waits(today);
+const spot = mode === 'signup' && waiting ? spotOf(today, savedGame(today).score) : ''; // "3rd place is yours"
 if (['login', 'signup'].includes(mode) && waiting) {
-    root.querySelector('#auth-title').textContent = 'Save your score';
+    root.querySelector('#auth-title').textContent = spot || 'Save your score';
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
 // Someone who picked a card on the cards page sees it here.
@@ -72,7 +74,7 @@ if (card) {
 // And whoever has played enough for a level or more sees what they keep, in their own language once it is here.
 const pot = guestLevel();
 function keepLevel() {
-    root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
+    if (!spot) root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
     root.querySelector('.auth-sub').textContent = say('{bp} BattlePoints and {xp} XP are waiting. Make a free account and it pays out right away.', { bp: count(pot.coins), xp: count(pot.xp) });
 }
 if (mode === 'signup' && !card && pot.level > 1) {

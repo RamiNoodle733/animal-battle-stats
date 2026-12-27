@@ -1269,3 +1269,8 @@ dialog:popover-open::before { content: ''; position: fixed; inset: 0; z-index: -
 }
 /* An animal page's "In the Roblox game" strip (stats/[slug].astro), styled like .stars-in. */
 .stars-in.in-game .in-game-mark { flex: none; display: grid; place-items: center; width: 52px; height: 52px; color: #fff; background: linear-gradient(160deg, #3a3d44, #0d0e10); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; }
+
+/* An iPhone zooms in when a field with letters under 16px is tapped, and the right side of the page with its button is cut off. */
+@supports (-webkit-touch-callout: none) {
+    .fld input, .cm-compose textarea, .count input, .db-sort select, .ev-select, .field { font-size: 16px !important; }
+}

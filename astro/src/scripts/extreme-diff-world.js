@@ -2,7 +2,7 @@
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
 import { person } from './person.js';
-import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
+import { FIRST_DAY, keepSpot, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
 import { say } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, tagHtml, visitor } from './site.js';
 
@@ -52,6 +52,7 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
         place.hidden = !mine;
         if (mine) {
             const [where, among] = placeWords(world, before);
+            if (mine.guest) keepSpot({ day: world.day, score: mine.score, words: where });
             place.classList.toggle('long', where.length > 26);
             place.innerHTML = `<b>${where}</b><small>${mine.guest ? `<a class="xd-link" href="${signup()}">${among}</a>` : among}</small>`;
         }

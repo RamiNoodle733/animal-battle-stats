@@ -1,6 +1,7 @@
 // Which animals did the Roblox games of /tier-list/<game> get since we read their pages?
 //   node scripts/roblox-animal-games.mjs
 // Prints every animal of ours whose name stands on a game's Roblox page but not on our list, and how many people play right now.
+// A new one goes into "animals"; "added" holds only the names that came last, for the page's "What’s new". Then "read" and "listed" follow.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 

@@ -9,6 +9,7 @@ button goes straight to the game on Roblox. The two games with this site's anima
 | The top bar of every page | "Play on Roblox" leads to `/roblox-games`. On a phone it's the green mark alone, and only where there's room |
 | The menu, the home page's tile | lead to `/roblox-games` |
 | The home page and `/games` | "Our Roblox games": the five in a row |
+| `/tier-list/feral-animal-survival`, `/tier-list/savannah-life`, `/tier-list/pixel-savannah` | "We make Roblox games too": the five under the animals of somebody else's Roblox game (`tiers` in the counter) |
 | The end of a round | One card with one game, under everything of the round itself: Extreme Diff, Rare Spawn, Mystery Fighter, Way Too Close, Don't Wake the Lion. The five take turns. English only |
 
 | File | What it is |

@@ -21,6 +21,7 @@ test('every game’s list is of animals we have, each once, and its fights are b
         assert.equal(new Set(game.animals).size, game.animals.length, `${game.key}: twice in it`);
         assert.equal(game.listed, game.animals.length + (game.except ? 1 : 0), `${game.key}: the number the page tells`);
         for (const slug of game.animals) assert.ok(roster.has(slug), `${game.key}: ${slug}`);
+        for (const slug of game.added || []) assert.ok(game.animals.includes(slug), `${game.key}: ${slug} is new but not on the list`);
         for (const fight of game.fights) for (const side of fight.split('-vs-')) assert.ok(game.animals.includes(side), `${game.key}: ${fight}`);
         assert.equal(new Set(game.fights).size, game.fights.length, `${game.key}: a fight twice`);
     }
@@ -37,6 +38,7 @@ test('the pages say whose game it is and that the numbers are the real animals�
         assert.ok(text.includes('ranked by how strong the real ones are. Not the game’s damage numbers') && text.includes(`not a page by its makers, ${game.maker}`), game.key);
         assert.equal((html.match(/class="tchip/g) || []).length, game.animals.length, `${game.key}: one tile for each animal`);
         assert.doesNotMatch(text, /None in this group|undefined|NaN|[—–]/, game.key);
+        assert.equal((html.match(/data-roblox-place="tiers"/g) || []).length, 5, `${game.key}: our own five Roblox games`);
         for (const fight of game.fights) assert.ok(html.includes(`href="/compare/${fight}"`) && fs.existsSync(path.join(dist, 'compare', `${fight}.html`)), fight);
     }
 });

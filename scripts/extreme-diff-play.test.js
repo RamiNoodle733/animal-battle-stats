@@ -586,7 +586,7 @@ test('a game paid in another tab shows its pay in this one, on the start screen 
 // One more round, always the same one: the closest animals go into the first `sent` fights, and nobody into the others.
 async function another(page, sent, round = 4711) {
     await page.evaluate((at) => { window.chance = Math.random; Math.random = () => at; }, (round + .5) / game.EXTRAS);
-    await page.locator('[data-again]:visible, [data-extreme] [data-week-play]:visible').first().tap();
+    await page.locator('[data-again]').tap();
     await phase(page, 'pick');
     await page.evaluate(() => { Math.random = window.chance; });
     const picks = game.answers(engine, game.models, game.dealExtra(round, pools)).map(({ slug }, index) => (index < sent ? slug : null));
@@ -613,8 +613,8 @@ test('an extra round pays a guest too: it lands on what waits already, and one w
     await landed(page);
     const waits = async () => Promise.all(['coins', 'xp'].map(async (what) => Number((await text(page, `[data-pay-${what}]`)).replace(/\D/g, ''))));
     const [coins, xp] = await waits();
-    assert.ok(await page.locator('[data-week-place]').isHidden(), 'before the first week the old extra round button stays');
-    assert.equal(await text(page, '[data-again]'), `Play 7 more+${EXTRA.coins} BP`);
+    assert.ok(await page.locator('[data-week-place]').isHidden(), 'no table before the first week');
+    assert.equal(await text(page, '[data-again]'), `Play 7 more fights+${EXTRA.coins} BP +${EXTRA.xp} XP`);
     const picks = await another(page, 4);
     assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
     assert.match(await text(page, '[data-pay-lines]'), new RegExp(`^200All 7 fights\\d+Your score${EXTRA.coins}Extra round$`));
@@ -679,13 +679,13 @@ test('signed in, an extra round goes to the account by its number, and the eleve
     };
     const page = await visit({ script: keep({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
     await landed(page);
-    assert.equal(await text(page, '[data-again]'), 'Play 7 more+50 BP');
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more fights+50 BP +40 XP');
     const picks = await another(page, 7);
     assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks }] }], 'no score is ever sent');
     assert.deepEqual([await text(page, '[data-pay-lines]'), await text(page, '[data-pay-coins]'), await text(page, '[data-pay-xp]')], ['50Extra round', '50', '40 XP']);
     assert.match(await text(page, '[data-pay-part="levels"]'), /^Level 310 \/ 30 XP20 XP to level 4: the forest$/);
     assert.deepEqual((await keptRounds(page)).wait, []);
-    assert.equal(await text(page, '[data-again]'), 'Play 7 more');
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more fights');
     await another(page, 7, 12);
     assert.equal(await text(page, '[data-pay-part="say"]'), 'The first 10 extra rounds a day pay. New ones tomorrow.');
     assert.equal(bodies.length, 1);
@@ -743,7 +743,7 @@ test('a browser that keeps nothing is told so, not that the day needs more anima
     }
     await page.clock.runFor(1500);
     assert.match(await text(page, '[data-pay-part="say"]'), /can’t be kept/);
-    assert.equal(await text(page, '[data-again]'), 'Play 7 more', 'and is promised nothing for more');
+    assert.equal(await text(page, '[data-again]'), 'Play 7 more fights', 'and is promised nothing for more');
     assert.deepEqual(page.broken, []);
     await page.context().close();
 });

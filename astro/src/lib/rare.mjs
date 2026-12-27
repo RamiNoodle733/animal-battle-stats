@@ -18,7 +18,8 @@ export const flat = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const single = (text) => (/(ss|us|is|as|os)$/.test(text) ? text : text.replace(/ies$/, 'y').replace(/(sh|ch|x)es$/, '$1').replace(/wolves$/, 'wolf').replace(/([^s])s$/, '$1'));
 export const keyOf = (text) => single(flat(text)).replace(/ /g, '');
 // what somebody typed, without "a", "the" or "my" in front
-export const clean = (typed) => typed.replace(/^\s*(an?|the|my)\s+(?=\S)/i, '').trim();
+export const clean = (typed) => typed.replace(/^\s*(an?|the|my)\s+(?=\S)/i, '').trim()
+    .replace(/ \((?:american |french |uk |beef )?(cattle|sheep|goat|chicken|duck|goose|turkey|rabbit|donkey|pigeon|buffalo)(?: breed)?\)$/i, ' $1');
 // the files somebody's word needs: ["m", "ma"]
 export const filesFor = (typed) => { const key = keyOf(clean(typed)); if (!key) return []; const one = /[a-z]/.test(key[0]) ? key[0] : '0'; return one === '0' || key.length < 2 ? [one] : [one, key.slice(0, 2).replace(/[^a-z]/g, '0')]; };
 
@@ -174,6 +175,7 @@ export function slips(a, b, most) {
 // the names of one or more files, ready to be looked up; a name can belong to several animals
 export function bookOf(...files) {
     const book = new Map();
+    book.requiresKind = new Set(files.flatMap(file => file.requiresKind || []));
     for (const { animals, names } of files) for (const line of names) {
         const cut = line.lastIndexOf('|');
         const text = line.slice(0, cut);
@@ -194,7 +196,26 @@ export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rul
 // The animal, under the name that fits: its own one, or the one that was typed. One that we only know by its Latin name goes by what somebody
 // typed for it: "monkfish", not "Squatina squatina".
 // as: a plain word counts like the best-known animal it stands for, "robin" like the European robin.
-function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
+const reviewed = new Set(['place', 'colour', 'food', 'named', 'job', 'body']);
+// These breeds already have published entries, including their original photos.
+const farmWords = new Map([
+    ['Spanish Fighting Bull', 'place job'], ['Dexter cattle', 'named'], ['Pygmy goat', ''],
+    ['Emden goose', 'place'], ['Chinese goose', 'place'], ['Cayuga duck', 'place food'],
+    ['Sebastopol goose', 'place'], ['Toulouse goose', 'place'], ['Rouen duck', 'place food'],
+    ['Aylesbury duck', 'place food'], ['Roman goose', 'place'], ['Faroese goose', 'place'],
+    ['Blekinge duck', 'place food'], ['Orpington duck', 'place food'], ['Saanen', 'place'],
+    ['Pomeranian goose', 'place'], ['Pomeranian duck', 'place food'], ['Ancona duck', 'place food'],
+    ['Duclair duck', 'place food'], ['Alabio duck', 'place food'], ['Tudanca cattle', 'place'],
+    ['Twente goose', 'place'], ['Scania goose', 'place'], ['Domestic Muscovy duck', 'place food']
+]);
+function fit(rule, { text, animal: [name, looks, photo, groups, latin, as, extra] }) {
+    // A substring of a breed or a typed alias isn't a fact about its shown name.
+    // For example, the "ear" in "Pearl" isn't a body part.
+    const id = questionOf.get(rule);
+    if (reviewed.has(id)) {
+        const words = extra?.questions ?? farmWords.get(name);
+        if (words !== undefined) return words.split(' ').includes(id) && { name, looks, photo, points: pointsOf(looks) };
+    }
     const own = right(rule, name, groups);
     const typed = rule.only ? own && latin : (own ? latin : !rule.group) && right(rule, text, groups);
     const shown = typed ? nice(text) : own ? name : null;
@@ -229,7 +250,12 @@ export function judgeBy(rule, typed, book) {
     if (THING.test(said)) return { is: 'unknown' };
     if (PIG.test(said) && !NO_PIG.test(said)) return { is: 'pig' };
     const yes = (found) => found && { is: 'yes', ...found };
-    const known = book.get(key);
+    // The bare words already have other meanings (two horses and a dog).
+    // Keep those answers and their scores on the original questions.
+    let known = book.get(key);
+    if ((key === 'charolais' || key === 'limousin') && (rule.group === 'M' || rule.only?.has('Cattle'))) known = book.get(key + 'cattle') || known;
+    if (said === 'silkies' && (rule.group === 'v' || rule.only?.has('Silkie'))) known = book.get('silkie') || known;
+    if (!known && book.requiresKind?.has(key) && (!rule.group || ['M', 'v', 'u'].includes(rule.group))) return { is: 'unknown' };
     const one = single(said);
     const exact = known && [...known, ...known.flatMap(({ animal }) => [{ text: one, animal }, { text: said, animal }])];
     const first = best(rule, exact, key);
@@ -262,7 +288,7 @@ export function judgeBy(rule, typed, book) {
     // "great white", "humpback": the start of a name, as long as it isn't just a color or a job
     if (!PLAIN.has(said)) {
         const longer = [];
-        for (const found of book.values()) for (const one of found) if (one.text.length > said.length && flat(one.text).startsWith(`${said} `)) longer.push(one);
+        for (const found of book.values()) for (const one of found) if (!one.animal[6]?.farm && one.text.length > said.length && flat(one.text).startsWith(`${said} `)) longer.push(one);
         const found = best(rule, longer.filter(({ text }) => flat(text).split(' ').length === said.split(' ').length + 1));
         if (found) return yes(found);
     }

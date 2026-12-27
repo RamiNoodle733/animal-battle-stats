@@ -309,3 +309,182 @@ whale: tuna
 whale: whale shark
 wolf: hyena
 wolf: poodle
+# Farm breeds
+anybird: aberdeen angus
+anybird: african
+anybird: alpine
+anybird: american
+anybird: american mammoth jackstock donkey
+anybird: ancona
+anybird: andalusian donkey
+anybird: anglo-nubian goat
+anybird: angora goat
+anybird: angora rabbit
+anybird: asinara donkey
+anybird: balkan donkey
+anybird: baudet du poitou donkey
+anybird: belted galloway
+anybird: blue grey
+anybird: boer goat
+anybird: bristol
+anybird: buffalypso water buffalo
+anybird: cambridge
+anybird: carabao
+anybird: catalan donkey
+anybird: chinese
+anybird: creole
+anybird: damascus goat
+anybird: delaware
+anybird: dorper sheep
+anybird: dorset
+anybird: dutch
+anybird: fainting goat
+anybird: flemish giant rabbit
+anybird: french
+anybird: hamburg
+anybird: havana
+anybird: herdwick sheep
+anybird: highland cattle
+anybird: holland
+anybird: holland lop rabbit
+anybird: holstein friesian
+anybird: icelandic
+anybird: italian mediterranean water buffalo
+anybird: jacob sheep
+anybird: jafarabadi water buffalo
+anybird: japanese
+anybird: lahore
+anybird: leicester
+anybird: lionhead rabbit
+anybird: merino
+anybird: mini lop rabbit
+anybird: murrah water buffalo
+anybird: netherland dwarf rabbit
+anybird: new zealand
+anybird: nigerian dwarf goat
+anybird: nili-ravi water buffalo
+anybird: norfolk
+anybird: plymouth
+anybird: polish
+anybird: pomeranian
+anybird: portland
+anybird: rouen
+anybird: suffolk
+anybird: suffolk sheep
+anybird: sussex
+anybird: texas longhorn
+anybird: toulouse
+anybird: valais blacknose sheep
+anybird: wagyu
+anybird: welsh
+anybird: white park
+body: american pekin
+body: angora rabbit
+body: chinese goose
+body: holland lop
+body: jersey cow
+colour: american pekin
+colour: hereford cattle
+colour: holland lop
+colour: holstein friesian
+colour: jersey cow
+colour: ornamental goat
+colour: saanen goat
+colour: silkie
+duck: boer goat
+duck: dutch
+duck: holland lop
+duck: jersey cow
+duck: king pigeon
+duck: leghorn chicken
+duck: merino
+duck: polish
+duck: rhode island red
+duck: silkie
+duck: sussex
+duck: wyandotte chicken
+food: holland lop
+food: jersey cow
+food: plymouth rock
+food: pygmy goat
+food: rhode island red
+food: silkie
+food: spanish fighting bull
+job: angora goat
+job: blekinge duck
+job: jersey cow
+job: merino
+job: silkie
+mammal: african
+mammal: african goose
+mammal: alpine
+mammal: american
+mammal: american pekin duck
+mammal: ancona
+mammal: ayam cemani chicken
+mammal: beltsville small white turkey
+mammal: birmingham roller pigeon
+mammal: blue grey
+mammal: bristol
+mammal: broad breasted white turkey
+mammal: bronze turkey
+mammal: call duck
+mammal: cambridge
+mammal: cayuga duck
+mammal: chinese
+mammal: chinese goose
+mammal: creole
+mammal: delaware
+mammal: domestic muscovy duck
+mammal: dong tao chicken
+mammal: dorset
+mammal: dutch
+mammal: emden goose
+mammal: english carrier pigeon
+mammal: fantail pigeon
+mammal: french
+mammal: frillback pigeon
+mammal: hamburg
+mammal: havana
+mammal: holland
+mammal: icelandic
+mammal: indian runner duck
+mammal: jacobin pigeon
+mammal: japanese
+mammal: king pigeon
+mammal: lahore
+mammal: leghorn chicken
+mammal: leicester
+mammal: narragansett turkey
+mammal: new zealand
+mammal: norfolk
+mammal: norfolk black turkey
+mammal: plymouth
+mammal: plymouth rock
+mammal: polish
+mammal: portland
+mammal: rhode island red
+mammal: roman goose
+mammal: rouen
+mammal: rouen duck
+mammal: royal palm turkey
+mammal: sebastopol goose
+mammal: silkie
+mammal: suffolk
+mammal: sussex
+mammal: toulouse
+mammal: toulouse goose
+mammal: welsh
+mammal: white park
+named: flemish giant
+named: hereford cattle
+named: holland lop
+named: jersey cow
+named: merino
+named: rhode island red
+place: dorper sheep
+place: fainting goat
+place: lionhead rabbit
+place: merino
+place: mini lop rabbit
+place: silkie

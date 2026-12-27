@@ -48,7 +48,7 @@ export function finish(shards, views, lost) {
             for (const word of words) names.push(word + '|' + animals.length);
             animals.push(info);
         }
-        files.set(id + '.json', JSON.stringify({ animals, names }));
+        files.set(id + '.json', JSON.stringify({ animals, names, requiresKind: rows.requiresKind }));
     }
     const dir = output + 'names/';
     fs.mkdirSync(dir, { recursive: true });

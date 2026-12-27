@@ -36,8 +36,12 @@ export const animals = new Map(); // every animal under its own name
 export const words = []; // [what people call it, the animal]
 for (const file of fs.readdirSync(path.join(data, 'rare', 'names'))) {
     const { animals: some, names } = JSON.parse(fs.readFileSync(path.join(data, 'rare', 'names', file), 'utf8'));
-    for (const animal of some) if (!animals.has(animal[0])) animals.set(animal[0], animal);
-    for (const line of names) { const cut = line.lastIndexOf('|'); words.push([line.slice(0, cut), some[line.slice(cut + 1)]]); }
+    // Farm breeds have a dedicated list. Keep the letter and board pools stable.
+    for (const animal of some) if (!animal[6]?.farm && !animals.has(animal[0])) animals.set(animal[0], animal);
+    for (const line of names) {
+        const cut = line.lastIndexOf('|'), animal = some[line.slice(cut + 1)];
+        if (!animal[6]?.farm) words.push([line.slice(0, cut), animal]);
+    }
 }
 const kinds = {
     mammals: (g) => g.includes('M') && !/[dCH]/.test(g.replace(/dW|Wd/, '')),

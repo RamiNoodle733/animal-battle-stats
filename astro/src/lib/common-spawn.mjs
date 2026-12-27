@@ -35,11 +35,15 @@ export const animalOf = ([name, , as]) => as || name;
 const BREEDS = { d: 'Dog', C: 'Cat', H: 'Horse' };
 export function judgeBoard(rule, board, typed, book) {
     const got = judgeBy(rule, typed, book);
-    const groupsOf = (name) => [...book.values()].flat().find(({ animal }) => animal[0] === name)?.animal[3] || '';
-    if (got.is === 'yes') return { ...got, groups: groupsOf(got.name) };
+    const entryOf = (name) => [...book.values()].flat().find(({ animal }) => animal[0] === name)?.animal;
+    if (got.is === 'yes') {
+        const entry = entryOf(got.name);
+        const farm = got.name === 'Carabao' ? 'Water buffalo' : entry?.[6]?.farm;
+        return { ...got, groups: entry?.[3] || '', ...(farm && { farm }) };
+    }
     // The lists of what animals can do know the dog, not every breed: a German Shepherd counts where a dog does.
     if (got.is === 'no' && rule.only) {
-        const free = judgeBy({ word: () => true }, typed, book), groups = free.is === 'yes' ? groupsOf(free.name) : '';
+        const free = judgeBy({ word: () => true }, typed, book), groups = free.is === 'yes' ? entryOf(free.name)?.[3] || '' : '';
         if (Object.keys(BREEDS).some((letter) => groups.includes(letter) && rule.only.has(BREEDS[letter]))) return { ...free, groups };
     }
     // The displayed word may fit where its full name doesn't, e.g. Orca on K.
@@ -54,7 +58,9 @@ export function judgeBoard(rule, board, typed, book) {
 }
 // A line shows the word people say, and somebody may type one kind of it: an African elephant opens Elephant, a greyhound opens Dog.
 const KINDS = [[/^(house|horse-)fly$/i, 'Fly'], [/bee$/i, 'Bee'], [/^dromedary$/i, 'Camel'], [/^orca$/i, 'Whale'], [/bat$/i, 'Bat'], [/^mallard$/i, 'Duck'], [/pigeon$/i, 'Dove'], [/^koi$/i, 'Carp'],
-    [/(cattle|longhorn)$/i, 'Cow'], [/^yellowjacket$/i, 'Wasp'], [/hammerhead$/i, 'Hammerhead shark'], [/ monitor$/i, 'Monitor lizard'], [/^(t\.?|tyrannosaurus) ?rex$/i, 'Tyrannosaurus']];
+    [/(cattle|longhorn)$/i, 'Cow'], [/^(Holstein Friesian|Aberdeen Angus|Beefalo|Belted Galloway|Spanish Fighting Bull|Miniature Zebu)$/i, 'Cow'],
+    [/^Merino$/i, 'Sheep'], [/^Bantam$/i, 'Chicken'], [/^Saanen$/i, 'Goat'],
+    [/^yellowjacket$/i, 'Wasp'], [/hammerhead$/i, 'Hammerhead shark'], [/ monitor$/i, 'Monitor lizard'], [/^(t\.?|tyrannosaurus) ?rex$/i, 'Tyrannosaurus']];
 // Here the last word is another animal: a sea lion is no lion.
 const OTHER = /\b(sea lion|mountain lion|prairie dog|raccoon dog|wild dog|bush dog|flying fox|horseshoe crab|red panda|sea cow|kangaroo rat|mole-rat|sea spider|velvet ant|muskrat|wombat|numbat)$/i;
 export function kindOf(line, { name, groups = '' }) {
@@ -62,7 +68,7 @@ export function kindOf(line, { name, groups = '' }) {
     return new RegExp(`[ -]${line}$`, 'i').test(name) || KINDS.some(([word, plain]) => plain === line && word.test(name)) || Object.keys(BREEDS).some((letter) => BREEDS[letter] === line && groups.includes(letter));
 }
 export function rankOf({ top, more, id = '' }, got) {
-    const animal = got.as || got.name;
+    const animal = id === 'farm' && got.farm ? got.farm : got.as || got.name;
     let line = top.findIndex((row) => animalOf(row) === animal || row[0] === animal);
     // Where the first letter counts, a black bear is no answer for the bear.
     if (line < 0 && id.length !== 1) line = top.findIndex(([name]) => kindOf(name, got));

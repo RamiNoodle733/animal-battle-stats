@@ -88,13 +88,23 @@ test('a plain word never gets more than the best-known animal it stands for: "ro
     for (const start of starts) for (const [name, looks, , groups, latin] of names(start).animals) if (!latin && looks > (known.get(keyOf(name))?.looks || 0)) known.set(keyOf(name), { name, looks, groups });
     // They only sound like it: a horseshoe crab is no crab.
     const others = /^(horseshoe crab|mantis shrimp|steller's sea cow|pit bull|electric eel|sea cow)$/i;
+    // A whole breed name can also end a different breed's name. Neither is a
+    // generic animal like "cow". Keep both measured pages and the two older
+    // duck records at their own counts, even when the longer name is better known.
+    const { breeds } = await import('../scripts/rare-names/breeds.mjs');
+    const measured = new Map(breeds.map(({ name, views }) => [name, views]));
+    const publishedDucks = new Map([['Pekin duck', 199], ['Crested duck', 618]]);
     const more = [];
     for (const { name, looks, groups } of known.values()) {
         const words = name.split(' ');
         if (words.length < 2 || others.test(name)) continue;
         for (let from = 1; from < words.length; from += 1) {
             const plain = known.get(keyOf(words.slice(from).join(' ')));
-            if (plain && plain.groups === groups && groups && plain.looks < looks) more.push(`${plain.name} ${plain.looks}, but ${name} ${looks}`);
+            if (!plain || plain.groups !== groups || !groups || plain.looks >= looks) continue;
+            if (measured.has(name) && (measured.has(plain.name) || publishedDucks.has(plain.name))) {
+                assert.equal(looks, measured.get(name), name);
+                assert.equal(plain.looks, publishedDucks.get(plain.name) ?? measured.get(plain.name), plain.name);
+            } else more.push(`${plain.name} ${plain.looks}, but ${name} ${looks}`);
         }
     }
     assert.deepEqual(more, []);

@@ -4,11 +4,12 @@
 // and single animals by hand. The raw lists lie in .cache/rare-lists and aren't in Git.
 import fs from 'node:fs';
 import { flat, keyOf, pointsOf } from '../../astro/src/lib/rare.mjs';
+import { breeds } from '../rare-names/breeds.mjs';
 const here = '.cache/rare-lists/', dir = 'data/rare/names/';
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const own = new Map(), by = new Map();
-for (const f of fs.readdirSync(dir)) { const { animals, names } = json(dir + f); for (const a of animals) if (!own.has(a[0]) || own.get(a[0])[1] < a[1]) own.set(a[0], a);
-    for (const line of names) { const cut = line.lastIndexOf('|'), k = keyOf(line.slice(0, cut)), a = animals[line.slice(cut + 1)]; if (!by.has(k)) by.set(k, []); if (!by.get(k).some((x) => x[0] === a[0])) by.get(k).push(a); } }
+for (const f of fs.readdirSync(dir)) { const { animals, names } = json(dir + f); for (const a of animals) if (!a[6]?.farm && (!own.has(a[0]) || own.get(a[0])[1] < a[1])) own.set(a[0], a);
+    for (const line of names) { const cut = line.lastIndexOf('|'), k = keyOf(line.slice(0, cut)), a = animals[line.slice(cut + 1)]; if (a[6]?.farm) continue; if (!by.has(k)) by.set(k, []); if (!by.get(k).some((x) => x[0] === a[0])) by.get(k).push(a); } }
 const strip = (t) => t.replace(/ \([^)]*\)$/, '');
 const missing = new Map();
 const find = (title) => { const t = strip(title), all = by.get(keyOf(t)); if (!all) return null; return all.find((a) => flat(a[0]) === flat(t)) || [...all].sort((a, b) => b[1] - a[1])[0]; };
@@ -192,6 +193,14 @@ const NOT = {
 for (const [id, text] of Object.entries(NOT)) for (const n of text.split(',').map((x) => x.trim())) { const a = own.get(n) || find(n); if (a && T[id].has(a[0])) T[id].delete(a[0]); else if (!a) console.log(`  not found to leave out: ${n}`); }
 // No fish has legs: right in the box, and left out of the page (hide in rare-lists.mjs)
 for (const n of FISH) if (own.get(n)[3].includes('f')) T.nolegs.add(n);
+// A breed's name isn't evidence for a different trait (e.g. Lionhead rabbit).
+// Keep the sixty most viewed on the page and the rest in the answer box.
+for (const [i, { name, views, groups }] of breeds.entries()) {
+    if (!own.has(name)) own.set(name, [name, views, 0, groups]);
+    if (i < 60) T.farm.add(name);
+    else T.farm.delete(name);
+}
+ALSO.farm += ', ' + [...breeds.slice(60).map(b => b.name), 'Bantam', 'Saanen'].join(', ');
 for (const [id, s] of Object.entries(T)) { if (!s.size) { console.log(id, 'empty'); continue; } const also = [...new Set(`${ALSO[id] || ''}, ${/^(africa|australia|southamerica|northamerica|asia|europe)$/.test(id) ? ALSO.all : ''}`.split(', ').filter(Boolean))].filter((n) => !s.has(n)); for (const n of also) if (!own.has(n)) console.log(id, 'also: not in our data', n); fs.writeFileSync(`data/rare/traits/${id}.json`, JSON.stringify({ names: [...s].sort(), also: also.filter((n) => own.has(n)).sort() })); const all = [...s].map((n) => own.get(n)).filter((a) => !a[4] && a[1] > 120).sort((a, b) => b[1] - a[1]); const p = (from, to) => all.filter((a) => pointsOf(a[1]) >= from && pointsOf(a[1]) < to);
     const pick = (l, n) => l.filter((_, i) => i % Math.max(1, Math.floor(l.length / n)) === 0).slice(0, n).map((a) => a[0]).join(', ');
     console.log(`${id}: ${s.size} in all, ${all.length} everyday, ${all.filter((a) => a[2]).length} photos\n   ${pick(p(0, 30), 9)} | ${pick(p(30, 70), 9)} | ${pick(p(70, 101), 14)}`); }

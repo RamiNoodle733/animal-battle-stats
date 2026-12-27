@@ -8085,3 +8085,708 @@ z: zone tailed hawk
 z: zooplankton
 z: zorilla
 z: żubroń
+# Farm breeds
+anybird: african geese
+anybird: african goose
+anybird: alabio
+anybird: alabio duck
+anybird: alsace goose
+anybird: ameraucana
+anybird: american bronze turkey
+anybird: american buff
+anybird: american buff geese
+anybird: american buff goose
+anybird: american giant homer
+anybird: american giant homer pigeon
+anybird: american pekin
+anybird: american pekin duck
+anybird: american show racer
+anybird: ancona duck
+anybird: araucana
+anybird: araucana chicken
+anybird: asil
+anybird: asil chicken
+anybird: asil hen
+anybird: asil rooster
+anybird: auburn turkey
+anybird: australian settler goose
+anybird: australian spotted
+anybird: australian spotted duck
+anybird: australorp
+anybird: australorp chicken
+anybird: australorp hen
+anybird: australorp rooster
+anybird: ayam cemani
+anybird: ayam cemani chicken
+anybird: ayam cemani hen
+anybird: ayam cemani rooster
+anybird: aylesbury duck
+anybird: bantam
+anybird: bantam hen
+anybird: barbary duck
+anybird: beltsville small white
+anybird: beltsville small white turkey
+anybird: birmingham roller
+anybird: birmingham roller dove
+anybird: birmingham roller pigeon
+anybird: black spanish turkey
+anybird: black turkey
+anybird: blekinge
+anybird: bokhara trumpeter
+anybird: bokhara trumpeter pigeon
+anybird: brecon buff
+anybird: brecon buff goose
+anybird: broad breasted bronze turkey
+anybird: broad breasted white
+anybird: broad breasted white turkey
+anybird: bronze turkey
+anybird: budapest short-faced tumbler
+anybird: budapest short-faced tumbler dove
+anybird: budapest short-faced tumbler pigeon
+anybird: buff orpington hen
+anybird: call duck
+anybird: carneau
+anybird: cayuga duck
+anybird: cemani chicken
+anybird: chinese geese
+anybird: chinese goose
+anybird: chinese owl
+anybird: chinese owl pigeon
+anybird: cobb 500
+anybird: cochin
+anybird: cochin chicken
+anybird: cotton patch
+anybird: cotton patch geese
+anybird: cotton patch goose
+anybird: crested duck
+anybird: czech goose
+anybird: delaware blue hen
+anybird: delaware chicken
+anybird: domestic crested
+anybird: domestic crested duck
+anybird: domestic muscovy
+anybird: domestic muscovy duck
+anybird: dong tao
+anybird: dong tao chicken
+anybird: dong tao hen
+anybird: dong tao rooster
+anybird: duclair
+anybird: duclair duck
+anybird: east indie
+anybird: east indie duck
+anybird: elizabeth duck
+anybird: embden goose
+anybird: emden geese
+anybird: emden goose
+anybird: empordanesa chicken
+anybird: empordanesa goose
+anybird: english carrier
+anybird: english carrier dove
+anybird: english carrier pigeon
+anybird: english pouter
+anybird: english pouter dove
+anybird: english pouter pigeon
+anybird: english trumpeter
+anybird: euskal antzara
+anybird: euskal antzara goose
+anybird: fantail dove
+anybird: fantail pigeon
+anybird: faroese geese
+anybird: faroese goose
+anybird: forest duck
+anybird: french mondain
+anybird: french mondain pigeon
+anybird: frillback
+anybird: frillback dove
+anybird: frillback pigeon
+anybird: german beauty homer
+anybird: german beauty homer pigeon
+anybird: german pekin
+anybird: german pekin duck
+anybird: giant runt
+anybird: giant runt dove
+anybird: giant runt pigeon
+anybird: grise du marais poitevin
+anybird: grå og gråbrogede danske gås
+anybird: hook bill duck
+anybird: ice pigeon
+anybird: icelandic chicken
+anybird: indian fantail
+anybird: indian fantail dove
+anybird: indian fantail pigeon
+anybird: indian runner
+anybird: indian runner duck
+anybird: iranian highflying tumbler
+anybird: isa brown
+anybird: isa brown chicken
+anybird: jacobin dove
+anybird: jacobin pigeon
+anybird: jersey buff
+anybird: jersey buff turkey
+anybird: jersey giant
+anybird: jersey giant chicken
+anybird: jersey giant hen
+anybird: jersey giant rooster
+anybird: kadaknath
+anybird: kadaknath chicken
+anybird: kadaknath hen
+anybird: kadaknath rooster
+anybird: king dove
+anybird: king pigeon
+anybird: lahore dove
+anybird: lahore pigeon
+anybird: leghorn
+anybird: leghorn chicken
+anybird: leghorn hen
+anybird: leghorn rooster
+anybird: leghorns
+anybird: lohmann brown
+anybird: lohmann brown chicken
+anybird: long island duck
+anybird: meitei nganu
+anybird: midget white
+anybird: midget white turkey
+anybird: modena dove
+anybird: modena pigeon
+anybird: narragansett turkey
+anybird: norfolk black
+anybird: norfolk black turkey
+anybird: oie de touraine
+anybird: oie de touraine goose
+anybird: oie du poitou
+anybird: oie du poitou goose
+anybird: oie normande
+anybird: oie normande goose
+anybird: old german owl
+anybird: old german owl dove
+anybird: old german owl pigeon
+anybird: orpington
+anybird: orpington chicken
+anybird: orpington hen
+anybird: orpington rooster
+anybird: parlor roller
+anybird: parlor roller pigeon
+anybird: pekin duck
+anybird: pigmy pouter
+anybird: pigmy pouter pigeon
+anybird: pilgrim geese
+anybird: pilgrim goose
+anybird: plymouth rock
+anybird: plymouth rock hen
+anybird: plymouth rock rooster
+anybird: polish chicken
+anybird: polish hen
+anybird: pomeranian duck
+anybird: pomeranian geese
+anybird: pomeranian goose
+anybird: rhode island red
+anybird: rhode island red hen
+anybird: rhode island red rooster
+anybird: rir chicken
+anybird: rock chicken
+anybird: roman geese
+anybird: roman goose
+anybird: ross 308
+anybird: ross 308 chicken
+anybird: ross 308 hen
+anybird: ross 308 rooster
+anybird: rouen duck
+anybird: royal palm turkey
+anybird: saxony duck
+anybird: scania goose
+anybird: sebastopol geese
+anybird: sebastopol goose
+anybird: sebright
+anybird: sebright chicken
+anybird: serama
+anybird: serama chicken
+anybird: serbian highflyer
+anybird: serbian highflyer pigeon
+anybird: shamo
+anybird: shamo chicken
+anybird: shetland duck
+anybird: shetland geese
+anybird: shetland goose
+anybird: silkie
+anybird: silkie hen
+anybird: silkie rooster
+anybird: silkies
+anybird: silky chicken
+anybird: silver appleyard
+anybird: silver appleyard duck
+anybird: silver appleyard miniature
+anybird: silver appleyard miniature duck
+anybird: silver bantam
+anybird: slate turkey
+anybird: slovak white
+anybird: standard bronze turkey
+anybird: strasser
+anybird: strasser pigeon
+anybird: suchovy
+anybird: suchovy goose
+anybird: sussex chicken
+anybird: sussex rooster
+anybird: swedish blue
+anybird: swedish blue duck
+anybird: tippler dove
+anybird: tippler pigeon
+anybird: toulouse geese
+anybird: toulouse goose
+anybird: twente
+anybird: twente geese
+anybird: twente goose
+anybird: vištinės
+anybird: welsh harlequin
+anybird: welsh harlequin duck
+anybird: west of england goose
+anybird: white holland
+anybird: white holland turkey
+anybird: white pekin duck
+anybird: wugu-ji chicken
+anybird: wyandotte
+anybird: wyandotte chicken
+anybird: wyandotte hen
+anybird: wyandotte rooster
+anybird: índio gigante
+anybird: índio gigante chicken
+anybird: índio gigante hen
+anybird: índio gigante rooster
+anybird: öland
+anybird: öland geese
+anybird: öland goose
+body: blue foot chicken
+body: broad breasted white turkey
+body: dorset horn sheep
+body: hook bill duck
+body: lionhead rabbit
+body: scottish blackface
+body: texas longhorn
+body: valais blacknose
+colour: american buff goose
+colour: belgian blue
+colour: bluefaced leicester sheep
+colour: bronze turkey
+colour: brown swiss
+colour: golden guernsey goat
+colour: red angus
+colour: red mingrelian cattle
+colour: rhode island red
+colour: valais blacknose
+duck: american pekin
+duck: american pekin duck
+duck: australian spotted duck
+duck: duclair duck
+duck: german pekin
+duck: hook bill duck
+duck: saxony duck
+duck: silver appleyard duck
+duck: welsh harlequin duck
+food: american pekin duck
+food: beef shorthorn cattle
+food: bronze turkey
+food: cinnamon rabbit
+food: leghorn chicken
+food: south african meat merino sheep
+job: english carrier pigeon
+job: english trumpeter pigeon
+job: indian runner duck
+job: king pigeon
+job: sultan chicken
+mammal: aberdeen angus
+mammal: aberdeen angus bull
+mammal: aberdeen angus cow
+mammal: abyssinian donkey
+mammal: aleppo goat
+mammal: alpine goat
+mammal: alpine goats
+mammal: american angus
+mammal: american brahman
+mammal: american brahman bull
+mammal: american brahman cattle
+mammal: american brahman cow
+mammal: american fuzzy lop
+mammal: american fuzzy lop bunny
+mammal: american fuzzy lop rabbit
+mammal: american lamancha
+mammal: american lamancha goat
+mammal: american mammoth jackstock
+mammal: american mammoth jackstock donkey
+mammal: american rabbit
+mammal: amiatina
+mammal: amiatina donkey
+mammal: andalusian donkey
+mammal: anglo-nubian
+mammal: anglo-nubian goat
+mammal: angora bunny
+mammal: angora goat
+mammal: angora rabbit
+mammal: angus
+mammal: angus cattle
+mammal: angus doddie cattle
+mammal: ankole (cattle)
+mammal: ankole cattle
+mammal: ankole-watusi
+mammal: ankole-watusi bull
+mammal: ankole-watusi cattle
+mammal: ankole-watusi cow
+mammal: asinara
+mammal: asinara donkey
+mammal: asno de las encartaciones
+mammal: asno de las encartaciones donkey
+mammal: asno zamorano-leonés donkey
+mammal: awassi
+mammal: awassi sheep
+mammal: bagot
+mammal: bagot goat
+mammal: baladi goat
+mammal: balearic donkey
+mammal: balkan donkey
+mammal: banni
+mammal: banni buffalo
+mammal: banni water buffalo
+mammal: barbari
+mammal: barbari goat
+mammal: baudet de poitou donkey
+mammal: baudet du poitou
+mammal: baudet du poitou donkey
+mammal: beefalo
+mammal: beefalo bull
+mammal: beefalo cow
+mammal: beetal
+mammal: beetal goat
+mammal: belgian blue
+mammal: belgian blue bull
+mammal: belgian blue cattle
+mammal: belgian blue cow
+mammal: belgian hare
+mammal: belgian hare bunny
+mammal: belgian hare rabbit
+mammal: belted galloway
+mammal: belted galloway bull
+mammal: belted galloway cow
+mammal: beltie cattle
+mammal: bhadawari
+mammal: bhadawari buffalo
+mammal: bhadawari water buffalo
+mammal: black angus cow
+mammal: black bengal
+mammal: black bengal goat
+mammal: blacknosed swiss sheep
+mammal: blanc de hotot
+mammal: blanc de hotot rabbit
+mammal: boer
+mammal: boer goat
+mammal: boer goats
+mammal: border leicester
+mammal: border leicester sheep
+mammal: boreray blackface
+mammal: boreray blackface ewe
+mammal: boreray blackface ram
+mammal: boreray blackface sheep
+mammal: brahman
+mammal: brahman cattle
+mammal: brahman gris cattle
+mammal: brahman rojo cattle
+mammal: british primitive
+mammal: british primitive goat
+mammal: bubalus bubalis carabanesis water buffalo
+mammal: buchan humlie cattle
+mammal: buffalypso
+mammal: buffalypso buffalo
+mammal: buffalypso water buffalo
+mammal: burro de miranda
+mammal: burro de miranda donkey
+mammal: californian rabbit
+mammal: carabao buffalo
+mammal: carbajalina donkey
+mammal: cashmere lop
+mammal: cashmere lop rabbit
+mammal: castlemilk moorit
+mammal: castlemilk moorit ewe
+mammal: castlemilk moorit ram
+mammal: castlemilk moorit sheep
+mammal: catalan donkey
+mammal: chami goat
+mammal: changthangi
+mammal: changthangi goat
+mammal: charolais
+mammal: charolais bull
+mammal: charolais cattle
+mammal: cheviot sheep
+mammal: chianina
+mammal: chianina bull
+mammal: chianina cattle
+mammal: chianina cow
+mammal: chinchilla rabbit
+mammal: continental giant
+mammal: continental giant bunny
+mammal: continental giant rabbit
+mammal: cotentin
+mammal: cotentin donkey
+mammal: creole cow
+mammal: cyprus donkey
+mammal: damascene goat
+mammal: damascus goat
+mammal: dexter cattle
+mammal: dorper
+mammal: dorper ewe
+mammal: dorper ram
+mammal: dorper sheep
+mammal: dorset horn
+mammal: dorset horn sheep
+mammal: dutch bunny
+mammal: dutch rabbit
+mammal: dwarf hotot
+mammal: dwarf hotot rabbit
+mammal: dwarf lop rabbit
+mammal: english angora rabbit
+mammal: english lop
+mammal: english lop rabbit
+mammal: fainting goat
+mammal: flemish giant
+mammal: flemish giant bunny
+mammal: flemish giant rabbit
+mammal: florida white
+mammal: french lop
+mammal: french lop bunny
+mammal: french lop rabbit
+mammal: friesian cattle
+mammal: garañón leonés donkey
+mammal: girolando
+mammal: girolando cattle
+mammal: golden guernsey
+mammal: grand noir du berry
+mammal: grand noir du berry donkey
+mammal: grey brahman cattle
+mammal: grigio siciliano
+mammal: grigio siciliano donkey
+mammal: guernsey
+mammal: gyr cattle
+mammal: halep goat
+mammal: harlequin rabbit
+mammal: hebridean
+mammal: hebridean sheep
+mammal: heck cattle
+mammal: herdwick
+mammal: herdwick ewe
+mammal: herdwick ram
+mammal: herdwick sheep
+mammal: hereford
+mammal: hereford bull
+mammal: hereford cattle
+mammal: hereford cow
+mammal: highland bull
+mammal: highland cattle
+mammal: highland cow
+mammal: holland lop
+mammal: holland lop bunnies
+mammal: holland lop bunny
+mammal: holland lop rabbit
+mammal: holland lop rabbits
+mammal: holstein
+mammal: holstein cattle
+mammal: holstein cows
+mammal: holstein friesian bull
+mammal: holstein friesian cow
+mammal: holstein friesians
+mammal: holstein friesians cattle
+mammal: icelandic ewe
+mammal: icelandic ram
+mammal: icelandic sheep
+mammal: irish donkey
+mammal: italian mediterranean
+mammal: italian mediterranean buffalo
+mammal: italian mediterranean water buffalo
+mammal: jacob ewe
+mammal: jacob ram
+mammal: jacob sheep
+mammal: jacob's four horned sheep
+mammal: jafarabadi
+mammal: jafarabadi buffalo
+mammal: jafarabadi water buffalo
+mammal: jaffrabadi water buffalo
+mammal: jamnapari
+mammal: jamnapari goat
+mammal: japanese black
+mammal: japanese black cattle
+mammal: jersey
+mammal: jersey bull
+mammal: jersey cattle
+mammal: jersey cow
+mammal: jersey cows
+mammal: jersey wooly
+mammal: kalahari red
+mammal: kalahari red goat
+mammal: kamori
+mammal: kamori goat
+mammal: karakul ewe
+mammal: karakul ram
+mammal: karakul sheep
+mammal: katahdin
+mammal: katahdin sheep
+mammal: kiko goat
+mammal: kyloe cattle
+mammal: lamancha goat
+mammal: leonesa donkey
+mammal: limousin cow
+mammal: lincoln longwool
+mammal: lincoln longwool sheep
+mammal: lionhead
+mammal: lionhead bunny
+mammal: lionhead rabbit
+mammal: longhorn
+mammal: longhorn cattle
+mammal: maltese donkey
+mammal: manx loaghtan
+mammal: manx loaghtan sheep
+mammal: martina franca
+mammal: martina franca donkey
+mammal: mehsana
+mammal: mehsana buffalo
+mammal: mehsana water buffalo
+mammal: merino
+mammal: merino ewe
+mammal: merino ram
+mammal: mini lop
+mammal: mini lop bunny
+mammal: mini lop rabbit
+mammal: mini rex
+mammal: mini rex bunny
+mammal: mini rex rabbit
+mammal: miniature lop
+mammal: miniature lop rabbit
+mammal: miniature zebu
+mammal: murha water buffalo
+mammal: murrah
+mammal: murrah buffalo
+mammal: murrah water buffalo
+mammal: myotonic goat
+mammal: nagpuri
+mammal: nagpuri buffalo
+mammal: nagpuri water buffalo
+mammal: netherland dwarf
+mammal: netherland dwarf bunny
+mammal: netherland dwarf rabbit
+mammal: new zealand bunny
+mammal: new zealand rabbit
+mammal: nigerian dwarf
+mammal: nigerian dwarf goat
+mammal: nili-ravi
+mammal: nili-ravi buffalo
+mammal: nili-ravi water buffalo
+mammal: north country cheviot
+mammal: nubian goat
+mammal: nubian goats
+mammal: ouessant sheep
+mammal: pakistani water buffalo
+mammal: pandharpuri
+mammal: pandharpuri buffalo
+mammal: pandharpuri water buffalo
+mammal: pantesco
+mammal: pashmina goat
+mammal: poitevin donkey
+mammal: poitou donkey
+mammal: polish rabbit
+mammal: ponui
+mammal: ponui donkey
+mammal: provence donkey
+mammal: punganur bull
+mammal: punganur cattle
+mammal: punganur cow
+mammal: pygmy goat
+mammal: pygmy goats
+mammal: pygora
+mammal: racka
+mammal: racka sheep
+mammal: ragusano
+mammal: ragusano donkey
+mammal: red angus
+mammal: red angus cattle
+mammal: red brahman cattle
+mammal: red mingrelian cattle
+mammal: rex bunny
+mammal: rex rabbit
+mammal: romanian buffalo
+mammal: romanian water buffalo
+mammal: saanen
+mammal: saanen goat
+mammal: saanen goats
+mammal: sahiwal cattle
+mammal: sardinian donkey
+mammal: scottish blackface
+mammal: scottish blackface ewe
+mammal: scottish blackface ram
+mammal: scottish blackface sheep
+mammal: scottish highland cattle
+mammal: shami goat
+mammal: shetland ewe
+mammal: shetland ram
+mammal: shetland sheep
+mammal: shorthorn
+mammal: siamese buffalo
+mammal: siamese water buffalo
+mammal: simmental
+mammal: simmental cattle
+mammal: sirohi
+mammal: sirohi goat
+mammal: soay ewe
+mammal: soay ram
+mammal: soay sheep
+mammal: spanish fighting bull
+mammal: spanish sheep
+mammal: suffolk ewe
+mammal: suffolk ram
+mammal: suffolk sheep
+mammal: surti
+mammal: surti buffalo
+mammal: surti water buffalo
+mammal: sussex cattle
+mammal: tennessee fainting goat
+mammal: texas longhorn
+mammal: texas longhorn bull
+mammal: texas longhorn cow
+mammal: texel ewe
+mammal: texel ram
+mammal: texel sheep
+mammal: thüringer waldesel
+mammal: thüringer waldesel donkey
+mammal: toggenburg goat
+mammal: toggenburger
+mammal: toggenburger goat
+mammal: valais blackneck
+mammal: valais blackneck goat
+mammal: valais blacknose
+mammal: valais blacknose ewe
+mammal: valais blacknose ram
+mammal: valais blacknose sheep
+mammal: wagyu
+mammal: wagyu bull
+mammal: wagyu cow
+mammal: west african dwarf
+mammal: west african dwarf goat
+mammal: zamorana donkey
+mammal: zamorano-leonés
+mammal: zamorano-leonés donkey
+named: bagot goat
+named: dexter cattle
+named: heck cattle
+named: jacob sheep
+named: sebright chicken
+named: silver appleyard duck
+place: alpine goat
+place: angora goat
+place: damascus goat
+place: dutch rabbit
+place: english lop
+place: guernsey cattle
+place: hereford bull
+place: holland lop
+place: holstein
+place: jersey
+place: jersey cow
+place: plymouth rock
+place: polish chicken
+place: red mingrelian cattle
+place: rhode island red
+place: rouen duck
+place: toulouse goose

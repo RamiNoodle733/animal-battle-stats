@@ -71,6 +71,7 @@
 .pr-keep .btn { white-space: normal; height: auto; min-height: 44px; }
 .pr-tiles, .pr-pair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
 .pr-tiles > div { padding: 12px 4px; font-size: max(14px, .875rem); color: var(--text-2); }
+.pr-early { margin: 0; font-size: max(14px, .875rem); color: var(--text-2); text-wrap: balance; }
 .pr-tiles b, .pr-pair p b { display: block; font: 900 2.25rem/1 var(--font-display); color: #fff; }
 .pr-bars { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 7px 10px; }
 .pr-bars li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; font-weight: 600; }

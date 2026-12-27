@@ -140,6 +140,19 @@ test('no rounds offers play only to the owner', async t => {
     assert.equal(await other.locator('#record').isVisible(), false);
 });
 
+for (const [width, height] of sizes) test('extra rounds older than the stats get one line at ' + width, async t => {
+    const page = await visit(t, '/profile', { user: player, width, height, record: { ...addUp([{ ...row, g: 'lhnlxxa', h: [80, 30, 95, 80, 0, 2, 100], x: 0 }], { early: { rounds: 8, extreme: 2 } }), week: null } });
+    const box = page.locator('[data-p-record]');
+    await box.waitFor();
+    const said = (await box.textContent()).replace(/\s+/g, ' ');
+    assert.match(said, /2 extreme diffs/);
+    assert.match(said, /9Rounds/);
+    assert.match(said, /8 extra rounds are older than these stats\. Their 2 extreme diffs count, the other fights weren’t saved\./);
+    assert.match(said, /Your closest win on record/);
+    assert.doesNotMatch(said, /closest win ever/);
+    await fits(page);
+});
+
 test('no wins shows the cutoff and no closest fight', async t => {
     const page = await visit(t, '/profile', { rows: [{ ...row, g: 'xxxxxxa', x: 0 }] });
     await page.getByText('Win with 15 HP or less and it counts here.').waitFor();

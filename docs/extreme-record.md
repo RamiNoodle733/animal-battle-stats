@@ -11,3 +11,7 @@ GET returns lifetime totals for the signed-in player, or a public summary with `
 Each new row stores `x`, the number of extreme diffs from the replay. From December 28, 2026, GET includes `week: { extreme, place }` for players with at least one this week, otherwise `week: null`. Weeks start Monday at midnight UTC. The first covers days 6 through 12. Place is one plus the number of accounts with more extreme diffs in kept rows. Ties share a place. Another player's answer can stay in the browser for 60 seconds.
 
 `/profile#record` shows the most used animal, with wins breaking ties, and the current daily streak. Guests see their device record and can sign up there. The result link shows the round first and adds the lifetime count when the saved total arrives.
+
+Extra rounds are paid since December 25, 2026, but their fights are kept only since the stats page went live on December 27. The receipts (`RewardClaim`, action `extreme_round`) still say which rounds an account played before. They count as rounds, the page says in one line that their fights are missing, and nothing is made up. `data/record-notes.json` holds what is known about them from somewhere else, by account id, with the reason.
+
+The request that pays for a round also keeps it (`keepPlayed`). `GET /api/auth?action=record-check` answers `{ paid, kept }`: the extra rounds paid in the last two days, and how many of them are on their player's stats page. Both numbers have to be the same. `scripts/kept-address.test.js` looks at that on the live site after every release.

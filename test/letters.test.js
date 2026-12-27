@@ -118,9 +118,100 @@ test('no pigs, no people before people, nothing rude', async () => {
     }
 });
 
+const babies = require('../data/baby-names.json');
+const babyRules = import('../astro/src/lib/baby-names.mjs');
+
+test('each baby word has an animal, and each photo belongs to it and is credited', async () => {
+    const { babyCards, babyList } = await babyRules;
+    const { PIG } = await import('../scripts/families.mjs');
+    const { bookOf, filesFor, keyOf } = await rules;
+    const { animals } = babyList(babies);
+    const { three, rest } = babyCards(babies);
+    assert.deepEqual(three.map(({ kind }) => kind), ['known', 'uncommon', 'rare']);
+    assert.ok(three.every(({ photo }) => photo));
+    const cards = [...three, ...rest];
+    assert.equal(new Set(cards.map(({ word }) => word)).size, 84);
+    const used = cards.map(({ photo }) => photo).filter(Boolean);
+    assert.equal(new Set(used).size, used.length);
+    for (const { word, animals: names, name, photo } of cards) {
+        assert.ok(names.length && names.includes(name), word);
+        if (photo) assert.equal(photo, babies.photos[name]);
+        for (const text of [word, ...names]) {
+            assert.doesNotMatch(text, PIG);
+            assert.doesNotMatch(text, /\b(piglet|human|person|man|woman|homo sapiens)\b/i);
+        }
+    }
+    const files = new Map();
+    for (const [name] of animals) {
+        const rows = filesFor(name).flatMap((start) => {
+            if (!files.has(start)) files.set(start, bookOf(require(`../data/rare/names/${start}.json`)));
+            return files.get(start).get(keyOf(name)) || [];
+        });
+        const ids = rows.map(({ animal }) => animal[2]).filter(Boolean);
+        const photo = babies.photos[name];
+        if (!photo) { assert.equal(ids.length, 0, name); continue; }
+        assert.ok(ids.includes(photo), name);
+        assert.ok(fs.existsSync(path.join(root, 'images', 'rare', `${photo}.webp`)), name);
+        assert.ok(credits[photo]?.length === 3 && credits[photo].every(Boolean), name);
+    }
+});
+
+test('the baby box answers in both directions with all the words and the right articles', async () => {
+    const { babyList, babyAnswer } = await babyRules;
+    const { animals, lookup } = babyList(babies);
+    function say(input) {
+        const answer = babyAnswer(input, new Map(), lookup);
+        assert.equal(answer.is, 'yes', input);
+        for (const [, article, next] of answer.text.matchAll(/(?:^|\s|\()(an?) (\p{L}+)/giu)) {
+            assert.equal(article.toLowerCase(), /^[aeiou]/i.test(next) ? 'an' : 'a', answer.text);
+        }
+        return answer.text;
+    }
+    for (const { word, animals: [first] } of babies.words) {
+        const text = say(word);
+        assert.ok(text.includes(first), text);
+        assert.ok(text.includes(` ${word} is `), text);
+    }
+    for (const [name, entries] of animals) {
+        const text = say(name);
+        for (const { word } of entries) assert.match(text, new RegExp(`\\b${word}\\b`), name);
+    }
+    assert.equal(say('hare'), 'A baby hare is a leveret.');
+    assert.equal(say('leveret'), 'A leveret is a baby hare.');
+    assert.match(say('horse'), /^A baby horse is a foal\. A young male is a colt, a young female a filly\./);
+    assert.equal(say('an emu'), 'A baby emu is a chick.');
+    assert.equal(say('otter'), 'A baby otter is a pup or a whelp.');
+});
+
+test('the baby box uses the game’s display names and the most specific group', async () => {
+    const { babyList, babyAnswer } = await babyRules;
+    const { bookOf, filesFor } = await rules;
+    const { lookup } = babyList(babies);
+    const say = (typed) => babyAnswer(typed, bookOf(...filesFor(typed).map((start) => require(`../data/rare/names/${start}.json`))), lookup);
+    assert.equal(say('labrador').text, 'A baby Labrador Retriever is a puppy or a pup.');
+    for (const [word, names] of Object.entries({
+        chick: ['bald eagle'], duckling: ['mandarin duck'], gosling: ['Canada goose'], cygnet: ['black swan'], owlet: ['snowy owl'],
+        kitten: ['Maine Coon', 'ocelot'], cub: ['Bengal tiger', 'black bear'], foal: ['Shetland pony'], pup: ['whale shark', 'harbor seal', 'vampire bat'],
+        calf: ['blue whale', 'bottlenose dolphin', 'caribou', 'reindeer'], fawn: ['white-tailed deer'], joey: ['numbat'], fry: ['goldfish'],
+        tadpole: ['American bullfrog'], hatchling: ['painted turtle', 'green iguana', 'king cobra', 'American crocodile', 'T. rex'],
+        caterpillar: ['monarch butterfly'], larva: ['honey bee'], spiderling: ['jumping spider'], zoea: ['blue crab'], paralarva: ['giant squid', 'blue-ringed octopus']
+    })) for (const name of names) assert.ok(say(name).text?.endsWith(` ${word}.`), name);
+    for (const [typed, is] of Object.entries({ pig: 'pig', human: 'human', asdfgh: 'unknown', 'red panda': 'no' })) assert.equal(say(typed).is, is, typed);
+});
+
 const dist = path.join(root, 'dist');
 const built = { skip: !fs.existsSync(path.join(dist, 'animals-a-to-z.html')) && 'the site isn’t built' };
 const html = (name) => fs.readFileSync(path.join(dist, `${name}.html`), 'utf8');
+
+test('baby names are in the lists and sitemap, with the full page under 70 KB gzipped', built, () => {
+    const page = html('baby-animal-names');
+    assert.ok(require('node:zlib').gzipSync(page).length < 70 * 1024);
+    assert.match(page, /<title>Rare and Niche Baby Animal Names: 84 From Cub to Puggle<\/title>/);
+    for (const name of ['animals-a-to-z', 'animals-with-stripes', 'animals-that-start-with-n']) assert.ok(html(name).includes('href="/baby-animal-names"'), name);
+    assert.ok(!html('teachers').includes('href="/baby-animal-names"'));
+    assert.ok(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').includes('/baby-animal-names<'));
+    for (const [, href] of page.matchAll(/href="(\/stats\/[a-z0-9-]+)"/g)) assert.ok(fs.existsSync(path.join(dist, `${href}.html`)), href);
+});
 
 test('the pages stand on the site: one per letter, all of them linked', built, () => {
     const all = html('animals-a-to-z');

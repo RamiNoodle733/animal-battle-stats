@@ -22,7 +22,7 @@ const KINDS = {
 };
 const credits = JSON.parse(fs.readFileSync(path.resolve('data', 'rare', 'credits.json'), 'utf8'));
 const pages = new Map(animals.map(({ name, slug }) => [keyOf(name), `/stats/${slug}`]));
-const creditOf = (photo) => {
+export const creditOf = (photo) => {
     const [by, license, file] = credits[photo];
     return { by, license, href: `https://commons.wikimedia.org/wiki/${encodeURIComponent(file.replace(/ /g, '_'))}` };
 };

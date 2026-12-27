@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import KrillionHint from '../components/KrillionHint.astro';
+import LetterTry from '../components/LetterTry.astro';
+import ListLinks from '../components/ListLinks.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import '../styles/rare-list.css';
+import data from '../../../data/baby-names.json';
+import { babyList, babyCards } from '../lib/baby-names.mjs';
+import { animals } from '../lib/catalog.js';
+import { ALL, creditOf } from '../lib/letters.js';
+import { keyOf, SIZE } from '../lib/rare.mjs';
+import { fitTitle, fitDescription } from '../lib/seo.js';
+import { SITE, absoluteUrl } from '../lib/site.js';
+
+const path = '/baby-animal-names';
+const heading = 'Rare and niche baby animal names';
+const { words, photos } = data;
+const { animals: index } = babyList(data);
+const pages = new Map(animals.map(({ name, slug }) => [keyOf(name), `/stats/${slug}`]));
+const { three, rest } = babyCards(data);
+const picks = ['puggle', 'eyas', 'porcupette', 'hoglet', 'scorpling'].map((pick) => words.find(({ word }) => word === pick));
+const types = { known: 'Common', uncommon: 'Rare', rare: 'Legendary' };
+const sections = [
+    ['rare', 'Rare baby animal names'],
+    ['uncommon', 'Less common baby animal names'],
+    ['known', 'Baby animal names everybody knows']
+];
+const say = {
+    know: 'What’s a baby … called?', go: 'Go', hint: 'Try an animal or a baby name.', play: `Play today’s ${SIZE} questions`,
+    game: 'Rare Spawn is our free daily animal game.', offline: 'No connection. Tap Go again.'
+};
+const credits = [...new Set(Object.values(photos))].map((id) => ({
+    names: index.filter(([name]) => photos[name] === id).map(([name]) => name).join(' / '), ...creditOf(id)
+}));
+const jsonLd = [
+    { '@type': 'ItemList', name: heading, numberOfItems: words.length, itemListElement: [...three, ...sections.flatMap(([kind]) => rest.filter((one) => one.kind === kind))].map(({ word }, i) => ({ '@type': 'ListItem', position: i + 1, name: word })) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Animals A to Z', item: absoluteUrl(ALL) },
+        { '@type': 'ListItem', position: 3, name: heading, item: absoluteUrl(path) }
+    ] }
+];
+---
+<Base
+    title={fitTitle(`Rare and Niche Baby Animal Names: ${words.length} From Cub to Puggle`)}
+    description={fitDescription(['Puggle, eyas and porcupette are three rare baby animal names to try in Krillion.', 'Look up an animal or find out what a baby name means.'])}
+    path={path}
+    image={`/images/rare/${photos.echidna}.webp`}
+    imageAlt="Echidna"
+    jsonLd={jsonLd}
+    active="animals"
+    biome="arena"
+>
+    <article class="ln">
+        <header>
+            <div class="ln-say">
+                <h1>{heading}</h1>
+                <p>Everybody says cub, puppy or kitten. Hardly anybody thinks of these: {picks.map(({ word, animals }, i) => <>{i > 0 && ', '}<b>{word}</b> ({animals[0]})</>)}.</p>
+            </div>
+            <ol class="ln-three">
+                {three.map(({ name, photo, word, kind }) => (
+                    <li class={`rs-${types[kind].toLowerCase()}`}>
+                        <img src={`/images/rare/${photo}.webp`} width="560" height="420" alt={name} />
+                        <b>{word}</b><small>baby {name}</small><strong>{types[kind]}</strong>
+                    </li>
+                ))}
+            </ol>
+            <LetterTry letter="baby" words="An animal, like hare" no="We don’t know a word for that one." say={say} />
+        </header>
+        {sections.map(([kind, title]) => (
+            <section>
+                <h2>{title}</h2>
+                <ul class="ln-photos">
+                    {rest.filter((one) => one.kind === kind).map(({ word, name, photo, note }) => (
+                        <li>
+                            {photo && <img src={`/images/rare/${photo}.webp`} width="560" height="420" alt={name} loading="lazy" decoding="async" />}
+                            <b>{word}</b><small>baby {name}{note && ` (${note})`}</small>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))}
+        <section>
+            <h2>What is each animal’s baby called?</h2>
+            <ul class="ln-names">
+                {index.map(([name, entries]) => (
+                    <li>
+                        <span>{pages.has(keyOf(name)) ? <a href={pages.get(keyOf(name))}>{name}</a> : name}</span>
+                        <span>{entries.map(({ word }) => word).join(', ')}</span>
+                    </li>
+                ))}
+            </ul>
+        </section>
+        <section class="ln-more">
+            <KrillionHint baby wanted="a baby animal name" best={['chulengo', 'binlet', 'alevin']} />
+            <h2>Where do these come from?</h2>
+            <p>We checked <a href="https://en.wikipedia.org/wiki/List_of_animal_names">Wikipedia’s list of animal names</a> and <a href="https://en.wiktionary.org/">Wiktionary</a> in December 2026. We sorted the words by how familiar we think they are. “Rare” is our judgment, not a measurement.</p>
+        </section>
+        <ListLinks here={path} />
+        <details class="ln-credits">
+            <summary>Who took the photos</summary>
+            <p>Photos on the cards and in the search box. {credits.map(({ names, by, href, license }) => <>{names}: <a href={href} target="_blank" rel="noopener">{by}</a>, {license}.{' '}</>)}</p>
+        </details>
+        <MoreToDo here={path} />
+    </article>
+</Base>
+
+<style>
+    .ln { overflow-wrap: anywhere; }
+    .ln-three li { grid-template-rows: auto auto 1fr auto; }
+    .ln-three b { font-size: clamp(1.3rem, 5vw, 2rem); }
+    .ln-three small { padding: 3px 8px; color: var(--text-2); }
+    .ln-three strong { font-size: clamp(1rem, 4vw, 1.55rem); }
+    .ln-photos li:has(img) { grid-template-rows: auto auto 1fr; }
+    .ln-photos li:not(:has(img)) { grid-template-rows: auto auto; align-content: center; }
+    .ln-photos b { font-size: clamp(1.05rem, 3.8vw, 1.4rem); }
+    .ln-names { grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); }
+    .ln-names li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .ln-names span + span { color: var(--text-2); }
+    @media (max-width: 480px) {
+        .ln-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .ln :global(.lt-box input) { padding: 0 9px; font-size: 1.16rem; }
+    }
+</style>

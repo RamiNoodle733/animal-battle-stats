@@ -493,8 +493,17 @@ async function saveGames(user) {
     if (/^\/(extreme-diff$|beat\/)/.test(location.pathname) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
-    if (!games.length && !rounds.length) return;
+    let pending = false;
+    try { pending = localStorage.getItem('abs-rounds')?.length > 2; } catch { /* storage is blocked */ }
+    if (!games.length && !rounds.length && !pending && location.pathname !== '/profile') return;
+    const record = await import('./extreme-record.js').catch(() => null);
+    record?.prepareRecord(loadAnimalIndex);
+    if (!games.length && !rounds.length) {
+        record?.syncRecord(authApi);
+        return;
+    }
     const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
+    if ((result.ok && result.body.data?.economy) || result.status === 400) record?.syncRecord(authApi);
     if (result.ok || result.status === 400) dropRounds(rounds);
     if (!result.ok || !result.body.data?.economy) return;
     markSaved(games);

@@ -285,7 +285,7 @@ People get there from the seven fights: the score screen has a tile, and the car
 
 ### Deleting an account
 
-`POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, the copy of their save, tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.
+`POST /api/auth?action=delete-account` (`{ password }`, or `{ confirm: <username> }` for an account without a password; the owner's account is refused) runs `lib/account-deletion.js`: the player's comments and chat messages with the replies under them, their votes on other posts, animal votes, fight-call ballots (the matchup totals keep them as anonymous counts), XP and reward claims, the copy of their save, [Extreme Diff rounds](docs/extreme-record.md) (`extreme_rounds`, by `u`), tournament entries, presence and their `SiteActivity` rows, then the user. The account goes last, so a failed run can be repeated. When something new is stored per user, add it there and to /privacy.
 
 ### The Roblox link
 

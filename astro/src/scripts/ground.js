@@ -1,0 +1,45 @@
+// Only catalog slugs can become image URLs. A missing background leaves the
+// animal and label intact, or the usual arena behind it.
+import grounds from '../../../data/grounds.json';
+import { step } from '../lib/guest-level.mjs';
+
+export { grounds };
+export const highest = level => grounds.findLast(item => item.level <= level);
+export const nextGround = level => grounds.find(item => item.level > level);
+export const photo = (slug, width = 96) => grounds.some(item => item.slug === slug)
+    ? `/images/grounds/${slug}-${width}.webp` : '';
+export const shade = slug => photo(slug)
+    ? ` style="background:linear-gradient(#0004,#0004),url('${photo(slug)}') center/cover"` : '';
+
+export function goal({ level, xp }) {
+    const next = nextGround(level);
+    if (!next) return 'All places are open.';
+    let left = -(xp || 0);
+    for (let n = level; n < next.level; n++) left += step(n);
+    return `${Math.max(0, left).toLocaleString('en-US')} XP to level ${next.level}: the ${next.name.toLowerCase()}`;
+}
+
+export function guestScene(level) {
+    const place = highest(level);
+    return place ? `<p class="ground-guest" style="grid-column:1/-1;margin:0 auto;padding:16px 12px;max-width:320px;font-size:16px;color:white;background:linear-gradient(#0008,#0009),url('${photo(place.slug, 800)}') center/cover">You’d start at level ${level}, in the ${place.name.toLowerCase()}.</p>` : '';
+}
+
+// The existing scene stays underneath while the selected photo loads.
+export function scene(base, slug, width = 800) {
+    if (!base) return;
+    const url = photo(slug, width);
+    const previous = base.nextElementSibling;
+    if (previous?.hasAttribute('data-ground')) {
+        if (previous.getAttribute('src') === url) return;
+        previous.remove();
+    }
+    if (!url) return;
+    const img = document.createElement('img');
+    img.className = base.className;
+    img.dataset.ground = slug;
+    img.alt = '';
+    img.style.objectFit = 'cover';
+    img.onerror = () => img.remove();
+    img.src = url;
+    base.after(img);
+}

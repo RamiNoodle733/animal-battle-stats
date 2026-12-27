@@ -22,6 +22,7 @@
  * GET /api/auth?action=hub - BattlePoints, quests, the daily gift and looks (lib/economy.js)
  * POST /api/auth?action=claim - Claim { what: daily | quest (slot) | chest | pass }
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
+ * POST /api/auth?action=place - Stand in an open place { slug }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
  * GET / POST /api/auth?action=record - Lifetime Extreme Diff stats (?username=) or record { rounds: [{ d, r, p }] }
@@ -48,7 +49,8 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
+const { canPick, placeOf } = require('../lib/grounds');
+const { RewardError, pickPlace, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
@@ -82,7 +84,7 @@ const {
     verifyUnsubscribeToken
 } = require('../lib/email');
 const { 
-    xpToNext, 
+    grantProgress, progressOf, totalXpForLevel,
     processPrestige,
     buildProgressionPayload 
 } = require('../lib/xpSystem');
@@ -309,7 +311,7 @@ function buildUserPayload(user) {
         robloxLinked: Boolean(roblox),
         roblox,
         coins: user.battlePoints || 0,
-        economy: economySummary(normalizeEconomy(user.economy)),
+        economy: { ...economySummary(normalizeEconomy(user.economy)), place: placeOf(user), pickedPlace: canPick(user, user.economy?.place) },
         ownedProfileAnimals: Object.keys(normalizeCollection(user.economy).cards),
         displayName: publicName(user),
         avatar: user.avatar,
@@ -318,13 +320,7 @@ function buildUserPayload(user) {
         requiresUsernameChange: Boolean(user.requiresUsernameChange),
         moderationReason: user.requiresUsernameChange ? user.moderationReason || null : null,
         mutedUntil: isMuted(user) ? user.mutedUntil : null,
-        xp: user.xp || 0,
-        level: user.level || 1,
-        xpToNext: xpToNext(user.level || 1),
-        prestige: user.prestige || 0,
-        lifetimeXp: user.lifetimeXp || 0,
-        battlePoints: user.battlePoints || 0,
-        isPrestigeReady: (user.level || 1) >= 100,
+        ...buildProgressionPayload(user),
         profileAnimal: user.profileAnimal || null,
         createdAt: user.createdAt,
         lastLogin: user.lastLogin
@@ -515,6 +511,7 @@ module.exports = async function handler(req, res) {
 
             case 'claim':
             case 'buy':
+            case 'place':
             case 'equip':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -1774,6 +1771,8 @@ async function handleEconomyAction(req, res, action) {
         let result;
         if (action === 'buy') {
             result = await buyItem(authUser.id, body.item);
+        } else if (action === 'place') {
+            result = await pickPlace(authUser.id, body.slug);
         } else if (action === 'equip') {
             result = await equipItem(authUser.id, body.kind, body.item || null);
         } else if (body.what === 'daily') {
@@ -2301,8 +2300,7 @@ async function handleGetProfile(req, res) {
     await ensureProfileCard(User, user);
 
     // New XP system: xp is already progress toward next level
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
 
     res.status(200).json({
         success: true,
@@ -2508,8 +2506,7 @@ async function handleUpdateProfile(req, res) {
     const usernameChangesRemaining = Math.max(0, 3 - recentChanges.length);
 
     // New XP system: xp is already progress toward next level
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
 
     res.status(200).json({
         success: true,
@@ -2653,7 +2650,9 @@ async function handlePrestige(req, res) {
     }
 
     // Check eligibility
-    const prestigeResult = processPrestige(dbUser.level || 1, dbUser.prestige || 0);
+    if (!buildProgressionPayload(dbUser).isPrestigeReady) return res.status(400).json({ success: false, error: 'Prestige is not ready.' });
+    const lifted = grantProgress(dbUser, 0);
+    const prestigeResult = processPrestige(lifted.level, dbUser.prestige || 0, lifted.xp);
     if (!prestigeResult.success) {
         return res.status(400).json({ success: false, error: prestigeResult.error });
     }
@@ -2673,10 +2672,11 @@ async function handlePrestige(req, res) {
             $set: {
                 level: prestigeResult.newLevel,
                 xp: prestigeResult.newXp,
+                prestigeAt: (dbUser.lifetimeXp || 0) + totalXpForLevel(100),
                 prestige: prestigeResult.newPrestige
             },
             $inc: {
-                battlePoints: prestigeResult.prestigeReward.bp
+                battlePoints: prestigeResult.prestigeReward.bp + lifted.totalBpEarned
             }
         },
         { returnDocument: 'after' }
@@ -2697,7 +2697,7 @@ async function handlePrestige(req, res) {
     return res.status(200).json({
         success: true,
         data: buildProgressionPayload(updatedUser),
-        message: `🌟 Prestige ${updatedUser.prestige}! You earned ${prestigeResult.prestigeReward.bp} BP!`
+        message: `Prestige ${updatedUser.prestige}. You earned ${prestigeResult.prestigeReward.bp + lifted.totalBpEarned} BP.`
     });
 }
 
@@ -2721,8 +2721,7 @@ async function handleGetPublicProfile(req, res) {
     if (user.roblox?.userId) await syncPlayer(user, { maxAge: PUBLIC_MAX_AGE });
 
     // XP calculations
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { level, xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
     // A censored name, or one that breaks the name rules, is never shown.
     const hidden = isNameHidden(user);
     const viewer = getAuthenticatedUserFromRequest(req);
@@ -2737,9 +2736,9 @@ async function handleGetPublicProfile(req, res) {
                 displayName: publicName(user),
                 hidden,
                 profileAnimal: user.profileAnimal || null,
-                level: user.level || 1,
+                level,
                 prestige: user.prestige || 0,
-                xp: user.xp || 0,
+                xp: xpProgress,
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,

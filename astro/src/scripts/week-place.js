@@ -8,7 +8,8 @@ import { measure } from './analytics.js';
 import { doneToday } from './daily-three.js';
 import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
-import { ordinal, playerLink, weekPlace } from './player-link.js';
+import { person } from './person.js';
+import { ordinal, weekPlace } from './player-link.js';
 import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
 const count = (n) => Number(n).toLocaleString(tongue());
@@ -84,15 +85,17 @@ export function makeWeek(root, signedIn) {
         const list = box.querySelector('ol');
         box.querySelector('h3').textContent = say(user ? 'You’re {n} this week' : 'You’d be {n} this week', { n });
         list.innerHTML = place.rows.map((row) => {
-            const name = row.you ? `<b>${esc(say('You'))}</b>` : playerLink(row.profileUrl, row.username);
+            const drawn = person(row, 'week', '');
+            const name = row.you ? `<b>${esc(say('You'))}</b>` : drawn.name;
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
-            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b><span></span>${name}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${name}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
         const slots = list.querySelectorAll('.wp-line > span');
-        loadAnimalIndex().then((animals) => place.rows.forEach(({ profileAnimal }, index) => {
+        loadAnimalIndex().then((animals) => place.rows.forEach((row, index) => {
+            const { profileAnimal } = row;
             const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());
-            if (animal) slots[index].innerHTML = `<img src="${esc(animal.i)}" alt="">`;
+            if (animal) slots[index].outerHTML = person(row, 'week', animal.i).avatar;
         })).catch(() => {});
         if (again) again.hidden = Boolean(next?.more);
         box.querySelector('[data-week-join]')?.addEventListener('click', (event) => join(event.currentTarget));
@@ -114,6 +117,7 @@ export function makeWeek(root, signedIn) {
     }
 
     async function show(user, other) {
+        if (!user) root.dataset.startLevel = guestLevel(Date.now(), other).level;
         if (!request || request.signal.aborted || box.hidden || sent) return;
         sent = true;
         const { signal } = request;

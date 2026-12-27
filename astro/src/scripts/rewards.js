@@ -4,6 +4,8 @@
 import { STREAK } from '../../../lib/extreme-pay.mjs';
 import { ROUNDS, dayNumber, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
+import { goal, grounds, nextGround, photo } from './ground.js';
+import { guestLevel, step } from '../lib/guest-level.mjs';
 import { drawStage, drawXp } from './player-stage.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, showReward, toast, visitor } from './site.js';
 import { sfx } from './sfx.js';
@@ -28,10 +30,13 @@ const today = () => hub?.extreme.day ?? dayNumber(Date.now());
 
 function view(name, { sound = false } = {}) {
     root.dataset.view = name;
+    if (picked) paintTry();
+    if (name === 'levels') paintRoad();
+    else $('[data-road]').replaceChildren();
     for (const button of $$('[data-view-to]')) button.setAttribute('aria-pressed', String(button.dataset.viewTo === name));
     if (sound) {
         sfx.select();
-        history.replaceState(history.state, '', name === 'shop' ? '#shop' : location.pathname);
+        history.replaceState(history.state, '', name === 'today' ? location.pathname : '#' + name);
         scrollTo(0, 0);
     }
 }
@@ -40,7 +45,7 @@ for (const button of $$('[data-view-to]')) button.addEventListener('click', () =
 // /rewards#shop opens the shop and /rewards#frame_gold tries that look on. Anything else is Today.
 function follow() {
     const id = location.hash.slice(1);
-    view(id === 'shop' || LOOKS.has(id) ? 'shop' : 'today');
+    view(id === 'levels' ? 'levels' : id === 'shop' || LOOKS.has(id) ? 'shop' : 'today');
     if (LOOKS.has(id)) tryOn(LOOKS.get(id).kind, id);
 }
 
@@ -162,7 +167,7 @@ function paintTry() {
     const frame = kind === 'frame' ? id : worn('frame');
     const title = LOOKS.get(kind === 'title' ? id : worn('title'))?.name;
     drawStage($('[data-try]'), {
-        name: me ? me.displayName || me.username : 'You', title, frame, animal, level: me?.level || 1,
+        name: me ? me.displayName || me.username : 'You', title, frame, animal, place: root.dataset.view === 'shop' || (root.dataset.view === 'today' && matchMedia('(min-width: 1000px)').matches) ? hub?.place : null, level: me?.level || 1,
         nobody: me ? '<a class="btn" href="/profile?tab=animal">Pick your animal</a>' : ''
     });
     $('[data-t-name]').textContent = look ? look.name : 'No frame';
@@ -234,11 +239,33 @@ $('.rw-shop').addEventListener('click', async (event) => {
 
 /* ---------------------------------------------------------------- the player */
 
+function paintRoad() {
+    if (root.dataset.view !== 'levels' || root.dataset.state === 'loading') return;
+    const progress = hub?.progression || guestLevel();
+    const { level } = progress;
+    const next = nextGround(level);
+    let xp = progress.xp;
+    if (!hub) for (let n = 1; n < level; n++) xp -= step(n);
+    $('[data-road-goal]').textContent = `Level ${level}. ${goal({ level, xp })}`;
+    $('[data-road]').innerHTML = grounds.map(item => {
+        const { slug, name, credit } = item;
+        const state = item === next ? 'Next' : item.level <= level ? 'Open' : 'Locked';
+        const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);
+        return `<li class="road-${state.toLowerCase()}">
+            <div style="background-image:linear-gradient(transparent,#000d),url('${photo(slug, item === next ? 800 : 96)}')">
+                <b>${name}</b>Level ${item.level} · ${state}
+            </div>
+            <small><a href="${esc(credit.sourcePage)}">${esc(credit.artist)}</a> · ${license}</small>
+        </li>`;
+    }).join('');
+}
+
 function paint(data) {
     hub = data;
     root.dataset.state = 'user';
     const { level, xp, xpToNext } = data.progression;
     me = { ...me, level };
+    paintRoad();
     $('[data-w-bp]').textContent = count(data.wallet);
     $('[data-w-level]').textContent = level;
     $('[data-w-level]').classList.toggle('is-long', level > 99);
@@ -278,6 +305,7 @@ function paintHere() {
 function guest() {
     hub = null;
     root.dataset.state = 'guest';
+    paintRoad();
     $('[data-guest]').hidden = false;
     $('[data-wallet]').hidden = true;
     for (const node of $$('[data-member]')) node.hidden = true;

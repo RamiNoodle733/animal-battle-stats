@@ -67,7 +67,7 @@ function bars(rows, { empty = 'Nothing yet.' } = {}) {
     return rows.map((row) => `<li><i style="width:${Math.max(2, Math.round((row.value / max) * 100))}%"></i><span>${row.label}</span><b>${compact(row.value)}${row.note ? ` <small>${row.note}</small>` : ''}</b></li>`).join('');
 }
 
-export function mountStats(root, { avatar }) {
+export function mountStats(root, { person }) {
     if (root.dataset.mounted) return root.statsApi;
     root.dataset.mounted = '1';
     const $ = (selector) => root.querySelector(selector);
@@ -129,7 +129,7 @@ export function mountStats(root, { avatar }) {
             const guests = Number(body.guests) || 0;
             set('[data-st-online]', fmt(count));
             set('[data-st-online-split]', `${fmt(count - guests)} player${count - guests === 1 ? '' : 's'} · ${fmt(guests)} guest${guests === 1 ? '' : 's'}`);
-            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${playerLink(user.profileUrl, user.username, await avatar(user.profileAnimal))}<small>${escapeHtml(pageName(user.page))}</small></li>`));
+            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${playerLink(user.profileUrl, user.username, (await person(user, 'table')).avatar)}<small>${escapeHtml(pageName(user.page))}</small></li>`));
             $('[data-st-online-list]').innerHTML = rows.join('') || '<li class="muted small">No players signed in right now.</li>';
             $('[data-st-updated]').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
         } catch {

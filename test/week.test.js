@@ -111,7 +111,7 @@ test('both tables page across ties, with only public fields and moderated names'
         [3, 80, 'Display_3'], [4, 80, 'Display_1'], [5, 25, 'Display_4']
     ]);
     assert.equal(first.data[1].profileUrl, null);
-    assert.deepEqual(Object.keys(first.data[0]).sort(), ['level', 'profileAnimal', 'profileUrl', 'rank', 'rankedXp', 'title', 'username']);
+    assert.deepEqual(Object.keys(first.data[0]).sort(), ['level', 'place', 'profileAnimal', 'profileUrl', 'rank', 'rankedXp', 'title', 'username']);
     const all = await board();
     assert.deepEqual(all, await board('all'));
     assert.equal(all.board, 'all');
@@ -135,7 +135,7 @@ test('first, tied, middle and last places show the nearest rows and the XP to mo
         if (rank === 1) assert.equal(result.next, null);
         else {
             const { username, profileUrl, profileAnimal, level, rankedXp } = result.rows.find(r => r.rank === rank - 1);
-            assert.deepEqual(result.next, { username, profileUrl, profileAnimal, level, xp: rankedXp });
+            assert.deepEqual(result.next, { username, profileUrl, profileAnimal, level, place: result.rows.find(r => r.rank === rank - 1).place, xp: rankedXp });
         }
     }
     for (const i of [5, 6, 7]) assert.equal((await place('20000', session(i))).place, null);

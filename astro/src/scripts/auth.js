@@ -11,6 +11,7 @@ import { learn, translate, chooser } from './tongue.js';
 import { insideApp } from '../lib/in-app.mjs';
 import { oneTap, stopOneTap } from './one-tap.js';
 import { firstCard } from '../lib/first-card.mjs';
+import { guestScene } from './ground.js';
 import { guestLevel } from '../lib/guest-level.mjs';
 
 const root = document.querySelector('[data-auth]');
@@ -77,6 +78,7 @@ function keepLevel() {
 if (mode === 'signup' && !card && pot.level > 1) {
     keepLevel();
     learned.then(keepLevel);
+    form.insertAdjacentHTML('afterbegin', guestScene(pot.level));
 }
 // What the server has set up: Google and Roblox sign-in, and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })

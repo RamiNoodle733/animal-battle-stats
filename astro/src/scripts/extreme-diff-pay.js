@@ -1,3 +1,4 @@
+import { showLevel } from './levels.js';
 // Getting paid for Extreme Diff: the panel on the score screen (components/ExtremeDiff.astro). A signed-in
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
@@ -56,7 +57,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         };
         return LINES.filter((key) => sum[key]).map((key) => ({ coins: sum[key], label: label[key] }));
     }
-    function level({ level: at, xp, xpToNext }) {
+    function level({ level: at, xp, xpToNext }, reward) {
+        showLevel(root, { level: at, xp }, reward);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
@@ -64,6 +66,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
     const part = (name) => { const node = $(`[data-pay-part="${name}"]`); node.hidden = false; return node; };
     function clear(state) {
+        root.querySelector('[data-ground-win]')?.remove();
         panel.dataset.pay = state;
         panel.hidden = false;
         for (const node of panel.querySelectorAll('[data-pay-part]')) node.hidden = true;
@@ -108,7 +111,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
 
     // The bar fills once for every level gained, then stops where the XP really stands.
-    async function climb({ levelsGained: gained, progression }) {
+    async function climb(reward) {
+        const { levelsGained: gained, progression } = reward;
         const bar = $('[data-pay-bar]');
         const name = $('[data-pay-level]');
         const pace = gained.length > 1 ? 230 : 600;
@@ -125,7 +129,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             bar.classList.remove('jump');
         }
         bar.style.removeProperty('--pace');
-        level(progression);
+        if (open) level(progression, reward);
     }
 
     // What was just earned, one tap to wear. With nothing new, the next look to play for. Then where it all shows.
@@ -260,7 +264,8 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         part('new').innerHTML = '';
         if (!still) await land(lines, reward.coins);
         showReward(reward, $('[data-pay-coins]'), { quiet: true });
-        if (still) level(reward.progression);
+        if (!open) return;
+        if (still) level(reward.progression, reward);
         else await climb(reward);
         if (tag) await landNumber(tag, reward.number);
         unlocks(reward.unlocked);
@@ -334,7 +339,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     /* ---------------------------------------------------------------- the page */
 
-    function hide() { panel.hidden = true; }
+    function hide() { panel.hidden = true; root.querySelector('[data-ground-win]')?.remove(); }
     // Why an extra round pays nothing.
     const unpaid = () => note(say(extra.few ? 'Send in at least 4 animals and an extra round pays.' : 'The first {n} extra rounds a day pay. New ones tomorrow.', { n: EXTRA.most }));
 

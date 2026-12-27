@@ -1,3 +1,4 @@
+import { showLevel } from './levels.js';
 // What a finished day of a daily game pays, under its result (Mystery Fighter, Rare Spawn). A signed-in player's games go to the server,
 // which plays them again and pays once for each day (lib/rewards.js). A guest sees what is waiting, worked out with the same rules, and
 // keeps it by making an account.
@@ -29,6 +30,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
 
     // The parts can stand anywhere in the game. The panel shows as long as one of its own does.
     function part(...names) {
+        root.querySelector('[data-ground-win]')?.remove();
         const parts = [...root.querySelectorAll('[data-pay-part]')];
         for (const node of parts) node.hidden = !names.includes(node.dataset.payPart);
         panel.hidden = !parts.some((node) => !node.hidden && panel.contains(node));
@@ -37,7 +39,8 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         part('say');
         $('[data-pay-part="say"]').innerHTML = html;
     }
-    function level({ level: at, xp, xpToNext }) {
+    function level({ level: at, xp, xpToNext }, reward) {
+        showLevel(root, { level: at, xp }, reward);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
@@ -112,7 +115,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         if (!reward.days?.length) return reward.economy[action].game ? settle(false) : hide();
         week.show(player);
         await paid(reward.days, reward, before, fresh);
-        level(reward.progression);
+        level(reward.progression, reward);
         if (reward.levelsGained?.length) sfx.win();
     }
     async function paid(days, sums, now, fresh) {

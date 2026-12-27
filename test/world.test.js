@@ -1,6 +1,6 @@
 'use strict';
 
-// "14th on the site today" (lib/world.js), with a list in place of the database. scripts/extreme-world.proof.cjs does
+// "3rd on today's leaderboard" (lib/world.js), with a list in place of the database. scripts/extreme-world.proof.cjs does
 // the same against a real MongoDB: fifty people in one second, a guest who signs up, two devices, a thousand people.
 
 const test = require('node:test');
@@ -23,10 +23,12 @@ const TOKEN = 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8';
 async function withFinishers(rows, users, work) {
     const before = [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById];
     PlayerNumbers.findById = () => ({ lean: async () => ({ players: [null, ...users.map(({ _id }) => _id)] }) });
-    ExtremeFinish.aggregate = async ([{ $match: { day } }, { $facet: { all: [{ $group: group }] } }]) => {
-        const all = rows.filter((row) => row.day === day).sort((a, b) => b.score - a.score || a.at - b.at);
+    ExtremeFinish.aggregate = async ([{ $match: { day } }, { $facet: { listed: [who, { $group: group }], top: [same] } }]) => {
+        assert.deepEqual([who, same], Array(2).fill({ $match: { userId: { $ne: null } } }), 'only accounts are on the list');
+        const finished = rows.filter((row) => row.day === day).length;
+        const all = rows.filter((row) => row.day === day && row.userId).sort((a, b) => b.score - a.score || a.at - b.at);
         const mine = group.above.$sum.$cond[0].$gt[1];
-        return [{ all: all.length ? [{ finished: all.length, best: all[0].score, above: all.filter(({ score }) => score > mine).length, below: all.filter(({ score }) => score < mine).length }] : [], top: all.slice(0, 10) }];
+        return [{ all: finished ? [{ finished }] : [], listed: all.length ? [{ players: all.length, best: all[0].score, above: all.filter(({ score }) => score > mine).length, below: all.filter(({ score }) => score < mine).length }] : [], top: all.slice(0, 10) }];
     };
     User.find = () => ({ select: () => ({ lean: async () => users }) });
     try { return await work(); } finally { [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById] = before; }
@@ -50,28 +52,57 @@ test('a guest is a row nobody can follow from one day to the next', () => {
 });
 
 test('ties share the better place, and nobody is placed past the number of people', async () => {
-    const rows = [500, 500, 400, 400, 100].map((score, at) => ({ _id: `r${at}`, day: DAY, score, at, userId: null }));
+    const rows = [500, 500, 400, 400, 100].map((score, at) => ({ _id: `r${at}`, day: DAY, score, at, userId: `u${at}` }));
     await withFinishers(rows, [], async () => {
-        const { finished, best, top, mine } = await world.standing(DAY, { row: 'r3', score: 400 });
-        assert.deepEqual([finished, best, mine.place, mine.below], [5, 500, 3, 1]);
+        const { finished, players, best, top, mine } = await world.standing(DAY, { row: 'r3', score: 400 });
+        assert.deepEqual([finished, players, best, mine.place, mine.below], [5, 5, 500, 3, 1]);
         assert.deepEqual(top.map(({ place }) => place), [1, 1, 3, 3, 5]);
         assert.deepEqual(top.map(({ you }) => you), [false, false, false, true, false]);
         const empty = await world.standing(DAY + 1);
-        assert.deepEqual([empty.finished, empty.best, empty.top, empty.mine], [0, null, [], null]);
+        assert.deepEqual([empty.finished, empty.players, empty.best, empty.top, empty.mine], [0, 0, null, [], null]);
+    });
+});
+
+test('only accounts are on the list: a guest sees which place their score would get, and nobody else sees the guest', async () => {
+    const rows = [['g1', 700], ['u1', 500], ['g2', 400], ['u2', 400], ['u3', 300], ['g3', 100]].map(([who, score], at) => ({ _id: who, day: DAY, score, at, userId: who[0] === 'u' ? who : null }));
+    const list = ({ top }) => top.map(({ place, score, you }) => [place, score, you]);
+    await withFinishers(rows, [], async () => {
+        const seen = await world.standing(DAY);
+        assert.deepEqual([seen.finished, seen.players, seen.best], [6, 3, 500], 'everybody is counted, the best is the best on the list');
+        assert.deepEqual(list(seen), [[1, 500, false], [2, 400, false], [3, 300, false]]);
+        const best = await world.standing(DAY, { row: 'g1', score: 700, guest: true });
+        assert.deepEqual([best.mine.place, best.mine.guest], [1, true]);
+        assert.deepEqual(list(best), [[1, 700, true], [2, 500, false], [3, 400, false], [4, 300, false]], 'the others move down, as they would');
+        const tied = await world.standing(DAY, { row: 'g2', score: 400, guest: true });
+        assert.deepEqual(list(tied), [[1, 500, false], [2, 400, false], [2, 400, true], [4, 300, false]]);
+        assert.deepEqual(list(await world.standing(DAY, { row: 'g3', score: 100, guest: true })).at(-1), [4, 100, true]);
+        const staff = await world.standing(DAY, { row: 'boss', score: 450, staff: true });
+        assert.deepEqual([staff.mine.place, staff.mine.staff, list(staff).length], [2, true, 3], 'staff are told, and stay off');
+    });
+    await withFinishers(rows.filter(({ userId }) => !userId), [], async () => {
+        assert.deepEqual([(await world.standing(DAY)).finished, (await world.standing(DAY)).top], [3, []]);
+        assert.deepEqual(list(await world.standing(DAY, { row: 'g2', score: 400, guest: true })), [[1, 400, true]]);
+    });
+});
+
+test('an account past the tenth place still sees itself, under the ten', async () => {
+    const rows = Array.from({ length: 14 }, (_, at) => ({ _id: `u${at}`, day: DAY, score: 600 - at * 10, at, userId: `u${at}` }));
+    await withFinishers(rows, [], async () => {
+        const { top } = await world.standing(DAY, { row: 'u12', score: 480, animal: 'Otter' });
+        assert.deepEqual([top.length, top[9].place, top[10].place, top[10].you, top[10].animal], [11, 10, 13, true, 'Otter']);
     });
 });
 
 test('a name that is hidden stays hidden, and nothing else about anybody goes out', async () => {
     const someone = { _id: '64f0a1b2c3d4e5f60718293a', username: 'rude_name', displayName: 'Rude', email: 'kid@example.test', requiresUsernameChange: true, profileAnimal: 'Gorilla' };
     const open = { _id: '64f0a1b2c3d4e5f60718293b', username: 'MossGames', displayName: 'Moss Games', email: 'moss@example.test', profileAnimal: 'Otter', level: 8, economy: { place: 'forest' } };
-    const rows = [[someone._id, 600], [open._id, 500], [null, 400]].map(([userId, score], at) => ({ _id: `${DAY}:x:${at}`, day: DAY, score, at, userId }));
+    const rows = [[someone._id, 600], [open._id, 500], [null, 700]].map(([userId, score], at) => ({ _id: `${DAY}:x:${at}`, day: DAY, score, at, userId }));
     await withFinishers(rows, [someone, open], async () => {
         const answer = await world.standing(DAY);
-        assert.deepEqual(answer.top.map(({ username, animal, number }) => [username, animal, number]), [[null, 'Gorilla', null], ['MossGames', 'Otter', 3], [null, null, null]]);
+        assert.deepEqual(answer.top.map(({ username, animal, number }) => [username, animal, number]), [[null, 'Gorilla', null], ['MossGames', 'Otter', 3]]);
         assert.equal(answer.next, 4, 'the number a new player gets');
-        assert.equal(answer.top[2].name, null, 'a guest has no name');
         assert.deepEqual(Object.keys(answer.top[0]).sort(), ['animal', 'name', 'number', 'person', 'place', 'score', 'username', 'you']);
-        assert.deepEqual(answer.top.map(row => row.person), [{ place: null }, { place: 'forest' }, { place: null }]);
+        assert.deepEqual(answer.top.map(row => row.person), [{ place: null }, { place: 'forest' }]);
         assert.doesNotMatch(JSON.stringify(answer), /rude|example\.test|64f0a1b2|:x:/i);
     });
 });

@@ -21,10 +21,11 @@ async function english() {
             judge: (typed, book) => babyAnswer(typed, book, lookup)
         };
     }
+    const { traitWord } = await import('../lib/trait-word.mjs');
     const rule = only ? { only: await cards.file(`traits/${only}`).then(({ names, also }) => new Set([...names, ...also])) } : rules.ASKS[ask][2];
     return {
-        rules, cards, names: cards.names,
-        judge: (typed, book) => rules.judgeBy(rule, typed, book),
+        rules: { ...rules, filesFor: (typed) => rules.filesFor(traitWord(only, typed)) }, cards, names: cards.names,
+        judge: (typed, book) => rules.judgeBy(rule, traitWord(only, typed), book),
         starts: (name) => rules.flat(name)[0] === letter,
         not,
         looked: ({ looks }) => `${looks.toLocaleString('en-US')} look-ups on Wikipedia in November`

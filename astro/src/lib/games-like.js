@@ -6,12 +6,12 @@ const DIFF = { name: 'Extreme Diff', url: absoluteUrl('/extreme-diff') };
 export const OURS = [{ name: 'Rare Spawn', url: absoluteUrl('/rare-spawn') }, DIFF];
 const UNLIMITED = [{ name: 'Rare Spawn Unlimited', url: absoluteUrl('/rare-spawn/unlimited') }, DIFF];
 
-export const dataOf = ({ heading, path, games, questions, above = [], endless = false }) => [
+export const dataOf = ({ heading, path, games, questions, above = [], endless = false, ours = endless ? UNLIMITED : OURS }) => [
     {
         '@type': 'ItemList',
         name: heading,
-        numberOfItems: games.length + OURS.length,
-        itemListElement: [...(endless ? UNLIMITED : OURS), ...games].map(({ name, url }, index) => ({ '@type': 'ListItem', position: index + 1, name, url }))
+        numberOfItems: games.length + ours.length,
+        itemListElement: [...ours, ...games].map(({ name, url }, index) => ({ '@type': 'ListItem', position: index + 1, name, url }))
     },
     { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     {

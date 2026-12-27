@@ -12,8 +12,8 @@ import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
 import { SIZE, SECONDS as TIME } from '../lib/rare.mjs';
 import { nameOf } from '../lib/rare-tongues.js';
 
-const { heading, lead, animal, kinds, questions, path, endless = false } = Astro.props;
-const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const { heading, lead, animal, kinds, questions, path, endless = false, checkedOn = CHECKED } = Astro.props;
+const checked = new Date(`${checkedOn}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const daily = `${ROUNDS} fights a day, ${SECONDS} seconds each, the same for everybody.`;
 const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en'), 'Play without a limit']];
 if (endless) ways.reverse();
@@ -24,6 +24,7 @@ if (endless) ways.reverse();
         <p>{lead}</p>
     </header>
 
+    {Astro.slots.has('default') ? <slot /> : <Fragment>
     <section class="gl-ours">
         <h2>Rare Spawn, the one with animals</h2>
         <p>Name an animal nobody else thinks of. The fewer people look it up, the more points. {endless ? `${SIZE} questions a round, ${TIME} seconds each, as many rounds as you like.` : `${SIZE} questions a day, ${TIME} seconds each, the same for everybody.`} We made this one.</p>
@@ -42,9 +43,12 @@ if (endless) ways.reverse();
         </p>
     </section>
 
+    </Fragment>}
+
     {kinds.map((kind) => (
         <section>
             <h2>{kind.heading}</h2>
+            {path === LIST && kind.heading === 'Common answers win' && <p><a class="gl-chat" href="/games-like-krillion/opposite">The opposite of Krillion: play for the most common answer</a></p>}
             <ul class="gl-games">
                 {kind.games.map((game) => (
                     <li>

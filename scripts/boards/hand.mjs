@@ -1,0 +1,32 @@
+// Words that mostly mean something else in books (a drill, a permit, a ray of light), and names for one sex or age of an animal.
+export const EVERYWHERE = 'Pointer,Char,Spot,Rail,Drill,Permit,Tang,Chat,Sole,Redhead,Screamer,Discus,Dipper,Kite,Sable,Oscar,Ani,Ray,Setter,Fisher,Fossa,Boxer,John Dory,Jungle cat,Harrier,Merlin,Skipper,Argus,Pony,Mongrel,Feral cat,Black cat,Queen bee,Worker bee,Zebrafish,Possum,Gar,Sucker,Grunt,Drum,Ruff,Monitor,Angel,Admiral,Emperor,Monarch,Comma,Bug,Roller,Runner,Racer,King,Queen,Drake,Colt,Ram,Buck,Doe,Hen,Rooster,Cock,Calf,Foal,Kitten,Puppy,Lamb,Cub,Kid,Hog,Bull,Mare,Stallion,Steer,Heifer,Pup,Kit,Ewe,Jack,Jenny,Nag,Mount,Hack,Cob,Bay,Roan,Dun,Gray,Pinto,Palomino,Tabby,Tom,Mouser,Retriever,Terrier,Spaniel,Adder,Nene'.split(',');
+// Only just fits, or says the same twice.
+export const NOT = {
+    a: 'Aphid,Anchovy,Abalone,Aurochs,Atlantic salmon,American bison', b: 'Bass,Bulldog,Black bear,Brown bear', c: 'Coral,Crane,Cardinal,Cod,Cricket,Caribou,Cougar,Catfish,Cobra', f: 'Fruit fly,Flounder', h: 'Honey bee,Husky', l: 'Lark,Loon,Lamprey', m: 'Mite,Maggot', p: 'Pike,Perch', r: 'Rook,Red deer,Rainbow trout,Ragdoll', s: 'Swallow', t: 'Tick,Tilapia,Thoroughbred,Tern,Tabby cat,Thrush,Thrips', w: 'White-tailed deer,Wildcat,Wild turkey,Water buffalo,Whale shark',
+    cat: 'Cat,Wildcat,Tabby cat', dog: 'Dog,Dingo,Kangal Shepherd Dog,Belgian Shepherd,Wolfdog,Cane Corso,Collie', shark: 'Shark,Dogfish', bear: 'Bear,Cave bear', whale: 'Whale', snake: 'Snake,Asp', deer: 'Deer', dino: 'Dinosaur', lizard: 'Lizard,Green iguana,Tegu', wolf: 'Silver fox,Red wolf,Black wolf', anybird: 'Crane,Cardinal,Swallow', anyfish: 'Lamprey,Eel', raptor: 'Gyrfalcon,California condor,Sea eagle',
+    reptile: 'Dinosaur', primate: 'Ape', horns: 'Giraffe,Aurochs,Ox,Bison', stripes: 'Snake,Cat,Cuttlefish,Honey bee,Bumblebee', spots: 'Butterfly,Owl,Frog,Turtle,Trout,Salamander,Bobcat,Seal,Lynx', shell: 'Shrimp,Crayfish,Sea urchin,Prawn,Sea turtle', flippers: 'Blue whale,Sea turtle,Humpback whale,Bottlenose dolphin',
+    webbed: 'Turtle,Crocodile,Polar bear,Hippopotamus,Hippo,Toad,Tern,Mink,Mallard', hooves: 'Camel,Mule,Ox', bigger: 'Ox,Elk,Buffalo,Bison,Dolphin,Giant panda,Panda,Alligator,Gorilla,Cow', hibernate: 'Ant,Butterfly,Bee,Beetle,Mosquito,Lizard,Raccoon,Scorpion,Snail,Firefly,Black bear,Grizzly bear,Brown bear,Salamander,Mouse,Wasp',
+    sting: 'Coral,Catfish,Platypus,Sea urchin,Honey bee,Bumblebee', blood: 'Hookworm,Sea lamprey', noflight: 'Emperor penguin,Little penguin,King penguin,Adélie penguin,African penguin', extinct: 'Ammonite,Aurochs', nocturnal: 'Cat,Lion,Wolf,Fox,Frog,Spider,Snake,Leopard,Hippopotamus,Hippo,Toad,Octopus,Cricket,Cockroach,Beaver',
+    farm: 'Dog,Cat,Bison,Buffalo,Deer,Pigeon,Peacock,Camel,Bee', faster: 'Cow,Goat,Gorilla,Hippopotamus,Hippo,Rhinoceros,Rhino,Elephant,Polar bear,Black bear,Reindeer,Moose,Camel,Coyote,Elk,Jaguar,Cougar,Giraffe,Hyena,Grizzly bear,Brown bear,White-tailed deer,Red deer,Buffalo,Bison,Caribou,Mountain lion,Panther', ocean: 'Salmon,Otter,Cod,Sea lion,Coral,Shrimp,Tuna,Polar bear,Stingray',
+    desert: 'Lion,Elephant,Mouse,Spider,Owl,Hare,Hawk,Kangaroo,Cheetah,Bobcat,Dingo,Beetle,Ostrich,Fox,Armadillo,Iguana,Rabbit,Rat,Ant,Eagle,Cat,Bat,Bee,Wasp,Fly', arctic: 'Bear,Deer,Owl,Goose,Dolphin,Cod,Weasel,Grizzly bear,Brown bear,Krill,Husky,Red fox,Moose,Wolverine,Shark,Stoat,Muskrat,Duck,Swan,Eagle,Mosquito,Jellyfish,Crab', aquatic: 'Blue whale,Mink,Humpback whale', colour: 'Salmon,Coral,Atlantic salmon,White-tailed deer,Red deer,Golden eagle',
+    australia: 'Seal,Shark,Great white shark', africa: 'Seal,Panther,Camel,Cobra,Dog,Cat,Donkey', southamerica: 'Seal,Panther,Alligator,Skunk,White-tailed deer,Hummingbird,Opossum,Wolf,Bear,Dog,Raccoon,Cat', northamerica: 'Seal,Panther,Cardinal,Caribou,Ferret,Axolotl,Wild turkey,Manatee,Mallard,Gopher,Sheep,Goat,Cat'
+};
+// The word people say, where the page about the animal has another name.
+export const PLAIN = 'Alligator,Ape,Seal,Shark,Bison,Buffalo,Panda,Python,Boa,Puma,Panther,Lynx,Iguana,Caterpillar,Beetle,Cobra,Killer whale,Mountain lion,Sea lion,Dinosaur,Hippo,Rhino,Worm,Clam,Mussel,Labrador,Husky,Corgi,Dalmatian,Gazelle,Zebra,Eel,Stingray,Starfish,Seahorse,Pelican,Seagull,Stork,Pheasant,Grouse,Woodpecker,Peacock,Budgie,Groundhog,Mole,Vulture,Buzzard,Caribou,Snake,Monkey'.split(',');
+// Books say little about breeds, so there look-ups weigh more.
+export const WEIGHT = { dog: 0.15, catbreed: 0.25, dino: 0.4 };
+// Maximum number of home continents out of the six.
+export const REGIONS = { australia: 1, africa: 2, southamerica: 2, northamerica: 1 };
+// Lives on more continents than that, but it's what people say there.
+export const YES = { africa: ['Buffalo'], northamerica: ['Bison', 'Cougar', 'Skunk', 'Alligator'] };
+// What stands for a board comes first, in this order: books say cheetah less often than cat, but it's what people say here.
+export const LEAD = {
+    dog: 'Labrador Retriever,Golden Retriever,German Shepherd,Poodle,Bulldog,Husky', shark: 'Great white shark,Hammerhead shark,Tiger shark,Bull shark', whale: 'Blue whale,Orca,Humpback whale,Dolphin,Beluga whale',
+    catbreed: 'Maine Coon,Siamese cat,Persian cat', anybird: 'Eagle,Parrot,Owl,Penguin', anyfish: 'Salmon,Tuna,Goldfish', horns: 'Goat,Deer,Rhinoceros', stripes: 'Zebra,Tiger,Skunk,Bee', spots: 'Leopard,Cheetah,Giraffe,Ladybug,Dalmatian',
+    shell: 'Turtle,Snail,Crab', flippers: 'Dolphin,Seal,Penguin,Whale', hooves: 'Horse,Cow,Goat,Zebra', bigger: 'Elephant,Giraffe,Whale,Hippopotamus,Rhinoceros,Bear', hibernate: 'Bear,Groundhog,Hedgehog',
+    sting: 'Bee,Wasp,Scorpion,Jellyfish,Hornet', blood: 'Mosquito,Bat,Leech,Tick', nocturnal: 'Owl,Bat,Raccoon,Hedgehog', faster: 'Cheetah,Horse,Dog,Lion', ocean: 'Shark,Whale,Dolphin,Octopus', desert: 'Camel,Scorpion,Snake,Lizard,Fennec fox',
+    arctic: 'Polar bear,Fox,Seal,Reindeer,Walrus', africa: 'Lion,Elephant,Giraffe,Zebra', northamerica: 'Bald eagle,Bison,Grizzly bear,Coyote,Raccoon,Skunk', farm: 'Cow,Chicken,Horse,Sheep', aquatic: 'Whale,Dolphin,Seal,Otter'
+};
+// The plain word has no photo of its own, or one that hardly shows it: one kind of it stands there.
+export const PHOTO = { Ape: 'Chimpanzee', Bee: 'Honey bee', Buffalo: 'African buffalo', Cobra: 'King cobra', Dog: 'Golden Retriever', Dolphin: 'Bottlenose dolphin', Mouse: 'House mouse',
+    Gorilla: 'Mountain gorilla', Seal: 'Harbor seal', Catfish: 'Wels catfish', Carp: 'Common carp', Ferret: 'Black-footed ferret', Dinosaur: 'Tyrannosaurus' };

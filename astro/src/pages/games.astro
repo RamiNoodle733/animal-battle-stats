@@ -98,6 +98,11 @@ const jsonLd = [
                     <i aria-hidden="true">+{rarest.points}</i>
                     <span><b>Rare Spawn</b><small>New daily</small></span>
                 </a>
+                <a href="/common-spawn" class="gh-daily gh-beat">
+                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
+                    <i aria-hidden="true">1<img src={getAnimal('zebra').img.thumb} width="76" height="54" alt="" /></i>
+                    <span><b>Common Spawn</b><small>Find the top ten</small></span>
+                </a>
                 <a href="/mystery-fighter" class="gh-daily gh-mystery">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
                     <i aria-hidden="true">?</i>
@@ -179,7 +184,7 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
     .gh-rounds a {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 100px; padding: 5px 2px;
         border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
@@ -233,13 +238,13 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    /* nine tiles next to the title: the second line would wrap and push the first Play button off a laptop's screen */
-    @media (min-width: 1041px) and (max-width: 1599px) {
+    /* ten tiles in one row: on a small laptop the second line would wrap */
+    @media (min-width: 1041px) and (max-width: 1279px) {
         .gh-rounds small { display: none; }
     }
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
-        .gh-rounds { grid-column: 1 / -1; }
+        .gh-rounds { grid-template-columns: repeat(5, minmax(0, 1fr)); }
         .gh-rounds a { min-height: 84px; }
         .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }
         .gh-team small { font-size: .68rem; }
@@ -247,9 +252,8 @@ const jsonLd = [
         .gh-head .screen-sub { font-size: clamp(.7rem, 3.4vw, .88rem); margin: 3px 0 0; }
     }
     @media (max-width: 760px) {
-        .gh-rounds { grid-template-columns: repeat(20, minmax(0, 1fr)); column-gap: 3px; }
-        .gh-rounds a:nth-child(-n+5) { grid-column: span 4; }
-        .gh-rounds a { grid-column: span 5; min-height: 66px; padding-block: 2px; }
+        .gh-rounds { column-gap: 3px; }
+        .gh-rounds a { min-height: 66px; padding-block: 2px; }
         .gh-rounds small { display: none; }
         .gh-rounds a:not(.gh-daily) > img { height: 34px; }
         :is(.gh-mystery, .gh-rare, .gh-close) i { height: 34px; font-size: 2.6rem; }

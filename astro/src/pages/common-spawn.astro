@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import CommonSpawn from '../components/CommonSpawn.astro';
+import { SITE, absoluteUrl } from '../lib/site.js';
+import { stamped } from '../lib/games.js';
+
+const path = '/common-spawn';
+const title = 'Common Spawn: Guess the most common answer about animals';
+const ranking = 'Ranked by how often English books use the name and how often its Wikipedia page is looked up. What a board is best known for comes first.';
+const description = 'Ten covered lines: name the animals everybody thinks of first. Three boards a round, free, no daily limit. Send a friend the same three.';
+const questions = [
+    { q: 'How do I play Common Spawn?', a: 'Type an animal and press Enter or Go. Each of the ten hidden names you find counts once. Try to find all 30 across three boards.' },
+    { q: 'What makes an answer common?', a: ranking },
+    { q: 'What counts as a miss?', a: 'Only an animal that doesn’t fit costs a miss. Answers outside the top ten, repeats and unknown words are free, and one kind of what’s on a line opens it: an African elephant is an elephant. Three misses or 60 seconds end the board. With 20 seconds left, the first letters appear.' },
+    { q: 'Can a friend try my boards?', a: 'Yes. Choose “Send it to a friend” after the round. The link gives them your score and the same three boards.' },
+    { q: 'Is there a daily limit?', a: 'No. Press Again for another free round. Your best score stays on this device. You don’t need an account.' }
+];
+const jsonLd = [
+    {
+        '@type': 'WebApplication', name: 'Common Spawn', url: absoluteUrl(path), applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description
+    },
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    {
+        '@type': 'BreadcrumbList',
+        itemListElement: [['Home', `${SITE.url}/`], ['Games', absoluteUrl('/games')], ['Common Spawn', absoluteUrl(path)]].map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item }))
+    }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/common-spawn/preview.jpg')} imageAlt="Common Spawn: find the top ten animals" active="games" biome="arena" jsonLd={jsonLd}>
+    <CommonSpawn />
+    <div class="cs-more">
+        {questions.map(({ q, a }) => <section><h2>{q}</h2><p>{a}</p></section>)}
+        <a class="link" href="/games-like-krillion/opposite">More games where common answers win</a>
+    </div>
+</Base>
+
+<style>
+    .cs-more { width: min(100%, 660px); margin: 32px auto; }
+    .cs-more h2 { font: 900 1.6rem/1 var(--font-display); margin: 20px 0 5px; }
+    .cs-more p { color: var(--text-2); line-height: 1.5; }
+</style>

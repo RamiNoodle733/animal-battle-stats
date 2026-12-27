@@ -82,6 +82,7 @@ export const called = ({ what, words }, how = '') => `${how ? `${how} ${what}` :
 
 // Some game questions are broader than their page. Keep those answers in the game and out of the examples.
 const omit = {
+    ocean: /^stingray$/,
     crab: /horseshoe crab|halloween|christmas|yeti crab|heikegani/,
     catbreed: /domestic (short|long) haired|aphrodite|maltese cat|squitten|cyprus cat/,
     horse: /przewalski|^pony$|mustang|sable island|coffin bay|axios horse|lavradeiro/,

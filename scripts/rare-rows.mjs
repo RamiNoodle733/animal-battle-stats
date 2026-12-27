@@ -52,7 +52,7 @@ const kinds = {
 // The game's own word on a name: two animals can share one, and the page says what the game would say.
 const books = new Map();
 const read = (start) => { const file = path.join(data, 'rare', 'names', `${start}.json`); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { animals: [], names: [] }; };
-function judged(rule, name) {
+export function judged(rule, name) {
     const files = filesFor(name);
     if (!books.has(files.join())) books.set(files.join(), bookOf(...files.map(read)));
     return judgeBy(rule, name, books.get(files.join()));
@@ -69,11 +69,14 @@ const row = ([name, looks, photo]) => [name, looks, photo || 0];
 // some of them, evenly from the first to the last
 const spread = (list, most) => (list.length <= most ? list : Array.from({ length: most }, (_, i) => list[Math.floor(i * (list.length - 1) / (most - 1))]));
 
+// The same exclusions for list pages and Common Spawn, before choosing any photos.
+export const printable = ([name, , , groups, latin], scientific = false) => !FAMILY.has(name) && !LEAVE.has(name) && !KIND.test(flat(name)) && !latinPair(name) && !/^Pan-/.test(name) && !GROUP.test(name) && !SHY.test(name) && !PIG.test(name) && !CLAN.test(name)
+    && (!latin || groups.includes('D') && !name.includes(' ') || scientific && !name.includes(' '));
+
 // all: the animals of the list. rule: what the game asks for. more: everyday words that count too. scientific: Latin names are fine as well.
 // cover: the well-known one that has to be there, for the top of the page.
 export function rowsOf(all, rule, { more = [], scientific = false, cover } = {}) {
-    const good = all.map((one) => [...one]).filter(([name, looks, , groups, latin]) => looks >= LEAST && !FAMILY.has(name) && !LEAVE.has(name) && !KIND.test(flat(name)) && !latinPair(name) && !/^Pan-/.test(name) && !GROUP.test(name) && !SHY.test(name) && !PIG.test(name) && !CLAN.test(name)
-        && (!latin || groups.includes('D') && !name.includes(' ') || scientific && !name.includes(' ')));
+    const good = all.map((one) => [...one]).filter((one) => one[1] >= LEAST && printable(one, scientific));
     for (const one of more) if (!good.some(([name]) => flat(name) === flat(one[0]))) good.push([...one]);
     // ("North American jaguar" counts like the jaguar there: a second name for a famous animal, so it isn't one of its own here)
     for (const one of good) {

@@ -103,7 +103,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
-    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back']) {
+    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -117,9 +117,9 @@ test('the day’s own game counts under its name, every other round with “_mor
     for (const event of said) assert.ok(COUNTED.has(event), event);
 });
 
-test('signup, game offers, untimed play and Rare animals steps count once per page and never under automation', async () => {
+test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try'];
+    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open'];
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
     for (const webdriver of [false, true]) {

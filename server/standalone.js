@@ -376,10 +376,12 @@ function localPath(location) {
 // Vercel passes the original query along with a redirect or rewrite; keys the
 // destination sets itself win.
 function withQuery(destination, originalSearch) {
-    const [target, targetSearch] = splitUrl(destination);
+    const hashAt = destination.indexOf('#');
+    const fragment = hashAt === -1 ? '' : destination.slice(hashAt);
+    const [target, targetSearch] = splitUrl(hashAt === -1 ? destination : destination.slice(0, hashAt));
     const merged = { ...parseQuery(originalSearch), ...parseQuery(targetSearch) };
     const search = querystring.stringify(merged);
-    return search ? `${target}?${search}` : target;
+    return (search ? `${target}?${search}` : target) + fragment;
 }
 
 // ---------------------------------------------------------------------------

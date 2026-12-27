@@ -55,6 +55,7 @@ async function visit(t, { width = 375, height = 812, motion = false, saved = tru
         const body = request.postDataJSON();
         if (request.url().endsWith('next-guess')) {
             state.guesses.push(body);
+            if (state.closed) return route.fulfill({ status: 409, json: { data: { began: true } } });
             if (state.nap && state.guesses.length === 1) return route.fulfill({ status: 503, json: {} });
             return route.fulfill({ json: state.user ? { guess: body } : { receipt: 'example' } });
         }
@@ -87,6 +88,154 @@ async function lock(page, word) {
     await page.locator('[data-no-pick] button').click();
     await page.locator('[data-no-locked]').waitFor();
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs-next-2'))?.receipt);
+}
+
+const direct = (page) => page.goto(origin + '/extreme-diff#guess');
+
+test('the direct photo opens first, then the very same block returns under the score', async (t) => {
+    const { page, photos, broken } = await visit(t, { saved: false });
+    await page.addInitScript(() => {
+        window.sawIntro = false;
+        function watch() {
+            const intro = document.querySelector('.xd-intro');
+            if (intro?.offsetWidth && getComputedStyle(intro).visibility === 'visible') window.sawIntro = true;
+            else requestAnimationFrame(watch);
+        }
+        requestAnimationFrame(watch);
+    });
+    await direct(page);
+    await page.locator('[data-screen="guess"] #no-input').waitFor();
+    assert.deepEqual(photos, [[2, 1]]);
+    assert.equal(await page.evaluate(() => window.sawIntro), false);
+    const block = await page.locator('[data-next-opponent]').elementHandle();
+    assert.equal(await page.locator('[data-guess-play].btn-gold').count(), 0);
+    await lock(page, 'hedgehog');
+    assert.equal(await text(page, 'no-name'), 'Locked in: Hedgehog');
+    assert.match(await text(page, 'no-wait'), /^You’ll know in /);
+    await page.locator('[data-no-guest] [data-join-email]').waitFor();
+    assert.equal(await text(page, 'remind-calendar'), 'Tell me if I was right');
+    assert.equal(await page.locator('.xd-guess .btn-gold:visible').count(), 1);
+    await page.locator('[data-guess-play]').click();
+    await page.locator('.xd-intro [data-play]:enabled').waitFor();
+    assert.equal(await page.locator('.xd-example').isVisible(), true);
+    assert.equal(await block.evaluate((node) => node.closest('[data-screen]').dataset.screen), 'over');
+    await page.locator('[data-play]').tap({ force: true });
+    for (let i = 0; i < 7; i++) {
+        await page.locator('[data-phase="pick"]').waitFor();
+        await page.clock.fastForward(31000);
+        await page.clock.runFor(1500);
+        await page.locator('[data-phase="verdict"] [data-next]').tap();
+    }
+    await page.locator('.xd-result [data-no-locked]').waitFor();
+    assert.equal(await block.evaluate((node) => node === document.querySelector('.xd-result [data-next-opponent]')), true);
+    assert.equal(await page.locator('[data-next-opponent]').count(), 1);
+    assert.deepEqual(broken, []);
+});
+
+test('a finished day keeps the score screen at the direct address', async (t) => {
+    const { page, broken } = await visit(t);
+    await direct(page);
+    await page.locator('[data-phase="over"] .xd-result [data-no-photo].ready').waitFor();
+    assert.equal(await page.locator('.xd-guess').isVisible(), false);
+    assert.deepEqual(broken, []);
+});
+
+test('the direct address gives the earlier answer first and a way to the new guess', async (t) => {
+    const { page, photos, broken } = await visit(t, { saved: false });
+    await page.addInitScript(() => localStorage.setItem('abs-next-1', JSON.stringify({ guess: 'hedgehog' })));
+    await direct(page);
+    await page.locator('[data-no-card]').waitFor();
+    assert.equal(await text(page, 'no-answer'), 'You called it!');
+    assert.ok(photos.every(([day]) => day === 1));
+    await page.getByRole('link', { name: 'Guess the next one' }).click();
+    await page.locator('.xd-guess #no-input').waitFor();
+    assert.deepEqual(photos.at(-1), [2, 1]);
+    assert.equal(await page.locator('[data-no-reveal]').isVisible(), false);
+    assert.deepEqual(broken, []);
+});
+
+for (const fault of ['missing', 'closed']) {
+    test('the direct address falls back to the opening when the photo is ' + fault, async (t) => {
+        const state = await visit(t, { saved: false });
+        const { page } = state;
+        state[fault] = true;
+        await direct(page);
+        if (state.closed) {
+            await page.fill('#no-input', 'hedgehog');
+            await page.locator('[data-no-pick] button').click();
+        }
+        await page.locator('.xd-intro [data-play]:enabled').waitFor();
+        assert.ok(state.photos.length && state.photos.every(([day, look]) => day === 2 && look === 1));
+        assert.equal(await page.locator('.xd-guess').isVisible(), false);
+        assert.deepEqual(state.broken, []);
+    });
+}
+
+test('an account guess opens locked and Play is gold when no reminder is offered', async (t) => {
+    const state = await visit(t, { saved: false });
+    const { page } = state;
+    state.user = { id: 'p1', username: 'TestOtter', level: 1, battlePoints: 0, economy: { nextGuess: { day: 2, animal: 'hedgehog' } } };
+    await page.addInitScript(() => localStorage.setItem('abs:remind', JSON.stringify({ used: true })));
+    await direct(page);
+    await page.locator('.xd-guess [data-no-locked]').waitFor();
+    assert.equal(await text(page, 'no-name'), 'Locked in: Hedgehog');
+    assert.equal(await page.locator('[data-guess-play].btn-gold').isVisible(), true);
+    assert.equal(await page.locator('.xd-guess .btn-gold:visible').count(), 1);
+    assert.equal(await page.locator('[data-no-guest]').isVisible(), false);
+    assert.deepEqual(state.guesses, []);
+    assert.deepEqual(state.broken, []);
+});
+
+test('a direct guess survives reload and offers Look when the day turns', async (t) => {
+    const { page, guesses, broken } = await visit(t, { saved: false });
+    await direct(page);
+    await lock(page, 'hedgehog');
+    const left = await text(page, 'no-wait');
+    await page.reload();
+    await page.locator('.xd-guess [data-no-locked]').waitFor();
+    assert.equal(await text(page, 'no-wait'), left);
+    assert.equal(guesses.length, 1);
+    await page.clock.setSystemTime(dayStart(2) + 1000);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.locator('[data-no-out]').waitFor();
+    assert.equal(await text(page, 'no-wait'), 'The hidden animal is out');
+    await page.locator('[data-no-out]').click();
+    await page.locator('[data-no-card]').waitFor();
+    assert.equal(await text(page, 'no-answer'), 'You called it!');
+    assert.deepEqual(broken, []);
+});
+
+test('an unlocked photo refreshes at midnight even with a half-typed name', async (t) => {
+    const { page, broken } = await visit(t, { saved: false });
+    await direct(page);
+    await page.fill('#no-input', 'hedge');
+    await page.clock.setSystemTime(dayStart(2) + 1000);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.locator('.xd-guess [data-no-photo].ready[src="/api/next/3/1.webp"]').waitFor();
+    assert.equal(new URL(page.url()).hash, '#guess');
+    assert.deepEqual(broken, []);
+});
+
+for (const [width, height] of [[320, 568], [375, 812], [1366, 768]]) {
+    test(`direct photo fits at ${width} x ${height}`, async (t) => {
+        const { page, broken } = await visit(t, { width, height, saved: false });
+        for (const lang of ['en', 'de', 'es', 'fr', 'it', 'ja', 'pl', 'pt', 'ru']) {
+            await page.goto(origin + '/extreme-diff?lang=' + lang + '#guess');
+            await page.locator('.xd-guess [data-no-photo].ready').waitFor();
+            const visible = ['.hud', '.no-pic', '.no label', '#no-input', '[data-no-pick] button'];
+            if (lang !== 'en') assert.equal(await page.locator('[data-extreme]').getAttribute('lang'), lang);
+            await fits(page, ['.xd-guess', '.no', '[data-guess-play]', ...visible]);
+            if (width > 320) visible.push('[data-guess-play]');
+            for (const selector of visible) {
+                const rect = await page.locator(selector).boundingBox();
+                assert.ok(rect.y >= -1 && rect.y + rect.height <= height + 1, lang + ' ' + selector + ' ' + JSON.stringify(rect));
+            }
+            const pic = await page.locator('.no-pic').boundingBox();
+            if (width === 375) assert.ok(Math.abs(pic.height - height * .4) <= 2);
+            if (width > 760) assert.ok(Math.abs(pic.width - 560) <= 1 && Math.abs(pic.x * 2 + pic.width - width) < 20);
+        }
+        assert.deepEqual(broken, []);
+    });
 }
 
 for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]]) {

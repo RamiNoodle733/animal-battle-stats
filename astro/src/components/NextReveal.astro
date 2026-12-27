@@ -28,7 +28,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         .xd-page.xd-revealing .hud .brand-word { display: flex !important; }
     }
     .xd-revealing .xd .xd-intro { justify-content: flex-start; padding: 0 0 12px; gap: 10px; }
-    .xd-revealing .xd-intro > :not(.nr, .xd-play, .xd-running) { display: none; }
+    .xd-revealing .xd-intro > :not(.nr, .xd-play, .xd-running, [data-guess-next]) { display: none; }
     .xd-revealing .xd-play { width: min(480px, 100% - 32px); min-width: 0; white-space: normal; }
     .xd-revealing .xd-intro .xd-play:not(:disabled) { animation: none; }
     .xd-revealing .xd-play:disabled { visibility: hidden; }

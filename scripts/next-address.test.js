@@ -31,3 +31,9 @@ test('nobody can read tomorrow’s animal before its day has begun, and everybod
     assert.ok(photos.some(({ id }) => unhide(id) === answer.animal), answer.animal);
     assert.deepEqual(looks.map(({ status }) => status), [200, 200, 200, 200, 200, 200]);
 });
+
+test('the short address leads straight to the photo', async () => {
+    const answer = await fetch(`${SITE}/guess`, { redirect: 'manual' });
+    assert.equal(answer.status, 307);
+    assert.match(answer.headers.get('location'), /\/extreme-diff\?[^#]*utm_campaign=guess#guess$/);
+});

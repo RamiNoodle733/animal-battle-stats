@@ -41,6 +41,8 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     const tomorrow = today + 1;
     const box = $('next-opponent');
     const photo = $('no-photo');
+    const playToday = $('guess-play');
+    const guessing = () => root.dataset.phase === 'guess';
     const bell = $('remind');
     const place = bell.nextElementSibling;
     const share = $('share');
@@ -58,10 +60,12 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     const picker = makePicker(box, {
         prefix: 'no-', blocked: () => '', look: () => {}, hint: () => '',
         pick(guess) {
-            if (!daily || !current()) return;
+            if (!daily) return;
+            if (!current()) return countdown();
             if (!readGuess(tomorrow)) {
                 keepGuess(tomorrow, { guess });
                 measure('next_locked');
+                if (guessing()) measure('guess_locked');
                 note(tomorrow);
             }
             draw();
@@ -80,6 +84,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         clearTimeout(photoTimer);
         loaded = true;
         photo.classList.add('ready');
+        if (guessing()) draw();
         if (daily && !seenToday) seen?.observe(box);
     };
     photo.onerror = () => { clearTimeout(photoTimer); failed = true; draw(); };
@@ -100,18 +105,28 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
 
     function countdown() {
         if (!daily) return;
-        if (!current()) return draw();
+        if (!current()) {
+            if (guessing() && !readGuess(tomorrow)) return location.reload();
+            return draw();
+        }
         const time = until(Date.now()).replace(/\.$/, '');
         $('no-left').textContent = say('New fights in {time}', { time });
         $('no-wait').textContent = say('You’ll know in {time}.', { time });
     }
 
     function draw() {
+        if (guessing() && failed) return showIntro();
         const guess = readGuess(tomorrow)?.guess;
         const out = Boolean(guess) && !current(); // the new day has begun while they were waiting here
         const visible = daily && !failed && (current() || out);
         const locked = visible && animals?.get(guess);
-        box.hidden = !visible;
+        box.hidden = !visible || (guessing() && !loaded);
+        if (guessing()) {
+            playToday.hidden = box.hidden || out;
+            playToday.classList.remove('btn-gold');
+            box.classList.toggle('guessed', Boolean(locked));
+            if (!box.hidden) measure('guess_open');
+        }
         share.classList.toggle('btn-gold', !visible);
         if (locked) {
             $('no-name').textContent = say('Locked in: {animal}', { animal: locked.n });
@@ -119,7 +134,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (locked && !out) {
             if (!box.contains(bell)) $('no-remind').append(bell);
         } else if (box.contains(bell)) place.before(bell);
-        const guest = locked && !out && user === null && !window.ABS_UNSURE;
+        const guest = locked && !box.hidden && !out && user === null && !window.ABS_UNSURE;
         $('no-guest').hidden = !guest;
         pay.moveJoin(guest ? $('no-guest') : null);
         $('no-locked').hidden = !locked;
@@ -137,8 +152,14 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             }
             if (!locked && !$('no-input').value) picker.open(say('Type your guess'), { focus: false });
         }
-        if (daily) remind(current());
+        if (daily) remind(current() && (!guessing() || Boolean(locked)));
     }
+
+    $('no-out').addEventListener('click', (event) => {
+        if (location.hash !== '#guess') return;
+        event.preventDefault();
+        location.reload();
+    });
 
     // What the server paid for that day, false when it had nothing to pay, and undefined for guests or while it doesn't answer.
     async function claim(day) {
@@ -157,13 +178,17 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         return reward.opened.find((item) => item.day === day) || false;
     }
 
+    function waiting(roster) {
+        return days.find((day) => {
+            const kept = readGuess(day);
+            return !kept?.opened && roster.has(account?.day === day ? account.animal : kept?.guess);
+        });
+    }
+
     // A receipt survives seeing the answer as a guest, until the account gets it.
     async function open() {
         if (attempted) return;
-        const day = days.find((day) => {
-            const kept = readGuess(day);
-            return !kept?.opened && animals.has(kept?.guess);
-        });
+        const day = waiting(animals);
         if (day === undefined) {
             if (user === undefined) return;
             attempted = true;
@@ -189,6 +214,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         const right = await reveal({ root, answer, animals, guess, owed, today, still, payment: claim(day), here });
         if (right === undefined || readGuess(day).opened) return;
         keepGuess(day, { opened: true });
+        $('guess-next').hidden = location.hash !== '#guess';
         measure('next_open');
         measure(right ? 'next_right' : 'next_wrong');
     }
@@ -213,6 +239,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (key === 'abs-next-' + tomorrow && daily) draw();
     });
     return {
+        pending(roster) { return waiting(roster) !== undefined; },
         load(roster, search, bySlug) {
             animals = bySlug;
             picker.load(roster, search);
@@ -223,11 +250,17 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             sync();
         },
         screen(over) {
-            daily = over;
+            daily = over || guessing();
+            if (guessing()) playToday.before(box);
+            else if (box.closest('.xd-guess')) {
+                box.classList.remove('guessed');
+                $('friend-result').after(box);
+            }
             document.body.classList.toggle('xd-ending', daily);
             if (root.dataset.phase !== 'intro') {
                 document.body.classList.remove('xd-revealing');
                 $('no-reveal').hidden = true;
+                $('guess-next').hidden = true;
             }
             if (!daily) {
                 $('no-paid').hidden = true;

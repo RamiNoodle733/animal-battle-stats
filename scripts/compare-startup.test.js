@@ -678,7 +678,8 @@ test('a tap on a phone restyles only what it changes', async t => {
     assert.ok(await most('choose', () => list.locator('.pk-card').nth(4).tap()) < 330);
     assert.equal(await list.isVisible(), false);
     assert.equal(await page.textContent('[data-side=a] [data-f-name]'), chosen);
-    assert.ok(await most('fight', () => page.tap('[data-fight]')) < 120);
+    // GitHub's machines count 91 to 120 here, depending on what falls into one frame. The whole page would be 600.
+    assert.ok(await most('fight', () => page.tap('[data-fight]')) < 180);
     const cdpHold = async type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: 195, y: 250 }] : [] });
     assert.ok(await most('hold to speed up', () => cdpHold('touchStart')) < 60);
     assert.equal(await page.locator('.vs.is-fast').count(), 1);

@@ -4,6 +4,16 @@ At the end of a day of Extreme Diff stands a very close piece of a photo of one 
 in. When the new day has begun the camera moves back, and they learn whether they were right: 300 BattlePoints and 60 XP, or 50
 and 10 for coming back (`astro/src/lib/next-pay.mjs`, [ECONOMY.md](ECONOMY.md)). It's there to bring people back the next day.
 
+## The direct way
+
+`/guess` redirects to `/extreme-diff?utm_source=video&utm_medium=short-address&utm_campaign=guess#guess`.
+Before the seven fights are finished, the same photo and picker move from the score to their own screen.
+An unanswered earlier guess gets its reveal first. “Guess the next one” leads back to the photo.
+“Play today’s fights” opens the usual explanation. At 00:00 UTC a locked guess offers “Look” and an empty one reloads.
+`guess_open`, `guess_locked` and `guess_play` count this route alongside the usual photo and guess counts.
+
+## Where it lives
+
 | File | What it is |
 |---|---|
 | `lib/next-opponent.mjs` | Which animal: the first of that day's seven that is among the first 200 photos of `data/zoom.json` |

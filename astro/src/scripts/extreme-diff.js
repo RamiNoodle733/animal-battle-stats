@@ -22,7 +22,7 @@ import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { drawThree } from './daily-three.js';
 import { notHere } from './real-animal.js';
-import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast } from './site.js';
+import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { answerFirst } from './answer-first.js';
@@ -35,6 +35,7 @@ const touch = matchMedia('(pointer: coarse)');
 const today = dayNumber(Date.now());
 let made = setFrom(location.hash); // /extreme-diff#siege: seven fights with a theme come first, and don't count
 let wanted = Boolean(made);
+const direct = location.hash === '#guess';
 const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.
 const weighed = today >= 2;
@@ -548,7 +549,7 @@ function drawRecord() {
 function countdown() {
     opponent.countdown();
     const node = $('[data-countdown]');
-    remind(finishedOn(today) && !newDay());
+    if (root.dataset.phase !== 'guess') remind(finishedOn(today) && !newDay());
     if (newDay()) {
         if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
         return;
@@ -647,17 +648,18 @@ function running() {
     note.hidden = !game.startedAt;
     note.textContent = seconds > 0 ? say('Its clock is still running: {n} seconds left', { n: seconds }) : say('Time ran out on fight {n} while you were away', { n: game.picks.length + 1 });
 }
-function start() {
+function start(guess = false) {
     begin(today, false);
     if (game.picks.length === ROUNDS && !wanted) over({ replay: true });
+    else if (guess && !opponent.pending(animals)) screen('guess');
     else intro();
 }
 // The game kept for today has changed under this page. An extra round goes on, and a fight is seen through first:
 // next() looks again.
 function restart() {
     if (!roster.length || game?.practice || root.dataset.phase === 'fight') return;
-    const played = root.dataset.phase !== 'intro';
-    start();
+    const played = !['intro', 'guess'].includes(root.dataset.phase);
+    start(root.dataset.phase === 'guess');
     if (played && root.dataset.phase === 'over') toast(say('You already finished today. This is the score that counts.'));
 }
 const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // the server knows the English names
@@ -675,7 +677,26 @@ const pay = makePay({
     onStreak: (extreme) => { account = extreme; if (roster.length) drawRecord(); if (root.dataset.phase === 'over') drawAgain(); },
     onNumber: (number) => world.numbered(number)
 });
-const opponent = makeNext({ root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still, showIntro: () => screen('intro') });
+const opponent = makeNext({
+    root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still,
+    showIntro: () => root.dataset.phase === 'guess' ? intro() : screen('intro')
+});
+
+$('[data-guess-next]').addEventListener('click', (event) => {
+    event.preventDefault();
+    if (newDay()) return location.reload();
+    clearInterval(ticking);
+    if (finishedOn(today)) start();
+    else screen('guess');
+    toTop();
+});
+$('[data-guess-play]').addEventListener('click', () => {
+    measure('guess_play');
+    history.replaceState(history.state, '', location.pathname + location.search);
+    if (newDay()) return location.reload();
+    start();
+    toTop();
+});
 
 // Today's game, from the fight it has got to.
 function goOn() {
@@ -716,6 +737,7 @@ function next() {
 let stuck = false; // the animals could not be loaded, or are taking too long
 function retry() {
     stuck = true;
+    delete root.dataset.direct;
     delete root.dataset.coming;
     $('[data-play-text]').textContent = say('Try again');
     $('[data-play]').disabled = false;
@@ -811,7 +833,11 @@ learned.then((reader) => {
     $('[data-day]').textContent = say('New every day: {n} fights, {seconds} seconds each', { n: ROUNDS, seconds: SECONDS });
 });
 if (questions) chooser(questions, learned);
-Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
+// A player's guess or score can be from another device. Guests don't wait, and a stalled lookup still lets them play.
+let member = false;
+try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
+const accountReady = direct && member && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
+Promise.all([loadAnimalIndex(), learned, accountReady]).then(([loaded, reader]) => {
     clearTimeout(patience);
     if (!loaded.length) throw new Error('No animals');
     roster = named(loaded);
@@ -825,12 +851,13 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
     // #league: somebody wants to start one (pages/games-like-krillion.astro).
     const together = location.hash === '#league';
-    const [asked, tapped] = made || together ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const [asked, tapped] = made || together || direct ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
-    if (foe) warm(foe, tapped); else start();
+    if (foe) warm(foe, tapped); else start(direct);
     opponent.load(roster, search, animals);
+    delete root.dataset.direct;
     if (together) {
         history.replaceState(null, '', location.pathname + location.search);
         league.start();
@@ -841,6 +868,10 @@ Promise.all([loadAnimalIndex(), learned]).then(([loaded, reader]) => {
 // follows a game that another tab has taken further.
 function checkDay() {
     if (document.hidden || !roster.length) return;
+    if (root.dataset.phase === 'guess') {
+        if (!newDay() && finishedOn(today)) return start();
+        return opponent.countdown();
+    }
     if (root.dataset.phase === 'over') countdown();
     if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;

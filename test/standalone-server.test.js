@@ -144,6 +144,12 @@ test('standalone server routes a built site', async (t) => {
     }
 
     assert.equal((await get(port, '/')).body, '<h1>home</h1>');
+    const guess = 'utm_source=video&utm_medium=short-address&utm_campaign=guess#guess';
+    for (const query of ['', '?lang=fr&utm_source=other']) {
+        const response = await get(port, '/guess' + query);
+        assert.equal(response.status, 307);
+        assert.equal(response.headers.location, '/extreme-diff?' + (query ? 'lang=fr&' : '') + guess);
+    }
     const challenge = await get(port, '/compare?a=megalodon&b=russian-tortoise&na=3&nb=712346&arena=water&pick=b&challenge=1&utm_source=ignored');
     assert.equal(challenge.status, 200);
     assert.match(challenge.headers['cache-control'], /no-store/);

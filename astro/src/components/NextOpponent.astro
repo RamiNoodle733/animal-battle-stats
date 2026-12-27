@@ -50,6 +50,13 @@ import UiIcon from './UiIcon.astro';
     [data-no-offer] { margin-bottom: 8px; text-wrap: balance; }
     .no-locked :global([data-countdown]), .no-locked :global([data-join-why]) { display: none; }
     @media (min-width: 761px) { .no-pic img { height: clamp(140px, 20vh, 240px); } }
+    :global(.xd-guess) .no-pic img { height: 40vh; height: 40svh; }
+    :global(.xd-guess) .no.guessed .no-pic img { height: 30vh; height: 30svh; }
+    @media (max-height: 640px) {
+        :global(.xd-guess) .no-pic img { height: 31vh; height: 31svh; }
+        :global(.xd-guess) .no form { gap: 8px; }
+        :global(.xd-guess) .no label { font-size: 1.55rem; }
+    }
     @media (max-width: 360px) { .no form .btn small { font-size: .8rem; } .no-locked :global(.xd-next .btn) { font-size: 1.35rem; } }
 </style>
 <style is:global>

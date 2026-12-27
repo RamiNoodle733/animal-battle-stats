@@ -193,6 +193,9 @@ test('vercel.json redirects answer at the edge and keep the query', async () => 
 
     assert.deepEqual(await location('/battle?a=lion&b=tiger'), [308, '/compare?a=lion&b=tiger']);
     assert.deepEqual(await location('/battlepoints'), [307, '/profile']);
+    const guess = 'utm_source=video&utm_medium=short-address&utm_campaign=guess#guess';
+    assert.deepEqual(await location('/guess'), [307, '/extreme-diff?' + guess]);
+    assert.deepEqual(await location('/guess?lang=fr&utm_campaign=other'), [307, '/extreme-diff?lang=fr&' + guess]);
     assert.deepEqual(await location('/methodology?from=nav'), [308, '/about?from=nav#model']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?utm=x'), [308, '/compare?utm=x&a=bald-eagle&b=pelican']);
     assert.deepEqual(await location('/compare/bald-eagle-vs-pelican?a=other'), [308, '/compare?a=bald-eagle&b=pelican']);

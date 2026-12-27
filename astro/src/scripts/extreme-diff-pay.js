@@ -338,7 +338,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     async function arrive(user) {
         const { game, last } = user.economy.extreme;
         const here = savedGame(today);
-        const playing = !['intro', 'over'].includes(root.dataset.phase);
+        const playing = !['intro', 'guess', 'over'].includes(root.dataset.phase);
         player = user;
         onStreak(user.economy.extreme);
         const same = here?.picks.join() === game?.picks.join();
@@ -406,7 +406,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             if (target && !target.contains(join)) {
                 target.append(join);
                 join.hidden = false;
-                offerJoin(join, back());
+                offerJoin(join, target.closest('.xd-guess') ? encodeURIComponent(location.pathname + location.search + '#guess') : back());
             } else if (!target && !panel.contains(join)) {
                 $('[data-pay-status]').before(join);
                 join.hidden = panel.dataset.pay !== 'guest';

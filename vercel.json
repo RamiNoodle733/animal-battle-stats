@@ -68,6 +68,11 @@
       "permanent": false
     },
     {
+      "source": "/guess",
+      "destination": "/extreme-diff?utm_source=video&utm_medium=short-address&utm_campaign=guess#guess",
+      "permanent": false
+    },
+    {
       "source": "/lion",
       "destination": "/dont-wake-the-lion?utm_source=video&utm_medium=short-address&utm_campaign=lion",
       "permanent": false

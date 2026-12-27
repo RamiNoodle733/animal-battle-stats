@@ -50,9 +50,9 @@ export function makeReminder({ box, today, back, run }) {
     // A calendar can't be reached from inside TikTok and the like, nor from the site on an iPhone's home screen.
     const calendars = !navigator.standalone && !insideApp(navigator.userAgent);
     const mark = () => `${today}.${run()}`;
-    async function tell(mine, at) {
-        const told = mark();
-        await ask({ subscription: mine, at: nextTime(at, Date.now()), lang: tongue(), day: today, streak: run() });
+    async function tell(mine, at, played = true) {
+        const told = played ? mark() : '';
+        await ask({ subscription: mine, at: nextTime(at, Date.now()), lang: tongue(), day: played ? today : null, streak: run() });
         write({ ...read(), at, told });
     }
     function forget() {
@@ -64,13 +64,14 @@ export function makeReminder({ box, today, back, run }) {
 
     tap.addEventListener('click', async () => {
         const next = box.closest('[data-next-opponent]');
+        const played = !box.closest('.xd-guess');
         tap.disabled = true;
         // Some browsers put the question behind a small icon. The calendar is offered while it waits there.
         const waiting = setTimeout(() => { failed = true; draw(true); }, 8000);
         try {
             const answer = await Notification.requestPermission();
             if (answer === 'granted') {
-                await tell(await address(true), reminderTime(Date.now()));
+                await tell(await address(true), reminderTime(Date.now()), played);
                 measure('reminder_on');
                 if (next) measure('next_remind');
             } else measure('reminder_no');
@@ -113,7 +114,7 @@ export function makeReminder({ box, today, back, run }) {
     function draw(over) {
         const kept = read();
         const running = Boolean(kept.at) && notifies();
-        if (over && running) passOn(kept);
+        if (over && running && !box.closest('.xd-guess')) passOn(kept);
         if (over && running) {
             const time = new Date(nextTime(kept.at, Date.now())).toLocaleTimeString(tongue() === 'en' ? 'en-US' : tongue(), { hour: 'numeric', minute: '2-digit' });
             const words = say('We’ll remind you every day at {time}.', { time });
@@ -130,7 +131,7 @@ export function makeReminder({ box, today, back, run }) {
         const next = box.closest('[data-next-opponent]');
         for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
         tap.querySelector('span').textContent = say(next ? 'Tell me if I was right' : 'Remind me every day');
-        if (next) next.closest('.xd-result').querySelector('[data-share]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);
+        if (next) next.closest('[data-screen]').querySelector('[data-share], [data-guess-play]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);
         if (calendar.hidden) return;
         calendar.querySelector('span').textContent = failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say(next ? 'Tell me if I was right' : 'Remind me every day');
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());

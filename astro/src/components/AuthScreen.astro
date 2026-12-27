@@ -1,4 +1,5 @@
 ---
+import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 // Log in, sign up, forgot and reset password: one game-style screen, four modes.
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
@@ -104,6 +105,7 @@ const PERKS = [
                         <summary>Add an email (optional)</summary>
                         <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
                         <label class="small" data-updates hidden><input type="checkbox" name="updates" /> <span>Email me about new features and game updates. Optional, unsubscribe anytime.</span></label>
+                        <label class="small" data-sunday hidden><input type="checkbox" name="sundayPlace" /> <span>{sundayLabel}</span></label>
                     </details>}
                 </form>
 
@@ -156,6 +158,8 @@ const PERKS = [
     .password { position: relative; }
     .password input { width: 100%; padding-right: 7rem; }
     .password button { position: absolute; inset: 0 0 0 auto; padding: 0 12px; background: none; border: 0; font-size: .82rem; cursor: pointer; }
+    .optional label.small:not([hidden]) { display: flex; gap: 8px; align-items: center; padding: 6px 0; font-size: .9rem; }
+    .optional label.small input { flex: none; width: 18px; height: 18px; accent-color: var(--gold); }
     .optional summary { padding: 10px 0; font-size: .87rem; color: var(--text-2); cursor: pointer; }
     .optional .fld { margin-bottom: 8px; }
     .or[hidden] { display: none; }

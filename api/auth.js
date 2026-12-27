@@ -45,6 +45,7 @@ const User = require('../lib/models/User');
 const { canonicalProfileAnimal, randomNamedAnimal, randomProfileAnimal } = require('../lib/profile-animals');
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
+const sunday = require('../data/sunday-mail.json');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
@@ -303,6 +304,7 @@ function buildUserPayload(user) {
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
         ...(typeof user.isSelected === 'function' && user.isSelected('password') ? { hasPassword: Boolean(user.password) } : {}),
         emailVerified: Boolean(user.emailVerified),
+        ...(sunday.on && { sundayMail: true, sundayOffer: canOfferSunday(user) }),
         emailNotifications: normalizeNotificationPreferences(user.emailNotifications || {}),
         authProviders,
         needsPublicName: needsPublicName(user),
@@ -358,7 +360,7 @@ module.exports = async function handler(req, res) {
         res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
         // googleId stands in the address of Google's own sign-in page too: it says who asks, and opens nothing.
         const google = getGoogleConfig(req);
-        return res.status(200).json({ success: true, data: { google: Boolean(google), ...(google && { googleId: google.clientId }), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured() } });
+        return res.status(200).json({ success: true, data: { google: Boolean(google), ...(google && { googleId: google.clientId }), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured(), ...(sunday.on && { sundayMail: true }) } });
     }
 
     try {
@@ -1930,7 +1932,7 @@ async function handleSignup(req, res) {
         username,
         email: normalizedEmail || `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
         publicNameChosen: true,
-        ...(normalizedEmail && req.body.updates === true ? { emailNotifications: { enabled: true, newFeatures: true } } : {}),
+        ...(normalizedEmail && initialTopics(req.body)),
         password,
         emailVerified: false,
         ...verification?.fields
@@ -1997,6 +1999,12 @@ async function handleAddEmail(req, res) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
     const already = () => res.status(409).json({ success: false, error: 'You already have an email.' });
+    if (sunday.on && req.body.resend === true && current.email === email && !current.emailVerified && emailConfigured()) {
+        const { token, fields } = newVerification();
+        const saved = await User.updateOne({ _id: current._id, email, emailVerified: false }, { $set: fields });
+        const mailed = Boolean(saved.modifiedCount) && await mailVerification(req, current, token);
+        return res.status(200).json({ success: true, data: { mailed } });
+    }
     if (hasRealEmail(current)) return already();
     const taken = () => res.status(400).json({ success: false, error: 'An account with this email already exists' });
     if (await User.exists({ email })) return taken();
@@ -2134,9 +2142,29 @@ function getAuthenticatedRequestUser(req) {
     return verifyToken(token);
 }
 
+function initialTopics(body) {
+    const picked = sunday.on && body.sundayPlace === true;
+    if (!picked && body.updates !== true) return {};
+    return {
+        emailNotifications: { enabled: true, newFeatures: body.updates === true, ...(picked && { sundayPlace: true }) },
+        ...(picked && { sundayClosed: true })
+    };
+}
+
+function canOfferSunday(user) {
+    const prefs = user.emailNotifications;
+    return Boolean(user.emailVerified && isValidEmail(user.email) && !user.sundayClosed &&
+        !prefs?.unsubscribedAt && !prefs?.sundayPlace && !(user.sundayAskedAt > Date.now() - 7 * 86400000));
+}
+
+function anyTopic(prefs) {
+    return Boolean(prefs.sundayPlace || prefs.newFeatures || prefs.commentReplies || prefs.tournamentUpdates);
+}
+
 function pickNotificationPreferenceUpdates(body = {}) {
-    const allowedKeys = ['enabled', 'weeklyDigest', 'newFeatures', 'commentReplies', 'tournamentUpdates'];
+    const allowedKeys = ['enabled', 'newFeatures', 'commentReplies', 'tournamentUpdates'];
     const updates = {};
+    if (sunday.on && typeof body.sundayPlace === 'boolean') updates.sundayPlace = body.sundayPlace;
 
     allowedKeys.forEach((key) => {
         if (Object.prototype.hasOwnProperty.call(body, key)) {
@@ -2178,18 +2206,39 @@ async function handleUpdateNotificationPreferences(req, res) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
 
-    const current = normalizeNotificationPreferences(user.emailNotifications || {});
-    const updates = pickNotificationPreferenceUpdates(req.body || {});
-    const next = { ...current, ...updates };
-
-    if (Object.prototype.hasOwnProperty.call(updates, 'enabled')) {
-        next.unsubscribedAt = updates.enabled ? null : (current.unsubscribedAt || new Date());
-    } else if (next.enabled && current.unsubscribedAt) {
-        next.unsubscribedAt = null;
+    if (user.passwordChangedAt && signedBefore(getRequestToken(req), user.passwordChangedAt)) {
+        return res.status(401).json({ success: false, error: 'Log in again.' });
     }
-
-    user.emailNotifications = next;
-    await user.save();
+    if (sunday.on && req.body?.sundayPrompt === 'show') {
+        const shown = canOfferSunday(user) && await User.updateOne({
+            _id: user._id, emailVerified: true, sundayClosed: { $ne: true },
+            'emailNotifications.unsubscribedAt': null, 'emailNotifications.sundayPlace': { $ne: true },
+            $or: [{ sundayAskedAt: null }, { sundayAskedAt: { $lte: new Date(Date.now() - 7 * 86400000) } }]
+        }, { $set: { sundayAskedAt: new Date() } });
+        return res.status(200).json({ success: true, data: { show: Boolean(shown.modifiedCount) } });
+    }
+    const current = user.emailNotifications?.toObject() || {};
+    const updates = pickNotificationPreferenceUpdates(req.body || {});
+    if (updates.sundayPlace && (!user.emailVerified || !isValidEmail(user.email))) {
+        return res.status(400).json({ success: false, error: 'Confirm your email first' });
+    }
+    if (current.unsubscribedAt || updates.enabled === false || 'sundayPlace' in updates ||
+        (sunday.on && req.body?.sundayPrompt === 'dismiss')) user.sundayClosed = true;
+    if (updates.sundayPlace) {
+        // Switching on just this topic cannot revive older, paused subscriptions.
+        if (!current.enabled || current.unsubscribedAt) {
+            for (const key of ['newFeatures', 'commentReplies', 'tournamentUpdates']) updates[key] ??= false;
+        }
+        updates.enabled = true;
+    }
+    if (updates.enabled === false && user.emailNotifications?.sundayPlace) updates.sundayPlace = false;
+    if ('enabled' in updates) {
+        updates.unsubscribedAt = updates.enabled ? null : (current.unsubscribedAt || new Date());
+    } else if (Object.keys(updates).length && !anyTopic({ ...current, ...updates })) {
+        updates.enabled = false;
+    }
+    for (const [key, value] of Object.entries(updates)) user.set('emailNotifications.' + key, value);
+    if (user.isModified()) await user.save();
 
     return res.status(200).json({
         success: true,
@@ -2214,25 +2263,22 @@ async function handleUnsubscribe(req, res) {
         return res.status(404).json({ success: false, error: 'User not found.' });
     }
 
-    const preferences = normalizeNotificationPreferences(user.emailNotifications || {});
-    preferences.enabled = false;
-    preferences.weeklyDigest = false;
-    preferences.newFeatures = false;
-    preferences.commentReplies = false;
-    preferences.tournamentUpdates = false;
-    preferences.unsubscribedAt = new Date();
-    user.emailNotifications = preferences;
+    const onlyPlace = payload.scope === 'sundayPlace';
+    user.sundayClosed = true;
+    user.set('emailNotifications.sundayPlace', false);
+    if (!onlyPlace) {
+        for (const key of ['newFeatures', 'commentReplies', 'tournamentUpdates']) user.set('emailNotifications.' + key, false);
+        user.set('emailNotifications.unsubscribedAt', new Date());
+    }
+    if (!anyTopic(user.emailNotifications)) user.set('emailNotifications.enabled', false);
     await user.save();
 
+    const message = onlyPlace ? 'Your Sunday place emails have stopped.' : 'You have been unsubscribed from notification emails.';
     if (req.method === 'GET' && !(req.headers.accept || '').includes('application/json')) {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        return res.status(200).send('<!doctype html><html><head><title>Unsubscribed</title></head><body><h1>You are unsubscribed</h1><p>You will no longer receive Animal Battle Stats notification emails.</p><p>You can opt back in from your profile settings.</p></body></html>');
+        return res.status(200).send('<!doctype html><html><head><title>Unsubscribed</title></head><body><h1>You are unsubscribed</h1><p>' + message + '</p><p>You can opt back in from your profile settings.</p></body></html>');
     }
-
-    return res.status(200).json({
-        success: true,
-        message: 'You have been unsubscribed from notification emails.'
-    });
+    return res.status(200).json({ success: true, message });
 }
 
 // ==================== ME ====================
@@ -2480,8 +2526,16 @@ async function handleUpdateProfile(req, res) {
         user.$where = { username: originalUsername, publicNameChosen: user.publicNameChosen ?? { $exists: false }, requiresUsernameChange: { $ne: true } };
         user.publicNameChosen = true;
         // Only an explicit, unchecked-by-default choice can subscribe a new player.
-        if (req.body?.updates === true && hasRealEmail(user) && !user.emailNotifications?.unsubscribedAt) {
-            user.emailNotifications = { ...normalizeNotificationPreferences(user.emailNotifications), enabled: true, newFeatures: true };
+        if (hasRealEmail(user) && !user.emailNotifications?.unsubscribedAt) {
+            const topics = initialTopics(req.body || {});
+            if (topics.emailNotifications) {
+                user.set('emailNotifications.enabled', true);
+                if (topics.emailNotifications.newFeatures) user.set('emailNotifications.newFeatures', true);
+                if (topics.sundayClosed) {
+                    user.set('emailNotifications.sundayPlace', true);
+                    user.sundayClosed = true;
+                }
+            }
         }
     }
 

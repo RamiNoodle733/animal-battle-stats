@@ -1,4 +1,6 @@
 ---
+import sunday from '../../../data/sunday-mail.json';
+import { terms } from '../lib/sunday-mail.mjs';
 import LegalPage from '../components/LegalPage.astro';
 import { SITE, SOCIAL } from '../lib/site.js';
 
@@ -33,6 +35,7 @@ const SECTIONS = [
             <li>There's no minimum age. Younger players should ask a parent or guardian before making an account.</li>
             <li>One account per person. Keep your password to yourself; you're responsible for what happens on your account.</li>
             <li>Usernames and display names have to follow the community rules. A name that breaks them is hidden from other players until it's changed.</li>
+            {sunday.on && <li>{terms}</li>}
             <li>You can make an account with a username and password. An email is optional and lets you reset your password. You can also sign in with Google, GitHub or Roblox and manage those connections from your profile.</li>
             <li>Choose Delete account under Profile → Settings → Account. Your profile, posts, messages, votes and places in the standings disappear right away.</li>
             <li>When the delete box says we keep a copy, we keep your account, sign-ins, email, save and activity private for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> within that time to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. We can't recover accounts deleted without a copy.</li>

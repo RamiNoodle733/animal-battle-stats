@@ -11,7 +11,8 @@ import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
 import { person } from './person.js';
 import { weekPlace } from './player-link.js';
-import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
+import { label as sundayLabel } from '../lib/sunday-mail.mjs';
+import { authApi, escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
 function hint(place) {
     if (place.next) return passLine(place.missing, place.next.username);
@@ -44,6 +45,7 @@ export function makeWeek(root, signedIn) {
         request?.abort();
         seen?.disconnect();
         if (again) again.hidden = false;
+        box?.querySelector('[data-sunday-offer]')?.remove();
         if (box) box.hidden = true;
     }
     function wait() {
@@ -76,6 +78,29 @@ export function makeWeek(root, signedIn) {
         }
     }
 
+    async function offerSunday(list, signal) {
+        const save = body => authApi('notification-preferences', { method: 'PUT', body });
+        const reply = await save({ sundayPrompt: 'show' });
+        if (!reply.ok || !reply.body.data?.show || signal.aborted) return;
+        const line = document.createElement('div');
+        line.className = 'small';
+        line.dataset.sundayOffer = '';
+        line.innerHTML = '<label><input type="checkbox" name="sundayPlace"> ' + sundayLabel +
+            '</label> <button type="button" aria-label="Do not ask again">×</button><span role="status"></span>';
+        list.after(line);
+        const check = line.querySelector('input');
+        const close = line.querySelector('button');
+        async function decide(body) {
+            check.disabled = close.disabled = true;
+            const result = await save(body);
+            if (result.ok) return line.remove();
+            check.checked = check.disabled = close.disabled = false;
+            line.querySelector('span').textContent = 'Could not save. Try again.';
+        }
+        check.addEventListener('change', () => decide({ sundayPlace: true }));
+        close.addEventListener('click', () => decide({ sundayPrompt: 'dismiss' }));
+    }
+
     function render(place, user) {
         const n = position(place.place);
         const next = play(user, again);
@@ -90,6 +115,9 @@ export function makeWeek(root, signedIn) {
             return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${name}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
+        if (user?.sundayOffer && user.emailVerified && !user.emailNotifications?.sundayPlace && !user.emailNotifications?.unsubscribedAt) {
+            offerSunday(list, request.signal).catch(() => {});
+        }
         const slots = list.querySelectorAll('.wp-line > span');
         loadAnimalIndex().then((animals) => place.rows.forEach((row, index) => {
             const { profileAnimal } = row;

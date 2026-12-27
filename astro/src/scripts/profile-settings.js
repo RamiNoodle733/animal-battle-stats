@@ -214,6 +214,15 @@ export function makeSettings({ root, player, onChange, reload }) {
         emailNote.textContent = say(mailed ? 'Check your email to verify it.' : 'Email saved. We could not send the link.');
     });
 
+    $('[data-send-link]').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        const result = await post('add-email', { email: me.email, resend: true });
+        emailNote.hidden = false;
+        emailNote.textContent = result.body?.data?.mailed ? 'Check your email to verify it.' : 'We could not send the link.';
+        button.disabled = false;
+    });
+
     function paintAccount() {
         const hasEmail = me.hasEmail !== false;
         add.hidden = hasEmail;
@@ -224,10 +233,13 @@ export function makeSettings({ root, player, onChange, reload }) {
         verified.className = `chip ${me.emailVerified ? 'chip-green' : 'chip-gold'}`;
         $('[data-p-notify-head]').hidden = !hasEmail;
         $('[data-p-notify]').hidden = !hasEmail;
+        $('[data-sunday]').hidden = !me.sundayMail || !me.emailVerified;
+        $('[data-confirm-first]').hidden = !me.sundayMail || me.emailVerified;
+        $('[data-send-link]').hidden = ready.email === false;
         const wanted = me.emailNotifications || {};
         for (const box of $$('[data-n]')) {
             box.checked = Boolean(wanted[box.dataset.n]);
-            box.disabled = box.dataset.n !== 'enabled' && !wanted.enabled;
+            box.disabled = box.dataset.n === 'sundayPlace' ? !me.sundayMail || !me.emailVerified : box.dataset.n !== 'enabled' && !wanted.enabled;
         }
         for (const row of $$('[data-account-provider]')) {
             const name = row.dataset.accountProvider;

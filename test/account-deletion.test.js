@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
+const MODELS = ['User', 'SundayMail', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
 
 function response() {
     return {
@@ -67,7 +67,7 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.deepEqual(deleted('Comment')[0]._id.$in.map(String), [String(ownComment), String(replyToIt)], 'own comment and the reply under it');
         assert.deepEqual(deleted('ChatMessage')[0]._id.$in.map(String), [String(ownMessage)]);
         assert.equal(String(deleted('Vote')[0].votedBy), String(userId));
-        for (const name of ['MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'TournamentSubmission']) assert.equal(String(deleted(name)[0].userId), String(userId), name);
+        for (const name of ['MatchupVoteBallot', 'SundayMail', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'TournamentSubmission']) assert.equal(String(deleted(name)[0].userId), String(userId), name);
         assert.equal(String(deleted('LeagueMember')[0].user), String(userId), 'their places in leagues');
         assert.deepEqual(deleted('ExtremeRound'), [{ u: userId }]);
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');

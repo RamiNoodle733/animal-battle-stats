@@ -1,4 +1,5 @@
 ---
+import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 // A player's profile: /profile is your own, /profile/<username> is anyone's (vercel.json sends it here and
 // scripts/profile.js reads the name). Your animal stands in the Extreme Diff arena with your frame around it,
 // then every day you played, the titles you earned, the animals you win with and your cards.
@@ -175,7 +176,8 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                     <label><input type="checkbox" data-n="enabled" /><span>Allow email notifications</span></label>
                     <label><input type="checkbox" data-n="tournamentUpdates" /><span>Tournament updates</span></label>
                     <label><input type="checkbox" data-n="newFeatures" /><span>New features and game updates</span></label>
-                    <label><input type="checkbox" data-n="weeklyDigest" /><span>Weekly digest</span></label>
+                    <label data-sunday hidden><input type="checkbox" data-n="sundayPlace" /><span>{sundayLabel}</span></label>
+                    <div data-confirm-first hidden>Confirm your email first <button class="btn" type="button" data-send-link>Send verification link</button></div>
                 </div>
                 <div class="p-google">
                     <h3 class="sub-h">Connected accounts</h3>
@@ -304,7 +306,8 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
     .p-main details[open] > :not(summary) { margin-top:12px; }
     .p-main details:not([open]) > :not(summary) { display:none; }
     .p-main .fld input { min-width:0; width:100%; }
-    .p-toggles label { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-2); cursor: pointer; }
+    .p-toggles [data-confirm-first] { padding: 8px 12px; font-size: .9rem; }
+    .p-toggles label:not([hidden]) { display: flex; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--text-2); cursor: pointer; }
     .p-toggles input { width: 18px; height: 18px; accent-color: var(--cyan); }
     .p-logout { justify-self: start; }
     .p-delete { display: grid; gap: 8px; margin-top: 14px; padding: 12px; border: 1px solid rgba(255, 77, 77, 0.35); border-radius: 10px; background: rgba(255, 77, 77, 0.05); }

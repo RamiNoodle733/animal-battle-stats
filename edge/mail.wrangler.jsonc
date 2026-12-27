@@ -1,0 +1,10 @@
+{
+    "name": "abs-mail",
+    "main": "./mail.mjs",
+    "compatibility_date": "2026-12-01",
+    "workers_dev": false,
+    "preview_urls": false,
+    "observability": { "enabled": false, "logs": { "invocation_logs": false } },
+    "vars": { "ABS_ORIGIN": "https://animal-battle-stats.onrender.com" },
+    "triggers": { "crons": ["20,50 0-3 * * MON", "20 4 * * MON", "0 14 * * MON", "25,55 0-4 * * TUE"] }
+}

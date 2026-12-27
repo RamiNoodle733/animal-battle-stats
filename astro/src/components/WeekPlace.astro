@@ -8,6 +8,10 @@
     .week-place[hidden] { display: none !important; }
     .week-place h3 { display: grid; align-content: center; height: 42px; margin: 0; font: 900 clamp(1.25rem, 6.6vw, 1.7rem)/1 var(--font-display); text-wrap: balance; color: #fff; }
     .week-place:not(:lang(en)) h3 { font-size: clamp(1rem, 4.8vw, 1.3rem); }
+    .week-place [data-sunday-offer] { display: flex; align-items: center; gap: 4px; font-size: .9rem; }
+    .week-place [data-sunday-offer] label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .week-place [data-sunday-offer] input { flex: none; width: 18px; height: 18px; accent-color: var(--gold); }
+    .week-place [data-sunday-offer] button { flex: none; padding: 8px 12px; color: var(--text-2); font-size: 1.25rem; }
     .week-place ol { display: grid; align-content: start; gap: 5px; min-height: 200px; list-style: none; padding: 0; margin: 0; }
     .week-place li { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; box-sizing: border-box; min-width: 0; height: 44px; padding: 0 8px; border-radius: 9px; background: #181a1f; color: #fff; }
     .week-place .wp-line { display: grid; grid-template-columns: minmax(24px, auto) 36px minmax(0, 1fr) 30px minmax(62px, auto); align-items: center; gap: 8px; font: 800 1rem/1.1 var(--font-body); font-variant-numeric: tabular-nums; }

@@ -2,11 +2,14 @@
 // which plays them again and pays once for each day (lib/rewards.js). A guest sees what is waiting, worked out with the same rules, and
 // keeps it by making an account.
 import { makeWeek } from './week-place.js';
+import { countedToday } from './extreme-diff-remind.js';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
+import { preview } from '../lib/device-run.mjs';
+import { onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
 import { count, say } from '../lib/tongue.mjs';
 import { offerJoin, signIns } from './join.js';
-import { authApi, escapeHtml as esc, showReward, scoreVisitor } from './site.js';
+import { authApi, escapeHtml as esc, showReward, paintStreak, scoreVisitor } from './site.js';
 import { sfx } from './sfx.js';
 
 // a line whose <a> leads to this address
@@ -118,6 +121,8 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     async function paid(days, sums, now, fresh) {
         part('sum', 'levels');
         level(now);
+        const latest = days.at(-1);
+        if (latest.day === today()) countedToday(latest.day, latest.streak).catch(() => {});
         await numbers(days, sums, fresh);
     }
 
@@ -129,11 +134,16 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const games = waiting(null);
         const save = rules.newSave();
         const days = rules.addDays(save, games);
+        const own = preview(action, days, today());
+        const here = onThisDevice(today());
+        paintStreak(here.played || !own.counted ? here : { ...own, played: own.counted }, fresh);
+        if (here.played) countedToday(today(), here.streak).catch(() => {});
         if (!days.length) return finishedOn(today())?.saved ? note(linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), logIn())) : hide();
         const total = (key) => days.reduce((sum, day) => sum + day[key], 0);
-        week.show(null, { coins: total('coins'), xp: total('xp') });
+        week.show(null);
+        document.dispatchEvent(new Event('abs:waiting'));
         part('sum', 'join');
-        $('[data-pay-why]').textContent = save.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: save.streak }) : say('Make a free account to keep it.');
+        $('[data-pay-why]').textContent = own.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: own.streak }) : say('Make a free account to keep it.');
         offerJoin(panel, back());
         await numbers(days, { coins: total('coins'), xp: total('xp') }, fresh);
     }

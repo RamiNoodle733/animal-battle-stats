@@ -1,4 +1,4 @@
-// The level a guest has reached: what an account would have the moment it is made. The daily game with its extra rounds and the
+// The level a guest has reached: what an account would have the moment it is made. All daily games, extra rounds and the
 // picks on Versus, Vote and in a tournament wait on this device until then, and all of it is paid at once.
 import { dayNumber, onThisDevice } from './extreme-diff-day.mjs';
 

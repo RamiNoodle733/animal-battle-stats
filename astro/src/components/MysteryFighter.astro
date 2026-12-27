@@ -19,7 +19,7 @@ const { endless = false } = Astro.props;
 <section class="xd mf" data-mystery data-phase="wait" data-arena="land" data-endless={endless ? '' : undefined} aria-label={endless ? 'Guess the animal' : 'Mystery Fighter'}>
     <header class="mf-head">
         <h1>{endless ? <>Guess the animal<span class="visually-hidden"> unlimited</span></> : 'Mystery Fighter'}</h1>
-        <p data-which></p>
+        <div><p data-which></p>{!endless && <p data-day-run hidden></p>}</div>
     </header>
     <ExtremeArena secret>
         <p class="mf-left" data-left>{TRIES} tries</p>
@@ -88,6 +88,8 @@ const { endless = false } = Astro.props;
     .mf { --yes: #1f7a37; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
     .mf-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 14px 8px; }
     .mf-head h1 { font: 900 1.6rem/1 var(--font-display); letter-spacing: .015em; text-transform: uppercase; white-space: nowrap; }
+    .mf-head > div { min-width: 0; }
+    .mf [data-pay-lines] li { font-size: max(14px, .875rem); }
     .mf-head p { overflow: hidden; text-overflow: ellipsis; font-size: .88rem; font-weight: 700; white-space: nowrap; color: var(--text-2); }
     .mf-head .xd-link { padding: 0; font-size: .88rem; white-space: nowrap; }
     .mf .xd-pit { height: clamp(180px, 31vh, 330px); }

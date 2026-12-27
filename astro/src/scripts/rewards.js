@@ -2,7 +2,7 @@
 // on the other. Everything shown comes from /api/auth?action=hub, and claiming, buying and wearing go through the
 // same API. The server decides what is paid (lib/rewards.js).
 import { STREAK } from '../../../lib/extreme-pay.mjs';
-import { ROUNDS, dayNumber, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
+import { ROUNDS, dayNumber, onThisDevice, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, showReward, toast, visitor } from './site.js';
@@ -58,20 +58,21 @@ function paintGo(fought, done) {
     go.classList.toggle('btn-steel', done);
 }
 
-function paintExtreme({ day, streak, saving, game }) {
+function paintExtreme({ day, streak, saving, game, counted = Boolean(game) }) {
     const run = $('[data-x-run]');
     run.hidden = !streak;
     run.firstElementChild.textContent = streak;
+    run.lastElementChild.textContent = streak === 1 ? 'day in a row' : 'days in a row';
     // A health bar that fills a piece a day, up to the next look. Which one that is depends on what they own.
     const next = hub && ROAD.find(({ id, earn }) => !owns(id) && earn.value > streak);
     $('[data-x-road]').hidden = !next;
     if (next) {
         const { value } = next.earn;
         const left = value - streak;
-        $('[data-x-bar]').innerHTML = Array.from({ length: value }, (_, i) => `<i class="${i < streak ? 'is-on' : i === streak && !game ? 'is-next' : ''}"></i>`).join('');
+        $('[data-x-bar]').innerHTML = Array.from({ length: value }, (_, i) => `<i class="${i < streak ? 'is-on' : i === streak && !counted ? 'is-next' : ''}"></i>`).join('');
         $('[data-x-bar]').setAttribute('aria-label', `${streak} of ${value} days`);
         $('[data-x-goal]').className = `rw-goal${next.kind === 'frame' ? ` look-frame ${next.id}` : ''}`;
-        $('[data-x-next]').innerHTML = `${left === 1 && !game ? 'Play today and you unlock' : `${plural(left, streak ? 'more day' : 'day')} in a row ${left === 1 ? 'unlocks' : 'unlock'}`} the <b>${esc(next.name)}</b> ${next.kind}.`;
+        $('[data-x-next]').innerHTML = `${left === 1 && !counted ? 'Play today and you unlock' : `${plural(left, streak ? 'more day' : 'day')} in a row ${left === 1 ? 'unlocks' : 'unlock'}`} the <b>${esc(next.name)}</b> ${next.kind}.`;
     }
     // A game that somebody else's account on this device already has is not this player's.
     const kept = savedGame(day);
@@ -81,7 +82,7 @@ function paintExtreme({ day, streak, saving, game }) {
         $('[data-x-say]').innerHTML = `You got <b>${game.score}</b> today and it paid <b>${count(game.coins)} BattlePoints</b>. New fights in ${untilNext(Date.now())}.`;
         return;
     }
-    const extra = Math.min(STREAK.days, streak) * STREAK.coins;
+    const extra = Math.min(STREAK.days, Math.max(0, streak - Number(counted))) * STREAK.coins;
     $('[data-x-say]').textContent = waits(day) ? 'You finished today. Your score is on its way to your account.'
         : fought >= ROUNDS ? 'You finished today, but a day only pays with 4 animals or more sent in.'
         : saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
@@ -112,7 +113,7 @@ function paintToday() {
     const claimed = login.claimable ? login.step - 1 : login.step;
     $$('.rw-week i').forEach((node, index) => { node.className = index < claimed ? 'is-on' : index === claimed && login.claimable ? 'is-next' : ''; });
     $('[data-gift]').classList.toggle('is-claimed', !login.claimable);
-    $('[data-g-say]').textContent = login.claimable ? `Day ${login.step} of 7${login.shielded ? '. Your shield saved the day you missed' : ''}` : `Day ${login.step} of 7. Tomorrow pays ${login.rewards[login.step % 7].coins} BP`;
+    $('[data-g-say]').textContent = login.claimable ? `Gift ${login.step} of 7` : `Gift ${login.step} of 7. Tomorrow pays ${login.rewards[login.step % 7].coins} BP`;
     const gift = $('[data-claim="daily"]');
     gift.disabled = !login.claimable;
     gift.hidden = !login.claimable;
@@ -270,6 +271,8 @@ function lost() {
 
 // Today as this device knows it: for a guest, and while nobody says who this is.
 function paintHere() {
+    const here = onThisDevice(today());
+    paintExtreme({ day: today(), ...here, counted: here.played });
     const fought = savedGame(today())?.picks.length || 0;
     paintGo(fought, fought >= ROUNDS);
     if (fought >= ROUNDS) $('[data-x-say]').textContent = waits(today()) && !window.ABS_UNSURE ? 'Today’s score is saved on this device. Make an account and it pays.' : `You finished today. New fights in ${untilNext(Date.now())}.`;

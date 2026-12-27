@@ -15,7 +15,7 @@ import { still } from './extreme-diff-show.js';
 import { again, climb, file, namesIn, photo, small, write } from './rare-card.js';
 import { makeRarePay } from './rare-pay.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
+import { escapeHtml as esc, loadAnimalIndex, toast, translateDays } from './site.js';
 
 const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
@@ -330,6 +330,7 @@ if (english) {
 } else {
     Promise.all([GAMES[`../../../data/rare/abroad/${code}/game.json`](), import('../lib/rare-abroad.mjs')]).then(([{ default: own }, { makeTongue }]) => {
         speak(code, { lines: own.lines });
+        translateDays(say);
         // A link can reach someone before this language's first daily set. Only unlimited rounds are playable then.
         if (!endless && dayNumber(Date.now()) < own.plan.first) {
             $('play').textContent = say('Unlimited');

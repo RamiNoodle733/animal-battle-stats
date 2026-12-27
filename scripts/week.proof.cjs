@@ -133,7 +133,7 @@ async function run() {
     await check('extreme_diff', (r, id) => r.claimExtreme(id, [game], now));
     await check('extreme_round', (r, id) => r.claimExtreme(id, [], now, [{ ...game, round: 1 }]));
     await check('mystery_fighter', (r, id) => r.claimMystery(id, [{ day, tries: ['orca'], found: true }], now));
-    await check('rare_spawn', (r, id) => r.claimRare(id, [{ day, typed: [], picks: [], points: 100, kinds: 'c------' }], now));
+    await check('rare_spawn', (r, id) => r.claimRare(id, [{ day, typed: ['lion', 'tiger', 'wolf', 'bear', null, null, null], picks: [], points: 100, kinds: 'cccc---' }], now));
     const guess = { day, animal: nextOpponent(day).slug };
     await check('next_opponent', (r, id) => r.claimNext(id, [{ ...guess, receipt: signGuess(guess) }], now));
     await check('animal_bracket', (r, id) => r.claimBracket(id, [1], now));

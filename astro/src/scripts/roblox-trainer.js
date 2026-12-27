@@ -76,7 +76,7 @@ function trophyRow(game, trophy, at) {
 }
 
 // The whole card. `who`: { name, username, headshot } (shown when given); `own`: your own card.
-export function trainerHtml(game, snap, { who = null, at = null, own = false, now = Date.now() } = {}) {
+export function trainerHtml(game, snap, { days = 0, who = null, at = null, own = false, now = Date.now() } = {}) {
     if (!snap) return '';
     const trainer = snap.trainer || { level: 1, into: 0, need: 0 };
     const pct = trainer.need ? Math.min(100, Math.round((trainer.into / trainer.need) * 100)) : 100;
@@ -133,7 +133,7 @@ export function trainerHtml(game, snap, { who = null, at = null, own = false, no
     const extras = [
         snap.safari ? `${icon('camera', 16)}${fmt(snap.safari)} safari photos` : '',
         keep.titan || keep.festival || keep.mega ? `${icon('star', 16)}${fmt((keep.titan || 0) + (keep.festival || 0) + (keep.mega || 0))} keepsakes` : '',
-        snap.login?.best ? `${icon('fire', 16)}${fmt(snap.login.best)}-day login streak` : '',
+        days ? `${icon('fire', 16)}${fmt(days)} ${days === 1 ? 'day' : 'days'} in a row on ABS` : '',
         own && snap.coins != null ? `${icon('coin', 16)}${fmt(snap.coins)} Coins · ${fmt(snap.wildTracks)} Wild Tracks` : '',
         snap.joined ? `${icon('flag', 16)}Started ${new Date(snap.joined).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : ''
     ].filter(Boolean).map((text) => `<li>${text}</li>`).join('');

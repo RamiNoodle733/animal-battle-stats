@@ -64,7 +64,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     };
     const raw = (user) => User.collection.findOne({ _id: user._id });
     // Everything in the save except what a payment is meant to change
-    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { mystery, ...economy } = {}, ...save }) => ({ ...save, economy });
+    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, week, economy: { mystery, run, owned, ...economy } = {}, ...save }) => ({ ...save, economy });
     const newUser = (username, more = {}) => User.create({ username, displayName: username, email: `${username}@example.test`, password: 'x'.repeat(60), ...more });
 
     /* ---------------- a player who has been here for a while */
@@ -94,11 +94,12 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
 
     let answer = await ask(old, { games: [game(day, 2)] });
     assert.equal(answer.status, 200);
-    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.days.length, answer.data.days[0].streak], [700, 120, 1, 1]);
+    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.days.length, answer.data.days[0].streak], [700 + 60, 120 + 15, 1, 4]); // the three days before count for every game
     let now = await raw(old);
     assert.equal(now.battlePoints, start.battlePoints + answer.data.coins);
     assert.equal(answer.data.wallet, now.battlePoints);
     assert.deepEqual(rest(now), rest(start));
+    assert.deepEqual([now.economy.run.days, now.economy.run.best, now.economy.owned], [4, 4, [...start.economy.owned, 'title_locked_in']]);
     assert.deepEqual(now.economy.mystery.game.tries, game(day, 2).tries);
     assert.deepEqual([now.economy.mystery.last, now.economy.mystery.days], [day, [[day, 3]]]);
     assert.equal(await SaveBackup.countDocuments({}), 1);

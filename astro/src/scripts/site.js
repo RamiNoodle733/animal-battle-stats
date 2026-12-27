@@ -8,6 +8,7 @@ import './track.js';
 import './analytics.js';
 import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
+import { importGames } from '../lib/device-run.mjs';
 import { mayBeLive } from '../lib/live-hours.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
@@ -271,7 +272,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
         })
         .catch(() => ({ ok: false, status: 0, body: {} }))
         .finally(() => clearTimeout(patience));
-    if (method === 'POST' && ['extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion'].includes(action)) {
+    if (method === 'POST' && ['daily-games', 'extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion'].includes(action)) {
         savingScores.add(request);
         request.finally(() => savingScores.delete(request));
     }
@@ -353,10 +354,25 @@ document.addEventListener('abs:waiting', ({ detail }) => paintGuestLevel(true, d
 // "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
 export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
 
-// The Extreme Diff streak: this browser's at first, then the account's.
-// streak, saving: lib/extreme-pay.mjs's streakNow. played: today's seven fights are done. now: just this moment.
+// The daily run on this device, then the account's. Played means any qualifying game today.
 const flame = document.querySelector('[data-hud-streak]');
-export function paintStreak({ streak, saving, played }, now = false) {
+let dailyWords = n => `${n} ${n === 1 ? 'day' : 'days'} in a row`;
+function labelDays(streak) {
+    if (flame && streak) {
+        flame.title = dailyWords(streak);
+        flame.setAttribute('aria-label', flame.title);
+    }
+    for (const node of document.querySelectorAll('[data-day-run]')) {
+        node.hidden = !streak;
+        node.textContent = streak ? dailyWords(streak) : '';
+    }
+}
+export function translateDays(say) {
+    dailyWords = n => say('{n} days in a row', { n });
+    labelDays(flame?.hidden ? 0 : Number(flame?.querySelector('[data-hud-streak-n]').textContent));
+}
+export function paintStreak({ streak, played }, now = false) {
+    labelDays(streak);
     if (!flame) return;
     flame.hidden = !streak;
     flame.classList.toggle('is-lit', played);
@@ -365,14 +381,12 @@ export function paintStreak({ streak, saving, played }, now = false) {
     icon.src = icon.dataset.src;
     flame.querySelector('[data-hud-streak-n]').textContent = streak;
     flame.href = played && window.ABS_USER ? '/profile' : '/extreme-diff';
-    flame.title = `${streak}-day streak in Extreme Diff. ${played ? 'Today is done.' : saving ? 'You missed a day. Play today to save it.' : 'Play today to keep it.'}`;
-    flame.setAttribute('aria-label', flame.title);
     if (now && !matchMedia('(prefers-reduced-motion: reduce)').matches) icon.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
 }
 paintStreak(onThisDevice(dayNumber(Date.now())));
 function paintAccountStreak(extreme, now) {
     if (!extreme) return;
-    paintStreak({ streak: extreme.streak, saving: extreme.saving, played: Boolean(extreme.game) }, now);
+    paintStreak({ streak: extreme.streak, saving: extreme.saving, played: extreme.counted ?? Boolean(extreme.game) }, now);
     // Finished here counts too, unless it was somebody else, whose account has that game already.
     const here = savedGame(extreme.day);
     freshFights(!extreme.game && (!finished(here) || Boolean(here.saved)));
@@ -568,6 +582,12 @@ async function signedIn(who) {
     window.ABS_TOKEN = who.token || null;
     window.ABS_AUTH = 'user';
     keepAsking(true);
+    const imported = await importGames(user, dayNumber(Date.now()), authApi).catch(() => null);
+    if (imported) {
+        showReward(imported);
+        const { counted, day, streak } = imported.economy.extreme;
+        if (counted) import('./extreme-diff-remind.js').then(module => module.countedToday(day, streak)).catch(() => {});
+    }
     document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
     paintChip(user);
     paintAccountStreak(user.economy?.extreme);
@@ -651,7 +671,11 @@ export async function whoNow() {
 
 // Midnight UTC may have passed, and today's fights may have been played in another tab or on the page that Back
 // just left. A page about the day starts over. Anywhere else only the header is asked for again.
-const dayNow = () => { const day = dayNumber(Date.now()); return `${day}:${savedGame(day)?.picks.length || 0}`; };
+const dayNow = () => {
+    const day = dayNumber(Date.now());
+    const { streak, played } = onThisDevice(day);
+    return `${day}:${savedGame(day)?.picks.length || 0}:${streak}:${played}`;
+};
 let shown = dayNow();
 function catchUp(cameBack) {
     const moved = dayNow() !== shown;
@@ -669,6 +693,7 @@ document.addEventListener('visibilitychange', () => {
     catchUp(refresh);
 });
 window.addEventListener('storage', ({ key }) => {
+    if (/^abs-(extreme-diff|mystery|rare)-([a-z]{2}-)?\d+$/.test(key)) return catchUp(false);
     if (key !== 'abs:in' && key !== 'abs:name') return;
     elsewhere = true;
     catchUp(false);

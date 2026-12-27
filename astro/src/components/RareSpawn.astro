@@ -33,6 +33,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     <div class:list={['rs-start', { 'rs-choice': canSwitch }]} data-view="start">
         <h1>Rare Spawn{endless && <small>{' '}{say('Unlimited')}</small>}</h1>
         <p class="rs-pitch">{say('Name an animal nobody else thinks of. The fewer people look it up, the more points.')}</p>
+        {!endless && <p class="rs-dare" data-day-run hidden></p>}
         <p class="rs-dare" data-dare hidden></p>
         {english && <p class="rs-league-dare" data-league-dare hidden></p>}
         {english && <div class="rs-lobby" data-league-lobby hidden></div>}
@@ -92,6 +93,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
         <p class="rs-total"><b data-total>0</b> {say('of {max}', { max: SIZE * 100 })}</p>
         {!endless && <WeekPlace />}
         <p class="rs-line" data-verdict></p>
+        {!endless && <p class="rs-best" data-day-run hidden></p>}
         <p class="rs-best" data-best hidden></p>
         <p class="rs-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="30" height="30" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
         <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
@@ -272,6 +274,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     .rs-round > * { order: 3; }
     .rs-round > :is(.rs-total, .rs-line, .rs-best) { order: 1; }
     .rs-round > .rs-tiles { order: 1; }
+    .rs-round > [data-day-run] { display: none; }
     .rs-round > .rs-dared { order: 1; }
     .rs-round > .rs-again { order: 2; position: sticky; z-index: 3; bottom: calc(var(--dock-h, 0px) + 8px); }
     .rs-round > .rs-send { position: static; margin-top: 9px; }
@@ -294,7 +297,7 @@ const faces = FACES.slice(0, 4).map(getAnimal);
     .rs-level i { display: block; height: 100%; background: var(--gold); transform: scaleX(var(--full, 0)); transform-origin: 0 50%; transition: transform 600ms cubic-bezier(.3, 0, .2, 1); }
     .rs-pay { display: grid; gap: 12px; margin-top: 12px; padding: 14px; border-radius: 14px; background: #16181d; }
     .rs-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-    .rs-adds li { font-size: .82rem; line-height: 1.2; color: var(--text-2); }
+    .rs-adds li { font-size: max(14px, .875rem); line-height: 1.2; color: var(--text-2); }
     .rs-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
     .rs-adds .wait { opacity: 0; }
     .rs-join { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }

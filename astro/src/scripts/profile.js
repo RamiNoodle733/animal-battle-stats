@@ -64,6 +64,7 @@ function paintNow() {
     } else if (yours) {
         act = go('Play today’s 7 fights');
         say = saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
+            : player.extreme.calendar?.includes(day) ? 'Today already counts.'
             : streak ? `Play today to make it ${streak + 1} days in a row.` : best > 1 ? `Your best streak is ${best} days. Start a new one.` : '';
     } else if (theirs === null) {
         if (mine === null) act = go('Play today’s 7 fights');
@@ -124,9 +125,10 @@ if (!own) listen($('[data-p-versus]'), ({ rivals }) => {
 
 const SHORT = { extreme: 'Extreme', high: 'High', mid: 'Mid', low: 'Low', no: 'No', draw: 'Draw', loss: 'Lost', none: 'AFK' };
 
-function dayHtml({ day, state, score, grades, run, link: linked }) {
+function dayHtml({ day, daily, state, score, grades, run, link: linked }) {
     const at = `class="pf-day is-${state}${run ? ' is-run' : ''}${linked ? ' is-link' : ''}"`;
     const number = `<b>${day + 1}</b>`;
+    if (daily) return `<span ${at} role="img" aria-label="Day ${day + 1}, daily game finished"><img src="/images/ui/icons/check.svg" alt="" />${number}</span>`;
     if (state === 'played') {
         const bars = grades.map((grade) => `<i class="g-${grade}" style="--tall:${BARS[grade]}"></i>`).join('');
         return `<button ${at} type="button" data-day="${day}" aria-pressed="false" aria-label="Day ${day + 1}, ${score} points"><b>${score}</b><span class="pf-bars" aria-hidden="true">${bars}</span></button>`;
@@ -140,6 +142,7 @@ function showDay(day) {
     const { extreme } = player;
     for (const button of root.querySelectorAll('[data-day]')) button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day));
     const cell = weeksOf(extreme.days, extreme.day).flat().find((each) => each.day === day);
+    if (!cell?.grades) return;
     const when = day === extreme.day ? ', today' : day === extreme.day - 1 ? ', yesterday' : '';
     $('[data-p-day]').innerHTML = `<p><b>${rankOf(cell.score, cell.grades).title}</b><span>Day ${day + 1}${when}</span></p>
         <ol aria-label="The seven fights">${cell.grades.map((grade) => `<li class="g-${grade}" title="${LABELS[grade]}">${SHORT[grade]}</li>`).join('')}</ol>`;
@@ -147,12 +150,12 @@ function showDay(day) {
 
 function paintDays() {
     const { day, days, streak, best, played, top, average } = player.extreme;
-    const numbers = [[top, `Best of ${MAX_SCORE}`], streak ? [streak, 'Day streak'] : [best, 'Best streak']];
-    $('[data-p-nums]').hidden = !played;
+    const numbers = [...(played ? [[top, `Best of ${MAX_SCORE}`]] : []), streak ? [streak, 'Days in a row'] : [best, 'Best streak']];
+    $('[data-p-nums]').hidden = !played && !streak && !best;
     $('[data-p-nums]').innerHTML = numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${count(value)}</dd></div>`).join('');
-    $('[data-p-none]').hidden = Boolean(played);
+    $('[data-p-none]').hidden = Boolean(played || streak);
     $('[data-p-none]').textContent = own ? 'Win seven fights by as little as you can. Every day you play fills a square.' : `${player.displayName} hasn’t played yet.`;
-    $('[data-p-weeks]').innerHTML = weeksOf(days, day, streak).map((week) => `<div class="pf-week">${week.map(dayHtml).join('')}</div>`).join('');
+    $('[data-p-weeks]').innerHTML = weeksOf(days, day, streak, player.extreme.calendar).map((week) => `<div class="pf-week">${week.map(dayHtml).join('')}</div>`).join('');
     if (days.length) showDay(days.at(-1)[0]);
     $('[data-p-all]').hidden = played < 2;
     $('[data-p-all]').textContent = `${count(played)} days played, ${average} on average.${streak && best > streak ? ` Best streak: ${best} days.` : ''}`;
@@ -207,7 +210,7 @@ async function paintGame() {
     const game = await loadGame().catch(() => null);
     if (!game) return;
     const who = roblox.account ? { name: roblox.account.displayName || roblox.account.username, username: roblox.account.username } : null;
-    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, at: roblox.at });
+    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, days: player.extreme.streak, at: roblox.at });
     $('[data-p-game]').hidden = false;
 }
 
@@ -232,7 +235,7 @@ function shareProfile() {
     // The day of the newest score, so a chat app draws a new picture when there is one (server/player-links.js).
     const url = `${location.origin}/profile/${player.username}${days.length ? `?d=${days.at(-1)[0] + 1}` : ''}`;
     const whose = yours ? 'My' : `${player.displayName}’s`;
-    send(streak > 1 ? `${yours ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
+    send(streak > 1 ? `${whose} daily games on Animal Battle Stats, ${streak} days in a row.`
         : played ? `${whose} best Extreme Diff score is ${top} of ${MAX_SCORE}. Beat it.` : `${whose} Animal Battle Stats profile`, url, 'profile');
 }
 function shareToday() {
@@ -334,9 +337,10 @@ async function guest() {
     if (window.ABS_UNSURE) return loadOwn();
     await prepareRecord(loadAnimalIndex);
     const stats = deviceRecord();
-    if (!stats.rounds) return location.replace(loginHere());
+    const { streak } = onThisDevice(dayNumber(Date.now()));
+    if (!stats.rounds && !streak) return location.replace(loginHere());
     root.dataset.state = 'guest';
-    showRecord($('[data-p-record]'), stats, animals, onThisDevice(dayNumber(Date.now())).streak, true, true);
+    showRecord($('[data-p-record]'), stats, animals, streak, true, true);
 }
 
 async function loadPublic() {

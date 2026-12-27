@@ -28,6 +28,17 @@ async function address(make) {
     return worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
 }
 
+// A different daily game also silences today's reminder. Never prompt for a new subscription here.
+export async function countedToday(today, streak) {
+    const { at, told = '' } = read();
+    const [day, days] = told.split('.').map(Number);
+    if (!at || !streak || (day === today && days >= streak)) return;
+    const mine = await address(false);
+    if (!mine || read().at !== at) return;
+    await ask({ subscription: mine, at: nextTime(at, Date.now()), lang: tongue(), day: today, streak });
+    write({ ...read(), told: `${today}.${streak}` });
+}
+
 // box: the button, the calendar's link and the line that says it's on. back: this device finished yesterday's fights, and here
 // it is again. run(): how many days in a row. Gives back draw(over): today's are finished.
 export function makeReminder({ box, today, back, run }) {

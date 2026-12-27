@@ -11,7 +11,7 @@ import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/e
 import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
-import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
+import { makePay, bonusFor } from './extreme-diff-pay.js';
 import { remember } from './extreme-record.js';
 import { showRoundRecord } from './round-record.js';
 import { makeRivals } from './extreme-diff-rivals.js';
@@ -24,7 +24,7 @@ import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { drawThree } from './daily-three.js';
 import { notHere } from './real-animal.js';
-import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor } from './site.js';
+import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, translateDays } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { answerFirst } from './answer-first.js';
@@ -537,13 +537,17 @@ function over({ replay = false } = {}) {
 let account = null;
 const dayRun = () => account || onThisDevice(today);
 function drawRecord() {
+    translateDays(say);
     const scores = pastScores();
     const { played, top, average } = account?.played ? account : { played: scores.length, top: Math.max(...scores), average: Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) };
     $('[data-stats]').innerHTML = played < 2 ? '' : [[say('Best'), top], [say('Average'), average], [say('Days played'), played]]
         .map(([label, value]) => `<li><b>${value}</b>${label}</li>`).join('');
-    const { streak: run, saving, ended } = dayRun();
+    const { streak: run, saving, ended, counted, played: here } = dayRun();
+    const current = $('[data-day-run]');
+    if (current) current.hidden = !run || wanted || (account ? counted : here);
     const day = today + 1;
     $('[data-day]').textContent = wanted ? made.line
+        : (account ? counted : here) && run ? say('{n} days in a row', { n: run })
         : saving ? say('Day {day}: play now and your shield saves your {n}-day streak', { day, n: run })
         : run ? say('Day {day}: play today for a {n}-day streak', { day, n: run + 1 })
         : ended ? say('Day {day}: your {n}-day streak ended. Start a new one', { day, n: ended })
@@ -554,14 +558,17 @@ function drawRecord() {
 function countdown() {
     opponent.countdown();
     const node = $('[data-countdown]');
-    if (root.dataset.phase !== 'guess') remind(finishedOn(today) && !newDay());
+    const run = dayRun();
+    const counted = account ? (run.counted ?? Boolean(run.game)) : run.played;
+    if (root.dataset.phase !== 'guess') remind(counted && finishedOn(today) && !newDay());
     if (newDay()) {
         if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
         return;
     }
-    const days = finishedOn(today) ? dayRun().streak : 0;
+    const days = counted && finishedOn(today) ? run.streak : 0;
     const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
-    node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${say('{n} days in a row adds {bp} BP', { n: days + 1, bp: tomorrowAdds(days) })}` : '');
+    const bonus = days > 1 ? say('{n} days in a row adds {bp} BP', { n: days, bp: bonusFor(days) }) : say('{n} days in a row', { n: days });
+    node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.

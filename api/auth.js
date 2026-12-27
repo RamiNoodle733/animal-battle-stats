@@ -48,7 +48,7 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
+const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimGames, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
@@ -523,6 +523,10 @@ module.exports = async function handler(req, res) {
 
             case 'record':
                 return await handleRecord(req, res);
+
+            case 'daily-games':
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleDailyGames(req, res);
 
             case 'extreme':
                 if (req.method !== 'POST') {
@@ -1652,6 +1656,23 @@ async function handleNext(req, res, action) {
         if (error instanceof RewardError) return fail(error.status, error.message);
         throw error;
     }
+}
+
+// Guest history must be replayed together, before any game earns its bonus. Ignore client totals and runs.
+async function handleDailyGames(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const user = getAuthenticatedUserFromRequest(req);
+    if (!user) return res.status(401).json({ success: false, error: 'Log in to save your game.' });
+    const now = Date.now();
+    const batch = {};
+    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares })) {
+        const sent = req.body?.[name];
+        if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
+    }
+    if (!Object.values(batch).some(games => games.length)) return res.status(400).json({ success: false, error: 'No finished games.' });
+    const data = await claimGames(user.id, batch, now);
+    const number = batch.extreme?.length ? await giveNumber(user.id).catch(() => null) : null;
+    return res.status(200).json({ success: true, data: { ...data, number } });
 }
 
 // Mystery Fighter (/mystery-fighter): the animals sent in finished games on this device. lib/mystery.js looks up who was hiding.

@@ -63,7 +63,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     };
     const raw = (user) => User.collection.findOne({ _id: user._id });
     // Everything in the save except what a payment is meant to change
-    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { rare, ...economy } = {}, ...save }) => ({ ...save, economy });
+    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, week, economy: { rare, run, owned, ...economy } = {}, ...save }) => ({ ...save, economy });
     const newUser = (username, more = {}) => User.create({ username, displayName: username, email: `${username}@example.test`, password: 'x'.repeat(60), ...more });
 
     /* ---------------- a player who has been here for a while */
@@ -100,11 +100,12 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     const mine = replay(good);
     let answer = await ask(old, { games: [{ ...good, points: 700, picks: [] }] });
     assert.equal(answer.status, 200);
-    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.days.length, answer.data.days[0].streak], [FINISH.coins + mine.points, FINISH.xp + Math.round(mine.points / 10), 1, 1]);
+    assert.deepEqual([answer.data.coins - answer.data.levelCoins, answer.data.xp, answer.data.days.length, answer.data.days[0].streak], [FINISH.coins + mine.points + 60, FINISH.xp + Math.round(mine.points / 10) + 15, 1, 4]); // the three days before count for every game
     let now = await raw(old);
     assert.equal(now.battlePoints, start.battlePoints + answer.data.coins);
     assert.equal(answer.data.wallet, now.battlePoints);
     assert.deepEqual(rest(now), rest(start));
+    assert.deepEqual([now.economy.run.days, now.economy.run.best, now.economy.owned], [4, 4, [...start.economy.owned, 'title_locked_in']]);
     assert.deepEqual(now.economy.rare.game.typed, good.typed);
     assert.deepEqual([now.economy.rare.last, now.economy.rare.days], [day, [[day, mine.points, mine.kinds]]]);
     assert.equal(await SaveBackup.countDocuments({}), 1);

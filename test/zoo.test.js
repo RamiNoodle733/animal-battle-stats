@@ -7,7 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { hide } = require('../astro/src/lib/again.mjs');
 const { fileOf, LOOKS } = require('../astro/src/lib/zoom.mjs');
-const { animalOn, zooDay, zooSearch, shareText } = require('../astro/src/lib/zoo.mjs');
+const { animalOn, called, zooDay, zooSearch, shareText } = require('../astro/src/lib/zoo.mjs');
 const { buildZoos } = require('../scripts/build-zoos.mjs');
 const zoos = require('../data/zoos.json');
 const names = require('../data/zoo-names.json');
@@ -95,6 +95,12 @@ test('one short, sourced, family-friendly fact each', () => {
         // From our own research, or read on the page itself on the day it says.
         assert.ok(row.read || read('animal-research-for-update/animals/' + s + '.md').includes(source), s);
     }
+});
+
+test('the answer is named the way a zoo would write it', () => {
+    for (const [name, words] of [['Japanese Macaque', 'a Japanese macaque'], ["Pallas's Cat", "a Pallas's cat"], ['Emu', 'an emu'],
+        ['Eurasian Eagle Owl', 'a Eurasian eagle owl'], ['African Wild Dog', 'an African wild dog'], ['Bactrian Camel', 'a Bactrian camel'],
+        ['Black Rhinoceros', 'a black rhinoceros'], ['Okapi', 'an okapi']]) assert.equal(called(name), words);
 });
 
 test('local days wrap, including new year and both clock changes', () => {

@@ -9,6 +9,13 @@ export function animalOn(order, day) {
     return order[((day % order.length) + order.length) % order.length];
 }
 
+// "a Pallas's cat", "an emu", "a Eurasian eagle-owl"
+const PROPER = /\b(?:african|american|arctic|asian|bactrian|eurasian|gal[aá]pagos|gila|indian|japanese|komodo|pallas|siberian|steller|tasmanian)/g;
+export function called(name) {
+    const title = name.toLowerCase().replace(PROPER, (word) => word[0].toUpperCase() + word.slice(1)).replace('Galapagos', 'Galápagos');
+    return (/^(?!eu)[aeiou]/i.test(title) ? 'an ' : 'a ') + title;
+}
+
 export function zooSearch(roster, names) {
     const aliases = Object.entries(names).map(([slug, name]) => [plain(name), roster.find((animal) => animal.s === slug)]);
     return (query) => {

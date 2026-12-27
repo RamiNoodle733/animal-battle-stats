@@ -4,7 +4,7 @@ import facts from '../../../data/zoo-facts.json';
 import photos from '../../../data/zoom.json';
 import { hide } from '../lib/again.mjs';
 import { fileOf, LOOKS } from '../lib/zoom.mjs';
-import { animalOn, shareText, zooDay, zooSearch } from '../lib/zoo.mjs';
+import { animalOn, called, shareText, zooDay, zooSearch } from '../lib/zoo.mjs';
 import { escapeHtml as esc } from '../lib/animal-search.mjs';
 import { animalPicker } from './animal-picker.js';
 import { zooCounter } from './zoo-counter.js';
@@ -42,10 +42,7 @@ const picker = animalPicker(root, {
 });
 
 function reveal(focus) {
-    const title = animal(answer).n.toLowerCase().replace(/^pallas/, 'Pallas').replace(/^gila/, 'Gila')
-        .replace(/^gal[aá]pagos/, 'Galápagos').replace(/^african/, 'African').replace(/^eurasian/, 'Eurasian')
-        .replace(/^tasmanian/, 'Tasmanian').replace(/^komodo/, 'Komodo').replace(/^arctic/, 'Arctic');
-    $('answer').textContent = `It's ${/^[aeiou]/i.test(title) ? 'an' : 'a'} ${title}!`;
+    $('answer').textContent = `It's ${called(animal(answer).n)}!`;
     const at = tries.length;
     $('score').textContent = won() ? `You got it on the ${at}${['', 'st', 'nd', 'rd'][at] || 'th'} look` : 'Now you know';
     $('fact').textContent = facts[answer]?.fact || '';

@@ -1,12 +1,12 @@
 {
  "lines": {
-  "pitch": "Skriv ett djur som ingen annan tänker på. Ju färre som söker på det, desto fler poäng.",
+  "pitch": "Kom på ett djur som ingen annan tänker på. Ju färre som läser om det på Wikipedia, desto fler poäng får du.",
   "unlimited": "Obegränsat",
   "example": "Nämn en uggla",
   "play_today": "Spela dagens {n} frågor",
   "play": "Spela",
-  "small": "Gratis, inget konto behövs. Samma {n} frågor för alla, {s} sekunder per fråga.",
-  "small_endless": "Gratis, utan konto och utan dagsgräns. {n} frågor per omgång, {s} sekunder per fråga.",
+  "small": "Gratis och utan konto. Alla får samma {n} frågor och {s} sekunder per fråga.",
+  "small_endless": "Spela hur mycket du vill, gratis och utan konto. {n} frågor per omgång, {s} sekunder per fråga.",
   "turn": "{i} av {n}",
   "name_an_animal": "Nämn ett djur",
   "your_animal": "Ditt djur",
@@ -16,16 +16,16 @@
   "human": "bra försök.",
   "unknown": "Det djuret känner vi inte till. Testa ett annat.",
   "offline": "Ingen anslutning. Tryck på {go} igen.",
-  "had": "Det har du redan svarat.",
+  "had": "Det djuret har du redan valt.",
   "zero": "{s} sekunder och inte ett enda djur.",
   "next": "Nästa",
   "see_score": "Se mina poäng",
-  "timeout_line": "nästa då. skriv nåt bara.",
+  "timeout_line": "vi tar nästa.",
   "looks": "{looks} visningar på Wikipedia i november",
   "you": "Du: {name}",
   "photo": "Foto: {name}",
   "of": "av {max}",
-  "best_new": "Ditt bästa resultat hittills.",
+  "best_new": "Nytt rekord!",
   "best": "Ditt rekord: {best}",
   "beat_friend": "Du slog din kompis med {a} mot {b}.",
   "same_friend": "Ni fick lika många poäng: {a}.",
@@ -33,17 +33,17 @@
   "nothing": "Inget svar",
   "send": "Skicka till en kompis",
   "more": "{n} frågor till",
-  "until": "Nästa {n} kommer om {time}",
+  "until": "Nästa {n} frågor kommer om {time}",
   "back_today": "Tillbaka till dagens resultat",
-  "todays": "Dagens {n}, samma för alla",
+  "todays": "Dagens {n} frågor är samma för alla",
   "share_day": "Rare Spawn nr {no}: {sum} av {max}",
   "share_more": "Rare Spawn: {sum} av {max}",
   "can_you": "Kan du slå det?",
-  "same_questions": "Samma frågor till dig. Kan du slå det?",
+  "same_questions": "Du får samma frågor. Kan du slå mitt resultat?",
   "copied": "Kopierat. Klistra in i chatten.",
-  "dare_today": "En kompis fick {points} i dag. Slå det om du kan.",
-  "dare": "En kompis fick {points}. Kan du slå det?",
-  "dare_same": "En kompis fick {points} på samma frågor. Kan du slå det?",
+  "dare_today": "En kompis fick {points} poäng i dag. Slår du det?",
+  "dare": "En kompis fick {points} poäng. Slår du det?",
+  "dare_same": "En kompis fick {points} poäng på samma frågor. Slår du det?",
   "go_on": "Fortsätt med fråga {i}",
   "no_script": "Du behöver JavaScript för att spela."
  },
@@ -56,47 +56,47 @@
  },
  "jokes": {
   "common": [
-   "{name}. vi börjar där.",
-   "du tog första bästa va?",
+   "{name}. såklart.",
+   "första du kom på va?",
    "jaha, {name}."
   ],
   "uncommon": [
    "den funkar ju.",
-   "lite mer tanke där.",
-   "okej vi är igång."
+   "okej, lite oväntat.",
+   "okej, nu så."
   ],
   "rare": [
-   "den fick man tänka på.",
+   "den satt långt inne.",
    "hur kom du på den?",
-   "där satt den ju."
+   "hur många djur kan du egentligen?"
   ],
   "epic": [
-   "har du bott på zoo?",
-   "du hann till och med stava rätt.",
-   "lugnt, vi hänger med."
+   "bor du på zoo?",
+   "hur hann du skriva det där?",
+   "vänta, vad skrev du?"
   ],
   "legendary": [
    "är det du som berättar i naturfilmer?",
-   "behöver en minut här.",
+   "vänta. jag måste läsa det igen.",
    "vi andra får väl gå hem då."
   ]
  },
  "verdicts": [
-  "vi börjar med djuren på gården.",
+  "vi tar en omgång till va?",
   "du har koll på grannens husdjur.",
-  "din startsida är bara djurklipp va?",
-  "du får ta nästa guidning.",
+  "bara djurklipp i ditt flöde va?",
+  "du får guida oss på zoo.",
   "har du skrivit hela uppslagsverket själv?"
  ],
  "page": {
-  "title": "Rare Spawn: ett spel som Krillion på svenska med djur",
+  "title": "Rare Spawn på svenska: som Krillion fast med djur",
   "description": "Letar du efter ett spel som Krillion på svenska? I Rare Spawn får du {n} frågor om djur varje dag och {s} sekunder per svar. Ovanliga svar ger fler poäng.",
   "title_endless": "Rare Spawn obegränsat: som Krillion på svenska",
-  "description_endless": "Spela obegränsat på svenska. Rare Spawn är som Krillion fast med djur. Skriv ett namn som få söker på och få fler poäng. Gratis utan konto.",
+  "description_endless": "Spela hur mycket du vill på svenska. Rare Spawn är som Krillion fast med djur. Ovanliga svar ger fler poäng. Gratis och utan konto.",
   "faq": [
    {
     "q": "Hur spelar jag Rare Spawn?",
-    "a": "Du får en fråga som ”Nämn en uggla”. Skriv ett djur på {s} sekunder. Ett välkänt svar ger 10 poäng och de allra ovanligaste ger 100. På dagens {n} frågor kan du få högst {max} poäng."
+    "a": "Du får en fråga, till exempel ”Nämn en uggla”. Skriv svaret inom {s} sekunder. De vanligaste svaren ger 10 poäng och de ovanligaste ger 100. På dagens {n} frågor kan du få högst {max} poäng."
    },
    {
     "q": "Hur räknas poängen?",
@@ -104,11 +104,11 @@
    },
    {
     "q": "Hur får jag fler poäng?",
-    "a": "Tänk ett steg till. Kan du en viss art eller ras i stället för hela gruppen? Det ger ofta mer. Om tiden håller på att ta slut är 10 poäng bättre än noll."
+    "a": "Skriv en viss art eller ras i stället för en hel grupp. Det ger ofta fler poäng. Håller tiden på att ta slut? 10 poäng är bättre än noll."
    },
    {
     "q": "Vilka djur räknas?",
-    "a": "Fler än {count}. Du kan skriva arter, raser, hela grupper som ugglor och vanliga namn på djuren. Små stavfel går bra."
+    "a": "Över {count} djur räknas. Du kan skriva en art, en ras eller en hel grupp, som ugglor. Vanliga smeknamn och små stavfel går också bra."
    },
    {
     "q": "Kan jag spela flera gånger om dagen?",
@@ -121,14 +121,14 @@
   ],
   "unlimited_link": "Spela Rare Spawn obegränsat",
   "daily_link": "Dagens sju frågor",
-  "fights_link": "Dagens andra spel på engelska: vilket djur vinner precis?",
+  "fights_link": "Dagens andra spel på engelska: vilket djur vinner med knapp marginal?",
   "krillion_link": "Fler spel som Krillion",
   "more_heading": "Spela vidare"
  },
  "asks": {
   "cat": [
-   "En katt, vild eller tam",
-   "Det är ingen katt."
+   "Ett kattdjur, vilt eller tamt",
+   "Det är inget kattdjur."
   ],
   "dog": [
    "En hundras",
@@ -143,8 +143,8 @@
    "Det är ingen björn."
   ],
   "whale": [
-   "En val eller delfin",
-   "Det är ingen val eller delfin."
+   "En val, delfin eller tumlare",
+   "Det är ingen val, delfin eller tumlare."
   ],
   "snake": [
    "En orm",
@@ -163,20 +163,20 @@
    "Det är ingen spindel."
   ],
   "duck": [
-   "En and, gås eller svan",
-   "Det är ingen and, gås eller svan."
+   "En and, anka, gås eller svan",
+   "Det är ingen and, anka, gås eller svan."
   ],
   "deer": [
-   "En hjort",
-   "Det är ingen hjort."
+   "Ett hjortdjur",
+   "Det är inget hjortdjur."
   ],
   "bat": [
    "En fladdermus",
    "Det är ingen fladdermus."
   ],
   "crab": [
-   "En krabba, räka eller hummer",
-   "Det är ingen krabba, räka eller hummer."
+   "Ett kräftdjur, som en krabba eller räka",
+   "Det är inget kräftdjur."
   ],
   "dino": [
    "En dinosaurie",
@@ -187,12 +187,12 @@
    "Det är ingen bläckfisk."
   ],
   "butterfly": [
-   "En fjäril eller nattfjäril",
+   "En dagfjäril eller nattfjäril",
    "Det är ingen fjäril."
   ],
   "bee": [
-   "En myra, ett bi eller en geting",
-   "Det är ingen myra, bi eller geting."
+   "En myra, ett bi, en humla eller en geting",
+   "Det är varken en myra, ett bi, en humla eller en geting."
   ],
   "insect": [
    "En insekt",
@@ -204,7 +204,7 @@
   ],
   "seal": [
    "En säl, ett sjölejon eller en valross",
-   "Det är ingen säl, sjölejon eller valross."
+   "Det är varken en säl, ett sjölejon eller en valross."
   ],
   "parrot": [
    "En papegoja",
@@ -227,8 +227,8 @@
    "Det är ingen sköldpadda."
   ],
   "raptor": [
-   "En örn, hök eller falk",
-   "Det är ingen örn, hök eller falk."
+   "En dagrovfågel, som en örn, hök eller falk",
+   "Här räknas bara dagrovfåglar."
   ],
   "horse": [
    "En hästras",
@@ -239,8 +239,8 @@
    "Det är ingen kattras."
   ],
   "wolf": [
-   "En varg, räv eller vildhund",
-   "Det är ingen varg, räv eller vildhund."
+   "Ett vilt hunddjur, som en varg eller räv",
+   "Det är inget vilt hunddjur."
   ],
   "anybird": [
    "En fågel",
@@ -259,8 +259,8 @@
    "Det är inget kräldjur."
   ],
   "amphibian": [
-   "En groda eller salamander",
-   "Det är ingen groda eller salamander."
+   "Ett groddjur, som en groda eller en padda",
+   "Det är inget groddjur."
   ],
   "colour": [
    "En färg i namnet",
@@ -276,7 +276,7 @@
   ],
   "job": [
    "Ett yrke eller en titel i namnet, som kung",
-   "Inget yrke eller titel där."
+   "Inget yrke och ingen titel där."
   ],
   "beast": [
    "Ett annat djur i namnet",
@@ -303,8 +303,8 @@
    "Inget om vädret eller himlen där."
   ],
   "water": [
-   "Hav, flod eller sjö i namnet",
-   "Inget vatten där."
+   "Vatten i namnet, till exempel hav eller sjö",
+   "Namnet har inget med vatten att göra."
   ],
   "plant": [
    "En växt i namnet",
@@ -328,15 +328,15 @@
   ],
   "double": [
    "Två likadana bokstäver i rad",
-   "Ingen dubbel bokstav där."
+   "Här finns inga dubbla bokstäver."
   ],
   "same": [
    "Samma bokstav först och sist",
    "Första och sista bokstaven är olika."
   ],
   "has": [
-   "Har ett {letter} i namnet",
-   "Det finns inget {letter} där."
+   "Innehåller bokstaven {letter}",
+   "Namnet innehåller inte {letter}."
   ],
   "starts": [
    "Börjar på {letter}",
@@ -449,8 +449,6 @@
    "päls",
    "hår",
    "fjäder",
-   "fläck",
-   "rand",
    "kropp",
    "sida",
    "skuldra",
@@ -466,7 +464,6 @@
    "fena",
    "skal",
    "snäcka",
-   "nål",
    "tagg",
    "hjärta",
    "blod",
@@ -499,7 +496,15 @@
    "örad",
    "bukig",
    "ryggig",
-   "hornad"
+   "hornad",
+   "arm",
+   "armad",
+   "hjärna",
+   "mage",
+   "ögd",
+   "gap",
+   "gäl",
+   "gälar"
   ],
   "food": [
    "honung",
@@ -572,7 +577,6 @@
    "kokosnöt",
    "äppel",
    "ärt",
-   "äppelsin",
    "karamell",
    "hasselnöt",
    "valnöt",
@@ -642,7 +646,6 @@
    "mästare",
    "härskare",
    "furste",
-   "resenär",
    "spejare",
    "förare",
    "löpare",
@@ -666,8 +669,6 @@
    "soldatens",
    "vävar",
    "sångar",
-   "trumpet",
-   "trum",
    "sekreterar",
    "murare",
    "vakthund",
@@ -978,7 +979,23 @@
    "filippinsk",
    "indonesisk",
    "svensk",
-   "skandinavisk"
+   "skandinavisk",
+   "finsk",
+   "finländsk",
+   "dansk",
+   "isländsk",
+   "åländsk",
+   "estnisk",
+   "gotlands",
+   "ölands",
+   "skånsk",
+   "jämtland",
+   "småland",
+   "gotländsk",
+   "småländsk",
+   "jämtländsk",
+   "uppländsk",
+   "lappländsk"
   ],
   "size": [
    "stor",
@@ -1024,8 +1041,6 @@
    "småväxt",
    "grov",
    "grova",
-   "fin",
-   "fina",
    "långstjärtad",
    "kortstjärtad",
    "småfläckig",
@@ -1193,13 +1208,11 @@
    "donau",
    "rhen",
    "göl",
-   "å",
    "älv",
    "strand",
    "våg",
    "lagun",
    "kärr",
-   "myr",
    "källa",
    "delta",
    "kanal",
@@ -1209,7 +1222,6 @@
    "tidvatten",
    "djuphav",
    "brackvatten",
-   "ö",
    "hamn",
    "havs",
    "sjöar",
@@ -1437,6 +1449,7 @@
    "fågel"
   ],
   "articles": [
+   "en",
    "ett",
    "den",
    "det",
@@ -1479,7 +1492,9 @@
    "marsvin",
    "jordsvin",
    "piggsvin",
-   "tumlare"
+   "tumlare",
+   "gråsugga",
+   "gråsuggor"
   ],
   "human": [
    "människa",
@@ -1545,20 +1560,148 @@
    "wikipedia",
    "qwerty",
    "asdfghjkl",
-   "skibidi"
+   "skibidi",
+   "vägg",
+   "golv",
+   "tak",
+   "skärm",
+   "kaffe",
+   "te",
+   "smör",
+   "banan",
+   "äpple",
+   "bröd",
+   "ost",
+   "pizza",
+   "paket",
+   "kudde",
+   "glas",
+   "bilnyckel",
+   "stolpe",
+   "träd",
+   "sten",
+   "gräs",
+   "blomma",
+   "blomkruka",
+   "potatis",
+   "boll",
+   "fotboll",
+   "hockey",
+   "tennis",
+   "vatten",
+   "planka",
+   "pinne",
+   "snö",
+   "sol",
+   "regn",
+   "himmel",
+   "väder",
+   "eld",
+   "jord",
+   "sand",
+   "guld",
+   "pengar",
+   "tröja",
+   "byxor",
+   "skor",
+   "klocka",
+   "lärare",
+   "elev",
+   "datorn",
+   "mobilen",
+   "mobil",
+   "luren",
+   "mat",
+   "spel",
+   "bordet",
+   "hemma",
+   "namn",
+   "punkt",
+   "nej",
+   "ja",
+   "vetinte",
+   "hjälp",
+   "pass",
+   "svar",
+   "inget djur",
+   "blabla",
+   "hejsan",
+   "landet",
+   "bokstav",
+   "mamma",
+   "pappa",
+   "syster",
+   "bror",
+   "mobiltelefon",
+   "himlen",
+   "stjärna",
+   "månen",
+   "strand",
+   "hav",
+   "sjö",
+   "skog",
+   "bräda",
+   "busskort",
+   "gitarr",
+   "piano",
+   "spegel",
+   "handduk",
+   "dörren",
+   "soffan",
+   "fönstret",
+   "skorpa",
+   "plast",
+   "noll",
+   "kan inte",
+   "ingen anning",
+   "vet ej",
+   "nästa",
+   "tid",
+   "morgon",
+   "kväll",
+   "dum",
+   "kul",
+   "spela",
+   "natt",
+   "dag",
+   "bestick",
+   "bananer",
+   "päron",
+   "grön",
+   "blå",
+   "röd",
+   "gul",
+   "svart",
+   "vit",
+   "kort",
+   "böcker",
+   "mjölk",
+   "kanel",
+   "huset",
+   "grönsaker",
+   "gran",
+   "stenar"
+  ],
+  "own": [
+   "kattunge",
+   "kattungar",
+   "gäss",
+   "boa",
+   "asp",
+   "får"
   ]
  },
  "letters": {
   "title": "Djur på {L}: {count} namn från vanliga till ovanliga",
   "h1": "Djur på {L}",
-  "description": "{some} och {count} andra djur som börjar på {L}. Se bilder och poäng för både vanliga och ovanliga svar.",
-  "intro": "Här är {count} djur. Ju färre som söker på djuret, desto fler poäng får du. {easy} ger {easyPoints} poäng och {hard} ger {hardPoints}.",
+  "description": "{some} och {count} andra djur på {L}. Se bilder och hur många poäng djuren ger i Rare Spawn.",
+  "intro": "Här är {count} djur. Ju färre som läser om djuret på Wikipedia, desto fler poäng får du. {easy} ger {easyPoints} poäng och {hard} ger {hardPoints}.",
   "know": "Kan du ett ovanligare djur?",
   "box": "Börjar på {L}",
-  "hint": "Färre sökningar ger fler poäng.",
-  "game": "Det här är Rare Spawn, vårt gratis dagliga spel. Du har {s} sekunder per fråga och behöver inget konto.",
+  "hint": "Färre visningar på Wikipedia ger fler poäng.",
+  "game": "Spela Rare Spawn gratis varje dag. Du har {s} sekunder per fråga och behöver inget konto.",
   "rare": "Ovanliga svar på {L}",
-  "rare_note": "De här djuren är ovanliga som svar. Få söker på dem, så de ger flest poäng.",
+  "rare_note": "Få läser om de här djuren på Wikipedia, så de ger många poäng.",
   "uncommon": "Mindre kända djur på {L}",
   "known": "Välkända djur på {L}",
   "group_mammals": "Däggdjur på {L}",
@@ -1570,6 +1713,6 @@
   "all": "Djur från A till Ö",
   "all_title": "Djur från A till Ö: {count} djur i bokstavsordning",
   "all_intro": "Här finns {count} djur, från välkända till såna som nästan ingen söker på. Välj en bokstav.",
-  "party_game": "För leken där alla skriver en stad, en flod och ett djur på samma bokstav"
+  "party_game": "Till leken där alla ska komma på en stad, en flod och ett djur på samma bokstav"
  }
 }

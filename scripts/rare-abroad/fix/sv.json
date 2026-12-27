@@ -25,30 +25,2037 @@
    "älg",
    "älgar"
   ],
-  "Tasmanian devil": [
+  "Q39266": [
+   "hundvalp",
+   "valp",
+   "valpar",
+   "hundvalpar"
+  ],
+  "Q5194": [
+   "björndjur"
+  ],
+  "Q261485": [
+   "nejonöga"
+  ],
+  "Q60205": [
+   "vristdjur"
+  ],
+  "Q2305997": [
+   "trefärgad katt"
+  ],
+  "Q1311395": [
+   "kammussla"
+  ],
+  "Q5113": [
+   "fågel",
+   "fåglar"
+  ],
+  "Q1947892": [
+   "cikada"
+  ],
+  "Q18926800": [
+   "elektrisk ål"
+  ],
+  "Q38923": [
+   "stövare"
+  ],
+  "Q26261793": [
+   "mullvadsråtta"
+  ],
+  "Q37624": [
+   "belgisk vallhund",
+   "malinois"
+  ],
+  "Q82562": [
+   "gås",
+   "gäss"
+  ],
+  "Q830": [
+   "nötkreatur",
+   "ko",
+   "kor",
+   "kossa"
+  ],
+  "Q780": [
+   "tamhöna",
+   "höna",
+   "tupp",
+   "höns"
+  ],
+  "Q1474329": [
+   "tabbykatt"
+  ],
+  "Q131009": [
+   "titanoboa"
+  ],
+  "Q27066": [
+   "grävling"
+  ],
+  "Q4388": [
+   "ekorre"
+  ],
+  "Q5559352": [
+   "grouper"
+  ],
+  "Q14718979": [
+   "kungsfisk",
+   "större kungsfisk",
+   "rödfisk",
+   "uer"
+  ],
+  "Q163283": [
+   "tuatara",
+   "bryggödla"
+  ],
+  "Q216191": [
+   "landgråsugga",
+   "gråsugga"
+  ],
+  "Q25329": [
+   "klövdjur"
+  ],
+  "Q25431": [
+   "sjöko"
+  ],
+  "Q389250": [
+   "jordekorre"
+  ],
+  "Q38533": [
+   "cockerspaniel",
+   "cocker spaniel"
+  ],
+  "Q184238": [
+   "laxfisk",
+   "laxfiskar"
+  ],
+  "Q59166": [
+   "kvastfening"
+  ],
+  "Q779383": [
+   "indiskt mjölmott",
+   "mjölmott"
+  ],
+  "Q25565": [
+   "kråkfågel",
+   "kråkfåglar"
+  ],
+  "Q720541": [
+   "härmtrast"
+  ],
+  "Q651765": [
+   "merinofår"
+  ],
+  "Q82728": [
+   "bisonoxe",
+   "amerikansk bison"
+  ],
+  "Q1329239": [
+   "dolksvans"
+  ],
+  "Q38650": [
+   "långhårig collie"
+  ],
+  "Q3127419": [
+   "sill",
+   "strömming"
+  ],
+  "Q25341": [
+   "småfågel",
+   "tätting",
+   "tättingar"
+  ],
+  "Q14683": [
+   "gråsparv"
+  ],
+  "Q26387": [
+   "ål"
+  ],
+  "Q754061": [
+   "siklöja"
+  ],
+  "Q43642": [
+   "kiwi",
+   "kivifågel"
+  ],
+  "Q22712": [
+   "przewalskis häst",
+   "przewalski"
+  ],
+  "Q861966": [
+   "dyngbagge"
+  ],
+  "Q2369129": [
+   "tandnoting"
+  ],
+  "Q38449": [
+   "bichon havanais",
+   "bichon havanese"
+  ],
+  "Q19116": [
+   "lockespindel"
+  ],
+  "Q3736439": [
+   "and"
+  ],
+  "Q38576": [
+   "kaukasisk herdehund"
+  ],
+  "Q37595": [
+   "australian cattle dog"
+  ],
+  "Q48428": [
+   "rovfågel"
+  ],
+  "Q102470": [
+   "människoapa"
+  ],
+  "Q37710": [
+   "border collie"
+  ],
+  "Q2372824": [
+   "elefant"
+  ],
+  "Q204861": [
+   "benfisk"
+  ],
+  "Q38072": [
+   "cavalier king charles spaniel"
+  ],
+  "Q19170": [
+   "strutsfågel"
+  ],
+  "Q10627": [
+   "vargspindel"
+  ],
+  "Q185230": [
+   "flyghund",
+   "fruktfladdermus",
+   "fruktfladdermöss"
+  ],
+  "Q1134438": [
+   "sifonofor"
+  ],
+  "Q452969": [
+   "moafågel",
+   "moa"
+  ],
+  "Q83483": [
+   "sjöborre"
+  ],
+  "Q127960": [
+   "storkatt"
+  ],
+  "Q206338": [
+   "gråsugga",
+   "gråsuggor"
+  ],
+  "Q272388": [
+   "manet"
+  ],
+  "Q83244": [
+   "skunk"
+  ],
+  "Q7367": [
+   "mygga"
+  ],
+  "Q1078201": [
+   "sillkung"
+  ],
+  "Q25833": [
+   "moderkaksdjur"
+  ],
+  "Q181871": [
+   "stör"
+  ],
+  "Q902901": [
+   "kattbjörn"
+  ],
+  "Q36396": [
+   "råtta"
+  ],
+  "Q185864": [
+   "sibetdjur"
+  ],
+  "Q100196": [
+   "urfågel"
+  ],
+  "Q18398438": [
+   "parasitstekel"
+  ],
+  "Q385932": [
+   "änkespindel"
+  ],
+  "Q26381": [
+   "gök"
+  ],
+  "Q11687": [
+   "hoppspindel"
+  ],
+  "Q127282": [
+   "strålfenig fisk"
+  ],
+  "Q311682": [
+   "kamtandhaj"
+  ],
+  "Q102857": [
+   "honungsbi"
+  ],
+  "Q135119": [
+   "sepia",
+   "sepiabläckfisk"
+  ],
+  "Q3244349": [
+   "husky"
+  ],
+  "Q58903": [
+   "höglandsko"
+  ],
+  "Q7556": [
+   "andfågel"
+  ],
+  "Q185239": [
+   "galago"
+  ],
+  "Q858243": [
+   "trädekorre"
+  ],
+  "Q26371": [
+   "halvvinge"
+  ],
+  "Q41631": [
+   "näbbmus"
+  ],
+  "Q83931": [
+   "vandringsgräshoppa"
+  ],
+  "Q74941": [
+   "tröglori"
+  ],
+  "Q273071": [
+   "springråtta"
+  ],
+  "Q182968": [
+   "markatta"
+  ],
+  "Q17504": [
+   "dalmatiner"
+  ],
+  "Q752389": [
+   "krait"
+  ],
+  "Q171953": [
+   "pärlhöna"
+  ],
+  "Q10995": [
+   "dallerspindel"
+  ],
+  "Q228002": [
+   "ammonit"
+  ],
+  "Q42563": [
+   "birma"
+  ],
+  "Q40621": [
+   "ankylosaurus"
+  ],
+  "Q20977": [
+   "härfågel"
+  ],
+  "Q29498": [
+   "lysräka"
+  ],
+  "Q39275": [
+   "mus",
+   "möss"
+  ],
+  "Q184067": [
+   "piphare"
+  ],
+  "Q75713": [
+   "pirål"
+  ],
+  "Q782603": [
+   "rätval"
+  ],
+  "Q43012": [
+   "igel"
+  ],
+  "Q446728": [
+   "gam"
+  ],
+  "Q459616": [
+   "grindval",
+   "pilotval"
+  ],
+  "Q185237": [
+   "stare"
+  ],
+  "Q208028": [
+   "torskfisk"
+  ],
+  "Q172923": [
+   "get"
+  ],
+  "Q25522": [
+   "ringmask"
+  ],
+  "Q190093": [
+   "havsöra"
+  ],
+  "Q216263": [
+   "dikdik"
+  ],
+  "Q214508": [
+   "elefantfågel"
+  ],
+  "Q4867740": [
+   "snäcka"
+  ],
+  "Q21651": [
+   "andfågel"
+  ],
+  "Q179333": [
+   "paradisfågel"
+  ],
+  "Q130778": [
+   "cikada"
+  ],
+  "Q5452918": [
+   "apa"
+  ],
+  "Q368623": [
+   "lori"
+  ],
+  "Q201240": [
+   "skogshöna"
+  ],
+  "Q21659": [
+   "hönsfågel"
+  ],
+  "Q14416": [
+   "sauropod"
+  ],
+  "Q26700": [
+   "öronsäl"
+  ],
+  "Q33666": [
+   "sjölilja"
+  ],
+  "Q25228": [
+   "ål"
+  ],
+  "Q191816": [
+   "husblosstör",
+   "belugastör"
+  ],
+  "Q237157": [
+   "brednäsapa"
+  ],
+  "Q171052": [
+   "törnskata"
+  ],
+  "Q756901": [
+   "kindpåsråtta"
+  ],
+  "Q186554": [
+   "giftsnok"
+  ],
+  "Q739059": [
+   "skogsmus"
+  ],
+  "Q183350": [
+   "bladlus"
+  ],
+  "Q82288": [
+   "blobbfisk"
+  ],
+  "Q319469": [
+   "salamander"
+  ],
+  "Q131407": [
+   "nigersaurus"
+  ],
+  "Q5883": [
+   "hjulspindel"
+  ],
+  "Q752173": [
+   "terrorfågel"
+  ],
+  "Q271623": [
+   "stövslända"
+  ],
+  "Q1315837": [
+   "klotgråsugga"
+  ],
+  "Q19171": [
+   "nandu"
+  ],
+  "Q19338": [
+   "pelikanfågel"
+  ],
+  "Q130995": [
+   "dromaeosaurid"
+  ],
+  "Q25587": [
+   "öronlös säl"
+  ],
+  "Q215760": [
+   "delfin"
+  ],
+  "Q43221": [
+   "genett"
+  ],
+  "Q19173": [
+   "kasuarfågel"
+  ],
+  "Q131373": [
+   "ornithocheirus"
+  ],
+  "Q21736": [
+   "hökfågel"
+  ],
+  "Q623727": [
+   "guldögonslända"
+  ],
+  "Q1078836": [
+   "sabeltandad katt"
+  ],
+  "Q383963": [
+   "vivel"
+  ],
+  "Q3758978": [
+   "lom"
+  ],
+  "Q1527843": [
+   "rätval"
+  ],
+  "Q108235": [
+   "sovmus"
+  ],
+  "Q206930": [
+   "smalnäsapa"
+  ],
+  "Q231439": [
+   "myrlejonslända"
+  ],
+  "Q191488": [
+   "fågelhöftad dinosaurie"
+  ],
+  "Q13166704": [
+   "barracuda"
+  ],
+  "Q25978": [
+   "vadarfågel"
+  ],
+  "Q80174": [
+   "schimpans"
+  ],
+  "Q22651": [
+   "stekel"
+  ],
+  "Q27605": [
+   "mygga"
+  ],
+  "Q133223": [
+   "deinosuchus"
+  ],
+  "Q203472": [
+   "fregattfågel"
+  ],
+  "Q188029": [
+   "vandrande pinne"
+  ],
+  "Q1149509": [
+   "strumpebandssnok"
+  ],
+  "Q208304": [
+   "gärdsmyg"
+  ],
+  "Q272206": [
+   "skink"
+  ],
+  "Q912336": [
+   "dovhjort"
+  ],
+  "Q58910": [
+   "holsteinko"
+  ],
+  "Q312009": [
+   "dödskallesvärmare"
+  ],
+  "Q595983": [
+   "näsgropsorm"
+  ],
+  "Q194240": [
+   "sångfågel"
+  ],
+  "Q80117": [
+   "räka"
+  ],
+  "Q26773": [
+   "näshornsfågel"
+  ],
+  "Q9324400": [
+   "springnäbbmus"
+  ],
+  "Q15715881": [
+   "poto"
+  ],
+  "Q768510": [
+   "rovskinnbagge"
+  ],
+  "Q995960": [
+   "fikonstekel"
+  ],
+  "Q27589": [
+   "måsfågel"
+  ],
+  "Q162085": [
+   "ibis"
+  ],
+  "Q650212": [
+   "huggsköldpadda"
+  ],
+  "Q651361": [
+   "åttaarmad bläckfisk"
+  ],
+  "Q131092": [
+   "coelurosaurie"
+  ],
+  "Q25510": [
+   "hök"
+  ],
+  "Q21685": [
+   "stormfågel"
+  ],
+  "Q38880": [
+   "parson russell terrier"
+  ],
+  "Q186946": [
+   "bladhorning"
+  ],
+  "Q2729486": [
+   "lira"
+  ],
+  "Q230177": [
+   "storkatt"
+  ],
+  "Q5290058": [
+   "havsmus"
+  ],
+  "Q19111": [
+   "gisselspindel"
+  ],
+  "Q21744": [
+   "falkfågel"
+  ],
+  "Q643135": [
+   "marulk"
+  ],
+  "Q184858": [
+   "kondor"
+  ],
+  "Q39200": [
+   "spansk vattenhund"
+  ],
+  "Q3473576": [
+   "bonito"
+  ],
+  "Q228283": [
+   "katt"
+  ],
+  "Q6481228": [
+   "lus"
+  ],
+  "Q14746702": [
+   "jättegråsugga"
+  ],
+  "Q1234846": [
+   "kaja"
+  ],
+  "Q3027980": [
+   "springhare"
+  ],
+  "Q311534": [
+   "pistolräka"
+  ],
+  "Q729456": [
+   "mosasaurie"
+  ],
+  "Q19106": [
+   "havsspindel"
+  ],
+  "Q27515": [
+   "strandskata"
+  ],
+  "Q6496983": [
+   "rocka"
+  ],
+  "Q753860": [
+   "fjärilsmygga"
+  ],
+  "Q208716": [
+   "kungsfågel"
+  ],
+  "Q37892": [
+   "kinesisk nakenhund"
+  ],
+  "Q22364": [
+   "jordekorre"
+  ],
+  "Q747278": [
+   "husgecko"
+  ],
+  "Q502220": [
+   "papegojfisk"
+  ],
+  "Q778615": [
+   "sabeltandad katt"
+  ],
+  "Q205678": [
+   "spjutrocka"
+  ],
+  "Q503788": [
+   "ormhuvudfisk"
+  ],
+  "Q311248": [
+   "nötskrika"
+  ],
+  "Q10328397": [
+   "grävling"
+  ],
+  "Q382441": [
+   "havsdäggdjur"
+  ],
+  "Q205323": [
+   "labb"
+  ],
+  "Q38651": [
+   "tjeckoslovakisk varghund"
+  ],
+  "Q192575": [
+   "strömstare"
+  ],
+  "Q283148": [
+   "lakefisk"
+  ],
+  "Q1120636": [
+   "harlekinräka"
+  ],
+  "Q186334": [
+   "ödlehöftad dinosaurie"
+  ],
+  "Q309217": [
+   "tordyvel"
+  ],
+  "Q42237": [
+   "multe"
+  ],
+  "Q208043": [
+   "vithandad gibbon"
+  ],
+  "Q932818": [
+   "spökkrabba"
+  ],
+  "Q30961": [
+   "spjutfisk"
+  ],
+  "Q209602": [
+   "sköldlus"
+  ],
+  "Q193418": [
+   "märlkräfta"
+  ],
+  "Q1111861": [
+   "svenskt varmblod"
+  ],
+  "Q232829": [
+   "fenval"
+  ],
+  "Q213336": [
+   "flodhäst"
+  ],
+  "Q902454": [
+   "kapybara"
+  ],
+  "Q8356884": [
+   "jättesimskinnbagge"
+  ],
+  "Q131050": [
+   "tyrannosaurid"
+  ],
+  "Q9394365": [
+   "laxfisk"
+  ],
+  "Q27725": [
+   "and"
+  ],
+  "Q72738": [
+   "groda"
+  ],
+  "Q12023": [
+   "krabbspindel"
+  ],
+  "Q975164": [
+   "murarbi"
+  ],
+  "Q1165550": [
+   "snickarbi"
+  ],
+  "Q42712": [
+   "nakenkatt"
+  ],
+  "Q33140745": [
+   "tärna"
+  ],
+  "Q693690": [
+   "tjur"
+  ],
+  "Q38383": [
+   "engelsk bulldogg"
+  ],
+  "Q492841": [
+   "boa"
+  ],
+  "Q2935": [
+   "kalv"
+  ],
+  "Q55372": [
+   "padda"
+  ],
+  "Q194425": [
+   "mamba"
+  ],
+  "Q769804": [
+   "pointer"
+  ],
+  "Q104831614": [
+   "röd jättekänguru"
+  ],
+  "Q15879": [
+   "ödla"
+  ],
+  "Q168473": [
+   "mes"
+  ],
+  "Q8329": [
+   "parakit"
+  ],
+  "Q42637": [
+   "ragamuffin"
+  ],
+  "Q81900": [
+   "tioarmad bläckfisk"
+  ],
+  "Q133189": [
+   "mårdhund"
+  ],
+  "Q158699": [
+   "påfågelöga"
+  ],
+  "Q1043473": [
+   "pälssäl"
+  ],
+  "Q48191": [
+   "gråhaj"
+  ],
+  "Q1502132": [
+   "wobbegonghaj"
+  ],
+  "Q10809423": [
+   "jako"
+  ],
+  "Q220932": [
+   "änger"
+  ],
+  "Q300941": [
+   "nordfladdermus"
+  ],
+  "Q210708": [
+   "brunlångöra"
+  ],
+  "Q304368": [
+   "dvärgpipistrell"
+  ],
+  "Q188737": [
+   "hök"
+  ],
+  "Q940115": [
+   "hök"
+  ],
+  "Q1194683": [
+   "stormyra"
+  ],
+  "Q28752183": [
+   "alaskasej"
+  ],
+  "Q134964": [
    "tasmansk djävul",
    "pungdjävul"
+  ],
+  "Q237046": [
+   "guldbrax"
+  ],
+  "Q5123445": [
+   "sej",
+   "gråsej"
+  ],
+  "Q205943": [
+   "ärla"
+  ],
+  "Q185167": [
+   "tretåig sengångare"
+  ],
+  "Q131484": [
+   "stegosaurie"
+  ],
+  "Q10545": [
+   "plattbuksspindel"
+  ],
+  "Q748220": [
+   "vireo"
+  ],
+  "Q843338": [
+   "tioarmad bläckfisk"
+  ],
+  "Q310391": [
+   "vattensalamander"
+  ],
+  "Q2098859": [
+   "vägglus"
+  ],
+  "Q42949": [
+   "rexkatt",
+   "rex"
+  ],
+  "Q374835": [
+   "mjuksköldpadda"
+  ],
+  "Q232936": [
+   "tjockhuvudfjäril"
+  ],
+  "Q2513619": [
+   "mullvadssalamander"
+  ],
+  "Q2822501": [
+   "gråsiska"
+  ],
+  "Q1382398": [
+   "svart pälsänger"
+  ],
+  "Q1001507": [
+   "finnhäst",
+   "finsk häst"
+  ],
+  "Q662475": [
+   "australmus"
+  ],
+  "Q214462": [
+   "astrild"
+  ],
+  "Q191102": [
+   "agam"
+  ],
+  "Q303626": [
+   "asbagge"
+  ],
+  "Q668527": [
+   "buskvallaby"
+  ],
+  "Q723059": [
+   "brokspett"
+  ],
+  "Q1017440": [
+   "buskhuggorm"
+  ],
+  "Q720458": [
+   "barkborre"
+  ],
+  "Q882257": [
+   "bladskärarmyra"
+  ],
+  "Q1138186": [
+   "brokparasitstekel"
+  ],
+  "Q203547": [
+   "bäckslända"
+  ],
+  "Q626843": [
+   "borrfluga"
+  ],
+  "Q886235": [
+   "blomsterfluga"
+  ],
+  "Q193407": [
+   "bladbagge"
+  ],
+  "Q4471004": [
+   "broskigel"
+  ],
+  "Q843173": [
+   "domherre"
+  ],
+  "Q3288921": [
+   "darrocka"
+  ],
+  "Q244452": [
+   "dvärgstrit"
+  ],
+  "Q1326176": [
+   "dansfluga"
+  ],
+  "Q949021": [
+   "eurasisk flygekorre"
+  ],
+  "Q508786": [
+   "eldskinnbagge"
+  ],
+  "Q1422792": [
+   "flygorm"
+  ],
+  "Q1154492": [
+   "fläckskunk"
+  ],
+  "Q2750918": [
+   "förvildad häst"
+  ],
+  "Q23288": [
+   "flygpungekorre"
+  ],
+  "Q1029511": [
+   "fetärna"
+  ],
+  "Q539162": [
+   "fiskörn"
+  ],
+  "Q271792": [
+   "fengädda"
+  ],
+  "Q790667": [
+   "florslända"
+  ],
+  "Q514243": [
+   "flugbagge"
+  ],
+  "Q682987": [
+   "fröskinnbagge"
+  ],
+  "Q736378": [
+   "glansorm"
+  ],
+  "Q1370188": [
+   "goral"
+  ],
+  "Q389919": [
+   "guldhamster"
+  ],
+  "Q950620": [
+   "gangesdelfin"
+  ],
+  "Q726399": [
+   "gurami"
+  ],
+  "Q499621": [
+   "gömhalssköldpadda"
+  ],
+  "Q729412": [
+   "giftödla"
+  ],
+  "Q1187092": [
+   "gröngroda"
+  ],
+  "Q768400": [
+   "guldbagge"
+  ],
+  "Q640774": [
+   "gallstekel"
+  ],
+  "Q1251421": [
+   "gaddstekel"
+  ],
+  "Q768519": [
+   "gallmygga"
+  ],
+  "Q10671": [
+   "grottspindel"
+  ],
+  "Q132833": [
+   "grävstekel"
+  ],
+  "Q935920": [
+   "guldstekel"
+  ],
+  "Q839350": [
+   "gördelmask"
+  ],
+  "Q860002": [
+   "hjärtmussla"
+  ],
+  "Q1421385": [
+   "hornpadda"
+  ],
+  "Q650915": [
+   "harmus"
+  ],
+  "Q721407": [
+   "hulman"
+  ],
+  "Q829343": [
+   "hajrocka"
+  ],
+  "Q136902": [
+   "håbrandshaj"
+  ],
+  "Q663380": [
+   "harneskmal"
+  ],
+  "Q1431774": [
+   "hårmygga"
+  ],
+  "Q1669019": [
+   "husspindel"
+  ],
+  "Q637179": [
+   "hoppborstsvans"
+  ],
+  "Q1365073": [
+   "hornkorall"
+  ],
+  "Q1028507": [
+   "hårstjärna"
+  ],
+  "Q27888": [
+   "iller"
+  ],
+  "Q1180273": [
+   "ibisstork"
+  ],
+  "Q869704": [
+   "jättepåsråtta"
+  ],
+  "Q539670": [
+   "jordsork"
+  ],
+  "Q858747": [
+   "jätteekorre"
+  ],
+  "Q572175": [
+   "jätterisråtta"
+  ],
+  "Q652976": [
+   "jättepingvin"
+  ],
+  "Q212929": [
+   "jacana"
+  ],
+  "Q164689": [
+   "jätteslända"
+  ],
+  "Q1048171": [
+   "kortsvansapa"
+  ],
+  "Q300698": [
+   "kamtandhaj"
+  ],
+  "Q574338": [
+   "kloapa"
+  ],
+  "Q913927": [
+   "klaffnäsa"
+  ],
+  "Q537702": [
+   "klippsmyg"
+  ],
+  "Q947895": [
+   "kohäger"
+  ],
+  "Q1364033": [
+   "kungssnok"
+  ],
+  "Q1007776": [
+   "kanarieödla"
+  ],
+  "Q12019": [
+   "klotspindel"
+  ],
+  "Q10642": [
+   "kaparespindel"
+  ],
+  "Q852726": [
+   "lansråtta"
+  ],
+  "Q217458": [
+   "laxkarp"
+  ],
+  "Q625352": [
+   "laxkarp"
+  ],
+  "Q463057": [
+   "levandefödande tandkarp"
+  ],
+  "Q136948": [
+   "långbenslocke"
+  ],
+  "Q840453": [
+   "lungsnäcka"
+  ],
+  "Q972302": [
+   "landlungsnäcka"
+  ],
+  "Q815617": [
+   "mjöllus"
+  ],
+  "Q4377": [
+   "musmaki"
+  ],
+  "Q1027867": [
+   "myrpitta"
+  ],
+  "Q764529": [
+   "mullvadssalamander"
+  ],
+  "Q664781": [
+   "maskorm"
+  ],
+  "Q467382": [
+   "masködla"
+  ],
+  "Q22864": [
+   "midjestekel"
+  ],
+  "Q133378": [
+   "majbagge"
+  ],
+  "Q7618284": [
+   "markgräshoppa"
+  ],
+  "Q469636": [
+   "nattapa"
+  ],
+  "Q641142": [
+   "noshornsbagge"
+  ],
+  "Q788544": [
+   "nyzeeländsk papegoja"
+  ],
+  "Q193404": [
+   "nordstormsvala"
+  ],
+  "Q459180": [
+   "nattfly"
+  ],
+  "Q886328": [
+   "näbbskinnbagge"
+  ],
+  "Q2068481": [
+   "näbbfly"
+  ],
+  "Q1425180": [
+   "olingobjörn"
+  ],
+  "Q945387": [
+   "opossumråtta"
+  ],
+  "Q728995": [
+   "orre"
+  ],
+  "Q923919": [
+   "ormål"
+  ],
+  "Q583074": [
+   "ormhalssköldpadda"
+  ],
+  "Q785080": [
+   "ollonborre"
+  ],
+  "Q297115": [
+   "oljebagge"
+  ],
+  "Q59256": [
+   "ormstjärna"
+  ],
+  "Q202697": [
+   "paka"
+  ],
+  "Q13411080": [
+   "pungräka"
+  ],
+  "Q7924326": [
+   "piggvar"
+  ],
+  "Q1435521": [
+   "porslinskrabba"
+  ],
+  "Q2465602": [
+   "palmhuggorm"
+  ],
+  "Q156449": [
+   "praktfjäril"
+  ],
+  "Q947515": [
+   "plattbagge"
+  ],
+  "Q43303344": [
+   "parasitstekel"
+  ],
+  "Q503892": [
+   "praktbagge"
+  ],
+  "Q235715": [
+   "parasitfluga"
+  ],
+  "Q999560": [
+   "puckelstrit"
+  ],
+  "Q1141733": [
+   "porslinssnäcka"
+  ],
+  "Q14562019": [
+   "råttsnok"
+  ],
+  "Q131477": [
+   "rovtrana"
+  ],
+  "Q23313": [
+   "ringsvanspungråtta"
+  ],
+  "Q670598": [
+   "ringbuk"
+  ],
+  "Q17149": [
+   "rödhaj"
+  ],
+  "Q837089": [
+   "rovfluga"
+  ],
+  "Q134468": [
+   "rödmyra"
+  ],
+  "Q59905": [
+   "riddarfjäril"
+  ],
+  "Q248608": [
+   "rödvingebagge"
+  ],
+  "Q1280602": [
+   "rovmask"
+  ],
+  "Q676390": [
+   "svävfluga"
+  ],
+  "Q259945": [
+   "sandboa"
+  ],
+  "Q30111": [
+   "silverborstsvans"
+  ],
+  "Q517165": [
+   "sandbi"
+  ],
+  "Q252363": [
+   "spindelstekel"
+  ],
+  "Q10992": [
+   "snabblöparspindel"
+  ],
+  "Q1122081": [
+   "sjöpenna"
+  ],
+  "Q1078016": [
+   "skålsnäcka"
+  ],
+  "Q205712": [
+   "stjärnmask"
+  ],
+  "Q64119": [
+   "skedmask"
+  ],
+  "Q1479472": [
+   "svartkorall"
+  ],
+  "Q915669": [
+   "skogssnigel"
+  ],
+  "Q213827": [
+   "turako"
+  ],
+  "Q2487930": [
+   "trädboa"
+  ],
+  "Q44511": [
+   "tjurhuvudhaj"
+  ],
+  "Q135251": [
+   "taggsvansekorre"
+  ],
+  "Q27112": [
+   "tornuggla"
+  ],
+  "Q72968": [
+   "tofsvaktel"
+  ],
+  "Q666222": [
+   "tangara"
+  ],
+  "Q827111": [
+   "tejuödla"
+  ],
+  "Q56065": [
+   "trädgroda"
+  ],
+  "Q10558": [
+   "trattminörspindel"
+  ],
+  "Q5850": [
+   "trattspindel"
+  ],
+  "Q10589": [
+   "täckvävarspindel"
+  ],
+  "Q261844": [
+   "tapetserarbi"
+  ],
+  "Q1220141": [
+   "tjuvbagge"
+  ],
+  "Q143569": [
+   "ullsköldlus"
+  ],
+  "Q615290": [
+   "växtstekel"
+  ],
+  "Q752551": [
+   "vårtorm"
+  ],
+  "Q11681": [
+   "vårdnätspindel"
+  ],
+  "Q1890501": [
+   "vallus"
+  ],
+  "Q651012": [
+   "vipera"
+  ],
+  "Q621851": [
+   "vändhalssköldpadda"
+  ],
+  "Q5136702": [
+   "vindsfluga"
+  ],
+  "Q119691": [
+   "vävarmyra"
+  ],
+  "Q252859": [
+   "vägstekel"
+  ],
+  "Q1409317": [
+   "vaxspindel"
+  ],
+  "Q7256090": [
+   "östpapegoja"
+  ],
+  "Q386974": [
+   "afrikansk dvärgmus"
+  ],
+  "Q42667": [
+   "norsk skogkatt",
+   "norsk skogskatt"
+  ],
+  "Q187986": [
+   "regnbåge",
+   "regnbågsöring"
+  ],
+  "Q456513": [
+   "amazonpapegoja"
+  ],
+  "Q519259": [
+   "bladloppa"
+  ],
+  "Q5656368": [
+   "dvärgelefant"
+  ],
+  "Q1475049": [
+   "fläckkuskus"
+  ],
+  "Q23351": [
+   "guldmullvad"
+  ],
+  "Q267132": [
+   "guldhare"
+  ],
+  "Q830900": [
+   "hästskonäsa"
+  ],
+  "Q120094": [
+   "känguruspringmus"
+  ],
+  "Q135923": [
+   "kastanjespett"
+  ],
+  "Q838738": [
+   "mara"
+  ],
+  "Q271785": [
+   "muslemur"
+  ],
+  "Q1755565": [
+   "råttigelkott"
+  ],
+  "Q23208": [
+   "råttkänguru"
+  ],
+  "Q1029638": [
+   "röd guereza"
+  ],
+  "Q732487": [
+   "rapphöna"
+  ],
+  "Q742434": [
+   "snabelhund"
+  ],
+  "Q208492": [
+   "sula"
+  ],
+  "Q3404184": [
+   "såghaj"
+  ],
+  "Q27191": [
+   "skinnbagge"
+  ],
+  "Q10067": [
+   "sammetsspindel"
+  ],
+  "Q615799": [
+   "svartbagge"
+  ],
+  "Q474636": [
+   "storharkrank"
+  ],
+  "Q281124": [
+   "trädekorre"
+  ],
+  "Q217478": [
+   "tyrann"
+  ],
+  "Q811555": [
+   "trädskata"
+  ],
+  "Q278932": [
+   "snylthumla"
+  ],
+  "Q1697984": [
+   "svampmygga"
+  ],
+  "Q231550": [
+   "spetsekorre"
+  ],
+  "Q10028": [
+   "vattenspindel"
+  ],
+  "Q1065202": [
+   "jordgeting"
+  ],
+  "Q838122": [
+   "träfjäril"
+  ],
+  "Q896734": [
+   "brackstekel"
+  ],
+  "Q617087": [
+   "kaninpunggrävling"
+  ],
+  "Q260031": [
+   "matthaj"
+  ],
+  "Q840536": [
+   "fyrgälad bläckfisk"
+  ],
+  "Q27584": [
+   "fluga"
+  ],
+  "Q183361": [
+   "gås"
+  ],
+  "Q626289": [
+   "kaka"
+  ],
+  "Q1061088": [
+   "grön markatta"
+  ],
+  "Q788397": [
+   "gråmes"
   ]
  },
  "also": {
   "Q146": [
    "kisse",
-   "katter"
+   "misse",
+   "missar",
+   "kissar",
+   "hankatt",
+   "honkatt",
+   "katta",
+   "kattor"
   ],
   "Q144": [
    "hundar",
-   "vovve"
+   "vovve",
+   "jycke",
+   "jyckar",
+   "vovvar",
+   "hanhund",
+   "tik"
+  ],
+  "Q147": [
+   "kattungen"
+  ],
+  "Q43375": [
+   "lodjursunge"
+  ],
+  "Q39624": [
+   "renkalv",
+   "renkalvar"
+  ],
+  "Q10731891": [
+   "älgko",
+   "älgtjur",
+   "älgkalv",
+   "älgoxe",
+   "älgkor",
+   "älgtjurar",
+   "älgkalvar",
+   "älgkon"
+  ],
+  "Q18498": [
+   "vargunge",
+   "vargvalp",
+   "vargungar",
+   "vargvalpar"
+  ],
+  "Q140": [
+   "lejoninna",
+   "lejonunge",
+   "lejonungar",
+   "lejoninnor"
+  ],
+  "Q726": [
+   "vallack"
+  ],
+  "Q45614": [
+   "fölunge"
+  ],
+  "Q19939": [
+   "tigerunge",
+   "tigerungar",
+   "tigrar"
+  ],
+  "Q13408062": [
+   "yak"
+  ],
+  "Q122069": [
+   "råbock",
+   "råget",
+   "rådjurskid",
+   "rådjursbock",
+   "råbockar"
+  ],
+  "Q29099": [
+   "dvärgtax"
+  ],
+  "Q79794": [
+   "kronhind"
+  ],
+  "Q23390": [
+   "hind",
+   "hjortar"
+  ],
+  "Q29995": [
+   "utterunge"
+  ],
+  "Q14332": [
+   "t-rex"
+  ],
+  "Q25334": [
+   "rödhakar"
+  ],
+  "Q82562": [
+   "gåskarl",
+   "gässlingar"
+  ],
+  "Q830": [
+   "kviga",
+   "kvigor",
+   "mjölkko",
+   "tjurkalv",
+   "kvigkalv",
+   "nötboskap"
+  ],
+  "Q780": [
+   "hönor",
+   "kyckling",
+   "kycklingar",
+   "tuppar"
+  ],
+  "Q36341": [
+   "björnunge",
+   "björnhona",
+   "nalle",
+   "björnungar"
+  ],
+  "Q42688": [
+   "ragdollkatt"
+  ],
+  "Q8331": [
+   "rävunge",
+   "rävhona",
+   "rävungar"
+  ],
+  "Q42630": [
+   "sibirier"
+  ],
+  "Q192056": [
+   "huggormsunge",
+   "huggormar"
+  ],
+  "Q38686": [
+   "goldens"
+  ],
+  "Q160": [
+   "valunge"
+  ],
+  "Q9394": [
+   "kaninunge",
+   "kaninungar",
+   "dvärgkanin"
+  ],
+  "Q38280": [
+   "schäfrar",
+   "schäferhundar"
+  ],
+  "Q19707": [
+   "åsneföl"
+  ],
+  "Q38584": [
+   "dingor"
+  ],
+  "Q129059": [
+   "tjädertupp",
+   "tjäderhöna"
+  ],
+  "Q213383": [
+   "tarantel"
+  ],
+  "Q5070208": [
+   "kängurunge",
+   "kängurur"
+  ],
+  "Q2934": [
+   "bock",
+   "getabock",
+   "killing",
+   "killingar"
+  ],
+  "Q42667": [
+   "skogis",
+   "skogkatt"
+  ],
+  "Q38726": [
+   "labbe",
+   "labradorer",
+   "labradorhund"
+  ],
+  "Q39285": [
+   "staffe",
+   "staffy"
+  ],
+  "Q166812": [
+   "abborrar"
+  ],
+  "Q7368": [
+   "fårtacka",
+   "tacka",
+   "tackor",
+   "bagge",
+   "baggar",
+   "lamm",
+   "lammunge"
+  ],
+  "Q25222": [
+   "uggleunge"
+  ],
+  "Q30263": [
+   "kut",
+   "sälunge",
+   "sälkut",
+   "kutar",
+   "sälungar"
+  ],
+  "Q39093": [
+   "rottis",
+   "rottisar"
+  ],
+  "Q37629": [
+   "aussie",
+   "aussies"
+  ],
+  "Q39315": [
+   "shiba inu"
+  ],
+  "Q1357": [
+   "spindeln"
+  ],
+  "Q39002": [
+   "samojed"
+  ],
+  "Q38449": [
+   "havanais"
+  ],
+  "Q39026": [
+   "ridgeback"
+  ],
+  "Q215887": [
+   "vitsvanshjorten"
+  ],
+  "Q4764": [
+   "tranor"
+  ],
+  "Q29188": [
+   "lapphund"
+  ],
+  "Q10867": [
+   "tumlaren"
+  ],
+  "Q14403": [
+   "raptor",
+   "velociraptorer"
+  ],
+  "Q39122": [
+   "whippetar"
+  ],
+  "Q31431": [
+   "papegojan"
+  ],
+  "Q15259690": [
+   "sköldpaddsfärgad katt",
+   "sköldpaddskatt"
+  ],
+  "Q237260": [
+   "kodiak"
+  ],
+  "Q29273": [
+   "britt"
+  ],
+  "Q29149": [
+   "fralla"
+  ],
+  "Q38706": [
+   "newfoundländare"
+  ],
+  "Q30066": [
+   "stenbit"
+  ],
+  "Q102857": [
+   "tambi",
+   "tambin",
+   "drönare"
+  ],
+  "Q135119": [
+   "sepiafisk"
+  ],
+  "Q1027725": [
+   "russ"
+  ],
+  "Q40802": [
+   "krabban"
+  ],
+  "Q216136": [
+   "nätpytonorm"
+  ],
+  "Q21206": [
+   "malamut"
+  ],
+  "Q262924": [
+   "islänning"
+  ],
+  "Q203208": [
+   "östersjövikare",
+   "vikarsäl"
+  ],
+  "Q175171": [
+   "nordsvensk",
+   "nordsvensk häst"
+  ],
+  "Q83310": [
+   "husmöss"
+  ],
+  "Q854787": [
+   "spets"
+  ],
+  "Q42675": [
+   "manxkatt"
+  ],
+  "Q39330": [
+   "yorkie"
+  ],
+  "Q337509": [
+   "korsspindlar"
+  ],
+  "Q38084": [
+   "vorsteh",
+   "vorstehhund"
+  ],
+  "Q25375": [
+   "slända"
+  ],
+  "Q270322": [
+   "vattenskräddare"
+  ],
+  "Q388952": [
+   "frieser"
+  ],
+  "Q14330": [
+   "diplodokus"
+  ],
+  "Q215388": [
+   "kungsboan"
+  ],
+  "Q207114": [
+   "vanlig delfin"
+  ],
+  "Q38761": [
+   "irländsk setter"
+  ],
+  "Q912336": [
+   "dovhind"
+  ],
+  "Q848812": [
+   "connemara"
+  ],
+  "Q466602": [
+   "quarter horse"
+  ],
+  "Q503989": [
+   "sorgmantlar"
+  ],
+  "Q1111861": [
+   "svenskt halvblod",
+   "halvblod"
+  ],
+  "Q225965": [
+   "mjölmask"
+  ],
+  "Q169468": [
+   "zebrahaj"
+  ],
+  "Q2121978": [
+   "quaggamussla"
+  ],
+  "Q73741": [
+   "jordgubbsfink"
+  ],
+  "Q816345": [
+   "drottningbi"
+  ],
+  "Q194425": [
+   "mambor"
+  ],
+  "Q15879": [
+   "ödlan",
+   "ödleunge"
+  ],
+  "Q158699": [
+   "påfågelögon"
+  ],
+  "Q1096752": [
+   "welshponny"
+  ],
+  "Q189609": [
+   "småskrakar"
+  ],
+  "Q146375": [
+   "paddan"
+  ],
+  "Q8332": [
+   "rävhona"
+  ],
+  "Q204061": [
+   "skogsödlor"
+  ],
+  "Q29022": [
+   "springer spaniel"
+  ],
+  "Q38824": [
+   "tollare",
+   "tollaren"
+  ],
+  "Q769804": [
+   "engelsk pointer"
+  ],
+  "Q26843": [
+   "späckhuggaren"
+  ],
+  "Q223044": [
+   "sköldpaddan"
+  ],
+  "Q93208": [
+   "emuer"
+  ],
+  "Q41960": [
+   "rödpanda"
+  ],
+  "Q205015": [
+   "marulken"
+  ],
+  "Q7367": [
+   "stickmygga"
+  ],
+  "Q42699": [
+   "servaler"
+  ],
+  "Q39058": [
+   "shelties"
+  ],
+  "Q182347": [
+   "asiatiska lejon"
+  ],
+  "Q25438": [
+   "havsörnar"
+  ],
+  "Q388450": [
+   "kråkor"
+  ],
+  "Q155878": [
+   "orrar"
+  ],
+  "Q121439": [
+   "tvättbjörnar"
+  ],
+  "Q26800": [
+   "silvertärnor"
+  ],
+  "Q46076": [
+   "hararna"
+  ],
+  "Q10952397": [
+   "sorken"
+  ],
+  "Q133189": [
+   "mårdhundar"
+  ],
+  "Q25399": [
+   "sädesärlan"
+  ],
+  "Q156767": [
+   "nötväckor"
+  ],
+  "Q25882": [
+   "grågäss"
   ]
  },
  "drop": [
-  "Q38090",
-  "Q42712",
-  "Q37657",
-  "Q38038",
   "Q2244148",
   "Q2852231",
   "Q4771648",
-  "Q942489",
   "Q2743470",
   "Q2879563",
   "Q2629546",
@@ -61,15 +2068,823 @@
   "Q149722",
   "Q1869921",
   "Q4466234",
-  "Q4898",
-  "Q3315285",
   "Q653431",
   "Q141077",
   "Q1960850",
   "Q2166162",
-  "Q147947"
+  "Q147947",
+  "Q506524",
+  "Q327132",
+  "Q730371",
+  "Q130942",
+  "Q1756633",
+  "Q103010985",
+  "Q135424",
+  "Q3249808",
+  "Q897132",
+  "Q19166",
+  "Q1094968",
+  "Q1230015"
  ],
- "hide": [],
+ "hide": [
+  "abborrartade fiskar",
+  "abelisaurid",
+  "afrovenator abakensis",
+  "allmän bastardsvärmare",
+  "allosaurider",
+  "allätarbaggar",
+  "altdeutsche hütehunde",
+  "ammonit",
+  "amphicoelias",
+  "andfågel",
+  "ankylosaurider",
+  "anolis",
+  "apollofjäril",
+  "apterygota",
+  "argonauta",
+  "atlantisk bastardsköldpadda",
+  "aulacorhynchus",
+  "avialae",
+  "azurkardinal",
+  "barrskogsnunna",
+  "basilisker",
+  "bastardsvärmare",
+  "bathynomus",
+  "befjädrade dinosaurier",
+  "belemnit",
+  "bevingade insekter",
+  "blandrashund",
+  "blodröd ängstrollslända",
+  "blodsugande löss",
+  "blå djävul",
+  "blå jungfruslända",
+  "blå paradisfågel",
+  "blåbandad jungfruslända",
+  "blågrön mosaiktrollslända",
+  "blåkardinal",
+  "blåsfiskartade fiskar",
+  "brachiosaurid",
+  "brachymystax",
+  "braque saint-germain",
+  "bred trollslända",
+  "bredbrämad bastardsvärmare",
+  "brokig kardinal",
+  "bruno saint hubert français",
+  "bönsyrsa",
+  "carcharodontosaurider",
+  "ceratopsid",
+  "chó hmông cộc đuôi",
+  "chó lài",
+  "chóngqìng quǎn",
+  "comephorus",
+  "conger",
+  "conus",
+  "cryolophosaurus ellioti",
+  "darrockeartade rockor",
+  "darwinfinkar",
+  "deinonychosaurider",
+  "diabloceratops",
+  "dilong paradoxus",
+  "dingo",
+  "diomedea",
+  "diplodocid",
+  "djävulsapa",
+  "djävulsrockor",
+  "doppingsläktet",
+  "dorade japonaise",
+  "dorylus",
+  "dracorex hogwartsia",
+  "dracovenator",
+  "drakensbergskvätta",
+  "drakfisk",
+  "drakfiskar",
+  "drakfiskartade fiskar",
+  "drakhuvudfisk",
+  "drakhuvudfiskar",
+  "draktusenfoting",
+  "dromaeosaurid",
+  "dubbelfoting",
+  "dubbelkamsbasilisk",
+  "dumbo-bläckfisk",
+  "dunkelspökuggla",
+  "dvärgspökdjur",
+  "däggdjur",
+  "död mans hand",
+  "egentlig vampyr",
+  "egentliga hjortar",
+  "egentliga skogsråttor",
+  "egentliga ödlor",
+  "ekorrartade gnagare",
+  "elefantdjur",
+  "elephas antiquus",
+  "entelodont",
+  "épagneul de saint usuge",
+  "eskulapsnok",
+  "eubalaena",
+  "europeisk bönsyrsa",
+  "fabrosaurider",
+  "faraohund",
+  "faraokatt",
+  "faraomyra",
+  "filippinskt spökdjur",
+  "flatlus",
+  "flicksländor och jungfrusländor",
+  "flygdrakar",
+  "flyghöns",
+  "freemartin",
+  "fulmarus",
+  "fyrfläckad trollslända",
+  "fyrgälad bläckfisk",
+  "fåborstmaskar",
+  "fåframtandade pungdjur",
+  "fågelhöftad dinosaurie",
+  "fälthöns",
+  "gaddlösa bin",
+  "gaddstekel",
+  "gag",
+  "gamla världens gamar",
+  "gasellantiloper",
+  "geochelone sulcata",
+  "getdjur",
+  "gigantura",
+  "gnagare",
+  "goliatbaggar",
+  "goliatgroda",
+  "goliathäger",
+  "gråhajartade hajar",
+  "gråsuggor och tånglöss",
+  "gräsätande antiloper",
+  "gäddartade fiskar",
+  "gärssläktet",
+  "gössläktet",
+  "hadrosaurid",
+  "hajar och rockor",
+  "hamsterartade gnagare",
+  "harar och kaniner",
+  "havsdäggdjur",
+  "havsmunk",
+  "havsänglar",
+  "hawaiis munksäl",
+  "heckpferd",
+  "helig ibis",
+  "helminthe",
+  "helodromas",
+  "herrerasaurider",
+  "heterodontosaurider",
+  "hjälmbasilisk",
+  "hockohöns",
+  "homotherium",
+  "hunddjur",
+  "hundliknande rovdjur",
+  "hylobates",
+  "håbrandsartade hajar",
+  "håkäringhajar",
+  "hårig vampyr",
+  "håriga trögdjur",
+  "hämplingar",
+  "härfåglar och näshornsfåglar",
+  "hästdjur",
+  "högre däggdjur",
+  "högre primater",
+  "hönsfågel",
+  "ifrit",
+  "igelkottdjur",
+  "indigokardinal",
+  "jack jumper",
+  "jeraziatyske dassen",
+  "julöfregattfågel",
+  "julösula",
+  "jungfrusländor",
+  "jungfrutrana",
+  "jättegrouper",
+  "kaka",
+  "kameldjur",
+  "kamtandhajartade hajar",
+  "kapucinapa",
+  "kapucinfågel",
+  "kardinalbaggar",
+  "kardinaler",
+  "kardinalfisk",
+  "kardinalfjäril",
+  "kardinalspett",
+  "kardinaltetra",
+  "karpartade fiskar",
+  "kattartade rovdjur",
+  "kattdjur",
+  "kejsartrollslända",
+  "kinosternon",
+  "klängmedusa",
+  "klätterpungdjur",
+  "klövdjur",
+  "ko-, lyr- och gnuantiloper",
+  "koralldjur",
+  "korea jindo dog",
+  "kragparadisfågel",
+  "kråksläktet",
+  "kungstrollslända",
+  "kängurudjur",
+  "laticauda",
+  "lazulikardinal",
+  "liten paradisfågel",
+  "lutra",
+  "långhals",
+  "långtungebin",
+  "lägre primater",
+  "lövskogsnunna",
+  "madagaskarrovdjur",
+  "makrillsläktet",
+  "mante orchidée",
+  "marsvinsartade gnagare",
+  "megalops",
+  "megalosaurid",
+  "melanocetus",
+  "mérou lancéolé",
+  "miacid",
+  "micropterus",
+  "mindre mushjort",
+  "minervauggla",
+  "mnemosynefjäril",
+  "morelia",
+  "morpho",
+  "mosaiktrollsländor",
+  "mulet cabot",
+  "munkfisk",
+  "munkparakit",
+  "munktrana",
+  "mus kasaicus",
+  "måsfågel",
+  "människolus",
+  "nakenkatt",
+  "nemegtosaurider",
+  "neogale macrodon",
+  "nephila",
+  "nodosaurider",
+  "numenius",
+  "nunnefjärilar",
+  "nunnestenskvätta",
+  "nya världens gamar",
+  "nya världens råttor",
+  "nyazeelandspökuggla",
+  "näbbgäddartade fiskar",
+  "ockrabröstad kardinal",
+  "olenegonnyj sjpits",
+  "orangeblå kardinal",
+  "ormfiskartade fiskar",
+  "ornithoscelida",
+  "ostor",
+  "oxdjur",
+  "pachycephalosaurider",
+  "paradisfågel",
+  "paradisfågelvinge",
+  "paradisgravand",
+  "paradisparakit",
+  "paradistangara",
+  "paradistrana",
+  "parisoma",
+  "pelagisk fisk",
+  "pelikanfågel",
+  "pelikanålartade fiskar",
+  "pentaceratops sternbergii",
+  "petaurus",
+  "phu quoc ridgeback",
+  "phylloscopus",
+  "pigghajartade hajar",
+  "piggsvinsartade gnagare",
+  "pollachius",
+  "poto",
+  "praktparadisfågel",
+  "primat",
+  "pterodroma",
+  "pyrrhocorax",
+  "påvekardinal",
+  "raggianaparadisfågel",
+  "ramapithecus",
+  "randig basilisk",
+  "rankfoting",
+  "regnbågsparadisfågel",
+  "rhizocephala",
+  "róbalo",
+  "rovdjur",
+  "rovfågel",
+  "råttartade gnagare",
+  "råttdjur",
+  "röd kardinal",
+  "röda hönskvalster",
+  "rödbrun spökuggla",
+  "rödtofsad kardinaltangara",
+  "saintluciaamazon",
+  "saintluciatangara",
+  "sankt bernhardshund",
+  "sanktpersfisk",
+  "santa cruzskrika",
+  "santa martabuskfink",
+  "satyrtragopan",
+  "sauropodomorpha",
+  "schizomida",
+  "scorpaena scrofa",
+  "sepiolida",
+  "setter",
+  "sexstråliga koralldjur",
+  "sillartade fiskar",
+  "sjödrake",
+  "skaldjur",
+  "skällande spökuggla",
+  "småfladdermöss",
+  "spermophilus",
+  "spheniscus",
+  "spiggartade fiskar",
+  "spinosaurid",
+  "spjutrockeartade rockor",
+  "springhöns",
+  "spökkantnål",
+  "spökkrabba",
+  "spökkrabbor",
+  "spökspindel",
+  "spökspindlar",
+  "spökugglor",
+  "starsläktet",
+  "storkräftor",
+  "stråldrakfisk",
+  "stygimoloch",
+  "störartade fiskar",
+  "större paradisfågel",
+  "suluspökuggla",
+  "svanar och gäss",
+  "sydlig bastardsköldpadda",
+  "sydlig träddasse",
+  "sylvior",
+  "tasmansk djävul",
+  "teddy roosevelt terrier‏‎",
+  "tegelröd ängstrollslända",
+  "therizinosaurider",
+  "theropod",
+  "tiofotade kräftdjur",
+  "tonfisksläktet",
+  "torskartade fiskar",
+  "tran- och rallfåglar",
+  "trastsläktet",
+  "trollfladdermus",
+  "trollhumrar",
+  "trollkrabba",
+  "trollslända",
+  "tropidurus",
+  "träddassar",
+  "trögdjur",
+  "tyrannosaurid",
+  "tyrannosauroid",
+  "törnskatsläktet",
+  "uddatåiga hovdjur",
+  "urfågel",
+  "vampyrdarwinfink",
+  "vanlig geting",
+  "vanlig paradiskungsfiskare",
+  "vatten- och rörbockar",
+  "venusmusslor",
+  "vithuvad nunna",
+  "vitvingad vampyr",
+  "vråkar och örnar",
+  "västindisk munksäl",
+  "västligt spökdjur",
+  "wobbegongartade hajar",
+  "äkta benfiskar",
+  "äkta blindormar",
+  "äkta bockbaggar",
+  "äkta dagfjärilar",
+  "äkta grodor",
+  "äkta insektsätare",
+  "äkta lämlar",
+  "äkta malar",
+  "äkta målarmussla",
+  "äkta palmmårdar",
+  "äkta vivlar",
+  "änglavinge",
+  "ödlehöftad dinosaurie",
+  "öronlös säl",
+  "östlig paradisänka",
+  "östligt spökdjur"
+ ],
  "top": 1300,
- "low": 26
+ "low": 26,
+ "without": {
+  "Q146": [
+   "kattunge",
+   "kattungar",
+   "kattras",
+   "kattraser"
+  ],
+  "Q13537131": [
+   "tioarmad bläckfisk"
+  ],
+  "Q39624": [
+   "hjort"
+  ],
+  "Q2305997": [
+   "sköldpadda"
+  ],
+  "Q129026": [
+   "haj"
+  ],
+  "Q81214": [
+   "val"
+  ],
+  "Q388450": [
+   "kråkfågel"
+  ],
+  "Q33609": [
+   "björn"
+  ],
+  "Q2796766": [
+   "laxfiskar"
+  ],
+  "Q82562": [
+   "gåsfåglar"
+  ],
+  "Q25357": [
+   "kung salmon"
+  ],
+  "Q25311": [
+   "lilla snälla",
+   "lilla snabba"
+  ],
+  "Q192056": [
+   "asp"
+  ],
+  "Q173128": [
+   "grävling"
+  ],
+  "Q6145": [
+   "piggsvin"
+  ],
+  "Q40152": [
+   "bläckfisk"
+  ],
+  "Q19707": [
+   "vildåsna"
+  ],
+  "Q129059": [
+   "tjäderspel"
+  ],
+  "Q25565": [
+   "kråkor"
+  ],
+  "Q651765": [
+   "merinoull",
+   "botany"
+  ],
+  "Q79803": [
+   "alpaca"
+  ],
+  "Q82728": [
+   "buffel"
+  ],
+  "Q30178": [
+   "medusa"
+  ],
+  "Q14683": [
+   "sparv"
+  ],
+  "Q754061": [
+   "löjrom"
+  ],
+  "Q25306": [
+   "kladogram över rovdjur"
+  ],
+  "Q1143520": [
+   "bosse carlsson"
+  ],
+  "Q48428": [
+   "velociraptor"
+  ],
+  "Q206070": [
+   "krabba"
+  ],
+  "Q81228": [
+   "ödla"
+  ],
+  "Q192272": [
+   "mammut"
+  ],
+  "Q503804": [
+   "trana"
+  ],
+  "Q321087": [
+   "padda"
+  ],
+  "Q457471": [
+   "hök"
+  ],
+  "Q190093": [
+   "pärlostron"
+  ],
+  "Q26700": [
+   "sjölejon",
+   "pälssäl",
+   "pälssälar"
+  ],
+  "Q651361": [
+   "jättekrake"
+  ],
+  "Q27442": [
+   "svartvit flug"
+  ],
+  "Q181191": [
+   "bur"
+  ],
+  "Q38529": [
+   "pietro scanziani",
+   "mario querci"
+  ],
+  "Q134964": [
+   "tasmansk pungrovdjur"
+  ],
+  "Q15259690": [
+   "sköldpadd"
+  ]
+ },
+ "as": [
+  [
+   "älgko",
+   "Q10731891"
+  ],
+  [
+   "älgtjur",
+   "Q10731891"
+  ],
+  [
+   "älgkalv",
+   "Q10731891"
+  ],
+  [
+   "dovhind",
+   "Q159857"
+  ],
+  [
+   "kossa",
+   "Q830"
+  ],
+  [
+   "kalv",
+   "Q830"
+  ],
+  [
+   "kviga",
+   "Q830"
+  ],
+  [
+   "tjur",
+   "Q830"
+  ],
+  [
+   "kyckling",
+   "Q780"
+  ],
+  [
+   "björn",
+   "Q36341"
+  ],
+  [
+   "örn",
+   "Q25438"
+  ],
+  [
+   "golden",
+   "Q38686"
+  ],
+  [
+   "gårdshund",
+   "Q29127"
+  ],
+  [
+   "krokodil",
+   "Q182599"
+  ],
+  [
+   "falk",
+   "Q30535"
+  ],
+  [
+   "får",
+   "Q7368"
+  ],
+  [
+   "sparv",
+   "Q14683"
+  ],
+  [
+   "uv",
+   "Q25222"
+  ],
+  [
+   "vråk",
+   "Q25385"
+  ],
+  [
+   "apa",
+   "Q1367"
+  ],
+  [
+   "kalkon",
+   "Q26844"
+  ],
+  [
+   "groda",
+   "Q53636"
+  ],
+  [
+   "giftgroda",
+   "Q53750"
+  ],
+  [
+   "raptor",
+   "Q14403"
+  ],
+  [
+   "fullblod",
+   "Q210826"
+  ],
+  [
+   "stenbit",
+   "Q30066"
+  ],
+  [
+   "pytonorm",
+   "Q216136"
+  ],
+  [
+   "kamel",
+   "Q132922"
+  ],
+  [
+   "buffel",
+   "Q160042"
+  ],
+  [
+   "rocka",
+   "Q1536199"
+  ],
+  [
+   "vorsteh",
+   "Q38084"
+  ],
+  [
+   "fink",
+   "Q160835"
+  ],
+  [
+   "boa",
+   "Q215388"
+  ],
+  [
+   "vanlig delfin",
+   "Q207114"
+  ],
+  [
+   "fluga",
+   "Q166111"
+  ],
+  [
+   "ara",
+   "Q243761"
+  ],
+  [
+   "aror",
+   "Q243761"
+  ],
+  [
+   "vattensköldpadda",
+   "Q207839"
+  ],
+  [
+   "kajman",
+   "Q504483"
+  ],
+  [
+   "padda",
+   "Q146375"
+  ],
+  [
+   "varmblod",
+   "Q1111861"
+  ],
+  [
+   "sandboa",
+   "Q918120"
+  ],
+  [
+   "revhaj",
+   "Q726384"
+  ],
+  [
+   "klogroda",
+   "Q654718"
+  ],
+  [
+   "skogsmyra",
+   "Q148769"
+  ],
+  [
+   "jordhumla",
+   "Q752274"
+  ],
+  [
+   "blåvinge",
+   "Q161533"
+  ],
+  [
+   "travare",
+   "Q467024"
+  ],
+  [
+   "kallblod",
+   "Q1001507"
+  ],
+  [
+   "ödla",
+   "Q204061"
+  ],
+  [
+   "mes",
+   "Q25485"
+  ],
+  [
+   "ko",
+   "Q830"
+  ],
+  [
+   "pointer",
+   "Q769804"
+  ],
+  [
+   "collie",
+   "Q39587"
+  ],
+  [
+   "parakit",
+   "Q208060"
+  ],
+  [
+   "ärla",
+   "Q25399"
+  ],
+  [
+   "pälsänger",
+   "Q1382398"
+  ],
+  [
+   "koi",
+   "Q81110"
+  ],
+  [
+   "koikarp",
+   "Q81110"
+  ],
+  [
+   "tärna",
+   "Q18875"
+  ],
+  [
+   "snappsköldpadda",
+   "Q289435"
+  ],
+  [
+   "lamm",
+   "Q7368"
+  ],
+  [
+   "tacka",
+   "Q7368"
+  ],
+  [
+   "bagge",
+   "Q7368"
+  ],
+  [
+   "killing",
+   "Q2934"
+  ],
+  [
+   "tupp",
+   "Q780"
+  ],
+  [
+   "höna",
+   "Q780"
+  ],
+  [
+   "groddjur",
+   "Q22718"
+  ],
+  [
+   "sjölejon",
+   "Q379732"
+  ],
+  [
+   "långhals",
+   "Q14416"
+  ],
+  [
+   "vildhund",
+   "Q132585"
+  ]
+ ]
 }

@@ -1,11 +1,11 @@
 {
  "lines": {
-  "pitch": "Trouve un animal auquel personne ne pense. Moins les gens le cherchent, plus tu marques.",
+  "pitch": "Trouve un animal auquel personne ne pense. Moins les gens le cherchent, plus tu marques de points.",
   "unlimited": "Illimité",
   "example": "Trouve une chouette ou un hibou",
-  "play_today": "Jouer les {n} du jour",
+  "play_today": "Jouer les {n} questions du jour",
   "play": "Jouer",
-  "small": "Gratuit, sans inscription. {s} secondes par question, les mêmes {n} pour tous.",
+  "small": "{n} questions de {s} secondes, les mêmes pour tous. Gratuit, sans inscription.",
   "small_endless": "Gratuit, sans inscription, sans limite par jour. {n} questions par manche, {s} secondes chacune.",
   "turn": "{i} sur {n}",
   "name_an_animal": "Trouve un animal",
@@ -14,7 +14,7 @@
   "go": "OK",
   "pig": "Pas de cochons dans ce jeu. Essaie autre chose.",
   "human": "bien tenté.",
-  "unknown": "On ne connaît pas celui-là. Essaie un autre.",
+  "unknown": "On ne connaît pas celui-là. Essaie un autre animal.",
   "offline": "Pas de connexion. Appuie encore sur {go}.",
   "had": "Celui-là, tu l’as déjà mis.",
   "zero": "{s} secondes, zéro animal.",
@@ -33,14 +33,14 @@
   "nothing": "Rien",
   "send": "Défier un ami",
   "more": "Encore {n} questions",
-  "until": "Les {n} prochaines arrivent dans {time}",
+  "until": "Les {n} prochaines questions arrivent dans {time}",
   "back_today": "Revoir le score du jour",
-  "todays": "Les {n} du jour, les mêmes pour tous",
+  "todays": "Les {n} questions du jour, les mêmes pour tous",
   "share_day": "Rare Spawn n° {no} : {sum} sur {max}",
   "share_more": "Rare Spawn : {sum} sur {max}",
   "can_you": "Tu peux faire mieux ?",
   "same_questions": "Les mêmes questions pour toi. Tu peux faire mieux ?",
-  "copied": "Copié. Colle-le à un ami.",
+  "copied": "Copié. Envoie-le à un ami.",
   "dare_today": "Un ami a fait {points} aujourd’hui. Fais mieux.",
   "dare": "Un ami a fait {points}. Fais mieux.",
   "dare_same": "Un ami a fait {points} avec les mêmes questions. Fais mieux.",
@@ -90,7 +90,7 @@
  ],
  "page": {
   "title": "Krillion en français ? Rare Spawn, un jeu du même genre",
-  "description": "Trouve un animal auquel personne ne pense. {n} questions par jour, {s} secondes chacune. Plus c’est rare, plus tu marques. En français, gratuit.",
+  "description": "Trouve un animal auquel personne ne pense. {n} questions par jour, {s} secondes chacune. Plus c’est rare, plus tu marques de points. En français, gratuit.",
   "title_endless": "Rare Spawn illimité : comme Krillion en français, sans fin",
   "description_endless": "Le jeu d’animaux où les réponses rares gagnent, autant de manches que tu veux. En français, gratuit, sans inscription ni limite.",
   "faq": [
@@ -100,7 +100,7 @@
    },
    {
     "q": "D’où viennent les points ?",
-    "a": "Du nombre de fois où la page d’un animal a été ouverte sur le Wikipédia en français en novembre 2026. À partir de {top} consultations, c’est 10 points. À {low} ou moins, c’est 100. Exemple facile : {easy}, avec {easyLooks} consultations, rapporte {easyPoints} points. Exemple difficile : {hard}, avec {hardLooks} consultations, en rapporte {hardPoints}."
+    "a": "Du nombre de fois où la page d’un animal a été ouverte sur Wikipédia en français en novembre 2026. À partir de {top} consultations, c’est 10 points. À {low} ou moins, c’est 100. Un exemple facile : {easy}, {easyLooks} consultations, {easyPoints} points. Un difficile : {hard}, {hardLooks} consultations, {hardPoints} points."
    },
    {
     "q": "Comment faire un gros score ?",
@@ -112,11 +112,11 @@
    },
    {
     "q": "On peut jouer plus d’une fois par jour ?",
-    "a": "Oui. Après les {n} du jour, appuie sur « {more} » autant de fois que tu veux. C’est gratuit et sans limite."
+    "a": "Oui. Après les {n} questions du jour, appuie sur « {more} » autant de fois que tu veux. C’est gratuit et sans limite."
    },
    {
     "q": "C’est Krillion ?",
-    "a": "Non. Krillion est un autre jeu, en anglais, et il n’a aucun lien avec nous. L’idée est la même : plus ta réponse est rare, mieux c’est. Le nôtre parle seulement d’animaux, il est en français, il montre une vraie photo de ceux dont on en a une, et rien n’y est payant."
+    "a": "Non. Krillion est un autre jeu, en anglais, et il n’a aucun lien avec nous. L’idée est la même : plus ta réponse est rare, mieux c’est. Le nôtre parle seulement d’animaux, il est en français, il montre une vraie photo de l’animal quand on en a une, et rien n’y est payant."
    }
   ],
   "unlimited_link": "Rare Spawn sans limite par jour",
@@ -259,7 +259,7 @@
    "Ça, ce n’est pas un reptile."
   ],
   "amphibian": [
-   "Grenouille, triton ou salamandre",
+   "Une grenouille, un triton ou une salamandre",
    "Ni grenouille, ni triton, ni salamandre."
   ],
   "colour": [
@@ -331,7 +331,7 @@
    "Pas de lettre doublée là-dedans."
   ],
   "same": [
-   "Commence et finit par la même lettre",
+   "Qui commence et finit par la même lettre",
    "Le début et la fin ne collent pas."
   ],
   "has": [
@@ -339,7 +339,7 @@
    "Il n’y a pas de {letter} dans ce nom."
   ],
   "starts": [
-   "Commence par {letter}",
+   "Qui commence par {letter}",
    "Ça ne commence pas par {letter}."
   ]
  },
@@ -1370,8 +1370,8 @@
   "description": "{some} et {count} autres animaux en {L}, de ceux que tout le monde connaît à ceux que personne n’écrit. Avec photos et points.",
   "intro": "En voici {count}, chacun avec ses points : moins les gens cherchent un animal, plus il vaut. {easy} : {easyPoints} points. {hard} : {hardPoints} points.",
   "know": "Tu en connais un plus rare ?",
-  "box": "Commence par {L}",
-  "hint": "Moins les gens le cherchent, plus tu marques.",
+  "box": "Un animal en {L}",
+  "hint": "Moins les gens le cherchent, plus tu marques de points.",
   "game": "C’est Rare Spawn, notre jeu gratuit du jour. {s} secondes par question, sans inscription.",
   "rare": "Animaux rares en {L}",
   "rare_note": "Rares comme réponses : presque personne ne les cherche, donc ils rapportent le plus de points.",

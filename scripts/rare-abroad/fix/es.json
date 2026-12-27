@@ -63,7 +63,8 @@
   "European rabbit": [
    "Conejo común",
    "Conejo europeo",
-   "Conejo"
+   "Conejo",
+   "Gazapo"
   ],
   "Vaquita": [
    "Vaquita marina"
@@ -87,9 +88,9 @@
    "Murciélago"
   ],
   "Honey badger": [
-   "Ratel",
+   "Tejón de la miel",
    "Tejón melero",
-   "Tejón de la miel"
+   "Ratel"
   ],
   "Architeuthis": [
    "Calamar gigante"
@@ -174,12 +175,11 @@
    "Lechuza de campanario"
   ],
   "Iguanodon": [
-   "Iguanodon",
-   "Iguanodonte"
+   "Iguanodonte",
+   "Iguanodon"
   ],
   "Ladybug": [
    "Mariquita",
-   "Vaquita de San Antonio",
    "Catarina",
    "Chinita"
   ],
@@ -255,10 +255,11 @@
    "Oso marino antártico"
   ],
   "Common vampire bat": [
-   "Vampiro común",
-   "Murciélago vampiro común"
+   "Murciélago vampiro común",
+   "Vampiro común"
   ],
   "Queen angelfish": [
+   "Isabelita reina",
    "Pez ángel reina"
   ],
   "Remora": [
@@ -321,8 +322,9 @@
    "Sapo partero"
   ],
   "Freshwater angelfish": [
-   "Pez ángel",
-   "Escalar"
+   "Escalar",
+   "Pez escalar",
+   "Pez ángel"
   ],
   "Monitor lizard": [
    "Varano"
@@ -339,7 +341,8 @@
    "Alondra"
   ],
   "Eared seal": [
-   "Otárido"
+   "Lobo marino",
+   "Otaria"
   ],
   "Jumping spider": [
    "Araña saltarina",
@@ -351,6 +354,2593 @@
   "Daddy long legs": [
    "Araña patona",
    "Araña de patas largas"
+  ],
+  "Q29099": [
+   "Perro salchicha",
+   "Teckel",
+   "Dachshund"
+  ],
+  "Q940337": [
+   "Chinche de cama"
+  ],
+  "Q4504": [
+   "Varano de Komodo"
+  ],
+  "Q184389": [
+   "Aguará guazú"
+  ],
+  "Q13098211": [
+   "Tiranosaurio rex"
+  ],
+  "Q28319": [
+   "Mariposa"
+  ],
+  "Q268319": [
+   "Mantis europea"
+  ],
+  "Q53745": [
+   "Águila harpía"
+  ],
+  "Q194663": [
+   "Zarigüeya común"
+  ],
+  "Q147267": [
+   "Zarigüeya de Virginia"
+  ],
+  "Q1148004": [
+   "Mosquito del dengue"
+  ],
+  "Q38698": [
+   "Pug"
+  ],
+  "Q37595": [
+   "Pastor ganadero australiano"
+  ],
+  "Q37750": [
+   "Presa canario"
+  ],
+  "Q42583": [
+   "Gato bengalí",
+   "Bengala",
+   "Gato de Bengala",
+   "Bengalí"
+  ],
+  "Q123102": [
+   "Tigre de Tasmania"
+  ],
+  "Q1474329": [
+   "Gato atigrado"
+  ],
+  "Q43576": [
+   "Gato montés europeo"
+  ],
+  "Q42712": [
+   "Gato esfinge"
+  ],
+  "Q743214": [
+   "Guacamayo de Spix"
+  ],
+  "Q188717": [
+   "Tigre dientes de sable"
+  ],
+  "Q312293": [
+   "Tiburón de seis branquias"
+  ],
+  "Q26018": [
+   "Rata"
+  ],
+  "Q33936": [
+   "Paca"
+  ],
+  "Q14403": [
+   "Velociraptor"
+  ],
+  "Q5185": [
+   "Gusano redondo"
+  ],
+  "Q25341": [
+   "Pájaro"
+  ],
+  "Q7415384": [
+   "Gorgojo"
+  ],
+  "Q21790": [
+   "Monotrema"
+  ],
+  "Q1258935": [
+   "Urutaú común"
+  ],
+  "Q201251": [
+   "Pavo real"
+  ],
+  "Q42566": [
+   "Gato bombay"
+  ],
+  "Q312131": [
+   "Mosasaurio"
+  ],
+  "Q1133152": [
+   "Cangrejo de herradura del Atlántico",
+   "Cangrejo de herradura"
+  ],
+  "Q378846": [
+   "Carpa koi"
+  ],
+  "Q29273": [
+   "Británico de pelo corto"
+  ],
+  "Q130966": [
+   "Espinosaurio"
+  ],
+  "Q130888": [
+   "Mosca del vinagre"
+  ],
+  "Q549": [
+   "Pez betta"
+  ],
+  "Q38229": [
+   "Labradoodle"
+  ],
+  "Q25439": [
+   "Pájaro carpintero"
+  ],
+  "Q7375": [
+   "Camello"
+  ],
+  "Q2346039": [
+   "Atún"
+  ],
+  "Q2369129": [
+   "Merluza negra"
+  ],
+  "Q14438": [
+   "Giganotosaurio"
+  ],
+  "Q133051": [
+   "Titanosaurio"
+  ],
+  "Q43012": [
+   "Sanguijuela"
+  ],
+  "Q25833": [
+   "Mamífero placentario"
+  ],
+  "Q243761": [
+   "Guacamayo escarlata"
+  ],
+  "Q213047": [
+   "Gato andino"
+  ],
+  "Q310432": [
+   "Avispa de mar"
+  ],
+  "Q30153": [
+   "Caballa"
+  ],
+  "Q37534": [
+   "Akita americano"
+  ],
+  "Q127470": [
+   "Pepino de mar"
+  ],
+  "Q122783": [
+   "Oso negro americano"
+  ],
+  "Q188029": [
+   "Insecto palo"
+  ],
+  "Q133189": [
+   "Perro mapache"
+  ],
+  "Q37808": [
+   "Fila brasileño"
+  ],
+  "Q215887": [
+   "Venado de cola blanca"
+  ],
+  "Q6481228": [
+   "Piojo"
+  ],
+  "Q14388": [
+   "Estegosaurio"
+  ],
+  "Q207836": [
+   "Cocodrilo americano"
+  ],
+  "Q185628": [
+   "Trips"
+  ],
+  "Q228002": [
+   "Amonite"
+  ],
+  "Q1311395": [
+   "Vieira"
+  ],
+  "Q26114": [
+   "Becada"
+  ],
+  "Q188438": [
+   "Terópodo"
+  ],
+  "Q963997": [
+   "Rana dardo dorada"
+  ],
+  "Q742698": [
+   "Águila de Harris"
+  ],
+  "Q860736": [
+   "Huemul"
+  ],
+  "Q617000": [
+   "Tarántula gigante"
+  ],
+  "Q180404": [
+   "Wapití"
+  ],
+  "Q19126": [
+   "Araña camello"
+  ],
+  "Q36557": [
+   "Elefante africano de sabana"
+  ],
+  "Q858186": [
+   "Urutaú"
+  ],
+  "Q14400": [
+   "Alosaurio"
+  ],
+  "Q167367": [
+   "Milpiés"
+  ],
+  "Q58910": [
+   "Vaca frisona"
+  ],
+  "Q212348": [
+   "Vaca angus"
+  ],
+  "Q686698": [
+   "Gato munchkin"
+  ],
+  "Q131757": [
+   "Babosa de mar azul"
+  ],
+  "Q645804": [
+   "Mariposa morfo"
+  ],
+  "Q210314": [
+   "Gato de las pampas"
+  ],
+  "Q25522": [
+   "Gusano anillado"
+  ],
+  "Q217129": [
+   "Lubina"
+  ],
+  "Q174273": [
+   "Efímera"
+  ],
+  "Q2388549": [
+   "Damán"
+  ],
+  "Q134747": [
+   "Polilla de la seda",
+   "Gusano de seda"
+  ],
+  "Q37600": [
+   "Bichón frisé"
+  ],
+  "Q234014": [
+   "Lisa"
+  ],
+  "Q756678": [
+   "Yacaré negro"
+  ],
+  "Q490393": [
+   "Gallito de las rocas"
+  ],
+  "Q26395": [
+   "Salamandra común"
+  ],
+  "Q609283": [
+   "Zorzal colorado"
+  ],
+  "Q21098": [
+   "Sabueso de sangre"
+  ],
+  "Q757353": [
+   "Tiburón martillo gigante"
+  ],
+  "Q30263": [
+   "Pinnípedo"
+  ],
+  "Q46889": [
+   "Cebú"
+  ],
+  "Q130859": [
+   "Argentinosaurio"
+  ],
+  "Q214415": [
+   "Atún rojo"
+  ],
+  "Q58903": [
+   "Vaca de las Tierras Altas"
+  ],
+  "Q26371": [
+   "Chinche"
+  ],
+  "Q83483": [
+   "Erizo de mar"
+  ],
+  "Q102470": [
+   "Simio"
+  ],
+  "Q171655": [
+   "Avutarda"
+  ],
+  "Q1068694": [
+   "Lobo ibérico"
+  ],
+  "Q37934": [
+   "Pastor blanco suizo"
+  ],
+  "Q22712": [
+   "Caballo de Przewalski"
+  ],
+  "Q83902": [
+   "Saltamontes"
+  ],
+  "Q42602": [
+   "Felino"
+  ],
+  "Q131547": [
+   "Titanosaurio"
+  ],
+  "Q131695": [
+   "Gliptodonte"
+  ],
+  "Q25431": [
+   "Vaca marina"
+  ],
+  "Q25485": [
+   "Carbonero común"
+  ],
+  "Q278307": [
+   "Pez cirujano azul"
+  ],
+  "Q540649": [
+   "Pulpo de anillos azules"
+  ],
+  "Q645538": [
+   "Hormiga argentina"
+  ],
+  "Q459616": [
+   "Calderón"
+  ],
+  "Q25823": [
+   "Miriápodo"
+  ],
+  "Q247774": [
+   "Irara"
+  ],
+  "Q457267": [
+   "Piquero de patas azules"
+  ],
+  "Q14332": [
+   "Tiranosaurio"
+  ],
+  "Q644224": [
+   "Chungungo"
+  ],
+  "Q1231177": [
+   "Ungulado"
+  ],
+  "Q203033": [
+   "Oso hormiguero gigante"
+  ],
+  "Q220457": [
+   "Cirrípedo"
+  ],
+  "Q4979192": [
+   "Bovino"
+  ],
+  "Q25399": [
+   "Lavandera blanca"
+  ],
+  "Q108235": [
+   "Lirón"
+  ],
+  "Q25393": [
+   "Ruiseñor común"
+  ],
+  "Q26261793": [
+   "Rata topo"
+  ],
+  "Q26490": [
+   "Cernícalo común"
+  ],
+  "Q25368": [
+   "Bivalvo"
+  ],
+  "Q288222": [
+   "Calamar de aletas grandes"
+  ],
+  "Q25756": [
+   "Cárabo común"
+  ],
+  "Q4867740": [
+   "Gasterópodo"
+  ],
+  "Q42630": [
+   "Gato siberiano"
+  ],
+  "Q254630": [
+   "Kinkajú"
+  ],
+  "Q127282": [
+   "Pez de aletas radiadas"
+  ],
+  "Q193106": [
+   "Zifio"
+  ],
+  "Q375790": [
+   "Casuario austral"
+  ],
+  "Q272582": [
+   "Caimán de anteojos"
+  ],
+  "Q4857439": [
+   "Abulón"
+  ],
+  "Q25374": [
+   "Perisodáctilo"
+  ],
+  "Q244410": [
+   "Ballena franca austral"
+  ],
+  "Q213021": [
+   "Pingüino papúa"
+  ],
+  "Q205477": [
+   "Guacamayo azul y amarillo"
+  ],
+  "Q242851": [
+   "Pato criollo"
+  ],
+  "Q271710": [
+   "Dilofosaurio"
+  ],
+  "Q168422": [
+   "Pez pulmonado"
+  ],
+  "Q170311": [
+   "Rinoceronte de Java"
+  ],
+  "Q26349": [
+   "Zorzal común"
+  ],
+  "Q185864": [
+   "Vivérrido"
+  ],
+  "Q192044": [
+   "Ñandú común"
+  ],
+  "Q192290": [
+   "Hidra"
+  ],
+  "Q165115": [
+   "Équido"
+  ],
+  "Q190093": [
+   "Abulón"
+  ],
+  "Q27773": [
+   "Lenguado común"
+  ],
+  "Q381271": [
+   "Ladilla"
+  ],
+  "Q26308": [
+   "Proboscídeo"
+  ],
+  "Q452969": [
+   "Moa"
+  ],
+  "Q204861": [
+   "Teleósteo"
+  ],
+  "Q1614957": [
+   "Rinoceronte blanco del norte"
+  ],
+  "Q272395": [
+   "Cocodrilo del Orinoco"
+  ],
+  "Q207246": [
+   "Pingüino de Magallanes"
+  ],
+  "Q7962": [
+   "Americano de pelo corto"
+  ],
+  "Q26375": [
+   "Faisán"
+  ],
+  "Q10282840": [
+   "Serpiente de cascabel"
+  ],
+  "Q40261": [
+   "Manatí del Caribe"
+  ],
+  "Q321376": [
+   "Zorro cangrejero"
+  ],
+  "Q174199": [
+   "Delfín mular"
+  ],
+  "Q188387": [
+   "Boquerón"
+  ],
+  "Q205256": [
+   "Mosca tse-tsé"
+  ],
+  "Q185230": [
+   "Murciélago de la fruta"
+  ],
+  "Q25565": [
+   "Córvido"
+  ],
+  "Q189973": [
+   "Copépodo"
+  ],
+  "Q185295": [
+   "Lobo de tierra"
+  ],
+  "Q25418": [
+   "Jilguero europeo"
+  ],
+  "Q75713": [
+   "Mixino"
+  ],
+  "Q18227870": [
+   "Ardilla listada"
+  ],
+  "Q321087": [
+   "Sapo de caña"
+  ],
+  "Q188130": [
+   "Delfín chino de río"
+  ],
+  "Q199458": [
+   "Tortuga verde"
+  ],
+  "Q14416": [
+   "Saurópodo"
+  ],
+  "Q52707770": [
+   "Avispa cazatarántulas"
+  ],
+  "Q42675": [
+   "Gato manx"
+  ],
+  "Q3222766": [
+   "Brontosaurio"
+  ],
+  "Q273291": [
+   "Cangrejo ermitaño"
+  ],
+  "Q6496983": [
+   "Raya"
+  ],
+  "Q239977": [
+   "Atún blanco"
+  ],
+  "Q27379": [
+   "Laurasiaterio"
+  ],
+  "Q38563": [
+   "Terrier chileno"
+  ],
+  "Q30258": [
+   "Avispón europeo"
+  ],
+  "Q146375": [
+   "Sapo común"
+  ],
+  "Q42627": [
+   "Gato leopardo"
+  ],
+  "Q754036": [
+   "Desmán ibérico"
+  ],
+  "Q1466321": [
+   "Chaqueta amarilla"
+  ],
+  "Q651545": [
+   "Cernícalo americano"
+  ],
+  "Q17446281": [
+   "Perro fino colombiano"
+  ],
+  "Q1093802": [
+   "Perrito de la pradera mexicano"
+  ],
+  "Q192272": [
+   "Mastodonte"
+  ],
+  "Q26755": [
+   "Colirrojo tizón"
+  ],
+  "Q42724": [
+   "Van turco"
+  ],
+  "Q323847": [
+   "Damán del Cabo"
+  ],
+  "Q7556": [
+   "Anátido"
+  ],
+  "Q238561": [
+   "Hurón menor"
+  ],
+  "Q252880": [
+   "Pez abisal"
+  ],
+  "Q157683": [
+   "Mariposa esfinge"
+  ],
+  "Q194515": [
+   "Ictiosaurio"
+  ],
+  "Q30961": [
+   "Marlín"
+  ],
+  "Q4764": [
+   "Grulla común"
+  ],
+  "Q376038": [
+   "Tucán toco"
+  ],
+  "Q693336": [
+   "Caballo de pura raza española"
+  ],
+  "Q37520": [
+   "Kelpie australiano"
+  ],
+  "Q2702031": [
+   "Sábalo"
+  ],
+  "Q183660": [
+   "Lución"
+  ],
+  "Q466602": [
+   "Cuarto de milla"
+  ],
+  "Q127768": [
+   "Abeja sin aguijón"
+  ],
+  "Q623727": [
+   "Crisopa verde"
+  ],
+  "Q205295": [
+   "Escarabajo longicornio"
+  ],
+  "Q310869": [
+   "Milodón"
+  ],
+  "Q854864": [
+   "Víbora de cascabel"
+  ],
+  "Q221209": [
+   "Colibrí"
+  ],
+  "Q207744": [
+   "Calderón común"
+  ],
+  "Q815617": [
+   "Mosca blanca"
+  ],
+  "Q631167": [
+   "Zorro de Darwin"
+  ],
+  "Q476326": [
+   "Grillo topo"
+  ],
+  "Q171953": [
+   "Gallina de Guinea"
+  ],
+  "Q753860": [
+   "Mosca del baño"
+  ],
+  "Q725276": [
+   "Carrao"
+  ],
+  "Q4045992": [
+   "Tortuga gigante de Pinta"
+  ],
+  "Q19135": [
+   "Vinagrillo"
+  ],
+  "Q777139": [
+   "Chachalaca"
+  ],
+  "Q752130": [
+   "Mejillón cebra"
+  ],
+  "Q839828": [
+   "Lobito de río"
+  ],
+  "Q727919": [
+   "Esperanza"
+  ],
+  "Q4610": [
+   "Decápodo"
+  ],
+  "Q301016": [
+   "Tortuga de espolones africana"
+  ],
+  "Q657056": [
+   "Taruca"
+  ],
+  "Q167810": [
+   "Ortóptero"
+  ],
+  "Q533894": [
+   "Tiburón dormilón del Pacífico"
+  ],
+  "Q310390": [
+   "Pez remo"
+  ],
+  "Q25978": [
+   "Ave limícola"
+  ],
+  "Q5800047": [
+   "Besugo"
+  ],
+  "Q183383": [
+   "Colugo"
+  ],
+  "Q337509": [
+   "Araña de jardín europea"
+  ],
+  "Q792301": [
+   "Pogona"
+  ],
+  "Q1329239": [
+   "Cangrejo de herradura"
+  ],
+  "Q750027": [
+   "Huilota"
+  ],
+  "Q38115": [
+   "Papillón"
+  ],
+  "Q124410": [
+   "Oso negro asiático"
+  ],
+  "Q1354085": [
+   "Pulgón"
+  ],
+  "Q1134438": [
+   "Sifonóforo"
+  ],
+  "Q183350": [
+   "Pulgón"
+  ],
+  "Q3127419": [
+   "Arenque"
+  ],
+  "Q19119": [
+   "Falso escorpión"
+  ],
+  "Q148833": [
+   "Gato montés europeo"
+  ],
+  "Q159404": [
+   "Rana toro americana"
+  ],
+  "Q586567": [
+   "Ranita de Darwin"
+  ],
+  "Q912404": [
+   "Pulpo gigante del Pacífico"
+  ],
+  "Q301535": [
+   "Rata de agua"
+  ],
+  "Q778615": [
+   "Tigre dientes de sable"
+  ],
+  "Q1501422": [
+   "Lombriz roja californiana"
+  ],
+  "Q40621": [
+   "Anquilosaurio"
+  ],
+  "Q33666": [
+   "Lirio de mar"
+  ],
+  "Q19106": [
+   "Araña de mar"
+  ],
+  "Q1140406": [
+   "Mojarra"
+  ],
+  "Q19172": [
+   "Tinamú"
+  ],
+  "Q1756486": [
+   "Avispa alfarera"
+  ],
+  "Q26913": [
+   "Foca común"
+  ],
+  "Q18867": [
+   "Tortuga de patas amarillas"
+  ],
+  "Q2998701": [
+   "Mosquito"
+  ],
+  "Q214508": [
+   "Ave elefante"
+  ],
+  "Q318090": [
+   "Tiburón oceánico de puntas blancas"
+  ],
+  "Q200339": [
+   "Pato mandarín"
+  ],
+  "Q674003": [
+   "Venado de las pampas"
+  ],
+  "Q1416438": [
+   "Flebótomo"
+  ],
+  "Q25900": [
+   "Lepórido"
+  ],
+  "Q261092": [
+   "Araña de seda dorada"
+  ],
+  "Q199962": [
+   "Macaco de Berbería"
+  ],
+  "Q212185": [
+   "Ratón de campo"
+  ],
+  "Q74941": [
+   "Loris lento"
+  ],
+  "Q320632": [
+   "Sapo dorado"
+  ],
+  "Q52687525": [
+   "Araña de embudo australiana"
+  ],
+  "Q170718": [
+   "Abejaruco común"
+  ],
+  "Q755105": [
+   "Lobina negra"
+  ],
+  "Q29001815": [
+   "Gacela"
+  ],
+  "Q26773": [
+   "Cálao"
+  ],
+  "Q186554": [
+   "Elápido"
+  ],
+  "Q320665": [
+   "Lagarto espinoso"
+  ],
+  "Q126683": [
+   "Antílope saiga"
+  ],
+  "Q1165550": [
+   "Abeja carpintera"
+  ],
+  "Q26675": [
+   "Alcatraz común"
+  ],
+  "Q45556": [
+   "Boa"
+  ],
+  "Q42563": [
+   "Gato birmano"
+  ],
+  "Q651012": [
+   "Víbora"
+  ],
+  "Q215250": [
+   "Zorro gris americano"
+  ],
+  "Q1133124": [
+   "Cangrejo de río americano"
+  ],
+  "Q840714": [
+   "Huillín"
+  ],
+  "Q22019793": [
+   "Caracol de jardín"
+  ],
+  "Q317220": [
+   "Flamenco chileno"
+  ],
+  "Q188879": [
+   "Salmón del Atlántico"
+  ],
+  "Q156606": [
+   "Macaco rhesus"
+  ],
+  "Q29058": [
+   "Pastor catalán"
+  ],
+  "Q3473576": [
+   "Bonito"
+  ],
+  "Q38063": [
+   "Cocker spaniel americano"
+  ],
+  "Q838840": [
+   "Cacomixtle"
+  ],
+  "Q26012": [
+   "Búho"
+  ],
+  "Q267514": [
+   "Oso hormiguero de collar"
+  ],
+  "Q179333": [
+   "Ave del paraíso"
+  ],
+  "Q832036": [
+   "Zorro pampeano"
+  ],
+  "Q3030198": [
+   "Camello bactriano salvaje"
+  ],
+  "Q3866060": [
+   "Ciervo almizclero"
+  ],
+  "Q768510": [
+   "Chinche asesina"
+  ],
+  "Q1068209": [
+   "Almeja generosa"
+  ],
+  "Q182978": [
+   "Malacostráceo"
+  ],
+  "Q1860532": [
+   "Culebra de escalera"
+  ],
+  "Q1756572": [
+   "Totoaba"
+  ],
+  "Q262555": [
+   "Tortuga mediterránea"
+  ],
+  "Q903642": [
+   "Halcón reidor"
+  ],
+  "Q14746702": [
+   "Isópodo gigante"
+  ],
+  "Q244300": [
+   "Cachalote pigmeo"
+  ],
+  "Q228145": [
+   "Mosquito no picador"
+  ],
+  "Q900344": [
+   "Pez araña"
+  ],
+  "Q742552": [
+   "Tocororo"
+  ],
+  "Q499627": [
+   "Mariquita asiática"
+  ],
+  "Q131407": [
+   "Nigersaurio"
+  ],
+  "Q6502673": [
+   "Planaria"
+  ],
+  "Q15102590": [
+   "Lirón gris"
+  ],
+  "Q8535351": [
+   "Ciervo ratón"
+  ],
+  "Q217905": [
+   "Mosca de las flores"
+  ],
+  "Q1628083": [
+   "Rana del lago Titicaca"
+  ],
+  "Q3901247": [
+   "Cormorán"
+  ],
+  "Q244813": [
+   "Pingüino africano"
+  ],
+  "Q1947004": [
+   "Pez sapo"
+  ],
+  "Q8356884": [
+   "Chinche de agua gigante"
+  ],
+  "Q256400": [
+   "Basilisco"
+  ],
+  "Q192164": [
+   "Rumiante"
+  ],
+  "Q26864": [
+   "Medusa común"
+  ],
+  "Q6184764": [
+   "Aligátor"
+  ],
+  "Q645107": [
+   "Argentavis"
+  ],
+  "Q193683": [
+   "Ballena franca del norte"
+  ],
+  "Q307157": [
+   "Gorila oriental"
+  ],
+  "Q38884": [
+   "Perro cantor de Nueva Guinea"
+  ],
+  "Q171563": [
+   "Autillo europeo"
+  ],
+  "Q1140949": [
+   "Urraca australiana"
+  ],
+  "Q6408": [
+   "Rana"
+  ],
+  "Q652142": [
+   "Chinche apestosa"
+  ],
+  "Q839675": [
+   "Oso hormiguero norteño"
+  ],
+  "Q40802": [
+   "Cangrejo"
+  ],
+  "Q189484": [
+   "Babuino hamadríade"
+  ],
+  "Q852622": [
+   "Carpintero imperial"
+  ],
+  "Q927065": [
+   "Pudú del sur"
+  ],
+  "Q1078201": [
+   "Pez remo"
+  ],
+  "Q25392": [
+   "Avefría"
+  ],
+  "Q1137615": [
+   "Araña doméstica"
+  ],
+  "Q39491": [
+   "Fox terrier de pelo duro"
+  ],
+  "Q42576": [
+   "Gato montés africano"
+  ],
+  "Q27929": [
+   "Zifio de Bahamonde"
+  ],
+  "Q1247379": [
+   "Serpiente marina amarilla"
+  ],
+  "Q720467": [
+   "Mosca negra"
+  ],
+  "Q834053": [
+   "Chinchilla de cola larga"
+  ],
+  "Q209324": [
+   "Foca de Groenlandia"
+  ],
+  "Q8447051": [
+   "Mono capuchino"
+  ],
+  "Q285214": [
+   "Gálago"
+  ],
+  "Q120094": [
+   "Rata canguro"
+  ],
+  "Q595983": [
+   "Víbora de foseta"
+  ],
+  "Q26733": [
+   "Barnacla canadiense"
+  ],
+  "Q311534": [
+   "Camarón pistola"
+  ],
+  "Q194312": [
+   "Tiburón anguila"
+  ],
+  "Q28175": [
+   "Escarabajo de mayo"
+  ],
+  "Q133930": [
+   "Pámpano"
+  ],
+  "Q1759766": [
+   "Sábalo real"
+  ],
+  "Q18398438": [
+   "Avispa parasitoide"
+  ],
+  "Q12023": [
+   "Araña cangrejo"
+  ],
+  "Q461432": [
+   "Anjova"
+  ],
+  "Q311682": [
+   "Tiburón de seis branquias"
+  ],
+  "Q1452250": [
+   "Correcaminos"
+  ],
+  "Q15715881": [
+   "Urutaú"
+  ],
+  "Q2857311": [
+   "Trucha común"
+  ],
+  "Q1332088": [
+   "Anguila pelícano"
+  ],
+  "Q3406": [
+   "Cíclido"
+  ],
+  "Q27075875": [
+   "Jilguero rojo"
+  ],
+  "Q185194": [
+   "Zorro"
+  ],
+  "Q503804": [
+   "Grulla canadiense"
+  ],
+  "Q5883": [
+   "Araña tejedora"
+  ],
+  "Q192710": [
+   "Tapir malayo"
+  ],
+  "Q8154335": [
+   "Martín pescador"
+  ],
+  "Q666850": [
+   "Chinchilla de cola corta"
+  ],
+  "Q21372658": [
+   "Mariposa morfo azul"
+  ],
+  "Q59577": [
+   "Pez plano"
+  ],
+  "Q39861": [
+   "Golondrina"
+  ],
+  "Q185167": [
+   "Perezoso de tres dedos"
+  ],
+  "Q140435": [
+   "Caracol cono"
+  ],
+  "Q726276": [
+   "Merluza europea"
+  ],
+  "Q856342": [
+   "Mono aullador negro"
+  ],
+  "Q654130": [
+   "Perca del Nilo"
+  ],
+  "Q38383": [
+   "Bulldog inglés",
+   "Bulldog",
+   "Buldog"
+  ],
+  "Q38322": [
+   "Bull terrier"
+  ],
+  "Q1196071": [
+   "Collie"
+  ],
+  "Q159918": [
+   "Rinoceronte blanco"
+  ],
+  "Q261181": [
+   "Saltamontes verde"
+  ],
+  "Q130711154": [
+   "Tiburón gato"
+  ],
+  "Q82243": [
+   "Viuda marrón"
+  ],
+  "Q179530": [
+   "Macaón"
+  ],
+  "Q284352": [
+   "Araña reclusa parda"
+  ],
+  "Q167435": [
+   "Mariposa atlas",
+   "Polilla atlas"
+  ],
+  "Q726384": [
+   "Tiburón de arrecife de puntas negras"
+  ],
+  "Q25384": [
+   "Búho chico"
+  ],
+  "Q1527843": [
+   "Ballena franca"
+  ],
+  "Q649127": [
+   "Lobo marino de dos pelos",
+   "Lobo fino sudamericano",
+   "Oso marino austral"
+  ],
+  "Q157875": [
+   "Hormiga carpintera"
+  ],
+  "Q622886": [
+   "Sapo corredor"
+  ],
+  "Q217494": [
+   "Pingüino macaroni"
+  ],
+  "Q649817": [
+   "Jerbo de Mongolia"
+  ],
+  "Q125814326": [
+   "Chacal de lomo negro"
+  ],
+  "Q188944": [
+   "Chacal de lomo negro"
+  ],
+  "Q779383": [
+   "Polilla de la despensa"
+  ],
+  "Q2625714": [
+   "Charapa"
+  ],
+  "Q752436": [
+   "Wombat común"
+  ],
+  "Q932602": [
+   "Mariposa de la reina Alejandra"
+  ],
+  "Q838578": [
+   "Camaleón pantera"
+  ],
+  "Q756724": [
+   "Sepia común"
+  ],
+  "Q163523": [
+   "Tiburón gris de arrecife"
+  ],
+  "Q912330": [
+   "Iguana del desierto"
+  ],
+  "Q1130463": [
+   "Polilla de la harina"
+  ],
+  "Q109262323": [
+   "Ualabí de cuello rojo",
+   "Wallaby de cuello rojo"
+  ],
+  "Q475449": [
+   "Wombat de nariz peluda del sur"
+  ],
+  "Q754983": [
+   "Murciélago egipcio de la fruta"
+  ],
+  "Q540069": [
+   "Murciélago rabudo"
+  ],
+  "Q830900": [
+   "Murciélago de herradura"
+  ],
+  "Q310836": [
+   "Mariposa reina"
+  ],
+  "Q282385": [
+   "Tortuga golfina"
+  ],
+  "Q514666": [
+   "Lagartija ibérica"
+  ],
+  "Q1187092": [
+   "Rana verde"
+  ],
+  "Q916760": [
+   "Langosta espinosa"
+  ],
+  "Q206495": [
+   "Tiburón limón"
+  ],
+  "Q1419686": [
+   "Tiburón de nariz negra"
+  ],
+  "Q179154": [
+   "Ballena gris"
+  ],
+  "Q301089": [
+   "Tortuga lora"
+  ],
+  "Q187986": [
+   "Trucha arcoíris"
+  ],
+  "Q61312": [
+   "Salamandra gigante china"
+  ],
+  "Q112045": [
+   "Salamandra gigante de Japón"
+  ],
+  "Q269253": [
+   "Ualabí de las rocas"
+  ],
+  "Q933654": [
+   "Pato vapor"
+  ],
+  "Q273071": [
+   "Jerbo"
+  ],
+  "Q14397": [
+   "Braquiosaurio"
+  ],
+  "Q300991": [
+   "Delfín austral"
+  ],
+  "Q577630": [
+   "Liebre antílope"
+  ],
+  "Q194238": [
+   "Zarigüeya brasileña"
+  ],
+  "Q1048171": [
+   "Uacarí"
+  ],
+  "Q927358": [
+   "Kiwi de Okarito"
+  ],
+  "Q577677": [
+   "Nutria de cuello manchado"
+  ],
+  "Q939613": [
+   "Tiburón de río"
+  ],
+  "Q194422": [
+   "Aligátor de China"
+  ],
+  "Q2562912": [
+   "Panda de Qinling"
+  ],
+  "Q832357": [
+   "Tortuga de cuña"
+  ],
+  "Q1766189": [
+   "Zorro volador de Bismarck"
+  ],
+  "Q184616": [
+   "Frigánea"
+  ],
+  "Q156454": [
+   "Mariposa almirante rojo"
+  ],
+  "Q3689": [
+   "Percebe"
+  ],
+  "Q1971364": [
+   "Chova"
+  ],
+  "Q626289": [
+   "Loro kaká"
+  ],
+  "Q11710": [
+   "Araña escupidora"
+  ],
+  "Q232936": [
+   "Mariposa saltarina"
+  ],
+  "Q723575": [
+   "Ciervo de copete"
+  ],
+  "Q216634": [
+   "Corvina"
+  ],
+  "Q378085": [
+   "Belemnite"
+  ],
+  "Q1342298": [
+   "Rana de uñas"
+  ],
+  "Q1232962": [
+   "Ratón ciervo"
+  ],
+  "Q748220": [
+   "Vireo"
+  ],
+  "Q133012": [
+   "Dinosaurio sauropodomorfo",
+   "Sauropodomorfo"
+  ],
+  "Q131484": [
+   "Estegosaurio"
+  ],
+  "Q131376": [
+   "Paquicefalosaurio"
+  ],
+  "Q19921988": [
+   "Terizinosaurio"
+  ],
+  "Q19170": [
+   "Ave corredora"
+  ],
+  "Q215603": [
+   "Pájaro jardinero"
+  ],
+  "Q225039": [
+   "Cotorra del sol"
+  ],
+  "Q37668": [
+   "Bogavante americano"
+  ],
+  "Q301314": [
+   "Hicotea colombiana"
+  ],
+  "Q378192": [
+   "Yaguasa"
+  ],
+  "Q289435": [
+   "Tortuga mordedora",
+   "Tortuga mordedora común"
+  ],
+  "Q25385": [
+   "Busardo ratonero"
+  ],
+  "Q1124882": [
+   "Camaleón del Yemen"
+  ],
+  "Q25700": [
+   "Cerceta común"
+  ],
+  "Q478759": [
+   "Caimán"
+  ],
+  "Q2248806": [
+   "Navaja"
+  ],
+  "Q2700085": [
+   "Camarón gigante de río"
+  ],
+  "Q168366": [
+   "Ballena con barbas"
+  ],
+  "Q24354290": [
+   "Lagarto overo"
+  ],
+  "Q848656": [
+   "Pudú"
+  ],
+  "Q655565": [
+   "Raya águila moteada"
+  ],
+  "Q7303": [
+   "Gato donskoy"
+  ],
+  "Q374856": [
+   "Lagarto de vela"
+  ],
+  "Q1521051": [
+   "Abeja de las orquídeas"
+  ],
+  "Q1460026": [
+   "Pez tigre gigante"
+  ],
+  "Q743973": [
+   "Lagarto barbudo"
+  ],
+  "Q998769": [
+   "León marino de Galápagos"
+  ],
+  "Q739525": [
+   "Zorro pálido"
+  ],
+  "Q640645": [
+   "Liebre de cola negra"
+  ],
+  "Q654682": [
+   "Rana arborícola australiana"
+  ],
+  "Q507708": [
+   "Rana cornuda de Surinam"
+  ],
+  "Q203208": [
+   "Foca anillada"
+  ],
+  "Q381760": [
+   "Desmán ruso"
+  ],
+  "Q146483": [
+   "Lagarto azul de Gorgona"
+  ],
+  "Q300946": [
+   "Delfín de lados blancos del Pacífico"
+  ],
+  "Q237286": [
+   "Órix de Arabia"
+  ],
+  "Q37899": [
+   "Terrier de caza alemán"
+  ],
+  "Q840434": [
+   "Abeja gigante asiática"
+  ],
+  "Q121791": [
+   "Avispón gigante asiático"
+  ],
+  "Q149069": [
+   "Delfín mular"
+  ],
+  "Q854566": [
+   "Macaco del Tíbet"
+  ],
+  "Q317393": [
+   "Anoa de llanura"
+  ],
+  "Q883145": [
+   "Lagarto de lengua azul"
+  ],
+  "Q2157453": [
+   "Medregal de cola amarilla"
+  ],
+  "Q858577": [
+   "Trepador"
+  ],
+  "Q423800": [
+   "Flamenco andino"
+  ],
+  "Q649684": [
+   "Zorro volador de cuello rojo"
+  ],
+  "Q654718": [
+   "Rana africana de uñas"
+  ],
+  "Q320043": [
+   "Martín pescador pío"
+  ],
+  "Q59905": [
+   "Mariposa cola de golondrina"
+  ],
+  "Q737838": [
+   "Gorila occidental"
+  ],
+  "Q723654": [
+   "Trucha de arroyo"
+  ],
+  "Q586594": [
+   "Raya común"
+  ],
+  "Q123110636": [
+   "Zorro volador de la India"
+  ],
+  "Q912336": [
+   "Gamo"
+  ],
+  "Q120043": [
+   "Tortuga laúd"
+  ],
+  "Q245181": [
+   "Cathartesaura"
+  ],
+  "Q832329": [
+   "Autillo"
+  ],
+  "Q831376": [
+   "Mochuelo"
+  ],
+  "Q1369044": [
+   "Garrobo"
+  ],
+  "Q600204": [
+   "Milano"
+  ],
+  "Q2699803": [
+   "Gaviota"
+  ],
+  "Q134653": [
+   "Carpa"
+  ],
+  "Q137706": [
+   "Lagartija ibérica"
+  ],
+  "Q135923": [
+   "Carpintero"
+  ],
+  "Q1080978": [
+   "Carpintero"
+  ],
+  "Q1193758": [
+   "Carpintero"
+  ],
+  "Q83521": [
+   "Búfalo"
+  ],
+  "Q131166": [
+   "Criolofosaurio"
+  ],
+  "Q131586": [
+   "Chasmosaurio"
+  ],
+  "Q131067": [
+   "Ornitomimo"
+  ],
+  "Q309392": [
+   "Celofisis"
+  ],
+  "Q193966": [
+   "Ñeque",
+   "Guatusa",
+   "Agutí"
+  ],
+  "Q581995": [
+   "Xilocopa violeta",
+   "Abeja carpintera violeta"
+  ],
+  "Q132098": [
+   "Xifo"
+  ],
+  "Q272188": [
+   "Xifo verde"
+  ],
+  "Q2170401": [
+   "Xifo de Couch"
+  ],
+  "Q135592": [
+   "Pez joya"
+  ],
+  "Q1068616": [
+   "Zorrillo listado"
+  ],
+  "Q307105": [
+   "Zorrillo manchado"
+  ],
+  "Q1064635": [
+   "Pez vela del Atlántico"
+  ],
+  "Q1192992": [
+   "Ortiguilla de mar"
+  ],
+  "Q166343": [
+   "Langosta del Caribe"
+  ],
+  "Q1417783": [
+   "Pulpo manta"
+  ],
+  "Q221381": [
+   "Murciélago enano"
+  ],
+  "Q311282": [
+   "Amargasaurio"
+  ],
+  "Q312257": [
+   "Delfín común"
+  ],
+  "Q2025898": [
+   "Jurel voraz"
+  ],
+  "Q5559352": [
+   "Mero"
+  ],
+  "Q235822": [
+   "Cherna"
+  ],
+  "Q273565": [
+   "Antílope lechwe"
+  ],
+  "Q209419": [
+   "Ánsar piquicorto"
+  ],
+  "Q243339": [
+   "Ardilla voladora europea"
+  ],
+  "Q906468": [
+   "Amazona crestirroja"
+  ],
+  "Q935739": [
+   "Ánade papúa"
+  ],
+  "Q1142258": [
+   "Atún rojo del sur"
+  ],
+  "Q1766955": [
+   "Atún rojo del Pacífico"
+  ],
+  "Q2916176": [
+   "Anguila jardinera"
+  ],
+  "Q934588": [
+   "Atún argentino"
+  ],
+  "Q3317994": [
+   "Anguila ciega"
+  ],
+  "Q2157671": [
+   "Anguila de aleta larga de África"
+  ],
+  "Q28802": [
+   "Angelote espinudo"
+  ],
+  "Q3544778": [
+   "Almirante mexicano"
+  ],
+  "Q2513515": [
+   "Ajolote de cabeza chata"
+  ],
+  "Q551786": [
+   "Ballena de pico de Layard"
+  ],
+  "Q215335": [
+   "Ballena de pico de Sowerby"
+  ],
+  "Q37880": [
+   "Bangkaew tailandés"
+  ],
+  "Q687695": [
+   "Barnacla hawaiana"
+  ],
+  "Q2334725": [
+   "Brótola de roca"
+  ],
+  "Q674381": [
+   "Barbero de aguijón naranja"
+  ],
+  "Q954020": [
+   "Botete panza rayada"
+  ],
+  "Q2694266": [
+   "Bostezador rosado"
+  ],
+  "Q844624": [
+   "Barbo rosa"
+  ],
+  "Q28875": [
+   "Bamboa estrellada"
+  ],
+  "Q513555": [
+   "Bagre boca chica"
+  ],
+  "Q3016932": [
+   "Boa arcoíris café"
+  ],
+  "Q736240": [
+   "Boa excavadora de Round Island"
+  ],
+  "Q620656": [
+   "Caballo appaloosa"
+  ],
+  "Q374328": [
+   "Chara piñonera"
+  ],
+  "Q27075456": [
+   "Cetia japonés"
+  ],
+  "Q1194880": [
+   "Cercopiteco mona"
+  ],
+  "Q1575984": [
+   "Conejo montés",
+   "Conejo de Montes"
+  ],
+  "Q533063": [
+   "Canguro rabipelado oriental"
+  ],
+  "Q1084570": [
+   "Colibrí capucha azul"
+  ],
+  "Q845644": [
+   "Cernícalo de las Molucas"
+  ],
+  "Q247720": [
+   "Carite oriental"
+  ],
+  "Q2780276": [
+   "Cherna colorada"
+  ],
+  "Q2725001": [
+   "Cuna de piedra"
+  ],
+  "Q636913": [
+   "Cabrachito venenoso"
+  ],
+  "Q268501": [
+   "Cocodrilo hociquifino africano"
+  ],
+  "Q988819": [
+   "Coquí de Eneida"
+  ],
+  "Q3392464": [
+   "Coral falsa"
+  ],
+  "Q286193": [
+   "Coquí pitito"
+  ],
+  "Q210872": [
+   "Delfín del Ganges"
+  ],
+  "Q300961": [
+   "Delfín de cabeza blanca"
+  ],
+  "Q764242": [
+   "Delfín pintado"
+  ],
+  "Q217147": [
+   "Delfín de hocico blanco"
+  ],
+  "Q622597": [
+   "Delfín franciscana"
+  ],
+  "Q755733": [
+   "Delfín chileno"
+  ],
+  "Q277767": [
+   "Delfín liso austral"
+  ],
+  "Q629462": [
+   "Diamante real"
+  ],
+  "Q1087738": [
+   "Diamante escarlata"
+  ],
+  "Q776048": [
+   "Diamante verdiazul"
+  ],
+  "Q1196387": [
+   "Dorada del Japón"
+  ],
+  "Q762929": [
+   "Dormilón japonés"
+  ],
+  "Q169403": [
+   "Dormilón acebrado"
+  ],
+  "Q5104665": [
+   "Dentón del Cabo"
+  ],
+  "Q26696": [
+   "Éider común"
+  ],
+  "Q27075595": [
+   "Estornino gris"
+  ],
+  "Q1049605": [
+   "Escribano arcoíris"
+  ],
+  "Q722981": [
+   "Espátula real"
+  ],
+  "Q27075597": [
+   "Estornino pío"
+  ],
+  "Q2697585": [
+   "Espetón boca amarilla"
+  ],
+  "Q2121134": [
+   "Eslizón tridáctilo ibérico"
+  ],
+  "Q167366": [
+   "Escinco de cinco líneas"
+  ],
+  "Q1092124": [
+   "Eslizón común"
+  ],
+  "Q196140": [
+   "Escarabajo tigre"
+  ],
+  "Q39220": [
+   "Fox terrier"
+  ],
+  "Q790606": [
+   "Faisán orejudo de Manchuria"
+  ],
+  "Q2415285": [
+   "Fartet andaluz"
+  ],
+  "Q967991": [
+   "Fula negra"
+  ],
+  "Q3513628": [
+   "Falsa yarará"
+  ],
+  "Q457477": [
+   "Grulla americana"
+  ],
+  "Q756889": [
+   "Gamo persa"
+  ],
+  "Q1206221": [
+   "Gálago etíope"
+  ],
+  "Q756674": [
+   "Grulla azul"
+  ],
+  "Q28482": [
+   "Gaviotín oscuro"
+  ],
+  "Q27075715": [
+   "Gorrión chico"
+  ],
+  "Q5026048": [
+   "Galludo del Pacífico"
+  ],
+  "Q979951": [
+   "Galana dientefino"
+  ],
+  "Q2314523": [
+   "Guanábana rayada"
+  ],
+  "Q29117": [
+   "Gata nodriza rabicorta"
+  ],
+  "Q994645": [
+   "Galludo cubano"
+  ],
+  "Q2394774": [
+   "Guacamaya negra"
+  ],
+  "Q3752647": [
+   "Guitarra pecosa"
+  ],
+  "Q1104186": [
+   "Galápago caja mexicano"
+  ],
+  "Q402885": [
+   "Hurón de pies negros"
+  ],
+  "Q377612": [
+   "Huapo colorado"
+  ],
+  "Q788391": [
+   "Hámster migrador"
+  ],
+  "Q748290": [
+   "Halcón tagarote"
+  ],
+  "Q1798327": [
+   "Halcón de nariz puntuda"
+  ],
+  "Q203868": [
+   "Indri colicorto"
+  ],
+  "Q37578": [
+   "Coonhound inglés americano"
+  ],
+  "Q307262": [
+   "Indri lanudo"
+  ],
+  "Q301062": [
+   "Iguana terrestre de las Galápagos"
+  ],
+  "Q586433": [
+   "Iguana crestada de Fiji"
+  ],
+  "Q280780": [
+   "Iguana terrestre de Barrington"
+  ],
+  "Q18603892": [
+   "Iguana blanca de Nolasco"
+  ],
+  "Q27075869": [
+   "Jilguero ventriamarillo"
+  ],
+  "Q27075880": [
+   "Jilguero andino"
+  ],
+  "Q27075866": [
+   "Jilguero capirotado"
+  ],
+  "Q27075878": [
+   "Jilguero piquigrueso"
+  ],
+  "Q1071681": [
+   "Loro ventrinaranja"
+  ],
+  "Q1259972": [
+   "Lechuza de La Española"
+  ],
+  "Q748185": [
+   "Liebre del Cabo"
+  ],
+  "Q452353": [
+   "Langosta mexicana"
+  ],
+  "Q368754": [
+   "Langur crestado"
+  ],
+  "Q543695": [
+   "Lémur mangosta"
+  ],
+  "Q1064408": [
+   "Lémur lanudo"
+  ],
+  "Q907863": [
+   "Lémur enano de orejas peludas"
+  ],
+  "Q319545": [
+   "Loro arcoíris"
+  ],
+  "Q1071558": [
+   "Loriquito azul"
+  ],
+  "Q912334": [
+   "Lori gorgirrojo"
+  ],
+  "Q756893": [
+   "Lacha tirana"
+  ],
+  "Q2626345": [
+   "Lija barbuda"
+  ],
+  "Q911394": [
+   "Lenguado de Dover del Pacífico"
+  ],
+  "Q2430716": [
+   "Lenguado isleño"
+  ],
+  "Q739178": [
+   "Lagarto tizón"
+  ],
+  "Q268724": [
+   "Lagarto gigante de El Hierro"
+  ],
+  "Q739025": [
+   "Lagarto verde"
+  ],
+  "Q3004975": [
+   "Lagarto atlántico"
+  ],
+  "Q2309290": [
+   "Lagarto gigante de La Gomera"
+  ],
+  "Q205053": [
+   "Lagartija colirroja"
+  ],
+  "Q2006815": [
+   "Lisa dorada"
+  ],
+  "Q2647551": [
+   "Lagarto gigante de La Palma"
+  ],
+  "Q600743": [
+   "Muntjac negro"
+  ],
+  "Q1422628": [
+   "Musaraña elefante de Peters"
+  ],
+  "Q123100": [
+   "Murciélago orejudo canario"
+  ],
+  "Q912118": [
+   "Murciélago patudo"
+  ],
+  "Q723123": [
+   "Murciélago patagio aserrado"
+  ],
+  "Q1767975": [
+   "Musaraña elefante de hocico corto"
+  ],
+  "Q27075192": [
+   "Mosquero real centroamericano"
+  ],
+  "Q882668": [
+   "Marlín azul"
+  ],
+  "Q998315": [
+   "Marlín negro"
+  ],
+  "Q1951887": [
+   "Musola jorobada"
+  ],
+  "Q93600": [
+   "Mola coliaguda"
+  ],
+  "Q1565165": [
+   "Marlín trompa corta"
+  ],
+  "Q2395672": [
+   "Morena isleña"
+  ],
+  "Q2058492": [
+   "Morena negra"
+  ],
+  "Q1204162": [
+   "Mero patata"
+  ],
+  "Q46148": [
+   "Nutria africana"
+  ],
+  "Q287105": [
+   "Nóctulo pequeño"
+  ],
+  "Q754737": [
+   "Nutria lisa"
+  ],
+  "Q27434": [
+   "Negrón común"
+  ],
+  "Q307219": [
+   "Navajón velero"
+  ],
+  "Q244172": [
+   "Orca pigmea"
+  ],
+  "Q9053651": [
+   "Ovejero patagón"
+  ],
+  "Q220958": [
+   "Orejudo gris"
+  ],
+  "Q309501": [
+   "Orejudo alpino"
+  ],
+  "Q25928": [
+   "Ostrero común"
+  ],
+  "Q576024": [
+   "Ostrero negro norteamericano"
+  ],
+  "Q940471": [
+   "Piche llorón"
+  ],
+  "Q1081513": [
+   "Picabueyes piquirrojo"
+  ],
+  "Q739380": [
+   "Pez gato gigante"
+  ],
+  "Q141664": [
+   "Pescador caña larga"
+  ],
+  "Q1631274": [
+   "Perenquén majorero"
+  ],
+  "Q1536836": [
+   "Perenquén gomero"
+  ],
+  "Q2705325": [
+   "Pipa pequeña"
+  ],
+  "Q743510": [
+   "Quirquincho peludo"
+  ],
+  "Q2165509": [
+   "Quelvacho negro"
+  ],
+  "Q882015": [
+   "Rosela de cabeza pálida"
+  ],
+  "Q305615": [
+   "Rata de campo"
+  ],
+  "Q27016": [
+   "Rata topera"
+  ],
+  "Q508534": [
+   "Ratón moruno"
+  ],
+  "Q962616": [
+   "Ratón de las estepas"
+  ],
+  "Q1769309": [
+   "Rata topo gigante"
+  ],
+  "Q1769318": [
+   "Ratón macedónico"
+  ],
+  "Q1270896": [
+   "Rascón overo"
+  ],
+  "Q27076004": [
+   "Reinita canadiense"
+  ],
+  "Q27075676": [
+   "Ruiseñor pechinegro"
+  ],
+  "Q27075908": [
+   "Reinita atigrada"
+  ],
+  "Q27361": [
+   "Rabitojo montañés"
+  ],
+  "Q41317": [
+   "Raya eléctrica"
+  ],
+  "Q1515491": [
+   "Raya mosaica"
+  ],
+  "Q1519608": [
+   "Ranisapo estriado"
+  ],
+  "Q1815013": [
+   "Raya negra"
+  ],
+  "Q603663": [
+   "Raya bramante"
+  ],
+  "Q5014231": [
+   "Raya pecosa"
+  ],
+  "Q3753745": [
+   "Raya pintada"
+  ],
+  "Q1094691": [
+   "Ranúnculo negro"
+  ],
+  "Q3017002": [
+   "Raya mariposa menor"
+  ],
+  "Q5017015": [
+   "Raya pititi"
+  ],
+  "Q305585": [
+   "Rana grande chilena"
+  ],
+  "Q610523": [
+   "Ranita meridional"
+  ],
+  "Q1769180": [
+   "Rana pirenaica"
+  ],
+  "Q310885": [
+   "Rana arlequín variable"
+  ],
+  "Q4680270": [
+   "Rana poblana"
+  ],
+  "Q1610386": [
+   "Rana verde verdadera"
+  ],
+  "Q2238181": [
+   "Rana picuda"
+  ],
+  "Q2247965": [
+   "Ranita de labio blanco"
+  ],
+  "Q28004559": [
+   "Sapo concho puertorriqueño"
+  ],
+  "Q742574": [
+   "Sirirí"
+  ],
+  "Q27075187": [
+   "Saltarín cabecirrojo norteño"
+  ],
+  "Q18472128": [
+   "Serín frentiamarillo"
+  ],
+  "Q27075635": [
+   "Shama culiblanco"
+  ],
+  "Q27075838": [
+   "Serín azufrado"
+  ],
+  "Q7171": [
+   "Salmonete de fango"
+  ],
+  "Q387352": [
+   "Saltafango atlántico"
+  ],
+  "Q311047": [
+   "Sierra pintada"
+  ],
+  "Q1444290": [
+   "Suño búfalo"
+  ],
+  "Q1039246": [
+   "Sapata lija"
+  ],
+  "Q615690": [
+   "Sapito minero"
+  ],
+  "Q927501": [
+   "Sapo partero ibérico"
+  ],
+  "Q2842567": [
+   "Sapito dardo trilistado"
+  ],
+  "Q2946384": [
+   "Sapo cuaima"
+  ],
+  "Q2210071": [
+   "Sapito listado"
+  ],
+  "Q141781": [
+   "Sapito rugoso del Kukenan"
+  ],
+  "Q592165": [
+   "Tiburón coralino"
+  ],
+  "Q833586": [
+   "Tiburón arenero"
+  ],
+  "Q304539": [
+   "Tiburón trozo"
+  ],
+  "Q1308312": [
+   "Tarántula marrón de Texas"
+  ],
+  "Q1118043": [
+   "Tiburón baboso"
+  ],
+  "Q282660": [
+   "Topillo nival"
+  ],
+  "Q244208": [
+   "Tarsero piemeno"
+  ],
+  "Q1065007": [
+   "Tití león de cara negra"
+  ],
+  "Q1094727": [
+   "Topo romano"
+  ],
+  "Q1420774": [
+   "Tollo cigarro dentón"
+  ],
+  "Q498094": [
+   "Tiburón ojuelo"
+  ],
+  "Q135369": [
+   "Tiburón grácil"
+  ],
+  "Q3234649": [
+   "Tollo lucero luminoso"
+  ],
+  "Q983768": [
+   "Tritón jaspeado"
+  ],
+  "Q771492": [
+   "Tritón ibérico"
+  ],
+  "Q282715": [
+   "Tritón alpino"
+  ],
+  "Q2462851": [
+   "Tortuga gigante de la Reserva"
+  ],
+  "Q2376451": [
+   "Tortuga araña"
+  ],
+  "Q302172": [
+   "Tortuga manchada"
+  ],
+  "Q1923834": [
+   "Tortuga marrón de Birmania"
+  ],
+  "Q134975": [
+   "Tarántula de rodillas blancas"
+  ],
+  "Q1519585": [
+   "Tarántula cebra"
+  ],
+  "Q1589744": [
+   "Urraca negra"
+  ],
+  "Q1105350": [
+   "Urraca colicorta"
+  ],
+  "Q1315428": [
+   "Urraca cingalesa"
+  ],
+  "Q671657": [
+   "Urraca piquigualda"
+  ],
+  "Q192573": [
+   "Venado acuático chino"
+  ],
+  "Q39251": [
+   "Villano de las Encartaciones"
+  ],
+  "Q37711": [
+   "Villanuco de las Encartaciones"
+  ],
+  "Q1202598": [
+   "Vervet occidental"
+  ],
+  "Q26892": [
+   "Vuelvepiedras común"
+  ],
+  "Q1089138": [
+   "Vencejo canoso"
+  ],
+  "Q849341": [
+   "Víbora marina"
+  ],
+  "Q601000": [
+   "Vieja de California"
+  ],
+  "Q2557553": [
+   "Vieja arco iris"
+  ],
+  "Q860388": [
+   "Víbora oscura"
+  ],
+  "Q3022378": [
+   "Víbora de coral"
+  ],
+  "Q2714284": [
+   "Víbora Latifi"
+  ],
+  "Q1409488": [
+   "Wishiwilly del Suampo"
+  ],
+  "Q764282": [
+   "Yaboa común"
+  ],
+  "Q508067": [
+   "Zorro ojón"
+  ],
+  "Q998343": [
+   "Zorro volador negro"
+  ],
+  "Q257432": [
+   "Zorro de campo común"
+  ],
+  "Q943889": [
+   "Zifio de Gray"
+  ],
+  "Q1552684": [
+   "Zorro volador de Tokuda"
+  ],
+  "Q426636": [
+   "Zorro volador de anteojos"
+  ],
+  "Q635120": [
+   "Zorro volador de Lyle"
+  ],
+  "Q301834": [
+   "Zorro volador de las Célebes"
+  ],
+  "Q583116": [
+   "Zorro volador pequeño"
+  ],
+  "Q843301": [
+   "Zorzal de La Española"
+  ],
+  "Q42645": [
+   "Havana brown"
+  ],
+  "Q244210": [
+   "Rana enana africana"
+  ],
+  "Q379740": [
+   "Quol",
+   "Cuol"
+  ],
+  "Q194526": [
+   "Quol manchado",
+   "Cuol manchado"
+  ],
+  "Q325064": [
+   "Canguro arborícola"
+  ],
+  "Q169449": [
+   "Mariposa cebra"
+  ],
+  "Q3622652": [
+   "Gamba roja gigante"
+  ],
+  "Q3769619": [
+   "Boquichico"
+  ],
+  "Q1061088": [
+   "Mono verde africano"
+  ],
+  "Q2552951": [
+   "Chimpancé central"
+  ],
+  "Q1080942": [
+   "Armadillo de tres bandas"
+  ],
+  "Q1546632": [
+   "Raya eléctrica del Pacífico"
+  ],
+  "Q1414895": [
+   "Petauro"
+  ],
+  "Q2717246": [
+   "Cangrejo de las nieves"
+  ],
+  "Q1975514": [
+   "Rascacio párlamo"
+  ],
+  "Q2780936": [
+   "Escorpión de cola azul"
+  ],
+  "Q726259": [
+   "Tiburón martillo común",
+   "Cornuda cruz"
+  ],
+  "Q125236": [
+   "Tiburón de puntas negras"
+  ],
+  "Q783306": [
+   "Tiburón de puntas negras australiano"
+  ],
+  "Q192231": [
+   "Gato dorado africano"
+  ],
+  "Q902876": [
+   "Tatú poyú"
+  ],
+  "Q1206175": [
+   "Miriquiná"
+  ],
+  "Q301068": [
+   "Liebre híspida"
+  ],
+  "Q38836": [
+   "Pastor polaco de las llanuras"
+  ],
+  "Q756985": [
+   "Torpedo negro"
+  ],
+  "Q304779": [
+   "Cachorrito de Cuatrociénegas"
+  ],
+  "Q3015679": [
+   "Chucho amarillo"
+  ],
+  "Q942277": [
+   "Tollo pigmeo"
+  ],
+  "Q2065578": [
+   "Cazón picudo del Pacífico"
+  ],
+  "Q367378": [
+   "Cuica común"
+  ],
+  "Q140183": [
+   "Búfalo gigante"
+  ],
+  "Q134112": [
+   "Conejo gigante de Menorca"
+  ],
+  "Q210959": [
+   "Cangrejo de río europeo"
+  ],
+  "Q513373": [
+   "Liebre ibérica"
+  ],
+  "Q848780": [
+   "Lobo fino de Juan Fernández"
+  ],
+  "Q151910": [
+   "Lémur coronado"
+  ],
+  "Q273067": [
+   "Pájaro moscón"
   ]
  },
  "also": {
@@ -383,14 +2973,14 @@
    "Mapaná",
    "Terciopelo",
    "Equis",
-   "Nauyaca"
+   "Nauyaca",
+   "Nauyaca real"
   ],
   "Tropical screech owl": [
    "Currucutú"
   ],
   "Flying fox": [
-   "Zorro volador",
-   "Zorro volador de la India"
+   "Zorro volador"
   ],
   "Langoustine": [
    "Cigala"
@@ -521,6 +3111,313 @@
   "Tarantula hawk": [
    "Avispa caza tarántulas",
    "Avispa cazatarántulas"
+  ],
+  "Q38856": [
+   "Xoloescuincle"
+  ],
+  "Q79803": [
+   "Curiel",
+   "Conejito de Indias"
+  ],
+  "Q131538": [
+   "Capivara"
+  ],
+  "Q35694": [
+   "Jaguar negro"
+  ],
+  "Q38904": [
+   "Caniche enano"
+  ],
+  "Q830": [
+   "Vaquilla",
+   "Vaquillona",
+   "Torete"
+  ],
+  "Q780": [
+   "Polluelo"
+  ],
+  "Q43624": [
+   "Chupaflor"
+  ],
+  "Q19707": [
+   "Borrico"
+  ],
+  "Q7368": [
+   "Borreguito",
+   "Corderito"
+  ],
+  "Q36341": [
+   "Osa parda"
+  ],
+  "Q2934": [
+   "Cabritilla"
+  ],
+  "Q848706": [
+   "Totol"
+  ],
+  "Q7386": [
+   "Hormiga voladora"
+  ],
+  "Q194685": [
+   "Zarigüeya de orejas blancas"
+  ],
+  "Q136668": [
+   "Avispón asiático"
+  ],
+  "Q1840955": [
+   "Yarará grande",
+   "Urutú"
+  ],
+  "Q514809": [
+   "Ninfa australiana"
+  ],
+  "Q756678": [
+   "Yacaré común"
+  ],
+  "Q26395": [
+   "Salamandra de fuego"
+  ],
+  "Q25348": [
+   "Pato mallard"
+  ],
+  "Q775576": [
+   "Zorro volador gigante"
+  ],
+  "Q756901": [
+   "Taltuza"
+  ],
+  "Q426708": [
+   "Gavilán caminero"
+  ],
+  "Q467068": [
+   "Lechuza vizcachera",
+   "Tecolote llanero"
+  ],
+  "Q1889210": [
+   "Guachinango"
+  ],
+  "Q1257513": [
+   "Serpiente de leche"
+  ],
+  "Q242851": [
+   "Pato mudo"
+  ],
+  "Q42667": [
+   "Bosque noruego"
+  ],
+  "Q194663": [
+   "Múcura"
+  ],
+  "Q213366": [
+   "Urubú negro"
+  ],
+  "Q1262847": [
+   "Crespín"
+  ],
+  "Q199458": [
+   "Tortuga verde marina"
+  ],
+  "Q756281": [
+   "Curiyú"
+  ],
+  "Q208060": [
+   "Cotorra de collar"
+  ],
+  "Q466602": [
+   "Cuarto de milla americano"
+  ],
+  "Q42696": [
+   "Oriental",
+   "Oriental de pelo corto"
+  ],
+  "Q27690": [
+   "Bogavante europeo"
+  ],
+  "Q215343": [
+   "Elefante marino austral"
+  ],
+  "Q954868": [
+   "Rana pacman"
+  ],
+  "Q586567": [
+   "Rana de Darwin"
+  ],
+  "Q912404": [
+   "Pulpo del Pacífico"
+  ],
+  "Q53750": [
+   "Rana de flecha"
+  ],
+  "Q925444": [
+   "Pota gigante"
+  ],
+  "Q42555": [
+   "Exótico de pelo corto"
+  ],
+  "Q1628083": [
+   "Rana del Titicaca"
+  ],
+  "Q918078": [
+   "Querrequerre"
+  ],
+  "Q217671": [
+   "Lipizano"
+  ],
+  "Q882257": [
+   "Hormiga arriera"
+  ],
+  "Q76962": [
+   "Paso peruano"
+  ],
+  "Q9665": [
+   "Balinés"
+  ],
+  "Q203628": [
+   "Pingüino pequeño",
+   "Pingüino pigmeo"
+  ],
+  "Q688641": [
+   "Pingüino de penacho amarillo del sur"
+  ],
+  "Q102857": [
+   "Abeja de la miel",
+   "Abeja europea"
+  ],
+  "Q187958": [
+   "Pingüino de Adelaida"
+  ],
+  "Q21372658": [
+   "Morfo azul",
+   "Mariposa azul"
+  ],
+  "Q37629": [
+   "Pastor australiano"
+  ],
+  "Q163523": [
+   "Tiburón de arrecife"
+  ],
+  "Q284352": [
+   "Araña marrón"
+  ],
+  "Q933654": [
+   "Quetro"
+  ],
+  "Q241198": [
+   "Quetro volador"
+  ],
+  "Q979562": [
+   "Quetro no volador"
+  ],
+  "Q754983": [
+   "Murciélago de la fruta egipcio"
+  ],
+  "Q737413": [
+   "Murciélago de herradura grande"
+  ],
+  "Q913930": [
+   "Murciélago de cola libre mexicano"
+  ],
+  "Q1073474": [
+   "Murciélago pescador grande"
+  ],
+  "Q17152488": [
+   "Avispa de papel"
+  ],
+  "Q130888": [
+   "Mosquita de la fruta"
+  ],
+  "Q217494": [
+   "Pingüino de penacho anaranjado"
+  ],
+  "Q901720": [
+   "Geco común"
+  ],
+  "Q24354290": [
+   "Lagarto blanco y negro"
+  ],
+  "Q214720": [
+   "Poni de Shetland",
+   "Shetland"
+  ],
+  "Q836957": [
+   "Bagre de canal"
+  ],
+  "Q194526": [
+   "Quol manchado"
+  ],
+  "Q475449": [
+   "Wombat de nariz peluda"
+  ],
+  "Q368495": [
+   "Zorrillo rayado"
+  ],
+  "Q134747": [
+   "Gusano de seda",
+   "Oruga de la seda"
+  ],
+  "Q38783": [
+   "Welsh corgi pembroke"
+  ],
+  "Q238561": [
+   "Quique"
+  ],
+  "Q81056": [
+   "Castor canadiense"
+  ],
+  "Q25170208": [
+   "Gorrión mexicano"
+  ],
+  "Q25384": [
+   "Búho orejudo"
+  ],
+  "Q378192": [
+   "Yaguaza"
+  ],
+  "Q269253": [
+   "Ualabí de roca",
+   "Walabí de las rocas"
+  ],
+  "Q514666": [
+   "Lagartija común"
+  ],
+  "Q1124882": [
+   "Camaleón de Yemen"
+  ],
+  "Q25882": [
+   "Ánsar real"
+  ],
+  "Q2248806": [
+   "Navajuela"
+  ],
+  "Q2700085": [
+   "Camarón de río"
+  ],
+  "Q478759": [
+   "Caimanes"
+  ],
+  "Q187036": [
+   "Galápago"
+  ],
+  "Q1517781": [
+   "Gambita"
+  ],
+  "Q300981": [
+   "Vampiro común"
+  ],
+  "Q167367": [
+   "Mil pies"
+  ],
+  "Q47867": [
+   "Armadillo"
+  ],
+  "Q859043": [
+   "Urubú de cabeza roja"
+  ],
+  "Q522723": [
+   "Bocachico"
+  ],
+  "Q192158": [
+   "Marrajo dientuso"
   ]
  },
  "as": [
@@ -579,10 +3476,6 @@
   [
    "Mosquito",
    "Mosquito"
-  ],
-  [
-   "Cangrejo",
-   "Crab"
   ],
   [
    "Perro",
@@ -647,13 +3540,184 @@
   [
    "Bandicut",
    "Bandicoot"
+  ],
+  [
+   "Búfalo",
+   "Q42710"
+  ],
+  [
+   "Cangrejo",
+   "Q40802"
+  ],
+  [
+   "Tejón",
+   "Q27066"
+  ],
+  [
+   "Galápago",
+   "Q187036"
+  ],
+  [
+   "Caimán",
+   "Q272582"
+  ],
+  [
+   "Mirlo",
+   "Q25234"
+  ],
+  [
+   "Calandria",
+   "Q1591533"
+  ],
+  [
+   "Jilguero",
+   "Q25418"
+  ],
+  [
+   "Cotorra",
+   "Q724987"
+  ],
+  [
+   "Ballenato",
+   "Q42196"
+  ],
+  [
+   "Trepador",
+   "Q156767"
+  ],
+  [
+   "Ánsar",
+   "Q25882"
+  ],
+  [
+   "Cangrejito",
+   "Q40802"
+  ],
+  [
+   "Lagartija común",
+   "Q514666"
+  ],
+  [
+   "Canguro de árbol",
+   "Q325064"
+  ],
+  [
+   "Avispón",
+   "Q30258"
+  ],
+  [
+   "Zopilote",
+   "Q213366"
+  ],
+  [
+   "Guacamaya",
+   "Q213984"
+  ],
+  [
+   "Delfín de río",
+   "Q205329"
+  ],
+  [
+   "Jote",
+   "Q213366"
+  ],
+  [
+   "Chulo",
+   "Q213366"
+  ],
+  [
+   "Tortuga de mar",
+   "Q219329"
+  ],
+  [
+   "Tortuga de agua",
+   "Q7703292"
+  ],
+  [
+   "Cangrejo rojo",
+   "Q1133124"
+  ],
+  [
+   "Carpa japonesa",
+   "Q378846"
+  ],
+  [
+   "Cangrejo de coco",
+   "Q206070"
+  ],
+  [
+   "Zorro colorado",
+   "Q373558"
+  ],
+  [
+   "Ualabí de roca",
+   "Q269253"
+  ],
+  [
+   "Murciélago nectarívoro",
+   "Q304929"
+  ],
+  [
+   "Jerbo del desierto",
+   "Q920382"
+  ],
+  [
+   "Urubú",
+   "Q213366"
+  ],
+  [
+   "Ostión",
+   "Q107411"
+  ],
+  [
+   "Mosca",
+   "Q166111"
+  ],
+  [
+   "Ballena",
+   "Q42196"
+  ],
+  [
+   "Palomino",
+   "Q10856"
+  ],
+  [
+   "Gusano",
+   "Q47253"
+  ],
+  [
+   "Rana",
+   "Q53636"
+  ],
+  [
+   "Cocodrilo",
+   "Q182599"
+  ],
+  [
+   "Armadillo",
+   "Q47867"
+  ],
+  [
+   "Carpintero",
+   "Q25439"
+  ],
+  [
+   "Pajarito",
+   "Q5113"
+  ],
+  [
+   "Pajarillo",
+   "Q5113"
   ]
  ],
  "drop": [
   "Aquatic animal",
   "Marine life",
   "Pecari tajacu",
-  "Sea life"
+  "Sea life",
+  "Q327132",
+  "Q1766457",
+  "Q559372"
  ],
  "not": [
   "boar",
@@ -665,13 +3729,1557 @@
   "mexican red knee tarantula": "Brachypelma smithi"
  },
  "hide": [
+  "Abanicos de mar",
+  "Abejas sociales",
+  "Acanthaster púrpura",
+  "Acanthis",
+  "Acantholingua",
+  "Acanthophthalmus",
+  "Acantisítidos",
+  "Acantopterigio",
+  "Accipítridos",
+  "Achatina",
+  "Achatinella",
+  "Achelousaurus",
+  "Acherontia",
+  "Achillesaurus",
+  "Achillobator",
+  "Acipenseriforme",
+  "Acochlidia",
+  "Acomys",
+  "Acrochordus",
+  "Acronycta",
+  "Actaeon",
+  "Actias isabellae",
+  "Actinopteros",
+  "Actinotriquidos",
+  "Adapiforme",
+  "Adefago",
+  "Adelocosa",
+  "Aegyptosaurus baharijensis",
+  "Aeola",
+  "Aeolosaurus",
+  "Aethinosis",
+  "Afelínidos",
+  "Afroterio",
+  "Agama del Sinaí",
+  "Agámido",
+  "Aglossata",
+  "Aguara guazú",
+  "Ajnabia odysseus",
+  "Alcedo azurea",
+  "Alopochen aegyptiacus",
+  "Alopochen mauritianus",
+  "Alpakarakush kyrgyzicus",
+  "Alticamelus",
+  "Alticini",
+  "Amargasaurus cazaui",
+  "Amazona de San Vicente",
+  "Amazona de Santa Lucía",
+  "Ambengana",
+  "Amblydectes",
+  "Ambystoma",
+  "Ampnlprlon Clarkll",
+  "Ampulícidos",
+  "Anableps anableps",
+  "Anactinotríquidos",
+  "Anago",
+  "Anátido",
+  "Anchiornis huxleyi",
+  "Androctonus",
+  "Anfisbenido",
+  "Ángel",
+  "Angel de mar emperador",
+  "Ángel enano bicolor",
+  "Angelito",
+  "Anímido",
+  "Anomalúrido",
+  "Anomaluromorfo",
+  "Anoplogaster",
+  "Anopluro",
+  "Anthophorini",
+  "Antillothrix bernensis",
+  "Antilocáprido",
+  "Antilope Amizclero Enano de Agua",
+  "Antílopes africanos",
+  "Antíopa",
+  "Antipathes",
+  "Antozoo",
+  "Antracotéridos",
+  "Anurognátido",
+  "Aonyx cinereus",
+  "Aotes",
+  "Apalone ater",
+  "Aphrodita",
+  "Apido",
+  "Aplocheílidos",
+  "Aplodóntidos",
+  "Apócrito",
+  "Apódido",
+  "Apodiforme",
+  "Apterigota",
+  "AraAppaloosa",
+  "Arambourgiania",
+  "Arañas intercotidales",
+  "Arañas tramperas",
+  "Arcoida",
+  "Arctogadus",
+  "Ardillas terrestres",
+  "Árgidos",
+  "Argonauta",
+  "Ascaphus",
+  "Ascaris",
+  "Ascarosepion",
+  "Aspidelaps",
+  "Asterias vulgaris",
+  "Astérido",
+  "Astrapotérido",
+  "Astur atricapillus",
+  "Atiido",
+  "Atlasaurus",
+  "Atrophaneura",
+  "Attini",
+  "Aulacoforo",
+  "Austroposeidon",
+  "Ave acuática",
+  "Ave corredora",
+  "Ave de agua",
+  "Ave del paraíso",
+  "Ave del paraíso azul",
+  "Ave del paraíso cuelgacintas",
+  "Ave del paraíso de Albertis",
+  "Ave del paraíso de Alberto",
+  "Ave del paraíso de Carola",
+  "Ave del paraíso de Estefanía",
+  "Ave del paraíso de Goldie",
+  "Ave del paraíso de la Jobi",
+  "Ave del paraíso de las Arfak",
+  "Ave del paraíso de Meyer",
+  "Ave del paraíso de Rothschild",
+  "Ave del paraíso de Victoria",
+  "Ave del paraíso de Wahnes",
+  "Ave del paraíso de Wallace",
+  "Ave del paraíso esmeralda chica",
+  "Ave del paraíso esmeralda grande",
+  "Ave del paraíso espléndida",
+  "Ave del paraíso fastuosa",
+  "Ave del paraíso festoneada",
+  "Ave del paraíso filamentosa",
+  "Ave del paraíso goliazul",
+  "Ave del paraíso gruñidora",
+  "Ave del paraíso imperial",
+  "Ave del paraíso metálica",
+  "Ave del paraíso negra",
+  "Ave del paraiso raggiana",
+  "Ave del paraíso real",
+  "Ave del paraíso republicana",
+  "Ave del paraíso roja",
+  "Ave del paraíso soberbia",
+  "Ave del paraíso trompetera",
+  "Ave limícola",
+  "Ave marina",
+  "Ave-del-paraíso de Berlepsch",
+  "Ave-del-paraiso de Comrie",
+  "Ave-del-paraíso de Helena",
+  "Ave-del-paraiso de Lawes",
+  "Ave-del-paraíso de Pennant",
+  "Averostra",
+  "Aves acuáticas superiores",
+  "Avialae",
+  "Avispas de las flores tífidas",
+  "Avispas escólidas",
+  "Avispas tinidas",
+  "Azdárquido",
+  "Baculites",
+  "Balaur",
+  "Baluchitherium",
+  "Bambiraptor feinbergi",
+  "Barbo gitano",
+  "Basilisco",
+  "Basilisco común",
+  "Basilisco de cabeza roja",
+  "Basilisco marrón",
+  "Basilisco verde",
+  "Basilosáurido",
+  "Batrachemys dahli",
+  "Beg tse",
+  "Beishanlong grandis",
+  "Bello",
+  "Bigodeiro",
+  "Bilbis",
+  "Bivalvo",
+  "Blastozoa",
+  "Bobi",
+  "Bobo de collar",
+  "Bocones",
+  "Boiga",
+  "Bola",
+  "Boleophthalmus dussumieri",
+  "Bombitator",
+  "Boodye",
+  "Boriénidos",
+  "Boropagínidos",
+  "Borracho",
+  "Boverisuchus",
+  "Bóvido",
+  "Bovino",
+  "Brachycephalus",
+  "Brachygastra",
+  "Brachymystax",
+  "Brachyplatystoma",
+  "Bracónidos",
+  "Braquícero",
+  "Brazilian Shorthair",
+  "Breagyps clarki",
+  "Brisingido",
+  "Brontoscorpio",
+  "Brontotherium",
+  "Bruja",
+  "Bruja Bocachica",
+  "Bruja de Cola Blanca",
+  "Brúquidos",
+  "Brygmophyseter",
+  "Bubalina",
+  "Bubo zeylonensis",
+  "Bucco chacuru",
+  "Bucco maculatus",
+  "Bufo chilensis",
+  "Bufo strigularis",
+  "Búho moro",
+  "Bulgae",
+  "Bútidos",
+  "Caballito del diablo",
+  "Cabra-rata de Baleares",
+  "Cachryx defensor",
+  "Calamar vampiro",
+  "Calamón de Santa Helena",
+  "Calcídido",
+  "Califóridos",
+  "Caligo",
+  "Callaeas",
+  "Callicore bifasciata",
+  "Callitrícido",
+  "Calopterígidos",
+  "Calosomatina",
+  "Calotes",
+  "Calyptocephalella",
+  "Cama",
+  "Camélido",
+  "Camélidos americanos",
+  "Campylognathus",
+  "Canalipalpata",
+  "Cangrejo araña fantasma",
+  "Cangrejo de mar",
+  "Cánido",
+  "Caniforme",
+  "Capónidos",
+  "Capricornio de las encinas",
+  "Caprimulgiforme",
+  "Caprino",
+  "Capuchino bronceado",
+  "Capuchino castaño",
+  "Capuchino culiblanco",
+  "Capuchino de las Arfak",
+  "Capuchino garganta café",
+  "Capuchino grande",
+  "Capuchino pechicastaño",
+  "Capuchino Picoplata Indio",
+  "Capuchino punteado",
+  "Capuchino tricolor",
+  "Carábido",
+  "Carabina",
+  "Carácido",
+  "Caraciforme",
+  "Caramel",
+  "Cardenal",
+  "Cardenal amarillo",
+  "Cardenal de copete rojo",
+  "Cardenal desértico",
+  "Cardenal rojo",
+  "Carinatae",
+  "Carnívoro",
+  "Catarrino",
+  "Cathartesaura",
+  "Causus",
+  "Cavido",
+  "Caviomorfo",
+  "Cearadactylus",
+  "Ceido",
+  "Cenagrionido",
+  "Centrárquidos",
+  "Centrofóridos",
+  "Centropyge loricula",
+  "Ceratomorfo",
+  "Ceratophrys",
+  "Cerberus",
+  "Cercopiteco nictitans",
+  "Cercopoideo",
+  "Ceriantharia",
+  "Cestodo",
+  "Chara de San Blas",
+  "Chara de Santa Cruz",
+  "Charonia",
+  "Charonosaurus",
+  "Chen canagica",
+  "Cheyletiella",
+  "Chinches",
+  "Chinches de encaje",
+  "Chinches patinadores",
+  "Chinchíllidos",
+  "Chionoecetes",
+  "Chlidonias hybridus",
+  "Chocha de Amami",
+  "Chocha de Célebes",
+  "Chocha de La Española",
+  "Chocha moluqueña",
+  "Chocha papúa",
+  "Chochín de Santa Marta",
+  "Chondrostoma",
+  "Chorlitejo de Santa Elena",
+  "Chrysaora",
+  "Chrysococcyx basalis",
+  "Chrysopelea",
+  "Chrysophrys auratus",
+  "Cicadomorfos",
+  "Cíclido",
+  "Ciervo del Padre David",
+  "Cinclocerthia",
+  "Cinipoideos",
+  "Ciprínido",
+  "Cipriniforme",
+  "Cirrípedo",
+  "Citipati",
+  "Clethrionomys glareolus",
+  "Clitelados",
+  "Clópsido",
+  "Clupeido",
+  "Clupeiforme",
+  "Clypeasteroida",
+  "Cocoideo",
+  "Coendou",
+  "Coletidos",
+  "Colias",
+  "Colias de Berger",
+  "Colibrí chivito de Santa Marta",
+  "Colibrí hada occidental",
+  "Colibrí hada oriental",
+  "Colomba",
+  "Colúbrido",
+  "Columbiforme",
+  "Comatulida",
+  "Concha de peregrino",
+  "Condrósteos",
+  "Condylarthra",
+  "Confuciusornis",
+  "Congrido",
+  "Conolophus",
+  "Conus",
+  "Coraciforme",
+  "Coraciido",
+  "Coracopsis",
+  "Coral de la Isle de Roatán",
+  "Corallus",
+  "Coridoras",
+  "Corinoctenus",
+  "Cornu aspersum",
+  "Cornuda Común",
+  "Cornuda Cruz",
+  "Coronatae",
+  "Córvido",
+  "Corvino apóstol",
+  "Cósidos",
+  "Cotinga de Apolo",
+  "Cotíngidos",
+  "Cotorra de Santa Marta",
+  "Coydog",
+  "Crabronidos",
+  "Crácidos",
+  "Cricetidos",
+  "Cricetomys",
+  "Crisídidos",
+  "Crisidoideos",
+  "Crisomelido",
+  "Crisomeloideo",
+  "Cryolophosaurus ellioti",
+  "Cryptochelys leucostoma",
+  "Cryptophyllobates",
+  "Cuclillo bobo",
+  "Cuco de Santa Helena",
+  "Cuculiforme",
+  "Culebra de esculapio",
+  "Culebra de Esculapio",
+  "Cuna de piedra",
+  "Cuora",
+  "Cuxiú-preto",
+  "Cyanochen cyanopterus",
+  "Cyclopes",
+  "Cyclopsittini",
+  "Cynops",
+  "Dasiuromorfo",
+  "Dasyatis",
+  "Dato",
+  "Decabrachia",
+  "Deinopis",
+  "Delfín Lagenor Ringo",
+  "Demersal",
+  "Demonio de Tasmania",
+  "Dendrohyrax",
+  "Dendroquirotido",
+  "Derbyan Parakeet",
+  "Diablillo antártico",
+  "Diablito",
+  "Diabloceratops",
+  "Diabolo Manta",
+  "Diatryma",
+  "Dicamptodon",
+  "Dichotomyctere nigroviridis",
+  "Dichotomyctere ocellatus",
+  "Dicrostonyx kilangmiutak",
+  "Dictióptero",
+  "Dinosaurio sauropodomorfo",
+  "Diomedea",
+  "Diplúrido",
+  "Diprotodonto",
+  "Discosoma",
+  "Ditíscidos",
+  "Ditrisio",
+  "Doctor",
+  "Dolicoderinos",
+  "Dracaena",
+  "Dracoraptor",
+  "Dracorex",
+  "Dracovenator",
+  "Dragón",
+  "Dragón barbudo",
+  "Dragón de agua Australiano",
+  "Dragon de mar foliado",
+  "Dragon Li",
+  "Dragón lira",
+  "Dragón marino",
+  "Dragón Negro",
+  "Dragoncito del Eje Neovolcánico",
+  "Drinker",
+  "Dromaidos",
+  "Dúcula de la Christmas",
+  "Duende limpio",
+  "Dugónguido",
+  "Dytiscini",
+  "East Siberian Laika",
+  "Echymipera",
+  "Edmontosaurini",
+  "Elaphe obsoleta",
+  "Elápido",
+  "Elasipodido",
+  "Elasmobranquio",
+  "Elasmobranquios",
+  "Elephas maximus bengalensis",
+  "Elephas namadicus",
+  "Elephas naumanni",
+  "Eleuterozoo",
+  "Eliomys morpheus",
+  "Elopomorfos",
+  "Emberícidos",
+  "Embioptera",
+  "Embritopodo",
+  "Enanismo felino",
+  "Enantiornithes",
+  "Enicurus",
+  "Entelodóntido",
+  "Enteropneusta",
+  "Enyalioides",
+  "Eodromaeus murphi",
+  "Eomíidos",
+  "Eos borneo",
+  "Epanterias",
+  "Epeira",
+  "Epeirella",
+  "Epigaulus",
+  "Epiterios",
+  "Équido",
+  "Equiuroideo",
+  "Eresus",
+  "Eretizóntidos",
+  "Erinaceidos",
+  "Ermitaño gorgiestriado",
+  "Ermitaño picoaguja",
+  "Ermitaño rojizo",
+  "Ermitaño verde",
+  "Escarabajo del reloj de la muerte",
+  "Escarabajo hércules",
+  "Escarabajos Goliat",
+  "Escarabeiforme",
+  "Escáridos",
+  "Escifistoma",
+  "Esciurino",
+  "Esciuromorfo",
+  "Escolitino",
+  "Escualiforme",
+  "Esfécidos",
+  "Esócidos",
+  "Esparasodontes",
+  "Esparido",
+  "Estafilínidos",
+  "Estenurino",
+  "Esternorrinco",
+  "Estomatópodo",
+  "Estrepsíptero",
+  "Estrepsirrino",
+  "Estríldido",
+  "Etmoptéridos",
+  "Etmopterus",
+  "Eublefáridos",
+  "Euchloe alhambra",
+  "Eucrossorrhinus",
+  "Eudromias morinellus",
+  "Eudyptes",
+  "Eufonia de Trinidad",
+  "Euglossino",
+  "Euhelopus zdanskyi",
+  "Eulemur",
+  "Eumalacostráceos",
+  "Euornithes",
+  "Euphone xanthogaster",
+  "Euplérido",
+  "Eurycea",
+  "Eurylaimides",
+  "Eutamias",
+  "Eutamias sibiricus",
+  "Eutriconodonto",
+  "Falconiforme",
+  "Falso vampiro",
+  "Feniculido",
+  "Fer de-lance",
+  "Fidžan škraboškový",
+  "Flagellicaudata",
+  "Foca monje de Hawái",
+  "Foca monje del Mediterráneo",
+  "Forcipulátido",
+  "Fundulid",
+  "Gadido",
+  "Gadiforme",
+  "Galana dientefino",
+  "Gallineta de San Cristóbal",
+  "Gargoyleosaurus",
+  "Garrobos",
+  "Gasterópodo",
+  "Gato color point",
+  "Gato d'Irimote",
+  "Gatos Dorados",
+  "Gecko leachii",
+  "Gecko moestus",
+  "Genyodectes serus",
+  "Geochelone burchardi",
+  "Geochelone nigra becki",
+  "Geochelone pardalis",
+  "Geochelone radiata",
+  "Geochelone yniphora",
+  "Geométrido",
+  "Glosados",
+  "Gnathovorax cabreirai",
+  "Goatsnake",
+  "Gobíido",
+  "Gojirasaurus",
+  "Gómita",
+  "Gonfotérido",
+  "Goniatitida",
+  "Gorrión capuchino del Japón",
+  "Grallistrix",
+  "Graptemys",
+  "Grilloblatodeo",
+  "Groene schildpadkever",
+  "Gruiforme",
+  "Grulla Monjita",
+  "Guacamaia",
+  "Gualicho shinyae",
+  "Guariba-de-mãos-vermelhas",
+  "Guias de abejas",
+  "Guloninos",
+  "Gusano anillado",
   "Gusano árbol de navidad",
+  "Gusanos de maguey",
+  "H zea",
+  "Halíctidos",
+  "Hapalodéctidos",
+  "Haplogina",
+  "Haplorrhini",
+  "Hedilidos",
+  "Helminto",
+  "Hemichromis",
+  "Hemiscilíidos",
+  "Herrerillo capuchino",
+  "Heteroptero",
+  "Hexacoralia",
+  "Hexanquiforme",
+  "Híbrido",
+  "Hidra",
+  "Hienodóntidos",
+  "Himalayacetus",
+  "Himenóptero",
+  "Hipomorfo",
+  "Hippocamelus",
+  "Hippotragus niger ssp. variani",
+  "Hippuritoida",
+  "Hiracodóntido",
+  "Hirudo officinalis",
+  "Hirundo cucullata",
+  "Hirundo fucata",
+  "Hirundo leucorrhoa",
+  "Hirundo nigricans",
+  "Hirundo rupestris",
+  "Hispanoterium",
+  "Holósteo",
+  "Holoterios",
+  "Homo diluvii testis",
+  "Huso brevirostrum",
+  "Huso fulvescens",
+  "Huso gueldenstaedtii",
+  "Huso naccarii",
+  "Huso nudiventris",
+  "Huso ruthenus",
+  "Huso stellatus",
+  "Hydrocynus",
+  "Hydropogne caspia",
+  "Hydrosaurus",
+  "Hylobates",
+  "Hymenochirus",
+  "Hypoderma",
+  "Hystricognatha",
+  "Iberomesornis romerali",
+  "Ibis sagrado de Madagascar",
+  "Ícaro",
+  "Icneumónido",
+  "Ictérido",
+  "Icterus",
+  "Ictidomys tridecemlineatus",
+  "Ictiobus",
+  "Ictonyx libycus",
+  "Idiópidos",
+  "Idiopsar speculifer",
   "Idolo moro",
   "Ídolo moro",
+  "Ifrita kowaldi",
+  "Iguanido",
+  "Iguanodontia",
+  "Ikan Debam",
+  "Ildibaha",
+  "Incirrata",
+  "Indris Sifaca",
+  "Ingentia prima",
+  "Ínidos",
+  "Insectivora",
+  "Isoodon",
+  "Jabón",
+  "Japuta",
+  "Jararca do Campo",
+  "Jiráfido",
+  "Jueyes",
+  "Kaka de la Norfolk",
+  "Kallimini",
+  "Kerberosaurus",
+  "Knivmussla",
+  "Kogia",
+  "Kurupi",
+  "L aenigmamus",
+  "Laberíntido",
+  "Lacertido",
+  "Lactophrys triqueter",
+  "Ladilla",
+  "Lagartos de cristal",
+  "Lambeosaurini",
+  "Langosta de San Pablo",
+  "Langur Capuchino",
+  "Lanio cucullatus",
+  "Lanio pileatus",
+  "Lasiocampido",
+  "Laticauda",
+  "Latinoda",
+  "Laurasiaterio",
+  "Lenguado nassut",
+  "Lepórido",
+  "Leptodeira",
+  "Leptophis",
+  "Leucocarbo",
+  "Leucocarbo bougainvillii",
+  "Leuresthes tenuis",
+  "Liaoningopteryx",
+  "Licénido",
   "Liebre De Espiritu Santo",
-  "Bruja",
-  "Corvino apóstol",
+  "Liguana",
+  "Liolémidos",
+  "Lirainosaurus astibae",
+  "Lisa Grancanaria o Lisa Variable",
+  "Lisa mojonera",
+  "Lithostrotia",
+  "Litobiomorfos",
+  "Litopterno",
+  "Llallawavis scagliai",
+  "Lobodontini",
+  "Lófidos",
+  "Lophocebus",
+  "Lophura",
+  "Loros neotropicales",
+  "Lumbriculida",
+  "Lutjánidos",
+  "Lutreolina",
+  "Macaco Aranha",
+  "Macronaria",
+  "Macronectes",
+  "Madtsoiido",
+  "Mahakala",
+  "Malacosteus",
+  "Malacostráceo",
+  "Mallophaga",
+  "Mamífero marino",
+  "Mancha",
+  "Manex esnaola",
+  "Mántido",
+  "Mantíspidos",
+  "Maratus",
+  "Mariposa Apolo",
+  "Marisco",
+  "Martín pescador hércules",
+  "Mascarenotus",
+  "Maxilópodos",
+  "Mazama",
+  "Mecistops",
+  "Megalopigidos",
+  "Megaloptera",
+  "Megophrys",
+  "Mekosuquino",
+  "Melanotaénido",
+  "Melítidos",
+  "Meloidos",
+  "Meraxes gigas",
+  "Mero Lutria",
+  "Mesoniquido",
+  "Metaxitherium",
+  "Metriorrhynchus",
+  "Metriorrínquido",
+  "Mexcalpiques",
+  "Micrococcyx cinereus",
+  "Microdipodops",
+  "Microhílidos",
+  "Microlophus",
+  "Microloro pusio",
+  "Micropsittini",
+  "Micropterus",
+  "Microteíidos",
+  "Mielero cardenal",
+  "Mígidos",
+  "Miliaria calandra",
+  "Milpiés dragon rosado",
+  "Mímido",
+  "Miná sagrado",
+  "Ming",
+  "Minotaurasaurus",
+  "Miomorfo",
+  "Miragaia longicollum",
+  "Miriápodo",
+  "Mirlo de la isla Navidad",
+  "Mirmicina",
+  "Mitu tomentosa",
+  "Mitúrgidos",
+  "Mixófagos",
+  "Mixozoo",
+  "Mochuelo Brahmán",
+  "Momótido",
+  "Momoto de Trinidad",
+  "Monarca del paraíso indio",
+  "Monjita castaña",
+  "Monjita dominicana",
+  "Monjita salinera",
+  "Mono capuchino",
+  "Mono capuchino de Margarita",
+  "Monochamus",
+  "Monodontidos",
+  "Montastraea",
+  "Morelia",
+  "Morónidos",
+  "Moros intrepidus",
+  "Mosasauroideo",
+  "Mosca de la muerte",
+  "Mosca Hippelates",
+  "Mosquero de San Cristóbal",
+  "Mueyu",
+  "Muitú Mamaco",
+  "Murciélago vampiro",
+  "Murcíelago vampiro común",
+  "Murenesocido",
+  "Múrido",
+  "Muriquís",
+  "Musgaños",
+  "Mustelus",
+  "Mygale fodiens",
+  "Mygale hirsutissima",
+  "Mygale quoyi",
+  "Myliobates",
+  "Myopsina",
+  "Myrmecia",
+  "Myrtoteras",
+  "Mysida",
+  "Naemorhedus",
+  "Narigón Sierra",
+  "Nasutoceratops titusi",
+  "Natricinos",
+  "Navajero",
+  "Náyade",
+  "Náyade auriculada",
+  "Náyade cisne",
+  "Náyade pato",
+  "Náyade perlífera",
+  "Necturus",
+  "Negrillo",
+  "Negrito andino",
+  "Negrito austral",
+  "Negrito chirrí",
+  "Neischnocolus",
+  "Nematócero",
+  "Nematogenys pallidus",
+  "Nemésido",
+  "Neogale frenata",
+  "Neogale macrodon",
+  "Neognato",
+  "Neogobius",
+  "Neopterigio",
+  "Neóptero",
+  "Neornithes",
+  "Neotamias minimus",
+  "Neotherium",
+  "Nephrurus",
+  "Nesiotites",
+  "Nesoenas mayeri duboisi",
+  "Nesoenas picturata",
+  "Neuroptero",
+  "Nicrophorus",
+  "Niebla antiqua",
+  "Nifa Mexicana",
+  "Nilssonia",
+  "Nimrávido",
+  "Ninfalido",
+  "Noctuidos",
+  "Nomascus",
+  "Nommonys dominica",
+  "Notacantidos",
+  "Notocaballos",
+  "Notodelphys ovifera",
+  "Notoricteromorfo",
+  "Nwoah",
+  "Nyctalus",
+  "Nycteris",
+  "Obispo anaranjado",
+  "Obispo colilargo",
+  "Obispo coronigualdo",
+  "Obispo de Jackson",
+  "Obispo rojo",
+  "Oecophylla",
+  "Oenoenas",
+  "Ofictido",
+  "Oligoqueto",
+  "Omomíidos",
+  "Oncifelis",
+  "Oncoratón",
+  "Onychogalea",
+  "Onychomys",
+  "Onychonycteris finneyi",
+  "Onychorhynchus",
+  "Opistobranquio",
+  "Orcaella",
+  "Orectolóbidos",
+  "Oreo",
+  "Oressochen jubatus",
+  "Oressochen melanopterus",
+  "Oricteropódidos",
+  "Orionides",
+  "Ornithoscelida",
+  "Ornithothoraces",
+  "Ornithurae",
+  "Orthoceratida",
+  "Orthonyx",
+  "Ortóptero",
+  "Ortygospiza",
+  "Osedax",
+  "Osmia",
+  "Oso Marsupial Del Río Moonie",
+  "Osteocephalus",
+  "Osteoglósido",
+  "Osteoglosomorfos",
+  "Osteornis",
+  "Ostreoida",
+  "Ovejero patagón",
+  "Ovirraptórido",
+  "Ovis aries × Capra hircus",
+  "Oxalaia",
+  "Oxiópidos",
+  "Oxynotus",
+  "Oxypogon",
+  "Oxyrinchus",
+  "Oxyura",
+  "P pardus suahelica",
+  "Pachylomerides",
+  "Pachyrhamphus",
+  "Padas",
+  "Pajaritos o mediopicos asiáticos",
+  "Pájaro capuchino",
+  "Pájaros sol",
+  "Paleoptero",
+  "Paleoterido",
   "Paloma de san Nicolas.",
-  "Nifa Mexicana"
- ]
+  "Paloma de Santo Tomé",
+  "Paludirex",
+  "Pan troglodytes vellerosus",
+  "Pancryptodira",
+  "Pangásido",
+  "Panochtus",
+  "Panorpas",
+  "Panterino",
+  "Pantodonto",
+  "Papilio cresphontes",
+  "Papilio palaemon",
+  "Papiliónido",
+  "Pappogeomys neglectus",
+  "Paquidermo",
+  "Paracantopterigios",
+  "Paracrinoideo",
+  "Paramachairodus",
+  "Paranurognathus",
+  "Paratrechina",
+  "Paratropídidos",
+  "Paraves",
+  "Parazygia",
+  "Pardela de Pascua",
+  "Parulido",
+  "Patellogastropoda",
+  "Paují unicornio peruano",
+  "Pauropoda",
+  "Peces de forraje",
+  "Peces de la Antártida",
+  "Pecílido",
+  "Pediolagus",
+  "Pelecaniforme",
+  "Pelochelys briboni",
+  "Penelope jacutinga",
+  "Penungulado",
+  "Percomorfos",
+  "Perico del paraíso",
+  "Perisphinctes",
+  "Perro de asistencia",
+  "Perro de búsqueda y rescate",
+  "Perro de pelea cordobés",
+  "Pescado azul",
+  "Pescado blanco",
+  "Pescador caña larga",
+  "Petrel de Santa Elena",
+  "Petrel de Santa Helena Mayor",
+  "Petreles",
+  "Pez abisal",
+  "Pez Abisal Con Colmillos",
+  "Pez ángel",
+  "Pez ángel reina",
+  "Pez cartilaginoso",
+  "Pez de coral",
+  "Pez Diablo Narizón",
+  "Pez duende",
+  "Pez hada de velo rosa",
+  "Pez pipa fantasma arlequín",
+  "Pez tigre Goliat",
+  "Pez unicornio",
+  "Phaethoquornithes",
+  "Pheidole",
+  "Phelsuma",
+  "Phigys solitarius",
+  "Philanthus",
+  "Philodice mitchellii",
+  "Piciforme",
+  "Picote Tequila",
+  "Piliocolobus",
+  "Pinctada",
+  "Pipa pequeña",
+  "Pipilo crissalis",
+  "Pipilo fuscus",
+  "Pipistrellus",
+  "Pisáurido",
+  "Pithecia",
+  "Pito bengalí",
+  "Pito Cano",
+  "Pito crestigualdo",
+  "Pito de corazones",
+  "Pito de Nubia",
+  "Pito escamoso",
+  "Pito ibérico",
+  "Pito japonés",
+  "Pito negro",
+  "Pito real",
+  "Pito real bereber",
+  "Pito salpicado",
+  "Pito triste",
+  "Pituophis",
+  "Platemys pallidipectoris",
+  "Platydoras costatus",
+  "Plecóptero",
+  "Plectréurido",
+  "Plethodon",
+  "Pleurodira",
+  "Pliocrocuta",
+  "Poecile atricapilla",
+  "Pogonóforo",
+  "Pogonomyrmex",
+  "Poiana",
+  "Polífago",
+  "Polilla Baphomet",
+  "Poliqueto",
+  "Polycladus",
+  "Polydesmida",
+  "Polyommatus",
+  "Polypodiozoa",
+  "Polyxenida",
+  "Pomacentrido",
+  "Póngido",
+  "Porbeagle",
+  "Porichthys",
+  "Poto Dorado",
+  "Proboscídeo",
+  "Procellarídae",
+  "Prociónido",
+  "Proconsúlidos",
+  "Prodidómidos",
+  "Prodóxidos",
+  "Pronolagus",
+  "Prosalirus",
+  "Prosauropoda",
+  "Prosobranquio",
+  "Prostigmata",
+  "Protacantopterigios",
+  "Protemnodon",
+  "Protodonata",
+  "Przewalskium",
+  "Pseudacris",
+  "Pseudemys",
+  "Pseudobranchus",
+  "Pseudocolopteryx dinellianus",
+  "Pseudocrenilabrinos",
+  "Pseudotheraphosa",
+  "Psílido",
+  "Psitacúlidos",
+  "Psittacopasseres",
+  "Pterigotos",
+  "Pterioida",
+  "Pteromálidos",
+  "Pteromonodactylus",
+  "Pteropoda",
+  "Pulmonado",
+  "Pygostylia",
+  "Quelvacho Bobo",
+  "Quimera",
+  "Quimera de espina pequeña",
+  "Quimeras de nariz arada",
+  "Rabihorcado de la Christmas",
+  "Rabitojo montañés",
+  "Rajido",
+  "Ramphosuchus",
+  "Rana de Tláloc",
+  "Rana De Tláloc",
+  "Rana Debigotes",
+  "Rana Goliat",
+  "Rana Stefania De Brewer",
+  "Rana veneno de Geminis",
+  "Rana verde verdadera",
+  "Ranforrínquido",
+  "Ranita De San Antón",
+  "Ranita mísera",
+  "Ratón de campo de Saint Kilda",
+  "Ratón nude",
+  "Ratón Vacanti",
+  "Ratona hada de la Isla Norfolk",
+  "Ratones Marsupiales",
+  "Ratones Saltadores de Australia",
+  "Ratufa",
+  "Raya bramante",
+  "Raya pititi",
+  "Rayas banjo",
+  "Rayas nariz de vaca",
+  "Re'em",
+  "Red Parrot",
+  "Reptil marino",
+  "Rey",
+  "Rhaphidioptera",
+  "Rheobatrachus",
+  "Rhinosaurus",
+  "Rhipidura",
+  "Rhizostomae",
+  "Rosela de cabeza pálida",
+  "Ruiseñor bastardo",
+  "S ariasae",
+  "Sabellida",
+  "Sagmariasus verreauxi",
+  "Sagüi-branco",
+  "Saiguinos",
+  "Salamandrido",
+  "Salmo pallasii",
+  "Salmonido",
+  "Salmónido",
+  "Salpingotulus michaelis",
+  "Salvelinus",
+  "San Benedicto Rock wren",
+  "San bernardo",
+  "San Pedro",
+  "San Pedro del Cabo",
+  "Sander",
+  "Sapajus",
+  "Sapeornis chaoyangensis",
+  "Sapheopipo noguchii",
+  "Sapo Borracho",
+  "Satanelo de Nueva Guinea",
+  "Satanelo meridional",
+  "Saturnalia",
+  "Saurischia",
+  "Sauroniops",
+  "Sauroposeidon",
+  "Scaled Chachalaca",
+  "Scaphiopus",
+  "Scleroparei",
+  "Scolecophidia",
+  "Scorpio maurus palmatus",
+  "Scotophinus",
+  "Segéstrido",
+  "Selar crumenophtalmus",
+  "Selenópido",
+  "Sepiolida",
+  "Serránidos",
+  "Shansitherium",
+  "Shri",
+  "Sialia",
+  "Sicárido",
+  "Siganus",
+  "Sigmodontini",
+  "Sílfidos",
+  "Silfo de Berlepsch",
+  "Silfo de King",
+  "Silvido",
+  "Simfitognátido",
+  "Sin alias",
+  "Sinosturio dabryanus",
+  "Sinosturio dauricus",
+  "Sinosturio medirostris",
+  "Sinosturio mikadoi",
+  "Sinosturio schrenckii",
+  "Sinosturio sinensis",
+  "Sinosturio transmontanus",
+  "Sinsonte de San Cristóbal",
+  "Sipuncula",
+  "Siren",
+  "Sirena menor",
+  "Sol",
+  "Solenostomus",
+  "Somphospondyli",
+  "Sorata",
+  "Soricomorfo",
+  "Sphecius",
+  "Spheniscus",
+  "Spilogale",
+  "Spirula",
+  "Sprattus",
+  "Squalomorphi",
+  "Squalus",
+  "Stauromedusae",
+  "Stegomyia",
+  "Stenopodidea",
+  "Strisores",
+  "Sturio vulgaris",
+  "Stygimoloch",
+  "Symbiomyrma",
+  "Symphyla",
+  "Symphyta",
+  "Syrische bonte specht",
+  "Tabulado",
+  "Talapoin Septentrionale",
+  "Tamias amoenus",
+  "Tamiasciurus",
+  "Tangara del paraíso",
+  "Tántalo",
+  "Tantulocarida",
+  "Taquinidas",
+  "Tarántula Goliat",
+  "Tarsero fantasma",
+  "Tarsero piemeno",
+  "Teiido",
+  "Tentredínidos",
+  "Teratornítido",
+  "Teriforme",
+  "Terio",
+  "Testudo",
+  "Testudo atlas",
+  "Tetramorium",
+  "Tetrao tetrix",
+  "Tetrígido",
+  "Thalassarche melanophrys",
+  "Thamnophis",
+  "Thanos simonattoi",
+  "Thaptomys affinis",
+  "Thaumatichthydae",
+  "Thelotornis",
+  "Thesodon",
+  "Thomomys",
+  "Tiburón duende",
+  "Tiburon réquiem",
+  "Tiburones caballa",
+  "Tiburones carpeta",
+  "Tiburones cocodrilo",
+  "Tiburones de nariz afilada",
+  "Tilacosmílido",
+  "Tilodontia",
+  "Tinocórido",
+  "Tiránido",
+  "Titanotheres",
+  "Titónidos",
+  "Toboba Chinga",
+  "Tódidos",
+  "Tollo cigarro dentón",
+  "Tolophus",
+  "Tomistominos",
+  "Topo del Padre David",
+  "Topos Marsupiales",
+  "Torillo hotentote",
+  "Tortue de Cola Plana",
+  "Tortuga de Galapago",
+  "Tortuga Franca Oriental",
+  "Tortuga gigante de la reserva",
+  "Tortuga gigante de la Reserva",
+  "Touit sticopterus",
+  "Trachemys emolli",
+  "Trachemys scripta troosti",
+  "Tragopan satyrus",
+  "Traquilinos",
+  "Trecaleidos",
+  "Trimorphodon",
+  "Troodon formosus",
+  "Tropidonotus",
+  "Trucha Fontinalis",
+  "Túrdido",
+  "Turkmeno kulan",
+  "Turnici",
+  "Turnspit",
+  "Typhylomolge rathbuni",
+  "Tyrannotitan chubutensis",
+  "Tyto inexpectata",
+  "Uintatérido",
+  "Uma",
+  "Uropsilus",
+  "Urtinotherium",
+  "Urubú de cabeza roja",
+  "Vampyromorphida",
+  "Varanido",
+  "Vegavis",
+  "Velátido",
+  "Vencejo horus",
+  "Verreauxia",
+  "Vervet de Tántalo",
+  "Vespinos",
+  "Víbora de la cruz",
+  "Víbora de la muerte",
+  "Vicugna",
+  "Vidua",
+  "Vinago de Santo Tomé",
+  "Vireo de cuello amarilla",
+  "Vireo de San Andrés",
+  "Viretailurus",
+  "Viruelas",
+  "Viuda del paraiso",
+  "Viuduta copetona",
+  "Vorombe titan",
+  "Vulpavus",
+  "Walterinnesia",
+  "White-lipped Tree Frog",
+  "Wishiwilly del Suampo",
+  "Xenartro",
+  "Xenicibis",
+  "Xenocyon",
+  "Xenophidia",
+  "Xenothrix",
+  "Xenungulados",
+  "Xiphocrema",
+  "Xiphophorus",
+  "Yalkaparidontia",
+  "Yulong mini",
+  "Zigóptero",
+  "Zoanthidea",
+  "Zoothera",
+  "Zorocrátidos",
+  "Zorrici",
+  "Zuul",
+  "Zygolophodon",
+  "Zygophyseter",
+  "Zyzomys",
+  "Ν. nakayamai",
+  "Prototerio",
+  "Peramelemorfo",
+  "Cercopiteco Diana",
+  "Cretolamna",
+  "Tilapiini",
+  "Perro suelto",
+  "Tilopodo",
+  "Lokiceratops",
+  "Medusaceratops",
+  "Zupaysaurus",
+  "Zephyrosaurus"
+ ],
+ "without": {
+  "Q25851": [
+   "Poponejo"
+  ],
+  "Q26842": [
+   "mob"
+  ],
+  "Q25307": [
+   "Marica"
+  ],
+  "Q42712": [
+   "gato testículo"
+  ],
+  "Q27066": [
+   "The floy",
+   "Flan",
+   "Flot",
+   "Tehom",
+   "Eloy",
+   "Teflon",
+   "El floy",
+   "Floy",
+   "Lefa",
+   "The floe"
+  ],
+  "Q25228": [
+   "Archipiélago Anguila",
+   "Archipiélago de Anguila"
+  ],
+  "Q125525": [
+   "Poto susio"
+  ],
+  "Q651244": [
+   "pepe"
+  ],
+  "Q312131": [
+   "Capelliniosuchus"
+  ],
+  "Q38229": [
+   "Labrapoodle"
+  ],
+  "Q310432": [
+   "Irukanji"
+  ],
+  "Q127470": [
+   "Carajo de mar"
+  ],
+  "Q586662": [
+   "Cacao",
+   "Gat"
+  ],
+  "Q963997": [
+   "El maxo"
+  ],
+  "Q123120": [
+   "Amilcar volador"
+  ],
+  "Q210314": [
+   "Gato Pajero"
+  ],
+  "Q26395": [
+   "Triton",
+   "Tritones"
+  ],
+  "Q609283": [
+   "El Pajaro Fisura"
+  ],
+  "Q25510": [
+   "Aguilucho",
+   "Abejero"
+  ],
+  "Q321376": [
+   "Tapeti de Azara"
+  ],
+  "Q189973": [
+   "SUCC"
+  ],
+  "Q11721": [
+   "Araña cangrejo"
+  ],
+  "Q215250": [
+   "Gato Cervan",
+   "Gato de Monte"
+  ],
+  "Q22019793": [
+   "Tornadus locus"
+  ],
+  "Q39491": [
+   "Fox terrier de pelo duro sofi fea"
+  ],
+  "Q726276": [
+   "Ilus"
+  ],
+  "Q7375": [
+   "Dromedario"
+  ],
+  "Q43794": [
+   "guajolote salvaje"
+  ],
+  "Q1419686": [
+   "Tiburón limón"
+  ],
+  "Q25384": [
+   "Autillo americano"
+  ],
+  "Q282385": [
+   "Tortuga lora"
+  ],
+  "Q188944": [
+   "Lobo dorado"
+  ],
+  "Q120043": [
+   "Galápagos",
+   "Tora",
+   "Galápago"
+  ],
+  "Q530397": [
+   "Cocodrilos",
+   "Lagartos",
+   "Caimanes",
+   "Caimán"
+  ],
+  "Q29149": [
+   "Bulldog inglés"
+  ],
+  "Q173128": [
+   "Tejón"
+  ],
+  "Q206070": [
+   "Cangrejo"
+  ],
+  "Q301089": [
+   "Cotorra"
+  ],
+  "Q129026": [
+   "Blanca"
+  ],
+  "Q245181": [
+   "Jote de cabeza roja",
+   "Cathartes aura",
+   "Aura cabecirroja",
+   "Jote cabeza roja",
+   "Aura tiñosa",
+   "Aura común",
+   "Aura tinosa",
+   "Zopilote aura",
+   "Oripopo",
+   "Aura comun",
+   "Buitres turcos",
+   "Zopilote cabecirrojo",
+   "Buitre turco",
+   "Zamuro de cabeza roja",
+   "Jote de cabeza colorada",
+   "Aura gallipavo",
+   "Aura cabeza roja",
+   "Jote cabeza colorada",
+   "Urubú de cabeza roja"
+  ],
+  "Q81214": [
+   "Ballena",
+   "Ballenas",
+   "Ballenita"
+  ],
+  "Q217129": [
+   "Mero"
+  ],
+  "Q388952": [
+   "Caballo"
+  ],
+  "Q247774": [
+   "Gato negro"
+  ],
+  "Q310436": [
+   "Trucha"
+  ],
+  "Q882999": [
+   "Cabra"
+  ],
+  "Q896622": [
+   "Joputa"
+  ],
+  "Q192044": [
+   "Avestruz"
+  ],
+  "Q235822": [
+   "Bacalao"
+  ],
+  "Q852622": [
+   "Carpintero gigante"
+  ],
+  "Q503804": [
+   "Grulla común"
+  ],
+  "Q81228": [
+   "Lagartijas",
+   "Lagartija",
+   "Lagarto",
+   "Lagartos"
+  ],
+  "Q1444290": [
+   "Tiburón gato"
+  ],
+  "Q1038113": [
+   "Langosta americana"
+  ],
+  "Q254630": [
+   "Martilla"
+  ],
+  "Q133317": [
+   "Tiburón de seis branquias"
+  ],
+  "Q4668467": [
+   "Platana"
+  ],
+  "Q26533": [
+   "Martes"
+  ],
+  "Q80174": [
+   "Pan"
+  ],
+  "Q121791": [
+   "Avispón"
+  ],
+  "Q1342298": [
+   "Rana africana de uñas"
+  ],
+  "Q1460026": [
+   "Pez tigre Goliat"
+  ],
+  "Q25222": [
+   "Lechuza",
+   "Lechuzas"
+  ],
+  "Q207839": [
+   "Galápago"
+  ],
+  "Q756859": [
+   "Tiburón gata",
+   "Gata"
+  ],
+  "Q457872": [
+   "Tortuga mordedora caimán",
+   "Tortugas mordedoras caimán"
+  ],
+  "Q47867": [
+   "Armadillos"
+  ],
+  "Q168366": [
+   "Ballena"
+  ],
+  "Q1975514": [
+   "Lechuza"
+  ],
+  "Q2780936": [
+   "Lince"
+  ],
+  "Q726384": [
+   "Tiburón de puntas negras"
+  ]
+ }
 }

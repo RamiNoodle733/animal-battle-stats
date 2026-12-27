@@ -1,26 +1,26 @@
 {
  "lines": {
-  "pitch": "Di un animal que a nadie más se le ocurra. Cuanta menos gente lo busque, más puntos.",
+  "pitch": "Piensa en un animal que a nadie más se le ocurra. Cuanto menos lo busquen en Wikipedia, más puntos ganas.",
   "unlimited": "Sin límite",
-  "example": "Di un búho o una lechuza",
-  "play_today": "Jugar las {n} de hoy",
+  "example": "Nombra un búho o una lechuza",
+  "play_today": "Jugar las {n} preguntas de hoy",
   "play": "Jugar",
-  "small": "Gratis y sin registro. {s} segundos cada una, las mismas {n} para todos.",
-  "small_endless": "Gratis, sin registro y sin límite diario. Rondas de {n} preguntas, {s} segundos cada una.",
+  "small": "Las mismas {n} preguntas para todos. Tienes {s} segundos por pregunta. Gratis y sin registro.",
+  "small_endless": "Juega todas las rondas que quieras. Son {n} preguntas por ronda y tienes {s} segundos para cada una. Gratis y sin registro.",
   "turn": "{i} de {n}",
-  "name_an_animal": "Di un animal",
+  "name_an_animal": "Nombra un animal",
   "your_animal": "Tu animal",
-  "placeholder": "escribe un animal",
-  "go": "Va",
+  "placeholder": "Escribe el nombre de un animal",
+  "go": "Enviar",
   "pig": "Aquí no entran cerdos. Prueba con otro.",
   "human": "buen intento.",
-  "unknown": "Ese no lo conocemos. Prueba con otro.",
+  "unknown": "No conocemos ese nombre. Prueba con otro.",
   "offline": "Sin conexión. Toca {go} otra vez.",
   "had": "Ese ya lo pusiste.",
   "zero": "{s} segundos, cero animales.",
   "next": "Siguiente",
   "see_score": "Ver mi puntuación",
-  "timeout_line": "la próxima, escribe lo que sea.",
+  "timeout_line": "¿y el animal?",
   "looks": "Visitas en Wikipedia en noviembre: {looks}",
   "you": "Tú: {name}",
   "photo": "Foto: {name}",
@@ -29,21 +29,21 @@
   "best": "Tu récord: {best}",
   "beat_friend": "Ganaste el duelo, {a} a {b}.",
   "same_friend": "Empate: {a} cada uno.",
-  "friend_had": "Tu rival hizo {b}.",
+  "friend_had": "Tu rival sumó {b} puntos.",
   "nothing": "Nada",
   "send": "Enviar a un amigo",
   "more": "Otras {n} preguntas",
-  "until": "Las próximas {n} llegan en {time}",
+  "until": "Nuevas preguntas en {time} ({n} en total)",
   "back_today": "Volver a la puntuación de hoy",
-  "todays": "Las {n} de hoy, las mismas para todos",
+  "todays": "Las {n} preguntas de hoy son las mismas para todos",
   "share_day": "Rare Spawn n.º {no}: {sum} de {max}",
   "share_more": "Rare Spawn: {sum} de {max}",
   "can_you": "¿Puedes superarlo?",
   "same_questions": "Te tocan las mismas preguntas. ¿Puedes superarlo?",
-  "copied": "Copiado. Pégaselo a alguien.",
-  "dare_today": "Alguien sacó {points} hoy. Supéralo.",
-  "dare": "Alguien sacó {points}. Supéralo.",
-  "dare_same": "Alguien sacó {points} con estas mismas preguntas. Supéralo.",
+  "copied": "Enlace copiado. Compártelo con un amigo.",
+  "dare_today": "Hoy alguien sacó {points} puntos. ¿Puedes superarlo?",
+  "dare": "Alguien sacó {points} puntos. ¿Puedes superarlo?",
+  "dare_same": "Alguien sacó {points} puntos con estas preguntas. ¿Puedes superarlo?",
   "go_on": "Seguir con la pregunta {i}",
   "no_script": "Este juego necesita JavaScript."
  },
@@ -56,74 +56,74 @@
  },
  "jokes": {
   "common": [
-   "en serio dijiste {name}.",
-   "{name}. qué atrevimiento.",
-   "{name}. lo pensaste muchísimo, se nota."
+   "¿{name}?",
+   "{name}. un clásico.",
+   "{name}. ¿ese fue el primero que se te ocurrió?"
   ],
   "uncommon": [
    "ok, nada mal.",
-   "va, te la cuento.",
-   "ya vas agarrando la onda."
+   "esa cuenta.",
+   "ya le vas agarrando el truco."
   ],
   "rare": [
-   "espera, quién se sabe ese.",
-   "ok, esa estuvo buena.",
-   "alguien sí ponía atención."
+   "¿de dónde sacaste ese?",
+   "esa sí estuvo buena.",
+   "¿te sabías ese?"
   ],
   "epic": [
-   "actitud de biólogo.",
-   "quién se sabe eso así nomás.",
+   "¿estudiaste para esto?",
+   "¿así, de memoria?",
    "ok, con calma."
   ],
   "legendary": [
-   "cómo es que sabes eso.",
-   "nadie estaba listo para eso.",
-   "ok, el zoológico es tuyo."
+   "¿cómo te sabes ese?",
+   "¿te leíste toda la wikipedia?",
+   "¿y ahora cómo superas eso?"
   ]
  },
  "verdicts": [
-  "viste el mapa del zoológico una vez.",
-  "has ido al zoológico. una vez.",
-  "tú ves videos de animales a las 3 am.",
-  "ok, quién dejó entrar al del zoológico.",
-  "te vetaron de todos los quiz de animales."
+  "¿otra ronda?",
+  "vamos calentando.",
+  "ya se puso difícil superarte.",
+  "¿cuántos documentales llevas?",
+  "¿tú escribes los documentales?"
  ],
  "page": {
   "title": "Rare Spawn: un juego como Krillion en español, con animales",
   "description": "Di un animal que a nadie se le ocurra. {n} preguntas al día, {s} segundos cada una: cuanto más raro, más puntos. En español, gratis y sin registro.",
   "title_endless": "Rare Spawn sin límite: como Krillion en español",
-  "description_endless": "El juego de animales donde gana lo raro, con todas las rondas que quieras. En español, gratis, sin registro y sin límite diario.",
+  "description_endless": "Juega todas las rondas que quieras. Cuanto menos se busque tu animal en Wikipedia, más puntos ganas. En español, gratis y sin registro.",
   "faq": [
    {
-    "q": "¿Cómo se juega Rare Spawn?",
-    "a": "Te sale una pregunta como “Di un búho o una lechuza” y tienes {s} segundos. Escribe un animal. Cuanta menos gente lo busque, más puntos da: desde 10 por uno que todos conocen hasta 100 por uno que casi nadie conoce. Cada día hay {n} preguntas, así que el máximo es {max}."
+    "q": "¿Cómo se juega a Rare Spawn?",
+    "a": "Verás una pregunta como “Nombra un búho o una lechuza”. Tienes {s} segundos para escribir tu respuesta. Cuanto menos se busque ese animal en Wikipedia, más puntos ganas. Puedes sumar entre 10 y 100 por pregunta. Son {n} al día, con un máximo de {max} puntos."
    },
    {
     "q": "¿De dónde salen los puntos?",
-    "a": "De las veces que la gente abrió la página de cada animal en la Wikipedia en español en noviembre de 2026. Con {top} visitas o más son 10 puntos; con {low} o menos, 100. Por ejemplo, {easy} tuvo {easyLooks} visitas y da {easyPoints} puntos. En cambio, {hard} tuvo {hardLooks} y da {hardPoints}."
+    "a": "Contamos las visitas a la página de cada animal en Wikipedia en español durante noviembre de 2026. Con {top} visitas o más ganas 10 puntos. Con {low} o menos ganas 100. Por ejemplo, {easy} tuvo {easyLooks} visitas y da {easyPoints} puntos. {hard} tuvo {hardLooks} y da {hardPoints}."
    },
    {
     "q": "¿Cómo consigo una puntuación alta?",
-    "a": "No digas el primero que se te venga a la mente, porque ese lo piensa todo el mundo. Una especie o raza exacta suele dar más que el grupo entero. Y si no se te ocurre nada, escribe lo que sea: un animal común sigue siendo mejor que nada."
+    "a": "Prueba con una especie o una raza concreta. Suele dar más puntos que el nombre general. Si te queda poco tiempo, escribe el primer animal que se te ocurra. Hasta el más común suma puntos."
    },
    {
     "q": "¿Qué animales cuentan?",
-    "a": "Más de {count}: especies, razas, grupos enteros como “búho” o “lechuza” y los nombres que la gente usa a diario. Las pequeñas faltas de ortografía no importan."
+    "a": "Aceptamos más de {count} animales, incluidas especies, razas y nombres generales como “búho” o “lechuza”. También reconocemos nombres locales y algunos errores al escribir."
    },
    {
     "q": "¿Se puede jugar más de una vez al día?",
-    "a": "Sí. Después de las {n} de hoy, toca “{more}” todas las veces que quieras. Es gratis y no hay límite."
+    "a": "Sí. Cuando termines las {n} preguntas de hoy, toca “{more}” para jugar otra ronda. Es gratis y puedes repetir todas las veces que quieras."
    },
    {
     "q": "¿Esto es Krillion?",
-    "a": "No. Krillion es otro juego, en inglés, y no tiene nada que ver con nosotros. La idea es la misma: cuanto más rara tu respuesta, mejor. El nuestro es solo de animales, está en español, muestra una foto real de los que la tienen y no hay nada que pagar."
+    "a": "No. Krillion es otro juego, en inglés. En los dos, cuanto más rara sea tu respuesta, más puntos ganas. Rare Spawn es solo de animales, está en español y es gratis. Si tenemos foto del animal, te la mostramos."
    }
   ],
   "unlimited_link": "Rare Spawn sin límite diario",
   "daily_link": "Las siete preguntas de hoy",
-  "fights_link": "El otro juego diario: di un animal que gane la pelea por los pelos",
+  "fights_link": "Otro reto diario: elige un animal que gane por poco",
   "krillion_link": "Más sobre juegos como Krillion",
-  "more_heading": "Más para jugar"
+  "more_heading": "Más juegos"
  },
  "asks": {
   "cat": [
@@ -143,8 +143,8 @@
    "Eso no es un oso."
   ],
   "whale": [
-   "Una ballena o un delfín",
-   "Eso no es ballena ni delfín."
+   "Una ballena, un delfín o una marsopa",
+   "Ese animal no es un cetáceo."
   ],
   "snake": [
    "Una serpiente",
@@ -168,23 +168,23 @@
   ],
   "deer": [
    "Un ciervo o venado",
-   "Eso no es un ciervo."
+   "Eso no es un ciervo ni un venado."
   ],
   "bat": [
    "Un murciélago",
    "Eso no es un murciélago."
   ],
   "crab": [
-   "Un cangrejo, camarón o langosta",
-   "Eso no es cangrejo, camarón ni langosta."
+   "Un crustáceo, como un cangrejo o un camarón",
+   "Eso no es un crustáceo."
   ],
   "dino": [
    "Un dinosaurio",
    "Eso no es un dinosaurio."
   ],
   "squid": [
-   "Un pulpo o un calamar",
-   "Eso no es pulpo ni calamar."
+   "Un cefalópodo, como un pulpo o un calamar",
+   "Eso no es un cefalópodo."
   ],
   "butterfly": [
    "Una mariposa o una polilla",
@@ -227,8 +227,8 @@
    "Eso no es una tortuga."
   ],
   "raptor": [
-   "Un águila, un gavilán o un halcón",
-   "Eso no es águila, gavilán ni halcón."
+   "Un ave rapaz, como un águila o un halcón",
+   "Eso no es un ave rapaz."
   ],
   "horse": [
    "Una raza de caballo",
@@ -259,24 +259,24 @@
    "Eso no es un reptil."
   ],
   "amphibian": [
-   "Una rana, un tritón o una salamandra",
-   "Eso no es rana, tritón ni salamandra."
+   "Un anfibio, como una rana o un ajolote",
+   "Eso no es un anfibio."
   ],
   "colour": [
    "Con un color en su nombre",
    "Ese nombre no tiene ningún color."
   ],
   "body": [
-   "Con una parte del cuerpo en su nombre",
-   "Ese nombre no tiene partes del cuerpo."
+   "Con una parte del cuerpo en el nombre",
+   "No hay ninguna parte del cuerpo en ese nombre."
   ],
   "food": [
-   "Con una comida en su nombre",
-   "Ese nombre no tiene ninguna comida."
+   "Con un alimento en el nombre",
+   "No hay ningún alimento en ese nombre."
   ],
   "job": [
-   "Con un oficio o título, como rey",
-   "Ese nombre no tiene oficio ni título."
+   "Con un oficio o un título en el nombre",
+   "No hay ningún oficio ni título en ese nombre."
   ],
   "beast": [
    "Con otro animal en su nombre",
@@ -287,28 +287,28 @@
    "Ese nombre no tiene ningún lugar."
   ],
   "size": [
-   "Con un tamaño, como gigante o enano",
-   "Ese nombre no dice ningún tamaño."
+   "Con una palabra que indique tamaño",
+   "Ese nombre no indica el tamaño."
   ],
   "direction": [
-   "Con norte, sur, este u oeste",
-   "Ese nombre no tiene punto cardinal."
+   "Con un punto cardinal, como norte o sur",
+   "Ese nombre no indica una dirección."
   ],
   "number": [
    "Con un número en su nombre",
    "Ese nombre no tiene ningún número."
   ],
   "sky": [
-   "Con algo del clima o del cielo",
-   "Ese nombre no tiene clima ni cielo."
+   "Con algo del cielo o del clima en el nombre",
+   "Ese nombre no menciona nada del cielo ni del clima."
   ],
   "water": [
-   "Con un mar, río o lago en su nombre",
-   "Ese nombre no tiene mar, río ni lago."
+   "Con algo relacionado con el agua en el nombre",
+   "Ese nombre no menciona nada relacionado con el agua."
   ],
   "plant": [
-   "Con una planta en su nombre",
-   "Ese nombre no tiene ninguna planta."
+   "Con una planta o parte de ella en el nombre",
+   "Ese nombre no menciona ninguna planta ni parte de ella."
   ],
   "four": [
    "De exactamente cuatro letras",
@@ -323,8 +323,8 @@
    "Eso no tiene seis letras."
   ],
   "long": [
-   "De una palabra, diez letras o más",
-   "No es una sola palabra de diez letras."
+   "Una sola palabra de diez letras o más",
+   "Tiene que ser una sola palabra de al menos diez letras."
   ],
   "double": [
    "Con dos letras iguales seguidas",
@@ -332,7 +332,7 @@
   ],
   "same": [
    "Que empiece y termine con la misma letra",
-   "No empieza y termina igual."
+   "La primera y la última letra son distintas."
   ],
   "has": [
    "Con la letra {letter} en su nombre",
@@ -516,7 +516,37 @@
    "cachete",
    "ceja",
    "cejas",
-   "anteojos"
+   "branquia",
+   "branquias",
+   "agallas",
+   "mandíbula",
+   "mandíbulas",
+   "mentón",
+   "dorso",
+   "tentáculos",
+   "párpados",
+   "barbilla",
+   "coronilla",
+   "pupila",
+   "morro",
+   "pezuña",
+   "pezuñas",
+   "barbillas",
+   "mejillas",
+   "flancos",
+   "sangre",
+   "pelaje",
+   "cuerpo",
+   "orejuda",
+   "orejona",
+   "cornuda",
+   "barbuda",
+   "patilargo",
+   "patilarga",
+   "picuda",
+   "crestado",
+   "crestada",
+   "escamas"
   ],
   "food": [
    "miel",
@@ -623,7 +653,6 @@
    "jefe",
    "soldado",
    "sargento",
-   "cabo",
    "capitán",
    "comandante",
    "general",
@@ -684,10 +713,20 @@
    "barbero",
    "aguador",
    "vigilante",
-   "monje",
-   "fraile",
-   "obispo",
-   "cardenal"
+   "carpintera",
+   "alfarera",
+   "alfarero",
+   "tejedores",
+   "pastores",
+   "guardabosques",
+   "jinete",
+   "minera",
+   "nodriza",
+   "ganadero",
+   "ganadera",
+   "recolector",
+   "exploradora",
+   "mensajera"
   ],
   "place": [
    "africano",
@@ -814,7 +853,24 @@
    "islandia",
    "guayana",
    "yucatán",
-   "ceilán"
+   "ceilán",
+   "maltés",
+   "maltesa",
+   "perú",
+   "patagónica",
+   "costarricense",
+   "venezolano",
+   "venezolana",
+   "colombiana",
+   "ecuatoriano",
+   "ecuatoriana",
+   "boliviano",
+   "boliviana",
+   "uruguayo",
+   "uruguaya",
+   "paraguayo",
+   "paraguaya",
+   "brasileña"
   ],
   "size": [
    "gigante",
@@ -827,7 +883,6 @@
    "mayor",
    "máximo",
    "colosal",
-   "goliat",
    "enano",
    "enana",
    "enanos",
@@ -850,11 +905,7 @@
    "chiquito",
    "chiquita",
    "mediano",
-   "mediana",
-   "largo",
-   "larga",
-   "corto",
-   "corta"
+   "mediana"
   ],
   "direction": [
    "norte",
@@ -865,7 +916,6 @@
    "norteña",
    "sureño",
    "sureña",
-   "sudeño",
    "oriental",
    "orientales",
    "occidental",
@@ -884,8 +934,6 @@
   ],
   "number": [
    "uno",
-   "una",
-   "un",
    "dos",
    "tres",
    "cuatro",
@@ -902,7 +950,6 @@
    "cien",
    "ciento",
    "mil",
-   "unicornio",
    "bicolor",
    "tricolor",
    "cuatrojos",
@@ -1071,7 +1118,24 @@
    "higuera",
    "bellota",
    "bosque",
-   "selva"
+   "selva",
+   "arbóreo",
+   "arbórea",
+   "matas",
+   "rosal",
+   "olmo",
+   "sauces",
+   "espiga",
+   "manzano",
+   "palmas",
+   "hojarasca",
+   "hierbas",
+   "palos",
+   "brezo",
+   "paja",
+   "semilla",
+   "semillas",
+   "cerezo"
   ],
   "ends": [
    "tiburón",
@@ -1160,7 +1224,24 @@
    "cabra",
    "oveja",
    "toro",
-   "búfalo"
+   "búfalo",
+   "mapache",
+   "caimán",
+   "cebra",
+   "gallina",
+   "gallo",
+   "caballito",
+   "pulga",
+   "gorila",
+   "tucán",
+   "ciempiés",
+   "hiena",
+   "jirafa",
+   "elefante",
+   "jaguar",
+   "puma",
+   "canguro",
+   "erizo"
   ],
   "articles": [
    "el",
@@ -1311,7 +1392,14 @@
    "yo",
    "tú",
    "bro",
-   "homo sapiens"
+   "homo sapiens",
+   "niños",
+   "niñas",
+   "mujeres",
+   "seres humanos",
+   "bebé",
+   "bebés",
+   "personas adultas"
   ],
   "nothing": [
    "mesa",
@@ -1391,20 +1479,184 @@
    "no",
    "nombre",
    "animal",
-   "test"
+   "test",
+   "cuaderno",
+   "reloj de pared",
+   "pelota",
+   "balón",
+   "mochila",
+   "pastel",
+   "fruta",
+   "almuerzo",
+   "panadería",
+   "tostada",
+   "cebolla",
+   "limonada",
+   "vaso",
+   "tenedor",
+   "sábana",
+   "toalla",
+   "colchón",
+   "calcetín",
+   "zapatilla",
+   "pijama",
+   "espejo",
+   "alfombra",
+   "teclado",
+   "pantalla",
+   "internet",
+   "videojuego",
+   "celular",
+   "móvil",
+   "consola",
+   "película",
+   "carretera",
+   "camión",
+   "motocicleta",
+   "patinete",
+   "jardín",
+   "parque",
+   "colegio",
+   "hospital",
+   "oficina",
+   "bolígrafo",
+   "pizarra",
+   "escritorio",
+   "amigo",
+   "abuelo",
+   "hermana",
+   "hermano",
+   "familia",
+   "mañana",
+   "ayer",
+   "hoy",
+   "martes",
+   "miércoles",
+   "viernes",
+   "sábado",
+   "tiempo",
+   "verano",
+   "invierno",
+   "respuesta",
+   "pregunta",
+   "ninguno",
+   "ninguna",
+   "no tengo idea",
+   "no lo sé",
+   "adiós",
+   "gracias",
+   "por favor",
+   "prueba",
+   "ayuda",
+   "perdón",
+   "nose",
+   "siguiente",
+   "fútbol",
+   "partido",
+   "juego",
+   "puntaje",
+   "puntos",
+   "pero",
+   "zapata",
+   "frutos",
+   "aguas",
+   "animales",
+   "platana",
+   "español",
+   "carta",
+   "dinero",
+   "sonido",
+   "camino",
+   "galleta",
+   "dulce",
+   "noche",
+   "caja",
+   "puente",
+   "dulces",
+   "flan",
+   "página",
+   "pecera",
+   "arco",
+   "percha",
+   "palabra",
+   "escribir",
+   "trabajo",
+   "patio",
+   "número",
+   "partida",
+   "francés",
+   "cubierto",
+   "dibujo",
+   "camiseta",
+   "pasto",
+   "amarillo",
+   "verde",
+   "rojo",
+   "blanca",
+   "roja",
+   "blanco y negro",
+   "chocolates",
+   "cartón",
+   "frío",
+   "calor",
+   "fresa",
+   "video",
+   "oscuro",
+   "café",
+   "madre",
+   "padre",
+   "amiga",
+   "recreo",
+   "playa",
+   "campo",
+   "playstation",
+   "tarea",
+   "radio",
+   "tierra",
+   "tarde",
+   "española",
+   "españoles",
+   "examen",
+   "nevera",
+   "refrigerador",
+   "planta",
+   "botón",
+   "polvo",
+   "feliz",
+   "cielo",
+   "pared",
+   "buenas",
+   "bueno",
+   "malo",
+   "placa",
+   "pasta",
+   "cámara",
+   "foto",
+   "ropa",
+   "ladrillo",
+   "robot",
+   "fábrica",
+   "sopa",
+   "marzo",
+   "techo",
+   "artista",
+   "madera",
+   "profesor",
+   "taza",
+   "cerámica"
   ]
  },
  "letters": {
   "title": "Animales con {L}: {count} nombres para Stop o Basta",
   "h1": "Animales con {L}",
-  "description": "{some} y {count} animales más con {L}, desde los que todos conocen hasta los que nadie pone. Con fotos y puntos.",
-  "intro": "Aquí hay {count}, cada uno con sus puntos: cuanta menos gente busca un animal, más vale. {easy} da {easyPoints}; {hard}, {hardPoints}.",
-  "know": "¿Te sabes uno más raro?",
-  "box": "Empieza con {L}",
-  "hint": "Cuanta menos gente lo busque, más puntos.",
+  "description": "{some} y muchos más. Descubre {count} animales con {L}, con fotos y puntos para jugar a Stop o Basta.",
+  "intro": "Aquí tienes {count} nombres. Cuanto menos se busque un animal en Wikipedia, más puntos da. Por ejemplo, {easy} da {easyPoints} puntos y {hard} da {hardPoints}.",
+  "know": "¿Conoces alguno más raro?",
+  "box": "Un animal con {L}",
+  "hint": "Cuanto menos lo busquen en Wikipedia, más puntos ganas.",
   "game": "Eso es Rare Spawn, nuestro juego diario gratis. {s} segundos por pregunta, sin registro.",
   "rare": "Animales raros con {L}",
-  "rare_note": "Raros como respuesta: casi nadie los busca, así que son los que más puntos dan.",
+  "rare_note": "Estos animales tienen pocas visitas en Wikipedia y dan más puntos en el juego.",
   "uncommon": "Animales menos comunes con {L}",
   "known": "Animales conocidos con {L}",
   "group_mammals": "Mamíferos con {L}",
@@ -1416,6 +1668,6 @@
   "all": "Animales de la A a la Z",
   "all_title": "Animales de la A a la Z: {count} animales por letra",
   "all_intro": "{count} animales, desde los que todos conocen hasta los que casi nadie busca. Elige una letra.",
-  "party_game": "Para jugar Stop o Basta, donde hay que escribir un animal con la letra que toca"
+  "party_game": "Para jugar a Stop o Basta, escribe un animal que empiece por la letra que te toque."
  }
 }

@@ -134,6 +134,7 @@ for (const code of codes) {
     // (an example is what the game itself says to that name)
     const takes = (id, a) => { const got = T.judge(id, a.name, T.bookOf(...T.filesFor(a.name, id).map((f) => files.get(f) || { animals: [], names: [] }))); return got.is === 'yes' && got.name === a.name && got.points === pointsOf(a); };
     const NO_KIND = /^(ship's cat|free-ranging|feral|stray|working|herding|sheepdog|shepherd dog|guard dog|sled dog|hunting dog|hunting cat|lap dog|guide dog|war |police dog|street dog|pariah|wild cat|queen bee|puppy|kitten|foal|calf|chick|lab rat|laboratory|fancy rat|pet )/i;
+    const hidden = new Set((fix.hide || []).map(keyOf)); // counts in the game, but is no example
     const good = real.filter((a) => !NO_KIND.test(a.n) && a.p && a.looks > 0 && a.name.length <= 26 && !BAD[code].test(a.name) && !/[ií]dol|(idae|inae|iformes?|id[ée]s?|[íi]deos?|idi|owate|oidea|oidei|odea|tini)$/i.test(a.name) && !FAMILY.has(a.n) && !/^(pig|boar|human)/i.test(a.n));
     const token = (name, list) => { const t = name.toLowerCase().split(/[^\p{L}]+/u); return list.some((w) => w.length > 2 && t.some((x) => (code === 'de' ? x.startsWith(w) || (w.length > 4 && x.endsWith(w)) : x === w))); };
     const letters = 'abcdefghijklmnopqrstuvwxyz'.split(''), kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
@@ -143,7 +144,7 @@ for (const code of codes) {
         const known = real.filter((a) => a.looks && pointsOf(a) <= 62 && T.fits(id, a.name, a.g)).length;
         enough[id] = [known, fit.length];
         if (known < 6 || fit.length < 5) { report.push(`${id} ${known}/${fit.length}`); continue; }
-        const picked = []; for (const want of [22, 48, 72, 96]) { const one = fit.filter((a) => !picked.includes(a) && !picked.some((p) => p.name.split(' ')[0] === a.name.split(' ')[0] && p.name.split(' ')[1] === a.name.split(' ')[1])).sort((a, b) => Math.abs(pointsOf(a) - want) - Math.abs(pointsOf(b) - want) || a.name.length - b.name.length).find((a) => takes(id, a)); if (one) picked.push(one); }
+        const picked = []; for (const want of [22, 48, 72, 96]) { const one = fit.filter((a) => !hidden.has(keyOf(a.name)) && !picked.includes(a) && !picked.some((p) => p.name.split(' ')[0] === a.name.split(' ')[0] && p.name.split(' ')[1] === a.name.split(' ')[1])).sort((a, b) => Math.abs(pointsOf(a) - want) - Math.abs(pointsOf(b) - want) || a.name.length - b.name.length).find((a) => takes(id, a)); if (one) picked.push(one); }
         ladders[id] = picked.sort((a, b) => b.looks - a.looks).map((a) => [a.name, a.looks, a.p]);
     }
     // ---- the days

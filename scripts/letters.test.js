@@ -81,6 +81,17 @@ test('animals with stripes: the page’s own list decides', async (t) => {
     assert.deepEqual(sharks.wrong, []);
 });
 
+test('the question fits both the hint and the box', async (t) => {
+    for (const [path, wanted, answer] of [['/spiny-animals', 'a spiny animal', 'hedgehog'], ['/rare-crustaceans', 'a crustacean', 'lobster'], ['/animals-with-a-color-in-their-name', 'an animal with a color in its name', 'red panda']]) {
+        const page = await open(t, path);
+        assert.equal(await at(page, 'word').getAttribute('placeholder'), wanted[0].toUpperCase() + wanted.slice(1));
+        assert.equal(await page.locator('.kh h2').textContent(), `Stuck on ${wanted} in Krillion?`);
+        await type(page, answer);
+        await at(page, 'got').waitFor();
+        assert.deepEqual(page.wrong, []);
+    }
+});
+
 test('without a connection it says so, and the next try works', async (t) => {
     const page = await open(t, '/animals-that-start-with-n');
     let down = true;
@@ -94,7 +105,7 @@ test('without a connection it says so, and the next try works', async (t) => {
 });
 
 test('nothing is wider than a small phone, and every letter leads to its page', async (t) => {
-    for (const address of ['/animals-a-to-z', '/animals-that-start-with-n', '/animals-that-start-with-x', '/animals-that-start-with-q', '/animals-with-horns-or-antlers', '/animals-native-to-south-america', '/']) {
+    for (const address of ['/animals-a-to-z', '/animals-that-start-with-n', '/animals-that-start-with-x', '/animals-that-start-with-q', '/animals-with-horns-or-antlers', '/animals-native-to-south-america', '/animals-that-run-faster-than-humans', '/rare-ants-bees-and-wasps', '/']) {
         const page = await open(t, address, { width: 320, height: 568 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, address);
         if (address === '/animals-a-to-z') assert.equal(await page.locator('.az li a[href^="/animals-that-start-with-"]').count(), 26);

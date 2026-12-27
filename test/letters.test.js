@@ -39,7 +39,7 @@ test('the game judges every name the way the page shows it', async () => {
 
 test('every list by question has its animals, and the box takes each of them', async () => {
     const { ASKS, bookOf, filesFor, judgeBy, pointsOf } = await rules;
-    const { LISTS } = await import('../astro/src/lib/rare-lists.mjs');
+    const { LISTS, example } = await import('../astro/src/lib/rare-lists.mjs');
     assert.deepEqual(Object.keys(lists), LISTS.map(({ id }) => id));
     const read = (start) => { const file = path.join(root, 'data', 'rare', 'names', `${start}.json`); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : { animals: [], names: [] }; };
     const books = new Map();
@@ -49,9 +49,12 @@ test('every list by question has its animals, and the box takes each of them', a
     for (const list of LISTS) {
         const rule = ruleOf(list);
         const names = namesOf(lists[list.id]);
-        assert.ok(new Set(names.map(([name]) => name)).size >= 30, list.id);
-        assert.ok(photosOf(lists[list.id]).some(([name]) => name === list.cover) || !list.cover, `${list.id}: ${list.cover}`);
+        assert.ok(new Set(names.map(([name]) => name).filter((name) => example(list.id, name))).size >= 30, list.id);
+        assert.ok(photosOf(lists[list.id]).some(([name]) => name === list.cover && example(list.id, name)) || !list.cover, `${list.id}: ${list.cover}`);
         for (const [name, looks] of names) { const got = say(rule, name); assert.equal(got.is, 'yes', `${list.id}: ${name}`); assert.equal(got.points, pointsOf(looks), `${list.id}: ${name}`); }
+    }
+    for (const [id, name] of Object.entries({ crab: 'Horseshoe crab', bee: 'Sea wasp', squid: 'Nautilus', lizard: 'Boa orophias', deer: 'Musk deer', colour: 'Orangutan' })) {
+        assert.equal(example(id, name), false, name);
     }
     // what people type first is right, and what isn't on a list is never called wrong for good
     const of = (id) => ruleOf(LISTS.find((list) => list.id === id));
@@ -60,9 +63,32 @@ test('every list by question has its animals, and the box takes each of them', a
         webbed: 'duck,frog,otter,platypus,goose', nolegs: 'snake,worm,goldfish,shark,slug', legs8: 'spider,scorpion,tick', tusks: 'elephant,walrus,narwhal,hippo', hooves: 'horse,cow,sheep,giraffe', tail: 'opossum,seahorse,chameleon',
         hibernate: 'hedgehog,groundhog,bat,bear', fisheaters: 'pelican,otter,osprey,seal', bugeaters: 'anteater,frog,bat,mole', sting: 'bee,wasp,scorpion,jellyfish,stingray', blood: 'mosquito,leech,tick,flea,vampire bat', glow: 'firefly,anglerfish',
         noflight: 'ostrich,emu,kiwi,penguin,dodo', extinct: 'dodo,mammoth,trex,megalodon', ocean: 'shark,whale,octopus,crab,tuna,cod', desert: 'camel,meerkat,scorpion', arctic: 'polar bear,walrus,snowy owl,narwhal',
-        australia: 'kangaroo,koala,emu,platypus,echidna', africa: 'lion,elephant,giraffe,zebra,gorilla', southamerica: 'llama,sloth,capybara,jaguar,anaconda', northamerica: 'raccoon,bison,coyote,moose,bald eagle', asia: 'tiger,panda,orangutan,king cobra', europe: 'hedgehog,wolf,red fox,badger'
+        australia: 'kangaroo,koala,emu,platypus,echidna', africa: 'lion,elephant,giraffe,zebra,gorilla', southamerica: 'llama,sloth,capybara,jaguar,anaconda', northamerica: 'raccoon,bison,coyote,moose,bald eagle', asia: 'tiger,panda,orangutan,king cobra', europe: 'hedgehog,wolf,red fox,badger',
+        marsupial: 'kangaroo,koala,wombat,opossum,wallaby', rodent: 'mouse,rat,squirrel,hamster,beaver', crab: 'crab,lobster,shrimp,krill,crayfish',
+        catbreed: 'siamese,persian,ragdoll,bengal cat,sphynx', horse: 'thoroughbred,arabian horse,appaloosa,clydesdale,shire horse', bear: 'bear,polar bear,grizzly bear,brown bear,black bear',
+        bat: 'bat,vampire bat,flying fox,fruit bat,little brown bat', deer: 'deer,moose,elk,reindeer,caribou', parrot: 'parrot,macaw,cockatoo,budgie,budgerigar',
+        duck: 'duck,goose,swan,mallard,canada goose', turtle: 'turtle,tortoise,sea turtle,snapping turtle,green sea turtle', lizard: 'lizard,gecko,iguana,chameleon,komodo dragon',
+        butterfly: 'butterfly,moth,monarch butterfly,luna moth,atlas moth', bee: 'bee,ant,wasp,honey bee,bumblebee', squid: 'octopus,squid,giant squid,giant pacific octopus,blue ringed octopus',
+        seal: 'seal,sea lion,harbor seal,leopard seal,elephant seal', colour: 'blue whale,red panda,brown bear,black bear,white tiger', endangered: 'tiger,orangutan,gorilla,red panda,vaquita',
+        wildcat: 'lion,tiger,lynx,bobcat,serval', arms8: 'octopus,squid,cuttlefish,vampire squid,dumbo octopus', spiny: 'hedgehog,porcupine,echidna,sea urchin,lionfish',
+        green: 'green iguana,green anole,green tree python,emerald tree boa,green mamba', bigger: 'elephant,whale,hippo,giraffe,horse', camouflage: 'chameleon,stick insect,octopus,arctic fox,stonefish',
+        venomsnake: 'rattlesnake,viper,cobra,black mamba,copperhead', venomous: 'rattlesnake,bee,scorpion,platypus,spider', nocturnal: 'bat,owl,raccoon,kiwi,hedgehog',
+        faster: 'cheetah,horse,ostrich,pronghorn,greyhound', meateaters: 'cat,wolf,seal,orca,polar bear', wetland: 'alligator,beaver,heron,capybara,cottonmouth',
+        farm: 'cow,sheep,chicken,duck,goose', aquatic: 'whale,dolphin,seal,otter,platypus', primate: 'monkey,ape,gorilla,chimpanzee,bonobo',
+        monkey: 'monkey,baboon,macaque,capuchin monkey,howler monkey'
     })) for (const word of words.split(',')) assert.equal(say(of(id), word).is, 'yes', `${id}: ${word}`);
-    for (const [id, word] of [['stripes', 'polar bear'], ['australia', 'lion'], ['legs8', 'octopus'], ['noflight', 'eagle']]) assert.equal(say(of(id), word).is, 'no', `${id}: ${word}`);
+    for (const [id, words] of Object.entries({
+        stripes: 'polar bear', australia: 'lion', legs8: 'octopus', noflight: 'eagle',
+        arms8: 'nautilus,starfish,ammonite', spiny: 'polar bear,otter', green: 'green sea turtle,greenland shark,green winged teal', bigger: 'fox,cheetah,mouse',
+        camouflage: 'panda,flamingo', venomous: 'poison dart frog,pufferfish,python', nocturnal: 'snowy owl,burrowing owl,monarch butterfly', faster: 'sloth,elephant,tortoise',
+        meateaters: 'fox,badger,aardwolf', wetland: 'camel,polar bear', farm: 'wolf,lion', aquatic: 'shark,tuna',
+        endangered: 'giant panda,polar bear,dodo', primate: 'koala,raccoon', monkey: 'gorilla,lemur,chimpanzee', wildcat: 'cat,liger,feral cat',
+        venomsnake: 'python,boa constrictor,corn snake', marsupial: 'platypus,mouse', rodent: 'koala,hedgehog', crab: 'octopus,starfish',
+        catbreed: 'tiger,lion', horse: 'zebra,donkey', bear: 'koala,red panda', bat: 'owl,flying squirrel',
+        deer: 'antelope,horse', parrot: 'owl,eagle', duck: 'penguin,chicken', turtle: 'crocodile,lizard',
+        lizard: 'frog,turtle', butterfly: 'ant,dragonfly', bee: 'fly,mosquito', squid: 'jellyfish,starfish',
+        seal: 'otter,dolphin', colour: 'lion,tiger'
+    })) for (const word of words.split(',')) assert.equal(say(of(id), word).is, 'no', `${id}: ${word}`);
 });
 
 test('every photo is there, with whoever took it, and once per list', () => {
@@ -114,6 +140,10 @@ test('the lists by question stand on the site and lead to each other', built, as
         const title = page.match(/<title>([^<]*)<\/title>/)[1];
         assert.match(title, /^Rare and Niche [\w’ -]+: \d+ Names( \| Animal Battle Stats)?$/);
         assert.ok(title.length <= 65, title);
+        if (list.single) {
+            assert.ok(page.includes(`Stuck on ${list.single} in Krillion?`), list.path);
+            assert.ok(page.includes(`placeholder="${list.single[0].toUpperCase() + list.single.slice(1)}"`), list.path);
+        }
         assert.ok(page.match(/<meta name="description" content="([^"]*)"/)[1].length <= 160, list.path);
         assert.ok(page.includes(`${called(list, 'Rare and niche')}</h1>`), list.path);
         for (const other of LISTS) assert.ok(page.includes(`href="${other.path}"`), `${list.path} to ${other.path}`);

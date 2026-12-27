@@ -18,6 +18,8 @@ A new list: add it to `rare-lists.mjs`, say in `scripts/rare-lists/traits.mjs` w
     node --import ./scripts/json-hook.mjs scripts/rare-lists/traits.mjs
     node --import ./scripts/json-hook.mjs scripts/build-rare-lists.mjs
 
+When the game accepts a wider group than a question asks for, `examples` in `rare-lists.mjs` filters the names and photos on the page. The box still uses the game’s rule. For the number shown, use `examples(one.id, listPage(one)).names.length`.
+
 The raw lists `traits.mjs` reads (families from Wikidata, Wikipedia's categories) lie in `.cache/rare-lists` and aren't in Git. The word people add
 most to such a search is "niche", then "rare", then "obscure" (Google's search box, December 26, 2026).
 

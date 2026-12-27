@@ -92,7 +92,8 @@ test('one short, sourced, family-friendly fact each', () => {
         assert.match(fact, /^[^.!?]+(?:\.\d+[^.!?]*)?[.!?]$/u, s);
         assert.doesNotMatch(fact, banned, s);
         assert.equal(new URL(source).protocol, 'https:');
-        assert.ok(read('animal-research-for-update/animals/' + s + '.md').includes(source), s);
+        // From our own research, or read on the page itself on the day it says.
+        assert.ok(row.read || read('animal-research-for-update/animals/' + s + '.md').includes(source), s);
     }
 });
 

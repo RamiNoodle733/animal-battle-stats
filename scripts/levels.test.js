@@ -158,7 +158,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         await page.reload();
         await page.locator('[data-pay] .ground-next').waitFor();
         assert.equal(await win.count(), 0);
-        await page.locator('[data-week-play]').click();
+        await page.locator('[data-again]').click();
         const ice = page.locator('[data-arena="land"] .xd-stage img[data-ground="ice"]');
         await ice.waitFor();
         assert.ok(await ice.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));

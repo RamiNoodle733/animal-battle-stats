@@ -169,7 +169,10 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <p class="xd-fine" data-kind></p>
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
-            <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+            <div class="xd-finish">
+                <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+                <a href="/profile#record" data-round-record hidden></a>
+            </div>
             <WeekPlace />
             <p class="no-paid" data-no-paid hidden><img src="/images/ui/icons/coin.svg" width="22" height="22" alt="" /><b></b> <span></span></p>
             <p class="xd-friend" data-friend-result hidden></p>
@@ -550,6 +553,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-total b { font: 900 clamp(4.4rem, 20vw, 6.4rem)/.82 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
     .xd-total small { font: 800 1.5rem/1 var(--font-display); color: var(--text-2); }
     .xd-strip li { width: 30px; height: 30px; border-radius: 4px; }
+    .xd-finish { height: 30px; display: grid; justify-items: center; align-content: start; gap: 2px; }
+    .xd-finish:has(a:not([hidden])) li { width: 16px; height: 16px; border-radius: 3px; }
+    .xd-finish a { color: var(--extreme); font: 800 1rem/18px var(--font-display); text-decoration: underline; }
     /* what it paid: each number drops in, then the bar that only ever goes up */
     .xd-pay { outline: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; width: 100%; padding: 12px 14px; background: rgba(12, 9, 7, .82); border-radius: 12px; }
     .xd-pay:is([data-pay="saving"], [data-pay="paid"]) { min-height: 188px; }

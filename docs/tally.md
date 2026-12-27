@@ -15,6 +15,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
 
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
     puzzle_more_start …                      its extra rounds
+    record_seen                              lifetime stats came into view, once per profile page view
+    record_keep                              a guest tapped to keep stats with a name and password
     rare_start, rare_finish                  Rare Spawn, today's seven questions
     rare_more_start, rare_more_finish        Rare Spawn without a limit
     rare_untimed                             first round started with No timer in Rare Spawn Unlimited, once per page view

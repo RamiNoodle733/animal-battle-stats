@@ -24,6 +24,7 @@
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
+ * GET / POST /api/auth?action=record - Lifetime Extreme Diff stats (?username=) or record { rounds: [{ d, r, p }] }
  * POST /api/auth?action=rare - Save finished Rare Spawn games { games: [{ day, typed }] } and get paid for them
  * POST /api/auth?action=mystery - Save finished Mystery Fighter games { games: [{ day, tries }] } and get paid for them
  * POST /api/auth?action=next-guess - Lock in tomorrow’s guess { day, animal }
@@ -52,6 +53,7 @@ const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
+const { BATCH, readRecord, saveRecord } = require('../lib/extreme-rounds');
 const { validGuess, signGuess } = require('../lib/next-guess');
 const { nextOpponent } = require('../lib/next-opponent.mjs');
 const { checkMysteries } = require('../lib/mystery');
@@ -493,6 +495,9 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleEconomyAction(req, res, action);
+
+            case 'record':
+                return await handleRecord(req, res);
 
             case 'extreme':
                 if (req.method !== 'POST') {
@@ -1539,6 +1544,37 @@ async function handleExtreme(req, res) {
         }
         throw error;
     }
+}
+
+async function handleRecord(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const fail = (status, error) => res.status(status).json({ success: false, error });
+    if (!['GET', 'POST'].includes(req.method)) return fail(405, 'Method not allowed');
+    const actor = getAuthenticatedUserFromRequest(req);
+    const username = req.method === 'GET' && typeof req.query.username === 'string' && req.query.username.trim().slice(0, 40);
+    if (!actor && !username) return fail(401, 'Log in to see your record.');
+    const rounds = req.body?.rounds;
+    if (req.method === 'POST' && (!Array.isArray(rounds) || !rounds.length || rounds.length > BATCH)) {
+        return fail(400, 'Send 1 to 60 rounds.');
+    }
+    const identity = actor ? `user:${actor.id}` : `net:${clientAddress(req)}`;
+    const windowMs = actor ? 3600000 : 86400000;
+    const budget = await consumeRateLimit({ scope: 'record-' + req.method, identity, max: actor ? 60 : 300, windowMs });
+    if (!budget.allowed) {
+        res.setHeader('Retry-After', String(windowMs / 1000));
+        return fail(429, 'Too many requests. Try again later.');
+    }
+    const query = username ? findPublicPlayer(username) : User.findById(actor.id);
+    const user = await query.select('economy.extreme economy.rounds.top').lean();
+    if (!user) return fail(404, 'User not found');
+    const own = String(user._id) === actor?.id;
+    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, own);
+    if (username && !own) {
+        res.setHeader('Cache-Control', 'private, max-age=60');
+        res.setHeader('Vary', 'Cookie, Authorization');
+    }
+    if (!data) return fail(404, 'User not found');
+    return res.status(200).json({ success: true, data });
 }
 
 // The animal bracket (/animal-bracket): the brackets finished on this device.
@@ -2659,6 +2695,11 @@ async function handlePrestige(req, res) {
 }
 
 // ==================== GET PUBLIC PROFILE ====================
+function findPublicPlayer(username) {
+    const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return User.findOne({ username: { $regex: new RegExp(`^${escaped}$`, 'i') } });
+}
+
 async function handleGetPublicProfile(req, res) {
     const username = typeof req.query.username === 'string' ? req.query.username.trim().slice(0, 40) : '';
 
@@ -2666,10 +2707,7 @@ async function handleGetPublicProfile(req, res) {
         return res.status(400).json({ success: false, error: 'Username is required' });
     }
 
-    const escapedUsername = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const user = await User.findOne({ 
-        username: { $regex: new RegExp(`^${escapedUsername}$`, 'i') }
-    });
+    const user = await findPublicPlayer(username);
     
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });

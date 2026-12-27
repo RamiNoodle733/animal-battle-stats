@@ -5,7 +5,8 @@ import { makeWeek } from './week-place.js';
 import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { canKeep, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
-import { authApi, escapeHtml as esc, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
+import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
+import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
 import { sfx } from './sfx.js';
 import { offerJoin, signIns } from './join.js';
 
@@ -20,6 +21,7 @@ export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.c
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
 export function makePay({ root, today, still, scored, restart, onStreak, onNumber, friendName }) {
+    prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
     const join = $('[data-pay-part="join"]');
@@ -169,12 +171,16 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     /* ---------------------------------------------------------------- a signed-in player */
 
     async function send(games, rounds, fresh) {
+        const ready = pendingKeys();
         // The score finishes counting up while the server works.
         saving = Promise.all([authApi('extreme', { method: 'POST', body: { games, rounds } }), fresh && !still ? pause(1000) : null]);
         const [result] = await saving;
         saving = null;
         const reward = result.ok ? result.body.data : null;
-        if (reward || result.status === 400) dropRounds(rounds); // what the server can't read now it never will
+        if (reward || result.status === 400) {
+            dropRounds(rounds);
+            syncRecord(authApi, ready);
+        }
         if (reward) {
             markSaved(games);
             player.economy = reward.economy;
@@ -208,6 +214,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (!extra && theirs()) return restart();
         const games = unsaved(account.last, today);
         const rounds = roundsFor(account);
+        if (!rounds.length && !games.length && (extra || account.game)) syncRecord(authApi);
         if (extra && !rounds.length && !games.length) {
             week.show(player);
             return account.extra ? unpaid() : hide();
@@ -367,7 +374,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         // Nothing finished today, but an earlier game may still be waiting to be saved.
         const games = unsaved(last, today);
         const rounds = roundsFor(user.economy.extreme);
-        if (!games.length && !rounds.length) return;
+        if (!games.length && !rounds.length) return syncRecord(authApi);
         const { reward } = await send(games, rounds, false);
         if (reward) showReward(reward, root.querySelector('[data-play]'));
     }

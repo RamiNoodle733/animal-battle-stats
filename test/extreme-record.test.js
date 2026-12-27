@@ -1,0 +1,226 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { randomBytes } = require('node:crypto');
+const { addUp, rowKey } = require('../lib/extreme-record.mjs');
+const { fightersOf, replayRow } = require('../lib/extreme');
+const { BATCH, PER_DAY, readRecord, store, summarize, verify } = require('../lib/extreme-rounds');
+const Round = require('../lib/models/ExtremeRound');
+const User = require('../lib/models/User');
+const device = require('../astro/src/scripts/extreme-record.js');
+const { compact } = require('../lib/battle-traits');
+const { rankAnimals } = require('../lib/animal-metrics');
+const animals = rankAnimals(require('../animal_stats.json')).map(a => ({
+    s: a.slug, n: a.name, atk: a.attack, def: a.defense, agi: a.agility, sta: a.stamina,
+    int: a.intelligence, spl: a.special ?? a.special_attack, w: a.weight_kg, ...compact(a.name)
+}));
+const fighters = fightersOf(animals);
+const p = ['lion', 'tiger', 'orca', 'cheetah', 'leopard', 'blue-whale', 'elk'];
+const row = { d: 5, r: null, p, o: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], g: 'ehmlndx', h: [2, 25, 50, 80, 95, 0, 3], s: 248 };
+const extra = { ...row, r: 48211, g: 'xxexxxa', p: [...p.slice(0, 6), null], h: [1, 1, 2, 5, 4, 3, 100], s: 98 };
+
+test('all eight grades, losses and skips, closest tie in input order and legacy overlap', () => {
+    assert.equal(rowKey(row), 'D5');
+    assert.equal(rowKey(extra), 'E5-48211');
+    assert.equal(rowKey({ d: 0, r: 0 }), 'E0-0');
+    const save = { days: [[3, 100, 'exxxxxx'], [5, 248, row.g]], wins: { lion: 2, orca: 1, tiger: 1, cheetah: 1, leopard: 1 }, top: 248 };
+    const stats = addUp([row, extra, row], save);
+    assert.deepEqual(stats.grades, { extreme: 3, high: 1, mid: 1, low: 1, no: 1, draw: 1, loss: 12, none: 1 });
+    assert.deepEqual([stats.rounds, stats.daily, stats.extra, stats.fights, stats.won], [3, 2, 1, 21, 7]);
+    assert.deepEqual([stats.points, stats.average, stats.since], [446, 149, 3]);
+    assert.deepEqual(stats.top, { score: 248, d: 5, r: null });
+    assert.deepEqual(stats.closest, { you: 'lion', them: 'a', arena: 'land', hp: 2, d: 5, r: null });
+    assert.deepEqual(addUp([extra, row]).closest, { you: 'orca', them: 'c', arena: 'water', hp: 2, d: 5, r: 48211 });
+    assert.deepEqual(stats.animals[0], ['lion', 3, 2]);
+    assert.deepEqual(stats.animals[1], ['orca', 2, 2]);
+    assert.deepEqual(stats.animals.at(-1), ['elk', 1, 0]);
+    assert.deepEqual(stats.opponents[0], ['c', 2, 2]);
+    assert.equal(stats.animals.reduce((n, entry) => n + entry[2], 0), stats.won);
+    const older = addUp([], save);
+    assert.deepEqual(older.animals[0], ['lion', 2, 2]);
+    assert.equal(older.rounds, 2);
+    assert.equal(older.closest, null);
+    assert.deepEqual(addUp([], { top: 404 }).top, { score: 404, d: null, r: null });
+    assert.equal(addUp([]).since, null);
+    assert.equal(addUp([]).average, 0);
+    const account = { extreme: { ...save, game: { day: 5, picks: p } } };
+    assert.deepEqual(summarize([row], account, false, 5).animals, [['lion', 1, 1]]);
+    assert.equal(summarize([row], account, false, 5).closest, null);
+    assert.deepEqual(summarize([row], account, false, 6), addUp([row], save));
+});
+
+const picks = ['african-lion', 'bengal-tiger', ...p.slice(2)];
+const daily = { d: 5, r: null, p: picks };
+const more = { d: 5, r: 48211, p: picks };
+test('server fights picks again, checks the saved day and the 60-day window', () => {
+    const actual = replayRow(daily, fighters);
+    assert.ok(actual);
+    assert.equal(actual.x, actual.g.split('e').length - 1);
+    const days = [[5, actual.s, actual.g]];
+    const forged = { ...daily, x: 88, s: -9, o: [], g: 'eeeeeee', h: [] };
+    assert.deepEqual(verify([forged], days, fighters, 80).rows.get('D5'), actual);
+    assert.deepEqual([...verify([daily], [], fighters, 5).refused], ['D5']);
+    assert.equal(verify([daily], [[5, actual.s + 1]], fighters, 5).rows.size, 0);
+    const bad = [0, 4, 65].map(d => ({ ...more, d }));
+    const checked = verify([more, ...bad, { ...more, r: 100000 }, { ...more, r: 1, p: [...p.slice(0, 3), null, null, null, null] }], [], fighters, 64);
+    assert.deepEqual([...checked.rows.keys()], ['E5-48211']);
+    assert.equal(checked.refused.size, 5);
+    assert.equal(replayRow({ ...daily, p: Array(7).fill('lion') }, fighters), null);
+});
+
+test('the 300th extra fits and can be retried, even when concurrent inserts race', async t => {
+    const u = new (require('mongoose').Types.ObjectId)();
+    const prior = Array.from({ length: PER_DAY - 1 }, (_, i) => ({ _id: u + ':E5-' + i, d: 5, slot: i + 1 }));
+    t.mock.method(Round, 'find', () => ({ lean: () => prior }));
+    let calls = 0;
+    t.mock.method(Round, 'bulkWrite', async ops => {
+        assert.equal(ops.length, 1);
+        const { filter, update, upsert } = ops[0].updateOne;
+        assert.ok(upsert);
+        assert.deepEqual(Object.keys(update), ['$setOnInsert']);
+        assert.equal(update.$setOnInsert.slot, 300);
+        prior.push({ ...filter, ...update.$setOnInsert });
+        calls++;
+        throw Object.assign(new Error('concurrent insert'), { code: 11000 });
+    });
+    const rows = new Map([['E5-48211', extra], ['E5-999', { ...extra, r: 999 }]]);
+    const result = { kept: ['E5-48211'], refused: ['E5-999'] };
+    assert.deepEqual(await store(u, rows, new Set()), result);
+    assert.deepEqual(await store(u, rows, new Set()), result);
+    assert.equal(calls, 1);
+});
+
+test('the endpoint rejects anonymous writes, oversized batches, floods and a deleted account', async t => {
+    process.env.JWT_SECRET = randomBytes(32).toString('hex');
+    const path = require.resolve('../lib/mongodb');
+    require.cache[path] = { id: path, filename: path, loaded: true, exports: { connectToDatabase: async () => {} } };
+    t.after(() => { delete require.cache[path]; });
+    let allowed = true;
+    t.mock.method(require('../lib/distributed-rate-limit'), 'consumeRateLimit', async () => ({ allowed }));
+    t.mock.method(User, 'findById', () => ({ select: () => ({ lean: () => null }) }));
+    const handler = require('../api/auth');
+    const { signToken } = require('../lib/auth');
+    const userId = String(new (require('mongoose').Types.ObjectId)());
+    const authorization = 'Bearer ' + signToken({ userId, username: 'TestFrog' }, { expiresIn: 60 });
+    let answer;
+    async function ask(rounds, signed = true, username) {
+        const res = { setHeader() {}, getHeader() {}, status(code) { this.code = code; return this; }, json(body) { answer = body.data; } };
+        await handler({ method: rounds ? 'POST' : 'GET', headers: signed ? { authorization } : {}, query: { action: 'record', username }, body: { rounds } }, res);
+        return res.code;
+    }
+    assert.equal(await ask([daily], false), 401);
+    assert.equal(await ask(Array(BATCH + 1).fill(daily)), 400);
+    assert.equal(await ask(Array(60).fill(daily)), 404);
+    assert.equal(await ask(), 404);
+    t.mock.method(User, 'findOne', ({ username }) => ({ select: () => ({ lean: () => username.$regex.test('TestFrog') ? { _id: userId } : null }) }));
+    t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => [extra] }) }));
+    assert.equal(await ask(null, false, 'Test(Frog)'), 404);
+    assert.equal(await ask(null, false, ' testfrog '), 200);
+    assert.deepEqual(answer, { ...addUp([extra]), week: null });
+    allowed = false;
+    assert.equal(await ask([daily]), 429);
+});
+
+test('weekly extreme diffs count days 6 through 12 and ties share a place', async t => {
+    const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
+    const rows = [5, 6, 12, 13].map(d => ({ ...row, d, x: 1 }));
+    t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => rows }) }));
+    let calls = 0;
+    t.mock.method(Round, 'aggregate', pipeline => {
+        calls++;
+        assert.deepEqual(pipeline[0], { $match: { d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
+        assert.deepEqual(pipeline[1], { $group: { _id: '$u', total: { $sum: '$x' } } });
+        assert.deepEqual(pipeline[2], { $match: { total: { $gt: 2 } } });
+        assert.deepEqual(pipeline[3], { $count: 'accounts' });
+        return [{ accounts: [6, 4, 2, 2, 1].filter(n => n > pipeline[2].$match.total.$gt).length }];
+    });
+    const read = async now => (await readRecord({ _id: 'player' }, true, now)).week;
+    assert.equal(await read(FIRST - 1), null);
+    assert.deepEqual(await read(FIRST + WEEK - 1), { extreme: 2, place: 3 });
+    assert.equal(await read(FIRST + 2 * WEEK), null);
+    assert.equal(calls, 1);
+    assert.ok(Round.schema.indexes().some(([keys]) => Object.keys(keys).join() === 'd,x,u'));
+});
+
+test('result line shows one, many, a pending total or nothing', () => {
+    const { recordLine } = require('../astro/src/lib/record-line.mjs');
+    assert.equal(recordLine(0, 17), '');
+    assert.equal(recordLine(1), '1 extreme diff');
+    assert.equal(recordLine(2), '2 extreme diffs');
+    assert.equal(recordLine(1, 1), '1 extreme diff, 1 in all');
+    assert.equal(recordLine(2, 17), '2 extreme diffs, 17 in all');
+});
+
+function storage(t, map) {
+    const old = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() {
+        if (!map) throw new Error('blocked');
+        return { length: map.size, key: i => [...map.keys()][i], getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+    } });
+    t.after(() => { if (old) Object.defineProperty(globalThis, 'localStorage', old); else delete globalThis.localStorage; });
+}
+
+test('import once after idle, retry after failure and remove only answered keys', async t => {
+    const map = new Map([['abs-extreme-diff-5', JSON.stringify({ picks, saved: true, score: -5 })],
+        ['abs-extreme-rounds', JSON.stringify({ wait: [{ round: more.r, picks }] })]]);
+    storage(t, map);
+    const importing = device.importOnce(() => animals, 6);
+    map.delete('abs-extreme-rounds');
+    await importing;
+    const dated = { ...more, d: 6 };
+    const expected = [daily, dated].map(sent => replayRow(sent, fighters));
+    assert.deepEqual(JSON.parse(map.get('abs-rounds')), expected);
+    assert.deepEqual(device.deviceRecord(), addUp(expected));
+    let request;
+    await device.syncRecord(async (action, { body }) => {
+        request = [action, body.rounds];
+        return { ok: false };
+    });
+    assert.deepEqual(request, ['record', [daily, dated]]);
+    assert.equal(device.deviceRecord().rounds, 2);
+    await device.syncRecord(async () => ({ ok: true, body: { data: { kept: ['D5'], refused: ['E6-48211'] } } }));
+    await device.importOnce(() => animals, 5);
+    assert.equal(device.deviceRecord().rounds, 0);
+});
+
+const game = { practice: true, day: 4711, picks: p, rounds: row.o.map(slug => ({ slug })), results: p.map(() => ({ hp: 5, points: 95, grade: 'extreme' })) };
+test('a slow payment never sends the next game before its own payment', async t => {
+    storage(t, new Map());
+    device.remember(game, 5);
+    const first = device.pendingKeys();
+    device.remember({ ...game, day: 4712 }, 5);
+    let keys;
+    await device.syncRecord(async (_, { body }) => {
+        keys = body.rounds.map(rowKey);
+        return { ok: true, body: { data: { kept: keys, refused: [] } } };
+    }, first);
+    assert.deepEqual(keys, ['E5-4711']);
+    assert.equal(device.deviceRecord().top.r, 4712);
+});
+
+test('keep the newest 600, skip warm-ups and themes, send in batches of 60', async t => {
+    const map = new Map([['abs-rounds', JSON.stringify(Array.from({ length: 600 }, (_, r) => ({ ...extra, r })))]]);
+    storage(t, map);
+    device.remember({ ...game, warm: true }, 6);
+    device.remember({ ...game, themed: true }, 6);
+    assert.equal(JSON.parse(map.get('abs-rounds')).at(-1).r, 599);
+    device.remember(game, 6);
+    const rows = JSON.parse(map.get('abs-rounds'));
+    assert.equal(rows.at(-1).x, 7);
+    assert.deepEqual([rows.length, rows[0].r, rows.at(-1).r], [600, 1, 4711]);
+    const sizes = [];
+    await device.syncRecord(async (_, { body: { rounds } }) => {
+        sizes.push(rounds.length);
+        return { ok: true, body: { data: { kept: rounds.map(rowKey), refused: [] } } };
+    });
+    assert.deepEqual(sizes, Array(10).fill(60));
+    assert.equal(device.deviceRecord().rounds, 0);
+});
+
+test('blocked storage leaves a playable session', async t => {
+    storage(t);
+    device.remember(game, 5);
+    await device.importOnce(() => animals, 5);
+    assert.equal(device.deviceRecord().rounds, 1);
+});

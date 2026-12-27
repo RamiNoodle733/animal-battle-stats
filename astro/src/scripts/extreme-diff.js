@@ -12,6 +12,8 @@ import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { makePay, tomorrowAdds } from './extreme-diff-pay.js';
+import { remember } from './extreme-record.js';
+import { showRoundRecord } from './round-record.js';
 import { makeRivals } from './extreme-diff-rivals.js';
 import { makeLeague } from './extreme-diff-league.js';
 import { makeWorld } from './extreme-diff-world.js';
@@ -390,6 +392,7 @@ async function send(slug) {
     game.results.push(result);
     game.startedAt = null;
     save();
+    if (game.picks.length === ROUNDS && (game.practice || !passed(savedGame(game.day)))) remember(game, dayNumber(Date.now()));
     root.dataset.phase = 'fight';
     input.blur();
     input.disabled = true;
@@ -486,6 +489,7 @@ function over({ replay = false } = {}) {
     $('[data-kind]').textContent = game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score) : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
+    showRoundRecord($('[data-round-record]'), game, today);
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
     $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {

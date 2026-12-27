@@ -493,8 +493,17 @@ async function saveGames(user) {
     if (/^\/(extreme-diff$|beat\/)/.test(location.pathname) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
-    if (!games.length && !rounds.length) return;
+    let pending = false;
+    try { pending = localStorage.getItem('abs-rounds')?.length > 2; } catch { /* storage is blocked */ }
+    if (!games.length && !rounds.length && !pending && location.pathname !== '/profile') return;
+    const record = await import('./extreme-record.js').catch(() => null);
+    record?.prepareRecord(loadAnimalIndex);
+    if (!games.length && !rounds.length) {
+        record?.syncRecord(authApi);
+        return;
+    }
     const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
+    if ((result.ok && result.body.data?.economy) || result.status === 400) record?.syncRecord(authApi);
     if (result.ok || result.status === 400) dropRounds(rounds);
     if (!result.ok || !result.body.data?.economy) return;
     markSaved(games);
@@ -524,12 +533,9 @@ async function savePicks() {
     toast(`Your ${came.picks === 1 ? 'pick is' : `${came.picks} picks are`} on your account${came.coins ? `: ${came.coins} BattlePoints and ${came.xp} XP` : ''}.`);
 }
 
-async function saveWaiting(user) {
-    if (!user) return;
-    await saveGames(user);
-    await savePicks();
-}
-export const waitingSaved = visitor.then(saveWaiting);
+// The stats on a profile wait for the games, the weekly table for the picks as well.
+export const gamesSaved = visitor.then(async (user) => { if (user) await saveGames(user); });
+export const waitingSaved = gamesSaved.then(async () => { if (await visitor) await savePicks(); });
 
 // Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a
 // dropped connection is asked again rather than taken for one. Null when nobody answers.
@@ -572,7 +578,8 @@ export async function joinedHere() {
     const who = await askWho();
     if (!who?.user) return null;
     await signedIn(who);
-    await saveWaiting(who.user);
+    await saveGames(who.user);
+    await savePicks();
     return who.user;
 }
 

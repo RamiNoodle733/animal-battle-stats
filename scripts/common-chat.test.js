@@ -143,6 +143,50 @@ for (const [width, height] of [[360, 640], [1080, 1920], [1920, 1080], [1366, 76
     });
 }
 
+test('live on YouTube: letters at once, full time on every board, and late answers still get their line', async (t) => {
+    const page = await open(t, 360, 640, '/common-spawn/chat?auto&live&seconds=30', true);
+    await phase(page, 'ask');
+    await says(page, '[data-lines] .found small', 'Early');
+    const first = await board(page);
+    await page.clock.runFor(300);
+    assert.equal(await page.locator('[data-lines] [data-hint]').count(), 9);
+    await fits(page, true);
+    await shot(page, 'live');
+    await until(page, 'won');
+    assert.equal(await page.locator('[data-lines] .left').count(), 9);
+    // The line has turned over by itself and the time is long up: the name still goes on it, and only the first one.
+    await page.evaluate((name) => { window.commonChat('Late', name); window.commonChat('Later', name); }, first.top[5][0]);
+    await says(page, '[data-lines] li:nth-child(6) small', 'Late');
+    assert.equal(await page.locator('[data-lines] li:nth-child(6) small').textContent(), 'Late');
+    assert.match(await at(page, 'says').textContent(), /takes the board with 100/);
+    await fits(page, true);
+    await until(page, 'ask');
+    const second = await board(page);
+    const gone = first.top.map(([name]) => name).find((name, i) => i && !second.top.some(([other]) => other === name));
+    await page.evaluate((name) => window.commonChat('Slow', name), gone);
+    await says(page, '[data-says]', `${gone} was right, just too late.`);
+    await until(page, 'won');
+    await until(page, 'ask');
+    assert.ok(Number(await at(page, 'clock').textContent()) >= 29, 'a quiet board doesn’t shorten the next one');
+    const third = await board(page);
+    await until(page, 'reveal');
+    // Each answer lands just before its line would have turned over by itself. The name has to stay.
+    const names = page.locator('[data-lines] small');
+    for (const rank of [8, 7, 6, 5]) {
+        await page.evaluate((name) => window.commonChat('Fast', name), third.top[rank - 1][0]);
+        await says(page, `[data-lines] li:nth-child(${rank}) small`, 'Fast');
+        await page.clock.runFor(450);
+    }
+    await until(page, 'won');
+    assert.deepEqual((await names.allTextContents()).map(Boolean), [0, 0, 0, 0, 1, 1, 1, 1, 0, 0].map(Boolean));
+    await until(page, 'over');
+    assert.equal(await page.locator('[data-best] li').count(), 3);
+    await page.evaluate((name) => window.commonChat('Last', name), third.top[0][0]);
+    await says(page, '[data-best]', 'Last');
+    assert.equal(await page.locator('[data-best] li').count(), 4);
+    await fits(page, true);
+});
+
 test('the host box, paced reactions, long names and an early clear on small phones', async (t) => {
     const page = await open(t, 320, 568);
     await page.evaluate(() => { Math.random = () => 19 / 27; }); // O, sharks, South America

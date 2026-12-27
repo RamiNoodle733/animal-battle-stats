@@ -75,6 +75,15 @@ export function commonReader(names, boards, traits) {
     };
 }
 
+// On YouTube an answer can arrive when the next board is already open. If it was right on the one before, say so.
+const isTop = (got) => got.is === 'yes' && got.rank && got.rank <= 10;
+export const latecomer = (read, boards, id, before) => async (text) => {
+    const got = await read(id, text);
+    if (!before || isTop(got)) return got;
+    const then = await read(before, text);
+    return isTop(then) ? { ...got, before: boards[before].top[then.rank - 1][0] } : got;
+};
+
 export function reaction(id, got) {
     if (got.is === 'pig') return 'No pigs in this one. Try another.';
     if (got.is === 'no' && got.name) return `${got.name}. ${ASKS[id]?.[1] || refusals[id] || 'We don’t have that one on this list.'}`;
@@ -83,7 +92,8 @@ export function reaction(id, got) {
 }
 
 // A single claim per line, even when different words open it. The reveal also uncovers lines.
-export function makeBoard(id, board) {
+// With `live` a line that turned over by itself can still get the name of somebody who was right in time to see it.
+export function makeBoard(id, board, live = false) {
     const claims = [];
     const open = new Set();
     return {
@@ -92,7 +102,8 @@ export function makeBoard(id, board) {
             const { rank } = got;
             if (got.is !== 'yes' || !rank || rank > 10) return late ? '' : reaction(id, got);
             const row = board.top[rank - 1];
-            if (open.has(rank)) return late ? '' : `${row[0]} is open already.`;
+            const taken = live ? claims.some((claim) => claim.rank === rank) : open.has(rank);
+            if (taken) return late ? '' : `${row[0]} is open already.`;
             open.add(rank);
             const claim = { person, name, rank, row, points: (11 - rank) * 10 };
             claims.push(claim);

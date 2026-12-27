@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const boards = require('../data/boards.json');
 const { dealer } = require('../astro/src/lib/again.mjs');
-const { commonReader, dealBoards, inbox, makeBoard, question, standings } = require('../astro/src/lib/common-chat.mjs');
+const { commonReader, dealBoards, inbox, latecomer, makeBoard, question, standings } = require('../astro/src/lib/common-chat.mjs');
 const { LOBBY, boardId, isCommon, myLines, owners, results, slugOf } = require('../astro/src/lib/common-room.mjs');
 const { ORDER, forgotten } = require('../astro/src/lib/common-spawn.mjs');
 const { cleanEach, cleanNow } = require('../astro/src/lib/room.mjs');
@@ -88,6 +88,20 @@ test('late messages can only open covered lines, and the highest forgotten line 
     assert.equal(forgotten(missed)[0][0], 'Chicken');
     missed.push(other.reveal(1));
     assert.equal(forgotten(missed)[0][0], 'Zebra');
+});
+
+test('live on YouTube a line that turned over by itself still gets a name, and an answer to the last board is no mistake', async () => {
+    const board = makeBoard('farm', boards.farm, true);
+    const chicken = await read('farm', 'chicken');
+    assert.ok(board.reveal(2));
+    assert.equal(board.say('a', 'A', chicken, true).points, 90);
+    assert.equal(board.say('b', 'B', chicken, true), '');
+    assert.equal(board.say('b', 'B', await read('farm', 'dog'), true), '');
+    assert.equal(board.claims.length, 1);
+    const judge = latecomer(read, boards, 'stripes', 'farm');
+    assert.equal((await judge('goat')).before, 'Goat');
+    for (const word of ['zebra', 'okapi', 'lion']) assert.equal((await judge(word)).before, undefined, word);
+    assert.equal((await latecomer(read, boards, 'stripes')('goat')).before, undefined);
 });
 
 test('a crowd shares one lookup and an earlier message wins even if its lookup finishes last', async () => {

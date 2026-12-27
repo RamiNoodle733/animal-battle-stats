@@ -27,6 +27,12 @@ in it. The room itself knows nothing about it: a question travels as the animal 
 ends look the words up in our own names, so nobody can put words on a stream. A phone says as many animals as it likes in one round (each is
 a new vote, up to 40), and doesn't tell who was first: that's for the stream.
 
+`/common-spawn/chat` does the same with one board of ten lines: the first person to say an animal gets their name on its line. `?auto` runs
+board after board without a click, `&seconds=15` to `120` sets the time, and `window.commonChat(name, text)` takes lines from outside.
+`?auto&live` is for a stream whose picture runs seconds behind its chat, like YouTube: the first letters show from the start, a quiet board
+never shortens the next one, and a right answer still gets its line until the next board begins, also when the line has turned over by itself.
+An answer that was right on the board before is told so in the first 20 seconds, instead of being called wrong.
+
 ## Try it here
 
 After `npm run build`, the whole site with real rooms, and no way to reach the live backend:

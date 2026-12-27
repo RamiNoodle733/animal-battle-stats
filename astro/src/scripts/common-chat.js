@@ -1,6 +1,6 @@
 // Common Spawn on a stream. The four inputs all go through the same per-board inbox.
 import boards from '../../../data/boards.json';
-import { commonReader, dealBoards, inbox, makeBoard, question, standings } from '../lib/common-chat.mjs';
+import { commonReader, dealBoards, inbox, latecomer, makeBoard, question, standings } from '../lib/common-chat.mjs';
 import { LOBBY, PHONE, owners, results, slugOf } from '../lib/common-room.mjs';
 import { forgotten } from '../lib/common-spawn.mjs';
 import { BOTS } from '../lib/extreme-chat.mjs';
@@ -19,13 +19,16 @@ const lines = [...$('lines').children];
 const back = backFromTwitch();
 const params = new URLSearchParams(location.search);
 const auto = params.has('auto');
+// ?auto&live is for YouTube: its picture runs seconds behind, and our program hands the chat over every few seconds.
+// So the letters show from the start, no board is short, and an answer counts until the next board begins.
+const live = auto && params.has('live');
 const wanted = Number(params.get('seconds'));
 const seconds = () => wanted >= 15 && wanted <= 120 ? Math.round(wanted) : Number(root.querySelector('[name="seconds"]:checked').value);
 const rest = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const read = commonReader(names, boards, (id) => file(`traits/${id}`));
 const awake = keepAwake(() => root.dataset.phase !== 'start');
 const early = window.commonChat?.waiting || [];
-let match, turn, room, channel, proceed;
+let match, turn, room, channel, proceed, previous;
 let state = 'off', note = '', lately = [], quiet = false, given = false;
 
 function view(name, phase = name) {
@@ -114,9 +117,9 @@ function react(name, words) {
 }
 
 // A late line can still score, never replace an owner or interrupt the reveal with a refusal.
-const late = () => state === 'on' ? 3000 : room ? 1200 : 0;
+const late = () => live ? 0 : state === 'on' ? 3000 : room ? 1200 : 0;
 function answer(person, name, text) {
-    if (!turn || Date.now() >= turn.ends + late() || !text.trim()) return;
+    if (!turn || !live && Date.now() >= turn.ends + late() || !text.trim()) return;
     turn.pending = turn.deliver(person, name, text);
 }
 function heard({ person, login, name, text }) {
@@ -135,12 +138,14 @@ window.rareChat = window.commonChat = external;
 function ask(id) {
     const board = boards[id];
     const full = seconds();
-    const duration = auto && quiet ? Math.min(16, full) : full;
+    const duration = auto && quiet && !live ? Math.min(16, full) : full;
     const started = Date.now();
-    const game = makeBoard(id, board);
+    const game = makeBoard(id, board, live);
     const mine = turn = { ends: started + duration * 1000, active: false };
-    mine.deliver = inbox((text) => read(id, text), (person, name, got) => {
-        if (turn !== mine || game.open.size === 10) return;
+    const judge = latecomer(read, boards, id, live && previous);
+    previous = id;
+    mine.deliver = inbox(judge, (person, name, got) => {
+        if (turn !== mine || game.claims.length === 10) return;
         if (got.is === 'offline') {
             if (person === 'me') react(name, 'No connection. Try again.');
             return;
@@ -155,9 +160,17 @@ function ask(id) {
                 for (const line of lines) line.removeAttribute('data-hint');
             }
         }
+        if (got.before && !delayed && Date.now() - started < 20000) {
+            react(name, `${got.before} was right, just too late.`);
+            const last = match.games.at(-1); // somebody did think of it, so the end doesn't call it forgotten
+            if (last) last.missed = last.missed.filter(({ row }) => row[0] !== got.before);
+            return;
+        }
         const result = game.say(person, name, got, delayed);
-        if (typeof result === 'string') { if (result) react(name, result); }
-        else flip(result.rank, result.row, result);
+        if (typeof result === 'string') { if (result) react(name, result); return; }
+        flip(result.rank, result.row, result);
+        if (root.dataset.phase === 'won') lead(game);
+        if (root.dataset.phase === 'over') { table(); fit(); }
     });
     $('ask').textContent = question(id, board);
     $('turn').textContent = `Board ${match.at + 1} of 3`;
@@ -186,7 +199,7 @@ function ask(id) {
                 $('clock').textContent = left;
                 if (left && left <= 5) sfx.tick();
             }
-            if (!hinted && left <= (mine.ends - started) / 3000) {
+            if (!hinted && (live || left <= (mine.ends - started) / 3000)) {
                 hinted = true;
                 lines.forEach((line, i) => {
                     if (!game.open.has(i + 1)) line.dataset.hint = board.top[i][0].slice(0, id.length === 1 ? 2 : 1);
@@ -196,7 +209,7 @@ function ask(id) {
             clearInterval(timer);
             // A message already received may be waiting for its dictionary. Don't stall the show on a broken connection.
             if (mine.pending && game.open.size < 10) await Promise.race([mine.pending, rest(1200)]);
-            turn = null;
+            if (!live) turn = null;
             quiet = !mine.active && !game.claims.length;
             clearTimeout(waiting);
             clearTimeout(clear);
@@ -206,27 +219,29 @@ function ask(id) {
     });
 }
 
+function lead(game) {
+    const [winner] = standings(game.claims);
+    if (winner) message(` ${winner.name === 'You' ? 'take' : 'takes'} the board with ${winner.points}`, winner.name);
+    else message('Nobody got one. Your turn.');
+    return winner;
+}
 async function reveal(game) {
     view('game', 'reveal');
     message(game.claims.length === 10 ? 'All ten found!' : 'Time’s up');
     tell('result', { used: owners(game.claims) });
     const missed = [];
     for (let rank = 10; rank; rank--) {
-        const free = game.reveal(rank);
-        if (!free) continue;
+        if (game.open.has(rank)) continue;
         if (missed.length) await rest(rank <= 3 ? 700 : 450);
+        const free = game.reveal(rank);
+        if (!free) continue; // a late answer took the line while we waited
         flip(rank, free.row);
         missed.push(free);
     }
-    match.missed.push(...missed);
-    match.claims.push(...game.claims);
-    const [winner] = standings(game.claims);
-    if (winner) {
-        message(` ${winner.name === 'You' ? 'take' : 'takes'} the board with ${winner.points}`, winner.name);
-        sfx.win();
-    } else message('Nobody got one. Your turn.');
+    match.games.push({ missed, claims: game.claims });
+    if (lead(game)) sfx.win();
     root.dataset.phase = 'won';
-    if (auto) await rest(4000);
+    if (auto) await rest(live ? 7000 : 4000);
     else {
         $('next').textContent = match.at === 2 ? 'See who won' : 'Next board';
         $('next').hidden = false;
@@ -235,16 +250,9 @@ async function reveal(game) {
     }
 }
 const from = () => state === 'on' ? 'twitch' : room ? 'room' : given || early.length ? 'given' : 'alone';
-async function play() {
-    match = { number: 1 + Math.floor(Math.random() * 999999), ids: dealBoards(lately), at: 0, claims: [], missed: [] };
-    lately = [...lately, ...match.ids].slice(-24);
-    measure('common_chat_start', { chat: from(), auto });
-    for (const [at, id] of match.ids.entries()) {
-        match.at = at;
-        await reveal(await ask(id));
-    }
-    const scores = standings(match.claims);
-    tell('over', { people: scores.length }, results(scores));
+// Who found the most in all three boards. Drawn again when a late answer still lands.
+function table() {
+    const scores = standings(match.games.flatMap(({ claims }) => claims));
     const winner = scores[0];
     $('title').textContent = winner?.name || 'Nobody got one. Your turn.';
     $('wins').textContent = winner ? (winner.name === 'You' ? ' win' : ' wins') : '';
@@ -257,14 +265,26 @@ async function play() {
         }
         return row;
     }));
-    const [forgot] = forgotten(match.missed);
+    const [forgot] = forgotten(match.games.flatMap(({ missed, claims }) => missed.filter(({ row }) => !claims.some((claim) => claim.row === row))));
     $('forgot').hidden = !forgot;
     if (forgot) {
         picture($('forgot-photo'), forgot[1], true);
         $('forgot-name').textContent = forgot[0];
     }
+    return scores;
+}
+async function play() {
+    match = { number: 1 + Math.floor(Math.random() * 999999), ids: dealBoards(lately), at: 0, games: [] };
+    lately = [...lately, ...match.ids].slice(-24);
+    measure('common_chat_start', { chat: from(), auto });
+    for (const [at, id] of match.ids.entries()) {
+        match.at = at;
+        await reveal(await ask(id));
+    }
+    const scores = table();
+    tell('over', { people: scores.length }, results(scores));
     view('over');
-    if (winner) {
+    if (scores.length) {
         sfx.win();
         measure('common_chat_finish', { chat: from(), people: scores.length >= 50 ? '50+' : scores.length >= 10 ? '10-49' : '1-9' });
     }

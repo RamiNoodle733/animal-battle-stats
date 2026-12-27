@@ -59,7 +59,8 @@ test('Home → Games → guest games → Games, including fresh share recipients
         async function settle(page) {
             await page.evaluate(async () => {
                 await document.fonts.ready;
-                await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished));
+                // An animation that is cancelled meanwhile rejects its promise. It is over all the same.
+                await Promise.allSettled(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished));
             });
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), page.url());
         }

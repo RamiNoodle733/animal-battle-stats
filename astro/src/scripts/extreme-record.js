@@ -24,7 +24,7 @@ function write(rows) {
 export const deviceRecord = () => addUp(read());
 
 export function remember(game, today) {
-    if (game.warm || game.themed || game.picks.length !== 7) return;
+    if (game.past || game.warm || game.themed || game.picks.length !== 7) return;
     const row = makeRow(game.practice ? today : game.day, game.practice ? game.day : null, game.picks, game.rounds, game.results);
     if (!row) return;
     const rows = read();

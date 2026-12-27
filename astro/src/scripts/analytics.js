@@ -2,7 +2,7 @@ import { countedAs, ONCE } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const live = /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
-const pagePath = location.pathname.replace(/^\/(profile|beat|league)\/.*/, '/$1');
+const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '').replace(/^\/(profile|beat|league)\/.*/, '/$1');
 const sent = new Set();
 export function measure(name, parameters = {}) {
     if (!live || sent.has(name)) return;

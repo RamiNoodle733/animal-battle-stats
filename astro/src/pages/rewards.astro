@@ -153,7 +153,8 @@ const PAYS = [
                     <div><b>Animal cards</b><small>Pick any of {rosterSize} by name, from {Math.min(...Object.values(PRICES))} BP.</small></div>
                     <span class="btn">Open</span>
                 </a>
-                <p class="rw-fair">Looks only. Nothing here is random, and nothing costs real money.</p>
+                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <a class="btn" href="/vip">VIP for extra rounds and past days</a>}
+                <p class="rw-fair">Looks only. Nothing here is random. Spend BattlePoints on the look you choose.</p>
             </div>
         </section>
     </div>

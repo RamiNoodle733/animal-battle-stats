@@ -46,6 +46,7 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
         const reply = (data, status = 200) => route.fulfill({ status, json: { success: status === 200, data } });
         switch (url.searchParams.get('action')) {
             case 'me': return reply({ user });
+            case 'allowance': return reply({ accepted: true, left: null, position: 1 });
             case 'profile': return reply({ user: { ...user, titles: [], mains: [], collection: { count: 0, best: [] },
                 extreme: { ...user.economy.extreme, best: 1, top: expected[0].s, average: expected[0].s, days: [[5, expected[0].s, expected[0].g]] } } });
             case 'extreme': {
@@ -84,9 +85,9 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
     };
     await page.goto(origin + '/extreme-diff');
     await page.locator('[data-play]:enabled').tap({ force: true });
+    await page.evaluate(n => { window.originalRandom = Math.random; Math.random = () => n; }, (extra.r + 0.5) / EXTRAS);
     await play(daily.p);
     assert.deepEqual(await saved(), expected.slice(0, 1));
-    await page.evaluate(n => { window.originalRandom = Math.random; Math.random = () => n; }, (extra.r + 0.5) / EXTRAS);
     await page.locator('[data-again]').tap();
     await phase('pick');
     await page.evaluate(() => { Math.random = window.originalRandom; });
@@ -99,7 +100,9 @@ test('guest finishes both kinds, pay answers first, a failed record retries on t
     const paying = page.waitForRequest(/action=extreme$/);
     await page.reload({ waitUntil: 'domcontentloaded' });
     const request = await paying;
-    assert.deepEqual(request.postDataJSON(), { games: [{ day: 5, picks: daily.p }], rounds: [{ round: extra.r, picks: extra.p }] });
+    const start = request.postDataJSON().rounds[0].start;
+    assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
+    assert.deepEqual(request.postDataJSON(), { games: [{ day: 5, picks: daily.p }], rounds: [{ round: extra.r, picks: extra.p, start }] });
     await page.clock.runFor(1500);
     assert.deepEqual(calls, ['pay']);
     const failed = page.waitForResponse(/action=record$/);

@@ -1,0 +1,102 @@
+import { allowance, answer, TRIAL_DAYS } from '../../../lib/allowance.mjs';
+import { dayNumber, dayStart, keptRounds, keepStarts } from '../lib/extreme-diff-day.mjs';
+import { authApi, scoreVisitor } from './site.js';
+import { say } from '../lib/tongue.mjs';
+import { measure } from './analytics.js';
+
+export function extraRounds(root, today, redraw, remind, wentWell) {
+    const $ = (selector) => root.querySelector(selector);
+    const bell = $('[data-remind]');
+    const home = bell.nextElementSibling;
+    const card = $('[data-limit]');
+    const again = $('[data-again]');
+    let player, remaining, last, waiting, position = 0;
+    const guest = () => {
+        const save = keptRounds().starts;
+        return allowance(null, save?.day === dayNumber(Date.now()) ? save.starts.length : 0);
+    };
+    const current = () => player ? remaining : guest();
+    function arrived(user) {
+        player = user;
+        remaining = (import.meta.env.PUBLIC_ABS_VIP === 'on' && user?.allowance) || { left: null };
+        redraw();
+    }
+    const ready = scoreVisitor.then(arrived);
+    document.addEventListener('abs:ready', ({ detail }) => {
+        if (player === null) arrived(detail);
+    });
+
+    function draw(daily, back, force = false) {
+        const { left, days } = current();
+        const stopped = !daily && left === 0 && player !== undefined;
+        again.hidden = stopped;
+        card.hidden = !stopped;
+        if (stopped) {
+            waiting = back;
+            root.dataset.resume = back;
+            (force ? $('[data-screen="limit"]') : again.parentElement).append(card);
+            const link = $('[data-continue]');
+            // Praise only a round that earned it.
+            $('[data-limit-title]').textContent = say(!force && wentWell() ? 'You were cooking.' : "Don't stop now.");
+            const message = $('[data-limit-text]');
+            const future = encodeURIComponent(back);
+            if (player) {
+                if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+                    message.textContent = say('That was your last free round today.');
+                    link.textContent = say('Keep going with VIP');
+                    link.href = '/vip?back=' + future;
+                }
+            } else {
+                message.textContent = say('That was your free extra round today.');
+                link.textContent = say('Make a free account, keep going');
+                link.href = '/signup?returnTo=' + future;
+                $('[data-limit-login]').href = '/login?returnTo=' + future;
+                if (import.meta.env.PUBLIC_ABS_VIP === 'on') $('[data-trial]').textContent = say('No limit for your first {n} days.', { n: TRIAL_DAYS });
+            }
+            $('[data-limit-guest]').hidden = Boolean(player);
+            const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            $('[data-reset]').textContent = say('New round for everybody at {time}', { time });
+            if (!card.contains(bell)) card.append(bell);
+            remind(true);
+            const event = import.meta.env.PUBLIC_ABS_VIP === 'on' && player ? 'account_limit' : 'guest_limit';
+            if (last !== event) measure(event);
+            last = event;
+        } else {
+            waiting = null;
+            delete root.dataset.resume;
+            if (home && card.contains(bell)) home.before(bell);
+        }
+        if (daily || stopped || player === undefined) return '';
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && days) return days === 1 ? say('No limit today') : say(days === 2 ? 'No limit for {n} more day' : 'No limit for {n} more days', { n: days - 1 });
+        return left === null ? '' : say('{n} left today', { n: left });
+    }
+
+    async function start(id, first) {
+        await ready;
+        if (dayNumber(Date.now()) !== today) return { stale: true };
+        if (player) {
+            const result = await authApi('allowance', { method: 'POST', body: { round: id, day: today, first } });
+            if (!result.ok) return null;
+            if (result.body.data.stale) return result.body.data;
+            remaining = result.body.data;
+            if (remaining.accepted) position = remaining.position;
+            if (import.meta.env.PUBLIC_ABS_VIP === 'on') player.allowance = remaining;
+            return remaining;
+        }
+        const result = answer(null, keptRounds().starts, id, Date.now(), false, false, first);
+        if (result.accepted) { position = result.position; keepStarts(result.save); }
+        return result;
+    }
+    async function refresh() {
+        await ready;
+        if (player && import.meta.env.PUBLIC_ABS_VIP === 'on') {
+            const result = await authApi('allowance');
+            if (result.ok) {
+                remaining = result.body.data;
+                player.allowance = remaining;
+            }
+        }
+        redraw();
+    }
+    return { draw, start, refresh, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+}

@@ -1,5 +1,12 @@
 import { escapeHtml } from './site.js';
 
+export function rankedName(row, html) {
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on' && row.vip && Number.isInteger(row.vipNumber)) {
+        return '<span style="color:var(--sign,var(--gold,#f6c660));font-size:16px">' + html + ' VIP #' + row.vipNumber + '</span>';
+    }
+    return html;
+}
+
 export function ordinal(n) {
     const teens = n % 100 >= 11 && n % 100 <= 13;
     return n + (!teens && ['th', 'st', 'nd', 'rd'][n % 10] || 'th');

@@ -10,7 +10,7 @@ import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
-import { ordinal, playerLink, weekPlace } from './player-link.js';
+import { ordinal, playerLink, rankedName, weekPlace } from './player-link.js';
 
 const hub = document.querySelector('[data-hub]');
 const animalsPromise = loadAnimalIndex().then((list) => new Map(list.map((animal) => [animal.n.toLowerCase(), animal])));
@@ -428,7 +428,7 @@ async function drawPlayers(table) {
         const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
         return `<li class="player${own ? ' is-me' : ''}">
             <b class="pos">${fmt(rank)}</b>${await avatar(row.profileAnimal)}
-            <span class="pname">${own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
+            <span class="pname">${rankedName(row, own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username))}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
             <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
             ${missing > 0 ? `<small class="pass">${fmt(missing)} XP more and you pass ${escapeHtml(before.username)}</small>` : ''}

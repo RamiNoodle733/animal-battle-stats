@@ -40,6 +40,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
             </section>
 
             <div class="pf-rest">
+                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section data-membership hidden></section>}
                 <section id="record" data-p-record data-roster={rosterSize} hidden></section>
                 <section class="pf-days" aria-labelledby="pf-days-title">
                     <div class="pf-top">
@@ -192,6 +193,7 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <details class="p-delete" data-p-delete>
                     <summary class="sub-h">Delete account</summary>
                     <p class="small">Your profile, comments and votes disappear right away. We keep a private copy for 30 days in case it was a mistake, then that's deleted too.</p>
+                    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <p>Deleting your account ends your VIP and closes any unclaimed places.</p>}
                     <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
                     <form class="p-delete-form" data-p-delete-form method="post" hidden novalidate>
                         <label class="fld" data-p-delete-pass><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" /></label>

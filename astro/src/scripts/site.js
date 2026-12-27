@@ -4,7 +4,7 @@ import { sfx, isSoundOn, setSound } from './sfx.js';
 import { overPage } from './over-page.js';
 import './track.js';
 import './analytics.js';
-import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, dropRounds, keptRounds, keepStarts, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { mayBeLive } from '../lib/live-hours.mjs';
 
@@ -298,7 +298,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
         })
         .catch(() => ({ ok: false, status: 0, body: {} }))
         .finally(() => clearTimeout(patience));
-    if (method === 'POST' && ['extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion'].includes(action)) {
+    if (method === 'POST' && ['extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion', 'ton', 'ton-extra'].includes(action)) {
         savingScores.add(request);
         request.finally(() => savingScores.delete(request));
     }
@@ -502,7 +502,15 @@ export function draft(key) {
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
 async function saveGames(user, beforeChoice = false) {
-    if ((!beforeChoice && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
+    if (location.pathname !== '/one-ton') {
+        let pending = false;
+        try { pending = localStorage.getItem('abs-one-ton')?.includes('"pending":true'); } catch { /* unavailable */ }
+        if (pending) {
+            const ton = await import('./one-ton-save.js').catch(() => null);
+            await ton?.syncTon(authApi, dayNumber(Date.now()), data => showReward(data, null, { quiet: true }));
+        }
+    }
+    if ((!beforeChoice && !location.hash.startsWith('#continue-') && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
     let pending = false;
@@ -568,13 +576,28 @@ function newHere() {
 }
 export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
 // It comes back to this very view: some pages keep the open tab or card in the address.
-export const loginHere = (back = location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
+export const loginHere = (back = document.querySelector('[data-extreme]')?.dataset.resume || location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
 async function signedIn(who) {
     const { user } = who;
     window.ABS_USER = user;
     window.ABS_TOKEN = who.token || null;
     window.ABS_AUTH = 'user';
+    // Attach the guest's first answer before either the score upload or the next round.
+    // Keep the device limit in place after logout. Retries use the original start id.
+    const prior = keptRounds().starts;
+    const today = dayNumber(Date.now());
+    if (prior && !prior.attached && (prior.day === today || (prior.day === today - 1 && dayNumber(+new Date(user.createdAt)) === today))) {
+        const round = prior.starts[0];
+        const first = prior.answers?.[round];
+        if (first) {
+            const result = await authApi('allowance', { method: 'POST', body: { round, first, day: prior.day } });
+            if (result.ok && !result.body.data.stale) {
+                keepStarts({ ...prior, attached: true });
+                if (user.allowance) user.allowance = result.body.data;
+            }
+        }
+    }
     keepAsking(true);
     document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
     paintChip(user);

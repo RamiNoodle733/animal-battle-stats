@@ -3,11 +3,8 @@
 import { EXTRA, FEWEST, KEPT_DAYS, PAID_DAYS, endedStreak, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
 
 export const ROUNDS = 7;
-const DAY = 86400000;
-const FIRST = Date.UTC(2026, 11, 22);
-
-export const dayNumber = (now) => Math.floor((now - FIRST) / DAY);
-export const dayStart = (day) => FIRST + day * DAY;
+import { DAY } from '../../../lib/game-day.mjs';
+export { dayNumber, dayStart } from '../../../lib/game-day.mjs';
 
 // "7h 12m" until the next seven fights.
 export function untilNext(now) {
@@ -51,19 +48,23 @@ export function canKeep() {
 export function keptRounds() {
     let kept = inHand;
     if (!kept) try { kept = JSON.parse(globalThis.localStorage.getItem(ROUNDS_KEY)); } catch { /* storage is blocked */ }
-    return { top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+    return { ...(Array.isArray(kept?.starts?.starts) && { starts: kept.starts }), top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+}
+export function keepStarts(starts) {
+    writeRounds({ ...keptRounds(), starts });
 }
 function writeRounds(kept) {
+    kept = { ...keptRounds(), ...kept };
     inHand = null;
     try { globalThis.localStorage.setItem(ROUNDS_KEY, JSON.stringify(kept)); } catch { inHand = kept; }
 }
 // The ones an account is still paid for today (extremeState in lib/economy.js).
 export const roundsFor = (account) => keptRounds().wait.slice(0, account.extra?.left || 0);
 // `pays`: false once an account has had all of today's.
-export function keepRound({ round, picks, score }, pays = true) {
+export function keepRound({ round, picks, score, start }, pays = true) {
     const { top, wait } = keptRounds();
     const counted = pays && picks.filter(Boolean).length >= FEWEST && !wait.some((one) => one.round === round);
-    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks }].slice(0, EXTRA.most) : wait });
+    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...(start && { start }) }].slice(0, EXTRA.most) : wait });
 }
 export function dropRounds(sent) {
     const { top, wait } = keptRounds();

@@ -1,4 +1,5 @@
 import facing from '../../../data/art-facing.json';
+import { article, called } from '../lib/one-ton-names.mjs';
 import { LADDER, LABELS } from '../lib/extreme-diff.mjs';
 import { artVars, escapeHtml as esc } from './site.js';
 import { measure } from './analytics.js';
@@ -11,7 +12,7 @@ function weekLine(week) {
     if (!week?.extreme) return '';
     const n = week.place;
     const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
-    return `${count(week.extreme)} this week${n ? `, ${format.format(n)}${suffix} most of everybody` : ''}`;
+    return `${count(week.extreme)} in daily fights this week${n ? `, ${format.format(n)}${suffix} most of everybody` : ''}`;
 }
 
 function photo(animal, left) {
@@ -58,9 +59,18 @@ function animate(box) {
 }
 
 export function showRecord(box, stats, animals, streak, yours, guest = false) {
+    const ton = guest ? stats.ton : yours && window.ABS_USER?.economy?.ton;
     if (!stats.rounds && !yours) return;
     box.innerHTML = stats.rounds ? recordHtml(stats, animals, streak, yours, guest, Number(box.dataset.roster))
-        : '<p>Your stats start with your first round.</p>';
+        : ton?.runs ? '' : '<p>Your stats start with your first round.</p>';
+    if (ton?.runs) {
+        const { runs, best, pounds, waste } = ton;
+        const mine = animals.get(waste?.slug), foe = animals.get(waste?.foe);
+        box.insertAdjacentHTML('beforeend', `<h2><a href="/one-ton">One Ton</a>${guest ? ' on this device' : ''}</h2>
+            <div class="pr-tiles">${tile(runs, 'Runs')}${tile(best, 'Best run')}${tile(pounds, 'Pounds sent in')}</div>
+            ${mine && foe ? `<div><h2>Biggest waste</h2><div class="pr-fight">${photo(mine, true)}
+                <p>${esc(mine.n)}, ${count(waste.lb)} lb, on ${esc(article(called(animals, waste.foe)))}</p>${photo(foe, false)}</div></div>` : ''}`);
+    }
     const keep = box.querySelector('[data-keep]');
     keep?.addEventListener('click', async () => {
         measure('record_keep');

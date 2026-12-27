@@ -20,7 +20,7 @@ export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.c
 // onStreak(account): the player's streak and records, whenever they are known or change.
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
-export function makePay({ root, today, still, scored, restart, onStreak, onNumber, friendName }) {
+export function makePay({ root, today, resume, still, scored, restart, onStreak, onNumber, friendName }) {
     prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
@@ -280,7 +280,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     /* ---------------------------------------------------------------- a guest */
 
-    const back = () => encodeURIComponent(location.pathname + location.search);
+    const back = () => encodeURIComponent(resume() || location.pathname + location.search);
     const loginLink = () => `/login?returnTo=${back()}`;
 
     async function invite(fresh) {
@@ -415,7 +415,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         extra(played, fresh) {
             open = true;
             week.wait();
-            keepRound(played, more() > 0);
+            keepRound(played, played.pays !== false && more() > 0);
             extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
             hide();
             draw(fresh);

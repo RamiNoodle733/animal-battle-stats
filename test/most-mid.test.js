@@ -115,8 +115,8 @@ test('the built page has the certificate, every animal and a picture to share', 
     assert.ok(fs.existsSync(path.join(root, 'dist', preview[1])));
     assert.ok(fs.readFileSync(path.join(root, 'dist', 'sitemap.xml'), 'utf8').includes('https://animalbattlestats.com/most-mid<'));
     // A name typed on the certificate is in its link, and stays out of the address Google Analytics gets.
-    const [, removed] = html.match(/\[([^\]]*'returnTo')\]\.forEach\(function \(key\) \{ pageUrl\.searchParams\.delete\(key\)/);
-    assert.ok(removed.includes("'alpaca'"));
+    const [, removed] = html.match(/\[([^\]]*'returnTo'[^\]]*)\]\.forEach\(function \(key\) \{ pageUrl\.searchParams\.delete\(key\)/);
+    for (const key of ['alpaca', 'paid', 'gift', 'back']) assert.ok(removed.includes("'" + key + "'"), key);
 });
 
 test('the home page and the menu of every page lead to it', { skip: !built && 'dist/ not built' }, () => {

@@ -5,6 +5,7 @@ import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
 import { showRecord } from './profile-record.js';
+import { readTon } from './one-ton-save.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
 import { artVars, authApi, escapeHtml as esc, gamesSaved, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
@@ -33,6 +34,15 @@ function paintWho() {
     const { title, frame } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
     drawStage(root, { name, title, frame, animal, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        if (player.vip) {
+            $('[data-p-name]').style.color = 'var(--gold, #f6c660)';
+            const badge = $('[data-p-title]');
+            badge.hidden = false;
+            badge.textContent = 'VIP #' + player.vipNumber + (title ? ' · ' + title : '');
+        }
+        import('./vip-profile.js').then(({ profile }) => profile($('[data-membership]'), player, own));
+    }
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
@@ -334,7 +344,8 @@ async function guest() {
     if (window.ABS_UNSURE) return loadOwn();
     await prepareRecord(loadAnimalIndex);
     const stats = deviceRecord();
-    if (!stats.rounds) return location.replace(loginHere());
+    stats.ton = readTon().stats;
+    if (!stats.rounds && !stats.ton?.runs) return location.replace(loginHere());
     root.dataset.state = 'guest';
     showRecord($('[data-p-record]'), stats, animals, onThisDevice(dayNumber(Date.now())).streak, true, true);
 }

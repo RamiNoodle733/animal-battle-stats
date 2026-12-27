@@ -1,0 +1,33 @@
+# VIP on animalbattlestats.com
+
+## What changes
+
+With the switch off there is no membership page, sign, offer, purchase API or payment text. Guests have one extra per game day shared between Extreme Diff and One Ton. Signed-in players have unlimited rounds. Both daily games, a sent round, leagues and streamer games never spend an extra. Opening a round spends nothing. Its first answer counts, including a themed set.
+
+With the switch on a free account has five extra rounds each game day, shared by both games on all devices. The creation day and the following two game days are unlimited. The date changes with dayNumber at midnight UTC. The first EXTRA.most starts can pay for ordinary extra rounds only. All later rounds and all past days are practice. A guest's first answer transfers to the account on sign-in, including an unfinished theme. Only daily fights count toward the weekly Extreme Diff place. Opening a calendar day reserves it for practice before any answers are shown. Calendar scores use original daily scores when available and otherwise the best practice score saved separately on the account.
+
+VIP buys unlimited Extreme Diff rounds, every past day, a gold name and an account number. One payment, no renewal. Thirty days stack on the remaining time. Forever replaces running days. The friends offer gives the selected player forever and one private link for three other signed-in players. Treat that link like an invitation. The first three eligible people who take a place keep it. Check who joined on the profile. A gift or parent payment credits the selected player, who also owns any places.
+
+The server uses the payment’s client_reference_id, or the checkout email if there is no account reference. A missing designated recipient needs review in Stripe. Never reassign that gift to the person paying. A full refund removes the payment for everyone on it, whenever it comes. We give one within 14 days on request. Stripe, which handles the buyers' questions, may give one up to 60 days after the sale. An open or lost dispute suspends it. Winning restores it unless refunded. Independent payments still apply. Account deletion closes unused places, removes the account from the ledger and ends its VIP. Numbers are never recycled.
+
+## Private settings
+
+Keep settings in the deployment environment. Only PUBLIC_ABS_VIP goes to the build. The counter Worker needs the same PUBLIC_ABS_VIP switch to accept and show membership events. The backend also needs that switch set to on, ABS_VIP_WEBHOOK_SECRET, ABS_VIP_FIRST (a nonnegative whole number) and ABS_VIP_OFFERS. Missing or malformed settings disable the payment API.
+
+ABS_VIP_OFFERS is one JSON object. Its month field is a single offer. Its forever and friends fields each contain first and later offers. Each offer has price (display text including currency), link (a Stripe Payment Link without query parameters) and id (that link’s unique identifier). Each friends offer also needs each (display text per person for four players). Never put settings in source control.
+
+The threshold counts confirmed paid checkouts across the three offers, once per payment, including gifts. Refunds do not reopen the first tier. The page checks the tier again at the tap. Already issued Stripe links are still honored. Disable distribution of early links after the threshold. Payment Links are reusable outside the site, so review direct purchases and duplicates in Stripe.
+
+## Sandbox first
+
+1. Use an isolated database with transactions and a separate test deployment. Keep the public switch off. Use the standalone server or a host that supplies the untouched request bytes for signature verification.
+2. In Stripe’s sandbox create five one-time Payment Links with a fixed quantity of 1 and Managed Payments on: Stripe then takes care of sales tax, complaints and refunds for 3.5% more. It has to be on when a link is made, it can't be added later. The price already holds the tax (tax_behavior inclusive), so the button's price is what people pay. Links with Managed Payments don't let us pick the payment methods: they come from the account. Klarna, Affirm, Afterpay, Zip and crypto stay off there, also on the page of Link itself, because of interest. The two first links stop by themselves after 100 payments. Disable optional items and adjustable quantities. Set success redirects on all five to the site path /vip?paid={CHECKOUT_SESSION_ID}. Set the display text to match checkout. Check the two group amounts per person.
+3. Register /api/auth?action=vip for checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded, charge.dispute.created and charge.dispute.closed. Store the signing secret and sandbox settings on that backend. Set SITE_ORIGIN to the test site for anonymous paid counts. No live events should reach the test database.
+4. Enable PUBLIC_ABS_VIP=on for that build and server. Build and serve the site. Check /vip and /vip/for/<username> with no search indexing. Test all offers, the change of tier, a gift, a signed-out parent, three places and a rejected fourth. Repeat a webhook and test refund and dispute outcomes. Confirm the return button starts the requested round and no extra prizes appear.
+5. Check the public build with the flag absent. Verify no page, payment copy, client offers or sitemap entry. For a separately authorized release configure matching live links and webhook on the live server, then deploy the enabled build and server together. Never mix databases or webhook environments.
+
+## Operations
+
+The vipSales collection stores one record per payment and the places taken. vipSequence stores separate paid totals by plan, the combined sales counter and the last allocated number. User.vip is the current entitlement. Its until is empty for forever. The account retains its number separately across lapses. Check failed deliveries in Stripe and resend after correcting the cause. Anonymous website counters use only event names.
+
+To switch off, pause distribution of Payment Links, remove PUBLIC_ABS_VIP from the site, backend and counter Worker, rebuild and replace the static output, clear cached pages and restart the backend deployment. Keep the ledger and numbering. Reconcile or resend events received during downtime before resuming sales. Keep honoring the 14-day refund policy.

@@ -1,6 +1,13 @@
 import { defineConfig } from 'astro/config';
 
+const vip = { name: 'abs-vip', hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+        if (process.env.PUBLIC_ABS_VIP === 'on') injectRoute({ pattern: '/vip', entrypoint: './astro/src/vip/page.astro' });
+    }
+} };
+
 export default defineConfig({
+    integrations: [vip],
     site: 'https://animalbattlestats.com',
     srcDir: './astro/src',
     publicDir: './astro/public',

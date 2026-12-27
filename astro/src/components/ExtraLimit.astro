@@ -1,0 +1,20 @@
+<section class="xd-limit" data-limit hidden>
+    <h3 data-limit-title>Don't stop now.</h3>
+    <p data-limit-text></p>
+    <a class="btn btn-gold" data-continue></a>
+    <div data-limit-guest>
+        <p data-trial></p>
+        <a class="xd-link" data-limit-login>Log in</a>
+    </div>
+    <p data-reset></p>
+    <slot />
+</section>
+<style is:global>
+    .xd-limit { grid-column: 1 / -1; max-width: 360px; width: 100%; margin: 12px auto; text-align: center; }
+    .xd-limit h3 { font: 900 1.7rem var(--font-display); margin: 0; }
+    .xd-limit p { font-size: 16px; margin: 8px 0; }
+    .xd-limit :is(.btn,.xd-link) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 16px; white-space: normal; }
+    .xd-limit [data-countdown] { display: none; }
+    .xd-limit [data-countdown]:has(a) { display: block; }
+    .xd-limit [data-remind] { margin-top: 0; }
+</style>

@@ -62,6 +62,7 @@ const PAGES = [
     { href: '/', label: 'Home', icon: 'home', key: 'home' },
     { href: '/extreme-diff', label: 'Extreme Diff', icon: 'claws', key: 'extreme-diff' },
     { href: '/rare-spawn', label: 'Rare Spawn', icon: 'star', key: 'rare-spawn' },
+    { href: '/one-ton', label: 'One Ton', icon: 'shield', key: 'one-ton' },
     { href: '/rare-spawn/unlimited', label: 'Rare Spawn Unlimited', icon: 'star', key: 'rare-unlimited' },
     { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', icon: 'friends', key: 'lion' },
     { href: '/stats', label: 'Animals & rankings', icon: 'paw', key: 'animals' },
@@ -184,12 +185,12 @@ const year = new Date().getFullYear();
             window.gtag = function gtag() { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
             // Players' names, friends' leagues and account links (a password reset's email and token) never reach analytics.
-            var nameless = function (url) { url.pathname = url.pathname.replace(/^\/(profile|beat|league)\/.*/, '/$1'); };
+            var nameless = function (url) { url.pathname = url.pathname.replace(/\/for\/[^/]+\/?$/, '').replace(/^\/(profile|beat|league)\/.*/, '/$1'); };
             var pageUrl = new URL(location.href);
             nameless(pageUrl);
             if (pageUrl.pathname === '/admin' || pageUrl.pathname === '/profile') pageUrl.search = '';
             pageUrl.hash = '';
-            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'alpaca', 'exclude', 'returnTo'].forEach(function (key) { pageUrl.searchParams.delete(key); });
+            ['token', 'email', 'code', 'state', 'message', 'google_error', 'github_error', 'roblox_error', 'auth_event', 'auth_method', 'u', 'user', 'username', 'alpaca', 'exclude', 'returnTo', 'paid', 'gift', 'back'].forEach(function (key) { pageUrl.searchParams.delete(key); });
             var referrer = document.referrer ? new URL(document.referrer) : null;
             if (referrer) {
                 referrer.search = '';

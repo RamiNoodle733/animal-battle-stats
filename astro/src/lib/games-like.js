@@ -1,10 +1,10 @@
 // What search engines read about /games-like-krillion and /games-like-krillion/unlimited: the list, the questions, the way there.
 import { SITE, absoluteUrl } from './site.js';
 
-// our own two, on top of every list, and the same two where nothing has a daily limit
+// Only Rare Spawn belongs on the unlimited list.
 const DIFF = { name: 'Extreme Diff', url: absoluteUrl('/extreme-diff') };
 export const OURS = [{ name: 'Rare Spawn', url: absoluteUrl('/rare-spawn') }, DIFF];
-const UNLIMITED = [{ name: 'Rare Spawn Unlimited', url: absoluteUrl('/rare-spawn/unlimited') }, DIFF];
+export const UNLIMITED = [{ name: 'Rare Spawn Unlimited', url: absoluteUrl('/rare-spawn/unlimited') }];
 
 export const dataOf = ({ heading, path, games, questions, above = [], endless = false, ours = endless ? UNLIMITED : OURS }) => [
     {

@@ -12,7 +12,12 @@ export const ONCE = new Set([
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'record_seen'
 ]);
 export const COUNTED = new Set([
-    ...ONCE,
+    ...ONCE, 'guest_limit',
+    ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
+        'account_limit', 'vip_open', 'vip_parent', 'vip_gift',
+        ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])
+    ] : []),
+    'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     'week_more', 'week_join', 'record_keep',
     'rare_animals_play',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',

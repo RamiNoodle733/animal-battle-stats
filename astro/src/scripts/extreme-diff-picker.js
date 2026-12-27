@@ -9,7 +9,7 @@ import { sfx } from './sfx.js';
 
 // blocked(slug): why an animal can't enter, or nothing. look(animal): the one that would go in now, or null.
 // pick(slug): it was sent. hint(): what to say while nothing is typed.
-export function makePicker(root, { blocked, look, pick, hint, prefix = '' }) {
+export function makePicker(root, { blocked, look, pick, hint, prefix = '', weight = heavy, include }) {
     const $ = (selector) => root.querySelector(selector.replace('data-', 'data-' + prefix));
     const [input, list] = [$('[data-input]'), $('[data-list]')];
     const touch = matchMedia('(pointer: coarse)');
@@ -25,13 +25,15 @@ export function makePicker(root, { blocked, look, pick, hint, prefix = '' }) {
         let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
         const joke = query && !found.length && tongue() === 'en' ? notAnAnimal(query) : null;
         if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
+        if (include) found = found.filter(animal => include(animal, query));
         // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
-        const rank = (animal) => (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
+        const rank = (animal) => include && animal.n.toLowerCase() === query.toLowerCase() ? -1 :
+            (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
         matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
         active = 0;
         list.innerHTML = matches.map((animal, index) => {
             const why = blocked(animal.s);
-            return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || heavy(animal.w))}</small></span></li>`;
+            return `<li role="option" id="${list.id}-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}><img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || weight(animal.w))}</small></span></li>`;
         }).join('');
         input.setAttribute('aria-expanded', String(matches.length > 0));
         $('[data-hint]').textContent = matches.length ? '' : query ? joke || '' : hint();

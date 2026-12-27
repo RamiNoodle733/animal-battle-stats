@@ -27,6 +27,7 @@ export function GET() {
         total: animals.length,
         animals: animals.map(card),
         pages: [
+            { file: 'one-ton', kind: 'ton', title: 'One Ton', lineup: pick('african-lion', 'wolverine', 'goose') },
             { file: 'site', kind: 'lineup', title: 'Animal Battle Stats', sub: `${animals.length} real animals · stats · tiers · who would win`, lineup: pick('siberian-tiger', 'grizzly-bear', 'african-elephant', 'gorilla', 'saltwater-crocodile') },
             { file: 'community', kind: 'lineup', title: 'Community', sub: 'Debates · fan votes · player leaderboard', lineup: pick('gorilla', 'gray-wolf', 'orca', 'bald-eagle', 'komodo-dragon') },
             { file: 'tier-list', kind: 'tiers', title: 'Animal Tier List', sub: `All ${animals.length} animals ranked S to F`, lineup: ['S', 'A', 'B', 'C', 'D', 'F'].map(byTier).filter(Boolean) },

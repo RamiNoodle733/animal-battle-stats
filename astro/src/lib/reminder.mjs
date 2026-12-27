@@ -39,7 +39,7 @@ const LAST = Object.freeze({
 // English takes turns.
 const TURNS = Object.freeze([
     LINES.en,
-    'seven new animals are waiting. be gentle.',
+    'Seven new fights are ready. One Ton has new opponents too.',
     'today’s seven are up. sending the lion is not a strategy.',
     '7 new ones. strong enough to win, weak enough to sweat.',
     'new day, same rule: win, but barely.',

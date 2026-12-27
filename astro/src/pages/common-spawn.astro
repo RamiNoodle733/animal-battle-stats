@@ -30,6 +30,7 @@ const jsonLd = [
 <Base title={title} description={description} path={path} image={stamped('/images/games/common-spawn/preview.jpg')} imageAlt="Common Spawn: find the top ten animals" active="games" biome="arena" jsonLd={jsonLd}>
     <CommonSpawn />
     <div class="cs-more">
+        <a class="link" href="/common-spawn/chat">Play it with your chat or your class</a>
         {questions.map(({ q, a }) => <section><h2>{q}</h2><p>{a}</p></section>)}
         <a class="link" href="/games-like-krillion/opposite">More games where common answers win</a>
     </div>

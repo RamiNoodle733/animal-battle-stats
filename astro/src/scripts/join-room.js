@@ -8,6 +8,7 @@ import { say, tongue, named, guest, one, whenBack } from '../lib/tongue.mjs';
 import { lookUp } from '../lib/animal-names.mjs';
 import { CODE } from '../lib/room.mjs';
 import { isRare } from '../lib/rare-room.mjs';
+import { isCommon } from '../lib/common-room.mjs';
 import { joinRoom } from './room-link.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -41,8 +42,9 @@ let timeUp = false;
 let told = -1; // the last round whose outcome has been on this screen
 let ticking = 0;
 let playing = null; // this phone's own fight, while it is on
-let rare = null; // the phone's part of Rare Spawn (join-rare.js), once a stream plays that
-let rareAt = null; // where that round stands, for as long as it's the one on the stream
+const games = {}; // Load each word game only when its room opens.
+let spawn = null;
+let spawnAt = null;
 
 const resultOf = (slug) => fight(engine, models[now.arena].get(slug), models[now.arena].get(now.slug), now.arena);
 const bold = (slug) => one(esc(animals.get(slug).n), 'b');
@@ -296,16 +298,17 @@ function outcome() {
 
 /* ---------------------------------------------------------------- the line to the room */
 
-// The other game a room can play. It loads its own part, and doesn't need the roster.
-async function drawRare() {
-    const { makeRare } = await import('./join-rare.js');
-    if (!rareAt || !me) return;
-    rare ||= makeRare({ box: $('[data-screen="rare"]'), send: (round, slug) => link?.vote(round, slug), leave });
-    if (root.dataset.phase !== 'rare') screen('rare');
-    rare.draw({ ...rareAt, me });
+async function drawSpawn(at) {
+    const { game } = at;
+    const make = game === 'common' ? (await import('./join-common.js')).makeCommon : (await import('./join-rare.js')).makeRare;
+    if (at !== spawnAt || !me) return;
+    games[game] ||= make({ box: $(`[data-screen="${game}"]`), send: (round, slug) => link?.vote(round, slug), leave });
+    spawn = games[game];
+    if (root.dataset.phase !== game) screen(game);
+    spawn.draw({ ...at, me });
 }
 function draw() {
-    if (rareAt) { drawRare(); return; }
+    if (spawnAt) { drawSpawn(spawnAt); return; }
     if (!roster.length || !me) return;
     const key = keyOf(now);
     if (key === shown) return;
@@ -318,8 +321,8 @@ function enter(typed) {
     code = typed.trim();
     if (!CODE.test(code)) { out(code.length < 5 ? 'The code has five numbers.' : WHY.gone); return; }
     link?.leave();
-    [me, now, mine, shown, timeUp, told, hosted, online, rareAt] = [null, null, null, '', false, -1, true, true, null];
-    rare?.stop();
+    [me, now, mine, shown, timeUp, told, hosted, online, spawnAt] = [null, null, null, '', false, -1, true, true, null];
+    spawn?.stop();
     remember();
     history.replaceState(null, '', `/join?c=${code}`);
     screen('game', 'watch');
@@ -335,15 +338,17 @@ function enter(typed) {
             draw();
         },
         async onNow(next, people, result) {
-            if (isRare(next.slug)) {
-                rareAt = { now: next, ends: Date.now() + next.left, mine: result };
+            if (isRare(next.slug) || isCommon(next.slug)) {
+                const game = isCommon(next.slug) ? 'common' : 'rare';
+                if (spawnAt?.game !== game) { spawn?.stop(); spawn = null; }
+                spawnAt = { game, now: next, ends: Date.now() + next.left, mine: result };
                 clearInterval(ticking);
                 [now, shown] = [null, ''];
                 if (playing) { arena.hurryUp(); await playing; }
                 draw();
                 return;
             }
-            if (rareAt) { rareAt = null; rare?.stop(); }
+            if (spawnAt) { spawnAt = null; spawn?.stop(); }
             const before = now;
             [now, mine, ends] = [next, result, Date.now() + next.left];
             // Another match, also for a phone that was away when the last one ended.
@@ -354,7 +359,7 @@ function enter(typed) {
             draw();
         },
         onTook(round, slug) {
-            if (rareAt) { rare?.took(round, slug); return; }
+            if (spawnAt) { spawn?.took(round, slug); return; }
             // After a reload the room still knows the answer, even if this phone doesn't.
             if (now?.round !== round || !animals.has(slug)) return;
             const had = answers.get(round);
@@ -368,7 +373,7 @@ function enter(typed) {
         onEnd(why) {
             link = null;
             stayAwake();
-            if (rareAt && rare?.stays(why === 'closed' ? 'The streamer closed the room.' : '')) return;
+            if (spawnAt && spawn?.stays(why === 'closed' ? 'The streamer closed the room.' : '')) return;
             // The match is over and they are reading how they did.
             if (now?.step === 'over' && (why === 'closed' || why === 'spent')) { $('[data-stay]').textContent = why === 'closed' ? say('The streamer closed the room.') : WHY.spent; return; }
             out(WHY[why] || WHY.odd, why === 'moved');
@@ -391,8 +396,8 @@ const WHY = {
 };
 function out(why, same = false) {
     clearInterval(ticking);
-    rareAt = null;
-    rare?.stop();
+    spawnAt = null;
+    spawn?.stop();
     screen('door', 'intro');
     history.replaceState(null, '', '/join');
     $('[data-note]').textContent = say(why);

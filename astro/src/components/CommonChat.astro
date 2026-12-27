@@ -1,0 +1,211 @@
+---
+import boards from '../../../data/boards.json';
+import { CHAT_SECONDS, TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
+---
+<section class="cc" data-common-chat data-twitch={TWITCH_CLIENT_ID} data-phase="start" aria-label="Common Spawn for your chat">
+    <div class="cc-start" data-view="start">
+        <h1>Common Spawn <small>for your chat</small></h1>
+        <p>Find the ten hidden animals. The first to name each one gets the points.</p>
+        <div data-example>
+            <h2>Name a farm animal</h2>
+            <ol>{boards.farm.top.slice(0, 3).map(([animal, id], i) => (
+                <li><b>{i + 1}</b>{i === 0 && <><img src={`/images/rare/s/${id}.webp`} alt="" width="60" height="46" />{animal} +100</>}</li>
+            ))}</ol>
+        </div>
+        <div data-room hidden>
+            <span data-qr></span>
+            <div>Go to <b>animalbattlestats.com/join</b><strong data-code></strong><p data-inside role="status"></p>
+                <button type="button" class="cc-link" data-close>Close the room</button>
+            </div>
+        </div>
+        <p data-linked role="status"></p>
+        <fieldset>
+            <legend>Time for each board</legend>
+            {CHAT_SECONDS.map((time) => <label><input type="radio" name="seconds" value={time} checked={time === 45} /><span>{time} seconds</span></label>)}
+        </fieldset>
+        <div class="cc-buttons">
+            <button class="btn btn-lg" type="button" data-connect>Connect Twitch</button>
+            <button class="btn btn-gold btn-lg" type="button" data-open>Open a room</button>
+            <button class="btn btn-gold btn-lg" type="button" data-play hidden>Start</button>
+        </div>
+        <p role="status" data-note></p>
+        <p class="cc-links">
+            <button class="cc-link" type="button" data-alone>Try it without a chat</button>
+            <button class="cc-link" type="button" data-auto>Let it run by itself</button>
+            <button class="cc-link" type="button" data-leave hidden>Disconnect Twitch</button>
+        </p>
+        <noscript>Turn on JavaScript to play.</noscript>
+    </div>
+    <div class="cc-game" data-view="game" hidden>
+        <header><b>Common Spawn</b><span data-turn></span></header>
+        <div class="cc-question"><h2 data-ask></h2><strong data-clock></strong></div>
+        <ol data-lines>{boards.farm.top.map((_, i) => (
+            <li><b>{i + 1}</b><img alt="" hidden /><span><strong data-animal></strong><small dir="auto"></small></span></li>
+        ))}</ol>
+        <aside>
+            <p>What’s number one?</p>
+            <figure data-last hidden>
+                <img data-photo alt="" />
+                <figcaption><strong data-name data-animal></strong><span data-by dir="auto"></span><b data-points></b></figcaption>
+            </figure>
+        </aside>
+        <p class="cc-message" role="status"><b data-speaker dir="auto"></b><span data-says></span></p>
+        <div class="cc-controls">
+            <form data-mine autocomplete="off">
+                <input data-text type="text" aria-label="Your animal" placeholder="Type an animal" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="48" />
+                <button type="submit">Go</button>
+            </form>
+            <button type="button" class="btn" data-lock>Time’s up</button>
+            <button type="button" class="btn btn-gold" data-next hidden>Next board</button>
+        </div>
+        <p class="cc-url">animalbattlestats.com/common-spawn</p>
+    </div>
+    <div class="cc-over" data-view="over" hidden>
+        <h2><span data-title dir="auto"></span><span data-wins></span></h2>
+        <ol data-best></ol>
+        <figure data-forgot><img data-forgot-photo alt="" /><figcaption>All of you forgot: <strong data-forgot-name data-animal></strong></figcaption></figure>
+        <div class="cc-buttons">
+            <button class="btn btn-gold" type="button" data-more>Three more boards</button>
+            <button class="cc-link" type="button" data-home>Back to the start</button>
+        </div>
+        <p class="cc-url">animalbattlestats.com/common-spawn</p>
+    </div>
+</section>
+<script>
+    import '../scripts/common-chat.js';
+</script>
+<style is:global>
+    .cc { --u: min(1vw, 1.77778dvh); text-align: center; color: white; }
+    .cc :is(p, h1, h2, ol, figure, fieldset) { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .cc :is(h1, h2, strong, li) { font: 900 calc(2.4 * var(--u))/1 var(--font-display); }
+    .cc ol { list-style: none; }
+    .cc-start, .cc-more { width: min(100%, 660px); margin: auto; }
+    .cc-start { display: grid; gap: clamp(6px, 1.6vh, 18px); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+    .cc-start h1 { font-size: clamp(2.3rem, 10vw, 5rem); color: var(--gold-2); }
+    .cc-start h1 small { font-size: .55em; color: white; white-space: nowrap; }
+    .cc-start h2 { font-size: clamp(1.5rem, 6vw, 2rem); }
+    .cc-start ol { display: grid; gap: 3px; width: min(100%, 340px); margin: 6px auto 0; }
+    .cc-start li { display: flex; gap: 12px; align-items: center; padding-left: 12px; height: clamp(28px, 5vh, 46px); border-radius: 6px; background: #262a32; font-size: 1.3rem; }
+    .cc-start li:first-child, .cc [data-lines] .found, .cc [data-best] li:first-child { background: var(--gold); color: #101114; }
+    .cc-start li img { height: 100%; object-fit: cover; }
+    .cc [data-room] { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(.8rem, 3vw, 1rem); }
+    .cc [data-qr] svg { width: min(32vw, 180px); display: block; }
+    .cc [data-code] { display: block; font-size: clamp(2.5rem, 10vw, 4.5rem); color: var(--gold-2); }
+    .cc-start legend { width: 100%; margin-bottom: 5px; }
+    .cc-start label { position: relative; display: inline-block; cursor: pointer; }
+    .cc-start label input { position: absolute; opacity: 0; }
+    .cc-start label span { display: block; background: #262a32; padding: 12px min(3vw, 16px); border-radius: 8px; font: 800 1.1rem/1 var(--font-display); }
+    .cc-start input:checked + span { background: white; color: #101114; }
+    .cc-start input:focus-visible + span { outline: 3px solid var(--gold); }
+    .cc-buttons, .cc-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .cc .btn { justify-content: center; min-height: 42px; padding: 8px min(3vw, 24px); font-size: clamp(1rem, 4.5vw, 1.5rem); }
+    .cc .cc-link { background: none; color: var(--gold-2); padding: 6px 2px; border: 0; cursor: pointer; font: 700 1rem/1.2 var(--font-display); }
+    .cc-start p:empty { display: none; }
+    .cc-more { margin-block: 36px; color: var(--text-2); }
+    .cc-more section { margin-bottom: 16px; }
+    .cc-more p { margin: 4px 0; }
+    .cc-more strong { font: 800 1.45rem/1 var(--font-display); color: white; }
+    .cc-more a { color: var(--gold-2); }
+
+    body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; overflow: hidden; }
+    body.on-air > :is(.hud, .dock, .site-footer), body.on-air :is(.cc-more, .toast) { display: none; }
+    body.on-air .screen { padding: 0; background: #101114; }
+    .cc:not([data-phase="start"]) { position: fixed; inset: 0; background: #101114; display: grid; place-items: center; }
+    .cc-game, .cc-over { display: grid; width: calc(100 * var(--u)); height: calc(56.25 * var(--u)); padding: calc(1.4 * var(--u)) calc(2 * var(--u)); gap: calc(.65 * var(--u)) calc(1.2 * var(--u)); grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+    .cc-game { grid-template-rows: 5% 17% minmax(0, 1fr) 9% 6%; }
+    .cc-game > *, .cc-over > * { grid-column: 1 / -1; min-width: 0; min-height: 0; }
+    .cc-game header { display: flex; justify-content: space-between; font: 800 calc(2.2 * var(--u))/1 var(--font-display); color: var(--gold-2); }
+    .cc-question { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; gap: calc(1.5 * var(--u)); text-align: left; align-items: center; }
+    .cc-question h2 { height: 100%; min-height: 0; display: grid; align-content: safe center; font-size: calc(6 * var(--u)); line-height: .97; text-wrap: balance; text-transform: uppercase; }
+    .cc-question strong { color: var(--gold-2); font-size: calc(8 * var(--u)); font-variant-numeric: tabular-nums; }
+    .cc [data-lines] { grid-column: 1; display: grid; grid-auto-flow: column; grid-template: repeat(5, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: calc(.42 * var(--u)); }
+    .cc [data-lines] li { display: flex; align-items: center; gap: calc(.55 * var(--u)); background: #262a32; border-radius: calc(.55 * var(--u)); padding: 0 calc(.4 * var(--u)); text-align: left; }
+    .cc [data-lines] b { flex: none; width: 1.1em; text-align: center; font-size: calc(2.2 * var(--u)); }
+    .cc li[data-hint]::after { content: attr(data-hint); flex: 1; color: var(--text-2); text-align: center; }
+    .cc [data-lines] img { flex: none; height: 94%; width: calc(6 * var(--u)); object-fit: cover; border-radius: inherit; }
+    .cc [data-lines] li span { flex: 1; min-width: 0; }
+    /* Measured right after each change. With reduced motion abs.css lets every change take a moment. */
+    .cc :is([data-ask], [data-animal], .cc-message, .cc-message *) { transition-property: none; }
+    .cc [data-animal] { display: block; white-space: nowrap; line-height: .98; }
+    .cc [data-animal].two { white-space: normal; overflow-wrap: break-word; font-size: calc(1.85 * var(--u)); line-height: .94; }
+    .cc [data-lines] small { display: block; font: 700 calc(1.52 * var(--u))/1.15 var(--font-body); }
+    .cc :is([data-lines] small, [data-by], [data-speaker], [data-title], [data-best] span:nth-child(2)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cc :is([data-title], [data-speaker], [data-best] span:nth-child(2)) { padding-block: .15em; margin-block: -.15em; } /* room for the tail of a y */
+    .cc [data-lines] .left { background: #1b1e24; color: #d1d4dc; }
+    .cc-game aside { grid-column: 2; position: relative; display: grid; place-items: center; font: 900 calc(4 * var(--u))/1 var(--font-display); text-wrap: balance; }
+    .cc [data-last] { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #1b1e24; }
+    .cc [data-last]:has(img[hidden]) { grid-template-rows: 100%; }
+    .cc figure img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+    .cc [data-last] figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left; padding: calc(.8 * var(--u)); }
+    .cc [data-last] strong { font-size: calc(3.5 * var(--u)); }
+    .cc [data-last] b { grid-column: 2; grid-row: 1 / 3; color: var(--gold-2); }
+    .cc [data-by] { font: 700 calc(1.8 * var(--u))/1.2 var(--font-body); }
+    .cc-message { display: flex; align-items: center; justify-content: center; font: 800 calc(2.7 * var(--u))/1.1 var(--font-display); white-space: pre; }
+    .cc [data-speaker] { max-width: 32%; color: var(--gold-2); flex-shrink: 0; }
+    .cc [data-says] { min-width: 0; }
+    .cc .cc-controls { position: absolute; right: 2vw; bottom: 1vh; display: flex; gap: 8px; }
+    .cc form { display: flex; border-radius: 8px; overflow: hidden; }
+    .cc form > * { border: 0; color: white; background: #262a32; padding: 6px 12px; min-width: 0; font: 800 max(18px, calc(1.7 * var(--u)))/1 var(--font-display); }
+    .cc form button { background: var(--gold); color: #101114; cursor: pointer; }
+    .cc-url { font: 700 calc(1.8 * var(--u))/1.15 var(--font-display); color: var(--text-2); align-self: center; text-align: left; }
+    .cc.auto :is(.cc-controls, .cc-buttons), .cc:not([data-phase="ask"]) :is(form, [data-lock]) { display: none; }
+    .cc-over { grid-template-rows: 18% minmax(0, 1fr) auto 7%; align-content: center; }
+    .cc-over h2 { display: flex; align-items: center; justify-content: center; color: var(--gold-2); font-size: calc(6.5 * var(--u)); white-space: pre; }
+    .cc [data-wins] { flex: none; }
+    .cc [data-title]:has(+ [data-wins]:empty) { white-space: normal; font-size: .75em; }
+    .cc [data-best] { grid-column: 1; display: grid; grid-template-rows: repeat(5, 1fr); gap: calc(.5 * var(--u)); }
+    .cc [data-best] li { display: grid; grid-template-columns: 1.1em minmax(0, 1fr) auto auto; align-items: center; gap: .4em; padding: 0 .35em; border-radius: .25em; background: #262a32; font-size: calc(2.8 * var(--u)); text-align: left; }
+    .cc [data-best] span:last-child { font-size: 1.2em; }
+    .cc [data-forgot] { grid-column: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; font: 800 calc(2.1 * var(--u))/1.15 var(--font-display); }
+    .cc [data-forgot] strong { color: var(--gold-2); font-size: 1.3em; }
+    .cc-over .cc-buttons { grid-row: 3; }
+    .cc-over .cc-url { grid-row: 4; }
+    @media (max-aspect-ratio: 1/1) {
+        .cc { --u: min(1vw, .59dvh); }
+        .cc-game, .cc-over { width: 100vw; height: 100dvh; padding: 3vw; grid-template-columns: minmax(0, 1fr); gap: calc(1.4 * var(--u)); }
+        .cc-game { grid-template-rows: 6% 15% minmax(0, 1fr) 9% 48px 5%; }
+        .cc-game header, .cc .cc-url { font-size: calc(5 * var(--u)); text-align: center; }
+        .cc-question h2 { font-size: calc(10 * var(--u)); }
+        .cc-question strong { font-size: calc(14 * var(--u)); }
+        .cc-game aside { display: none; }
+        .cc [data-lines] { gap: var(--u); }
+        .cc [data-lines] li { gap: .8vw; padding: 0 .7vw; border-radius: 1.3vw; font-size: calc(6 * var(--u)); }
+        .cc [data-lines] b { font-size: calc(4.1 * var(--u)); }
+        .cc [data-lines] img { width: 9vw; height: 85%; max-height: 12vw; }
+        .cc [data-lines] strong { font-size: calc(5.8 * var(--u)); }
+        .cc [data-lines] strong.two { font-size: calc(4.8 * var(--u)); }
+        .cc [data-lines] small { font-size: calc(3.65 * var(--u)); }
+        .cc-message { font-size: calc(5.4 * var(--u)); }
+        .cc .cc-controls { position: static; grid-row: 5; justify-content: center; }
+        .cc-controls form { flex: 1; }
+        .cc-controls input { width: 100%; }
+        .cc-game .cc-url { grid-row: 6; }
+        .cc-over { grid-template-rows: 12% 38% minmax(0, 1fr) auto 6%; }
+        .cc-over h2 { font-size: calc(10 * var(--u)); }
+        .cc [data-best] li { font-size: calc(6 * var(--u)); }
+        .cc [data-forgot] { grid-column: 1; grid-row: 3; grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: 100%; align-items: center; gap: 2vw; font-size: calc(5.3 * var(--u)); }
+        .cc-over .cc-buttons { grid-row: 4; }
+        .cc-over .cc-url { grid-row: 5; }
+        .cc.auto :is(.cc-game, .cc-over) { position: absolute; top: 14.1vh; left: 13.1vw; width: 73.8vw; height: 46.8vh; padding: 0; gap: .55vw; }
+        .cc.auto .cc-game { grid-template-rows: 17% minmax(0, 1fr) 7% 5%; }
+        .cc.auto header { display: none; }
+        .cc.auto .cc-question h2 { font-size: calc(8.4 * var(--u)); }
+        .cc.auto .cc-question strong { font-size: calc(10.5 * var(--u)); }
+        .cc.auto [data-lines] { gap: .55vw; }
+        .cc.auto [data-lines] li { gap: .6vw; padding: 0 .4vw; font-size: calc(5 * var(--u)); }
+        .cc.auto [data-lines] b { font-size: calc(3.6 * var(--u)); }
+        .cc.auto [data-lines] img { width: 6.5vw; height: 8.4vw; }
+        .cc.auto [data-lines] strong { font-size: calc(4.8 * var(--u)); }
+        .cc.auto [data-lines] strong.two { font-size: calc(4.18 * var(--u)); line-height: .9; }
+        .cc.auto [data-lines] small { font-size: calc(3.1 * var(--u)); line-height: 1.03; }
+        .cc.auto .cc-message { font-size: calc(4.6 * var(--u)); }
+        .cc.auto .cc-url { grid-row: 4; font-size: calc(3.65 * var(--u)); }
+        .cc.auto .cc-over { grid-template-rows: 15% 46% minmax(0, 1fr) 6%; }
+        .cc.auto [data-best] li { font-size: calc(5.2 * var(--u)); }
+        .cc.auto [data-forgot] { font-size: calc(4.6 * var(--u)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .cc [data-lines] :is(.found, .left) { animation: cc-flip .24s ease-out both; }
+        @keyframes cc-flip { from { transform: perspective(500px) rotateX(-90deg); } }
+    }
+</style>

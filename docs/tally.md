@@ -18,6 +18,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     rare_start, rare_finish                  Rare Spawn, today's seven questions
     rare_more_start, rare_more_finish        Rare Spawn without a limit
     common_start, common_finish              Common Spawn, first answer and final score of a three-board round
+    common_chat_start, common_chat_finish    Common Spawn for a chat, rounds begun and rounds finished with a scorer
+    common_chat_room                         a phone room opened for Common Spawn
     share                                    send a result to a friend, including Common Spawn
     mystery_start, mystery_finish            Mystery Fighter, today's animal
     size_start, size_finish                  Wrong Size, first answer and final score of five animals

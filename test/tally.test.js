@@ -104,9 +104,9 @@ test('the day’s own game counts under its name, every other round with “_mor
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
     assert.equal(countedAs('slow_tap', { page_kind: '/' }), '');
     // What the games really say is on the list.
-    const games = ['extreme-diff', 'rare-spawn', 'mystery-fighter', 'zoom', 'beat-animals', 'animal-bracket', 'rare-chat', 'auth'];
-    const said = new Set(games.flatMap((name) => [...read(`astro/src/scripts/${name}.js`).matchAll(/'((?:puzzle|rare|mystery|zoom|beat|bracket|rare_chat)_(?:start|finish)|sign_up)'/g)].map(([, event]) => event)));
-    assert.equal(said.size, 15, `${[...said]}`);
+    const games = ['extreme-diff', 'rare-spawn', 'mystery-fighter', 'zoom', 'beat-animals', 'animal-bracket', 'rare-chat', 'common-chat', 'auth'];
+    const said = new Set(games.flatMap((name) => [...read(`astro/src/scripts/${name}.js`).matchAll(/'((?:puzzle|rare|mystery|zoom|beat|bracket|rare_chat|common_chat)_(?:start|finish)|common_chat_room|sign_up)'/g)].map(([, event]) => event)));
+    assert.equal(said.size, 18, `${[...said]}`);
     for (const event of said) assert.ok(COUNTED.has(event), event);
 });
 

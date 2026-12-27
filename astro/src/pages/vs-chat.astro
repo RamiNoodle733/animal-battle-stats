@@ -46,7 +46,7 @@ const jsonLd = [
         try {
             var goOn = /[?&]state=/.test(location.search) && sessionStorage.getItem('abs:twitch-for');
             sessionStorage.removeItem('abs:twitch-for');
-            if (goOn === '/rare-spawn/chat') {
+            if (goOn === '/rare-spawn/chat' || goOn === '/common-spawn/chat') {
                 goOn += location.search;
                 history.replaceState(null, '', location.pathname);
                 location.replace(goOn);

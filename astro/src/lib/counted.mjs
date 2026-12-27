@@ -5,7 +5,7 @@ export const ROBLOX = ['dig_out', 'launch_an_ai', 'filthy', 'big_swing', 'bubble
 export const PLACES = ['page', 'home', 'games', 'round'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
-const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'lion'];
+const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login'
@@ -16,7 +16,7 @@ export const COUNTED = new Set([
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is
     'roblox_top', 'roblox_menu', 'roblox_home', // on the way to /roblox-games: the button at the top of every page, the menu, the home page's tile
-    'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'lion_open',
+    'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'common_chat_room', 'lion_open',
     'letters_try', 'letters_play', // "Animals that start with N": an answer in its box, and the way from there into Rare Spawn
     ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', 'letters_try', 'letters_play'].map((name) => `${name}_${code}`))
 ]);

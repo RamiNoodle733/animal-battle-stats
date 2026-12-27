@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import CommonChat from '../../components/CommonChat.astro';
+import { stamped } from '../../lib/games.js';
+import { absoluteUrl } from '../../lib/site.js';
+
+const path = '/common-spawn/chat';
+const title = 'Common Spawn for Your Chat: Free Live Game | Animal Battle Stats';
+const description = 'Find ten hidden animals with your Twitch chat, a live stream or a class. Be first to name each one and score points. Play free on phones or let it run in OBS.';
+const questions = [
+    ['How do we play?', 'Type an animal that fits the question. Be first to open a line and it’s yours. Number one earns 100 points, number two earns 90, down to 10 for number ten. Most points after three boards wins.'],
+    ['Which streams does it work with?', 'Connect Twitch to read answers straight from chat. On YouTube Live, TikTok or another stream, open a room. Viewers scan the code or type the five numbers at animalbattlestats.com/join. That works in a classroom too.'],
+    ['Can it run by itself?', 'Yes. Choose “Let it run by itself” for one round after another. You can also use the link below as a browser source in OBS.'],
+    ['Where does the order come from?', 'We use how often English books mention each animal and how often people look it up on Wikipedia. Animals best known for the clue come first.'],
+    ['Is it like Family Feud?', 'The covered board works the same way. Here nobody was surveyed. The order comes from books and Wikipedia.']
+];
+const jsonLd = [
+    { '@type': 'WebApplication', name: 'Common Spawn for your chat', url: absoluteUrl(path), applicationCategory: 'GameApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description },
+    { '@type': 'FAQPage', mainEntity: questions.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }
+];
+---
+<Base title={title} description={description} path={path} image={stamped('/images/games/common-spawn/preview.jpg')} imageAlt="Common Spawn: find the top ten animals" active="games" jsonLd={jsonLd}>
+    <script is:inline slot="head">
+        // The show may hand us messages while the game module is still loading.
+        window.commonChat = window.rareChat = function (name, words) { window.commonChat.waiting.push([name, words]); };
+        window.commonChat.waiting = [];
+    </script>
+    <CommonChat />
+    <div class="cc-more">
+        {questions.map(([q, a]) => <section><p><strong>{q}</strong></p><p>{a}</p></section>)}
+        <p><a class="link" href="/common-spawn/chat?auto">Run in OBS</a></p>
+        <p><a class="link" href="/rare-spawn/chat">Play Rare Spawn with your chat</a></p>
+        <p><a class="link" href="/common-spawn">Play Common Spawn on your own</a></p>
+        <details><summary>Photo credits</summary><div data-credits></div></details>
+    </div>
+</Base>

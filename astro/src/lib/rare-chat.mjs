@@ -41,7 +41,7 @@ const isSlip = (line, name, { of, far }) => {
     return rest > 2 && far <= Math.ceil(rest / 3) && (of.startsWith(name) || of.endsWith(name));
 };
 // Reads what a chat writes. load(start): the names that start like this (data/rare/names). Gives back what judge() says.
-export function makeReader(load) {
+export function makeReader(load, decide = judge, normalize = (_id, words) => words) {
     const books = new Map();
     const open = (...starts) => {
         const key = starts.join();
@@ -49,19 +49,22 @@ export function makeReader(load) {
         return books.get(key);
     };
     return async function read(id, text) {
-        const { whole, inside } = wordsIn(text);
+        const parts = wordsIn(text);
+        const whole = normalize(id, parts.whole);
         const starts = filesFor(whole);
         let got = { is: 'unknown' };
-        if (starts.length) got = judge(id, whole, await open(...starts));
-        if (got.is === 'yes' && !got.slip) return got;
+        if (starts.length) got = decide(id, whole, await open(...starts));
+        // A custom judge can name a refused animal. Keep the whole name (e.g. sea lion).
+        if ((got.is === 'yes' && !got.slip) || (got.is === 'no' && got.name)) return got;
         // Inside a sentence a name has to be spelled right, or every second line of a chat would be some animal.
-        for (const words of inside) {
+        for (const part of parts.inside) {
+            const words = normalize(id, part);
             const key = keyOf(clean(words));
             if (key.length < 3) continue;
             if (got.slip && isSlip(keyOf(clean(whole)), key, got.slip)) continue;
             const found = (await Promise.all(filesFor(words).map((start) => open(start)))).flatMap((book) => book.get(key) || []);
-            const one = found.length ? judge(id, words, new Map([[key, found]])) : null;
-            if (one?.is === 'yes') return one;
+            const one = found.length ? decide(id, words, new Map([[key, found]])) : null;
+            if (one?.is === 'yes' || (one?.is === 'no' && one.name)) return one;
         }
         return got;
     };

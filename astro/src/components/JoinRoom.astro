@@ -76,6 +76,24 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
         </form>
         <ol class="jr-said" data-rare-said></ol>
     </div>
+    <div class="rs jr-rare" data-screen="common" lang="en" hidden>
+        <header class="jr-rtop"><b data-common-me></b><span data-common-turn></span></header>
+        <p class="jr-line" role="status" data-line hidden></p>
+        <div class="jr-card" data-common-card role="status"></div>
+        <button type="button" class="xd-link" data-common-leave>Leave the room</button>
+        <form class="rs-ask" data-common-form autocomplete="off" hidden>
+            <p class="rs-top"><span>Find the top ten</span><b data-common-clock></b></p>
+            <h2 data-common-ask></h2>
+            <label class="rs-box">
+                <span class="visually-hidden">Your animal</span>
+                <input type="text" data-common-text enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="40" placeholder="type an animal" />
+                <button type="submit">Go</button>
+            </label>
+            <p class="rs-says" data-common-says role="status"></p>
+            <p class="jr-soft">Keep naming animals. The first person to find each line gets its points.</p>
+        </form>
+        <p class="jr-soft" data-common-stay></p>
+    </div>
 </section>
 
 <style is:global>
@@ -149,7 +167,7 @@ const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
     }
 
     /* Rare Spawn */
-    html .jr[data-phase="rare"] .xd-back { display: none; }
+    html .jr:is([data-phase="rare"], [data-phase="common"]) .xd-back { display: none; }
     html .jr-rare { padding-top: 14px; }
     html .jr-rtop { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 12px; font: 800 1.15rem/1.1 var(--font-display); color: var(--text-2); }
     html .jr-rtop b { font-weight: 900; font-size: 1.3rem; color: var(--gold-2); }

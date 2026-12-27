@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import GamesLike from '../../components/GamesLike.astro';
+import CommonSpawn from '../../components/CommonSpawn.astro';
+import { dataOf } from '../../lib/games-like.js';
+import { stamped } from '../../lib/games.js';
+import { CHECKED, KINDS, questions } from '../../lib/krillion-opposite.mjs';
+import { LIST } from '../../lib/like-krillion.mjs';
+import { absoluteUrl } from '../../lib/site.js';
+
+const path = `${LIST}/opposite`;
+const heading = 'The opposite of Krillion: the common answer wins';
+const lead = 'In Krillion the rarest right answer wins. These games reward common answers.';
+const games = KINDS.flatMap((kind) => kind.games);
+const ours = [{ name: 'Common Spawn', url: absoluteUrl('/common-spawn') }];
+---
+<Base
+    title="Opposite of Krillion: Games Where the Common Answer Wins"
+    description="Looking for the opposite of Krillion? Play Common Spawn here, then try Crowdict, formerly Noillirk, Hivemind, Wonderhop and Unkrillion."
+    path={path}
+    image={stamped('/images/games/common-spawn/preview.jpg')}
+    imageAlt="Common Spawn: find the top ten animals"
+    jsonLd={dataOf({ heading, path, games, questions, above: [['Games like Krillion', absoluteUrl(LIST)]], ours })}
+    active="games"
+    biome="arena"
+>
+    <GamesLike heading={heading} lead={lead} kinds={KINDS} questions={questions} path={path} checkedOn={CHECKED}>
+        <section class="gl-common">
+            <h2>Common Spawn</h2>
+            <p>We made this one. Try one board here, or play three at a time for free.</p>
+            <CommonSpawn taste />
+        </section>
+    </GamesLike>
+</Base>
+<style>
+    .gl-common > h2 { margin: 0; font: 900 2rem/1 var(--font-display); }
+    .gl-common > p { color: var(--text-2); line-height: 1.5; margin: 8px 0 16px; }
+</style>

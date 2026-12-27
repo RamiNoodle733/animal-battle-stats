@@ -25,7 +25,7 @@ export const KINDS = [
     {
         heading: 'Common answers win',
         games: [
-            { name: 'Noillirk', url: 'https://noillirk.com/', animal: 'wildebeest', text: 'Krillion backwards, its name too. Ten questions, and the answer most people give is worth the most. You can keep playing for free. It’s being renamed Crowdict.' },
+            { name: 'Crowdict', url: 'https://crowdict.com/', animal: 'wildebeest', text: 'It was called Noillirk until December 2026. Ten questions a day, 30 seconds each. In Crowd mode the most common answer wins. In Rare mode the rarest wins.' },
             { name: 'Wonderhop', url: 'https://wonderhop.io/', animal: 'kangaroo', text: 'Four short games a day: the most common answer, the rarest, the oldest and the newest. In nine languages.' }
         ]
     }
@@ -47,7 +47,7 @@ export const ENDLESS = [
         heading: 'Different rules',
         games: [
             { name: 'Unkrillion', url: 'https://unkrillion.app/unlimited', animal: 'leatherback-sea-turtle', text: 'You get the answer and write the question, and the rarest question wins. Seven new answers every round, as many rounds as you like.' },
-            { name: 'Noillirk', url: 'https://noillirk.com/unlimited', animal: 'wildebeest', text: 'Here the most common answer wins. Pick 10 questions, 20 or no end, about everything or one topic, like food, sports or geography.' }
+            { name: 'Crowdict', url: 'https://crowdict.com/unlimited', animal: 'wildebeest', text: 'It was called Noillirk until December 2026. Play 10 questions, 20 or as many as you like. In Crowd mode the most common answer wins.' }
         ]
     }
 ];

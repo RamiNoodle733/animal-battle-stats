@@ -1,0 +1,135 @@
+---
+import DailyThree from './DailyThree.astro';
+import UiIcon from './UiIcon.astro';
+import boards from '../../../data/boards.json';
+import { FIRST, SECONDS, roundOf } from '../lib/common-spawn.mjs';
+
+const { taste = false } = Astro.props;
+const first = taste ? 'stripes' : roundOf(FIRST)[0];
+const board = boards[first];
+---
+<section class="cs" data-common data-first={first} data-board={JSON.stringify(board)} data-taste={taste ? '' : undefined} aria-label="Common Spawn">
+    <div data-play>
+        {!taste && <h1>Common Spawn</h1>}
+        <p class="cs-intro" data-intro>Find the top ten. Three misses or {SECONDS} seconds. Only animals that don’t fit cost a miss.</p>
+        <div class="cs-head">
+            <span data-turn>{taste ? 'One board' : 'Board 1 of 3'}</span>
+            <b data-count>0 of 10</b>
+            <span data-misses aria-label="0 misses">{[1, 2, 3].map(() => <i aria-hidden="true">×</i>)}</span>
+            <strong><span data-clock>{SECONDS}</span>s</strong>
+        </div>
+        <h2 data-ask>{board.question}</h2>
+        <div class="cs-stage">
+            <ol data-lines>
+                {board.top.map((_, index) => <li><b>{index + 1}</b></li>)}
+            </ol>
+            <figure data-last>
+                <img width="640" height="480" alt="" hidden />
+                <figcaption>What’s number one?</figcaption>
+            </figure>
+        </div>
+        <form autocomplete="off">
+            <input type="text" aria-label="Type an animal" placeholder="Type an animal" enterkeyhint="go" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60" />
+            <button type="submit">Go</button>
+        </form>
+        <p data-says role="status"></p>
+        <span class="visually-hidden" data-notice role="status"></span>
+        {taste ? <a class="btn btn-gold" href="/common-spawn">Play all three boards</a> : <button type="button" class="btn btn-gold" data-next hidden>Next board</button>}
+    </div>
+    {!taste && <div data-end hidden>
+        <h2 data-total tabindex="-1"></h2>
+        <p data-verdict></p>
+        <p data-best></p>
+        <div data-forgot></div>
+        <div class="cs-actions">
+            <button class="btn btn-gold btn-lg" type="button" data-again>Again</button>
+            <button class="btn btn-lg" type="button" data-share><UiIcon name="share" />Send it to a friend</button>
+        </div>
+        <p data-sent role="status"></p>
+        <a class="link" href="/rare-spawn">Now the other way round: Rare Spawn</a>
+        <DailyThree game="common-spawn" />
+    </div>}
+    <small>Ranked by how often English books use the name and how often its Wikipedia page is looked up. What a board is best known for comes first.</small>
+    <details hidden><summary>Photo credits</summary><div data-credits></div></details>
+    <noscript>Turn on JavaScript to play.</noscript>
+</section>
+<script>
+    import '../scripts/common-spawn.js';
+</script>
+
+<style is:global>
+    body.on-air { --hud-h: 0px; --dock-h: 0px; grid-template-rows: auto; }
+    body.on-air > :is(.hud, .dock, .site-footer), body.on-air .cs-more,
+    body.on-air .gl > :not(.gl-common), body.on-air .gl-common > :not(.cs) { display: none; }
+    body.on-air .screen { padding-block: 4px; }
+    body.on-air .gl { padding: 0; }
+    .cs { width: min(100%, 900px); margin: 0 auto; text-align: center; }
+    .cs :is(h1, h2, p, figure, ol) { margin: 0; padding: 0; }
+    .cs :is(h1, h2) { font: 900 clamp(1.85rem, 6vw, 2.5rem)/1 var(--font-display); text-wrap: balance; }
+    .cs h1, .cs [data-count], .cs figcaption, .cs a.link { color: var(--gold-2); }
+    .cs .cs-intro { margin: 5px 0 9px; color: var(--text-2); line-height: 1.25; }
+    .cs-head { display: flex; justify-content: space-between; align-items: center; font: 800 1.2rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+    .cs-head strong { font-size: 1.65rem; min-width: 2em; text-align: right; }
+    .cs-head i { color: var(--text-2); opacity: .5; font: 900 1.6rem/1 var(--font-display); margin: 0 2px; }
+    .cs-head i.miss { color: #ff6b4a; opacity: 1; }
+    .cs-stage { display: grid; gap: 16px; grid-template-columns: 1.1fr 1fr; margin: 9px 0; }
+    .cs ol { display: grid; gap: 3px; list-style: none; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+    .cs li { display: flex; align-items: center; gap: 8px; height: clamp(34px, 4.7vh, 48px); overflow: hidden; background: #262a32; border-radius: 8px; text-align: left; padding: 0 8px; }
+    .cs li b { flex: none; width: 1.1em; text-align: center; color: var(--text-2); font: 900 1.2rem/1 var(--font-display); }
+    .cs li img { flex: none; width: 46px; height: 100%; object-fit: cover; }
+    .cs li span { flex: 1; min-width: 0; font: 800 1.5rem/1 var(--font-display); white-space: nowrap; }
+    .cs li[data-hint]::after { content: attr(data-hint); flex: 1; text-align: center; color: var(--text-2); font: 800 1.55rem/1 var(--font-display); }
+    .cs li.found { background: var(--gold); color: #101114; }
+    .cs li.found b { color: inherit; }
+    .cs li.left { color: var(--text-2); background: #1b1e24; }
+    .cs li.left img { opacity: .65; }
+    .cs figure { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: #1b1e24; }
+    .cs figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cs figcaption { position: relative; width: 100%; padding: 8px; font: 900 2rem/1 var(--font-display); }
+    .cs img:not([hidden]) + figcaption { align-self: end; background: #101114; }
+    .cs form { display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden; border-radius: 12px; background: #1d2026; border: 2px solid #fff; }
+    .cs input, .cs form button { min-width: 0; height: 46px; padding: 0 12px; border: 0; background: none; color: #fff; font: 800 1.45rem/1 var(--font-display); }
+    .cs input::placeholder { color: #b9bdc7; }
+    .cs form button { min-width: 74px; background: var(--gold); color: #17130a; cursor: pointer; }
+    .cs [data-says] { min-height: 2.35em; margin: 5px 0 0; font-weight: 700; line-height: 1.15; }
+    .cs > small, .cs details, .cs [data-best] { display: block; margin-top: 6px; color: var(--text-2); font-size: .82rem; }
+    .cs summary { cursor: pointer; }
+    .cs details a { color: var(--gold-2); }
+    .cs [data-total] { font-size: clamp(3.8rem, 14vw, 6rem); color: var(--gold-2); outline: 0; }
+    .cs [data-next] { margin-top: 8px; }
+    .cs [data-verdict] { font-size: 1.25rem; font-weight: 700; }
+    .cs [data-forgot] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 480px; margin: 12px auto; }
+    .cs [data-forgot] figure { min-height: 94px; }
+    .cs [data-forgot] figure:first-child { grid-column: 1/-1; min-height: clamp(160px, 28vh, 320px); }
+    .cs [data-forgot] figure:not(:first-child) figcaption { font-size: 1rem; padding: 4px; overflow-wrap: anywhere; }
+    .cs .cs-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .cs [data-sent] { overflow-wrap: anywhere; }
+    @media (max-width: 760px) {
+        .cs-stage { display: block; }
+        .cs [data-last] { display: none; }
+        .cs ol { grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); gap: 4px; }
+        .cs li { height: 52px; padding: 0 4px 0 3px; gap: 5px; }
+        .cs li b { font-size: 1rem; }
+        .cs li img { width: 40px; height: 100%; }
+        .cs li span { font-size: 1.25rem; }
+        .cs .cs-actions { flex-direction: column; }
+        .cs-head { font-size: 1.05rem; }
+        .cs.cs-tight :is(h1, .cs-intro), .cs.cs-tight > :is(small, details), .cs.cs-tight [data-play] > a { display: none; }
+        .cs.cs-tight h2 { font-size: 1.38rem; }
+        .cs.cs-tight .cs-stage { margin: 5px 0; }
+        .cs.cs-tight li { height: 38px; }
+        .cs.cs-tight input, .cs.cs-tight form button { height: 39px; }
+        .cs.cs-tight [data-says] { font-size: .88rem; }
+    }
+    @media (max-width: 350px) { .cs li img { width: 28px; } }
+    @media (max-width: 760px) and (max-height: 700px) { .cs:not(.cs-tight) li { height: 38px; } .cs .cs-intro { display: none; } }
+    @media (max-width: 760px) { .cs[data-taste]:not(.cs-tight) li { height: 40px; } }
+    @media (prefers-reduced-motion: no-preference) {
+        .cs li[data-hint] { animation: cs-press .24s ease-in-out; }
+        @keyframes cs-press { 50% { transform: scale(.98); } }
+        .cs li:is(.found, .left) { animation: cs-flip .2s ease-out both; }
+        .cs li.repeat { animation: cs-shake .28s; }
+        @keyframes cs-flip { from { transform: perspective(400px) rotateX(-90deg); } }
+        @keyframes cs-shake { 25%, 75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+    }
+</style>

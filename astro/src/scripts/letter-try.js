@@ -14,10 +14,10 @@ async function english() {
     const [rules, cards] = await Promise.all([import('../lib/rare.mjs'), import('./rare-card.js')]);
     const not = { pig: 'No pigs in this one. Try another.', human: 'nice try.', unknown: 'We don’t know that one. Try another.' };
     if (page === 'baby') {
-        const [{ babyList, babyAnswer }, { default: data }] = await Promise.all([import('../lib/baby-names.mjs'), import('../../../data/baby-names.json')]);
+        const [{ asked, babyList, babyAnswer }, { default: data }] = await Promise.all([import('../lib/baby-names.mjs'), import('../../../data/baby-names.json')]);
         const { lookup } = babyList(data);
         return {
-            rules: { ...rules, filesFor: (typed) => lookup(typed) ? [] : rules.filesFor(typed) }, cards, names: cards.names, not,
+            rules: { ...rules, filesFor: (typed) => (lookup(asked(typed)) ? [] : rules.filesFor(asked(typed))) }, cards, names: cards.names, not,
             judge: (typed, book) => babyAnswer(typed, book, lookup)
         };
     }

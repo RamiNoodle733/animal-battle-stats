@@ -130,7 +130,8 @@ test('each baby word has an animal, and each photo belongs to it and is credited
     assert.deepEqual(three.map(({ kind }) => kind), ['known', 'uncommon', 'rare']);
     assert.ok(three.every(({ photo }) => photo));
     const cards = [...three, ...rest];
-    assert.equal(new Set(cards.map(({ word }) => word)).size, 84);
+    assert.ok(babies.words.length > 80);
+    assert.equal(new Set(cards.map(({ word }) => word)).size, babies.words.length);
     const used = cards.map(({ photo }) => photo).filter(Boolean);
     assert.equal(new Set(used).size, used.length);
     for (const { word, animals: names, name, photo } of cards) {
@@ -184,19 +185,23 @@ test('the baby box answers in both directions with all the words and the right a
 });
 
 test('the baby box uses the game’s display names and the most specific group', async () => {
-    const { babyList, babyAnswer } = await babyRules;
+    const { asked, babyList, babyAnswer } = await babyRules;
     const { bookOf, filesFor } = await rules;
     const { lookup } = babyList(babies);
-    const say = (typed) => babyAnswer(typed, bookOf(...filesFor(typed).map((start) => require(`../data/rare/names/${start}.json`))), lookup);
-    assert.equal(say('labrador').text, 'A baby Labrador Retriever is a puppy or a pup.');
+    const say = (typed) => babyAnswer(typed, bookOf(...filesFor(asked(typed)).map((start) => require(`../data/rare/names/${start}.json`))), lookup);
+    // the name as it was typed, unless the spelling was off
+    for (const [typed, text] of Object.entries({
+        labrador: 'A baby labrador is a puppy or a pup.', 'white rhino': 'A baby white rhino is a calf.', 'bald eagl': 'A baby Bald eagle is an eaglet.',
+        'what is a baby swan called?': 'A baby swan is a cygnet.', 'baby goat': 'A baby goat is a kid.', 'red fox': 'A baby red fox is a kit or a cub.', 'musk ox': 'A baby musk ox is a calf.'
+    })) assert.equal(say(typed).text, text);
     for (const [word, names] of Object.entries({
-        chick: ['bald eagle'], duckling: ['mandarin duck'], gosling: ['Canada goose'], cygnet: ['black swan'], owlet: ['snowy owl'],
+        chick: ['robin'], eaglet: ['bald eagle'], duckling: ['mandarin duck'], gosling: ['Canada goose'], cygnet: ['black swan'], owlet: ['snowy owl'],
         kitten: ['Maine Coon', 'ocelot'], cub: ['Bengal tiger', 'black bear'], foal: ['Shetland pony'], pup: ['whale shark', 'harbor seal', 'vampire bat'],
         calf: ['blue whale', 'bottlenose dolphin', 'caribou', 'reindeer'], fawn: ['white-tailed deer'], joey: ['numbat'], fry: ['goldfish'],
         tadpole: ['American bullfrog'], hatchling: ['painted turtle', 'green iguana', 'king cobra', 'American crocodile', 'T. rex'],
         caterpillar: ['monarch butterfly'], larva: ['honey bee'], spiderling: ['jumping spider'], zoea: ['blue crab'], paralarva: ['giant squid', 'blue-ringed octopus']
     })) for (const name of names) assert.ok(say(name).text?.endsWith(` ${word}.`), name);
-    for (const [typed, is] of Object.entries({ pig: 'pig', human: 'human', asdfgh: 'unknown', 'red panda': 'no' })) assert.equal(say(typed).is, is, typed);
+    for (const [typed, is] of Object.entries({ pig: 'pig', human: 'human', asdfgh: 'unknown', sloth: 'no' })) assert.equal(say(typed).is, is, typed);
 });
 
 const dist = path.join(root, 'dist');

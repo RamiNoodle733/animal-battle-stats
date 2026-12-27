@@ -58,13 +58,13 @@ test('baby animal names work both ways on a 320 px phone', async (t) => {
     const page = await open(t, '/baby-animal-names', { width: 320, height: 568 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
     for (const [typed, answer] of [
-        ['hare', 'A baby hare is a leveret.'], ['labrador', 'A baby Labrador Retriever is a puppy or a pup.'],
+        ['hare', 'A baby hare is a leveret.'], ['labrador', 'A baby labrador is a puppy or a pup.'], ['what is a baby swan called', 'A baby swan is a cygnet.'],
         ['leveret', 'A leveret is a baby hare.'], ['asdfgh', 'We don’t know that one. Try another.'],
-        ['pig', 'No pigs in this one. Try another.'], ['human', 'nice try.'], ['red panda', 'We don’t know a word for that one.']
+        ['pig', 'No pigs in this one. Try another.'], ['human', 'nice try.'], ['sloth', 'We don’t know a word for that one.']
     ]) {
         await type(page, typed);
         await says(page, answer);
-        assert.equal(await at(page, 'got').isVisible(), typed === 'hare' || typed === 'leveret');
+        assert.equal(await at(page, 'got').isVisible(), /hare|leveret|swan/.test(typed));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, typed);
     }
     await page.locator('.ln-credits summary').click();

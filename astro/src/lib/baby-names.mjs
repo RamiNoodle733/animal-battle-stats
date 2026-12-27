@@ -62,9 +62,28 @@ export function babyCards({ words, photos }) {
     };
 }
 
+// By the last word of the name ("African bush elephant"), from the same list of animal names. What isn't sure stays out.
+const BY_NAME = [
+    [/\b(mammoth|mastodon|elephant|rhinoceros|hippopotamus|giraffe|okapi|tapir|camel|dromedary|manatee|dugong|sea cow|buffalo|bison|yak|cattle|cow|ox|bull|zebu|gaur|banteng|aurochs|muskox|takin|wildebeest|walrus|moose|elk|wapiti|reindeer|caribou)$/, 'calf'],
+    [/\b(antelope|gazelle|impala|springbok|eland|kudu|oryx|gemsbok|nyala|bongo|sitatunga|waterbuck|hartebeest|topi|addax|nilgai|lechwe|reedbuck|blackbuck|gerenuk|duiker|dik dik|bushbuck|roan|sable antelope)$/, 'calf fawn'],
+    [/\b(monkey|macaque|baboon|gibbon|siamang|orangutan|gorilla|chimpanzee|bonobo|lemur|marmoset|tamarin|langur|colobus|mandrill|tarsier|loris|galago|sifaka|indri)$/, 'infant'],
+    [/\b(weasel|stoat|ermine|marten|polecat|mink|ferret|skunk|raccoon|fisher|wolverine|muskrat|beaver|squirrel|chipmunk)$/, 'kit'],
+    [/\b(otter|mongoose|meerkat|mole|shrew|desman|armadillo|coyote|jackal|dhole|dingo|wild dog|wolf|anteater|tamandua|hyrax)$/, 'pup'],
+    [/\b(fox)$/, 'kit cub'], [/\b(hyena|red panda|panda)$/, 'cub'], [/\b(hedgehog)$/, 'hoglet'], [/\b(porcupine)$/, 'porcupette'], [/\b(echidna|platypus)$/, 'puggle'],
+    [/\b(llama|alpaca|vicuna|guanaco)$/, 'cria'], [/\b(hare|jackrabbit)$/, 'leveret'], [/\b(rabbit|cottontail)$/, 'kit kitten'], [/\b(sheep|mouflon|argali|urial)$/, 'lamb'],
+    [/\b(goat|ibex|markhor|tahr)$/, 'kid'], [/\b(ass|donkey|onager|kiang|zebra|quagga|pony|mule)$/, 'foal'],
+    [/\b(eagle)$/, 'eaglet'], [/\b(falcon|hawk|kestrel|goshawk|sparrowhawk)$/, 'eyas chick'], [/\b(pigeon|dove)$/, 'squab'], [/\b(turkey)$/, 'poult'], [/\b(peafowl|peacock)$/, 'peachick'], [/\b(guineafowl)$/, 'keet'],
+    [/\b(eel)$/, 'elver', /electric|moray|wolf|spiny/], [/\b(ray|stingray|whipray|sawfish|guitarfish)$/, 'pup'], [/\b(salamander|newt|axolotl|hellbender|mudpuppy)$/, 'larva'], [/\b(toad)$/, 'tadpole toadlet'],
+    [/\b(grasshopper|cricket|locust|cicada|cockroach|mantis|dragonfly|damselfly|mayfly|stonefly|katydid|termite|earwig|stick insect|leaf insect|aphid|bed bug|assassin bug|stink bug|shield bug|water strider|leafhopper|louse)$/, 'nymph'], [/\b(tick|mite)$/, 'larva nymph'], [/\b(clam|scallop|conch|abalone|limpet|cockle)$/, 'veliger'],
+    [/\b(beetle|weevil|ladybug|ladybird|firefly|glowworm|flea|lacewing|mosquito|gnat|midge)$/, 'larva'], [/(fly)$/, 'maggot larva', /butter|caddis|saw|white|scorpion/],
+    [/\b(lobster|shrimp|prawn|krill|barnacle)$/, 'larva', /mantis/], [/\b(starfish|sea star)$/, 'larva'], [/\b(sea urchin|sand dollar)$/, 'pluteus'], [/(jellyfish|coral)$/, 'planula'], [/\b(mussel)$/, 'glochidium', /zebra|blue|mediterranean|green/], [/\b(oyster)$/, 'spat'],
+    [/\b(snail|slug)$/, 'hatchling', /sea|cone/], [/\b(scorpion)$/, 'scorpling', /water|whip|pseudo/]
+];
+
 // The more specific groups come first, e.g. a shark also belongs to fish.
 function young(name, groups) {
     const has = (kind) => groups.includes(GROUPS[kind]);
+    if (!['dog', 'catbreed', 'horse', 'bat', 'shark'].some(has)) for (const [fits, words, not] of BY_NAME) if (fits.test(name) && !not?.test(name)) return words.split(' ');
     if (has('dog')) return ['puppy', 'pup'];
     if (has('catbreed')) return ['kitten'];
     if (has('cat')) return [/\b(lion|tiger|leopard|jaguar|cheetah|cougar|puma|panther)\b/.test(name) ? 'cub' : 'kitten'];
@@ -81,6 +100,7 @@ function young(name, groups) {
     if (has('frog')) return ['tadpole'];
     if (has('dino') || has('snake') || has('turtle') || has('lizard') || (has('reptile') && /crocodile|alligator|caiman|gharial/.test(name))) return ['hatchling'];
     if (has('butterfly')) return ['caterpillar'];
+    if (has('rodent')) return ['pup'];
     if (has('bee')) return ['larva'];
     if (has('spider')) return ['spiderling'];
     if (has('crab') && /crab$/.test(name) && !name.endsWith('horseshoe crab')) return ['zoea'];
@@ -88,7 +108,11 @@ function young(name, groups) {
     return [];
 }
 
-export function babyAnswer(typed, book, lookup) {
+// "what is a baby swan called", "baby swan"
+export const asked = (typed) => typed.replace(/^\W*(?:what\W*s?\s+(?:is\s+)?|(?:the\s+)?name\s+(?:of|for)\s+)?(?:an?\s+|the\s+)?(?:baby|young)\s+(?=\S)/i, '').replace(/\s+(?:is\s+)?called\W*$/i, '');
+
+export function babyAnswer(question, book, lookup) {
+    const typed = asked(question);
     const own = lookup(typed);
     if (own) return { is: 'yes', ...own };
     const got = judgeBy({ word: () => true }, typed, book);
@@ -99,7 +123,9 @@ export function babyAnswer(typed, book, lookup) {
     for (const entries of book.values()) for (const { text, animal: [name, looks, photo, groups, latin] } of entries) {
         if (looks !== got.looks || photo !== got.photo || (name !== got.name && !(latin && keyOf(text) === keyOf(got.name)))) continue;
         const words = young(flat(got.name), groups);
-        if (words.length) return { is: 'yes', text: `A baby ${got.name} is ${choices(words.map(withArticle))}.` };
+        // as somebody typed it, "white rhino", unless the spelling was off
+        const called = /[a-z]/.test(typed) && book.has(keyOf(clean(typed))) ? clean(typed) : got.name;
+        if (words.length) return { is: 'yes', text: `A baby ${called} is ${choices(words.map(withArticle))}.` };
         return { is: 'no' };
     }
     return { is: 'no' };

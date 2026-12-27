@@ -1,7 +1,7 @@
 {
   "words": [
     {"word":"cub","kind":"known","animals":["bear","lion","tiger","wolf","fox","leopard","cheetah","jaguar","giant panda","polar bear","hyena","raccoon","badger"]},
-    {"word":"pup","kind":"known","animals":["dog","wolf","seal","sea lion","otter","sea otter","bat","mole","shark","stingray","mouse","hamster","gerbil","guinea pig","prairie dog","armadillo"]},
+    {"word":"pup","kind":"known","animals":["dog","wolf","seal","sea lion","otter","sea otter","bat","mole","shark","stingray","mouse","hamster","gerbil","guinea pig","prairie dog","armadillo","meerkat","rat","squirrel"]},
     {"word":"puppy","kind":"known","animals":["dog"]},
     {"word":"kitten","kind":"known","animals":["cat","rabbit","squirrel","beaver","rat"]},
     {"word":"calf","kind":"known","animals":["cow","elephant","whale","dolphin","giraffe","hippopotamus","rhinoceros","moose","elk","camel","manatee","narwhal","wildebeest","aardvark","bison"]},
@@ -18,7 +18,7 @@
     {"word":"caterpillar","kind":"known","animals":["butterfly","moth"]},
     {"word":"maggot","kind":"known","animals":["fly"]},
     {"word":"larva","kind":"known","animals":["bee","wasp","ladybug","ant","beetle"]},
-    {"word":"kit","kind":"uncommon","animals":["fox","ferret","beaver","rabbit","skunk","raccoon","weasel","mink","muskrat","chinchilla"]},
+    {"word":"kit","kind":"uncommon","animals":["fox","ferret","beaver","rabbit","skunk","raccoon","weasel","mink","muskrat","chinchilla","squirrel"]},
     {"word":"colt","kind":"uncommon","animals":["horse","donkey","zebra"],"note":"a young male"},
     {"word":"filly","kind":"uncommon","animals":["horse","donkey","zebra"],"note":"a young female"},
     {"word":"yearling","kind":"uncommon","animals":["horse"],"note":"between one and two years old"},
@@ -35,7 +35,7 @@
     {"word":"pullet","kind":"uncommon","animals":["chicken"],"note":"a young hen"},
     {"word":"cockerel","kind":"uncommon","animals":["chicken"],"note":"a young rooster"},
     {"word":"heifer","kind":"uncommon","animals":["cow"],"note":"a young cow without a calf"},
-    {"word":"fry","kind":"uncommon","animals":["fish"]},
+    {"word":"fry","kind":"uncommon","animals":["fish","salmon","trout"]},
     {"word":"fingerling","kind":"uncommon","animals":["fish"],"note":"about as long as a finger"},
     {"word":"polliwog","kind":"uncommon","animals":["frog"],"note":"another word for a tadpole"},
     {"word":"froglet","kind":"uncommon","animals":["frog"]},
@@ -48,6 +48,8 @@
     {"word":"puggle","kind":"rare","animals":["echidna","platypus"]},
     {"word":"cria","kind":"rare","animals":["alpaca","llama","vicuña","guanaco"]},
     {"word":"chulengo","kind":"rare","animals":["guanaco"]},
+    {"word":"pangopup","kind":"rare","animals":["pangolin"]},
+    {"word":"meerkitten","kind":"rare","animals":["meerkat"]},
     {"word":"porcupette","kind":"rare","animals":["porcupine"]},
     {"word":"hoglet","kind":"rare","animals":["hedgehog"]},
     {"word":"binlet","kind":"rare","animals":["binturong"]},
@@ -86,6 +88,8 @@
     {"word":"kitling","kind":"rare","animals":["cat"],"note":"an old word for a kitten"}
   ],
   "photos": {
+    "pangolin": "Q2191516",
+    "meerkat": "Q134015",
     "bear": "Q11788",
     "lion": "Q140",
     "tiger": "Q19939",

@@ -1,4 +1,5 @@
 # Later photo assignments by name and monthly views. Zero removes a stale link.
+Anna's hummingbird	4585	Q564265
 Australian lungfish	3726	Q782345
 Banana spider	1398	Q4853876
 Banded sugar ant	1458	x2b6782d58

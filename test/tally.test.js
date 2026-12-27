@@ -71,6 +71,13 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     const said = await (await ask()).json();
     assert.equal(said.build, 'abc');
     assert.deepEqual(Object.values(said.days), [{ rare_start: 1, rare_untimed: 1 }]);
+    for (const { slug } of require('../data/zoos.json')) {
+        for (const step of ['open', 'guess', 'done', 'send', 'on']) {
+            const name = `zoo_${step}_${slug.replaceAll('-', '_')}`;
+            assert.equal((await send(name)).status, 204, name);
+        }
+    }
+    assert.equal((await send('zoo_open_unknown')).status, 400);
     env.COUNTS = { limit: async () => ({ success: false }) };
     assert.equal((await send('rare_start')).status, 429);
     delete env.COUNTS;

@@ -99,6 +99,7 @@ execFileSync(process.execPath, [path.join(repoRoot, 'node_modules', 'astro', 'bi
 run('scripts/images/build-og.js');
 run('scripts/images/build-cards.mjs');
 run('scripts/images/build-sizes.mjs');
+run('scripts/images/build-zoo-cards.mjs');
 fs.rmSync(path.join(astroOut, 'data', 'og-jobs.json'), { force: true });
 fs.rmSync(path.join(astroOut, 'data', 'card-jobs.json'), { force: true });
 fs.rmSync(path.join(astroOut, 'data', 'size-jobs.json'), { force: true });

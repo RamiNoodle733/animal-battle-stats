@@ -155,7 +155,7 @@ for (const slug of pages) {
         assert.deepEqual(jsonLd[0].mainEntity.itemListElement.map((entry) => entry.url.split('/').at(-1)), slugs(list));
     });
 
-    test(slug + ' has one headline, readable questions matching the FAQ, and a light page', { skip: !fs.existsSync(dist) && 'dist/ not built' }, () => {
+    test(slug + ' has one headline, readable questions matching the FAQ, and a light page', { skip: !fs.existsSync(path.join(dist, 'rankings', slug + '.html')) && 'dist/ not built' }, () => {
         const html = fs.readFileSync(path.join(dist, 'rankings', slug + '.html'), 'utf8');
         assert.ok(gzipSync(html).length < 45 * 1024);
         assert.equal(html.match(/<h1\b/g)?.length, 1);

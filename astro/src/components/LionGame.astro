@@ -1,4 +1,5 @@
 ---
+import WeekPlace from './WeekPlace.astro';
 // Don't Wake the Lion (/dont-wake-the-lion): two to eight friends, each on their own phone, name animals in turn, and whoever runs out of time
 // wakes the lion. scripts/lion.js runs it, lib/lion.mjs has the rules, edge/party-room.mjs a party. docs/party.md
 // The colors from common to legendary and the pay are Rare Spawn's, and its styles come along with this import.
@@ -106,6 +107,7 @@ const lion = (name) => ({ src: `/images/lion/${name}.webp`, srcset: `/images/lio
         <h2 class="lw-won" data-won tabindex="-1"></h2>
         <p class="lw-won-line" data-won-line></p>
         <ol class="lw-table" data-table></ol>
+        <WeekPlace />
         <p class="rs-purse lw-purse" data-pay-part="sum" hidden><img src="/images/ui/icons/coin.svg" width="40" height="40" alt="" /><span><b data-pay-coins>0</b> BattlePoints</span><b data-pay-xp></b></p>
         <p class="rs-level" data-pay-part="levels" hidden><b data-pay-level></b><span data-pay-bar><i></i></span><small data-pay-left></small></p>
         <p class="rs-go lw-again"><button class="btn btn-gold btn-lg" type="button" data-again><span data-again-text>Play again</span></button></p>

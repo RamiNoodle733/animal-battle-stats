@@ -61,7 +61,19 @@
   "Continue with Roblox": "Roblox ile devam et",
   "Just a name and a password": "Sadece ad ve şifre",
   "Log in": "Giriş yap",
-  "Language": "Dil"
+  "Language": "Dil",
+  "You’re {n} this week": "Bu hafta {n}. sıradasın",
+  "You’d be {n} this week": "Bu hafta {n}. sırada olurdun",
+  "{n} XP more and you pass {name}": "{n} XP daha alırsan {name} adlı oyuncuyu geçersin",
+  "{name} is {n} XP behind you.": "{name} senden {n} XP geride.",
+  "Nobody else has XP yet this week.": "Bu hafta henüz senden başka XP alan yok.",
+  "Take {n} place": "{n}. sırayı al",
+  "One more round": "Bir tur daha",
+  "You": "Sen",
+  "Play Extreme Diff": "Extreme Diff oyna",
+  "+{n} XP and more": "+{n} XP ve fazlası",
+  "Play Rare Spawn": "Rare Spawn oyna",
+  "Play Mystery Fighter": "Mystery Fighter oyna"
  },
  "nl": {
   "Wikipedia has no page about it": "Geen pagina op de Nederlandstalige Wikipedia",
@@ -83,7 +95,19 @@
   "Continue with Roblox": "Doorgaan met Roblox",
   "Just a name and a password": "Alleen een naam en wachtwoord",
   "Log in": "Inloggen",
-  "Language": "Taal"
+  "Language": "Taal",
+  "You’re {n} this week": "Je staat deze week op plek {n}",
+  "You’d be {n} this week": "Je zou deze week op plek {n} staan",
+  "{n} XP more and you pass {name}": "Nog {n} XP en je haalt {name} in",
+  "{name} is {n} XP behind you.": "{name} staat {n} XP achter je.",
+  "Nobody else has XP yet this week.": "Niemand anders heeft deze week al XP.",
+  "Take {n} place": "Pak plek {n}",
+  "One more round": "Nog een ronde",
+  "You": "Jij",
+  "Play Extreme Diff": "Speel Extreme Diff",
+  "+{n} XP and more": "+{n} XP en meer",
+  "Play Rare Spawn": "Speel Rare Spawn",
+  "Play Mystery Fighter": "Speel Mystery Fighter"
  },
  "sv": {
   "Wikipedia has no page about it": "Ingen sida på svenska Wikipedia",
@@ -105,7 +129,19 @@
   "Continue with Roblox": "Fortsätt med Roblox",
   "Just a name and a password": "Bara namn och lösenord",
   "Log in": "Logga in",
-  "Language": "Språk"
+  "Language": "Språk",
+  "You’re {n} this week": "Du är på plats {n} den här veckan",
+  "You’d be {n} this week": "Du skulle vara på plats {n} den här veckan",
+  "{n} XP more and you pass {name}": "{n} XP till så går du om {name}",
+  "{name} is {n} XP behind you.": "{name} ligger {n} XP bakom dig.",
+  "Nobody else has XP yet this week.": "Ingen annan har fått XP den här veckan än.",
+  "Take {n} place": "Ta plats {n}",
+  "One more round": "En runda till",
+  "You": "Du",
+  "Play Extreme Diff": "Spela Extreme Diff",
+  "+{n} XP and more": "+{n} XP eller mer",
+  "Play Rare Spawn": "Spela Rare Spawn",
+  "Play Mystery Fighter": "Spela Mystery Fighter"
  },
  "id": {
   "Wikipedia has no page about it": "Belum ada halaman di Wikipedia bahasa Indonesia",
@@ -127,6 +163,18 @@
   "Continue with Roblox": "Lanjutkan dengan Roblox",
   "Just a name and a password": "Cukup nama dan kata sandi",
   "Log in": "Masuk",
-  "Language": "Bahasa"
+  "Language": "Bahasa",
+  "You’re {n} this week": "Minggu ini kamu di peringkat {n}",
+  "You’d be {n} this week": "Minggu ini kamu bisa di peringkat {n}",
+  "{n} XP more and you pass {name}": "{n} XP lagi dan kamu menyalip {name}",
+  "{name} is {n} XP behind you.": "{name} tertinggal {n} XP darimu.",
+  "Nobody else has XP yet this week.": "Baru kamu yang dapat XP minggu ini.",
+  "Take {n} place": "Ambil peringkat {n}",
+  "One more round": "Satu ronde lagi",
+  "You": "Kamu",
+  "Play Extreme Diff": "Main Extreme Diff",
+  "+{n} XP and more": "+{n} XP atau lebih",
+  "Play Rare Spawn": "Main Rare Spawn",
+  "Play Mystery Fighter": "Main Mystery Fighter"
  }
 }

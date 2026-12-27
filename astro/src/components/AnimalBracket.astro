@@ -1,4 +1,5 @@
 ---
+import WeekPlace from './WeekPlace.astro';
 // The animal bracket (/animal-bracket): 16 animals, you say who's stronger in all 15 fights, then they happen. scripts/animal-bracket.js runs
 // it and lib/bracket.mjs has the rules. The arena is the daily fights': same class names, and their styles come along with this import.
 //
@@ -38,6 +39,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
         </div>
         <p class="ab-press" data-press hidden><button class="btn btn-gold btn-lg" type="button" data-go></button></p>
         <div class="ab-end" data-end hidden>
+            <WeekPlace />
             <p class="ab-press">
                 <button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
                 <button class="btn btn-lg" type="button" data-next>Next bracket</button>

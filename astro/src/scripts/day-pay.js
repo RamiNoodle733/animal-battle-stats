@@ -1,6 +1,7 @@
 // What a finished day of a daily game pays, under its result (Mystery Fighter, Rare Spawn). A signed-in player's games go to the server,
 // which plays them again and pays once for each day (lib/rewards.js). A guest sees what is waiting, worked out with the same rules, and
 // keeps it by making an account.
+import { makeWeek } from './week-place.js';
 import { PAID_DAYS } from '../../../lib/extreme-pay.mjs';
 import { still } from './extreme-diff-show.js';
 import { count, say } from '../lib/tongue.mjs';
@@ -19,6 +20,7 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, still ? 0 : m
 export function makeDayPay({ root, action, labels, rules, today, finishedOn, send, same, markSaved, take, ours = () => true }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => root.querySelector(selector);
+    const week = makeWeek(root, (user) => { player = user; draw(); });
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
@@ -89,6 +91,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const theirs = account.game?.day === today() && ours(account.game) ? account.game : null;
         if (theirs && !same(theirs, finishedOn(today()))) return take(theirs);
         const games = waiting(account.last);
+        if (!games.length) week.show(player);
         if (!games.length) return theirs ? paid([theirs], theirs, window.ABS_USER, false) : hide();
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         note(say('Saving your score…'));
@@ -98,6 +101,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const reward = result.ok ? result.body.data : null;
         if (!reward) {
             if (!open) return;
+            week.hide();
             return note(result.status === 401 ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), logIn())
                 : `${say('Your score couldn’t be saved to your account.')} <button class="xd-link" type="button" data-pay-retry>${say('Try again')}</button>`);
         }
@@ -106,6 +110,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         showReward(reward, $('[data-pay-coins]'), { quiet: true });
         if (!open) return;
         if (!reward.days?.length) return reward.economy[action].game ? settle(false) : hide();
+        week.show(player);
         await paid(reward.days, reward, before, fresh);
         level(reward.progression);
         if (reward.levelsGained?.length) sfx.win();
@@ -126,6 +131,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         const days = rules.addDays(save, games);
         if (!days.length) return finishedOn(today())?.saved ? note(linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), logIn())) : hide();
         const total = (key) => days.reduce((sum, day) => sum + day[key], 0);
+        week.show(null, { coins: total('coins'), xp: total('xp') });
         part('sum', 'join');
         $('[data-pay-why]').textContent = save.streak > 1 ? say('Make a free account to keep it, and your {n}-day streak.', { n: save.streak }) : say('Make a free account to keep it.');
         offerJoin(panel, back());
@@ -139,7 +145,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
         else if (window.ABS_UNSURE) note(linked(say('Your score is safe on this device, but the server isn’t answering. <a>Refresh</a> to see what it pays.'), location.pathname));
         else invite(fresh);
     }
-    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
+    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     visitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
@@ -150,7 +156,7 @@ export function makeDayPay({ root, action, labels, rules, today, finishedOn, sen
     });
 
     return {
-        show(fresh) { open = true; hide(); draw(fresh); },
-        hide() { open = false; hide(); }
+        show(fresh) { week.wait(); open = true; hide(); draw(fresh); },
+        hide() { week.hide(); open = false; hide(); }
     };
 }

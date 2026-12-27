@@ -1,4 +1,5 @@
 ---
+import WeekPlace from './WeekPlace.astro';
 // Extreme Diff's screens: the opening, the arena, the pick, the verdict and the final score.
 // scripts/extreme-diff.js runs them; lib/extreme-diff.mjs holds the rules.
 import engine from '../../../js/battle-engine.js';
@@ -169,6 +170,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             <h2 data-title tabindex="-1"></h2>
             <p class="xd-total"><b data-total>0</b><small>/ {ROUNDS * 100}</small></p>
             <ol class="xd-strip" data-strip aria-hidden="true"></ol>
+            <WeekPlace />
             <p class="no-paid" data-no-paid hidden><img src="/images/ui/icons/coin.svg" width="22" height="22" alt="" /><b></b> <span></span></p>
             <p class="xd-friend" data-friend-result hidden></p>
             <NextOpponent />
@@ -600,6 +602,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-pinned b::after { content: var(--said, "Pinned"); font-weight: 500; }
     .xd-actions { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; }
     .xd-actions [hidden] + .btn { grid-column: 1 / -1; }
+    .xd-result .xd-actions:has([data-again][hidden]) { width: 100%; grid-template-columns: minmax(0, 1fr); }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     /* An upright tablet's half of the screen is too narrow for both buttons at full size, and Russian needs the most of it. */
     @media (min-width: 761px) and (max-width: 980px) {

@@ -228,12 +228,14 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (daily) draw();
         open().then(() => { if (user !== undefined) send(); });
     }
-    visitor.then((player) => {
+    function arrived(player) {
         user = player;
         account = user?.economy?.nextGuess;
         if (user || window.ABS_UNSURE) $('no-sign').hidden = true;
         sync();
-    });
+    }
+    visitor.then(arrived);
+    document.addEventListener('abs:ready', ({ detail }) => { if (user === null) arrived(detail); });
     window.addEventListener('online', send);
     window.addEventListener('storage', ({ key }) => {
         if (key === 'abs-next-' + tomorrow && daily) draw();

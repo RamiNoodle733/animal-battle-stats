@@ -237,7 +237,7 @@ function end(fresh = false) {
     drawThree();
     view('end');
     $('total').textContent = sum;
-    if (!day) pay.hide(); else if (!fresh || still) pay.show(false);
+    if (!day) pay.hide(); else pay.show(fresh);
     league.over(day);
     if (!day) $('share').classList.remove('btn-gold'); // one gold button: seven more
     if (!fresh) return;
@@ -251,7 +251,7 @@ function end(fresh = false) {
         if (mine !== round) return;
         const part = Math.min(1, Math.max(0, time - start) / 900);
         $('total').textContent = Math.round(sum * (1 - (1 - part) ** 3));
-        if (part < 1) requestAnimationFrame(step); else if (day) pay.show(true);
+        if (part < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
 }

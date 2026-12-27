@@ -337,9 +337,9 @@ function paintChip(user) {
 
 // A guest who has played sees the level an account would start with, next to the way in. The page before leaves it in abs:level, so
 // it is there from the first moment (Base.astro). Not on a device that had an account: that one has a level of its own.
-function paintGuestLevel(now = false) {
+function paintGuestLevel(now = false, other) {
     if (!chip || window.ABS_USER || window.ABS_UNSURE || !newHere()) return;
-    const { level, coins, xp } = guestLevel();
+    const { level, coins, xp } = guestLevel(Date.now(), other);
     const node = chip.querySelector('.lvl');
     const news = now && level > (Number(node.textContent) || 1);
     chip.classList.toggle('has-level', level > 1);
@@ -350,7 +350,7 @@ function paintGuestLevel(now = false) {
     try { if (level > 1) localStorage.setItem('abs:level', level); else localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     if (news && !matchMedia('(prefers-reduced-motion: reduce)').matches) node.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
 }
-document.addEventListener('abs:waiting', () => paintGuestLevel(true));
+document.addEventListener('abs:waiting', ({ detail }) => paintGuestLevel(true, detail || undefined));
 
 // "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
 export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
@@ -524,11 +524,12 @@ async function savePicks() {
     toast(`Your ${came.picks === 1 ? 'pick is' : `${came.picks} picks are`} on your account${came.coins ? `: ${came.coins} BattlePoints and ${came.xp} XP` : ''}.`);
 }
 
-visitor.then(async (user) => {
+async function saveWaiting(user) {
     if (!user) return;
     await saveGames(user);
     await savePicks();
-});
+}
+export const waitingSaved = visitor.then(saveWaiting);
 
 // Who is signed in: { user, token }, with no user for a guest. A guest gets a plain answer too, so an error or a
 // dropped connection is asked again rather than taken for one. Null when nobody answers.
@@ -551,6 +552,30 @@ export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
 // It comes back to this very view: some pages keep the open tab or card in the address.
 export const loginHere = (back = location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
+async function signedIn(who) {
+    const { user } = who;
+    window.ABS_USER = user;
+    window.ABS_TOKEN = who.token || null;
+    window.ABS_AUTH = 'user';
+    keepAsking(true);
+    document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
+    paintChip(user);
+    paintAccountStreak(user.economy?.extreme);
+    if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
+        const { chooseName } = await import('./choose-name.js').catch(() => ({}));
+        if (chooseName?.(user)) return;
+    }
+    document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+}
+
+export async function joinedHere() {
+    const who = await askWho();
+    if (!who?.user) return null;
+    await signedIn(who);
+    await saveWaiting(who.user);
+    return who.user;
+}
+
 if (chip) {
     chip.href = loginHere();
     chip.addEventListener('click', () => { if (!window.ABS_USER) chip.href = loginHere(); });
@@ -568,18 +593,7 @@ if (chip) {
             if (!who) toast('The server isn’t answering. Refresh to see your account.');
             return;
         }
-        window.ABS_USER = user;
-        window.ABS_TOKEN = who.token || null;
-        window.ABS_AUTH = 'user';
-        keepAsking(true);
-        document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
-        paintChip(user);
-        paintAccountStreak(user.economy?.extreme);
-        if (user.needsPublicName && !['/login', '/signup', '/reset-password', '/forgot-password'].includes(location.pathname)) {
-            const { chooseName } = await import('./choose-name.js').catch(() => ({}));
-            if (chooseName?.(user)) return;
-        }
-        document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+        await signedIn(who);
     });
 }
 

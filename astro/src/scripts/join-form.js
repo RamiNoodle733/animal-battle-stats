@@ -5,7 +5,7 @@ import { measure } from './analytics.js';
 import { accountWords } from './account-words.js';
 import authReturn from '../../../lib/auth-return.js';
 
-export async function openJoin(button) {
+export async function openJoin(button, joined) {
     const code = button.closest('[lang]')?.lang || 'en';
     const say = ['tr', 'nl', 'sv', 'id'].includes(code)
         ? await import('../../../data/rare/join.json').then(({ default: words }) => (line) => words[code][line] || line)
@@ -53,12 +53,16 @@ export async function openJoin(button) {
         }
         keepAsking(true);
         measure('sign_up', { method: 'password' });
+        if (joined) return joined();
         location.assign(authReturn.safeReturnPath(decodeURIComponent(button.dataset.back)));
     });
     // Swap choices in place. Late provider responses cannot move the form under a finger.
     button.parentElement.classList.add('joining');
     button.setAttribute('aria-expanded', 'true');
-    button.after(form);
+    if (joined) {
+        submit.classList.remove('btn-gold');
+        button.parentElement.after(form);
+    } else button.after(form);
     username.focus({ preventScroll: true });
     form.scrollIntoView({ block: 'nearest' });
 }

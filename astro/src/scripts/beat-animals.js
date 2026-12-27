@@ -168,6 +168,7 @@ async function finish(first) {
     $('[data-send]').hidden = false;
     $('[data-pair]').hidden = true;
     $('[data-result]').hidden = false;
+    pay.show(first);
     $('[data-undo]').hidden = true;
     $('[data-line]').textContent = '';
     $('[data-sum]').textContent = '';
@@ -199,7 +200,6 @@ async function finish(first) {
     $('[data-sum]').innerHTML = `You said you’d beat <b>${result.said}</b> of ${SIZE}.<br />The numbers say <b>${result.real}</b>.`;
     ending(result);
     if (first) $('[data-result]').focus({ preventScroll: true });
-    pay.show(first);
     count(mine);
 }
 

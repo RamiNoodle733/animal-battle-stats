@@ -25,9 +25,9 @@ export function levelOf(xp) {
     return level;
 }
 
-export function guestLevel(now = Date.now()) {
+export function guestLevel(now = Date.now(), other = {}) {
     const { coins, xp } = onThisDevice(dayNumber(now));
     const picks = Math.min(PICK.cap, readPending(now).filter(({ kind }) => kind === 'fight').length);
-    const sum = { coins: coins + picks * PICK.coins, xp: xp + picks * PICK.xp };
+    const sum = { coins: coins + picks * PICK.coins + (other.coins || 0), xp: xp + picks * PICK.xp + (other.xp || 0) };
     return { ...sum, level: levelOf(sum.xp) };
 }

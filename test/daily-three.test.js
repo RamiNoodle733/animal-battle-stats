@@ -41,3 +41,9 @@ test('a game from the account counts too, and a save somebody broke doesn’t st
     kept.set(`abs-rare-${DAY + 1}`, 'null');
     assert.deepEqual(doneOn(DAY + 1), ['mystery-fighter']);
 });
+
+test('a translated Rare Spawn day also counts for the next game', () => {
+    kept.set(`abs-rare-de-${DAY + 2}`, JSON.stringify({ typed: Array(SIZE).fill('okapi') }));
+    assert.deepEqual(doneOn(DAY + 2), ['rare-spawn']);
+    assert.deepEqual(doneOn(DAY + 3), []);
+});

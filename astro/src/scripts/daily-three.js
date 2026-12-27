@@ -7,12 +7,17 @@ import { visitor } from './site.js';
 const box = document.querySelector('[data-three]');
 const inside = THREE.includes(box?.dataset.three); // the game it stands under is one of the three
 let elsewhere = { day: null, games: [] }; // what the account finished on another device
+export function doneToday(day, user) {
+    const { extreme, rare, mystery } = user?.economy || {};
+    const games = { 'extreme-diff': extreme, 'rare-spawn': rare, 'mystery-fighter': mystery };
+    const here = doneOn(day);
+    return THREE.filter((game) => here.includes(game) || games[game]?.game?.day === day || (elsewhere.day === day && elsewhere.games.includes(game)));
+}
 export function drawThree() {
     if (!box) return;
     const now = Date.now();
     const day = dayNumber(now);
-    const here = doneOn(day);
-    const done = THREE.filter((game) => here.includes(game) || (elsewhere.day === day && elsewhere.games.includes(game)));
+    const done = doneToday(day, window.ABS_USER);
     const all = done.length === THREE.length;
     box.hidden = inside && !done.includes(box.dataset.three) && canKeep(); // a browser that keeps nothing still shows the way on
     box.querySelector('[data-three-count]').textContent = all ? 'All 3 done today' : done.length ? `${done.length} of 3 done today` : inside ? 'Two more for today' : 'New every day';

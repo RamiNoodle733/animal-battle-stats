@@ -586,7 +586,7 @@ test('a game paid in another tab shows its pay in this one, on the start screen 
 // One more round, always the same one: the closest animals go into the first `sent` fights, and nobody into the others.
 async function another(page, sent, round = 4711) {
     await page.evaluate((at) => { window.chance = Math.random; Math.random = () => at; }, (round + .5) / game.EXTRAS);
-    await page.locator('[data-again]').tap();
+    await page.locator('[data-again]:visible, [data-extreme] [data-week-play]:visible').first().tap();
     await phase(page, 'pick');
     await page.evaluate(() => { Math.random = window.chance; });
     const picks = game.answers(engine, game.models, game.dealExtra(round, pools)).map(({ slug }, index) => (index < sent ? slug : null));
@@ -613,6 +613,7 @@ test('an extra round pays a guest too: it lands on what waits already, and one w
     await landed(page);
     const waits = async () => Promise.all(['coins', 'xp'].map(async (what) => Number((await text(page, `[data-pay-${what}]`)).replace(/\D/g, ''))));
     const [coins, xp] = await waits();
+    assert.ok(await page.locator('[data-week-place]').isHidden(), 'before the first week the old extra round button stays');
     assert.equal(await text(page, '[data-again]'), `Play 7 more+${EXTRA.coins} BP`);
     const picks = await another(page, 4);
     assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
@@ -624,6 +625,7 @@ test('an extra round pays a guest too: it lands on what waits already, and one w
     assert.deepEqual([wait, top], [[{ round: 4711, picks }], Number(await text(page, '[data-total]'))]);
     // Seven more and both ways to an account are on the first screen of a phone.
     await page.setViewportSize({ width: 360, height: 640 });
+    await page.evaluate(() => document.fonts.ready);
     for (const each of ['[data-again]', '[data-join-with="google"]', '[data-join-with="roblox"]']) {
         assert.ok(await page.locator(each).evaluate((node) => { const box = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 4)); }), `${each} is in sight`);
     }

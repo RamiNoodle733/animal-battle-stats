@@ -1,4 +1,5 @@
 ---
+import WeekPlace from './WeekPlace.astro';
 // Mystery Fighter (/mystery-fighter): an animal hides in the arena, you send others at it, and every fight tells something about it.
 // scripts/mystery-fighter.js runs it and lib/mystery.mjs has the rules. The arena and the box to type in are the daily fights': same
 // class names, and their styles come along with this import.
@@ -31,6 +32,7 @@ const { endless = false } = Astro.props;
         <div class="mf-end" data-end hidden>
             <h2 data-end-title tabindex="-1"></h2>
             <p class="mf-line" data-end-line></p>
+            {!endless && <WeekPlace />}
             {endless && <p class="mf-run" data-run></p>}
             <div class="mf-press">
                 {endless

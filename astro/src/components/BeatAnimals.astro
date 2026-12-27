@@ -1,4 +1,5 @@
 ---
+import WeekPlace from './WeekPlace.astro';
 // Animals I could beat in a fight (/animals-i-could-beat-in-a-fight): 20 animals walk in one after the other, at their real size next to the
 // word YOU, which is as tall as a person. You tap a tier, and the board is your tier list. scripts/beat-animals.js runs it, lib/beat.mjs has the
 // animals and the rules. The styles of what it pays are the daily game's (.xd-pay in components/ExtremeDiff.astro), copied at the end.
@@ -39,6 +40,7 @@ const [first] = list;
             <p class="bt-sum" data-sum></p>
         </div>
     </div>
+    <WeekPlace />
     <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
     <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg>{first.kg}</span></p>
     <ol class="bt-board" data-board>
@@ -223,6 +225,8 @@ const [first] = list;
         .bt[data-phase="done"] .bt-row li { flex-basis: calc((100% - 15px) / 6); height: 82px; }
         .bt[data-phase="done"] .bt-row li img { height: 56px; }
         .bt-end { grid-area: end; }
+        .bt[data-phase="done"]:has(> [data-week-place]:not([hidden])) { grid-template-areas: "head head" "stage board" "week board" "send board" "end board"; grid-template-rows: auto auto auto auto 1fr; }
+        .bt > [data-week-place] { grid-area: week; }
         .bt-send { grid-area: send; }
         .bt-worst ul { grid-template-columns: minmax(0, 1fr); }
     }

@@ -1,6 +1,7 @@
 // What a finished animal bracket pays (components/AnimalBracket.astro), and a finished list of animals somebody could beat
 // (components/BeatAnimals.astro): the same for everybody, right or wrong. The first one of a day pays, and each only once. A signed-in
 // player's go to the server (lib/rewards.js). A guest sees what is waiting, and keeps it by making an account.
+import { makeWeek } from './week-place.js';
 import { PAY as BRACKET_PAY } from '../lib/bracket.mjs';
 import { untilNext } from '../lib/extreme-diff-day.mjs';
 import { still } from './extreme-diff-show.js';
@@ -19,6 +20,7 @@ const BRACKET = { action: 'bracket', sent: 'brackets', one: 'bracket', pay: BRAC
 export function makeBracketPay({ root, pending, here, markSaved, game: { action, sent, one, pay: PAY } = BRACKET }) {
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
+    const week = makeWeek(root, (user) => { player = user; draw(); });
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = null;
@@ -79,6 +81,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         const known = pending().filter(({ id }) => account.done.includes(id)).map(({ id }) => id);
         if (known.length) markSaved(known);
         const games = pending();
+        if (!games.length && open) week.show(player);
         if (!games.length) return open ? note('It’s saved to your account.') : hide();
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
         if (open) note('Saving it to your account…');
@@ -88,6 +91,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         const reward = result.ok ? result.body.data : null;
         if (!reward) {
             if (!open) return;
+            week.hide();
             return note(result.status === 401 ? `You’ve been logged out. <a class="link" href="${logIn()}">Log in</a> and it gets saved.`
                 : 'It couldn’t be saved to your account. <button class="xd-link" type="button" data-pay-retry>Try again</button>');
         }
@@ -95,6 +99,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         player.economy = reward.economy;
         if (reward[action]) showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open });
         if (!open) return;
+        week.show(player);
         if (!reward[action]) return later();
         part('sum', 'levels');
         level(before);
@@ -109,6 +114,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
     const logIn = () => `/login?returnTo=${back()}`;
     async function invite(first) {
         if (!pending().length) return here()?.saved ? note(`This one is on an account. <a class="link" href="${logIn()}">Log in</a>`) : hide();
+        week.show(null, PAY);
         part('sum', 'join');
         offerJoin(panel, back());
         await numbers(PAY, first);
@@ -122,7 +128,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
         else if (window.ABS_UNSURE) note('It’s safe on this device, but the server isn’t answering. Refresh the page to see your BattlePoints.');
         else invite(first);
     }
-    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
+    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     visitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
@@ -131,7 +137,7 @@ export function makeBracketPay({ root, pending, here, markSaved, game: { action,
     });
 
     return {
-        show(first) { open = true; hide(); draw(first); },
-        hide() { open = false; hide(); }
+        show(first) { week.wait(); open = true; hide(); draw(first); },
+        hide() { week.hide(); open = false; hide(); }
     };
 }

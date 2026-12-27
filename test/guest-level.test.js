@@ -38,6 +38,10 @@ test('everything an account is paid for at once counts, and nothing else', () =>
     const xp = day.xp + 2 * EXTRA.xp + PICK.cap * PICK.xp;
     assert.deepEqual(guestLevel(noon), { coins: day.coins + 2 * EXTRA.coins + PICK.cap * PICK.coins, xp, level: calculateLevelFromTotalXp(xp).level });
 
+    const other = { xp: 60, coins: 100 };
+    assert.deepEqual(guestLevel(noon, other), { coins: guestLevel(noon).coins + 100, xp: xp + 60, level: calculateLevelFromTotalXp(xp + 60).level });
+    assert.equal(guestLevel(noon).xp, xp, 'the game on screen is added only once');
+
     // What an account already has, and a game from before the paid week, are not waiting any more.
     device({ [saveKey(today)]: played(640, { saved: true }), [saveKey(today - 8)]: played(500) });
     assert.deepEqual(guestLevel(noon), { coins: 0, xp: 0, level: 1 });

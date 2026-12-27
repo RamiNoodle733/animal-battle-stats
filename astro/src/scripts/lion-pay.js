@@ -1,5 +1,6 @@
 // What a party of Don't Wake the Lion pays, under its result. The room signs what somebody did (edge/party-room.mjs) and the server checks
 // that and pays (lib/lion.js). A guest keeps the signed games on this device until they make an account.
+import { makeWeek } from './week-place.js';
 import { GAMES, KEPT_DAYS, paying, payFor } from '../../../lib/lion-pay.mjs';
 import { still } from './extreme-diff-show.js';
 import { offerJoin, signIns } from './join.js';
@@ -17,6 +18,7 @@ const keep = (tokens) => kept.set('localStorage', KEY, tokens.length ? tokens.sl
 export function makeLionPay(root) {
     const $ = (selector) => root.querySelector(selector);
     const panel = $('[data-pay]');
+    const week = makeWeek(root, (user) => { player = user; draw(); });
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false;
     let sending = false;
@@ -59,6 +61,7 @@ export function makeLionPay(root) {
         const result = await authApi('lion', { method: 'POST', body: { games: tokens } });
         sending = false;
         const reward = result.ok ? result.body.data : null;
+        if (!reward) week.hide();
         if (!reward && result.status !== 400) {
             if (open) {
                 note(result.status === 401 ? `You’ve been logged out. <a class="link" href="/login?returnTo=${encodeURIComponent(location.pathname)}">Log in</a> and it gets saved.`
@@ -70,6 +73,7 @@ export function makeLionPay(root) {
         if (!reward) { if (open) part(); return; }
         showReward(reward, open ? $('[data-pay-coins]') : null, { quiet: open });
         if (!open) return;
+        week.show(player);
         if (!reward.coins) { note(`${GAMES} games a day pay, and you’ve had yours. Come back tomorrow for more.`); return; }
         part('sum', 'levels');
         level(before);
@@ -81,6 +85,7 @@ export function makeLionPay(root) {
         const pays = paying(waiting().map(read)).map(payFor);
         if (!pays.length) { part(); return; }
         const total = (key) => pays.reduce((sum, pay) => sum + pay[key], 0);
+        week.show(null, { coins: total('coins'), xp: total('xp') });
         part('sum', 'join');
         $('[data-pay-why]').textContent = pays.length > 1 ? `That’s from your last ${pays.length} games. Make a free account to keep it.` : 'Make a free account to keep it.';
         offerJoin(panel, encodeURIComponent(location.pathname));
@@ -93,7 +98,7 @@ export function makeLionPay(root) {
         else if (window.ABS_UNSURE) note('It’s safe on this device, but the server isn’t answering. Refresh the page to see your BattlePoints.');
         else invite();
     }
-    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) draw(); });
+    panel.addEventListener('click', (event) => { if (event.target.closest('[data-pay-retry]')) { week.wait(); draw(); } });
     visitor.then((user) => {
         player = user?.economy ? user : null;
         if (!player) signIns();
@@ -102,7 +107,7 @@ export function makeLionPay(root) {
     return {
         // The room says it once more to somebody who comes back to the result.
         bring(token) { if (!waiting().includes(token) && !kept.get('sessionStorage', KEY)?.includes(token)) { keep([...waiting(), token]); kept.set('sessionStorage', KEY, [...(kept.get('sessionStorage', KEY) || []), token].slice(-9)); } draw(); },
-        show() { open = true; part(); draw(); },
-        hide() { open = false; part(); }
+        show() { week.wait(); open = true; part(); draw(); },
+        hide() { week.hide(); open = false; part(); }
     };
 }

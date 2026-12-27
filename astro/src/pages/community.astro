@@ -1,4 +1,6 @@
 ---
+import { MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { EXTRA, STREAK, payFor } from '../../../lib/extreme-pay.mjs';
 import SocialLinks from '../components/SocialLinks.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -50,7 +52,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
 
             <section class="panel mid" aria-label="Players and animal rankings">
                 <div class="tabs" role="tablist" aria-label="Rankings">
-                    <button type="button" role="tab" aria-selected="true" data-mid-tab="players"><Icon name="medal" size={20} />Standings</button>
+                    <button type="button" role="tab" aria-selected="true" data-mid-tab="week" data-early>This week</button>
+                    <button type="button" role="tab" aria-selected="false" data-mid-tab="all" data-early>All time</button>
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="trending"><Icon name="fire" size={20} />Trending</button>
                     <button type="button" role="tab" aria-selected="false" data-mid-tab="leaders"><Icon name="trophy" size={20} />Records</button>
                 </div>
@@ -64,13 +67,18 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <div class="leaders" data-leaders><p class="muted small">Loading animal records…</p></div>
                 </div>
                 <div class="mid-pane scroll" data-mid="players" data-col="players">
-                    <div class="player-key"><span>Rank · Player</span><span>Level</span><span>Points</span></div>
+                    <p class="small week-border" data-week-border hidden></p>
+                    <div class="player-key"><span>Rank · Player</span><span>Level</span><span data-xp-head>This week</span></div>
+                    <div class="week-empty" data-week-empty hidden>
+                        <p>Nobody has any XP yet this week. Finish today’s Extreme Diff and you’re 1st.</p>
+                        <a class="btn btn-gold" href="/extreme-diff">Play Extreme Diff</a>
+                    </div>
                     <ol class="players" data-players aria-label="Player rankings"></ol>
                     <div class="player-foot">
                         <span class="muted small" data-player-count role="status"></span>
                         <button type="button" class="btn btn-sm" data-player-more>Load more players</button>
                     </div>
-                    <p class="small muted">Earn XP and BattlePoints by calling fights, voting on animals, running tournaments and posting.</p>
+                    <p class="small muted">Extreme Diff pays up to {payFor(MAX_SCORE, STREAK.days + 1).xp} XP a day and {EXTRA.xp} XP for each of the first {EXTRA.most} extra rounds.</p>
                 </div>
             </section>
 
@@ -386,7 +394,14 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .discussions :global(.msg header .chip) { white-space:normal; }
     .discussions :global(.thread-link .chip) { font-size:.72rem; }
     .hub :global(.player:nth-child(-n+3)) { background:linear-gradient(100deg,rgba(246,180,0,.11),rgba(10,12,16,.52)); border-color:rgba(246,180,0,.3); }
-    .hub :global(.player.is-me) { border-color:var(--cyan-2); }
+    .mid > .tabs { flex-wrap: nowrap; padding-inline: 4px; gap: 2px; }
+    .mid > .tabs button { flex: 1 0 auto; min-width: 0; padding-inline: 3px; font-size: .94rem; letter-spacing: 0; white-space: nowrap; }
+    .mid > .tabs :global(img) { display: none; }
+    .week-border, .week-empty { margin: 0 0 12px; text-align: center; }
+    .week-empty .btn { margin-top: 10px; }
+    .hub :global(.player-gap) { text-align: center; color: var(--muted); }
+    .hub :global(.player .pass) { grid-column: 2 / -1; font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; }
+    .hub :global(.player .take) { grid-column: 2 / -1; background: #16171b; color: white; text-align: center; padding: 8px; border-radius: 6px; font-weight: 800; }
     .composer { padding: 10px 14px; border-bottom: 1px solid var(--line); }
     .composer textarea { width: 100%; resize: none; padding: 10px 12px; background: rgba(9, 10, 12, 0.6); border: 1px solid var(--line-2); border-radius: 10px; color: var(--text); font: inherit; }
     .composer textarea:focus { outline: none; border-color: var(--cyan); }
@@ -546,8 +561,10 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-group > details > summary::before) { content:none; }
     .hub :global(.ev-group .ev-list) { margin:4px 8px 8px 16px; min-height:0; }
     .hub :global(.ev-group .ev-jump) { padding:6px 16px; }
-    .hub :global(.player.is-me) { background: #0c343d; box-shadow: inset 3px 0 #57efff; }
-    .hub :global(.player.is-me .pname b)::after { content: ' · You'; color: #6eeff7; }
+    .hub :global(.players .player.is-me) { background: var(--gold); border-color: var(--gold); color: #171108; }
+    .hub :global(.players .player.is-me :is(.pos,.ptitle,.rank-xp)) { color: inherit; text-shadow: none; }
+    .hub :global(.players .is-me .xpbar) { background: rgb(0 0 0 / .16); }
+    .hub :global(.players .is-me .xpbar i) { background: #171108; }
     @media(max-width:480px) {
         .ev-views button, .ev-views a { padding:5px 8px; font-size:.78rem; }
         .hub :global(.ev-list .ev-group .when) { grid-row:auto; }
@@ -667,7 +684,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.xpbar) { height: 5px; margin-top: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
     .hub :global(.xpbar i) { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan-2)); }
     .hub :global(.player .lvl) { display: grid; place-items: center; width: 30px; height: 30px; font-family: var(--font-display); font-size: 1rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.6); background: url("/images/ui/level.svg") center / contain no-repeat; }
-    .hub :global(.player .bp) { display: flex; align-items: center; gap: 4px; min-width: 64px; justify-content: flex-end; color: var(--gold-2); font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; }
+    .hub :global(.player .rank-xp) { white-space: nowrap; display: flex; align-items: center; gap: 4px; min-width: 64px; justify-content: flex-end; color: var(--gold-2); font-family: var(--font-display); font-size: 1.05rem; font-weight: 900; }
     .hub :global(.board) { padding: 8px 10px; background: rgba(9, 10, 12, 0.5); border: 1px solid var(--line); border-radius: 8px; }
     .hub :global(.board h4) { margin: 0 0 4px; font-family: var(--font-display); font-size: 0.95rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange-2); }
     .hub :global(.board ol) { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 0.84rem; }
@@ -700,16 +717,18 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     }
     @media (max-width:760px) {
         .hub-tabs { position:sticky; top:var(--hud-h); z-index:12; background:linear-gradient(#141518,#0f1115); }
-        .mid > .tabs button { flex:1; padding-inline:6px; }
+        .mid > .tabs button { padding-inline:2px; }
         .hub :global(.player) { grid-template-columns:minmax(22px,auto) 30px minmax(0,1fr) 28px auto; gap:6px; padding:7px; }
-        .hub :global(.player .bp) { min-width:42px; gap:3px; }
+        .hub :global(.player .rank-xp) { min-width:42px; gap:3px; }
         .hub :global(.player .av) { width:30px; height:30px; }
         .player-key { padding-inline:5px; gap:10px; }
         .hub :global(.player .ptitle) { overflow-wrap:anywhere; }
     }
     @media (max-width:360px) {
-        .hub :global(.player) { grid-template-columns:minmax(22px,auto) minmax(0,1fr) 28px auto; }
-        .hub :global(.player .av), .mid > .tabs :global(img) { display:none; }
+        .hub .mid-pane { padding-inline: 6px; }
+        .hub :global(.player) { grid-template-columns:minmax(20px,auto) 23px minmax(0,1fr) 28px auto; gap:3px; padding:5px; }
+        .hub :global(.player .av) { width:23px; height:23px; }
+        .hub :global(.player .rank-xp) { font-size:.9rem; }
     }
     @media (max-width: 480px) {
         .ev-filter-box > summary small { display: none; }

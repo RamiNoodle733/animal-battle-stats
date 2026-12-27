@@ -1,6 +1,7 @@
 // Getting paid for Extreme Diff: the panel on the score screen (components/ExtremeDiff.astro). A signed-in
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
+import { makeWeek } from './week-place.js';
 import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
 import { canKeep, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
@@ -29,6 +30,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         brief.querySelector('b').textContent = '+' + day.coins + ' BP';
         brief.querySelector('span').textContent = '+' + day.xp + ' XP';
     }
+    const week = makeWeek(root, (user) => arrive(user));
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
     let extra = null; // after an extra round { counts, few }: it pays, or it had too few animals in it. After the day's seven null
@@ -206,7 +208,10 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (!extra && theirs()) return restart();
         const games = unsaved(account.last, today);
         const rounds = roundsFor(account);
-        if (extra && !rounds.length && !games.length) return account.extra ? unpaid() : hide();
+        if (extra && !rounds.length && !games.length) {
+            week.show(player);
+            return account.extra ? unpaid() : hide();
+        }
         // A browser that keeps nothing still has the game that just ended.
         const now = savedGame(today) ? null : scored(today);
         if (now && account.last !== today && reallyPlayed(now.grades)) games.push({ day: today, picks: now.picks });
@@ -224,6 +229,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         const { reward, status } = await send(games, rounds, fresh);
         if (!open) return;
         if (!reward) {
+            week.hide();
             if (extra && status === 400) return hide();
             return note(status === 401
                 ? linked(say('You’ve been logged out. <a>Log in</a> and this score gets saved.'), loginLink())
@@ -232,6 +238,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         if (!extra && theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
         dailyPay(paid.find(({ day }) => day === today) || reward.economy.extreme.game);
+        if (extra || paid.length || reward.rounds) week.show(player);
         if (extra && !paid.length && !reward.rounds) return hide();
         if (!paid.length && !reward.rounds) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
             : note(linked(say('These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>'), location.pathname));
@@ -254,6 +261,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     }
 
     function paidAlready(game) {
+        week.show(player);
         dailyPay(game);
         clear('paid');
         numbers(linesOf([game]), game.xp, game.coins);
@@ -269,6 +277,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     const loginLink = () => `/login?returnTo=${back()}`;
 
     async function invite(fresh) {
+        week.show(null);
         const kept = [];
         for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
             const game = finished(savedGame(day)) ? scored(day) : null;
@@ -372,6 +381,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     panel.addEventListener('click', async (event) => {
         if (event.target.closest('[data-retry]')) {
+            week.wait();
             panel.focus({ preventScroll: true });
             return draw();
         }
@@ -393,10 +403,11 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     return {
         // The score screen is up. `fresh`: the last fight just ended, so everything lands one by one.
-        show(fresh) { [open, extra] = [true, null]; hide(); draw(fresh); },
+        show(fresh) { week.wait(); [open, extra] = [true, null]; hide(); draw(fresh); },
         // The same after an extra round. { round, picks, score }
         extra(played, fresh) {
             open = true;
+            week.wait();
             keepRound(played, more() > 0);
             extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
             hide();
@@ -413,7 +424,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
             }
         },
         more,
-        hide() { open = false; hide(); },
+        hide() { week.hide(); open = false; hide(); },
         next(number) { next = number; if (why) drawJoin(); }
     };
 }

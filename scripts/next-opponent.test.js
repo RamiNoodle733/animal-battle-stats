@@ -248,6 +248,7 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await go(page);
         await page.locator('[data-no-photo].ready').waitFor();
         assert.deepEqual(state.photos, [[2, 1]]);
+        assert.ok(await page.locator('[data-week-place]').isHidden(), 'no weekly place before launch');
         await fits(page, ['.no', '.no-pic', '#no-input', '[data-no-pick] button', '[data-share]', '[data-again]', '.no-paid']);
         const pic = await page.locator('.no-pic').boundingBox();
         if (width > 760) assert.ok(pic.height >= 140 && pic.height <= 240, String(pic.height));

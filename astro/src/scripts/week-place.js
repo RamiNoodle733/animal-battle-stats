@@ -1,0 +1,136 @@
+import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
+import { THREE } from '../lib/daily-three.mjs';
+import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
+import { guestLevel, levelOf } from '../lib/guest-level.mjs';
+import { say, tongue, TONGUES } from '../lib/tongue.mjs';
+import { began } from '../lib/week.mjs';
+import { measure } from './analytics.js';
+import { doneToday } from './daily-three.js';
+import { answerEarly } from './early-tap.js';
+import { stopOneTap } from './one-tap.js';
+import { ordinal, playerLink, weekPlace } from './player-link.js';
+import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
+
+const count = (n) => Number(n).toLocaleString(tongue());
+const position = (n) => tongue() === 'en' ? ordinal(n) : count(n);
+function hint({ place, missing, next, rows, xp }) {
+    if (next) return say('{n} XP more and you pass {name}', { n: count(missing), name: next.username });
+    const behind = rows.find((row) => row.rank === place + 1);
+    return behind ? say('{name} is {n} XP behind you.', { name: behind.username, n: count(xp - behind.rankedXp) })
+        : say('Nobody else has XP yet this week.');
+}
+
+function play(user, again) {
+    const code = tongue();
+    const diff = '/extreme-diff' + (code !== 'en' && TONGUES[code] ? '?lang=' + code : '');
+    const done = doneToday(dayNumber(Date.now()), user);
+    if (!again && !done.includes('extreme-diff')) {
+        return { label: say('Play Extreme Diff'), pay: say('+{n} XP and more', { n: FINISH.xp }), href: diff };
+    }
+    const left = (user ? user.economy.extreme?.extra?.left ?? EXTRA.most : EXTRA.most) - keptRounds().wait.length;
+    if (left > 0) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
+    const game = THREE.find((one) => one !== 'extreme-diff' && !done.includes(one));
+    if (game === 'rare-spawn') return { label: say('Play Rare Spawn'), href: (code === 'en' || code === 'ja' ? '' : '/' + code) + '/rare-spawn' };
+    if (game) return { label: say('Play Mystery Fighter'), href: '/mystery-fighter' };
+    return null;
+}
+
+export function makeWeek(root, signedIn) {
+    const box = root.querySelector('[data-week-place]');
+    const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
+    let request, timer, seen, sent;
+    function hide() {
+        clearTimeout(timer);
+        request?.abort();
+        seen?.disconnect();
+        if (again) again.hidden = false;
+        if (box) box.hidden = true;
+    }
+    function wait() {
+        hide();
+        if (!box || !began(Date.now())) return;
+        request = new AbortController();
+        sent = false;
+        box.setAttribute('aria-busy', 'true');
+        box.querySelector('h3').textContent = '';
+        box.querySelector('ol').innerHTML = '<li aria-hidden="true"></li>'.repeat(3);
+        box.hidden = false;
+        timer = setTimeout(hide, 6000);
+    }
+
+    async function join(button) {
+        button.disabled = true;
+        root.querySelectorAll('[data-asked]').forEach(stopOneTap);
+        try {
+            const { openJoin } = await import('./join-form.js');
+            if (!button.isConnected || box.hidden) return;
+            await openJoin(button, async () => {
+                measure('week_join');
+                wait();
+                const user = await joinedHere().catch(() => null);
+                if (!user) return location.reload();
+                signedIn(user);
+            });
+        } catch {
+            location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + location.search));
+        }
+    }
+
+    function render(place, user) {
+        const n = position(place.place);
+        const next = play(user, again);
+        const take = user ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
+        const button = next ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
+        const list = box.querySelector('ol');
+        box.querySelector('h3').textContent = say(user ? 'You’re {n} this week' : 'You’d be {n} this week', { n });
+        list.innerHTML = place.rows.map((row) => {
+            const name = row.you ? `<b>${esc(say('You'))}</b>` : playerLink(row.profileUrl, row.username);
+            const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b><span></span>${name}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+                (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
+        }).join('');
+        const slots = list.querySelectorAll('.wp-line > span');
+        loadAnimalIndex().then((animals) => place.rows.forEach(({ profileAnimal }, index) => {
+            const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());
+            if (animal) slots[index].innerHTML = `<img src="${esc(animal.i)}" alt="">`;
+        })).catch(() => {});
+        if (again) again.hidden = Boolean(next?.more);
+        box.querySelector('[data-week-join]')?.addEventListener('click', (event) => join(event.currentTarget));
+        box.querySelector('[data-week-play]')?.addEventListener('click', () => {
+            if (next.more) measure('week_more');
+            if (again && next.more) again.click();
+            else location.assign(next.href);
+        });
+        box.setAttribute('aria-busy', 'false');
+        answerEarly(box);
+        if ('IntersectionObserver' in window) {
+            seen = new IntersectionObserver(([entry], observer) => {
+                if (!entry.isIntersecting) return;
+                observer.disconnect();
+                measure('week_seen');
+            });
+            seen.observe(list.querySelector('.is-me'));
+        }
+    }
+
+    async function show(user, other) {
+        if (!request || request.signal.aborted || box.hidden || sent) return;
+        sent = true;
+        const { signal } = request;
+        try {
+            if (user) await waitingSaved;
+            if (signal.aborted) return;
+            const xp = user ? 0 : guestLevel(Date.now(), other).xp;
+            if (!user && other) document.dispatchEvent(new CustomEvent('abs:waiting', { detail: other }));
+            if (!user && !xp) return hide();
+            const place = await weekPlace(xp, signal);
+            if (signal.aborted) return;
+            if (!place) return hide();
+            clearTimeout(timer);
+            render(place, user);
+        } catch {
+            if (!signal.aborted) hide();
+        }
+    }
+    return { wait, show, hide };
+}

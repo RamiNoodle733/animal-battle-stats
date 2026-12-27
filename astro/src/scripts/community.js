@@ -2,12 +2,15 @@
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { draft, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
+import { draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
 import { mountComments } from './comments.js';
-import { playerLink } from './player-link.js';
+import { guestLevel, levelOf } from '../lib/guest-level.mjs';
+import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
+import { answerEarly } from './early-tap.js';
+import { ordinal, playerLink, weekPlace } from './player-link.js';
 
 const hub = document.querySelector('[data-hub]');
 const animalsPromise = loadAnimalIndex().then((list) => new Map(list.map((animal) => [animal.n.toLowerCase(), animal])));
@@ -19,8 +22,8 @@ function headers(json = false) {
     return result;
 }
 
-async function getJson(url) {
-    const response = await fetch(url, { credentials: 'same-origin', headers: headers() });
+async function getJson(url, signal) {
+    const response = await fetch(url, { signal, credentials: 'same-origin', headers: headers() });
     if (!response.ok) throw new Error(`${response.status}`);
     return response.json();
 }
@@ -60,22 +63,23 @@ function showView(name, { remember = true } = {}) {
     } else stats?.stop();
     if (remember) history.replaceState(history.state, '', name === 'stats' ? `${location.pathname}#stats` : location.pathname);
 }
-function showHub(name) {
+function showHub(name, mid = began(Date.now()) ? 'week' : 'all') {
     hub.dataset.show = name;
     hub.querySelectorAll('[data-hub-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.hubTab === name)));
     if (name === 'stats') { showView('stats', { remember: !/^#(events|live)(?:\/|$)/.test(location.hash) }); return; }
     if (hub.dataset.view !== 'arena') showView('arena');
-    if (name === 'players') showMid('players');
+    if (name === 'players') showMid(mid);
     if (name === 'comments' || name === 'roblox') showSide(name);
     if (!smallScreen.matches) loadColumns();
 }
 const smallScreen = matchMedia('(max-width: 1100px)');
-let playersStarted = false;
+let board;
 const visited = new Set();
 function showMid(name) {
     hub.querySelectorAll('[data-mid-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.midTab === name)));
-    hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== name; });
-    if (name === 'players' && !playersStarted) loadPlayers();
+    const players = name === 'all' || name === 'week';
+    hub.querySelectorAll('[data-mid]').forEach((pane) => { pane.hidden = pane.dataset.mid !== (players ? 'players' : name); });
+    if (players && board?.name !== name) openBoard(name);
     if (!visited.has(name) && name === 'trending') loadFavorites();
     if (!visited.has(name) && name === 'leaders') loadLeaders();
     visited.add(name);
@@ -88,14 +92,15 @@ function showSide(name) {
     visited.add(name);
 }
 function loadColumns() {
-    if (!playersStarted && !hub.querySelector('[data-mid="players"]').hidden) loadPlayers();
+    if (!board && !hub.querySelector('[data-mid="players"]').hidden) showMid(began(Date.now()) ? 'week' : 'all');
     if (!hub.querySelector('[data-side="comments"]').hidden) loadComments();
 }
 function selectSection(name) {
     if (matchMedia('(max-width:760px)').matches) window.scrollTo({ top: 0, behavior: 'instant' });
-    if (name === 'trending' || name === 'leaders') { showHub('players'); showMid(name); }
+    if (['trending', 'leaders', 'week', 'all'].includes(name)) showHub('players', name);
     else showHub(name);
-    if (name !== 'stats') history.replaceState(history.state, '', location.pathname + location.search + (name === 'talk' ? '' : '#' + name));
+    const section = name === 'week' && began(Date.now()) ? 'players' : name;
+    if (name !== 'stats') history.replaceState(history.state, '', location.pathname + location.search + (section === 'talk' ? '' : '#' + section));
     measure('community_section', { section: name });
 }
 for (const key of ['hubTab', 'midTab', 'sideTab', 'viewTab']) {
@@ -366,45 +371,154 @@ async function loadLeaders() {
 const playerList = hub.querySelector('[data-players]');
 const morePlayers = hub.querySelector('[data-player-more]');
 const playerCount = hub.querySelector('[data-player-count]');
-const seenPlayers = new Set();
-let nextPlayer = 0;
-let loadingPlayers = false;
-const playerObserver = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) loadPlayers();
-}, { rootMargin: '180px' }) : null;
+const border = hub.querySelector('[data-week-border]');
+const emptyWeek = hub.querySelector('[data-week-empty]');
+const head = hub.querySelector('[data-xp-head]');
+const mine = (row) => Boolean(window.ABS_USER?.username && row?.profileUrl?.toLowerCase() === '/profile/' + window.ABS_USER.username.toLowerCase());
+const leaders = (table, offset) => getJson(`/api/community?action=leaderboard&board=${table.name}&limit=30&offset=${offset}`, table.controller.signal);
+
+function borderText(at, started) {
+    const when = new Date(at);
+    const day = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(when);
+    const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', ...(when.getMinutes() && { minute: '2-digit' }) }).format(when);
+    if (started) return `Everybody starts at zero every ${day} at ${time}.`;
+    return `The first week starts ${when.toDateString() === new Date(Date.now()).toDateString() ? 'today' : day} at ${time}. Everybody starts at zero.`;
+}
+
+function openBoard(name) {
+    const weekly = name === 'week';
+    const now = Date.now();
+    const early = weekly && !began(now);
+    board?.controller.abort();
+    board = { name, offset: 0, players: [], loading: false, controller: new AbortController() };
+    playerList.replaceChildren();
+    playerList.parentElement.scrollTop = 0;
+    border.hidden = !weekly;
+    border.textContent = weekly ? borderText(early ? FIRST : weekEnd(weekOf(now)), !early) : '';
+    head.textContent = weekly ? 'This week' : 'All time';
+    head.parentElement.hidden = early;
+    playerCount.textContent = '';
+    emptyWeek.hidden = morePlayers.hidden = true;
+    if (!early) loadPlayers();
+}
+
+async function drawPlayers(table) {
+    const { players, place, guest } = table;
+    const you = place?.rows.find((row) => row.you);
+    const ahead = place?.rows.find((row) => row.rank === place.place - 1);
+    const rows = players.slice();
+    const loaded = rows.findIndex(mine);
+    if (you && guest && you.rank <= rows.length + 1) {
+        rows.splice(you.rank - 1, 0, you);
+    } else if (you && loaded < 0 && you.rank > rows.length) {
+        if (you.rank > rows.length + 1) rows.push(null);
+        if (ahead && ahead.rank > players.length) rows.push(ahead);
+        rows.push(you);
+    }
+    const top = Math.max(1, rows[0]?.rankedXp || 0, you?.rankedXp || 0);
+    const html = await Promise.all(rows.map(async (row, index) => {
+        if (!row) return '<li class="player-gap">•••</li>';
+        const own = row.you || mine(row) || (loaded < 0 && !guest && row.rank === you?.rank);
+        const before = own && (ahead || rows[index - 1]);
+        const missing = before && (place?.missing || before.rankedXp - row.rankedXp + 1);
+        const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
+        return `<li class="player${own ? ' is-me' : ''}">
+            <b class="pos">${fmt(rank)}</b>${await avatar(row.profileAnimal)}
+            <span class="pname">${own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
+            <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
+            <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
+            ${missing > 0 ? `<small class="pass">${fmt(missing)} XP more and you pass ${escapeHtml(before.username)}</small>` : ''}
+            ${own && guest ? `<a class="take" href="/signup?returnTo=%2Fcommunity%23${table.name === 'all' ? 'all' : 'players'}">Take ${ordinal(rank)} place</a>` : ''}
+        </li>`;
+    }));
+    if (board === table) playerList.innerHTML = html.join('');
+}
+
+// No personal endpoint for all time. Find the page by XP and level, then check public profiles within a tie.
+async function allTimePlace(table, user, xp) {
+    const total = user ? user.lifetimeXp : xp;
+    if (!Number.isFinite(total) || table.players.some(mine)) return;
+    const level = user?.level || levelOf(total);
+    const compare = (row) => row.rankedXp - total || row.level - level;
+    const { signal } = table.controller;
+    const pages = new Map([[0, { data: table.players.slice(0, 30), nextOffset: table.offset }]]);
+    const read = async (page) => {
+        if (!pages.has(page)) pages.set(page, await leaders(table, page * 30));
+        return pages.get(page);
+    };
+    let low = 0, high = Infinity, probe = 0;
+    while (low < high && !signal.aborted) {
+        const page = high === Infinity ? probe : Math.floor((low + high) / 2);
+        const { data, nextOffset } = await read(page);
+        if (nextOffset == null || !data.length || (user ? compare(data.at(-1)) <= 0 : compare(data.at(-1)) < 0)) high = page;
+        else { low = page + 1; probe = Math.max(1, page * 2); }
+    }
+    for (let page = low; !signal.aborted; page += 1) {
+        const { data, nextOffset } = await read(page);
+        let index = user ? data.findIndex(mine) : data.findIndex((row) => compare(row) < 0);
+        if (user && index < 0) {
+            if (nextOffset == null || !data.length || compare(data.at(-1)) !== 0) return;
+            continue;
+        }
+        if (index < 0) index = data.length;
+        const ahead = index ? data[index - 1] : page ? (await read(page - 1)).data.at(-1) : null;
+        const rank = (ahead?.rank || 0) + 1;
+        const own = user ? { ...data[index], you: true } : { you: true, rank, level, rankedXp: xp };
+        return { place: own.rank, rows: ahead ? [ahead, own] : [own] };
+    }
+}
+
+async function personalRows(table) {
+    const user = await visitor;
+    await waitingSaved;
+    if (board !== table || window.ABS_UNSURE) return;
+    const xp = user ? 0 : guestLevel().xp;
+    if (!user && !xp) return;
+    const place = table.name === 'week' ? await weekPlace(xp, table.controller.signal) : await allTimePlace(table, user, xp);
+    if (board !== table) return;
+    if (place && !table.players.length) {
+        emptyWeek.hidden = true;
+        head.parentElement.hidden = false;
+        playerCount.textContent = '';
+    }
+    table.place = place;
+    table.guest = !user;
+    await drawPlayers(table);
+}
+
 morePlayers.addEventListener('click', loadPlayers);
 async function loadPlayers() {
-    if (loadingPlayers || nextPlayer === null) return;
-    playersStarted = loadingPlayers = true;
-    playerObserver?.disconnect();
-    morePlayers.disabled = true;
+    const table = board;
+    if (table.loading || table.offset === null) return;
+    table.loading = morePlayers.disabled = true;
     playerCount.textContent = 'Loading players…';
     try {
-        const body = await getJson(`/api/community?action=leaderboard&limit=30&offset=${nextPlayer}`);
+        const weekly = table.name === 'week';
+        const body = await leaders(table, table.offset);
+        if (board !== table) return;
         if (!Array.isArray(body.data)) throw new Error('No leaderboard');
-        // A player can change rank between requests. Keep the first row we saw.
-        const players = body.data.filter((p) => !p.profileUrl || !seenPlayers.has(p.profileUrl));
-        const rows = await Promise.all(players.map(async (player) => `<li class="player">
-            <b class="pos">${player.rank}</b>${await avatar(player.profileAnimal)}
-            <span class="pname">${playerLink(player.profileUrl, player.username)}${player.title ? `<small class="ptitle">${escapeHtml(player.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, Number(player.xpProgress) || 0)}%"></i></span></span>
-            <span class="lvl" title="Level">${Number(player.level) || 1}</span>
-            <span class="bp"><img src="/images/ui/icons/coin.svg" alt="" width="18" height="18">${compact(player.battlePoints)}</span>
-        </li>`));
-        players.forEach((p) => { if (p.profileUrl) seenPlayers.add(p.profileUrl); });
-        playerList.insertAdjacentHTML('beforeend', rows.join(''));
-        highlightPlayer();
-        nextPlayer = Number.isSafeInteger(body.nextOffset) && body.nextOffset > nextPlayer ? body.nextOffset : null;
-        const shown = playerList.childElementCount;
-        playerCount.textContent = shown ? `${fmt(shown)} players${nextPlayer === null ? ' · End of rankings' : ' loaded'}` : 'No players yet.';
-        morePlayers.hidden = nextPlayer === null;
+        if (weekly && body.week) border.textContent = borderText(body.week.began ? body.week.ends : body.week.starts, body.week.began);
+        const first = !table.offset;
+        const seen = new Set(table.players.map((row) => row.profileUrl));
+        table.players.push(...body.data.filter((row) => !row.profileUrl || !seen.has(row.profileUrl)));
+        table.offset = Number.isSafeInteger(body.nextOffset) && body.nextOffset > table.offset ? body.nextOffset : null;
+        const shown = table.players.length;
+        const early = weekly && body.week?.began === false;
+        emptyWeek.hidden = !weekly || early || Boolean(shown);
+        head.parentElement.hidden = !shown;
+        playerCount.textContent = shown ? `${fmt(shown)} players${table.offset === null ? ' · End of rankings' : ' loaded'}` : weekly ? '' : 'No players yet.';
+        morePlayers.hidden = table.offset === null;
         morePlayers.textContent = 'Load more players';
-        if (nextPlayer !== null) playerObserver?.observe(morePlayers);
+        await drawPlayers(table);
+        if (first && !early) personalRows(table).catch(() => {});
     } catch {
+        if (board !== table) return;
         playerCount.textContent = 'Could not load players.';
+        morePlayers.hidden = false;
         morePlayers.textContent = 'Try again';
     } finally {
-        loadingPlayers = false;
-        morePlayers.disabled = false;
+        table.loading = false;
+        if (board === table) morePlayers.disabled = false;
     }
 }
 
@@ -446,16 +560,8 @@ setInterval(() => {
     getJson('/api/community?action=presence').then((body) => paintOnline(body.count)).catch(() => {});
 }, 30000);
 
-function highlightPlayer() {
-    const name = window.ABS_USER?.username?.toLowerCase();
-    if (!name) return;
-    for (const row of playerList.children) {
-        row.classList.toggle('is-me', row.querySelector('.player-link')?.getAttribute('href')?.toLowerCase() === '/profile/' + name);
-    }
-}
 function signedIn() {
     hub.querySelector('[data-composer-note]').textContent = `Posting as ${window.ABS_USER.displayName || window.ABS_USER.username}. Be kind.`;
-    highlightPlayer();
     loadTalk();
 }
 if (window.ABS_USER) signedIn();
@@ -472,11 +578,12 @@ function openLocation() {
         const mounted = stats;
         showHub('stats');
         mounted?.navigate();
-    } else if (['trending', 'leaders'].includes(name)) {
-        showHub('players'); showMid(name);
+    } else if (['trending', 'leaders', 'week', 'all'].includes(name)) {
+        showHub('players', name);
     } else if (['talk', 'players', 'comments', 'roblox'].includes(name)) showHub(name);
     else showHub(legacy === 'feed' ? 'comments' : 'talk');
 }
 openLocation();
+answerEarly(hub.querySelector('.mid > .tabs'));
 window.addEventListener('hashchange', openLocation);
 loadSiteStats();

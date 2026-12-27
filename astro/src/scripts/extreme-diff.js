@@ -36,6 +36,7 @@ const today = dayNumber(Date.now());
 let made = setFrom(location.hash); // /extreme-diff#siege: seven fights with a theme come first, and don't count
 let wanted = Boolean(made);
 const direct = location.hash === '#guess';
+const more = location.hash === '#more';
 const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.
 const weighed = today >= 2;
@@ -836,7 +837,7 @@ if (questions) chooser(questions, learned);
 // A player's guess or score can be from another device. Guests don't wait, and a stalled lookup still lets them play.
 let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
-const accountReady = direct && member && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
+const accountReady = (direct && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
 Promise.all([loadAnimalIndex(), learned, accountReady]).then(([loaded, reader]) => {
     clearTimeout(patience);
     if (!loaded.length) throw new Error('No animals');
@@ -851,11 +852,13 @@ Promise.all([loadAnimalIndex(), learned, accountReady]).then(([loaded, reader]) 
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
     // #league: somebody wants to start one (pages/games-like-krillion.astro).
     const together = location.hash === '#league';
-    const [asked, tapped] = made || together || direct ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const [asked, tapped] = made || together || direct || more ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
-    if (foe) warm(foe, tapped); else start(direct);
+    if (more) history.replaceState(null, '', location.pathname + location.search);
+    if (more && finishedOn(today)) extra();
+    else if (foe) warm(foe, tapped); else start(direct);
     opponent.load(roster, search, animals);
     delete root.dataset.direct;
     if (together) {

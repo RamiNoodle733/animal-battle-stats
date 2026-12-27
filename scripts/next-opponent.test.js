@@ -137,6 +137,8 @@ test('a finished day keeps the score screen at the direct address', async (t) =>
     await direct(page);
     await page.locator('[data-phase="over"] .xd-result [data-no-photo].ready').waitFor();
     assert.equal(await page.locator('.xd-guess').isVisible(), false);
+    assert.equal(await page.locator('[data-share]').isVisible(), true);
+    assert.equal(await page.locator('[data-share].btn-gold').count(), 0, 'Lock it in is the only gold button');
     assert.deepEqual(broken, []);
 });
 

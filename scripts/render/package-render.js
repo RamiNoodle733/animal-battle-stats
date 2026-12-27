@@ -37,6 +37,8 @@ const RUNTIME_FILES = [
     'astro/src/lib/extreme-diff.mjs',
     'astro/src/lib/extreme-diff-calendar.mjs',
     'astro/src/lib/extreme-diff-day.mjs',
+    'astro/src/lib/device-run.mjs',
+    'astro/src/lib/counted.mjs',
     'astro/src/lib/next-pay.mjs',
     'astro/src/lib/week.mjs',
     // The same for Mystery Fighter (lib/mystery.js).

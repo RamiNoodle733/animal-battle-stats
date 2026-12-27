@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { unhide } = require('../astro/src/lib/again.mjs');
+const { LOOK } = require('../astro/src/lib/next-pay.mjs');
 const photos = require('../data/zoom.json');
 
 const SITE = (process.env.SITE || 'https://animalbattlestats.com').replace(/\/$/, '');
@@ -14,14 +15,14 @@ const ask = (path) => fetch(`${SITE}/api/next/${path}`, { redirect: 'manual' });
 test('nobody can read tomorrow’s animal before its day has begun, and everybody can see today’s', async () => {
     const closest = await ask(dayNumber(Date.now()) + 1 + '/1.webp');
     const day = dayNumber(Date.parse(closest.headers.get('date')) || Date.now()); // the server's day counts
-    const [next, wide, later, now, ...looks] = await Promise.all([ask(day + 1), ask(day + 1 + '/2.webp'), ask(day + 2 + '/1.webp'), ask(day), ...[1, 2, 3, 4, 5, 6].map((look) => ask(`${day}/${look}.webp`))]);
+    const [next, shown, wide, later, now, ...looks] = await Promise.all([ask(day + 1), ask(`${day + 1}/${LOOK}.webp`), ask(day + 1 + '/2.webp'), ask(day + 2 + '/1.webp'), ask(day), ...[1, 2, 3, 4, 5, 6].map((look) => ask(`${day}/${look}.webp`))]);
 
     assert.equal(closest.status, 200);
     assert.equal(closest.headers.get('content-type'), 'image/webp');
     assert.ok((await closest.arrayBuffer()).byteLength > 2000);
     assert.deepEqual(await next.json(), { day: day + 1, began: false });
-    assert.deepEqual([wide.status, later.status], [404, 404]);
-    for (const answer of [closest, next, wide, later]) {
+    assert.deepEqual([shown.status, wide.status, later.status], [200, 404, 404]);
+    for (const answer of [closest, next, shown, wide, later]) {
         const said = JSON.stringify([...answer.headers]);
         for (const { id } of photos) assert.ok(!said.includes(`/${id}/`) && !said.includes(unhide(id)), 'a header gives the animal away');
     }

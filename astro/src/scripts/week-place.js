@@ -42,7 +42,6 @@ export function makeWeek(root, signedIn) {
         clearTimeout(timer);
         request?.abort();
         seen?.disconnect();
-        if (again) again.hidden = false;
         if (box) box.hidden = true;
     }
     function wait() {
@@ -79,7 +78,8 @@ export function makeWeek(root, signedIn) {
         const n = position(place.place);
         const next = play(user, again);
         const take = user ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
-        const button = next ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
+        // Extreme Diff has its own big button for one more round.
+        const button = next && !(again && next.more) ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
         const list = box.querySelector('ol');
         box.querySelector('h3').textContent = heading(place.place, user);
         list.innerHTML = place.rows.map((row) => {
@@ -93,12 +93,10 @@ export function makeWeek(root, signedIn) {
             const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());
             if (animal) slots[index].innerHTML = `<img src="${esc(animal.i)}" alt="">`;
         })).catch(() => {});
-        if (again) again.hidden = Boolean(next?.more);
         box.querySelector('[data-week-join]')?.addEventListener('click', (event) => join(event.currentTarget));
         box.querySelector('[data-week-play]')?.addEventListener('click', () => {
             if (next.more) measure('week_more');
-            if (again && next.more) again.click();
-            else location.assign(next.href);
+            location.assign(next.href);
         });
         box.setAttribute('aria-busy', 'false');
         answerEarly(box);

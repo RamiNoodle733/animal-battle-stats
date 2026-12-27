@@ -1,6 +1,6 @@
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { readGuess, keepGuess, forgetOld } from '../lib/next-guess.mjs';
-import { NEXT } from '../lib/next-pay.mjs';
+import { LOOK, NEXT } from '../lib/next-pay.mjs';
 import { say, until } from '../lib/tongue.mjs';
 import { makePicker } from './extreme-diff-picker.js';
 import { answerFor, reveal } from './next-reveal.js';
@@ -45,7 +45,6 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     const guessing = () => root.dataset.phase === 'guess';
     const bell = $('remind');
     const place = bell.nextElementSibling;
-    const share = $('share');
     const days = Array.from({ length: 8 }, (_, i) => today - i);
     let animals, user, account, sending, photoTimer;
     let attempted = false;
@@ -118,16 +117,15 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (guessing() && failed) return showIntro();
         const guess = readGuess(tomorrow)?.guess;
         const out = Boolean(guess) && !current(); // the new day has begun while they were waiting here
-        const visible = daily && !failed && (current() || out);
+        const visible = guessing() && !failed && (current() || out);
         const locked = visible && animals?.get(guess);
-        box.hidden = !visible || (guessing() && !loaded);
+        box.hidden = !visible || !loaded;
         if (guessing()) {
             playToday.hidden = box.hidden || out;
             playToday.classList.remove('btn-gold');
             box.classList.toggle('guessed', Boolean(locked));
             if (!box.hidden) measure('guess_open');
         }
-        share.classList.toggle('btn-gold', !visible);
         if (locked) {
             $('no-name').textContent = say('Locked in: {animal}', { animal: locked.n });
         }
@@ -148,7 +146,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             countdown();
             if (!photo.hasAttribute('src')) {
                 photoTimer = setTimeout(photo.onerror, 10000);
-                photo.src = `/api/next/${tomorrow}/1.webp`;
+                photo.src = `/api/next/${tomorrow}/${LOOK}.webp`;
             }
             if (!locked && !$('no-input').value) picker.open(say('Type your guess'), { focus: false });
         }
@@ -253,11 +251,6 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         },
         screen(over) {
             daily = over || guessing();
-            if (guessing()) playToday.before(box);
-            else if (box.closest('.xd-guess')) {
-                box.classList.remove('guessed');
-                $('friend-result').after(box);
-            }
             document.body.classList.toggle('xd-ending', daily);
             if (root.dataset.phase !== 'intro') {
                 document.body.classList.remove('xd-revealing');

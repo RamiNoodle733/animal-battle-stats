@@ -21,6 +21,7 @@ const tracking = require('../lib/tracking-settings');
 const { signToken } = require('../lib/auth');
 
 const OWNER_ID = '64b7f0c2a1b2c3d4e5f60718';
+process.env.ABS_OWNER_USER_IDS = OWNER_ID;
 const ALICE_ID = '64b7f0c2a1b2c3d4e5f60799';
 const token = signToken({ userId: OWNER_ID, username: 'Owner' }, { expiresIn: 60 });
 
@@ -60,7 +61,7 @@ async function withModels(run) {
 
     delete process.env.ROBLOX_OPEN_CLOUD_KEY;
     tracking.resetTrackingCache();
-    User.findById = () => ({ select: () => ({ lean: async () => ({ role: state.role, username: 'Owner' }) }) });
+    User.findById = () => ({ select: () => ({ lean: async () => ({ _id: OWNER_ID, role: state.role, username: 'Owner' }) }) });
     User.find = () => ({ select: () => ({ lean: async () => [{ _id: ALICE_ID, username: 'Alice' }] }) });
     User.findOne = () => ({ select: () => ({ lean: async () => ({ _id: '64b7f0c2a1b2c3d4e5f60720', username: 'Bob' }) }) });
     User.countDocuments = async () => 3;
@@ -73,7 +74,7 @@ async function withModels(run) {
         const group = pipeline.find((stage) => stage.$group)?.$group?._id;
         if (group === '$eventType') return [{ _id: 'site_visit', count: 40 }, { _id: 'vote', count: 5 }, { _id: 'vote_changed', count: 1 }, { _id: 'signup', count: 2 }, { _id: 'chat_message', count: 3 }];
         if (group === '$metadata.referrer') return [{ _id: 'https://www.google.com/search', count: 3 }, { _id: 'https://google.com/', count: 2 }, { _id: 'https://animalbattlestats.com/animals', count: 9 }, { _id: 'not a url', count: 4 }];
-        if (group === '$username') return [{ _id: 'Alice', count: 12, last: now }];
+        if (group?.$ifNull?.[0] === '$accountId') return [{ _id: ALICE_ID, accountId: ALICE_ID, username: 'Alice', count: 12, last: now }];
         return [{ _id: { page: '/animals/cassowary', search: null }, count: 20, visitors: 15 }];
     };
     SiteActivity.distinct = async () => ['a', 'b', null];
@@ -97,6 +98,23 @@ async function withModels(run) {
         tracking.resetTrackingCache();
     }
 }
+
+test('players, moderators and other admins get no owner history or recovery actions', () => withModels(async state => {
+    process.env.ABS_OWNER_USER_IDS = ALICE_ID;
+    try {
+        for (const role of ['user', 'moderator', 'admin']) {
+            state.role = role;
+            for (const [method, action] of [['GET', 'admin-analytics'], ['GET', 'admin-old-events'], ['POST', 'admin-old-events'], ['POST', 'admin-account-copy']]) {
+                const res = response();
+                await handler(request(method, action, method === 'POST' ? { op: 'restore' } : undefined), res);
+                assert.equal(res.statusCode, 403);
+                assert.equal(res.body.data, undefined);
+            }
+            const actor = { role, _id: OWNER_ID };
+            await assert.rejects(require('../lib/admin').listUsers({ filter: 'deleted' }, actor), { status: 403 });
+        }
+    } finally { process.env.ABS_OWNER_USER_IDS = OWNER_ID; }
+}));
 
 test('the Live view reports who is online and the last day from stored events, with no Discord backlog', () => withModels(async (state) => {
     const res = response();

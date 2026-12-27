@@ -327,6 +327,8 @@ function buildOwnerEventDetails(event) {
     };
 }
 
+const { loadAccounts, historyHeading, validEvents } = require('../lib/event-accounts');
+
 async function handleAdminAnalytics(req, res) {
     const mongoose = require('mongoose');
     const User = require('../lib/models/User');
@@ -347,17 +349,9 @@ async function handleAdminAnalytics(req, res) {
         return res.status(405).json({ success: false, error: 'Method not allowed' });
     }
 
-    const authUser = getAuthUser(req);
-    if (!authUser?.id) {
-        return res.status(401).json({ success: false, error: 'Authentication required' });
-    }
-
-    await connectToDatabase();
-
-    const owner = await User.findById(authUser.id).select('role username').lean();
-    if (!owner || owner.role !== 'admin') {
-        return res.status(403).json({ success: false, error: 'Administrator access required' });
-    }
+    const owner = await requireAdministrator(req, res);
+    if (!owner) return null;
+    const accounts = await loadAccounts();
 
     const key = typeof req.query.key === 'string' ? req.query.key.trim().slice(0, 320) : '';
     const visitor = typeof req.query.visitor === 'string' ? req.query.visitor.trim().toLowerCase() : '';
@@ -385,7 +379,10 @@ async function handleAdminAnalytics(req, res) {
             ? { $regex: `^${escapeRegex(pageFilter)}` }
             : { $regex: escapeRegex(pageFilter.toLowerCase().replace(/\s+/g, '-')) };
     }
-    if (username) query.username = { $regex: escapeRegex(username), $options: 'i' };
+    if (username) {
+        const ids = [...accounts.ids.values()].filter(u => u.username.toLowerCase().includes(username.toLowerCase())).map(u => u._id);
+        query.$or = [{ username: { $regex: escapeRegex(username), $options: 'i' } }, { accountId: { $in: ids } }];
+    }
     if (from || to) {
         query.occurredAt = {};
         if (from) {
@@ -399,28 +396,47 @@ async function handleAdminAnalytics(req, res) {
     }
     let viewFilters;
     try {
-        viewFilters = require('../lib/event-view-filters').applyEventViewFilters(query, req.query, owner.username);
+        viewFilters = require('../lib/event-view-filters').applyEventViewFilters(query, req.query, owner.username, accounts);
     } catch (error) {
         return res.status(400).json({ success: false, error: error.message });
     }
     // Count before the pagination cursor, so this describes all matching events.
     if (req.query.options === '1') {
         const { eventFilterOptionsPipeline } = require('../lib/event-view-filters');
-        const [options] = await SiteActivity.aggregate(eventFilterOptionsPipeline(viewFilters));
+        const [options] = await SiteActivity.aggregate([{ $match: validEvents() }, ...eventFilterOptionsPipeline(viewFilters)]);
+        if (options?.accounts) options.accounts = options.accounts.map(row => {
+            const user = accounts.ids.get(String(row._id));
+            return user ? { ...row, _id: user.username, accountId: String(user._id), deleted: Boolean(user.deletedAt) } : { ...row, open: true };
+        });
         return res.status(200).json({ success: true, data: { options: options || {}, limit: 500 } });
     }
+    const { account, accountId } = viewFilters;
+    const personal = Boolean(account || accountId);
+    const { user, others } = accounts.lookup(account, accountId);
+    const person = !viewFilters.open && user ? historyHeading(user, others) : undefined;
+    if (person && !cursor) {
+        const address = user.deletedAt
+            ? (await require('../lib/models/DeletedAccount').findOne({ _id: user._id, expiresAt: { $gt: new Date() } }).select('user.email').lean())?.user?.email
+            : (await User.findById(user._id).select('email').lean())?.email;
+        if (address && !/\.invalid$/i.test(address)) person.email = address;
+    }
+    query.$and = [...(query.$and || []), validEvents()];
     const total = !cursor ? await SiteActivity.countDocuments(query) : null;
     if (cursor) {
-        if (!mongoose.isValidObjectId(cursor)) {
+        const [id, ms] = cursor.split('.');
+        if (!mongoose.isObjectIdOrHexString(id) || (personal && (!/^\d+$/.test(ms) || !Number.isFinite(+new Date(Number(ms)))))) {
             return res.status(400).json({ success: false, error: 'Invalid cursor' });
         }
-        query._id = { $lt: cursor };
+        if (personal) {
+            const at = new Date(Number(ms));
+            query.$and.push({ $or: [{ occurredAt: { $gt: at } }, { occurredAt: at, _id: { $gt: id } }] });
+        } else query._id = { $lt: id };
     }
 
     const events = await SiteActivity.find(query)
-        .sort({ _id: -1 })
+        .sort(personal ? { occurredAt: 1, _id: 1 } : { _id: -1 })
         .limit(limit + 1)
-        .select('occurredAt eventType username visitorHash page locationKey locationRaw city region country coordinates device browser os screenSize language metadata')
+        .select('accountId occurredAt eventType username visitorHash page locationKey locationRaw city region country coordinates device browser os screenSize language metadata')
         .lean();
 
     const hasMore = events.length > limit;
@@ -429,9 +445,14 @@ async function handleAdminAnalytics(req, res) {
     return res.status(200).json({
         success: true,
         data: {
-            events: await staffRows(page.map(buildOwnerEventDetails)),
+            person,
+            events: page.map(event => {
+                const current = accounts.match(event);
+                return { ...buildOwnerEventDetails(event), accountId: current ? String(current._id) : event.accountId,
+                    currentName: current?.username };
+            }),
             total,
-            nextCursor: hasMore ? String(page[page.length - 1]._id) : null,
+            nextCursor: hasMore ? String(page.at(-1)._id) + (personal ? '.' + (+new Date(page.at(-1).occurredAt)) : '') : null,
             filters: {
                 key: key || null,
                 eventType: eventType || null,
@@ -456,12 +477,26 @@ async function requireAdministrator(req, res) {
     }
 
     await connectToDatabase();
-    const owner = await User.findById(authUser.id).select('role').lean();
-    if (!owner || owner.role !== 'admin') {
+    const owner = await User.findById(authUser.id).select('role username createdAt').lean();
+    if (owner?.role !== 'admin' || !require('../lib/admin').isOwnerAccount(owner)) {
         res.status(403).json({ success: false, error: 'Administrator access required' });
         return null;
     }
     return owner;
+}
+
+async function handleHistory(req, res, joining) {
+    setCorsHeaders(req, res, { methods: 'GET, POST, OPTIONS', credentials: true });
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (req.method === 'OPTIONS') return res.status(200).end();
+    if (!(joining && req.method === 'GET') && req.method !== 'POST') return res.status(405).json({ success: false });
+    if (req.method === 'POST' && !enforceRequestSecurity(req, res, { maxBodyBytes: 16384 })) return null;
+    const owner = await requireAdministrator(req, res);
+    if (!owner) return null;
+    const data = joining ? await require('../lib/event-accounts').joinOldEvents(req.method === 'POST')
+        : await require('../lib/account-copy').manageCopy(req.body || {}, owner._id);
+    if (data.error) return res.status(data.status).json({ success: false, error: data.error, suggestion: data.suggestion, signInTaken: data.signInTaken });
+    return res.status(200).json({ success: true, data });
 }
 
 // Owner: who is on the site right now and on which page, the last 24 hours in
@@ -503,14 +538,23 @@ async function handleAdminOverview(req, res) {
         ]),
         SiteActivity.aggregate([
             { $match: { occurredAt: { $gte: day }, username: { $nin: ['Anonymous', null] } } },
-            { $group: { _id: '$username', count: { $sum: 1 }, last: { $max: '$occurredAt' } } },
+            { $match: validEvents() },
+            { $sort: { occurredAt: -1, _id: -1 } },
+            { $group: { _id: { $ifNull: ['$accountId', '$username'] }, username: { $first: '$username' },
+                accountId: { $first: '$accountId' }, count: { $sum: 1 }, last: { $max: '$occurredAt' } } },
             { $sort: { last: -1 } },
             { $limit: 12 }
         ])
     ]);
 
     const ids = present.map((row) => row.userId).filter(Boolean);
+    ids.push(...players.map(row => row.accountId).filter(Boolean));
     const names = new Map((ids.length ? await User.find({ _id: { $in: ids } }).select('username').lean() : []).map((user) => [String(user._id), user.username]));
+    const missing = players.map(row => row.accountId).filter(id => id && !names.has(String(id)));
+    if (missing.length) {
+        const copies = await require('../lib/models/DeletedAccount').find({ _id: { $in: missing }, expiresAt: { $gt: now } }).select('user.username').lean();
+        for (const copy of copies) names.set(String(copy._id), copy.user.username);
+    }
     const online = present.map((row) => {
         const username = row.userId ? names.get(String(row.userId)) || 'Player' : null;
         const place = row.page ? describePage(row.page) : null;
@@ -556,7 +600,8 @@ async function handleAdminOverview(req, res) {
                 return { page: row._id.page, search: row._id.search || null, label: place.label, kind: place.kind, url: place.url, views: row.count, visitors: row.visitors };
             }),
             referrers: [...hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([host, count]) => ({ host, count })),
-            players: await staffRows(players.map((row) => ({ username: row._id, events: row.count, last: row.last })))
+            players: players.map(row => ({ username: row.username || row._id, events: row.count, last: row.last,
+                accountId: row.accountId, currentName: names.get(String(row.accountId)) }))
         }
     });
 }
@@ -600,6 +645,13 @@ async function handleAdminSettings(req, res) {
     });
 
     let settings = await tracking.getTrackingSettings();
+    const ids = settings.excludedAccounts.map(entry => entry.userId).filter(Boolean);
+    if (ids.length) {
+        const users = await User.find({ _id: { $in: ids } }).select('username').lean();
+        const current = new Map(users.map(user => [String(user._id), user.username]));
+        settings = { ...settings, excludedAccounts: settings.excludedAccounts.map(entry =>
+            ({ ...entry, username: current.get(entry.userId) || entry.username })) };
+    }
     if (req.method === 'GET') return res.status(200).json(await payload(settings));
 
     const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -662,6 +714,8 @@ module.exports = async function handler(req, res) {
     if (requestedActions.includes('gone')) {
         return handleGone(req, res);
     }
+    if (requestedActions.includes('admin-old-events')) return handleHistory(req, res, true);
+    if (requestedActions.includes('admin-account-copy')) return handleHistory(req, res, false);
     if (requestedActions.includes('admin-analytics')) {
         return handleAdminAnalytics(req, res);
     }
@@ -1141,6 +1195,7 @@ async function buildGlobe(trendRange) {
 
     const [summaryAgg, pointsAgg, actionsAgg, pagesAgg, trendAgg, visitors] = await Promise.all([
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             {
                 $group: {
                     _id: null,
@@ -1160,6 +1215,7 @@ async function buildGlobe(trendRange) {
             }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             {
                 $match: {
                     locationKey: { $ne: null },
@@ -1205,6 +1261,7 @@ async function buildGlobe(trendRange) {
             { $limit: 1000 }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             {
                 $group: {
                     _id: '$eventType',
@@ -1222,6 +1279,7 @@ async function buildGlobe(trendRange) {
             { $sort: { count: -1 } }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: { page: { $ne: null } } },
             {
                 $group: {
@@ -1242,6 +1300,7 @@ async function buildGlobe(trendRange) {
             { $limit: 2000 }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: trendDateMatch },
             {
                 $group: {
@@ -1292,6 +1351,7 @@ async function buildGlobe(trendRange) {
         }
     ]);
     const [windowAgg = {}] = await SiteActivity.aggregate([
+        { $match: { expiresAt: { $exists: false } } },
         {
             $facet: {
                 last24h: activityWindow(oneDayAgo),
@@ -1351,6 +1411,7 @@ async function handleGlobePoint(req, res) {
 
     const [summaryAgg, pagesAgg, actionsAgg, devicesAgg] = await Promise.all([
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: { locationKey: key } },
             {
                 $group: {
@@ -1389,6 +1450,7 @@ async function handleGlobePoint(req, res) {
             },
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: { locationKey: key, page: { $ne: null } } },
             {
                 $group: {
@@ -1409,6 +1471,7 @@ async function handleGlobePoint(req, res) {
             { $limit: 15 }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: { locationKey: key } },
             {
                 $group: {
@@ -1428,6 +1491,7 @@ async function handleGlobePoint(req, res) {
             { $sort: { count: -1 } }
         ]),
         SiteActivity.aggregate([
+            { $match: { expiresAt: { $exists: false } } },
             { $match: { locationKey: key, device: { $ne: null } } },
             {
                 $group: {

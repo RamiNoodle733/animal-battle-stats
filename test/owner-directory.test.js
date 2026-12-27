@@ -37,10 +37,13 @@ test('contact status separates verified opt-ins, placeholders, unsubscribes and 
     assert.equal(contactStatus({ ...player, emailNotifications: { ...player.emailNotifications, unsubscribedAt: new Date() } }).status, 'Unsubscribed');
 });
 test('only the verified owner gets the contact and event view', async (t) => {
+    t.mock.method(User, 'find', async () => [player]);
+    t.mock.method(require('../lib/models/DeletedAccount'), 'find', async () => []);
     t.mock.method(User, 'findOne', () => query(player));
     const event = { eventType: 'signup', occurredAt: new Date(), city: 'City', country: 'US', device: 'Mobile', ip: 'private-ip' };
     t.mock.method(SiteActivity, 'find', (filter) => {
-        assert.equal(filter.occurredAt.$gte.getTime(), Date.parse(player.createdAt));
+        assert.equal(filter.$and[0].$or[0].accountId, player._id);
+        assert.equal(filter.$and[0].$or[1].occurredAt.$gte.getTime(), Date.parse(player.createdAt));
         return query([event]);
     });
     t.mock.method(SiteActivity, 'findOne', () => query(event));

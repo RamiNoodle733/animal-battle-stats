@@ -35,7 +35,10 @@ function stub(modulePath, exports) {
     };
 }
 
-test('deleting an account removes its data, the replies under its posts and its votes on others, then the account', async () => {
+test('deleting an account removes its data, the replies under its posts and its votes on others, then the account', async (t) => {
+    const Deleted = require('../lib/models/DeletedAccount');
+    t.mock.method(Deleted, 'find', async () => []);
+    t.mock.method(Deleted, 'findOneAndDelete', async () => null);
     const userId = new mongoose.Types.ObjectId();
     const ownComment = new mongoose.Types.ObjectId();
     const replyToIt = new mongoose.Types.ObjectId();
@@ -70,9 +73,7 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
         const [, , { players }, left] = calls.find(([name]) => name === 'PlayerNumbers');
         assert.deepEqual([String(players), left], [String(userId), { $set: { 'players.$': null } }], 'their player number, which nobody else ever gets');
-        assert.deepEqual(deleted('SiteActivity')[0], { $or: [
-            { accountId: userId }, { accountId: { $exists: false }, username: { $in: ['tiger_fan', 'trainer_1234'] } }
-        ] }, 'their visit records, whatever they were called, and nobody else\'s under the same name');
+        assert.deepEqual(deleted('SiteActivity')[0], { accountId: userId }, 'without a dated history only assigned events are certain');
         assert.equal(deleted('Presence')[0].$or[0]._id, `user:${userId}`);
         const all = calls.filter(([, op]) => op === 'updateMany');
         assert.deepEqual(all.filter(([name]) => name === 'User').map(([, , filter, change]) => [filter, change]), [[{ rivals: userId }, { $pull: { rivals: userId } }]], 'off everyone else\'s list of rivals');
@@ -98,7 +99,7 @@ async function withApi(run) {
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
         stub('../lib/site-events', { recordSiteEvent: async () => {} }),
         stub('../lib/distributed-rate-limit', { ...require('../lib/distributed-rate-limit'), consumeRateLimit: async () => ({ allowed: true }) }),
-        stub('../lib/account-deletion', { deleteAccount: async (id) => { deletedIds.push(String(id)); return { username: 'x', removed: {} }; } })
+        stub('../lib/account-deletion', { deleteAccount: async (id, options) => { deletedIds.push(options.copy ? 'copy' : String(id)); return { username: 'x', removed: {} }; } })
     ];
     const apiPath = require.resolve('../api/auth');
     delete require.cache[apiPath];
@@ -141,6 +142,9 @@ test('an account without a password confirms with its username', () => withApi(a
     assert.equal((await callDelete(handler, robloxOnly, { confirm: 'someone_else' })).statusCode, 400);
     assert.equal((await callDelete(handler, robloxOnly, { confirm: ' tigerkid_22 ' })).statusCode, 200);
     assert.deepEqual(deletedIds, [String(robloxOnly._id)]);
+    await callDelete(handler, robloxOnly, { confirm: robloxOnly.username, copy: 'true' });
+    await callDelete(handler, robloxOnly, { confirm: robloxOnly.username, copy: true });
+    assert.deepEqual(deletedIds, [String(robloxOnly._id), String(robloxOnly._id), 'copy']);
 }));
 
 test("the owner's account can't be deleted this way", () => withApi(async (handler, deletedIds) => {

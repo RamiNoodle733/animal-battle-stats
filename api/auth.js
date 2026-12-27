@@ -314,6 +314,7 @@ function buildUserPayload(user) {
         displayName: publicName(user),
         avatar: user.avatar,
         role: user.role,
+        owner: user.role === 'admin' && isOwnerAccount(user),
         requiresUsernameChange: Boolean(user.requiresUsernameChange),
         moderationReason: user.requiresUsernameChange ? user.moderationReason || null : null,
         mutedUntil: isMuted(user) ? user.mutedUntil : null,
@@ -990,9 +991,10 @@ async function handleDeleteAccount(req, res) {
         }
     }
 
-    await deleteAccount(user._id);
+    const copy = req.body?.copy === true;
+    await deleteAccount(user._id, { copy });
     clearAuthCookie(res);
-    return res.status(200).json({ success: true, message: 'Your account and its data are deleted.' });
+    return res.status(200).json({ success: true, message: copy ? 'Account deleted. A private copy stays for 30 days.' : 'Your account and its data are deleted.' });
 }
 
 async function handleUnlinkGoogle(req, res) {
@@ -2844,7 +2846,7 @@ async function handleAdmin(req, res) {
                 return res.status(200).json({ success: true, data: { ...(await adminSummary(actor)), you: { role: actor.role, owner: isOwnerAccount(actor) } } });
             }
             if (op === 'player') {
-                return res.status(200).json({ success: true, data: await playerDetails(actor, req.query.name) });
+                return res.status(200).json({ success: true, data: await playerDetails(actor, req.query.name, req.query.accountId) });
             }
             if (op === 'check') {
                 // Try a name against the name rules without saving anything.

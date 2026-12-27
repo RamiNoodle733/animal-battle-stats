@@ -167,7 +167,6 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <h3 class="sub-h" data-p-notify-head>Email notifications</h3>
                 <div class="p-toggles" data-p-notify>
                     <label><input type="checkbox" data-n="enabled" /><span>Allow email notifications</span></label>
-                    <label><input type="checkbox" data-n="commentReplies" /><span>Replies to my comments</span></label>
                     <label><input type="checkbox" data-n="tournamentUpdates" /><span>Tournament updates</span></label>
                     <label><input type="checkbox" data-n="newFeatures" /><span>New features and game updates</span></label>
                     <label><input type="checkbox" data-n="weeklyDigest" /><span>Weekly digest</span></label>
@@ -192,14 +191,14 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
                 <button class="btn btn-sm p-logout" type="button" data-p-logout><Icon name="close" size={20} />Log out</button>
                 <details class="p-delete" data-p-delete>
                     <summary class="sub-h">Delete account</summary>
-                    <p class="small">Deletes your account for good: your profile, cards, BattlePoints, level, votes, fight calls, comments and chat messages (with the replies under them) and your visit history. It can't be undone. A connected Roblox account is only unlinked; nothing in the game changes.</p>
+                    <p class="small">Your profile, comments and votes disappear right away. We keep a private copy for 30 days in case it was a mistake, then that's deleted too.</p>
                     <button class="btn btn-danger btn-sm p-delete-open" type="button" data-p-delete-open>Delete my account</button>
                     <form class="p-delete-form" data-p-delete-form method="post" hidden novalidate>
                         <label class="fld" data-p-delete-pass><span>Your password</span><input name="password" type="password" autocomplete="current-password" maxlength="200" /></label>
                         <label class="fld" data-p-delete-name hidden><span>Type your username (<b data-p-delete-username></b>) to confirm</span><input name="confirm" type="text" autocomplete="off" maxlength="40" /></label>
                         <p class="small p-delete-note" data-p-delete-note role="status" hidden></p>
                         <div class="btn-row">
-                            <button class="btn btn-danger btn-sm p-delete-go" type="submit" data-p-delete-go>Delete forever</button>
+                            <button class="btn btn-danger btn-sm p-delete-go" type="submit" data-p-delete-go>Delete my account</button>
                             <button class="btn btn-sm" type="button" data-p-delete-cancel>Keep my account</button>
                         </div>
                     </form>

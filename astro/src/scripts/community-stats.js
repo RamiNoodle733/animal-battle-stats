@@ -74,7 +74,7 @@ export function mountStats(root, { avatar }) {
     const $$ = (selector) => [...root.querySelectorAll(selector)];
     const set = (selector, value) => { for (const node of $$(selector)) node.textContent = value; };
     // The owner's extras show once sign-in has loaded (it can land after this view).
-    const isOwner = () => window.ABS_USER?.role === 'admin';
+    const isOwner = () => window.ABS_USER?.owner === true;
     let globe = null;
     let points = [];
     let range = '30d';
@@ -104,13 +104,15 @@ export function mountStats(root, { avatar }) {
     const revealOwner = (navigate = false) => {
         if (!isOwner()) return;
         $('[data-owner-only]').hidden = false;
-        const target = /^#(events|live)(?:\/([a-zA-Z0-9_]{3,20}))?$/.exec(location.hash);
+        const target = /^#(events|live)(?:\/([^/]+)(?:\/([a-f0-9]{24}|open))?)?$/.exec(location.hash);
         if (!target || root.hidden || (showing === 'events' && navigate !== true)) return;
         $('[data-stats-tab="intel"]').click();
         ownerView = target[1] === 'live' ? 'live' : 'stream';
         if (target[2]) {
             showIntel('events', false);
-            follow({ player: target[2] });
+            let player;
+            try { player = decodeURIComponent(target[2]); } catch { return; }
+            follow({ player, id: target[3] });
         } else {
             if (navigate === true && target[1] === 'events') clearFilters();
             showIntel('events');
@@ -351,7 +353,11 @@ export function mountStats(root, { avatar }) {
 
     // Who did it: a player (their profile) or a guest by their tag (tap to follow them).
     function whoHtml(event) {
-        if (!isGuest(event.username)) return `<b>${link(`/profile/${encodeURIComponent(event.username)}`, staffName(event))}</b>`;
+        if (event.accountId || !isGuest(event.username)) {
+            const name = event.currentName || event.username;
+            const url = '#events/' + encodeURIComponent(name) + '/' + (event.accountId || 'open');
+            return `<b><a href="${escapeHtml(url)}">${escapeHtml(event.username)}${name !== event.username ? ' · ' + escapeHtml(name) : ''}</a></b>`;
+        }
         return event.visitor
             ? `<button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}" title="Show only this visitor">Guest ${escapeHtml(event.visitor)}</button>`
             : '<b>Guest</b>';
@@ -405,7 +411,7 @@ export function mountStats(root, { avatar }) {
         if (Array.isArray(event.path) && event.path.length) add('Their visit', event.path.map(escapeHtml).join(' → '));
         if (d.lastVisitAt) add('Last visit', `${escapeHtml(ago(d.lastVisitAt))}${d.visitNumber ? ` · this is visit ${d.visitNumber}` : ''}`);
         if (external(event.referrer)) add('Came from', link(event.referrer, event.referrer));
-        if (!isGuest(event.username)) add('Player', `${link(`/profile/${encodeURIComponent(event.username)}`, staffName(event))} · <button type="button" class="link-btn" data-ev-player="${escapeHtml(event.username)}">only their events</button>`);
+        if (!isGuest(event.username)) add('Player', whoHtml(event));
         if (event.visitor) add('Visitor', `Guest ${escapeHtml(event.visitor)} · <button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}">only this visitor</button>`);
         add('Where', escapeHtml([event.location?.city, event.location?.region, countryName(event.location?.country)].filter((part) => part && part !== 'Unknown').join(', ')));
         add('Device', escapeHtml([event.device, event.browser, event.os, event.screenSize, event.language].filter(Boolean).join(' · ')));
@@ -434,11 +440,11 @@ export function mountStats(root, { avatar }) {
         for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
         const body = await getJson(`/api/community?${params}`);
         const events = body.data?.events || [];
-        return { events, total: body.data?.total, get rows() { return events.map(eventRow).join(''); }, next: body.data?.nextCursor || null };
+        return { events, person: body.data?.person, total: body.data?.total, get rows() { return events.map(eventRow).join(''); }, next: body.data?.nextCursor || null };
     }
 
     let grouped = false;
-    const personKey = (ev) => isGuest(ev.username) ? `guest-${ev.visitorPseudonym || ev.id}` : `player-${ev.username}`;
+    const personKey = (ev) => ev.accountId || (isGuest(ev.username) ? `guest-${ev.visitorPseudonym || ev.id}` : `player-${ev.username}`);
     function paintGroups() {
         const groups = new Map();
         for (const ev of loadedEvents) {
@@ -452,12 +458,12 @@ export function mountStats(root, { avatar }) {
             const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
             const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
             const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
-            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.username;
+            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.currentName || first.username;
             return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
                 <summary><span class="what">▸ <b>${escapeHtml(name)}</b> · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
                 <span class="when"><small>${ago(first.occurredAt)}</small></span>
                 <small>${escapeHtml([place, first.pageLabel, first.device].filter(Boolean).join(' · '))}</small></summary>
-                <div class="ev-jump">${whoHtml(first)} ${!isGuest(first.username) ? ` · <button class="link-btn" type="button" data-ev-player="${escapeHtml(name)}">Full history</button>` : ''}</div>
+                <div class="ev-jump">${whoHtml(first)}</div>
                 <ol class="ev-list"></ol></details></li>`;
         }).join('') || '<li class="muted small">No events match.</li>';
         // Build the detailed rows only for groups that are opened.
@@ -483,6 +489,7 @@ export function mountStats(root, { avatar }) {
     let eventRequest = 0;
     let eventTotal = null;
     let loadingEvents = false;
+    let savedExclusions = new Map();
     async function loadEvents(fresh) {
         if (!isOwner()) return;
         if (!fresh && loadingEvents) return;
@@ -496,7 +503,10 @@ export function mountStats(root, { avatar }) {
         $('[data-ev-filter-count]').textContent = activeFilters ? `· ${activeFilters} active` : '';
         const type = String(form.get('eventType') || '');
         $('[data-ev-visitor]').hidden = !visitorFilter && !form.get('account');
-        $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : String(form.get('account') || '');
+        const [encoded, accountId] = String(form.get('account') || '').split('/');
+        const account = decodeURIComponent(encoded);
+        const hidden = String(form.get('exclude') || '').split(',').map(s => s.trim()).filter(Boolean);
+        if (fresh) $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : account;
         try {
             const page = await loadEventPage({
                 eventType: type === '-views' ? '' : type,
@@ -505,14 +515,15 @@ export function mountStats(root, { avatar }) {
                 page: String(form.get('page') || '').trim(),
                 visitor: visitorFilter,
                 hideMe: form.get('hideMe'),
-                exclude: String(form.get('exclude') || '').trim(),
+                exclude: hidden.filter(name => !savedExclusions.has(name)).join(','),
+                excludeIds: hidden.map(name => savedExclusions.get(name)).filter(Boolean).join(','),
                 from: form.get('from') ? `${form.get('from')}T00:00:00.000Z` : '',
                 to: form.get('to') ? `${form.get('to')}T23:59:59.999Z` : '',
                 country: form.get('country'),
                 region: form.get('region'),
                 city: form.get('city'),
                 audience: form.get('audience'),
-                account: form.get('account'),
+                account, ...(accountId === 'open' ? { open: '1' } : { accountId }),
                 device: form.get('device'),
                 ...(filters.dataset.since ? { from: filters.dataset.since } : {}),
                 cursor
@@ -520,7 +531,18 @@ export function mountStats(root, { avatar }) {
             if (request !== eventRequest) return;
             loadedEvents.push(...page.events);
             if (fresh) eventTotal = page.total;
-            $('[data-ev-summary]').textContent = `${fmt(loadedEvents.length)} loaded${eventTotal == null ? '' : ` of ${fmt(eventTotal)} matching events`} · ${new Set(loadedEvents.map((event) => isGuest(event.username) ? event.visitorPseudonym : event.username).filter(Boolean)).size} accounts or guests in loaded events${filters.dataset.since ? ` · since ${new Date(filters.dataset.since).toLocaleString()}` : ''}`;
+            if (fresh && page.person) {
+                const { showHistory } = await import('./owner-events.js');
+                if (request !== eventRequest) return;
+                // Pin the account for pagination even if the name changes while the page is open.
+                const selected = filters.elements.account;
+                const pinned = encoded + '/' + page.person.id;
+                if (![...selected.options].some(option => option.value === pinned)) selected.add(new Option(page.person.username, pinned));
+                selected.value = pinned;
+                history.replaceState(history.state, '', '#events/' + pinned);
+                showHistory($('[data-ev-visitor-name]'), page.person, postJson, follow, () => $('[data-ev-visitor-clear]').click());
+            }
+            $('[data-ev-summary]').textContent = `${fmt(loadedEvents.length)} loaded${eventTotal == null ? '' : ` of ${fmt(eventTotal)} matching events`} · ${account ? 'Oldest first' : fmt(new Set(loadedEvents.map(personKey)).size) + ' accounts or guests'}${filters.dataset.since ? ` · since ${new Date(filters.dataset.since).toLocaleString()}` : ''}`;
             if (fresh) eventList.innerHTML = '';
             if (grouped) paintGroups();
             else eventList.insertAdjacentHTML('beforeend', page.rows || (fresh ? '<li class="muted small">No events match.</li>' : ''));
@@ -547,8 +569,13 @@ export function mountStats(root, { avatar }) {
                 const select = filters.elements[field];
                 const chosen = select.value;
                 const rows = [...(options[key] || [])].sort((a,b) => String(a._id).localeCompare(String(b._id)));
-                select.innerHTML = `<option value="">${all}</option>` + rows.map((row) => `<option value="${escapeHtml(row._id)}">${escapeHtml(field === 'country' ? countryName(row._id) : row._id)} (${fmt(row.count)} event${row.count === 1 ? '' : 's'})</option>`).join('');
-                if (chosen && !rows.some((row) => row._id === chosen)) select.add(new Option(chosen, chosen));
+                select.replaceChildren(new Option(all, ''));
+                for (const row of rows) {
+                    const label = field === 'country' ? countryName(row._id) : row._id;
+                    const value = field === 'account' ? encodeURIComponent(row._id) + '/' + (row.accountId || 'open') : row._id;
+                    select.add(new Option(`${label}${row.deleted ? ' (deleted)' : row.open ? ' (by name)' : ''} · ${fmt(row.count)}`, value));
+                }
+                if (chosen && ![...select.options].some(o => o.value === chosen)) select.add(new Option(chosen.split('/')[0], chosen));
                 select.value = chosen;
             }
             const types = filters.elements.eventType;
@@ -559,6 +586,7 @@ export function mountStats(root, { avatar }) {
         }
     }
     filters.addEventListener('input', (event) => {
+        if (event.target.name === 'account') history.replaceState(history.state, '', event.target.value ? '#events/' + event.target.value : '#events');
         if (event.target.name === 'country') { filters.elements.region.value = ''; filters.elements.city.value = ''; loadFilterOptions(); }
         if (event.target.name === 'region') { filters.elements.city.value = ''; loadFilterOptions(); }
         if (['from', 'to'].includes(event.target.name)) {
@@ -604,14 +632,15 @@ export function mountStats(root, { avatar }) {
     });
 
     // Following someone: a guest's tag or a player's name shows only their events.
-    function follow({ visitor = null, player = null }) {
+    function follow({ visitor = null, player = null, id = '' }) {
         clearFilters();
         visitorFilter = visitor;
         const account = filters.elements.account;
-        if (player && ![...account.options].some((option) => option.value === player)) account.add(new Option(player, player));
-        account.value = player || '';
+        const value = player && encodeURIComponent(player) + (id ? '/' + id : '');
+        if (player && ![...account.options].some((option) => option.value === value)) account.add(new Option(player, value));
+        account.value = value || '';
         filters.elements.hideMe.checked = false;
-        if (player) history.replaceState(history.state, '', `#events/${encodeURIComponent(player)}`);
+        if (grouped) $('[data-ev-mode="time"]').click();
         filters.elements.audience.value = player ? 'accounts' : 'guests';
         showOwner('stream');
     }
@@ -649,7 +678,7 @@ export function mountStats(root, { avatar }) {
             $('[data-ev-pages]').innerHTML = bars((data.topPages || []).map((row) => ({ label: `${link(row.url, row.label)} <small>${escapeHtml(row.kind)}</small>`, value: row.views, note: `${fmt(row.visitors)} visitors` })), { empty: 'No page views today.' });
             $('[data-ev-refs]').innerHTML = bars((data.referrers || []).map((row) => ({ label: escapeHtml(row.host), value: row.count })), { empty: 'Everyone came straight in this week.' });
             $('[data-ev-players]').innerHTML = (data.players || []).length
-                ? data.players.map((row) => `<li><span>${playerLink(`/profile/${encodeURIComponent(row.username)}`, staffName(row))} <button type="button" class="link-btn" data-ev-player="${escapeHtml(row.username)}">Events</button></span><small>${fmt(row.events)} events · ${ago(row.last)}</small></li>`).join('')
+                ? data.players.map((row) => `<li><span>${whoHtml(row)}</span><small>${fmt(row.events)} events · ${ago(row.last)}</small></li>`).join('')
                 : '<li class="muted small">No signed-in players today.</li>';
         } catch {
             $('[data-ev-online]').innerHTML = '<li class="muted small">Live numbers are unavailable right now.</li>';
@@ -661,7 +690,8 @@ export function mountStats(root, { avatar }) {
         $('[data-ev-ignored]').innerHTML = (data.excludedAccounts || []).length
             ? data.excludedAccounts.map((row) => `<li>${playerLink(`/profile/${encodeURIComponent(row.username)}`, staffName(row))}<button type="button" class="btn btn-sm" data-ev-unignore="${escapeHtml(row.username)}">Show in Events</button></li>`).join('')
             : '<li class="muted small">No saved view exclusions. Every account is tracked.</li>';
-        filters.elements.exclude.value = (data.excludedAccounts || []).map((row) => row.username).join(', ');
+        savedExclusions = new Map((data.excludedAccounts || []).filter(row => row.userId).map(row => [row.username, row.userId]));
+        if (!filters.elements.account.value) filters.elements.exclude.value = (data.excludedAccounts || []).map((row) => row.username).join(', ');
         const roblox = data.roblox;
         if (roblox) {
             const saves = roblox.saves || {};
@@ -699,14 +729,17 @@ export function mountStats(root, { avatar }) {
         ownerView = view;
         if (view !== 'settings') {
             const name = filters.elements.account.value;
-            history.replaceState(history.state, '', view === 'live' ? '#live' : name ? `#events/${encodeURIComponent(name)}` : '#events');
+            history.replaceState(history.state, '', view === 'live' ? '#live' : name ? `#events/${name}` : '#events');
         }
         $$('[data-ev-view]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.evView === view)));
         $$('[data-ev-pane]').forEach((pane) => { pane.hidden = pane.dataset.evPane !== view; });
         clearInterval(liveTimer);
         if (view === 'live') { loadLive(); liveTimer = setInterval(() => { if (showing === 'events' && ownerView === 'live' && !document.hidden && !root.hidden) loadLive(); }, 30000); }
         if (view === 'stream') { loadFilterOptions(); loadEvents(true); }
-        if (view === 'settings') loadSettings();
+        if (view === 'settings') {
+            loadSettings();
+            import('./owner-events.js').then(({ oldEvents }) => oldEvents($('[data-old-events]'), getJson, postJson));
+        }
     }
     $$('[data-ev-view]').forEach((button) => button.addEventListener('click', () => showOwner(button.dataset.evView)));
     let ownerPreferencesLoaded = false;

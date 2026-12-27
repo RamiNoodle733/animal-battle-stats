@@ -1,13 +1,14 @@
 // Imported only after the server returned the owner's projection for one player.
 import { authApi, escapeHtml } from './site.js';
 
-const topics = { newFeatures: 'Feature and game updates', commentReplies: 'Comment replies', weeklyDigest: 'Weekly digest', tournamentUpdates: 'Tournament updates' };
+const topics = { newFeatures: 'Feature and game updates', weeklyDigest: 'Weekly digest', tournamentUpdates: 'Tournament updates' };
 const date = (value) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const number = (value) => Number(value || 0).toLocaleString();
 
 export function showOwnerDetails(root, player) {
     const data = player.private;
-    const canSend = data.emailConfigured && data.verified && data.topics.includes('newFeatures');
+    const canSend = !player.deletedAt && data.emailConfigured && data.verified && data.topics.includes('newFeatures');
+    const history = `/community#events/${encodeURIComponent(player.username)}/${encodeURIComponent(player.id)}`;
     root.className = 'private-grid';
     root.innerHTML = `<section>
         <b>${escapeHtml(data.email || 'No email on file')}</b>
@@ -30,9 +31,10 @@ export function showOwnerDetails(root, player) {
     </section>
     <section><b>${escapeHtml(data.located?.place || 'Location unavailable')}</b>
         ${data.located ? `<small>Approximate · last recorded ${date(data.located.at)}</small>` : ''}
-        <h3 class="sub-h">Recent events</h3>
-        <ol>${data.recent.map((ev) => `<li>${escapeHtml([ev.type.replaceAll('_', ' '), ev.page].filter(Boolean).join(' · '))}
-            <small>${escapeHtml([date(ev.at), ev.place, ev.device].filter(Boolean).join(' · '))}</small></li>`).join('') || '<li>No activity recorded under this name yet.</li>'}</ol>
+        <a href="${history}">All events</a>
+        <ol>${data.recent.map((ev) => `<li><a href="${history}">${escapeHtml(ev.username && ev.username !== player.username ? ev.username + ' · ' + player.username : player.username)}</a>
+            ${escapeHtml([ev.type.replaceAll('_', ' '), ev.page].filter(Boolean).join(' · '))}
+            <small>${escapeHtml([date(ev.at), ev.place, ev.device].filter(Boolean).join(' · '))}</small></li>`).join('') || '<li>No activity recorded yet.</li>'}</ol>
     </section>`;
     root.querySelector('[data-copy]')?.addEventListener('click', async (event) => {
         const button = event.currentTarget;

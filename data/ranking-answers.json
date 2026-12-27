@@ -358,6 +358,324 @@
     },
     "ask": "saltwater-crocodile"
   },
+  "fastest": {
+    "title": "Fastest Animals in the World: Top 10 With Measured Speeds",
+    "description": [
+      "What is the fastest animal in the world?",
+      "In the air, on land and in the water, in km/h and mph: who was really timed, and which famous speeds have no proof."
+    ],
+    "h1": "The fastest animals in the world",
+    "lead": "In a dive it’s the peregrine falcon, on land the cheetah. In the water everything is slower than most lists say.",
+    "answers": [
+      {
+        "label": "In the air",
+        "animal": "peregrine-falcon",
+        "name": "Peregrine falcon",
+        "says": "More than 320 km/h (200 mph) in a dive.",
+        "href": "#bird"
+      },
+      {
+        "label": "On land",
+        "animal": "cheetah",
+        "name": "Cheetah",
+        "says": "104 km/h (65 mph), the average of three runs.",
+        "href": "#land"
+      },
+      {
+        "label": "In level flight",
+        "photo": "Q913930",
+        "name": "Free-tailed bat",
+        "says": "160 km/h (100 mph), followed by a small plane.",
+        "href": "#level"
+      },
+      {
+        "label": "Slower than you think",
+        "animal": "sailfish",
+        "name": "Sailfish",
+        "says": "Famous for 110 km/h. Filmed, it did 36 (22 mph) at most.",
+        "href": "#fish"
+      }
+    ],
+    "top": {
+      "heading": "Top 10 fastest animals, by measured speed",
+      "note": "The fastest speeds we found a study or a record for. Others may belong in between: most animals have never been timed well.",
+      "rows": [
+        {
+          "animal": "peregrine-falcon",
+          "name": "Peregrine falcon",
+          "value": "320 km/h",
+          "also": "200 mph",
+          "says": "In a dive. A trained one was reportedly clocked at 389 km/h (242 mph) in 1999, after it was let go from a plane almost five kilometers up.",
+          "sources": [
+            "ponitz",
+            "guinness-falcon"
+          ]
+        },
+        {
+          "animal": "gyrfalcon",
+          "name": "Gyrfalcon",
+          "value": "209 km/h",
+          "also": "130 mph",
+          "says": "In a dive, followed by an optical tracker. In 1998 no animal had ever been measured faster with a method that exact.",
+          "sources": [
+            "tucker"
+          ]
+        },
+        {
+          "photo": "Q913930",
+          "name": "Mexican free-tailed bat",
+          "value": "160 km/h",
+          "also": "100 mph",
+          "says": "Flying level, followed by a small plane. It’s the speed over the ground, and the wind was only worked out with a model.",
+          "sources": [
+            "mccracken"
+          ]
+        },
+        {
+          "photo": "Q26617",
+          "name": "Common swift",
+          "value": "112 km/h",
+          "also": "69 mph",
+          "says": "The fastest bird ever measured in level flight, in short bursts.",
+          "sources": [
+            "guinness-swift"
+          ]
+        },
+        {
+          "animal": "northern-goshawk",
+          "name": "Northern goshawk",
+          "value": "108 km/h",
+          "also": "67 mph",
+          "says": "In a dive, followed by radar: close to 30 meters a second.",
+          "sources": [
+            "alerstam"
+          ]
+        },
+        {
+          "animal": "cheetah",
+          "name": "Cheetah",
+          "value": "104 km/h",
+          "also": "65 mph",
+          "says": "The average of three runs over 201 meters, with a running start. No animal has been reliably timed faster on the ground.",
+          "sources": [
+            "sharp"
+          ]
+        },
+        {
+          "photo": "Q564265",
+          "name": "Anna’s hummingbird",
+          "value": "98 km/h",
+          "also": "61 mph",
+          "says": "In a dive with folded wings. That’s 385 times its own length every second.",
+          "sources": [
+            "clark"
+          ]
+        },
+        {
+          "photo": "Q614252",
+          "name": "Wahoo",
+          "value": "77 km/h",
+          "also": "48 mph",
+          "says": "For less than a second, worked out in 1964 from how fast it pulled out a fishing line. A yellowfin tuna got to 75.",
+          "sources": [
+            "walters"
+          ]
+        },
+        {
+          "animal": "greyhound",
+          "name": "Greyhound",
+          "value": "72 km/h",
+          "also": "45 mph",
+          "says": "Almost 20 meters a second on the track. The fastest dog there is.",
+          "sources": [
+            "eager"
+          ]
+        },
+        {
+          "photo": "Q210826",
+          "name": "Racehorse",
+          "value": "70 km/h",
+          "also": "44 mph",
+          "says": "On average over 402 meters, with a rider on its back.",
+          "sources": [
+            "guinness-horse"
+          ]
+        }
+      ]
+    },
+    "ask": "cheetah",
+    "sections": [
+      {
+        "id": "bird",
+        "q": "What is the fastest bird?",
+        "a": "In a dive it’s the peregrine falcon, with more than 320 km/h (200 mph). The famous 389 km/h (242 mph) belongs to a trained bird with a skydiver’s altimeter on its tail, and even Guinness writes “reportedly”. Wild ones followed by radar reached 184 km/h (114 mph).",
+        "animals": [
+          "peregrine-falcon",
+          "gyrfalcon"
+        ],
+        "sources": [
+          "ponitz",
+          "guinness-falcon",
+          "peter"
+        ]
+      },
+      {
+        "id": "level",
+        "q": "What is the fastest animal in level flight?",
+        "a": "Of the birds the common swift, with 111.6 km/h (69 mph) in short bursts. A bat may beat it: one free-tailed bat reached 160 km/h (100 mph) over the ground while a plane followed it. How much of that was wind, only a model could say.",
+        "photos": [
+          [
+            "Q26617",
+            "Common swift"
+          ],
+          [
+            "Q913930",
+            "Mexican free-tailed bat"
+          ]
+        ],
+        "sources": [
+          "guinness-swift",
+          "mccracken"
+        ]
+      },
+      {
+        "id": "land",
+        "q": "What is the fastest land animal?",
+        "a": "The cheetah. One was timed at 104 km/h (65 mph), the average of three runs. Wild ones with collars reached 93 km/h (58 mph), and most of their hunts were far slower. Over a long way the pronghorn wins, with 65 km/h (40 mph) for 11 kilometers.",
+        "animals": [
+          "cheetah",
+          "pronghorn"
+        ],
+        "sources": [
+          "sharp",
+          "wilson",
+          "lindstedt"
+        ]
+      },
+      {
+        "id": "fish",
+        "q": "What is the fastest fish?",
+        "a": "Nobody knows for sure. On paper it’s the wahoo with 77 km/h (48 mph), for less than a second on a fishing line. The sailfish’s famous 110 km/h (68 mph) goes back to fishermen’s records of hooked fish too. Filmed while hunting, sailfish stayed under 36 km/h (22 mph), and tests of their muscles give about 30. Much faster than 54 (34 mph) shouldn’t work at all: bubbles in the water would damage their fins.",
+        "animals": [
+          "sailfish"
+        ],
+        "photos": [
+          [
+            "Q614252",
+            "Wahoo"
+          ]
+        ],
+        "sources": [
+          "svendsen",
+          "marras",
+          "walters"
+        ]
+      },
+      {
+        "id": "sea",
+        "q": "What is the fastest sea mammal?",
+        "a": "Of those somebody timed, the bottlenose dolphin: 30 km/h (18 mph) swimming level, and up to 40 km/h (25 mph) straight up before a leap. The researchers looked at almost 2,000 measurements and say that most older numbers for dolphins were too high.",
+        "animals": [
+          "bottlenose-dolphin"
+        ],
+        "sources": [
+          "rohr"
+        ]
+      },
+      {
+        "id": "size",
+        "q": "What is the fastest animal for its size?",
+        "a": "Anna’s hummingbird: in a dive it covers 385 times its own length every second. On the ground it’s a mite that ran 192 of its own lengths a second over hot stone. An earlier report even gave it 322.",
+        "photos": [
+          [
+            "Q564265",
+            "Anna’s hummingbird"
+          ]
+        ],
+        "sources": [
+          "clark",
+          "rubin",
+          "physorg"
+        ]
+      },
+      {
+        "id": "strike",
+        "q": "What is the fastest movement in the animal world?",
+        "a": "A bite. The jaws of a snap-jaw ant close at 90 meters a second, about 324 km/h (200 mph), and it’s over in 23 millionths of a second. The club of the peacock mantis shrimp does 83 km/h (51 mph), and that’s under water.",
+        "photos": [
+          [
+            "Q43735",
+            "Peacock mantis shrimp"
+          ]
+        ],
+        "sources": [
+          "larabee",
+          "patek-2004"
+        ]
+      },
+      {
+        "id": "snake",
+        "q": "What is the fastest snake?",
+        "a": "The black mamba, with up to about 20 km/h (12 mph). That’s what zoologists write, but we couldn’t find out who timed it.",
+        "animals": [
+          "black-mamba"
+        ],
+        "sources": [
+          "adw"
+        ]
+      },
+      {
+        "id": "dog",
+        "q": "What is the fastest dog?",
+        "a": "The greyhound. On the track it gallops at almost 20 meters a second, about 72 km/h (45 mph).",
+        "animals": [
+          "greyhound"
+        ],
+        "sources": [
+          "eager"
+        ]
+      }
+    ],
+    "claims": {
+      "heading": "Five famous speeds to doubt",
+      "note": "You’ll read these on many lists. We looked for the study behind each one.",
+      "list": [
+        [
+          "“A sailfish swims 110 km/h (68 mph).”",
+          "From fishermen’s records of hooked fish. Filmed: 36 at most.",
+          "marras"
+        ],
+        [
+          "“A black marlin swims 129 km/h (80 mph).”",
+          "No measurement found. A study from 2016 calls speeds like that unlikely.",
+          "svendsen"
+        ],
+        [
+          "“A white-throated needletail flies 169 km/h (105 mph).”",
+          "No published measurement found."
+        ],
+        [
+          "“A pronghorn runs 98 km/h (61 mph).”",
+          "Researchers call a top speed like that “alleged”.",
+          "lindstedt"
+        ],
+        [
+          "“A mako shark swims 74 km/h (46 mph).”",
+          "The fastest one we found measured did 18, with a tag on it. That doesn’t have to be its limit.",
+          "waller"
+        ]
+      ],
+      "foot": "Know a study we missed? Write to us and we’ll add it."
+    },
+    "all": {
+      "heading": "Our 100 fastest animals",
+      "note": "Here every animal has the speed from its own page, often only reported by a zoo or an agency. So some differ from the top 10: the peregrine’s 184 km/h is the fastest dive that radar followed in the wild.",
+      "more": [
+        "/stats?sort=speed",
+        "All {all} animals: sort, filter and vote"
+      ]
+    }
+  },
   "sources": {
     "schulz": [
       "Schulz and others 2023, Bioinspiration & Biomimetics: Elephant trunks use an adaptable prehensile grip",
@@ -430,6 +748,98 @@
     "waltimo": [
       "Waltimo and Könönen 1993, Scandinavian Journal of Dental Research: maximal bite force of healthy young adults",
       "https://doi.org/10.1111/j.1600-0722.1993.tb01658.x"
+    ],
+    "ponitz": [
+      "Ponitz and others 2014, PLoS ONE: Diving-flight aerodynamics of a peregrine falcon",
+      "https://doi.org/10.1371/journal.pone.0086506"
+    ],
+    "guinness-falcon": [
+      "Guinness World Records: fastest bird (diving)",
+      "https://www.guinnessworldrecords.com/world-records/70929-fastest-bird-diving"
+    ],
+    "peter": [
+      "Peter and Kestenholz 1998, Der Ornithologische Beobachter: dives of peregrine and Barbary falcons",
+      "https://www.ala-schweiz.ch/images/stories/pdf/ob/1998_95/OrnitholBeob_1998_95_107_Peter.pdf"
+    ],
+    "tucker": [
+      "Tucker and others 1998, Journal of Experimental Biology: Diving speeds and angles of a gyrfalcon",
+      "https://doi.org/10.1242/jeb.201.13.2061"
+    ],
+    "mccracken": [
+      "McCracken and others 2016, Royal Society Open Science: Airplane tracking documents the fastest flight speeds recorded for bats",
+      "https://doi.org/10.1098/rsos.160398"
+    ],
+    "guinness-swift": [
+      "Guinness World Records on Henningsson and others 2010: fastest bird in level flight",
+      "https://www.guinnessworldrecords.com/world-records/fastest-bird-level-flight"
+    ],
+    "sharp": [
+      "Sharp 1997, Journal of Zoology: Timed running speed of a cheetah",
+      "https://doi.org/10.1111/j.1469-7998.1997.tb04840.x"
+    ],
+    "wilson": [
+      "Wilson and others 2013, Nature: Locomotion dynamics of hunting in wild cheetahs",
+      "https://doi.org/10.1038/nature12295"
+    ],
+    "clark": [
+      "Clark 2009, Proceedings of the Royal Society B: Courtship dives of Anna’s hummingbird",
+      "https://doi.org/10.1098/rspb.2009.0508"
+    ],
+    "walters": [
+      "Walters and Fierstine 1964, Nature: Measurements of swimming speeds of yellowfin tuna and wahoo",
+      "https://doi.org/10.1038/202208b0"
+    ],
+    "eager": [
+      "Eager and others 2021, Animals: racing greyhounds followed by a tracking system",
+      "https://doi.org/10.3390/ani11092687"
+    ],
+    "guinness-horse": [
+      "Guinness World Records: fastest speed for a race horse",
+      "https://www.guinnessworldrecords.com/world-records/fastest-speed-for-a-race-horse"
+    ],
+    "lindstedt": [
+      "Lindstedt and others 1991, Nature: Running energetics in the pronghorn antelope",
+      "https://doi.org/10.1038/353748a0"
+    ],
+    "svendsen": [
+      "Svendsen and others 2016, Biology Open: Maximum swimming speeds of sailfish and three other large marine predatory fish",
+      "https://doi.org/10.1242/bio.019919"
+    ],
+    "marras": [
+      "Marras and others 2015, Integrative and Comparative Biology: Not so fast",
+      "https://doi.org/10.1093/icb/icv017"
+    ],
+    "rohr": [
+      "Rohr and others 2002, Marine Mammal Science: Maximum swim speeds of captive and free-ranging delphinids",
+      "https://doi.org/10.1111/j.1748-7692.2002.tb01014.x"
+    ],
+    "rubin": [
+      "Rubin and others 2016, Journal of Experimental Biology: Exceptional running and turning performance in a mite",
+      "https://doi.org/10.1242/jeb.128652"
+    ],
+    "physorg": [
+      "Phys.org 2014: the mite reported as the fastest animal for its size",
+      "https://phys.org/news/2014-04-mite-world-fastest-animal.html"
+    ],
+    "larabee": [
+      "Larabee and others 2018, Royal Society Open Science: Snap-jaw morphology of Mystrium camillae",
+      "https://doi.org/10.1098/rsos.181447"
+    ],
+    "patek-2004": [
+      "UC Berkeley 2004 on Patek and others, Nature: the punch of the mantis shrimp",
+      "https://www.berkeley.edu/news/media/releases/2004/04/21_shrimp.shtml"
+    ],
+    "adw": [
+      "Animal Diversity Web: black mamba",
+      "https://animaldiversity.org/accounts/Dendroaspis_polylepis/"
+    ],
+    "waller": [
+      "Waller and others 2023, Journal of Fish Biology: cruising and burst speeds of the shortfin mako",
+      "https://europepmc.org/article/MED/37395550"
+    ],
+    "alerstam": [
+      "Alerstam 1987, Ibis: Radar observations of the stoop of the Peregrine Falcon and the Goshawk",
+      "https://doi.org/10.1111/j.1474-919X.1987.tb03207.x"
     ]
   }
 }

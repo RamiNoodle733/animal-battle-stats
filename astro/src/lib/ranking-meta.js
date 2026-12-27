@@ -61,7 +61,7 @@ export function rankingPage(category = null) {
         const description = fitDescription(answer.description);
         return {
             path, heading, answer, list, title: fitTitle(answer.title), description,
-            jsonLd: structuredData(path, heading, description, list, table ? newtons : category.show, sections)
+            jsonLd: structuredData(path, heading, description, list, table ? newtons : category.show, sections, undefined, answer.top?.rows)
         };
     }
     const ranked = category ? leaderboard(category) : animals;
@@ -102,7 +102,8 @@ export function rankingPage(category = null) {
     };
 }
 
-function structuredData(path, heading, description, ranked, show, faq, numberOfItems = ranked.length) {
+// rows: the ten written by hand (data/ranking-answers.json). They stand first on the page, so they are the list.
+function structuredData(path, heading, description, ranked, show, faq, numberOfItems = ranked.length, rows = null) {
     return [
         {
             '@type': 'CollectionPage',
@@ -113,9 +114,9 @@ function structuredData(path, heading, description, ranked, show, faq, numberOfI
             mainEntity: {
                 '@type': 'ItemList',
                 name: heading,
-                numberOfItems,
+                numberOfItems: rows?.length || numberOfItems,
                 itemListOrder: 'https://schema.org/ItemListOrderDescending',
-                itemListElement: ranked.map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
+                itemListElement: rows?.map(({ animal, name, value }, index) => ({ '@type': 'ListItem', position: index + 1, name: `${name} (${value})`, ...(animal && { url: absoluteUrl(`/stats/${animal}`) }) })) || ranked.map((animal, index) => ({ '@type': 'ListItem', position: index + 1, name: `${animal.name} (${show(animal)})`, url: absoluteUrl(`/stats/${animal.slug}`) }))
             }
         },
         { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }

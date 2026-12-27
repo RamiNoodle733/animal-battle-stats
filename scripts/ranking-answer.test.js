@@ -18,7 +18,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-for (const slug of ['strongest', 'strongest-bite']) {
+for (const slug of ['strongest', 'strongest-bite', 'fastest']) {
     for (const [width, height] of [[390, 844], [320, 568], [768, 1024], [1366, 768]]) {
         test(slug + ' at ' + width + ' x ' + height, async (t) => {
             const context = await browser.newContext({
@@ -89,7 +89,7 @@ for (const slug of ['strongest', 'strongest-bite']) {
                 }
             }
             const links = article.locator('a[href^="#"]');
-            if (slug === 'strongest') assert.ok(await links.count() >= 3);
+            if (slug !== 'strongest-bite') assert.ok(await links.count() >= 3);
             for (const link of await links.all()) {
                 const hash = await link.getAttribute('href');
                 await link.click();

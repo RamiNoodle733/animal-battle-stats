@@ -99,6 +99,21 @@ test('canine bites in the text and the table match the measurements file', () =>
     assert.equal(page.answer.table.heading, page.list.length + ' animals by bite force');
 });
 
+test('the ten fastest stand in order, in both units, and agree with the speeds of our own animals', () => {
+    const { rows } = words.fastest.top;
+    const speed = (text) => Number(text.match(/^(\d+) (?:km\/h|mph)$/)[1]);
+    assert.equal(rows.length, 10);
+    for (const [i, { name, value, also, says, sources }] of rows.entries()) {
+        if (i) assert.ok(speed(rows[i - 1].value) >= speed(value), name);
+        assert.ok(Math.abs(speed(value) / 1.609344 - speed(also)) < 1.5, `${name}: ${value} is not ${also}`);
+        assert.ok(says && sources.length, name);
+    }
+    const ours = (slug) => Math.round(getAnimal(slug).speed_mps * 3.6);
+    for (const slug of ['gyrfalcon', 'northern-goshawk']) assert.equal(speed(rows.find(({ animal }) => animal === slug).value), ours(slug), slug);
+    assert.equal(ours('peregrine-falcon'), 184);
+    for (const text of [question('fastest', 'bird').a, words.fastest.all.note]) assert.ok(text.includes('184 km/h'));
+});
+
 test('each reference is linked, each animal and game card exists, and every list photo has a credit', () => {
     const used = new Set();
     const photos = new Set();
@@ -111,6 +126,11 @@ test('each reference is linked, each animal and game card exists, and every list
             if (tile.animal) names.add(tile.animal);
             else photos.add(tile.photo);
             if (tile.href?.startsWith('#')) assert.ok(question(slug, tile.href.slice(1)), tile.href);
+        }
+        for (const row of data.top?.rows || []) {
+            if (row.animal) names.add(row.animal);
+            else photos.add(row.photo);
+            for (const key of row.sources) used.add(key);
         }
         for (const item of data.sections) {
             for (const name of item.animals || []) names.add(name);
@@ -151,8 +171,11 @@ for (const slug of pages) {
             assert.equal(list.length, 100);
             assert.ok(answer.all.more[1].includes(String(animals.length)));
         }
-        assert.equal(jsonLd[0].mainEntity.numberOfItems, list.length);
-        assert.deepEqual(jsonLd[0].mainEntity.itemListElement.map((entry) => entry.url.split('/').at(-1)), slugs(list));
+        const { numberOfItems, itemListElement } = jsonLd[0].mainEntity;
+        const rows = answer.top?.rows; // ten written by hand stand first on the page, so they are the list
+        assert.equal(numberOfItems, (rows || list).length);
+        if (rows) assert.deepEqual(itemListElement.map((entry) => entry.name), rows.map(({ name, value }) => `${name} (${value})`));
+        else assert.deepEqual(itemListElement.map((entry) => entry.url.split('/').at(-1)), slugs(list));
     });
 
     test(slug + ' has one headline, readable questions matching the FAQ, and a light page', { skip: !fs.existsSync(path.join(dist, 'rankings', slug + '.html')) && 'dist/ not built' }, () => {

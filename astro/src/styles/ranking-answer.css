@@ -45,6 +45,8 @@
 .ra-top li { display: grid; grid-template-columns: 1.8rem clamp(86px, 25vw, 150px) minmax(0, 1fr); gap: clamp(5px, 1.1vw, 12px); align-items: center; }
 .ra-top strong { color: var(--gold); font: 900 2rem/1 var(--font-display); text-align: center; white-space: nowrap; }
 .ra-top img { width: 100%; height: clamp(84px, 24vw, 122px); object-fit: contain; }
+.ra-top .ra-photo { height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; }
+.ra-top .ra-number { font: 900 1.45rem/1.1 var(--font-display); }
 .ra-top h3 { font-size: clamp(1.33rem, 4.1vw, 1.75rem); }
 .ra-top small { display: block; color: var(--gold); font-size: .82rem; margin-bottom: 4px; }
 .ranking-answer .ra-top p { font-size: .92rem; line-height: 1.4; }

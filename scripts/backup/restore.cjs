@@ -12,6 +12,36 @@ const sha = () => crypto.createHash('sha256');
 const requireValid = condition => { if (!condition) throw new Error('invalid backup'); };
 const decode = raw => BSON.deserialize(raw, { promoteValues: false, bsonRegExp: true });
 
+// How many bytes a value takes, by its BSON type.
+const FIXED = { 1: 8, 6: 0, 7: 12, 8: 1, 9: 8, 10: 0, 16: 4, 17: 8, 18: 8, 19: 16, 127: 0, 255: 0 };
+function valueEnd(raw, type, at) {
+    if (Object.hasOwn(FIXED, type)) return at + FIXED[type];
+    if (type === 11) return raw.indexOf(0, raw.indexOf(0, at) + 1) + 1;
+    const more = { 2: 4, 3: 0, 4: 0, 5: 5, 12: 16, 13: 4, 14: 4, 15: 0 }[type];
+    requireValid(more !== undefined);
+    return at + more + raw.readInt32LE(at);
+}
+
+// A JavaScript object puts fields named "0" or "12" first. A Map keeps every field where it was.
+function inOrder(raw, list = false) {
+    const fields = list ? [] : new Map();
+    for (let at = 4; raw[at];) {
+        const type = raw[at], start = raw.indexOf(0, at + 1) + 1, end = valueEnd(raw, type, start);
+        const name = raw.toString('utf8', at + 1, start - 1);
+        let value;
+        if (type === 3 || type === 4) value = inOrder(raw.subarray(start, end), type === 4);
+        else {
+            const one = Buffer.concat([Buffer.alloc(4), raw.subarray(at, end), Buffer.alloc(1)]);
+            one.writeInt32LE(one.length);
+            value = decode(one)[name];
+        }
+        if (list) fields.push(value);
+        else fields.set(name, value);
+        at = end;
+    }
+    return fields;
+}
+
 // Keep the same handle open across both passes. Check each ciphertext block
 // against the authenticated first pass before giving it to pass two.
 async function read(file, position, length) {
@@ -169,7 +199,7 @@ function destination(db) {
             collection = await db.createCollection(name, settings);
         },
         async document(doc, raw) {
-            batch.push(doc);
+            batch.push(raw.equals(BSON.serialize(doc)) ? doc : inOrder(raw));
             bytes += raw.length;
             if (batch.length >= 200 || bytes >= 2 * 1024 * 1024) await flush();
         },
@@ -220,4 +250,4 @@ if (require.main === module) {
         process.exitCode = 1;
     });
 }
-module.exports = { restore, withCopy, restoreInto };
+module.exports = { inOrder, restore, withCopy, restoreInto };

@@ -1,49 +1,49 @@
 {
  "lines": {
-  "pitch": "Tulis nama hewan yang jarang kepikiran orang lain. Makin jarang dicari, makin tinggi poinnya.",
+  "pitch": "Ketik nama hewan yang jarang dicari di Wikipedia. Makin jarang dicari, makin tinggi poinnya.",
   "unlimited": "Tanpa batas",
   "example": "Sebutkan satu jenis burung hantu",
   "play_today": "Main {n} soal hari ini",
   "play": "Main",
-  "small": "Gratis, tanpa daftar. Semua dapat {n} soal yang sama, masing-masing {s} detik.",
-  "small_endless": "Gratis, tanpa daftar, tanpa batas harian. Ada {n} soal tiap babak, masing-masing {s} detik.",
+  "small": "Gratis, nggak perlu daftar. Semua dapat {n} soal yang sama. Waktunya {s} detik per soal.",
+  "small_endless": "Main sepuasnya, gratis dan nggak perlu daftar. Tiap babak ada {n} soal, {s} detik per soal.",
   "turn": "{i} dari {n}",
   "name_an_animal": "Sebutkan satu hewan",
   "your_animal": "Jawabanmu",
   "placeholder": "ketik nama hewan",
   "go": "Kirim",
   "pig": "Babi nggak dihitung. Coba hewan lain.",
-  "human": "boleh juga usahanya.",
-  "unknown": "Kami belum kenal hewan itu. Coba yang lain.",
+  "human": "yang itu bisa ikut main.",
+  "unknown": "Nama itu belum dikenali. Coba hewan lain.",
   "offline": "Koneksi putus. Ketuk {go} lagi.",
-  "had": "Tadi sudah kamu pakai.",
-  "zero": "{s} detik, satu hewan pun nggak ada.",
+  "had": "Jawaban itu sudah kamu pakai.",
+  "zero": "{s} detik habis. masih kosong.",
   "next": "Lanjut",
   "see_score": "Lihat skorku",
-  "timeout_line": "lanjut aja. tulis yang kepikiran.",
-  "looks": "Dilihat {looks} kali di Wikipedia bulan November",
+  "timeout_line": "lanjut. ketik dulu yang kepikiran.",
+  "looks": "Dibuka {looks} kali di Wikipedia pada November 2026",
   "you": "Kamu: {name}",
   "photo": "Foto: {name}",
   "of": "dari {max}",
-  "best_new": "Rekor baru kamu!",
+  "best_new": "Rekor baru!",
   "best": "Rekormu: {best}",
-  "beat_friend": "Kamu menang {a} lawan {b}.",
+  "beat_friend": "Kamu menang dengan skor {a} lawan {b}.",
   "same_friend": "Skor kalian sama: {a}.",
-  "friend_had": "Skor temanmu {b}.",
+  "friend_had": "Temanmu dapat {b} poin.",
   "nothing": "Kosong",
   "send": "Kirim ke teman",
   "more": "{n} soal lagi",
   "until": "{n} soal berikutnya dalam {time}",
   "back_today": "Kembali ke skor hari ini",
-  "todays": "{n} soal hari ini sama buat semua",
+  "todays": "Semua dapat {n} soal yang sama hari ini",
   "share_day": "Rare Spawn No. {no}: {sum} dari {max}",
   "share_more": "Rare Spawn: {sum} dari {max}",
-  "can_you": "Bisa lewat nggak?",
-  "same_questions": "Soalnya sama. Bisa lewat nggak?",
-  "copied": "Sudah disalin. Tempel di chat temanmu.",
-  "dare_today": "Temanmu dapat {points} hari ini. Coba lewati.",
-  "dare": "Temanmu dapat {points}. Coba lewati.",
-  "dare_same": "Temanmu dapat {points} dengan soal yang sama. Coba lewati.",
+  "can_you": "Bisa kalahin skorku?",
+  "same_questions": "Soalnya sama. Bisa kalahin skorku?",
+  "copied": "Sudah disalin. Tinggal tempel di chat.",
+  "dare_today": "Hari ini temanmu dapat {points} poin. Bisa lebih tinggi?",
+  "dare": "Temanmu dapat {points} poin. Bisa lebih tinggi?",
+  "dare_same": "Di soal yang sama, temanmu dapat {points} poin. Bisa lebih tinggi?",
   "go_on": "Lanjut ke soal {i}",
   "no_script": "Game ini perlu JavaScript."
  },
@@ -57,62 +57,62 @@
  "jokes": {
   "common": [
    "{name}. main aman ya.",
-   "langsung ketik tanpa mikir ya.",
-   "iya deh, {name}."
+   "nggak perlu mikir lama, ya?",
+   "iya, {name} juga boleh."
   ],
   "uncommon": [
-   "nah mulai beda.",
-   "boleh juga nih.",
-   "oke masuk."
+   "nah, beda dikit.",
+   "boleh juga.",
+   "oke, masuk."
   ],
   "rare": [
-   "kok bisa kepikiran?",
+   "kok kepikiran?",
    "bentar, baca ulang dulu.",
-   "nah ini baru menarik."
+   "yang itu dari mana?"
   ],
   "epic": [
    "sering nonton dokumenter ya?",
-   "hafal sampai situ juga?",
-   "itu ngetiknya gimana tadi?"
+   "hafal juga yang itu?",
+   "tadi ngetiknya gimana?"
   ],
   "legendary": [
-   "ini yang bikin ensiklopedia ya?",
-   "hewannya aja mungkin bingung.",
+   "kamu yang nulis artikelnya?",
+   "ini hafal di luar kepala?",
    "sekalian buka kelas dong."
   ]
  },
  "verdicts": [
-  "coba lihat halaman rumah dulu.",
-  "udah bisa keliling kebun binatang sendiri.",
-  "beranda kamu isinya video hewan semua ya?",
-  "kayaknya kamu yang harus jadi pemandu.",
+  "coba ingat hewan di sekitar rumah dulu.",
+  "udah mulai hafal isi kebun binatang.",
+  "berandamu isinya video hewan semua ya?",
+  "kapan buka tur kebun binatang?",
   "admin boleh ikut belajar?"
  ],
  "page": {
-  "title": "Rare Spawn: game mirip Krillion bahasa Indonesia",
-  "description": "Cari game mirip Krillion bahasa Indonesia? Main Rare Spawn gratis. Ada {n} soal hewan per hari, {s} detik per soal. Jawaban langka dapat poin lebih tinggi.",
-  "title_endless": "Rare Spawn tanpa batas: mirip Krillion bahasa Indonesia",
-  "description_endless": "Game hewan mirip Krillion versi bahasa Indonesia. Main tanpa batas dan tanpa daftar. Makin jarang hewannya dicari, makin tinggi poinmu.",
+  "title": "Rare Spawn, game mirip Krillion dalam bahasa Indonesia",
+  "description": "Main Rare Spawn gratis dalam bahasa Indonesia. Seperti di Krillion, jawaban langka dapat poin lebih tinggi. Ada {n} soal hewan sehari, {s} detik per soal.",
+  "title_endless": "Rare Spawn tanpa batas, game hewan mirip Krillion",
+  "description_endless": "Main Rare Spawn sepuasnya dalam bahasa Indonesia. Gratis, tanpa perlu daftar. Makin jarang hewannya dicari di Wikipedia, makin tinggi poinmu.",
   "faq": [
    {
     "q": "Gimana cara main Rare Spawn?",
-    "a": "Misalnya soalnya “Sebutkan satu jenis burung hantu”. Ketik satu nama hewan dalam {s} detik. Jawaban umum dapat 10 poin, yang paling jarang dicari dapat 100. Dari {n} soal sehari kamu bisa dapat sampai {max} poin."
+    "a": "Misalnya, kamu diminta menyebutkan satu jenis burung hantu. Ketik jawabannya dalam {s} detik. Tiap jawaban yang benar dapat 10 sampai 100 poin. Dari {n} soal sehari, kamu bisa dapat sampai {max} poin."
    },
    {
     "q": "Poinnya dihitung dari mana?",
-    "a": "Kami hitung berapa kali halaman hewan dibuka di Wikipedia bahasa Indonesia pada November 2026. Kalau dilihat setidaknya {top} kali, nilainya 10 poin. Kalau {low} kali atau kurang, nilainya 100. Contohnya, {easy} dilihat {easyLooks} kali dan dapat {easyPoints} poin. {hard} dilihat {hardLooks} kali dan dapat {hardPoints} poin."
+    "a": "Poinnya tergantung seberapa sering halaman hewan itu dibuka di Wikipedia bahasa Indonesia pada November 2026. Kalau dibuka {top} kali atau lebih, nilainya 10 poin. Kalau {low} kali atau kurang, nilainya 100 poin. Misalnya, {easy} dibuka {easyLooks} kali dan dapat {easyPoints} poin. {hard} dibuka {hardLooks} kali dan dapat {hardPoints} poin."
    },
    {
     "q": "Gimana biar skorku tinggi?",
-    "a": "Jangan langsung ketik yang pertama kepikiran. Coba ingat jenis atau ras tertentu. Biasanya poinnya lebih tinggi. Kalau waktu mepet, tulis yang kamu tahu. Dapat 10 masih lebih baik daripada kosong."
+    "a": "Coba ingat jenis atau ras yang lebih spesifik. Kalau waktunya hampir habis, ketik saja yang kamu ingat. Lebih baik dapat 10 poin daripada kosong."
    },
    {
     "q": "Hewan apa saja yang bisa dipakai?",
-    "a": "Ada lebih dari {count} hewan. Nama spesies, ras, kelompok seperti burung hantu, sampai sebutan sehari-hari bisa dipakai. Salah ketik sedikit juga nggak apa-apa."
+    "a": "Ada lebih dari {count} hewan. Kamu bisa pakai nama sehari-hari, nama spesies, ras, atau kelompok hewan seperti burung hantu. Salah ketik sedikit juga masih bisa terbaca."
    },
    {
     "q": "Bisa main lagi hari ini?",
-    "a": "Bisa. Setelah {n} soal hari ini, tekan “{more}”. Gratis, main sebanyak yang kamu mau."
+    "a": "Bisa. Setelah selesai menjawab {n} soal hari ini, ketuk “{more}” untuk lanjut. Kamu bisa main sepuasnya, gratis."
    },
    {
     "q": "Ini Krillion?",
@@ -127,7 +127,7 @@
  },
  "asks": {
   "cat": [
-   "Kucing liar atau peliharaan",
+   "Kucing liar atau kucing peliharaan",
    "Itu bukan kucing."
   ],
   "dog": [
@@ -167,24 +167,24 @@
    "Itu bukan bebek, itik, atau angsa."
   ],
   "deer": [
-   "Jenis rusa",
-   "Itu bukan rusa."
+   "Rusa, kijang, atau kancil",
+   "Itu bukan rusa, kijang, atau kancil."
   ],
   "bat": [
    "Jenis kelelawar",
    "Itu bukan kelelawar."
   ],
   "crab": [
-   "Kepiting, udang, atau lobster",
-   "Itu bukan kepiting, udang, atau lobster."
+   "Kepiting, udang, lobster, atau kerabatnya",
+   "Itu bukan kepiting, udang, lobster, atau kerabatnya."
   ],
   "dino": [
    "Dinosaurus",
    "Itu bukan dinosaurus."
   ],
   "squid": [
-   "Gurita atau cumi-cumi",
-   "Itu bukan gurita atau cumi-cumi."
+   "Gurita, cumi-cumi, sotong, atau kerabatnya",
+   "Itu bukan gurita, cumi-cumi, atau kerabatnya."
   ],
   "butterfly": [
    "Kupu-kupu atau ngengat",
@@ -227,8 +227,8 @@
    "Itu bukan kura-kura atau penyu."
   ],
   "raptor": [
-   "Elang atau alap-alap",
-   "Itu bukan elang atau alap-alap."
+   "Elang, alap-alap, atau burung nasar",
+   "Itu bukan elang, alap-alap, atau burung nasar."
   ],
   "horse": [
    "Ras kuda",
@@ -259,32 +259,32 @@
    "Itu bukan reptil."
   ],
   "amphibian": [
-   "Katak, kadal air, atau salamander",
-   "Itu bukan katak, kadal air, atau salamander."
+   "Amfibi, misalnya katak atau salamander",
+   "Itu bukan amfibi."
   ],
   "colour": [
    "Ada warna dalam namanya",
-   "Nggak ada warna."
+   "Nggak ada warna di namanya."
   ],
   "body": [
    "Ada bagian tubuh dalam namanya",
-   "Nggak ada bagian tubuh."
+   "Nggak ada bagian tubuh di namanya."
   ],
   "food": [
-   "Ada makanan dalam namanya",
-   "Nggak ada makanan."
+   "Ada kata makanan di namanya, misalnya madu",
+   "Nggak ada nama makanan di dalamnya."
   ],
   "job": [
-   "Ada profesi atau gelar, misalnya raja",
-   "Nggak ada profesi atau gelar."
+   "Ada pekerjaan atau gelar, misalnya raja",
+   "Nggak ada pekerjaan atau gelar di namanya."
   ],
   "beast": [
    "Ada nama hewan lain dalam namanya",
-   "Nggak ada hewan lain."
+   "Nggak ada nama hewan lain di namanya."
   ],
   "place": [
    "Ada negara atau tempat dalam namanya",
-   "Nggak ada nama tempat."
+   "Nggak ada nama tempat di namanya."
   ],
   "size": [
    "Ada ukuran, misalnya besar atau kerdil",
@@ -295,20 +295,20 @@
    "Nggak ada arah mata angin."
   ],
   "number": [
-   "Ada angka dalam namanya",
-   "Nggak ada angka."
+   "Ada bilangan di namanya",
+   "Nggak ada bilangan di namanya."
   ],
   "sky": [
-   "Ada unsur cuaca atau langit dalam namanya",
-   "Nggak ada unsur cuaca atau langit."
+   "Ada kata tentang langit, cuaca, atau waktu",
+   "Nggak ada kata tentang langit, cuaca, atau waktu."
   ],
   "water": [
-   "Ada laut, sungai, atau danau dalam namanya",
-   "Nggak ada nama perairan."
+   "Namanya ada kaitannya dengan air",
+   "Namanya nggak ada kaitannya dengan air."
   ],
   "plant": [
-   "Ada tumbuhan dalam namanya",
-   "Nggak ada tumbuhan."
+   "Ada kata tentang tumbuhan di namanya",
+   "Nggak ada kata tentang tumbuhan di namanya."
   ],
   "four": [
    "Tepat empat huruf",
@@ -327,8 +327,8 @@
    "Harus satu kata dengan minimal sepuluh huruf."
   ],
   "double": [
-   "Dua huruf yang sama berurutan",
-   "Nggak ada huruf kembar berurutan."
+   "Ada dua huruf yang sama berdampingan",
+   "Nggak ada dua huruf yang sama berdampingan."
   ],
   "same": [
    "Huruf awal dan akhir sama",
@@ -339,7 +339,7 @@
    "Nggak ada huruf {letter}."
   ],
   "starts": [
-   "Berawalan {letter}",
+   "Nama hewan berawalan {letter}",
    "Huruf awalnya bukan {letter}."
   ]
  },
@@ -505,7 +505,7 @@
    "berleher",
    "berjari",
    "berbulu",
-   "berrambut",
+   "berambut",
    "bergaris"
   ],
   "food": [
@@ -583,18 +583,17 @@
    "salak",
    "tahu",
    "tempe",
-   "teri",
    "ketan",
    "singkong",
    "rambutan",
    "karamel",
-   "jambu_biji",
+   "jambu biji",
    "kemiri",
    "pala",
    "vanila",
    "wijen",
-   "roti_tawar",
-   "kelapa_muda"
+   "roti tawar",
+   "kelapa muda"
   ],
   "job": [
    "raja",
@@ -771,7 +770,6 @@
    "spanyol",
    "etiopia",
    "uni eropa",
-   "zona euro",
    "finlandia",
    "fiji",
    "kepulauan falkland",
@@ -886,7 +884,6 @@
    "palau",
    "paraguay",
    "qatar",
-   "oseania luar",
    "réunion",
    "zimbabwe",
    "rumania",
@@ -931,7 +928,6 @@
    "ukraina",
    "uganda",
    "kepulauan terluar as",
-   "perserikatan bangsa-bangsa",
    "amerika serikat",
    "uruguay",
    "uzbekistan",
@@ -939,8 +935,6 @@
    "venezuela",
    "kepulauan wallis dan futuna",
    "samoa",
-   "aksen asing",
-   "pseudo-bidi",
    "kosovo",
    "yaman",
    "mayotte",
@@ -975,7 +969,39 @@
    "kutub",
    "atlantik",
    "pasifik",
-   "mediterania"
+   "mediterania",
+   "nias",
+   "bawean",
+   "siberia",
+   "timor",
+   "mahakam",
+   "sumba",
+   "rinjani",
+   "eurasia",
+   "ambon",
+   "tibet",
+   "mentawai",
+   "madura",
+   "seram",
+   "tapanuli",
+   "minahasa",
+   "malaya",
+   "shetland",
+   "talaud",
+   "gobi",
+   "hawaii",
+   "arafura",
+   "riau",
+   "bengkulu",
+   "banten",
+   "jambi",
+   "lampung",
+   "aceh",
+   "kintamani",
+   "bangka",
+   "sumbawa",
+   "kodiak",
+   "galapagos"
   ],
   "size": [
    "besar",
@@ -1282,7 +1308,6 @@
    "jagung",
    "papirus",
    "melati",
-   "matahari",
    "kayu manis",
    "semak",
    "kayu",
@@ -1317,7 +1342,8 @@
    "akar",
    "ranting",
    "biji",
-   "buah"
+   "buah",
+   "bunga matahari"
   ],
   "ends": [
    "beruang",
@@ -1477,7 +1503,13 @@
    "babi biaran",
    "pekari",
    "babi ternak",
-   "bagong"
+   "bagong",
+   "babi celeng",
+   "babi hutan liar",
+   "babi hutan sulawesi",
+   "babi hutan kalimantan",
+   "babi hutan sumatera",
+   "babi hutan papua"
   ],
   "no_pig": [
    "marmut",
@@ -1499,7 +1531,11 @@
    "kita",
    "mereka",
    "orang-orang",
-   "homo sapiens"
+   "homo sapiens",
+   "manusia purba",
+   "manusia modern",
+   "anak manusia",
+   "homo erectus"
   ],
   "nothing": [
    "meja",
@@ -1549,31 +1585,97 @@
    "wikipedia",
    "qwerty",
    "asdfghjkl",
-   "skibidi"
+   "skibidi",
+   "biasa",
+   "kayak",
+   "benang",
+   "bakar",
+   "semua",
+   "kapal",
+   "main",
+   "layar",
+   "tanah",
+   "malam",
+   "makan",
+   "siang",
+   "kamar",
+   "paling",
+   "merah",
+   "naga",
+   "tiang",
+   "sama",
+   "katanya",
+   "kapan",
+   "danau",
+   "tidak",
+   "belum",
+   "kalau",
+   "uang",
+   "kabel",
+   "sikat",
+   "sehat",
+   "bakteri",
+   "nasi",
+   "bantal",
+   "gelas",
+   "tembok",
+   "spidol",
+   "pulpen",
+   "pohon",
+   "lapar",
+   "nggak tahu",
+   "gatau",
+   "nggak",
+   "entahlah",
+   "kosong",
+   "tangan",
+   "hidung",
+   "cepat",
+   "makan siang",
+   "kucing-kucingan",
+   "kuda-kuda",
+   "asal",
+   "tanya",
+   "jangan",
+   "sudah",
+   "bukan",
+   "boleh",
+   "pikir",
+   "susah",
+   "mudah",
+   "kalah",
+   "menang",
+   "jawaban",
+   "coba lagi",
+   "binatang",
+   "hewan",
+   "nama hewan",
+   "botol air",
+   "burung-burungan"
   ]
  },
  "letters": {
-  "title": "Hewan dari huruf {L}: {count} nama hewan dan poinnya",
-  "h1": "Hewan dari huruf {L}",
-  "description": "{some} dan {count} hewan lain yang namanya berawalan {L}. Dari yang sering disebut sampai yang jarang dicari, lengkap dengan foto dan poin.",
-  "intro": "Ada {count} nama hewan di sini. Makin jarang dicari, makin tinggi poinnya. {easy} dapat {easyPoints} poin, sedangkan {hard} dapat {hardPoints}.",
+  "title": "{count} nama hewan berawalan {L} dan poinnya",
+  "h1": "Hewan berawalan {L}",
+  "description": "Cari hewan berawalan {L}? Ada {count} nama, termasuk {some}. Lihat foto dan poinnya di Rare Spawn.",
+  "intro": "Ada {count} nama hewan di sini. Makin jarang dicari di Wikipedia, makin tinggi poinnya. Contohnya, {easy} dapat {easyPoints} poin dan {hard} dapat {hardPoints} poin.",
   "know": "Tahu jawaban yang lebih langka?",
   "box": "Berawalan {L}",
   "hint": "Makin jarang dicari, makin tinggi poinnya.",
-  "game": "Ini Rare Spawn, game harian gratis dari kami. Waktumu {s} detik tiap soal, tanpa daftar.",
-  "rare": "Jawaban langka dari huruf {L}",
-  "rare_note": "Langka sebagai jawaban. Hewan ini jarang dicari, jadi poinnya paling tinggi.",
-  "uncommon": "Hewan yang kurang dikenal dari huruf {L}",
-  "known": "Hewan terkenal dari huruf {L}",
-  "group_mammals": "Mamalia dari huruf {L}",
-  "group_birds": "Burung dari huruf {L}",
-  "group_fish": "Ikan dan hewan laut dari huruf {L}",
-  "group_reptiles": "Reptil dan amfibi dari huruf {L}",
-  "group_insects": "Serangga dan laba-laba dari huruf {L}",
-  "group_dinos": "Dinosaurus dari huruf {L}",
+  "game": "Main Rare Spawn gratis setiap hari. Waktumu {s} detik per soal. Nggak perlu daftar.",
+  "rare": "Hewan berawalan {L} dengan poin tinggi",
+  "rare_note": "Hewan-hewan ini jarang dicari di Wikipedia, jadi poinnya tinggi.",
+  "uncommon": "Hewan berawalan {L} yang kurang dikenal",
+  "known": "Hewan berawalan {L} yang sering dicari",
+  "group_mammals": "Mamalia berawalan {L}",
+  "group_birds": "Burung berawalan {L}",
+  "group_fish": "Ikan dan hewan laut berawalan {L}",
+  "group_reptiles": "Reptil dan amfibi berawalan {L}",
+  "group_insects": "Serangga dan laba-laba berawalan {L}",
+  "group_dinos": "Dinosaurus berawalan {L}",
   "all": "Hewan dari A sampai Z",
-  "all_title": "Hewan dari A sampai Z: {count} nama sesuai huruf awal",
-  "all_intro": "Pilih huruf awal dari {count} nama hewan, dari yang terkenal sampai yang hampir nggak pernah dicari.",
+  "all_title": "Hewan dari A sampai Z, {count} nama berdasarkan huruf awal",
+  "all_intro": "Cari di antara {count} nama hewan dengan memilih huruf awalnya.",
   "party_game": "Buat main tebak nama kota, sungai, dan hewan dengan huruf awal yang sama"
  }
 }

@@ -74,18 +74,19 @@ import UiIcon from './UiIcon.astro';
         .xd-ending .xd-result > h2 { padding-inline: 16px; font-size: clamp(1.7rem, 8.6vw, 2.3rem); }
         .xd-ending .xd-result > .xd-total { grid-area: 2 / 1 / 4 / 2; align-self: center; padding-left: 16px; }
         .xd-ending .xd-result > .xd-total b { font-size: 3.6rem; }
-        .xd-ending .xd-result > .xd-strip { grid-area: 2 / 2; align-self: end; padding-right: 16px; gap: 4px; }
+        .xd-ending .xd-result > .xd-finish { grid-area: 2 / 2; align-self: end; justify-self: end; justify-items: end; height: auto; padding-right: 16px; }
+        .xd-ending .xd-finish .xd-strip { gap: 4px; }
         .xd-ending .xd-result > .no-paid { grid-area: 3 / 2; justify-self: end; padding-right: 16px; }
-        .xd-ending .xd-result > .xd-strip li { width: 20px; height: 20px; }
+        .xd-page.xd-ending .xd-finish li { width: 20px; height: 20px; }
         .xd-ending .xd-result > .no { margin-top: 6px; }
-        .xd-ending .xd-result > :not(h2, .xd-total, .xd-strip, .no-paid, .no) { justify-self: center; max-width: calc(100% - 32px); text-align: center; }
-        .xd-ending .xd-result > :is(.xd-pay, .xd-actions) { width: auto; margin-inline: 16px; justify-self: stretch; }
+        .xd-ending .xd-result > :not(h2, .xd-total, .xd-finish, .no-paid, .no, .week-place) { justify-self: center; max-width: calc(100% - 32px); text-align: center; }
+        .xd-ending .xd-result > :is(.xd-pay, .xd-actions, .week-place) { width: auto; margin-inline: 16px; justify-self: stretch; }
     }
     @media (max-width: 360px) {
         .xd-ending .xd-result { column-gap: 4px; }
         .xd-ending .xd-result > .xd-total b { font-size: 2.7rem; }
         .xd-ending .xd-result > .xd-total small { font-size: 1.15rem; }
-        .xd-ending .xd-result > .xd-strip li { width: 17px; height: 17px; }
+        .xd-page.xd-ending .xd-finish li { width: 17px; height: 17px; }
         .xd-ending .no-paid { font-size: 1.05rem; }
     }
 </style>

@@ -17,10 +17,12 @@
 .name-dialog .screen-title { font-size: clamp(1.8rem, 8vw, 2.4rem); }
 .name-dialog .field { display: block; margin-top: 5px; width: 100%; font-size: 1.2rem; font-weight: 800; border: 2px solid var(--gold); }
 .name-dialog .name-feedback { margin-top: -6px; }
-.name-preview { display: flex; gap: 8px; align-items: center; padding: 10px; background: #ffcf4517; border-radius: 12px; color: var(--gold); }
-.name-preview img { border-radius: 50%; object-fit: cover; }
+.name-dialog p { margin: 0; }
+.name-preview { display: flex; gap: 10px; align-items: center; min-height: 50px; padding: 6px 12px; background: var(--gold); border-radius: 10px; color: #171108; }
+.name-preview > span { font: 900 1.25rem/1 var(--font-display); }
+.name-preview img { width: 46px; height: 34px; object-fit: contain; }
 .name-preview b { min-width: 0; overflow-wrap: anywhere; }
-.name-preview strong { margin-left: auto; white-space: nowrap; font-size: .9rem; }
+.name-preview strong { margin-left: auto; white-space: nowrap; font: 900 1.15rem/1 var(--font-display); }
 .name-dialog [role=alert] { color: var(--red); }
 .name-dialog .name-action { position: sticky; bottom: 0; padding-block: 8px; background: #17191d; margin-bottom: -8px; }
 .name-dialog button[type=submit] { width: 100%; min-height: 46px; }

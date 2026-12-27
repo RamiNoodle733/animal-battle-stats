@@ -40,9 +40,8 @@ export async function chooseName(user, saveGames) {
     const offer = user.hasEmail && !user.emailNotifications?.enabled && !user.emailNotifications?.unsubscribedAt;
     dialog.innerHTML = `<form>
         <h2 class="screen-title" id="name-title">Pick your name</h2>
-        ${user.hasStandIn ? `<p>You’re ${escapeHtml(user.username)} right now.</p>` : ''}
-        <p class="small">Everybody sees it next to your score. Don’t use your real name.</p>
-        <label class="small">Public username
+        <p class="small">${user.hasStandIn ? `You’re ${escapeHtml(user.username)} right now. ` : ''}Everybody sees it next to your score. Don’t use your real name.</p>
+        <label><span class="visually-hidden">Public username</span>
             <input class="field" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false" autofocus required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" aria-describedby="name-help" />
             <span id="name-help" class="visually-hidden">3 to 20 letters, numbers or underscores.</span>
         </label>
@@ -64,7 +63,7 @@ export async function chooseName(user, saveGames) {
     fetch('/api/community?action=week', { credentials: 'same-origin', cache: 'no-store' })
         .then(response => response.ok && response.json()).then(({ data }) => {
             if (!(data?.place > 0)) return;
-            place.textContent = '#' + data.place;
+            place.textContent = data.place;
             place.hidden = false;
             xp.textContent = Number(data.xp).toLocaleString('en-US') + ' XP';
         }).catch(() => {});

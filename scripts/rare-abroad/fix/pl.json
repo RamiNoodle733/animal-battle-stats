@@ -135,8 +135,8 @@
    "Stonoga"
   ],
   "Barn owl": [
-   "Płomykówka zwyczajna",
-   "Płomykówka"
+   "Płomykówka",
+   "Płomykówka zwyczajna"
   ],
   "Iguanodon": [
    "Iguanodon"
@@ -177,6 +177,1042 @@
   ],
   "Wolf spider": [
    "Pogoniec"
+  ],
+  "Q25692": [
+   "Kszyk"
+  ],
+  "Q25354": [
+   "Sójka"
+  ],
+  "Q37624": [
+   "Owczarek belgijski"
+  ],
+  "Q81091": [
+   "Żubr"
+  ],
+  "Q156767": [
+   "Kowalik"
+  ],
+  "Q188690": [
+   "Czarna mamba"
+  ],
+  "Q170831": [
+   "Raniuszek"
+  ],
+  "Q173128": [
+   "Miodożer"
+  ],
+  "Q184820": [
+   "Orzechówka"
+  ],
+  "Q38726": [
+   "Labrador"
+  ],
+  "Q1329239": [
+   "Skrzypłocz"
+  ],
+  "Q144700": [
+   "Miętus"
+  ],
+  "Q37541": [
+   "Owczarek anatolijski"
+  ],
+  "Q159857": [
+   "Daniel"
+  ],
+  "Q26685": [
+   "Maskonur"
+  ],
+  "Q41960": [
+   "Panda ruda"
+  ],
+  "Q13408062": [
+   "Jak"
+  ],
+  "Q25380": [
+   "Krogulec"
+  ],
+  "Q146641": [
+   "Sandacz"
+  ],
+  "Q38836": [
+   "Polski owczarek nizinny"
+  ],
+  "Q2305997": [
+   "Kot trójkolorowy"
+  ],
+  "Q48428": [
+   "Ptak drapieżny"
+  ],
+  "Q26490": [
+   "Pustułka"
+  ],
+  "Q37688": [
+   "Amstaff"
+  ],
+  "Q170713": [
+   "Zaskroniec"
+  ],
+  "Q25311": [
+   "Łasica"
+  ],
+  "Q25740": [
+   "Strzyżyk"
+  ],
+  "Q25265": [
+   "Kotowaty"
+  ],
+  "Q388450": [
+   "Wrona"
+  ],
+  "Q4227301": [
+   "Cocker spaniel"
+  ],
+  "Q39330": [
+   "York"
+  ],
+  "Q7380": [
+   "Ssak naczelny"
+  ],
+  "Q171004": [
+   "Grizzly",
+   "Niedźwiedź grizzly"
+  ],
+  "Q25383": [
+   "Zięba"
+  ],
+  "Q187704": [
+   "Nutria"
+  ],
+  "Q25247": [
+   "Dudek"
+  ],
+  "Q251842": [
+   "Perliczka"
+  ],
+  "Q25756": [
+   "Puszczyk"
+  ],
+  "Q2796766": [
+   "Łosoś"
+  ],
+  "Q37612": [
+   "Pitbull"
+  ],
+  "Q183660": [
+   "Padalec",
+   "Padalec zwyczajny"
+  ],
+  "Q209067": [
+   "Kret"
+  ],
+  "Q26582": [
+   "Tchórz"
+  ],
+  "Q170718": [
+   "Żołna"
+  ],
+  "Q26423": [
+   "Soból"
+  ],
+  "Q466194": [
+   "Prusak"
+  ],
+  "Q25469": [
+   "Szpak"
+  ],
+  "Q58903": [
+   "Krowa szkocka",
+   "Bydło szkockie"
+  ],
+  "Q122069": [
+   "Sarna"
+  ],
+  "Q127470": [
+   "Strzykwa",
+   "Ogórek morski"
+  ],
+  "Q623169": [
+   "Walabia Bennetta"
+  ],
+  "Q165278": [
+   "Szczupak"
+  ],
+  "Q214633": [
+   "Chomik dżungarski"
+  ],
+  "Q25329": [
+   "Ssak parzystokopytny"
+  ],
+  "Q26135": [
+   "Jemiołuszka"
+  ],
+  "Q25377": [
+   "Jerzyk"
+  ],
+  "Q5328202": [
+   "Płaszczka"
+  ],
+  "Q2396858": [
+   "Śledź"
+  ],
+  "Q29995": [
+   "Wydra"
+  ],
+  "Q38965": [
+   "Wyżeł weimarski"
+  ],
+  "Q18845": [
+   "Kukułka"
+  ],
+  "Q25440": [
+   "Kormoran"
+  ],
+  "Q993274": [
+   "Muflon"
+  ],
+  "Q26114": [
+   "Słonka"
+  ],
+  "Q185864": [
+   "Wiwera"
+  ],
+  "Q26870": [
+   "Wesz"
+  ],
+  "Q631822": [
+   "Mysz polna"
+  ],
+  "Q185215": [
+   "Pirania"
+  ],
+  "Q166812": [
+   "Okoń"
+  ],
+  "Q107411": [
+   "Ostryga"
+  ],
+  "Q25324": [
+   "Psowaty"
+  ],
+  "Q933688": [
+   "Pąkla"
+  ],
+  "Q25441": [
+   "Parzydełkowiec"
+  ],
+  "Q129544": [
+   "Diugoń"
+  ],
+  "Q21790": [
+   "Stekowiec"
+  ],
+  "Q472616": [
+   "Błazenek",
+   "Amfiprion"
+  ],
+  "Q30092": [
+   "Dżdżownica"
+  ],
+  "Q37595": [
+   "Australijski pies pasterski"
+  ],
+  "Q82728": [
+   "Bizon amerykański"
+  ],
+  "Q173651": [
+   "Likaon"
+  ],
+  "Q21834": [
+   "Opos",
+   "Dydelf",
+   "Oposy",
+   "Oposa",
+   "Opossum",
+   "Dydelfy",
+   "Dydelfa",
+   "Dydelfowate",
+   "Didelphidae"
+  ],
+  "Q39017": [
+   "Retriever"
+  ],
+  "Q25565": [
+   "Ptak krukowaty"
+  ],
+  "Q18227870": [
+   "Pręgowiec"
+  ],
+  "Q549": [
+   "Bojownik"
+  ],
+  "Q40994": [
+   "Mors"
+  ],
+  "Q5559352": [
+   "Granik"
+  ],
+  "Q1071960": [
+   "Dolar piaskowy"
+  ],
+  "Q726276": [
+   "Morszczuk"
+  ],
+  "Q26717": [
+   "Lelek"
+  ],
+  "Q42599": [
+   "Neva Masquerade"
+  ],
+  "Q12081": [
+   "Ptasznik"
+  ],
+  "Q26755": [
+   "Kopciuszek"
+  ],
+  "Q206338": [
+   "Równonóg"
+  ],
+  "Q25882": [
+   "Gęgawa"
+  ],
+  "Q27179": [
+   "Norka amerykańska"
+  ],
+  "Q194031": [
+   "Karaś"
+  ],
+  "Q178089": [
+   "Hiena cętkowana"
+  ],
+  "Q38175": [
+   "Akbash"
+  ],
+  "Q174088": [
+   "Grubodziób"
+  ],
+  "Q83483": [
+   "Jeżowiec"
+  ],
+  "Q11687": [
+   "Skakun"
+  ],
+  "Q26106": [
+   "Kuropatwa"
+  ],
+  "Q128001": [
+   "Tapir"
+  ],
+  "Q185038": [
+   "Słoń afrykański"
+  ],
+  "Q59166": [
+   "Celakant"
+  ],
+  "Q144923": [
+   "Niedźwiedź malajski"
+  ],
+  "Q828079": [
+   "Poskoczek mułowy"
+  ],
+  "Q184138": [
+   "Koń arabski"
+  ],
+  "Q18960": [
+   "Gąbka"
+  ],
+  "Q228002": [
+   "Amonit"
+  ],
+  "Q1315837": [
+   "Kulanka"
+  ],
+  "Q27370": [
+   "Foka szara"
+  ],
+  "Q733396": [
+   "Hucuł"
+  ],
+  "Q26205": [
+   "Trznadel"
+  ],
+  "Q220457": [
+   "Wąsonóg"
+  ],
+  "Q2050688": [
+   "Żeglarek"
+  ],
+  "Q185239": [
+   "Galago"
+  ],
+  "Q42636": [
+   "Kot szkocki zwisłouchy"
+  ],
+  "Q28524": [
+   "Koralowiec"
+  ],
+  "Q3758978": [
+   "Nur"
+  ],
+  "Q41407": [
+   "Wydra morska"
+  ],
+  "Q15098051": [
+   "Jamraj"
+  ],
+  "Q171052": [
+   "Dzierzba"
+  ],
+  "Q25375": [
+   "Ważka"
+  ],
+  "Q58910": [
+   "Krowa holsztyńsko-fryzyjska"
+  ],
+  "Q2388549": [
+   "Góralek"
+  ],
+  "Q25384": [
+   "Uszatka"
+  ],
+  "Q1953597": [
+   "Ślimak nagi"
+  ],
+  "Q27773": [
+   "Sola"
+  ],
+  "Q21824": [
+   "Kolczatka"
+  ],
+  "Q25376": [
+   "Łyska"
+  ],
+  "Q25961": [
+   "Skowronek"
+  ],
+  "Q40802": [
+   "Krab"
+  ],
+  "Q1289807": [
+   "Morszczuk"
+  ],
+  "Q1228564": [
+   "Koziułka"
+  ],
+  "Q137641": [
+   "Niedźwiedź okularowy"
+  ],
+  "Q43012": [
+   "Pijawka"
+  ],
+  "Q130888": [
+   "Muszka owocówka"
+  ],
+  "Q130778": [
+   "Cykada"
+  ],
+  "Q25587": [
+   "Foka"
+  ],
+  "Q27742": [
+   "Koń dziki"
+  ],
+  "Q44631": [
+   "Szkarłupień"
+  ],
+  "Q1114471": [
+   "Wyrak"
+  ],
+  "Q184479": [
+   "Mątwa"
+  ],
+  "Q46212": [
+   "Mrównik"
+  ],
+  "Q39200": [
+   "Hiszpański pies wodny"
+  ],
+  "Q25823": [
+   "Wij"
+  ],
+  "Q26700": [
+   "Uchatka"
+  ],
+  "Q25392": [
+   "Czajka"
+  ],
+  "Q174273": [
+   "Jętka"
+  ],
+  "Q185628": [
+   "Wciornastek"
+  ],
+  "Q321087": [
+   "Ropucha aga"
+  ],
+  "Q129958": [
+   "Pójdźka"
+  ],
+  "Q732775": [
+   "Kuropatwa"
+  ],
+  "Q754061": [
+   "Sielawa"
+  ],
+  "Q3473576": [
+   "Bonito"
+  ],
+  "Q26283": [
+   "Piżmak"
+  ],
+  "Q311534": [
+   "Krewetka pistoletowa"
+  ],
+  "Q26773": [
+   "Dzioborożec"
+  ],
+  "Q743084": [
+   "Sieja"
+  ],
+  "Q244770": [
+   "Myszoskoczek"
+  ],
+  "Q18847": [
+   "Kokoszka"
+  ],
+  "Q827441": [
+   "Skalar"
+  ],
+  "Q26371": [
+   "Pluskwiak"
+  ],
+  "Q6502673": [
+   "Wypławek"
+  ],
+  "Q212398": [
+   "Monarcha",
+   "Monarcha wędrowny"
+  ],
+  "Q168514": [
+   "Turkawka"
+  ],
+  "Q1371237": [
+   "Bawół"
+  ],
+  "Q216871": [
+   "Mysz leśna"
+  ],
+  "Q1311395": [
+   "Przegrzebek"
+  ],
+  "Q13396094": [
+   "Szkaradnica"
+  ],
+  "Q9665": [
+   "Kot balijski"
+  ],
+  "Q204061": [
+   "Jaszczurka żyworodna",
+   "Żyworódka"
+  ],
+  "Q39041": [
+   "Terier walijski"
+  ],
+  "Q1078201": [
+   "Wstęgor"
+  ],
+  "Q1947892": [
+   "Cykada"
+  ],
+  "Q191155": [
+   "Sóweczka"
+  ],
+  "Q38559": [
+   "Portugalski pies wodny"
+  ],
+  "Q1188550": [
+   "Łodzik"
+  ],
+  "Q816345": [
+   "Królowa pszczół"
+  ],
+  "Q25634": [
+   "Śmieszka"
+  ],
+  "Q181871": [
+   "Jesiotr"
+  ],
+  "Q83774": [
+   "Wydra olbrzymia"
+  ],
+  "Q22651": [
+   "Błonkówka"
+  ],
+  "Q168422": [
+   "Ryba dwudyszna"
+  ],
+  "Q7556": [
+   "Kaczka"
+  ],
+  "Q379732": [
+   "Uchatka kalifornijska"
+  ],
+  "Q19119": [
+   "Zaleszczotek"
+  ],
+  "Q26381": [
+   "Kukułka"
+  ],
+  "Q170466": [
+   "Trzmielojad"
+  ],
+  "Q311682": [
+   "Sześcioszpar"
+  ],
+  "Q1452250": [
+   "Kukawka"
+  ],
+  "Q247142": [
+   "Piesek preriowy"
+  ],
+  "Q1043473": [
+   "Kotik"
+  ],
+  "Q13676": [
+   "Skorek"
+  ],
+  "Q3860737": [
+   "Stonoga"
+  ],
+  "Q188029": [
+   "Patyczak",
+   "Straszyk"
+  ],
+  "Q29498": [
+   "Kryl"
+  ],
+  "Q102857": [
+   "Pszczoła miodna"
+  ],
+  "Q8154335": [
+   "Zimorodek"
+  ],
+  "Q2913756": [
+   "Krocionóg"
+  ],
+  "Q326219": [
+   "Brzana"
+  ],
+  "Q382441": [
+   "Ssak morski"
+  ],
+  "Q30359": [
+   "Piesek preriowy"
+  ],
+  "Q312296": [
+   "Panga"
+  ],
+  "Q18952": [
+   "Wieloszczet"
+  ],
+  "Q186778": [
+   "Palczak"
+  ],
+  "Q269195": [
+   "Plezjozaur"
+  ],
+  "Q192164": [
+   "Przeżuwacz"
+  ],
+  "Q462736": [
+   "Antylopa"
+  ],
+  "Q38301": [
+   "Seter szkocki",
+   "Seter szkocki gordon",
+   "Gordon"
+  ],
+  "Q26982": [
+   "Dzierlatka"
+  ],
+  "Q2925555": [
+   "Dżdżownica"
+  ],
+  "Q41631": [
+   "Ryjówka"
+  ],
+  "Q174199": [
+   "Butlonos"
+  ],
+  "Q729456": [
+   "Mozazaur"
+  ],
+  "Q83931": [
+   "Szarańcza"
+  ],
+  "Q273071": [
+   "Skoczek"
+  ],
+  "Q194240": [
+   "Ptak śpiewający"
+  ],
+  "Q167367": [
+   "Dwuparzec"
+  ],
+  "Q201831": [
+   "Pluszcz"
+  ],
+  "Q752389": [
+   "Niemrawiec"
+  ],
+  "Q203208": [
+   "Foka obrączkowana"
+  ],
+  "Q273179": [
+   "Kostkomeduza"
+  ],
+  "Q171953": [
+   "Perliczka"
+  ],
+  "Q215760": [
+   "Delfin"
+  ],
+  "Q212694": [
+   "Koleń"
+  ],
+  "Q10995": [
+   "Nasosznik"
+  ],
+  "Q174466": [
+   "Włochatka"
+  ],
+  "Q133051": [
+   "Tytanozaur"
+  ],
+  "Q20977": [
+   "Dudek"
+  ],
+  "Q26416": [
+   "Śnieguła"
+  ],
+  "Q38426": [
+   "Pinczer austriacki"
+  ],
+  "Q75713": [
+   "Śluzica"
+  ],
+  "Q1075697": [
+   "Mrówka ognista"
+  ],
+  "Q4758": [
+   "Marszczelec"
+  ],
+  "Q273291": [
+   "Krab pustelnik"
+  ],
+  "Q21154": [
+   "Ostryga"
+  ],
+  "Q183350": [
+   "Mszyca"
+  ],
+  "Q194515": [
+   "Ichtiozaur"
+  ],
+  "Q627960": [
+   "Lipień"
+  ],
+  "Q28922": [
+   "Wróbel"
+  ],
+  "Q25439": [
+   "Dzięcioł"
+  ],
+  "Q729420": [
+   "Chomik Roborowskiego"
+  ],
+  "Q185237": [
+   "Szpak"
+  ],
+  "Q25407": [
+   "Trzmiel"
+  ],
+  "Q25420": [
+   "Świetlik"
+  ],
+  "Q126216": [
+   "Ślepowron"
+  ],
+  "Q27471": [
+   "Zniczek"
+  ],
+  "Q515217": [
+   "Nierozłączka"
+  ],
+  "Q59256": [
+   "Wężowidło"
+  ],
+  "Q140435": [
+   "Stożek"
+  ],
+  "Q27485": [
+   "Giez"
+  ],
+  "Q1435521": [
+   "Krab porcelanowy"
+  ],
+  "Q644442": [
+   "Bąkojad"
+  ],
+  "Q107078367": [
+   "Rak pręgowany"
+  ],
+  "Q209602": [
+   "Czerwiec"
+  ],
+  "Q179333": [
+   "Cudowronka"
+  ],
+  "Q194314": [
+   "Kondor kalifornijski"
+  ],
+  "Q212055": [
+   "Nurnik"
+  ],
+  "Q19106": [
+   "Kikutnica"
+  ],
+  "Q19968954": [
+   "Arowana"
+  ],
+  "Q183686": [
+   "Ryba latająca"
+  ],
+  "Q124378": [
+   "Dżdżownica"
+  ],
+  "Q143569": [
+   "Wełnowiec"
+  ],
+  "Q675781": [
+   "Iglicznia"
+  ],
+  "Q13098211": [
+   "Tyranozaur"
+  ],
+  "Q205678": [
+   "Ogończa"
+  ],
+  "Q1092646": [
+   "Owczarek rumuński karpacki"
+  ],
+  "Q245305": [
+   "Zebra stepowa"
+  ],
+  "Q33666": [
+   "Liliowiec"
+  ],
+  "Q8535351": [
+   "Kanczyl"
+  ],
+  "Q1280912": [
+   "Tasiemiec"
+  ],
+  "Q756901": [
+   "Goffer"
+  ],
+  "Q1095105": [
+   "Łaskun"
+  ],
+  "Q28257": [
+   "Jeż"
+  ],
+  "Q754660": [
+   "Sokół"
+  ],
+  "Q2642315": [
+   "Kot ukraiński lewkoj"
+  ],
+  "Q785080": [
+   "Chrabąszcz"
+  ],
+  "Q720467": [
+   "Meszka"
+  ],
+  "Q720458": [
+   "Kornik"
+  ],
+  "Q2046334": [
+   "Padalec"
+  ],
+  "Q39861": [
+   "Jaskółka"
+  ],
+  "Q26050": [
+   "Drozd"
+  ],
+  "Q2832110": [
+   "Zimorodek"
+  ],
+  "Q460286": [
+   "Wąż morski"
+  ],
+  "Q228241": [
+   "Bąk"
+  ],
+  "Q753860": [
+   "Ćmianka"
+  ],
+  "Q623727": [
+   "Złotook"
+  ],
+  "Q158717": [
+   "Modraszek"
+  ],
+  "Q192662": [
+   "Sardela"
+  ],
+  "Q796187": [
+   "Kirys"
+  ],
+  "Q499627": [
+   "Biedronka azjatycka",
+   "Arlekin"
+  ],
+  "Q207831": [
+   "Czubatka",
+   "Sikora czubatka"
+  ],
+  "Q183147": [
+   "Żołna"
+  ],
+  "Q134772": [
+   "Solowiec"
+  ],
+  "Q2092297": [
+   "Orzeł",
+   "Orły"
+  ],
+  "Q1865281": [
+   "Wieloryb",
+   "Wieloryby"
+  ],
+  "Q208342": [
+   "Kania"
+  ],
+  "Q81900": [
+   "Kałamarnica",
+   "Kalmar"
+  ],
+  "Q2574250": [
+   "Lis srebrny"
+  ],
+  "Q29040": [
+   "Kanadyjski pies eskimoski",
+   "Eskimoski pies kanadyjski"
+  ],
+  "Q133847": [
+   "Entelodon"
+  ],
+  "Q7315696": [
+   "Meduza Irukandji",
+   "Irukandji"
+  ],
+  "Q16529344": [
+   "Gęś",
+   "Gąsior",
+   "Gęsior",
+   "Gąsię",
+   "Gąsiątko",
+   "Gąsięta",
+   "Gęś domowa"
+  ],
+  "Q207148": [
+   "Orzesznica"
+  ],
+  "Q12023": [
+   "Ukośnik"
+  ],
+  "Q132098": [
+   "Mieczyk"
+  ],
+  "Q214145": [
+   "Skalar"
+  ],
+  "Q1971364": [
+   "Wieszczek"
+  ],
+  "Q27532": [
+   "Jaszczurka"
+  ],
+  "Q130995": [
+   "Dromeozaur"
+  ],
+  "Q848706": [
+   "Indyk domowy"
+  ],
+  "Q206486": [
+   "Źródlarka"
+  ],
+  "Q6080568": [
+   "Gacek"
+  ],
+  "Q920316": [
+   "Stonka"
+  ],
+  "Q230177": [
+   "Pantera"
+  ],
+  "Q29858": [
+   "Skowronek"
+  ],
+  "Q609392": [
+   "Świerszcz"
+  ],
+  "Q47328": [
+   "Świerszcz"
+  ],
+  "Q122431": [
+   "Jeleń"
+  ],
+  "Q27589": [
+   "Mewa"
+  ],
+  "Q2814783": [
+   "Nur"
+  ],
+  "Q642437": [
+   "Mroczek"
+  ],
+  "Q184858": [
+   "Kondor"
+  ],
+  "Q27725": [
+   "Kaczka"
+  ],
+  "Q581391": [
+   "Zięba"
+  ],
+  "Q30266": [
+   "Mysz"
+  ],
+  "Q53106": [
+   "Wiewiórka"
+  ],
+  "Q2294121": [
+   "Wiewiórka"
+  ],
+  "Q324132": [
+   "Pszczoła"
+  ],
+  "Q27888": [
+   "Łasica"
+  ],
+  "Q42602": [
+   "Kot"
+  ],
+  "Q582991": [
+   "Ziemiórka"
   ]
  },
  "also": {
@@ -250,8 +1286,7 @@
   ],
   "Old World swallowtail": [
    "Paź",
-   "Paź królowej",
-   "Pazik"
+   "Paź królowej"
   ],
   "Papilio machaon": [
    "Paź",
@@ -363,6 +1398,554 @@
   ],
   "Rousettus aegyptiacus": [
    "Rudawka nilowa"
+  ],
+  "Q146": [
+   "Kocurki",
+   "Kocica",
+   "Koteczka",
+   "Kocurek",
+   "Mruczek",
+   "Kocięta",
+   "Kotki domowe"
+  ],
+  "Q144": [
+   "Psina",
+   "Suczka",
+   "Szczeniaczek",
+   "Szczenięta"
+  ],
+  "Q18498": [
+   "Wilczątko",
+   "Wilczę",
+   "Wilczęta",
+   "Wilczki",
+   "Wadera",
+   "Basior"
+  ],
+  "Q81091": [
+   "Żubrzyca",
+   "Żubrzę"
+  ],
+  "Q36341": [
+   "Niedźwiadek",
+   "Niedźwiedzica",
+   "Niedźwiedziątko",
+   "Miś",
+   "Miś brunatny",
+   "Misie",
+   "Misiek",
+   "Misio"
+  ],
+  "Q140": [
+   "Lwiątko",
+   "Lwiątka"
+  ],
+  "Q33602": [
+   "Miś panda"
+  ],
+  "Q29099": [
+   "Jamniczek",
+   "Jamniczki"
+  ],
+  "Q35517": [
+   "Łosię",
+   "Łoszę"
+  ],
+  "Q38726": [
+   "Labek",
+   "Labki",
+   "Labradorek"
+  ],
+  "Q38706": [
+   "Wodołaz"
+  ],
+  "Q39093": [
+   "Rottwailer",
+   "Rotwailer"
+  ],
+  "Q726": [
+   "Klaczka",
+   "Ogierek",
+   "Źrebięta",
+   "Źrebica",
+   "Źrebiec",
+   "Źrebaczka",
+   "Źrebaczek",
+   "Źrebiczka"
+  ],
+  "Q79794": [
+   "Byk jelenia",
+   "Cielę jelenia",
+   "Łania jelenia"
+  ],
+  "Q37629": [
+   "Aussie"
+  ],
+  "Q41181": [
+   "Orły"
+  ],
+  "Q8332": [
+   "Lisiątko",
+   "Lisię",
+   "Lisięta",
+   "Liszka"
+  ],
+  "Q5113": [
+   "Ptaszek",
+   "Ptaszki",
+   "Ptaszyna"
+  ],
+  "Q170713": [
+   "Zaskrońce"
+  ],
+  "Q14332": [
+   "Tyranozaur rex"
+  ],
+  "Q39330": [
+   "Jork",
+   "Jorki",
+   "Yorki",
+   "Yoreczek"
+  ],
+  "Q29149": [
+   "Francuz",
+   "Francuzik"
+  ],
+  "Q42654": [
+   "Rosyjski niebieski",
+   "Rosyjski",
+   "Kot rosyjski"
+  ],
+  "Q780": [
+   "Kwoka",
+   "Nioska",
+   "Brojler",
+   "Kura nioska",
+   "Pisklak",
+   "Pisklęta",
+   "Pisklątko",
+   "Kurczątko",
+   "Kurątko"
+  ],
+  "Q43794": [
+   "Indyczę",
+   "Indyczka"
+  ],
+  "Q122069": [
+   "Rogacz",
+   "Kozioł sarny",
+   "Koźlę",
+   "Koźlak",
+   "Koźlę sarny"
+  ],
+  "Q7378": [
+   "Słonik",
+   "Słoniki",
+   "Słonica",
+   "Słoniątko"
+  ],
+  "Q42604": [
+   "Syjam",
+   "Syjamczyk"
+  ],
+  "Q37716": [
+   "Baset"
+  ],
+  "Q830": [
+   "Byczek",
+   "Byczki",
+   "Cielątko",
+   "Cielątka",
+   "Cieliczka",
+   "Krówka",
+   "Krowa mleczna",
+   "Cielak",
+   "Cielaki",
+   "Cielęta",
+   "Jałówki",
+   "Buhaj"
+  ],
+  "Q21206": [
+   "Malamut",
+   "Malamuty"
+  ],
+  "Q208648": [
+   "Miedzianka"
+  ],
+  "Q166812": [
+   "Okonek",
+   "Okonki"
+  ],
+  "Q42712": [
+   "Sphynx"
+  ],
+  "Q19707": [
+   "Oślica",
+   "Oślątko",
+   "Osiołki"
+  ],
+  "Q7368": [
+   "Jagniątko",
+   "Jagnięta",
+   "Jagniak",
+   "Maciorka",
+   "Tryk",
+   "Baranek"
+  ],
+  "Q9394": [
+   "Królica",
+   "Uszak",
+   "Króliki"
+  ],
+  "Q93208": [
+   "Emu australijskie"
+  ],
+  "Q388952": [
+   "Fryzyjski"
+  ],
+  "Q2934": [
+   "Koźlątko",
+   "Koźlęta",
+   "Kózka",
+   "Cap",
+   "Koziołek"
+  ],
+  "Q169513": [
+   "Skakun arlekin"
+  ],
+  "Q26838": [
+   "Kicaj"
+  ],
+  "Q733396": [
+   "Konik huculski"
+  ],
+  "Q42636": [
+   "Szkot",
+   "Scottish fold",
+   "Kot szkocki"
+  ],
+  "Q2537221": [
+   "Szczypawica"
+  ],
+  "Q25384": [
+   "Sowa uszatka",
+   "Sowa uszata zwyczajna"
+  ],
+  "Q25312": [
+   "Muszeczka"
+  ],
+  "Q149017": [
+   "Królik miniaturowy",
+   "Królik miniaturka",
+   "Królik baranek",
+   "Miniaturka"
+  ],
+  "Q130888": [
+   "Owocówka",
+   "Muszka owocowa"
+  ],
+  "Q3736439": [
+   "Kaczę",
+   "Kaczęta",
+   "Kaczątka"
+  ],
+  "Q210826": [
+   "Koń angielski",
+   "Pełna krew angielska"
+  ],
+  "Q273655": [
+   "Krab pacyficzny"
+  ],
+  "Q14403": [
+   "Velociraptor",
+   "Velociraptory",
+   "Raptor",
+   "Raptory",
+   "Welociraptory"
+  ],
+  "Q220328": [
+   "Żako kongijskie"
+  ],
+  "Q158699": [
+   "Pawik"
+  ],
+  "Q10856": [
+   "Gołąbki",
+   "Gołębica"
+  ],
+  "Q215376": [
+   "Iguana zielona"
+  ],
+  "Q121221": [
+   "Falista papużka",
+   "Falówka"
+  ],
+  "Q41524": [
+   "Ćma trupia główka"
+  ],
+  "Q38945": [
+   "Mieszaniec"
+  ],
+  "Q1232528": [
+   "Percheron"
+  ],
+  "Q7295": [
+   "Mau"
+  ],
+  "Q8154335": [
+   "Zimorodek zwyczajny"
+  ],
+  "Q42555": [
+   "Egzotyk"
+  ],
+  "Q131431": [
+   "Neonek",
+   "Neonki",
+   "Neon"
+  ],
+  "Q489798": [
+   "Andaluz"
+  ],
+  "Q242419": [
+   "Mrówkożer"
+  ],
+  "Q620938": [
+   "Gąsior",
+   "Gęsior",
+   "Gąsię",
+   "Gąsiątko",
+   "Gąsięta",
+   "Gęś domowa"
+  ],
+  "Q244813": [
+   "Pingwin afrykański"
+  ],
+  "Q123141": [
+   "Welonka",
+   "Welonki"
+  ],
+  "Q1241332": [
+   "Latający pies"
+  ],
+  "Q107078367": [
+   "Rak amerykański"
+  ],
+  "Q857040": [
+   "Fiord"
+  ],
+  "Q28507": [
+   "Bocianki",
+   "Bocianek"
+  ],
+  "Q214720": [
+   "Szetland",
+   "Kucyk szetlandzki"
+  ],
+  "Q81825": [
+   "Gąsieniczka"
+  ],
+  "Q129727": [
+   "Iberyjski ryś"
+  ],
+  "Q156454": [
+   "Admirał"
+  ],
+  "Q148769": [
+   "Rudnica",
+   "Mrówka leśna"
+  ],
+  "Q26764": [
+   "Kapustnik"
+  ],
+  "Q29273": [
+   "Brytyjczyk",
+   "Brytek",
+   "Brytyjczyki",
+   "Brytki"
+  ],
+  "Q42630": [
+   "Syberyjczyk"
+  ],
+  "Q42667": [
+   "Norweg"
+  ],
+  "Q40728": [
+   "Koń rasy shire"
+  ],
+  "Q779383": [
+   "Ćma spożywcza"
+  ],
+  "Q1945889": [
+   "Ćma odzieżowa"
+  ],
+  "Q262924": [
+   "Island"
+  ],
+  "Q206495": [
+   "Rekin cytrynowy"
+  ],
+  "Q205329": [
+   "Delfin różowy"
+  ],
+  "Q119195": [
+   "Topik wodny"
+  ],
+  "Q157609": [
+   "Pokrzywnik"
+  ],
+  "Q651361": [
+   "Ośmiornica pospolita"
+  ],
+  "Q217494": [
+   "Pingwin złotowłosy"
+  ],
+  "Q688641": [
+   "Pingwin skalny południowy"
+  ],
+  "Q190083": [
+   "Ural"
+  ],
+  "Q1049823": [
+   "Łątka"
+  ],
+  "Q761648": [
+   "Ćma woskowa"
+  ],
+  "Q377612": [
+   "Uakari czerwony"
+  ],
+  "Q27855": [
+   "Małż jadalny"
+  ],
+  "Q1049370": [
+   "Pazik"
+  ],
+  "Q142985": [
+   "Żółw wodno-lądowy"
+  ],
+  "Q2119266": [
+   "Ryba maślana"
+  ],
+  "Q649684": [
+   "Rudawka wielka"
+  ],
+  "Q726384": [
+   "Rekin rafowy czarnopłetwy"
+  ],
+  "Q695344": [
+   "Rekin rafowy",
+   "Rekin rafowy białopłetwy"
+  ],
+  "Q31694": [
+   "Żaba zielona"
+  ],
+  "Q21190": [
+   "Żuk",
+   "Żuczek",
+   "Żuczki"
+  ],
+  "Q152": [
+   "Rybka",
+   "Rybki"
+  ],
+  "Q42659": [
+   "Mainecoon"
+  ],
+  "Q37710": [
+   "Border"
+  ],
+  "Q207246": [
+   "Pingwin Magellana"
+  ],
+  "Q18875": [
+   "Rybitwa"
+  ],
+  "Q25485": [
+   "Sikorka",
+   "Sikorka bogatka"
+  ],
+  "Q896607": [
+   "Ukośnik"
+  ],
+  "Q25317": [
+   "Płomykówka"
+  ],
+  "Q42710": [
+   "Bawoły"
+  ],
+  "Q7367": [
+   "Komarzyca"
+  ],
+  "Q207831": [
+   "Czubatka"
+  ],
+  "Q207148": [
+   "Orzesznica"
+  ],
+  "Q156250": [
+   "Kania"
+  ],
+  "Q211848": [
+   "Mustangi"
+  ],
+  "Q499290": [
+   "Śnieżka"
+  ],
+  "Q645799": [
+   "Elfik"
+  ],
+  "Q100196": [
+   "Archeopteryks"
+  ],
+  "Q148595": [
+   "Jaszczureczka"
+  ],
+  "Q42688": [
+   "Ragdol"
+  ],
+  "Q848706": [
+   "Indyczka"
+  ],
+  "Q27532": [
+   "Jaszczurka"
+  ],
+  "Q2092297": [
+   "Orły"
+  ],
+  "Q183147": [
+   "Żołny"
+  ],
+  "Q33609": [
+   "Biały miś"
+  ],
+  "Q650996": [
+   "Wścieklica"
+  ],
+  "Q160835": [
+   "Łuszczak"
+  ],
+  "Q210708": [
+   "Gacki"
+  ],
+  "Q206130": [
+   "Słowik"
+  ],
+  "Q237619": [
+   "Kiełb"
+  ],
+  "Q156954": [
+   "Stonka"
+  ],
+  "Q279869": [
+   "Gacki"
+  ],
+  "Q287881": [
+   "Dydelfy",
+   "Dydelfa"
+  ],
+  "Q1284059": [
+   "Oposy",
+   "Oposa"
   ]
  },
  "as": [
@@ -431,14 +2014,6 @@
    "American mink"
   ],
   [
-   "Amerykański pitbulterier",
-   "American Staffordshire Terrier"
-  ],
-  [
-   "Pitbull",
-   "American Staffordshire Terrier"
-  ],
-  [
    "Krewetka królewska",
    "Shrimp"
   ],
@@ -459,7 +2034,7 @@
    "Pembroke Welsh Corgi"
   ],
   [
-   "Cocker-spaniel",
+   "Cocker spaniel",
    "English Cocker Spaniel"
   ],
   [
@@ -507,15 +2082,172 @@
    "Feral pigeon"
   ],
   [
-   "Kruk lub wrona",
-   "Common raven"
+   "Miś",
+   "Q36341"
+  ],
+  [
+   "Misiek",
+   "Q36341"
+  ],
+  [
+   "Niedźwiadek",
+   "Q36341"
+  ],
+  [
+   "Niedźwiedzica",
+   "Q36341"
+  ],
+  [
+   "Miś panda",
+   "Q33602"
+  ],
+  [
+   "Lisiątko",
+   "Q8332"
+  ],
+  [
+   "Rybitwa",
+   "Q18875"
+  ],
+  [
+   "Kania",
+   "Q156250"
+  ],
+  [
+   "Pazik",
+   "Q1049370"
+  ],
+  [
+   "Gąsior",
+   "Q620938"
+  ],
+  [
+   "Gęś domowa",
+   "Q620938"
+  ],
+  [
+   "Rybka",
+   "Q152"
+  ],
+  [
+   "Kałamarnica",
+   "Q13537131"
+  ],
+  [
+   "Kalmar",
+   "Q13537131"
+  ],
+  [
+   "Wieloryb",
+   "Q174652"
+  ],
+  [
+   "Zimorodek",
+   "Q8154335"
+  ],
+  [
+   "Żuk",
+   "Q21190"
+  ],
+  [
+   "Rogacz",
+   "Q122069"
+  ],
+  [
+   "Gęś",
+   "Q25882"
+  ],
+  [
+   "Indyk",
+   "Q43794"
+  ],
+  [
+   "Mysz",
+   "Q83310"
+  ],
+  [
+   "Jaszczurka",
+   "Q148595"
+  ],
+  [
+   "Pasikonik",
+   "Q261181"
+  ],
+  [
+   "Szerszeń",
+   "Q30258"
+  ],
+  [
+   "Kondor",
+   "Q170598"
+  ],
+  [
+   "Kiełb",
+   "Q237619"
+  ],
+  [
+   "Słowik",
+   "Q206130"
+  ],
+  [
+   "Stonka",
+   "Q156954"
+  ],
+  [
+   "Pantera",
+   "Q34706"
+  ],
+  [
+   "Słonik",
+   "Q7378"
+  ],
+  [
+   "Bagnik przybrzeżny",
+   "Q2068864"
+  ],
+  [
+   "Dydelfowate",
+   "Q287881"
+  ],
+  [
+   "Opossum",
+   "Q1284059"
+  ],
+  [
+   "Czarniak",
+   "Q5123445"
+  ],
+  [
+   "Łuszczak",
+   "Q160835"
+  ],
+  [
+   "Gacek",
+   "Q210708"
+  ],
+  [
+   "Szerszeń europejski",
+   "Q30258"
+  ],
+  [
+   "Sikorka",
+   "Q25485"
+  ],
+  [
+   "Gacki",
+   "Q279869"
   ]
  ],
  "drop": [
   "Aquatic animal",
   "Marine life",
   "Sea life",
-  "Sus"
+  "Sus",
+  "Q26261793",
+  "Q288222",
+  "Q127960",
+  "Q730371",
+  "Q21834"
  ],
  "not": [
   "boar",
@@ -528,6 +2260,1662 @@
   "Czarownik",
   "Idolkowate",
   "Czarnuchy",
-  "Zjawa"
- ]
+  "Zjawa",
+  "Kotowaty",
+  "Ssak naczelny",
+  "Ssak parzystokopytny",
+  "Psowaty",
+  "Ptak krukowaty",
+  "Ryba dwudyszna",
+  "Ssak morski",
+  "Ptak śpiewający",
+  "Glyphis",
+  "Sepiolida",
+  "Spheniscus",
+  "Sauromalus",
+  "Cryolophosaurus ellioti",
+  "Dywanokształtne",
+  "Eumakaira",
+  "Kaka",
+  "Archaeopteryx",
+  "Hadrozaury",
+  "Niepylak apollo",
+  "Rekin chochlik",
+  "Wieloszczet",
+  "Wąsonóg",
+  "Amonit",
+  "Mozazaur",
+  "Fregaty",
+  "Leviathan",
+  "Kecalkoatl",
+  "Moloch straszliwy",
+  "Wąż Eskulapa",
+  "Nigerzaur",
+  "Mniszka śródziemnomorska",
+  "Kardynał szkarłatny",
+  "Sfinks",
+  "Zyzuś tłuścioch",
+  "Acanthis",
+  "Anthus",
+  "Afrowiórki",
+  "Australotorbowe",
+  "Akrobatki",
+  "Allotery",
+  "Amerykotorbowe",
+  "Accipitrini",
+  "Amazona",
+  "Anastomus",
+  "Anguilla",
+  "Acantholingua",
+  "Allosomus",
+  "Achoerodus",
+  "Antenariusowate",
+  "Aulonocara",
+  "Argus",
+  "Anampsodax",
+  "Aristichthys",
+  "Aterynowate",
+  "Acestra",
+  "Arnoglossus",
+  "Aligatorowate",
+  "Amfisbeny",
+  "Agamowate",
+  "Ambystomowate",
+  "Azdarchy",
+  "Atraktaspis",
+  "Arambourgiania",
+  "Aratasaurus",
+  "Abelizaury",
+  "Avialae",
+  "Amargasaurus",
+  "Anchiornis",
+  "Archeopteryksy",
+  "Abydosaurus",
+  "Awerostry",
+  "Alwarezaury",
+  "Aquilops",
+  "Ajkaceratops",
+  "Anzu",
+  "Aurornis",
+  "Awaceratops",
+  "Androctonus",
+  "Ampularie",
+  "Ascaris",
+  "Bekasowate",
+  "Bezgrzebieniowce",
+  "Brodatkowate",
+  "Brodawkowcowate",
+  "Bujankowate",
+  "Bubo zeylonensis",
+  "Baculites",
+  "Blarina",
+  "Blaszkodziobe",
+  "Blobfish",
+  "Bassowate",
+  "Buławikowate",
+  "Brzytewkowate",
+  "Badisowate",
+  "Bazyliszek płatkogłowy",
+  "Bazyliszki",
+  "Bazyliszek zwyczajny",
+  "Boiga",
+  "Batagurowate",
+  "Bezpłucnikowate",
+  "Bazyliszek pręgowany",
+  "Boaszkowate",
+  "Bzygowate",
+  "Bleskotki",
+  "Biegaczowate",
+  "Brudnica mniszka",
+  "Bielinkowate",
+  "Bogatkowate",
+  "Barczatkowate",
+  "Brachygastra",
+  "Bruhathkayosaurus",
+  "Bajadasaurus",
+  "Barsboldia",
+  "Burianosaurus",
+  "Barilium",
+  "Biczykoodwłokowce",
+  "Brontoscorpio anglicus",
+  "Błotniarkowate",
+  "Brzuchonogi",
+  "Błędki",
+  "Chruściele",
+  "Circaetini",
+  "Coloeus",
+  "Chetonikowate",
+  "Clarias assamensis",
+  "Chrysopelea",
+  "Cichla",
+  "Ceratophrys",
+  "Chrysaora",
+  "Cephalopterus",
+  "Corallus",
+  "Caulolepis",
+  "Chalikoteria",
+  "Czuprynek szataniec",
+  "Chasmaporthetes",
+  "Colobini",
+  "Caenopus",
+  "Czaplowce",
+  "Crotophaga",
+  "Carpodacus",
+  "Comephorus",
+  "Carlastyanax",
+  "Cirrhilabrichthys",
+  "Chimerowate",
+  "Calanoida",
+  "Ciosankowate",
+  "Chonaksowate",
+  "Czukuczanowate",
+  "Cienkopancerzowce",
+  "Cicla",
+  "Crocodilus",
+  "Conolophus",
+  "Causus",
+  "Czarnuchowate",
+  "Chrząszcze drapieżne",
+  "Chrząszcze wielożerne",
+  "Chrząszcze wodne",
+  "Ciemieńcowate",
+  "Ceratopsy",
+  "Charonozaur",
+  "Citipati",
+  "Cenagnaty",
+  "Conus",
+  "Diabeł tasmański",
+  "Dydelfowate",
+  "Drób",
+  "Darownikowate",
+  "Drapieżne",
+  "Diugoniowate",
+  "Dziobakowate",
+  "Dzięciolniki",
+  "Dorszowate",
+  "Dziesięciornice",
+  "Duch brazylijski",
+  "Drętwowate",
+  "Dobijakowate",
+  "Dennikowate",
+  "Długoszparowate",
+  "Drakonowate",
+  "Drobnoustki",
+  "Dasyatis",
+  "Długowąsowate",
+  "Długonosowate",
+  "Discognathichthys",
+  "Dusicielowate",
+  "Dibamusowate",
+  "Dracaena",
+  "Długonogwanowate",
+  "Długorogie",
+  "Dorylus",
+  "Dziubałkowate",
+  "Danaidowate",
+  "Dreadnoughtus",
+  "Diabloceratops",
+  "Dżinozaur",
+  "Drobnonogi",
+  "Dręcze",
+  "Denkowce",
+  "Dżdżowniczki",
+  "Dutkowce",
+  "Eudyptes",
+  "Elaps tenere",
+  "Euarchonty",
+  "Eohippus",
+  "Embritopody",
+  "Elopsopodobne",
+  "Epitomynis",
+  "Euscarus",
+  "Elopsowate",
+  "Eupodophis",
+  "Enantiornithes",
+  "Eotriceratops",
+  "Edmontonia",
+  "Echinodon",
+  "Epidexipteryx",
+  "Eodromaeus",
+  "Erektopus",
+  "Elopteryx",
+  "Fororaki",
+  "Falanrukowate",
+  "Falanruki",
+  "Faetony",
+  "Flamingowe",
+  "Forpini",
+  "Fulmarus",
+  "Fugu rubripes",
+  "Flądrowate",
+  "Fistulkowate",
+  "Frędzlikowce",
+  "Frynosomowate",
+  "Falcarius",
+  "Glaucidium",
+  "Gundiowate",
+  "Gomfotery",
+  "Gerezy",
+  "Gruboskórce",
+  "Galidie",
+  "Grzebacze",
+  "Głuptak",
+  "Gołębie",
+  "Głuszcowate",
+  "Głuptak maskowy",
+  "Gymnophaps",
+  "Goliat tygrysi",
+  "Guramiowate",
+  "Goniatitida",
+  "Garbikowate",
+  "Gardzielcowate",
+  "Gawialowate",
+  "Goliat płochliwy",
+  "Gekonowe",
+  "Grzebiuszkowate",
+  "Graptemys",
+  "Galasówkowate",
+  "Gąsieniczniki",
+  "Galasówki",
+  "Gnojarzowate",
+  "Goliat",
+  "Gryzielowate",
+  "Gąsienicznikowate",
+  "Grzybiarkowate",
+  "Grzebaczowate",
+  "Glebiki",
+  "Garbatkowate",
+  "Gadziogłówkowate",
+  "Godzirazaur",
+  "Gastonia",
+  "Gobipteryx",
+  "Graciliceratops",
+  "Głaszczkochody",
+  "Gorgonie",
+  "Harpia",
+  "Hipopotamowate",
+  "Homotherium",
+  "Himalayan",
+  "Hemidactylus",
+  "Hydroprogne tschegrava",
+  "Hemicircini",
+  "Haemorhous",
+  "Halatractus",
+  "Hoplitowce",
+  "Hyperistius",
+  "Heterogramma",
+  "Heteroscymnus",
+  "Holopristis",
+  "Hepsetia",
+  "Hatzegopteryx thambema",
+  "Helodermowate",
+  "Hełmogwanowate",
+  "Homo diluvium",
+  "Haplopelma",
+  "Hypoderma",
+  "Hesperornis",
+  "Hypsilophodon",
+  "Hesperornithes",
+  "Heterodontozaury",
+  "Hipsylofodonty",
+  "Helminthe",
+  "Indricotherium",
+  "Indrisowate",
+  "Iniowate",
+  "Ibis czczony",
+  "Icadyptes",
+  "Inkayacu paracasensis",
+  "Icterus",
+  "Ibisowate",
+  "Igliczniowate",
+  "Ichtycallus",
+  "Iberocobitis",
+  "Iberocypris",
+  "Incisivosaurus",
+  "Iberomesornis",
+  "Jastrzębiowate",
+  "Jerzykowate",
+  "Jaszczurnikowate",
+  "Jednorożkowate",
+  "Jeżozwierzowate",
+  "Jeżozwierzowce",
+  "Jamrajowate",
+  "Jastrzębie",
+  "Jednoróg",
+  "Jagodniki",
+  "Jęzorowate",
+  "Jaszczurki pierścieniowate",
+  "Jeholosaurus",
+  "Jinfengopteryx",
+  "Jawerlandia",
+  "Jelitodyszne",
+  "Koszówkowate",
+  "Kosterowate",
+  "Kulbinowate",
+  "Kraśnikowate",
+  "Kurtaczki",
+  "Kwadratnikowate",
+  "Kreodonty",
+  "Kleszczojady",
+  "Karpieniec diabli",
+  "Kur diabeł",
+  "Kiryskowate",
+  "Kosogonowate",
+  "Kurkowate",
+  "Kantapus",
+  "Kątozębne",
+  "Kuczmanowate",
+  "Kowalowate",
+  "Kruszczycowate",
+  "Kałużnicowate",
+  "Krętakowate",
+  "Kibitnikowate",
+  "Krążkopławy",
+  "Korale madreporowe",
+  "Koralowce sześciopromienne",
+  "Koralowce czteropromienne",
+  "Koralowce ośmiopromienne",
+  "Kapturce",
+  "Kleszczowate",
+  "Krocionogi właściwe",
+  "Kołonice",
+  "Lagopus",
+  "Lampropeltis",
+  "Laticauda",
+  "Lobodontini",
+  "Laekenois",
+  "Lotokotowate",
+  "Lironosowate",
+  "Lotopałankowce",
+  "Lelkowe",
+  "Lelki",
+  "Lasówki",
+  "Lophortyx",
+  "Lycocorax",
+  "Lophura",
+  "Lamparciki",
+  "Lesbia",
+  "Lucjanowate",
+  "Lophius",
+  "Lamprocheirodon",
+  "Lamnowate",
+  "Lucioperca",
+  "Lampris",
+  "Lotta",
+  "Liścioraki",
+  "Lisicowate",
+  "Lithulcus",
+  "Leptoperca",
+  "Luszczowate",
+  "Letrowate",
+  "Legwanowate",
+  "Legwanowe",
+  "Lawanikowate",
+  "Lejkowcowate",
+  "Leniowate",
+  "Lepiarkowate",
+  "Lwinkowate",
+  "Lythronax",
+  "Linhenykus",
+  "Liliowce pierzaste",
+  "Lamprostoma",
+  "Mnicha nizinna",
+  "Mugil salmoneus",
+  "Muchołówkowate",
+  "Miodowody",
+  "Mrukowate",
+  "Marmozety",
+  "Męczelkowate",
+  "Megalops",
+  "Machajrodony",
+  "Microchiroptera",
+  "Macronectes",
+  "Macronyx",
+  "Monarki",
+  "Morszczukowate",
+  "Matronicowate",
+  "Mesocyprinus",
+  "Myopsina",
+  "Miękkoodwłokowce",
+  "Maszkarowate",
+  "Makrelowce",
+  "Mustelus",
+  "Morowate",
+  "Matamatowate",
+  "Morelia",
+  "Mecistops",
+  "Mułowcowate",
+  "Mantellowate",
+  "Miękkoskórkowate",
+  "\"Mauremys\" x iversoni",
+  "Mrówkolwowate",
+  "Modraszek ikar",
+  "Muchowate",
+  "Motaczowate",
+  "Miesierkowate",
+  "Modraszek wieszczek",
+  "Mszycowate",
+  "Myrmex Indikos",
+  "Meraxes",
+  "Maraapunisaurus",
+  "Miragaia",
+  "Mahakala",
+  "Monoklonius",
+  "Macronaria",
+  "MTS",
+  "Mechowce",
+  "Myksosporidiowce",
+  "Makrozoobentos",
+  "Maktrowate",
+  "Nietoperz wampir",
+  "Nagoskrzelne",
+  "Nowoskrzydłe",
+  "Nakalipitekus",
+  "Notoungulaty",
+  "Nocki",
+  "Neornithes",
+  "Nocoloty",
+  "Nogale",
+  "Nektarniki",
+  "Neomorphini",
+  "Najeżkowate",
+  "Nagładowate",
+  "Nowopłetwe",
+  "Nototeniowate",
+  "Nalbantius",
+  "Nudipagellus",
+  "Nephrurus",
+  "Najash",
+  "Nogolotkowate",
+  "Necturus",
+  "Niepylak mnemozyna",
+  "Nastecznikowate",
+  "Nephila",
+  "Nartnikowate",
+  "Narzępikowate",
+  "Niedźwiedziówkowate",
+  "Nogoprządki",
+  "Nimfa stawowa",
+  "Naśladownikowate",
+  "Nanuqsaurus",
+  "Nyasasaurus",
+  "Nodozaury",
+  "Nedoceratops",
+  "Nereidy",
+  "Nitkoskrzelne",
+  "Nasadooczne",
+  "Ostrobokowate",
+  "Ostrygojady",
+  "Odyńczyk",
+  "Obrzeżkowate",
+  "Oszczery",
+  "Owadożerne",
+  "Otus",
+  "Oceanniki",
+  "Ostroloty",
+  "Oxypogon",
+  "Oxyura",
+  "Owadówki",
+  "Ozdobnik rajski",
+  "Ostrosz drakon",
+  "Okoniowate",
+  "Okoniowce",
+  "Ogilamia",
+  "Ośmiornicowate",
+  "Ostroszowate",
+  "Ogackowate",
+  "Oczlikowce",
+  "Odmieńcowate",
+  "Okularkowate",
+  "Osowate",
+  "Omatnikowate",
+  "Owady uskrzydlone",
+  "Ochotkowate",
+  "Osy",
+  "Omarlicowate",
+  "Owady bezskrzydłe",
+  "Omacnicowate",
+  "Oleicowate",
+  "Osnuwikowate",
+  "Omomiłkowate",
+  "Oczennicowate",
+  "Obniżowate",
+  "Owadziarki",
+  "Oecophylla",
+  "Osadnik egeria",
+  "Opistocelikaudia",
+  "Ornitholestes",
+  "Oxalaia",
+  "Ornithothoraces",
+  "Okładniczkowate",
+  "Osedax",
+  "Omułkowate",
+  "Pływakowate",
+  "Pokolcowate",
+  "Powszelatkowate",
+  "Pszczolinkowate",
+  "Phrynosoma",
+  "Piłonosowate",
+  "Popielicowate",
+  "Prawalenie",
+  "Pancernikowce",
+  "Paenungulata",
+  "Podkowcowate",
+  "Pływaczowate",
+  "Papugi neotropikalne",
+  "Przepiórowate",
+  "Psittacellini",
+  "Piekielnica",
+  "Pseudopristella",
+  "Płaskogłowowate",
+  "Pegedictis",
+  "Petrometopon",
+  "Połozowate",
+  "Padalcowate",
+  "Phelsuma",
+  "Pseudemys",
+  "Połozy właściwe",
+  "Płatonogowate",
+  "Pytoniakowate",
+  "Pteranodonty",
+  "Pituophis",
+  "Ptasznik goliat",
+  "Psotniki",
+  "Pszczołowate",
+  "Plujkowate",
+  "Płoszczycowate",
+  "Pryszczarkowate",
+  "Paraves",
+  "Protoawis",
+  "Pentaceratops",
+  "Ptaki grzebieniowe",
+  "Pierścienice",
+  "Porcelanki",
+  "Przędziorkowate",
+  "Pomrowiowate",
+  "Płucodyszne",
+  "Piórówki",
+  "Przodoskrzelne",
+  "Przydaczniowate",
+  "Pinctada",
+  "Pijawczaki",
+  "Pomrowikowate",
+  "Pijawkowate",
+  "Ryjkowcowate",
+  "Rohatyniec herkules",
+  "Ryjkonosowate",
+  "Rohatyńcowate",
+  "Rośliniarki",
+  "Rudysty",
+  "Rozsnuwaczowate",
+  "Rochowate",
+  "Raszplowate",
+  "Rhizomyini",
+  "Ryjowniczki",
+  "Raniuszki",
+  "Rurkonose",
+  "Rybołowy",
+  "Ryby głębinowe",
+  "Ryby słodkowodne",
+  "Ryby elektryczne",
+  "Rajowate",
+  "Ribeiroa",
+  "Ryby wędrowne",
+  "Rekinkowate",
+  "Rakowce",
+  "Ropuchowate",
+  "Rzekotkowate",
+  "Ramforchynusy",
+  "Ropuszkowate",
+  "Rusałkowate",
+  "Rybikowate",
+  "Rączycowate",
+  "Rugops",
+  "Rahonawis",
+  "Rebbachizaury",
+  "Rabdodony",
+  "Rurkoczułkowce",
+  "Rozkolcowate",
+  "Rozkruszki",
+  "Rozłupnogłowce",
+  "Roztocze właściwe",
+  "Rozdętkowate",
+  "Racicznicowate",
+  "Re'em",
+  "Rosochatkowate",
+  "Solenostoma",
+  "Sześcioszparowate",
+  "Strzelczykowate",
+  "Skąpoguzkowce",
+  "Szczecińce",
+  "Skorpenowate",
+  "Strzępielowate",
+  "Squalus",
+  "Strzalikowate",
+  "Szysznikowate",
+  "Skaberowate",
+  "Smok latający",
+  "Salamandrowate",
+  "Siren",
+  "Szklenicowate",
+  "Szyszkowcowate",
+  "Sanajeh indicus",
+  "Sistrurus",
+  "Stupendemys geographicus",
+  "Scolecophidia",
+  "Spłaszczkowate",
+  "Sieciarki",
+  "Sówkowate",
+  "Stonkowate",
+  "Staroskrzydłe",
+  "Sprężyki",
+  "Strzępotek edypus",
+  "Skrzydliniakowate",
+  "Skalnik hermiona",
+  "Stygimoloch",
+  "Saturnalia",
+  "Sinoceratops",
+  "Sinotyrannus",
+  "Sajchania",
+  "Sauroniops",
+  "Skąposzczety",
+  "Skolopendry",
+  "Słuchotki",
+  "Siodełkowce",
+  "Skójkowate",
+  "Szczetnice",
+  "Skąponogi",
+  "Skolopendrowate",
+  "Skrzydelnikowate",
+  "Turkuciowate",
+  "Tiliqua",
+  "Tenrekowate",
+  "Trociniarkowate",
+  "Tupajowate",
+  "Torebnikowate",
+  "Tantalus Falcinellus",
+  "Trerony",
+  "Trznadle",
+  "Taszowate",
+  "Trachurus",
+  "Trachinotus",
+  "Taddyella",
+  "Tylometopon",
+  "Tęczankowate",
+  "Trachina",
+  "Triacis",
+  "Thamnophis",
+  "Tejowate",
+  "Testudo",
+  "Trachemys emolli",
+  "Tarczogonowate",
+  "Tęczowcowate",
+  "Tarczowcowate",
+  "Tarcznikowate",
+  "Tarczówkowate",
+  "Trzyszczowate",
+  "Tkańcowate",
+  "Trawnikowcowate",
+  "Tetramorium",
+  "Troodon",
+  "Talos",
+  "Teratophoneus",
+  "Tarchia",
+  "Tępoodwłokowce",
+  "Tyłoskrzelne",
+  "Trytony",
+  "Trzonkooczne",
+  "Turbany",
+  "Ursonowate",
+  "Ussuria",
+  "Upiorowate",
+  "Upupa Eremita",
+  "Urichthys",
+  "Uaru obscurum",
+  "Uranidowate",
+  "Unionoida",
+  "Wampir zwyczajny",
+  "Ważki równoskrzydłe",
+  "Worczakowate",
+  "Wachlarzykowate",
+  "Wireonkowate",
+  "Wyrak upiorny",
+  "Widłorogowate",
+  "Wodnice",
+  "Wieszczek",
+  "Wikłaczowate",
+  "Wąsale",
+  "Workowce",
+  "Worecznice",
+  "Wilkesina",
+  "Wielopłetwcowate",
+  "Wężorowate",
+  "Wyślizgowate",
+  "Wstęgorowate",
+  "Wargaczowce",
+  "Węgorzycowate",
+  "Wiciakowate",
+  "Waranowate",
+  "Węże koralowe",
+  "Wąskopyskowate",
+  "Wesz łonowa",
+  "Wszoły",
+  "Wachlarzoskrzydłe",
+  "Widelnice",
+  "Wojsiłki",
+  "Wtykowate",
+  "Wioślakowate",
+  "Wujkowate",
+  "Wywilżankowate",
+  "Witchetty grub",
+  "Ważkowate",
+  "Wąsikowate",
+  "Wulkanodon",
+  "Wazonkowcowate",
+  "Wodopójki",
+  "Wieloszczety osiadłe",
+  "Zdradnicowate",
+  "Zającowate",
+  "Zyfiowate",
+  "Zawisakowate",
+  "Zajadkowate",
+  "Zębaczowate",
+  "Zjawa płowa",
+  "Złotokretowate",
+  "Zębiełki",
+  "Złotopióry",
+  "Złotopiórowce",
+  "Zoothera",
+  "Ziemnokraski",
+  "Zrosłogłowe",
+  "Zbrojnikowate",
+  "Zbornoraki",
+  "Zmieraczkowate",
+  "Zdradnica śmiercionośna",
+  "Zmierzchnica trupia główka",
+  "Zgarbkowate",
+  "Zwójkowate",
+  "Ździeblarzowate",
+  "Zażartkowate",
+  "Zgrzypikowe",
+  "Zauroposejdon",
+  "Zhuchengtyrannus",
+  "Zephyrosaurus",
+  "Zuniceratops",
+  "Zatoczkowate",
+  "Łuskowcowate",
+  "Łuskacze",
+  "Łowce",
+  "Łowczyk czczony",
+  "Łososiowate",
+  "Łaźcowate",
+  "Łowikowate",
+  "Łątkowate",
+  "Świdrakowate",
+  "Śpieszkowate",
+  "Ślepcowate",
+  "Ślepce",
+  "Świstunki",
+  "Świerszczaki",
+  "Śledziowate",
+  "Świetlikowate",
+  "Ślizgowate",
+  "Ślimaczarze",
+  "Ślepuchowate",
+  "Świetlik świętojański",
+  "Ślizgunowate",
+  "Śpiesznikowate",
+  "Świteziankowate",
+  "Świerszczokaraczany",
+  "Śmiertek",
+  "Ślimakowate",
+  "Świdrzykowate",
+  "Ślinikowate",
+  "Żmijogłowowate",
+  "Żyrafowate",
+  "Żuraw rajski",
+  "Żurawiowe",
+  "Żwirowcowate",
+  "Żaglicowate",
+  "Żarłaczowate",
+  "Żabnicowate",
+  "Żuchwikowate",
+  "Żmijakowate",
+  "Żaglonowate",
+  "Żuwakowate",
+  "Żądłówki",
+  "Żronkowate",
+  "Żółwinkowate",
+  "Żagnicowate",
+  "Żupałkowate",
+  "Życiorkowate",
+  "Żukowce",
+  "Żyworodkowate",
+  "Hemichromis",
+  "Cykady wieloletnie",
+  "Hydrosaurinae",
+  "Nimfa",
+  "Afrotery",
+  "Agutiowate",
+  "Antylopowce",
+  "Australosfenidy",
+  "Antrakobunidy",
+  "Alaktagi",
+  "Apogon kardynał",
+  "Allotaius",
+  "Alestesowate",
+  "Albulowate",
+  "Aardonyx",
+  "Achillobator",
+  "Abrictosaurus",
+  "Anchiceratops",
+  "Agujaceratops",
+  "Abdarainurus",
+  "Arrhinoceratops",
+  "Alcovasaurus",
+  "Bawolce",
+  "Bambusowce",
+  "Bilbile",
+  "Burzykowate",
+  "Brzytwodzioby",
+  "Bathynomus",
+  "Belontia",
+  "Czepiakowate",
+  "Chwostkowate",
+  "Ciernikowate",
+  "Cylindrosteus",
+  "Chaetolabrus",
+  "Diabeł",
+  "Desmostyle",
+  "Dinoceraty",
+  "Gundia",
+  "Grzebiące",
+  "Gwarek czczony",
+  "Głuptak czerwononogi",
+  "Grążyce",
+  "Głuptak przylądkowy",
+  "Głuptak galapagoski",
+  "Głuptak czarnoskrzydły",
+  "Gonostowate",
+  "Grzbietorodowate",
+  "Guzowcowate",
+  "Hulman czczony",
+  "Hienodonty",
+  "Kogiowate",
+  "Krótkonogie",
+  "Kaniuki",
+  "Kukułkowe",
+  "Kałamarnica wampir",
+  "Kalmarowate",
+  "Kolcopłetwe",
+  "Kessleria",
+  "Kongerowate",
+  "Kumakowate",
+  "Krzyżakowate",
+  "Kusakowate",
+  "Leniwce dwupalczaste",
+  "Leucosticte",
+  "Mugilowate",
+  "Mroczkowate",
+  "Mniszka hawajska",
+  "Mantowate",
+  "Moronowate",
+  "Mustelowate",
+  "Muławkowate",
+  "Moskity",
+  "Morpho peleides",
+  "Modliszkowate",
+  "Mrocznicowate",
+  "Nimrawidy",
+  "Nesotragini",
+  "Organki",
+  "Ogoniatki",
+  "Ofiodon",
+  "Ośmiornice właściwe",
+  "Płatkonosowate",
+  "Pielęgnicowate",
+  "Phocaegadus",
+  "Prażarłacze",
+  "Pelomeduzowate",
+  "Prognatodon",
+  "Pawicowate",
+  "Rudawkowate",
+  "Reliktowce",
+  "Rakowate",
+  "Raki właściwe",
+  "Sprężykowate",
+  "Syrena",
+  "Sapajus",
+  "Skarusowate",
+  "Skarpiowate",
+  "Sargus",
+  "Solowate",
+  "Siejowate",
+  "Scymnowate",
+  "Skórnikowate",
+  "Szczeciogonki",
+  "Skakunowate",
+  "Smuklikowate",
+  "Spójnicowate",
+  "Sikwiaki",
+  "Skulicowate",
+  "Trąbowce",
+  "Tenreki",
+  "Tyrankowate",
+  "Turakowe",
+  "Torpedówki",
+  "Tymaliowate",
+  "Tympanomium",
+  "Tarponowate",
+  "Terpugowate",
+  "Trzonkówki",
+  "Trzpiennikowate",
+  "Wampir",
+  "Wydrzyki",
+  "Wampirzyce",
+  "Węże nitkowate",
+  "Wielbłądki",
+  "Wielkoskrzydłe",
+  "Wielenowate",
+  "Zbójnikowate",
+  "Świergotka rajska",
+  "Świnka morska",
+  "Łasicowate",
+  "Łożyskowce",
+  "Małpy właściwe",
+  "Psokształtne",
+  "Nieparzystokopytne",
+  "Małpy człekokształtne",
+  "Kotokształtne",
+  "Wróblowe",
+  "Bawoły",
+  "Wołowate",
+  "Słoniowate",
+  "Ptaki neognatyczne",
+  "Lemurokształtne",
+  "Pancernikowate",
+  "Flądrokształtne",
+  "Małpy wąskonose",
+  "Brzegowce",
+  "Kurowate",
+  "Pandkowate",
+  "Kangury",
+  "Szopowate",
+  "Góralkowce",
+  "Promieniopłetwe",
+  "Ryby chrzęstnoszkieletowe",
+  "Ssaki żyworodne",
+  "Karpiowate",
+  "Małpy szerokonose",
+  "Wiwery",
+  "Koczkodanowate",
+  "Kawiowate",
+  "Koniowate",
+  "Koczkodany",
+  "Kangurowate",
+  "Okoniokształtne",
+  "Szczerbaki",
+  "Świstaki",
+  "Manatowate",
+  "Kozłowate",
+  "Fiszbinowce",
+  "Wyższe naczelne",
+  "Mrówkojadowate",
+  "Małpiatki",
+  "Żmije właściwe",
+  "Głuptak niebieskonogi",
+  "Karczowniki",
+  "Prassaki",
+  "Doskonałokostne",
+  "Dziesięcionogi",
+  "Świnka pospolita",
+  "Siewkowe",
+  "Bażanty",
+  "Kowaliki",
+  "Perkozy",
+  "Wielbłądowate",
+  "Paleognatyczne",
+  "Skunksowate",
+  "Puszczykowate",
+  "Pancerzowce",
+  "Porcelaine",
+  "Chomikowate",
+  "Suzowate",
+  "Dzięcioły",
+  "Dinozaury gadziomiedniczne",
+  "Łodzikowce",
+  "Myszowate",
+  "Sokołowate",
+  "Gypini",
+  "Kopytne",
+  "Prostoskrzydłe",
+  "Lemurowe",
+  "Szarańczowate",
+  "Zębowce",
+  "Płetwalowate",
+  "Pollachius",
+  "Dinozaury ptasiomiedniczne",
+  "Żabowate",
+  "Tyranozaury",
+  "Sarny",
+  "Piewiki",
+  "Szczekuszkowate",
+  "Kardynałek chiński",
+  "Zimorodkowate",
+  "Skóroskrzydłe",
+  "Dwuprzodozębowce",
+  "Pluskwiaki różnoskrzydłe",
+  "Morsowate",
+  "Papugowate",
+  "Babkowate",
+  "Pasikonikowate",
+  "Włochacze",
+  "Pełzacze",
+  "Narwalowate",
+  "Strzyżyki",
+  "Ssaki wyższe",
+  "Koalowate",
+  "Łasicokształtne",
+  "Pluskwowate",
+  "Obunogi",
+  "Żukokształtne",
+  "Celurozaury",
+  "Dinozaury pierzaste",
+  "Bobrowate",
+  "Podnawkowate",
+  "Phalene",
+  "Sokołowe",
+  "Kózkowate",
+  "Kardynały",
+  "Wiewióreczniki",
+  "Jeżozwierzokształtne",
+  "Piraniowate",
+  "Nury",
+  "Kaszalotowate",
+  "Pająki wyższe",
+  "Owadożery",
+  "Walowate",
+  "Paziowate",
+  "Pazurkowcowate",
+  "Barrakudowate",
+  "Szczupakowate",
+  "Makrelowate",
+  "Ssaki niższe",
+  "Kretowate",
+  "Trzewikodzioby",
+  "Molowate",
+  "Szynszylowate",
+  "Kapibary",
+  "Miernikowcowate",
+  "Poświętnikowate",
+  "Diplodoki",
+  "Żółwie błotne",
+  "Lorisowate",
+  "Myszowe",
+  "Ankylozaury",
+  "Dzięciołowe",
+  "Pelikanowe",
+  "Markiesje",
+  "Pszczoły bezżądłowe",
+  "Żółwie skrytoszyjne",
+  "Maniraptory",
+  "Płaszczki słodkowodne",
+  "Kusacze",
+  "Bocianowe",
+  "Gołębiowe",
+  "Kolibry",
+  "Kazuarowate",
+  "Siewki",
+  "Kanguroszczurowate",
+  "Niełazowate",
+  "Ryjówki",
+  "Kraskowe",
+  "Bielankowate",
+  "Spinozaury",
+  "Orangowate",
+  "Amficjony",
+  "Wiewiórkokształtne",
+  "Tyranozauroidy",
+  "Afrosorkowce",
+  "Niełazokształtne",
+  "Brumby",
+  "Płaksowate",
+  "Płomykówkowate",
+  "Pszczoły sępowe",
+  "Orleniokształtne",
+  "Głuptaki",
+  "Sumowate",
+  "Myszokształtne",
+  "Koronniki",
+  "Ryjówkokształtne",
+  "Koleniowate",
+  "Plezjadapidy",
+  "Tetanury",
+  "Kariamy",
+  "Beztorbiki",
+  "Wilkoworowate",
+  "Płaszczoobrosłe",
+  "Kąsaczowate",
+  "Koniokształtne",
+  "Płomykówki",
+  "Pokrzewki",
+  "Sterniczki",
+  "Yutyrannus",
+  "Lotopałankowate",
+  "Jamrajokształtne",
+  "Salvelinus",
+  "Skorpenokształtne",
+  "Kunołazy",
+  "Prakopytne",
+  "Kraski",
+  "Papugi afrykańskie",
+  "Piżmowcowate",
+  "Głuptakowe",
+  "Dzioborożcowe",
+  "Tuńczyki",
+  "Psy przeciwczołgowe",
+  "Stepówki",
+  "Pszczoły właściwe",
+  "Płytkowce",
+  "Astryldowate",
+  "Popielice",
+  "Litopterny",
+  "Kostnochrzęstne",
+  "Poskoczowate",
+  "Kacykowate",
+  "Koziułkowate",
+  "Ponocnicowate",
+  "Kazuarowe",
+  "Modraszek adonis",
+  "Karpiokształtne",
+  "Gliptodonty",
+  "Rozdymkokształtne",
+  "Numenius",
+  "Stegozaury",
+  "Psilorhinus",
+  "Ceratozaury",
+  "Karcharodontozaury",
+  "Ryby słonowodne",
+  "Sieweczki",
+  "Palczakowate",
+  "Błędnikowce",
+  "Kretoszczurowate",
+  "Kolczakowate",
+  "Harpia gujańska",
+  "Żółwiakowate",
+  "Karnozaury",
+  "Dziwogony",
+  "Dorszokształtne",
+  "Wilgi",
+  "Skoczki",
+  "Jesiotrokształtne",
+  "Brachiozaury",
+  "Przerzutki",
+  "Lemurkowate",
+  "Mewowce",
+  "Troodony",
+  "Tanagrowate",
+  "Prażmowate",
+  "Deinonychozaury",
+  "Lamnokształtne",
+  "Niełazy",
+  "Pałankowate",
+  "Głuptak białobrzuchy",
+  "Krety",
+  "Tarczówki",
+  "Stynkowate",
+  "Pierwowróblowce",
+  "Dziwogon rajski",
+  "Kąsaczokształtne",
+  "Krętogłowy",
+  "Długoszpony",
+  "Skrzydłoszpony",
+  "Sieweczkowate",
+  "Piskorzowate",
+  "Xixianykus",
+  "Mrównikowate",
+  "Miodówki",
+  "Almikowate",
+  "Żarłaczokształtne",
+  "Liścionosowate",
+  "Karaczanowate",
+  "Owiraptorozaury",
+  "Skrytoskrzydłe",
+  "Szczupakokształtne",
+  "Mroczkokształtne",
+  "Kakapowate",
+  "Koby",
+  "Czubacze",
+  "Koleniokształtne",
+  "Fulgorokształtne",
+  "Cerapody",
+  "Strętwokształtne",
+  "Chimerokształtne",
+  "Lorisokształtne",
+  "Sakowate",
+  "Poświętnik czczony",
+  "Tyreofory",
+  "Sarduszkowate",
+  "Pteroglossus",
+  "Siekaczowce",
+  "Wieloguzkowce",
+  "Smoki latające",
+  "Dronty",
+  "Workolotokształtne",
+  "Ornitomimozaury",
+  "Kondorowe",
+  "Sóweczki",
+  "Bargliki",
+  "Jerzyki",
+  "Siewkowce",
+  "Żółwie bokoszyjne",
+  "Myszoryjki",
+  "Muriki",
+  "Nawałniki",
+  "Koszatki",
+  "Samogłowowate",
+  "Wielbłądokształtne",
+  "Prządkowate",
+  "Pasówki",
+  "Ramforynchy",
+  "Puchówki",
+  "Aulacorhynchus",
+  "Bobrokształtne",
+  "Wiewiórczaki",
+  "Karpieńcokształtne",
+  "Krety workowate",
+  "Sprattus",
+  "Damy",
+  "Pliszkowate",
+  "Allozaury",
+  "Squalalburnus",
+  "Pachycefalozaury",
+  "Madagaskarniki",
+  "Wężówki",
+  "Łososiokształtne",
+  "Trogony",
+  "Przylgowate",
+  "Kardynałek czubaty",
+  "Rajokształtne",
+  "Gruchacze",
+  "Pseudobarbus",
+  "Pluskwiaki równoskrzydłe",
+  "Kacykowiec aztecki",
+  "Wdówki",
+  "Śledziokształtne",
+  "Żółwie skórzaste",
+  "Rurecznicowate",
+  "Dicerorhinini",
+  "Iguanodony",
+  "Trzciniaki",
+  "Belonowate",
+  "Piżmówki",
+  "Mrówkojadkowate",
+  "Cokory",
+  "Kretoworokształtne",
+  "Piękniczkowate",
+  "Sierpodudki",
+  "Muszloraczki",
+  "Parascaphirhynchus",
+  "Megalozaury",
+  "Sewelowate",
+  "Srokacze",
+  "Czepigi",
+  "Słonecznicowe",
+  "Dzięciołowce",
+  "Pseudopałankowate",
+  "Mikroskoczki",
+  "Pasynkowate",
+  "Nowiki",
+  "Hoacyny",
+  "Terizinozaury",
+  "Piórolotkowate",
+  "Allozauroidy",
+  "Szarańczaki",
+  "Neoteropody",
+  "Koszatniczkowate",
+  "Kostnojęzykokształtne",
+  "Brudnicowate",
+  "Celofyzoidy",
+  "Wombatokształtne",
+  "Drętwokształtne",
+  "Polyboroidini",
+  "Kołatkowate",
+  "Głuptak australijski",
+  "Przepiórniki",
+  "Niszczukokształtne",
+  "Przedkolcopłetwe",
+  "Wyrakokształtne",
+  "Skoczkowate",
+  "Pakaranowate",
+  "Olejówki",
+  "Srebrzykowate",
+  "Pchełki ziemne",
+  "Amazonini",
+  "Elopsokształtne",
+  "Mniszka białorzytna",
+  "Krążkokształtne",
+  "Skrzelokształtne",
+  "Dudkowce",
+  "Skalinkowate",
+  "Piłodzioby",
+  "Remizy",
+  "Bubulcus",
+  "Bramowate",
+  "Igliczniokształtne",
+  "Schauliodus",
+  "Bławatniki",
+  "Hadrozauroidy",
+  "Przejściowce",
+  "Malgaszomyszowate",
+  "Trykonodonty",
+  "Poświerki",
+  "Diplodokokształtne",
+  "Terrapene",
+  "Anoiapithecus",
+  "Belonokształtne",
+  "Wełnooposy",
+  "Sztywniaki",
+  "Skorkowate",
+  "Qianzhousaurus",
+  "Pałaszowate",
+  "Rybaczki",
+  "Przeziernikowate",
+  "Paziaki",
+  "Sępice",
+  "Pilarzowate",
+  "Wulkanodony",
+  "Muchodławka rajska",
+  "Wielopłetwcokształtne",
+  "Kusokurki",
+  "Raszplokształtne",
+  "Acarichthys heckelli",
+  "Srebrzykokształtne",
+  "Szerokodzioby",
+  "Gołyszki",
+  "Półdziobcowate",
+  "Walenikowate",
+  "Parapiteki",
+  "Sinraptory",
+  "Welociraptory",
+  "Abelizauroidy",
+  "Lambeozaury",
+  "Karapowate",
+  "Komórczakowate",
+  "Ursony",
+  "Pancerzowce właściwe",
+  "Perkołyski",
+  "Pustelniki",
+  "Korowódkowate",
+  "Micropterus",
+  "Centrozaury",
+  "Aldabrachelys hololissa",
+  "Wiewiórolotkowe",
+  "Palczakokształtne",
+  "Płatkonosy",
+  "Barwenowate",
+  "Skoczomyszki",
+  "Kostnojęzykopodobne",
+  "Ceratogaulus",
+  "Szynszyloszczurowate",
+  "Skałotoczowate",
+  "Sępowronki",
+  "Papuzice",
+  "Koryfenowate",
+  "Kwiatówki",
+  "Wodoryjki",
+  "Szkaradnicowate",
+  "Porobnice",
+  "Strojnikokształtne",
+  "Sownikowe",
+  "Brodacze",
+  "Wiewiórolotkowate",
+  "Pstrogłowy",
+  "Podryjowate",
+  "Czubiki",
+  "Strumieniakowate",
+  "Dilofozaury",
+  "Gundioszczurowate",
+  "Euzauropody",
+  "Karłomyszowate",
+  "Pseudokolcopłetwe",
+  "Kolibrzyki",
+  "Psitakozaury",
+  "Szczudłonogi",
+  "Szczelinokształtne",
+  "Żółw świątynny",
+  "Drzymy",
+  "Driopiteki",
+  "Prostoskrzydłe długoczułkowe",
+  "Motyle różnoskrzydłe",
+  "Ornitomimy",
+  "Makreloszowate",
+  "Pluszcze",
+  "Żyworódkowate",
+  "Bawełniaki",
+  "Przekraskowate",
+  "Amiokształtne",
+  "Protoceratopsy",
+  "Pośnieżkowate",
+  "Bocje",
+  "Sprężykokształtne",
+  "Sześcioszparokształtne",
+  "Rogatkokształtne",
+  "Tęgogłowiki",
+  "Tapeżary",
+  "Beryksokształtne",
+  "Ptilolaemus",
+  "Batrachowate",
+  "Przekraski",
+  "Kompsognaty",
+  "Ciernikokształtne",
+  "Skałoszczurowate",
+  "Plateozaury",
+  "Saltazaury",
+  "Kostnojęzykowe",
+  "Pluskolcowate",
+  "Symetrodonty",
+  "Micropsittini",
+  "Paleolamprologus",
+  "Głuptak peruwiański",
+  "Ryjokrety",
+  "Pantodonty",
+  "Bugarowate",
+  "Koralniki",
+  "Topaziki",
+  "Cykojady",
+  "Łuskaczokształtne",
+  "Szlarniki",
+  "Myszowory",
+  "Piłonosokształtne",
+  "Wężorokształtne",
+  "Gałęziaki",
+  "Barionyksy",
+  "Pompilowate",
+  "Płaszczakowate",
+  "Pomrowicowate",
+  "Kowaliczki",
+  "Kangurokształtne",
+  "Gorzykowate",
+  "Wąsonosowate",
+  "Owocnikowce",
+  "Tasznikowate",
+  "Murenoszczukowate",
+  "Kolcosznicowate",
+  "Kornutki",
+  "Piaskolcokształtne",
+  "Neozauropody",
+  "Stynkokształtne",
+  "Syrrhothonus",
+  "Piotroszowate",
+  "Anurognaty",
+  "Gondwanatery",
+  "Szczupieńczykowate",
+  "Kobielatkowate",
+  "Sylagusowate",
+  "Cetiozaury",
+  "Celofyzy",
+  "Szczuroskoczki",
+  "Wdówka rajska",
+  "Modraszek eros",
+  "Piotroszokształtne",
+  "Zuul",
+  "Brachydanio",
+  "Colibri",
+  "Gruboskóre",
+  "Perisphinctes",
+  "Szatanka",
+  "Sialia",
+  "Safo",
+  "Symphysodon",
+  "Strzałosmok",
+  "Terekia",
+  "Delfin Maui",
+  "Czarniaki",
+  "Piersiodziobe",
+  "Squalomorphi",
+  "Tytan"
+ ],
+ "without": {
+  "Q1345042": [
+   "Jeraziatyske dassen"
+  ],
+  "Q38751": [
+   "Bonończyk"
+  ],
+  "Q207963": [
+   "Pantera",
+   "Pantery",
+   "Panterę"
+  ],
+  "Q48428": [
+   "Raptor",
+   "Raptory",
+   "Raptora",
+   "Welociraptor",
+   "Welociraptory",
+   "Welociraptora",
+   "Velociraptor",
+   "Velociraptory",
+   "Velociraptora"
+  ],
+  "Q191816": [
+   "Jesiotr europejski"
+  ],
+  "Q388450": [
+   "Kruk lub wrona"
+  ],
+  "Q171004": [
+   "Niedźwiedź brunatny"
+  ],
+  "Q42604": [
+   "Kot tajski"
+  ],
+  "Q82728": [
+   "Bawół",
+   "Bawoły",
+   "Bawołu",
+   "Bawoła"
+  ],
+  "Q18099": [
+   "Żubr"
+  ],
+  "Q22671": [
+   "Żuk",
+   "Żuki",
+   "Żuka"
+  ],
+  "Q27742": [
+   "Mustang",
+   "Mustangi",
+   "Mustanga",
+   "Koń Przewalskiego",
+   "Tarpan dziki"
+  ],
+  "Q28122714": [
+   "Bojownik"
+  ],
+  "Q179530": [
+   "Pazik"
+  ],
+  "Q654130": [
+   "Okoń",
+   "Okonie",
+   "Okonia",
+   "Okonek",
+   "Okonki",
+   "Okonka"
+  ],
+  "Q185385": [
+   "Król julian"
+  ],
+  "Q754889": [
+   "Kania",
+   "Kanie",
+   "Kanię"
+  ],
+  "Q27589": [
+   "Rybitwa",
+   "Rybitwy",
+   "Rybitwę"
+  ],
+  "Q127216": [
+   "Orły"
+  ],
+  "Q18398431": [
+   "Pasikonik",
+   "Pasikoniki",
+   "Pasikonika"
+  ],
+  "Q7415384": [
+   "Słoniki"
+  ],
+  "Q81214": [
+   "Wieloryb",
+   "Wieloryby",
+   "Wieloryba",
+   "Wielorybek",
+   "Wielorybki"
+  ],
+  "Q160835": [
+   "Łuszczaki"
+  ],
+  "Q28425": [
+   "Gacki"
+  ],
+  "Q26700": [
+   "Uszatki"
+  ]
+ },
+ "no_words": {
+  "sky": [
+   "niebieski"
+  ],
+  "job": [
+   "królik"
+  ]
+ },
+ "words": {
+  "number": [
+   "dwuczuby",
+   "dwupalczasty",
+   "dwugłowy",
+   "jednorożny",
+   "trójpłetwy",
+   "trójkolorowy",
+   "trójbarwna",
+   "dwubarwna",
+   "siedmiokropka",
+   "dwukropka",
+   "czteropalczasty",
+   "sześcioszpar",
+   "siedmioszpar",
+   "sześciooki",
+   "ośmioramienny",
+   "dziesięciornica",
+   "trójpalczasta",
+   "trójzębny",
+   "pięciopalczasty"
+  ]
+ }
 }

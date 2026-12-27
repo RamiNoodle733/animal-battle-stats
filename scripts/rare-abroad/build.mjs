@@ -169,13 +169,14 @@ for (const code of codes) {
     const good = real.filter((a) => (!fresh || !FAMILY_NAME.test(a.name)) && !NO_KIND.test(a.n) && a.p && a.looks > 0 && a.name.length <= 26 && !BAD[code].test(a.name) && !/[ií]dol|(idae|inae|iformes?|id[ée]s?|[íi]deos?|idi|owate|oidea|oidei|odea|tini)$/i.test(a.name) && !FAMILY.has(a.n) && !/^(pig|boar|human)/i.test(a.n));
     const token = (name, list) => { const t = name.toLocaleLowerCase(code).split(/[^\p{L}]+/u); return list.some((w) => w.length > 2 && t.some((x) => (compounds(code) ? x.startsWith(w) || (w.length > 4 && x.endsWith(w)) : x === w))); };
     const letters = [...alphabet(code)], inside = code === 'ru' ? [...'жцчшщыфй'] : ['x', 'y', 'z', 'q', 'k', 'w', 'j'], kinds = Object.keys(raw.asks).filter((id) => !WORDS.includes(id) && !['four', 'five', 'six', 'long', 'double', 'same', 'has', 'starts'].includes(id));
+    const kept = NEW_DAYS ? null : read(`${out}/game.json`, {}).plan, asked = new Set(kept ? kept.days.join(' ').split(' ') : []);
     const ladders = {}, enough = {}, report = [];
     for (const id of [...kinds, ...WORDS, 'four', 'five', 'six', 'long', 'double', 'same', ...inside.map((l) => `has${l}`), ...letters]) {
         const fit = good.filter((a) => T.fits(id, a.name, a.g) && (id !== 'job' || !token(a.name, CLERGY[code])) && (!WORDS.includes(id) || (id === 'beast' ? new Set(words.ends.filter((w) => token(a.name, [w])).map((w) => stem(flat(w)))).size > 1 : token(a.name, words[id]))));
         const known = real.filter((a) => a.looks && pointsOf(a) <= 62 && T.fits(id, a.name, a.g)).length;
         enough[id] = [known, fit.length];
-        // The intro needs owls even where only a few are well known.
-        if (fresh && id === 'owl' ? fit.length < 3 : known < 6 || fit.length < 5) { report.push(`${id} ${known}/${fit.length}`); continue; }
+        // The intro needs owls even where only a few are well known. A question that is in the days already stays.
+        if (fresh && id === 'owl' ? fit.length < 3 : known < (asked.has(id) ? 4 : 6) || fit.length < 5) { report.push(`${id} ${known}/${fit.length}`); continue; }
         const picked = []; for (const want of [22, 48, 72, 96]) { const one = fit.filter((a) => !hidden.has(keyOf(a.name)) && !picked.includes(a) && !picked.some((p) => p.name.split(' ')[0] === a.name.split(' ')[0] && p.name.split(' ')[1] === a.name.split(' ')[1])).sort((a, b) => Math.abs(pointsOf(a) - want) - Math.abs(pointsOf(b) - want) || a.name.length - b.name.length).find((a) => takes(id, a)); if (one) picked.push(one); }
         if (picked.length < 3) continue;
         ladders[id] = picked.sort((a, b) => b.looks - a.looks).map((a) => [a.name, a.looks, a.p]);
@@ -185,8 +186,7 @@ for (const code of codes) {
     const EASY = ['cat', 'dog', 'bear', 'snake', 'anybird', 'insect', 'mammal', 'shark', 'whale', 'anyfish', 'duck', 'wolf'].filter((id) => ladders[id]);
     // Out since December 26, 2026: what friends compare never changes, and a round from a link stays the round it was. So a language keeps its days;
     // only a language that is new gets some (or all of them with --new-days, before a release).
-    const kept = NEW_DAYS ? null : read(`${out}/game.json`, {}).plan;
-    if (kept) { const gone = [...new Set(kept.days.join(' ').split(' '))].filter((id) => !ladders[id]); if (gone.length) throw new Error(`${code}: its days ask for ${gone.join(', ')}, and that has no examples any more`); }
+    if (kept) { const gone = [...asked].filter((id) => !ladders[id]); if (gone.length) throw new Error(`${code}: its days ask for ${gone.join(', ')}, and that has no examples any more`); }
     const next = rng(code.charCodeAt(0) * 7919 + code.charCodeAt(1)); const last = new Map(); const days = [];
     for (let day = 0; day < 440 && !kept; day += 1) { const today = [];
         const deal = (list) => { const free = list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > Math.min(3 + (list.length > 14 ? 3 : 0), list.length / 2)); const pool = (free.length ? free : list.filter((id) => !today.includes(id) && day - (last.get(id) ?? -99) > 3)).sort((a, b) => (last.get(a) ?? -99) - (last.get(b) ?? -99)); const id = pool[Math.floor(next() * Math.max(1, Math.ceil(pool.length / 2)))]; last.set(id, day); today.push(id); };

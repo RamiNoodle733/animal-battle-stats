@@ -118,6 +118,7 @@
   "/es/animales-con-c": "2026-12-27",
   "/es/animales-con-d": "2026-12-27",
   "/es/animales-con-e": "2026-12-27",
+  "/es/animales-con-enie": "2026-12-27",
   "/es/animales-con-f": "2026-12-27",
   "/es/animales-con-g": "2026-12-27",
   "/es/animales-con-h": "2026-12-27",
@@ -198,7 +199,6 @@
   "/games-like-krillion/unlimited": "2026-12-26",
   "/games/*": "2026-12-03",
   "/green-animals": "2026-12-27",
-  "/wrong-size": "2026-12-27",
   "/guess-the-animal": "2026-12-26",
   "/id/hewan-dari-a-sampai-z": "2026-12-27",
   "/id/hewan-dari-huruf-a": "2026-12-27",
@@ -223,6 +223,7 @@
   "/id/hewan-dari-huruf-u": "2026-12-27",
   "/id/hewan-dari-huruf-v": "2026-12-27",
   "/id/hewan-dari-huruf-w": "2026-12-27",
+  "/id/hewan-dari-huruf-y": "2026-12-27",
   "/id/rare-spawn": "2026-12-27",
   "/id/rare-spawn/unlimited": "2026-12-27",
   "/it": "2026-12-27",
@@ -508,5 +509,6 @@
   "/tr/z-ile-baslayan-hayvanlar": "2026-12-27",
   "/venomous-animals": "2026-12-27",
   "/venomous-snakes": "2026-12-27",
-  "/vs-chat": "2026-12-23"
+  "/vs-chat": "2026-12-23",
+  "/wrong-size": "2026-12-27"
 }

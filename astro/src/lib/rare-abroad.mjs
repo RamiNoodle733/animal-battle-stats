@@ -203,8 +203,13 @@ export function makeTongue(code, said, count) {
         if (isPig(text) && (pigs.includes(text) || !book.get(key))) return { is: 'pig' };
         const rule = askOf(id)[2];
         const yes = (found) => ({ is: 'yes', ...found });
+        // ("räka" is a shrimp and no "råka", a rook: a word written with its accents means the animal that is spelled like that)
+        const written = typed.trim().toLocaleLowerCase(code);
+        const spelled = (one) => one.text.toLocaleLowerCase(code) === written;
+        const under = book.get(key);
+        const meant = /[^\x20-\x7e]/.test(written) && under?.some(spelled);
+        const found = meant ? under.filter((one) => spelled(one) || flat(one.text) !== text) : under;
         // ("bola" is a ball, although "bois" has the same stem)
-        const found = book.get(key);
         const exact = nothing.has(text) && !found?.some((one) => flat(one.text) === text) ? undefined : found;
         // медвед is also the stem of медведи. Prefer the missing sign in медведь to an unrelated stem.
         if (code === 'ru' && key === whole(text) && !exact?.some((one) => whole(one.text) === key)) {

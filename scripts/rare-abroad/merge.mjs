@@ -7,7 +7,7 @@ const more = `${cache}/got/more.json`; if (fs.existsSync(more)) { const one = JS
 fs.mkdirSync(`${cache}/got`, { recursive: true }); fs.writeFileSync(`${cache}/got/labels.json`, JSON.stringify(all)); fs.writeFileSync(`${cache}/got/missing.json`, JSON.stringify(missing));
 // How often each animal was looked up in the month: its page, and every other title that leads there ("Perro" leads to "Canis familiaris")
 const looks = {}, lines = {}, extra = {}, pages = fs.existsSync(`${cache}/got/pages.json`) ? JSON.parse(fs.readFileSync(`${cache}/got/pages.json`, 'utf8')) : {}; // (written by pages.mjs; run this again after it)
-for (const l of ['de', 'es', 'fr', 'it', 'pl', 'pt']) {
+for (const l of fs.readdirSync(`${cache}/got2/six`).map((file) => file.slice(0, 2)).sort()) { // every language whose look-ups were fetched
     const to = new Map(), put = (title, q) => { const t = `${l}.wikipedia ${title.replace(/ /g, '_')}`; if (!to.has(t)) to.set(t, q); };
     for (const [q, o] of Object.entries(all.names)) if (o[l]?.[1]) put(o[l][1], q);
     const own = to.size, more = `${cache}/redirects/${l}.json`; if (fs.existsSync(more)) for (const [q, titles] of Object.entries(JSON.parse(fs.readFileSync(more, 'utf8')))) for (const title of titles) put(title, q);

@@ -51,7 +51,9 @@
       "orangutan",
       "macaw",
       "pelican",
-      "giraffe"
+      "giraffe",
+      "hyacinth-macaw",
+      "sun-conure"
     ],
     "of": "Sedgwick County Zoo"
   },
@@ -80,7 +82,9 @@
       "jaguar",
       "orangutan",
       "pelican",
-      "giraffe"
+      "giraffe",
+      "bactrian-camel",
+      "japanese-macaque"
     ],
     "of": "Milwaukee County Zoo"
   },
@@ -128,7 +132,8 @@
       "orangutan",
       "polar-bear",
       "bald-eagle",
-      "giraffe"
+      "giraffe",
+      "bactrian-camel"
     ],
     "of": "Utah's Hogle Zoo"
   },
@@ -147,7 +152,10 @@
       "coyote",
       "galapagos-tortoise",
       "bald-eagle",
-      "snowy-owl"
+      "snowy-owl",
+      "chinchilla",
+      "hyacinth-macaw",
+      "sun-conure"
     ],
     "of": "Akron Zoo"
   },
@@ -171,7 +179,8 @@
       "hyena",
       "wildebeest",
       "peacock",
-      "giraffe"
+      "giraffe",
+      "bactrian-camel"
     ],
     "of": "Franklin Park Zoo"
   },
@@ -192,7 +201,9 @@
       "emu",
       "okapi",
       "bald-eagle",
-      "giraffe"
+      "giraffe",
+      "bactrian-camel",
+      "japanese-macaque"
     ],
     "of": "Blank Park Zoo"
   },
@@ -242,7 +253,9 @@
       "bald-eagle",
       "macaw",
       "snowy-owl",
-      "giraffe"
+      "giraffe",
+      "chinchilla",
+      "hyacinth-macaw"
     ],
     "of": "Tulsa Zoo"
   }

@@ -41,7 +41,9 @@
     "orangutan": "sumatran orangutan",
     "macaw": "scarlet macaw",
     "pelican": "white pelican",
-    "giraffe": "reticulated giraffe"
+    "giraffe": "reticulated giraffe",
+    "hyacinth-macaw": "hyacinth macaw",
+    "sun-conure": "sun conure"
   },
   "milwaukee-county": {
     "boa-constrictor": "red tailed boa",
@@ -64,7 +66,9 @@
     "jaguar": "jaguar",
     "orangutan": "orangutan",
     "pelican": "american white pelican",
-    "giraffe": "reticulated giraffe"
+    "giraffe": "reticulated giraffe",
+    "bactrian-camel": "bactrian camel",
+    "japanese-macaque": "japanese macaque"
   },
   "brevard": {
     "alligator": "american alligator",
@@ -100,7 +104,8 @@
     "orangutan": "bornean orangutan",
     "polar-bear": "polar bear",
     "bald-eagle": "bald eagle",
-    "giraffe": "giraffe"
+    "giraffe": "giraffe",
+    "bactrian-camel": "bactrian camel"
   },
   "akron": {
     "axolotl": "axolotl",
@@ -113,7 +118,10 @@
     "coyote": "coyote",
     "galapagos-tortoise": "galapagos tortoise",
     "bald-eagle": "bald eagle",
-    "snowy-owl": "snowy owl"
+    "snowy-owl": "snowy owl",
+    "chinchilla": "chinchilla",
+    "hyacinth-macaw": "hyacinth macaw",
+    "sun-conure": "sun conure"
   },
   "franklin-park": {
     "anteater": "giant anteater",
@@ -131,7 +139,8 @@
     "hyena": "spotted hyena",
     "wildebeest": "white bearded wildebeest",
     "peacock": "indian blue peafowl",
-    "giraffe": "masai giraffe"
+    "giraffe": "masai giraffe",
+    "bactrian-camel": "bactrian camel"
   },
   "blank-park": {
     "axolotl": "axolotl",
@@ -146,7 +155,9 @@
     "emu": "emu",
     "okapi": "okapi",
     "bald-eagle": "bald eagle",
-    "giraffe": "reticulated giraffe"
+    "giraffe": "reticulated giraffe",
+    "bactrian-camel": "bactrian camel",
+    "japanese-macaque": "japanese macaque"
   },
   "fort-wayne": {
     "alligator": "american alligator",
@@ -184,6 +195,8 @@
     "bald-eagle": "bald eagle",
     "macaw": "scarlet macaw",
     "snowy-owl": "snowy owl",
-    "giraffe": "giraffe"
+    "giraffe": "giraffe",
+    "chinchilla": "long-tailed chinchilla",
+    "hyacinth-macaw": "hyacinth macaw"
   }
 }

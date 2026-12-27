@@ -11,8 +11,9 @@ export function buildZoos(list, warn = console.warn) {
     return slugs.map((slug) => {
         const zoo = list.zoos.find(({ zoo }) => zoo.toLowerCase().replaceAll(' ', '-').endsWith(slug + '-zoo'));
         if (!zoo) throw new Error('Missing zoo: ' + slug);
-        const { zoo: name, town, ready, left_out } = zoo;
-        const order = zoo.order.filter((animal) => {
+        const { zoo: name, town, ready, left_out, photo_only = {} } = zoo;
+        // The hand-made order first, then the animals that got their close-up later.
+        const order = [...new Set([...zoo.order, ...Object.keys(photo_only)])].filter((animal) => {
             if (Object.hasOwn(left_out, animal)) return false;
             if (available.has(animal)) return true;
             warn(slug + ': no photo for ' + animal);
@@ -20,7 +21,7 @@ export function buildZoos(list, warn = console.warn) {
         });
         if (!order.length) throw new Error('No photos for ' + slug);
         // Only animal names, keyed by our slugs. Never copy an entire source record.
-        const aliases = Object.fromEntries(order.map((animal) => [animal, ready[animal].zoo_says]));
+        const aliases = Object.fromEntries(order.map((animal) => [animal, ready[animal]?.zoo_says ?? photo_only[animal]]));
         return { slug, name, town, order, of: name, aliases };
     });
 }

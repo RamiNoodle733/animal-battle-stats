@@ -31,6 +31,10 @@
     "fact": "An axolotl can grow back a whole leg and even parts of its heart.",
     "source": "https://www.mbl.edu/research/research-organisms/axolotl"
   },
+  "bactrian-camel": {
+    "fact": "A camel can close its nostrils to keep the sand out of its nose.",
+    "source": "https://animals.sandiegozoo.org/animals/camel"
+  },
   "bald-eagle": {
     "fact": "A bald eagle can stretch its wings 8 feet from tip to tip.",
     "source": "https://www.fws.gov/eagle-fun-facts-for-educators"
@@ -83,6 +87,10 @@
     "fact": "Some wild chimpanzees travel up to 6 miles in a single day.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12858012/"
   },
+  "chinchilla": {
+    "fact": "A chinchilla can jump across a gap six feet wide.",
+    "source": "https://animals.sandiegozoo.org/animals/chinchilla"
+  },
   "clouded-leopard": {
     "fact": "A clouded leopard can turn its ankles so far that it can climb down a tree headfirst.",
     "source": "https://animaldiversity.org/accounts/Neofelis_nebulosa/"
@@ -129,7 +137,8 @@
   },
   "giraffe": {
     "fact": "A giraffe's neck has only seven bones, like yours, but each one can be over 10 inches long.",
-    "source": "https://animals.sandiegozoo.org/animals/giraffe","read":"2026-12-27"
+    "source": "https://animals.sandiegozoo.org/animals/giraffe",
+    "read": "2026-12-27"
   },
   "gorilla": {
     "fact": "In mountain gorillas, bigger males make deeper sounds when they drum on their chests.",
@@ -143,6 +152,10 @@
     "fact": "A hippo can trot so fast that all four feet leave the ground at once.",
     "source": "https://doi.org/10.7717/peerj.17675"
   },
+  "hyacinth-macaw": {
+    "fact": "A hyacinth macaw is more than three feet long, and half of that is tail.",
+    "source": "https://animaldiversity.org/accounts/Anodorhynchus_hyacinthinus/"
+  },
   "hyena": {
     "fact": "In a teamwork experiment, spotted hyenas changed how they worked depending on how much practice their partner had.",
     "source": "https://today.duke.edu/2009/09/hyenas.html"
@@ -154,6 +167,10 @@
   "jaguar": {
     "fact": "A jaguar's tail alone can be nearly 3 feet long.",
     "source": "https://animaldiversity.org/accounts/Panthera_onca/"
+  },
+  "japanese-macaque": {
+    "fact": "No other monkey in the wild lives as far north as the Japanese macaque.",
+    "source": "https://primate.wisc.edu/primate-info-net/pin-factsheets/pin-factsheet-japanese-macaque/"
   },
   "kea": {
     "fact": "Scientists watched a kea choose just the right size of pebble to tidy its feathers.",
@@ -254,6 +271,10 @@
   "stingray": {
     "fact": "Southern stingrays can hear low sounds even though they have no ears sticking out.",
     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7029913/"
+  },
+  "sun-conure": {
+    "fact": "A young sun conure has duller colors and more green feathers than a grown-up one.",
+    "source": "https://animaldiversity.org/accounts/Aratinga_solstitialis/"
   },
   "tasmanian-devil": {
     "fact": "A Tasmanian devil can roam up to 10 miles in one night.",

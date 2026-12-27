@@ -1,11 +1,19 @@
 ---
 // What people can do with animals here, under the pages Google brings them to: every tool and game by the words they look for, with a photo.
-// here: the page it stands on, which it leaves out. name: an animal's page leads to the others with its letter.
+// here: the page it stands on, which it leaves out. name: an animal's page leads to the lists it is on, and to the others with its letter.
 import { getAnimal } from '../lib/catalog.js';
-import { ALL, headingOf, pathOf } from '../lib/letters.js';
+import { ALL, headingOf, listsOf, pathOf, rarePhotos } from '../lib/letters.js';
+import { called } from '../lib/rare-lists.mjs';
 
 const { here, class: className, name } = Astro.props;
 const letter = name?.[0].toLowerCase();
+const seen = new Set();
+// each with the photo of a rare one from it, never the same twice
+const like = (name ? listsOf(name) : []).slice(0, 6).map((list) => {
+    const photo = rarePhotos(list, name).find((one) => !seen.has(one));
+    seen.add(photo);
+    return [list.path, called(list, 'Rare'), `/images/rare/s/${photo}.webp`];
+});
 
 const THINGS = [
     ['/rare-spawn', 'Rare animal trivia', 'okapi'],
@@ -22,6 +30,12 @@ const THINGS = [
     ['/animal-size-comparison', 'Animal size comparison', 'giraffe']
 ];
 ---
+{like.length > 0 && (
+    <nav class:list={['todo', className]} aria-labelledby="like-title">
+        <h2 id="like-title">More like the {name}</h2>
+        <ul>{like.map(([href, words, photo]) => <li><a href={href} data-sfx><img src={photo} width="58" height="44" alt="" loading="lazy" class="is-photo" /><b>{words}</b></a></li>)}</ul>
+    </nav>
+)}
 <nav class:list={['todo', className]} aria-labelledby="todo-title">
     <h2 id="todo-title">More to do with animals</h2>
     <ul>{THINGS.filter(([href]) => href.split('#')[0] !== here).map(([href, words, slug]) => <li><a href={href} data-sfx><img src={getAnimal(slug).img.thumb} width="58" height="52" alt="" loading="lazy" /><b>{words}</b></a></li>)}</ul>
@@ -34,6 +48,7 @@ const THINGS = [
     .todo a { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 9px; height: 100%; min-height: 68px; padding: 6px 8px; color: #fff; background: #16181d; border-radius: 10px; text-decoration: none; }
     .todo a:hover { background: #22262e; }
     .todo img { width: 58px; height: 52px; object-fit: contain; }
+    .todo .is-photo { height: 44px; object-fit: cover; border-radius: 6px; }
     .todo b { font: 800 1.16rem/1.06 var(--font-display); letter-spacing: .015em; }
     @media (max-width: 759px) {
         .todo li:last-child:nth-child(odd) { grid-column: 1 / -1; }

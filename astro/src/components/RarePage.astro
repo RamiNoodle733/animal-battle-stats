@@ -16,7 +16,8 @@ import { SITE, absoluteUrl } from '../lib/site.js';
 const { path, list, heading, title, description, called, box, knows, wanted, note, up } = Astro.props;
 const { rows: [known, uncommon, rare], lists, photos, names, three, count } = list;
 const [first, last] = [three[0], three.at(-1)];
-const best = rare.filter((one) => !three.includes(one)).sort((a, b) => b.points - a.points).slice(0, 3).map(({ name }) => name);
+// what somebody came for, right under the heading; the hint further down has three others
+const best = [last, ...rare.filter((one) => !three.includes(one)).sort((a, b) => b.points - a.points)].map(({ name }) => name);
 const parts = [
     { heading: called('Rare'), row: rare, note: 'Obscure as an answer: hardly anybody looks these up, so they get the most points.' },
     { heading: called('Less common'), row: uncommon },
@@ -49,6 +50,7 @@ const jsonLd = [
             <div class="ln-say">
                 <h1>{heading}</h1>
                 <p>Here are {names.length} of them, each with its points: the fewer people look an animal up, the more it’s worth. {first.name} gets {first.points}{last !== first && `, ${last.name} ${last.points}`}.</p>
+                {best.length > 4 && <p><b>Hardly anybody looks up:</b> {best.slice(0, 5).join(', ')}.</p>}
             </div>
             <ol class="ln-three">
                 {three.map(({ name, photo, points, kind }) => (
@@ -78,7 +80,7 @@ const jsonLd = [
             </section>
         ))}
         <section class="ln-more">
-            <KrillionHint wanted={wanted} best={best} />
+            <KrillionHint wanted={wanted} best={best.length > 7 ? best.slice(5, 8) : best.slice(0, 3)} />
             {note && <><h2>Good to know</h2><p>{note}</p></>}
             <h2>Where do the points come from?</h2>
             <p>From how often people opened an animal’s page on English Wikipedia in November 2026. 50,000 look-ups or more are 10 points, 1,000 or fewer are 100. Rare Spawn, our free daily game, uses the same points: it asks for an animal {SIZE} times, and the rarer your answer, the more you get.</p>

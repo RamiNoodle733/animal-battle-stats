@@ -122,6 +122,17 @@ test('the lists by question stand on the site and lead to each other', built, as
     }
 });
 
+test('an animal’s page leads to the lists it is on, and to no other', built, () => {
+    const like = (slug) => html(`stats/${slug}`).split('id="like-title"')[1]?.split('</nav>')[0] || '';
+    for (const [slug, on, off] of [['bengal-tiger', 'animals-with-stripes', 'birds-that-cant-fly'], ['great-white-shark', 'rare-sharks', 'animals-with-no-legs'], ['emperor-penguin', 'birds-that-cant-fly', 'animals-with-stripes']]) {
+        assert.ok(like(slug).includes(`href="/${on}"`), `${slug}: ${on}`);
+        assert.ok(!like(slug).includes(`href="/${off}"`), `${slug}: ${off}`);
+        const photos = [...like(slug).matchAll(/src="([^"]+)"/g)].map(([, src]) => src);
+        assert.ok(photos.length && new Set(photos).size === photos.length, slug);
+        for (const photo of photos) assert.ok(fs.existsSync(path.join(dist, photo)), photo);
+    }
+});
+
 test('Alldle finds its line on the four daily games', built, () => {
     for (const name of ['rare-spawn', 'extreme-diff', 'mystery-fighter', 'guess-the-animal']) assert.ok(html(name).includes('<meta name="alldle-verify" content="DDSCWP7bWxQOtcbOCautQr9sue_0orbV"'), name);
 });

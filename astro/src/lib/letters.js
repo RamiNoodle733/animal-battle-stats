@@ -6,8 +6,8 @@ import path from 'node:path';
 import letters from '../../../data/letters.json';
 import lists from '../../../data/rare-lists.json';
 import { animals } from './catalog.js';
-import { keyOf, kindOf, pointsOf } from './rare.mjs';
-import { called } from './rare-lists.mjs';
+import { bookOf, filesFor, fits, keyOf, kindOf, pointsOf } from './rare.mjs';
+import { GROUPS, LISTS, called } from './rare-lists.mjs';
 
 export const ALL = '/animals-a-to-z';
 export const LETTERS = Object.keys(letters);
@@ -47,3 +47,19 @@ function page({ count, known, uncommon, rare, kinds }, cover, words, only) {
 }
 export const letterPage = (letter) => ({ letter, ...page(letters[letter], COVER[letter], `that start with ${letter.toUpperCase()}`) });
 export const listPage = (one) => page(lists[one.id], one.cover, one.words, `More ${called(one, 'x').slice(2)}`);
+
+// The lists an animal of ours is on, the shortest list first: "with stripes" says more about a tiger than "mammals". Only the very animal
+// counts here, not every one its name could mean.
+const read = (...file) => JSON.parse(fs.readFileSync(path.resolve('data', 'rare', ...file), 'utf8'));
+const spelled = new Set(GROUPS.at(-1)[1].map(({ id }) => id)); // "with 5 letters" says nothing about an animal
+const members = LISTS.filter(({ id }) => !spelled.has(id)).sort((a, b) => lists[a.id].count - lists[b.id].count)
+    .map((one) => [one, one.only && new Set(read('traits', `${one.id}.json`).names)]);
+export function listsOf(name) {
+    const key = keyOf(name);
+    const book = bookOf(...filesFor(name).filter((start) => fs.existsSync(path.resolve('data', 'rare', 'names', `${start}.json`))).map((start) => read('names', `${start}.json`)));
+    const [me] = (book.get(key) || []).map(({ animal }) => animal).sort((a, b) => (keyOf(b[0]) === key) - (keyOf(a[0]) === key) || b[1] - a[1]);
+    const hidden = (one) => [...one.hide || ''].some((group) => me[3].includes(group));
+    return me ? members.filter(([one, names]) => !hidden(one) && (names ? names.has(me[0]) : fits(one.ask, me[0], me[3]))).map(([one]) => one) : [];
+}
+// photos of a list's rare animals, the rarest first
+export const rarePhotos = ({ id }, but) => [...lists[id].uncommon, ...lists[id].rare].reverse().filter(([name]) => keyOf(name) !== keyOf(but)).map(([, , photo]) => photo);

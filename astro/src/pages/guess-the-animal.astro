@@ -10,8 +10,8 @@ import { stamped } from '../lib/games.js';
 import { FIRST, LOOKS, PHOTOS, WORTH, roundOf } from '../lib/zoom.mjs';
 
 const path = '/guess-the-animal';
-const title = 'Guess the Animal From a Zoomed In Picture | Way Too Close';
-const description = `What animal is this? You see it from way too close, and every wrong guess zooms out a little. ${photos.length} real photos, free, no limit, no sign-up.`;
+const title = 'Guess the Animal Quiz: Zoomed In Pictures | Way Too Close';
+const description = `Animal quiz with ${photos.length} real photos: you see each one from way too close, and every wrong guess zooms out a little. Free, no limit, no sign-up.`;
 const [photo] = roundOf(FIRST, photos);
 const questions = [
     { q: 'How does this animal guessing game work?', a: `You see a real photo of an animal, zoomed in up to ten times. Type what you think it is. Every wrong guess takes the camera one step back and costs points: the first look is worth ${WORTH[0]}, the last one ${WORTH.at(-1)}. No idea? Press “Zoom out”.` },

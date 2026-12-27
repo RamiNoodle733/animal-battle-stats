@@ -78,7 +78,7 @@ test('a game stays, also in a browser that keeps nothing', () => {
 test('the page is for Google, a photo’s own page is only for the friend who gets it', { skip: !fs.existsSync(path.join(dist, 'guess-the-animal.html')) && 'dist/ isn’t built' }, () => {
     const html = (name) => fs.readFileSync(path.join(dist, name), 'utf8');
     const page = html('guess-the-animal.html');
-    assert.match(page, /<title>Guess the Animal From a Zoomed In Picture \| Way Too Close<\/title>/);
+    assert.match(page, /<title>Guess the Animal Quiz: Zoomed In Pictures \| Way Too Close<\/title>/);
     assert.ok(page.includes('<link rel="canonical" href="https://animalbattlestats.com/guess-the-animal"') && !/content="noindex/.test(page));
     assert.ok(page.includes(`data-first="${FIRST}"`) && page.includes(`/images/zoom/${roundOf(FIRST, photos)[0].id}/1.webp`));
     const { id } = photos[7];

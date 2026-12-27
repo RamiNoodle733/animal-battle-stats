@@ -1,12 +1,12 @@
 {
  "lines": {
-  "pitch": "Başkasının aklına gelmeyecek bir hayvan yaz. Ne kadar az aranıyorsa o kadar çok puan.",
+  "pitch": "Başkalarının aklına gelmeyecek bir hayvan yaz. Vikipedi sayfası ne kadar az açılmışsa o kadar çok puan alırsın.",
   "unlimited": "Sınırsız",
   "example": "Bir baykuş türü yaz",
-  "play_today": "Bugünün {n} sorusunu çöz",
+  "play_today": "Bugünün {n} sorusuna başla",
   "play": "Oyna",
-  "small": "Ücretsiz, üyelik yok. Herkese aynı {n} soru, her biri için {s} saniye.",
-  "small_endless": "Ücretsiz, üyelik yok, günlük sınır yok. Her oyunda {n} soru, her biri için {s} saniye.",
+  "small": "Ücretsiz, üyelik gerekmiyor. Herkese aynı {n} soru. Soru başına {s} saniye.",
+  "small_endless": "Ücretsiz, üyelik gerekmiyor. İstediğin kadar oyna. Her turda {n} soru, soru başına {s} saniye.",
   "turn": "{i} / {n}",
   "name_an_animal": "Bir hayvan adı yaz",
   "your_animal": "Cevabın",
@@ -14,36 +14,36 @@
   "go": "Gönder",
   "pig": "Domuz sayılmıyor. Başka bir hayvan yaz.",
   "human": "iyi deneme.",
-  "unknown": "Bunu tanımıyoruz. Başka bir hayvan dene.",
-  "offline": "Bağlantı yok. Tekrar {go} düğmesine dokun.",
+  "unknown": "Bu adı bulamadık. Başka bir hayvan dene.",
+  "offline": "Bağlantı yok. “{go}” düğmesine tekrar bas.",
   "had": "Bunu zaten yazdın.",
-  "zero": "{s} saniyede tek bir hayvan bile yok.",
+  "zero": "{s} saniye geçti, cevap yok.",
   "next": "Sıradaki",
   "see_score": "Puanımı gör",
-  "timeout_line": "hadi sıradaki. aklına geleni yaz.",
-  "looks": "Kasımda Vikipedi'de {looks} kez görüntülendi",
+  "timeout_line": "neyse. sıradakine geçelim.",
+  "looks": "Kasımda Türkçe Vikipedi'de {looks} kez görüntülendi",
   "you": "Sen: {name}",
   "photo": "Fotoğraf: {name}",
   "of": "/ {max}",
   "best_new": "Kendi rekorunu kırdın.",
   "best": "Rekorun: {best}",
-  "beat_friend": "Arkadaşını {a} ile geçtin. Onun puanı {b}.",
-  "same_friend": "İkiniz de {a} aldınız.",
-  "friend_had": "Arkadaşın {b} aldı.",
+  "beat_friend": "Arkadaşını geçtin! Sen {a} puan aldın, o {b}.",
+  "same_friend": "İkiniz de {a} puan aldınız.",
+  "friend_had": "Arkadaşın {b} puan aldı.",
   "nothing": "Cevap yok",
   "send": "Arkadaşına gönder",
   "more": "{n} soru daha",
-  "until": "Yeni {n} soruya {time} kaldı",
+  "until": "Yeni {n} soru için {time} kaldı",
   "back_today": "Bugünkü puanıma dön",
   "todays": "Bugün herkese aynı {n} soru",
   "share_day": "Rare Spawn #{no}: {sum}/{max}",
   "share_more": "Rare Spawn: {sum}/{max}",
   "can_you": "Geçebilir misin?",
   "same_questions": "Aynı sorular. Geçebilir misin?",
-  "copied": "Kopyalandı. Arkadaşına mesaj olarak yapıştır.",
-  "dare_today": "Arkadaşın bugün {points} aldı. Geç bakalım.",
-  "dare": "Arkadaşın {points} aldı. Geç bakalım.",
-  "dare_same": "Arkadaşın aynı sorularda {points} aldı. Geç bakalım.",
+  "copied": "Kopyalandı. Şimdi arkadaşına gönderebilirsin.",
+  "dare_today": "Arkadaşın bugün {points} puan aldı. Geçebilir misin?",
+  "dare": "Arkadaşın {points} puan aldı. Geçebilir misin?",
+  "dare_same": "Arkadaşın bu sorulardan {points} puan aldı. Geçebilir misin?",
   "go_on": "{i}. sorudan devam et",
   "no_script": "Bu oyun için JavaScript gerekli."
  },
@@ -56,72 +56,72 @@
  },
  "jokes": {
   "common": [
-   "{name}. ilk aklına gelen mi?",
+   "{name}. ilk aklına gelen bu muydu?",
    "fazla düşünmedik sanki.",
-   "{name}. net."
+   "{name}. şaşırdık mı?"
   ],
   "uncommon": [
    "bak bu olur.",
-   "biraz açıldık.",
-   "tamam bunu saydık."
+   "ısındık galiba.",
+   "fena değil."
   ],
   "rare": [
-   "bir dakika o neydi?",
+   "bi saniye o neydi?",
    "bunu nereden çıkardın?",
-   "güzel cevap yalnız."
+   "iyi cevap yalnız."
   ],
   "epic": [
    "belgeseli sen mi çektin?",
-   "klavye yoruldu.",
-   "bir de doğru yazmış."
+   "bunu da mı biliyorsun?",
+   "bu nereden aklına geldi şimdi?"
   ],
   "legendary": [
    "bu hayvanın haberi var mı?",
    "bunu nasıl hatırladın ya?",
-   "tamam hocam oturduk."
+   "tamam hocam."
   ]
  },
  "verdicts": [
-  "önce bi kediyle başlayalım.",
-  "birkaç belgesel daha açalım.",
-  "keşfetin komple hayvan videosu mu?",
-  "belgeselleri sessizde de anlatırsın.",
-  "sana soru hazırlamak zor olacak."
+  "bi tur daha mı?",
+  "bi belgesel daha izleyelim.",
+  "keşfetin hep hayvan videosu mu?",
+  "sesi kapatsak belgeseli sen anlatırsın.",
+  "sana ne sorsak şimdi?"
  ],
  "page": {
-  "title": "Rare Spawn: Krillion gibi Türkçe hayvan oyunu",
-  "description": "Krillion Türkçe oynamak mı istiyorsun? Rare Spawn'da her gün {n} soru, her cevap için {s} saniye var. Az bilinen hayvanlar daha çok puan getirir.",
-  "title_endless": "Rare Spawn sınırsız: Krillion gibi Türkçe oyun",
-  "description_endless": "Krillion Türkçe olsa nasıl olurdu? Rare Spawn'da hayvan adı yaz, az aranan cevaplarla puan topla. Sınırsız oyna, ücretsiz ve üyeliksiz.",
+  "title": "Rare Spawn: Krillion benzeri Türkçe hayvan oyunu",
+  "description": "Rare Spawn'da her gün {n} soru var. Her soruda bir hayvan adı yazmak için {s} saniyen var. Az bilinen hayvanlar daha çok puan getirir.",
+  "title_endless": "Sınırsız Rare Spawn: Krillion benzeri Türkçe oyun",
+  "description_endless": "Rare Spawn'da hayvan adları yazarak puan topla. Az bilinen hayvanlar daha çok puan getirir. Ücretsiz, üye olmadan istediğin kadar oyna.",
   "faq": [
    {
     "q": "Rare Spawn nasıl oynanır?",
-    "a": "Mesela “Bir baykuş türü yaz” sorusu çıkar. {s} saniyede bir isim yaz. Cevabın ne kadar az aranıyorsa o kadar çok puan alırsın. Soru başına 10 ile 100 puan, günde {n} soruda en fazla {max} puan."
+    "a": "Diyelim ki “Bir baykuş türü yaz” sorusu geldi. Cevap vermek için {s} saniyen var. Hayvanın Vikipedi sayfasına ne kadar az bakılmışsa o kadar çok puan alırsın. Soru başına 10 ile 100 puan kazanabilirsin. Günün {n} sorusundan en fazla {max} puan alabilirsin."
    },
    {
     "q": "Puanlar nasıl hesaplanıyor?",
-    "a": "Kasım 2026'da Türkçe Vikipedi'deki sayfa görüntülemelerine baktık. {top} ve üstü 10 puan, {low} ve altı 100 puan. Örneğin {easy} için {easyLooks} görüntüleme ve {easyPoints} puan, {hard} için {hardLooks} görüntüleme ve {hardPoints} puan."
+    "a": "Hayvanların Türkçe Vikipedi sayfalarının Kasım 2026'da kaç kez açıldığına baktık. {top} kez veya daha fazla açılanlar 10 puan, en fazla {low} kez açılanlar 100 puan getiriyor. Mesela {easy} sayfası {easyLooks} kez açılmış, yani {easyPoints} puan. {hard} ise {hardLooks} görüntülemeyle {hardPoints} puan."
    },
    {
     "q": "Nasıl daha çok puan alırım?",
-    "a": "Aklına ilk geleni hemen yazma. Genel bir ad yerine türünü ya da ırkını yazmayı dene. Süren bitiyorsa bildiğini yaz. 10 puan sıfırdan iyi."
+    "a": "Aklına ilk gelen hayvanın bir türünü ya da ırkını düşün. Vaktin azsa bildiğini yaz. 10 puan sıfırdan iyidir."
    },
    {
     "q": "Hangi hayvanlar sayılıyor?",
-    "a": "{count} üstünde hayvan var. Türler, ırklar, baykuş gibi genel adlar ve günlük dildeki adlar da olur. Ufak yazım hataları sorun değil."
+    "a": "Yaklaşık {count} hayvanı tanıyoruz. Tür ve ırk adlarını da “baykuş” gibi genel adları da yazabilirsin. Küçük yazım hatalarını çoğu zaman anlıyoruz."
    },
    {
     "q": "Günde birden fazla oyun oynayabilir miyim?",
-    "a": "Evet. Günün {n} sorusundan sonra “{more}” düğmesine bas. İstediğin kadar oyna, ücretsiz."
+    "a": "Evet. Günün {n} sorusunu bitirince “{more}” düğmesine bas. Ücretsiz, istediğin kadar oynayabilirsin."
    },
    {
-    "q": "Bu Krillion mı?",
-    "a": "Hayır. Krillion ayrı bir İngilizce oyun, bizimle bağlantısı yok. Burada da az bilinen cevaplar daha değerli. Rare Spawn Türkçe ve tüm sorular hayvanlarla ilgili. Varsa gerçek fotoğraflarını da gösteriyoruz."
+    "q": "Krillion ile aynı oyun mu?",
+    "a": "Hayır. Krillion İngilizce bir oyun ve bizimle bağlantısı yok. Rare Spawn Türkçe. Bütün sorular hayvanlarla ilgili ve az bilinen cevaplar daha çok puan getiriyor. Varsa hayvanın gerçek fotoğrafını da gösteriyoruz."
    }
   ],
   "unlimited_link": "Sınırsız Rare Spawn oyna",
-  "daily_link": "Günün yedi sorusu",
-  "fights_link": "Günün diğer oyunu İngilizce: hangi hayvan kıl payı kazanır?",
+  "daily_link": "Günün yedi sorusuna dön",
+  "fights_link": "Hangi hayvan kazanır? Günün diğer oyununu İngilizce oyna",
   "krillion_link": "Krillion benzeri oyunlar",
   "more_heading": "Başka ne oynasam?"
  },
@@ -155,7 +155,7 @@
    "Bu bir baykuş değil."
   ],
   "frog": [
-   "Bir kurbağa veya kara kurbağası",
+   "Bir kurbağa",
    "Bu bir kurbağa değil."
   ],
   "spider": [
@@ -175,24 +175,24 @@
    "Bu bir yarasa değil."
   ],
   "crab": [
-   "Bir yengeç, karides veya ıstakoz",
-   "Yengeç, karides ya da ıstakoz olmalı."
+   "Yengeç veya karides gibi bir kabuklu",
+   "Bir kabuklu hayvan yaz."
   ],
   "dino": [
    "Bir dinozor",
    "Bu bir dinozor değil."
   ],
   "squid": [
-   "Bir ahtapot veya kalamar",
-   "Bu ne ahtapot ne de kalamar."
+   "Bir ahtapot, kalamar ya da mürekkep balığı",
+   "Ahtapot, kalamar ya da mürekkep balığı yaz."
   ],
   "butterfly": [
    "Bir kelebek veya güve",
    "Bu ne kelebek ne de güve."
   ],
   "bee": [
-   "Bir karınca, arı veya yaban arısı",
-   "Karınca, arı ya da yaban arısı olmalı."
+   "Bir arı ya da karınca",
+   "Arı ya da karınca olmalı."
   ],
   "insect": [
    "Bir böcek",
@@ -227,8 +227,8 @@
    "Bu bir kaplumbağa değil."
   ],
   "raptor": [
-   "Bir kartal, şahin veya doğan",
-   "Kartal, şahin ya da doğan olmalı."
+   "Kartal, şahin ya da doğan gibi bir yırtıcı kuş",
+   "Kartal, şahin ya da doğan gibi bir kuş yaz."
   ],
   "horse": [
    "Bir at ırkı",
@@ -259,56 +259,56 @@
    "Bu bir sürüngen değil."
   ],
   "amphibian": [
-   "Bir kurbağa, su semenderi veya semender",
+   "Bir kurbağa ya da semender",
    "Kurbağa ya da semender olmalı."
   ],
   "colour": [
-   "Adında renk olsun",
+   "Adında bir renk olsun",
    "Adında renk yok."
   ],
   "body": [
-   "Adında bir vücut bölümü olsun",
-   "Vücut bölümü yok."
+   "Adında bir organ ya da vücut bölümü olsun",
+   "Adında bir organ ya da vücut bölümü yok."
   ],
   "food": [
-   "Adında yiyecek olsun",
-   "Yiyecek yok."
+   "Adında bir yiyecek olsun",
+   "Adında yiyecek yok."
   ],
   "job": [
-   "Adında meslek ya da kral gibi bir unvan olsun",
-   "Meslek ya da unvan yok."
+   "Adında bir meslek ya da unvan olsun",
+   "Adında meslek ya da unvan yok."
   ],
   "beast": [
    "Adında başka bir hayvan olsun",
-   "Başka hayvan yok."
+   "Adında başka bir hayvanın adı yok."
   ],
   "place": [
-   "Adında ülke ya da yer adı olsun",
-   "Yer adı yok."
+   "Adında bir yer adı olsun",
+   "Adında yer adı yok."
   ],
   "size": [
-   "Adında dev ya da cüce gibi bir boyut olsun",
-   "Boyut yok."
+   "Adında büyük, küçük, dev gibi bir kelime olsun",
+   "Adında boyut belirten bir kelime yok."
   ],
   "direction": [
-   "Adında bir ana yön olsun",
-   "Yön yok."
+   "Adında bir yön olsun",
+   "Adında yön yok."
   ],
   "number": [
-   "Adında sayı olsun",
-   "Sayı yok."
+   "Adında bir sayı olsun",
+   "Adında sayı yok."
   ],
   "sky": [
    "Adı havayla ya da gökyüzüyle ilgili olsun",
-   "Hava veya gökyüzüyle ilgili değil."
+   "Adı havayla ya da gökyüzüyle ilgili değil."
   ],
   "water": [
-   "Adında deniz, nehir veya göl olsun",
-   "Su kütlesi yok."
+   "Adında suyla ilgili bir kelime olsun",
+   "Adında suyla ilgili bir söz yok."
   ],
   "plant": [
-   "Adında bitki olsun",
-   "Bitki yok."
+   "Adında bitkiyle ilgili bir kelime olsun",
+   "Adında bitkiyle ilgili bir kelime yok."
   ],
   "four": [
    "Tam dört harf",
@@ -327,11 +327,11 @@
    "En az on harfli tek kelime olmalı."
   ],
   "double": [
-   "Aynı harf iki kez yan yana",
-   "Yan yana aynı harf yok."
+   "Aynı harf iki kez yan yana gelsin",
+   "Aynı harf iki kez yan yana gelmiyor."
   ],
   "same": [
-   "İlk ve son harfi aynı",
+   "Aynı harfle başlayıp bitsin",
    "İlk ve son harfi farklı."
   ],
   "has": [
@@ -501,13 +501,13 @@
    "karınlı",
    "karnı",
    "boyunlu",
-   "boyunu",
+   "boynu",
    "boğazlı",
    "boğazı",
    "yanaklı",
    "yanağı",
    "alınlı",
-   "alını",
+   "alnı",
    "çeneli",
    "çenesi",
    "ağızlı",
@@ -541,7 +541,7 @@
    "yanlı",
    "yanı",
    "omuzlu",
-   "omuzu",
+   "omzu",
    "dizli",
    "dizi",
    "yüzlü",
@@ -557,7 +557,7 @@
    "ibikli",
    "ibiği",
    "yüzgeçli",
-   "yüzgeçi",
+   "yüzgeci",
    "kabuklu",
    "kabuğu",
    "iğneli",
@@ -566,8 +566,8 @@
    "dikeni",
    "kemikli",
    "kemiği",
-   "kalplı",
-   "kalpı",
+   "kalpli",
+   "kalbi",
    "kanlı",
    "kanı",
    "kollu",
@@ -648,7 +648,6 @@
    "vişne",
    "nar",
    "ayva",
-   "balı",
    "şekeri",
    "tuzu",
    "biberi",
@@ -656,12 +655,11 @@
    "portakalı",
    "muzu",
    "elması",
-   "armutu",
+   "armudu",
    "kirazı",
    "eriği",
    "şeftalisi",
    "kayısısı",
-   "hindistan cevizisi",
    "fındığı",
    "fıstığı",
    "bademi",
@@ -675,7 +673,7 @@
    "peyniri",
    "yağı",
    "ekmeği",
-   "pirinçi",
+   "pirinci",
    "buğdayı",
    "yulafı",
    "çavdarı",
@@ -692,7 +690,7 @@
    "salatalığı",
    "soğanı",
    "sarımsağı",
-   "havuçu",
+   "havucu",
    "lahanası",
    "kabağı",
    "kavunu",
@@ -713,7 +711,7 @@
    "hardalı",
    "eti",
    "yumurtası",
-   "yengeçi",
+   "yengeci",
    "istiridyesi",
    "midyesi",
    "mantarı",
@@ -869,14 +867,14 @@
    "kemancısı",
    "aşçısı",
    "fırıncısı",
-   "kasapı",
+   "kasabı",
    "tüccarı",
    "satıcısı",
    "habercisi",
    "muhafızı",
    "komutanı",
-   "generalı",
-   "amiralı",
+   "generali",
+   "amirali",
    "subayı",
    "çavuşu",
    "reisi",
@@ -889,7 +887,7 @@
    "koşucusu",
    "atlayıcısı",
    "yüzücüsü",
-   "dalgıçı",
+   "dalgıcı",
    "güreşçisi",
    "okçusu",
    "kunduracısı",
@@ -942,7 +940,7 @@
    "orta afrika cumhuriyeti",
    "kongo - brazavil",
    "isviçre",
-   "côte d’ıvoire",
+   "fildişi sahili",
    "cook adaları",
    "şili",
    "kamerun",
@@ -971,7 +969,6 @@
    "ispanya",
    "etiyopya",
    "avrupa birliği",
-   "euro bölgesi",
    "finlandiya",
    "fiji",
    "falkland adaları",
@@ -1129,7 +1126,6 @@
    "ukrayna",
    "uganda",
    "abd küçük harici adaları",
-   "birleşmiş milletler",
    "amerika birleşik devletleri",
    "uruguay",
    "özbekistan",
@@ -1139,8 +1135,6 @@
    "abd virjin adaları",
    "wallis ve futuna",
    "samoa",
-   "psödo aksanlar",
-   "psödo bidi",
    "kosova",
    "yemen",
    "mayotte",
@@ -1174,7 +1168,37 @@
    "kafkas",
    "tasmanya",
    "java",
-   "sumatra"
+   "sumatra",
+   "ankara",
+   "van",
+   "sivas",
+   "karabağ",
+   "aksaray",
+   "trabzon",
+   "tazmanya",
+   "karadeniz",
+   "akdeniz",
+   "ege",
+   "marmara",
+   "hazar",
+   "avrasya",
+   "himalaya",
+   "alp",
+   "alaska",
+   "moğol",
+   "kafkasya",
+   "antalya",
+   "izmir",
+   "istanbul",
+   "baykal",
+   "ceylon",
+   "karayip",
+   "endülüs",
+   "bering",
+   "kongo",
+   "ispanyol",
+   "balkan",
+   "fars"
   ],
   "size": [
    "büyük",
@@ -1349,15 +1373,12 @@
    "yağmurlu",
    "bulutlu",
    "karlı",
-   "gökü",
-   "gökyüzüsü",
+   "göğü",
    "bulutu",
    "güneşi",
-   "ayı",
    "yıldızı",
-   "rüzgârü",
+   "rüzgârı",
    "yağmuru",
-   "gök gürültüsüsü",
    "şimşeği",
    "karı",
    "buzu",
@@ -1367,7 +1388,6 @@
    "akşamı",
    "gecesi",
    "gündüzü",
-   "gökkuşağısı",
    "fırtınası",
    "şafağı",
    "alacakaranlığı",
@@ -1412,12 +1432,12 @@
    "haliç",
    "denizi",
    "okyanusu",
-   "nehiri",
+   "nehri",
    "gölü",
-   "susu",
-   "tatlısusu",
-   "tatlı susu",
-   "tuzlu susu",
+   "suyu",
+   "tatlısuyu",
+   "tatlı suyu",
+   "tuzlu suyu",
    "deresi",
    "göleti",
    "bataklığı",
@@ -1441,8 +1461,7 @@
    "sahili",
    "kanalı",
    "boğazı",
-   "çayır suyusu",
-   "haliçi"
+   "halici"
   ],
   "plant": [
    "ağaç",
@@ -1507,11 +1526,11 @@
    "çamı",
    "ladini",
    "huşu",
-   "akçaağaçı",
-   "söğütü",
+   "akçaağacı",
+   "söğüdü",
    "kavağı",
    "kayını",
-   "karaağaçı",
+   "karaağacı",
    "ıhlamuru",
    "sediri",
    "palmiyesi",
@@ -1529,7 +1548,7 @@
    "okaliptüsü",
    "baobabı",
    "mangrovu",
-   "ardıçı",
+   "ardıcı",
    "servisi",
    "kestanesi",
    "cevizi",
@@ -1543,11 +1562,10 @@
    "yoncası",
    "buğdayı",
    "yulafı",
-   "pirinçi",
+   "pirinci",
    "mısırı",
    "arpası",
    "papatyası",
-   "ayçiçeğisi",
    "defnesi",
    "tarçını",
    "çalısı"
@@ -1708,7 +1726,12 @@
    "afrika yaban domuzu",
    "orman domuzu",
    "düğmeli domuz",
-   "domuzcuklar"
+   "domuzcuklar",
+   "yabandomuzları",
+   "yabandomuzu yavrusu",
+   "yabani domuz",
+   "donuz",
+   "donuzlar"
   ],
   "no_pig": [
    "deniz domuzu",
@@ -1732,7 +1755,18 @@
    "bebek",
    "yetişkin",
    "kişi",
-   "homo sapiens"
+   "homo sapiens",
+   "insanım",
+   "çocuklar",
+   "adamlar",
+   "kadınlar",
+   "erkekler",
+   "bebekler",
+   "kızlar",
+   "oğlanlar",
+   "bizler",
+   "amca",
+   "kardeş"
   ],
   "nothing": [
    "masa",
@@ -1782,31 +1816,122 @@
    "wikipedia",
    "qwerty",
    "asdfghjkl",
-   "skibidi"
+   "skibidi",
+   "güzel",
+   "portakal",
+   "soğan",
+   "çorba",
+   "kayısı",
+   "yumurta",
+   "şeker",
+   "yağmur",
+   "kara",
+   "mavi",
+   "siyah",
+   "beyaz",
+   "kısa",
+   "minik",
+   "balıkçı",
+   "yavru",
+   "sayı",
+   "makas",
+   "market",
+   "ayna",
+   "para",
+   "takım",
+   "kömür",
+   "karanlık",
+   "sıcak",
+   "kirli",
+   "ayak",
+   "kulak",
+   "sakal",
+   "kral",
+   "yeni",
+   "kaya",
+   "metal",
+   "kuru",
+   "çoban",
+   "alman",
+   "fransız",
+   "türk",
+   "amerikan",
+   "trabzon",
+   "bursa",
+   "konya",
+   "brezilya",
+   "norveç",
+   "irlanda",
+   "denizli",
+   "yunan",
+   "tahtakurusu ısırması",
+   "hayvan",
+   "canlı",
+   "küçük",
+   "uzun",
+   "büyük",
+   "gece",
+   "orman",
+   "renk",
+   "sarı",
+   "gri",
+   "kediymiş",
+   "kaplanım",
+   "yeşil",
+   "kırmızı",
+   "turuncu",
+   "pembe",
+   "mor",
+   "çok",
+   "tatlı",
+   "savaş",
+   "bebeklik",
+   "kelime",
+   "sokakta",
+   "ülke",
+   "şapkalı",
+   "çalışma",
+   "boş",
+   "ışık",
+   "puan",
+   "bahçe",
+   "kitaplık",
+   "köy",
+   "çiçek",
+   "yıldız",
+   "isim",
+   "cevap",
+   "dünya",
+   "hızlı",
+   "türkiye",
+   "arkadaş",
+   "nehir",
+   "ay",
+   "koşu"
   ]
  },
  "letters": {
   "title": "{L} ile başlayan hayvanlar: {count} hayvan adı",
   "h1": "{L} ile başlayan hayvanlar",
-  "description": "{some} ve {L} ile başlayan {count} hayvan daha. İsim şehir hayvan için fotoğraflı ve puanlı liste.",
-  "intro": "Listede {count} hayvan var. Az arananlar daha çok puan getiriyor. {easy} için {easyPoints}, {hard} için {hardPoints} puan alırsın.",
-  "know": "Daha az bilineni var mı?",
+  "description": "İsim şehir hayvan oynarken işine yarayacak {count} hayvan adı. Hepsi {L} ile başlıyor. Mesela {some}.",
+  "intro": "Bu listede {count} hayvan var. Az bilinenler daha çok puan getiriyor. Mesela {easy} yazarsan {easyPoints} puan, {hard} yazarsan {hardPoints} puan alırsın.",
+  "know": "Daha az bilinen bir hayvan aklına geliyor mu?",
   "box": "{L} ile başlasın",
   "hint": "Ne kadar az aranıyorsa o kadar çok puan.",
-  "game": "Bu bizim ücretsiz günlük oyunumuz Rare Spawn. Her cevaba {s} saniye, üyelik yok.",
+  "game": "Rare Spawn her gün ücretsiz. Her soru için {s} saniyen var. Üye olmadan oynayabilirsin.",
   "rare": "{L} ile başlayan nadir cevaplar",
-  "rare_note": "Bunlar çok az arandığı için en çok puan getiren cevaplar.",
+  "rare_note": "Bu hayvanların Vikipedi sayfalarına pek bakılmadığı için puanları yüksek.",
   "uncommon": "{L} ile başlayan az bilinen hayvanlar",
-  "known": "{L} ile başlayan bilinen hayvanlar",
+  "known": "{L} ile başlayan en bilinen hayvanlar",
   "group_mammals": "{L} ile başlayan memeliler",
   "group_birds": "{L} ile başlayan kuşlar",
   "group_fish": "{L} ile başlayan balıklar ve deniz hayvanları",
-  "group_reptiles": "{L} ile başlayan sürüngenler ve iki yaşamlılar",
+  "group_reptiles": "{L} ile başlayan sürüngenler ve amfibiler",
   "group_insects": "{L} ile başlayan böcekler ve örümcekler",
   "group_dinos": "{L} ile başlayan dinozorlar",
   "all": "A'dan Z'ye hayvanlar",
   "all_title": "A'dan Z'ye hayvanlar: harf harf {count} isim",
-  "all_intro": "Çok bilinenden pek aranmayanlara kadar {count} hayvan. Bir harf seç.",
-  "party_game": "İsim şehir hayvan oynarken aklına bir şey gelmezse buraya bak"
+  "all_intro": "Burada {count} hayvan var. Bir harf seç, bildiklerinden başla.",
+  "party_game": "İsim şehir hayvan oynarken takılırsan buraya bak."
  }
 }

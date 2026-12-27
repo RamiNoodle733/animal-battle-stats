@@ -190,9 +190,11 @@ export function bookOf(...files) {
 const nice = (text) => text.replace(/^./, (first) => first.toUpperCase());
 // does an animal answer a question under this name?
 // (only: a list of animals by their own names, for pages like "Animals with stripes")
-const right = (rule, name, groups) => (rule.only ? rule.only.has(name) : rule.group ? groups.includes(rule.group) : (rule.loose || rule.word)(flat(name), name));
+// (a horse breed only says that it is one, and an Arabian horse is a mammal all the same)
+export const belongs = (groups, group) => groups.includes(group) || (group === 'M' && groups.includes('H'));
+const right = (rule, name, groups) => (rule.only ? rule.only.has(name) : rule.group ? belongs(groups, rule.group) : (rule.loose || rule.word)(flat(name), name));
 // good enough to be one of our examples
-export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rule.group ? groups.includes(rule.group) : rule.word(flat(name), name); };
+export const fits = (id, name, groups) => { const rule = ASKS[id][2]; return rule.group ? belongs(groups, rule.group) : rule.word(flat(name), name); };
 // The animal, under the name that fits: its own one, or the one that was typed. One that we only know by its Latin name goes by what somebody
 // typed for it: "monkfish", not "Squatina squatina".
 // as: a plain word counts like the best-known animal it stands for, "robin" like the European robin.

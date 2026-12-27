@@ -2,7 +2,7 @@
 // 100 points. What a language does its own way is here: how names are compared, what fits a question, and that the points go by how often
 // people open an animal's page on the Wikipedia of that language. The page and the server (lib/rare.js) use the same rules.
 // data/rare/abroad/<language>/: game.json (every word, count: { top, low, known, heads }, the days), page.json, ladders.json, letters.json and names/<letter>.json.
-import { GROUPS, KINDS, slips } from './rare.mjs';
+import { GROUPS, KINDS, slips, belongs } from './rare.mjs';
 
 export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
 
@@ -113,7 +113,7 @@ export function makeTongue(code, said, count) {
         rules.set(id, ask);
         return ask;
     }
-    const right = (rule, name, groups) => (rule.group ? groups.includes(rule.group) : rule.fits(name));
+    const right = (rule, name, groups) => (rule.group ? belongs(groups, rule.group) : rule.fits(name));
     const fits = (id, name, groups) => right(askOf(id)[2], name, groups);
 
     /* ---------------------------------------------------------------- the names */

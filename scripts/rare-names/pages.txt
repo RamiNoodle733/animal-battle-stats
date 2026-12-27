@@ -19,3 +19,4 @@ Tarakihi	f	Tarakihi
 Trilobite	-	Trilobite
 Velvet worm	-	Onychophora
 Working dog	dM	Working dog
+Lovebug	i	Lovebug

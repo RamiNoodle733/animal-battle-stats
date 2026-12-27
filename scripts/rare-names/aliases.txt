@@ -63,6 +63,8 @@ dilis	Anchovy
 diplo	Diplodocus
 dobies	Dobermann
 doggo	Dog
+doodle bug	Antlion
+doodlebug	Antlion
 doxies	Dachshund
 duckling	Duck
 dumbo octopuses	Dumbo octopus
@@ -96,6 +98,7 @@ grizzly cub	Grizzly bear
 himmy	Himalayan cat
 hito	Walking catfish
 hogget	Sheep
+honeymoon fly	Lovebug
 hooded cobra	Indian cobra
 house geckos	Common house gecko
 huntsman	Huntsman spider
@@ -115,12 +118,14 @@ lapu lapu	Grouper
 leopard geckos	Leopard gecko
 lioness	Lion
 lionesses	Lion
+love bug	Lovebug
 makos	Mako shark
 maya	Eurasian tree sparrow
 maya bird	Eurasian tree sparrow
 merino sheep	Merino
 miller moth	Moth
 mimic octopuses	Mimic octopus
+mini horse	American Miniature Horse
 moonbird	Red knot
 moose calf	Moose
 mouse pup	Mouse
@@ -132,12 +137,15 @@ muley	Mule deer
 muleys	Mule deer
 newf	Newfoundland dog
 newfies	Newfoundland dog
+night crawler	Lumbricus terrestris
+nightcrawler	Lumbricus terrestris
 northern	Northern pike
 owl chick	Owl
 panda cub	Giant panda
 peeper	Spring peeper
 penguin chick	Penguin
 pitty	Pit bull
+plecia nearctica	Lovebug
 pup	Puppy
 pygmy hippos	Pygmy hippopotamus
 querquedule	Garganey

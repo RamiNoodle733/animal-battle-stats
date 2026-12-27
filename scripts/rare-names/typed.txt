@@ -1,4 +1,5 @@
 # English answers to try, including original spelling mistakes and regional words. One question and answer per line.
+# Farm breeds
 a: aardvark
 a: aardwolf
 a: abalone
@@ -8085,7 +8086,6 @@ z: zone tailed hawk
 z: zooplankton
 z: zorilla
 z: żubroń
-# Farm breeds
 anybird: african geese
 anybird: african goose
 anybird: alabio
@@ -8790,3 +8790,22 @@ place: red mingrelian cattle
 place: rhode island red
 place: rouen duck
 place: toulouse goose
+insect: doodlebug
+insect: love bug
+insect: lovebugs
+horse: mini horse
+horse: mini horses
+n: nightcrawler
+n: night crawler
+mammal: mini horse
+l: love bug
+d: doodlebug
+mammal: arabian horse
+mammal: clydesdale
+mammal: mustang
+mammal: shetland pony
+mammal: thoroughbred
+mammal: miniature horse
+mammal: appaloosa
+mammal: shire horse
+mammal: draft horse

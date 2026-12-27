@@ -447,7 +447,6 @@ mammal: frillback pigeon
 mammal: hamburg
 mammal: havana
 mammal: holland
-mammal: icelandic
 mammal: indian runner duck
 mammal: jacobin pigeon
 mammal: japanese
@@ -474,7 +473,6 @@ mammal: suffolk
 mammal: sussex
 mammal: toulouse
 mammal: toulouse goose
-mammal: welsh
 mammal: white park
 named: flemish giant
 named: hereford cattle

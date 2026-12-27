@@ -16,7 +16,8 @@ import LiveNow from './LiveNow.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
 import { getGame, stamped } from '../lib/games.js';
-import { STATS, BIOMES, fmtScore, fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/catalog.js';
+import { STATS, BIOMES, fmtScore, fmtWeight, fmtSpeed, fmtBite } from '../lib/catalog.js';
+import { matchupFacts } from '../lib/matchup-units.mjs';
 import { verdict, PAIRS, otherPairs, pairSlug, lead } from '../lib/matchups.js';
 import { inShort } from '../lib/tale.mjs';
 import { HUMAN_OPPONENTS, humanPairSlug } from '../lib/human.js';
@@ -52,12 +53,7 @@ const ratio = (x, y) => {
     const max = Math.max(Number(x) || 0, Number(y) || 0);
     return max > 0 ? [Math.round(((Number(x) || 0) / max) * 100), Math.round(((Number(y) || 0) / max) * 100)] : [0, 0];
 };
-const facts = [
-    ['weight', 'Weight', 'Weight', fmtWeight(a.weight_kg)?.metric, fmtWeight(b.weight_kg)?.metric, a.weight_kg, b.weight_kg],
-    ['speed', 'Top speed', 'Speed', fmtSpeed(a.speed_mps)?.metric, fmtSpeed(b.speed_mps)?.metric, a.speed_mps, b.speed_mps],
-    ['bite', 'Bite force', 'Bite', fmtBite(a.bite_force_n)?.metric, fmtBite(b.bite_force_n)?.metric, a.bite_force_n, b.bite_force_n],
-    ['size', 'Size', 'Size', fmtLength(a.length_cm || a.height_cm)?.metric, fmtLength(b.length_cm || b.height_cm)?.metric, a.length_cm || a.height_cm, b.length_cm || b.height_cm]
-];
+const facts = matchupFacts(a, b);
 // `more`: the ranking that answers the next question somebody has ("and who is the strongest of all?").
 const faq = [
     { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}`, more: ['strongest', 'The strongest animals in the world'] },
@@ -81,8 +77,8 @@ const faq = [
 const thisSlug = a.human ? humanPairSlug(b) : pairSlug(a, b);
 const fighters = analysis ? [a, b].filter((animal) => !animal.human).map((animal) => ({
     animal,
-    weapons: lead(animal.profile?.combat?.weapons),
-    weak: (animal.profile?.combat?.weaknesses || []).slice(0, 2).map((line) => String(line).replace(/\.$/, '')),
+    weapons: animal.profile?.combat?.weapons,
+    weak: (animal.profile?.combat?.weaknesses || []).slice(0, 3).map((line) => String(line).replace(/\.$/, '')),
     home: lead(animal.profile?.sections?.habitat, 200) || (animal.habitat ? `${animal.habitat}.` : '')
 })) : [];
 const biteA = fmtBite(a.bite_force_n);
@@ -194,19 +190,21 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                         </div>
                     );
                 })}
-                <div class="t-sep"></div>
-                {facts.map(([key, label, short, ta, tb, na, nb]) => {
-                    const [pa, pb] = ratio(na, nb);
-                    return (
-                        <div class="t-row fact" data-fact={key}>
-                            <b class={(Number(na) || 0) > (Number(nb) || 0) ? 'lead' : ''} data-va>{ta || '—'}</b>
-                            <span class="sbar rev ta" style={`--v:${pa}`} data-ba>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
-                            <span class="t-label"><span class="long">{label}</span><span class="short">{short}</span></span>
-                            <span class="sbar tb" style={`--v:${pb}`} data-bb>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
-                            <b class={(Number(nb) || 0) > (Number(na) || 0) ? 'lead' : ''} data-vb>{tb || '—'}</b>
-                        </div>
-                    );
-                })}
+                <div class="measurements">
+                    <button type="button" data-units>Switch to lb and mph</button>
+                    {facts.map(({ key, label, short, ta, tb, na, nb }) => {
+                        const [pa, pb] = ratio(na, nb);
+                        return (
+                            <div class="t-row fact" data-fact={key} data-a={na} data-b={nb}>
+                                <b class={(Number(na) || 0) > (Number(nb) || 0) ? 'lead' : ''} data-va>{ta}</b>
+                                <span class="sbar rev ta" style={`--v:${pa}`} data-ba>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
+                                <span class="t-label"><span class="long">{label}</span><span class="short">{short}</span></span>
+                                <span class="sbar tb" style={`--v:${pb}`} data-bb>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
+                                <b class={(Number(nb) || 0) > (Number(na) || 0) ? 'lead' : ''} data-vb>{tb}</b>
+                            </div>
+                        );
+                    })}
+                </div>
             </div>
         </div>
         {/* A matchup page carries its own written verdict. The open Versus screen (analysis off) has none in
@@ -316,7 +314,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         {fighters.filter((item) => item.weapons).map((item) => (
             <>
                 <h2>How the {item.animal.name} fights</h2>
-                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join('; ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
+                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join(', ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
             </>
         ))}
         {(more.length > 0 || humanMore.length > 0) && (
@@ -502,10 +500,19 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     /* The side that leads a row keeps full colour; the other side dims. */
     .t-row .sbar { filter: saturate(0.4) brightness(0.72); }
     .t-row b.lead + .ta, .t-row .tb:has(+ b.lead) { filter: none; }
-    .t-row.fact { --stat: #c9cdd5; }
-    .t-row.fact b { font-family: var(--font-body); font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-row.fact b { font-family: var(--font-body); font-size: 1em; font-weight: 700; white-space: nowrap; }
     .t-row.fact .sbar { height: 8px; gap: 2px; opacity: 0.85; }
-    .t-sep { height: 1px; margin: 4px 0; background: var(--line); }
+    .measurements { position: relative; display: grid; gap: inherit; padding-top: 20px; min-width: 0; }
+    /* Overlay the whole group, leaving each measurement readable outside the button's accessible name. */
+    [data-units] {
+        position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; min-height: 44px;
+        display: flex; justify-content: center; align-items: flex-start; padding: 0;
+        background: transparent; color: var(--gold-2); border: 0; font: 700 .75rem/16px var(--font-body); cursor: pointer;
+    }
+    [data-units]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    /* Fixed, equal value columns leave room for even a mosquito in pounds. */
+    .t-row.fact { --stat: #c9cdd5; grid-template-columns: 7em minmax(0, 1fr) 6em minmax(0, 1fr) 7em; gap: 4px; font-size: .86rem; }
+    .t-row.fact .sbar { min-width: 0; overflow: hidden; }
 
     .verdict-pane .sealed-note { display: none; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); color: var(--text-2); font-size: 0.86rem; }
     .vs.is-sealed .verdict-pane .sealed-note { display: block; }
@@ -727,7 +734,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .vs.with-rbx .tape { gap: 2px; }
         .vs-rbx :global(.rbx-play), .vs-rbx :global(.is-button) { min-height: 44px; }
         .t-row b { font-size: 1.1rem; }
-        .t-row.fact b { font-size: 0.8rem; }
+        .t-row.fact { font-size: 0.8rem; }
         .call-note { display: none; }
         .c-actions { padding: 6px 12px 10px; gap: 6px; }
         .fight-btn { min-height: 44px; font-size: 1.15rem; }
@@ -775,17 +782,15 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-pane[data-cpane="tape"] { justify-content: flex-start; }
         .c-pane[data-cpane="verdict"], .c-pane[data-cpane="talk"] { min-height: 50vh; }
         .tape { gap: 10px; }
-        /* "108,514 N", the Megalodon's bite, is the longest that has to fit. */
         .t-row { grid-template-columns: 58px minmax(0, 1fr) 52px minmax(0, 1fr) 58px; gap: 6px; }
         .t-row.fact b { letter-spacing: -0.03em; }
         .t-row b { font-size: 1.2rem; }
-        .t-row.fact b { font-size: 0.74rem; }
         .t-label { flex-direction: column; gap: 1px; font-size: 0.72rem; letter-spacing: 0.05em; }
         .t-label .long { display: none; }
         .t-label .short { display: inline; }
         .t-row .sbar { height: 13px; gap: 2px; }
-        .t-row.fact .sbar { height: 7px; }
-        .t-sep { margin: 2px 0; }
+        .t-row.fact .sbar { height: 7px; gap: 1px; }
+        .t-row.fact { grid-template-columns: 7em minmax(0, 1fr) 52px minmax(0, 1fr) 7em; font-size: .74rem; }
         .reveal { padding: 2px 10px 0; }
         .win-chance { height: 22px; }
         .win-chance span { font-size: 0.95rem; }

@@ -29,7 +29,7 @@ async function abroad() {
         rules, cards, names: cards.namesIn(`${tongue}/names`),
         judge: (typed, book) => rules.judge(ask, typed, book),
         // Ł and Ñ are letters of their own there. É is an E.
-        starts: (name) => (letter === ask ? flat(name)[0] : name[0].toLocaleLowerCase(tongue)) === letter,
+        starts: (name) => (letter === ask && !['tr', 'sv'].includes(tongue) ? flat(name)[0] : name[0].toLocaleLowerCase(tongue)) === letter,
         not: { pig: say('No pigs in this one. Try another.'), human: say('nice try.'), unknown: say('We don’t know that one. Try another.') },
         looked: ({ looks }) => (looks === null ? say('Wikipedia has no page about it') : say('{looks} look-ups on Wikipedia in November', { looks: count(looks) }))
     };

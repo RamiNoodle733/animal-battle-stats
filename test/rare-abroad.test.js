@@ -36,7 +36,7 @@ async function speak(code) {
     return made.get(code);
 }
 
-test('the six languages are the ones the page knows', async () => {
+test('the languages are the ones the page knows', async () => {
     assert.deepEqual(CODES, [...(await abroad).ABROAD].sort());
 });
 
@@ -124,6 +124,7 @@ test('the points follow the look-ups, and every question has examples the game i
             for (const [name, looks, photo] of ladders[id]) {
                 const got = ask(id, name);
                 assert.equal(got.is, 'yes', `${code} ${id}: its own example ${name}`);
+                assert.equal(got.name, name, `${code} ${id}: example changed after judging`);
                 assert.equal(got.points, rules.pointsOf(looks), `${code} ${id}: ${name} is worth ${got.points} in the game`);
                 assert.ok(fs.existsSync(path.join(root, 'images', 'rare', `${photo}.webp`)), `${code} ${id}: ${name} has no photo`);
             }
@@ -153,6 +154,7 @@ test('every day has seven different questions, and none comes back within three 
             for (const id of today) for (const back of [1, 2, 3]) assert.ok(!(questionsOn(day - back, plan) || []).includes(id), `${code} day ${day}: ${id} again after ${back}`);
         }
         for (let turn = 0; turn < 40; turn += 1) assert.equal(new Set(roundOf(newRound(plan.first + turn, plan), plan)).size, SIZE);
+        if (!OUT[code]) { assert.equal(plan.first, 7, code); continue; }
         assert.deepEqual([plan.first, plan.days[0], roundOf('k7m2x', plan).join(' ')], OUT[code], `${code}: its days are out`);
     }
 });
@@ -162,8 +164,9 @@ test('each file with names stays small enough for a phone, and its photos are th
     for (const code of CODES) {
         const { letters, names } = await speak(code);
         for (const letter of letters) {
+            assert.match(letter, /^[a-z0-9-]+$/);
             const size = zlib.gzipSync(fs.readFileSync(path.join(folder, code, 'names', `${letter}.json`))).length;
-            assert.ok(size < 70 * 1024, `${code} ${letter}: ${Math.round(size / 1024)} KB`);
+            assert.ok(size < 65 * 1024, `${code} ${letter}: ${Math.round(size / 1024)} KB`);
             for (const [name, , photo] of names(letter).animals) assert.ok(!photo || photos.has(photo), `${code}: ${name} has no photo ${photo}`);
         }
     }
@@ -206,4 +209,63 @@ test('the pages know each other', { skip: !fs.existsSync(path.join(root, 'dist',
         assert.ok(!html.includes('data-league'), `${code}: leagues are in English only`);
     }
     for (const code of CODES) assert.ok(page(`games-like-krillion/${code}`).includes(`href="/${code}/rare-spawn"`), `${code}: the way from the Krillion page`);
+});
+
+test('Russian letters, endings and slips stay distinct from the ASCII file names', async () => {
+    const { flat, spell } = await abroad;
+    const { rules, ask } = await speak('ru');
+    assert.equal(flat('Ёж Й'), 'еж й');
+    assert.equal(flat('Й'.normalize('NFD')), 'й');
+    assert.notEqual(rules.keyOf('йод'), rules.keyOf('иод'));
+    assert.equal(spell('ж'), 'zh');
+    assert.equal(spell('щ'), 'shch');
+    assert.equal(new Set(['акулы', 'акул', 'акула'].map(rules.keyOf)).size, 1);
+    assert.equal(rules.keyOf('белая'), rules.keyOf('белый'));
+    for (const word of ['акула', 'акулы', 'акул', 'белая акула']) assert.equal(ask('shark', word).is, 'yes', word);
+    for (const [id, name] of [['four', 'рысь'], ['long', 'гиппопотам'], ['double', 'горилла'], ['same', 'акула'], ['hasй', 'сойка'], ['ж', 'жираф']]) assert.ok(rules.fits(id, name, ''), id);
+    assert.equal(ask('mammal', 'медвед').name, ask('mammal', 'медведь').name);
+    assert.ok(ask('mammal', 'медвед').slip);
+    assert.equal(ask('mammal', 'лос').name, 'Лось');
+    const sample = { animals: [['Съедобная лягушка', 1, 0, 'g']], names: ['съедобная лягушка|0'] };
+    assert.ok(rules.judge('frog', 'седобная лягушка', rules.bookOf(sample)).slip);
+    assert.equal(ask('mammal', 'я').is, 'human');
+});
+
+test('local compounds and keyboard spellings, including Turkish dotted and dotless I', async () => {
+    const { ask, rules } = await speak('tr');
+    for (const text of ['köpekbalığı', 'köpek balığı', 'köpekbalıkları', 'kopekbaligi', 'KÖPEK BALIĞI']) {
+        assert.equal(rules.keyOf(text), rules.keyOf('köpekbalığı'), text);
+        assert.equal(ask('shark', text).is, 'yes', text);
+    }
+    assert.equal(rules.nice('ıstakoz'), 'Istakoz');
+    assert.equal(rules.nice('inek'), 'İnek');
+    assert.equal(ask('s', 'su aygırı').name, 'Su aygırı');
+    for (const [letter, word] of [['s', 'Şahin'], ['c', 'Çita'], ['u', 'Üveyik'], ['i', 'Istakoz'], ['i', 'İnek']]) assert.ok(rules.fits(letter, word, ''));
+    assert.ok((await speak('nl')).rules.fits('job', 'Koningspinguïn', ''));
+    assert.ok((await speak('sv')).rules.fits('job', 'Kungsfågel', ''));
+    assert.ok((await speak('sv')).rules.fits('a', 'Älg', ''));
+    const indonesian = await speak('id');
+    assert.equal(indonesian.ask('shark', 'ikan hiu putih').name, indonesian.ask('shark', 'hiu putih').name);
+    for (const [id, word] of [['owl', 'burung hantu'], ['snake', 'ular kobra'], ['anybird', 'burung elang']]) assert.equal(indonesian.ask(id, word).is, 'yes');
+});
+
+test('the five new editions have real examples, distinct letter addresses and working language links', async () => {
+    const { allIn, pathOf, lettersOf } = await import('../astro/src/lib/letters-abroad.js');
+    const { fightIn, nameOf, rareIn, versions } = await import('../astro/src/lib/rare-tongues.js');
+    for (const [code, route] of Object.entries({ ru: 'zhivotnye-na-bukvu-n', tr: 'n-ile-baslayan-hayvanlar', nl: 'dieren-met-n', sv: 'djur-pa-n', id: 'hewan-dari-huruf-n' })) {
+        assert.equal(pathOf(code, code === 'ru' ? 'н' : 'n'), `/${code}/${route}`);
+        assert.ok(nameOf(code));
+        assert.equal(fightIn(code), code === 'ru' ? '/extreme-diff?lang=ru' : '/extreme-diff?lang=en');
+        const { example, page, text } = rareIn(code);
+        assert.equal(new Set(example.rows.map((row) => row.name)).size, 3);
+        for (const ending of ['', '_endless']) {
+            assert.ok(text(page[`title${ending}`]).length <= 65);
+            assert.ok(text(page[`description${ending}`]).length <= 160);
+            assert.ok(versions(!!ending).some(([lang]) => lang === code));
+        }
+        const paths = allIn(code).letters.map(({ letter }) => pathOf(code, letter));
+        assert.ok(paths.every((at) => /^\/[a-z]{2}\/[a-z-]+$/.test(at)));
+        assert.equal(new Set(paths).size, paths.length);
+        for (const l of { tr: 'çşıiöü', sv: 'åäö', ru: 'ейжщ' }[code] || '') assert.ok(lettersOf(code).includes(l), l);
+    }
 });

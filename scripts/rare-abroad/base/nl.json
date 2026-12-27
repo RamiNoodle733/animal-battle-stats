@@ -1,0 +1,2228 @@
+{
+ "names": {
+  "aardvark": {
+   "name": "aardvarken",
+   "also": [
+    "aardsvarken"
+   ]
+  },
+  "aardwolf": {
+   "name": "aardwolf",
+   "also": []
+  },
+  "african-elephant": {
+   "name": "Afrikaanse olifant",
+   "also": []
+  },
+  "african-grey-parrot": {
+   "name": "grijze roodstaartpapegaai",
+   "also": [
+    "grijze roodstaart"
+   ]
+  },
+  "african-lion": {
+   "name": "Afrikaanse leeuw",
+   "also": [
+    "leeuw"
+   ]
+  },
+  "african-wild-dog": {
+   "name": "Afrikaanse wilde hond",
+   "also": []
+  },
+  "africanized-honey-bee": {
+   "name": "geafrikaniseerde honingbij",
+   "also": []
+  },
+  "albatross": {
+   "name": "albatros",
+   "also": []
+  },
+  "alligator": {
+   "name": "alligator",
+   "also": []
+  },
+  "alligator-snapping-turtle": {
+   "name": "alligatorschildpad",
+   "also": []
+  },
+  "alpaca": {
+   "name": "alpaca",
+   "also": []
+  },
+  "american-pit-bull-terrier": {
+   "name": "pitbull",
+   "also": [
+    "Amerikaanse pitbullterriër"
+   ]
+  },
+  "anaconda": {
+   "name": "anaconda",
+   "also": []
+  },
+  "anglerfish": {
+   "name": "hengelvis",
+   "also": []
+  },
+  "anteater": {
+   "name": "miereneter",
+   "also": []
+  },
+  "arapaima": {
+   "name": "Arapaima",
+   "also": []
+  },
+  "arctic-fox": {
+   "name": "poolvos",
+   "also": [
+    "Alopex lagopus",
+    "witte vos"
+   ]
+  },
+  "arctic-wolf": {
+   "name": "Poolwolf",
+   "also": []
+  },
+  "armadillo": {
+   "name": "Gordeldier",
+   "also": []
+  },
+  "army-ant": {
+   "name": "trekmier",
+   "also": []
+  },
+  "asian-elephant": {
+   "name": "Aziatische olifant",
+   "also": [
+    "Elephas maximus"
+   ]
+  },
+  "axolotl": {
+   "name": "axolotl",
+   "also": [
+    "Mexicaanse wandelvis"
+   ]
+  },
+  "baboon": {
+   "name": "baviaan",
+   "also": []
+  },
+  "bactrian-camel": {
+   "name": "kameel",
+   "also": [
+    "bactrische kameel",
+    "kemel"
+   ]
+  },
+  "badger": {
+   "name": "das",
+   "also": []
+  },
+  "bald-eagle": {
+   "name": "Amerikaanse zeearend",
+   "also": [
+    "witkopzeearend",
+    "bald eagle"
+   ]
+  },
+  "ball-python": {
+   "name": "Koningspython",
+   "also": []
+  },
+  "barn-owl": {
+   "name": "kerkuil",
+   "also": []
+  },
+  "barracuda": {
+   "name": "barracuda",
+   "also": []
+  },
+  "basking-shark": {
+   "name": "Reuzenhaai",
+   "also": []
+  },
+  "bearded-dragon": {
+   "name": "baardagaam",
+   "also": []
+  },
+  "bearded-vulture": {
+   "name": "lammergier",
+   "also": [
+    "Baardgier"
+   ]
+  },
+  "beaver": {
+   "name": "bever",
+   "also": []
+  },
+  "belgian-malinois": {
+   "name": "Mechelse herder",
+   "also": [
+    "mechelaar"
+   ]
+  },
+  "beluga-whale": {
+   "name": "beloega",
+   "also": [
+    "Witte dolfijn",
+    "Witte walvis",
+    "Zeekanarie"
+   ]
+  },
+  "bengal-tiger": {
+   "name": "Bengaalse tijger",
+   "also": [
+    "Koningstijger",
+    "Panthera tigris tigris",
+    "Panthera tigris bengalensis"
+   ]
+  },
+  "betta-fish": {
+   "name": "Siamese kempvis",
+   "also": []
+  },
+  "bighorn-sheep": {
+   "name": "dikhoornschaap",
+   "also": []
+  },
+  "binturong": {
+   "name": "beermarter",
+   "also": [
+    "Binturong",
+    "Bintoerong"
+   ]
+  },
+  "bison": {
+   "name": "bison",
+   "also": [
+    "bizon"
+   ]
+  },
+  "black-bear": {
+   "name": "Amerikaanse zwarte beer",
+   "also": [
+    "Euarctos",
+    "Baribal"
+   ]
+  },
+  "black-caiman": {
+   "name": "zwarte kaaiman",
+   "also": []
+  },
+  "black-footed-cat": {
+   "name": "Zwartvoetkat",
+   "also": []
+  },
+  "black-mamba": {
+   "name": "zwarte mamba",
+   "also": []
+  },
+  "black-necked-spitting-cobra": {
+   "name": "Zwarthalscobra",
+   "also": []
+  },
+  "black-panther": {
+   "name": "zwarte panter",
+   "also": []
+  },
+  "black-rhinoceros": {
+   "name": "zwarte neushoorn",
+   "also": [
+    "Diceros bicornis"
+   ]
+  },
+  "black-widow": {
+   "name": "zwarte weduwe",
+   "also": []
+  },
+  "blue-ringed-octopus": {
+   "name": "blauwgeringde octopus",
+   "also": []
+  },
+  "blue-whale": {
+   "name": "blauwe vinvis",
+   "also": [
+    "blauwe walvis"
+   ]
+  },
+  "boa-constrictor": {
+   "name": "boa constrictor",
+   "also": []
+  },
+  "bobcat": {
+   "name": "Rode lynx",
+   "also": [
+    "Lynx rufus"
+   ]
+  },
+  "bombardier-beetle": {
+   "name": "bombardeerkever",
+   "also": []
+  },
+  "bongo": {
+   "name": "bongo",
+   "also": []
+  },
+  "bonobo": {
+   "name": "bonobo",
+   "also": [
+    "Dwergchimpansee",
+    "Pan paniscus"
+   ]
+  },
+  "boomslang": {
+   "name": "Boomslang",
+   "also": []
+  },
+  "bottlenose-dolphin": {
+   "name": "tuimelaar",
+   "also": []
+  },
+  "bowhead-whale": {
+   "name": "Groenlandse walvis",
+   "also": []
+  },
+  "box-jellyfish": {
+   "name": "kubuskwal",
+   "also": []
+  },
+  "brazilian-wandering-spider": {
+   "name": "Braziliaanse zwerfspin",
+   "also": []
+  },
+  "brown-hyena": {
+   "name": "bruine hyena",
+   "also": []
+  },
+  "budgerigar": {
+   "name": "grasparkiet",
+   "also": []
+  },
+  "bull-shark": {
+   "name": "Stierhaai",
+   "also": [
+    "Atlantische grondhaai",
+    "Grondhaai"
+   ]
+  },
+  "bullet-ant": {
+   "name": "kogelmier",
+   "also": []
+  },
+  "bullfrog": {
+   "name": "Amerikaanse stierkikker",
+   "also": [
+    "Stierkikker"
+   ]
+  },
+  "bushmaster": {
+   "name": "bosmeester",
+   "also": []
+  },
+  "camel": {
+   "name": "kameel",
+   "also": []
+  },
+  "camel-spider": {
+   "name": "rolspin",
+   "also": []
+  },
+  "canary": {
+   "name": "kanarie",
+   "also": []
+  },
+  "cape-buffalo": {
+   "name": "Afrikaanse buffel",
+   "also": []
+  },
+  "capuchin-monkey": {
+   "name": "kapucijnaap",
+   "also": []
+  },
+  "capybara": {
+   "name": "capibara",
+   "also": [
+    "waterzwijn"
+   ]
+  },
+  "caracal": {
+   "name": "caracal",
+   "also": [
+    "Woestijnlynx",
+    "Karakal",
+    "Caracal caracal"
+   ]
+  },
+  "cassowary": {
+   "name": "kasuaris",
+   "also": []
+  },
+  "caucasian-shepherd-dog": {
+   "name": "Kaukasische owcharka",
+   "also": []
+  },
+  "chameleon": {
+   "name": "kameleon",
+   "also": []
+  },
+  "cheetah": {
+   "name": "jachtluipaard",
+   "also": [
+    "cheeta"
+   ]
+  },
+  "chimpanzee": {
+   "name": "chimpansee",
+   "also": []
+  },
+  "chinchilla": {
+   "name": "Chinchilla",
+   "also": []
+  },
+  "clouded-leopard": {
+   "name": "nevelpanter",
+   "also": []
+  },
+  "cockatiel": {
+   "name": "valkparkiet",
+   "also": []
+  },
+  "cockatoo": {
+   "name": "kaketoe",
+   "also": []
+  },
+  "coconut-crab": {
+   "name": "Kokoskrab",
+   "also": []
+  },
+  "colossal-squid": {
+   "name": "kolossale inktvis",
+   "also": []
+  },
+  "common-death-adder": {
+   "name": "doodsadder",
+   "also": []
+  },
+  "common-eland": {
+   "name": "elandantilope",
+   "also": []
+  },
+  "condor": {
+   "name": "condor",
+   "also": []
+  },
+  "corn-snake": {
+   "name": "Korenslang",
+   "also": []
+  },
+  "cougar": {
+   "name": "poema",
+   "also": [
+    "bergleeuw"
+   ]
+  },
+  "coyote": {
+   "name": "coyote",
+   "also": [
+    "Prairiewolf"
+   ]
+  },
+  "crow": {
+   "name": "kraai",
+   "also": []
+  },
+  "crowned-eagle": {
+   "name": "kroonarend",
+   "also": []
+  },
+  "cuttlefish": {
+   "name": "zeekat",
+   "also": []
+  },
+  "deathstalker-scorpion": {
+   "name": "Vijfstreepschorpioen",
+   "also": []
+  },
+  "dhole": {
+   "name": "dhole",
+   "also": [
+    "Aziatische wilde hond",
+    "Alpenhond",
+    "Adjak"
+   ]
+  },
+  "dingo": {
+   "name": "dingo",
+   "also": [
+    "Canis lupus dingo",
+    "Australische wilde hond"
+   ]
+  },
+  "donkey": {
+   "name": "ezel",
+   "also": [
+    "Equus africanus asinus",
+    "Ezels"
+   ]
+  },
+  "dragonfly": {
+   "name": "libel",
+   "also": []
+  },
+  "dumbo-octopus": {
+   "name": "dumbo-octopus",
+   "also": []
+  },
+  "eastern-brown-snake": {
+   "name": "oostelijke bruine slang",
+   "also": []
+  },
+  "eclectus-parrot": {
+   "name": "edelpapegaai",
+   "also": []
+  },
+  "electric-eel": {
+   "name": "sidderaal",
+   "also": []
+  },
+  "elephant-seal": {
+   "name": "zeeolifant",
+   "also": []
+  },
+  "elk": {
+   "name": "wapiti",
+   "also": []
+  },
+  "emperor-penguin": {
+   "name": "keizerspinguïn",
+   "also": []
+  },
+  "emperor-scorpion": {
+   "name": "Keizerschorpioen",
+   "also": []
+  },
+  "emu": {
+   "name": "emoe",
+   "also": []
+  },
+  "ethiopian-wolf": {
+   "name": "Ethiopische wolf",
+   "also": [
+    "Ethiopische berghond",
+    "Simien fox",
+    "Simienvos",
+    "Abessijnse wolf"
+   ]
+  },
+  "eurasian-eagle-owl": {
+   "name": "Oehoe",
+   "also": [
+    "Bubo bubo",
+    "Europese oehoe"
+   ]
+  },
+  "false-killer-whale": {
+   "name": "Zwarte zwaardwalvis",
+   "also": []
+  },
+  "fancy-rat": {
+   "name": "tamme rat",
+   "also": []
+  },
+  "fennec-fox": {
+   "name": "fennek",
+   "also": [
+    "Woestijnvos"
+   ]
+  },
+  "ferret": {
+   "name": "fret",
+   "also": [
+    "Mustela putorius furo",
+    "Mustela putorius furio"
+   ]
+  },
+  "fighting-bull": {
+   "name": "vechtstier",
+   "also": []
+  },
+  "fin-whale": {
+   "name": "gewone vinvis",
+   "also": []
+  },
+  "fisher": {
+   "name": "Vismarter",
+   "also": []
+  },
+  "flamingo": {
+   "name": "flamingo",
+   "also": []
+  },
+  "flying-fox": {
+   "name": "vleerhond",
+   "also": []
+  },
+  "flying-squirrel": {
+   "name": "vliegende eekhoorn",
+   "also": []
+  },
+  "fossa": {
+   "name": "Fretkat",
+   "also": []
+  },
+  "gaboon-viper": {
+   "name": "Gabonadder",
+   "also": [
+    "Afrikaanse gabonpofadder",
+    "Gabon-adder"
+   ]
+  },
+  "galapagos-tortoise": {
+   "name": "Galapagosreuzenschildpad",
+   "also": []
+  },
+  "gaur": {
+   "name": "Gaur",
+   "also": [
+    "Bibos",
+    "Bos gaurus",
+    "Bos frontalis"
+   ]
+  },
+  "gazelle": {
+   "name": "gazelle",
+   "also": []
+  },
+  "gecko": {
+   "name": "gekko",
+   "also": []
+  },
+  "german-shepherd": {
+   "name": "Duitse herder",
+   "also": [
+    "Duitse herdershond"
+   ]
+  },
+  "gharial": {
+   "name": "gaviaal",
+   "also": [
+    "gangesgaviaal"
+   ]
+  },
+  "giant-centipede": {
+   "name": "reuzenduizendpoot",
+   "also": []
+  },
+  "giant-forest-hog": {
+   "name": "Reuzenboszwijn",
+   "also": []
+  },
+  "giant-otter": {
+   "name": "Braziliaanse reuzenotter",
+   "also": []
+  },
+  "giant-panda": {
+   "name": "reuzenpanda",
+   "also": [
+    "Chinese reuze panda",
+    "reuze panda",
+    "reuzepanda",
+    "panda",
+    "pandabeer",
+    "bamboebeer"
+   ]
+  },
+  "giant-squid": {
+   "name": "reuzeninktvis",
+   "also": []
+  },
+  "gibbon": {
+   "name": "gibbon",
+   "also": []
+  },
+  "gila-monster": {
+   "name": "Gilamonster",
+   "also": []
+  },
+  "giraffe": {
+   "name": "giraf",
+   "also": []
+  },
+  "goblin-shark": {
+   "name": "neushaai",
+   "also": []
+  },
+  "golden-eagle": {
+   "name": "steenarend",
+   "also": []
+  },
+  "goldfish": {
+   "name": "goudvis",
+   "also": [
+    "Hibuna",
+    "goudvissen"
+   ]
+  },
+  "goliath-birdeater": {
+   "name": "reuzenvogelspin",
+   "also": []
+  },
+  "goliath-grouper": {
+   "name": "reuzenbaars",
+   "also": []
+  },
+  "goliath-tigerfish": {
+   "name": "reuzen tijgervis",
+   "also": []
+  },
+  "goose": {
+   "name": "gans",
+   "also": []
+  },
+  "gorilla": {
+   "name": "gorilla",
+   "also": []
+  },
+  "gray-wolf": {
+   "name": "grijze wolf",
+   "also": [
+    "wolf"
+   ]
+  },
+  "great-horned-owl": {
+   "name": "Amerikaanse oehoe",
+   "also": [
+    "Bubo virginianus"
+   ]
+  },
+  "great-white-shark": {
+   "name": "witte haai",
+   "also": [
+    "mensenhaai"
+   ]
+  },
+  "green-anaconda": {
+   "name": "Anaconda",
+   "also": []
+  },
+  "greenland-shark": {
+   "name": "Groenlandse haai",
+   "also": []
+  },
+  "greyhound": {
+   "name": "Greyhound",
+   "also": []
+  },
+  "grizzly-bear": {
+   "name": "grizzlybeer",
+   "also": []
+  },
+  "guanaco": {
+   "name": "guanaco",
+   "also": []
+  },
+  "guinea-pig": {
+   "name": "huiscavia",
+   "also": [
+    "cavia"
+   ]
+  },
+  "gyrfalcon": {
+   "name": "giervalk",
+   "also": [
+    "Falco rusticolus"
+   ]
+  },
+  "hammerhead-shark": {
+   "name": "hamerhaai",
+   "also": []
+  },
+  "harpy-eagle": {
+   "name": "harpij",
+   "also": []
+  },
+  "hedgehog": {
+   "name": "egel",
+   "also": []
+  },
+  "hellbender": {
+   "name": "Amerikaanse reuzensalamander",
+   "also": []
+  },
+  "hercules-beetle": {
+   "name": "reuzenneushoornkever",
+   "also": []
+  },
+  "hippopotamus": {
+   "name": "nijlpaard",
+   "also": []
+  },
+  "honey-badger": {
+   "name": "honingdas",
+   "also": []
+  },
+  "hornet": {
+   "name": "hoornaar",
+   "also": []
+  },
+  "house-cat": {
+   "name": "huiskat",
+   "also": [
+    "Felis sylvestris catus",
+    "poezen",
+    "poes",
+    "de poes",
+    "dakhaas",
+    "kat",
+    "katten",
+    "kater"
+   ]
+  },
+  "howler-monkey": {
+   "name": "brulaap",
+   "also": []
+  },
+  "humboldt-squid": {
+   "name": "Humboldtinktvis",
+   "also": []
+  },
+  "hummingbird": {
+   "name": "kolibrie",
+   "also": []
+  },
+  "humpback-whale": {
+   "name": "bultrug",
+   "also": [
+    "bultrugwalvis",
+    "langarmvinvis"
+   ]
+  },
+  "huntsman-spider": {
+   "name": "jachtkrabspin",
+   "also": []
+  },
+  "hyacinth-macaw": {
+   "name": "hyacinthara",
+   "also": []
+  },
+  "hyena": {
+   "name": "hyena",
+   "also": []
+  },
+  "ibex": {
+   "name": "steenbok",
+   "also": []
+  },
+  "iguana": {
+   "name": "Iguana",
+   "also": []
+  },
+  "impala": {
+   "name": "impala",
+   "also": [
+    "Rooibok",
+    "Aepyceros melampus"
+   ]
+  },
+  "indian-cobra": {
+   "name": "Brilslang",
+   "also": [
+    "Gewone cobra",
+    "Indische brilcobra",
+    "Indische cobra"
+   ]
+  },
+  "indian-rhinoceros": {
+   "name": "Indische neushoorn",
+   "also": [
+    "Pantserneushoorn"
+   ]
+  },
+  "inland-taipan": {
+   "name": "Inlandtaipan",
+   "also": []
+  },
+  "jackal": {
+   "name": "jakhals",
+   "also": []
+  },
+  "jaguar": {
+   "name": "jaguar",
+   "also": []
+  },
+  "jaguarundi": {
+   "name": "jaguarundi",
+   "also": [
+    "Herpailurus",
+    "Wezelkat",
+    "Jagoearoendi"
+   ]
+  },
+  "japanese-macaque": {
+   "name": "Japanse makaak",
+   "also": []
+  },
+  "japanese-spider-crab": {
+   "name": "Japanse reuzenkrab",
+   "also": [
+    "Krabzilla"
+   ]
+  },
+  "kangal": {
+   "name": "kangal",
+   "also": []
+  },
+  "kangaroo": {
+   "name": "kangoeroe",
+   "also": []
+  },
+  "kea": {
+   "name": "kea",
+   "also": [
+    "Nestor notabilis"
+   ]
+  },
+  "king-cobra": {
+   "name": "koningscobra",
+   "also": []
+  },
+  "king-crab": {
+   "name": "koningskrab",
+   "also": []
+  },
+  "kiwi": {
+   "name": "kiwi",
+   "also": []
+  },
+  "koala": {
+   "name": "koala",
+   "also": [
+    "buidelbeer",
+    "koalabeer"
+   ]
+  },
+  "kodiak-bear": {
+   "name": "Kodiakbeer",
+   "also": [
+    "Kodiak beer",
+    "Ursus arctos middendorffi"
+   ]
+  },
+  "komodo-dragon": {
+   "name": "komodovaraan",
+   "also": []
+  },
+  "kookaburra": {
+   "name": "kookaburra",
+   "also": []
+  },
+  "kudu": {
+   "name": "Grote koedoe",
+   "also": []
+  },
+  "ladybug": {
+   "name": "lieveheersbeestje",
+   "also": []
+  },
+  "leatherback-sea-turtle": {
+   "name": "lederschildpad",
+   "also": [
+    "Dermochelys coriacea"
+   ]
+  },
+  "leopard": {
+   "name": "luipaard",
+   "also": [
+    "Panter",
+    "Luipaarden",
+    "Panters",
+    "panter"
+   ]
+  },
+  "leopard-gecko": {
+   "name": "luipaardgekko",
+   "also": [
+    "pantergekko"
+   ]
+  },
+  "leopard-seal": {
+   "name": "zeeluipaard",
+   "also": []
+  },
+  "lionfish": {
+   "name": "koraalvis",
+   "also": []
+  },
+  "llama": {
+   "name": "lama",
+   "also": []
+  },
+  "lobster": {
+   "name": "kreeft",
+   "also": []
+  },
+  "lynx": {
+   "name": "Lynx",
+   "also": []
+  },
+  "macaw": {
+   "name": "ara",
+   "also": []
+  },
+  "magpie": {
+   "name": "ekster",
+   "also": []
+  },
+  "maine-coon": {
+   "name": "Maine Coon",
+   "also": []
+  },
+  "mako-shark": {
+   "name": "kortvinmakreelhaai",
+   "also": []
+  },
+  "manatee": {
+   "name": "lamantijn",
+   "also": []
+  },
+  "mandrill": {
+   "name": "mandril",
+   "also": []
+  },
+  "maned-wolf": {
+   "name": "Manenwolf",
+   "also": []
+  },
+  "manta-ray": {
+   "name": "Manta",
+   "also": []
+  },
+  "mantis-shrimp": {
+   "name": "bidsprinkhaankreeft",
+   "also": []
+  },
+  "markhor": {
+   "name": "schroefhoorngeit",
+   "also": [
+    "Markhoor",
+    "schroefhoornrunderen"
+   ]
+  },
+  "marlin": {
+   "name": "marlijn",
+   "also": []
+  },
+  "martial-eagle": {
+   "name": "Vechtarend",
+   "also": []
+  },
+  "meerkat": {
+   "name": "stokstaartje",
+   "also": [
+    "stokstaartjes",
+    "stokstaart",
+    "mierkat"
+   ]
+  },
+  "megalodon": {
+   "name": "Megalodon",
+   "also": []
+  },
+  "mexican-red-knee-tarantula": {
+   "name": "Mexicaanse roodknievogelspin",
+   "also": []
+  },
+  "monarch-butterfly": {
+   "name": "monarchvlinder",
+   "also": [
+    "monarch"
+   ]
+  },
+  "mongoose": {
+   "name": "mangoeste",
+   "also": []
+  },
+  "monitor-lizard": {
+   "name": "varaan",
+   "also": []
+  },
+  "moose": {
+   "name": "eland",
+   "also": []
+  },
+  "moray-eel": {
+   "name": "murene",
+   "also": []
+  },
+  "mosquito": {
+   "name": "mug",
+   "also": []
+  },
+  "mountain-goat": {
+   "name": "sneeuwgeit",
+   "also": []
+  },
+  "musk-ox": {
+   "name": "Muskusos",
+   "also": []
+  },
+  "naked-mole-rat": {
+   "name": "naakte molrat",
+   "also": []
+  },
+  "narwhal": {
+   "name": "narwal",
+   "also": []
+  },
+  "nautilus": {
+   "name": "nautilus",
+   "also": []
+  },
+  "nile-crocodile": {
+   "name": "Nijlkrokodil",
+   "also": [
+    "Nijl-krokodil"
+   ]
+  },
+  "northern-goshawk": {
+   "name": "havik",
+   "also": []
+  },
+  "ocean-sunfish": {
+   "name": "maanvis",
+   "also": []
+  },
+  "oceanic-whitetip-shark": {
+   "name": "Oceanische witpunthaai",
+   "also": [
+    "Witpunthaai"
+   ]
+  },
+  "ocelot": {
+   "name": "ocelot",
+   "also": [
+    "ocelotkat"
+   ]
+  },
+  "octopus": {
+   "name": "octopus",
+   "also": []
+  },
+  "okapi": {
+   "name": "okapi",
+   "also": []
+  },
+  "opossum": {
+   "name": "opossum",
+   "also": []
+  },
+  "orangutan": {
+   "name": "orang-oetan",
+   "also": []
+  },
+  "orca": {
+   "name": "orka",
+   "also": [
+    "Zwaardwalvis",
+    "Orca",
+    "zwaardwalvis"
+   ]
+  },
+  "oryx": {
+   "name": "oryx",
+   "also": []
+  },
+  "osprey": {
+   "name": "visarend",
+   "also": []
+  },
+  "ostrich": {
+   "name": "struisvogel",
+   "also": []
+  },
+  "otter": {
+   "name": "otter",
+   "also": []
+  },
+  "pallas-s-cat": {
+   "name": "Manoel",
+   "also": [
+    "Steppekat",
+    "Pallaskat",
+    "Pallas' kat"
+   ]
+  },
+  "pangolin": {
+   "name": "schubdier",
+   "also": []
+  },
+  "peacock": {
+   "name": "pauw",
+   "also": []
+  },
+  "pelican": {
+   "name": "pelikaan",
+   "also": []
+  },
+  "peregrine-falcon": {
+   "name": "slechtvalk",
+   "also": [
+    "Falco peregrinus"
+   ]
+  },
+  "philippine-eagle": {
+   "name": "apenarend",
+   "also": [
+    "Filipijnse Apenarend"
+   ]
+  },
+  "piranha": {
+   "name": "piranha",
+   "also": []
+  },
+  "platypus": {
+   "name": "vogelbekdier",
+   "also": []
+  },
+  "poison-dart-frog": {
+   "name": "pijlgifkikker",
+   "also": []
+  },
+  "polar-bear": {
+   "name": "ijsbeer",
+   "also": [
+    "Poolbeer",
+    "poolbeer"
+   ]
+  },
+  "porcupine": {
+   "name": "stekelvarken",
+   "also": [
+    "stekelvarkens"
+   ]
+  },
+  "portuguese-man-o-war": {
+   "name": "Portugees oorlogsschip",
+   "also": []
+  },
+  "praying-mantis": {
+   "name": "bidsprinkhaan",
+   "also": []
+  },
+  "proboscis-monkey": {
+   "name": "neusaap",
+   "also": []
+  },
+  "pronghorn": {
+   "name": "gaffelbok",
+   "also": []
+  },
+  "pufferfish": {
+   "name": "kogelvis",
+   "also": []
+  },
+  "puffin": {
+   "name": "papegaaiduiker",
+   "also": []
+  },
+  "pygmy-hippopotamus": {
+   "name": "dwergnijlpaard",
+   "also": []
+  },
+  "python": {
+   "name": "python",
+   "also": []
+  },
+  "quokka": {
+   "name": "Quokka",
+   "also": [
+    "Setonix brachyurus",
+    "Quaka"
+   ]
+  },
+  "quoll": {
+   "name": "buidelmarter",
+   "also": []
+  },
+  "rabbit": {
+   "name": "konijn",
+   "also": [
+    "Konijnen"
+   ]
+  },
+  "raccoon": {
+   "name": "gewone wasbeer",
+   "also": [
+    "Wasbeer",
+    "Noord-Amerikaanse wasbeer"
+   ]
+  },
+  "rattlesnake": {
+   "name": "ratelslang",
+   "also": []
+  },
+  "raven": {
+   "name": "raaf",
+   "also": []
+  },
+  "red-deer": {
+   "name": "edelhert",
+   "also": [
+    "Edelherten",
+    "Roodwild"
+   ]
+  },
+  "red-eared-slider": {
+   "name": "roodwangschildpad",
+   "also": [
+    "Trachemys scripta elegans",
+    "roodwangsierschildpad"
+   ]
+  },
+  "red-eyed-tree-frog": {
+   "name": "roodoogmakikikker",
+   "also": []
+  },
+  "red-fox": {
+   "name": "gewone vos",
+   "also": [
+    "vos",
+    "rode vos"
+   ]
+  },
+  "red-panda": {
+   "name": "rode panda",
+   "also": [
+    "kleine panda"
+   ]
+  },
+  "red-tailed-hawk": {
+   "name": "Roodstaartbuizerd",
+   "also": [
+    "Buteo jamaicensis"
+   ]
+  },
+  "reindeer": {
+   "name": "rendier",
+   "also": [
+    "Rendieren",
+    "Kariboe",
+    "caribou"
+   ]
+  },
+  "reticulated-python": {
+   "name": "netpython",
+   "also": []
+  },
+  "rhinoceros": {
+   "name": "neushoorn",
+   "also": []
+  },
+  "ring-tailed-lemur": {
+   "name": "ringstaartmaki",
+   "also": [
+    "Katta",
+    "Lemur catta"
+   ]
+  },
+  "rosy-faced-lovebird": {
+   "name": "Perzikkopagapornis",
+   "also": []
+  },
+  "rottweiler": {
+   "name": "Rottweiler",
+   "also": [
+    "Rotweiler"
+   ]
+  },
+  "russell-s-viper": {
+   "name": "Russells adder",
+   "also": []
+  },
+  "russian-tortoise": {
+   "name": "vierteenlandschildpad",
+   "also": []
+  },
+  "sable-antelope": {
+   "name": "Sabelantilope",
+   "also": []
+  },
+  "sailfish": {
+   "name": "zeilvis",
+   "also": []
+  },
+  "salamander": {
+   "name": "salamander",
+   "also": []
+  },
+  "saltwater-crocodile": {
+   "name": "zeekrokodil",
+   "also": [
+    "zoutwaterkrokodil",
+    "kamkrokodil",
+    "deltakrokodil"
+   ]
+  },
+  "sand-cat": {
+   "name": "woestijnkat",
+   "also": [
+    "zandkat"
+   ]
+  },
+  "saw-scaled-viper": {
+   "name": "zaagschubadder",
+   "also": []
+  },
+  "sawfish": {
+   "name": "zaagvis",
+   "also": []
+  },
+  "sea-lion": {
+   "name": "zeeleeuw",
+   "also": []
+  },
+  "sea-otter": {
+   "name": "zeeotter",
+   "also": []
+  },
+  "seal": {
+   "name": "zeehond",
+   "also": []
+  },
+  "secretary-bird": {
+   "name": "secretarisvogel",
+   "also": []
+  },
+  "serval": {
+   "name": "serval",
+   "also": []
+  },
+  "shoebill": {
+   "name": "schoenbekooievaar",
+   "also": [
+    "Balaeniceps rex"
+   ]
+  },
+  "siberian-tiger": {
+   "name": "Siberische tijger",
+   "also": [
+    "Panthera tigris altaica"
+   ]
+  },
+  "skunk": {
+   "name": "stinkdier",
+   "also": []
+  },
+  "sloth": {
+   "name": "luiaard",
+   "also": []
+  },
+  "sloth-bear": {
+   "name": "lippenbeer",
+   "also": []
+  },
+  "snapping-turtle": {
+   "name": "bijtschildpad",
+   "also": []
+  },
+  "snow-leopard": {
+   "name": "sneeuwpanter",
+   "also": [
+    "sneeuwluipaard",
+    "irbis"
+   ]
+  },
+  "snowy-owl": {
+   "name": "sneeuwuil",
+   "also": []
+  },
+  "south-american-coati": {
+   "name": "rode neusbeer",
+   "also": []
+  },
+  "southern-ground-hornbill": {
+   "name": "Zuidelijke hoornraaf",
+   "also": []
+  },
+  "spectacled-bear": {
+   "name": "Brilbeer",
+   "also": []
+  },
+  "sperm-whale": {
+   "name": "potvis",
+   "also": []
+  },
+  "spider-monkey": {
+   "name": "slingeraap",
+   "also": []
+  },
+  "stag-beetle": {
+   "name": "vliegend hert",
+   "also": []
+  },
+  "steller-s-sea-eagle": {
+   "name": "Stellers zeearend",
+   "also": [
+    "Steller's zeearend",
+    "Steller's overzeese adelaar"
+   ]
+  },
+  "stingray": {
+   "name": "pijlstaartrog",
+   "also": []
+  },
+  "stoat": {
+   "name": "hermelijn",
+   "also": [
+    "Hermelijnen"
+   ]
+  },
+  "stonefish": {
+   "name": "steenvis",
+   "also": []
+  },
+  "stork": {
+   "name": "ooievaar",
+   "also": []
+  },
+  "striped-hyena": {
+   "name": "gestreepte hyena",
+   "also": []
+  },
+  "sugar-glider": {
+   "name": "suikereekhoorn",
+   "also": []
+  },
+  "sun-bear": {
+   "name": "Maleise beer",
+   "also": [
+    "Zonnebeer",
+    "Maleisische beer",
+    "Honingbeer",
+    "Helarctos malayanus"
+   ]
+  },
+  "sun-conure": {
+   "name": "Zonparkiet",
+   "also": []
+  },
+  "swan": {
+   "name": "zwaan",
+   "also": []
+  },
+  "swordfish": {
+   "name": "zwaardvis",
+   "also": [
+    "zwarte zwaardvis",
+    "Xiphias gladius",
+    "zwaardvissen"
+   ]
+  },
+  "sydney-funnel-web-spider": {
+   "name": "Australische tunnelspin",
+   "also": []
+  },
+  "syrian-hamster": {
+   "name": "goudhamster",
+   "also": []
+  },
+  "takin": {
+   "name": "Takin",
+   "also": [
+    "Rundergems",
+    "Budorcas taxicolor",
+    "Gnoegeit"
+   ]
+  },
+  "tapir": {
+   "name": "tapir",
+   "also": []
+  },
+  "tarantula-hawk": {
+   "name": "tarantulawesp",
+   "also": []
+  },
+  "tasmanian-devil": {
+   "name": "Tasmaanse buidelrover",
+   "also": []
+  },
+  "thresher-shark": {
+   "name": "voshaai",
+   "also": []
+  },
+  "tibetan-mastiff": {
+   "name": "Tibetaanse mastiff",
+   "also": [
+    "Do-Khyi",
+    "Tibet dog"
+   ]
+  },
+  "tiger-shark": {
+   "name": "tijgerhaai",
+   "also": [
+    "Galeocerdo cuvier",
+    "Galeocerdo cuvieri"
+   ]
+  },
+  "titan-beetle": {
+   "name": "reuzenboktor",
+   "also": []
+  },
+  "toucan": {
+   "name": "toekan",
+   "also": []
+  },
+  "tuna": {
+   "name": "tonijn",
+   "also": []
+  },
+  "vampire-bat": {
+   "name": "bloedzuigende vleermuis",
+   "also": []
+  },
+  "vampire-squid": {
+   "name": "diepzee-inktvis",
+   "also": []
+  },
+  "vulture": {
+   "name": "gier",
+   "also": []
+  },
+  "wallaby": {
+   "name": "wallaby",
+   "also": [
+    "wallabie"
+   ]
+  },
+  "walrus": {
+   "name": "walrus",
+   "also": []
+  },
+  "warthog": {
+   "name": "wrattenzwijn",
+   "also": []
+  },
+  "water-buffalo": {
+   "name": "waterbuffel",
+   "also": [
+    "Aziatische buffel",
+    "Indische buffel",
+    "Karbouw",
+    "Karbauw"
+   ]
+  },
+  "wedge-tailed-eagle": {
+   "name": "wigstaartarend",
+   "also": []
+  },
+  "wels-catfish": {
+   "name": "Europese meerval",
+   "also": []
+  },
+  "whale-shark": {
+   "name": "walvishaai",
+   "also": []
+  },
+  "wild-boar": {
+   "name": "wild zwijn",
+   "also": []
+  },
+  "wild-horse": {
+   "name": "wild paard",
+   "also": []
+  },
+  "wild-turkey": {
+   "name": "Wilde kalkoen",
+   "also": []
+  },
+  "wildebeest": {
+   "name": "gnoe",
+   "also": []
+  },
+  "wolverine": {
+   "name": "veelvraat",
+   "also": []
+  },
+  "wombat": {
+   "name": "wombat",
+   "also": []
+  },
+  "yak": {
+   "name": "jak",
+   "also": []
+  },
+  "yellow-naped-amazon": {
+   "name": "Geelnekamazone",
+   "also": []
+  },
+  "zebra": {
+   "name": "zebra",
+   "also": []
+  }
+ },
+ "general": {
+  "bear": {
+   "name": "beer",
+   "also": [
+    "beren"
+   ]
+  },
+  "shark": {
+   "name": "haai",
+   "also": [
+    "haaien"
+   ]
+  },
+  "whale": {
+   "name": "walvis",
+   "also": [
+    "walvissen"
+   ]
+  },
+  "elephant": {
+   "name": "olifant",
+   "also": []
+  },
+  "rhino": {
+   "name": "neushoorn",
+   "also": []
+  },
+  "crocodile": {
+   "name": "krokodil",
+   "also": []
+  },
+  "seal": {
+   "name": "zeehond",
+   "also": []
+  },
+  "tiger": {
+   "name": "tijger",
+   "also": []
+  },
+  "buffalo": {
+   "name": "buffel",
+   "also": []
+  },
+  "lion": {
+   "name": "leeuw",
+   "also": [
+    "leeuwin"
+   ]
+  },
+  "leopard": {
+   "name": "luipaard",
+   "also": []
+  },
+  "squid": {
+   "name": "pijlinktvis",
+   "also": []
+  },
+  "turtle": {
+   "name": "schildpad",
+   "also": []
+  },
+  "tortoise": {
+   "name": "landschildpad",
+   "also": []
+  },
+  "wolf": {
+   "name": "wolf",
+   "also": [
+    "wolven"
+   ]
+  },
+  "dog": {
+   "name": "hond",
+   "also": [
+    "honden"
+   ]
+  },
+  "hyena": {
+   "name": "hyena",
+   "also": []
+  },
+  "python": {
+   "name": "python",
+   "also": []
+  },
+  "panda": {
+   "name": "panda",
+   "also": []
+  },
+  "otter": {
+   "name": "otter",
+   "also": []
+  },
+  "cobra": {
+   "name": "cobra",
+   "also": []
+  },
+  "eel": {
+   "name": "paling",
+   "also": [
+    "aal"
+   ]
+  },
+  "snake": {
+   "name": "slang",
+   "also": []
+  },
+  "viper": {
+   "name": "adder",
+   "also": []
+  },
+  "monkey": {
+   "name": "aap",
+   "also": [
+    "apen"
+   ]
+  },
+  "eagle": {
+   "name": "arend",
+   "also": [
+    "adelaar"
+   ]
+  },
+  "owl": {
+   "name": "uil",
+   "also": []
+  },
+  "fox": {
+   "name": "vos",
+   "also": [
+    "vossen"
+   ]
+  },
+  "hawk": {
+   "name": "havik",
+   "also": []
+  },
+  "crab": {
+   "name": "krab",
+   "also": []
+  },
+  "cat": {
+   "name": "kat",
+   "also": [
+    "poes",
+    "kater",
+    "katten"
+   ]
+  },
+  "octopus": {
+   "name": "octopus",
+   "also": []
+  },
+  "parrot": {
+   "name": "papegaai",
+   "also": []
+  },
+  "spider": {
+   "name": "spin",
+   "also": [
+    "spinnen"
+   ]
+  },
+  "rat": {
+   "name": "rat",
+   "also": []
+  },
+  "scorpion": {
+   "name": "schorpioen",
+   "also": []
+  },
+  "frog": {
+   "name": "kikker",
+   "also": []
+  },
+  "ant": {
+   "name": "mier",
+   "also": []
+  },
+  "beetle": {
+   "name": "kever",
+   "also": []
+  },
+  "ox": {
+   "name": "os",
+   "also": []
+  },
+  "dolphin": {
+   "name": "dolfijn",
+   "also": []
+  },
+  "antelope": {
+   "name": "antilope",
+   "also": []
+  },
+  "camel": {
+   "name": "kameel",
+   "also": []
+  },
+  "panther": {
+   "name": "panter",
+   "also": []
+  },
+  "ray": {
+   "name": "rog",
+   "also": []
+  },
+  "goat": {
+   "name": "geit",
+   "also": []
+  },
+  "boar": {
+   "name": "everzwijn",
+   "also": []
+  },
+  "horse": {
+   "name": "paard",
+   "also": []
+  },
+  "deer": {
+   "name": "hert",
+   "also": []
+  },
+  "sheep": {
+   "name": "schaap",
+   "also": [
+    "schapen"
+   ]
+  },
+  "badger": {
+   "name": "das",
+   "also": []
+  },
+  "lizard": {
+   "name": "hagedis",
+   "also": []
+  },
+  "falcon": {
+   "name": "valk",
+   "also": []
+  },
+  "shrimp": {
+   "name": "garnaal",
+   "also": []
+  },
+  "penguin": {
+   "name": "pinguïn",
+   "also": []
+  },
+  "jellyfish": {
+   "name": "kwal",
+   "also": []
+  },
+  "turkey": {
+   "name": "kalkoen",
+   "also": []
+  },
+  "vulture": {
+   "name": "gier",
+   "also": []
+  },
+  "lemur": {
+   "name": "maki",
+   "also": [
+    "lemuur"
+   ]
+  },
+  "squirrel": {
+   "name": "eekhoorn",
+   "also": []
+  },
+  "centipede": {
+   "name": "duizendpoot",
+   "also": []
+  },
+  "mantis": {
+   "name": "bidsprinkhaan",
+   "also": []
+  },
+  "bat": {
+   "name": "vleermuis",
+   "also": [
+    "vleermuizen"
+   ]
+  },
+  "butterfly": {
+   "name": "vlinder",
+   "also": []
+  },
+  "tarantula": {
+   "name": "vogelspin",
+   "also": []
+  },
+  "bee": {
+   "name": "bij",
+   "also": [
+    "bijen"
+   ]
+  },
+  "hamster": {
+   "name": "hamster",
+   "also": []
+  },
+  "gecko": {
+   "name": "gekko",
+   "also": []
+  },
+  "macaw": {
+   "name": "ara",
+   "also": []
+  },
+  "catfish": {
+   "name": "meerval",
+   "also": []
+  },
+  "mouse": {
+   "name": "muis",
+   "also": [
+    "muizen"
+   ]
+  },
+  "sparrow": {
+   "name": "mus",
+   "also": []
+  },
+  "starfish": {
+   "name": "zeester",
+   "also": []
+  },
+  "porpoise": {
+   "name": "bruinvis",
+   "also": []
+  },
+  "bulldog": {
+   "name": "bulldog",
+   "also": []
+  },
+  "crayfish": {
+   "name": "rivierkreeft",
+   "also": []
+  },
+  "rooster": {
+   "name": "haan",
+   "also": []
+  },
+  "chicken": {
+   "name": "kip",
+   "also": [
+    "hen"
+   ]
+  },
+  "duck": {
+   "name": "eend",
+   "also": []
+  },
+  "cow": {
+   "name": "koe",
+   "also": [
+    "koeien"
+   ]
+  },
+  "calf": {
+   "name": "kalf",
+   "also": []
+  },
+  "pigeon": {
+   "name": "duif",
+   "also": []
+  },
+  "robin": {
+   "name": "roodborstje",
+   "also": []
+  },
+  "finch": {
+   "name": "vink",
+   "also": []
+  },
+  "heron": {
+   "name": "reiger",
+   "also": []
+  },
+  "crane": {
+   "name": "kraanvogel",
+   "also": []
+  },
+  "ibis": {
+   "name": "ibis",
+   "also": []
+  },
+  "buzzard": {
+   "name": "buizerd",
+   "also": []
+  },
+  "quail": {
+   "name": "kwartel",
+   "also": []
+  },
+  "pheasant": {
+   "name": "fazant",
+   "also": []
+  },
+  "marten": {
+   "name": "marter",
+   "also": []
+  },
+  "mink": {
+   "name": "nerts",
+   "also": []
+  },
+  "weasel": {
+   "name": "wezel",
+   "also": []
+  },
+  "mole": {
+   "name": "mol",
+   "also": []
+  },
+  "vole": {
+   "name": "woelmuis",
+   "also": []
+  },
+  "hare": {
+   "name": "haas",
+   "also": []
+  },
+  "pony": {
+   "name": "pony",
+   "also": []
+  },
+  "mule": {
+   "name": "muildier",
+   "also": []
+  },
+  "newt": {
+   "name": "watersalamander",
+   "also": []
+  },
+  "toad": {
+   "name": "pad",
+   "also": []
+  },
+  "cricket": {
+   "name": "krekel",
+   "also": []
+  },
+  "grasshopper": {
+   "name": "sprinkhaan",
+   "also": []
+  },
+  "moth": {
+   "name": "mot",
+   "also": [
+    "nachtvlinder"
+   ]
+  },
+  "wasp": {
+   "name": "wesp",
+   "also": []
+  },
+  "fly": {
+   "name": "vlieg",
+   "also": []
+  },
+  "flea": {
+   "name": "vlo",
+   "also": []
+  },
+  "tick": {
+   "name": "teek",
+   "also": []
+  },
+  "worm": {
+   "name": "worm",
+   "also": []
+  },
+  "slug": {
+   "name": "naaktslak",
+   "also": []
+  },
+  "snail": {
+   "name": "slak",
+   "also": []
+  },
+  "clam": {
+   "name": "schelpdier",
+   "also": []
+  },
+  "prawn": {
+   "name": "steurgarnaal",
+   "also": []
+  },
+  "salmon": {
+   "name": "zalm",
+   "also": []
+  },
+  "trout": {
+   "name": "forel",
+   "also": []
+  },
+  "cod": {
+   "name": "kabeljauw",
+   "also": []
+  },
+  "carp": {
+   "name": "karper",
+   "also": []
+  },
+  "perch": {
+   "name": "baars",
+   "also": []
+  },
+  "pike": {
+   "name": "snoek",
+   "also": []
+  },
+  "dodo": {
+   "name": "dodo",
+   "also": []
+  },
+  "raptor": {
+   "name": "velociraptor",
+   "also": []
+  },
+  "mammoth": {
+   "name": "mammoet",
+   "also": []
+  },
+  "dinosaur": {
+   "name": "dinosaurus",
+   "also": [
+    "dino"
+   ]
+  },
+  "beagle": {
+   "name": "beagle",
+   "also": []
+  },
+  "husky": {
+   "name": "husky",
+   "also": []
+  },
+  "poodle": {
+   "name": "poedel",
+   "also": []
+  },
+  "seagull": {
+   "name": "meeuw",
+   "also": []
+  }
+ },
+ "kinds": {
+  "vis": [
+   "goldfish",
+   "betta-fish",
+   "pufferfish",
+   "piranha"
+  ]
+ },
+ "never": [
+  "computer",
+  "internet",
+  "google",
+  "wikipedia",
+  "youtube"
+ ]
+}

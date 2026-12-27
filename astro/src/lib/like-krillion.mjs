@@ -1,6 +1,7 @@
-// The words of /games-like-krillion/animals (English) and of the same page in eight more languages (/games-like-krillion/de …).
+import { TONGUES } from './tongue.mjs';
+// The words of /games-like-krillion/animals (English) and of the same page in other languages (/games-like-krillion/de …).
 // People look for "krillion animal version", "Krillion auf Deutsch" or "Krillion en español", and ours is a game of that kind
-// that speaks nine languages. Every page says that it is our own game and what is different about it. The list of other
+// with local questions and names. Every page says that it is our own game and what is different about it. The list of other
 // people's games is English only (lib/krillion-list.mjs). Where Rare Spawn speaks the language (lib/rare-tongues.js) it comes first: it is the
 // one that is most like Krillion. {animals} is how many there are. The last line of `daily` only
 // shows until the daily game speaks the language too. test/like-krillion.test.js reads all of it.
@@ -90,16 +91,64 @@ export const LIKE = {
         ours: 'Os dois jogos são nossos, fomos nós que fizemos. O Krillion é de outras pessoas, que não têm nada a ver com eles.'
     },
     ru: {
-        title: 'Как Krillion, только с боями животных: на русском, бесплатно',
-        description: 'Игра как Krillion на русском: назови животное, которое победит в бою, но еле-еле. Против компа или с друзьями, бесплатно, без ограничений и регистрации.',
-        heading: 'Как Krillion, только с боями животных. И на русском.',
-        lead: 'Тебе выпадает животное, а ты называешь то, которое его победит, но еле-еле. Победа с 1 HP в запасе даёт 100 очков.',
+        title: 'Игры как Krillion на русском: Rare Spawn и бои животных',
+        description: 'Ищешь игру как Krillion на русском? В Rare Spawn вспоминай редких животных, а в Extreme Diff выбирай, кто победит с минимальным перевесом. Бесплатно.',
+        heading: 'Как Krillion на русском, только про животных',
+        lead: 'В Extreme Diff выбери животное, которое победит соперника с минимальным перевесом. Если останется 1 HP, получишь 100 очков.',
         play: 'Играть',
-        note: 'Против компа. Бесплатно, без регистрации, сколько угодно раз.',
-        friends: ['С друзьями', 'Кто-то один играет на большом экране, остальные с телефонов. Заходят по коду, без приложения и без аккаунта. Животное, которое они назовут чаще всего, и твоё дерутся с одним и тем же соперником, и раунд берёт тот, у кого после победы меньше HP. Вдвоём получается дуэль 1 на 1.', 'Открыть комнату'],
-        different: ['Чем отличается от Krillion?', 'В Krillion больше всего очков за самый редкий ответ. Здесь за победу с самым маленьким запасом HP, а отвечать можно любым из {animals} настоящих животных.'],
-        daily: ['Каждый день', 'Семь боёв в день, одинаковых для всех.', 'Открыть 7 боёв дня', 'Эта часть пока только на английском.'],
-        ours: 'Эту игру мы сделали сами. Krillion делают другие люди, и к нашей игре они не имеют отношения.'
+        note: 'Против компьютера. Бесплатно, без регистрации, сколько хочешь.',
+        friends: ['С друзьями', 'Один играет на большом экране, остальные заходят по коду с телефонов. Ваши животные сражаются с одним соперником. Выигрывает тот, у кого после победы осталось меньше HP.', 'Открыть комнату'],
+        different: ['Чем эти игры отличаются от Krillion?', 'В Rare Spawn все вопросы про животных. Чем реже животное ищут в Википедии, тем больше очков. В Extreme Diff на выбор {animals} животных, а ценится победа с минимальным запасом HP.'],
+        daily: ['Каждый день', 'Семь боёв, одинаковых для всех.', 'К боям дня', 'Эта часть пока только на английском.'],
+        ours: 'Обе игры сделали мы. Krillion делают другие люди, мы с ними не связаны.'
+    },
+    tr: {
+        title: 'Krillion gibi Türkçe oyun: Rare Spawn sınırsız oyna',
+        description: 'Krillion Türkçe olsa nasıl olurdu? Rare Spawn ile az bilinen hayvanları yaz. Günün sorularını çöz veya sınırsız oyna. Ücretsiz, üyelik yok.',
+        heading: 'Krillion gibi, Türkçe ve hayvanlarla',
+        lead: 'Diğer oyunumuz Extreme Diff İngilizce. Rakibini kıl payı yenecek hayvanı seç. 1 HP ile kazanırsan 100 puan alırsın.',
+        play: 'İngilizce oyna',
+        note: 'Bilgisayara karşı ücretsiz oyna. Üyelik gerekmez.',
+        friends: ['Arkadaşlarınla oyna', 'Biriniz büyük ekranda oynar, diğerleri telefondan kodla katılır. Hayvanlarınız aynı rakiple karşılaşır. Kazandığında daha az HP kalan öne geçer.', 'İngilizce oda aç'],
+        different: ['Krillion ile farkı ne?', 'Rare Spawn tamamen hayvanlarla ilgili. Az aranan hayvanlar daha çok puan getirir. Extreme Diff ise {animals} hayvan arasından kıl payı kazanacak olanı seçmeni ister.'],
+        daily: ['Her gün', 'Herkes için aynı yedi karşılaşma.', 'Bugünkü karşılaşmalar', 'Bu oyun İngilizce.'],
+        ours: 'İki oyunu da biz yaptık. Krillion başka bir ekibin oyunu, bizimle bağlantısı yok.'
+    },
+    nl: {
+        title: 'Spel als Krillion in het Nederlands: Rare Spawn onbeperkt',
+        description: 'Krillion Nederlands spelen? Probeer Rare Spawn. Bedenk een dier dat bijna niemand opzoekt. Gratis, met elke dag zeven vragen of onbeperkt spelen.',
+        heading: 'Net als Krillion, in het Nederlands en met dieren',
+        lead: 'Ons andere spel, Extreme Diff, is in het Engels. Kies een dier dat maar net wint. Met 1 HP over krijg je 100 punten.',
+        play: 'Speel in het Engels',
+        note: 'Tegen de computer, gratis en zonder account.',
+        friends: ['Samen spelen', 'Eén van jullie speelt op het grote scherm. De rest doet met een code mee op de telefoon. Jullie dieren treffen dezelfde tegenstander. Wie met de minste HP wint, pakt de ronde.', 'Open een Engelse kamer'],
+        different: ['Wat is er anders dan bij Krillion?', 'Rare Spawn draait om dieren. Hoe minder ze worden opgezocht, hoe meer punten. In Extreme Diff kies je uit {animals} dieren en telt de kleinste voorsprong.'],
+        daily: ['Elke dag', 'Zeven gevechten, voor iedereen dezelfde.', 'Bekijk de gevechten van vandaag', 'Dit spel is in het Engels.'],
+        ours: 'Wij hebben beide spellen gemaakt. Krillion is van andere makers en staat los van ons.'
+    },
+    sv: {
+        title: 'Spel som Krillion på svenska: spela Rare Spawn obegränsat',
+        description: 'Sugen på ett spel som Krillion på svenska? Skriv ett djur som få söker på. Spela dagens sju frågor i Rare Spawn eller fortsätt obegränsat, helt gratis.',
+        heading: 'Som Krillion på svenska, fast med djur',
+        lead: 'Vårt andra spel, Extreme Diff, är på engelska. Välj djuret som precis slår motståndaren. Vinner du med 1 HP kvar får du 100 poäng.',
+        play: 'Spela på engelska',
+        note: 'Mot datorn, gratis och utan konto.',
+        friends: ['Spela med kompisar', 'En av er spelar på stor skärm och resten går med via en kod i mobilen. Era djur möter samma motståndare. Den som vinner med minst HP kvar tar omgången.', 'Öppna ett rum på engelska'],
+        different: ['Vad skiljer spelen från Krillion?', 'I Rare Spawn handlar allt om djur. Ju färre som söker på djuret, desto fler poäng. I Extreme Diff väljer du bland {animals} djur och försöker vinna så knappt som möjligt.'],
+        daily: ['Varje dag', 'Sju matcher, samma för alla.', 'Se dagens matcher', 'Det spelet är på engelska.'],
+        ours: 'Vi har gjort båda spelen. Krillion har andra skapare och har ingen koppling till oss.'
+    },
+    id: {
+        title: 'Game mirip Krillion bahasa Indonesia: Rare Spawn tanpa batas',
+        description: 'Cari Krillion versi Indonesia? Coba Rare Spawn, game hewan gratis dalam bahasa Indonesia. Jawab tujuh soal harian atau main tanpa batas.',
+        heading: 'Mirip Krillion, pakai bahasa Indonesia dan serba hewan',
+        lead: 'Game kami yang satu lagi, Extreme Diff, pakai bahasa Inggris. Pilih hewan yang bisa menang tipis. Kalau tersisa 1 HP saat menang, kamu dapat 100 poin.',
+        play: 'Main dalam bahasa Inggris',
+        note: 'Lawan komputer, gratis tanpa daftar.',
+        friends: ['Main bareng teman', 'Satu orang main di layar besar, sisanya masuk pakai kode lewat HP. Hewan kalian menghadapi lawan yang sama. Yang menang dengan sisa HP paling sedikit dapat poin babak itu.', 'Buka ruang bahasa Inggris'],
+        different: ['Apa bedanya dengan Krillion?', 'Di Rare Spawn semua soal tentang hewan. Makin jarang dicari, makin tinggi poinnya. Di Extreme Diff kamu pilih dari {animals} hewan untuk menang setipis mungkin.'],
+        daily: ['Setiap hari', 'Tujuh pertandingan yang sama buat semua.', 'Lihat pertandingan hari ini', 'Game ini pakai bahasa Inggris.'],
+        ours: 'Kami yang bikin kedua game ini. Krillion buatan tim lain dan nggak ada hubungannya dengan kami.'
     },
     ja: {
         title: 'Krillionみたいな動物バトルゲーム（日本語・無料）',
@@ -117,7 +166,7 @@ export const LIKE = {
 export const LIST = '/games-like-krillion';
 export const pathFor = (code) => `${LIST}/${code === 'en' ? 'animals' : code}`;
 // Where its buttons go. Alone it starts at once, and the language comes along.
-export const playFor = (code) => `/vs-chat?solo&go${code === 'en' ? '' : `&lang=${code}`}`;
-export const roomFor = (code) => `/vs-chat${code === 'en' ? '' : `?lang=${code}`}`;
+export const playFor = (code) => `/vs-chat?solo&go${code === 'en' ? '' : `&lang=${TONGUES[code] ? code : 'en'}`}`;
+export const roomFor = (code) => `/vs-chat${code === 'en' ? '' : `?lang=${TONGUES[code] ? code : 'en'}`}`;
 // over the second game, where Rare Spawn comes first
-export const FIGHT = { en: 'Or make them fight', de: 'Oder lass sie kämpfen', es: 'O ponlos a pelear', fr: 'Ou fais-les se battre', it: 'Oppure falli combattere', pl: 'Albo niech walczą', pt: 'Ou coloque os bichos pra lutar' };
+export const FIGHT = { ru: 'Или устрой бой', tr: 'Bir de hayvanları karşılaştır', nl: 'Of laat ze vechten', sv: 'Eller låt djuren mötas', id: 'Atau adu hewannya', en: 'Or make them fight', de: 'Oder lass sie kämpfen', es: 'O ponlos a pelear', fr: 'Ou fais-les se battre', it: 'Oppure falli combattere', pl: 'Albo niech walczą', pt: 'Ou coloque os bichos pra lutar' };

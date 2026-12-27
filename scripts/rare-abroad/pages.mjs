@@ -2,17 +2,17 @@
 // Asks each language's Wikipedia by title and writes got/pages.json: { de: { "Barn owl": [id, title] } }. One request at a time.
 //   node scripts/rare-abroad/pages.mjs [codes]
 import fs from 'node:fs';
-import { cache, here, ours, root } from './where.mjs';
-import { flat } from '../../astro/src/lib/rare-abroad.mjs';
+import { baseFile, cache, here, ours, root } from './where.mjs';
+import { ABROAD } from '../../astro/src/lib/rare-abroad.mjs';
 const read = (file, or) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (error) { if (or !== undefined) return or; throw error; } };
 const wait = (ms) => new Promise((go) => setTimeout(go, ms)), file = `${cache}/got/pages.json`, got = read(file, {});
 const { names } = read(`${cache}/got/labels.json`), looks = read(`${cache}/got/looks.json`), en = await import('../../astro/src/lib/rare.mjs'), byName = new Map(ours().map((one) => [en.keyOf(one.n), one]));
-const codes = process.argv.slice(2).length ? process.argv.slice(2) : ['de', 'es', 'fr', 'it', 'pl', 'pt'];
+const codes = process.argv.slice(2).length ? process.argv.slice(2) : ABROAD;
 for (const code of codes) {
-    const { names: fighters, general } = read(`${root}/data/tongues/${code}.json`), ask = new Map(), said = new Map(), mineTitles = read(`${here}/fix/${code}.json`, {}).pages || {};
+    const { names: fighters, general } = read(baseFile(code)), ask = new Map(), said = new Map(), mineTitles = read(`${here}/fix/${code}.json`, {}).pages || {};
     for (const [word, { name }] of [...Object.entries(fighters).map(([slug, one]) => [slug.replace(/-/g, ' '), one]), ...Object.entries(general)]) {
         const mine = byName.get(en.keyOf(word)); if (mine && looks[code][mine.q] > 0 && names[mine.q]?.[code]?.[1]) continue;
-        const title = mineTitles[word] || name; ask.set(title[0].toUpperCase() + title.slice(1), word); said.set(word, name);
+        const title = mineTitles[word] || name; ask.set(title[0].toLocaleUpperCase(code) + title.slice(1), word); said.set(word, name);
     }
     got[code] = {}; const titles = [...ask.keys()];
     for (let i = 0; i < titles.length; i += 50) {

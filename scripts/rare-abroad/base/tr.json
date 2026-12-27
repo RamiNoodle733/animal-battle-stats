@@ -1,0 +1,2195 @@
+{
+ "names": {
+  "aardvark": {
+   "name": "Yerdomuzu",
+   "also": [
+    "aardvark",
+    "yer domuzu"
+   ]
+  },
+  "aardwolf": {
+   "name": "Böcekçil sırtlan",
+   "also": []
+  },
+  "african-elephant": {
+   "name": "Afrika fili",
+   "also": []
+  },
+  "african-grey-parrot": {
+   "name": "gri papağan",
+   "also": [
+    "jako",
+    "gri Afrika papağanı"
+   ]
+  },
+  "african-lion": {
+   "name": "Afrika aslanı",
+   "also": [
+    "aslan"
+   ]
+  },
+  "african-wild-dog": {
+   "name": "Afrika yaban köpeği",
+   "also": []
+  },
+  "africanized-honey-bee": {
+   "name": "Afrikalılaşmış bal arısı",
+   "also": []
+  },
+  "albatross": {
+   "name": "Albatros",
+   "also": []
+  },
+  "alligator": {
+   "name": "Alligator",
+   "also": []
+  },
+  "alligator-snapping-turtle": {
+   "name": "Timsah kapan kaplumbağası",
+   "also": []
+  },
+  "alpaca": {
+   "name": "alpaka",
+   "also": []
+  },
+  "american-pit-bull-terrier": {
+   "name": "pitbull",
+   "also": [
+    "Amerikan pitbull teriyeri"
+   ]
+  },
+  "anaconda": {
+   "name": "anakonda",
+   "also": []
+  },
+  "anglerfish": {
+   "name": "fener balığı",
+   "also": []
+  },
+  "anteater": {
+   "name": "karıncayiyen",
+   "also": []
+  },
+  "arapaima": {
+   "name": "arapaima",
+   "also": []
+  },
+  "arctic-fox": {
+   "name": "Kutup tilkisi",
+   "also": [
+    "Arktik tilki",
+    "Alopex lagopus",
+    "beyaz tilki"
+   ]
+  },
+  "arctic-wolf": {
+   "name": "Kutup kurdu",
+   "also": []
+  },
+  "armadillo": {
+   "name": "Armadillo",
+   "also": []
+  },
+  "army-ant": {
+   "name": "ordu karıncası",
+   "also": []
+  },
+  "asian-elephant": {
+   "name": "Asya fili",
+   "also": [
+    "Elephas maximus"
+   ]
+  },
+  "axolotl": {
+   "name": "Aksolotl",
+   "also": [
+    "aksolotıl"
+   ]
+  },
+  "baboon": {
+   "name": "Babun",
+   "also": []
+  },
+  "bactrian-camel": {
+   "name": "çift hörgüçlü deve",
+   "also": [
+    "İki hörgüçlü deve",
+    "Baktriya devesi"
+   ]
+  },
+  "badger": {
+   "name": "porsuk",
+   "also": []
+  },
+  "bald-eagle": {
+   "name": "Kel kartal",
+   "also": [
+    "Ak başlı kartal",
+    "Beyaz başlı kartal",
+    "Amerikan Kartalı",
+    "Falco leucocephalus",
+    "ak başlı kartal"
+   ]
+  },
+  "ball-python": {
+   "name": "Kraliyet Pitonu",
+   "also": []
+  },
+  "barn-owl": {
+   "name": "peçeli baykuş",
+   "also": []
+  },
+  "barracuda": {
+   "name": "Barakuda",
+   "also": []
+  },
+  "basking-shark": {
+   "name": "Büyük camgöz",
+   "also": [
+    "Dev köpekbalığı",
+    "Dev köpek balığı"
+   ]
+  },
+  "bearded-dragon": {
+   "name": "sakallı kertenkele",
+   "also": [
+    "sakallı agama"
+   ]
+  },
+  "bearded-vulture": {
+   "name": "sakallı akbaba",
+   "also": [
+    "Kara kuş",
+    "Kuzu kuşu"
+   ]
+  },
+  "beaver": {
+   "name": "Kunduz",
+   "also": []
+  },
+  "belgian-malinois": {
+   "name": "Malinois",
+   "also": [
+    "Belçika çoban köpeği"
+   ]
+  },
+  "beluga-whale": {
+   "name": "Beyaz balina",
+   "also": [
+    "Deniz kanaryası",
+    "Beyaz balina aydın",
+    "Beluga balinası",
+    "Beluga",
+    "Ak balina"
+   ]
+  },
+  "bengal-tiger": {
+   "name": "Bengal kaplanı",
+   "also": []
+  },
+  "betta-fish": {
+   "name": "beta balığı",
+   "also": []
+  },
+  "bighorn-sheep": {
+   "name": "Amerika yaban koyunu",
+   "also": [
+    "Amerika dağ koyunu"
+   ]
+  },
+  "binturong": {
+   "name": "Binturong",
+   "also": []
+  },
+  "bison": {
+   "name": "Bizon",
+   "also": []
+  },
+  "black-bear": {
+   "name": "Amerikan kara ayısı",
+   "also": [
+    "Amerikan siyah ayısı"
+   ]
+  },
+  "black-caiman": {
+   "name": "kara kayman",
+   "also": []
+  },
+  "black-footed-cat": {
+   "name": "Kara ayaklı kedi",
+   "also": []
+  },
+  "black-mamba": {
+   "name": "Kara mamba",
+   "also": [
+    "Siyah mamba"
+   ]
+  },
+  "black-necked-spitting-cobra": {
+   "name": "kara boyunlu kobra",
+   "also": []
+  },
+  "black-panther": {
+   "name": "kara panter",
+   "also": []
+  },
+  "black-rhinoceros": {
+   "name": "Kara gergedan",
+   "also": [
+    "Siyah gergedan"
+   ]
+  },
+  "black-widow": {
+   "name": "karadul",
+   "also": [
+    "kara dul",
+    "karadul örümceği"
+   ]
+  },
+  "blue-ringed-octopus": {
+   "name": "Mavi halkalı ahtapot",
+   "also": []
+  },
+  "blue-whale": {
+   "name": "mavi balina",
+   "also": [
+    "gök balina"
+   ]
+  },
+  "boa-constrictor": {
+   "name": "boa yılanı",
+   "also": [
+    "boa"
+   ]
+  },
+  "bobcat": {
+   "name": "Doru vaşak",
+   "also": []
+  },
+  "bombardier-beetle": {
+   "name": "Bombardıman böceği",
+   "also": []
+  },
+  "bongo": {
+   "name": "bongo",
+   "also": []
+  },
+  "bonobo": {
+   "name": "Bonobo",
+   "also": [
+    "Cüce şempanze",
+    "Pan paniscus",
+    "Pigme şempanze"
+   ]
+  },
+  "boomslang": {
+   "name": "boomslang",
+   "also": []
+  },
+  "bottlenose-dolphin": {
+   "name": "şişe burunlu yunus",
+   "also": []
+  },
+  "bowhead-whale": {
+   "name": "Grönland balinası",
+   "also": []
+  },
+  "box-jellyfish": {
+   "name": "kutu denizanası",
+   "also": []
+  },
+  "brazilian-wandering-spider": {
+   "name": "Brezilya gezgin örümceği",
+   "also": []
+  },
+  "brown-hyena": {
+   "name": "Kahverengi sırtlan",
+   "also": []
+  },
+  "budgerigar": {
+   "name": "Muhabbet kuşu",
+   "also": [
+    "muhabbetkuşu"
+   ]
+  },
+  "bull-shark": {
+   "name": "Boğa köpek balığı",
+   "also": [
+    "Boğa köpekbalığı",
+    "Zambezi köpek balığı",
+    "Bull shark"
+   ]
+  },
+  "bullet-ant": {
+   "name": "mermi karıncası",
+   "also": []
+  },
+  "bullfrog": {
+   "name": "Amerikan boğakurbağası",
+   "also": []
+  },
+  "bushmaster": {
+   "name": "çalı engereği",
+   "also": []
+  },
+  "camel": {
+   "name": "deve",
+   "also": []
+  },
+  "camel-spider": {
+   "name": "deve örümceği",
+   "also": []
+  },
+  "canary": {
+   "name": "kanarya",
+   "also": []
+  },
+  "cape-buffalo": {
+   "name": "Afrika mandası",
+   "also": []
+  },
+  "capuchin-monkey": {
+   "name": "Kapuçin maymunu",
+   "also": []
+  },
+  "capybara": {
+   "name": "kapibara",
+   "also": [
+    "kapibara faresi"
+   ]
+  },
+  "caracal": {
+   "name": "Karakulak",
+   "also": [
+    "Caracal caracal"
+   ]
+  },
+  "cassowary": {
+   "name": "tepeli deve kuşu",
+   "also": []
+  },
+  "caucasian-shepherd-dog": {
+   "name": "Kafkas çoban köpeği",
+   "also": []
+  },
+  "chameleon": {
+   "name": "Bukalemun",
+   "also": []
+  },
+  "cheetah": {
+   "name": "Çita",
+   "also": []
+  },
+  "chimpanzee": {
+   "name": "şempanze",
+   "also": []
+  },
+  "chinchilla": {
+   "name": "çinçilla",
+   "also": []
+  },
+  "clouded-leopard": {
+   "name": "Dumanlı pars",
+   "also": [
+    "Bulutlu pars",
+    "Bulutlu leopar"
+   ]
+  },
+  "cockatiel": {
+   "name": "sultan papağanı",
+   "also": []
+  },
+  "cockatoo": {
+   "name": "Kakadu",
+   "also": []
+  },
+  "coconut-crab": {
+   "name": "Hindistan cevizi yengeci",
+   "also": []
+  },
+  "colossal-squid": {
+   "name": "Devasa kalamar",
+   "also": []
+  },
+  "common-death-adder": {
+   "name": "ölüm engereği",
+   "also": []
+  },
+  "common-eland": {
+   "name": "eland",
+   "also": []
+  },
+  "condor": {
+   "name": "kondor",
+   "also": []
+  },
+  "corn-snake": {
+   "name": "mısır yılanı",
+   "also": []
+  },
+  "cougar": {
+   "name": "puma",
+   "also": []
+  },
+  "coyote": {
+   "name": "Kır kurdu",
+   "also": [
+    "Koyote",
+    "Kojote"
+   ]
+  },
+  "crow": {
+   "name": "Karga",
+   "also": []
+  },
+  "crowned-eagle": {
+   "name": "taçlı kartal",
+   "also": []
+  },
+  "cuttlefish": {
+   "name": "mürekkep balığı",
+   "also": []
+  },
+  "deathstalker-scorpion": {
+   "name": "sarı akrep",
+   "also": []
+  },
+  "dhole": {
+   "name": "Asya yaban köpeği",
+   "also": [
+    "Kızıl köpek",
+    "Hindistan yaban köpeği"
+   ]
+  },
+  "dingo": {
+   "name": "Dingo",
+   "also": [
+    "Avustralya yaban köpeği",
+    "Canis lupus dingo"
+   ]
+  },
+  "donkey": {
+   "name": "eşek",
+   "also": [
+    "merkep",
+    "sıpa"
+   ]
+  },
+  "dragonfly": {
+   "name": "Yusufçuk",
+   "also": []
+  },
+  "dumbo-octopus": {
+   "name": "Dumbo ahtapotu",
+   "also": []
+  },
+  "eastern-brown-snake": {
+   "name": "Doğu kahverengi yılanı",
+   "also": []
+  },
+  "eclectus-parrot": {
+   "name": "eklektus papağanı",
+   "also": []
+  },
+  "electric-eel": {
+   "name": "elektrikli yılan balığı",
+   "also": []
+  },
+  "elephant-seal": {
+   "name": "deniz fili",
+   "also": []
+  },
+  "elk": {
+   "name": "Kanada geyiği",
+   "also": [
+    "Vapiti",
+    "Amerika kızıl geyiği",
+    "Kuzey Amerika Elki"
+   ]
+  },
+  "emperor-penguin": {
+   "name": "İmparator penguen",
+   "also": [
+    "İmparator pengueni"
+   ]
+  },
+  "emperor-scorpion": {
+   "name": "imparator akrebi",
+   "also": []
+  },
+  "emu": {
+   "name": "emu",
+   "also": []
+  },
+  "ethiopian-wolf": {
+   "name": "Habeş kurdu",
+   "also": [
+    "Habeş tilkisi",
+    "Habeş çakalı"
+   ]
+  },
+  "eurasian-eagle-owl": {
+   "name": "Puhu",
+   "also": [
+    "Bubo bubo"
+   ]
+  },
+  "false-killer-whale": {
+   "name": "Yalancı katil balina",
+   "also": []
+  },
+  "fancy-rat": {
+   "name": "Evcil sıçan",
+   "also": []
+  },
+  "fennec-fox": {
+   "name": "Çöl tilkisi",
+   "also": [
+    "Uzun Kulaklı Çöl Tilkisi",
+    "Fennek tilkisi",
+    "Fennek",
+    "Fenek"
+   ]
+  },
+  "ferret": {
+   "name": "Feret",
+   "also": [
+    "Ferret",
+    "Mustela putorius furo",
+    "Evcil kokarca"
+   ]
+  },
+  "fighting-bull": {
+   "name": "dövüş boğası",
+   "also": []
+  },
+  "fin-whale": {
+   "name": "Oluklu balina",
+   "also": [
+    "Fin balinası",
+    "Uzun balina",
+    "Çatal kuyruklu balina",
+    "Çatalkuyruklu balina"
+   ]
+  },
+  "fisher": {
+   "name": "balıkçı sansar",
+   "also": []
+  },
+  "flamingo": {
+   "name": "flamingo",
+   "also": []
+  },
+  "flying-fox": {
+   "name": "uçan tilki",
+   "also": []
+  },
+  "flying-squirrel": {
+   "name": "uçan sincap",
+   "also": []
+  },
+  "fossa": {
+   "name": "Fossa",
+   "also": []
+  },
+  "gaboon-viper": {
+   "name": "Gabon engereği",
+   "also": []
+  },
+  "galapagos-tortoise": {
+   "name": "Galapagos kaplumbağası",
+   "also": []
+  },
+  "gaur": {
+   "name": "Gaur",
+   "also": [
+    "Bos gaurus",
+    "Bibos gaurus"
+   ]
+  },
+  "gazelle": {
+   "name": "ceylan",
+   "also": []
+  },
+  "gecko": {
+   "name": "geko",
+   "also": []
+  },
+  "german-shepherd": {
+   "name": "Alman kurdu",
+   "also": [
+    "Alman çoban köpeği"
+   ]
+  },
+  "gharial": {
+   "name": "Hint gavyali",
+   "also": []
+  },
+  "giant-centipede": {
+   "name": "dev çıyan",
+   "also": []
+  },
+  "giant-forest-hog": {
+   "name": "dev orman domuzu",
+   "also": []
+  },
+  "giant-otter": {
+   "name": "Dev su samuru",
+   "also": []
+  },
+  "giant-panda": {
+   "name": "Dev panda",
+   "also": [
+    "Büyük panda"
+   ]
+  },
+  "giant-squid": {
+   "name": "dev kalamar",
+   "also": []
+  },
+  "gibbon": {
+   "name": "gibon",
+   "also": []
+  },
+  "gila-monster": {
+   "name": "Boncuklu kertenkele",
+   "also": []
+  },
+  "giraffe": {
+   "name": "zürafa",
+   "also": []
+  },
+  "goblin-shark": {
+   "name": "sivri burunlu köpek balığı",
+   "also": []
+  },
+  "golden-eagle": {
+   "name": "kaya kartalı",
+   "also": [
+    "Altın kartal"
+   ]
+  },
+  "goldfish": {
+   "name": "Japon balığı",
+   "also": []
+  },
+  "goliath-birdeater": {
+   "name": "dev kuş örümceği",
+   "also": []
+  },
+  "goliath-grouper": {
+   "name": "dev orfoz",
+   "also": []
+  },
+  "goliath-tigerfish": {
+   "name": "dev kaplan balığı",
+   "also": []
+  },
+  "goose": {
+   "name": "kaz",
+   "also": []
+  },
+  "gorilla": {
+   "name": "Goril",
+   "also": []
+  },
+  "gray-wolf": {
+   "name": "bozkurt",
+   "also": [
+    "kurt"
+   ]
+  },
+  "great-horned-owl": {
+   "name": "Amerika puhusu",
+   "also": [
+    "Bubo virginianus",
+    "Kuzey Amerika puhusu",
+    "Büyük boynuzlu baykuş"
+   ]
+  },
+  "great-white-shark": {
+   "name": "beyaz köpek balığı",
+   "also": [
+    "büyük beyaz köpekbalığı",
+    "beyaz köpekbalığı"
+   ]
+  },
+  "green-anaconda": {
+   "name": "Yeşil anakonda",
+   "also": []
+  },
+  "greenland-shark": {
+   "name": "Grönland köpek balığı",
+   "also": []
+  },
+  "greyhound": {
+   "name": "greyhound",
+   "also": []
+  },
+  "grizzly-bear": {
+   "name": "grizli ayısı",
+   "also": []
+  },
+  "guanaco": {
+   "name": "Guanako",
+   "also": []
+  },
+  "guinea-pig": {
+   "name": "Kobay",
+   "also": []
+  },
+  "gyrfalcon": {
+   "name": "Ak sungur",
+   "also": [
+    "Aksungur",
+    "Şahbaz",
+    "Akdoğan",
+    "Ak doğan"
+   ]
+  },
+  "hammerhead-shark": {
+   "name": "çekiç başlı köpek balığı",
+   "also": [
+    "çekiç balığı"
+   ]
+  },
+  "harpy-eagle": {
+   "name": "harpia kartalı",
+   "also": []
+  },
+  "hedgehog": {
+   "name": "kirpi",
+   "also": []
+  },
+  "hellbender": {
+   "name": "dev su semenderi",
+   "also": []
+  },
+  "hercules-beetle": {
+   "name": "dev gergedan böceği",
+   "also": []
+  },
+  "hippopotamus": {
+   "name": "Su aygırı",
+   "also": [
+    "Suaygırı",
+    "Su aygiri",
+    "Hippopotam",
+    "Nil aygırı",
+    "Nilaygırı",
+    "Hipopotam",
+    "Suaygiri"
+   ]
+  },
+  "honey-badger": {
+   "name": "Bal porsuğu",
+   "also": []
+  },
+  "hornet": {
+   "name": "eşek arısı",
+   "also": []
+  },
+  "house-cat": {
+   "name": "kedi",
+   "also": [
+    "ev kedisi",
+    "evcil kedi",
+    "kediler"
+   ]
+  },
+  "howler-monkey": {
+   "name": "Uluyan maymun",
+   "also": []
+  },
+  "humboldt-squid": {
+   "name": "Humboldt kalamarı",
+   "also": []
+  },
+  "hummingbird": {
+   "name": "Sinek kuşu",
+   "also": []
+  },
+  "humpback-whale": {
+   "name": "Kambur balina",
+   "also": []
+  },
+  "huntsman-spider": {
+   "name": "avcı örümcek",
+   "also": []
+  },
+  "hyacinth-macaw": {
+   "name": "sümbül arası",
+   "also": []
+  },
+  "hyena": {
+   "name": "sırtlan",
+   "also": []
+  },
+  "ibex": {
+   "name": "dağ keçisi",
+   "also": []
+  },
+  "iguana": {
+   "name": "İguana",
+   "also": []
+  },
+  "impala": {
+   "name": "İmpala",
+   "also": [
+    "İmpalalar",
+    "Aepyceros melampus"
+   ]
+  },
+  "indian-cobra": {
+   "name": "Adi kobra",
+   "also": [
+    "Hint kobrası",
+    "Hindistan gözlüklü kobrası",
+    "Gözlüklü yılan"
+   ]
+  },
+  "indian-rhinoceros": {
+   "name": "Hint gergedanı",
+   "also": []
+  },
+  "inland-taipan": {
+   "name": "iç bölge taypanı",
+   "also": []
+  },
+  "jackal": {
+   "name": "Çakal",
+   "also": []
+  },
+  "jaguar": {
+   "name": "jaguar",
+   "also": []
+  },
+  "jaguarundi": {
+   "name": "Yaguarundi",
+   "also": []
+  },
+  "japanese-macaque": {
+   "name": "Japon şebeği",
+   "also": []
+  },
+  "japanese-spider-crab": {
+   "name": "Japon örümcek yengeci",
+   "also": [
+    "Dev japon örümcek yengeci"
+   ]
+  },
+  "kangal": {
+   "name": "Kangal",
+   "also": []
+  },
+  "kangaroo": {
+   "name": "kanguru",
+   "also": []
+  },
+  "kea": {
+   "name": "Kea",
+   "also": [
+    "Nestor notabilis"
+   ]
+  },
+  "king-cobra": {
+   "name": "Kral kobra",
+   "also": [
+    "kral kobrası"
+   ]
+  },
+  "king-crab": {
+   "name": "kral yengeç",
+   "also": []
+  },
+  "kiwi": {
+   "name": "kivi",
+   "also": []
+  },
+  "koala": {
+   "name": "koala",
+   "also": [
+    "keseli ayı"
+   ]
+  },
+  "kodiak-bear": {
+   "name": "Alaska boz ayısı",
+   "also": [
+    "Ursus arctos middendorffi",
+    "Kodyak ayısı",
+    "Kodiac ayısı",
+    "Kodiak ayısı",
+    "Kodiak bear"
+   ]
+  },
+  "komodo-dragon": {
+   "name": "Komodo varanı",
+   "also": []
+  },
+  "kookaburra": {
+   "name": "kukabura",
+   "also": []
+  },
+  "kudu": {
+   "name": "Büyük kudu",
+   "also": []
+  },
+  "ladybug": {
+   "name": "uğur böceği",
+   "also": []
+  },
+  "leatherback-sea-turtle": {
+   "name": "Deri sırtlı deniz kaplumbağası",
+   "also": [
+    "Dermochelys coriacea"
+   ]
+  },
+  "leopard": {
+   "name": "Pars",
+   "also": [
+    "Pelenk",
+    "leopar"
+   ]
+  },
+  "leopard-gecko": {
+   "name": "Leopar gekosu",
+   "also": []
+  },
+  "leopard-seal": {
+   "name": "Pars foku",
+   "also": []
+  },
+  "lionfish": {
+   "name": "Aslan balığı",
+   "also": []
+  },
+  "llama": {
+   "name": "Lama",
+   "also": []
+  },
+  "lobster": {
+   "name": "ıstakoz",
+   "also": []
+  },
+  "lynx": {
+   "name": "Vaşak",
+   "also": []
+  },
+  "macaw": {
+   "name": "ara papağanı",
+   "also": []
+  },
+  "magpie": {
+   "name": "Saksağan",
+   "also": []
+  },
+  "maine-coon": {
+   "name": "Maine Coon",
+   "also": []
+  },
+  "mako-shark": {
+   "name": "Sivriburun camgöz",
+   "also": []
+  },
+  "manatee": {
+   "name": "denizineği",
+   "also": []
+  },
+  "mandrill": {
+   "name": "Mandril",
+   "also": []
+  },
+  "maned-wolf": {
+   "name": "Yeleli kurt",
+   "also": []
+  },
+  "manta-ray": {
+   "name": "manta vatozu",
+   "also": []
+  },
+  "mantis-shrimp": {
+   "name": "mantis karidesi",
+   "also": []
+  },
+  "markhor": {
+   "name": "Burma boynuzlu keçi",
+   "also": []
+  },
+  "marlin": {
+   "name": "marlin",
+   "also": []
+  },
+  "martial-eagle": {
+   "name": "savaş kartalı",
+   "also": []
+  },
+  "meerkat": {
+   "name": "Mirket",
+   "also": [
+    "Mirkat",
+    "Merkat",
+    "Meerkat"
+   ]
+  },
+  "megalodon": {
+   "name": "Megalodon",
+   "also": []
+  },
+  "mexican-red-knee-tarantula": {
+   "name": "Meksika kırmızı dizli tarantulası",
+   "also": []
+  },
+  "monarch-butterfly": {
+   "name": "Kral kelebeği",
+   "also": []
+  },
+  "mongoose": {
+   "name": "firavun faresi",
+   "also": []
+  },
+  "monitor-lizard": {
+   "name": "varan",
+   "also": []
+  },
+  "moose": {
+   "name": "Sığın",
+   "also": [
+    "sığın geyiği"
+   ]
+  },
+  "moray-eel": {
+   "name": "müren",
+   "also": []
+  },
+  "mosquito": {
+   "name": "Sivrisinek",
+   "also": []
+  },
+  "mountain-goat": {
+   "name": "ak dağ keçisi",
+   "also": []
+  },
+  "musk-ox": {
+   "name": "Misk sığırı",
+   "also": []
+  },
+  "naked-mole-rat": {
+   "name": "Çıplak kör fare",
+   "also": []
+  },
+  "narwhal": {
+   "name": "Narval",
+   "also": [
+    "Denizgergedanı",
+    "Boynuzlu balina",
+    "Deniz gergedanı",
+    "Nar balinası"
+   ]
+  },
+  "nautilus": {
+   "name": "Notilus",
+   "also": []
+  },
+  "nile-crocodile": {
+   "name": "Nil timsahı",
+   "also": [
+    "Nil krokodili"
+   ]
+  },
+  "northern-goshawk": {
+   "name": "çakır kuşu",
+   "also": []
+  },
+  "ocean-sunfish": {
+   "name": "Ay balığı",
+   "also": []
+  },
+  "oceanic-whitetip-shark": {
+   "name": "Okyanus beyaz yüzgeçli köpekbalığı",
+   "also": []
+  },
+  "ocelot": {
+   "name": "Oselo",
+   "also": []
+  },
+  "octopus": {
+   "name": "ahtapot",
+   "also": []
+  },
+  "okapi": {
+   "name": "Okapi",
+   "also": []
+  },
+  "opossum": {
+   "name": "opossum",
+   "also": []
+  },
+  "orangutan": {
+   "name": "Orangutan",
+   "also": []
+  },
+  "orca": {
+   "name": "Katil balina",
+   "also": [
+    "Orca",
+    "Orka",
+    "orka"
+   ]
+  },
+  "oryx": {
+   "name": "Oriks",
+   "also": []
+  },
+  "osprey": {
+   "name": "Balık kartalı",
+   "also": [
+    "Balık kartalıgiller",
+    "Balıkkartalıgiller"
+   ]
+  },
+  "ostrich": {
+   "name": "deve kuşu",
+   "also": []
+  },
+  "otter": {
+   "name": "su samuru",
+   "also": []
+  },
+  "pallas-s-cat": {
+   "name": "Pallas kedisi",
+   "also": [
+    "Step kedisi"
+   ]
+  },
+  "pangolin": {
+   "name": "Pangolin",
+   "also": []
+  },
+  "peacock": {
+   "name": "tavus kuşu",
+   "also": []
+  },
+  "pelican": {
+   "name": "Pelikan",
+   "also": []
+  },
+  "peregrine-falcon": {
+   "name": "Bayağı doğan",
+   "also": [
+    "Falco peregrinus",
+    "Gök Doğan",
+    "Gökdoğan",
+    "Falco pelegrinoides madens",
+    "Falco kreyenborgi",
+    "Falco atriceps",
+    "Alaca doğan"
+   ]
+  },
+  "philippine-eagle": {
+   "name": "Maymun yiyen kartal",
+   "also": []
+  },
+  "piranha": {
+   "name": "Pirana",
+   "also": []
+  },
+  "platypus": {
+   "name": "Ornitorenk",
+   "also": []
+  },
+  "poison-dart-frog": {
+   "name": "Zehirli ok kurbağası",
+   "also": []
+  },
+  "polar-bear": {
+   "name": "Kutup ayısı",
+   "also": []
+  },
+  "porcupine": {
+   "name": "Oklu kirpi",
+   "also": []
+  },
+  "portuguese-man-o-war": {
+   "name": "Portekiz savaş gemisi",
+   "also": []
+  },
+  "praying-mantis": {
+   "name": "mantis",
+   "also": []
+  },
+  "proboscis-monkey": {
+   "name": "Hortumlu maymun",
+   "also": []
+  },
+  "pronghorn": {
+   "name": "Amerika antilobu",
+   "also": []
+  },
+  "pufferfish": {
+   "name": "Kirpi balığı",
+   "also": []
+  },
+  "puffin": {
+   "name": "deniz papağanı",
+   "also": []
+  },
+  "pygmy-hippopotamus": {
+   "name": "Cüce su aygırı",
+   "also": []
+  },
+  "python": {
+   "name": "piton",
+   "also": []
+  },
+  "quokka": {
+   "name": "Quokka",
+   "also": []
+  },
+  "quoll": {
+   "name": "keseli sansar",
+   "also": []
+  },
+  "rabbit": {
+   "name": "Ada tavşanı",
+   "also": []
+  },
+  "raccoon": {
+   "name": "rakun",
+   "also": []
+  },
+  "rattlesnake": {
+   "name": "çıngıraklı yılan",
+   "also": []
+  },
+  "raven": {
+   "name": "kuzgun",
+   "also": []
+  },
+  "red-deer": {
+   "name": "Kızıl geyik",
+   "also": [
+    "Bayağı geyik"
+   ]
+  },
+  "red-eared-slider": {
+   "name": "Kızıl yanaklı su kaplumbağası",
+   "also": [
+    "Kızıl kulaklı su kaplumbağası",
+    "Kırmızı yanaklı su kaplumbağası",
+    "Trachemys scripta elegans",
+    "Singapur kaplumbağası"
+   ]
+  },
+  "red-eyed-tree-frog": {
+   "name": "kırmızı gözlü ağaç kurbağası",
+   "also": []
+  },
+  "red-fox": {
+   "name": "kızıl tilki",
+   "also": [
+    "bayağı tilki"
+   ]
+  },
+  "red-panda": {
+   "name": "kızıl panda",
+   "also": [
+    "küçük panda"
+   ]
+  },
+  "red-tailed-hawk": {
+   "name": "Kızıl kuyruklu şahin",
+   "also": [
+    "Buteo jamaicensis"
+   ]
+  },
+  "reindeer": {
+   "name": "Ren geyiği",
+   "also": [
+    "Karibu",
+    "Rengeyiği"
+   ]
+  },
+  "reticulated-python": {
+   "name": "Ağlı Piton Yılanı",
+   "also": [
+    "Ağlı piton"
+   ]
+  },
+  "rhinoceros": {
+   "name": "Gergedan",
+   "also": []
+  },
+  "ring-tailed-lemur": {
+   "name": "Halka kuyruklu maki",
+   "also": [
+    "Halka kuyruklu lemur",
+    "Lemur catta"
+   ]
+  },
+  "rosy-faced-lovebird": {
+   "name": "şeftali yüzlü papağan",
+   "also": []
+  },
+  "rottweiler": {
+   "name": "Rottweiler",
+   "also": [
+    "Rott"
+   ]
+  },
+  "russell-s-viper": {
+   "name": "Russell engereği",
+   "also": []
+  },
+  "russian-tortoise": {
+   "name": "Rus kaplumbağası",
+   "also": []
+  },
+  "sable-antelope": {
+   "name": "samur antilobu",
+   "also": []
+  },
+  "sailfish": {
+   "name": "yelken balığı",
+   "also": []
+  },
+  "salamander": {
+   "name": "Semender",
+   "also": []
+  },
+  "saltwater-crocodile": {
+   "name": "Tuzlu su timsahı",
+   "also": []
+  },
+  "sand-cat": {
+   "name": "kum kedisi",
+   "also": []
+  },
+  "saw-scaled-viper": {
+   "name": "testere pullu engerek",
+   "also": []
+  },
+  "sawfish": {
+   "name": "testere balığı",
+   "also": []
+  },
+  "sea-lion": {
+   "name": "deniz aslanı",
+   "also": []
+  },
+  "sea-otter": {
+   "name": "Deniz samuru",
+   "also": []
+  },
+  "seal": {
+   "name": "fok",
+   "also": []
+  },
+  "secretary-bird": {
+   "name": "sekreter kuşu",
+   "also": []
+  },
+  "serval": {
+   "name": "Serval",
+   "also": []
+  },
+  "shoebill": {
+   "name": "Pabuç gagalı",
+   "also": [
+    "Pabuç Gagalı Leylek"
+   ]
+  },
+  "siberian-tiger": {
+   "name": "Sibirya kaplanı",
+   "also": [
+    "Panthera tigris altaica",
+    "Amur kaplanı"
+   ]
+  },
+  "skunk": {
+   "name": "kokarca",
+   "also": []
+  },
+  "sloth": {
+   "name": "Tembel hayvan",
+   "also": []
+  },
+  "sloth-bear": {
+   "name": "Tembel ayı",
+   "also": []
+  },
+  "snapping-turtle": {
+   "name": "kapan kaplumbağa",
+   "also": []
+  },
+  "snow-leopard": {
+   "name": "Kar parsı",
+   "also": [
+    "Kar leoparı"
+   ]
+  },
+  "snowy-owl": {
+   "name": "Kar baykuşu",
+   "also": []
+  },
+  "south-american-coati": {
+   "name": "Güney Amerika koatisi",
+   "also": []
+  },
+  "southern-ground-hornbill": {
+   "name": "güney yer boynuzgagası",
+   "also": []
+  },
+  "spectacled-bear": {
+   "name": "Gözlüklü ayı",
+   "also": []
+  },
+  "sperm-whale": {
+   "name": "İspermeçet balinası",
+   "also": [
+    "İspermeçet",
+    "Amber balığı",
+    "İspermeçet balinasıgiller",
+    "Amberbalığı",
+    "Kaşalot"
+   ]
+  },
+  "spider-monkey": {
+   "name": "örümcek maymunu",
+   "also": []
+  },
+  "stag-beetle": {
+   "name": "geyik böceği",
+   "also": []
+  },
+  "steller-s-sea-eagle": {
+   "name": "Steller deniz kartalı",
+   "also": []
+  },
+  "stingray": {
+   "name": "vatoz",
+   "also": []
+  },
+  "stoat": {
+   "name": "Kakım",
+   "also": [
+    "Kakum"
+   ]
+  },
+  "stonefish": {
+   "name": "taş balığı",
+   "also": []
+  },
+  "stork": {
+   "name": "leylek",
+   "also": []
+  },
+  "striped-hyena": {
+   "name": "Çizgili sırtlan",
+   "also": [
+    "Bayağı sırtlan",
+    "Andık"
+   ]
+  },
+  "sugar-glider": {
+   "name": "şeker planörü",
+   "also": []
+  },
+  "sun-bear": {
+   "name": "Malaya ayısı",
+   "also": [
+    "Helarctos malayanus"
+   ]
+  },
+  "sun-conure": {
+   "name": "güneş papağanı",
+   "also": []
+  },
+  "swan": {
+   "name": "Kuğu",
+   "also": []
+  },
+  "swordfish": {
+   "name": "Kılıç balığı",
+   "also": [
+    "Kılıçbalığı",
+    "Xiphias gladius"
+   ]
+  },
+  "sydney-funnel-web-spider": {
+   "name": "Sidney huni ağ örümceği",
+   "also": []
+  },
+  "syrian-hamster": {
+   "name": "Suriye hamsterı",
+   "also": []
+  },
+  "takin": {
+   "name": "Takin",
+   "also": [
+    "Budorcas taxicolor"
+   ]
+  },
+  "tapir": {
+   "name": "tapir",
+   "also": []
+  },
+  "tarantula-hawk": {
+   "name": "tarantula arısı",
+   "also": []
+  },
+  "tasmanian-devil": {
+   "name": "Tazmanya keseli sansarı",
+   "also": []
+  },
+  "thresher-shark": {
+   "name": "sapan köpek balığı",
+   "also": []
+  },
+  "tibetan-mastiff": {
+   "name": "Tibet mastifi",
+   "also": []
+  },
+  "tiger-shark": {
+   "name": "Kaplan köpek balığı",
+   "also": [
+    "kaplan köpekbalığı"
+   ]
+  },
+  "titan-beetle": {
+   "name": "dev uzun antenli böcek",
+   "also": []
+  },
+  "toucan": {
+   "name": "Tukan",
+   "also": []
+  },
+  "tuna": {
+   "name": "ton balığı",
+   "also": []
+  },
+  "vampire-bat": {
+   "name": "kan emici yarasa",
+   "also": []
+  },
+  "vampire-squid": {
+   "name": "derin deniz kalamarı",
+   "also": []
+  },
+  "vulture": {
+   "name": "Akbaba",
+   "also": []
+  },
+  "wallaby": {
+   "name": "Wallaby",
+   "also": [
+    "Valabi"
+   ]
+  },
+  "walrus": {
+   "name": "Mors",
+   "also": [
+    "Pasifik morsu",
+    "Mors balığı",
+    "Morsgiller",
+    "Atlantik morsu",
+    "Deniz aygırı",
+    "Morslar"
+   ]
+  },
+  "warthog": {
+   "name": "düğmeli domuz",
+   "also": []
+  },
+  "water-buffalo": {
+   "name": "Asya mandası",
+   "also": [
+    "Kömüş",
+    "Camış",
+    "Camuş",
+    "Manda"
+   ]
+  },
+  "wedge-tailed-eagle": {
+   "name": "kama kuyruklu kartal",
+   "also": []
+  },
+  "wels-catfish": {
+   "name": "Bayağı yayın balığı",
+   "also": []
+  },
+  "whale-shark": {
+   "name": "Balina köpek balığı",
+   "also": [
+    "Balina köpekbalığı",
+    "balina köpekbalığı"
+   ]
+  },
+  "wild-boar": {
+   "name": "yaban domuzu",
+   "also": []
+  },
+  "wild-horse": {
+   "name": "Yaban atı",
+   "also": []
+  },
+  "wild-turkey": {
+   "name": "yabani hindi",
+   "also": []
+  },
+  "wildebeest": {
+   "name": "Gnu",
+   "also": []
+  },
+  "wolverine": {
+   "name": "Kutup porsuğu",
+   "also": []
+  },
+  "wombat": {
+   "name": "vombat",
+   "also": []
+  },
+  "yak": {
+   "name": "yak",
+   "also": []
+  },
+  "yellow-naped-amazon": {
+   "name": "sarı enseli amazon",
+   "also": []
+  },
+  "zebra": {
+   "name": "zebra",
+   "also": []
+  }
+ },
+ "general": {
+  "bear": {
+   "name": "ayı",
+   "also": []
+  },
+  "shark": {
+   "name": "köpek balığı",
+   "also": [
+    "köpekbalığı"
+   ]
+  },
+  "whale": {
+   "name": "balina",
+   "also": []
+  },
+  "elephant": {
+   "name": "fil",
+   "also": []
+  },
+  "rhino": {
+   "name": "gergedan",
+   "also": []
+  },
+  "crocodile": {
+   "name": "timsah",
+   "also": []
+  },
+  "seal": {
+   "name": "fok",
+   "also": []
+  },
+  "tiger": {
+   "name": "kaplan",
+   "also": []
+  },
+  "buffalo": {
+   "name": "manda",
+   "also": []
+  },
+  "lion": {
+   "name": "aslan",
+   "also": []
+  },
+  "leopard": {
+   "name": "leopar",
+   "also": [
+    "pars"
+   ]
+  },
+  "squid": {
+   "name": "kalamar",
+   "also": []
+  },
+  "turtle": {
+   "name": "kaplumbağa",
+   "also": []
+  },
+  "tortoise": {
+   "name": "kara kaplumbağası",
+   "also": []
+  },
+  "wolf": {
+   "name": "kurt",
+   "also": []
+  },
+  "dog": {
+   "name": "köpek",
+   "also": [
+    "it"
+   ]
+  },
+  "hyena": {
+   "name": "sırtlan",
+   "also": []
+  },
+  "python": {
+   "name": "piton",
+   "also": []
+  },
+  "panda": {
+   "name": "panda",
+   "also": []
+  },
+  "otter": {
+   "name": "su samuru",
+   "also": []
+  },
+  "cobra": {
+   "name": "kobra",
+   "also": []
+  },
+  "eel": {
+   "name": "yılan balığı",
+   "also": []
+  },
+  "snake": {
+   "name": "yılan",
+   "also": []
+  },
+  "viper": {
+   "name": "engerek",
+   "also": []
+  },
+  "monkey": {
+   "name": "maymun",
+   "also": []
+  },
+  "eagle": {
+   "name": "kartal",
+   "also": []
+  },
+  "owl": {
+   "name": "baykuş",
+   "also": []
+  },
+  "fox": {
+   "name": "tilki",
+   "also": []
+  },
+  "hawk": {
+   "name": "şahin",
+   "also": []
+  },
+  "crab": {
+   "name": "yengeç",
+   "also": []
+  },
+  "cat": {
+   "name": "kedi",
+   "also": [
+    "pisi"
+   ]
+  },
+  "octopus": {
+   "name": "ahtapot",
+   "also": []
+  },
+  "parrot": {
+   "name": "papağan",
+   "also": []
+  },
+  "spider": {
+   "name": "örümcek",
+   "also": []
+  },
+  "rat": {
+   "name": "sıçan",
+   "also": []
+  },
+  "scorpion": {
+   "name": "akrep",
+   "also": []
+  },
+  "frog": {
+   "name": "kurbağa",
+   "also": []
+  },
+  "ant": {
+   "name": "karınca",
+   "also": []
+  },
+  "beetle": {
+   "name": "kınkanatlı",
+   "also": []
+  },
+  "ox": {
+   "name": "öküz",
+   "also": []
+  },
+  "dolphin": {
+   "name": "yunus",
+   "also": []
+  },
+  "antelope": {
+   "name": "antilop",
+   "also": []
+  },
+  "camel": {
+   "name": "deve",
+   "also": []
+  },
+  "panther": {
+   "name": "panter",
+   "also": []
+  },
+  "ray": {
+   "name": "vatoz",
+   "also": []
+  },
+  "goat": {
+   "name": "keçi",
+   "also": []
+  },
+  "boar": {
+   "name": "yaban domuzu",
+   "also": []
+  },
+  "horse": {
+   "name": "at",
+   "also": [
+    "beygir"
+   ]
+  },
+  "deer": {
+   "name": "geyik",
+   "also": []
+  },
+  "sheep": {
+   "name": "koyun",
+   "also": []
+  },
+  "badger": {
+   "name": "porsuk",
+   "also": []
+  },
+  "lizard": {
+   "name": "kertenkele",
+   "also": []
+  },
+  "falcon": {
+   "name": "doğan",
+   "also": []
+  },
+  "shrimp": {
+   "name": "karides",
+   "also": []
+  },
+  "penguin": {
+   "name": "penguen",
+   "also": []
+  },
+  "jellyfish": {
+   "name": "denizanası",
+   "also": []
+  },
+  "turkey": {
+   "name": "hindi",
+   "also": []
+  },
+  "vulture": {
+   "name": "akbaba",
+   "also": []
+  },
+  "lemur": {
+   "name": "lemur",
+   "also": []
+  },
+  "squirrel": {
+   "name": "sincap",
+   "also": []
+  },
+  "centipede": {
+   "name": "çıyan",
+   "also": []
+  },
+  "mantis": {
+   "name": "mantis",
+   "also": []
+  },
+  "bat": {
+   "name": "yarasa",
+   "also": []
+  },
+  "butterfly": {
+   "name": "kelebek",
+   "also": []
+  },
+  "tarantula": {
+   "name": "tarantula",
+   "also": []
+  },
+  "bee": {
+   "name": "arı",
+   "also": []
+  },
+  "hamster": {
+   "name": "hamster",
+   "also": []
+  },
+  "gecko": {
+   "name": "geko",
+   "also": []
+  },
+  "macaw": {
+   "name": "ara papağanı",
+   "also": []
+  },
+  "catfish": {
+   "name": "yayın balığı",
+   "also": []
+  },
+  "mouse": {
+   "name": "fare",
+   "also": []
+  },
+  "sparrow": {
+   "name": "serçe",
+   "also": []
+  },
+  "starfish": {
+   "name": "denizyıldızı",
+   "also": []
+  },
+  "porpoise": {
+   "name": "mutur",
+   "also": []
+  },
+  "bulldog": {
+   "name": "buldog",
+   "also": []
+  },
+  "crayfish": {
+   "name": "kerevit",
+   "also": []
+  },
+  "rooster": {
+   "name": "horoz",
+   "also": []
+  },
+  "chicken": {
+   "name": "tavuk",
+   "also": []
+  },
+  "duck": {
+   "name": "ördek",
+   "also": []
+  },
+  "cow": {
+   "name": "inek",
+   "also": []
+  },
+  "calf": {
+   "name": "buzağı",
+   "also": []
+  },
+  "pigeon": {
+   "name": "güvercin",
+   "also": []
+  },
+  "robin": {
+   "name": "kızılgerdan",
+   "also": []
+  },
+  "finch": {
+   "name": "ispinoz",
+   "also": []
+  },
+  "heron": {
+   "name": "balıkçıl",
+   "also": []
+  },
+  "crane": {
+   "name": "turna",
+   "also": []
+  },
+  "ibis": {
+   "name": "aynak",
+   "also": []
+  },
+  "buzzard": {
+   "name": "şahin",
+   "also": []
+  },
+  "quail": {
+   "name": "bıldırcın",
+   "also": []
+  },
+  "pheasant": {
+   "name": "sülün",
+   "also": []
+  },
+  "marten": {
+   "name": "sansar",
+   "also": []
+  },
+  "mink": {
+   "name": "vizon",
+   "also": []
+  },
+  "weasel": {
+   "name": "gelincik",
+   "also": []
+  },
+  "mole": {
+   "name": "köstebek",
+   "also": []
+  },
+  "vole": {
+   "name": "tarla faresi",
+   "also": []
+  },
+  "hare": {
+   "name": "yaban tavşanı",
+   "also": []
+  },
+  "pony": {
+   "name": "midilli",
+   "also": []
+  },
+  "mule": {
+   "name": "katır",
+   "also": []
+  },
+  "newt": {
+   "name": "su semenderi",
+   "also": []
+  },
+  "toad": {
+   "name": "kara kurbağası",
+   "also": []
+  },
+  "cricket": {
+   "name": "cırcır böceği",
+   "also": []
+  },
+  "grasshopper": {
+   "name": "çekirge",
+   "also": []
+  },
+  "moth": {
+   "name": "güve",
+   "also": []
+  },
+  "wasp": {
+   "name": "yaban arısı",
+   "also": []
+  },
+  "fly": {
+   "name": "sinek",
+   "also": []
+  },
+  "flea": {
+   "name": "pire",
+   "also": []
+  },
+  "tick": {
+   "name": "kene",
+   "also": []
+  },
+  "worm": {
+   "name": "solucan",
+   "also": []
+  },
+  "slug": {
+   "name": "sümüklü böcek",
+   "also": []
+  },
+  "snail": {
+   "name": "salyangoz",
+   "also": []
+  },
+  "clam": {
+   "name": "midye",
+   "also": []
+  },
+  "prawn": {
+   "name": "iri karides",
+   "also": []
+  },
+  "salmon": {
+   "name": "somon",
+   "also": []
+  },
+  "trout": {
+   "name": "alabalık",
+   "also": []
+  },
+  "cod": {
+   "name": "morina",
+   "also": []
+  },
+  "carp": {
+   "name": "sazan",
+   "also": []
+  },
+  "perch": {
+   "name": "levrek",
+   "also": []
+  },
+  "pike": {
+   "name": "turna balığı",
+   "also": []
+  },
+  "dodo": {
+   "name": "dodo",
+   "also": []
+  },
+  "raptor": {
+   "name": "velosiraptor",
+   "also": []
+  },
+  "mammoth": {
+   "name": "mamut",
+   "also": []
+  },
+  "dinosaur": {
+   "name": "dinozor",
+   "also": []
+  },
+  "beagle": {
+   "name": "beagle",
+   "also": []
+  },
+  "husky": {
+   "name": "husky",
+   "also": []
+  },
+  "poodle": {
+   "name": "kaniş",
+   "also": []
+  },
+  "seagull": {
+   "name": "martı",
+   "also": []
+  }
+ },
+ "kinds": {
+  "balık": [
+   "goldfish",
+   "betta-fish",
+   "pufferfish",
+   "piranha"
+  ]
+ },
+ "never": [
+  "computer",
+  "internet",
+  "google",
+  "wikipedia",
+  "youtube"
+ ]
+}

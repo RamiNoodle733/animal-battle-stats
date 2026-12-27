@@ -16,9 +16,13 @@ raw data is too big for the repo and lives in `.cache/rare-abroad` (not in Git).
 | `check.mjs [codes]` | The best-known animals for somebody who speaks the language: `<code>/check.txt` |
 | `letters.mjs [codes]` | `letters.json`, what "Tiere mit N" shows, and `<code>/shown.txt` |
 | `fixture.mjs [codes]`, then `fixture.mjs` | The test's answers per language (several can run side by side), then all of them into `test/fixtures/rare-answers-abroad.json` |
-| `updates.mjs <2026-12-27>` | The new pages' dates in `data/page-updates.json` |
+| `updates.mjs <2026-12-27>` | Dates for missing addresses only in `data/page-updates.json` |
 
-Written by hand, and the only place to correct something:
+Where to correct a language:
+
+- `base/<code>.json` supplies `names`, `general`, `kinds` and `never` when only Rare Spawn speaks a language. The builder uses
+  `data/tongues/<code>.json` where the rest of the site already speaks it. `said/extra.json` supplies missing account and score lines.
+- `spell` in `astro/src/lib/rare-abroad.mjs` is the shared spelling table for letters in addresses and filenames. Keep these spellings stable.
 
 - `said/<code>.json`: every line of the game and its pages, the questions, and the words the questions look for.
 - `typed/<code>.json`: about a thousand answers people would type, by question.

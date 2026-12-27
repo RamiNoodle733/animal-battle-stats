@@ -3,10 +3,11 @@
 // the pages it leads to. Whoever is done with all three gets the photo game, which never runs out.
 // Extreme Diff and Rare Spawn also exist in other languages, and there each of the two leads to the other. tongue: the language of the page,
 // when that is settled already (/de/rare-spawn). /extreme-diff can change it any time, so it brings the way for each.
+import { TONGUES } from '../lib/tongue.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rarest } from '../lib/rare-pictures.js';
-import { TONGUES_OF_RARE, pathIn, rareIn } from '../lib/rare-tongues.js';
+import { TONGUES_OF_RARE, fightIn, pathIn, rareIn } from '../lib/rare-tongues.js';
 import { stamped } from '../lib/games.js';
 import { FIRST, roundOf } from '../lib/zoom.mjs';
 import photos from '../../../data/zoom.json';
@@ -21,13 +22,13 @@ const GAMES = [
 const [diff, rare] = GAMES;
 const daily = (code) => JSON.parse(fs.readFileSync(path.resolve('data', 'tongues', 'daily', `${code}.json`), 'utf8')).lines;
 const abroad = game === 'extreme-diff'
-    ? TONGUES_OF_RARE.map((code) => ({ ...rare, code, href: pathIn(code), words: rareIn(code).game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'].split(/(?<=[.!])\s/)[0].replace(/\.$/, '') }))
-    : tongue ? [{ ...diff, code: tongue, href: `/extreme-diff?lang=${tongue}`, words: daily(tongue)['Name an animal that wins the fight,<br>but only barely.'].replace('<br>', ' ').replace(/\.$/, '') }] : [];
+    ? TONGUES_OF_RARE.filter((code) => TONGUES[code]).map((code) => ({ ...rare, code, href: pathIn(code), words: rareIn(code).game.lines['Name an animal nobody else thinks of. The fewer people look it up, the more points.'].split(/(?<=[.!])\s/)[0].replace(/\.$/, '') }))
+    : tongue ? [{ ...diff, code: tongue, href: fightIn(tongue), words: !TONGUES[tongue] ? rareIn(tongue).page.fights_link : daily(tongue)['Name an animal that wins the fight,<br>but only barely.'].replace('<br>', ' ').replace(/\.$/, '') }] : [];
 ---
 {abroad.length > 0 && (
     <div class="dt dt-abroad">
         {abroad.map(({ id, code, href, name, words, photo, logo, sign }) => (
-            <a class={`dt-${id}`} href={href} lang={code} hreflang={code} data-sfx="go">
+            <a class={`dt-${id}`} href={href} lang={code} hreflang={TONGUES[code] ? code : 'en'} data-sfx="go">
                 <img src={photo} width="800" height="450" alt="" loading="lazy" />
                 {logo ? <img class="dt-logo" src={logo} width="400" height="265" alt="" loading="lazy" /> : <i aria-hidden="true">{sign}</i>}
                 <span><b>{name}</b><small>{words}</small></span>
@@ -58,7 +59,8 @@ const abroad = game === 'extreme-diff'
     .dt.dt-abroad:not(:lang(en)) { display: grid; }
     .dt.dt-abroad a { display: none; }
     :global(html[lang="de"]) .dt-abroad a[lang="de"], :global(html[lang="es"]) .dt-abroad a[lang="es"], :global(html[lang="fr"]) .dt-abroad a[lang="fr"],
-    :global(html[lang="it"]) .dt-abroad a[lang="it"], :global(html[lang="pl"]) .dt-abroad a[lang="pl"], :global(html[lang="pt"]) .dt-abroad a[lang="pt"] { display: flex; }
+    :global(html[lang="it"]) .dt-abroad a[lang="it"], :global(html[lang="pl"]) .dt-abroad a[lang="pl"], :global(html[lang="pt"]) .dt-abroad a[lang="pt"],
+    :global(html[lang="ru"]) .dt-abroad a[lang="ru"], :global(html[lang="tr"]) .dt-abroad a[lang="tr"], :global(html[lang="nl"]) .dt-abroad a[lang="nl"], :global(html[lang="sv"]) .dt-abroad a[lang="sv"], :global(html[lang="id"]) .dt-abroad a[lang="id"] { display: flex; }
     .dt h2 { margin: 0; font: 900 1.75rem/1 var(--font-display); letter-spacing: .01em; text-align: center; color: var(--gold-2); }
     .dt p { margin: 0; font-weight: 700; text-align: center; color: var(--text-2); }
     .dt p:empty { display: none; }

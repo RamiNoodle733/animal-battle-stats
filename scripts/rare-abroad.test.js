@@ -87,7 +87,7 @@ for (const code of CODES) test(`${code}: a whole day, the score, the text for a 
         assert.equal(await text(page, 'turn'), fill(lines['{i} of {n}'], { i: at + 1, n: SIZE }));
         if (!at) await photo(page, `${code}-ask`);
         assert.deepEqual((await seen(page)).filter((words) => english.has(words.toLowerCase())), [], 'left in English');
-        await page.locator('[data-text]').fill(name.toLowerCase());
+        await page.locator('[data-text]').fill(name.toLocaleLowerCase(code));
         await page.keyboard.press('Enter');
         await phase(page, 'show');
         assert.equal(await text(page, 'name'), name);

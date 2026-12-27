@@ -1,0 +1,56 @@
+{
+ "names": {
+  "Q140": [
+   "singa",
+   "singa Afrika"
+  ],
+  "Q18498": [
+   "serigala",
+   "serigala abu-abu"
+  ],
+  "Q129026": [
+   "hiu putih",
+   "hiu putih besar",
+   "ikan hiu putih"
+  ],
+  "Q47328": [
+   "jangkrik",
+   "jangkrik sejati"
+  ],
+  "Q10850": [
+   "hewan pengerat",
+   "pengerat"
+  ],
+  "Q25222": [
+   "burung hantu"
+  ],
+  "Q34505": [
+   "kuda nil",
+   "kudanil"
+  ]
+ },
+ "also": {
+  "Q7372": [
+   "ikan hiu"
+  ],
+  "Q146": [
+   "kucing kampung"
+  ],
+  "Q19939": [
+   "macan"
+  ]
+ },
+ "drop": [
+  "Q42712",
+  "Q7303",
+  "Q127251",
+  "Q1263655",
+  "Q772052",
+  "Q752141",
+  "Q854788",
+  "Q12255877",
+  "Q184820",
+  "Q1960850",
+  "Q163794"
+ ]
+}

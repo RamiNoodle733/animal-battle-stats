@@ -1,21 +1,21 @@
 // Step 1 per language: every animal with its names there, its look-ups there and its groups. -> <code>/all.json, <code>/check.txt (the best-known ones, for a helper)
 import fs from 'node:fs';
-import { cache, here, ours, root } from './where.mjs';
+import { baseFile, cache, here, ours, root } from './where.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const { flat, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
+const { ABROAD, flat, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 const en = await import(`file:///${root}/astro/src/lib/rare.mjs`);
 const { PIG } = await import(`file:///${root}/scripts/families.mjs`);
 const own = ours();
 const { latin, names } = read(`${cache}/got/labels.json`), seen = read(`${cache}/got/looks.json`);
 const byName = new Map(own.map((o) => [en.keyOf(o.n), o]));
 // our 345 fighters: their names were checked for the daily game
-export const codes = process.argv.slice(2).length ? process.argv.slice(2) : ['de', 'es', 'fr', 'it', 'pl', 'pt'];
+export const codes = process.argv.slice(2).length ? process.argv.slice(2) : ABROAD;
 const LATIN = /^[A-Z][a-z]+(us|um|is|a|es|ii|i|ae|on|os|ops|ax|ix|ex|or|er|ns)( (cf\. )?[a-z-]+){0,3}$/;
 for (const code of codes) {
     const said = read(`${here}/said/${code}.json`);
     const T = makeTongue(code, said, { top: 6000, low: 120, heads: {} });
-    const tongues = read(`${root}/data/tongues/${code}.json`);
+    const tongues = read(baseFile(code));
     const never = new Set((tongues.never || []).map(flat));
     const all = [];
     let none = 0, onlyLatin = 0, pigs = 0;

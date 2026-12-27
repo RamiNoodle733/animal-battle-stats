@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { cache, here, root } from './where.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
-const { ABROAD, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
+const { flat, ABROAD, makeTongue } = await import(`file:///${root}/astro/src/lib/rare-abroad.mjs`);
 export function open(code) {
     const dir = `${root}/data/rare/abroad/${code}`, game = read(`${dir}/game.json`), T = makeTongue(code, game, game.count);
     const file = (l) => (fs.existsSync(`${dir}/names/${l}.json`) ? read(`${dir}/names/${l}.json`) : { animals: [], names: [] });
@@ -11,11 +11,11 @@ export function open(code) {
     const ask = (id, typed) => { const f = T.filesFor(typed, id); return f.length ? T.judge(id, typed, T.bookOf(...f.map(one))) : { is: 'unknown' }; };
     return { T, game, ask };
 }
-if (process.argv[1].endsWith('typed.mjs')) for (const code of process.argv.slice(2).length ? process.argv.slice(2) : ABROAD) {
+if (process.argv[1]?.endsWith('typed.mjs')) for (const code of process.argv.slice(2).length ? process.argv.slice(2) : ABROAD) {
     const { T, ask } = open(code), typed = read(`${here}/typed/${code}.json`); let all = 0; const no = {}, points = [], slip = [];
     for (const [id, list] of Object.entries(typed)) for (const word of list) {
-        const at = id === 'plain' ? 'plain' : id; const question = id === 'plain' ? T.keyOf(word)[0] : id.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace('ł', 'l');
-        if (id === 'plain' && !/[a-z]/.test(question)) continue; all += 1; const start = Date.now(); const got = ask(question, word); points.push(Date.now() - start);
+        const at = id === 'plain' ? 'plain' : id; const question = id === 'plain' ? T.keyOf(word)[0] : flat(id);
+        if (id === 'plain' && !/\p{L}/u.test(question)) continue; all += 1; const start = Date.now(); const got = ask(question, word); points.push(Date.now() - start);
         if (got.is !== 'yes') (no[at] ??= []).push(`${word}${got.is === 'no' ? ' (NO)' : got.is === 'unknown' ? '' : ` (${got.is})`}`); else if (got.slip) slip.push(`${word}>${got.name}`);
     }
     const bad = Object.values(no).flat().length;

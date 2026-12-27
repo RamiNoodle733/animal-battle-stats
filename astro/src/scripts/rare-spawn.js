@@ -292,12 +292,20 @@ if (english) {
 } else {
     Promise.all([GAMES[`../../../data/rare/abroad/${code}/game.json`](), import('../lib/rare-abroad.mjs')]).then(([{ default: own }, { makeTongue }]) => {
         speak(code, { lines: own.lines });
+        // A link can reach someone before this language's first daily set. Only unlimited rounds are playable then.
+        if (!endless && dayNumber(Date.now()) < own.plan.first) {
+            $('play').textContent = say('Unlimited');
+            $('play').addEventListener('click', () => location.assign(`${home}/unlimited`));
+            if (early) $('play').click();
+            return;
+        }
         rules = { ...makeTongue(code, own, own.count), plan: own.plan };
         ready = true;
         open();
         if (early && box.dataset.phase === 'start') ask();
     }).catch(() => toast(box.dataset.failed));
-    if (code === 'pl') import('./tongue-pl.js').catch(() => {}); // letters the site's fonts don't bring along
+    if (code === 'ru') import('./tongue-ru.js').catch(() => {});
+    if (code === 'pl' || code === 'tr') import('./tongue-pl.js').catch(() => {}); // letters the site's fonts don't bring along
 }
 for (const [name, keep] of [[english ? 'ladders' : `${code}/ladders`, (all) => { ladders = all; }], ['credits', (all) => { credits = all; }]]) file(name).then(keep).catch(() => {});
 // (the tables and "Play with friends" need the animals' pictures, so they come a moment later)

@@ -10,7 +10,7 @@ import { ROUNDS, SECONDS } from '../lib/extreme-diff.mjs';
 import { CHECKED } from '../lib/krillion-list.mjs';
 import { LIKE, LIST, pathFor, playFor } from '../lib/like-krillion.mjs';
 import { SIZE, SECONDS as TIME } from '../lib/rare.mjs';
-import { TONGUES } from '../lib/tongue.mjs';
+import { nameOf } from '../lib/rare-tongues.js';
 
 const { heading, lead, animal, kinds, questions, path, endless = false } = Astro.props;
 const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -71,7 +71,7 @@ if (endless) ways.reverse();
 
     <p class="gl-note">Krillion and the other games belong to the people who made them. We have nothing to do with them, and nobody paid to be on this page. We last checked every one of them on {checked}.</p>
     <nav aria-label="Language">
-        {Object.keys(LIKE).map((code) => (code === 'en' ? <a href={LIST} aria-current={path === LIST ? 'page' : undefined}>{TONGUES.en}</a> : <a href={pathFor(code)} lang={code} hreflang={code}>{TONGUES[code]}</a>))}
+        {Object.keys(LIKE).map((code) => (code === 'en' ? <a href={LIST} aria-current={path === LIST ? 'page' : undefined}>{nameOf('en')}</a> : <a href={pathFor(code)} lang={code} hreflang={code}>{nameOf(code)}</a>))}
     </nav>
     <MoreToDo here={path} />
 </article>

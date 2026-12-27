@@ -4,18 +4,36 @@
 // data/rare/abroad/<language>/: game.json (every word, count: { top, low, known, heads }, the days), page.json, ladders.json, letters.json and names/<letter>.json.
 import { GROUPS, KINDS, slips } from './rare.mjs';
 
-export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt'];
+export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
+
+// Permanent ASCII spellings for both URLs and names files. In the game ё folds to е.
+const RUSSIAN = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя';
+const spellings = 'a b v g d e yo zh z i y k l m n o p r s t u f kh ts ch sh shch hard-sign yery soft-sign eh yu ya'.split(' ');
+const SPELLINGS = {
+    ...Object.fromEntries([...RUSSIAN].map((letter, index) => [letter, spellings[index]])),
+    ñ: 'enie', ł: 'l-przekreslone', ś: 's-z-kreska', ż: 'z-z-kropka',
+    å: 'aa', ä: 'ae', ö: 'oe', ç: 'c-cedilla', ş: 's-cedilla', ü: 'ue', ı: 'i-noktasiz', ğ: 'g-yumusak'
+};
+export const spell = (letter) => SPELLINGS[letter] || letter;
+export const alphabet = (code) => (code === 'ru' ? RUSSIAN.replace('ё', '') : 'abcdefghijklmnopqrstuvwxyz');
+export const fileLetter = (key) => (/^[a-zа-я]/.test(key) ? spell(key[0]) : '0');
+export const compounds = (code) => ['de', 'nl', 'sv'].includes(code);
 
 const OTHER = { ß: 'ss', ł: 'l', ø: 'o', æ: 'ae', œ: 'oe', đ: 'd', ı: 'i', þ: 'th', ð: 'd' };
-const bare = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ');
+const bare = (text) => text.toLowerCase().normalize('NFD').replace(/и\u0306/g, 'й').replace(/[\u0300-\u036f]/g, '').replace(/\([^)]*\)/g, ' ');
 // letters without accents and nothing else: "Weißer Hai" is "weisser hai"
-export const flat = (text) => bare(text).replace(/[ßłøæœđıþð]/g, (one) => OTHER[one]).replace(/[^a-z0-9]+/g, ' ').trim();
+export const flat = (text) => bare(text).replace(/[ßłøæœđıþð]/g, (one) => OTHER[one]).replace(/[^a-zа-я0-9]+/g, ' ').trim();
 // with its accents, for the words inside a name: there is no "rot" in "Kröte"
-const spoken = (text) => text.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const spokenIn = (code) => (text) => text.toLocaleLowerCase(code).replace(/ё/g, 'е').replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 // One animal or many, he or she: "Löwe" and "Löwen", "gato" and "gatas", "gatto" and "gatti" are the same. `least`: what has to be left of a word.
 const cut = (word, end, least = 3) => { const short = word.replace(end, ''); return short.length >= least ? short : word; };
 const STEM = {
+    ru: (word) => cut(word, /(ыми|ими|ого|его|ому|ему|ами|ями|ая|яя|ое|ее|ый|ий|ой|ые|ие|ую|юю|ых|их|ым|им|ом|ем|ам|ям|ах|ях|ов|ев|ей|[аыияуео])$/),
+    tr: (word) => cut(word, /l[ae]r(i|den|dan|in|a|e)?$/).replace(/g[iu]$/, 'k'),
+    nl: (word) => cut(word, /(en|s)$/).replace(/([aeiou])\1([a-z])$/, '$1$2').replace(/([a-z])\1$/, '$1'),
+    sv: (word) => cut(word, /(orna|arna|erna|or|ar|er|en|et|na|a)$/),
+    id: (word) => word,
     de(word) {
         let now = word.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
         for (let before = ''; before !== now;) { before = now; now = cut(now, /(en|er|em|es|e|n|s)$/); }
@@ -29,6 +47,11 @@ const STEM = {
 };
 // Words that sound the same: "caballo" and "cavallo", "Fuchs" and "Fux"
 const SOUND = {
+    ru: [[/[ъь]/g, ''], [/тс/g, 'ц']],
+    tr: [[/([aeiou])g/g, '$1']],
+    nl: [[/ij/g, 'ei'], [/au/g, 'ou'], [/ph/g, 'f']],
+    sv: [[/ck/g, 'k'], [/skj|stj/g, 'sj']],
+    id: [[/oe/g, 'u'], [/tj/g, 'c'], [/dj/g, 'j']],
     de: [[/ph/g, 'f'], [/th/g, 't'], [/v/g, 'f'], [/chs/g, 'x'], [/ck/g, 'k'], [/tz/g, 'z'], [/y/g, 'i'], [/ie/g, 'i'], [/dt/g, 't'], [/([aou])h/g, '$1']],
     es: [[/v/g, 'b'], [/ch/g, '1'], [/h/g, ''], [/ll/g, 'y'], [/c([ei])/g, 's$1'], [/z/g, 's'], [/qu/g, 'k'], [/c/g, 'k'], [/g([ei])/g, 'j$1'], [/w/g, 'gu']],
     pt: [[/ch/g, 'x'], [/h/g, ''], [/c([ei])/g, 's$1'], [/z/g, 's'], [/qu/g, 'k'], [/c/g, 'k'], [/g([ei])/g, 'j$1'], [/ou/g, 'o'], [/y/g, 'i']],
@@ -40,34 +63,37 @@ const SOUND = {
 // The questions that ask for a kind of animal, for a word in its name and for its letters
 const KIND = { ...GROUPS, anybird: 'v', anyfish: 'f' };
 export const WORDS = ['colour', 'body', 'food', 'job', 'place', 'size', 'direction', 'number', 'sky', 'water', 'plant', 'beast'];
-const whole = (name) => flat(name).replace(/ /g, '');
+const whole = (name) => flat(name).replace(/[^\p{L}]/gu, '');
 const SPELLED = {
     four: (name) => whole(name).length === 4,
     five: (name) => whole(name).length === 5,
     six: (name) => whole(name).length === 6,
-    long: (name) => /^[a-z]{10,}$/.test(flat(name)),
-    double: (name) => /([a-z])\1/.test(bare(name)),
+    long: (name) => /^\p{L}{10,}$/u.test(flat(name)),
+    double: (name) => /(\p{L})\1/u.test(bare(name)),
     same: (name) => whole(name).length > 1 && whole(name)[0] === whole(name).at(-1)
 };
 
 // said and count: the two files of the language. What comes back has the names and the ways of lib/rare.mjs.
 export function makeTongue(code, said, count) {
     const stem = STEM[code];
-    const keyOf = (text) => flat(text).split(' ').map(stem).join('');
+    const spoken = spokenIn(code);
+    // A Turkish compound can be written together or apart. Fold dotted and dotless i only after local casing.
+    const plain = code === 'tr' ? (text) => flat(text.toLocaleLowerCase(code)) : flat;
+    const keyOf = (text) => plain(text).split(' ').map(stem).join('');
     const { words } = said;
     const set = (list) => new Set(list.map(flat));
     const articles = set(words.articles);
     // what somebody typed, without "der" or "mi" in front
-    const clean = (typed) => { const parts = flat(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
+    const clean = (typed) => { const parts = plain(typed).split(' '); while (parts.length > 1 && articles.has(parts[0])) parts.shift(); return parts.join(' '); };
     const heads = new Map(Object.entries(count.heads)); // "hai": "s", the word that says what kind of animal it is, by its stem
     const headsOf = (group) => [...heads].filter(([, of]) => of === group).map(([word]) => word);
 
     /* ---------------------------------------------------------------- the questions */
 
-    // In German a word stands inside another one ("Rotfuchs"). Elsewhere it is a word of its own, or the start or the end of one ("petirrojo").
-    const within = code === 'de'
+    // In German, Dutch and Swedish a word stands inside another one ("Rotfuchs"). Elsewhere it is a word of its own, or the start or the end of one ("petirrojo").
+    const within = compounds(code)
         ? (token, word) => (word.length > 3 ? token.includes(word) : token.startsWith(word) || token.endsWith(word))
-        : (token, word) => token === word || (word.length > 3 && (token.startsWith(word) || token.endsWith(word)));
+        : (token, word) => token === word || (code === 'ru' && stem(token) === stem(word)) || (word.length > 3 && (token.startsWith(word) || token.endsWith(word)));
     const holds = (list) => {
         const all = [...new Set(list.map(spoken))].filter(Boolean);
         return (name) => { const text = spoken(name); const tokens = text.split(' '); return all.some((word) => (word.includes(' ') ? ` ${text} `.includes(` ${word} `) : tokens.some((token) => within(token, word)))); };
@@ -80,8 +106,8 @@ export function makeTongue(code, said, count) {
     // [the question, what it says to a real animal that doesn't fit, who fits]
     function askOf(id) {
         if (rules.has(id)) return rules.get(id);
-        const [, way, letter] = /^(has)?([a-z])$/.exec(id) || [];
-        const fill = (lines) => lines.map((line) => line.replace('{letter}', letter.toUpperCase()));
+        const [, way, letter] = /^(has)?(\p{L})$/u.exec(id) || [];
+        const fill = (lines) => lines.map((line) => line.replace('{letter}', letter.toLocaleUpperCase(code)));
         const ask = letter ? [...fill(said.asks[way || 'starts']), { fits: way ? (name) => whole(name).includes(letter) : (name) => whole(name)[0] === letter }]
             : [...said.asks[id], KIND[id] ? { group: KIND[id] } : { fits: SPELLED[id] || inName[id] }];
         rules.set(id, ask);
@@ -93,7 +119,7 @@ export function makeTongue(code, said, count) {
     /* ---------------------------------------------------------------- the names */
 
     const pointsOf = (looks) => Math.round(Math.max(10, Math.min(100, 10 + 90 * Math.log(count.top / Math.max(1, looks)) / Math.log(count.top / count.low))));
-    const letterOf = (key) => (/[a-z]/.test(key[0]) ? key[0] : '0');
+    const letterOf = fileLetter;
     // A letter with many names comes in pieces: "c" has its best-known animals, and "c0", "c1" … the others by their second letter
     const partOf = (key) => { const cuts = count.split?.[letterOf(key)]; return cuts === undefined || key.length < 2 ? '' : String([...cuts].filter((cut) => key[1] >= cut).length); };
     // The files somebody's word needs. "blanco" can be a "tiburón blanco", and "pez koi" is a "koi".
@@ -104,7 +130,7 @@ export function makeTongue(code, said, count) {
         const parts = text.split(' ');
         const group = id && askOf(id)[2].group;
         const needed = [...new Set([key, ...(parts.length > 1 ? parts.map(stem) : []), ...(group ? headsOf(group).slice(0, 3) : [])].filter(Boolean).map((one) => letterOf(one) + partOf(one)))].slice(0, 6);
-        return [...new Set(needed.flatMap((file) => (file.length > 1 ? [file[0], file] : [file])))];
+        return [...new Set(needed.flatMap((file) => (/\D\d+$/.test(file) ? [file.replace(/\d+$/, ''), file] : [file])))];
     }
     // names/<letter>.json and its pieces: { animals: [[name, look-ups or null, photo or 0, groups, latin, as]], names: ["what people type|animal"] }
     // Reading one takes a phone a moment, so each file is read once, and a book is only the files somebody needs side by side. All animals
@@ -132,7 +158,7 @@ export function makeTongue(code, said, count) {
             * [Symbol.iterator]() { for (const page of all) yield* page; }
         };
     }
-    const nice = (text) => text.replace(/^./u, (first) => first.toLocaleUpperCase(code));
+    const nice = (text) => text.replace(code === 'nl' ? /^(ij|.)/iu : /^./u, (first) => first.toLocaleUpperCase(code));
     // The animal under the name that fits: its own one, or the one that was typed
     function fit(rule, { text, animal: [name, looks, photo, groups, latin, as] }) {
         const own = right(rule, name, groups);
@@ -153,19 +179,25 @@ export function makeTongue(code, said, count) {
     const others = words.no_pig.map(flat);
     const isPig = (text) => {
         if (others.some((word) => ` ${text} `.includes(` ${word} `) || (word.length > 4 && text.replace(/ /g, '').includes(word.replace(/ /g, ''))))) return false;
-        return pigs.some((word) => ` ${text} `.includes(` ${word} `) || (code === 'de' && word.length > 4 && text.includes(word)));
+        return pigs.some((word) => ` ${text} `.includes(` ${word} `) || (compounds(code) && word.length > 4 && text.includes(word)));
     };
     // { is: 'yes', name, looks, photo, points, as }, 'no' (a real animal that doesn't fit), 'pig', 'human' or 'unknown'
     function judge(id, typed, book) {
         const text = clean(typed);
         const key = keyOf(text);
-        if (key.length < 2) return { is: 'unknown' };
         if (humans.has(text)) return { is: 'human' };
+        if (key.length < 2) return { is: 'unknown' };
         // (a wild horse is a "dziki koń", and "dzik" alone is the pig)
         if (isPig(text) && (pigs.includes(text) || !book.get(key))) return { is: 'pig' };
         const rule = askOf(id)[2];
         const yes = (found) => ({ is: 'yes', ...found });
         const exact = book.get(key);
+        // медвед is also the stem of медведи. Prefer the missing sign in медведь to an unrelated stem.
+        if (code === 'ru' && key === whole(text) && !exact?.some((one) => whole(one.text) === key)) {
+            const signed = `${key}ь`;
+            const match = best(rule, book.get(signed), signed);
+            if (match) return { ...yes(match), slip: { of: signed, far: 1 } };
+        }
         const first = best(rule, exact, key);
         if (first) return yes(first);
         // "Tisch" is no slip of "Fisch"
@@ -184,7 +216,7 @@ export function makeTongue(code, said, count) {
             if (found) return yes(found);
         }
         if (exact) return { is: 'no' };
-        if (key.length < 4) return { is: 'unknown' };
+        if (key.length < 4 && !(code === 'ru' && key.length === 3)) return { is: 'unknown' };
         // The start of a name with one more word: "ballena joro" isn't, "águila cabeza" is
         const longer = [];
         for (const [, found] of book) for (const one of found) if (one.text.length > text.length && flat(one.text).startsWith(`${text} `) && flat(one.text).split(' ').length === parts.length + 1) longer.push(one);
@@ -200,8 +232,9 @@ export function makeTongue(code, said, count) {
             if (Math.abs(name.length - key.length) > 3 || !kinds.every((head) => name.includes(head))) continue;
             const long = Math.max(key.length, name.length);
             const most = long >= 13 ? 3 : long >= 8 ? 2 : long >= 5 ? 1 : 0;
-            const far = sound(name) === heard ? 1 : slips(key, name, most);
-            if (far > most) continue;
+            const sign = code === 'ru' && key.replace(/[ъь]/g, '') === name.replace(/[ъь]/g, '');
+            const far = sign || sound(name) === heard ? 1 : slips(key, name, most);
+            if (!sign && far > most) continue;
             real = Math.min(real, far);
             if (near && far > near.far) continue;
             const own = best(rule, found);

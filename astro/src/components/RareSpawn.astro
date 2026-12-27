@@ -19,7 +19,7 @@ import '../styles/league.css';
 const { example, endless = false, tongue = 'en', lines = {} } = Astro.props;
 const english = tongue === 'en';
 // for somebody whose browser speaks it (scripts/rare-spawn.js)
-const IN = { de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
+const IN = { ru: 'Играть на русском', tr: 'Türkçe oyna', nl: 'Speel in het Nederlands', sv: 'Spela på svenska', id: 'Main dalam bahasa Indonesia', de: 'Auf Deutsch spielen', es: 'Jugar en español', fr: 'Jouer en français', it: 'Gioca in italiano', pl: 'Zagraj po polsku', pt: 'Jogar em português' };
 const say = (line, values = {}) => (lines[line] || line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
 // Who stands beside the players of a league, on the card that offers one.
 const faces = FACES.slice(0, 4).map(getAnimal);

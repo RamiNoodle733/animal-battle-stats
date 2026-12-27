@@ -1,14 +1,23 @@
-name: Cutouts
-on: { push: { branches: [claude/abs-cutouts] } }
+name: animal names
+on:
+  push:
+    branches: [claude/abs-cutouts]
+permissions:
+  contents: read
 jobs:
-  words:
+  month:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } }
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: node ngram.mjs ${{ matrix.part }} 12
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lbzip2 mawk > /dev/null
+      - name: the month's look-ups
+        run: |
+          U=https://dumps.wikimedia.org/other/pageview_complete/monthly/2026/2026-11/pageviews-202611-user.bz2; N=3856644062; H=$((N / 2))
+          curl -sS -A 'animal-names-check/1.0' --retry 8 --retry-delay 10 -r 0-$((H - 1)) -o a.part $U & A=$!
+          curl -sS -A 'animal-names-check/1.0' --retry 8 --retry-delay 10 -r $H-$((N - 1)) -o b.part $U & B=$!
+          wait $A; wait $B; ls -la *.part; cat b.part >> a.part; rm b.part; [ $(stat -c %s a.part) = $N ]
+          export LC_ALL=C
+          lbzip2 -dc a.part | mawk 'BEGIN { while ((getline line < "wanted.txt") > 0) w[line] = 1 } $1 == "en.wikipedia" && ($2 in w) { s[$2] += $5 } END { for (t in s) printf "%s\t%d\n", t, s[t] }' > views.tsv; wc -l views.tsv
       - uses: actions/upload-artifact@v4
-        with: { name: "more-${{ matrix.part }}", path: out }
+        with: { name: breeds, path: views.tsv, retention-days: 3 }

@@ -3,7 +3,7 @@
   "pitch": "Noem een dier waar niemand anders aan denkt. Hoe minder mensen het opzoeken, hoe meer punten je krijgt.",
   "unlimited": "Onbeperkt",
   "example": "Noem een uil",
-  "play_today": "Speel de {n} van vandaag",
+  "play_today": "Speel de {n} vragen van vandaag",
   "play": "Spelen",
   "small": "Gratis, zonder account. Iedereen krijgt dezelfde {n} vragen, met {s} seconden per vraag.",
   "small_endless": "Gratis, zonder account of daglimiet. {n} vragen per ronde, {s} seconden per vraag.",
@@ -20,7 +20,7 @@
   "zero": "{s} seconden en geen enkel dier.",
   "next": "Volgende",
   "see_score": "Bekijk mijn score",
-  "timeout_line": "volgende dan. typ gewoon iets.",
+  "timeout_line": "de tijd is om.",
   "looks": "In november {looks} keer bekeken op Wikipedia",
   "you": "Jij: {name}",
   "photo": "Foto: {name}",
@@ -28,22 +28,22 @@
   "best_new": "Je beste ronde tot nu toe.",
   "best": "Je record: {best}",
   "beat_friend": "Je hebt gewonnen met {a} tegen {b}.",
-  "same_friend": "Jullie staan gelijk met {a}.",
-  "friend_had": "Je vriend had {b}.",
+  "same_friend": "Gelijkspel! Jullie hebben allebei {a} punten.",
+  "friend_had": "Je vriend haalde {b} punten.",
   "nothing": "Niks",
   "send": "Stuur naar een vriend",
   "more": "Nog {n} vragen",
-  "until": "De volgende {n} over {time}",
+  "until": "Nog {time} tot de volgende {n} vragen",
   "back_today": "Terug naar je score van vandaag",
-  "todays": "De {n} van vandaag, voor iedereen gelijk",
+  "todays": "Vandaag krijgt iedereen dezelfde {n} vragen",
   "share_day": "Rare Spawn nr. {no}: {sum} van de {max}",
   "share_more": "Rare Spawn: {sum} van de {max}",
-  "can_you": "Kun jij hoger komen?",
-  "same_questions": "Dezelfde vragen. Kun jij hoger komen?",
+  "can_you": "Kun jij meer punten halen?",
+  "same_questions": "Dezelfde vragen. Haal jij meer punten?",
   "copied": "Gekopieerd. Plak het in de chat.",
-  "dare_today": "Een vriend haalde vandaag {points}. Kom daar maar eens overheen.",
-  "dare": "Een vriend haalde {points}. Kun jij beter?",
-  "dare_same": "Een vriend haalde {points} met dezelfde vragen. Kun jij beter?",
+  "dare_today": "Een vriend haalde vandaag {points} punten. Kom daar maar eens overheen.",
+  "dare": "Een vriend haalde {points} punten. Haal jij er meer?",
+  "dare_same": "Een vriend haalde {points} punten met dezelfde vragen. Haal jij er meer?",
   "go_on": "Verder met vraag {i}",
   "no_script": "Je hebt JavaScript nodig om te spelen."
  },
@@ -57,11 +57,11 @@
  "jokes": {
   "common": [
    "{name}. lekker veilig.",
-   "die zat vooraan in de rij.",
+   "die zag ik aankomen.",
    "gewoon {name} dus."
   ],
   "uncommon": [
-   "ja die kan ook.",
+   "ja, die kan ook.",
    "nu komen we ergens.",
    "netjes hoor."
   ],
@@ -72,13 +72,13 @@
   ],
   "epic": [
    "woon jij in de dierentuin?",
-   "je toetsenbord ook even in de war.",
-   "dit stond vast achterin het boek."
+   "hoe spel je dat überhaupt?",
+   "hoe weet jij dit uit je hoofd?"
   ],
   "legendary": [
    "heeft dat beest zelf meegedaan?",
-   "oké waar geef je les?",
-   "je hebt de aftiteling van de natuurfilm gelezen."
+   "oké, waar geef je les?",
+   "kijk jij natuurfilms tot na de aftiteling?"
   ]
  },
  "verdicts": [
@@ -86,11 +86,11 @@
   "je kent de weg naar het reptielenhuis.",
   "hoeveel dierenfilmpjes kijk jij per dag?",
   "jij mag de rondleiding doen.",
-  "de bioloog heeft een vraag voor je."
+  "geef jij toevallig biologie?"
  ],
  "page": {
   "title": "Rare Spawn: een spel als Krillion in het Nederlands",
-  "description": "Krillion Nederlands spelen? Probeer Rare Spawn met dieren. Elke dag {n} vragen, {s} seconden per vraag. Hoe minder mensen je dier opzoeken, hoe meer punten.",
+  "description": "Speel Rare Spawn, een dierenspel zoals Krillion. Elke dag {n} vragen, {s} seconden per vraag. Hoe minder mensen je dier opzoeken, hoe meer punten je krijgt.",
   "title_endless": "Rare Spawn onbeperkt: net als Krillion in het Nederlands",
   "description_endless": "Zin in een spel als Krillion in het Nederlands? Speel Rare Spawn onbeperkt. Noem dieren die bijna niemand opzoekt. Gratis en zonder account.",
   "faq": [
@@ -99,8 +99,8 @@
     "a": "Je krijgt een vraag als ‘Noem een uil’. Typ binnen {s} seconden één dier. Een bekend antwoord levert 10 punten op en een heel zeldzaam antwoord 100. Met {n} vragen per dag kun je dus {max} punten halen."
    },
    {
-    "q": "Waar komen de punten vandaan?",
-    "a": "We tellen hoe vaak de pagina op de Nederlandstalige Wikipedia in november 2026 is bekeken. Vanaf {top} keer krijg je 10 punten, bij {low} of minder krijg je er 100. Voor {easy} ({easyLooks} keer) krijg je er {easyPoints}, voor {hard} ({hardLooks} keer) {hardPoints}."
+    "q": "Hoe worden de punten berekend?",
+    "a": "We tellen hoe vaak de pagina van het dier in november 2026 op de Nederlandstalige Wikipedia is bekeken. Vanaf {top} keer krijg je 10 punten. Bij {low} keer of minder krijg je er 100. Zo levert {easy} ({easyLooks} keer) {easyPoints} punten op en {hard} ({hardLooks} keer) {hardPoints}."
    },
    {
     "q": "Hoe haal ik meer punten?",
@@ -127,8 +127,8 @@
  },
  "asks": {
   "cat": [
-   "Een kat, wild of tam",
-   "Dat is geen kat."
+   "Een katachtige, wild of tam",
+   "Dat is geen katachtige."
   ],
   "dog": [
    "Een hondenras",
@@ -175,8 +175,8 @@
    "Dat is geen vleermuis."
   ],
   "crab": [
-   "Een krab, garnaal of kreeft",
-   "Dat is geen krab, garnaal of kreeft."
+   "Een schaaldier, zoals een krab of een garnaal",
+   "Dat is geen schaaldier."
   ],
   "dino": [
    "Een dinosaurus",
@@ -227,8 +227,8 @@
    "Dat is geen schildpad."
   ],
   "raptor": [
-   "Een arend, havik of valk",
-   "Dat is geen arend, havik of valk."
+   "Een roofvogel, zoals een arend, havik of valk",
+   "Dat is geen roofvogel."
   ],
   "horse": [
    "Een paardenras",
@@ -259,8 +259,8 @@
    "Dat is geen reptiel."
   ],
   "amphibian": [
-   "Een kikker of salamander",
-   "Dat is geen kikker of salamander."
+   "Een amfibie, zoals een kikker, pad of salamander",
+   "Dat is geen amfibie."
   ],
   "colour": [
    "Een kleur in de naam",
@@ -283,16 +283,16 @@
    "Daar zit geen ander dier in."
   ],
   "place": [
-   "Een land of plaats in de naam",
-   "Geen plaats te vinden."
+   "Een plaats, land of werelddeel in de naam",
+   "Ik zie geen plaatsnaam."
   ],
   "size": [
-   "Een maat in de naam, zoals reus of dwerg",
-   "Daar staat geen maat in."
+   "Grootte in de naam, zoals reus of dwerg",
+   "De naam zegt niks over de grootte."
   ],
   "direction": [
    "Een windrichting in de naam",
-   "Dat is geen windrichting."
+   "Daar zit geen windrichting in."
   ],
   "number": [
    "Een getal in de naam",
@@ -303,12 +303,12 @@
    "Niks over het weer of de lucht."
   ],
   "water": [
-   "Een zee, rivier of meer in de naam",
-   "Daar zit geen water in."
+   "Iets met water in de naam, zoals zee of rivier",
+   "Ik zie niks wat met water te maken heeft."
   ],
   "plant": [
-   "Een plant in de naam",
-   "Ik zie geen plant."
+   "Een plant of een deel van een plant in de naam",
+   "Daar zit geen plant of plantendeel in."
   ],
   "four": [
    "Precies vier letters",
@@ -327,7 +327,7 @@
    "Eén woord van minstens tien letters graag."
   ],
   "double": [
-   "Twee dezelfde letters naast elkaar",
+   "Dezelfde letter twee keer achter elkaar",
    "Geen dubbele letter te zien."
   ],
   "same": [
@@ -1223,7 +1223,6 @@
    "rivieren",
    "oceanische",
    "mariene",
-   "tij",
    "slik",
    "kreek",
    "diepzee",
@@ -1459,7 +1458,8 @@
    "dit",
    "zo'n",
    "zijn",
-   "haar"
+   "haar",
+   "een"
   ],
   "pig": [
    "varken",
@@ -1486,7 +1486,21 @@
    "biggetjes",
    "zwijntje",
    "zwijntjes",
-   "wrattenzwijnen"
+   "wrattenzwijnen",
+   "everzwijntje",
+   "wild varken",
+   "wilde varkens",
+   "varkentje",
+   "varkentjes",
+   "wrattenzwijntje",
+   "bigje",
+   "bigjes",
+   "wilde zwijntjes",
+   "wildzwijntje",
+   "zwijnenjong",
+   "wilde zwijn",
+   "wilde ever",
+   "everzwijntjes"
   ],
   "no_pig": [
    "cavia",
@@ -1510,7 +1524,19 @@
    "iemand",
    "me",
    "mensenkind",
-   "homo sapiens"
+   "homo sapiens",
+   "mensenkindje",
+   "menselijk",
+   "mensheid",
+   "personen",
+   "kinderen",
+   "meisjes",
+   "jongens",
+   "mannen",
+   "vrouwen",
+   "homo erectus",
+   "homo neanderthalensis",
+   "neanderthaler"
   ],
   "nothing": [
    "tafel",
@@ -1562,20 +1588,148 @@
    "wikipedia",
    "qwerty",
    "asdfghjkl",
-   "skibidi"
+   "skibidi",
+   "taart",
+   "brood",
+   "appel",
+   "kamer",
+   "huizen",
+   "kaart",
+   "kleren",
+   "koffie",
+   "melk",
+   "peper",
+   "boter",
+   "gras",
+   "grond",
+   "steen",
+   "muur",
+   "geld",
+   "euro",
+   "stoep",
+   "avond",
+   "nacht",
+   "datum",
+   "later",
+   "hondenvoer",
+   "fietsbel",
+   "voetbal",
+   "bal",
+   "boom",
+   "blad",
+   "plant",
+   "bloem",
+   "zwart",
+   "rood",
+   "groen",
+   "blauw",
+   "klein",
+   "groot",
+   "vogelhuis",
+   "vogelkooi",
+   "hondenhok",
+   "kattenbak",
+   "kooi",
+   "dieren",
+   "dier",
+   "beest",
+   "beestje",
+   "baas",
+   "water",
+   "lucht",
+   "regen",
+   "sneeuw",
+   "zand",
+   "eten",
+   "dorp",
+   "dorpje",
+   "thuis",
+   "wolk",
+   "maan",
+   "sterren",
+   "pizza",
+   "friet",
+   "banaan",
+   "boterham",
+   "tennis",
+   "scherm",
+   "muismat",
+   "laptop",
+   "printer",
+   "toetsenbord",
+   "mobiel",
+   "vrachtwagen",
+   "sleutel",
+   "boekenkast",
+   "gordijn",
+   "ruiten",
+   "suiker",
+   "potje",
+   "rode",
+   "gele",
+   "blauwe",
+   "donker",
+   "morgen",
+   "schoenen",
+   "dierentuin",
+   "speelgoed",
+   "klei",
+   "spiegel",
+   "huiswerk",
+   "krant",
+   "broodje",
+   "verhaal",
+   "den",
+   "tuin",
+   "tak",
+   "kaas",
+   "frieten",
+   "maanlicht",
+   "bedden",
+   "keuken",
+   "tennisbal",
+   "appels",
+   "appelboom",
+   "appelmoes",
+   "krantje",
+   "blaadje",
+   "vraag",
+   "hoi",
+   "broek",
+   "boekje",
+   "antwoord",
+   "test",
+   "doos",
+   "blok",
+   "sofa",
+   "fruit",
+   "balkon",
+   "grasveld",
+   "wekker",
+   "game",
+   "games",
+   "vloer",
+   "toren",
+   "lekker",
+   "drama",
+   "borden",
+   "oordop",
+   "regenboog",
+   "station",
+   "plein"
   ]
  },
  "letters": {
   "title": "Dieren met de {L}: {count} namen voor Stad Land Rivier",
   "h1": "Dieren met de {L}",
-  "description": "{some} en nog {count} dieren die beginnen met de {L}. Met foto's en punten, van bekend tot bijna nooit genoemd.",
-  "intro": "Hier staan {count} dieren. Hoe minder ze worden opgezocht, hoe meer punten je krijgt. {easy} levert {easyPoints} op en {hard} {hardPoints}.",
+  "description": "{some} en nog {count} dieren die met de {L} beginnen. Met foto's en punten voor Rare Spawn.",
+  "intro": "Hier vind je {count} dieren. Hoe minder mensen een dier opzoeken, hoe meer punten je krijgt. Zo scoor je met {easy} {easyPoints} punten en met {hard} {hardPoints}.",
   "know": "Weet jij een zeldzamer antwoord?",
   "box": "Begint met {L}",
-  "hint": "Hoe minder opgezocht, hoe meer punten.",
+  "hint": "Hoe minder mensen je dier opzoeken, hoe meer punten je krijgt.",
   "game": "Dit is Rare Spawn, ons gratis dagelijkse spel. Je hebt {s} seconden per vraag en geen account nodig.",
   "rare": "Zeldzame antwoorden met de {L}",
-  "rare_note": "Zeldzaam als antwoord. Deze dieren worden weinig opgezocht en leveren dus de meeste punten op.",
+  "rare_note": "Deze dieren worden weinig opgezocht. Daarom leveren ze veel punten op.",
   "uncommon": "Minder bekende dieren met de {L}",
   "known": "Bekende dieren met de {L}",
   "group_mammals": "Zoogdieren met de {L}",
@@ -1586,7 +1740,7 @@
   "group_dinos": "Dinosaurussen met de {L}",
   "all": "Dieren van A tot Z",
   "all_title": "Dieren van A tot Z: {count} dieren op beginletter",
-  "all_intro": "Kies een letter uit {count} dierennamen, van heel bekend tot bijna nooit opgezocht.",
+  "all_intro": "Kies een beginletter en ontdek welke van de {count} dierennamen erbij horen.",
   "party_game": "Handig voor Stad Land Rivier"
  }
 }

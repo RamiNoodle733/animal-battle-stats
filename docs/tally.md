@@ -35,6 +35,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view
+    week_home_seen                          weekly link in view on the home page, once per page view
+    week_home_tap                           tap on the home page weekly link
     week_more                               One more round tapped in the weekly place
     week_join                               account made from that place
     daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and UTC day

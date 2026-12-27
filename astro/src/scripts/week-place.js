@@ -2,21 +2,20 @@ import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
 import { THREE } from '../lib/daily-three.mjs';
 import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
-import { say, tongue, TONGUES } from '../lib/tongue.mjs';
+import { count, say, tongue, TONGUES } from '../lib/tongue.mjs';
+import { behind, heading, passLine, position } from '../lib/week-standing.mjs';
 import { began } from '../lib/week.mjs';
 import { measure } from './analytics.js';
 import { doneToday } from './daily-three.js';
 import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
-import { ordinal, playerLink, weekPlace } from './player-link.js';
+import { playerLink, weekPlace } from './player-link.js';
 import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
-const count = (n) => Number(n).toLocaleString(tongue());
-const position = (n) => tongue() === 'en' ? ordinal(n) : count(n);
-function hint({ place, missing, next, rows, xp }) {
-    if (next) return say('{n} XP more and you pass {name}', { n: count(missing), name: next.username });
-    const behind = rows.find((row) => row.rank === place + 1);
-    return behind ? say('{name} is {n} XP behind you.', { name: behind.username, n: count(xp - behind.rankedXp) })
+function hint(place) {
+    if (place.next) return passLine(place.missing, place.next.username);
+    const row = behind(place);
+    return row ? say('{name} is {n} XP behind you.', { name: row.username, n: count(place.xp - row.rankedXp) })
         : say('Nobody else has XP yet this week.');
 }
 
@@ -82,7 +81,7 @@ export function makeWeek(root, signedIn) {
         const take = user ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
         const button = next ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
         const list = box.querySelector('ol');
-        box.querySelector('h3').textContent = say(user ? 'You’re {n} this week' : 'You’d be {n} this week', { n });
+        box.querySelector('h3').textContent = heading(place.place, user);
         list.innerHTML = place.rows.map((row) => {
             const name = row.you ? `<b>${esc(say('You'))}</b>` : playerLink(row.profileUrl, row.username);
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;

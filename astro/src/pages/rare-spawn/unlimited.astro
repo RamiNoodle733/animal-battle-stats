@@ -13,11 +13,12 @@ import { versions } from '../../lib/rare-tongues.js';
 
 const here = '/rare-spawn/unlimited';
 const title = 'Rare Spawn Unlimited: Free Animal Trivia With No Daily Limit';
-const description = `Name an animal nobody else thinks of, as many rounds as you like. The rarer your answer, the more points. Free, no sign-up, no daily limit.`;
+const description = 'Name an animal nobody else thinks of, as many rounds as you like. Free, no sign-up, no daily limit, and you can switch the timer off.';
 const count = (number) => number.toLocaleString('en-US');
 const questions = [
     { q: 'Is it really unlimited?', a: `Yes. A round has ${SIZE} questions, and when it’s over you get ${SIZE} new ones. There’s no daily limit, nothing to pay and no account.` },
-    { q: 'How do you get points?', a: `You have ${SECONDS} seconds to type an animal that fits the question. The fewer people looked it up on English Wikipedia in November 2026, the more it gets, from 10 to 100 points. A plain word like “robin” counts like the best-known one, so an exact species or breed usually gets more.` },
+    { q: 'Can I play without a timer?', a: 'Yes. Switch on “No timer” before a round and take as long as you like. “Skip” brings the next question. A round without a timer doesn’t count for your best, and what you send to a friend says so.' },
+    { q: 'How do you get points?', a: `You have ${SECONDS} seconds to type an animal that fits the question, or as long as you like without the timer. The fewer people looked it up on English Wikipedia in November 2026, the more it gets, from 10 to 100 points. A plain word like “robin” counts like the best-known one, so an exact species or breed usually gets more.` },
     { q: 'Can a friend play the same round?', a: 'Yes. Press “Send it to a friend” after a round. The link has your score, and it deals your friend the same seven questions.' },
     { q: 'What’s different from the daily game?', a: `The daily Rare Spawn has ${SIZE} questions a day, the same for everybody, with a streak, BattlePoints and XP, and a table for you and your friends. Here you just keep going.`, link: { href: '/rare-spawn', text: 'Play today’s seven' } },
     { q: 'Which animals count?', a: `About ${count(Math.floor(known / 1000) * 1000)}: species, breeds, whole groups like “owl”, and the names people use every day. Small spelling mistakes are fine.` },

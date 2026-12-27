@@ -62,6 +62,7 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     const ask = (init) => tally(new Request('https://animalbattlestats.com/api/tally', init), env);
     const send = (body, headers = {}) => ask({ method: 'POST', body, headers });
     assert.equal((await send('rare_start', { Origin: 'https://animalbattlestats.com' })).status, 204);
+    assert.equal((await send('rare_untimed')).status, 204);
     assert.equal((await send('rare_start', { Origin: 'https://example.com' })).status, 403);
     assert.equal((await send('goose@example.com')).status, 400);
     assert.equal((await send('')).status, 400);
@@ -69,7 +70,7 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     assert.equal((await ask({ method: 'DELETE' })).status, 405);
     const said = await (await ask()).json();
     assert.equal(said.build, 'abc');
-    assert.deepEqual(Object.values(said.days), [{ rare_start: 1 }]);
+    assert.deepEqual(Object.values(said.days), [{ rare_start: 1, rare_untimed: 1 }]);
     env.COUNTS = { limit: async () => ({ success: false }) };
     assert.equal((await send('rare_start')).status, 429);
     delete env.COUNTS;
@@ -90,6 +91,8 @@ test('the day’s own game counts under its name, every other round with “_mor
     assert.equal(countedAs('puzzle_start', { mode: 'practice' }), 'puzzle_more_start');
     assert.equal(countedAs('puzzle_start', { mode: 'team' }), ''); // six orcas, nine wolves
     assert.equal(countedAs('rare_start', { game: 'day' }), 'rare_start');
+    assert.equal(countedAs('rare_start', { game: 'more' }), 'rare_more_start');
+    assert.equal(countedAs('rare_untimed'), 'rare_untimed');
     assert.equal(countedAs('rare_finish', { game: 'more', points: 300 }), 'rare_more_finish');
     assert.equal(countedAs('rare_start', { game: 'day', tongue: 'de' }), 'rare_start_de');
     assert.equal(countedAs('rare_finish', { game: 'more', tongue: 'pt' }), 'rare_finish_pt');
@@ -110,9 +113,9 @@ test('the day’s own game counts under its name, every other round with “_mor
     for (const event of said) assert.ok(COUNTED.has(event), event);
 });
 
-test('signup and game offer steps count once, without field data, and never under automation', async () => {
+test('signup, game offers and starting untimed play count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login'];
+    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed'];
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
     for (const webdriver of [false, true]) {

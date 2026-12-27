@@ -8,7 +8,8 @@ const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
-    'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login'
+    'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
+    'rare_untimed'
 ]);
 export const COUNTED = new Set([
     ...ONCE,

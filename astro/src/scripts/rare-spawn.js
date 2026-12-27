@@ -1,5 +1,5 @@
 // Rare Spawn (/rare-spawn; components/RareSpawn.astro): seven questions a day, the same for everybody, 25 seconds each, and as many rounds
-// as somebody wants on /rare-spawn/unlimited. You type an animal, its photo comes, and the points climb from common to legendary
+// as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
 import plan from '../../../data/rare-days.json';
@@ -41,6 +41,30 @@ let drain = null;
 let judging = false; // the names are on their way: the clock can't run out on somebody who was in time
 const total = () => game.picks.reduce((sum, pick) => sum + (pick?.points || 0), 0);
 
+// The switches choose the next round. The finished round keeps its own setting for sharing.
+const skip = $('skip');
+const untimed = { skipped: 'Skipped.', share: 'Rare Spawn: {sum} of {max}, no timer' };
+let noTimer = false;
+if (skip) {
+    const key = 'abs-rare-no-timer';
+    const switches = box.querySelectorAll('[data-no-timer]');
+    const note = $('untimed-note');
+    const timed = note.textContent;
+    function choose(on) {
+        noTimer = on;
+        for (const input of switches) input.checked = on;
+        note.textContent = on ? note.dataset.untimedNote : timed;
+    }
+    try { choose(localStorage.getItem(key) === '1'); } catch { choose(false); }
+    for (const input of switches) input.addEventListener('change', () => {
+        choose(input.checked);
+        try { localStorage.setItem(key, noTimer ? '1' : '0'); } catch { /* keep it for this page */ }
+    });
+    skip.addEventListener('click', () => {
+        if (game.untimed && !judging && box.dataset.phase === 'ask') done(null);
+    });
+}
+
 function view(name) {
     box.dataset.phase = name;
     for (const one of views) one.hidden = one.dataset.view !== name;
@@ -51,6 +75,12 @@ function view(name) {
 const tile = (pick) => `<li class="rs-${kindOf(pick?.points || 0).id}">${pick?.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>`;
 function ask() {
     const turn = game.typed.length;
+    if (skip && !turn) {
+        game.untimed = noTimer;
+        if (game.untimed) measure('rare_untimed');
+        $('clock').hidden = $('drain').hidden = game.untimed;
+        skip.hidden = !game.untimed;
+    }
     round++;
     judging = false;
     $('turn').textContent = say('{i} of {n}', { i: turn + 1, n: SIZE });
@@ -63,6 +93,7 @@ function ask() {
     view('ask');
     text.focus({ preventScroll: true }); // inside the tap, so a phone brings its keyboard
     sfx.whoosh();
+    if (game.untimed) return;
     const ends = performance.now() + SECONDS * 1000;
     drain = $('drain').animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: SECONDS * 1000, fill: 'forwards' });
     let shown = SECONDS;
@@ -109,7 +140,7 @@ box.querySelector('form').addEventListener('submit', async (event) => {
     else done(got, typed);
 });
 
-// got: { name, looks, photo, points }, or null when the time ran out
+// got: { name, looks, photo, points }, or null on a skip or timeout
 function done(got, typed = null) {
     clearInterval(clock);
     drain?.cancel();
@@ -123,7 +154,7 @@ function done(got, typed = null) {
     const card = $('card');
     card.classList.toggle('bare', !got?.photo);
     if (got?.photo) $('photo').src = photo(got.photo); else $('photo').removeAttribute('src');
-    write($('name'), got ? got.name : say('{s} seconds, zero animals.', { s: SECONDS }));
+    write($('name'), got ? got.name : game.untimed ? say(untimed.skipped) : say('{s} seconds, zero animals.', { s: SECONDS }));
     for (const part of ['line', 'looks', 'ladder', 'credit']) $(part).hidden = true;
     $('next').textContent = say(finished(game) ? 'See my score' : 'Next');
     $('next').closest('p').hidden = true;
@@ -195,8 +226,9 @@ function end(fresh = false) {
     $('more').classList.toggle('btn-gold', !day);
     if (!endless) $('today').hidden = day;
     $('dared').hidden = !dare || (day ? dare.day !== today : dare.code !== game.code);
-    $('best').hidden = day;
-    if (!day) {
+    const showBest = !day && !game.untimed;
+    $('best').hidden = !showBest;
+    if (showBest) {
         const { best, before } = keepBest(sum);
         $('best').textContent = sum > before && before ? say('Your best round so far.') : say('Your best: {best}', { best });
     }
@@ -237,7 +269,9 @@ $('share').addEventListener('click', async () => {
     const sum = total();
     const day = game.kind === 'day';
     const signs = game.picks.map((pick) => (pick ? SIGNS[kindOf(pick.points).id] : '⬛')).join('');
-    const what = day ? say('Rare Spawn No. {no}: {sum} of {max}', { no: numberOf(today, rules.plan), sum, max: SIZE * 100 }) : say('Rare Spawn: {sum} of {max}', { sum, max: SIZE * 100 });
+    const what = day
+        ? say('Rare Spawn No. {no}: {sum} of {max}', { no: numberOf(today, rules.plan), sum, max: SIZE * 100 })
+        : say(game.untimed ? untimed.share : 'Rare Spawn: {sum} of {max}', { sum, max: SIZE * 100 });
     const whole = { text: `${what}\n${signs}\n${say(day ? 'Can you beat it?' : 'Same questions for you. Can you beat it?')}`, url: `${location.origin}${home}${day ? `#beat-${sum}-${today}` : `/unlimited#beat-${sum}-${game.code}`}` };
     measure('share', { content_type: day ? 'rare_spawn' : 'rare_spawn_more' });
     try { await navigator.share(whole); return; } catch (error) { if (error?.name === 'AbortError') return; }
@@ -253,6 +287,10 @@ const deal = (round = newRound(today, rules.plan)) => { game = { kind: 'more', c
 const right = (points) => Number(points) > 0 && Number(points) <= SIZE * 100;
 // /rare-spawn/unlimited: one round after the other. A friend's link has the code of theirs, so both get the same questions.
 function openEndless() {
+    // A new friend link can replace a question while its timer or lookup is still running.
+    clearInterval(clock);
+    drain?.cancel();
+    round++;
     const [, points, theirs] = new RegExp(`^#beat-(\\d{1,3})-(${CODE})$`).exec(location.hash) || [];
     dare = right(points) ? { points: Number(points), code: theirs } : null;
     deal(dare?.code);

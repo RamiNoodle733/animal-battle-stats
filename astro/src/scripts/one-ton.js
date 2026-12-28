@@ -49,10 +49,7 @@ function showLimit() {
 }
 const name = slug => called(land, slug);
 const photo = slug => '<img src="' + esc(animals.get(slug).i) + '" alt="">';
-const sync = async () => {
-    await extras.told();
-    return syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true }));
-};
+const sync = () => syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true }));
 
 function save() {
     const book = readTon();

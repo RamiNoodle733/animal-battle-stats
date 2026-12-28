@@ -773,7 +773,7 @@ function prepareFinish() {
         });
         opponent = makeNext({
             root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still,
-            showIntro: () => root.dataset.phase === 'guess' ? intro() : screen('intro')
+            showIntro: () => root.dataset.phase === 'guess' ? start() : screen('intro')
         });
         if (nextNumber) pay.next(nextNumber);
         if (roster.length) opponent.load(roster, search, animals);

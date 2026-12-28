@@ -79,7 +79,7 @@ for (const [width, height] of sizes) test('own record with long names at ' + wid
     const page = await visit(t, '/profile#record', { user: player, long: true, width, height });
     const box = page.locator('[data-p-record]');
     await box.waitFor();
-    assert.match(await box.textContent(), /4\s*extreme diffs\s*4 this week, 3rd most of everybody/);
+    assert.match(await box.textContent(), /4\s*extreme diffs\s*4 in daily fights this week, 3rd most of everybody/);
     assert.match(await box.textContent(), /How your fights ended/);
     assert.match(await box.textContent(), /Your closest win ever/);
     assert.match(await box.textContent(), /Your main/);
@@ -101,7 +101,7 @@ test('public profile, one extreme diff, no place, skips omitted and motion runs 
     const page = await visit(t, '/profile/TestEmu#record', { record, motion: 'no-preference' });
     const box = page.locator('#record');
     await page.waitForFunction(() => document.querySelector('#record').style.getPropertyValue('--progress') === '1');
-    assert.match(await box.textContent(), /1\s*extreme diff\s*1 this week\s*1Rounds/);
+    assert.match(await box.textContent(), /1\s*extreme diff\s*1 in daily fights this week\s*1Rounds/);
     assert.deepEqual(await box.locator('h2').allTextContents(), ['How the fights ended', 'Closest win ever', 'Main', 'Animals used']);
     assert.equal(await box.locator('.pr-bars li').count(), 6);
     await page.locator('.pf-days').scrollIntoViewIfNeeded();

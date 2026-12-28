@@ -256,7 +256,9 @@ test('The picks from before the account are paid once there is one', async t => 
         return json(route, { success: true, duplicate: false, call, card: { slug: 'x', name: votedFor, tier: 'B', from: 'call' }, reward: { action: 'matchup_call', awarded: true, coins: 25, xp: 10, wallet: 25 * calls.length, progression: { level: 1, xp: 10 * calls.length, xpToNext: 100 } } });
     });
     const sent = [['Gorilla', 'Grizzly Bear', 'Gorilla'], ['Megalodon', 'Mongoose', 'Mongoose']];
-    // On Versus the screen says it itself. The fight on it is one of them, so it can't be called again.
+    // On Versus the screen says it itself, also when the animals come after the pay. The fight on it is one of them, so it
+    // can't be called again.
+    await page.route('**/data/animals-lite.json*', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.fallback(); });
     await page.goto(`${base}/compare?a=megalodon&b=mongoose`);
     await foot(page, 'offer');
     assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards On your account now\. See your cards Next matchup$/);

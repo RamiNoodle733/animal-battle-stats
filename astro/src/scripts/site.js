@@ -530,6 +530,10 @@ async function saveGames(user, beforeChoice = false) {
         record?.syncRecord(authApi);
         return;
     }
+    // The server pays only an extra round it knows the start of, and it may have been away when this one began.
+    for (const { start, picks } of rounds) {
+        if (start) await authApi('allowance', { method: 'POST', body: { round: start, day: dayNumber(Date.now()), first: picks.find(Boolean) } });
+    }
     const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
     if ((result.ok && result.body.data?.economy) || result.status === 400) record?.syncRecord(authApi);
     if (result.ok || result.status === 400) dropRounds(rounds);

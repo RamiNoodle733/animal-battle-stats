@@ -94,8 +94,8 @@ test('internal links point to real pages or preserved app routes', { skip: !buil
         const versionedImage = link.pathname.startsWith('/images/') && [...link.searchParams.keys()].join() === 'v';
         if (link.search && !versionedImage) {
             // The two games and the chat bot's fights in another language, You vs. the computer, and Common Spawn running by itself on a stream:
-            // a handful of addresses, and each page names the plain one as its own.
-            const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'], '/fight': ['lang'], '/common-spawn/chat': ['auto'] }[link.pathname];
+            // a handful of addresses, and each page names the plain one as its own. A game's end leads to that game's own stats.
+            const game = { '/vs-chat': ['solo', 'go', 'lang'], '/extreme-diff': ['lang'], '/fight': ['lang'], '/common-spawn/chat': ['auto'], '/profile': ['game'] }[link.pathname];
             if (game) {
                 assert.ok([...link.searchParams.keys()].every((key) => game.includes(key)), `query trap ${link.href}`);
                 const lang = link.searchParams.get('lang');

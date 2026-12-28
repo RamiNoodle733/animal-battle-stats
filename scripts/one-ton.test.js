@@ -114,7 +114,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         const { page } = state;
         const visible = ['[data-ton] [data-foe] img', '[data-ton] [data-left]', '[data-ton] [data-name]', input];
         await fits(page, visible);
-        assert.equal(await page.textContent('.ton-rule'), "You get 2,000 lb of animals. Each one costs what it weighs and works only once. Lose three fights and it's over.");
+        assert.equal(await page.textContent('.ton-rule'), 'You get 2,000 lb of animals. Each one costs what it weighs and works only once. Lose three fights and it’s over.');
         await page.fill(input, 'bear');
         assert.ok(await page.locator('#ton-list li').evaluateAll(rows => rows.length > 1 && rows.every(row => {
             const img = row.querySelector('img');
@@ -234,7 +234,7 @@ test('signed-in retry, earlier day and code challenges, only the first animal of
     await page.reload();
     await send(page, 'siberian-tiger');
     await stop(page);
-    assert.equal(state.starts.length, 1);
+    assert.equal(new Set(state.starts.map(start => start.round)).size, 1, 'the same start, however often the server hears of it');
     await page.click('.ton [data-more]');
     assert.equal(state.posted.filter(r => r.action === 'ton').length, 2);
     assert.deepEqual(state.errors, []);

@@ -21,7 +21,7 @@ export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1))
 // onStreak(account): the player's streak and records, whenever they are known or change.
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
-// told(): done once the server knows of every extra round that began here.
+// told(rounds): done once the server knows how these extra rounds began.
 export function makePay({ root, today, resume, told, still, scored, restart, onStreak, onNumber, friendName }) {
     prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
@@ -178,7 +178,7 @@ export function makePay({ root, today, resume, told, still, scored, restart, onS
     async function send(games, rounds, fresh) {
         const ready = pendingKeys();
         // The score finishes counting up while the server works.
-        saving = Promise.all([told().then(() => authApi('extreme', { method: 'POST', body: { games, rounds } })), fresh && !still ? pause(1000) : null]);
+        saving = Promise.all([told(rounds).then(() => authApi('extreme', { method: 'POST', body: { games, rounds } })), fresh && !still ? pause(1000) : null]);
         const [result] = await saving;
         saving = null;
         const reward = result.ok ? result.body.data : null;

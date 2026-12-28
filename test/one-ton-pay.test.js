@@ -207,6 +207,15 @@ test('blocked storage retains the guest run, retries failed saves and separates 
     }, day, () => {});
     assert.deepEqual(sent, [['ton', daily], ['ton-extra', { code: 'bcdfg', picks, stopped: true }]]);
     assert.ok(readTon().runs.daily.saved);
+    const attempt = 'ton-' + day + '-' + 'a'.repeat(24);
+    writeTon({ runs: { extra: { key: 'bcdfh', attempt, picks, stopped: true, pending: true } } });
+    sent.length = 0;
+    await syncTon(async (action, { body }) => {
+        sent.push([action, body]);
+        return { ok: true, body: { data: {} } };
+    }, day, () => {});
+    assert.deepEqual(sent, [['allowance', { round: attempt, day, first: picks[0] }],
+        ['ton-extra', { code: 'bcdfh', start: attempt, picks, stopped: true }]], 'the server hears of the start before it pays');
 });
 
 test('guest preview and account places use score, pounds, then finish order without returning picks', async t => {

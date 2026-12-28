@@ -1,4 +1,7 @@
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
+import { medalPlace, standingLine } from '../lib/own-round.mjs';
+import { PRIZE } from '../lib/prize.mjs';
+import { friendEffect, prepareFriendEnd } from './load-effects.js';
 import { escapeHtml as esc } from './site.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
 import { makePicker } from './extreme-diff-picker.js';
@@ -15,7 +18,7 @@ const retry = $('[data-retry]');
 const arena = makeArena(root);
 const picks = [];
 const results = [];
-let fights, models, bySlug, current, timer, practice;
+let fights, models, bySlug, current, timer, played, practice;
 const request = (action, fields) => call(action, { code, ...fields });
 
 function problem(error, again) {
@@ -46,6 +49,7 @@ const picker = makePicker(root, {
 });
 
 function turn() {
+    if (picks.length === ROUNDS - 1) prepareFriendEnd(practice);
     current = fights[picks.length];
     const foe = bySlug.get(current.slug);
     root.dataset.phase = 'pick';
@@ -94,8 +98,17 @@ function showEnd() {
     intro.hidden = game.hidden = true;
     root.dataset.phase = 'over';
     end.hidden = false;
+    if (results.length) {
+        friendEffect(end, totalOf(results));
+        landMedal();
+    }
     $('[data-result]').focus();
     picker.toTop();
+}
+
+function landMedal() {
+    const place = $('.own-medal');
+    if (!end.hidden && place && !$('[data-practice]').disabled) friendEffect(end, totalOf(results), place);
 }
 
 function drawTable({ rows, needsName, count = rows.length, place }) {
@@ -103,7 +116,11 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
     // One gold button at a time: first the name, then a round of their own.
     $('[data-again]').classList.toggle('btn-gold', !needsName);
     $('[data-again]').classList.toggle('btn-white', needsName);
-    $('table').hidden = !rows.length;
+    $('table').hidden = needsName || !rows.length;
+    $('[data-standing]').textContent = needsName ? '' : standingLine(rows);
+    if (needsName) return;
+    const podium = medalPlace(count, place, practice);
+    const medal = podium ? `<span class="own-medal"><img src="${PRIZE['medal-' + podium].full}" width="108" height="108" alt=""></span>` : '';
     $('caption').textContent = (place ? 'Your place: ' + place + ' of ' + count : count + ' played')
         + (count > 100 ? ' · Top 100' : '');
     const more = $('[data-more]');
@@ -112,7 +129,7 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
         $('tbody').innerHTML = visible.map(row => {
             const animal = bySlug.get(row.animal);
             const rank = row.you && place > 10 ? '<small>Place ' + place + '</small>' : '';
-            return `<tr class="${row.you ? 'mine' : ''}"><td>${esc(row.name)}${rank}${row.made ? '<small>made it</small>' : ''}</td>
+            return `<tr class="${row.you ? 'mine' : ''}"><td>${row.you ? medal : ''}${esc(row.name)}${rank}${row.made ? '<small>made it</small>' : ''}</td>
                 <td>${photo(animal)} ${esc(animal?.n || '')}</td><td>${row.score}</td></tr>`;
         }).join('');
         more.hidden = visible.length === rows.length;
@@ -120,6 +137,7 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
     };
     more.onclick = () => draw(true);
     draw(false);
+    landMedal();
 }
 
 async function addName(name) {
@@ -139,29 +157,40 @@ async function addName(name) {
 async function scores(submit) {
     retry.hidden = true;
     message.textContent = 'Loading scores...';
-    $('[data-practice]').disabled = true;
+    // Honour an early tap, but let the first score finish saving before starting practice.
+    const again = $('[data-practice]');
+    let replay = false;
+    again.disabled = !submit;
+    again.onclick = () => { replay = true; again.disabled = true; };
     try {
         const data = await request(submit ? 'finish' : 'scores', submit ? { picks } : {});
         message.textContent = '';
         drawTable(data);
-        practice = data.played;
-        $('[data-practice]').textContent = practice ? 'Play again for practice' : 'PLAY';
+        played = data.played;
+        again.textContent = played ? 'Play again for practice' : 'PLAY';
         if (!data.rows.length && !data.needsName) message.textContent = 'Nobody has played yet.';
         if (data.needsName && device.name) await addName(device.name);
     } catch (error) {
         problem(error, () => scores(submit));
     } finally {
-        $('[data-practice]').disabled = !retry.hidden;
+        again.onclick = play;
+        again.disabled = !retry.hidden;
     }
+    if (replay && retry.hidden && !end.hidden) play();
 }
 
 function finish() {
     count('own_finish');
+    form.hidden = $('table').hidden = $('[data-more]').hidden = true;
+    $('tbody').replaceChildren();
+    $('[data-standing]').textContent = '';
+    $('[data-practice]').textContent = 'Play again for practice';
     $('[data-result]').classList.add('xd-total');
-    $('[data-result]').innerHTML = '<b>' + totalOf(results) + '</b><small>/ ' + MAX_SCORE + '</small>';
+    $('[data-result]').setAttribute('aria-label', totalOf(results) + ' / ' + MAX_SCORE);
+    $('[data-result]').innerHTML = '<b data-total>' + totalOf(results) + '</b><small>/ ' + MAX_SCORE + '</small>';
     $('[data-strip]').innerHTML = results.map(({ grade, points }) =>
-        `<li class="g-${grade}"><span class="visually-hidden">${LABELS[grade]}, ${points} ${points === 1 ? 'point' : 'points'}</span></li>`).join('');
-    $('[data-strip]').hidden = false;
+        `<li class="g-${grade}"><span class="visually-hidden">${LABELS[grade]}, ${points}</span></li>`).join('');
+    $('[data-finish]').hidden = false;
     $('[data-rank]').textContent = rankFor(results).title + (practice ? ' · Practice. Your first score stays.' : '');
     scores(true);
 }
@@ -172,6 +201,7 @@ async function play() {
     $('[data-play]').disabled = $('[data-practice]').disabled = true;
     try {
         ({ fights } = await request('play'));
+        practice = played;
         count('own_play');
         picks.length = results.length = 0;
         end.hidden = intro.hidden = true;
@@ -187,17 +217,16 @@ async function start() {
     ({ bySlug, models } = list);
     picker.load(list.animals);
     message.textContent = '';
-    practice = info.played;
+    played = info.played;
     $('[data-first]').innerHTML = photo(bySlug.get(info.first));
     $('[data-maker]').textContent = info.maker + ' made this round';
     $('[data-lead]').textContent = info.lead ? (info.lead.you ? 'You lead' : info.lead.name + ' leads') + ' with ' + info.lead.score + '.' : '';
-    $('[data-scores]').hidden = !practice && !info.made;
+    $('[data-scores]').hidden = !played && !info.made;
     intro.hidden = false;
 }
 
 next.onclick = () => picks.length === ROUNDS ? showEnd() : turn();
 $('[data-play]').onclick = play;
-$('[data-practice]').onclick = play;
 $('[data-scores]').onclick = () => {
     $('[data-result]').textContent = 'First scores';
     showEnd();

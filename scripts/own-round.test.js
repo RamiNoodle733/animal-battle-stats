@@ -23,11 +23,11 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(t, path, width, account = null) {
-    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+async function open(t, path, width, account = null, reducedMotion = 'reduce') {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion, serviceWorkers: 'block' });
     page.setDefaultTimeout(8000);
     const errors = [];
-    const state = { calls: [], rounds: [], played: false };
+    const state = { calls: [], rounds: [], played: false, size: 12 };
     page.on('pageerror', error => errors.push(error.message));
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.addInitScript(() => {
@@ -63,7 +63,7 @@ async function open(t, path, width, account = null) {
             default: return route.abort();
         }
         state.played = true;
-        return reply({ played: true, needsName: false, rows: Array.from({ length: 12 }, (_, i) => ({
+        return reply({ played: true, needsName: false, place: 1, rows: Array.from({ length: state.size }, (_, i) => ({
             name: i ? 'Team ' + i : account || 'Blue', score: 600 - i, animal: 'goose', you: i === 0, made: i === 1
         })) });
     });
@@ -126,7 +126,8 @@ test('pick, remove, surprise, send, resend and play the same seven with the keyb
     assert.match(await page.locator('[data-ask]').innerText(), /Goose underwater/);
 });
 
-async function finish(page) {
+async function finish(page, beforeEnd) {
+    let score = 0;
     for (let i = 0; i < 7; i++) {
         const input = page.locator('[data-own] [data-input]');
         await input.fill('bear');
@@ -136,10 +137,73 @@ async function finish(page) {
             await page.waitForTimeout(450);
             await page.locator('[data-own] [data-panic]').click();
         }
+        await page.locator('[data-own] [data-pit]').dispatchEvent('click');
+        await page.locator('[data-next]').waitFor();
+        score += Number((await page.locator('[data-ask]').textContent()).match(/\+(\d+)$/)[1]);
+        if (i === 6 && beforeEnd) await beforeEnd();
         await page.locator('[data-next]').click();
     }
     await page.locator('[data-result]').waitFor();
+    return score;
 }
+
+test('friends count all seven, land a medal after naming, and skip cleanly in practice or reduced motion', async t => {
+    for (const [width, size, motion] of [[390, 2, 'no-preference'], [320, 2, 'reduce'], [1280, 1, 'no-preference']]) {
+        const { page, state } = await open(t, '/round/' + code, width, null, motion);
+        state.size = size;
+        const reduced = motion === 'reduce';
+        await page.locator('[data-play]').click();
+        const score = await finish(page, async () => {
+            if (!reduced) await page.waitForFunction(() => performance.getEntriesByType('resource')
+                .some(entry => entry.name.endsWith('/prize/medal-1.webp')));
+            await page.evaluate(() => {
+                const end = document.querySelector('[data-own] [data-end]');
+                const total = end.querySelector('[data-total]');
+                window.counts = [];
+                const record = () => window.counts.push(Number(total.textContent));
+                new MutationObserver(record).observe(total, { childList: true });
+                document.querySelector('[data-own] [data-next]').addEventListener('click', () => {
+                    record();
+                    window.shareTop = end.querySelector('[data-share]').offsetTop;
+                }, { once: true });
+            });
+        });
+        await page.locator('[data-end][data-prize="done"]').waitFor();
+        assert.equal(await page.textContent('[data-own] [data-total]'), String(score));
+        assert.equal(await page.locator('[data-own] [data-strip] li').count(), 7);
+        assert.equal(await page.locator('[data-own] [data-strip] li[style*="background"]').count(), 0);
+        const counts = await page.evaluate(() => window.counts);
+        if (reduced) assert.deepEqual(counts, [score]);
+        else {
+            assert.equal(counts[0], 0);
+            assert.ok(counts.length >= 8);
+        }
+        assert.equal(await page.locator('.own-medal').count(), 0);
+        await page.locator('[data-name] input').fill('Blue');
+        await page.locator('[data-name] button').click();
+        await page.locator('tr.mine').waitFor();
+        assert.equal(await page.locator('tr.mine .own-medal img[src$="/medal-1.webp"]').count(), size === 2 ? 1 : 0);
+        assert.equal(await page.textContent('[data-standing]'), size === 2 ? 'You lead by 1 point.' : "You're the first one. Send it to a friend.");
+        assert.equal(await page.locator('[data-own] [data-share]').evaluate(button => button.offsetTop === window.shareTop), true);
+        assert.equal(await page.locator('canvas.prize-coins, [data-pay-coins]').count(), 0);
+        await fits(page);
+        if (width !== 390) continue;
+        await page.locator('[data-practice]').click();
+        const practice = await finish(page, () => page.evaluate(() => {
+            document.querySelector('[data-own] [data-next]').addEventListener('click', () => {
+                const end = document.querySelector('[data-own] [data-end]');
+                window.beforeSkip = end.dataset.prize;
+                end.querySelector('[data-share]').click();
+                window.afterSkip = end.dataset.prize;
+            }, { once: true });
+        }));
+        await page.waitForFunction(() => window.copied);
+        assert.deepEqual(await page.evaluate(() => [window.beforeSkip, window.afterSkip]), ['square', 'done']);
+        assert.equal(await page.textContent('[data-own] [data-total]'), String(practice));
+        await page.locator('tr.mine').waitFor();
+        assert.equal(await page.locator('.own-medal').count(), 0);
+    }
+});
 
 test('seven fights from a live link, one guest name, a plain share link and practice', async t => {
     const { page, state } = await open(t, '/round/' + code + marks, 320);

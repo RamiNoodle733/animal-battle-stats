@@ -40,6 +40,11 @@
 .own summary { font-weight: bold; cursor: pointer; padding: 12px 0; }
 .own .xd-emoji { display: none; }
 .own .xd-total { margin-top: 10px; }
+.own .xd-total b { min-width: 3ch; text-align: right; transform-origin: right bottom; }
+.own [data-end] { overflow-x: clip; }
+.own [data-standing] { min-height: 2.8em; }
+.own table:has(.own-medal) th:first-child { width: max(120px, 39%); }
+.own .own-medal, .own .own-medal img { display: block; width: 108px; height: 108px; }
 .own .xd-pit { width: 100%; height: clamp(200px, 38vh, 420px); }
 .own table { table-layout: fixed; border-collapse: collapse; text-align: left; }
 .own th, .own td { padding: 6px; }

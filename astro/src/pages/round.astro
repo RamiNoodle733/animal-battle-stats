@@ -37,7 +37,14 @@ const description = '7 animals. Beat them, but only barely.';
         <section class="own-stack" data-end hidden>
             <h1 tabindex="-1" data-result></h1>
             <p data-rank></p>
-            <ol class="xd-strip" data-strip aria-label="Fight results" hidden></ol>
+            <div class="xd-finish" data-finish hidden>
+                <ol class="xd-strip" data-strip aria-label="Fight results"></ol>
+            </div>
+            <div class="own-actions">
+                <a class="btn btn-gold" data-again href="/make-a-round">Make your own round</a>
+                <button class="btn btn-white" data-share>Send it to a friend</button>
+            </div>
+            <button class="xd-link" data-practice>Play again for practice</button>
             <form data-name hidden>
                 <label>Your name <input name="name" maxlength={LONG.name} autocomplete="off" required /></label>
                 <button class="btn btn-gold">Add my score</button>
@@ -47,12 +54,8 @@ const description = '7 animals. Beat them, but only barely.';
                 <thead><tr><th>Name</th><th>Animal</th><th>Score</th></tr></thead>
                 <tbody></tbody>
             </table>
+            <p data-standing class="own-lead" role="status"></p>
             <button class="xd-link" data-more hidden></button>
-            <div class="own-actions">
-                <a class="btn btn-gold" data-again href="/make-a-round">Make your own round</a>
-                <button class="btn btn-white" data-share>Send it to a friend</button>
-            </div>
-            <button class="xd-link" data-practice>Play again for practice</button>
         </section>
         <p data-message role="status">Loading round...</p>
         <button data-retry class="btn" hidden>Try again</button>

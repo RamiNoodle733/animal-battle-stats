@@ -14,7 +14,7 @@ const { ACTIONS, table, newsWords } = require('../lib/own-round');
 const { tell } = require('../lib/news');
 const { DAY } = require('../lib/game-day.mjs');
 const { makingLimit, OWN_CONNECTION } = require('../lib/allowance.mjs');
-const { chosen, opponents, closeWins } = require('../astro/src/lib/own-round.mjs');
+const { chosen, opponents, closeWins, standingLine, medalPlace } = require('../astro/src/lib/own-round.mjs');
 const { CODE } = require('../astro/src/lib/league.mjs');
 const { fightAll, fightersOf } = require('../lib/extreme');
 const engine = require('../js/battle-engine');
@@ -25,6 +25,93 @@ const guest = { name: '  Red   Team ', key: 'q'.repeat(24), address: 'test', slu
 const now = Date.UTC(2026, 11, 28);
 const query = value => ({ lean: async () => value, select() { return this; } });
 const digest = key => createHash('sha256').update('own:' + key).digest('hex');
+
+test('standings compare the first score to the nearest rival, counting the point needed to pass', () => {
+    const mine = { name: 'Blue', score: 300, you: true };
+    const gold = { name: 'Gold', score: 339 };
+    const red = { name: 'Red', score: 260 };
+    assert.equal(standingLine([mine, red]), 'You lead by 40 points.');
+    assert.equal(standingLine([mine, { ...red, score: 299 }]), 'You lead by 1 point.');
+    assert.equal(standingLine([{ score: 500 }, gold, mine, red]), '40 points more and you pass Gold.');
+    const tied = { ...red, score: 300 };
+    assert.equal(standingLine([gold, mine, tied]), 'Tied with Red.');
+    assert.equal(standingLine([tied, mine]), 'Tied with Red.');
+    assert.equal(standingLine([mine]), "You're the first one. Send it to a friend.");
+    assert.equal(standingLine([gold]), '');
+    assert.equal(standingLine([]), '');
+});
+
+test('standings use the same replacement as the table for a blocked nickname', async () => {
+    const blocked = require('../config/moderation.json').categories.profanity.terms[0].replace(/^[*=~]/, '');
+    const { rows } = await table({ players: [
+        { guest: 'a', name: blocked, score: 339 }, { guest: 'b', name: 'Blue', score: 300 }
+    ] }, { guest: 'b' });
+    assert.equal(rows[0].name, 'Player');
+    assert.equal(standingLine(rows), '40 points more and you pass Player.');
+});
+
+test('only a first attempt on a podium with at least two scores has a medal', () => {
+    for (const place of [1, 2, 3]) {
+        assert.equal(medalPlace(Math.max(2, place), place, false), place);
+        assert.equal(medalPlace(4, place, true), null);
+        assert.equal(medalPlace(1, place, false), null);
+    }
+    for (const place of [null, 0, 4, 5000]) assert.equal(medalPlace(5000, place, false), null);
+});
+
+test('friend effects count seven times, stop on a tap or a hidden tab and respect quiet settings', t => {
+    const motion = new EventTarget();
+    globalThis.matchMedia = () => motion;
+    globalThis.window = new EventTarget();
+    globalThis.document = new EventTarget();
+    t.after(() => {
+        delete globalThis.matchMedia;
+        delete globalThis.window;
+        delete globalThis.document;
+    });
+    const { friendEffect } = require('../astro/src/scripts/round-end.js');
+    const { sfx, setSound } = require('../astro/src/scripts/sfx.js');
+    const knock = t.mock.method(sfx, 'knock', () => {});
+    const slam = t.mock.method(sfx, 'slam', () => {});
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const animate = () => ({ cancel() {} });
+    const total = { textContent: 350, animate };
+    const children = Array.from({ length: 7 }, () => ({
+        animate, classList: { contains: () => false }, style: { removeProperty(name) { delete this[name]; } }
+    }));
+    const root = { dataset: {}, querySelector: selector => selector === '[data-strip]' ? { children } : total };
+    friendEffect(root, 350);
+    for (let i = 1; i <= 7; i++) {
+        t.mock.timers.tick(92);
+        assert.equal(total.textContent, 50 * i);
+        assert.equal(children.filter(node => node.style.background).length, 7 - i);
+    }
+    t.mock.timers.tick(300);
+    assert.equal(knock.mock.callCount(), 7);
+    const medal = { animate };
+    friendEffect(root, 350, { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null });
+    t.mock.timers.tick(525);
+    assert.equal(slam.mock.callCount(), 1);
+    for (const event of ['click', 'visibilitychange']) {
+        friendEffect(root, 350);
+        t.mock.timers.tick(92);
+        document.dispatchEvent(new Event(event));
+        assert.equal(total.textContent, 350);
+        assert.equal(root.dataset.prize, 'done');
+    }
+    document.hidden = true;
+    friendEffect(root, 350);
+    document.hidden = false;
+    motion.matches = true;
+    friendEffect(root, 350);
+    motion.matches = false;
+    setSound(false);
+    friendEffect(root, 350);
+    assert.equal(total.textContent, 350);
+    t.mock.timers.tick(1000);
+    assert.equal(knock.mock.callCount(), 9);
+});
+
 function configure(t, stream, kept = []) {
     const before = { ...settings };
     t.after(() => Object.assign(settings, before));

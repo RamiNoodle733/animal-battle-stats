@@ -2,7 +2,7 @@
 import { animals, TIERS, POWER_WEIGHTS, researchedCount, sourceCount, fmtScore, matchup } from '../lib/catalog.js';
 import { CHECKED, OTHERS } from '../lib/krillion-list.mjs';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
-import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humansWin, menToWin } from '../lib/human.js';
+import { HUMAN_OPPONENTS, humanPairSlug, humansNeeded, humanPercent, menToWin } from '../lib/human.js';
 import { CATEGORIES } from '../lib/categories.js';
 import { rankingAnswer } from '../lib/ranking-meta.js';
 import { PAIRS } from '../lib/matchups.js';
@@ -32,7 +32,7 @@ export function GET() {
     lines.push('');
     lines.push(`> Animal Battle Stats (animalbattlestats.com) is a free animal powerscaling database. It rates ${animals.length} real animals on six battle stats (attack, defense, agility, stamina, intelligence, special) on one absolute 0-100 scale, ranks them S to F, and predicts "who would win" matchups. ${researchedCount} animals have full research profiles citing ${sourceCount} sources.`);
     lines.push('');
-    lines.push(`Power index = attack ${pct(POWER_WEIGHTS.attack)} + defense ${pct(POWER_WEIGHTS.defense)} + agility ${pct(POWER_WEIGHTS.agility)} + stamina ${pct(POWER_WEIGHTS.stamina)} + special ${pct(POWER_WEIGHTS.special)} + intelligence ${pct(POWER_WEIGHTS.intelligence)}. Tiers: ${TIERS.map((tier) => `${tier.id} (${tier.name}) ${tier.id === 'F' ? `< ${TIERS[4].min}` : `>= ${tier.min}`}`).join(', ')}. Ratings are absolute, not pound-for-pound, and describe a healthy adult of the larger or fighting sex. Matchup win chances come from the weighted stat gap plus a body-size term (12 x log10 of the weight ratio) on a logistic curve (chance = 1 / (1 + e^(-margin / 6)), kept between 1% and 99%).`);
+    lines.push(`Power index = attack ${pct(POWER_WEIGHTS.attack)} + defense ${pct(POWER_WEIGHTS.defense)} + agility ${pct(POWER_WEIGHTS.agility)} + stamina ${pct(POWER_WEIGHTS.stamina)} + special ${pct(POWER_WEIGHTS.special)} + intelligence ${pct(POWER_WEIGHTS.intelligence)}. Tiers: ${TIERS.map((tier) => `${tier.id} (${tier.name}) ${tier.id === 'F' ? `< ${TIERS[4].min}` : `>= ${tier.min}`}`).join(', ')}. Ratings are absolute, not pound-for-pound, and describe a healthy adult of the larger or fighting sex. Matchup win chances come from the weighted stat gap plus a body-size term (12 x log10 of the weight ratio) on a logistic curve (chance = 1 / (1 + e^(-margin / 6))). Chances under 1% show as 0%, over 99% as 100%.`);
     lines.push('');
     lines.push('Every published result is a fight on neutral ground: both sides at full ability and fighting to win, with no home terrain and no ambush. A short list of specialists gets extra points against the prey they are built to kill (mongoose against venomous snakes, fisher against porcupine, stoat against rabbit, tarantula hawk against tarantulas). The Arena switch on the compare page (land or deep water) is a what-if and never changes a published result.');
     lines.push('');
@@ -106,7 +106,7 @@ export function GET() {
     lines.push('');
     lines.push('## Human vs animal (an average unarmed man)');
     for (const animal of HUMAN_OPPONENTS) {
-        const odds = Math.round(humansWin(animal, 1) * 100);
+        const odds = humanPercent(animal);
         const favoured = menToWin(animal);
         const sure = humansNeeded(animal, 0.9);
         const crowd = odds >= 50 ? 'one man is favoured' : favoured ? `${favoured.toLocaleString('en-US')} men are favoured${sure ? `, ${sure.toLocaleString('en-US')} win 90% of the time` : ''}` : 'no number of unarmed men is favoured';

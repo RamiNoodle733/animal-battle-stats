@@ -34,7 +34,7 @@ test('every list has 20 animals, nobody is in two of them, and a list that is ou
 });
 
 test('the numbers judge a list: brave is delusional, shy is too humble, and the numbers’ own list is neither', () => {
-    const wins = [97, 38, 91, 17, 96, 61, 41, 24, 92, 56, 72, 8, 54, 17, 75, 42, 2, 1, 1, 1];
+    const wins = [97, 38, 91, 17, 96, 61, 41, 24, 92, 56, 72, 8, 54, 17, 75, 42, 2, 0, 0, 0];
     const own = wins.map(tierOf).join('');
     assert.equal(own, '03030123021423124444');
     assert.deepEqual([100, 90, 89, 60, 59, 40, 39, 10, 9, 0].map(tierOf), [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
@@ -50,7 +50,7 @@ test('the numbers judge a list: brave is delusional, shy is too humble, and the 
         const { big, word, line } = verdict(judge(picks, wins));
         assert.ok(big >= 0 && big <= 100 && /^(delusional|too humble)$/.test(word) && line, picks);
     }
-    assert.deepEqual(worst(brave, wins).map(({ index }) => wins[index]), [1, 1, 1]);
+    assert.deepEqual(worst(brave, wins).map(({ index }) => wins[index]), [0, 0, 0]);
     assert.deepEqual(worst(honest, wins), []);
     // Red and blue are only for picks somebody would argue about: each tier against 97, 72, 56, 46, 24 and 1 of 100.
     const fair = [97, 72, 56, 46, 24, 1, ...Array(14).fill(50)];

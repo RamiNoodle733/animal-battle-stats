@@ -61,16 +61,15 @@ export function mathLines(result, left, right) {
 }
 
 // The same as a short piece of HTML. `left` and `right` are { one, all, count }:
-// the animal's name, the side's name with its count, and the count.
-export function mathHtml(result, left, right) {
+// the animal's name, the side's name with its count, and the count. Pass the favourite's displayed chance.
+export function mathHtml(result, left, right, chance) {
     if (!result || result.probability === null || result.probability === undefined) return '';
     const rows = mathLines(result, left, right)
         .map((line) => `<li><span>${esc(line.label)}</span><b>${esc(line.favors)} +${points(line.points)}</b></li>`)
         .join('');
     const ahead = result.margin >= 0 ? left.all : right.all;
-    const chance = Math.round(Math.max(result.probability, 1 - result.probability) * 100);
     const total = Math.abs(result.margin) < 0.05
         ? 'Total: level, which is 50%'
         : `Total: ${esc(ahead)} ahead by ${points(result.margin)} points, which is ${chance}%`;
-    return `<h3>How the model scored it</h3><ul>${rows}</ul><p class="math-total">${total}</p><p class="small muted">Points add up, then turn into a win chance: 6 points ahead is 73%, 12 is 88%, 18 is 95%. No result is shown above 99%.</p>`;
+    return `<h3>How the model scored it</h3><ul>${rows}</ul><p class="math-total">${total}</p><p class="small muted">Points add up, then turn into a win chance: 6 points ahead is 73%, 12 is 88%, 18 is 95%. Under 1% shows as 0%, over 99% as 100%.</p>`;
 }

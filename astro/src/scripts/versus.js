@@ -322,8 +322,7 @@ function paintMatchup() {
     root.classList.toggle('in-water', state.arena === 'water');
     paintChallenge(a, b);
     const result = scoreFight(a, b);
-    const odds = result.probability;
-    const oddsA = Math.round(odds * 100);
+    const oddsA = model.percent(result.margin);
     const oddsB = 100 - oddsA;
     const draw = ending(a, b) === 'draw';
     const winnerSide = oddsA >= 50 ? 'a' : 'b';
@@ -334,10 +333,8 @@ function paintMatchup() {
     root.querySelector('[data-t-b]').textContent = label(b, state.nb);
     const oa = root.querySelector('[data-chance-a]');
     const ob = root.querySelector('[data-chance-b]');
-    // Each side keeps room for its number, and the two widths add up to the bar (1% against 99% is common now).
-    const widthA = Math.min(92, Math.max(8, oddsA));
-    oa.style.setProperty('--p', `${widthA}%`);
-    ob.style.setProperty('--p', `${100 - widthA}%`);
+    oa.style.setProperty('--p', `${oddsA}%`);
+    ob.style.setProperty('--p', `${oddsB}%`);
     oa.textContent = `${oddsA}%`;
     ob.textContent = `${oddsB}%`;
     root.querySelector('[data-winner]').textContent = draw ? 'Draw' : label(winner, winnerSide === 'a' ? state.na : state.nb);
@@ -363,7 +360,7 @@ function paintMatchup() {
             : '';
     }
     const math = root.querySelector('[data-math]');
-    if (math) math.innerHTML = mathHtml(result, { one: a.n, all: label(a, state.na), count: state.na }, { one: b.n, all: label(b, state.nb), count: state.nb });
+    if (math) math.innerHTML = mathHtml(result, { one: a.n, all: label(a, state.na), count: state.na }, { one: b.n, all: label(b, state.nb), count: state.nb }, edge);
 
     const verdict = root.querySelector('[data-verdict-text]');
     // The fight the page was built for: one against one, on neutral ground. Only a matchup page has a
@@ -1239,7 +1236,7 @@ shareButton?.addEventListener('click', async () => {
             na: state.na,
             nb: state.nb,
             labels: [la, lb],
-            odds: revealed ? Math.round(probability(a, b) * 100) : null,
+            odds: revealed ? model.percent(scoreFight(a, b).margin) : null,
             result,
             url,
             playUrl,

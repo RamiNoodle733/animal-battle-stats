@@ -17,7 +17,7 @@ import {
 import { verdict, matchupHref, pairsFor } from '../../lib/matchups.js';
 import { animalSeo } from '../../lib/seo.js';
 import { ranksOf } from '../../lib/categories.js';
-import { HUMAN_OPPONENTS, humanPairSlug, humansWin } from '../../lib/human.js';
+import { HUMAN_OPPONENTS, humanPairSlug, humanPercent } from '../../lib/human.js';
 import { creditFor } from '../../lib/credits.js';
 import { SITE, absoluteUrl } from '../../lib/site.js';
 import { cardJson, cardFiles, cardAlt, CARD_FILE } from '../../lib/card.js';
@@ -78,7 +78,7 @@ const morePairs = pairsFor(animal)
     .map(({ pair, rival }) => ({ rival, result: verdict(animal, rival), href: `/compare/${pair.slug}`, classic: pair.classic }))
     .sort((x, y) => Number(y.classic) - Number(x.classic) || x.rival.rank - y.rival.rank);
 const humanPage = HUMAN_OPPONENTS.some((item) => item.slug === animal.slug)
-    ? { href: `/compare/${humanPairSlug(animal)}`, odds: Math.round(humansWin(animal, 1) * 100) }
+    ? { href: `/compare/${humanPairSlug(animal)}`, odds: humanPercent(animal) }
     : null;
 
 // Reports sometimes merge headings ("Diet and social system"): show each text once.

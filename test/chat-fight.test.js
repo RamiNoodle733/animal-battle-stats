@@ -32,6 +32,7 @@ test('two animals: the names, the winner, the health it has left and our address
 test('a crowd: 100 men and a gorilla', { skip }, async () => {
     const { says } = await load();
     assert.match(says('100 men vs 1 gorilla'), /^100 Humans vs Gorilla: The (100 Humans win|Gorilla wins) \d{1,2} times out of 100\. /);
+    assert.match(says('2 african elephants vs fancy rat'), /100 times out of 100/);
     assert.match(says('5x wolves vs tiger'), /^5 Gray Wolves vs Siberian Tiger: /);
     assert.match(says('9999999 army ants vs elephant'), /^1,000,000 Army Ants vs African Elephant: /, 'as many as the Versus page takes');
     assert.match(says('10 lions'), /Against 10 African Lions: /);

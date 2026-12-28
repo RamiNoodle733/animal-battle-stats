@@ -27,9 +27,9 @@ const descriptionOf = (html) => inside(html, /<meta name="description" content="
 // A fight the way the model sees it today.
 function today([left, right]) {
     const [a, b] = [animals.get(left), animals.get(right)];
-    const { probability, factors } = engine.compare(a, b);
+    const { probability, margin, factors } = engine.compare(a, b);
     const [winner, loser] = probability >= 0.5 ? [a, b] : [b, a];
-    return { a, b, winner, loser, factors, draw: engine.outcome(probability) === 'draw', won: Math.round(Math.max(probability, 1 - probability) * 100) };
+    return { a, b, winner, loser, factors, draw: engine.outcome(probability) === 'draw', won: engine.percent(Math.abs(margin)) };
 }
 
 test('every language says everything, and knows every form of every animal', async () => {

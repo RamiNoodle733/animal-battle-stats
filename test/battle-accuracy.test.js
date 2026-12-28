@@ -52,6 +52,29 @@ test('the corrections of the accuracy pass are in the data', () => {
     for (const [name, entry] of Object.entries(corrections.animals)) assert.ok(entry.why && entry.why.length > 20, `${name} needs a reason`);
 });
 
+test('display percentages show only the tails as 0 and 100 and always add to 100', () => {
+    for (const [raw, expected] of [[0.99, 0], [1, 1], [1.4, 1], [2, 2], [50, 50], [98, 98], [99, 99], [99.01, 100]]) {
+        const margin = model.SCALE * Math.log(raw / (100 - raw));
+        assert.equal(model.percent(margin), expected);
+        assert.equal(model.percent(-margin), 100 - expected);
+    }
+    const half = model.SCALE * Math.log(62.5 / 37.5);
+    assert.equal(model.percent(half) + model.percent(-half), 100);
+    assert.equal(model.percent(null), null);
+    assert.equal(model.percent(model.compare({}, {}).margin), null);
+});
+
+test('page sources use the engine for display percentages', () => {
+    // Daily games (Extreme Diff, One Ton and friends) keep their scoring math.
+    // The printed lib/class-kit.js and raw api/battles.js votes are outside the page tree.
+    const src = path.join(checks.ROOT, 'astro', 'src');
+    for (const file of fs.readdirSync(src, { recursive: true })) {
+        if (!/\.(?:astro|m?js|ts)$/.test(file) || file === path.join('lib', 'extreme-diff.mjs')) continue;
+        const code = fs.readFileSync(path.join(src, file), 'utf8');
+        assert.doesNotMatch(code, /Math\.round\(\s*(?:[^;]*?\b(?:probability|humansWin|odds|chance)\b|(?:\w+\.)?pA?\s*\*\s*100\b)/, file);
+    }
+});
+
 test('every 1 v 1 pair gives a chance between 1% and 99% that adds up from both sides', () => {
     const result = checks.pairChecks(model, equipped);
     assert.equal(result.pairs, roster.length * (roster.length - 1) / 2);

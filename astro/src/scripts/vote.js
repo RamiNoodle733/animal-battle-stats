@@ -312,7 +312,7 @@ async function pickFight(side) {
         : `You're the first fan to vote on this one.`;
     const winner = statsSide ? (statsSide === 'a' ? a : b) : null;
     const stats = !winner ? ''
-        : winner === picked ? ` The stats agree: <b class="good">${escapeHtml(winner.n)}</b> wins ${current.odds}% of the time.`
+        : winner === picked ? ` The stats agree: <b class="good">${escapeHtml(winner.n)}</b> (${current.odds}%).`
             : ` The stats favour the <b>${escapeHtml(winner.n)}</b> (${current.odds}%).`;
     let done = '';
     if (challenge && challenge.at === challenge.list.length && !challenge.shown) {

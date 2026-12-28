@@ -35,7 +35,7 @@ const arena = `--arena:url(${stamped('/images/games/extreme-diff/land-800.webp')
 const ring = `${arena};--water:url(${stamped('/images/games/extreme-diff/water-800.webp')})`;
 const result = verdict(a, b);
 // What each part of the model was worth (scripts/versus.js redraws it when the matchup changes).
-const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 });
+const math = mathHtml(result.raw, { one: a.name, all: a.name, count: 1 }, { one: b.name, all: b.name, count: 1 }, result.odds);
 const oddsA = result.winner.slug === a.slug ? result.odds : 100 - result.odds;
 const oddsB = 100 - oddsA;
 // One animal against one animal can be called, unless it ends in a draw.
@@ -551,9 +551,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
 
     .reveal { position: relative; padding: 4px 14px 2px; }
     .win-chance { display: flex; height: 26px; border-radius: 8px; overflow: hidden; }
-    .win-chance span { display: flex; align-items: center; padding: 0 10px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); transition: flex-basis 0.6s var(--ease); }
-    .win-chance .o-a { flex: 0 0 var(--p); color: #1d1400; text-shadow: none; background: linear-gradient(180deg, #ffd54a, #eaa400); }
-    .win-chance .o-b { flex: 0 0 var(--p); justify-content: flex-end; color: #111216; text-shadow: none; background: linear-gradient(180deg, #f1f2f5, #b9bec8); }
+    .win-chance span { flex: 0 1 var(--p); min-width: max-content; display: flex; align-items: center; padding: 0 10px; font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); transition: flex-basis 0.6s var(--ease); }
+    .win-chance .o-a { color: #1d1400; text-shadow: none; background: linear-gradient(180deg, #ffd54a, #eaa400); }
+    .win-chance .o-b { justify-content: flex-end; color: #111216; text-shadow: none; background: linear-gradient(180deg, #f1f2f5, #b9bec8); }
     .verdict-line { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 26px; margin: 4px 0 0; font-size: 0.86rem; color: var(--text-2); }
     .verdict-line :global(.ui-icon) { color: var(--gold); }
     .verdict-line strong { font-family: var(--font-display); font-size: 1.1rem; font-weight: 900; text-transform: uppercase; color: var(--gold-2); }
@@ -870,7 +870,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-actions { grid-template-columns:minmax(0,1fr) 82px; padding-inline:6px; }
         .c-foot[data-now="ask"] .call-head { gap: 5px; }
         .c-actions .call-pick { padding-inline:3px; overflow-wrap:anywhere; }
-        /* A long name stays clear of Hide, and 1% fits in its end of the bar. */
+        /* A long name stays clear of Hide, and both percentages fit in the bar. */
         .win-chance span { padding-inline:5px; }
     }
     /* A shared crowd can reach 1,000,000. Keep every digit editable and

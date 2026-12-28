@@ -233,13 +233,13 @@ test('A locked turn crosses phones blind and the chosen side returns a recompute
 // transition using real controls and the links captured by the share mock.
 async function allMoves(t, sender, guest, ocean, wolves) {
     const animal = slug => toModel(roster.find(a => a.s === slug));
-    const battle = (a, b, n, m) => model.compareGroups(animal(a), animal(b), n, m, { arena: 'neutral' }).probability;
+    const battle = (a, b, n, m) => model.compareGroups(animal(a), animal(b), n, m, { arena: 'neutral' });
     const bear = battle('grizzly-bear', 'gorilla', 1, 2);
     const rounds = [
         { url: ocean, code: 'v1', title: 'Six Orcas', total: 6, team: 'orca', foes: ['sperm-whale', 'humpback-whale', 'fin-whale'],
             winner: 1, previous: 'v2-w-r', priorMove: '324-a' },
         { url: wolves, code: 'v2-w', title: 'Nine Wolves', total: 9, team: 'gray-wolf', foes: ['black-bear', 'wild-boar', 'elk'],
-            winner: model.outcome(bear) === 'left' ? 0 : 1, previous: 'v1-r', priorMove: '321-b' }
+            winner: model.outcome(bear.probability) === 'left' ? 0 : 1, previous: 'v1-r', priorMove: '321-b' }
     ];
     const open = (p, hash) => p.evaluate(fragment => new Promise(resolve => {
         window.addEventListener('hashchange', () => resolve(), { once: true });
@@ -257,7 +257,7 @@ async function allMoves(t, sender, guest, ocean, wolves) {
             if (round.code === 'v2-w') paths.push('/compare?a=grizzly-bear&b=gorilla&nb=2');
             const expected = paths.map(href => [href, '_blank', 'noopener noreferrer']);
             const chances = counts.map((n, k) => battle(round.team, round.foes[k], n, 1));
-            const wins = chances.filter(prob => model.outcome(prob) === 'left').length;
+            const wins = chances.filter(r => model.outcome(r.probability) === 'left').length;
             if (wins === 3) sweeps.push(counts.join(''));
             for (const first of [1, 2]) {
                 await open(sender, round.previous + (3 - first) + '-' + round.priorMove);
@@ -273,7 +273,7 @@ async function allMoves(t, sender, guest, ocean, wolves) {
                 }, counts);
                 const suffix = first + '-' + counts.join('');
                 assert.equal(locked.link, round.url + '#' + round.code + '-t' + suffix);
-                assert.deepEqual(locked.odds, chances.map(n => Math.round(100 * n) + '%'));
+                assert.deepEqual(locked.odds, chances.map(r => model.percent(r.margin) + '%'));
                 for (const side of [0, 1]) {
                     await open(guest, new URL(locked.link).hash);
                     assert.deepEqual(await fights(guest), []);
@@ -297,7 +297,7 @@ async function allMoves(t, sender, guest, ocean, wolves) {
                     assert.equal(actual[0], (wins + point) + '/4');
                     assert.equal(actual[1], 'Player ' + first + ' · ' + round.title + ' · ' + wins + '/3');
                     assert.equal(actual[2], 'Player ' + (3 - first) + ' · Final pick · ' + point + '/1');
-                    if (round.code === 'v2-w') assert.ok(actual[4].includes(Math.round(bear * 100) + '%'));
+                    if (round.code === 'v2-w') assert.ok(actual[4].includes(model.percent(bear.margin) + '%'));
                 }
             }
         }

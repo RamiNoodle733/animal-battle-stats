@@ -1,4 +1,7 @@
+import { PRIZE } from '../lib/prize.mjs';
+
 export function rankedName(row, html) {
+    if (row.wonLastWeek) html = '<span class="week-name">' + html + ' <img class="week-gold" width="18" height="18" src="' + PRIZE['medal-1'].small + '" alt="Won last week" title="Won last week" loading="lazy"></span>';
     if (row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
         return '<span class="prize-name">' + html + ' VIP #' + row.vipNumber + '</span>';
     }

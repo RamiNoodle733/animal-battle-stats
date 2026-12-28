@@ -382,6 +382,7 @@ module.exports = async function handler(req, res) {
             case 'report':
             case 'reported':
             case 'review':
+            case 'week-pick':
             case 'news': {
                 res.setHeader('Cache-Control', 'private, no-store');
                 const token = getRequestToken(req);
@@ -389,6 +390,13 @@ module.exports = async function handler(req, res) {
                 const actor = decoded && await User.findById(decoded.id);
                 if ((action !== 'report' && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
                     return res.status(401).json({ success: false, error: 'Log in again.' });
+                }
+                if (action === 'week-pick') {
+                    if (req.method !== 'POST') return res.status(405).json({ success: false });
+                    const winner = require('../lib/week-winner');
+                    const row = await winner.pick(actor, req.body?.week, req.body?.animal);
+                    if (!row) return res.status(400).json({ success: false, error: 'That pick is unavailable. Reload to see the current pick.' });
+                    return res.status(200).json({ success: true, data: await winner.feature(row, actor._id) });
                 }
                 if (action !== 'news') return await require('../lib/reports').handle(req, res, actor);
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -1574,7 +1582,9 @@ async function handleExtreme(req, res) {
     const sent = Array.isArray(req.body?.games) ? req.body.games.slice(-KEPT_DAYS) : [];
     const games = sent.length ? await checkGames(sent) : [];
     const more = Array.isArray(req.body?.rounds) ? req.body.rounds.slice(0, EXTRA.most) : [];
-    const rounds = more.length ? await checkRounds(more) : [];
+    const starts = more.some(row => row?.animal !== undefined)
+        ? (await User.findById(authUser.id).select('starts').lean())?.starts : null;
+    const rounds = more.length ? await checkRounds(more, starts) : [];
     if (!games.length && !rounds.length) {
         return res.status(400).json({ success: false, error: 'Those picks don’t match the day’s fights.' });
     }
@@ -2340,13 +2350,28 @@ async function handleUnsubscribe(req, res) {
 }
 
 // ==================== ME ====================
+async function weekForPage(req, user) {
+    const game = req.headers['x-extreme'] === '1';
+    if ((!game && !user) || require('../astro/src/lib/week.mjs').weekOf(Date.now()) < 2) return {};
+    try {
+        if (!user) await connectToDatabase();
+        const winner = require('../lib/week-winner');
+        const row = await winner.current();
+        const flag = winner.badge(row, user);
+        if (!game || !row?.animal) return flag;
+        const featured = await winner.feature(row);
+        if (!featured) return flag;
+        return { ...flag, weekFight: { animal: row.animal, name: featured.player?.username, ends: featured.ends } };
+    } catch { return {}; }
+}
+
 async function handleMe(req, res) {
     res.setHeader('Cache-Control', 'private, no-store');
     const token = getRequestToken(req);
     // Every page asks "who am I?" on load. A visitor with no session is a normal answer, not an
     // error: 200 with no user, so guests' browsers do not log a failed request on every page.
     if (!token) {
-        return res.status(200).json({ success: true, data: { user: null } });
+        return res.status(200).json({ success: true, data: { user: null, ...await weekForPage(req) } });
     }
 
     const decoded = verifyToken(token);
@@ -2396,7 +2421,7 @@ async function handleMe(req, res) {
     res.status(200).json({
         success: true,
         data: {
-            user: { ...buildUserPayload(user), untracked, unseen: await require('../lib/news').unseen(user) },
+            user: { ...buildUserPayload(user), ...await weekForPage(req, user), untracked, unseen: await require('../lib/news').unseen(user) },
             token: session
         }
     });
@@ -2882,6 +2907,7 @@ async function handleGetPublicProfile(req, res) {
                 robloxLinked: Boolean(user.roblox?.userId),
                 roblox: publicRoblox(user),
                 ...publicLooks(user),
+                ...(await require('../lib/week-winner').medals())(user),
                 // Extreme Diff, earned titles, and the card collection
                 ...showcase(user.economy),
                 number: await numberOf(user._id),

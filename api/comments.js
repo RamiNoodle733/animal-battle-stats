@@ -240,7 +240,7 @@ async function handlePost(req, res) {
 
     return res.status(201).json({
         success: true,
-        data: (await publicPosts([serializeCommunityItem(comment, { viewerId: user.id, person: publicPerson(userDoc) })]))[0],
+        data: (await publicPosts([serializeCommunityItem(comment, { viewerId: user.id, person: { ...publicPerson(userDoc), ...(await require('../lib/week-winner').medals())(userDoc) } })]))[0],
         reward
     });
 }

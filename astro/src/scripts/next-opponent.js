@@ -205,7 +205,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             attempted = true;
             return claim();
         }
-        if ((!daily && root.dataset.phase !== 'intro') || root.classList.contains('themed')) return;
+        if ((!daily && root.dataset.phase !== 'intro') || root.matches('.themed, .sent')) return;
         attempted = true;
         const play = $('play');
         const here = () => root.dataset.phase === 'intro' && current();

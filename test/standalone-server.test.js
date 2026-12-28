@@ -112,10 +112,11 @@ test('standalone server routes a built site', async (t) => {
     write('data/animals-lite.json', JSON.stringify([
         { s: 'megalodon', n: 'Megalodon' }, { s: 'russian-tortoise', n: 'Russian Tortoise' },
         { s: 'bengal-tiger', n: 'Bengal Tiger', m: '/images/animals/bengal-tiger.png' },
+        { s: 'polar-bear', n: 'Polar Bear', m: '/images/animals/polar-bear.png' },
         { s: 'grizzly-bear', n: 'Grizzly Bear', m: '/images/animals/grizzly-bear.png' },
         { s: 'gorilla', n: 'Gorilla', m: '/images/animals/gorilla.png' }
     ]));
-    for (const asset of [...require('../server/matchup-card').artwork, ...require('../server/player-card').artwork, '/images/animals/bengal-tiger.png', '/images/animals/grizzly-bear.png', '/images/animals/gorilla.png']) {
+    for (const asset of [...require('../server/matchup-card').artwork, ...require('../server/player-card').artwork, '/images/animals/bengal-tiger.png', '/images/animals/grizzly-bear.png', '/images/animals/gorilla.png', '/images/animals/polar-bear.png']) {
         write(asset, fs.readFileSync(path.join(__dirname, '..', asset)));
     }
     write('404.html', '<h1>missing</h1>');
@@ -211,6 +212,12 @@ test('standalone server routes a built site', async (t) => {
     assert.equal(guest.status, 200);
     assert.match(guest.headers['x-robots-tag'], /noindex/);
     assert.ok(guest.body.includes('/score-card/305/7.jpg') && guest.body.endsWith('</head><h1>game</h1>'));
+    const extra = await get(port, '/score/412?s=1234');
+    assert.ok(extra.body.includes('/score/412?s=1234') && extra.body.includes('/score-card/412.jpg'));
+    const card412 = await get(port, '/score-card/412.jpg');
+    assert.equal(card412.status, 200);
+    assert.equal(card412.headers['content-type'], 'image/jpeg');
+    assert.ok(card412.body.length > 1000);
     for (const invalid of ['/score/701', '/score/007', '/score/abc', '/score/', '/score-card/701/1.jpg', '/score-card/007/1.jpg',
         '/score-card/305/0.jpg', '/score-card/305/01.jpg', '/score-card/305/99999.jpg', '/score-card/305/7.png']) {
         assert.equal((await get(port, invalid)).status, 404, invalid);

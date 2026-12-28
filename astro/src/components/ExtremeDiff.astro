@@ -411,6 +411,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     @keyframes xd-pulse { 50% { transform: scale(1.035); filter: brightness(1.1); } }
     /* opened with a theme (lib/extreme-sets.mjs): only what these seven are */
     .xd.themed :is(.xd-lobby, .xd-world, .xd-running, .xd-dare) { display: none; }
+    .xd.sent :is(.xd-lobby, .xd-foot, [data-league-dare]) { display: none; }
+    /* today's seven are still waiting: nothing here says that the day is over */
+    .xd-result.today-open :is([data-countdown], [data-on-roblox]) { display: none; }
     .xd.themed [data-day] { font: 800 clamp(1.25rem, 4vw, 1.75rem)/1.05 var(--font-display); color: var(--extreme); }
     .xd-running { font-weight: 700; color: var(--extreme); text-shadow: 0 1px 4px #000; }
 

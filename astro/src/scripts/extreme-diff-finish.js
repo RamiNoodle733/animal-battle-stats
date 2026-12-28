@@ -9,6 +9,8 @@ export { roundEnd } from './load-effects.js';
 
 import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
 import { keptRounds } from '../lib/extreme-diff-day.mjs';
+import { EXTRA } from '../../../lib/extreme-pay.mjs';
+import { escapeHtml as esc } from './site.js';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
@@ -30,12 +32,35 @@ export function credit(label, { name, picked }) {
     label.append(line);
 }
 
+export function showRank($, results) {
+    const rank = rankFor(results);
+    $('[data-title]').textContent = say(rank.title);
+    $('[data-strip]').innerHTML = results.map(({ grade }) => `<li class="g-${grade}"></li>`).join('');
+    return rank.key;
+}
+
+export function extraLine(score, account) {
+    const top = Math.max(keptRounds().top, account?.extra?.top || 0);
+    return !top ? say('Extra round') : score > top ? say('Your best extra round yet') : say('Extra round. Your best: {n}', { n: top });
+}
+
+export function drawAgain($, game, todays, extras, back, pay) {
+    const label = extras.draw(todays, back);
+    $('[data-share]').hidden = (game.themed || game.past) && !extras.blocked();
+    $('.xd-result').classList.toggle('today-open', todays);
+    const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
+    const detail = [reward, label].filter(Boolean).join(' · ');
+    $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
+}
+
 // The seed and first animal travel together. A friend's round never spends a start.
 function shareText(game, account, world) {
     if (game.practice) {
-        const url = new URL('/extreme-diff', location.origin);
-        if (!game.themed && !game.past) url.hash = 'seven/' + game.day + (game.animal ? '/' + game.animal : '');
-        return { words: say('Challenge a friend') + ' · Extreme Diff', url: url.href };
+        if (game.themed || game.past) return { words: say('Challenge a friend') + ' · Extreme Diff', url: location.origin + '/extreme-diff' };
+        const score = totalOf(game.results);
+        const url = new URL('/score/' + score, location.origin);
+        url.searchParams.set('s', game.day + (game.animal ? '-' + game.animal : ''));
+        return { words: `EXTREME DIFF: ${score}/${MAX_SCORE}\n${squares(game.results)}\n${say('Same 7 fights for you. Can you beat it?')}`, url: url.href };
     }
     const { username, requiresUsernameChange } = window.ABS_USER || {};
     const named = username && !requiresUsernameChange && account?.game?.day === game.day;

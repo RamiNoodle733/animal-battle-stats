@@ -3,7 +3,7 @@
 import { person } from './person.js';
 import { rankedName } from './player-link.js';
 import { measure } from './analytics.js';
-import { guestDay, guestScore, MAX_SCORE } from '../lib/extreme-diff.mjs';
+import { guestDay, guestExtra, guestScore, MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
 import { authApi, escapeHtml as esc, visitor } from './site.js';
@@ -16,15 +16,16 @@ const KNOWN = 'abs-rivals';
 const JOINED = 'abs-rival-joined';
 
 // animalNamed(name): an animal's row in the roster.
-export function makeRivals({ root, today, animalNamed }) {
+export function makeRivals({ root, today, animalNamed, land }) {
     const $ = (selector) => root.querySelector(selector);
     const params = new URLSearchParams(location.search);
     const whole = (name, max) => (/^\d{1,5}$/.test(params.get(name) || '') && Number(params.get(name)) <= max ? Number(params.get(name)) : null);
     // Old guest links still carry both numbers in the query.
     const sender = /^\/beat\/([A-Za-z0-9_]{3,20})$/.exec(location.pathname)?.[1];
     const score = location.pathname.startsWith('/score/') ? guestScore(location.pathname.slice(7)) : null;
+    const extra = score !== null && guestExtra(params.get('s'), land);
     const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), today);
-    const sentDay = (day || today + 1) - 1;
+    const sentDay = extra ? today : (day || today + 1) - 1;
     const sentScore = sender ? null : score ?? whole('beat', MAX_SCORE);
     const invited = sender || sentScore !== null;
     if (invited) measure('friend_open');
@@ -34,6 +35,7 @@ export function makeRivals({ root, today, animalNamed }) {
     let account; // the signed-in player, null for a guest, undefined until it is known
     let list = null; // the account's rivals, as the server sends them
     let mine = null; // today's finished game: { score, grades }
+    let compared = null; // the score from the same seven fights as the link
     let playing = 0; // how many fights of today's are done
 
     /* ---------------------------------------------------------------- the friend whose link this is */
@@ -49,16 +51,17 @@ export function makeRivals({ root, today, animalNamed }) {
             node.innerHTML = `<span><b>${say('Your friend')}</b>${say('Getting their score…')}</span>`;
             return;
         }
-        const what = !dare ? say('Hasn’t played today. Go first.') : dare.day === today ? say('Beat this score today') : say('Beat this score from day {n}', { n: dare.day + 1 });
+        const what = extra ? say('Beat this score, same 7 fights')
+            : !dare ? say('Hasn’t played today. Go first.') : dare.day === today ? say('Beat this score today') : say('Beat this score from day {n}', { n: dare.day + 1 });
         node.innerHTML = `${face()}<span><b>${rankedName(friend || {}, esc(friend?.displayName || say('Your friend')))}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
     }
     // After playing: how it went.
     function drawOutcome() {
         const node = $('[data-friend-result]');
-        node.hidden = !mine || (!friend && !dare);
+        node.hidden = compared == null || (!friend && !dare);
         if (node.hidden) return;
         const name = friend?.displayName;
-        const gap = dare && mine.score - dare.score;
+        const gap = dare && compared - dare.score;
         const score = dare?.score;
         const day = dare && dare.day + 1;
         const words = !dare ? say('{name} hasn’t played today. Send your score over.', { name })
@@ -201,11 +204,17 @@ export function makeRivals({ root, today, animalNamed }) {
     });
 
     return {
+        extra,
         // done: how many of today's fights are over.
-        intro(done) { playing = done; drawIntro(); },
+        intro(done, sent) {
+            if (extra && !sent) dare = null;
+            playing = done;
+            drawIntro();
+        },
         // game: today's score and grades, or null after an extra round, which counts for nothing.
-        over(game, replay) {
-            if (invited && game && !replay) measure('friend_finish');
+        over(game, replay, sent) {
+            compared = extra ? sent : game?.score;
+            if (invited && compared != null && !replay) measure('friend_finish');
             mine = game;
             drawOver();
         },

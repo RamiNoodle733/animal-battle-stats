@@ -185,6 +185,8 @@
 "Getting their score…":"Punktzahl wird geholt…",
 "Hasn’t played today. Go first.":"Hat heute noch nicht gespielt. Fang du an.",
 "Beat this score today":"Schlag heute diese Punktzahl",
+"Beat this score, same 7 fights":"Schlag diese Punktzahl in denselben 7 Kämpfen",
+"Same 7 fights for you. Can you beat it?":"Dieselben 7 Kämpfe für dich. Schlägst du meine Punktzahl?",
 "Beat this score from day {n}":"Schlag diese Punktzahl von Tag {n}",
 "{name} hasn’t played today. Send your score over.":"{name} hat heute noch nicht gespielt. Schick dein Ergebnis rüber.",
 "You tied with {name}":"Gleichstand mit {name}",

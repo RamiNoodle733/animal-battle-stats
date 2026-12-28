@@ -139,7 +139,7 @@ async function card(root, animal, slug) {
             const cell = (WIDE - gap * 6) / 7;
             unpackGrades(letters).forEach((grade, index) => box(LEFT + index * (cell + gap), 440, cell, 52, 7, COLORS[grade]));
         }
-        text(`Day ${day + 1}. Your turn.`, LEFT, letters ? 562 : 522, 52);
+        text(day == null ? 'Same 7 fights. Your turn.' : `Day ${day + 1}. Your turn.`, LEFT, letters ? 562 : 522, 52);
     }
 
     async function jpeg() {

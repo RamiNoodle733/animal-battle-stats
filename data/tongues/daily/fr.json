@@ -185,6 +185,8 @@
 "Getting their score…":"On cherche son score…",
 "Hasn’t played today. Go first.":"N'a pas encore joué aujourd'hui. Commence.",
 "Beat this score today":"Bats ce score aujourd'hui",
+"Beat this score, same 7 fights":"Bats ce score sur les 7 mêmes combats",
+"Same 7 fights for you. Can you beat it?":"À toi de jouer les 7 mêmes combats. Tu peux battre mon score ?",
 "Beat this score from day {n}":"Bats ce score du jour {n}",
 "{name} hasn’t played today. Send your score over.":"{name} n'a pas encore joué aujourd'hui. Envoie ton score.",
 "You tied with {name}":"Égalité avec {name}",

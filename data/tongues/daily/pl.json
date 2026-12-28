@@ -185,6 +185,8 @@
 "Getting their score…":"Sprawdzamy wynik…",
 "Hasn’t played today. Go first.":"Dziś jeszcze bez gry. Zacznij.",
 "Beat this score today":"Pobij dziś ten wynik",
+"Beat this score, same 7 fights":"Pobij ten wynik w tych samych 7 walkach",
+"Same 7 fights for you. Can you beat it?":"Te same 7 walk dla ciebie. Pobijesz mój wynik?",
 "Beat this score from day {n}":"Pobij ten wynik z dnia {n}",
 "{name} hasn’t played today. Send your score over.":"{name} jeszcze dziś bez gry. Wyślij swój wynik.",
 "You tied with {name}":"{name}: remis",

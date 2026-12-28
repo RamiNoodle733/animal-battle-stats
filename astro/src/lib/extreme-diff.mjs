@@ -57,6 +57,11 @@ function take(pool, count, day, name, chosen = []) {
 export const deal = (day, pools) => shuffle(day, pools, 'contender');
 // Extra rounds after the day's seven, from their own shuffle. Each one has a number below this.
 export const EXTRAS = 100000;
+export function guestExtra(value, land) {
+    const match = /^(0|[1-9]\d{0,4})(?:-([a-z0-9-]+))?$/.exec(value);
+    if (!match || Number(match[1]) >= EXTRAS || (match[2] && !land.includes(match[2]))) return null;
+    return { seed: Number(match[1]), animal: match[2] };
+}
 export function dealExtra(round, pools, animal) {
     const fights = shuffle(round, pools, 'practice');
     if (animal) {

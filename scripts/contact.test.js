@@ -97,6 +97,7 @@ test('two quick taps sign up once, also when the check comes late or never', asy
             await page.waitForFunction(() => window.ABS_AUTH === 'guest');
             await page.click('[data-first=harpy-eagle]');
         }
+        if (!quick) await page.click('[data-password-choice]');
         const form = quick ? '.first-form' : '[data-form]';
         const button = page.locator(form + ' [type=submit]');
         await page.waitForFunction(form => document.querySelector(form + ' [type=submit]')?.disabled === false, form);

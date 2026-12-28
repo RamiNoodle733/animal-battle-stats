@@ -64,9 +64,20 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         assert.deepEqual(sent, [['signup', { username: 'Reef_34', quick: true }]]);
     });
 
-    test(width + ' signup uses only the name and password', async t => {
+    for (const been of [false, true]) test(width + (been ? ' returning device starts on the form' : ' guest chooses the password form'), async t => {
         const { page, sent } = await phone(t, size);
+        if (been) await page.addInitScript(() => localStorage.setItem('abs:been', '1'));
         await page.goto(origin + '/signup?returnTo=/games');
+        if (!been) {
+            const choice = page.getByRole('button', { name: 'Choose a name and a password' });
+            await choice.waitFor();
+            assert.equal(await page.locator('[data-form]').isVisible(), false);
+            await choice.press('Enter');
+            assert.ok(await page.locator('[name=username]').evaluate(input => input === document.activeElement));
+        }
+        await page.waitForSelector('[data-form]');
+        assert.equal(await page.locator('[data-quick]:visible, [data-password-choice]:visible').count(), 0);
+        assert.equal(await page.locator('[data-auth] .btn-gold:visible').count(), 1);
         await page.waitForSelector('[data-google]');
         assert.equal(await page.locator('input[type=email]').count(), 0);
         const credentials = { username: 'Reef_34', password: 'reef-test-only' };
@@ -131,6 +142,25 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         assert.equal(sent.at(-1)[1].connect, provider);
     });
 }
+
+for (const [width, height] of [[390, 844], [360, 640]]) test(width + ' login shows the offered logos and fits above the dock', async t => {
+    const { page } = await phone(t, { width, height });
+    await page.goto(origin + '/login');
+    await page.waitForSelector('[data-github] svg');
+    await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(await page.locator('.provider:visible').allTextContents().then(labels => labels.map(s => s.trim())), ['Roblox', 'Google', 'GitHub']);
+    assert.equal(await page.locator('.provider:visible svg').count(), 3);
+    assert.ok(await page.locator(height === 640 ? '[data-submit]' : '[data-tongue] summary').evaluate(node => {
+        const box = node.getBoundingClientRect();
+        return !scrollY && !node.closest('.auth-body').scrollTop && box.height >= 44 &&
+            node.contains(document.elementFromPoint(box.left + box.width / 2, box.bottom - 2));
+    }));
+    await page.route('**/api/auth?action=providers', route => route.fulfill({ json: { data: { roblox: true } } }));
+    await page.reload();
+    await page.waitForSelector('[data-roblox]');
+    assert.equal(await page.locator('.provider:visible').count(), 1);
+    assert.ok(await page.locator('[data-provider-help]').isVisible());
+});
 
 // Right after a release a late piece can be missing for a moment (scripts/site.js, vite:preloadError).
 for (const [name, missing, tapped, asks] of [['comes back by itself', 1, false, 2], ['starts over only once', 99, false, 2], ['is left alone once somebody has touched it', 99, true, 1]]) {

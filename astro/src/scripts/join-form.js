@@ -56,7 +56,7 @@ async function create(body, retry, say, joined, wrong) {
     } finally { creating = false; }
 }
 
-export async function quickOffer(button, panel, idea) {
+export async function quickOffer(button, panel, idea, words) {
     const say = await joinWords(button);
     const login = panel.querySelector('[data-join-login]');
     const another = document.createElement('button');
@@ -82,10 +82,11 @@ export async function quickOffer(button, panel, idea) {
         another.remove();
         line.remove();
     };
+    const [named, plain] = words || [say('Keep it as {name}'), say('Keep it')];
     let username;
     function show(value) {
         username = value;
-        button.textContent = value ? say('Keep it as {name}').replace('{name}', value) : say('Keep it');
+        button.textContent = value ? named.replace('{name}', value) : plain;
     }
     show();
     const ready = idea.then(result => {

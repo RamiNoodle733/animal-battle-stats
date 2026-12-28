@@ -148,7 +148,7 @@ test('the page to make an account: every line, in each language that has them', 
     const legal = 'By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).';
     assert.ok(page.includes(legal.replace('<a>terms', '<a class="link" href="/terms">terms').replace('<a>privacy', '<a class="link" href="/privacy">privacy')), 'the first link is the terms, the second the privacy page');
     for (const line of standing(page).filter((said) => !['Account', ','].includes(said))) if (!legal.replace(/<\/?a>/g, '|').split('|').some((part) => part.trim() === line)) wanted.add(line);
-    for (const line of [legal, 'or just a name and a password', 'or use email or username', 'Password', 'You already have an email.', 'Save your score', 'Create account', 'Send reset link', 'Save password']) wanted.add(line);
+    for (const line of [legal, 'Password', 'You already have an email.', 'Save your score', 'Create account', 'Send reset link', 'Save password']) wanted.add(line);
     const server = read('api', 'auth.js') + read('lib', 'moderation.js');
     for (const line of ['Unable to complete this request. Please check your details and try again later.', 'That name, email or password is wrong. If you use Google sign-in, Roblox sign-in or GitHub sign-in, continue with that button.',
         'That name isn\\\'t allowed here. Please choose another one.', 'Please provide a valid email address', 'Reset link is invalid or expired.']) {

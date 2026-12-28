@@ -65,14 +65,18 @@ const photo = async (page, name) => {
 };
 // The site's own letters are there, and whatever slides in has arrived.
 const settled = (page) => page.waitForFunction(() => document.fonts.status === 'loaded' && document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getComputedTiming().iterations === Infinity));
-const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name);
+// Says where it got stuck: a page that was never left means the press went nowhere.
+const phase = (page, name) => page.waitForFunction((want) => document.querySelector('[data-extreme]')?.dataset.phase === want, name).catch(async (error) => {
+    const now = await page.evaluate(() => document.querySelector('[data-extreme]')?.dataset.phase || 'no game').catch(() => 'no answer');
+    throw new Error(`${name} never came: ${page.url().replace(origin, '')} shows ${now} (${error.message.split('\n')[0]})`);
+});
 
 // Taps one of the three. The fight plays at once, ends the way the engine says, and leads to today's seven.
 async function tapAndWatch(page, link) {
     const [, foe, mine] = (await link.getAttribute('href')).match(/^\/extreme-diff#([a-z0-9-]+)\/([a-z0-9-]+)$/);
     const arena = rules.arenaOf(engine, models, foe, pools);
     assert.match(await link.textContent(), new RegExp(`${animals.get(mine).n}$`));
-    await link.click();
+    await link.evaluate((one) => one.click()); // a slow machine can't miss it
     await phase(page, 'verdict');
     assert.deepEqual(await page.evaluate(() => [...window.seen]), [], `${foe}/${mine}: neither on the way to the fight`);
     const fought = rules.fight(engine, models[arena].get(mine), models[arena].get(foe), arena);

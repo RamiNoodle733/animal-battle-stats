@@ -26,7 +26,14 @@ const CLASSICS = [
     ['gila-monster', 'salamander'],
     ['dumbo-octopus', 'vampire-squid'],
     // What players of FERAL Animal Survival watch most (/tier-list/feral-animal-survival).
-    ['african-elephant', 'polar-bear'], ['cougar', 'cheetah'], ['african-lion', 'python']
+    ['african-elephant', 'polar-bear'], ['cougar', 'cheetah'], ['african-lion', 'python'],
+    // What people argued about under videos and in forums in December 2026.
+    ['gray-wolf', 'kangal'], ['bengal-tiger', 'african-lion'], ['gray-wolf', 'german-shepherd'],
+    ['hyena', 'kangal'], ['leopard', 'kangal'], ['leopard', 'gorilla'], ['gorilla', 'rhinoceros'],
+    ['gorilla', 'saltwater-crocodile'], ['saltwater-crocodile', 'orca'], ['kodiak-bear', 'polar-bear'],
+    ['gray-wolf', 'siberian-tiger'], ['siberian-tiger', 'komodo-dragon'], ['african-elephant', 'siberian-tiger'],
+    ['african-lion', 'sloth-bear'], ['aardwolf', 'monitor-lizard'], ['giant-otter', 'striped-hyena'],
+    ['jaguar', 'black-caiman'], ['orca', 'narwhal'], ['bald-eagle', 'wedge-tailed-eagle']
 ];
 
 // Extra questions for matchups people search in a particular way. Keyed by the

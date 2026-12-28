@@ -106,6 +106,8 @@ const classics = PAIRS.filter((pair) => pair.classic).slice(0, 30);
 const SEG = Array.from({ length: 10 }, (_, index) => index);
 ---
 
+{/* The data attributes here double as server/challenge-preview.js slots on /compare.
+    Keep them on the text itself so both hosts can fill them without parsing the page. */}
 <div class:list={['vs is-sealed', { 'has-more': hasMore }]} data-vs data-a={a.slug} data-b={b.slug}>
     {/* The arena a phone fights in (.in-ring below). */}
     <div class="ring" style={ring} aria-hidden="true"></div>
@@ -202,8 +204,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                 </div>
             </div>
         </div>
-        {/* A matchup page carries its own written verdict. The open Versus screen (analysis off) has none in
-            its HTML: scripts/versus.js writes the verdict and the scoring for whatever fight is on screen. */}
+        {/* A matchup page keeps its written verdict. On a shared /compare link the server fills
+            data-verdict-text inside this hidden pane until scripts/versus.js paints the fight. */}
         {(
             <div class="c-pane scroll prose verdict-pane" data-cpane="verdict" hidden>
                 <p class="sealed-note">The verdict names the winner. Fight or show the win chance first, then read why.</p>

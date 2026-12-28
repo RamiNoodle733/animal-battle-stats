@@ -7,7 +7,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-28';
+const UPDATED = '2026-12-29';
 // The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
@@ -68,7 +68,8 @@ const SECTIONS = [
             <li><strong>Leagues in Extreme Diff:</strong> if you start or join one, we keep the league's name, the name and animal you chose for it, when you joined, and your score for each day you finish. Everyone who has the league's link sees them, so a nickname is enough. A random key in your browser says which row is yours, or your account if you have one.</li>
             <li><strong>Rounds you make for others in Extreme Diff:</strong> we keep the seven animals, when you made the round, and the name you typed or your account. If you play somebody's round, we keep your first score there, when you played, one animal you picked and your name. Everyone who has the round's link sees these names and scores, so a nickname is enough. A random key in your browser says which round and which row are yours, or your account if you have one.</li>
             <li><strong>Animals I could beat in a fight:</strong> when you finish a list, your browser sends your 20 picks, so the page can say how many people here would take on each animal. We only add them to a total, and nothing in it says which ones were yours.</li>
-            <li><strong>Remind me every day:</strong> if you allow notifications, your browser gives us an address for them. We keep it with the time you play, your language, the last day you finished and your streak that day, and send one notification a day. It isn't linked to your account and doesn't tell us who you are. If your browser has no notifications, or you say no to them, you can put an entry in your own calendar instead, and we can't see your calendar. Google Analytics counts how often a reminder is turned on or off, how many visits come from one, and how many players are back the next day.</li>
+            <li><strong>Your device's date:</strong> your browser tells us its time zone when you play, so a new day starts at your midnight. If you have an account, we keep the date you signed up and the latest date you reached there. We don't keep the time zone with your account.</li>
+            <li><strong>Remind me every day:</strong> if you allow notifications, your browser gives us an address for them. We keep it with the time you play, your time zone, your language, the last day you finished and your streak that day, and send one notification a day. It isn't linked to your account and doesn't tell us who you are. If your browser has no notifications, or you say no to them, you can put an entry in your own calendar instead, and we can't see your calendar. Google Analytics counts how often a reminder is turned on or off, how many visits come from one, and how many players are back the next day.</li>
         </ul>
         <h3>If you connect the Roblox game</h3>
         <ul>

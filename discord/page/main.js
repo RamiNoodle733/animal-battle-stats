@@ -8,7 +8,8 @@ import '@fontsource/big-shoulders-display/latin-900';
 import '../.build/site.css';
 import './page.css';
 import facing from '../../data/art-facing.json';
-import { LABELS, ROUNDS, SECONDS, blows, canFight, lookAgain, rankOf, weight } from '../../astro/src/lib/extreme-diff.mjs';
+import { LABELS, ROUNDS, SECONDS, blows, canFight, rankOf, weight } from '../../astro/src/lib/extreme-diff.mjs';
+import { lookUp } from '../../astro/src/lib/animal-names.mjs';
 import { comments, notAnAnimal, taunt } from '../../astro/src/lib/extreme-diff-comments.mjs';
 import { makeShow, still } from '../../astro/src/scripts/extreme-diff-show.js';
 import { isSoundOn, setSound, sfx } from '../../astro/src/scripts/sfx.js';
@@ -196,7 +197,7 @@ function search(query) {
         .filter(({ rank }) => rank < 9)
         .sort((a, b) => Boolean(blocked(a.animal)) - Boolean(blocked(b.animal)) || a.rank - b.rank || a.animal.n.localeCompare(b.animal.n))
         .map(({ animal }) => animal);
-    return (found.length ? found : lookAgain(roster, query)[0]).slice(0, 6);
+    return lookUp(roster, query, () => found).found.slice(0, 6);
 }
 function suggest() {
     const query = input.value.trim();

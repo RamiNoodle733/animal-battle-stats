@@ -1,7 +1,24 @@
 import { coinCount, LIMIT, playSequence, sequence } from '../lib/round-end.mjs';
+import { PRIZE } from '../lib/prize.mjs';
 import { count } from '../lib/tongue.mjs';
 import { burst, warmCoins } from './prize-coins.js';
 import { buzz, sfx } from './sfx.js';
+
+export { burst };
+
+const pictures = new Map();
+export function warmEnd(full) {
+    warmCoins();
+    const medals = [PRIZE['medal-1'], PRIZE['medal-2'], PRIZE['medal-3']];
+    const sources = medals.map(art => art.small);
+    if (full) sources.push(PRIZE.level.full, ...medals.map(art => art.full));
+    for (const src of sources) {
+        if (pictures.has(src)) continue;
+        const image = new Image();
+        image.src = src;
+        pictures.set(src, image);
+    }
+}
 
 let turn = 0;
 
@@ -192,7 +209,7 @@ export function roundEnd(root, score, instant) {
     return {
         stop, rows,
         pay(data) {
-            if (stopped || performance.now() - started >= LIMIT || !['square', 'coins'].includes(root.dataset.prize)) return;
+            if (payment || stopped || performance.now() - started >= LIMIT || !['square', 'coins'].includes(root.dataset.prize)) return;
             payment = { ...data, full: bar.style.getPropertyValue('--full') };
             sum(0);
             if (data.before) {

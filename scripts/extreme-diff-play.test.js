@@ -1020,14 +1020,17 @@ const reminded = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('
 // A browser without notifications, like Safari on an iPhone and what's inside most apps.
 const SILENT = 'delete window.PushManager;';
 
-test('both buttons under the score fit into their half of a tablet and a computer', ready, async () => {
-    for (const language of ['en', 'ru', 'pl']) {
-        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { viewport: { width: 768, height: 954 } }, script: finishedWith(), route: guest });
+test('the buttons under the score fit into their half of a tablet and a computer, the way to an account as well', ready, async () => {
+    for (const [language, used] of [['en'], ['ru'], ['pl'], ['en', true], ['ru', true], ['pl', true]]) {
+        const spent = ` localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`;
+        const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { viewport: { width: 768, height: 954 } }, script: finishedWith() + (used ? spent : ''), route: guest });
         await phase(page, 'over');
+        await page.locator(used ? '[data-continue]' : '[data-again]').waitFor();
         await page.waitForFunction(() => document.fonts.status === 'loaded');
         for (const width of [768, 820, 1000, 1366]) {
             await page.setViewportSize({ width, height: 954 });
-            const [box, ...buttons] = await page.locator('.xd-actions').evaluate((node) => [node.parentElement, ...node.querySelectorAll('.btn')].map((one) => { const { left, right } = one.getBoundingClientRect(); return { left, right }; }));
+            const [box, ...buttons] = await page.locator('.xd-actions').evaluate((node) => [node.parentElement, ...[...node.querySelectorAll('.btn')].filter((one) => one.offsetWidth)].map((one) => { const { left, right } = one.getBoundingClientRect(); return { left, right }; }));
+            assert.ok(buttons.length >= 2);
             for (const { left, right } of buttons) assert.ok(left >= box.left - 1 && right <= box.right + 1, `${language}, ${width} px: ${left} to ${right} in ${box.left} to ${box.right}`);
         }
         await page.context().close();

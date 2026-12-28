@@ -1,4 +1,4 @@
-import { burst } from './prize-coins.js';
+import { burst } from './load-effects.js';
 import { PRIZE } from '../lib/prize.mjs';
 // Behaviour shared by every screen: HUD menus, quick search, sound effects,
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
@@ -450,7 +450,7 @@ export function showReward(reward, from = null, { quiet = false, fly = true } = 
     if (reward.xp) parts.push(`<b class="x">+${reward.xp} XP</b>`);
     if (parts.length) {
         if (!quiet) rewardPill(from, parts.join(''));
-        if (fly && reward.coins) flyCoins(from);
+        if (fly && reward.coins > 0) flyCoins(from);
     } else if (reward.capped) {
         toast('Daily BattlePoints limit reached for that. It still counts for quests.');
     }
@@ -507,6 +507,10 @@ async function saveGames(user, beforeChoice = false) {
     if (!games.length && !rounds.length) {
         record?.syncRecord(authApi);
         return;
+    }
+    // The server pays only an extra round it knows the start of, and it may have been away when this one began.
+    for (const { start, picks } of rounds) {
+        if (start) await authApi('allowance', { method: 'POST', body: { round: start, day: dayNumber(Date.now()), first: picks.find(Boolean) } });
     }
     const result = await authApi('extreme', { method: 'POST', body: { games, rounds } });
     if ((result.ok && result.body.data?.economy) || result.status === 400) record?.syncRecord(authApi);

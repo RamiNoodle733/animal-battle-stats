@@ -43,12 +43,12 @@ export function pick(animals, picks, index, side) {
 
 // How it really goes: [{ pair, winner, hp, end }] for all 15. models: slug to fighter. The brackets are chosen so that no two of their animals
 // end in a draw. Should a number ever change into one, the upper animal goes on.
-export function play(engine, models, animals, arena) {
+export function play(engine, models, animals, arena, resolve) {
     const fights = [];
     for (let index = 0; index < FIGHTS; index += 1) {
         const pair = pairOf(animals, fights.map(({ winner }) => winner), index);
-        const { end, hp } = fight(engine, models.get(pair[0]), models.get(pair[1]), arena);
-        fights.push({ pair, winner: pair[end === 'loss' ? 1 : 0], hp, end });
+        const { end, hp, sentence } = resolve ? resolve(...pair) : fight(engine, models.get(pair[0]), models.get(pair[1]), arena);
+        fights.push({ pair, winner: pair[end === 'loss' ? 1 : 0], hp, end, ...(sentence && { sentence }) });
     }
     return fights;
 }

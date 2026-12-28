@@ -1,4 +1,4 @@
-import { burst } from './prize-coins.js';
+import { burst } from './load-effects.js';
 import { showLevel } from './levels.js';
 // What a finished animal bracket pays (components/AnimalBracket.astro), and a finished list of animals somebody could beat
 // (components/BeatAnimals.astro): the same for everybody, right or wrong. The first one of a day pays, and each only once. A signed-in

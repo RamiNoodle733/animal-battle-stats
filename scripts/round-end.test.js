@@ -72,8 +72,12 @@ async function finish(t, width, reducedMotion = 'no-preference', place = 2) {
         return route.fulfill({ status: data ? 200 : 503, json: { success: Boolean(data), data } });
     });
     await page.goto(origin + '/extreme-diff');
+    // The seventh fight starts the optional download. Let it arrive in real time
+    // before jumping the page clock past its half-second deadline.
+    const warm = reducedMotion !== 'reduce' && page.waitForRequest('**/images/ui/prize/medal-1.webp');
     await page.locator('[data-play]:enabled').tap({ force: true });
     await page.waitForSelector('[data-phase="pick"]');
+    if (warm) await warm;
     await page.locator('[data-panic]').dispatchEvent('click');
     await page.clock.runFor(9000);
     await page.locator('[data-next]').tap();

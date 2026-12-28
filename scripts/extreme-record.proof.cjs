@@ -24,6 +24,7 @@ const { deal, dealExtra, dayNumber } = require('../astro/src/lib/extreme-diff.mj
 const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { KEPT_SINCE, countKept } = require('../lib/extreme-rounds');
 const RewardClaim = require('../lib/models/RewardClaim');
+const { EXTRA } = require('../lib/extreme-pay.mjs');
 const pools = require('../data/extreme-diff-fighters.json');
 const server = http.createServer(handle);
 
@@ -68,9 +69,9 @@ async function run() {
     const reward = await ask('extreme', {
         games: [{ day: d, picks: daily.p }], rounds: extras.slice(0, 10).map(({ r, p }) => ({ round: r, picks: p }))
     }, token);
-    assert.equal(reward.rounds.rounds.length, 10);
-    assert.equal(await Round.countDocuments({ u }), 11, 'The payment alone keeps the daily game and its ten extra rounds');
-    assert.equal((await ask('record', undefined, token)).extra, 10);
+    assert.equal(reward.rounds.rounds.length, EXTRA.most);
+    assert.equal(await Round.countDocuments({ u }), 1 + EXTRA.most, 'The payment alone keeps the daily game and the extra rounds it pays');
+    assert.equal((await ask('record', undefined, token)).extra, EXTRA.most);
     const before = await bytes();
     const answer = { kept: rounds.map(rowKey), refused: [] };
     const both = await Promise.all([post(rounds), post(rounds)]);

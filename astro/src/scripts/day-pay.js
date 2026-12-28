@@ -1,4 +1,4 @@
-import { burst } from './prize-coins.js';
+import { burst } from './load-effects.js';
 import { showLevel } from './levels.js';
 // What a finished day of a daily game pays, under its result (Mystery Fighter, Rare Spawn). A signed-in player's games go to the server,
 // which plays them again and pays once for each day (lib/rewards.js). A guest sees what is waiting, worked out with the same rules, and

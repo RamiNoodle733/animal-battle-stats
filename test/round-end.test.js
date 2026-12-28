@@ -4,9 +4,86 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { runInNewContext } = require('node:vm');
+const { importsOf } = require('../scripts/performance/early-modules');
 const sharp = require('sharp');
 const { PRIZE, medal } = require('../astro/src/lib/prize.mjs');
 const { coinCount, frameBudget, playSequence, sequence } = require('../astro/src/lib/round-end.mjs');
+
+test('the first scripts on every built page exclude prize-coins, including shared chunks and preloads',
+    { skip: !fs.existsSync('dist/index.html') }, () => {
+        const seen = new Set();
+        function check(file) {
+            if (seen.has(file)) return;
+            seen.add(file);
+            const code = fs.readFileSync(path.join('dist/_astro', file), 'utf8');
+            assert.doesNotMatch(code, /prize-coins/, file);
+            importsOf(code).forEach(check);
+        }
+        for (const page of fs.readdirSync('dist', { recursive: true })) {
+            if (!page.endsWith('.html')) continue;
+            const html = fs.readFileSync(path.join('dist', page), 'utf8');
+            for (const [, file] of html.matchAll(/<(?:script\b[^>]*\bsrc|link\b(?=[^>]*\brel="modulepreload")[^>]*\bhref)="\/_astro\/([\w.-]+\.js)"/g)) check(file);
+        }
+        assert.ok(seen.size, 'expected to find Astro entry scripts');
+    });
+
+// Replace only the network boundary, so timeouts and late replies are deterministic.
+function loader(request, reduced = false) {
+    const code = fs.readFileSync('astro/src/scripts/load-effects.js', 'utf8')
+        .replaceAll('export function', 'function').replace("import('./round-end.js')", 'request()');
+    let timeout;
+    const client = runInNewContext(code + '\n({ preparePrizes, roundEnd, burst })', {
+        document: { hidden: false }, matchMedia: () => ({ matches: reduced }), request,
+        setTimeout(fn, ms) { assert.equal(ms, 500); timeout = fn; }, clearTimeout() { timeout = null; }
+    });
+    return { ...client, expire: () => timeout() };
+}
+
+const flush = () => new Promise(resolve => setImmediate(resolve));
+test('the last fight and the award share a download, and a replay stays still', async () => {
+    const events = [];
+    const client = loader(async () => {
+        events.push('fetch');
+        return { warmEnd: full => events.push(full), burst: () => events.push('coins'), roundEnd: () => events.push('end') };
+    });
+    assert.deepEqual(events, []);
+    client.preparePrizes(true);
+    await flush();
+    client.roundEnd({}, 350, false);
+    client.burst();
+    const root = { dataset: {}, querySelector: () => ({}) };
+    client.roundEnd(root, 350, true);
+    assert.equal(root.dataset.prize, 'done');
+    assert.deepEqual(events, ['fetch', true, 'end', 'coins']);
+});
+
+test('offline, timeout and reduced motion leave a complete score and never play late', async () => {
+    for (const mode of ['offline', 'timeout', 'reduce']) {
+        let reply, requests = 0, effects = 0;
+        const client = loader(() => {
+            requests++;
+            if (mode === 'offline') return Promise.reject(new Error('offline'));
+            return new Promise(resolve => { reply = resolve; });
+        }, mode === 'reduce');
+        client.preparePrizes(true);
+        client.burst();
+        if (mode === 'timeout') client.expire();
+        await flush();
+        const total = {}, root = { dataset: {}, querySelector: () => total };
+        const ending = client.roundEnd(root, 410, false);
+        ending.pay({});
+        ending.rows({});
+        ending.stop();
+        const play = () => effects++;
+        reply?.({ warmEnd: play, burst: play, roundEnd: play });
+        await flush();
+        assert.equal(requests, mode === 'reduce' ? 0 : 1);
+        assert.equal(effects, 0);
+        assert.equal(total.textContent, 410);
+        assert.equal(root.dataset.prize, 'done');
+    }
+});
 
 test('seven counts, coins, placement, climb and level fit in five seconds', () => {
     for (const n of [10, 14, 18]) {

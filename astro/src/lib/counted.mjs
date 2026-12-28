@@ -6,6 +6,7 @@ export const PLACES = ['page', 'home', 'games', 'round', 'tiers'];
 // Rare Spawn and the animals by letter in other languages (lib/rare-abroad.mjs), each under a name of its own: rare_start_de
 export const ABROAD = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'ru', 'tr', 'nl', 'sv', 'id'];
 const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', 'hogle', 'akron', 'franklin_park', 'blank_park', 'fort_wayne', 'tulsa'];
+const NFL = 'bills dolphins jaguars broncos bengals colts texans ravens bears cardinals rams eagles panthers seahawks lions falcons'.split(' ');
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
     'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
@@ -13,7 +14,7 @@ export const ONCE = new Set([
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen'
 ]);
 export const COUNTED = new Set([
-    ...ONCE, 'guest_limit',
+    ...ONCE, 'guest_limit', ...NFL.map(team => `nfl_${team}`),
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'vip_open', 'vip_parent', 'vip_gift',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])

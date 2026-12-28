@@ -15,6 +15,7 @@ import { drawThree } from './daily-three.js';
 import { still } from './extreme-diff-show.js';
 import { again, climb, file, namesIn, photo, small, write } from './rare-card.js';
 import { makeRarePay } from './rare-pay.js';
+import { preparePrizes } from './load-effects.js';
 import { sfx } from './sfx.js';
 import { escapeHtml as esc, loadAnimalIndex, toast, translateDays } from './site.js';
 
@@ -76,6 +77,7 @@ function view(name) {
 const tile = (pick) => `<li class="rs-${kindOf(pick?.points || 0).id}">${pick?.photo ? `<img src="${small(pick.photo)}" width="60" height="46" alt="" />` : ''}</li>`;
 function ask() {
     const turn = game.typed.length;
+    if (game.kind === 'day' && turn === SIZE - 1) preparePrizes();
     if (skip && !turn) {
         game.untimed = noTimer;
         if (game.untimed) measure('rare_untimed');

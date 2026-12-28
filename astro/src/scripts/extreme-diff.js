@@ -12,11 +12,11 @@ import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
-import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { remember } from './extreme-record.js';
 import { makeWorld } from './extreme-diff-world.js';
 import { extraRounds } from './extra-rounds.js';
+import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
@@ -186,6 +186,7 @@ function drawGround() {
 function startRound() {
     prepareFinish().catch(() => { loadingFinish = null; });
     const at = game.picks.length;
+    if (at === ROUNDS - 1) preparePrizes(true);
     const round = game.rounds[at];
     const them = animals.get(round.slug);
     const wet = round.arena === 'water';
@@ -215,7 +216,9 @@ function startRound() {
     toTop();
     if (!waits || !touch.matches) input.focus({ preventScroll: true }); // no phone opens its keyboard without a tap
     show.enter('them');
-    if (fresh) setTimeout(() => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(taunt('start', { them, wet, final: at === ROUNDS - 1 })); }, 520);
+    const greet = () => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(talk.taunt('start', { them, wet, final: at === ROUNDS - 1 })); };
+    prepareTalk().then(seats).catch(() => {});
+    if (fresh) setTimeout(() => prepareTalk().then(greet).catch(() => {}), 520);
     // The next opponent's picture is ready before its fight starts.
     const next = game.rounds[at + 1];
     if (next) for (const size of ['i', 'm']) new Image().src = animals.get(next.slug)[size];
@@ -237,7 +240,7 @@ function tick() {
         if (lastSecond !== null) {
             if (seconds === 10) {
                 $('[data-soon]').textContent = say('10 seconds left');
-                show.speak(taunt('late', { them: animals.get(game.rounds[game.picks.length].slug) }));
+                if (talk) show.speak(talk.taunt('late', { them: animals.get(game.rounds[game.picks.length].slug) }));
             }
             if (seconds <= 5 && seconds > 0) sfx.countdown();
         }
@@ -260,7 +263,7 @@ function suggest() {
     const query = input.value.trim();
     if (query && !game.startedAt) game.startedAt = Date.now();
     let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
-    const joke = query && !found.length ? notAnAnimal(query) : null;
+    const joke = query && !found.length ? talk?.notAnAnimal(query) : null;
     if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
     // Animals that can enter come first, then the one with that name ("killer whale" is the Orca), then whole words: "bear"
     // means a Polar Bear before a Bearded Vulture.
@@ -314,14 +317,15 @@ const FACES = { hit: ['😱', '😬', '👀', '🔥'], hush: ['😨', '👀'], e
 function crowd(beat, count = 1) {
     const round = game.rounds[game.results.length - 1];
     const fighting = [round.slug, game.picks.at(-1)];
-    const seats = game.crowd.filter((slug) => !fighting.includes(slug));
     if (FACES[beat]) show.react(FACES[beat], beat === 'end' ? 9 : beat === 'stomp' ? 6 : 3);
+    if (!talk) return;
+    const watching = seats().filter((slug) => !fighting.includes(slug));
     for (let i = 0; i < count; i += 1) {
-        const open = seats.filter((slug) => slug !== lastSeat);
+        const open = watching.filter((slug) => slug !== lastSeat);
         lastSeat = open[Math.floor(Math.random() * open.length)];
         const animal = animals.get(lastSeat);
-        let text = shout(beat);
-        for (let tries = 0; shouted.includes(text) && tries < 6; tries += 1) text = shout(beat);
+        let text = talk.shout(beat);
+        for (let tries = 0; shouted.includes(text) && tries < 6; tries += 1) text = talk.shout(beat);
         shouted.push(text);
         setTimeout(() => { if (root.dataset.phase === 'fight') show.post({ img: animal.i, name: animal.n, text }); }, still ? 0 : i * 170);
     }
@@ -479,7 +483,9 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.className = `xd-verdict g-${result.grade}`;
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
-    $('[data-comments]').innerHTML = comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join('');
+    const chat = () => { if (game.results.at(-1) === result) $('[data-comments]').innerHTML = talk.comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join(''); };
+    $('[data-comments]').innerHTML = '';
+    if (talk) chat(); else prepareTalk().then(chat).catch(() => {});
     const beaten = result.end === 'win' && (!missed.length || result.hp <= missed[0].hp);
     const closer = leftOut(engine, models[wet ? 'water' : 'land'], them.s, wet ? 'water' : 'land', beaten ? result.hp : missed[0]?.hp);
     $('[data-missed-title]').textContent = say(closer ? 'These barely win:' : beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
@@ -537,7 +543,7 @@ function over({ replay = false } = {}) {
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     finish.showRoundRecord($('[data-round-record]'), game, today);
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
-    $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));
+    $('[data-pinned]').innerHTML = commentRow(talk.pinned(rank.key, game.results));
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
         const result = game.results[index];
         const mine = animals.get(game.picks[index]);
@@ -668,10 +674,15 @@ function begin(day, practice, themed = false, past = false) {
     const picks = bad < 0 ? kept : kept.slice(0, bad);
     if (bad >= 0) try { localStorage.removeItem(saveKey(day)); } catch { /* storage is blocked, so nothing is saved */ }
     const startedAt = picks.length < ROUNDS && Number(saved?.startedAt) > 0 ? Math.min(Number(saved.startedAt), Date.now()) : null;
-    // A dozen animals take their seats, and their faces load before anyone needs them.
-    const seats = Object.keys(REGULARS).filter((slug) => animals.has(slug)).sort(() => Math.random() - 0.5).slice(0, 14);
-    for (const slug of seats) new Image().src = animals.get(slug).i;
-    game = { day, practice, themed, past, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: seats };
+    game = { day, practice, themed, past, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: null };
+}
+// A dozen animals take their seats, and their faces load before anyone needs them.
+function seats() {
+    if (!game.crowd) {
+        game.crowd = Object.keys(talk.REGULARS).filter((slug) => animals.has(slug)).sort(() => Math.random() - 0.5).slice(0, 14);
+        for (const slug of game.crowd) new Image().src = animals.get(slug).i;
+    }
+    return game.crowd;
 }
 
 // The way in: how far today's game is, and who is waiting.
@@ -743,9 +754,18 @@ const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practic
 // A new visitor can start without downloading the score and guess screens.
 // Start fetching them at the first pick, well before the seventh verdict.
 let finish, pay, opponent, remind, loadingFinish, nextNumber;
+// What everybody says (lib/extreme-diff-comments.mjs) comes with the first pick, in the reader's own language.
+let talk, loadingTalk;
+function prepareTalk() {
+    loadingTalk ||= Promise.all([import('../lib/extreme-diff-comments.mjs'), learned]).then(([lines, reader]) => {
+        if (reader) lines.speakAs(reader.jokes);
+        talk = lines;
+    }).catch((error) => { loadingTalk = null; throw error; });
+    return loadingTalk;
+}
 const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420);
 function prepareFinish() {
-    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals()]).then(([module]) => {
+    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk()]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
@@ -762,7 +782,7 @@ function prepareFinish() {
         });
         opponent = makeNext({
             root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still,
-            showIntro: () => root.dataset.phase === 'guess' ? intro() : screen('intro')
+            showIntro: () => root.dataset.phase === 'guess' ? start() : screen('intro')
         });
         if (nextNumber) pay.next(nextNumber);
         if (roster.length) opponent.load(roster, search, animals);
@@ -933,7 +953,6 @@ midnight();
 learned.then((reader) => {
     if (!reader) return;
     for (const node of document.querySelectorAll('[data-in-english]')) node.hidden = true; // pages and answers that are only in English
-    speakAs(reader.jokes);
     inWords();
     $('[data-day]').textContent = say('New every day: {n} fights, {seconds} seconds each', { n: ROUNDS, seconds: SECONDS });
 });

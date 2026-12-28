@@ -21,7 +21,7 @@ export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1))
 // onStreak(account): the player's streak and records, whenever they are known or change.
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
-// told(): done once the server knows of every extra round that began here.
+// told(rounds): done once the server knows how these extra rounds began.
 export function makePay({ root, today, resume, told, scored, restart, onStreak, onNumber, friendName }) {
     prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
@@ -38,7 +38,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
     const week = makeWeek(root, (user) => arrive(user));
     let player; // undefined until it is known, then the signed-in player, or null for a guest
     let open = false; // the score screen is up
-    let extra = null; // after an extra round { counts, few }: it pays, or it had too few animals in it. After the day's seven null
+    let extra = null; // after an extra round { round, counts, few }. After the day's seven null
     let saving = null; // a save on its way to the server
     let next = null; // the player number a new account gets, while there are any
     let why = ''; // what an account keeps for this guest
@@ -137,7 +137,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
 
     async function send(games, rounds) {
         const ready = pendingKeys();
-        saving = told().then(() => authApi('extreme', { method: 'POST', body: { games, rounds } }));
+        saving = told(rounds).then(() => authApi('extreme', { method: 'POST', body: { games, rounds } }));
         const result = await saving;
         saving = null;
         const reward = result.ok ? result.body.data : null;
@@ -208,8 +208,9 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         }
         if (!extra && theirs()) return restart();
         const paid = (reward.days || []).filter((day) => day.coins);
-        const daily = extra ? reward.rounds && EXTRA : paid.find(({ day }) => day === today) || reward.economy.extreme.game;
-        dailyPay(daily);
+        // A batch can pay an older game without paying the round on screen.
+        const daily = extra ? reward.rounds?.rounds.includes(extra.round) && EXTRA : paid.find(({ day }) => day === today);
+        dailyPay(daily || (!extra && reward.economy.extreme.game));
         if (extra || paid.length || reward.rounds) week.show(player);
         if (extra && !paid.length && !reward.rounds) return hide();
         if (!paid.length && !reward.rounds) return reward.economy.extreme.game ? paidAlready(reward.economy.extreme.game)
@@ -224,7 +225,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         const tag = isNews(reward.number) && tellNumber(reward.number);
         part('new').innerHTML = '';
         showReward(reward, $('[data-pay-coins]'), { quiet: true, fly: false });
-        ending?.pay({ label, coins: reward.coins, had: 0, daily: daily?.coins, before, after: reward.progression });
+        if (daily && reward.coins > 0) ending?.pay({ label, coins: reward.coins, had: 0, daily: daily.coins, before, after: reward.progression });
         unlocks(reward.unlocked);
         tell(say('You earned {bp} BattlePoints and {xp} XP. You are level {n}.', { bp: count(reward.coins), xp: count(reward.xp), n: reward.progression.level }) + (tag ? ` ${say('You’re Player {n}', { n: reward.number })}.` : ''));
     }
@@ -258,9 +259,9 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
         const days = addGames(free, own, today);
         const { streak } = preview('extreme', days, today);
         const paid = days.filter(({ coins }) => coins);
-        const daily = extra ? extra.counts && EXTRA : paid.find(({ day }) => day === today);
-        dailyPay(daily);
         const rounds = canKeep() ? keptRounds().wait.length : 0;
+        const daily = extra ? rounds && extra.counts && EXTRA : paid.find(({ day }) => day === today);
+        dailyPay(daily);
         if (!paid.length && !rounds) {
             if (extra) return extra.few ? unpaid() : hide();
             return note(!kept.length ? say('Your browser isn’t letting this site save anything, so this score can’t be kept.')
@@ -376,8 +377,9 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             ending = round;
             open = true;
             week.wait(ending);
+            const waiting = keptRounds().wait.length;
             keepRound(played, played.pays !== false && more() > 0);
-            extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
+            extra = { round: played.round, counts: keptRounds().wait.length > waiting, few: played.picks.filter(Boolean).length < FEWEST };
             hide();
             draw();
         },

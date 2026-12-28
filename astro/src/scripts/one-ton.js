@@ -1,4 +1,4 @@
-import { burst } from './prize-coins.js';
+import { burst, preparePrizes } from './load-effects.js';
 import { medal } from '../lib/prize.mjs';
 import facing from '../../../data/art-facing.json';
 import { counts, startId } from '../../../lib/allowance.mjs';
@@ -51,10 +51,7 @@ function showLimit() {
 }
 const name = slug => called(land, slug);
 const photo = slug => '<img src="' + esc(animals.get(slug).i) + '" alt="">';
-const sync = async () => {
-    await extras.told();
-    return syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true, fly: false }));
-};
+const sync = () => syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true, fly: false }));
 
 function save() {
     const book = readTon();
@@ -129,6 +126,7 @@ async function send(slug) {
     run = game.send(run, slug);
     save();
     if (still.matches) return draw(true);
+    if (run.over) preparePrizes();
     const { end } = run.fights.at(-1);
     $('[data-stop]').hidden = true;
     $('[data-pick]').hidden = true;
@@ -200,14 +198,14 @@ function finish(fight, fresh) {
         const line = $('[data-pay]');
         line.textContent = 'Checking your run…';
         auth.then(async () => {
-            if (user) await sync();
+            const paid = user && await sync();
             if (id !== savedId) return;
             const row = previous();
             const pays = user ? row?.paid : attempt && run.picks.length >= 3 && extras.position() <= EXTRA.most;
             line.textContent = user && !row?.saved ? 'Run not saved. Reopen to retry.'
                 : pays ? (user ? '+' : 'Join to keep ') + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP'
                     : 'Extra run. No payout.';
-            if (fresh && pays && (!user || row?.saved)) burst($('[data-total]'), line);
+            if (fresh && pays && (!user || paid?.has(id))) burst($('[data-total]'), line);
         });
     }
 }
@@ -219,9 +217,10 @@ async function standings(fresh = false) {
     const box = $('[data-table]');
     box.textContent = 'Finding your place…';
     const pay = $('[data-pay]');
+    let paid;
     if (user) {
         pay.textContent = 'Saving your run…';
-        await sync();
+        paid = await sync();
     }
     if (signal.aborted || !daily) return;
     const row = previous();
@@ -233,7 +232,7 @@ async function standings(fresh = false) {
     pay.textContent = other ? 'Your earlier run counts today.' : user && !saved ? 'Run not saved. Reopen to retry.'
         : !user && coins ? 'Join to keep ' + amount : amount;
     if (today !== nowDay()) { box.textContent = 'Today’s new run is open.'; return; }
-    if (fresh === true && coins && !other && (!user || saved)) burst($('[data-total]'), pay);
+    if (fresh === true && coins && !other && (!user || paid?.has(id))) burst($('[data-total]'), pay);
     const timeout = setTimeout(() => { if (signal === request.signal) request.abort(); }, 7000);
     try {
         const headers = { Accept: 'application/json' };

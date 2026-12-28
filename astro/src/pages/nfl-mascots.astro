@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import { MODEL, getAnimal, ordinal } from '../lib/catalog.js';
+import { absoluteUrl } from '../lib/site.js';
+import { findPair, pairSlug } from '../lib/matchups.js';
+import { card, recap, record, season, teams } from '../lib/nfl.mjs';
+
+const path = '/nfl-mascots';
+const title = 'Which NFL Mascot Would Win a Real Fight? All 16 Animals';
+const description = 'Pick an NFL team. Watch its animal face the other 15 on land, then call the playoffs.';
+const models = new Map(teams.map(({ animal }) => [animal, getAnimal(animal)]));
+const rows = season(MODEL, models).map(row => ({ ...row, photo: card(row, models.get(row.animal)) }));
+const sorted = [...rows].sort((a, b) => a.team.localeCompare(b.team));
+const byKey = new Map(rows.map(row => [row.key, row]));
+const compare = (a, b) => {
+    if (!a || !b || a === b) return;
+    const slug = pairSlug(a, b);
+    if (findPair(slug)) return '/compare/' + slug;
+};
+const winner = rows[0];
+const ocean = rows.find(row => row.ocean).ocean;
+const questions = [
+    { q: 'Which NFL mascot would win a real fight?', a: `The ${winner.city} ${winner.team} go ${winner.record} in our model. Their ${winner.photo.label.toLowerCase()} is the heaviest animal here.` },
+    { q: 'How are the fights decided?', a: 'Each animal faces the other 15 on land. Our model uses weight, six battle stats and how well each animal moves on land. HP means health points.', link: { href: '/about', text: 'How the ratings work' } },
+    { q: 'Why do the Dolphins lose every game?', a: `A dolphin can’t fight on land. In the ocean it beats the ${ocean.map(game => game.team).join(' and the ')}, the only two opponents that can fight there.` },
+    { q: 'Which teams aren’t animals?', a: 'The other 16 are the 49ers, Browns, Buccaneers, Chargers, Chiefs, Commanders, Cowboys, Giants, Jets, Packers, Patriots, Raiders, Saints, Steelers, Titans and Vikings. The Bills and Texans count here because their logos show animals.' }
+];
+const jsonLd = [
+    { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Games', '/games'], ['NFL animals', path]].map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absoluteUrl(url) })) }
+];
+---
+<Base title={title} description={description} path={path} image="/images/nfl/preview.jpg" imageAlt="NFL animals" jsonLd={jsonLd} active="tournament" biome="arena">
+    <div class="nfl">
+        <section class="stage" data-season>
+            <div data-chooser>
+                <h1>Which NFL animal wins a real fight?</h1>
+                <p data-intro>16 teams are named after an animal or wear one. Pick yours.</p>
+                <div class="teams">
+                    {sorted.map(({ key, team, city, photo, place, record: score, special, close, ocean }) => (
+                        <button type="button" data-team={key} data-early data-city={city} data-photo={photo.m}
+                            data-facts={photo.label + ', ' + photo.size} data-record={score} data-place={ordinal(place)}
+                            data-recap={recap({ special, close })} data-ocean={ocean && `Home games in the ocean: ${record(ocean)}.`}>
+                            <img src={photo.i} width={photo.width} height={photo.height} alt="" />
+                            <b>{team}</b>
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div class="season" data-play role="region" hidden>
+                <div class="hero">
+                    <img data-photo-large width="240" height="180" alt="" />
+                    <div><h2 tabindex="-1" data-name></h2><p data-facts-large></p>
+                        <strong data-score></strong>
+                        <p data-finish data-place-label></p>
+                    </div>
+                </div>
+                <ol data-games></ol>
+                <p data-skip>Tap anywhere to finish</p>
+                <div data-finish>
+                    <p data-recap-label></p>
+                    <p data-ocean-label></p>
+                    <div class="actions">
+                        <a class="btn btn-gold" href="/nfl-mascots/bracket">Call the animal playoffs</a>
+                        <button class="btn btn-white" type="button" data-send>Send it to another fan</button>
+                    </div>
+                    <p role="status" data-said></p>
+                    <button class="link" data-again type="button">Pick another team</button>
+                </div>
+            </div>
+        </section>
+        <section class="standings">
+            <h2>All 16, first to last</h2>
+            <div data-fans hidden><h3>Which fans are here?</h3><p data-lead></p></div>
+            <table>
+                <thead><tr><th scope="col" aria-label="Place">#</th><th scope="col">Team</th><th scope="col">Animal</th><th scope="col">Record</th><th scope="col" data-fan hidden>Fans here</th></tr></thead>
+                {rows.map(row => (
+                    <tbody>
+                        <tr class="summary">
+                            <td>{row.place}</td>
+                            <th scope="row"><button type="button" data-row={row.key} aria-controls={'games-' + row.key} aria-expanded="false">
+                                <img src={row.photo.i} width="42" height="36" alt="" />{row.team}
+                            </button></th>
+                            <td>{row.photo.label}</td><td><b>{row.record}</b></td><td data-fan={row.key} hidden></td>
+                        </tr>
+                        <tr id={'games-' + row.key} hidden><td colspan="5">
+                            {row.key === 'bills' && <p>The Bills have the edge because a bison weighs about {(Math.round(models.get(row.animal).weight_kg * 2.20462 / 100) * 100).toLocaleString('en-US')} lb.</p>}
+                            {row.special && <p>{row.special.sentence} {row.special.source && <a class="link" href={row.special.source}>Cornell Lab</a>}</p>}
+                            <ul>
+                                {row.games.map(({ team, key, end, hp, sentence }, index) => {
+                                    const href = compare(models.get(row.animal), models.get(byKey.get(key).animal));
+                                    const Tag = href ? 'a' : 'span';
+                                    return <li data-opponent={key} data-end={end} data-running={record(row.games.slice(0, index + 1))}>
+                                        <Tag href={href}><b>{end === 'win' ? 'Won' : end === 'loss' ? 'Lost' : 'Tied'}</b> {team}
+                                            <small>{sentence ? 'No fight' : end === 'draw' ? 'Draw' : hp + ' HP left'}</small>
+                                        </Tag>
+                                    </li>;
+                                })}
+                            </ul>
+                        </td></tr>
+                    </tbody>
+                ))}
+            </table>
+        </section>
+        <section class="faq">
+            {questions.map(({ q, a, link }) => <><h2>{q}</h2><p>{a} {link && <a class="link" href={link.href}>{link.text}</a>}</p></>)}
+            <small>Not connected with the NFL or its teams.</small>
+        </section>
+    </div>
+</Base>
+<script>
+    import '../scripts/nfl.js';
+</script>
+
+<style>
+    .nfl { width: min(100%, 1100px); margin: auto; color: var(--text); }
+    .nfl [hidden] { display: none !important; }
+    .nfl :is(h1,h2,h3,p,ol,ul) { margin: 0; }
+    .nfl :is(h1,h2,h3) { font: 900 clamp(1.6rem, 4vw, 2.25rem)/1.08 var(--font-display); text-wrap: balance; }
+    .nfl img { object-fit: contain; }
+    .nfl button:not(.btn) { border: 0; background: none; color: inherit; padding: 0; cursor: pointer; }
+    .nfl :is(button,a) { min-height: 44px; }
+    .nfl .link { display: inline-flex; align-items: center; color: var(--gold); }
+    .stage { padding: clamp(10px, 3vh, 34px) 0 24px; text-align: center; }
+    .stage h1 { font-size: clamp(2rem, 6vw, 3.4rem); }
+    .stage [data-intro] { margin: 10px auto 18px; max-width: 54ch; color: var(--text-2); line-height: 1.35; text-wrap: balance; }
+    .teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); }
+    .nfl .teams button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 4px; min-width: 0; padding: 6px 0; border-radius: 10px; background: #ffffff0d; font: 800 clamp(.96rem, 4.6vw, 1.35rem)/1.1 var(--font-display); }
+    .teams img { width: 94%; height: clamp(52px, min(18vw, 10vh), 110px); }
+    .teams button:is(:hover,:focus-visible) { background: #ffffff20; color: var(--gold); }
+    .teams button:active { background: #ffffff2b; }
+    .season { max-width: 580px; margin: auto; }
+    .hero { display: grid; grid-template-columns: 45% minmax(0,1fr); gap: 6px; align-items: center; }
+    .hero img { width: 100%; height: clamp(116px, 20vh, 220px); }
+    .hero strong { display: block; font: 900 clamp(3rem, 13vw, 5rem)/1 var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; }
+    .hero p { font-size: .9rem; margin: 4px 0; text-wrap: balance; }
+    .season ol { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; padding: 0; margin: 14px 0; list-style: none; }
+    .season :global(li) { position: relative; padding: 4px 1px; border-radius: 7px; min-width: 0; background: #ffffff0d; font: 800 clamp(.76rem, 3.9vw, 1rem)/1 var(--font-display); }
+    .season :global(li img) { display: block; margin: 0 auto 3px; width: 86%; height: clamp(32px, 6vh, 58px); object-fit: contain; }
+    .season :global(li b) { position: absolute; top: 1px; right: 1px; background: #185e31; padding: 3px; min-width: 19px; border-radius: 4px; font: 900 .9rem/1 var(--font-body); color: white; }
+    .season :global(li[data-end="loss"] b) { background: #9c2932; }
+    .season :global(li[data-end="draw"] b) { color: #151619; background: var(--gold); }
+    .actions { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+    .actions .btn { width: min(100%, 260px); min-height: 48px; padding: 6px 12px; white-space: normal; }
+    .nfl [data-again] { color: var(--text-2); text-decoration: underline; }
+    [data-said] { overflow-wrap: anywhere; }
+    .standings, .faq { width: min(100%, 740px); margin: 20px auto; }
+    [data-fans] { margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: clamp(.78rem, 3.2vw, 1rem); font-variant-numeric: tabular-nums; }
+    th, td { padding: 5px 3px; text-align: left; }
+    :is(td,th):nth-child(n+4) { text-align: right; }
+    td:nth-child(4) { white-space: nowrap; color: var(--gold); }
+    [data-fan] { width: 4em; }
+    thead, .summary td:nth-child(3) { color: var(--text-2); }
+    .summary { position: relative; cursor: pointer; }
+    tbody:nth-child(even) .summary { background: #ffffff09; }
+    .summary:hover { color: var(--gold); }
+    .summary button { display: flex; align-items: center; gap: 5px; font: 800 clamp(.99rem, 3.5vw, 1.2rem)/1 var(--font-display); }
+    .summary button::after { content: ""; position: absolute; inset: 0; }
+    .summary button::before { content: "+"; order: 2; color: var(--gold); }
+    .summary button[aria-expanded="true"]::before { content: "−"; }
+    .nfl ul { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,295px),1fr)); gap: 0 16px; }
+    .nfl li > :is(a,span) { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; min-height: 44px; padding: 0 6px; }
+    .nfl li a { color: var(--gold); text-decoration: underline; }
+    .nfl li small { font-size: inherit; color: var(--text-2); }
+    .faq { line-height: 1.5; color: var(--text-2); }
+    .faq h2 { margin: 28px 0 6px; color: var(--text); }
+    .faq small { display: block; margin: 28px 0; }
+    @media (max-width: 440px) {
+        .summary img { width: 28px; height: 28px; }
+        .summary button { gap: 3px; }
+        th, td { padding-inline: 2px; }
+    }
+    @media (min-width: 768px) {
+        .teams { grid-template-columns: repeat(8,minmax(0,1fr)); }
+        .nfl .teams button { padding: 13px 0; }
+        .teams img { height: clamp(72px, 8vw, 106px); }
+    }
+</style>

@@ -47,7 +47,7 @@ test('every built page has the line of its half, short enough for Google, and th
         const asks = /^How many .+ does it take to beat one .+\? Pick a side/.test(line);
         const draw = /is a draw in our model\. Watch them fight/.test(line);
         if (asks || draw) assert.ok(asksHowMany(file.slice(0, -5)), `${file}: ${line}`);
-        else if (/ wins \d+% of fights in our model|dead even, a 50-50 fight/.test(line)) assert.ok(!asksHowMany(file.slice(0, -5)), `${file}: ${line}`);
+        else if (/ wins (?:more than )?\d+% of fights in our model|dead even, a 50-50 fight/.test(line)) assert.ok(!asksHowMany(file.slice(0, -5)), `${file}: ${line}`);
         else { count.own += 1; continue; }
         count[asks ? 'asks' : draw ? 'draws' : 'tells'] += 1;
         // The question and its number stand on every page with a winner, whatever Google's line says.

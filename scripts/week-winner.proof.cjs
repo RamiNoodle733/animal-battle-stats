@@ -83,7 +83,7 @@ async function proof() {
     await ask('auth?action=extreme', player, { rounds: [{ ...rounds[0], animal: 'unknown' }] }, 400);
     const paid = await ask('auth?action=extreme', player, { rounds });
     assert.equal(paid.data.xp, EXTRA.xp);
-    assert.equal(paid.data.coins, EXTRA.coins);
+    assert.equal(paid.data.coins - paid.data.levelCoins, EXTRA.coins);
     await ask('auth?action=extreme', player, { rounds });
     assert.equal((await User.findById(player._id).lean()).lifetimeXp, 50 + EXTRA.xp);
     assert.equal(await Reward.countDocuments({ userId: player._id, action: 'extreme_round' }), 1);

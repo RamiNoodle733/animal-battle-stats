@@ -20,10 +20,13 @@ export function weeklyFight(today, land) {
     return !window.ABS_USER && local?.day === today && local.starts.some(id => id.startsWith('extra-')) ? null : pick;
 }
 
-export function credit(label, name) {
+// Until the winner picks, the animal of their profile stands in. Then nobody "picked" it.
+export function credit(label, { name, picked }) {
+    if (!name && !picked) return;
     const line = document.createElement('small');
     line.className = 'week-credit';
-    line.textContent = name ? say('Picked by {name}, last week’s winner', { name }) : say('Last week’s winner picked this one');
+    line.textContent = !name ? say('Last week’s winner picked this one')
+        : say(picked ? 'Picked by {name}, last week’s winner' : 'The animal of {name}, last week’s winner', { name });
     label.append(line);
 }
 

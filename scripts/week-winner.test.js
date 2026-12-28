@@ -23,12 +23,12 @@ before(async () => {
         fs.createReadStream(file).pipe(res);
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-    origin = 'http://127.0.0.1:' + server.address().port;
+    origin = process.env.ORIGIN || 'http://127.0.0.1:' + server.address().port;
     browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(t, width, n, mine) {
+async function open(t, width, n, mine, picked = true) {
     const page = await browser.newPage({ viewport: { width, height: 720 }, hasTouch: true, timezoneId: 'America/Chicago', reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -38,7 +38,7 @@ async function open(t, width, n, mine) {
     const player = { username: 'GoldTeam', profileUrl: '/profile/GoldTeam', profileAnimal: 'Honey Badger', wonLastWeek: n > 1 };
     const winner = { player, mine, ends: week.ends, xp: 1240 };
     if (mine) winner.allowed = ['honey-badger'];
-    else winner.animal = 'honey-badger';
+    else Object.assign(winner, { animal: 'honey-badger', picked });
     await page.route('**/api/**', route => {
         const request = route.request();
         const action = new URL(request.url()).searchParams.get('action');
@@ -49,10 +49,10 @@ async function open(t, width, n, mine) {
         if (action === 'week-pick') {
             assert.deepEqual(request.postDataJSON(), { week: 1, animal: 'honey-badger' });
             delete winner.allowed;
-            winner.animal = 'honey-badger';
+            Object.assign(winner, { animal: 'honey-badger', picked: true });
         }
         const fixtures = {
-            me: { user: null, ...(n > 1 && { weekFight: { name: player.username, animal: winner.animal, ends: week.ends } }) },
+            me: { user: null, ...(n > 1 && { weekFight: { name: player.username, animal: winner.animal, picked: winner.picked, ends: week.ends } }) },
             'week-pick': winner, providers: {}, week: { week, rows: [], players: 0, place: null },
             world: { day: dayNumber(week.starts), top: [], players: 0, finished: 0, mine: null }
         };
@@ -99,6 +99,14 @@ for (const width of [320, 390]) {
         await fits(page, '[data-extreme] [data-input]');
     });
 }
+
+test('until the winner picks, the animal of their profile stands in and nobody reads that they picked it', async t => {
+    const page = await open(t, 390, 2, false, false);
+    const box = page.locator('[data-week-winner]');
+    await box.getByText(/won last week with 1,240 XP\. The Honey Badger is their animal\./).waitFor();
+    await box.getByText('Fight it').tap();
+    await page.getByText('The animal of GoldTeam, last week’s winner').waitFor();
+});
 
 test('no winner before the first week ends', async t => {
     const page = await open(t, 320, 1, false);

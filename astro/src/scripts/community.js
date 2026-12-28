@@ -405,7 +405,8 @@ async function showWinner(table, winner, week) {
     const player = winner.player;
     const photo = foe || animals.find(a => a.n === player?.profileAnimal);
     const line = player ? rankedName(player, person(player, 'table', '').name) + ' won last week with ' + fmt(winner.xp) + ' XP' +
-        (foe ? ' and picked the ' + escapeHtml(foe.n) : '') + '.' : 'Last week’s winner picked this one';
+        (!foe ? '.' : winner.picked ? ' and picked the ' + escapeHtml(foe.n) + '.' : '. The ' + escapeHtml(foe.n) + ' is their animal.')
+        : winner.picked ? 'Last week’s winner picked this one' : 'The animal of last week’s winner';
     honor.hidden = false;
     honor.innerHTML = '<div class="win-line">' +
         (photo ? '<img class="win-photo" alt="" width="48" height="48" src="' + escapeHtml(photo.i) + '">' : '') +

@@ -2361,7 +2361,7 @@ async function weekForPage(req, user) {
         if (!game || !row?.animal) return flag;
         const featured = await winner.feature(row);
         if (!featured) return flag;
-        return { ...flag, weekFight: { animal: row.animal, name: featured.player?.username, ends: featured.ends } };
+        return { ...flag, weekFight: { animal: row.animal, name: featured.player?.username, picked: featured.picked, ends: featured.ends } };
     } catch { return {}; }
 }
 

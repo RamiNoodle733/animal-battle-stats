@@ -206,7 +206,7 @@ function startRound() {
     $('[data-chat]').hidden = true;
     $('[data-pick]').hidden = false;
     $('[data-ask]').innerHTML = say(wet ? 'Who <b>barely</b> beats {them} underwater?' : 'Who <b>barely</b> beats {them}?', { them: esc(tongue() === 'en' ? whom(round, them) : round.say || them.n) });
-    if (!at && game.animal && !game.sent) finish.credit($('[data-ask]'), game.picker);
+    if (!at && game.picker && !game.sent) finish.credit($('[data-ask]'), game.picker);
     show.reset();
     setFighter('you', null);
     setFighter('them', them);
@@ -838,7 +838,7 @@ function extra(themed = false, day = nextSeed) {
     sfx.go();
     const pick = !themed && !startedExtra ? finish?.weeklyFight(today, pools.land) : null;
     begin(day, true, themed, false, pick?.animal);
-    game.picker = pick?.name;
+    game.picker = pick;
     startRound();
 }
 async function calendar(day = null) {

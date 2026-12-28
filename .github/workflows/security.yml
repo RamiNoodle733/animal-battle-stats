@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+# VIP is on sale (docs/VIP.md). The backend has the same setting.
+env:
+  PUBLIC_ABS_VIP: 'on'
+
 jobs:
   sensitive-export-guard:
     runs-on: ubuntu-latest

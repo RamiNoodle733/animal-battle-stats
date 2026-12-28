@@ -139,6 +139,9 @@ for (const [width, height] of [[390, 844], [320, 568]]) {
             await frame.waitFor();
             assert.equal(new URL(page.url()).hash, '#' + id);
             assert.ok(await page.locator('[data-look="' + id + '"][aria-pressed="true"]').isVisible());
+            // With reduced motion a new look is drawn one frame later (abs.css), and a busy machine takes its time for that.
+            await page.waitForFunction(([look, file]) => getComputedStyle(document.querySelector('[data-p-frame].' + look)).borderImageSource.includes(file),
+                [id, '/images/ui/frames/' + id.slice(6) + '.webp']);
             const style = await frame.evaluate(node => {
                 const css = getComputedStyle(node);
                 return [css.borderImageSource, css.borderTopWidth, css.boxShadow, getComputedStyle(node.firstElementChild).borderRadius];

@@ -131,17 +131,24 @@ for (const game of games) for (const width of [320, 375, 1366]) {
             ['Speed', 'speed', 6], ['Swimming', 'swim', 7], ['Grown up in', 'grow', 8]] : [[cards.currency, 'price', 10]];
         for (const [header, key, column] of [['Health', 'health', 3], ...columns]) {
             if (!header) continue;
-            const sort = table.getByRole('button', { name: header, exact: true });
+            // Its name gets an arrow as soon as the table is sorted by it.
+            const sort = table.locator('thead button').filter({ hasText: new RegExp(`^${header}$`) });
+            // In the middle of the screen: elsewhere the menu, the head or the table's fixed first column can lie on it.
+            const press = async () => {
+                await sort.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'end' }));
+                await sort.click();
+            };
             const values = () => table.locator(`tbody td:nth-child(${column})`).allTextContents();
             const sorted = ranked.map(entry => entry[key]).filter(Number.isFinite).sort((x, y) => y - x)
                 .map(value => key === 'grow' ? value + ' min' : format(value));
             const missing = Array(ranked.length - sorted.length).fill('–');
-            await sort.click();
+            await press();
             assert.deepEqual(await values(), sorted.concat(missing));
-            await sort.click();
+            await press();
             assert.deepEqual(await values(), sorted.reverse().concat(missing));
         }
         const byName = table.getByRole('button', { name: 'Animal', exact: true });
+        await byName.evaluate(el => el.scrollIntoView({ block: 'center' }));
         await byName.click();
         assert.deepEqual(await table.locator('tbody th').allTextContents(), options);
         assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), bestBuys(ranked).map(entry => entry.name));

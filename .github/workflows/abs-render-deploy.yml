@@ -40,6 +40,10 @@ concurrency:
 permissions:
   contents: read
 
+# VIP is on sale (docs/VIP.md). The backend has the same setting.
+env:
+  PUBLIC_ABS_VIP: 'on'
+
 jobs:
   # A new version drops every line that is open, so it only goes up when something in it changed.
   rooms:

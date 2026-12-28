@@ -42,8 +42,8 @@ async function fight(p, split) {
     await p.tap('#play');
     // Use Compare's browser-side models independently of the static puzzle's build-time catalogue.
     const expected = split.map((n, i) => {
-        const { probability } = model.compareGroups(orca, whales[i], n, 1, { arena: 'neutral' });
-        return { outcome: model.outcome(probability), chance: Math.round(probability * 100) };
+        const { probability, margin } = model.compareGroups(orca, whales[i], n, 1, { arena: 'neutral' });
+        return { outcome: model.outcome(probability), chance: model.percent(margin) };
     });
     const wins = expected.filter(r => r.outcome === 'left').length;
     assert.equal(await p.textContent('#status'), wins === 3 ? 'You won all three!' : 'You won ' + wins + ' of 3');

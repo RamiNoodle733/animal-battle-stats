@@ -6,7 +6,7 @@
 import { SITE } from './site.js';
 import { plural } from '../../../lib/animal-label.mjs';
 import { saysSimulator, asksHowMany, asksHowStrong } from './title-try.mjs';
-import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore } from './catalog.js';
+import { fmtWeight, fmtSpeed, fmtBite, fmtLength, fmtScore, oddsInWords } from './catalog.js';
 
 const TITLE_MAX = 60;
 const DESCRIPTION_MAX = 158;
@@ -81,7 +81,7 @@ export function matchupSeo(a, b, result, slug, heading = null) {
     const description = !heading && asksHowMany(slug) ? asks(a, b, result) : fitDescription([
         result.draw
             ? `${a.name} vs ${b.name}: dead even, a 50-50 fight in our model.`
-            : `${a.name} vs ${b.name}: the ${result.winner.name} wins ${result.odds}% of fights in our model.`,
+            : `${a.name} vs ${b.name}: the ${result.winner.name} wins ${oddsInWords(result.odds)}% of fights in our model.`,
         fa && fb ? `${a.name}: ${fa}. ${b.name}: ${fb}.` : null,
         // only what the page has: no bite force unless both animals have a measured one
         `Size, ${a.bite_force_n > 0 && b.bite_force_n > 0 ? 'speed, bite force' : 'speed'} and all six battle stats compared.`

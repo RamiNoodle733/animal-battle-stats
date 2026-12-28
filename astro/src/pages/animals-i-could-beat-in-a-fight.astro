@@ -16,9 +16,10 @@ const title = 'Animals I Could Beat in a Fight: Tier List Maker';
 const description = `Sort ${SIZE} animals into your tiers, from easy win to no chance. Then real numbers judge every pick. Free, no sign-up, and made to send to a friend.`;
 const wins = (slug) => winsAgainst(slug);
 const kilos = HUMAN_FIGHTER.weight_kg;
-const answer = `An average adult with no weapon would beat a goose in ${wins('goose')} of 100 fights, a house cat in ${wins('house-cat')} and a raccoon in ${wins('raccoon')}, if you go by our numbers. A pit bull (${wins('american-pit-bull-terrier')}) and a cheetah (${wins('cheetah')}) are close. A chimpanzee (${wins('chimpanzee')}) and a kangaroo (${wins('kangaroo')}) are not, and against a gorilla, a lion or a grizzly bear you’d win ${wins('grizzly-bear')} or ${wins('gorilla')} of 100.`;
+const answer = `An average adult with no weapon would beat a goose in ${wins('goose')} of 100 fights, a house cat in ${wins('house-cat')} and a raccoon in ${wins('raccoon')}, if you go by our numbers. A pit bull (${wins('american-pit-bull-terrier')}) and a cheetah (${wins('cheetah')}) are close. A chimpanzee (${wins('chimpanzee')}) and a kangaroo (${wins('kangaroo')}) are not, and you’d win ${wins('gorilla')} of 100 against a gorilla, ${wins('african-lion')} against a lion and ${wins('grizzly-bear')} against a grizzly bear.`;
+const limits = '0 means fewer than 1 of 100 fights, and 100 means more than 99.';
 const questions = [
-    { q: 'How do the numbers know?', a: `“You” are an average adult man here: about ${kilos} kg (${Math.round(kilos * 2.20462)} lb), no weapon, no training. Every animal has six researched battle stats and a weight, and our battle model turns both sides into how many of 100 fights you’d win, on land. It’s a careful estimate, not a promise.`, link: { href: '/powerscaling', text: 'How strong each animal is' } },
+    { q: 'How do the numbers know?', a: `“You” are an average adult man here: about ${kilos} kg (${Math.round(kilos * 2.20462)} lb), no weapon, no training. We use six researched battle stats and body weight to estimate how many of 100 fights you’d win if neither side ran away. ${limits}`, link: { href: '/powerscaling', text: 'How strong each animal is' } },
     { q: 'What does “delusional” mean?', a: 'How much braver your list is than the numbers. At 0% you never thought too much of yourself. At 100% every single animal was an easy win. If you think too little of yourself, it says “too humble” instead.' },
     { q: 'Can a friend sort the same animals?', a: `Yes. Send your list, and your friend gets the same ${SIZE} animals. When they’re done, the page says how often you two agree and where you’re the furthest apart. No account needed.` },
     { q: 'Did any animals fight for this?', a: 'No. Nobody fought anybody. It’s a game made of numbers and photos, and the best way to win against a wild animal is to leave it alone.' }
@@ -55,6 +56,7 @@ const named = (words) => words.replace(/^an? /, '').replace(/^./, (letter) => le
                     ))}
                 </tbody>
             </table>
+            <p>Our model compares six researched battle stats and each side’s weight. {limits} Nobody runs away in this model, which a real eagle or rat would do.</p>
         </section>
         {questions.map(({ q, a, link }) => (
             <section>

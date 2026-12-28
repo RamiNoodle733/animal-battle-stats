@@ -23,9 +23,9 @@ const whales = ['sperm-whale', 'humpback-whale', 'fin-whale'].map(getAnimal);
 // Compile only the reachable moves. One animal must stay in each of the other two fights.
 function fight(left, right, n, m = 1) {
     const arena = 'neutral';
-    const { probability } = MODEL.compareGroups(left, right, n, m, { arena });
+    const { probability, margin } = MODEL.compareGroups(left, right, n, m, { arena });
     const href = team ? '/compare?' + matchupParams({ a: left.slug, b: right.slug, na: n, nb: m, arena }) : undefined;
-    return { chance: Math.round(100 * probability), outcome: MODEL.outcome(probability), href };
+    return { chance: MODEL.percent(margin), outcome: MODEL.outcome(probability), href };
 }
 const battles = (animal, opponents, total) => opponents.map(other =>
     Array.from({ length: total - 2 }, (_, i) => fight(animal, other, i + 1)));

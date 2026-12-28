@@ -52,6 +52,8 @@ export function humansWin(animal, count) {
     return MODEL.compareGroups(HUMAN_FIGHTER, animal, count, 1).probability;
 }
 
+export const humanPercent = (animal, count = 1) => MODEL.percent(MODEL.compareGroups(HUMAN_FIGHTER, animal, count, 1).margin);
+
 // The fewest men who win, and the fewest of the animal when one man does: the number on the button after the fight. 0: not even a million.
 export const menToWin = (animal) => (menWin(animal, 1) ? 1 : fewest((count) => menWin(animal, count)));
 export const animalsToWin = (animal) => fewest((count) => MODEL.outcome(MODEL.compareGroups(HUMAN_FIGHTER, animal, 1, count).probability) === 'right');

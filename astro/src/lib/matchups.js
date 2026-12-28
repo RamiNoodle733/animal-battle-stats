@@ -1,5 +1,5 @@
 // "Who would win" pages: which pairs get a static page, and the written verdict.
-import { animals, getAnimal, rivals, matchup, STATS, MODEL, fmtWeight, fmtSpeed, fmtScore } from './catalog.js';
+import { animals, getAnimal, rivals, matchup, STATS, MODEL, fmtWeight, fmtSpeed, fmtScore, oddsInWords } from './catalog.js';
 import { plural } from '../../../lib/animal-label.mjs';
 import { fewest } from './tale.mjs';
 import publishedPages from '../../../data/matchup-pages-frozen.json';
@@ -155,7 +155,7 @@ export function howManyFaq(a, b) {
     const count = loserNeeds(a, b);
     if (!count) return null;
     const { winner, loser } = matchup(a, b);
-    const chance = (n) => Math.min(99, Math.max(1, Math.round(100 * (loser.slug === a.slug ? odds(a, b, n, 1) : 1 - odds(a, b, 1, n)))));
+    const chance = (n) => oddsInWords(MODEL.percent(MODEL.compareGroups(loser, winner, n, 1).margin));
     const said = count.toLocaleString('en-US');
     return {
         q: `How many ${plural(loser.name)} does it take to beat one ${winner.name}?`,
@@ -180,7 +180,7 @@ export function verdict(a, b) {
     const edgeDecides = edge > 0 && (winner === a ? result.raw.margin : -result.raw.margin) - edge <= 0;
 
     if (draw) paragraphs.push(`This one is dead even: the Animal Battle Stats model puts it at 50-50, so the fight ends in a draw. The ${winner.name} leads in ${wins.length} of 6 battle stats and the ${loser.name} in ${losses.length}, and their power indexes are ${fmtScore(winner.powerIndex)} and ${fmtScore(loser.powerIndex)}.`);
-    else paragraphs.push(`${winner.name} wins this matchup ${odds}% of the time in the Animal Battle Stats model (${lower(strength)}). It leads in ${wins.length} of 6 battle stats${wins.length ? `, with the biggest swing coming from ${lead.label.toLowerCase()} (${fmtScore(winner[lead.key] ?? 0)} vs ${fmtScore(loser[lead.key] ?? 0)})` : ''}. Its power index is ${fmtScore(winner.powerIndex)} against ${fmtScore(loser.powerIndex)} for the ${loser.name}.`);
+    else paragraphs.push(`${winner.name} wins this matchup ${oddsInWords(odds)}% of the time in the Animal Battle Stats model (${lower(strength)}). It leads in ${wins.length} of 6 battle stats${wins.length ? `, with the biggest swing coming from ${lead.label.toLowerCase()} (${fmtScore(winner[lead.key] ?? 0)} vs ${fmtScore(loser[lead.key] ?? 0)})` : ''}. Its power index is ${fmtScore(winner.powerIndex)} against ${fmtScore(loser.powerIndex)} for the ${loser.name}.`);
 
     const wa = Number(winner.weight_kg) || 0;
     const la = Number(loser.weight_kg) || 0;

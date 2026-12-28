@@ -73,9 +73,8 @@ function headers(json = false) {
 }
 const post = (url, body, extra = {}) => fetch(url, { method: 'POST', credentials: 'same-origin', headers: headers(true), body: JSON.stringify(body), ...extra });
 
-// Probability that a beats b in the Animal Battle Stats model.
-function odds(a, b) {
-    return model.compare(toModel(a), toModel(b)).probability;
+function matchup(a, b) {
+    return model.compare(toModel(a), toModel(b));
 }
 
 function roundName(round, rounds) {
@@ -250,8 +249,7 @@ function paintFight() {
         sides[side].innerHTML = fighterHtml(animal, side);
         sides[side].className = `t-side side-${side}${reduced ? '' : ` in-${side === 'a' ? 'l' : 'r'}`}`;
     }
-    const p = odds(a, b);
-    const oddsA = Math.round(p * 100);
+    const oddsA = model.percent(matchup(a, b).margin);
     const oa = $('[data-chance-a]');
     const ob = $('[data-chance-b]');
     oa.style.setProperty('--p', `${Math.min(88, Math.max(12, oddsA))}%`);
@@ -412,7 +410,7 @@ const keeping = () => (keep ||= import('./keep-picks.js').then(({ makeKeep }) =>
 })).catch(() => { keep = null; }));
 
 async function vote(a, b, winner, side) {
-    if (state.votes >= pay.cap || model.outcome(odds(a, b)) === 'draw') return; // a dead even fight has nothing to call
+    if (state.votes >= pay.cap || model.outcome(matchup(a, b).probability) === 'draw') return; // a dead even fight has nothing to call
     state.votes += 1;
     const { sim } = state;
     const spot = sides[side].getBoundingClientRect();
@@ -489,9 +487,9 @@ async function pick(side) {
     const [a, b] = current();
     const winner = side === 'a' ? a : b;
     const loser = side === 'a' ? b : a;
-    const pA = odds(a, b);
+    const { probability: pA, margin } = matchup(a, b);
     const match = { round: state.round, winner: winner.n, loser: loser.n };
-    state.history.push({ ...match, p: side === 'a' ? pA : 1 - pA });
+    state.history.push({ ...match, p: side === 'a' ? pA : 1 - pA, percent: model.percent(side === 'a' ? margin : -margin) });
     record(match, state.history.length - 1, { winner: side, loser: side === 'a' ? 'b' : 'a' });
     vote(a, b, winner, side);
     state.winners.push(winner);
@@ -530,7 +528,7 @@ async function pick(side) {
 function statsPick() {
     if (state.busy || root.dataset.stage !== 'fight') return;
     const [a, b] = current();
-    pick(odds(a, b) >= 0.5 ? 'a' : 'b');
+    pick(matchup(a, b).probability >= 0.5 ? 'a' : 'b');
 }
 
 async function simRound() {
@@ -539,7 +537,7 @@ async function simRound() {
     const round = state.round;
     for (let guard = 0; guard < 64 && !state.done && state.round === round && root.dataset.stage === 'fight'; guard += 1) {
         const [a, b] = current();
-        await pick(odds(a, b) >= 0.5 ? 'a' : 'b');
+        await pick(matchup(a, b).probability >= 0.5 ? 'a' : 'b');
     }
     state.sim = false;
     if (!state.done && root.dataset.stage === 'fight') {
@@ -656,7 +654,7 @@ async function finish() {
     ].map(([value, label]) => `<div><b>${value}</b><span>${label}</span></div>`).join('');
     const biggest = [...upsets].sort((x, y) => x.p - y.p)[0];
     $('[data-upset]').textContent = biggest
-        ? `Biggest upset: ${biggest.winner} beat ${biggest.loser} with ${Math.round(biggest.p * 100)}% win chance on the stats.`
+        ? `Biggest upset: ${biggest.winner} beat ${biggest.loser} with ${biggest.percent}% win chance on the stats.`
         : 'No upsets: every pick went with the stats favorite.';
     const crowdSum = $('[data-crowd-sum]');
     if (state.guessMode && state.guesses.total) {
@@ -672,7 +670,7 @@ async function finish() {
     }
     $('[data-road]').innerHTML = state.history.filter((match) => match.winner === champion.n).map((match) => {
         const foe = state.byName.get(match.loser);
-        const pct = Math.round(match.p * 100);
+        const pct = match.percent;
         return `<li><span class="rnd">${roundShort(match.round, state.rounds)}</span>${foe ? `<img src="${foe.i}" alt="" width="30" height="24" loading="lazy">` : '<span></span>'}<span>beat ${escapeHtml(match.loser)}</span><span class="pct${pct < 50 ? ' upset' : ''}" title="Win chance by the stats">${pct}%</span></li>`;
     }).join('');
     $('[data-champ-link]').href = `/stats/${champion.s}`;

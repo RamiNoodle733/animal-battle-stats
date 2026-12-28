@@ -188,7 +188,7 @@ export function matchup(left, right) {
     const draw = battleModel.outcome(result.probability) === 'draw';
     const winner = result.probability >= 0.5 ? left : right;
     const loser = winner === left ? right : left;
-    const odds = Math.round((winner === left ? result.probability : 1 - result.probability) * 100);
+    const odds = result.margin === null ? null : battleModel.percent(Math.abs(result.margin));
     const top = result.factors.slice(0, 3).map((factor) => ({
         label: factor.label,
         favors: factor.contribution >= 0 ? left : right,
@@ -201,6 +201,9 @@ export function matchup(left, right) {
     else if (odds >= 58) strength = 'Slight edge';
     return { winner, loser, draw, odds, strength, factors: top, margin: result.margin, raw: result };
 }
+
+// A bar shows a clean 0 or 100. A sentence says what that means, because it stands without the note beside the bar.
+export const oddsInWords = (percent) => (percent === 100 ? 'more than 99' : percent === 0 ? 'less than 1' : `${percent}`);
 
 export function matchupSlug(left, right) {
     return `${left.slug}-vs-${right.slug}`;

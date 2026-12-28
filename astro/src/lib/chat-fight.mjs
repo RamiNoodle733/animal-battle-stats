@@ -149,12 +149,12 @@ export function makeChatFight({ animals: list, ways, code = 'en', lines = {} }, 
     // Who wins (0 is the left one, 1 the right one), and that in words. One on one that's the health the winner has left, as in Extreme Diff. A crowd has no health
     // bar, so there it's the chance, as on the Versus page.
     function result(left, right) {
-        const { probability } = engine.compareGroups(toModel(left.animal), toModel(right.animal), left.count, right.count);
+        const { probability, margin } = engine.compareGroups(toModel(left.animal), toModel(right.animal), left.count, right.count);
         const outcome = engine.outcome(probability);
         if (outcome === 'draw') return { won: null, words: say('It’s a tie. {label}.', { label: say(LABELS.draw) }) };
         const won = outcome === 'left' ? 0 : 1;
         const winner = [left, right][won];
-        const percent = Math.min(99, Math.round(100 * (outcome === 'left' ? probability : 1 - probability)));
+        const percent = engine.percent(Math.abs(margin));
         if (left.count > 1 || right.count > 1) {
             const words = say('The {animal} wins {n} times out of 100.', { animal: called(winner), n: percent });
             return { won, words: !there && winner.count > 1 ? words.replace(' wins ', ' win ') : words };

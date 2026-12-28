@@ -66,7 +66,7 @@
     // Points per unit of the logistic curve. 6 points of margin is 73%, 12 is
     // 88%, 18 is 95%, 28 is 99%.
     const SCALE = 6;
-    // No fight is shown as a certainty, alone or in groups.
+    // Game and stored probabilities stay bounded, even when the display reads 0 or 100.
     const MIN_PROBABILITY = 0.01;
     const MAX_PROBABILITY = 0.99;
     // Optional arenas. Each animal has a level for land and for deep water
@@ -94,6 +94,14 @@
 
     function chance(margin) {
         return Math.max(MIN_PROBABILITY, Math.min(MAX_PROBABILITY, 1 / (1 + Math.exp(-margin / SCALE))));
+    }
+
+    // Round the favourite once so the two sides add to 100 even at a half point.
+    function percent(margin) {
+        if (margin == null) return null;
+        const p = 1 / (1 + Math.exp(-Math.abs(margin) / SCALE));
+        const high = p > 0.99 ? 100 : Math.round(p * 100);
+        return margin < 0 ? 100 - high : high;
     }
 
     function winnerOf(probability) {
@@ -225,7 +233,7 @@
             modelVersion: VERSION,
             probability,
             winner: winnerOf(probability),
-            margin,
+            margin: coverage > 0 ? margin : null,
             ratings,
             size,
             specialist,
@@ -307,7 +315,7 @@
     const api = Object.freeze({
         VERSION, FACTORS, SIZE_WEIGHT, GROUP_WEIGHT, LONER_PENALTY, SCALE, MIN_PROBABILITY, MAX_PROBABILITY,
         ARENAS, GROUND_PENALTY, GROUND_LEVELS,
-        compare, compareGroups, groundLevel, traitIndex, measurement, outcome
+        compare, compareGroups, groundLevel, traitIndex, measurement, outcome, percent
     });
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.ABSBattleEngine = api;

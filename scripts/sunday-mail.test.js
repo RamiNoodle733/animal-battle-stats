@@ -83,6 +83,7 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const on of [true, 
         });
         await page.goto(origin + '/signup');
         assert.equal(await page.locator('[type="email"], [name=sundayPlace]').count(), 0);
+        await page.click('[data-password-choice]');
         await page.fill('[data-form] [name=username]', 'TestCrow');
         await page.fill('[data-form] [name=password]', 'ExampleOnly123');
         const posted = page.waitForRequest(req => req.url().endsWith('action=signup'));

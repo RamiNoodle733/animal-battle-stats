@@ -12,11 +12,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { FREE_PLAN, assetsIgnoreFile, measure } = require('./prepare-assets');
+const { RELEASE_LIMIT, assetsIgnoreFile, measure } = require('./prepare-assets');
 const config = require('../../vercel.json');
 
 const DAY = 24 * 60 * 60 * 1000;
-const SPARE = 200; // a release never sits on the very last file Cloudflare takes
 const PIECE = /^(?:[\w-][\w.~@-]*\/)*[\w-][\w.~@-]*\.(?:js|mjs|css|woff2?|webp|avif|png|jpe?g|svg|json|wasm)$/;
 
 function names(folder) {
@@ -25,7 +24,7 @@ function names(folder) {
 }
 
 async function keepPieces({ distDir, backendDir, from, now = Date.now(), days = 3, most = 4000,
-    limit = FREE_PLAN.files - SPARE, get = fetch, log = console.log }) {
+    limit = RELEASE_LIMIT, get = fetch, log = console.log }) {
     const folder = path.join(distDir, '_astro');
     const current = new Set(names(folder));
     // Both builds are current. When Render moves, its previous pieces leave
@@ -42,6 +41,7 @@ async function keepPieces({ distDir, backendDir, from, now = Date.now(), days = 
             current.add(name);
         }
     }
+    // Measure after prepare-pictures: only the trial release still has its pictures.
     const used = measure(distDir, assetsIgnoreFile(config, distDir).ignored).files;
     const room = limit - used - (fs.existsSync(path.join(distDir, 'pieces.json')) ? 0 : 1);
     if (room < 0) throw new Error(`Current pages and backend pieces exceed ${limit} files`);

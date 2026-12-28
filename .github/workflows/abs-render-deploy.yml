@@ -232,6 +232,60 @@ jobs:
           fi
           node scripts/render/select-server.js
 
+      # Render already has its artwork. Check the public Route before either
+      # the backend or the pages move, including when the upload is skipped.
+      - name: Read the picture switch
+        if: env.EDGE_ENABLED == 'true'
+        id: pictures
+        run: |
+          node -e 'const {alone} = require("./data/pictures.json"); if (typeof alone !== "boolean") process.exit(1); console.log("alone=" + alone)' >> "$GITHUB_OUTPUT"
+
+      - name: Prepare pictures
+        if: env.EDGE_ENABLED == 'true'
+        id: picture_build
+        continue-on-error: ${{ steps.pictures.outputs.alone == 'false' }}
+        run: node scripts/edge/prepare-pictures.js --dist dist --out dist-pictures ${{ steps.pictures.outputs.alone == 'true' && '--take' || '' }}
+
+      - name: Upload changed pictures
+        if: steps.picture_build.outcome == 'success' && steps.picture_build.outputs.same != 'true'
+        id: picture_upload
+        continue-on-error: ${{ steps.pictures.outputs.alone == 'false' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          origin="$(node scripts/edge/site-config.js --media-origin)"
+          npx --yes wrangler@4.172.1 deploy --config edge/pictures.wrangler.jsonc --var "ABS_MEDIA_ORIGIN:$origin"
+
+      - name: Check pictures on the public Route
+        if: steps.picture_upload.outcome == 'success' || steps.picture_build.outputs.same == 'true'
+        id: picture_check
+        continue-on-error: ${{ steps.pictures.outputs.alone == 'false' }}
+        run: |
+          node scripts/edge/check-pictures.js
+          node scripts/edge/site-config.js --ready
+          echo "The public picture list, ten files and the missing picture passed." >> "$GITHUB_STEP_SUMMARY"
+
+      # The Route stands in front of the site's own pictures from the moment of the upload, so a place that fails its check
+      # must not stay there. While the site has every picture too, the Worker goes away whole. Later only its new version does.
+      - name: Take a failed pictures Worker back
+        if: env.EDGE_ENABLED == 'true' && steps.picture_check.outcome != 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "The picture check did not pass. Keeping the site's own files and settings." >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.pictures.outputs.alone }}" = false ]; then
+            if [ "${{ steps.picture_upload.outcome }}" = failure ] || [ "${{ steps.picture_check.outcome }}" = failure ]; then
+              npx --yes wrangler@4.172.1 delete abs-pictures --force || echo "abs-pictures could not be removed. Look at it now." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+          if [ "${{ steps.picture_upload.outcome }}" = success ]; then
+            npx --yes wrangler@4.172.1 rollback --name abs-pictures --yes --message "The public check failed"
+          fi
+          exit 1
+
       - name: Publish render-deploy branch
         if: steps.backend.outputs.move == 'true'
         env:
@@ -277,7 +331,9 @@ jobs:
           set -o pipefail
           umask 077
           node -e 'require("fs").writeFileSync(process.argv[1], JSON.stringify({ ABS_EDGE_SECRET: process.env.ABS_EDGE_SECRET }))' "$RUNNER_TEMP/edge-secrets.json"
-          npx --yes wrangler@4.172.1 deploy --config edge/wrangler.jsonc \
+          settings=edge/wrangler.jsonc
+          if [ "${{ steps.picture_check.outcome }}" = success ]; then settings="$RUNNER_TEMP/site.json"; fi
+          npx --yes wrangler@4.172.1 deploy --config "$settings" \
             --secrets-file "$RUNNER_TEMP/edge-secrets.json" | tee "$RUNNER_TEMP/edge-deploy.log"
           rm -f "$RUNNER_TEMP/edge-secrets.json"
 
@@ -298,7 +354,15 @@ jobs:
             if [ "$row" -ge 10 ]; then break; fi
             sleep 5
           done
-          node scripts/edge/check-edge.js --url "$address" --commit "$GITHUB_SHA" --backend-commit "${{ steps.backend.outputs.commit }}"
+          node scripts/edge/check-edge.js --url "$address" --commit "$GITHUB_SHA" --backend-commit "${{ steps.backend.outputs.commit }}" ${{ steps.pictures.outputs.alone == 'true' && '--pictures-alone' || '' }}
+          # Only the pictures Worker has this list, so an answer here proves the way from the site to it before the site needs it.
+          if [ "${{ steps.picture_check.outcome }}" = success ]; then
+            if curl -fsS -m 20 -D - -o /dev/null "$address/images/pictures.json" | grep -qi '^x-abs-pictures: 1'; then
+              echo "The site reaches the pictures Worker." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "The site does NOT reach the pictures Worker. Leave \"alone\" false." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
           echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"
 
   # --- Extreme Diff inside Discord (discord/SETUP.md) -------------------------

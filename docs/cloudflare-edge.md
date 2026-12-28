@@ -21,13 +21,14 @@ and can send the built 404 page for missing API routes and unknown matchups.
 
 | Request | Answered by |
 |---|---|
-| A built page, picture, script, style, `robots.txt`, `sitemap.xml`, `version.json` | Cloudflare, from the uploaded `dist/`. The Worker does not run. Free and not counted. |
+| A built page, script, style, `robots.txt`, `sitemap.xml`, `version.json` | Cloudflare, from the uploaded `dist/`. The Worker does not run. Free and not counted. |
+| `/images/*` | The `abs-pictures` Route precedes the `abs-site` Custom Domain. Files are served free from `dist-pictures/images/` with the same headers plus `x-abs-pictures: 1`. |
 | `/api/fight` | The Worker itself, with one line of text for a stream's chat bot (`edge/chat-fight.mjs`), in English or with `?lang=de` and so on in one of the eight other languages. It keeps nothing. |
 | `/api/extreme-diff.ics` | The Worker itself, with a calendar file for “Remind me every day” (`astro/src/lib/reminder.mjs`): one entry a day, at the time in the address. Only that time and the language come from the address, never any words. |
 | `/api/*`, `/healthz`, a `/compare/<a>-vs-<b>` with no built page, the retired activity address | The Worker passes it to the backend unchanged and returns the backend's answer unchanged (status, cookies, redirects). |
 | `vercel.json` redirects (`/battle`, `/methodology`, ...), an address ending in `.html` or `/` | The Worker redirects, with the same status codes as `server/standalone.js`. |
 | `/profile/<name>`, `/community/<tab>` | The Worker serves the built `profile` or `community` page. |
-| Video and sound under `/images/` (the two game trailers) | The Worker redirects to the picture host (GitHub Pages). Cloudflare's static files ignore Range requests and always send the whole file, and an iPhone only plays a video from a host that answers Range. |
+| Streamed video and sound under `/images/` | Either Worker redirects directly to the picture host (GitHub Pages) for Range support. Whole clips under `lion/` and `roblox-games/` stay on Cloudflare. |
 | An animal photo under an address of before (`/images/animals/v/…` with an old hash) | The Worker redirects to today's photo of the same animal, so a page that somebody kept still has its pictures. |
 | Anything else | The site's 404 page, status 404, never cached. |
 | `www.animalbattlestats.com` | Unchanged: a DNS record to Render, which redirects to the bare domain. Do not attach `www` to the Worker: Cloudflare would serve the built files there without the redirect. |
@@ -45,7 +46,8 @@ is only still needed for the trailers.
 |---|---|
 | `edge/worker.mjs` | The Worker. |
 | `edge/party.mjs` | A second Worker, `abs-party`: our own counter behind `/api/tally` (`docs/tally.md`). |
-| `edge/wrangler.jsonc` | Its settings. No `routes`: a deploy alone cannot move the domain. |
+| `edge/wrangler.jsonc` | Site settings. No routes or permanent pictures binding. |
+| `edge/pictures.mjs`, `edge/pictures.wrangler.jsonc` | The pictures Route. A miss goes to the site with `x-abs-picture: miss` to prevent a loop. A failed fetch returns an uncached 503. |
 | `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
 | `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
 | `scripts/render/server-part.js`, `scripts/render/select-server.js` | Fingerprint the packaged server and choose whether to publish it. |
@@ -83,14 +85,35 @@ To force a move, select **Run workflow** and check **move_server** for a site re
 The job summary gives the reason for the choice. Compare [the running backend](https://animalbattlestats.com/healthz?build=1)
 with [the live pages](https://animalbattlestats.com/version.json). Their commits and versions can differ.
 
-1. `keep-pieces.js` copies the selected Render build's `/_astro/` files from its
+### Pictures and rollback
+
+1. Package Render first. `prepare-pictures.js --dist dist --out dist-pictures`
+   links or copies the served images into an empty output folder. The live
+   `/images/pictures.json` lists current names and retirement dates. Keep removed
+   files for 30 days, newest first, while space allows. An unreadable list
+   or unavailable old file is skipped.
+2. Upload `abs-pictures` unless the marked live list matches the fingerprint
+   of files, history and serving rules. `check-pictures.js` allows two minutes
+   for the list, ten pictures (marker, type, bytes and cache) and the site's
+   revalidated 404. Direct probes disable the site's fallback.
+3. `data/pictures.json` sets `alone`. False keeps the site's copies and lets
+   a failed trial continue with the original site settings; the failed Worker is
+   removed at once, because its Route would stand in front of the site's own
+   pictures. True uses `--take`: a failure rolls the pictures Worker back to its
+   last version and stops the release before Render or the site moves. After a
+   successful check, `site-config.js` adds `PICTURES` only in the runner's
+   temporary settings. Site misses can then reach pictures on `workers.dev`
+   or without the Route. An older site can still serve its own copies on
+   Route misses. Leave the Route in place for a site rollback.
+4. `keep-pieces.js` copies the selected Render build's `/_astro/` files from its
    bundle. These stay current until Render moves, then get the same three days
    as other retired pieces. Optional history comes from the live site's
    `/pieces.json` and uses only the space left under the 20,000-file limit.
-2. `node scripts/edge/prepare-assets.js --dist dist`
-3. `npx wrangler@4.172.1 deploy --config edge/wrangler.jsonc --secrets-file <file>`. The
+5. `node scripts/edge/prepare-assets.js --dist dist`
+6. `npx wrangler@4.172.1 deploy --config "$settings" --secrets-file <file>`. The
    file holds `ABS_EDGE_SECRET` and is written from the GitHub secret for that one step.
-4. `node scripts/edge/check-edge.js` against the `workers.dev` address. A failed check
+7. `node scripts/edge/check-edge.js` against the `workers.dev` address with
+   `--pictures-alone` when the site no longer has copies. A failed check
    fails the run. (By then the new version is already uploaded; roll back with
    `npx wrangler rollback` or by releasing a fix.)
 
@@ -186,7 +209,7 @@ domain.
 |---|---|---|
 | Static file requests | unlimited, not counted | |
 | Worker requests: 100,000 a day, for the whole account | about 6,000 API calls a day, plus addresses with no file. The Discord version (`discord/`) will add about 20 for each of its players. | Cloudflare error 1027 for API calls until midnight UTC. Pages and pictures keep working. |
-| 20,000 static files, 25 MB each | 8,100 files, largest 4.4 MB | `prepare-assets.js` stops the deploy. |
+| 20,000 static files per Worker, 25 MiB each | Each release reserves 200 slots per Worker, including the lists in the 19,800 count. | Current files must fit before optional history. |
 | Worker CPU 10 ms a request | routing only, the body is passed through | |
 | Render: 5 GB a month | drops to API answers only | |
 | Render: 750 instance hours a month | one service awake all month is 744 | Render stops free services until the next month. |

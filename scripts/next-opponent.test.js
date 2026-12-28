@@ -173,6 +173,9 @@ test('a guest with no extra left returns from the guess to the score and the lim
     await direct(page);
     await page.locator('[data-guess-play]').click();
     await page.locator('[data-phase="over"] [data-limit]').waitFor();
+    await page.locator('[data-limit] .join-form').waitFor();
+    assert.ok(await page.locator('.xd-join').isHidden());
+    assert.equal(await page.locator('[data-limit] [data-join-with]:visible').count(), 0);
     assert.ok(await page.locator('[data-again]').isHidden());
     assert.ok(await page.locator('[data-limit] + [data-share]').isVisible());
     assert.deepEqual(broken, []);

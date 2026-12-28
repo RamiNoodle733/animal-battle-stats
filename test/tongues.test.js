@@ -99,7 +99,7 @@ test('the seven fights of the day: every line in every language, and jokes for e
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);
-    const english = ['Extreme', 'Diff', 'HP', 'BattlePoints', 'Extreme Diff', 'Extreme Diff, the daily animal fight game', // names
+    const english = ['Extreme', 'Diff', 'HP', 'BattlePoints', 'Google', 'Roblox', 'Extreme Diff', 'Extreme Diff, the daily animal fight game', // names
         'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.']; // written by a script, or part of a line
     for (const file of ['ExtremeDiff.astro', 'ExtraLimit.astro', 'RoundReminder.astro']) {
         for (const line of standing(read('astro', 'src', 'components', file))) if (!english.includes(line)) wanted.add(line);

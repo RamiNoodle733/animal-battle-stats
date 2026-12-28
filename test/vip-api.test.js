@@ -104,7 +104,7 @@ test('the public sign contains no payment fields when off or expired', () => {
     const looks = publicLooks({ vip: { n: 5, until: new Date(0), payment: 'hidden' } });
     assert.deepEqual(looks, { place: null, title: null, frame: null });
     if (!vip.vipSettings()) assert.deepEqual(publicLooks({ vip: { n: 5 } }), looks);
-    for (const event of ['guest_limit', 'account_limit', 'vip_open', 'vip_gift', 'vip_parent']) assert.equal(countedAs(event), event);
+    for (const event of ['guest_limit', 'limit_typed', 'limit_join', 'account_limit', 'vip_open', 'vip_gift', 'vip_parent']) assert.equal(countedAs(event), event);
 });
 
 test('the counter hides past membership activity and rejects new membership events when off', async () => {
@@ -113,6 +113,7 @@ test('the counter hides past membership activity and rejects new membership even
     const env = { TALLY: { idFromName: () => 0, get: () => ({ fetch }) } };
     const ask = body => tally(new Request('https://example.test/api/tally', body ? { method: 'POST', body } : {}), env);
     assert.equal((await ask('vip_open')).status, 400);
+    for (const event of ['guest_limit', 'limit_typed', 'limit_join']) assert.equal((await ask(event)).status, 204);
     const data = await (await ask()).json();
     assert.deepEqual(data.days.today, { guest_limit: 1 });
     assert.deepEqual(data.hours.hour, {});

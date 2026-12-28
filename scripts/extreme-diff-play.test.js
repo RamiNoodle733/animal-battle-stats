@@ -611,7 +611,26 @@ const keptRounds = (page) => page.evaluate(() => JSON.parse(localStorage.getItem
 
 test('one guest extra pays alongside the daily and the shared limit replaces the next button', ready, async () => {
     const { EXTRA } = game;
-    const page = await visit({ script: withExtra({ picks: PICKS, startedAt: null, score: 348 }), route: api({ 'GET me': () => [200, { user: null }], 'GET providers': () => [200, { google: true, roblox: true }] }) });
+    let user = null;
+    const saved = [];
+    const route = async page => {
+        await api({
+            'GET me': () => [200, { user }],
+            'GET providers': () => [200, { google: true, roblox: true }],
+            'POST signup': () => {
+                user = player({ last: null, extra: { left: EXTRA.most } });
+                return [200, {}];
+            },
+            'POST allowance': () => [200, { accepted: true, left: null, position: 1 }],
+            'GET allowance': () => [200, { left: null, used: 1 }],
+            'POST extreme': () => [200, { economy: user.economy, coins: 0, xp: 0, levelsGained: [] }]
+        })(page);
+        await page.route('**/api/auth?action=name&*', request => request.fulfill({ json: { free: true, ideas: ['TestOtter', 'TestFox'] } }));
+        page.on('request', request => {
+            if (request.method() === 'POST' && request.url().endsWith('action=extreme')) saved.push(request.postDataJSON());
+        });
+    };
+    const page = await visit({ device: { viewport: { width: 375, height: 667 } }, script: withExtra({ picks: PICKS, startedAt: null, score: 348 }), route });
     await landed(page);
     const waits = async () => Promise.all(['coins', 'xp'].map(async (what) => Number((await text(page, `[data-pay-${what}]`)).replace(/\D/g, ''))));
     const [coins, xp] = await waits();
@@ -621,7 +640,9 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     assert.deepEqual(await waits(), [coins + EXTRA.coins, xp + EXTRA.xp]);
     assert.match(await text(page, '[data-pay-lines]'), new RegExp(`^200All 7 fights\\d+Your score${EXTRA.coins}Extra round$`));
     assert.equal(await page.locator('[data-pay-lines] .wait').count(), 0, 'every number is in sight');
-    assert.equal(await text(page, '[data-join-why]'), 'Make a free account to keep it.');
+    await page.waitForFunction(() => document.querySelector('[data-limit] [name=username]')?.value === 'TestOtter');
+    assert.ok(await page.locator('.xd-join').isHidden());
+    assert.ok(await page.locator('[data-pay-coins]').isVisible());
     assert.equal(await text(page, '[data-kind]'), 'Extra round');
     const { top, wait, starts } = await keptRounds(page);
     const [start] = starts.starts;
@@ -630,12 +651,86 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     assert.ok(await page.locator('[data-again]').isHidden());
     assert.ok(await page.locator('[data-limit]').isVisible());
     assert.match(await text(page, '[data-limit-text]'), /free extra round today/);
-    for (const each of ['[data-continue]', '[data-join-with="google"]', '[data-join-with="roblox"]']) {
-        const link = page.locator(each);
-        await link.scrollIntoViewIfNeeded();
-        assert.ok(await link.isVisible(), each);
+    const wall = page.locator('[data-limit]');
+    const submit = wall.getByRole('button', { name: 'Keep going', exact: true });
+    assert.ok(await wall.locator('[data-continue]').isHidden());
+    assert.equal(await text(page, '[data-limit-offer] > p'), 'Make a free account, keep going');
+    assert.ok(await wall.evaluate(node => !node.contains(document.activeElement) && !window.scrollY));
+    assert.ok(await submit.evaluate(button => {
+        const rect = button.getBoundingClientRect();
+        return rect.height >= 44 && rect.bottom <= innerHeight - 60 && rect.top >= 52;
+    }));
+    const back = encodeURIComponent(await page.getAttribute('[data-extreme]', 'data-resume'));
+    for (const by of ['google', 'roblox']) {
+        const link = wall.locator(`[data-join-with="${by}"]`);
+        assert.ok(await link.isVisible());
+        assert.equal(await link.getAttribute('href'), '/api/auth?action=' + by + '-start&returnTo=' + back);
     }
+    assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=' + back);
+    const password = wall.locator('[name=password]');
+    await password.fill('short');
+    await password.press('Enter');
+    assert.equal(await wall.locator('label:has([name=password]) [role=alert]').textContent(), 'Passwords need at least 8 characters.');
+    assert.equal(page.asked.includes('POST signup'), false);
+    await password.fill(require('node:crypto').randomBytes(10).toString('hex'));
+    await submit.tap();
+    await phase(page, 'pick');
+    assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
+    assert.deepEqual(saved.flatMap(body => body.rounds), wait);
+    assert.deepEqual((await keptRounds(page)).wait, []);
+    assert.equal(new URL(page.url()).pathname, '/extreme-diff');
     assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('the standalone wall in TikTok offers Roblox and Enter resumes the requested set', ready, async () => {
+    let user = null;
+    const back = '/extreme-diff#continue-17-siege';
+    const page = await visit({
+        link: back, device: { userAgent: TIKTOK },
+        script: `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`,
+        route: api({
+            'GET me': () => [200, { user }],
+            'GET providers': () => [200, { google: true, roblox: true }],
+            'POST signup': () => { user = player(); return [200, {}]; },
+            'GET allowance': () => [200, { left: null, used: 1 }]
+        })
+    });
+    await phase(page, 'limit');
+    const wall = page.locator('[data-screen=limit] [data-limit]');
+    const roblox = wall.locator('[data-join-with=roblox]');
+    await roblox.waitFor();
+    assert.equal(await roblox.getAttribute('href'), '/api/auth?action=roblox-start&returnTo=' + encodeURIComponent(back));
+    assert.ok(await wall.locator('[data-join-with=google]').isHidden());
+    await wall.locator('[name=username]').fill('TestOtter');
+    await wall.locator('[name=password]').fill(require('node:crypto').randomBytes(10).toString('hex'));
+    await wall.locator('[name=username]').press('Enter');
+    await phase(page, 'pick');
+    assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a direct extra keeps its signup link when the form download fails', ready, async () => {
+    const back = '/extreme-diff#continue-17';
+    let failed = false;
+    const page = await visit({
+        link: back,
+        script: `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`,
+        route: async tab => {
+            await guest(tab);
+            await tab.route('**/_astro/join-form*.js', route => { failed = true; return route.abort(); });
+        }
+    });
+    await phase(page, 'limit');
+    await page.waitForLoadState('networkidle');
+    assert.ok(failed);
+    const fallback = page.locator('[data-screen=limit] [data-continue]');
+    assert.ok(await fallback.isVisible());
+    assert.equal(await fallback.getAttribute('href'), '/signup?returnTo=' + encodeURIComponent(back));
+    await fallback.click();
+    assert.equal(new URL(page.url()).pathname, '/signup');
+    assert.equal(new URL(page.url()).searchParams.get('returnTo'), back);
     await page.context().close();
 });
 
@@ -1025,7 +1120,7 @@ test('the buttons under the score fit into their half of a tablet and a computer
         const spent = ` localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`;
         const page = await visit({ link: `/extreme-diff?lang=${language}`, device: { viewport: { width: 768, height: 954 } }, script: finishedWith() + (used ? spent : ''), route: guest });
         await phase(page, 'over');
-        await page.locator(used ? '[data-continue]' : '[data-again]').waitFor();
+        await page.locator(used ? '[data-limit] [type=submit]' : '[data-again]').waitFor();
         await page.waitForFunction(() => document.fonts.status === 'loaded');
         for (const width of [768, 820, 1000, 1366]) {
             await page.setViewportSize({ width, height: 954 });

@@ -396,7 +396,12 @@ test('a guest finishes seven extra fights and sees the new total without a secon
     assert.deepEqual(state.calls, ['142', String(142 + EXTRA.xp)]);
     assert.equal(await page.locator('.week-place .is-me strong').textContent(), '182 XP');
     assert.deepEqual(await page.evaluate(() => window.counts), ['week_seen']);
-    assert.ok(await page.locator('[data-limit]').isVisible());
+    await page.locator('[data-limit] .join-form').waitFor();
+    assert.ok(await page.locator('.xd-join').isHidden());
+    assert.ok(await page.locator('[data-pay-xp]').isVisible());
+    await page.locator('[data-week-join]').click();
+    await page.waitForFunction(() => document.activeElement.matches('.week-place [name=username]'));
+    assert.equal(await page.locator('[data-limit] .join-form').count(), 1);
     assert.deepEqual(state.errors, []);
 });
 

@@ -31,11 +31,17 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
         matchMedia: () => ({ matches: true }), addEventListener: noop, measure: noop, makeReminder: () => noop,
         loadAnimalIndex: async () => roster, canFight: () => true, toModel: a => land.get(a.s),
         makePicker: () => ({ open: noop, toTop: noop, close: noop, load: noop, touch: () => true }),
-        facing: { left: [] }, esc: String, newCode: () => 'bcdfg', clearInterval: noop, setInterval: noop,
-        authApi, visitor: Promise.resolve(account), scoreVisitor: Promise.resolve(account)
+        facing: { left: [] }, esc: String, newCode: () => hash === '#more' && !account ? 'fghjk' : 'bcdfg', clearInterval: noop, setInterval: noop,
+        authApi, visitor: Promise.resolve(account), scoreVisitor: Promise.resolve(account),
+        async joinedHere() {
+            const detail = { allowance: { left: 4, used: 1 } };
+            context.onReady({ detail });
+            return detail;
+        }
     };
+    context.document.addEventListener = (name, listen) => { if (name === 'abs:ready') context.onReady = listen; };
     context.extraRounds = runInNewContext(source('extra-rounds') + '\nextraRounds', context);
-    const client = runInNewContext(source('one-ton') + '\n({ send, extras, more, picks: () => run.picks })', context);
+    const client = runInNewContext(source('one-ton') + '\n({ send, extras, more, continueHere, picks: () => run.picks })', context);
     await new Promise(resolve => setImmediate(resolve));
     return { ...client, node };
 }
@@ -71,6 +77,15 @@ for (const flag of ['off', 'on']) test('one guest extra across both games in eit
     assert.equal(first.picks().length, 0);
     assert.equal(first.node('[data-limit]').hidden, false);
     assert.equal(first.node('[data-continue]').href, '/signup?returnTo=%2Fone-ton%23more');
+    assert.equal(first.node('[data-limit-login]').href, '/login?returnTo=%2Fone-ton%23more');
+    const stopped = await page('#more', flag);
+    assert.equal(stopped.node('[data-screen="limit"]').hidden, false);
+    await stopped.continueHere();
+    assert.equal(stopped.node('[data-screen="limit"]').hidden, true);
+    assert.equal(stopped.node('[data-limit]').hidden, true);
+    assert.equal(stopped.extras.blocked(), false);
+    assert.equal(stopped.node('[data-extra]').hidden, false);
+    assert.equal(stopped.picks().length, 0, 'the next run opens before the first animal spends a start');
     day++;
     const next = await page('#run-bcdfg', flag);
     assert.equal(next.extras.draw(false, '/one-ton#more'), '1 left today');

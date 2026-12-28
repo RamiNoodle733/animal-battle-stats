@@ -1,8 +1,22 @@
+---
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+---
 <section class="xd-limit" data-limit hidden>
     <h3 data-limit-title>Don’t stop now.</h3>
     <p data-limit-text></p>
     <a class="btn btn-gold" data-continue></a>
     <div data-limit-guest>
+        <template data-limit-template>
+            <div data-limit-offer>
+                <p></p>
+                <div class="limit-options">
+                    <a class="btn btn-white" data-join-with="google" hidden><GoogleMark size={18} /><span>Google</span></a>
+                    <a class="btn btn-roblox" data-join-with="roblox" hidden><RobloxMark size={18} /><span>Roblox</span></a>
+                </div>
+                <a class="xd-link" data-join-login></a>
+            </div>
+        </template>
         <p data-trial></p>
         <a class="xd-link" data-limit-login>Log in</a>
     </div>

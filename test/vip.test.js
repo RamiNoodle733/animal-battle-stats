@@ -247,14 +247,18 @@ test('the daily button stays free, the limit replaces the extra button and retur
     const { runInNewContext } = require('node:vm');
     const { say } = require('../astro/src/lib/tongue.mjs');
     const source = fs.readFileSync('astro/src/scripts/extra-rounds.js', 'utf8')
+        .replace("import('./join-form.js')", 'loadForm()')
         .replace(/^import .+$/gm, '').replace('export function', 'function').replaceAll('import.meta.env.PUBLIC_ABS_VIP', 'flag');
     const back = '/extreme-diff#continue-17-siege';
     const today = dayNumber(Date.now());
-    async function mount(flag, user, wentWell = false) {
+    async function mount(flag, user, wentWell = false, hold) {
         let starts;
         const events = [];
+        const loads = [];
         const nodes = {};
         const get = selector => nodes[selector] ||= {
+            prepend(node) { node.parentElement = this; this.child = node; },
+            remove() { this.parentElement.child = null; },
             insertBefore(node) { node.parentElement = this; },
             append(node) { node.parentElement = this; },
             contains(node) { return node.parentElement === this; },
@@ -265,6 +269,15 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const root = { dataset: {}, querySelector: get };
         const context = {
             flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS,
+            async loadForm() {
+                loads.push('form');
+                await hold;
+                return { openLimit(card, wall, label) {
+                    loads.push([card === get('[data-limit]'), wall.back, label]);
+                    wall.panel = get('form');
+                    get('[data-limit-guest]').prepend(wall.panel);
+                } };
+            },
             scoreVisitor: Promise.resolve(user), document: { addEventListener() {} },
             keptRounds: () => ({ starts }), keepStarts: value => { starts = value; },
             measure: event => events.push(event)
@@ -272,16 +285,20 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const setup = runInNewContext(source + '\nextraRounds', context);
         const card = setup(root, today, () => {}, () => {}, () => wentWell);
         await Promise.resolve();
-        return { get, card, events };
+        return { get, card, events, loads };
     }
     for (const flag of ['on', 'off']) {
-        const { get, card, events } = await mount(flag, null);
+        const { get, card, events, loads } = await mount(flag, null);
         assert.equal(card.draw(false, back), '1 left today');
         assert.equal(card.blocked(), false);
         await card.start('theme-17', 'owl');
         assert.equal(card.blocked(), true);
+        assert.deepEqual(loads, []);
         card.draw(false, back);
         card.draw(false, back);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(loads, ['form', [true, back, 'Keep going']]);
+        assert.equal(get('[data-limit-guest]').child, get('form'));
         assert.equal(get('[data-again]').hidden, true);
         assert.equal(get('[data-limit]').contains(get('[data-remind]')), true);
         assert.equal(get('[data-continue]').href, '/signup?returnTo=' + encodeURIComponent(back));
@@ -290,8 +307,19 @@ test('the daily button stays free, the limit replaces the extra button and retur
         card.draw(true, back);
         assert.equal(get('[data-again]').hidden, false);
         assert.equal(get('[data-limit]').hidden, true);
+        assert.equal(get('[data-limit-guest]').child, null);
+        const hold = Promise.withResolvers();
+        const late = await mount(flag, null, false, hold.promise);
+        await late.card.start('theme-17', 'owl');
+        late.card.draw(false, back, true);
+        late.card.draw(true, back);
+        hold.resolve();
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(late.loads, ['form']);
+        assert.ok(!late.get('[data-limit-guest]').child, 'a late form cannot reopen the wall');
         const member = await mount(flag, { allowance: { left: 0 } }, true);
         assert.equal(member.card.draw(false, back), '');
+        assert.deepEqual(member.loads, []);
         assert.equal(member.get('[data-limit]').hidden, flag === 'off');
         assert.equal(member.get('[data-continue]').href, flag === 'on' ? '/vip?back=' + encodeURIComponent(back) : undefined);
         const trial = await mount(flag, { allowance: { left: null, days: TRIAL_DAYS } });

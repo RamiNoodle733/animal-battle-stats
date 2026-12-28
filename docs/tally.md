@@ -53,6 +53,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped
     offer_google, offer_roblox               provider taps inside the game offer
     sign_up                                  a new account, however it was made
+    guest_limit                              guest reached the daily extra-round limit
+    limit_typed                              first input in the form at that limit, once per wall
+    limit_join                               new password account made in that form (also sign_up)
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
     roblox_top, roblox_menu, roblox_home     ways to /roblox-games: the top bar, the menu, the home page's tile

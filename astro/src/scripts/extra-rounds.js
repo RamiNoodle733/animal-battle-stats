@@ -4,13 +4,13 @@ import { authApi, scoreVisitor } from './site.js';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 
-export function extraRounds(root, today, redraw, remind, wentWell) {
+export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const $ = (selector) => root.querySelector(selector);
     const bell = $('[data-remind]');
     const home = bell.nextElementSibling;
     const card = $('[data-limit]');
     const again = $('[data-again]');
-    let player, remaining, last, waiting, position = 0;
+    let player, remaining, last, waiting, wall, position = 0;
     const guest = () => {
         const save = keptRounds().starts;
         return allowance(null, save?.day === dayNumber(Date.now()) ? save.starts.length : 0);
@@ -33,6 +33,11 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
         const stopped = !daily && left === 0 && player !== undefined;
         again.hidden = stopped;
         card.hidden = !stopped;
+        if (wall && (!stopped || player || wall.back !== back)) {
+            wall.closed = true;
+            wall.panel?.remove();
+            wall = null;
+        }
         if (stopped) {
             waiting = back;
             root.dataset.resume = back;
@@ -55,6 +60,14 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
                 link.href = '/signup?returnTo=' + future;
                 $('[data-limit-login]').href = '/login?returnTo=' + future;
                 if (import.meta.env.PUBLIC_ABS_VIP === 'on') $('[data-trial]').textContent = say('No limit for your first {n} days.', { n: TRIAL_DAYS });
+                // A refresh must keep a half-typed form. A late download must never replace a newer wall.
+                if (!wall) {
+                    const here = { back };
+                    wall = here;
+                    import('./join-form.js').then(({ openLimit }) => {
+                        if (!here.closed) return openLimit(card, here, say('Keep going'), say('Creating account…'), joined);
+                    }).catch(() => { /* The signup link still works. */ });
+                }
             }
             $('[data-limit-guest]').hidden = Boolean(player);
             const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });

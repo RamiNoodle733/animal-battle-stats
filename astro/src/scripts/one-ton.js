@@ -30,8 +30,21 @@ const previous = () => readTon().runs?.[id];
 const auth = visitor.catch(() => null);
 let user, game, run, animals, land, picker, skip, request, timer, attempt;
 const remind = makeReminder({ box: $('[data-remind]'), today, run: () => user?.economy?.extreme?.streak ?? onThisDevice(today).streak });
-const extras = extraRounds(root, today, drawMore, remind, () => run.n > 2);
+const extras = extraRounds(root, today, drawMore, remind, () => run.n > 2, continueHere);
 const back = '/one-ton#more';
+async function continueHere() {
+    user = await joinedHere().catch(() => null);
+    if (!user) {
+        history.replaceState(null, '', back);
+        return location.reload();
+    }
+    // A reload would lose the run on browsers that only let us keep it in memory.
+    await sync();
+    if (!run?.over) extras.draw(false, back, true);
+    if (extras.blocked()) return;
+    $('[data-screen="limit"]').hidden = true;
+    more();
+}
 function drawMore() {
     if (!run?.over) return;
     const label = $('[data-more] small');

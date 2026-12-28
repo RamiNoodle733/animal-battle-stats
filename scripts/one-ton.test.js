@@ -32,7 +32,7 @@ async function visit(t, { width = 375, height = 812, hash = '', blocked = false,
         reducedMotion: motion ? 'no-preference' : 'reduce', serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
-    const state = { page, user: null, posted: [], starts: [], errors: [], ...options };
+    const state = { page, user: null, posted: [], starts: [], signups: 0, errors: [], ...options };
     page.setDefaultTimeout(10000);
     page.on('pageerror', e => state.errors.push(e.message));
     await page.clock.setFixedTime(dayStart(day) + 3600000);
@@ -58,8 +58,13 @@ async function visit(t, { width = 375, height = 812, hash = '', blocked = false,
         const q = url.searchParams, action = q.get('action');
         const ok = data => route.fulfill({ json: { success: true, data } });
         if (action === 'me') return ok({ user: state.user });
-        if (action === 'name') return route.fulfill({ json: { free: true } });
-        if (action === 'signup') { state.user = account(); return ok({}); }
+        if (action === 'name') return route.fulfill({ json: { free: true, ideas: ['RunTest', 'AnotherRun'] } });
+        if (action === 'signup') {
+            state.signups++;
+            await state.signup;
+            state.user = account();
+            return ok({});
+        }
         if (action === 'providers') return ok({});
         if (action === 'allowance') {
             if (req.method() === 'GET') return ok(state.user.allowance || { left: null });
@@ -161,7 +166,9 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
 }
 
 test('three losses with storage blocked, first extra and shared guest limit', async t => {
-    const { page, errors } = await visit(t, { blocked: true });
+    const signup = Promise.withResolvers();
+    const state = await visit(t, { blocked: true, height: 667, signup: signup.promise });
+    const { page, errors } = state;
     let run = game.start(day);
     while (!run.over) {
         const slug = light.find(s => !game.blocked(run, s) && game.outcome(s, run.foe) === 'loss');
@@ -180,10 +187,38 @@ test('three losses with storage blocked, first extra and shared guest limit', as
     assert.match(await page.textContent('[data-insight]'), /^You stopped at the /);
     assert.equal(await page.isVisible('.ton [data-more]'), false);
     assert.match(await page.textContent('.ton [data-limit-text]'), /free extra round today/);
-    assert.equal(await page.getAttribute('.ton [data-continue]', 'href'), '/signup?returnTo=%2Fone-ton%23more');
+    const wall = page.locator('.ton [data-limit]');
+    await page.waitForFunction(() => document.querySelector('[data-limit] [name=username]')?.value === 'RunTest');
+    assert.ok(await wall.evaluate(node => !node.contains(document.activeElement) && !window.scrollY));
+    assert.ok(await wall.locator('[data-continue]').isHidden());
+    assert.equal(await wall.locator('[data-join-with]:visible').count(), 0);
+    assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=%2Fone-ton%23more');
+    await fits(page, ['[data-limit] [type=submit]']);
+    assert.ok(await wall.locator('input').evaluateAll(inputs => inputs.every(input =>
+        input.offsetHeight >= 44 && parseFloat(getComputedStyle(input).fontSize) >= 16)));
     for (const event of ['ton_start', 'ton_finish', 'ton_extra_start', 'ton_extra_finish', 'guest_limit']) {
         assert.equal(await page.evaluate(name => window.counts.filter(value => value === name).length, event), 1, event);
     }
+    assert.ok(!await page.evaluate(() => window.counts.includes('limit_typed')));
+    const password = wall.locator('[name=password]');
+    await password.fill('short');
+    await password.press('Enter');
+    assert.equal(await password.getAttribute('aria-invalid'), 'true');
+    assert.equal(await wall.locator('[role=alert]').textContent(), 'Passwords need at least 8 characters.');
+    assert.equal(state.signups, 0);
+    await password.fill(require('node:crypto').randomBytes(10).toString('hex'));
+    const button = wall.locator('[type=submit]');
+    await button.evaluate(node => { node.click(); node.click(); });
+    assert.equal(await button.textContent(), 'Creating account…');
+    assert.ok(await button.isDisabled());
+    signup.resolve();
+    await page.locator(input).waitFor();
+    assert.equal(state.signups, 1);
+    assert.equal(await wall.isVisible(), false);
+    assert.equal(await page.textContent('.ton [data-stage]'), 'Fight 1');
+    assert.deepEqual(state.posted.filter(row => row.action === 'ton-extra').map(row => row.picks), [['african-lion']]);
+    assert.deepEqual(await page.evaluate(() => window.counts.filter(name => ['limit_typed', 'limit_join', 'sign_up'].includes(name))),
+        ['limit_typed', 'sign_up', 'limit_join']);
     assert.deepEqual(errors, []);
 });
 

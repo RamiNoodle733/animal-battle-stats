@@ -22,6 +22,11 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     const game = read('extreme-diff.html');
     assert.equal(game.includes('data-calendar'), enabled);
     assert.equal(game.includes('data-limit-text'), true);
+    for (const html of [game, ton]) {
+        assert.match(html, /data-limit-template/);
+        assert.match(html, /data-limit-login/);
+        assert.doesNotMatch(html, /rel="modulepreload"[^>]*join-form/);
+    }
     const first = game.split('data-screen="intro"')[1].split('data-screen="guess"')[0];
     assert.equal(trace.test(first), false);
     if (enabled) {

@@ -14,7 +14,7 @@ export const ONCE = new Set([
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen'
 ]);
 export const COUNTED = new Set([
-    ...ONCE, 'guest_limit', ...NFL.map(team => `nfl_${team}`),
+    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', ...NFL.map(team => `nfl_${team}`),
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'vip_open', 'vip_parent', 'vip_gift',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])

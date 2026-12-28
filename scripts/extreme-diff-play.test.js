@@ -687,7 +687,7 @@ test('signed in, an extra round goes to the account by its number, and the sixth
     const left = (n) => ({ last: 1, streak: 2, game: paidGame, extra: { left: n, played: game.EXTRA.most - n, top: 300 } });
     const paid = { action: 'extreme_round', coins: 50, xp: 40, days: [], rounds: { rounds: [4711], coins: 50, xp: 40 }, levelsGained: [], levelCoins: 0, wallet: 950, progression: { level: 3, xp: 10, xpToNext: 30 }, economy: { ...player().economy, extreme: extreme(left(0)) } };
     const route = async (page) => {
-        await api({ 'GET me': () => [200, { user: player(left(1)) }], 'POST allowance': n => [200, { accepted: true, left: null, position: game.EXTRA.most - 1 + n }], 'POST extreme': () => [200, paid] })(page);
+        await api({ 'GET me': () => [200, { user: { ...player(left(1)), allowance: { left: null, used: game.EXTRA.most - 1 } } }], 'POST allowance': n => [200, { accepted: true, left: null, position: game.EXTRA.most - 1 + n }], 'POST extreme': () => [200, paid] })(page);
         page.on('request', (request) => { if (request.url().endsWith('action=extreme')) bodies.push(request.postDataJSON()); });
     };
     const page = await visit({ script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });

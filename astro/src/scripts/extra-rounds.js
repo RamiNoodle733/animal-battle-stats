@@ -40,7 +40,7 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
             else if (card.parentElement !== again.parentElement) again.parentElement.insertBefore(card, again.nextSibling);
             const link = $('[data-continue]');
             // Praise only a round that earned it.
-            $('[data-limit-title]').textContent = say(!force && wentWell() ? 'You were cooking.' : "Don't stop now.");
+            $('[data-limit-title]').textContent = say(!force && wentWell() ? 'You were cooking.' : "Don’t stop now.");
             const message = $('[data-limit-text]');
             const future = encodeURIComponent(back);
             if (player) {
@@ -74,9 +74,28 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
         return left === null ? '' : say('{n} left today', { n: left });
     }
 
+    // Without a limit nobody waits for the server before a first fight. It only has to hear of the round before it pays.
+    const untold = new Map();
+    let telling = null;
+    async function tell() {
+        for (const [round, first] of untold) {
+            const { ok, status } = await authApi('allowance', { method: 'POST', body: { round, day: today, first } });
+            if (!ok && status !== 400) return;
+            untold.delete(round);
+        }
+    }
+    const told = () => (telling ||= tell().finally(() => { telling = null; }));
+
     async function start(id, first) {
         await ready;
         if (dayNumber(Date.now()) !== today) return { stale: true };
+        if (player && remaining.left === null) {
+            untold.set(id, first);
+            told();
+            position += 1;
+            player.allowance = { ...player.allowance, used: position };
+            return { accepted: true, position };
+        }
         if (player) {
             const result = await authApi('allowance', { method: 'POST', body: { round: id, day: today, first } });
             if (!result.ok) return null;
@@ -101,5 +120,5 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
         }
         redraw();
     }
-    return { draw, start, refresh, ready, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    return { draw, start, told, refresh, ready, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

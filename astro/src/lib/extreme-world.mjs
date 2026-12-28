@@ -41,12 +41,12 @@ export function placeWords(world, before = null) {
 }
 
 // A guest who taps "Sign up" reads the same place on the next page. Only for this score on this day.
-export function keepSpot({ day, score, words }, store = globalThis.sessionStorage) {
-    try { store.setItem('abs-spot', JSON.stringify({ day, score, words })); } catch { /* storage is blocked */ }
+export function keepSpot({ day, score, words }, store) {
+    try { (store || globalThis.sessionStorage).setItem('abs-spot', JSON.stringify({ day, score, words })); } catch { /* storage is blocked */ }
 }
-export function spotOf(day, score, store = globalThis.sessionStorage) {
+export function spotOf(day, score, store) {
     try {
-        const spot = JSON.parse(store.getItem('abs-spot'));
+        const spot = JSON.parse((store || globalThis.sessionStorage).getItem('abs-spot'));
         return spot && spot.day === day && spot.score === score && typeof spot.words === 'string' ? spot.words.slice(0, 80) : '';
     } catch { return ''; }
 }

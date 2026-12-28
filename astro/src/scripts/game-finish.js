@@ -5,25 +5,28 @@ import { authApi, loadAnimalIndex, scoresSettled, visitor } from './site.js';
 import '../styles/game-finish.css';
 
 const total = list => list.reduce((a, b) => a + b, 0);
+const SEE = 'See your stats';
 function sentence(game, s, v) {
     const n = s.rounds;
     const best = Math.max(s.deviceBest || 0, s.best || 0);
-    if (game === 'mystery') {
-        if (v?.found && v.tries.length === 1 && s.first > 1) return 'First try ' + s.first + ' times.';
-        return 'You found ' + s.found + ' of ' + n + '.';
-    }
     if (game === 'rare') {
         const rare = s.rarest;
         if (rare && rare.name.length < 17 && v?.picks?.some(p => p[0] === rare.name && p[1] === rare.points)) {
             return 'Rarest so far: ' + rare.name + ', ' + rare.points + '.';
         }
-        return 'Your best is ' + best + ' points.';
     }
-    if (game === 'zoom') return 'You found ' + s.found + ' of ' + n * 5 + '.';
+    // After the first round every total would only repeat the result right above it.
+    if (n === 1) return SEE;
+    if (game === 'rare') return 'Your best is ' + best + ' points.';
+    if (game === 'mystery') {
+        if (v?.found && v.tries.length === 1 && s.first > 1) return 'First try ' + s.first + ' times.';
+        return 'You found ' + s.found + ' of ' + n + ' so far.';
+    }
+    if (game === 'zoom') return 'You found ' + s.found + ' of ' + n * 5 + ' so far.';
     if (game === 'common') return 'Your best board: ' + s.best + ' of 10.';
     if (game === 'size') return v && total(v.scores) === best ? 'Your best: ' + best + ' of 500.' : 'Your best so far is ' + best + '.';
-    if (game === 'beat' && s.yes != null) return 'You’d take on ' + s.yes + ' in all.';
-    if (game === 'bracket' && s.calls) return 'You got ' + s.right + ' of ' + s.calls + ' right.';
+    if (game === 'beat' && s.yes != null) return 'You’d take on ' + s.yes + ' so far.';
+    if (game === 'bracket' && s.calls) return 'You got ' + s.right + ' of ' + s.calls + ' right so far.';
     if (game === 'lion') return 'You lasted longest ' + s.won + ' of ' + n + ' times.';
     return '';
 }
@@ -68,6 +71,6 @@ export async function finish(anchor, answer, value, fresh = true) {
     link.href = '/profile?game=' + game + '#record';
     link.textContent = words;
     anchor.after(link);
-    if (english && link.clientWidth && link.scrollWidth > link.clientWidth) link.textContent = 'Your record: ' + stats.rounds + (stats.rounds === 1 ? ' round.' : ' rounds.');
-    if (english) link.setAttribute('aria-label', link.textContent + ' See your record');
+    if (english && link.clientWidth && link.scrollWidth > link.clientWidth) link.textContent = SEE;
+    if (english && link.textContent !== SEE) link.setAttribute('aria-label', link.textContent + ' ' + SEE);
 }

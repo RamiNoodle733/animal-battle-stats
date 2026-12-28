@@ -751,6 +751,7 @@ function prepareFinish() {
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
         pay = makePay({
             resume: extras.back,
+            told: extras.told,
             root,
             today,
             scored,

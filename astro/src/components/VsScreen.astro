@@ -758,7 +758,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .side-b { grid-column: 2; }
         .vs-band { grid-column: 1 / -1; grid-row: 2; }
         .console { grid-column: 1 / -1; grid-row: 3; }
-        :global(html:not(.is-live-now)) .vs.has-fought { --under: 158px; grid-template-rows: var(--row) auto; }
+        :global(html:not(.is-live-now)) .vs.has-fought { --under: 194px; grid-template-rows: var(--row) auto; }
         :global(html:not(.is-live-now)) .vs.has-fought .console { grid-row: 2; }
         .fighter { gap: 4px; }
         .f-head { gap: 6px; }
@@ -826,6 +826,12 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         .c-foot[data-now="ask"] .call-head b { white-space: nowrap; }
         .c-foot[data-now="ask"] .call-streak { margin-left: 0; }
         .call-pay:has(+ .call-streak:not([hidden])) { display: none; } /* one row, and the run says more than the pay */
+        /* After a fight the words say the run, and what comes next stands beside them: the tabs above stay in sight. */
+        .c-foot[data-now="told"] .call { grid-template-columns: minmax(0, 1fr) auto; }
+        .c-foot:not([data-now="ask"]) .call[data-state="called"] .call-streak { display: none; }
+        .c-foot[data-now="told"] .call[data-state="called"] .call-note { grid-area: 1 / 1; }
+        .c-foot[data-now="told"] .daily-pick { grid-area: 2 / 1; }
+        .c-foot[data-now="told"] .next-btn { grid-area: 1 / 2 / span 2 / auto; }
         .c-foot[data-now="ask"] .call-picks { grid-area: 2 / 1 / auto / -1; }
         .c-foot[data-now="ask"] .fight-btn { grid-area: 1 / 2; width: auto; min-height: 30px; margin-right: 64px; padding: 0 11px; font: 700 .8rem/1 var(--font-body); letter-spacing: 0; text-transform: none; background: rgba(255, 255, 255, .12); border: 0; border-radius: 6px; box-shadow: none; }
         .c-foot[data-now="ask"] .fight-btn::after { content: ""; position: absolute; inset: -7px 0; }

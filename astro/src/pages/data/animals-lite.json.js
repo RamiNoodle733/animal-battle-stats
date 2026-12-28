@@ -1,10 +1,12 @@
 // Compact roster for client-side search, filters and the compare tool.
 import { animals, compactTraits } from '../../lib/catalog.js';
+import otherNames from '../../../../data/animal-other-names.json';
 
 export function GET() {
     const list = animals.map((animal) => ({
         n: animal.name,
         s: animal.slug,
+        o: otherNames[animal.slug],
         sci: animal.scientific_name,
         t: animal.type,
         c: animal.class,

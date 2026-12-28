@@ -270,6 +270,14 @@ function suggest() {
     let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
     const joke = query && !found.length ? talk?.notAnAnimal(query) : null;
     if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
+    showMatches(found, word, sure, query ? joke || ''
+        : game.picks.length ? say('Any animal you haven’t used today.') : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
+    if (query && !matches.length && !joke) notHere(query, roster).then(({ found: near = [], hint }) => {
+        if (root.dataset.phase === 'pick' && !matches.length && input.value.trim() === query) showMatches(near, word, null, hint);
+    });
+}
+
+function showMatches(found, word, sure, message) {
     // Animals that can enter come first, then the one with that name ("killer whale" is the Orca), then whole words: "bear"
     // means a Polar Bear before a Bearded Vulture.
     const rank = (animal) => (blocked(animal) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
@@ -281,10 +289,7 @@ function suggest() {
         return `<li role="option" id="xd-option-${index}" data-slug="${animal.s}" aria-selected="false"${why ? ' aria-disabled="true"' : ''}>${thumb(animal, 46, 40)}<span>${esc(animal.n)}${note ? `<small>${note}</small>` : ''}</span></li>`;
     }).join('');
     input.setAttribute('aria-expanded', String(matches.length > 0));
-    $('[data-hint]').textContent = matches.length ? '' : query
-        ? joke || ''
-        : game.picks.length ? say('Any animal you haven’t used today.') : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.');
-    if (query && !matches.length && !joke) notHere(query).then((words) => { if (!matches.length && input.value.trim() === query) $('[data-hint]').textContent = words; });
+    $('[data-hint]').textContent = message;
     highlight();
 }
 

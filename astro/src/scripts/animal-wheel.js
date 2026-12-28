@@ -1,13 +1,13 @@
 import { weightPair } from '../lib/unit-text.mjs';
 // Runs /animal-wheel (components/AnimalWheel.astro). Twelve animals stand on the wheel; while it is fast, twelve others take their places at
 // the bottom, so every spin draws from all of them. The rules are in lib/wheel.mjs.
-import { meant } from '../lib/animal-names.mjs';
+import { options, otherNames } from './animal-options.js';
 import { OWN_MOST, colors, deal, goal, linkOf, mod, readOwn, sizeOn, under } from '../lib/wheel.mjs';
 import { measure } from './analytics.js';
 import { arrive, still } from './animal-arrives.js';
 import { answerEarly } from './early-tap.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, searchAnimals, toast } from './site.js';
+import { escapeHtml as esc, toast } from './site.js';
 
 const root = document.querySelector('[data-wheel]');
 const $ = (selector) => root.querySelector(selector);
@@ -226,7 +226,9 @@ let matches = [];
 async function look() {
     const text = find.value.trim();
     try { await load(); } catch { toast('That didn’t load. Try again.'); return; }
-    matches = text ? meant(list.map((animal, r) => ({ n: animal.n, s: animal.s, r, animal })).filter(({ s }) => !own.includes(s)), text, searchAnimals).slice(0, 5).map(({ animal }) => animal) : [];
+    const names = text && await otherNames();
+    if (text !== find.value.trim()) return;
+    matches = text ? options(list.filter(({ s }) => !own.includes(s)), names, text) : [];
     const box = $('[data-found]');
     box.hidden = !text;
     box.innerHTML = matches.map((animal) => `<button type="button" data-in="${animal.s}"><img src="${picture(animal, 256)}" width="42" height="32" alt="" />${esc(animal.n)}</button>`).join('') || '<p>We don’t have that one.</p>';

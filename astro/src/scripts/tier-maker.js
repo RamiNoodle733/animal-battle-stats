@@ -1,11 +1,11 @@
 // Runs "Make your own" on /tier-list (components/TierMaker.astro). An animal stands on the stage and a tap on a tier puts it there; a finger or a
 // mouse can carry it, too, and move whoever is on the list already. The questions and what a link means are in lib/my-tiers.mjs.
-import { meant } from '../lib/animal-names.mjs';
+import { options, otherNames } from './animal-options.js';
 import { ASKS, LEAST, LETTERS, MORE, between, code, empty, labelOf, linkOf, readLink, wordsOf } from '../lib/my-tiers.mjs';
 import { measure } from './analytics.js';
 import { answerEarly } from './early-tap.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, searchAnimals, toast } from './site.js';
+import { escapeHtml as esc, toast } from './site.js';
 
 const root = document.querySelector('[data-maker]');
 const $ = (selector) => root.querySelector(selector);
@@ -322,9 +322,11 @@ $('[data-mine]').addEventListener('click', () => {
 
 const finder = $('[data-finder]'), find = $('[data-find]');
 let matches = [];
-function look() {
+async function look() {
     const text = find.value.trim(), have = new Set(now.tiers.flat());
-    matches = text ? meant(list.map((animal, r) => ({ n: animal.n, s: animal.s, r, animal })), text, searchAnimals).slice(0, 5).map(({ animal }) => animal) : [];
+    const names = text && await otherNames();
+    if (text !== find.value.trim()) return;
+    matches = text ? options(list, names, text) : [];
     $('[data-found]').innerHTML = matches.map((animal) => `<button type="button" data-in="${animal.s}"><img src="${picture(animal, 128)}" width="46" height="36" alt="" />${esc(animal.n)}${have.has(animal.s) ? ' (on your list)' : ''}</button>`).join('') || (text ? '<p>We don’t have that one.</p>' : '');
 }
 function shut() { finder.hidden = true; find.value = ''; }

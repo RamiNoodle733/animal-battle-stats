@@ -1,5 +1,6 @@
 // What people type when they mean an animal on our list: other names for it, plurals and typing mistakes.
 // Both games' search boxes use lookUp(), every other one meant(). A stream's chat is read by makeFinder() in lib/extreme-chat.mjs.
+import { simple, searchAnimals } from './animal-search.mjs';
 
 // Other names for our animals, in lower case and without hyphens.
 export const NICKNAMES = Object.freeze({
@@ -45,7 +46,6 @@ export function slips(a, b, most) {
 
 // A second look when a search by name finds nothing: "wolves", "black footed cat" and a phone's curly apostrophe
 // all mean an animal on the roster. Gives back the animals and the word that found them.
-const simple = (name) => name.toLowerCase().replace(/['’]/g, '').replaceAll('-', ' ').trim();
 function lookAgain(roster, query) {
     const typed = simple(query);
     for (const word of [typed, typed.replace(/ves$/, 'f'), typed.replace(/ies$/, 'y'), typed.replace(/s$/, ''), typed.replace(/es$/, '')]) {
@@ -60,11 +60,18 @@ function lookAgain(roster, query) {
 export function lookUp(roster, query, search) {
     const typed = plain(query);
     const slug = singles(typed).map((word) => NICKNAMES[word] || ALONE[word] || NICKNAMES[Object.keys(NICKNAMES).find((name) => name.includes(' ') && joined(name) === word)]).find(Boolean);
-    const sure = roster.find(({ s }) => s === slug) || null;
     let [found, word] = [search(roster, query, 40), query.toLowerCase()];
+    const alias = simple(query);
+    const forms = singles(alias);
+    let sure = roster.find(({ s }) => s === slug) || roster.find((animal) => animal.o?.some((name) => forms.includes(simple(name)))) || null;
+    if (sure) sure = found.find((animal) => simple(animal.n) === alias) || sure;
     if (!found.length) [found, word] = lookAgain(roster, typed || query); // "wolves!", and the wide letters of a Japanese keyboard
     // On the way to another name: "bunn" already finds the rabbit.
     const coming = typed.length > 3 ? Object.keys(NICKNAMES).filter((name) => name.startsWith(typed)).map((name) => NICKNAMES[name]) : [];
+    // Some boxes supply their own search over the displayed names alone.
+    if (alias && search !== searchAnimals) {
+        for (const animal of roster) if (animal.o?.some((name) => simple(name).startsWith(alias))) coming.push(animal.s);
+    }
     const more = [...new Set(coming)].map((each) => roster.find(({ s }) => s === each)).filter((animal) => animal && animal !== sure && !found.includes(animal));
     return { found: [...(sure ? [sure] : []), ...found.filter((animal) => animal !== sure), ...more], word, sure };
 }

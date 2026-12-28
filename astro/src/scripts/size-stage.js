@@ -6,8 +6,8 @@ import { heft, still, thud } from './animal-arrives.js';
 import { answerFirst } from './answer-first.js';
 import { answerEarly } from './early-tap.js';
 import { measure } from './analytics.js';
-import { meant } from '../lib/animal-names.mjs';
-import { searchAnimals, toast } from './site.js';
+import { options, otherNames } from './animal-options.js';
+import { toast } from './site.js';
 import { sfx } from './sfx.js';
 
 const MOST = 13; // more than that, and nobody can be read any more
@@ -181,9 +181,9 @@ function reach(element) {
 const look = safely(async () => {
     const text = find.value.trim();
     if (!text) { matches = []; found.hidden = true; found.replaceChildren(); return; }
-    const map = await load();
+    const [map, names] = await Promise.all([load(), otherNames()]);
     if (find.value.trim() !== text) return;
-    matches = meant([...map.values()].map((one, r) => ({ n: one.name, s: one.s, r, one })), text, searchAnimals).slice(0, 8).map(({ one }) => one);
+    matches = options([...map.values()], names, text, 8);
     found.hidden = false;
     if (!matches.length) { found.textContent = `No animal called “${text}” here.`; reach(found); return; }
     found.replaceChildren(...matches.map((one) => {

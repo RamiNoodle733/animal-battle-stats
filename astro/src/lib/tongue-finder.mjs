@@ -138,7 +138,7 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
     // For the box: every animal whose name here or in English fits what is typed so far, the best fit first.
     const type = (text) => (japanese ? kana(folded(text)).replaceAll(' ', '') : folded(text));
     const nicknames = Object.entries(NICKNAMES);
-    const ledger = sorted.map((animal) => ({ animal, ways: [...new Set([names[animal.s]?.name || '', ...(names[animal.s]?.also || []), animal.en || animal.n, ...nicknames.filter(([, slug]) => slug === animal.s).map(([name]) => name)].flatMap((name) => (japanese ? ways(name) : [type(name), ...ways(name)])))].filter(Boolean) }));
+    const ledger = sorted.map((animal) => ({ animal, ways: [...new Set([names[animal.s]?.name || '', ...(names[animal.s]?.also || []), animal.en || animal.n, ...(animal.o || []), ...nicknames.filter(([, slug]) => slug === animal.s).map(([name]) => name)].flatMap((name) => (japanese ? ways(name) : [type(name), ...ways(name)])))].filter(Boolean) }));
     const lookUp = (query) => {
         const typed = type(query);
         if (!typed) return { found: [], word: '', sure: null };
@@ -154,7 +154,7 @@ export function makeTongue(roster, { names, general = {}, kinds = {}, never: ins
             const slug = misspelled(typed)?.slug;
             found = ledger.filter(({ animal }) => animal.s === slug).map(({ animal }) => animal);
         }
-        return { found, word: typed, sure: said ? found[0] : null };
+        return { found, word: typed, sure: said || found[0]?.o?.some(name => type(name) === typed) ? found[0] : null };
     };
     return { find, lookUp, words };
 }

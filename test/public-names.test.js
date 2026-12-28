@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
-const { WORDS, animalWord, startingName, nameQuery, nameCheck, standIn, isMachineName } = require('../lib/names');
+const { WORDS, STYLES, animalWord, startingName, nameQuery, nameCheck, standIn, isMachineName } = require('../lib/names');
 const { validatePublicName, publicName } = require('../lib/moderation');
 const { needsPublicName, publicProfileUrl } = require('../lib/player-profile');
 const { publicPosts, staffRows } = require('../lib/community-serializer');
@@ -25,15 +25,20 @@ test('every starter is a listed animal with a safe spelling, including the longe
         assert.ok(catalogue.has(word), word);
         assert.match(word, /^[A-Za-z]{1,16}$/);
         assert.doesNotMatch(word, /devil|monster|ass|cock|tit|booby|pig|hog|vampire|monkey|donkey|snake|whale|hyena|turkey|sloth|shrew|cougar|beaver|goat|skunk|hippo|raccoon|chicken|vulture|coyote|sheep|blobfish/i);
+        // A name like a player's, for every animal in enough ways. Our own check may refuse a mix, like "SoloDingo".
+        const names = STYLES.map(style => style(word)).filter(name => name.length <= 20 && validatePublicName(name, { newName: true }).valid);
+        assert.ok(names.length >= 12 && names.every(name => name.includes(word) && !isMachineName(name)), word);
         const name = await startingName(table(), word);
-        assert.ok(name.startsWith(word) && name.length <= 20);
-        assert.match(name, /^[a-z]+\d{2,4}$/i);
-        assert.ok(validatePublicName(name, { newName: true }).valid);
+        assert.ok(names.includes(name), name);
+        // With all of them taken it still gets one.
+        const numbered = await startingName({ exists: async query => names.some(taken => matches(query, { username: taken })) }, word);
+        assert.match(numbered, new RegExp('^' + word + '\\d{2,4}$'));
+        assert.ok(numbered.length <= 20);
         assert.ok(standIn({ profileAnimal: word, username: 'trainer_123456' }).length <= 20);
     }
     for (const blocked of ['trainer_any', 'TRAINER_', 'Roblox_user', 'Github_user128', 'GOOGLE_USER73']) {
         assert.equal(validatePublicName(blocked, { newName: true }).valid, false);
-        assert.match(await startingName(table(), 'Snow Leopard', blocked), /^SnowLeopard\d{2,4}$/);
+        assert.match(await startingName(table(), 'Snow Leopard', blocked), /SnowLeopard/);
     }
     const all = { exists: async (query) => !matches(query, { username: 'Capybara77' }) };
     await assert.rejects(startingName(all, 'Capybara', ['Capybara77']), /No free starting name/);

@@ -202,7 +202,7 @@ test('a reserved Roblox login falls back to a free animal name', () => withApi(C
     User.prototype.save = async function () { saved = this; };
     await withFetch([ROBLOX_ROUTES[0], [ROBLOX_ROUTES[1][0], [200, { sub: '73290418', preferred_username: 'trainer_9041' }]]], async () => {
         await callback(handler);
-        assert.match(saved.username, /^[A-Za-z]+\d{2,4}$/);
+        assert.match(saved.username, /^[A-Za-z\d]{3,20}$/);
         assert.equal(saved.publicNameChosen, false);
     });
 }));
@@ -224,9 +224,9 @@ test('a first Roblox sign-in creates an account under a free animal name, with n
 
         assert.equal(saved.length, 1);
         const user = saved[0];
-        assert.match(user.username, /^[A-Za-z]+\d{2,4}$/);
+        assert.match(user.username, /^[A-Za-z\d]{3,20}$/);
         assert.equal(user.displayName, user.username);
-        assert.ok(user.username.startsWith(animalWord(user.profileAnimal)), 'name and picture are the same animal');
+        assert.ok(user.username.includes(animalWord(user.profileAnimal)), 'name and picture are the same animal');
         assert.equal(user.publicNameChosen, false);
         assert.equal(user.email, 'roblox-1516563360@no-email.invalid');
         assert.deepEqual(user.authProviders.map((provider) => [provider.provider, provider.providerUserId]), [['roblox', '1516563360']]);

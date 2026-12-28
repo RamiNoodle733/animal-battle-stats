@@ -75,8 +75,8 @@ async function signIn(provider, preferred) {
     assert.ok(user?.needsPublicName);
     const doc = await User.findById(user.id).lean();
     assert.ok(!isMachineName(doc.username) && validatePublicName(doc.username, { newName: true }).valid);
-    assert.match(doc.username, /^[A-Za-z]+\d{2,4}$/);
-    assert.ok(doc.username.startsWith(animalWord(doc.profileAnimal)));
+    assert.match(doc.username, /^[A-Za-z\d]{3,20}$/);
+    assert.ok(doc.username.includes(animalWord(doc.profileAnimal)));
     // The Roblox name waits for its owner's tap, and everybody else sees the animal until then.
     if (preferred) assert.equal(user.roblox.username, preferred);
     if (preferred && !isMachineName(preferred)) assert.equal((await (await call('auth?action=name&name=' + preferred, session)).json()).free, true);

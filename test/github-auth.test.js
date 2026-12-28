@@ -157,7 +157,7 @@ test('first GitHub sign-in creates a usable account using a verified email and d
         const res = await callback(handler);
         assert.equal(saved.email, 'player@example.com');
         assert.equal(saved.authProviders[0].providerUserId, '1234');
-        assert.match(saved.username, /^[A-Za-z]+\d{2,4}$/);
+        assert.match(saved.username, /^[A-Za-z\d]{3,20}$/);
         assert.equal(saved.publicNameChosen, false);
         assert.equal(saved.validateSync(), undefined);
         assert.equal(verifyToken(cookieValue(res, 'abs_auth_token').value).username, saved.username);

@@ -69,6 +69,7 @@ const RUNTIME_FILES = [
     // And for the animals somebody could beat (lib/beat.js).
     'astro/src/lib/beat.mjs',
     'astro/src/scripts/fighter.js',
+    'astro/src/scripts/human.js',
     'animal_stats.json',
     'package.json',
     'package-lock.json',

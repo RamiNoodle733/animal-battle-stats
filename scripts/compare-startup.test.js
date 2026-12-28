@@ -114,6 +114,24 @@ async function guests(t) {
     return { base, guest };
 }
 
+test('the linked verdict stays sealed until the guest fights', async t => {
+    const { base, guest } = await guests(t);
+    const page = await guest(390);
+    const response = await page.goto(base + '/compare?a=hyena&b=kangal&challenge=1&pick=b');
+    assert.match(await response.text(), /The Hyena wins 81 of 100 fights against the Kangal on neutral ground\./);
+    await page.waitForFunction(() => document.querySelector('#matchup-start').hidden && document.querySelector('[data-friend-side=a]').offsetWidth);
+    assert.equal(await page.locator('[data-vs].is-sealed').count(), 1);
+    assert.equal(await page.locator('[data-winner]:visible, [data-chance-a]:visible, [data-verdict-text]:visible').count(), 0);
+    assert.doesNotMatch(await page.locator('#main').innerText(), /81 of 100 fights|Hyena wins this matchup/i);
+    await page.locator('[data-friend-side=a]').evaluate((button) => button.click());
+    await page.waitForFunction(() => document.querySelector('[data-vs].has-fought:not(.is-sealed)'));
+    assert.equal(await page.locator('[data-winner]:visible').textContent(), 'Hyena');
+    assert.deepEqual(await page.locator('[data-chance-a]:visible, [data-chance-b]:visible').allTextContents(), ['81%', '19%']);
+    await page.locator('[data-ctab=verdict]').evaluate((button) => button.click());
+    await page.waitForFunction(() => document.querySelector('[data-verdict-text]').offsetWidth);
+    assert.match(await page.locator('[data-verdict-text]').innerText(), /Hyena wins this matchup 81%/);
+});
+
 test('the loading art and playable teams agree for five hippos, edits and reversed sides', async t => {
     const { base, guest } = await guests(t);
     const page = await guest(390);

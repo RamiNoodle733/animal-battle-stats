@@ -453,15 +453,26 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
     });
 }
 
-test('an account with no email can add one from settings and still connect Google', async (t) => {
+for (const [answer, opens] of [['13', true], ['9', false]]) test('an account with no email ' + (opens ? 'can add one from settings and still connect Google' : 'hears whom to ask'), async (t) => {
     const page = await visit('/login', { answers: { 'allow-email': [200, { success: true }], 'add-email': [200, { success: true, data: { email: ADDRESS, mailed: true } }] } });
     t.after(() => page.context().close());
     const user = { ...OTTER, hasEmail: false, email: null, titles: [], mains: [], collection: { best: [], count: 0 },
         extreme: { ...OTTER.economy.extreme, days: [], played: 0, best: 0 } };
     await page.route(/action=(me|profile)$/, (route) => route.fulfill({ json: { success: true, data: { user } } }));
     await page.goto(site + '/profile?tab=account');
-    await page.fill('[data-visit] input', '13');
+    const add = page.locator('[data-replace-email]');
+    await add.waitFor();
+    assert.equal(await add.textContent(), 'Add email');
+    assert.equal(await page.locator('[data-visit]').count(), 0, 'nothing is asked before the tap');
+    assert.ok(!await page.locator('[data-remove-email]').isVisible());
+    await add.click();
+    await page.fill('[data-visit] input', answer);
     await page.click('[data-visit] button');
+    if (!opens) {
+        await page.getByText("You're all set. Ask a parent to help if you forget your password.").waitFor();
+        assert.ok(!await page.locator('[data-add-email]').isVisible());
+        return assert.deepEqual(page.sent, []);
+    }
     await page.locator('[data-add-email]').waitFor();
     assert.equal(await page.locator('[data-p-email]').textContent(), 'No email yet');
     assert.ok(await page.locator('[data-account-provider=google]').isVisible());

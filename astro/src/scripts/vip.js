@@ -1,5 +1,6 @@
 import { authApi, visitor, loadAnimalIndex } from './site.js';
 import { measure } from './analytics.js';
+import { playerName } from './player-link.js';
 
 const root = document.querySelector('[data-membership]');
 const $ = (selector) => root.querySelector(selector);
@@ -14,13 +15,16 @@ let sharing = false;
 let showing = 0;
 let me;
 const ask = (query = '') => authApi('vip&' + query);
-const join = () => location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + location.search + location.hash));
+// Back here after signing up, with the plan they tapped in front.
+function join(plan) {
+    if (plan) params.set('plan', plan);
+    const query = params.toString();
+    location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + (query && '?' + query) + location.hash));
+}
 
-// The player as everybody will see them: their animal and their name in gold.
-async function face(card, name, slug, before = '') {
-    const gold = document.createElement('b');
-    gold.textContent = name;
-    card.querySelector('strong').replaceChildren(before, gold);
+// The player as everybody will see them: their animal, their name in gold and their number.
+async function face(card, name, slug, number, before = '') {
+    card.querySelector('strong').replaceChildren(before, playerName(name, { vip: true, vipNumber: number }));
     const img = card.querySelector('img');
     img.hidden = true;
     if (!slug) return;
@@ -36,7 +40,7 @@ function finish(number, mine = true) {
     $('[data-result]').textContent = (mine ? "You're VIP #" : 'You gave VIP #') + number + '.';
     if (mine && me) {
         for (const part of root.querySelectorAll('[data-now]')) part.hidden = false;
-        face($('div[data-now]'), me.displayName || me.username, me.profileAnimal);
+        face($('div[data-now]'), me.displayName || me.username, me.profileAnimal, number);
         import('./vip-profile.js').then(({ seats }) => seats($('[data-seats]')));
     }
     let back;
@@ -73,7 +77,7 @@ async function share(username) {
 
 async function pay(offer, name) {
     measure('vip_tap_' + offer.plan);
-    if (!me && !name) return join();
+    if (!me && !name) return join(offer.plan);
     if (name && name !== me?.username) measure('vip_gift');
     const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
     if (name) query.set('name', name);
@@ -82,7 +86,7 @@ async function pay(offer, name) {
     const result = await ask(query);
     if (!result.ok) {
         for (const button of buttons) button.disabled = false;
-        if (!name && result.status === 401) return join();
+        if (!name && result.status === 401) return join(offer.plan);
         await show(name);
         return note(result.body.error || 'Could not open payment. Try again.');
     }
@@ -90,10 +94,10 @@ async function pay(offer, name) {
     location.assign(result.body.data.link);
 }
 
-function buttonFor(offer, name) {
+function buttonFor(offer, name, gold) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'btn offer' + (offer.plan === 'forever' ? ' btn-gold' : '');
+    button.className = 'btn offer' + (gold ? ' btn-gold' : '');
     const title = document.createElement('strong');
     // Never a line that begins with the dot.
     title.textContent = labels[offer.plan] + '\u00a0·\u00a0' + offer.price;
@@ -123,17 +127,26 @@ async function show(name) {
         }
         return note(result.body.error || 'Could not find offers. Try again.');
     }
-    const { player, forever, offers } = result.body.data;
+    const { player, forever, offers, number } = result.body.data;
+    const picked = offers.find((offer) => offer.plan === params.get('plan'));
     target = name;
+    const mine = !player || player.username === me?.username;
     const card = $('[data-recipient]');
-    card.hidden = !player;
-    if (player) await face(card, player.name, player.animal, 'For ');
+    card.hidden = false;
+    await face(card, player?.name || 'Your name', player?.animal, number, mine ? '' : 'For ');
     if (showing !== attempt) return;
-    note(forever ? 'This player already has VIP forever.' : '');
+    note(forever ? 'This player already has VIP forever.' : picked && me ? 'You picked ' + labels[picked.plan] + '. Tap it to pay.' : '');
+    $('[data-look]').textContent = 'How everybody sees ' + (mine ? 'you.' : 'them.');
     $('[data-buy]').hidden = false;
     $('[data-share-tools]').hidden = Boolean(parent);
-    $('[data-offers]').replaceChildren(...(forever ? [] : offers.map((offer) => buttonFor(offer, name))));
+    const first = picked || offers.find((offer) => offer.plan === 'forever');
+    const buttons = (picked ? [picked, ...offers.filter((offer) => offer !== picked)] : offers).map((offer) => buttonFor(offer, name, offer === first));
+    $('[data-offers]').replaceChildren(...(forever ? [] : buttons));
     form.hidden = true;
+    if (picked && me && !forever) {
+        buttons[0].scrollIntoView({ block: 'center' });
+        buttons[0].focus({ preventScroll: true });
+    }
     if (sharing && player) {
         sharing = false;
         note('Check the player, then tap “Send this to a parent”.');

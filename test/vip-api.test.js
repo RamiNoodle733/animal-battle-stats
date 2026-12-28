@@ -26,7 +26,9 @@ test('a parent can check a public player and buy any named offer, with no member
     const offer = (plan) => ({ link: 'https://buy.stripe.com/' + plan, price: plan, each: plan });
     const settings = { first: 0, offers: { month: offer('month'), forever: { later: offer('forever') }, friends: { later: offer('friends') } } };
     t.mock.method(vip, 'salesCount', async () => 100);
+    t.mock.method(vip, 'nextNumber', async () => 12);
     t.mock.method(User, 'findOne', async () => recipient);
+    t.mock.method(User, 'findById', async () => recipient);
     const name = recipient.username;
     const { createRouter } = require('../server/routes');
     const router = createRouter(require('../vercel.json'));
@@ -34,6 +36,13 @@ test('a parent can check a public player and buy any named offer, with no member
     const { data } = await request({ name }, null, null, settings);
     assert.deepEqual(data.player, { name, username: name, animal: 'owl' });
     assert.equal(data.offers.length, 3);
+    // A VIP's number stands on every list. That a player had one before, only that player hears.
+    assert.equal(data.number, 7);
+    recipient.vipSerial = 7;
+    recipient.vip.until = new Date(1);
+    assert.equal((await request({ name }, null, null, settings)).data.number, 12);
+    assert.equal((await request({}, { id }, null, settings)).data.number, 7);
+    assert.equal((await request({}, null, null, settings)).data.number, 12);
     for (const { plan } of data.offers) {
         const offer = await request({ name, plan }, null, null, settings);
         assert.equal(new URL(offer.data.link).searchParams.get('client_reference_id'), id);

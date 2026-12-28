@@ -16,11 +16,9 @@ export function asked() {
 
 // Points the links in `panel` at the sign-ins that work here: [data-join-with="google|roblox"], [data-join-email], [data-join-login].
 // `back`: the page to come back to, ready for an address.
-export function offerJoin(panel, back) {
-    const fallback = panel.querySelector('[data-join-email]');
+export function joinLinks(panel, back) {
     panel.querySelector('[data-join-login]').href = `/login?returnTo=${back}`;
     const inside = insideApp(navigator.userAgent, navigator.standalone);
-    if (fallback) fallback.dataset.back = back;
     for (const link of panel.querySelectorAll('[data-join-with]')) {
         const by = link.dataset.joinWith;
         link.href = `/api/auth?action=${by}-start&returnTo=${back}`;
@@ -29,6 +27,13 @@ export function offerJoin(panel, back) {
         link.setAttribute('aria-label', words.textContent);
         signIns().then((offered) => { link.hidden = !offered[by] || (inside && by === 'google'); });
     }
+    return inside;
+}
+
+export function offerJoin(panel, back) {
+    const inside = joinLinks(panel, back);
+    const fallback = panel.querySelector('[data-join-email]');
+    if (fallback) fallback.dataset.back = back;
     if ('asked' in panel.dataset) return;
     panel.dataset.asked = '';
     if (fallback) offerName(panel, fallback, inside);

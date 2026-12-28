@@ -44,20 +44,21 @@ export function weekLink(place, signedIn) {
     } else if (place.rows.length) {
         link.className = 'leaders';
         const label = document.createElement('span');
-        label.textContent = 'Leading this week';
+        label.textContent = 'This week';
         const names = document.createElement('span');
-        for (const row of place.rows) {
+        for (const row of place.rows.slice(0, 3)) {
             const pair = document.createElement('span');
             const art = PRIZE['medal-' + row.rank];
             if (art) pair.append(Object.assign(document.createElement('img'), {
                 src: art.small, width: 24, height: 24, loading: 'lazy', alt: String(row.rank)
             }));
-            pair.append(playerName(row.username, row), ` ${count(row.rankedXp)} XP`);
+            const xp = document.createElement('strong');
+            xp.textContent = `${count(row.rankedXp)} XP`;
+            pair.append(playerName(row.username, row), ' ', xp);
             names.append(pair);
         }
         link.append(label, names);
     } else {
-        link.href = '/extreme-diff';
         link.textContent = 'New week, everybody is at 0. Nobody is first yet.';
     }
     return link;
@@ -67,6 +68,20 @@ export function showWeekLink(slot, place, signedIn, measure) {
     const link = weekLink(place, signedIn);
     slot.replaceChildren(link);
     link.addEventListener('click', () => measure('week_home_tap'));
+    if (!place.place) {
+        // The daily game can close in another tab. CSS follows the page's live daily-new flag.
+        for (const play of [true, false]) {
+            const button = document.createElement('a');
+            button.className = 'btn btn-gold btn-sm ' + (play ? 'week-play' : 'week-all');
+            button.href = play ? '/extreme-diff#play' : '/community#players';
+            button.textContent = play ? 'Play today’s 7 fights' : 'See everybody';
+            button.addEventListener('click', () => {
+                measure('week_home_tap');
+                if (play) measure('week_home_play');
+            });
+            slot.append(button);
+        }
+    }
     if (!window.IntersectionObserver) return;
     let visible = false;
     const stop = () => {
@@ -83,6 +98,6 @@ export function showWeekLink(slot, place, signedIn, measure) {
         seen();
     }, { threshold: 0.5 });
     document.addEventListener('visibilitychange', seen);
-    observer.observe(link);
+    observer.observe(slot);
     return stop;
 }

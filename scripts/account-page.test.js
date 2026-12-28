@@ -81,14 +81,47 @@ test('after the last free round of a day the page repeats the button that led th
     for (const from of ['/extreme-diff%23continue-12', '/one-ton%23run-abc']) {
         const page = await visit('/signup?returnTo=' + from);
         assert.equal(await page.locator('#auth-title').textContent(), 'Make a free account, keep going');
+        assert.equal(await page.locator('.auth-benefits').count(), 0);
+        assert.ok(await page.locator('.auth-sub').isVisible());
     }
     const page = await visit('/login?returnTo=/extreme-diff%23continue-12');
     assert.equal(await page.locator('#auth-title').textContent(), 'Welcome back');
+    assert.ok(await page.getByText('Use one ABS account', { exact: false }).isVisible());
 });
+
+for (const lang of ['en', 'de']) test('plain signup explains the account in ' + lang + ' above the dock', async t => {
+    const page = await visit('/signup?lang=' + lang);
+    t.after(() => page.context().close());
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.evaluate(() => document.fonts.ready);
+    await faded(page);
+    const limited = await page.locator('.auth-benefits [data-days]').count();
+    const { ACCOUNT, TRIAL_DAYS } = require('../lib/allowance.mjs');
+    const expected = lang === 'en' ? [
+        'Make a free account',
+        limited ? `No limit for ${TRIAL_DAYS} days, then ${ACCOUNT} extra rounds a day.` : 'Extra rounds without a limit.',
+        'Your name in this week’s ranking.', 'A free animal card every day.'
+    ] : [
+        'Kostenloses Konto erstellen',
+        limited ? `${TRIAL_DAYS} Tage unbegrenzt spielen, danach ${ACCOUNT} Extrarunden am Tag.` : 'So viele Extrarunden, wie du willst.',
+        'Dein Name in der Rangliste dieser Woche.', 'Jeden Tag eine kostenlose Tierkarte.'
+    ];
+    assert.deepEqual(await page.locator('#auth-title, .auth-benefits li span').allTextContents(), expected);
+    assert.equal(await page.locator('.auth-benefits li img').count(), 3);
+    assert.equal(await page.locator('.auth-sub').isVisible(), false);
+    assert.equal(await page.getByText('Use one ABS account', { exact: false }).count(), 0);
+    assert.ok(await page.locator('[data-submit]').evaluate(aboveDock));
+});
+
+function aboveDock(button) {
+    const box = button.getBoundingClientRect();
+    return !scrollY && box.bottom <= innerHeight && [box.top + 3, box.bottom - 3]
+        .every(y => button.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+}
 
 test('a new account: mistakes are said, the server gets what was typed, and the player lands where they came from', { timeout: 90000 }, async () => {
     const page = await visit('/signup?returnTo=/extreme-diff', { answers: { signup: [200, { success: true, data: {} }] } });
-    assert.equal(await page.locator('#auth-title').textContent(), 'Start your collection');
+    assert.equal(await page.locator('#auth-title').textContent(), 'Make a free account');
     for (const [wrong, said] of [
         [{ ...NEW, username: 'ab' }, 'Usernames are 3 to 20 letters, numbers or underscores.'],
         [{ ...NEW, password: 'short' }, 'Passwords need at least 8 characters.']
@@ -189,7 +222,7 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
         const taken = 'An account with this username already exists';
         const page = await visit(`/signup?lang=${code}`, { answers: { signup: [400, { success: false, error: taken }] }, on: { google: true, roblox: false, github: true, email: true } });
         await page.waitForFunction((lang) => document.querySelector('[data-auth]').lang === lang, code, { timeout: 15000 });
-        assert.equal(await page.locator('#auth-title').textContent(), lines['Start your collection']);
+        assert.equal(await page.locator('#auth-title').textContent(), lines['Make a free account']);
         await page.waitForFunction(() => document.querySelector('[data-provider-status]').textContent, null, { timeout: 5000 });
         const left = await page.evaluate((translated) => [...document.querySelectorAll('[data-auth] *')]
             .filter((node) => !node.closest('[hidden], svg, .holo') && node.children.length === 0)
@@ -298,26 +331,49 @@ test('a slow session check does not make a guest of a player who votes', async (
     await page.context().close();
 });
 
-test('a guest picks the first card, makes the account, and the card is in the collection', { timeout: 90000 }, async () => {
+async function guestCards(t, options = {}) {
+    const page = await visit('/login', { answers: { signup: options.signup || [200, { success: true, data: {} }] } });
+    t.after(() => page.context().close());
+    await page.route(/action=name&name=/, route => route.fulfill({ json: { success: true, free: true, ideas: [NEW.username] } }));
+    if (options.block) await page.route(options.block, route => route.abort());
+    await page.goto(site + '/collection?animal=orca');
+    await page.waitForSelector('[data-col][data-state=ready][data-visitor=guest]');
+    await faded(page);
+    return page;
+}
+
+async function pickCard(page, slug) {
+    await page.locator(`[data-first="${slug}"]`).click();
+    await page.waitForFunction(name => document.querySelector('.first-form [name=username]')?.value === name, NEW.username);
+    await page.locator('.first-options [data-join-with=google]').waitFor();
+    await page.locator('.first-photo').evaluate(node => Promise.all(node.getAnimations().map(effect => effect.finished)));
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'keep-title');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:asked')), null);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:first-card')), slug);
+    assert.equal(page.url(), site + '/collection?animal=orca');
+}
+
+test('a guest picks the first card, makes the account, and the card is in the collection', { timeout: 90000 }, async t => {
     const { collectionState } = require('../lib/collection');
-    const page = await visit('/login', { answers: { signup: [200, { success: true, data: {} }] } });
-    await page.goto(`${site}/collection`);
-    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 15000 });
+    const page = await guestCards(t);
     const look = (selector, what) => page.locator(selector).evaluate((node, name) => getComputedStyle(node)[name], what);
     assert.equal(await look('[data-slug="orca"] .slot-card img', 'filter'), 'none', 'what there is to get is shown in its colours');
     assert.equal(await page.locator('[data-slug="orca"] .slot-lock').isVisible(), false);
-    assert.equal(await page.locator('.col-count').innerText(), '347 cards');
+    assert.equal(await page.locator('.col-count').innerText(), `${await page.locator('.slot[data-slug]').count()} cards`);
     const first = await page.locator('[data-col-first]').boundingBox();
     assert.ok(first.y < 80 && first.y + first.height < 480, 'the three cards are on the first screen of a phone');
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-guest.png` });
-    await page.locator('[data-first="harpy-eagle"]').click();
-    await page.waitForURL((url) => url.pathname === '/signup' && url.searchParams.get('returnTo') === '/collection');
-    await page.waitForFunction(() => document.querySelector('#auth-title').textContent === 'Keep your card');
-    await faded(page);
-    assert.equal(await page.locator('.auth-sub').textContent(), 'Make a free account and it goes straight into your collection.');
-    assert.deepEqual(await page.locator('.auth-why img').evaluateAll((all) => all.filter((img) => !img.hidden).map((img) => img.dataset.first)), ['harpy-eagle']);
+    await pickCard(page, 'harpy-eagle');
+    assert.equal(await page.locator('#keep-title').textContent(), 'Keep the Harpy Eagle');
+    assert.equal(await page.locator('.first-intro p').textContent(), 'Name, password, done. It goes straight into your collection.');
+    assert.equal(await page.locator('.first-photo img').getAttribute('src'), await page.locator('[data-first=harpy-eagle] img').getAttribute('src'));
+    assert.equal(await page.locator('.first-form button[type=submit]').textContent(), 'Keep it');
+    for (const selector of ['[data-join-with=google]', '[data-join-with=roblox]', '[data-join-login]']) {
+        const url = new URL(await page.locator('.first-keep ' + selector).evaluate(node => node.href));
+        assert.equal(url.searchParams.get('returnTo'), '/collection?animal=orca');
+    }
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-signup.png` });
-    await fill(page, NEW);
+    await page.fill('.first-form [name=password]', NEW.password);
 
     // From here on there is an account.
     const cards = { gorilla: { at: 1, from: 'welcome' } };
@@ -331,20 +387,82 @@ test('a guest picks the first card, makes the account, and the card is in the co
         await route.fulfill({ json: { success: true, data: { collection: collectionState(eco()), wallet: 100, added: true, from: 'starter', card: { slug: 'harpy-eagle', name: 'Harpy Eagle' } } } });
     });
     await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { window.atFirst = document.querySelector('[data-col]')?.dataset.visitor; }));
-    await send(page);
-    await page.waitForURL((url) => url.pathname === '/collection', { timeout: 15000 });
-    await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"]').classList.contains('owned'), null, { timeout: 15000 });
+    await page.locator('.first-form button[type=submit]').click();
+    await page.waitForSelector('[data-slug="harpy-eagle"].owned', { timeout: 15000 });
     assert.equal(await page.evaluate(() => window.atFirst), 'player', 'a new player never sees the guest\u2019s page again');
+    assert.equal(page.url(), site + '/collection?animal=orca');
+    assert.deepEqual(page.sent, [['signup', NEW]]);
     assert.equal(await page.locator('[data-col-count]').textContent(), '2');
     assert.equal(await page.locator('[data-col-first]').isVisible(), false);
     assert.equal(await page.locator('[data-col-starter]').isVisible(), false);
     assert.notEqual(await look('[data-slug="orca"] .slot-card img', 'filter'), 'none', 'a player sees what is still to get');
     await page.reload();
     await page.waitForFunction(() => document.querySelector('[data-col-count]').textContent === '2', null, { timeout: 15000 });
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => window.ABS_AUTH === 'user' && !sessionStorage.getItem('abs:first-card'));
     assert.deepEqual(asked, [{ op: 'starter', slug: 'harpy-eagle' }], 'asked for once');
     assert.deepEqual(page.broken, []);
-    await page.context().close();
+});
+
+test('pick again restores focus, validates the password and lets a taken name be fixed', async t => {
+    const taken = 'An account with this username already exists';
+    const page = await guestCards(t, { signup: [400, { success: false, error: taken }] });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await pickCard(page, 'african-lion');
+    assert.equal(await page.locator('#keep-title').textContent(), 'Keep the African Lion');
+    assert.equal(await page.locator('.first-photo').evaluate(node => node.getAnimations().length), 0);
+    await page.locator('.first-again').click();
+    await page.waitForFunction(() => document.activeElement.dataset.first === 'african-lion');
+    assert.equal(await page.locator('.first-cards a:visible').count(), 3);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:first-card')), null);
+    await pickCard(page, 'komodo-dragon');
+    assert.equal(await page.locator('#keep-title').textContent(), 'Keep the Komodo Dragon');
+    for (const [password, message, field] of [['short', 'Passwords need at least 8 characters.', 'password'], [NEW.password, taken, 'username']]) {
+        await page.fill('.first-form [name=password]', password);
+        await page.locator('.first-form button[type=submit]').click();
+        await page.waitForFunction(text => document.querySelector('.first-form [role=alert]')?.textContent === text, message);
+        assert.equal(await page.evaluate(() => document.activeElement.name), field);
+        assert.equal(await page.locator('.first-form button[type=submit]').isEnabled(), true);
+    }
+    assert.deepEqual(page.sent, [['signup', NEW]]);
+});
+
+test('the first card and form fit above the dock on tall and short phones', async t => {
+    const page = await guestCards(t);
+    await pickCard(page, 'komodo-dragon');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, height] of [[375, 740], [390, 844], [320, 568], [375, 553]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction(w => innerWidth === w, width);
+        const photo = await page.locator('.first-photo').boundingBox();
+        assert.ok(Math.abs(photo.width - (height < 700 ? 84 : 150)) <= 10);
+        assert.ok(await page.locator('.first-form button[type=submit]').evaluate(aboveDock), String(height));
+        if (height >= 700) assert.ok(await page.locator('.first-again').evaluate(aboveDock), String(height));
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.waitForFunction(() => innerWidth === 1280);
+    const form = await page.locator('.first-form').boundingBox();
+    const photo = await page.locator('.first-photo').boundingBox();
+    assert.ok(form.x + form.width < photo.x && Math.abs(photo.width - 200) <= 10);
+});
+
+test('a failed form download opens signup with the picked card and return query', async t => {
+    const page = await guestCards(t, { block: /\/join-form\.[^/]+\.js$/ });
+    await page.locator('[data-first=harpy-eagle]').click();
+    await page.waitForURL(url => url.pathname === '/signup' && url.searchParams.get('returnTo') === '/collection?animal=orca');
+    await page.waitForFunction(() => document.querySelector('#auth-title')?.textContent === 'Keep your card');
+    assert.equal(await page.locator('.auth-benefits').count(), 0);
+    assert.equal(await page.locator('.auth-sub').textContent(), 'Make a free account and it goes straight into your collection.');
+    assert.ok(await page.locator('.auth-why [data-first=harpy-eagle]').isVisible());
+});
+
+test('with scripts blocked the starter links still open signup', async t => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    await page.goto(site + '/collection');
+    assert.equal(await page.locator('.first-cards a[href="/signup?returnTo=%2Fcollection"]').count(), 3);
+    await page.locator('[data-first=african-lion]').click();
+    await page.waitForURL(url => url.pathname === '/signup' && url.searchParams.get('returnTo') === '/collection');
 });
 
 test('whoever was signed in here never sees the guest\u2019s cards page, and a pick never replaces a first card', { timeout: 60000 }, async () => {

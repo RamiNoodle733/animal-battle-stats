@@ -249,7 +249,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
-    for (const name of ['guest_limit', 'limit_typed', 'limit_join']) {
+    for (const name of ['guest_limit', 'limit_typed', 'limit_join', 'card_pick', 'card_join', 'week_home_play']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -259,6 +259,43 @@ test('the day’s own game counts under its name, every other round with “_mor
     const said = new Set(games.flatMap((name) => [...read(`astro/src/scripts/${name}.js`).matchAll(/'((?:puzzle|rare|mystery|zoom|beat|bracket|rare_chat|common_chat)_(?:start|finish)|common_chat_room|sign_up)'/g)].map(([, event]) => event)));
     assert.equal(said.size, 18, `${[...said]}`);
     for (const event of said) assert.ok(COUNTED.has(event), event);
+});
+
+test('signup needs 1.5 seconds of visible time in total or one interaction, once', async t => {
+    const { watchSignup } = await import('../astro/src/scripts/signup-seen.js');
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    const page = Object.assign(new EventTarget(), { hidden: true });
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: page });
+    t.after(() => original ? Object.defineProperty(globalThis, 'document', original) : delete globalThis.document);
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+    t.mock.method(performance, 'now', () => Date.now());
+    const visible = value => {
+        page.hidden = !value;
+        page.dispatchEvent(new Event('visibilitychange'));
+    };
+    let seen = 0;
+    watchSignup(() => seen++);
+    t.mock.timers.tick(2000);
+    visible(true);
+    t.mock.timers.tick(800);
+    visible(false);
+    page.dispatchEvent(new Event('scroll'));
+    t.mock.timers.tick(3000);
+    visible(true);
+    t.mock.timers.tick(699);
+    assert.equal(seen, 0);
+    t.mock.timers.tick(1);
+    assert.equal(seen, 1);
+    for (const type of ['pointerdown', 'touchstart', 'scroll', 'keydown', 'input']) {
+        seen = 0;
+        watchSignup(() => seen++);
+        page.dispatchEvent(new Event(type));
+        page.dispatchEvent(new Event('input'));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(seen, 1);
+        t.mock.timers.tick(2000);
+        assert.equal(seen, 1);
+    }
 });
 
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
@@ -273,7 +310,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
-        const taps = ['week_home_tap', 'week_home_tap', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
+        const taps = ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_play', 'card_pick', 'card_pick', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
     }

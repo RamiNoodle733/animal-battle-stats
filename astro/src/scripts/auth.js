@@ -14,6 +14,7 @@ import { insideApp } from '../lib/in-app.mjs';
 import { firstCard } from '../lib/first-card.mjs';
 import { guestScene } from './ground.js';
 import { guestLevel } from '../lib/guest-level.mjs';
+import { watchSignup } from './signup-seen.js';
 
 const SERVICES = { google: 'Google', github: 'GitHub', roblox: 'Roblox' };
 const root = document.querySelector('[data-auth]');
@@ -32,6 +33,12 @@ const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'))
 learned.then((reader) => {
     if (!reader) return;
     translate(root);
+    const allowance = root.querySelector('.auth-benefits span');
+    if (allowance) {
+        const { days, rounds } = allowance.dataset;
+        allowance.textContent = days ? say('No limit for {days} days, then {rounds} extra rounds a day.', { days, rounds })
+            : say('Extra rounds without a limit.');
+    }
 });
 chooser(root, learned);
 
@@ -65,6 +72,10 @@ if (card) {
 }
 // And whoever has played enough for a level or more sees what they keep, in their own language once it is here.
 const pot = guestLevel();
+if (mode === 'signup' && (waiting || going || card || pot.level > 1)) {
+    root.querySelector('.auth-benefits').remove();
+    root.querySelector('.auth-sub').hidden = false;
+}
 function keepLevel() {
     if (!spot && !going) root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
     root.querySelector('.auth-sub').textContent = say('{bp} BattlePoints and {xp} XP are waiting. Make a free account and it pays out right away.', { bp: count(pot.coins), xp: count(pot.xp) });
@@ -82,7 +93,7 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
 if (mode === 'signup') {
-    guest.then(() => measure('signup_seen'));
+    watchSignup(() => guest.then(() => measure('signup_seen')));
     form.addEventListener('input', ({ target }) => {
         if (target.value && target.type !== 'checkbox') measure('signup_begun');
     });

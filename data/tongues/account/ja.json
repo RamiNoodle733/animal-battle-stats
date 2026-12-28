@@ -2,7 +2,11 @@
  "lines": {
   "Welcome back": "おかえり！",
   "Open your card collection, call fights and join the community.": "カードコレクションを開いて、バトルの勝者を選んで、コミュニティに参加しよう。",
-  "Start your collection": "コレクションを始めよう",
+  "Make a free account": "無料でアカウントを作ろう",
+  "No limit for {days} days, then {rounds} extra rounds a day.": "最初の{days}日間は遊び放題。そのあとは毎日あと{rounds}回遊べるよ。",
+  "Extra rounds without a limit.": "何回でも追加で遊べるよ。",
+  "Your name in this week’s ranking.": "今週のランキングに名前が載るよ。",
+  "A free animal card every day.": "毎日、動物カードが1枚無料でもらえるよ。",
   "Get a free welcome animal card, pick a starter and collect a new card every day.": "動物カードを1枚無料でプレゼント。最初の1匹を選んで、毎日新しいカードを集めよう。",
   "Save your score": "スコアを保存しよう",
   "Your {n} is waiting. Make a free account and it pays out right away.": "{n}点が待ってるよ。無料アカウントを作ると、報酬がすぐもらえるよ。",

@@ -44,7 +44,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view
     week_home_seen                          weekly link in view on the home page, once per page view
-    week_home_tap                           tap on the home page weekly link
+    week_home_tap                           tap anywhere on the weekly box or its button
+    week_home_play                          tap on the weekly box button to play today's fights
     week_play_seen                          today's fights offered under the ranking, in view once per page view
     week_play                               tap on that button
     week_more                               One more round tapped in the weekly place
@@ -55,7 +56,11 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     zoo_done_potter_park, zoo_send_potter_park, zoo_on_potter_park   finish, successful share or copy, daily game link, once per local day
     beat_start, beat_finish                  Could you beat it?
     rare_live                                "Play it live with friends" on Rare Spawn's last screen
-    signup_seen, signup_begun                guest opens signup, first input
+    signup_seen                             since December 28, 2026, once per guest page after 1.5 seconds
+                                            visible in total or the first touch, scroll or keystroke, whichever comes first
+    signup_begun                            first input on signup
+    card_pick                               guest picks a first card on /collection
+    card_join                                a picked first card landed in a new collection, whichever way the account was made
     signup_google, signup_roblox             taps on the signup page
     offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped
     offer_google, offer_roblox               provider taps inside the game offer

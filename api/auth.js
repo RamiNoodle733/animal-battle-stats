@@ -10,7 +10,6 @@
  * POST /api/auth?action=flag-rename - Admin-only: require a user to rename
  * GET /api/auth?action=google-start - Begin Google OAuth sign in
  * GET /api/auth?action=google-callback - Complete Google OAuth sign in
- * POST /api/auth?action=google-tap - Google's one-tap sign-in on our page { credential, returnTo }; answers with the next address
  * GET /api/auth?action=link-google - Begin linking Google to the current user
  * POST /api/auth?action=unlink-google - Unlink Google from the current user
  * GET /api/auth?action=roblox-start - Begin Roblox OAuth sign in (PKCE)
@@ -47,7 +46,7 @@ const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
 const sunday = require('../data/sunday-mail.json');
 const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
-const { readGoogleCredential } = require('../lib/google-credential');
+const accountLink = require('../lib/connect-account');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
 const { canPick, placeOf } = require('../lib/grounds');
@@ -85,7 +84,7 @@ const {
     emailConfigured,
     normalizeNotificationPreferences,
     sendEmail,
-    verifyUnsubscribeToken
+    addressTag, verifyUnsubscribeToken
 } = require('../lib/email');
 const { 
     grantProgress, progressOf, totalXpForLevel,
@@ -104,10 +103,9 @@ const SIGNUP_LIMIT = { windowMs: 60 * 60 * 1000, ipMax: 10, identifierMax: 5 };
 const GENERIC_AUTH_ERROR = 'Unable to complete this request. Please check your details and try again later.';
 const INVALID_LOGIN_ERROR = 'That name, email or password is wrong. If you use Google sign-in, Roblox sign-in or GitHub sign-in, continue with that button.';
 const GOOGLE_PROVIDER = 'google';
-const GOOGLE_OAUTH_SCOPES = ['openid', 'email', 'profile'];
+const GOOGLE_OAUTH_SCOPES = ['openid'];
 const GOOGLE_STATE_COOKIE = 'abs_google_oauth_state';
 const GOOGLE_STATE_MAX_AGE_SECONDS = 10 * 60;
-const GOOGLE_AUTO_LINK_VERIFIED_EMAILS = process.env.GOOGLE_AUTO_LINK_VERIFIED_EMAILS === 'true';
 const ROBLOX_PROVIDER = 'roblox';
 const ROBLOX_OAUTH_SCOPES = ['openid', 'profile'];
 const ROBLOX_STATE_COOKIE = 'abs_roblox_oauth';
@@ -117,6 +115,10 @@ const ROBLOX_OAUTH_BASE = 'https://apis.roblox.com/oauth/v1';
 // unique address on the reserved .invalid TLD (RFC 2606), so nothing can ever be
 // delivered to it; the API reports these accounts as having no email.
 const NO_EMAIL_DOMAIN = 'no-email.invalid';
+
+function placeholder(kind) {
+    return `${kind}-${crypto.randomBytes(12).toString('hex')}@${NO_EMAIL_DOMAIN}`;
+}
 
 function normalizeIdentifier(value) {
     return String(value || '').trim().toLowerCase();
@@ -171,7 +173,7 @@ function getBaseUrl(req) {
 }
 
 async function sendVerificationEmail(req, user, token) {
-    const url = `${getBaseUrl(req)}/api/auth?action=verify-email&email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(token)}`;
+    const url = `${getBaseUrl(req)}/api/auth?action=verify-email&token=${encodeURIComponent(token)}`;
     await sendEmail({
         to: user.email,
         subject: 'Verify your Animal Battle Stats email',
@@ -181,7 +183,7 @@ async function sendVerificationEmail(req, user, token) {
 }
 
 async function sendPasswordResetEmail(req, user, token) {
-    const url = `${getBaseUrl(req)}/reset-password?email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(token)}`;
+    const url = `${getBaseUrl(req)}/reset-password?token=${encodeURIComponent(token)}`;
     await sendEmail({
         to: user.email,
         subject: 'Reset your Animal Battle Stats password',
@@ -258,9 +260,9 @@ function clearGoogleStateCookie(res) {
     appendSetCookie(res, `${GOOGLE_STATE_COOKIE}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}`);
 }
 
-function signSessionToken(user) {
+function signSessionToken(user, connect) {
     return signToken(
-        { userId: user._id, username: user.username },
+        { userId: user._id, username: user.username, ...(connect && { connect }) },
         { expiresIn: '7d' }
     );
 }
@@ -335,6 +337,7 @@ function buildUserPayload(user) {
 
 
 module.exports = async function handler(req, res) {
+    if (req.query?.action === 'google-tap') return res.status(410).end();
     setCorsHeaders(req, res, {
         methods: 'GET, POST, PUT, OPTIONS',
         headers: 'Content-Type, Authorization',
@@ -347,13 +350,13 @@ module.exports = async function handler(req, res) {
 
     const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'google-tap', 'next-guess', 'report'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'own-round', 'beat-count', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
         allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
-        // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
-        requireAllowedOrigin: ['world', 'league', 'own-round', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
+        // A guest who finished today's fights is only counted from our own pages.
+        requireAllowedOrigin: ['world', 'league', 'own-round', 'beat-count', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
@@ -374,9 +377,8 @@ module.exports = async function handler(req, res) {
     if (action === 'providers') {
         if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
         res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
-        // googleId stands in the address of Google's own sign-in page too: it says who asks, and opens nothing.
         const google = getGoogleConfig(req);
-        return res.status(200).json({ success: true, data: { google: Boolean(google), ...(google && { googleId: google.clientId }), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured(), ...(sunday.on && { sundayMail: true }) } });
+        return res.status(200).json({ success: true, data: { google: Boolean(google), roblox: Boolean(getRobloxConfig(req)), github: Boolean(getGithubConfig(req)), email: emailConfigured(), ...(sunday.on && { sundayMail: true }) } });
     }
 
     try {
@@ -445,6 +447,28 @@ module.exports = async function handler(req, res) {
                 }
                 return await handleLogin(req, res);
             
+            case 'allow-email': {
+                if (req.method !== 'POST') return res.status(405).end();
+                const actor = getAuthenticatedRequestUser(req);
+                if (!actor || req.body?.emailAllowed !== true) return res.status(403).end();
+                const user = await User.findById(actor.id);
+                if (!user || (user.passwordChangedAt && signedBefore(getRequestToken(req), user.passwordChangedAt))) return res.status(401).end();
+                await User.updateOne({ _id: user._id }, { $set: { emailAllowed: true } });
+                return res.status(200).json({ success: true });
+            }
+            case 'remove-email': {
+                if (req.method !== 'POST') return res.status(405).end();
+                const actor = getAuthenticatedRequestUser(req);
+                const current = actor && await User.findById(actor.id);
+                if (!current || !hasRealEmail(current) || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
+                    return res.status(403).json({ success: false });
+                }
+                const saved = await User.updateOne({ _id: current._id, email: current.email }, {
+                    $set: { email: placeholder('name'), emailVerified: false, 'emailNotifications.enabled': false },
+                    $unset: { ...oldEmailFields(current), emailVerificationTokenHash: 1, emailVerificationExpiresAt: 1 }
+                });
+                return res.status(saved.modifiedCount ? 200 : 409).json({ success: Boolean(saved.modifiedCount) });
+            }
             case 'add-email':
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 return await handleAddEmail(req, res);
@@ -476,10 +500,6 @@ module.exports = async function handler(req, res) {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
                 }
                 return await handleGoogleCallback(req, res);
-
-            case 'google-tap':
-                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-                return await handleGoogleTap(req, res);
 
             case 'link-google':
                 if (req.method !== 'GET') {
@@ -758,7 +778,7 @@ module.exports = async function handler(req, res) {
                 return res.status(400).json({ success: false, error: 'Invalid action' });
         }
     } catch (error) {
-        console.error('Auth error:', error);
+        console.error('Auth error:', error?.code || error?.name);
         res.status(500).json({ success: false, error: 'Server error. Please try again.' });
     }
 };
@@ -800,7 +820,6 @@ function addOrUpdateGoogleProvider(user, googleProfile) {
     const linkedProvider = findLinkedProvider(user);
     if (linkedProvider) {
         linkedProvider.providerUserId = googleProfile.sub;
-        linkedProvider.email = googleProfile.email;
         linkedProvider.linkedAt = linkedProvider.linkedAt || new Date();
         return;
     }
@@ -808,7 +827,6 @@ function addOrUpdateGoogleProvider(user, googleProfile) {
     user.authProviders.push({
         provider: GOOGLE_PROVIDER,
         providerUserId: googleProfile.sub,
-        email: googleProfile.email,
         linkedAt: new Date()
     });
 }
@@ -852,16 +870,8 @@ async function fetchGoogleProfile(req, code) {
     }
 
     const profile = await profileResponse.json();
-    if (!profile.sub || !profile.email) {
-        throw new Error('Google did not return the required profile details.');
-    }
-
-    return {
-        sub: String(profile.sub),
-        email: normalizeIdentifier(profile.email),
-        emailVerified: profile.email_verified === true || profile.email_verified === 'true',
-        name: profile.name || profile.email
-    };
+    if (typeof profile.sub !== 'string' || !profile.sub) throw new Error('Missing Google id');
+    return { sub: profile.sub };
 }
 
 async function handleGoogleStart(req, res, mode = 'login') {
@@ -892,6 +902,7 @@ async function handleGoogleStart(req, res, mode = 'login') {
         mode,
         returnTo: mode === 'link' ? '/profile?tab=account' : returnTo,
         userId: mode === 'link' ? authUser.id : null,
+        connect: mode === 'link' && req.query.connect === '1',
         createdAt: Date.now()
     });
     setGoogleStateCookie(res, nonce);
@@ -933,17 +944,13 @@ async function handleGoogleCallback(req, res) {
     try {
         return redirectTo(res, await useGoogleProfile(req, res, state, await fetchGoogleProfile(req, String(req.query.code || ''))));
     } catch (error) {
-        console.error('Google OAuth callback error:', error);
+        console.error('Google OAuth callback error:', error?.code || error?.name);
         return redirectTo(res, googleErrorAddress(req, state, 'oauth_failed', 'Google sign-in failed. Please try again.'));
     }
 }
 
 // Signs the Google account in, makes an account for it or links it to the one that is open, and says which page comes next.
 async function useGoogleProfile(req, res, state, googleProfile) {
-    if (!googleProfile.emailVerified || !isValidEmail(googleProfile.email)) {
-        return googleErrorAddress(req, state, 'unverified_email', 'Google did not verify this email address.');
-    }
-
     const alreadyLinkedUser = await User.findOne({
         authProviders: {
             $elemMatch: {
@@ -959,6 +966,12 @@ async function useGoogleProfile(req, res, state, googleProfile) {
             return googleErrorAddress(req, state, 'login_required', 'Log in before linking a Google account.');
         }
 
+        if (state.connect) {
+            if (await accountLink.connect(authUser, 'google', googleProfile.sub, user => addOrUpdateGoogleProvider(user, googleProfile))) {
+                return buildRedirectUrl(req, state.returnTo, { google_linked: '1' });
+            }
+            return googleErrorAddress(req, state, 'already_linked', 'That Google account is already linked to another Animal Battle Stats account.');
+        }
         const currentUser = await User.findById(state.userId);
         if (!currentUser) {
             return googleErrorAddress(req, state, 'login_required', 'Log in before linking a Google account.');
@@ -971,11 +984,6 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         const previous = findLinkedProvider(currentUser, GOOGLE_PROVIDER);
         if (previous && previous.providerUserId !== googleProfile.sub) return googleErrorAddress(req, state, 'already_linked', 'Disconnect your existing Google account first.');
         addOrUpdateGoogleProvider(currentUser, googleProfile);
-        // A player without email can adopt Google's verified one if it is free.
-        if (!hasRealEmail(currentUser) && !await User.exists({ email: googleProfile.email, _id: { $ne: currentUser._id } })) {
-            currentUser.email = googleProfile.email;
-        }
-        if (currentUser.email === googleProfile.email) currentUser.emailVerified = true;
         await currentUser.save();
 
         const token = signSessionToken(currentUser);
@@ -992,28 +1000,12 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
     }
 
-    const existingEmailUser = await User.findOne({ email: googleProfile.email });
-    if (existingEmailUser) {
-        if (GOOGLE_AUTO_LINK_VERIFIED_EMAILS && existingEmailUser.emailVerified && googleProfile.emailVerified) {
-            addOrUpdateGoogleProvider(existingEmailUser, googleProfile);
-            existingEmailUser.lastLogin = new Date();
-            await existingEmailUser.save();
-            const token = signSessionToken(existingEmailUser);
-            setAuthCookie(res, token);
-            return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
-        }
-
-        return googleErrorAddress(req, state, 'existing_account', 'An account already uses that email. Log in first, then use Link Google account from your profile.');
-    }
-
     const user = new User({
         ...await firstIdentity(),
-        email: googleProfile.email,
-        emailVerified: true,
+        email: placeholder('google'),
         authProviders: [{
             provider: GOOGLE_PROVIDER,
             providerUserId: googleProfile.sub,
-            email: googleProfile.email,
             linkedAt: new Date()
         }]
     });
@@ -1023,17 +1015,6 @@ async function useGoogleProfile(req, res, state, googleProfile) {
     setAuthCookie(res, token);
     await recordSiteEvent('signup', { username: user.username }, req, user._id);
     return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'sign_up', auth_method: 'google' });
-}
-
-// Google's one-tap sign-in on our page (astro/src/scripts/one-tap.js). There is no way to Google and back: the page hears where
-// that way would have ended.
-async function handleGoogleTap(req, res) {
-    const googleConfig = getGoogleConfig(req);
-    const profile = googleConfig && await readGoogleCredential(req.body?.credential, googleConfig.clientId).catch(() => null);
-    if (!profile) return res.status(401).json({ success: false, error: 'Google sign-in expired. Please try again.' });
-    const state = { mode: 'login', returnTo: getSafeReturnPath(req.body.returnTo) };
-    const to = await useGoogleProfile(req, res, state, { ...profile, email: normalizeIdentifier(profile.email) });
-    return res.status(200).json({ success: true, data: { to } });
 }
 
 // Deleting your own account (profile → Account → Delete account). It asks for the password, or,
@@ -1110,7 +1091,7 @@ async function handleUnlinkGoogle(req, res) {
     });
 }
 
-// GitHub only grants identity and verified email access, never repository access.
+// GitHub sign-in needs only the public account id.
 // PKCE and a purpose-signed HttpOnly cookie bind the callback to its browser and account.
 function getGithubConfig(req) {
     if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET) return null;
@@ -1136,10 +1117,10 @@ function handleGithubStart(req, res, mode) {
     if (mode === 'link' && !actor) return githubError(req, res, null, 'login_required', 'Log in before linking GitHub.');
     const nonce = crypto.randomBytes(24).toString('hex');
     const verifier = crypto.randomBytes(32).toString('base64url');
-    githubCookie(res, signToken({ purpose: 'github-oauth', nonce, verifier, mode,
+    githubCookie(res, signToken({ purpose: 'github-oauth', nonce, verifier, mode, connect: mode === 'link' && req.query.connect === '1',
         returnTo: mode === 'link' ? '/profile?tab=account' : getSafeReturnPath(req.query.returnTo), userId: mode === 'link' ? actor.id : null }, { expiresIn: 600 }));
     const url = new URL('https://github.com/login/oauth/authorize');
-    Object.entries({ client_id: config.clientId, redirect_uri: config.redirectUri, scope: 'read:user user:email', state: nonce,
+    Object.entries({ client_id: config.clientId, redirect_uri: config.redirectUri, state: nonce,
         code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256', prompt: 'select_account' })
         .forEach(([key, value]) => url.searchParams.set(key, value));
     return redirectTo(res, url.href);
@@ -1167,38 +1148,34 @@ async function handleGithubCallback(req, res) {
         const token = await tokenResponse.json();
         if (!tokenResponse.ok || !token.access_token || token.error) throw new Error('GitHub rejected the authorization code');
         const headers = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token.access_token}`, 'User-Agent': 'AnimalBattleStats' };
-        const [profileResponse, emailsResponse] = await Promise.all([
-            fetch('https://api.github.com/user', { headers, signal: AbortSignal.timeout(10000) }),
-            fetch('https://api.github.com/user/emails', { headers, signal: AbortSignal.timeout(10000) })
-        ]);
-        if (!profileResponse.ok || !emailsResponse.ok) throw new Error('GitHub identity lookup failed');
-        const profile = await profileResponse.json();
-        const emails = await emailsResponse.json();
-        const verified = Array.isArray(emails) ? emails.filter((entry) => entry.verified && typeof entry.email === 'string') : [];
-        const email = normalizeIdentifier((verified.find((entry) => entry.primary) || verified[0])?.email);
-        if (!Number.isSafeInteger(profile.id) || profile.id <= 0 || !isValidEmail(email)) return githubError(req, res, state, 'unverified_email', 'Add a verified email to GitHub, then try again.');
-        const identity = String(profile.id);
+        const profileResponse = await fetch('https://api.github.com/user', { headers, signal: AbortSignal.timeout(10000) });
+        if (!profileResponse.ok) throw new Error('GitHub identity lookup failed');
+        const { id } = await profileResponse.json();
+        if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Missing GitHub id');
+        const identity = String(id);
         const linked = await User.findOne({ authProviders: { $elemMatch: { provider: 'github', providerUserId: identity } } });
         let user;
         let created = false;
         if (state.mode === 'link') {
+            if (state.connect) {
+                const moved = await accountLink.connect(getAuthenticatedUserFromRequest(req), 'github', identity, target => {
+                    target.authProviders.push({ provider: 'github', providerUserId: identity, linkedAt: new Date() });
+                });
+                if (moved) return redirectTo(res, buildRedirectUrl(req, state.returnTo, { github_linked: '1' }));
+                return githubError(req, res, state, 'already_linked', 'That GitHub account belongs to another ABS account.');
+            }
             user = await User.findById(state.userId);
             if (!user) return githubError(req, res, state, 'login_required', 'Log in before linking GitHub.');
             if (linked && String(linked._id) !== String(user._id)) return githubError(req, res, state, 'already_linked', 'That GitHub account belongs to another ABS account.');
             const previous = findLinkedProvider(user, 'github');
             if (previous && previous.providerUserId !== identity) return githubError(req, res, state, 'already_linked', 'Disconnect your existing GitHub account first.');
-            if (!hasRealEmail(user) && !await User.exists({ email, _id: { $ne: user._id } })) user.email = email;
         } else if (linked) {
             user = linked;
         } else {
-            if (await User.exists({ email })) return githubError(req, res, state, 'existing_account', 'An ABS account already uses that email. Log in to it, then link GitHub in Account settings.');
-            user = new User({ ...await firstIdentity(), email, emailVerified: true });
+            user = new User({ ...await firstIdentity(), email: placeholder('github') });
             created = true;
         }
-        const provider = findLinkedProvider(user, 'github');
-        if (provider) provider.email = email;
-        else user.authProviders.push({ provider: 'github', providerUserId: identity, email, linkedAt: new Date() });
-        if (user.email === email) user.emailVerified = true;
+        if (!findLinkedProvider(user, 'github')) user.authProviders.push({ provider: 'github', providerUserId: identity, linkedAt: new Date() });
         user.lastLogin = new Date();
         await user.save();
         setAuthCookie(res, signSessionToken(user));
@@ -1323,6 +1300,7 @@ function handleRobloxStart(req, res, mode = 'login') {
         verifier,
         mode,
         returnTo: mode === 'link' && returnTo === '/' ? '/profile?tab=roblox' : returnTo,
+        connect: mode === 'link' && req.query.connect === '1',
         linkUserId: mode === 'link' ? String(authUser.id) : null
     }, { expiresIn: ROBLOX_STATE_MAX_AGE_SECONDS }));
 
@@ -1442,6 +1420,12 @@ async function handleRobloxCallback(req, res) {
                 return robloxErrorRedirect(req, res, state, 'login_required', 'Log in before connecting a Roblox account.');
             }
 
+            if (state.connect) {
+                if (await accountLink.connect(authUser, 'roblox', robloxProfile.sub, user => applyRobloxLink(user, robloxProfile))) {
+                    return redirectTo(res, buildRedirectUrl(req, state.returnTo, { roblox_linked: '1' }));
+                }
+                return robloxErrorRedirect(req, res, state, 'already_linked', 'That Roblox account is already connected to another Animal Battle Stats account.');
+            }
             const currentUser = await User.findById(state.linkUserId);
             if (!currentUser) {
                 return robloxErrorRedirect(req, res, state, 'login_required', 'Log in before connecting a Roblox account.');
@@ -1481,7 +1465,7 @@ async function handleRobloxCallback(req, res) {
             roblox_welcome: destination === '/' ? '1' : undefined, auth_event: 'sign_up', auth_method: 'roblox'
         }));
     } catch (error) {
-        console.error('Roblox OAuth callback error:', error);
+        console.error('Roblox OAuth callback error:', error?.code || error?.name);
         return robloxErrorRedirect(req, res, state, 'oauth_failed', 'Roblox sign-in failed. Please try again.');
     }
 }
@@ -1938,11 +1922,15 @@ async function handleLogin(req, res) {
         return res.status(401).json({ success: false, error: INVALID_LOGIN_ERROR });
     }
 
+    const from = getAuthenticatedUserFromRequest(req)?.id;
+    const provider = req.body?.connect;
+    const connect = from && ['google', 'github', 'roblox'].includes(provider)
+        ? { from: String(from), provider, until: Date.now() + accountLink.CONNECT_MS } : null;
     await clearAuthAttempt('login', req, normalizedLogin, LOGIN_LIMIT);
     user.lastLogin = new Date();
     await user.save();
 
-    const token = signSessionToken(user);
+    const token = signSessionToken(user, connect);
     setAuthCookie(res, token);
 
     await recordSiteEvent('login', { username: user.username }, req, user._id);
@@ -1959,9 +1947,8 @@ async function handleLogin(req, res) {
 
 // ==================== SIGNUP ====================
 async function handleSignup(req, res) {
-    const { username, email, password } = req.body || {};
-    const normalizedEmail = normalizeIdentifier(email);
-    const signupIdentifier = normalizedEmail || username;
+    const { username, password } = req.body || {};
+    const signupIdentifier = username;
 
     if (!await consumeAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT)) {
         res.setHeader('Retry-After', String(Math.ceil(SIGNUP_LIMIT.windowMs / 1000)));
@@ -1981,10 +1968,6 @@ async function handleSignup(req, res) {
         return res.status(400).json({ success: false, error: passwordError });
     }
 
-    if ((email !== undefined && typeof email !== 'string') || (normalizedEmail && !isValidEmail(normalizedEmail))) {
-        return res.status(400).json({ success: false, error: 'Please provide a valid email address' });
-    }
-
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
         return res.status(400).json({ success: false, error: 'Usernames are 3 to 20 letters, numbers or underscores.' });
     }
@@ -1995,26 +1978,22 @@ async function handleSignup(req, res) {
 
     // A name is taken in any capitals, because everything that looks a player up ignores them.
     const existingUser = await User.findOne({
-        $or: [...(normalizedEmail ? [{ email: normalizedEmail }] : []), nameQuery(username)]
+        $or: [nameQuery(username)]
     });
 
     if (existingUser) {
-        const field = existingUser.email === normalizedEmail ? 'email' : 'username';
         return res.status(400).json({
             success: false,
-            error: `An account with this ${field} already exists`
+            error: 'An account with this username already exists'
         });
     }
 
-    const verification = normalizedEmail ? newVerification() : null;
     const user = new User({
         username,
-        email: normalizedEmail || `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
+        email: `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
         publicNameChosen: true,
-        ...(normalizedEmail && initialTopics(req.body)),
         password,
-        emailVerified: false,
-        ...verification?.fields
+        emailVerified: false
     });
 
     try {
@@ -2025,8 +2004,6 @@ async function handleSignup(req, res) {
     }
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 
-    const mailed = verification ? await mailVerification(req, user, verification.token) : false;
-
     const token = signSessionToken(user);
     setAuthCookie(res, token);
 
@@ -2034,11 +2011,11 @@ async function handleSignup(req, res) {
 
     res.status(201).json({
         success: true,
-        message: `Account created successfully.${mailed ? ' Please check your email to verify your account.' : ''}`,
+        message: 'Account created successfully.',
         data: {
             user: buildUserPayload(user),
             token,
-            mailed
+            mailed: false
         }
     });
 }
@@ -2057,9 +2034,15 @@ async function mailVerification(req, user, verificationToken) {
     const mailed = await Promise.race([
         sendVerificationEmail(req, user, verificationToken).then(() => true),
         new Promise((resolve) => { patience = setTimeout(resolve, 6000, false); })
-    ]).catch((error) => { console.error('Verification email not sent:', error.message); return false; });
+    ]).catch((error) => { console.error('Verification email not sent:', error?.code || error?.name); return false; });
     clearTimeout(patience);
     return mailed;
+}
+
+// An explicit edit also retires old reset links and the address copied by earlier provider sign-ins.
+function oldEmailFields(user) {
+    return { passwordResetTokenHash: 1, passwordResetExpiresAt: 1,
+        ...(user.authProviders?.length && { 'authProviders.$[].email': 1 }) };
 }
 
 async function handleAddEmail(req, res) {
@@ -2077,6 +2060,7 @@ async function handleAddEmail(req, res) {
     if (!current || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
         return res.status(401).json({ success: false, error: 'Authentication required' });
     }
+    if (!hasRealEmail(current) && !current.emailAllowed) return res.status(403).json({ success: false });
     const already = () => res.status(409).json({ success: false, error: 'You already have an email.' });
     if (sunday.on && req.body.resend === true && current.email === email && !current.emailVerified && emailConfigured()) {
         const { token, fields } = newVerification();
@@ -2084,15 +2068,16 @@ async function handleAddEmail(req, res) {
         const mailed = Boolean(saved.modifiedCount) && await mailVerification(req, current, token);
         return res.status(200).json({ success: true, data: { mailed } });
     }
-    if (hasRealEmail(current)) return already();
+    const replacing = hasRealEmail(current);
+    if (replacing && (req.body.replace !== true || current.email === email)) return already();
     const taken = () => res.status(400).json({ success: false, error: 'An account with this email already exists' });
     if (await User.exists({ email })) return taken();
     const { token, fields } = newVerification();
     // Match the original placeholder too: only one of two simultaneous requests can win.
     let user;
     try {
-        user = await User.findOneAndUpdate({ _id: current._id, email: current.email },
-            { $set: { email, emailVerified: false, ...fields } }, { returnDocument: 'after', runValidators: true });
+        user = await User.findOneAndUpdate({ _id: current._id, email: current.email, ...(!replacing && { emailAllowed: true }) },
+            { $set: { email, emailVerified: false, ...fields }, ...(replacing && { $unset: oldEmailFields(current) }) }, { returnDocument: 'after', runValidators: true });
     } catch (error) {
         if (error.code === 11000) return taken();
         throw error;
@@ -2106,15 +2091,13 @@ async function handleAddEmail(req, res) {
 // ==================== EMAIL VERIFICATION ====================
 async function handleVerifyEmail(req, res) {
     const source = req.method === 'GET' ? req.query : req.body;
-    const email = normalizeIdentifier(source.email);
     const token = String(source.token || '');
 
-    if (!hasRealEmail({ email }) || !token) {
+    if (!token) {
         return res.status(400).json({ success: false, error: 'Verification link is invalid or expired.' });
     }
 
     const user = await User.findOne({
-        email,
         emailVerificationTokenHash: hashToken(token),
         emailVerificationExpiresAt: { $gt: new Date() }
     });
@@ -2139,13 +2122,14 @@ async function handleVerifyEmail(req, res) {
 
 // ==================== FORGOT PASSWORD ====================
 async function handleForgotPassword(req, res) {
+    const name = typeof req.body?.username === 'string' && /^[A-Za-z0-9_]{3,20}$/.test(req.body.username) ? req.body.username : '';
     const email = normalizeIdentifier(req.body?.email || req.body?.login);
     const genericResponse = {
         success: true,
         message: 'If an account matches that email, a password reset link has been sent.'
     };
 
-    if (!hasRealEmail({ email })) {
+    if (!name && !hasRealEmail({ email })) {
         return res.status(200).json(genericResponse);
     }
 
@@ -2160,7 +2144,7 @@ async function handleForgotPassword(req, res) {
         }),
         consumeRateLimit({
             scope: 'forgot-password-email',
-            identity: email,
+            identity: name.toLowerCase() || email,
             max: 3,
             windowMs: 60 * 60 * 1000
         })
@@ -2169,7 +2153,7 @@ async function handleForgotPassword(req, res) {
         return res.status(200).json(genericResponse);
     }
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne(name ? nameQuery(name) : { email });
     if (user && hasRealEmail(user)) {
         const { token, tokenHash } = createOneTimeToken();
         user.passwordResetTokenHash = tokenHash;
@@ -2183,7 +2167,6 @@ async function handleForgotPassword(req, res) {
 
 // ==================== RESET PASSWORD ====================
 async function handleResetPassword(req, res) {
-    const email = normalizeIdentifier(req.body?.email);
     const token = String(req.body?.token || '');
     const password = req.body?.password;
 
@@ -2192,12 +2175,11 @@ async function handleResetPassword(req, res) {
         return res.status(400).json({ success: false, error: passwordError });
     }
 
-    if (!hasRealEmail({ email }) || !token) {
+    if (!token) {
         return res.status(400).json({ success: false, error: 'Reset link is invalid or expired.' });
     }
 
     const user = await User.findOne({
-        email,
         passwordResetTokenHash: hashToken(token),
         passwordResetExpiresAt: { $gt: new Date() }
     }).select('+password');
@@ -2333,12 +2315,12 @@ async function handleUnsubscribe(req, res) {
     const token = String(req.query.token || req.body?.token || '');
     const payload = verifyUnsubscribeToken(token);
 
-    if (!payload?.userId || !payload?.email) {
+    if (!payload?.userId || (!payload.email && !payload.addressTag)) {
         return res.status(400).json({ success: false, error: 'Unsubscribe link is invalid.' });
     }
 
-    const user = await User.findOne({ _id: payload.userId, email: normalizeIdentifier(payload.email) });
-    if (!user) {
+    const user = await User.findOne({ _id: payload.userId });
+    if (!user || (payload.addressTag ? addressTag(user.email) !== payload.addressTag : user.email !== normalizeIdentifier(payload.email))) {
         return res.status(404).json({ success: false, error: 'User not found.' });
     }
 
@@ -2432,7 +2414,7 @@ async function handleMe(req, res) {
     res.status(200).json({
         success: true,
         data: {
-            user: { ...buildUserPayload(user), ...await weekForPage(req, user), untracked, unseen: await require('../lib/news').unseen(user) },
+            user: { ...buildUserPayload(user), connectProvider: await accountLink.offer(user), ...await weekForPage(req, user), untracked, unseen: await require('../lib/news').unseen(user) },
             token: session
         }
     });

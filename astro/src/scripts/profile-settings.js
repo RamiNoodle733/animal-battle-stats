@@ -187,24 +187,55 @@ export function makeSettings({ root, player, onChange, reload }) {
     const saveEmail = add.querySelector('button');
     const emailNote = $('[data-email-note]');
     let say = (line) => line;
-    if (me.hasEmail === false) {
-        let kept;
-        try { kept = localStorage.getItem('abs:tongue'); } catch { /* browser language */ }
-        const code = (new URLSearchParams(location.search).get('lang') || kept || navigator.language).split('-')[0];
-        accountWords(code).then((words) => {
-            say = words;
-            add.querySelector('span').textContent = say('Email');
-            add.querySelector('small').textContent = say('Only to get back in if you forget your password. Never shown to anyone.');
-            saveEmail.textContent = say('Add email');
+    let emailOpen = false;
+    let asking = false;
+    let canEnter = () => false;
+    const editEmail = $('[data-edit-email]');
+    const replace = $('[data-replace-email]');
+    const remove = $('[data-remove-email]');
+    let kept;
+    try { kept = localStorage.getItem('abs:tongue'); } catch { /* browser language */ }
+    const code = (new URLSearchParams(location.search).get('lang') || kept || navigator.language).split('-')[0];
+    const translated = accountWords(code).then(words => {
+        say = words;
+        add.querySelector('span').textContent = say('Email');
+        add.querySelector('small').textContent = say('Only to get back in if you forget your password. Never shown to anyone.');
+        remove.textContent = say('Remove email');
+        paintAccount();
+    }).catch(() => { /* English still works offline */ });
+
+    async function askEmail() {
+        if (asking) return;
+        asking = true;
+        replace.hidden = true;
+        await translated;
+        const { askFirst, visitChoice } = await import('../lib/visit.mjs');
+        canEnter = () => visitChoice() === 'open';
+        askFirst(add, say, async () => {
+            const result = await post('allow-email', { emailAllowed: true });
+            emailOpen = result.ok && result.body.success && visitChoice() === 'open';
+            if (!emailOpen) {
+                emailNote.hidden = false;
+                emailNote.textContent = say('Something went wrong. Please try again.');
+            }
             paintAccount();
-        }).catch(() => { /* English still works offline */ });
+        });
     }
+    replace.addEventListener('click', askEmail);
+    remove.addEventListener('click', async () => {
+        if (!confirm(say('Remove your email?'))) return;
+        remove.disabled = true;
+        const result = await post('remove-email');
+        if (result.ok && result.body.success) return location.reload();
+        remove.disabled = false;
+        toast(say('Something went wrong. Please try again.'));
+    });
     saveEmail.disabled = false;
     add.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (saveEmail.disabled || me.hasEmail !== false) return;
+        if (saveEmail.disabled || add.hidden || !emailOpen || !canEnter()) return;
         saveEmail.disabled = true;
-        const result = await post('add-email', { email: add.elements.email.value.trim() });
+        const result = await post('add-email', { email: add.elements.email.value.trim(), ...(me.hasEmail && { replace: true }) });
         saveEmail.disabled = false;
         emailNote.hidden = false;
         if (!result.ok || !result.body.success) {
@@ -215,7 +246,9 @@ export function makeSettings({ root, player, onChange, reload }) {
             return;
         }
         const { email, mailed } = result.body.data;
-        change({ email, hasEmail: true, emailVerified: false });
+        emailOpen = asking = replace.hidden = false;
+        add.reset();
+        change({ email, hasEmail: true, emailVerified: false, authProviders: me.authProviders?.map(p => ({ ...p, email: null })) });
         emailNote.textContent = say(mailed ? 'Check your email to verify it.' : 'Email saved. We could not send the link.');
     });
 
@@ -230,7 +263,11 @@ export function makeSettings({ root, player, onChange, reload }) {
 
     function paintAccount() {
         const hasEmail = me.hasEmail !== false;
-        add.hidden = hasEmail;
+        editEmail.hidden = false;
+        remove.hidden = !hasEmail;
+        replace.textContent = say(hasEmail ? 'Change email' : 'Add email');
+        saveEmail.textContent = hasEmail ? say('Change email') : say('Add email');
+        add.hidden = !emailOpen || !canEnter();
         $('[data-p-email]').textContent = hasEmail ? me.email || '–' : say('No email yet');
         const verified = $('[data-p-verified]');
         verified.hidden = !hasEmail || (ready.email === false && !me.emailVerified);

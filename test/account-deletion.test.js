@@ -93,6 +93,21 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.deepEqual([last[0], last[1], String(last[2]._id)], ['User', 'deleteOne', String(userId)], 'the account goes last, so a failed run can be repeated');
 
         assert.equal(await deleteAccount(new mongoose.Types.ObjectId()), null, 'nothing to do for an unknown account');
+
+        const newer = [new mongoose.Types.ObjectId(), new mongoose.Types.ObjectId()];
+        const copies = [];
+        t.mock.method(require('../lib/account-copy'), 'keepCopy', async (id, by) => {
+            copies.push([id, by]);
+            return { expiresAt: new Date() };
+        });
+        models.User.findById = async id => ({ _id: id });
+        models.User.find = async filter => filter.movedTo === userId ? newer.map(_id => ({ _id })) : [];
+        calls.length = 0;
+        await deleteAccount(userId, { copy: true, by: 'staff' });
+        const order = [...newer, userId];
+        assert.deepEqual(copies, order.map(id => [id, 'staff']));
+        assert.deepEqual(deleted('GameRound'), order.map(u => ({ u })));
+        assert.deepEqual(deleted('User'), order.map(_id => ({ _id })));
     } finally {
         for (const [name, op, original] of saved) {
             if (original === undefined) delete models[name][op];

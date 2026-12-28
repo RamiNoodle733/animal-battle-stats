@@ -132,9 +132,10 @@ test('the seven fights of the day: every line in every language, and jokes for e
 
 test('the page to make an account: every line, in each language that has them', () => {
     const wanted = new Set(linesIn(read('astro', 'src', 'scripts', 'auth.js')));
+    for (const line of linesIn(read('astro', 'src', 'lib', 'visit.mjs'))) wanted.add(line);
     const accounts = load('account');
     assert.deepEqual(Object.keys(accounts).sort(), Object.keys(FILES).sort());
-    for (const file of ['profile-settings.js', 'join-form.js']) {
+    for (const file of ['profile-settings.js', 'join-form.js', 'connect-account.js']) {
         for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
     }
     const page = read('astro', 'src', 'components', 'AuthScreen.astro');
@@ -150,8 +151,11 @@ test('the page to make an account: every line, in each language that has them', 
         assert.ok(server.includes(line), `the server doesn't say it like this any more: ${line}`);
         wanted.add(line.replace('\\', ''));
     }
-    assert.ok(server.includes('`An account with this ${field} already exists`'));
-    for (const field of ['email', 'username']) wanted.add(`An account with this ${field} already exists`);
+    for (const field of ['email', 'username']) {
+        const line = `An account with this ${field} already exists`;
+        assert.ok(server.includes(line));
+        wanted.add(line);
+    }
     const parts = (line) => (line.match(/\{\w+\}|<\/?\w+>/g) || []).sort();
     for (const [code, { lines }] of Object.entries(accounts)) {
         assert.deepEqual([...wanted].filter((line) => !Object.hasOwn(lines, line)), [], `${code}: missing`);

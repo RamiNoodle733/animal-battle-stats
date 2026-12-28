@@ -80,7 +80,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
         authProviders: [{ provider: 'google' }], economy: { extreme: { played: 2 }, rounds: { played: 1 } } };
     const state = {};
     t.mock.method(User, 'findById', async () => user);
-    t.mock.method(User, 'find', async () => [user]);
+    t.mock.method(User, 'find', async filter => filter.movedTo ? [] : [user]);
     t.mock.method(User.collection, 'findOne', async () => user);
     t.mock.method(Deleted, 'find', async () => []);
     t.mock.method(Deleted, 'findById', () => ({ lean: async () => state.copy }));

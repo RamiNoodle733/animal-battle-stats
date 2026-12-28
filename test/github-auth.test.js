@@ -33,7 +33,9 @@ function stub(modulePath, exports) {
     };
 }
 
+const events = [];
 async function withApi(env, run) {
+    events.length = 0;
     const saved = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));
     Object.entries(env).forEach(([key, value]) => {
         if (value === undefined) delete process.env[key];
@@ -41,7 +43,7 @@ async function withApi(env, run) {
     });
     const restores = [
         stub('../lib/mongodb', { connectToDatabase: async () => {} }),
-        stub('../lib/site-events', { recordSiteEvent: async () => {} }),
+        stub('../lib/site-events', { recordSiteEvent: async (type, data) => { events.push([type, data]); } }),
         stub('../lib/distributed-rate-limit', { consumeRateLimit: async () => ({ allowed: true }) })
     ];
     const apiPath = require.resolve('../api/auth');
@@ -98,8 +100,7 @@ function withFetch(routes, run) {
 
 const GITHUB_ROUTES = [
     ['https://github.com/login/oauth/access_token', [200, { access_token: 'access' }]],
-    ['https://api.github.com/user/emails', [200, [{ email: 'player@example.com', primary: true, verified: true }]]],
-    ['https://api.github.com/user', [200, { id: 1234, login: 'TigerKid_22' }]]
+    ['https://api.github.com/user', [200, { id: 1234, email: 'public@example.invalid' }]]
 ];
 
 function linkedUser(fields = {}) {
@@ -136,7 +137,7 @@ test('GitHub authorization uses PKCE, identity-only scopes and a cookie which ca
     assert.equal(verifyToken(cookie.value), null);
     const state = verifyPurposeToken(cookie.value, 'github-oauth');
     assert.equal(url.searchParams.get('code_challenge'), crypto.createHash('sha256').update(state.verifier).digest('base64url'));
-    assert.equal(url.searchParams.get('scope'), 'read:user user:email');
+    assert.equal(url.searchParams.has('scope'), false);
     assert.equal(state.returnTo, '/');
     assert.equal(url.href.includes(state.verifier), false);
 }));
@@ -148,14 +149,18 @@ test('a forged callback never contacts GitHub', () => withApi(CONFIGURED, async 
         assert.match(cookieValue(res, 'abs_github_oauth').raw, /Max-Age=0/);
     });
 }));
-test('first GitHub sign-in creates a usable account using a verified email and discards the access token', () => withApi(CONFIGURED, async (handler) => {
+test('first GitHub sign-in creates a usable account without an email and discards the access token', () => withApi(CONFIGURED, async (handler) => {
     let saved;
     User.findOne = async () => null;
     User.exists = async () => false;
     User.prototype.save = async function () { saved = this; };
     await withFetch(GITHUB_ROUTES, async (calls) => {
         const res = await callback(handler);
-        assert.equal(saved.email, 'player@example.com');
+        assert.match(saved.email, /@no-email\.invalid$/);
+        assert.equal(calls.length, 2);
+        assert.ok(!JSON.stringify(events).includes('@'));
+        assert.ok(!JSON.stringify(saved).includes('public@'));
+        assert.equal(saved.authProviders[0].email, undefined);
         assert.equal(saved.authProviders[0].providerUserId, '1234');
         assert.match(saved.username, /^[A-Za-z\d]{3,20}$/);
         assert.equal(saved.publicNameChosen, false);
@@ -164,23 +169,6 @@ test('first GitHub sign-in creates a usable account using a verified email and d
         assert.equal(JSON.stringify(saved).includes('access_token'), false);
         assert.ok(new URLSearchParams(calls[0].options.body).get('code_verifier'));
         assert.equal(new URL(res.getHeader('Location')).searchParams.get('auth_event'), 'sign_up');
-    });
-}));
-test('GitHub cannot take over an ABS account just by matching its email', () => withApi(CONFIGURED, async (handler) => {
-    User.findOne = async () => null;
-    User.exists = async () => true;
-    User.prototype.save = async () => assert.fail('must not save');
-    await withFetch(GITHUB_ROUTES, async () => {
-        const res = await callback(handler);
-        assert.equal(new URL(res.getHeader('Location')).searchParams.get('github_error'), 'existing_account');
-        assert.equal(cookieValue(res, 'abs_auth_token'), null);
-    });
-}));
-test('unverified GitHub emails cannot create an account', () => withApi(CONFIGURED, async (handler) => {
-    User.prototype.save = async () => assert.fail('must not save');
-    await withFetch(GITHUB_ROUTES.map(([url, response]) => [url, url.endsWith('/emails') ? [200, [{ email: 'player@example.com', verified: false }]] : response]), async () => {
-        const res = await callback(handler);
-        assert.equal(new URL(res.getHeader('Location')).searchParams.get('github_error'), 'unverified_email');
     });
 }));
 test('linking requires the same ABS session at start and callback', () => withApi(CONFIGURED, async (handler) => {
@@ -213,6 +201,7 @@ test('linking retains existing cards and returning GitHub sign-in opens that acc
         assert.equal(user.battlePoints, 777);
         User.findOne = async () => user;
         const login = await callback(handler);
+        assert.ok(user.email === 'player@example.com' && user.battlePoints === 777);
         assert.equal(verifyToken(cookieValue(login, 'abs_auth_token').value).id, String(user._id));
     });
 }));
@@ -259,3 +248,35 @@ test('Google OAuth state cannot be tampered with or used as a login session', ()
     });
 }));
 
+
+test('Google uses only the id for new and returning accounts', () => withApi({ GOOGLE_CLIENT_ID: 'client', GOOGLE_CLIENT_SECRET: 'test' }, async handler => {
+    let saved;
+    User.exists = async () => false;
+    User.findOne = async filter => filter.authProviders ? saved : null;
+    User.prototype.save = async function () { saved = this; };
+    await withFetch([
+        ['https://oauth2.googleapis.com/token', [200, { access_token: 'test' }]],
+        ['https://www.googleapis.com/oauth2/v3/userinfo', [200, { sub: '42' }]]
+    ], async () => {
+        async function enter() {
+            const start = await startFlow(handler, { action: 'google-start', query: { returnTo: '/games' } });
+            const url = new URL(start.getHeader('Location'));
+            assert.equal(url.searchParams.get('scope'), 'openid');
+            const result = response();
+            await handler({ method: 'GET', query: { action: 'google-callback', state: url.searchParams.get('state'), code: 'test' },
+                headers: { host: 'animalbattlestats.com', cookie: cookieValue(start, 'abs_google_oauth_state').raw.split(';')[0] } }, result);
+            assert.equal(new URL(result.getHeader('Location')).pathname, '/games');
+            return verifyToken(cookieValue(result, 'abs_auth_token').value).id;
+        }
+        const id = await enter();
+        assert.match(saved.email, /@no-email\.invalid$/);
+        assert.equal(saved.authProviders[0].email, undefined);
+        saved.email = 'saved@example.invalid';
+        saved.authProviders[0].email = saved.email;
+        saved.battlePoints = 81;
+        assert.equal(await enter(), id);
+        assert.ok(saved.email === 'saved@example.invalid' && saved.authProviders[0].email === saved.email && saved.battlePoints === 81);
+        assert.equal(events.length, 2);
+        assert.ok(!JSON.stringify(events).includes('@'));
+    });
+}));

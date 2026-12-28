@@ -167,6 +167,10 @@ const art = (name) => `/images/games/extreme-diff/${name}.webp`;
 
             <div class="p-pane" data-p-pane="account" hidden>
                 <div class="p-row"><span><b>Email</b><span data-p-email>–</span></span><span class="chip" data-p-verified>–</span></div>
+                <div data-edit-email hidden>
+                    <button type="button" class="btn btn-sm" data-replace-email>Change email</button>
+                    <button type="button" class="btn btn-sm" data-remove-email>Remove email</button>
+                </div>
                 <form class="auth-form" data-add-email hidden method="post" novalidate>
                     <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required /><small>Only to get back in if you forget your password. Never shown to anyone.</small></label>
                     <button class="btn btn-gold" type="submit" disabled>Add email</button>

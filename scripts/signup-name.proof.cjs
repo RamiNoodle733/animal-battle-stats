@@ -40,19 +40,20 @@ async function proof() {
     }
     const stored = () => User.findOne({ username }).select('+password +emailVerificationTokenHash +emailVerificationExpiresAt').lean();
     step = 'name signup and session';
-    const signup = await call('signup', { username, password, updates: true });
+    const signup = await call('signup', { username, password, email: address, updates: true });
     assert.equal(signup.status, 201);
     assert.ok(signup.cookie && signup.body.message === 'Account created successfully.');
     assert.equal(signup.body.data.mailed, false);
     assert.equal(signup.body.data.user.email, null);
     const before = await stored();
     assert.match(before.email, /^name-[a-f0-9]{16}@no-email\.invalid$/);
+    assert.ok(!JSON.stringify([before, signup.body]).includes(address));
     assert.ok(before.password && before.password !== password);
     assert.ok(!before.emailVerified && !before.emailVerificationTokenHash && !before.emailVerificationExpiresAt && !before.emailNotifications.enabled);
     const me = await call('me', null, signup.cookie);
     assert.ok(me.body.data.user.email === null && !me.body.data.user.hasEmail);
     step = 'rejected input and login by name';
-    for (const fields of [{ username: username.toLowerCase() }, { username: 'x' }, { password: 'short' }, { email: before.email.toUpperCase() }]) {
+    for (const fields of [{ username: username.toLowerCase() }, { username: 'x' }, { password: 'short' }]) {
         assert.equal((await call('signup', { username, password, ...fields })).status, 400);
     }
     assert.equal((await call('login', { login: username.toLowerCase(), password })).status, 200);
@@ -62,6 +63,8 @@ async function proof() {
     step = 'simultaneous email requests';
     const add = (email) => call('add-email', { email }, signup.cookie);
     assert.equal((await add(before.email)).status, 400);
+    assert.equal((await add(address)).status, 403);
+    assert.equal((await call('allow-email', { emailAllowed: true }, signup.cookie)).status, 200);
     const results = await Promise.all([add(address), add('other-' + address)]);
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
     const after = await stored();
@@ -73,7 +76,8 @@ async function proof() {
     assert.equal(mail.length, 1);
     step = 'verification and login by email';
     const link = new URL(mail[0].text.match(/https?:\/\/\S+/)[0]);
-    const checked = await call('verify-email', { email: after.email, token: link.searchParams.get('token') });
+    assert.ok(!link.searchParams.has('email'));
+    const checked = await call('verify-email', { token: link.searchParams.get('token') });
     assert.equal(checked.status, 200);
     assert.equal((await stored()).emailVerified, true);
     assert.equal((await call('login', { login: after.email, password })).status, 200);

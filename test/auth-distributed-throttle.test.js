@@ -95,7 +95,7 @@ for (const action of ['login', 'signup']) {
                 const res = response();
                 const body = action === 'login'
                     ? { login: ' Target@Example.COM ', password: 'not-the-password' }
-                    : { username: 'Target', email: ' Target@Example.COM ', password: 'valid-password' };
+                    : { username: 'Target', password: 'valid-password' };
 
                 await handler({ method: 'POST', query: { action }, headers: {}, body }, res);
 
@@ -106,7 +106,7 @@ for (const action of ['login', 'signup']) {
                 assert.equal(userLookupCalled, false);
                 assert.deepEqual(policies.map(({ scope, identity }) => ({ scope, identity })), [
                     { scope: `${action}-attempt-ip`, identity: '203.0.113.10' },
-                    { scope: `${action}-attempt-id`, identity: 'target@example.com' }
+                    { scope: `${action}-attempt-id`, identity: action === 'login' ? 'target@example.com' : 'target' }
                 ]);
             });
         } finally {
@@ -161,7 +161,7 @@ test('login and signup reject malformed credential types before account access',
             for (const [action, body] of [
                 ['login', { login: { $ne: null }, password: 7 }],
                 ['signup', { username: ['Rami'], email: 'not-an-email', password: 'valid-password' }],
-                ['signup', { username: 'Rami', email: 'not-an-email', password: 'valid-password' }]
+                ['signup', { username: 'Rami', password: 7 }]
             ]) {
                 const res = response();
                 await handler({ method: 'POST', query: { action }, headers: {}, body }, res);
@@ -184,7 +184,7 @@ test('a username is taken in any capitals, and logs in in any', async () => {
         await withAuthApi({ consumeRateLimit: async () => ({ allowed: true, remaining: 5 }), clearRateLimit: async () => {}, clientAddress: () => '203.0.113.10' }, async (handler) => {
             for (const username of ['coolkid', 'COOLKID', 'CoolKid']) {
                 const res = response();
-                await handler({ method: 'POST', query: { action: 'signup' }, headers: {}, body: { username, email: 'other@example.com', password: 'valid-password' } }, res);
+                await handler({ method: 'POST', query: { action: 'signup' }, headers: {}, body: { username, password: 'valid-password' } }, res);
                 assert.deepEqual([res.code, res.body.error], [400, 'An account with this username already exists']);
             }
             await handler({ method: 'POST', query: { action: 'login' }, headers: {}, body: { login: ' Coolkid ', password: 'valid-password' } }, response());

@@ -610,6 +610,7 @@ function serveNotFound(req, res) {
 
 async function runApi(req, res, match, query) {
     req.query = { ...query, ...match.params };
+    if (req.query.action === 'google-tap' && path.basename(match.route.file) === 'auth.js') return res.status(410).end();
     req.cookies = parseCookies(req.headers.cookie);
     try {
         const buffer = ['GET', 'HEAD'].includes(req.method) ? Buffer.alloc(0) : await readBody(req);

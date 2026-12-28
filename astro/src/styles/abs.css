@@ -709,6 +709,8 @@ button[type].is-waiting, a.is-waiting { filter: grayscale(0.6) brightness(0.8); 
 .field:focus-within { border-color: var(--gold); }
 .field input, .field select { flex: 1; min-width: 0; height: 38px; background: transparent; border: 0; outline: none; }
 .field select option { background: #17181c; }
+/* The question in front of an email box or the reminder (lib/visit.mjs) stands on pages whose own styles don't reach it. */
+.visit:not([hidden]) { display: grid; gap: 12px; justify-items: start; margin-block: 14px; }
 .field svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
 
 /* ---------------------------------------------------------------- tiers & stars */

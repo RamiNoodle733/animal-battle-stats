@@ -26,16 +26,14 @@ const { BSON } = mongoose.mongo;
 const originalTime = Date.now;
 const request = global.fetch;
 const providerId = () => String(randomInt(100000000, 999999999));
-const google = () => ({ sub: providerId(), email: fresh() + '@example.test', emailVerified: true });
+const google = () => ({ sub: providerId() });
 let returning;
-require('../lib/google-credential').readGoogleCredential = async () => returning || google();
 let robloxName;
 global.fetch = async url => {
     const { hostname, pathname } = new URL(url);
     if (pathname.endsWith('/token') || pathname.endsWith('/access_token')) return Response.json({ access_token: fresh() });
-    if (hostname === 'www.googleapis.com') return Response.json({ ...google(), email_verified: true });
+    if (hostname === 'www.googleapis.com') return Response.json(returning || google());
     if (hostname === 'apis.roblox.com') return Response.json({ sub: providerId(), preferred_username: robloxName });
-    if (pathname === '/user/emails') return Response.json([{ email: fresh() + '@example.test', primary: true, verified: true }]);
     if (pathname === '/user') return Response.json({ id: Number(providerId()), login: 'trainer_9876' });
     throw new Error('Unexpected external request');
 };
@@ -56,20 +54,18 @@ async function ask(path, cookie, body, method) {
     assert.equal(answer.success, true);
     return answer.data;
 }
+async function providerLogin(provider) {
+    const start = await call('auth?action=' + provider + '-start');
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    assert.ok(state);
+    const response = await call('auth?action=' + provider + '-callback&code=sample&state=' + encodeURIComponent(state), cookies(start));
+    assert.equal(response.status, 302);
+    return response;
+}
 async function signIn(provider, preferred) {
     step = provider;
     robloxName = preferred;
-    let response;
-    if (provider === 'google-tap') {
-        response = await call('auth?action=google-tap', '', { credential: fresh() });
-        assert.ok(response.ok);
-    } else {
-        const start = await call('auth?action=' + provider + '-start');
-        const state = new URL(start.headers.get('location')).searchParams.get('state');
-        assert.ok(state);
-        response = await call('auth?action=' + provider + '-callback&code=sample&state=' + encodeURIComponent(state), cookies(start));
-        assert.equal(response.status, 302);
-    }
+    const response = await providerLogin(provider);
     const session = cookies(response);
     const { user } = await ask('auth?action=me', session);
     assert.ok(user?.needsPublicName);
@@ -95,7 +91,6 @@ async function run() {
     origin = 'http://127.0.0.1:' + server.address().port;
     process.env.SITE_ORIGIN = process.env.APP_URL = origin;
     const other = await signIn('google');
-    await signIn('google-tap');
     await signIn('github');
     await signIn('roblox', 'Fox' + providerId());
     await signIn('roblox', 'trainer_8765');
@@ -238,7 +233,7 @@ async function run() {
     assert.ok(!await chat.exists({ _id: post._id }));
     assert.ok(!JSON.stringify(await ask('community?action=leaderboard&limit=50')).includes(admin));
     const gone = await view(firstPick);
-    assert.ok(gone.person.deletedAt && gone.person.email === beforeDelete.email);
+    assert.ok(gone.person.deletedAt && !gone.person.email && beforeDelete.email.endsWith('@no-email.invalid'));
     assert.equal(gone.total, original.total);
     const archived = await Deleted.findById(uid).lean();
     assert.equal(archived.expiresAt - archived.deletedAt, 30 * 86400000);
@@ -251,9 +246,8 @@ async function run() {
     assert.ok(await Claim.exists({ claimKey: key }) && await Round.exists({ _id: key }));
     assert.ok(!await SiteActivity.exists({ accountId: uid, expiresAt: { $exists: true } }));
     assert.ok(!await Deleted.exists({ _id: uid }) && !await chat.exists({ _id: post._id }));
-    returning = { sub: restored.authProviders[0].providerUserId, email: restored.email, emailVerified: true };
-    const login = await call('auth?action=google-tap', '', { credential: fresh() });
-    assert.ok(login.ok);
+    returning = { sub: restored.authProviders[0].providerUserId };
+    const login = await providerLogin('google');
     assert.equal((await ask('auth?action=me', cookies(login))).user.id, start.id);
     await ask('auth?action=delete-account', cookies(login), { confirm: admin });
     assert.ok(!await Deleted.exists({ _id: uid }) && !await User.exists({ _id: uid }));

@@ -246,3 +246,17 @@ test('every game offers a name and password, including all localized Rare Spawn 
         for (const key of needed) assert.ok(words[key] && !/[—–]/.test(words[key]), code + ' ' + key);
     }
 });
+
+test('one day and one point are singular in every language', async () => {
+    const { say, speak } = await import('../astro/src/lib/tongue.mjs');
+    const lines = (code) => code === 'en' ? {} : JSON.parse(fs.readFileSync(path.join(__dirname, `../data/tongues/daily/${code}.json`), 'utf8'));
+    const all = { en: ['1 day in a row', '11 days in a row'], de: ['1 Tag in Folge', '11 Tage in Folge'], es: ['1 día seguido', '11 días seguidos'], fr: ["1 jour d'affilée", "11 jours d'affilée"],
+        it: ['1 giorno di fila', '11 giorni di fila'], pt: ['1 dia seguido', '11 dias seguidos'], pl: ['Dni z rzędu: 1', 'Dni z rzędu: 11'], ru: ['1 дн. подряд', '11 дн. подряд'], ja: ['1日連続', '11日連続'] };
+    try {
+        for (const [code, wanted] of Object.entries(all)) {
+            speak(code, lines(code));
+            assert.deepEqual([1, 11].map(n => say('{n} days in a row', { n })), wanted, code);
+            assert.doesNotMatch(say('Fight {n}: {label}, {points} points', { n: 3, label: 'No diff', points: 1 }), /1 (Punkte|puntos|points|punti|pontos)/, code);
+        }
+    } finally { speak(); }
+});

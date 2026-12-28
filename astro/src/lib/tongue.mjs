@@ -21,12 +21,17 @@ export function speak(code = 'en', file = {}) {
     locals = new Map();
 }
 
-// In English one of something loses its s. The other languages word their lines so that any number fits.
-const ONE = [[/\b1 (point|vote|viewer|second|day|player)s\b/, '1 $1'], [/^1 people are/, '1 person is'], [/^1 people (on the site )?have/, (_, where = '') => `1 person ${where}has`], [/\b1 people\b/, '1 person']];
+// One of something: "1 day", "1 Tag". Polish, Russian and Japanese word their lines so that any number fits.
+const ONE = { en: [[/\b1 (point|vote|viewer|second|day|player)s\b/, '1 $1'], [/^1 people are/, '1 person is'], [/^1 people (on the site )?have/, (_, where = '') => `1 person ${where}has`], [/\b1 people\b/, '1 person']],
+    de: [[/\b1 (Tag|Punkt)en?\b/, '1 $1']],
+    es: [[/\b1 días (seguid|jugad)os/, '1 día $1o'], [/\b1 días/, '1 día'], [/\b1 puntos/, '1 punto']],
+    fr: [[/\b1 jours joués/, '1 jour joué'], [/\b1 (jour|point)s/, '1 $1']],
+    it: [[/\b1 giorni giocati/, '1 giorno giocato'], [/\b1 giorni/, '1 giorno'], [/\b1 punti/, '1 punto']],
+    pt: [[/\b1 dias (seguid|jogad)os/, '1 dia $1o'], [/\b1 dias/, '1 dia'], [/\b1 pontos/, '1 ponto']] };
 // A line in this language, with its {gaps} filled in.
 export function say(line, values = {}) {
     const said = (Object.hasOwn(spoken.lines, line) ? spoken.lines[line] : line).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
-    return spoken.code === 'en' ? ONE.reduce((line, [from, to]) => line.replace(from, to), said) : said;
+    return (ONE[spoken.code] || []).reduce((line, [from, to]) => line.replace(from, to), said);
 }
 export const speaks = (line) => Object.hasOwn(spoken.lines, line);
 

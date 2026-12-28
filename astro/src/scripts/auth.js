@@ -64,6 +64,9 @@ if (['login', 'signup'].includes(mode) && waiting) {
     root.querySelector('#auth-title').textContent = spot || 'Save your score';
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
+// Whoever comes from the end of the day's free rounds reads the words of the button they tapped.
+const going = mode === 'signup' && /^\/(extreme-diff#continue-|one-ton#)/.test(returnTo);
+if (going) root.querySelector('#auth-title').textContent = 'Make a free account, keep going';
 // Someone who picked a card on the cards page sees it here.
 const card = mode === 'signup' && returnTo.startsWith('/collection') && [...root.querySelectorAll('[data-first]')].find((img) => img.dataset.first === firstCard());
 if (card) {
@@ -74,7 +77,7 @@ if (card) {
 // And whoever has played enough for a level or more sees what they keep, in their own language once it is here.
 const pot = guestLevel();
 function keepLevel() {
-    if (!spot) root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
+    if (!spot && !going) root.querySelector('#auth-title').textContent = say('Keep level {n}', { n: pot.level });
     root.querySelector('.auth-sub').textContent = say('{bp} BattlePoints and {xp} XP are waiting. Make a free account and it pays out right away.', { bp: count(pot.coins), xp: count(pot.xp) });
 }
 if (mode === 'signup' && !card && pot.level > 1) {

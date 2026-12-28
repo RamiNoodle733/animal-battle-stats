@@ -3,14 +3,16 @@ export const coinCount = turn => 10 + turn % 3 * 4;
 export const flightTime = count => 1390 + (count - 1) * (28 + 62);
 export const frameBudget = (count, frames, ms) => ms >= 300 && frames * 1000 < 50 * ms ? Math.ceil(count / 2) : count;
 
+export const squareBeats = () => Array.from({ length: 7 }, (_, i) => ({ step: 'square', at: (i + 1) * 92, index: i }));
+export const landing = at => [{ step: 'place', at }, { step: 'impact', at: at + 225 }];
+
 // Leave room for a full bar, the badge landing and the tail of the last knock.
 export function sequence(coins) {
-    const squares = Array.from({ length: 7 }, (_, i) => ({ step: 'square', at: (i + 1) * 92, index: i }));
+    const squares = squareBeats();
     const burst = squares.at(-1).at + 190;
     const place = Math.min(burst + flightTime(coins) + 160, LIMIT - 225 - 420 - 340 - 260 - 26 * 25 - 420);
     const rows = place + 225 + 420;
-    return [...squares, { step: 'coins', at: burst }, { step: 'place', at: place },
-        { step: 'impact', at: place + 225 }, { step: 'rows', at: rows },
+    return [...squares, { step: 'coins', at: burst }, ...landing(place), { step: 'rows', at: rows },
         { step: 'level', at: rows + 340 + 260 }, { step: 'done', at: LIMIT }];
 }
 

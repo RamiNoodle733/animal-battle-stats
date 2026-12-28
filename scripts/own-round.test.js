@@ -23,18 +23,18 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function open(t, path, width, account = null) {
-    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+async function open(t, path, width, account = null, reducedMotion = 'reduce') {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion, serviceWorkers: 'block' });
     page.setDefaultTimeout(8000);
     const errors = [];
-    const state = { calls: [], rounds: [], played: false };
+    const state = { calls: [], rounds: [], played: false, size: 12 };
     page.on('pageerror', error => errors.push(error.message));
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } }, configurable: true });
     });
-    await page.route('**/*', route => {
+    await page.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
         if (url.origin !== origin) return route.abort();
@@ -53,18 +53,27 @@ async function open(t, path, width, account = null) {
                 return reply({ maker: 'Gold Team', played: state.played, first: 'goose', lead: { name: 'Blue', score: 600, you: false } });
             case 'play': return reply({ fights: chosen(state.rounds[0]?.slugs || [...pool.keys()].slice(0, 7), pool) });
             case 'finish':
-                if (!state.played && !account) return reply({ needsName: true, played: true, rows: [] });
+                if (state.saving) await state.saving;
+                if (!state.played && !account) return reply({
+                    needsName: true, played: true, guestPlace: 1,
+                    rows: Array.from({ length: state.size - 1 }, (_, i) => ({
+                        name: i ? 'Team ' + (i + 1) : 'Sam', score: 599 - i, animal: 'goose', made: i === 0
+                    }))
+                });
                 break;
             case 'scores':
                 return reply({ played: true, count: 5000, place: 4812, rows: Array.from({ length: 101 }, (_, i) => ({
                     name: 'Team ' + i, animal: 'goose', score: 600 - i, you: i === 100
                 })) });
-            case 'name': break;
+            case 'name':
+                state.nickname = sent.name;
+                break;
             default: return route.abort();
         }
         state.played = true;
-        return reply({ played: true, needsName: false, rows: Array.from({ length: 12 }, (_, i) => ({
-            name: i ? 'Team ' + i : account || 'Blue', score: 600 - i, animal: 'goose', you: i === 0, made: i === 1
+        return reply({ played: true, needsName: false, place: 1, rows: Array.from({ length: state.size }, (_, i) => ({
+            name: i ? (i === 1 ? 'Sam' : 'Team ' + i) : account || state.nickname || 'Blue',
+            score: 600 - i, animal: 'goose', you: i === 0, made: i === 1
         })) });
     });
     await page.goto(origin + path);
@@ -80,6 +89,11 @@ async function fits(page) {
         return [document.documentElement.scrollWidth > innerWidth, ...problems.map(node => node.outerHTML.slice(0, 55))];
     });
     assert.deepEqual(bad, [false]);
+    assert.deepEqual(await page.locator('[data-end] :is(table, th, td, .own-medal, .own-medal img)').evaluateAll(nodes =>
+        nodes.filter(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.left < -0.5 || rect.right > innerWidth + 0.5 || node.scrollWidth > node.clientWidth + 1;
+        }).map(node => node.tagName)), []);
 }
 
 test('pick, remove, surprise, send, resend and play the same seven with the keyboard', async t => {
@@ -126,7 +140,8 @@ test('pick, remove, surprise, send, resend and play the same seven with the keyb
     assert.match(await page.locator('[data-ask]').innerText(), /Goose underwater/);
 });
 
-async function finish(page) {
+async function finish(page, beforeEnd) {
+    let score = 0;
     for (let i = 0; i < 7; i++) {
         const input = page.locator('[data-own] [data-input]');
         await input.fill('bear');
@@ -136,18 +151,120 @@ async function finish(page) {
             await page.waitForTimeout(450);
             await page.locator('[data-own] [data-panic]').click();
         }
+        await page.locator('[data-own] [data-pit]').dispatchEvent('click');
+        await page.locator('[data-next]').waitFor();
+        score += Number((await page.locator('[data-ask]').textContent()).match(/\+(\d+)$/)[1]);
+        if (i === 6 && beforeEnd) await beforeEnd();
         await page.locator('[data-next]').click();
     }
     await page.locator('[data-result]').waitFor();
+    return score;
 }
+
+test('friends count all seven, land a medal after naming, and skip cleanly in practice or reduced motion', async t => {
+    for (const [width, size, motion] of [[390, 2, 'no-preference'], [320, 2, 'reduce'], [1280, 1, 'no-preference']]) {
+        const { page, state } = await open(t, '/round/' + code, width, null, motion);
+        state.size = size;
+        const save = Promise.withResolvers();
+        state.saving = save.promise;
+        const reduced = motion === 'reduce';
+        await page.locator('[data-play]').click();
+        const score = await finish(page, async () => {
+            if (!reduced) await page.waitForFunction(() => performance.getEntriesByType('resource')
+                .some(entry => entry.name.endsWith('/prize/medal-1.webp')));
+            await page.evaluate(() => {
+                const end = document.querySelector('[data-own] [data-end]');
+                const total = end.querySelector('[data-total]');
+                window.counts = [];
+                const record = () => window.counts.push(Number(total.textContent));
+                new MutationObserver(record).observe(total, { childList: true });
+                document.querySelector('[data-own] [data-next]').addEventListener('click', () => {
+                    record();
+                    window.shareTop = end.querySelector('[data-share]').offsetTop;
+                    window.nameVisible = !end.querySelector('[data-name]').hidden;
+                }, { once: true });
+            });
+        });
+        await page.locator('[data-end][data-prize="done"]').waitFor();
+        assert.equal(await page.textContent('[data-own] [data-total]'), String(score));
+        assert.equal(await page.locator('[data-own] [data-strip] li').count(), 7);
+        assert.equal(await page.locator('[data-own] [data-strip] li[style*="background"]').count(), 0);
+        const counts = await page.evaluate(() => window.counts);
+        if (reduced) assert.deepEqual(counts, [score]);
+        else {
+            assert.equal(counts[0], 0);
+            assert.ok(counts.length >= 8);
+        }
+        assert.ok(await page.evaluate(() => window.nameVisible));
+        assert.equal((await page.locator('[data-name] label').innerText()).trim(), 'Nickname');
+        assert.equal(await page.locator('[data-name] button').innerText(), 'Add my score');
+        const order = ['[data-result]', '[data-rank]', '[data-finish]', '[data-name]',
+            '.own-actions', '[data-practice]', 'table', '[data-standing]'];
+        assert.ok(await page.locator('[data-own] [data-end]').evaluate((end, selectors) =>
+            selectors.every((selector, index) => end.children[index]?.matches(selector)), order));
+        if (width === 390) {
+            assert.ok(await page.locator('[data-own] [data-end]').evaluate(end => {
+                const parts = ['[data-result]', '[data-rank]', '[data-strip]', '[data-name] input',
+                    '[data-name] button', '[data-again]', '[data-share]'];
+                const rects = parts.map(selector => end.querySelector(selector).getBoundingClientRect());
+                return rects.every((r, i) => r.height > 0 && r.top >= (i ? rects[i - 1].bottom - 1 : 0) && r.bottom <= innerHeight);
+            }));
+        }
+        await fits(page);
+        save.resolve();
+        await page.locator('[data-preview]:not(:empty)').waitFor();
+        assert.equal(await page.textContent('[data-preview]'), size === 2 ?
+            "You're 1st of 2. Put your name on it." : "You're the first one. Put your name on it.");
+        assert.equal(await page.locator('[data-own] [data-share]').evaluate(button => button.offsetTop === window.shareTop), true);
+        assert.equal(await page.locator('[data-own] tbody tr').count(), size - 1);
+        if (size > 1) {
+            assert.equal(await page.locator('[data-own] caption').innerText(), '1 played');
+            assert.match(await page.locator('[data-own] tbody').innerText(), /Sam/);
+        }
+        assert.equal(await page.textContent('[data-standing]'), '');
+        assert.equal(await page.locator('.own-medal').count(), 0);
+        const nickname = width === 320 ? 'W'.repeat(20) : 'Blue';
+        await page.locator('[data-name] input').fill(nickname);
+        await page.locator('[data-name] button').click();
+        await page.locator('tr.mine').waitFor();
+        assert.ok((await page.locator('tr.mine').innerText()).includes(nickname));
+        assert.equal(await page.locator('tr.mine td:last-child').innerText(), '600');
+        assert.equal(await page.locator('tr.mine .own-medal img[src$="/medal-1.webp"]').count(), size === 2 ? 1 : 0);
+        assert.equal(await page.textContent('[data-standing]'), size === 2 ? 'You lead by 1 point.' : "You're the first one. Send it to a friend.");
+        assert.equal(await page.locator('[data-name]').isVisible(), false);
+        assert.equal(await page.locator('canvas.prize-coins, [data-pay-coins]').count(), 0);
+        await fits(page);
+        if (width !== 390) continue;
+        await page.locator('[data-practice]').click();
+        const practice = await finish(page, () => page.evaluate(() => {
+            document.querySelector('[data-own] [data-next]').addEventListener('click', () => {
+                const end = document.querySelector('[data-own] [data-end]');
+                window.beforeSkip = end.dataset.prize;
+                end.querySelector('[data-share]').click();
+                window.afterSkip = end.dataset.prize;
+            }, { once: true });
+        }));
+        await page.waitForFunction(() => window.copied);
+        assert.deepEqual(await page.evaluate(() => [window.beforeSkip, window.afterSkip]), ['square', 'done']);
+        assert.equal(await page.textContent('[data-own] [data-total]'), String(practice));
+        await page.locator('tr.mine').waitFor();
+        assert.equal(await page.locator('.own-medal').count(), 0);
+    }
+});
 
 test('seven fights from a live link, one guest name, a plain share link and practice', async t => {
     const { page, state } = await open(t, '/round/' + code + marks, 320);
+    const save = Promise.withResolvers();
+    state.saving = save.promise;
     await page.locator('[data-play]').click();
     await finish(page);
     await page.locator('[data-name] input').fill('Blue');
     await page.locator('[data-name] input').press('Enter');
+    await page.locator('[data-name] button:disabled').waitFor();
+    assert.equal(state.calls.filter(c => c.do === 'name').length, 0);
+    save.resolve();
     await page.locator('tr.mine').waitFor();
+    assert.deepEqual(state.calls.filter(c => ['finish', 'name'].includes(c.do)).map(c => c.do), ['finish', 'name']);
     assert.equal(await page.locator('[data-own] tbody tr').count(), 10);
     assert.match(await page.locator('[data-more]').innerText(), /See 2 more/);
     await page.locator('[data-more]').click();

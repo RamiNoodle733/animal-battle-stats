@@ -12,6 +12,16 @@ export function preparePrizes(full = false) {
     load()?.then(module => module?.warmEnd(full));
 }
 
+export function prepareFriendEnd(practice) {
+    load()?.then(module => { if (!practice) module?.warmMedals(); });
+}
+
+// The final score and medal are already in the page if the download missed the reveal.
+export function friendEffect(root, score) {
+    root.dataset.prize = 'done';
+    return prizes?.friendEffect(root, score);
+}
+
 // Away from a game the first actual award starts the download.
 export function burst(...args) {
     if (prizes) return void prizes.burst(...args);

@@ -1,4 +1,4 @@
-import { coinCount, LIMIT, playSequence, sequence } from '../lib/round-end.mjs';
+import { coinCount, landing, LIMIT, playSequence, sequence, squareBeats } from '../lib/round-end.mjs';
 import { PRIZE } from '../lib/prize.mjs';
 import { count } from '../lib/tongue.mjs';
 import { burst, warmCoins } from './prize-coins.js';
@@ -7,11 +7,21 @@ import { buzz, sfx } from './sfx.js';
 export { burst };
 
 const pictures = new Map();
+const medals = [PRIZE['medal-1'], PRIZE['medal-2'], PRIZE['medal-3']];
 export function warmEnd(full) {
     warmCoins();
-    const medals = [PRIZE['medal-1'], PRIZE['medal-2'], PRIZE['medal-3']];
-    const sources = medals.map(art => art.small);
-    if (full) sources.push(PRIZE.level.full, ...medals.map(art => art.full));
+    warm(medals.map(art => art.small));
+    if (full) {
+        warm([PRIZE.level.full]);
+        warmMedals();
+    }
+}
+
+export function warmMedals() {
+    warm(medals.map(art => art.full));
+}
+
+function warm(sources) {
     for (const src of sources) {
         if (pictures.has(src)) continue;
         const image = new Image();
@@ -20,12 +30,123 @@ export function warmEnd(full) {
     }
 }
 
+function reveal(root, score) {
+    const $ = selector => root.querySelector(selector);
+    const squares = [...$('[data-strip]').children];
+    const total = $('[data-total]');
+    const animations = new Set();
+    function animate(element, frames, duration, easing = 'ease-out', delay = 0) {
+        const animation = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
+        animations.add(animation);
+        animation.onfinish = () => animations.delete(animation);
+    }
+    const pop = (el, k, duration) => animate(el, [{ transform: 'scale(1)' },
+        { transform: `scale(${k})`, offset: .35 }, { transform: 'scale(1)' }], duration);
+    const shake = (el, p) => animate(el, [0, 1, -1, .6, -.5, .2, 0].map(v =>
+        ({ transform: `translate(${v * p}px, ${-v * p * .7}px)` })), 300, 'linear');
+
+    function begin() {
+        root.dataset.prize = 'square';
+        total.textContent = '0';
+        for (const square of squares) square.style.background = '#2a2c32';
+    }
+    function squareAt(index) {
+        const square = squares[index];
+        square.style.removeProperty('background');
+        pop(square, 1.5, 180);
+        total.textContent = Math.round(score * (index + 1) / squares.length);
+        if (square.classList.contains('g-extreme')) {
+            sfx.prizeHit();
+            buzz(18);
+            shake($('.xd-finish'), 3);
+        } else sfx.knock();
+        if (index === squares.length - 1) {
+            pop(total, 1.22, 240);
+            sfx.prizeHit();
+            buzz(22);
+        }
+    }
+    function complete() {
+        for (const square of squares) square.style.removeProperty('background');
+        total.textContent = score;
+    }
+    function drop(place, medal) {
+        if (!place.hidden && place.firstChild) animate(medal || place,
+            [{ transform: medal ? 'translateY(-60px) scale(3.1) rotate(-16deg)' : 'translateY(-60px)', opacity: 0 },
+                { opacity: 1, offset: .5 }, { transform: 'scale(1)' }], 230, 'cubic-bezier(.6, 0, 1, .7)');
+    }
+    function impact(place, medal) {
+        if (medal) {
+            sfx.slam();
+            buzz([45, 30, 60]);
+            shake(place, 8);
+            animate(medal, [{ transform: 'scale(1.16, .84)' }, { transform: 'scale(.95, 1.06)', offset: .4 }, { transform: 'scale(1)' }], 300);
+            const label = place.querySelector('b');
+            if (label) pop(label, 1.35, 260);
+        } else sfx.prizeHit();
+    }
+    function cancel() {
+        for (const animation of animations) animation.cancel();
+    }
+    return { total, animate, pop, shake, begin, squareAt, complete, drop, impact, cancel };
+}
+
+// Only a count that actually started can hold back a medal.
+export function friendEffect(root, score) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (document.hidden || motion.matches) return;
+    const effect = reveal(root, score);
+    let waiting, skipped = false;
+    function run(beats, tail, show, done) {
+        const events = new AbortController();
+        let timer;
+        const finish = playSequence(beats, beat => {
+            if (beat.step !== 'done') {
+                // A busy phone can fire the last square late. Give it the full knock.
+                if (beat === beats.at(-1)) timer = setTimeout(() => finish(false), tail);
+                return show(beat);
+            }
+            clearTimeout(timer);
+            events.abort();
+            if (beat.skipped) {
+                skipped = true;
+                effect.cancel();
+            }
+            done?.();
+        });
+        const options = { signal: events.signal, capture: true };
+        document.addEventListener('click', finish, options);
+        document.addEventListener('visibilitychange', finish, options);
+        motion.addEventListener?.('change', finish, options);
+    }
+    function land(place) {
+        const medal = place.querySelector('img');
+        if (root.dataset.prize === 'square') {
+            waiting = place;
+            medal.style.visibility = 'hidden';
+            return;
+        }
+        medal.style.removeProperty('visibility');
+        if (skipped || document.hidden || motion.matches) return;
+        // Start in the same paint that makes the picture visible.
+        effect.drop(place, medal);
+        const [, impact] = landing(0);
+        run([impact], 300, () => effect.impact(place, medal));
+    }
+    effect.begin();
+    run(squareBeats(), 190, ({ index }) => effect.squareAt(index), () => {
+        effect.complete();
+        root.dataset.prize = 'done';
+        if (waiting) land(waiting);
+    });
+    return land;
+}
+
 let turn = 0;
 
 export function roundEnd(root, score, instant) {
     const $ = selector => root.querySelector(selector);
-    const squares = [...$('[data-strip]').children];
-    const total = $('[data-total]');
+    const { total, animate, pop, shake, begin, squareAt, complete, drop, impact, cancel } = reveal(root, score);
     const place = $('[data-place]');
     const brief = $('[data-no-paid]');
     const bar = $('[data-pay-bar]');
@@ -37,21 +158,10 @@ export function roundEnd(root, score, instant) {
     const started = performance.now();
     const until = name => started + beats.find(b => b.step === name).at - performance.now();
     const flight = new AbortController();
-    const animations = new Set();
     const timers = [];
     const watched = new Map();
     const climbed = new Set();
     let payment, stage, revealRows = false, skip, stopped = false;
-
-    function animate(element, frames, duration, easing = 'ease-out', delay = 0) {
-        const animation = element.animate(frames, { duration, easing, delay, fill: 'backwards' });
-        animations.add(animation);
-        animation.onfinish = () => animations.delete(animation);
-    }
-    const pop = (el, k, duration) => animate(el, [{ transform: 'scale(1)' },
-        { transform: `scale(${k})`, offset: .35 }, { transform: 'scale(1)' }], duration);
-    const shake = (el, p) => animate(el, [0, 1, -1, .6, -.5, .2, 0].map(v =>
-        ({ transform: `translate(${v * p}px, ${-v * p * .7}px)` })), 300, 'linear');
 
     // Use actual row positions. The weekly row includes buttons and is taller than its neighbours.
     function rows(list) {
@@ -131,35 +241,14 @@ export function roundEnd(root, score, instant) {
         stage = root.dataset.prize = step;
         const medal = place.querySelector('img');
         if (step === 'square') {
-            const square = squares[index];
-            square.style.removeProperty('background');
-            pop(square, 1.5, 180);
-            total.textContent = Math.round(score * (index + 1) / squares.length);
-            if (square.classList.contains('g-extreme')) {
-                sfx.prizeHit();
-                buzz(18);
-                shake($('.xd-finish'), 3);
-            } else sfx.knock();
-            if (index === squares.length - 1) {
-                pop(total, 1.22, 240);
-                sfx.prizeHit();
-                buzz(22);
-            }
+            squareAt(index);
         } else if (step === 'coins') fly();
         else if (step === 'place') {
             flight.abort();
             sum(1);
-            if (!place.hidden && place.firstChild) animate(medal || place,
-                [{ transform: medal ? 'translateY(-60px) scale(3.1) rotate(-16deg)' : 'translateY(-60px)', opacity: 0 },
-                    { opacity: 1, offset: .5 }, { transform: 'scale(1)' }], 230, 'cubic-bezier(.6, 0, 1, .7)');
+            drop(place, medal);
         } else if (step === 'impact' && !place.hidden && place.firstChild) {
-            if (medal) {
-                sfx.slam();
-                buzz([45, 30, 60]);
-                shake(place, 8);
-                animate(medal, [{ transform: 'scale(1.16, .84)' }, { transform: 'scale(.95, 1.06)', offset: .4 }, { transform: 'scale(1)' }], 300);
-                pop(place.querySelector('b'), 1.35, 260);
-            } else sfx.prizeHit();
+            impact(place, medal);
         } else if (step === 'rows') {
             revealRows = true;
             rows($('[data-best-rows]'));
@@ -176,8 +265,7 @@ export function roundEnd(root, score, instant) {
             document.removeEventListener('click', skip, true);
             flight.abort();
             for (const timer of timers) clearTimeout(timer);
-            for (const square of squares) square.style.removeProperty('background');
-            total.textContent = score;
+            complete();
             sum(1);
             if (payment?.after) {
                 payment.label(payment.after);
@@ -190,16 +278,14 @@ export function roundEnd(root, score, instant) {
         stopped = true;
         for (const observer of watched.values()) observer.disconnect();
         for (const timer of timers) clearTimeout(timer);
-        for (const animation of animations) animation.cancel();
+        cancel();
         document.removeEventListener('visibilitychange', stop);
         motion.removeEventListener?.('change', stop);
         skip?.();
     }
     if (!quiet) {
         warmCoins();
-        root.dataset.prize = 'square';
-        total.textContent = '0';
-        for (const square of squares) square.style.background = '#2a2c32';
+        begin();
         skip = () => finish();
         document.addEventListener('click', skip, true);
         document.addEventListener('visibilitychange', stop);

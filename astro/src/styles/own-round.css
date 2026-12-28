@@ -16,6 +16,9 @@
 .own .btn { max-width: 100%; white-space: normal; text-transform: none; }
 .own :focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .own .own-actions, .own [data-name] { display: flex; justify-content: center; align-items: end; gap: 10px; flex-wrap: wrap; }
+.own [data-name], .own [data-end] .own-actions { width: min(100%, 520px); min-width: 0; }
+.own [data-preview] { flex-basis: 100%; min-height: 1.4em; }
+.own [data-name] label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .own label { display: grid; gap: 6px; text-align: left; font-weight: bold; max-width: 100%; }
 .own input[name] { width: 100%; background: white; color: #171717; padding: 8px 12px; font-size: 1rem; border-radius: 8px; border: none; }
 .own .own-slots, .own-photos { display: grid; width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
@@ -40,6 +43,11 @@
 .own summary { font-weight: bold; cursor: pointer; padding: 12px 0; }
 .own .xd-emoji { display: none; }
 .own .xd-total { margin-top: 10px; }
+.own .xd-total b { min-width: 3ch; text-align: right; transform-origin: right bottom; }
+.own [data-end] { overflow-x: clip; }
+.own [data-standing]:empty { display: none; }
+.own table:has(.own-medal) th:first-child { width: 41%; }
+.own .own-medal, .own .own-medal img { display: block; width: min(108px, 100%); height: auto; aspect-ratio: 1; }
 .own .xd-pit { width: 100%; height: clamp(200px, 38vh, 420px); }
 .own table { table-layout: fixed; border-collapse: collapse; text-align: left; }
 .own th, .own td { padding: 6px; }
@@ -48,6 +56,12 @@
 .own tr.mine { color: #ffc933; font-weight: bold; }
 .own td img { width: 44px; height: 38px; vertical-align: middle; }
 .own td small { display: block; }
+@media (max-width: 540px) {
+    .own [data-end] { gap: 10px; }
+    .own [data-preview] { min-height: 2.8em; }
+    .own [data-name] label, .own [data-end] .btn { width: 100%; }
+    .own [data-end] :is(th, td) { padding: 5px 4px; }
+}
 @media (max-width: 760px) {
     .own .own-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .own-slots img { height: 42px; }

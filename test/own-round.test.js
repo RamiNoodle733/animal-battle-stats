@@ -14,7 +14,7 @@ const { ACTIONS, table, newsWords, preview } = require('../lib/own-round');
 const { tell } = require('../lib/news');
 const { DAY } = require('../lib/game-day.mjs');
 const { makingLimit, OWN_CONNECTION } = require('../lib/allowance.mjs');
-const { chosen, opponents, closeWins } = require('../astro/src/lib/own-round.mjs');
+const { chosen, opponents, closeWins, guestLine, guestPlace, standingLine, medalPlace } = require('../astro/src/lib/own-round.mjs');
 const { CODE } = require('../astro/src/lib/league.mjs');
 const { fightAll, fightersOf } = require('../lib/extreme');
 const engine = require('../js/battle-engine');
@@ -25,6 +25,157 @@ const guest = { name: '  Red   Team ', key: 'q'.repeat(24), address: 'test', slu
 const now = Date.UTC(2026, 11, 28);
 const query = value => ({ lean: async () => value, select() { return this; } });
 const digest = key => createHash('sha256').update('own:' + key).digest('hex');
+
+test('standings compare the first score to the nearest rival, counting the point needed to pass', () => {
+    const mine = { name: 'Blue', score: 300, you: true };
+    const gold = { name: 'Gold', score: 339 };
+    const red = { name: 'Red', score: 260 };
+    assert.equal(standingLine([mine, red]), 'You lead by 40 points.');
+    assert.equal(standingLine([mine, { ...red, score: 299 }]), 'You lead by 1 point.');
+    assert.equal(standingLine([{ score: 500 }, gold, mine, red]), '40 points more and you pass Gold.');
+    const tied = { ...red, score: 300 };
+    assert.equal(standingLine([gold, mine, tied]), 'Tied with Red.');
+    assert.equal(standingLine([tied, mine]), 'Tied with Red.');
+    assert.equal(standingLine([mine]), "You're the first one. Send it to a friend.");
+    assert.equal(standingLine([gold]), '');
+    assert.equal(standingLine([]), '');
+});
+
+test('standings use the same replacement as the table for a blocked nickname', async () => {
+    const blocked = require('../config/moderation.json').categories.profanity.terms[0].replace(/^[*=~]/, '');
+    const { rows } = await table({ players: [
+        { guest: 'a', name: blocked, score: 339 }, { guest: 'b', name: 'Blue', score: 300 }
+    ] }, { guest: 'b' });
+    assert.equal(rows[0].name, 'Player');
+    assert.equal(standingLine(rows), '40 points more and you pass Player.');
+});
+
+test('only a first attempt on a podium with at least two scores has a medal', () => {
+    for (const place of [1, 2, 3]) {
+        assert.equal(medalPlace(Math.max(2, place), place, false), place);
+        assert.equal(medalPlace(4, place, true), null);
+        assert.equal(medalPlace(1, place, false), null);
+    }
+    for (const place of [null, 0, 4, 5000]) assert.equal(medalPlace(5000, place, false), null);
+});
+
+test('unnamed scores stand behind ties, including players outside the first 100', async () => {
+    assert.equal(guestLine(1, 0), "You're the first one. Put your name on it.");
+    const rows = [{ score: 400 }, { score: 300 }, { score: 200 }];
+    assert.equal(guestLine(guestPlace(rows, 350), rows.length), "You're 2nd of 4. Put your name on it.");
+    assert.equal(guestPlace(rows, 300), 3);
+    for (const expected of ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '111th']) {
+        assert.equal(guestLine(parseInt(expected, 10), 120), "You're " + expected + ' of 121. Put your name on it.');
+    }
+    const players = Array.from({ length: 112 }, (_, i) => ({ guest: String(i), name: 'Blue', score: 400 - i }));
+    players.push({ guest: 'pending', score: 291 });
+    const data = await table({ players }, { guest: 'pending' });
+    assert.equal(data.rows.length, 100);
+    assert.equal(guestLine(data.guestPlace, data.count), "You're 111th of 113. Put your name on it.");
+});
+
+function friendScene(t) {
+    const motion = new EventTarget();
+    globalThis.matchMedia = () => motion;
+    globalThis.window = new EventTarget();
+    globalThis.document = new EventTarget();
+    t.after(() => {
+        delete globalThis.matchMedia;
+        delete globalThis.window;
+        delete globalThis.document;
+    });
+    const { friendEffect } = require('../astro/src/scripts/round-end.js');
+    const { sfx, setSound } = require('../astro/src/scripts/sfx.js');
+    const knock = t.mock.method(sfx, 'knock', () => {});
+    const slam = t.mock.method(sfx, 'slam', () => {});
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const animate = () => ({ cancel() {} });
+    const total = { textContent: 350, animate };
+    const style = () => ({ removeProperty(name) { delete this[name]; } });
+    const children = Array.from({ length: 7 }, () => ({ animate, classList: { contains: () => false }, style: style() }));
+    const root = { dataset: {}, querySelector: selector => selector === '[data-strip]' ? { children } : total };
+    const medal = { animate: t.mock.fn(animate), style: style() };
+    const place = { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null };
+    return { root, total, children, medal, place, motion, knock, slam, setSound, start: () => friendEffect(root, 350) };
+}
+
+test('friend effects count all seven even with sound off, but stop on a tap, a hidden tab or reduced motion', t => {
+    const { start, total, children, motion, knock, root, setSound } = friendScene(t);
+    start();
+    for (let i = 1; i <= 7; i++) {
+        if (i === 3) setSound(false);
+        t.mock.timers.tick(92);
+        assert.equal(total.textContent, 50 * i);
+        assert.equal(children.filter(node => node.style.background).length, 7 - i);
+    }
+    t.mock.timers.tick(300);
+    assert.equal(knock.mock.callCount(), 7);
+    for (const event of ['click', 'visibilitychange']) {
+        start();
+        t.mock.timers.tick(92);
+        assert.equal(total.textContent, 50);
+        document.dispatchEvent(new Event(event));
+        assert.equal(total.textContent, 350);
+        assert.equal(root.dataset.prize, 'done');
+    }
+    document.hidden = true;
+    assert.equal(start(), undefined);
+    document.hidden = false;
+    motion.matches = true;
+    assert.equal(start(), undefined);
+    motion.matches = false;
+    assert.equal(total.textContent, 350);
+    t.mock.timers.tick(1000);
+    assert.equal(knock.mock.callCount(), 9);
+    setSound(true);
+});
+
+test('early and late medals drop once, after the last square and its knock', t => {
+    const { start, place, medal, slam, setSound } = friendScene(t);
+    setSound(false);
+    const early = start();
+    t.mock.timers.tick(92);
+    early(place);
+    t.mock.timers.tick(6 * 92);
+    t.mock.timers.tick(189);
+    assert.equal(medal.style.visibility, 'hidden');
+    assert.equal(medal.animate.mock.callCount(), 0);
+    t.mock.timers.tick(1);
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 1);
+    t.mock.timers.tick(225);
+    t.mock.timers.tick(300);
+    assert.equal(slam.mock.callCount(), 1);
+    const late = start();
+    t.mock.timers.tick(7 * 92);
+    t.mock.timers.tick(190);
+    late(place);
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 3);
+    t.mock.timers.tick(225);
+    t.mock.timers.tick(300);
+    assert.equal(slam.mock.callCount(), 2);
+    setSound(true);
+});
+
+test('skipping before or after the answer and missing the download always leave a visible, still medal', t => {
+    const { start, root, place, medal } = friendScene(t);
+    for (const early of [true, false]) {
+        const land = start();
+        if (early) land(place);
+        document.dispatchEvent(new Event('click'));
+        if (!early) land(place);
+        assert.equal(medal.style.visibility, undefined);
+        t.mock.timers.tick(2000);
+    }
+    const { friendEffect } = require('../astro/src/scripts/load-effects.js');
+    const missed = friendEffect(root, 350);
+    missed?.(place);
+    assert.equal(root.dataset.prize, 'done');
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 0);
+});
+
 function configure(t, stream, kept = [], makers = {}) {
     const before = { ...settings };
     t.after(() => Object.assign(settings, before));

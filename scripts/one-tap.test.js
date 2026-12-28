@@ -40,7 +40,8 @@ async function phone(t, width, path, options = {}) {
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
     page.setDefaultTimeout(15000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed/.test(error.message)) errors.push(error.message); });
+    // Safari's engine also reports a file or a question that was still on its way when the page was left.
+    page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0 };
     const cards = { gorilla: { from: 'welcome', at: 1 } };

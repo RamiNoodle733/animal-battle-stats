@@ -86,7 +86,7 @@
   "Type your age as a number.": "年齢を数字で入力してください。",
   "Played here before? Connect your old account.": "前にここで遊んだことがありますか？以前のアカウントを連携しましょう。",
   "Close": "閉じる",
-  "Log in to your old account. Then this button works for it, too.": "以前のアカウントにログインしてください。そのアカウントでもこのボタンが使えるようになります。",
+  "Log in to your old account once. After that, {name} opens it, too.": "一度だけ前のアカウントでログインしてください。次からは{name}でも開けます。",
   "Made your account with a password? Use your name and password here, then connect Google in your settings.": "パスワードでアカウントを作りましたか？ここでユーザー名とパスワードを入力し、設定でGoogleを連携してください。",
   "Change email": "メールアドレスを変更",
   "Remove email": "メールアドレスを削除",

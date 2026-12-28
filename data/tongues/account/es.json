@@ -86,7 +86,7 @@
   "Type your age as a number.": "Escribe tu edad con números.",
   "Played here before? Connect your old account.": "¿Ya jugaste aquí? Conecta tu cuenta anterior.",
   "Close": "Cerrar",
-  "Log in to your old account. Then this button works for it, too.": "Inicia sesión en tu cuenta anterior. Así este botón también funcionará para esa cuenta.",
+  "Log in to your old account once. After that, {name} opens it, too.": "Inicia sesión una vez en tu cuenta antigua. Después, {name} también la abrirá.",
   "Made your account with a password? Use your name and password here, then connect Google in your settings.": "¿Creaste tu cuenta con contraseña? Usa aquí tu nombre y contraseña y luego conecta Google en los ajustes.",
   "Change email": "Cambiar correo",
   "Remove email": "Eliminar correo",

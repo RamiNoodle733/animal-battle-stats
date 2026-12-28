@@ -112,7 +112,7 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         });
         await page.goto(origin + '/games?auth_event=sign_up&auth_method=' + provider);
         await page.getByText('Played here before? Connect your old account.').click();
-        await page.getByText('Log in to your old account. Then this button works for it, too.').waitFor();
+        await page.getByText('Log in to your old account once. After that, ' + { google: 'Google', github: 'GitHub', roblox: 'Roblox' }[provider] + ' opens it, too.').waitFor();
         await page.fill('[name=login]', 'Older_34');
         await page.fill('[name=password]', 'reef-test-only');
         await page.click('[data-submit]');

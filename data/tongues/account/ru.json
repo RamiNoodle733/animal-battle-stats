@@ -86,7 +86,7 @@
   "Type your age as a number.": "Введи возраст цифрами.",
   "Played here before? Connect your old account.": "Уже играл здесь? Подключи старый аккаунт.",
   "Close": "Закрыть",
-  "Log in to your old account. Then this button works for it, too.": "Войди в старый аккаунт. Тогда эта кнопка будет работать и для него.",
+  "Log in to your old account once. After that, {name} opens it, too.": "Войди один раз в свой старый аккаунт. Потом его откроет и {name}.",
   "Made your account with a password? Use your name and password here, then connect Google in your settings.": "Создал аккаунт с паролем? Введи здесь имя и пароль, затем подключи Google в настройках.",
   "Change email": "Изменить почту",
   "Remove email": "Удалить почту",

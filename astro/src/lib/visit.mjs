@@ -40,7 +40,7 @@ export function askFirst(before, say, open, closed) {
     form.method = 'post';
     form.noValidate = true;
     form.autocomplete = 'off';
-    form.className = 'auth-form';
+    form.className = 'auth-form visit';
     form.dataset.visit = '';
     form.innerHTML = '<label class="fld"><span></span><input class="field" type="number" inputmode="numeric" autocomplete="off"></label><p role="alert" class="small" hidden></p><button class="btn btn-gold" type="submit"></button>';
     form.querySelector('span').textContent = say('How old are you?');

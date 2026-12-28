@@ -15,6 +15,7 @@ import { firstCard } from '../lib/first-card.mjs';
 import { guestScene } from './ground.js';
 import { guestLevel } from '../lib/guest-level.mjs';
 
+const SERVICES = { google: 'Google', github: 'GitHub', roblox: 'Roblox' };
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
 const form = root.querySelector('[data-form]');
@@ -89,7 +90,7 @@ if (mode === 'signup') {
 }
 if (connect) {
     learned.then(() => {
-        root.querySelector('.auth-sub').textContent = say('Log in to your old account. Then this button works for it, too.');
+        root.querySelector('.auth-sub').textContent = say('Log in to your old account once. After that, {name} opens it, too.', { name: SERVICES[connect] });
     });
 } else if (providerRow) {
     const buttons = { google: root.querySelector('[data-google]'), roblox: root.querySelector('[data-roblox]'), github: root.querySelector('[data-github]') };

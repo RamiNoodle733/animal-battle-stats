@@ -23,7 +23,9 @@
 Why not from the site's own server: it naps when nobody visits. Cloudflare's alarm rings on time, and it costs nothing: one
 call and about four written rows a day for each reminder, of the free plan's 100,000 each.
 
-Counted in Google Analytics: `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
+On the daily score the reminder sits below the weekly table and above the coins. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
+
+Counted in Google Analytics: `remind_seen`, `remind_tap`, `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
 calendar), `reminder_open`, and `puzzle_return_reminder` against `puzzle_return`.
 
 ## Extreme Diff on the home screen

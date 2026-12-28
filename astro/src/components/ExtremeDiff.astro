@@ -210,6 +210,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                     <div class="xl-foot" data-league-foot></div>
                 </form>
             </section>
+            <RoundReminder home />
             <div class="xd-pay" data-pay tabindex="-1" hidden>
                 <p class="xd-say" data-pay-part="say" hidden></p>
                 <div class="xd-sum" data-pay-part="sum" hidden>
@@ -231,7 +232,6 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="visually-hidden" role="status" data-pay-status></p>
             </div>
             <DailyThree game="extreme-diff" />
-            <RoundReminder home />
             <section class="xl-card" data-league-card hidden>
                 <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
                 <h3>Play this with your friends every day</h3>
@@ -675,8 +675,11 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd:not(:lang(en)) .xd-own { display: none; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
-    .xd-result:not(.extra) > [data-home-ready] { grid-template-columns: minmax(0, 1fr); }
-    .xd-result:not(.extra) > [data-home-ready] > .btn { max-width: 100%; min-height: 46px; white-space: normal; line-height: 1.1; }
+    /* Reserve the countdown and one button until we know there's only a countdown. */
+    .xd-result:not(.extra) > [data-remind] { grid-template-columns: minmax(0, 1fr); }
+    .xd-result:not(.extra) > [data-remind]:not([data-line-only]) { grid-template-rows: minmax(22px, auto) minmax(48px, auto); }
+    .xd-result:not(.extra) > [data-remind] > .btn { max-width: 100%; min-height: 48px; white-space: normal; line-height: 1.1; }
+    .xd-result:not(.extra) > [data-remind] > [data-remind-on]:not(:empty) { display: flex; align-items: center; }
     .xd-next [data-home-tap] { text-transform: none; letter-spacing: .01em; padding-inline: 12px; }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
@@ -720,6 +723,13 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         .xd-actions .btn { padding: 0 8px; }
         .xd-actions [data-share] { min-height: 48px; font-size: 1.12rem; }
         .xd-actions .ui-icon { display: none; }
+        /* Leave room for both standings above the reminder, even with a medal. */
+        .xd-ending .xd-over:has(.week-place:not([hidden])) { padding-top: 8px; }
+        .xd-ending .xd-result:has(.week-place:not([hidden])) { row-gap: 4px; }
+        .xd-ending .xd-result:has(.week-place:not([hidden])) > :is(.xd-actions, [data-remind]) { gap: 4px; }
+        .xd-ending .week-place:not([hidden]) ~ .xd-place:has(~ [data-pay="guest"]) { display: flex; align-items: center; justify-content: center; min-height: 48px; }
+        .xd-ending .week-place:not([hidden]) ~ .xd-place:has(a) img { flex: none; width: 48px; height: 48px; }
+        .xd-ending .week-place:not([hidden]) ~ .xd-place:has(a) b { font-size: 1.25rem; }
         .xd-list { grid-template-columns: 1fr 1fr; gap: 6px; }
         .xd-list li { height: 46px; }
         .xd:not(:lang(en)) .xd-list li { height: auto; min-height: 46px; padding-block: 2px; }

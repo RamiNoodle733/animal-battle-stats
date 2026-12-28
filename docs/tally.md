@@ -43,6 +43,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     home_seen, home_tap                     Half the Android home screen button in view once per page, then a tap
     home_add, home_no                       The browser's install dialog was accepted or dismissed
     home_open                               Extreme Diff opened with from=home, once per page
+    remind_seen, remind_tap                 Half the reminder button or calendar link in view once per page, then taps on either
+    remind_on, remind_no                    Notification permission granted and address saved, or permission denied
+    remind_add, remind_off                  Calendar entry opened, reminder turned off
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view

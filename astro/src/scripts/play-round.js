@@ -1,5 +1,5 @@
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
-import { medalPlace, standingLine } from '../lib/own-round.mjs';
+import { guestLine, guestPlace, medalPlace, standingLine } from '../lib/own-round.mjs';
 import { PRIZE } from '../lib/prize.mjs';
 import { friendEffect, prepareFriendEnd } from './load-effects.js';
 import { escapeHtml as esc } from './site.js';
@@ -14,11 +14,13 @@ const end = $('[data-end]');
 const next = $('[data-next]');
 const form = $('[data-name]');
 const field = form.elements.namedItem('name');
+const add = form.querySelector('button');
 const retry = $('[data-retry]');
 const arena = makeArena(root);
 const picks = [];
 const results = [];
 let fights, models, bySlug, current, timer, played, practice;
+let dropMedal, saving, queuedName;
 const request = (action, fields) => call(action, { code, ...fields });
 
 function problem(error, again) {
@@ -99,7 +101,7 @@ function showEnd() {
     root.dataset.phase = 'over';
     end.hidden = false;
     if (results.length) {
-        friendEffect(end, totalOf(results));
+        dropMedal = friendEffect(end, totalOf(results));
         landMedal();
     }
     $('[data-result]').focus();
@@ -108,20 +110,24 @@ function showEnd() {
 
 function landMedal() {
     const place = $('.own-medal');
-    if (!end.hidden && place && !$('[data-practice]').disabled) friendEffect(end, totalOf(results), place);
+    if (!end.hidden && place && !$('[data-practice]').disabled) dropMedal?.(place);
 }
 
-function drawTable({ rows, needsName, count = rows.length, place }) {
+function showName(needsName, preview = '') {
     form.hidden = !needsName;
+    $('[data-preview]').textContent = preview;
     // One gold button at a time: first the name, then a round of their own.
     $('[data-again]').classList.toggle('btn-gold', !needsName);
     $('[data-again]').classList.toggle('btn-white', needsName);
-    $('table').hidden = needsName || !rows.length;
+}
+
+function drawTable({ rows, needsName, count = rows.length, place, guestPlace: preview }) {
+    showName(needsName, needsName ? guestLine(preview ?? guestPlace(rows, totalOf(results)), count) : '');
+    $('table').hidden = !rows.length;
     $('[data-standing]').textContent = needsName ? '' : standingLine(rows);
-    if (needsName) return;
-    const podium = medalPlace(count, place, practice);
+    const podium = !needsName && medalPlace(count, place, practice);
     const medal = podium ? `<span class="own-medal"><img src="${PRIZE['medal-' + podium].full}" width="108" height="108" alt=""></span>` : '';
-    $('caption').textContent = (place ? 'Your place: ' + place + ' of ' + count : count + ' played')
+    $('caption').textContent = (!needsName && place ? 'Your place: ' + place + ' of ' + count : count + ' played')
         + (count > 100 ? ' · Top 100' : '');
     const more = $('[data-more]');
     const draw = all => {
@@ -141,7 +147,7 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
 }
 
 async function addName(name) {
-    form.querySelector('button').disabled = true;
+    add.disabled = true;
     try {
         const data = await request('name', { name });
         remember({ name });
@@ -151,10 +157,11 @@ async function addName(name) {
         problem(error);
         field.focus();
         field.select();
-    } finally { form.querySelector('button').disabled = false; }
+    } finally { add.disabled = false; }
 }
 
 async function scores(submit) {
+    saving = true;
     retry.hidden = true;
     message.textContent = 'Loading scores...';
     // Honour an early tap, but let the first score finish saving before starting practice.
@@ -169,10 +176,14 @@ async function scores(submit) {
         played = data.played;
         again.textContent = played ? 'Play again for practice' : 'PLAY';
         if (!data.rows.length && !data.needsName) message.textContent = 'Nobody has played yet.';
-        if (data.needsName && device.name) await addName(device.name);
+        const name = queuedName ?? device.name;
+        if (data.needsName && name !== undefined) await addName(name);
+        queuedName = undefined;
     } catch (error) {
         problem(error, () => scores(submit));
     } finally {
+        saving = false;
+        add.disabled = queuedName !== undefined;
         again.onclick = play;
         again.disabled = !retry.hidden;
     }
@@ -181,7 +192,8 @@ async function scores(submit) {
 
 function finish() {
     count('own_finish');
-    form.hidden = $('table').hidden = $('[data-more]').hidden = true;
+    showName(!window.ABS_USER && !device.name && !practice);
+    $('table').hidden = $('[data-more]').hidden = true;
     $('tbody').replaceChildren();
     $('[data-standing]').textContent = '';
     $('[data-practice]').textContent = 'Play again for practice';
@@ -236,7 +248,13 @@ $('[data-again]').onclick = () => count('own_make_again');
 $('[data-share]').onclick = () => share(code, '7 animals. Can you beat them, but only barely?');
 form.onsubmit = event => {
     event.preventDefault();
-    addName(field.value.trim());
+    if (add.disabled) return;
+    const name = field.value.trim();
+    if (saving || !retry.hidden) {
+        queuedName = name;
+        add.disabled = true;
+        if (!saving) retry.click();
+    } else addName(name);
 };
 function load() { start().catch(error => problem(error, load)); }
 load();

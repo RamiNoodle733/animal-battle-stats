@@ -17,9 +17,9 @@ export function prepareFriendEnd(practice) {
 }
 
 // The final score and medal are already in the page if the download missed the reveal.
-export function friendEffect(root, score, place) {
-    if (!place) root.dataset.prize = 'done';
-    prizes?.friendEffect(root, score, place);
+export function friendEffect(root, score) {
+    root.dataset.prize = 'done';
+    return prizes?.friendEffect(root, score);
 }
 
 // Away from a game the first actual award starts the download.

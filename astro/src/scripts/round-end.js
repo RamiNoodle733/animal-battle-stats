@@ -2,7 +2,7 @@ import { coinCount, landing, LIMIT, playSequence, sequence, squareBeats } from '
 import { PRIZE } from '../lib/prize.mjs';
 import { count } from '../lib/tongue.mjs';
 import { burst, warmCoins } from './prize-coins.js';
-import { buzz, isSoundOn, sfx } from './sfx.js';
+import { buzz, sfx } from './sfx.js';
 
 export { burst };
 
@@ -91,33 +91,55 @@ function reveal(root, score) {
     return { total, animate, pop, shake, begin, squareAt, complete, drop, impact, cancel };
 }
 
-// A guest's medal can arrive long after the score. Each reveal has its own skip and cleanup.
-export function friendEffect(root, score, place) {
+// Only a count that actually started can hold back a medal.
+export function friendEffect(root, score) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (document.hidden || motion.matches || !isSoundOn()) return;
+    if (document.hidden || motion.matches) return;
     const effect = reveal(root, score);
-    const beats = place ? landing(0) : squareBeats();
-    const medal = place?.querySelector('img');
-    if (!place) effect.begin();
-    const events = new AbortController();
-    const finish = playSequence([...beats, { step: 'done', at: beats.at(-1).at + 300 }], ({ step, index, skipped }) => {
-        if (step === 'square') effect.squareAt(index);
-        if (step === 'place') effect.drop(place, medal);
-        if (step === 'impact') effect.impact(place, medal);
-        if (step === 'done') {
-            events.abort();
-            if (skipped) effect.cancel();
-            if (!place) {
-                effect.complete();
-                root.dataset.prize = 'done';
+    let waiting, skipped = false;
+    function run(beats, tail, show, done) {
+        const events = new AbortController();
+        let timer;
+        const finish = playSequence(beats, beat => {
+            if (beat.step !== 'done') {
+                // A busy phone can fire the last square late. Give it the full knock.
+                if (beat === beats.at(-1)) timer = setTimeout(() => finish(false), tail);
+                return show(beat);
             }
+            clearTimeout(timer);
+            events.abort();
+            if (beat.skipped) {
+                skipped = true;
+                effect.cancel();
+            }
+            done?.();
+        });
+        const options = { signal: events.signal, capture: true };
+        document.addEventListener('click', finish, options);
+        document.addEventListener('visibilitychange', finish, options);
+        motion.addEventListener?.('change', finish, options);
+    }
+    function land(place) {
+        const medal = place.querySelector('img');
+        if (root.dataset.prize === 'square') {
+            waiting = place;
+            medal.style.visibility = 'hidden';
+            return;
         }
+        medal.style.removeProperty('visibility');
+        if (skipped || document.hidden || motion.matches) return;
+        // Start in the same paint that makes the picture visible.
+        effect.drop(place, medal);
+        const [, impact] = landing(0);
+        run([impact], 300, () => effect.impact(place, medal));
+    }
+    effect.begin();
+    run(squareBeats(), 190, ({ index }) => effect.squareAt(index), () => {
+        effect.complete();
+        root.dataset.prize = 'done';
+        if (waiting) land(waiting);
     });
-    const options = { signal: events.signal, capture: true };
-    document.addEventListener('click', finish, options);
-    document.addEventListener('visibilitychange', finish, options);
-    document.addEventListener('abs:sound', finish, options);
-    motion.addEventListener?.('change', finish, options);
+    return land;
 }
 
 let turn = 0;

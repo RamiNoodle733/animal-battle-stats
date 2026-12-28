@@ -14,7 +14,7 @@ const { ACTIONS, table, newsWords } = require('../lib/own-round');
 const { tell } = require('../lib/news');
 const { DAY } = require('../lib/game-day.mjs');
 const { makingLimit, OWN_CONNECTION } = require('../lib/allowance.mjs');
-const { chosen, opponents, closeWins, standingLine, medalPlace } = require('../astro/src/lib/own-round.mjs');
+const { chosen, opponents, closeWins, guestLine, guestPlace, standingLine, medalPlace } = require('../astro/src/lib/own-round.mjs');
 const { CODE } = require('../astro/src/lib/league.mjs');
 const { fightAll, fightersOf } = require('../lib/extreme');
 const engine = require('../js/battle-engine');
@@ -59,7 +59,22 @@ test('only a first attempt on a podium with at least two scores has a medal', ()
     for (const place of [null, 0, 4, 5000]) assert.equal(medalPlace(5000, place, false), null);
 });
 
-test('friend effects count seven times, stop on a tap or a hidden tab and respect quiet settings', t => {
+test('unnamed scores stand behind ties, including players outside the first 100', async () => {
+    assert.equal(guestLine(1, 0), "You're the first one. Put your name on it.");
+    const rows = [{ score: 400 }, { score: 300 }, { score: 200 }];
+    assert.equal(guestLine(guestPlace(rows, 350), rows.length), "You're 2nd of 4. Put your name on it.");
+    assert.equal(guestPlace(rows, 300), 3);
+    for (const expected of ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '111th']) {
+        assert.equal(guestLine(parseInt(expected, 10), 120), "You're " + expected + ' of 121. Put your name on it.');
+    }
+    const players = Array.from({ length: 112 }, (_, i) => ({ guest: String(i), name: 'Blue', score: 400 - i }));
+    players.push({ guest: 'pending', score: 291 });
+    const data = await table({ players }, { guest: 'pending' });
+    assert.equal(data.rows.length, 100);
+    assert.equal(guestLine(data.guestPlace, data.count), "You're 111th of 113. Put your name on it.");
+});
+
+function friendScene(t) {
     const motion = new EventTarget();
     globalThis.matchMedia = () => motion;
     globalThis.window = new EventTarget();
@@ -76,40 +91,89 @@ test('friend effects count seven times, stop on a tap or a hidden tab and respec
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const animate = () => ({ cancel() {} });
     const total = { textContent: 350, animate };
-    const children = Array.from({ length: 7 }, () => ({
-        animate, classList: { contains: () => false }, style: { removeProperty(name) { delete this[name]; } }
-    }));
+    const style = () => ({ removeProperty(name) { delete this[name]; } });
+    const children = Array.from({ length: 7 }, () => ({ animate, classList: { contains: () => false }, style: style() }));
     const root = { dataset: {}, querySelector: selector => selector === '[data-strip]' ? { children } : total };
-    friendEffect(root, 350);
+    const medal = { animate: t.mock.fn(animate), style: style() };
+    const place = { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null };
+    return { root, total, children, medal, place, motion, knock, slam, setSound, start: () => friendEffect(root, 350) };
+}
+
+test('friend effects count all seven even with sound off, but stop on a tap, a hidden tab or reduced motion', t => {
+    const { start, total, children, motion, knock, root, setSound } = friendScene(t);
+    start();
     for (let i = 1; i <= 7; i++) {
+        if (i === 3) setSound(false);
         t.mock.timers.tick(92);
         assert.equal(total.textContent, 50 * i);
         assert.equal(children.filter(node => node.style.background).length, 7 - i);
     }
     t.mock.timers.tick(300);
     assert.equal(knock.mock.callCount(), 7);
-    const medal = { animate };
-    friendEffect(root, 350, { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null });
-    t.mock.timers.tick(525);
-    assert.equal(slam.mock.callCount(), 1);
     for (const event of ['click', 'visibilitychange']) {
-        friendEffect(root, 350);
+        start();
         t.mock.timers.tick(92);
+        assert.equal(total.textContent, 50);
         document.dispatchEvent(new Event(event));
         assert.equal(total.textContent, 350);
         assert.equal(root.dataset.prize, 'done');
     }
     document.hidden = true;
-    friendEffect(root, 350);
+    assert.equal(start(), undefined);
     document.hidden = false;
     motion.matches = true;
-    friendEffect(root, 350);
+    assert.equal(start(), undefined);
     motion.matches = false;
-    setSound(false);
-    friendEffect(root, 350);
     assert.equal(total.textContent, 350);
     t.mock.timers.tick(1000);
     assert.equal(knock.mock.callCount(), 9);
+    setSound(true);
+});
+
+test('early and late medals drop once, after the last square and its knock', t => {
+    const { start, place, medal, slam, setSound } = friendScene(t);
+    setSound(false);
+    const early = start();
+    t.mock.timers.tick(92);
+    early(place);
+    t.mock.timers.tick(6 * 92);
+    t.mock.timers.tick(189);
+    assert.equal(medal.style.visibility, 'hidden');
+    assert.equal(medal.animate.mock.callCount(), 0);
+    t.mock.timers.tick(1);
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 1);
+    t.mock.timers.tick(225);
+    t.mock.timers.tick(300);
+    assert.equal(slam.mock.callCount(), 1);
+    const late = start();
+    t.mock.timers.tick(7 * 92);
+    t.mock.timers.tick(190);
+    late(place);
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 3);
+    t.mock.timers.tick(225);
+    t.mock.timers.tick(300);
+    assert.equal(slam.mock.callCount(), 2);
+    setSound(true);
+});
+
+test('skipping before or after the answer and missing the download always leave a visible, still medal', t => {
+    const { start, root, place, medal } = friendScene(t);
+    for (const early of [true, false]) {
+        const land = start();
+        if (early) land(place);
+        document.dispatchEvent(new Event('click'));
+        if (!early) land(place);
+        assert.equal(medal.style.visibility, undefined);
+        t.mock.timers.tick(2000);
+    }
+    const { friendEffect } = require('../astro/src/scripts/load-effects.js');
+    const missed = friendEffect(root, 350);
+    missed?.(place);
+    assert.equal(root.dataset.prize, 'done');
+    assert.equal(medal.style.visibility, undefined);
+    assert.equal(medal.animate.mock.callCount(), 0);
 });
 
 function configure(t, stream, kept = []) {

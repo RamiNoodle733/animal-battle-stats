@@ -16,6 +16,7 @@ const { FREE_PLAN, assetsIgnoreFile, measure } = require('./prepare-assets');
 const config = require('../../vercel.json');
 
 const DAY = 24 * 60 * 60 * 1000;
+const SPARE = 200; // a release never sits on the very last file Cloudflare takes
 const PIECE = /^(?:[\w-][\w.~@-]*\/)*[\w-][\w.~@-]*\.(?:js|mjs|css|woff2?|webp|avif|png|jpe?g|svg|json|wasm)$/;
 
 function names(folder) {
@@ -24,7 +25,7 @@ function names(folder) {
 }
 
 async function keepPieces({ distDir, backendDir, from, now = Date.now(), days = 3, most = 4000,
-    limit = FREE_PLAN.files, get = fetch, log = console.log }) {
+    limit = FREE_PLAN.files - SPARE, get = fetch, log = console.log }) {
     const folder = path.join(distDir, '_astro');
     const current = new Set(names(folder));
     // Both builds are current. When Render moves, its previous pieces leave

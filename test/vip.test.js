@@ -50,7 +50,7 @@ test('two devices use one account, including retries, with no play beyond the sh
     const shared = { ...player };
     const { publicLooks } = require('../lib/player-profile');
     assert.deepEqual(publicLooks({ ...player, vip: { n: 17, until: null, payment: 'hidden' } }),
-        { title: null, frame: null, vip: true, vipNumber: 17 });
+        { place: null, title: null, frame: null, vip: true, vipNumber: 17 });
     // Emulate Mongo's serialized commit on a shared document.
     let committed = Promise.resolve();
     t.mock.method(User.db, 'transaction', work => (committed = committed.then(() => work({}))));
@@ -82,8 +82,9 @@ test('two devices use one account, including retries, with no play beyond the sh
 });
 
 test('a paid-only sixth start cannot replace an unfinished free round or earn BP or XP', () => {
-    const starts = { day: 4, starts: ['extra-1', 'extra-2', 'extra-3', 'extra-4', 'extra-5', 'extra-6'] };
-    const round = (n) => ({ round: n, score: 500, grades: Array(7).fill('high') });
+    const started = (n) => 'extra-' + n + '-' + 'c'.repeat(24);
+    const starts = { day: 4, starts: [1, 2, 3, 4, 5, 6].map(started) };
+    const round = (n) => ({ round: n, start: started(n), score: 500, grades: Array(7).fill('high') });
     const save = newRounds();
     assert.deepEqual(addRounds(save, [round(6)], 4, starts), { rounds: [], coins: 0, xp: 0 });
     const got = addRounds(save, [1, 2, 3, 4, 5, 6].map(round), 4, starts);
@@ -193,7 +194,7 @@ test('past games stay practice, outside reward, streak, ranking and prize paths'
     assert.match(src, /if \(game.themed \|\| game.past\) pay.hide/);
     assert.match(src, /league.over\(!game.practice\)/);
     for (const target of ['world', 'rivals']) assert.ok(src.includes(target + '.over(game.practice ? null'));
-    assert.ok(src.includes("opponent.screen(name === 'over' && !game.practice"));
+    assert.ok(src.includes("opponent?.screen(name === 'over' && !game.practice"));
     assert.doesNotMatch(fs.readFileSync('astro/src/scripts/vip.js', 'utf8'), /window.open|showModal|Math.random/);
     assert.doesNotMatch(fs.readFileSync('astro/src/scripts/past-days.js', 'utf8'), /claim|rewardApi|keepRound|saveKey/);
 });
@@ -254,6 +255,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const events = [];
         const nodes = {};
         const get = selector => nodes[selector] ||= {
+            insertBefore(node) { node.parentElement = this; },
             append(node) { node.parentElement = this; },
             contains(node) { return node.parentElement === this; },
             before(node) { node.parentElement = this.parentElement; }

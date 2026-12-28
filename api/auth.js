@@ -22,6 +22,7 @@
  * GET /api/auth?action=hub - BattlePoints, quests, the daily gift and looks (lib/economy.js)
  * POST /api/auth?action=claim - Claim { what: daily | quest (slot) | chest | pass }
  * POST /api/auth?action=buy - Buy a look with BattlePoints { item }
+ * POST /api/auth?action=place - Stand in an open place { slug }
  * POST /api/auth?action=equip - Wear a frame or title { kind, item }
  * POST /api/auth?action=extreme - Save finished Extreme Diff games { games: [{ day, picks }], rounds: [{ round, picks }] } and get paid for them
  * GET / POST /api/auth?action=record - Lifetime Extreme Diff stats (?username=) or record { rounds: [{ d, r, p }] }
@@ -48,12 +49,13 @@ const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } =
 const { readGoogleCredential } = require('../lib/google-credential');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
-const { RewardError, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
+const { canPick, placeOf } = require('../lib/grounds');
+const { RewardError, pickPlace, awardUserReward, buyCard, buyItem, claimBeat, claimBracket, claimChest, claimDaily, claimDailyCard, claimExtreme, claimGames, claimMystery, claimNext, claimRare, claimLion, claimPass, claimQuest, claimStarter, collectionForUser, economyForUser, equipItem, keepNext, showsForUser } = require('../lib/rewards');
 const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
-const { BATCH, readRecord, saveRecord } = require('../lib/extreme-rounds');
+const { BATCH, countKept, keepPlayed, readRecord, saveRecord } = require('../lib/extreme-rounds');
 const { validGuess, signGuess } = require('../lib/next-guess');
 const { nextOpponent } = require('../lib/next-opponent.mjs');
 const { checkMysteries } = require('../lib/mystery');
@@ -84,7 +86,7 @@ const {
     verifyUnsubscribeToken
 } = require('../lib/email');
 const { 
-    xpToNext, 
+    grantProgress, progressOf, totalXpForLevel,
     processPrestige,
     buildProgressionPayload 
 } = require('../lib/xpSystem');
@@ -298,7 +300,7 @@ function buildUserPayload(user) {
         id: user._id,
         username: publicUsername(user),
         hasStandIn: isMachineName(user.username),
-        ...(vip.vipSettings() && { ...vip.sign(user), allowance: access.state(user) }),
+        ...vip.sign(user), allowance: access.state(user),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
@@ -312,7 +314,7 @@ function buildUserPayload(user) {
         robloxLinked: Boolean(roblox),
         roblox,
         coins: user.battlePoints || 0,
-        economy: economySummary(normalizeEconomy(user.economy)),
+        economy: { ...economySummary(normalizeEconomy(user.economy)), place: placeOf(user), pickedPlace: canPick(user, user.economy?.place) },
         ownedProfileAnimals: Object.keys(normalizeCollection(user.economy).cards),
         displayName: publicName(user),
         avatar: user.avatar,
@@ -321,13 +323,7 @@ function buildUserPayload(user) {
         requiresUsernameChange: Boolean(user.requiresUsernameChange),
         moderationReason: user.requiresUsernameChange ? user.moderationReason || null : null,
         mutedUntil: isMuted(user) ? user.mutedUntil : null,
-        xp: user.xp || 0,
-        level: user.level || 1,
-        xpToNext: xpToNext(user.level || 1),
-        prestige: user.prestige || 0,
-        lifetimeXp: user.lifetimeXp || 0,
-        battlePoints: user.battlePoints || 0,
-        isPrestigeReady: (user.level || 1) >= 100,
+        ...buildProgressionPayload(user),
         profileAnimal: user.profileAnimal || null,
         createdAt: user.createdAt,
         lastLogin: user.lastLogin
@@ -348,7 +344,7 @@ module.exports = async function handler(req, res) {
 
     const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
-        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess'
+        'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
@@ -381,6 +377,21 @@ module.exports = async function handler(req, res) {
         await connectToDatabase();
 
         switch (action) {
+            case 'report':
+            case 'reported':
+            case 'review':
+            case 'news': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                const token = getRequestToken(req);
+                const decoded = token && verifyToken(token);
+                const actor = decoded && await User.findById(decoded.id);
+                if ((action !== 'report' && !actor) || (token && (!actor || (actor.passwordChangedAt && signedBefore(token, actor.passwordChangedAt))))) {
+                    return res.status(401).json({ success: false, error: 'Log in again.' });
+                }
+                if (action !== 'news') return await require('../lib/reports').handle(req, res, actor);
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return res.status(200).json({ success: true, data: await require('../lib/news').openNews(actor) });
+            }
             case 'assign-profile-animals': {
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 const actor = getAuthenticatedUserFromRequest(req);
@@ -505,6 +516,7 @@ module.exports = async function handler(req, res) {
 
             case 'claim':
             case 'buy':
+            case 'place':
             case 'equip':
                 if (req.method !== 'POST') {
                     return res.status(405).json({ success: false, error: 'Method not allowed' });
@@ -512,7 +524,15 @@ module.exports = async function handler(req, res) {
                 return await handleEconomyAction(req, res, action);
 
             case 'record':
-                return await handleRecord(req, res);
+            case 'game-record':
+                return await handleRecord(req, res, action === 'game-record');
+
+            case 'record-check':
+                return await handleRecordCheck(req, res);
+
+            case 'daily-games':
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                return await handleDailyGames(req, res);
 
             case 'vip':
                 return await require('../lib/vip-api').handleVip(req, res, getAuthenticatedUserFromRequest(req), settings);
@@ -1556,7 +1576,10 @@ async function handleExtreme(req, res) {
     try {
         const data = await claimExtreme(authUser.id, games, Date.now(), rounds);
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
-        const number = games.length ? await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null;
+        const [number] = await Promise.all([
+            games.length ? giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null,
+            keepPlayed(authUser.id, games, rounds).catch((error) => console.warn('Rounds not kept yet:', error.message))
+        ]);
         return res.status(200).json({ success: true, data: { ...data, number } });
     } catch (error) {
         if (error instanceof RewardError) {
@@ -1566,29 +1589,40 @@ async function handleExtreme(req, res) {
     }
 }
 
-async function handleRecord(req, res) {
+// Two numbers for the check after a release (docs/extreme-record.md), counted at most once a minute.
+let lastCount = null;
+async function handleRecordCheck(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!lastCount || Date.now() - lastCount.at > 60000) lastCount = { at: Date.now(), data: await countKept() };
+    return res.status(200).json({ success: true, data: lastCount.data });
+}
+
+async function handleRecord(req, res, games) {
     res.setHeader('Cache-Control', 'private, no-store');
     const fail = (status, error) => res.status(status).json({ success: false, error });
     if (!['GET', 'POST'].includes(req.method)) return fail(405, 'Method not allowed');
     const actor = getAuthenticatedUserFromRequest(req);
     const username = req.method === 'GET' && typeof req.query.username === 'string' && req.query.username.trim().slice(0, 40);
     if (!actor && !username) return fail(401, 'Log in to see your record.');
+    if (games && req.method === 'POST' && (req.query.username || req.body?.username || req.body?.userId)) return fail(400, 'Only your own rounds can be saved.');
     const rounds = req.body?.rounds;
-    if (req.method === 'POST' && (!Array.isArray(rounds) || !rounds.length || rounds.length > BATCH)) {
+    const best = games && req.method === 'POST' ? require('../lib/game-record.mjs').oldBests(req.body?.best) : {};
+    if (req.method === 'POST' && (!Array.isArray(rounds) || (!rounds.length && !Object.keys(best).length) || rounds.length > BATCH)) {
         return fail(400, 'Send 1 to 60 rounds.');
     }
     const identity = actor ? `user:${actor.id}` : `net:${clientAddress(req)}`;
     const windowMs = actor ? 3600000 : 86400000;
-    const budget = await consumeRateLimit({ scope: 'record-' + req.method, identity, max: actor ? 60 : 300, windowMs });
+    const budget = await consumeRateLimit({ scope: (games ? 'game-record-' : 'record-') + req.method, identity, max: actor ? (games ? 240 : 60) : 300, windowMs });
     if (!budget.allowed) {
         res.setHeader('Retry-After', String(windowMs / 1000));
         return fail(429, 'Too many requests. Try again later.');
     }
     const query = username ? findPublicPlayer(username) : User.findById(actor.id);
-    const user = await query.select('economy.extreme economy.rounds.top').lean();
+    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion economy.ton +recordBests' : 'economy.extreme economy.rounds.top').lean();
     if (!user) return fail(404, 'User not found');
     const own = String(user._id) === actor?.id;
-    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, own);
+    const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
+    const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own);
     if (username && !own) {
         res.setHeader('Cache-Control', 'private, max-age=60');
         res.setHeader('Vary', 'Cookie, Authorization');
@@ -1610,7 +1644,7 @@ async function handleBracket(req, res) {
         return res.status(400).json({ success: false, error: 'That isn’t a finished bracket.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids) });
+        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids, Date.now(), sent) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });
@@ -1674,6 +1708,23 @@ async function handleNext(req, res, action) {
         if (error instanceof RewardError) return fail(error.status, error.message);
         throw error;
     }
+}
+
+// Guest history must be replayed together, before any game earns its bonus. Ignore client totals and runs.
+async function handleDailyGames(req, res) {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const user = getAuthenticatedUserFromRequest(req);
+    if (!user) return res.status(401).json({ success: false, error: 'Log in to save your game.' });
+    const now = Date.now();
+    const batch = {};
+    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares, ton: require('../lib/one-ton').checkDays })) {
+        const sent = req.body?.[name];
+        if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
+    }
+    if (!Object.values(batch).some(games => games.length)) return res.status(400).json({ success: false, error: 'No finished games.' });
+    const data = await claimGames(user.id, batch, now);
+    const number = batch.extreme?.length ? await giveNumber(user.id).catch(() => null) : null;
+    return res.status(200).json({ success: true, data: { ...data, number } });
 }
 
 // Mystery Fighter (/mystery-fighter): the animals sent in finished games on this device. lib/mystery.js looks up who was hiding.
@@ -1796,6 +1847,8 @@ async function handleEconomyAction(req, res, action) {
         let result;
         if (action === 'buy') {
             result = await buyItem(authUser.id, body.item);
+        } else if (action === 'place') {
+            result = await pickPlace(authUser.id, body.slug);
         } else if (action === 'equip') {
             result = await equipItem(authUser.id, body.kind, body.item || null);
         } else if (body.what === 'daily') {
@@ -2294,7 +2347,7 @@ async function handleMe(req, res) {
     res.status(200).json({
         success: true,
         data: {
-            user: { ...buildUserPayload(user), untracked },
+            user: { ...buildUserPayload(user), untracked, unseen: await require('../lib/news').unseen(user) },
             token: session
         }
     });
@@ -2323,8 +2376,7 @@ async function handleGetProfile(req, res) {
     await ensureProfileCard(User, user);
 
     // New XP system: xp is already progress toward next level
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
 
     res.status(200).json({
         success: true,
@@ -2530,8 +2582,7 @@ async function handleUpdateProfile(req, res) {
     const usernameChangesRemaining = Math.max(0, 3 - recentChanges.length);
 
     // New XP system: xp is already progress toward next level
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
 
     res.status(200).json({
         success: true,
@@ -2675,7 +2726,9 @@ async function handlePrestige(req, res) {
     }
 
     // Check eligibility
-    const prestigeResult = processPrestige(dbUser.level || 1, dbUser.prestige || 0);
+    if (!buildProgressionPayload(dbUser).isPrestigeReady) return res.status(400).json({ success: false, error: 'Prestige is not ready.' });
+    const lifted = grantProgress(dbUser, 0);
+    const prestigeResult = processPrestige(lifted.level, dbUser.prestige || 0, lifted.xp);
     if (!prestigeResult.success) {
         return res.status(400).json({ success: false, error: prestigeResult.error });
     }
@@ -2695,10 +2748,11 @@ async function handlePrestige(req, res) {
             $set: {
                 level: prestigeResult.newLevel,
                 xp: prestigeResult.newXp,
+                prestigeAt: (dbUser.lifetimeXp || 0) + totalXpForLevel(100),
                 prestige: prestigeResult.newPrestige
             },
             $inc: {
-                battlePoints: prestigeResult.prestigeReward.bp
+                battlePoints: prestigeResult.prestigeReward.bp + lifted.totalBpEarned
             }
         },
         { returnDocument: 'after' }
@@ -2719,7 +2773,7 @@ async function handlePrestige(req, res) {
     return res.status(200).json({
         success: true,
         data: buildProgressionPayload(updatedUser),
-        message: `🌟 Prestige ${updatedUser.prestige}! You earned ${prestigeResult.prestigeReward.bp} BP!`
+        message: `Prestige ${updatedUser.prestige}. You earned ${prestigeResult.prestigeReward.bp + lifted.totalBpEarned} BP.`
     });
 }
 
@@ -2743,8 +2797,7 @@ async function handleGetPublicProfile(req, res) {
     if (user.roblox?.userId) await syncPlayer(user, { maxAge: PUBLIC_MAX_AGE });
 
     // XP calculations
-    const xpProgress = user.xp || 0;
-    const xpNeeded = xpToNext(user.level || 1);
+    const { level, xp: xpProgress, xpToNext: xpNeeded } = progressOf(user);
     // A censored name, or one that breaks the name rules, is never shown.
     const hidden = isNameHidden(user);
     const viewer = getAuthenticatedUserFromRequest(req);
@@ -2759,9 +2812,9 @@ async function handleGetPublicProfile(req, res) {
                 displayName: publicName(user),
                 hidden,
                 profileAnimal: user.profileAnimal || null,
-                level: user.level || 1,
+                level,
                 prestige: user.prestige || 0,
-                xp: user.xp || 0,
+                xp: xpProgress,
                 xpToNext: xpNeeded,
                 xpProgress,
                 xpNeeded,

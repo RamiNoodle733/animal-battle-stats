@@ -5,12 +5,13 @@ import { extraRounds } from './extra-rounds.js';
 import { makeReminder } from './extreme-diff-remind.js';
 import { newCode } from '../lib/again.mjs';
 import { canFight, dayNumber, untilNext } from '../lib/extreme-diff.mjs';
-import { addRecord, allowedName, called, challenge, cost, ending, isCode, payFor, pounds, rules, wasteOf } from '../lib/one-ton.mjs';
+import { EXTRA, addRecord, allowedName, called, challenge, cost, ending, isCode, payFor, pounds, rules, wasteOf } from '../lib/one-ton.mjs';
 import { measure } from './analytics.js';
 import { makePicker } from './extreme-diff-picker.js';
 import { toModel } from './fighter.js';
 import { readTon, syncTon, writeTon } from './one-ton-save.js';
-import { ordinal, rankedName } from './player-link.js';
+import { ordinal } from '../lib/week-standing.mjs';
+import { rankedName } from './player-link.js';
 import { authApi, escapeHtml as esc, joinedHere, loadAnimalIndex, showReward, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -34,7 +35,9 @@ const back = '/one-ton#more';
 function drawMore() {
     if (!run?.over) return;
     const label = $('[data-more] small');
-    label.textContent = extras.draw(false, back);
+    const allowance = extras.draw(false, back);
+    const reward = extras.position() < EXTRA.most && !extras.blocked() ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
+    label.textContent = [reward, allowance].filter(Boolean).join(' · ');
     label.hidden = !label.textContent;
 }
 function showLimit() {
@@ -56,7 +59,7 @@ function save() {
         book.stats = addRecord(book.stats, run, wasteOf(run, game, land));
         measure(daily ? 'ton_finish' : 'ton_extra_finish');
     }
-    book.runs[id] = { key, attempt, picks: run.picks, stopped: run.over === 'stop', finished,
+    book.runs[id] = { key, attempt, n: run.n, picks: run.picks, stopped: run.over === 'stop', finished,
         pending: finished, archive: !daily && typeof key === 'number' };
     writeTon(book);
 }
@@ -188,8 +191,18 @@ function finish(fight) {
         auth.then(() => { if (daily) standings(); else if (user) sync(); });
     } else {
         $('[data-table]').hidden = true;
-        $('[data-pay]').textContent = 'Extra run. No payout.';
-        auth.then(() => { if (user) sync(); });
+        const savedId = id;
+        const line = $('[data-pay]');
+        line.textContent = 'Checking your run…';
+        auth.then(async () => {
+            if (user) await sync();
+            if (id !== savedId) return;
+            const row = previous();
+            const pays = user ? row?.paid : attempt && run.picks.length >= 3 && extras.position() <= EXTRA.most;
+            line.textContent = user && !row?.saved ? 'Run not saved. Reopen to retry.'
+                : pays ? (user ? '+' : 'Join to keep ') + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP'
+                    : 'Extra run. No payout.';
+        });
     }
 }
 
@@ -200,7 +213,6 @@ async function standings() {
     const box = $('[data-table]');
     box.textContent = 'Finding your place…';
     const pay = $('[data-pay]');
-    const { coins, xp } = payFor(run);
     if (user) {
         pay.textContent = 'Saving your run…';
         await sync();
@@ -210,6 +222,7 @@ async function standings() {
     const account = user?.economy?.ton?.game;
     const other = account?.day === today && account.picks.join() !== run.picks.join();
     const saved = row?.saved || account?.day === today;
+    const { coins, xp } = account?.day === today && account.coins != null ? account : payFor(run);
     const amount = coins ? coins + ' BattlePoints and ' + xp + ' XP' : 'Send at least three animals to earn points.';
     pay.textContent = other ? 'Your earlier run counts today.' : user && !saved ? 'Run not saved. Reopen to retry.'
         : !user && coins ? 'Join to keep ' + amount : amount;
@@ -292,7 +305,7 @@ function begin() {
     const kind = daily ? 'daily' : link ? 'sent' : 'extra';
     // An unopened attempt may be resumed after midnight, even after a lost reply.
     attempt = undefined;
-    if (counts(kind)) attempt = row?.attempt?.startsWith('ton-' + today + '-') ? row.attempt : startId('ton', today);
+    if (counts(kind)) attempt = row?.picks?.length || row?.attempt?.startsWith('ton-' + today + '-') ? row.attempt : startId('ton', today);
     const own = daily && user?.economy?.ton?.game;
     const kept = own?.day === today ? own : row;
     try { run = game.replay(key, kept?.picks || [], kept?.stopped); }

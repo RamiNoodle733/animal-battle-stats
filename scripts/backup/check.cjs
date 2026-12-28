@@ -15,8 +15,9 @@ const { rawCursor } = require('../../lib/backup');
 const { download } = require('./get.cjs');
 const { restore } = require('./restore.cjs');
 
-function check(ok) {
-    if (!ok) throw new Error('check');
+// The reason names a step or a collection, never anything out of a document.
+function check(ok, what) {
+    if (!ok) throw Object.assign(new Error('check'), { what });
 }
 
 function normalized(index) {
@@ -26,18 +27,18 @@ function normalized(index) {
 
 async function compare(db, { manifest, catalog }) {
     const actual = (await db.listCollections().toArray()).filter(c => !c.name.startsWith('system.'));
-    check(actual.length === catalog.size && catalog.has(User.collection.name));
+    check(actual.length === catalog.size && catalog.has(User.collection.name), 'the list of collections');
     let accounts = 0, rows = 0, indexes = 0;
     for (const expected of manifest.collections) {
         const { name, options, kind, indexes: definitions } = catalog.get(expected.name);
         const info = actual.find(c => c.name === name);
-        check(info && info.type === kind && isDeepStrictEqual(info.options || {}, options));
+        check(info && info.type === kind && isDeepStrictEqual(info.options || {}, options), 'options of ' + name);
         if (kind === 'view') continue;
         const collection = db.collection(name);
         const found = await collection.listIndexes().toArray();
-        check(found.length === definitions.length);
+        check(found.length === definitions.length, 'indexes of ' + name);
         for (const index of definitions) {
-            check(found.some(i => isDeepStrictEqual(normalized(i), normalized(index))));
+            check(found.some(i => isDeepStrictEqual(normalized(i), normalized(index))), 'indexes of ' + name);
             indexes++;
         }
         const hash = createHash('sha256');
@@ -47,11 +48,11 @@ async function compare(db, { manifest, catalog }) {
             count++;
             if (name === User.collection.name) {
                 const account = User.hydrate(BSON.deserialize(raw));
-                check(account._id && account.username && !account.$errors);
+                check(account._id && account.username && !account.$errors, 'an account');
                 accounts++;
             }
         }
-        check(count === expected.rows && hash.digest('hex') === expected.sha256);
+        check(count === expected.rows && hash.digest('hex') === expected.sha256, 'rows of ' + name);
         rows += count;
     }
     return [actual.length, rows, accounts, indexes];
@@ -91,7 +92,7 @@ async function local(program, dir, work) {
             await probe.close();
             await sleep(200);
         }
-        check(client);
+        check(client, 'the local database');
         return await work(uri, client.db());
     } finally {
         if (client) {
@@ -112,13 +113,13 @@ async function checkNewest(keyFile, program) {
     try {
         const copy = await download(keyFile, root);
         const age = Date.now() - copy.made;
-        check(age >= 0 && age <= 48 * 3600000);
+        check(age >= 0 && age <= 48 * 3600000, 'the age of the newest copy');
         const data = path.join(root, 'data');
         fs.mkdirSync(data, { mode: 0o700 });
         return await local(program, data, async (uri, db) => {
             const verified = await restore(JSON.parse(fs.readFileSync(keyFile, 'utf8')), copy.file, uri);
             const made = Date.parse(verified.manifest.start);
-            check(Date.now() - made <= 48 * 3600000 && made <= Date.now() + 120000);
+            check(Date.now() - made <= 48 * 3600000 && made <= Date.now() + 120000, 'the time in the copy');
             return [Math.floor(age / 60000), copy.bytes, ...await compare(db, verified)];
         });
     } finally {
@@ -129,8 +130,8 @@ async function checkNewest(keyFile, program) {
 if (require.main === module) {
     checkNewest(process.argv[2], process.argv[3]).then(row => {
         console.log('minutes bytes collections rows accounts indexes\n' + row.join(' '));
-    }).catch(() => {
-        console.error('Backup check failed.');
+    }).catch(error => {
+        console.error('Backup check failed' + (error.what ? ' at ' + error.what : '') + '.');
         process.exitCode = 1;
     });
 }

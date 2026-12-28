@@ -71,9 +71,38 @@ test('calendar writes only a practice score, with no BP, XP, tables, streak or u
     assert.equal(updates.length, 1);
 });
 
+test('a checked calendar replay adds a private extra only, never a daily result', async t => {
+    const records = require('../lib/extreme-rounds');
+    const extreme = require('../lib/extreme');
+    const { fightersOf } = require('../lib/extreme-replay.mjs');
+    const { compact } = require('../lib/battle-traits');
+    const fighters = fightersOf(require('../lib/animal-metrics').rankAnimals(require('../animal_stats.json')).map(a => ({
+        s: a.slug, n: a.name, atk: a.attack, def: a.defense, agi: a.agility, sta: a.stamina,
+        int: a.intelligence, spl: a.special ?? a.special_attack, w: a.weight_kg, ...compact(a.name)
+    })));
+    const day = dayNumber(Date.now()) - 1;
+    const { deal } = require('../astro/src/lib/extreme-diff.mjs');
+    const used = new Set();
+    const picks = deal(day, require('../data/extreme-diff-fighters.json')).map(({ slug, arena }) => {
+        const animal = [...fighters[arena].keys()].find(s => !used.has(s) && s !== slug);
+        used.add(animal);
+        return animal;
+    });
+    t.mock.method(User, 'findById', () => ({ select: () => ({ lean: () => ({ vip: { n: 2 } }) }) }));
+    t.mock.method(User, 'updateOne', async () => {});
+    t.mock.method(extreme, 'loadFighters', async () => fighters);
+    const saved = [];
+    t.mock.method(records, 'store', async (u, rows) => saved.push(...rows.values()));
+    const result = await request({ calendar: 1 }, { id: 'a'.repeat(24) }, { day, picks, attempt: 93 });
+    assert.equal(result.status, 200);
+    assert.equal(saved[0].r, -93);
+    assert.equal(records.summarize(saved, {}, true).extra, 1);
+    assert.equal(records.summarize(saved, {}, false).rounds, 0);
+});
+
 test('the public sign contains no payment fields when off or expired', () => {
     const looks = publicLooks({ vip: { n: 5, until: new Date(0), payment: 'hidden' } });
-    assert.deepEqual(looks, { title: null, frame: null });
+    assert.deepEqual(looks, { place: null, title: null, frame: null });
     if (!vip.vipSettings()) assert.deepEqual(publicLooks({ vip: { n: 5 } }), looks);
     for (const event of ['guest_limit', 'account_limit', 'vip_open', 'vip_gift', 'vip_parent']) assert.equal(countedAs(event), event);
 });

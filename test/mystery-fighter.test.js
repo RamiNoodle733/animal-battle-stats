@@ -117,7 +117,9 @@ test('the server only takes a game that could have been played', () => {
     for (const bad of [null, 'a', [], [7], [null]]) assert.equal(check(bad), null);
 });
 
-test('an account is paid once for a day, and nothing else in its save moves', async () => {
+test('an account is paid once for a day, and nothing else in its save moves', async t => {
+    t.mock.method(require('../lib/models/GameRound'), 'find', () => ({ lean: () => [] }));
+    t.mock.method(require('../lib/models/GameRound'), 'insertMany', async () => {});
     const mongoose = require('mongoose');
     const User = require('../lib/models/User');
     const RewardClaim = require('../lib/models/RewardClaim');

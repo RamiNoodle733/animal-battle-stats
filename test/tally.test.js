@@ -71,6 +71,13 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     const said = await (await ask()).json();
     assert.equal(said.build, 'abc');
     assert.deepEqual(Object.values(said.days), [{ rare_start: 1, rare_untimed: 1 }]);
+    for (const { slug } of require('../data/zoos.json')) {
+        for (const step of ['open', 'guess', 'done', 'send', 'on']) {
+            const name = `zoo_${step}_${slug.replaceAll('-', '_')}`;
+            assert.equal((await send(name)).status, 204, name);
+        }
+    }
+    assert.equal((await send('zoo_open_unknown')).status, 400);
     env.COUNTS = { limit: async () => ({ success: false }) };
     assert.equal((await send('rare_start')).status, 429);
     delete env.COUNTS;
@@ -103,7 +110,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('share', { tongue: 'de' }), 'share');
     assert.equal(countedAs('mystery_start', { game: 'run' }), 'mystery_more_start');
-    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_more', 'week_join', 'record_seen', 'record_keep']) {
+    for (const name of ['next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back', 'guess_open', 'guess_locked', 'guess_play', 'week_seen', 'week_home_seen', 'week_home_tap', 'week_more', 'week_join', 'record_seen', 'record_keep']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -119,7 +126,7 @@ test('the day’s own game counts under its name, every other round with “_mor
 
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'record_seen'];
+    const names = ['signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen'];
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
     for (const webdriver of [false, true]) {
@@ -129,7 +136,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
-        const taps = ['rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep'];
+        const taps = ['week_home_tap', 'week_home_tap', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep'];
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
     }

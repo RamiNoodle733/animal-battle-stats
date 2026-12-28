@@ -148,7 +148,7 @@ export function makeSettings({ root, player, onChange, reload }) {
         // The game progress, read from their save.
         const progress = card.game || {};
         const snap = progress.snapshot;
-        $('[data-rb-trainer]').innerHTML = snap && game ? trainerHtml(game, snap, { own: true }) : '';
+        $('[data-rb-trainer]').innerHTML = snap && game ? trainerHtml(game, snap, { own: true, days: player.extreme?.streak }) : '';
         button.hidden = !card.live;
         const error = progress.error ? SYNC_ERRORS[progress.error] || 'Your game progress couldn’t be read just now.' : '';
         $('[data-rb-sync-note]').textContent = !card.live ? 'Your game progress shows up here once the game is live.'
@@ -285,7 +285,7 @@ export function makeSettings({ root, player, onChange, reload }) {
     });
     $('[data-password-form] button').disabled = false;
     $('[data-p-prestige-btn]').addEventListener('click', async () => {
-        if (!confirm('Prestige resets you to level 1 and awards a prestige star plus BattlePoints. Continue?')) return;
+        if (!confirm('Keep your level and claim a prestige star plus BattlePoints. Continue?')) return;
         const result = await post('prestige');
         if (!worked(result, 'Prestige failed.')) return;
         sfx.win();

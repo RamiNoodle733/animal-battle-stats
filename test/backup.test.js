@@ -10,7 +10,7 @@ const { once } = require('node:events');
 const { DatabaseSync } = require('node:sqlite');
 const { BSON, Decimal128, ObjectId, Double, Long } = require('mongodb');
 const { backupRoute, writeBackup, copyMongo, rawCursor, record, END, MAGIC } = require('../lib/backup');
-const { withCopy, restore, restoreInto } = require('../scripts/backup/restore.cjs');
+const { inOrder, withCopy, restore, restoreInto } = require('../scripts/backup/restore.cjs');
 const { generate } = require('../scripts/backup/make-keys.cjs');
 const { signature, fetchCopy, request } = require('../scripts/backup/get.cjs');
 const worker = import('../edge/backup.mjs');
@@ -159,6 +159,14 @@ test('concurrent streams are refused and failures never send driver messages', a
     assert.equal(JSON.stringify([...failed.headers]).includes(fake), false);
     const limited = await serve(t, { limit: async () => ({ allowed: false }) });
     assert.equal((await limited(headers)).status, 429);
+});
+
+test('our Workers use no fetch option their runtime refuses', () => {
+    // Cloudflare throws on redirect: 'error', Node doesn't, so no other test here would notice.
+    const folder = path.join(__dirname, '../edge');
+    for (const file of fs.readdirSync(folder).filter(name => /\.[cm]?js$/.test(name))) {
+        assert.doesNotMatch(fs.readFileSync(path.join(folder, file), 'utf8'), /redirect: 'error',/, file);
+    }
 });
 
 test('nothing of a deleted account goes into a copy', () => {
@@ -389,6 +397,16 @@ test('a failed transfer arms the alarm, a late snapshot restarts, then signed do
     copies.sql('UPDATE copies SET sha256=?', 'bad');
     await assert.rejects(fetchCopy(privateKeys.sign, folder), /checksum/);
     assert.equal(fs.readdirSync(folder).length, 1);
+});
+
+test('a restored document keeps every field in its place, also those named by a number', () => {
+    const { Binary, Code, Decimal128, Long, MaxKey, ObjectId, Timestamp, BSONRegExp } = require('mongodb');
+    const yes = new Map([['7', 3], ['lion', 2], ['0', 1.5], ['12', Long.fromNumber(2 ** 40)]]);
+    const raw = Buffer.from(BSON.serialize(new Map([['_id', new ObjectId()], ['yes', yes], ['2', 'zwölf'], ['when', new Date(5)], ['list', [yes, null, [true, yes]]],
+        ['bytes', new Binary(Buffer.from([1, 0, 2]))], ['money', Decimal128.fromString('1.20')], ['at', new Timestamp({ t: 4, i: 1 })], ['find', new BSONRegExp('a+', 'i')],
+        ['run', new Code('x', { 3: 1, a: 2 })], ['last', new MaxKey()], ['1', 'end']])));
+    assert.ok(!raw.equals(BSON.serialize(BSON.deserialize(raw, { promoteValues: false, bsonRegExp: true }))));
+    assert.ok(raw.equals(BSON.serialize(inOrder(raw))));
 });
 
 test('an empty destination gets BSON and indexes. No flag permits overwriting an existing database', async t => {

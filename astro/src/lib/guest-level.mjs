@@ -1,4 +1,4 @@
-// The level a guest has reached: what an account would have the moment it is made. The daily game with its extra rounds and the
+// The level a guest has reached: what an account would have the moment it is made. All daily games, extra rounds and the
 // picks on Versus, Vote and in a tournament wait on this device until then, and all of it is paid at once.
 import { dayNumber, onThisDevice } from './extreme-diff-day.mjs';
 
@@ -17,7 +17,7 @@ export function readPending(now = Date.now()) {
 // What a pick pays (ACTIONS.matchup_call in lib/economy.js) and the XP from one level to the next (lib/xpSystem.js). The server
 // has the last word on both; test/guest-level.test.js compares them.
 export const PICK = Object.freeze({ coins: 25, xp: 10, cap: 25 });
-const step = (level) => Math.max(25, Math.round((25 + 1.75 * (level - 1) + 0.01 * (level - 1) ** 2) / 5) * 5);
+export const step = (level) => Math.max(25, Math.round((25 + 1.75 * (level - 1) + 0.01 * (level - 1) ** 2) / 5) * 5);
 
 export function levelOf(xp) {
     let level = 1;

@@ -28,7 +28,7 @@ const jsonLd = [
     <section class="ton" data-ton aria-label="One Ton">
         <h1>One Ton</h1>
         <strong data-goal></strong>
-        <p data-extra hidden>Extra run. It pays nothing and isn't in the table.</p>
+        <p data-extra hidden>Extra run. Only today’s run goes on the table.</p>
         <p data-loading role="status">Finding your first opponent…</p>
         <div data-playing hidden>
             <div class="ton-top">
@@ -67,13 +67,13 @@ const jsonLd = [
             <p data-insight></p>
             <section data-table aria-live="polite"></section>
             <div class="ton-more">
-                <button class="btn btn-gold" data-more data-again type="button">One more run<small></small></button>
+                <button class="btn btn-gold" data-more data-again type="button">Play another run<small></small></button>
                 <ExtraLimit><RoundReminder /></ExtraLimit>
             </div>
             <p data-pay role="status"></p>
             <button type="button" class="btn" data-share>Send it to a friend</button>
             <p data-copy></p>
-            <nav><a href="/extreme-diff">Extreme Diff</a> · <a href="/games">All games</a> · <a href="/profile#record">Your stats</a></nav>
+            <nav><a href="/extreme-diff">Extreme Diff</a> · <a href="/games">All games</a> · <a href="/profile?game=ton#record">Your stats</a></nav>
             <p data-until></p>
         </div>
     </section>

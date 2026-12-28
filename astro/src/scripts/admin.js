@@ -69,9 +69,11 @@ function rowHtml(user) {
     const latest = user.latest;
     const activity = latest ? [latest.username && latest.username !== user.username ? latest.username + ' · ' + user.username : '',
         latest.type.replaceAll('_', ' '), latest.page].filter(Boolean).join(' · ') : 'No events recorded';
+    // The name everybody sees comes first. A hidden one stands here as it is, its chip says what others see.
+    const shown = user.hidden ? user.displayName || user.username : user.shownAs || user.username;
     return `<div class="adm-row${user.hidden ? ' is-hidden' : ''}" data-user="${escapeHtml(user.id)}">
-        <div class="who"><b><a href="${profile}">${escapeHtml(user.username)}</a></b>${user.shownAs && user.shownAs !== user.username ? ' · ' + escapeHtml(user.shownAs) : ''}
-        <small>${escapeHtml(user.displayName || '–')} · Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
+        <div class="who"><b><a href="${profile}">${escapeHtml(shown)}</a></b>
+        <small>${shown !== user.username ? `Signs in as ${escapeHtml(user.username)} · ` : ''}Lv ${Number(user.level)} · Joined ${escapeHtml(fmtDate(user.createdAt))}${user.roblox ? ' · Roblox' : ''}${user.google ? ' · Google' : ''}</small>
         <div class="state">${state.join('')}${reason}${user.contact ? `<small>${escapeHtml(user.contact)}${user.needsPublicName ? ' · Name pending' : ''}</small>` : ''}</div></div>
         <div class="activity">
             ${view.you.owner ? `<strong>${escapeHtml(user.location || 'Location unavailable')}</strong>
@@ -197,6 +199,7 @@ async function init() {
     }
     gate.hidden = true;
     app.hidden = false;
+    if (view.you.owner) loadReports();
     loadList();
 }
 
@@ -220,6 +223,33 @@ for (const selector of ['[data-sort]', '[data-topic]']) $(selector).addEventList
 $('[data-search]').elements.q.addEventListener('search', (event) => {
     if (!event.target.value && view.q) { view.q = ''; view.page = 1; loadList(); }
 });
+async function loadReports() {
+    const section = $('#reported');
+    const list = $('[data-reports]');
+    section.hidden = false;
+    const result = await authApi('reported');
+    if (!result.ok) { list.textContent = 'Could not load reports.'; return; }
+    list.innerHTML = result.body.data.map(row => `<article data-post="${escapeHtml(row.id)}" data-type="${escapeHtml(row.type)}">
+        <b>${escapeHtml(row.writer)}</b> · ${row.count} ${row.count === 1 ? 'report' : 'reports'}
+        <p>${escapeHtml(row.content)}</p>
+        <button class="btn" data-decision="keep">Keep</button>
+        <button class="btn" data-decision="hide">Hide</button>
+    </article>`).join('') || 'No reports to review.';
+    if (location.hash === '#reported') section.scrollIntoView();
+}
+
+$('[data-reports]').addEventListener('click', async event => {
+    const button = event.target.closest('[data-decision]');
+    if (!button) return;
+    const post = button.closest('article');
+    for (const b of post.querySelectorAll('button')) b.disabled = true;
+    const result = await authApi('review', { method: 'POST', body: {
+        id: post.dataset.post, type: post.dataset.type, decision: button.dataset.decision
+    } });
+    if (!result.ok) toast('Could not save your decision.');
+    await loadReports();
+});
+
 $('[data-prev]').addEventListener('click', () => { view.page = Math.max(1, view.page - 1); loadList(); });
 $('[data-next]').addEventListener('click', () => { view.page += 1; loadList(); });
 rows.addEventListener('click', (event) => {

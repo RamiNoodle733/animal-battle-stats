@@ -36,6 +36,7 @@ const { researchCommitDates } = require('../../lib/research-dates');
 const { parseResearchProfile } = require('./parse-research-profile');
 const { cleanRecord, cleanProfile } = require('../../lib/wording');
 const { applyStatCorrections } = require('../../lib/stat-corrections');
+const { applyProfileCorrections } = require('../../lib/profile-corrections');
 const { applyFactCorrections } = require('../../lib/fact-corrections');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -47,6 +48,7 @@ const REPORT_PATH = path.join(ROOT, 'data', 'research-import-report.json');
 const OVERRIDES_PATH = path.join(ROOT, 'data', 'research-overrides.json');
 const MEASURES_PATH = path.join(ROOT, 'data', 'animal-measures.json');
 const CORRECTIONS_PATH = path.join(ROOT, 'data', 'stat-corrections.json');
+const PROFILE_CORRECTIONS_PATH = path.join(ROOT, 'data', 'profile-corrections.json');
 const FACT_CORRECTIONS_PATH = path.join(ROOT, 'data', 'fact-corrections.json');
 const IUCN = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'iucn-status.json'), 'utf8'));
 const NEW_ANIMALS_DIR = path.join(ROOT, 'animal-research-for-update', 'new-animals');
@@ -389,9 +391,10 @@ function main() {
         readJson(FACT_CORRECTIONS_PATH, { animals: {} })
     );
 
+    const correctedProfiles = applyProfileCorrections(profiles, readJson(PROFILE_CORRECTIONS_PATH));
     const outputs = [
         [CANONICAL_PATH, stableJson(corrected)],
-        [PROFILES_PATH, stableJson({ schemaVersion: 1, animals: profiles })],
+        [PROFILES_PATH, stableJson({ schemaVersion: 1, animals: correctedProfiles })],
         [REPORT_PATH, stableJson(report)]
     ];
 

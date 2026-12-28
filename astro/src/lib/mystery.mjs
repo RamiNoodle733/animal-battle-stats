@@ -1,11 +1,12 @@
 // Mystery Fighter: an animal hides in the arena, and you send others at it until you know who it is. One a day, the same for
 // everyone, changing together with the daily fights (extreme-diff-day.mjs). Pure rules only: scripts/mystery-fighter.js draws
 // them, lib/mystery.js on the server pays by them and test/mystery-fighter.test.js checks every animal that can hide.
-import { STREAK, nextStreak } from '../../../lib/extreme-pay.mjs';
+import { nextStreak } from '../../../lib/extreme-pay.mjs';
+import { DAILY, FINISH, TRIES, dailyPay, pointsFor } from '../../../lib/daily-run.mjs';
 import { newCode, shuffled } from './again.mjs';
 import { canFight } from './extreme-diff.mjs';
 
-export const TRIES = 8;
+export { FINISH, TRIES, pointsFor };
 // After this many misses its black shape shows.
 export const SHAPE_AFTER = 5;
 
@@ -95,20 +96,7 @@ export function known(tries, about) {
 
 /* ------------------------------------------------------------------ how it went */
 
-// Found with the first animal is 800 points, with the eighth 100.
-export const pointsFor = (tries, found) => (found ? (TRIES + 1 - tries) * 100 : 0);
-
-// What a finished day pays, the way the daily fights do (lib/extreme-pay.mjs, docs/ECONOMY.md): something for finishing, the points as
-// BattlePoints with a tenth of them as XP, and the same extra for days in a row. The browser shows it, the server pays it.
-export const FINISH = Object.freeze({ coins: 100, xp: 60 });
-export function payFor(points, streak) {
-    const extra = Math.min(STREAK.days, Math.max(0, streak - 1));
-    const lines = [{ key: 'finish', ...FINISH }];
-    if (points) lines.push({ key: 'found', coins: points, xp: Math.round(points / 10) });
-    if (extra) lines.push({ key: 'streak', coins: extra * STREAK.coins, xp: extra * STREAK.xp });
-    const sum = (key) => lines.reduce((total, line) => total + line[key], 0);
-    return { coins: sum('coins'), xp: sum('xp'), lines };
-}
+export const payFor = (points, streak) => dailyPay(points, streak, 'found');
 export const newSave = () => ({ last: null, streak: 0, best: 0, shield: null, played: 0, found: 0, days: [] });
 // Adds finished games to a save, oldest first, and says what each one pays. The save is changed.
 // games: [{ day, tries: [slug], found }]
@@ -152,7 +140,7 @@ export function keepGame(day, tries, { saved = false, over = saved } = {}) {
 export function finishedOn(day, plan) {
     const { tries, saved } = savedGame(day);
     const found = tries.length > 0 && tries.at(-1) === hiddenOn(day, plan);
-    return found || tries.length >= TRIES ? { day, tries, found, saved } : null;
+    return DAILY.mystery.finished({ tries, found }) ? { day, tries, found, saved } : null;
 }
 
 // The run that goes on, on this device: { code, found: [the try that found each one], tries: [slug] sent at the next one }, or null.

@@ -6,11 +6,15 @@ import { draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, t
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
+import { person } from './person.js';
+import { dates, focusReply, replies, reportButton } from './discussion.js';
 import { mountComments } from './comments.js';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
 import { FIRST, began, weekOf, weekEnd } from '../lib/week.mjs';
 import { answerEarly } from './early-tap.js';
-import { ordinal, playerLink, rankedName, weekPlace } from './player-link.js';
+import { highest } from './ground.js';
+import { rankedName, weekPlace } from './player-link.js';
+import { ordinal, passLine } from '../lib/week-standing.mjs';
 
 const hub = document.querySelector('[data-hub]');
 const animalsPromise = loadAnimalIndex().then((list) => new Map(list.map((animal) => [animal.n.toLowerCase(), animal])));
@@ -28,24 +32,11 @@ async function getJson(url, signal) {
     return response.json();
 }
 
-function ago(value) {
-    const seconds = Math.max(1, Math.round((Date.now() - new Date(value).getTime()) / 1000));
-    const steps = [[31536000, 'y'], [2592000, 'mo'], [86400, 'd'], [3600, 'h'], [60, 'm']];
-    for (const [size, label] of steps) if (seconds >= size) return `${Math.floor(seconds / size)}${label} ago`;
-    return 'just now';
-}
-
 function compact(value) {
     return Number(value || 0).toLocaleString('en-US', { notation: value >= 100000 ? 'compact' : 'standard', maximumFractionDigits: 1 });
 }
 
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
-
-async function avatar(name) {
-    const animals = await animalsPromise;
-    const animal = name ? animals.get(String(name).toLowerCase()) : null;
-    return animal ? `<img class="av" src="${animal.i}" alt="" width="36" height="36" loading="lazy">` : '<span class="av av-blank"></span>';
-}
 
 // ---------------------------------------------------------------- views and tabs
 
@@ -58,7 +49,7 @@ function showView(name, { remember = true } = {}) {
     hub.querySelectorAll('.hub-views [data-view-tab]').forEach((tab) => tab.setAttribute('aria-pressed', String(tab.dataset.viewTab === name)));
     hub.querySelectorAll('[data-view-pane]').forEach((pane) => { pane.hidden = pane.dataset.viewPane !== name; });
     if (name === 'stats') {
-        stats ||= mountStats(statsRoot, { avatar });
+        stats ||= mountStats(statsRoot, { person });
         stats.start();
     } else stats?.stop();
     if (remember) history.replaceState(history.state, '', name === 'stats' ? `${location.pathname}#stats` : location.pathname);
@@ -67,7 +58,7 @@ function showHub(name, mid = began(Date.now()) ? 'week' : 'all') {
     hub.dataset.show = name;
     hub.querySelectorAll('[data-hub-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.hubTab === name)));
     if (name === 'stats') { showView('stats', { remember: !/^#(events|live)(?:\/|$)/.test(location.hash) }); return; }
-    if (hub.dataset.view !== 'arena') showView('arena');
+    if (hub.dataset.view !== 'arena') showView('arena', { remember: false });
     if (name === 'players') showMid(mid);
     if (name === 'comments' || name === 'roblox') showSide(name);
     if (!smallScreen.matches) loadColumns();
@@ -140,28 +131,40 @@ if (before.kept) {
 }
 
 async function messageHtml(message, depth = 0) {
-    const replies = await Promise.all((message.replies || []).map((reply) => messageHtml(reply, depth + 1)));
     return `<article class="msg${depth ? ' reply' : ''}" data-id="${escapeHtml(message._id)}">
-        <header>${playerLink(message.isAnonymous ? null : message.profileUrl, message.isAnonymous ? 'Anonymous' : message.authorUsername, await avatar(message.isAnonymous ? null : message.profileAnimal))}<time>${ago(message.createdAt)}</time></header>
-        <p>${escapeHtml(message.content)}</p>
+        <header>${await person(message)}${dates(message)}</header>
+        <p>${depth && message.parentUsername ? '<span class="answer-to">To ' + escapeHtml(message.parentUsername) + ' · </span>' : ''}${escapeHtml(message.content)}</p>
         <footer>
             <button type="button" class="vote up${message.userVote === 'up' ? ' on' : ''}" data-vote="up" aria-label="Upvote" aria-pressed="${message.userVote === 'up'}">▲</button>
             <span class="score">${Number(message.score) || 0}</span>
             <button type="button" class="vote down${message.userVote === 'down' ? ' on' : ''}" data-vote="down" aria-label="Downvote" aria-pressed="${message.userVote === 'down'}">▼</button>
-            ${depth === 0 ? '<button type="button" class="link-btn" data-reply>Reply</button>' : ''}
+            <button type="button" class="link-btn" data-reply>Reply</button>
+            ${reportButton(message, 'chat')}
             ${message.canDelete === true ? '<button type="button" class="link-btn" data-talk-delete>Delete</button>' : ''}
         </footer>
-        ${replies.join('')}
+        ${depth ? '' : await replies(message, row => messageHtml(row, 1))}
     </article>`;
 }
 
 async function loadTalk() {
     const request = ++talkLoad;
     try {
+        const target = new URLSearchParams(location.search).get('talk');
         const body = await getJson('/api/chat?limit=40');
+        if (target && /^[a-f0-9]{24}$/i.test(target)) {
+            const linked = await getJson('/api/chat?thread=' + target).catch(() => null);
+            const root = linked?.data?.[0];
+            if (root) {
+                const index = body.data.findIndex(row => row._id === root._id);
+                if (index < 0) body.data.unshift(root);
+                else body.data[index] = root;
+            }
+            if (!root) toast('This post is no longer available.');
+        }
         const items = await Promise.all((body.data || []).map((message) => messageHtml(message)));
         if (request !== talkLoad) return;
         talkFeed.innerHTML = items.length ? items.join('') : '<p class="empty-state">No posts yet. Start the first debate.</p>';
+        focusReply(talkFeed);
     } catch {
         if (request !== talkLoad) return;
         talkFeed.innerHTML = '<p class="empty-state">The arena is quiet right now. Try again in a moment.</p>';
@@ -270,7 +273,22 @@ async function loadComments(more = false) {
         const items = await Promise.all((body.data || []).map(async (comment) => {
             const animal = comment.animalName ? animals.get(comment.animalName.toLowerCase()) : null;
             const tag = animal ? `<a class="chip chip-cyan" href="/stats/${animal.s}"><img src="${animal.i}" alt="" width="16" height="16">${escapeHtml(animal.n)}</a>` : comment.comparisonKey ? `<span class="chip">${escapeHtml(comment.comparisonKey.replace(/[-_]+/g, ' '))}</span>` : '';
-            return `<article class="msg"><header>${playerLink(comment.isAnonymous ? null : comment.profileUrl, comment.isAnonymous ? 'Anonymous' : comment.authorUsername, await avatar(comment.isAnonymous ? null : comment.profileAnimal))}<time>${ago(comment.createdAt)}</time>${tag}</header><a class="thread-link" href="/community?thread=${encodeURIComponent(comment._id)}"><p>${escapeHtml(comment.content)}</p><span class="chip chip-cyan">Open thread · ${Number(comment.replyCount) || 0} ${Number(comment.replyCount) === 1 ? 'reply' : 'replies'}</span></a></article>`;
+            const answers = await replies(comment, async row => `
+                <article class="msg reply">
+                    <header>${await person(row)}${dates(row)}</header>
+                    <a class="thread-link" href="/community?thread=${encodeURIComponent(row._id)}&reply=${encodeURIComponent(row._id)}">
+                        <p>${escapeHtml(row.content)}</p>
+                    </a>
+                    ${reportButton(row, 'comment')}
+                </article>`);
+            return `<article class="msg">
+                <header>${await person(comment)}${dates(comment)}${tag}</header>
+                <a class="thread-link" href="/community?thread=${encodeURIComponent(comment._id)}">
+                    <p>${escapeHtml(comment.content)}</p>
+                    <span class="chip chip-cyan">Open thread · ${Number(comment.replyCount) || 0} ${Number(comment.replyCount) === 1 ? 'reply' : 'replies'}</span>
+                </a>
+                ${reportButton(comment, 'comment')}${answers}
+            </article>`;
         }));
         if (!more) box.innerHTML = items.length ? items.join('') : '<p class="empty-state">No comments yet.</p>';
         else box.insertAdjacentHTML('beforeend', items.join(''));
@@ -293,7 +311,7 @@ threadDialog.setAttribute('aria-labelledby', 'thread-title');
 threadDialog.innerHTML = '<header><h2 id="thread-title">Animal discussion</h2><button type="button" class="btn btn-sm" data-thread-close aria-label="Close discussion">Close</button></header><div data-thread-content></div>';
 document.body.append(threadDialog);
 threadDialog.querySelector('[data-thread-close]').addEventListener('click', () => threadDialog.close());
-threadDialog.addEventListener('close', () => { const url = new URL(location.href); url.searchParams.delete('thread'); history.replaceState(null, '', url.pathname + url.search + url.hash); });
+threadDialog.addEventListener('close', () => { const url = new URL(location.href); url.searchParams.delete('thread'); url.searchParams.delete('reply'); history.replaceState(null, '', url.pathname + url.search + url.hash); });
 function openThread(id) {
     if (!/^[a-f0-9]{24}$/i.test(id || '')) return;
     const content = threadDialog.querySelector('[data-thread-content]');
@@ -426,12 +444,13 @@ async function drawPlayers(table) {
         const before = own && (ahead || rows[index - 1]);
         const missing = before && (place?.missing || before.rankedXp - row.rankedXp + 1);
         const rank = row.rank + (guest && !own && row.rank >= you?.rank ? 1 : 0);
+        const drawn = await person(own && guest ? { ...row, place: highest(levelOf(row.rankedXp))?.slug } : row, 'table');
         return `<li class="player${own ? ' is-me' : ''}">
-            <b class="pos">${fmt(rank)}</b>${await avatar(row.profileAnimal)}
-            <span class="pname">${rankedName(row, own ? '<strong>You</strong>' : playerLink(row.profileUrl, row.username))}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
+            <b class="pos">${fmt(rank)}</b>${drawn.avatar}
+            <span class="pname">${rankedName(row, own ? '<strong>You</strong>' : drawn.name)}${row.title ? `<small class="ptitle">${escapeHtml(row.title)}</small>` : ''}<span class="xpbar"><i style="width:${Math.min(100, 100 * row.rankedXp / top)}%"></i></span></span>
             <span class="lvl" title="Level">${own && guest ? levelOf(row.rankedXp) : Number(row.level) || 1}</span>
             <span class="rank-xp">${fmt(row.rankedXp)} XP</span>
-            ${missing > 0 ? `<small class="pass">${fmt(missing)} XP more and you pass ${escapeHtml(before.username)}</small>` : ''}
+            ${missing > 0 ? `<small class="pass">${escapeHtml(passLine(missing, before.username))}</small>` : ''}
             ${own && guest ? `<a class="take" href="/signup?returnTo=%2Fcommunity%23${table.name === 'all' ? 'all' : 'players'}">Take ${ordinal(rank)} place</a>` : ''}
         </li>`;
     }));

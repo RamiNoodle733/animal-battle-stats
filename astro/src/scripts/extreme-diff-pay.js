@@ -1,9 +1,11 @@
+import { showLevel } from './levels.js';
 // Getting paid for Extreme Diff: the panel on the score screen (components/ExtremeDiff.astro). A signed-in
 // player's finished games go to the server, which fights them again and pays (lib/extreme.js, lib/rewards.js).
 // A guest sees what is waiting, worked out with the same rules, and keeps it by making an account.
 import { makeWeek } from './week-place.js';
-import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed, streakNow } from '../../../lib/extreme-pay.mjs';
-import { canKeep, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS, STREAK, addGames, newSave, reallyPlayed } from '../../../lib/extreme-pay.mjs';
+import { preview } from '../lib/device-run.mjs';
+import { canKeep, onThisDevice, dropRounds, finished, keepRound, keptRounds, markSaved, roundsFor, saveKey, savedGame, unsaved } from '../lib/extreme-diff-day.mjs';
 import { count, say, tongue } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, loadAnimalIndex, paintStreak, showReward, tagHtml, toast, visitor, whoNow } from './site.js';
 import { pendingKeys, prepareRecord, syncRecord } from './extreme-record.js';
@@ -12,8 +14,7 @@ import { offerJoin, signIns } from './join.js';
 
 const linked = (line, href) => line.replace('<a>', `<a class="link" href="${esc(href)}">`);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-// What the streak adds the day after a day that made it `streak` long.
-export const tomorrowAdds = (streak) => Math.min(STREAK.days, streak) * STREAK.coins;
+export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1)) * STREAK.coins;
 
 // scored(day): a finished game on this device as { day, picks, score, grades }, or null.
 // restart(): show the game kept on this device again, once it is no longer the one on screen.
@@ -56,7 +57,8 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
         };
         return LINES.filter((key) => sum[key]).map((key) => ({ coins: sum[key], label: label[key] }));
     }
-    function level({ level: at, xp, xpToNext }) {
+    function level({ level: at, xp, xpToNext }, reward) {
+        showLevel(root, { level: at, xp }, reward);
         const top = !Number.isFinite(xpToNext);
         $('[data-pay-level]').textContent = say('Level {n}', { n: at });
         $('[data-pay-bar]').style.setProperty('--full', top ? 1 : Math.min(1, xp / xpToNext).toFixed(3));
@@ -64,6 +66,7 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
     }
     const part = (name) => { const node = $(`[data-pay-part="${name}"]`); node.hidden = false; return node; };
     function clear(state) {
+        root.querySelector('[data-ground-win]')?.remove();
         panel.dataset.pay = state;
         panel.hidden = false;
         for (const node of panel.querySelectorAll('[data-pay-part]')) node.hidden = true;
@@ -108,7 +111,8 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
     }
 
     // The bar fills once for every level gained, then stops where the XP really stands.
-    async function climb({ levelsGained: gained, progression }) {
+    async function climb(reward) {
+        const { levelsGained: gained, progression } = reward;
         const bar = $('[data-pay-bar]');
         const name = $('[data-pay-level]');
         const pace = gained.length > 1 ? 230 : 600;
@@ -125,7 +129,7 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
             bar.classList.remove('jump');
         }
         bar.style.removeProperty('--pace');
-        level(progression);
+        if (open) level(progression, reward);
     }
 
     // What was just earned, one tap to wear. With nothing new, the next look to play for. Then where it all shows.
@@ -260,7 +264,8 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
         part('new').innerHTML = '';
         if (!still) await land(lines, reward.coins);
         showReward(reward, $('[data-pay-coins]'), { quiet: true });
-        if (still) level(reward.progression);
+        if (!open) return;
+        if (still) level(reward.progression, reward);
         else await climb(reward);
         if (tag) await landNumber(tag, reward.number);
         unlocks(reward.unlocked);
@@ -290,12 +295,12 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
             const game = finished(savedGame(day)) ? scored(day) : null;
             if (game) kept.push(game);
         }
-        const save = newSave();
-        addGames(save, kept, today);
         // A game that is on an account already gives a new one nothing, no longer streak either.
         const free = newSave();
         const own = kept.filter(({ day }) => !savedGame(day).saved);
-        const paid = addGames(free, own, today).filter(({ coins }) => coins);
+        const days = addGames(free, own, today);
+        const { streak } = preview('extreme', days, today);
+        const paid = days.filter(({ coins }) => coins);
         dailyPay(paid.find(({ day }) => day === today));
         const rounds = canKeep() ? keptRounds().wait.length : 0;
         if (!paid.length && !rounds) {
@@ -304,9 +309,7 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
                 : kept.some(({ day }) => savedGame(day).saved) ? linked(say('This score is on an account. <a>Log in</a> to keep the streak going.'), loginLink())
                 : say('Send in at least 4 animals and the day counts.'));
         }
-        const { streak: here, saving: missed } = streakNow(save, today);
-        paintStreak({ streak: here, saving: missed, played: save.last === today }, fresh);
-        const { streak } = streakNow(free, today);
+        paintStreak(onThisDevice(today), fresh);
         const total = (key) => paid.reduce((sum, day) => sum + day[key], rounds * EXTRA[key]);
         const lines = paid.length ? linesOf(paid) : [];
         if (rounds) lines.push(lineOf(rounds));
@@ -334,7 +337,7 @@ export function makePay({ root, today, resume, still, scored, restart, onStreak,
 
     /* ---------------------------------------------------------------- the page */
 
-    function hide() { panel.hidden = true; }
+    function hide() { panel.hidden = true; root.querySelector('[data-ground-win]')?.remove(); }
     // Why an extra round pays nothing.
     const unpaid = () => note(say(extra.few ? 'Send in at least 4 animals and an extra round pays.' : 'The first {n} extra rounds a day pay. New ones tomorrow.', { n: EXTRA.most }));
 

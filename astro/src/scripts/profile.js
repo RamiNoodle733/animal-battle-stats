@@ -4,17 +4,18 @@ import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
-import { showRecord } from './profile-record.js';
-import { readTon } from './one-ton-save.js';
+import { grounds, goal, photo } from './ground.js';
+import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, gamesSaved, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, gamesSaved, gamesUploaded, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
 
 const root = document.querySelector('[data-profile]');
 const $ = (selector) => root.querySelector(selector);
+const requestedGame = new URLSearchParams(location.search).get('game');
 const publicName = decodeURIComponent(location.pathname.split('/')[2] || '');
 const own = !publicName;
 let yours = own; // whoever is looking is the player it's about: also on their own public link
@@ -31,9 +32,9 @@ function paintWho() {
     const name = player.displayName || player.username;
     document.title = `${name} | Animal Battle Stats`;
     // Your own title and frame come with the economy; everyone else's are public fields.
-    const { title, frame } = own ? player.economy : player;
+    const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
-    drawStage(root, { name, title, frame, animal, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
     if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
         if (player.vip) {
             $('[data-p-name]').style.color = 'var(--gold, #f6c660)';
@@ -44,14 +45,49 @@ function paintWho() {
         import('./vip-profile.js').then(({ profile }) => profile($('[data-membership]'), player, own));
     }
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
+    $('[data-ground-next]').textContent = goal(player);
+    if (own) paintPlaces(place);
     const joined = player.createdAt ? `joined ${new Date(player.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}` : '';
     const staff = { admin: 'ABS admin', moderator: 'ABS moderator' }[player.role];
     const about = [player.hidden || player.username === name ? '' : `@${player.username}`, staff, player.prestige ? `prestige ${player.prestige}` : '', joined].filter(Boolean).join(', ');
-    $('[data-p-meta]').textContent = about[0]?.toUpperCase() + about.slice(1);
+    $('[data-p-meta]').textContent = (about[0]?.toUpperCase() ?? '') + about.slice(1);
     $('[data-p-rbx]').hidden = !player.robloxLinked;
     $('[data-p-number]').hidden = !player.number;
     if (player.number) $('[data-p-number]').innerHTML = tagHtml(player.number);
 }
+
+function paintPlaces(place) {
+    const strip = $('[data-places]');
+    strip.parentElement.hidden = false;
+    if (strip.dataset.level !== String(player.level)) {
+        strip.dataset.level = player.level;
+        strip.innerHTML = grounds.map(item => {
+            const locked = item.level > player.level;
+            return `<button type="button" data-place="${item.slug}" ${locked ? 'disabled' : ''} style="background-image:linear-gradient(#0002,#000b),url('${photo(item.slug)}')">
+                ${item.name}${locked ? `<small>Level ${item.level}</small>` : ''}</button>`;
+        }).join('');
+    }
+    for (const button of strip.children) button.setAttribute('aria-pressed', String(button.dataset.place === place));
+    const chosen = strip.querySelector('[aria-pressed="true"]');
+    if (chosen) strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.clientWidth) / 2;
+}
+
+$('[data-places]').addEventListener('click', async event => {
+    const button = event.target.closest('[data-place]');
+    const strip = event.currentTarget;
+    if (!button || strip.ariaBusy === 'true') return;
+    strip.ariaBusy = 'true';
+    const slug = button.dataset.place;
+    if (await stand(button, slug)) {
+        player.economy.place = slug;
+        player.economy.pickedPlace = true;
+        paintWho();
+        if (list) paintRivals();
+        strip.nextElementSibling.textContent = `${button.textContent.trim()} saved.`;
+    }
+    strip.ariaBusy = 'false';
+    button.focus({ preventScroll: true });
+});
 
 /* ---------------------------------------------------------------- what to do next */
 
@@ -74,6 +110,7 @@ function paintNow() {
     } else if (yours) {
         act = go('Play today’s 7 fights');
         say = saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
+            : player.extreme.calendar?.includes(day) ? 'Today already counts.'
             : streak ? `Play today to make it ${streak + 1} days in a row.` : best > 1 ? `Your best streak is ${best} days. Start a new one.` : '';
     } else if (theirs === null) {
         if (mine === null) act = go('Play today’s 7 fights');
@@ -134,9 +171,10 @@ if (!own) listen($('[data-p-versus]'), ({ rivals }) => {
 
 const SHORT = { extreme: 'Extreme', high: 'High', mid: 'Mid', low: 'Low', no: 'No', draw: 'Draw', loss: 'Lost', none: 'AFK' };
 
-function dayHtml({ day, state, score, grades, run, link: linked }) {
+function dayHtml({ day, daily, state, score, grades, run, link: linked }) {
     const at = `class="pf-day is-${state}${run ? ' is-run' : ''}${linked ? ' is-link' : ''}"`;
     const number = `<b>${day + 1}</b>`;
+    if (daily) return `<span ${at} role="img" aria-label="Day ${day + 1}, daily game finished"><img src="/images/ui/icons/check.svg" alt="" />${number}</span>`;
     if (state === 'played') {
         const bars = grades.map((grade) => `<i class="g-${grade}" style="--tall:${BARS[grade]}"></i>`).join('');
         return `<button ${at} type="button" data-day="${day}" aria-pressed="false" aria-label="Day ${day + 1}, ${score} points"><b>${score}</b><span class="pf-bars" aria-hidden="true">${bars}</span></button>`;
@@ -150,6 +188,7 @@ function showDay(day) {
     const { extreme } = player;
     for (const button of root.querySelectorAll('[data-day]')) button.setAttribute('aria-pressed', String(Number(button.dataset.day) === day));
     const cell = weeksOf(extreme.days, extreme.day).flat().find((each) => each.day === day);
+    if (!cell?.grades) return;
     const when = day === extreme.day ? ', today' : day === extreme.day - 1 ? ', yesterday' : '';
     $('[data-p-day]').innerHTML = `<p><b>${rankOf(cell.score, cell.grades).title}</b><span>Day ${day + 1}${when}</span></p>
         <ol aria-label="The seven fights">${cell.grades.map((grade) => `<li class="g-${grade}" title="${LABELS[grade]}">${SHORT[grade]}</li>`).join('')}</ol>`;
@@ -157,12 +196,12 @@ function showDay(day) {
 
 function paintDays() {
     const { day, days, streak, best, played, top, average } = player.extreme;
-    const numbers = [[top, `Best of ${MAX_SCORE}`], streak ? [streak, 'Day streak'] : [best, 'Best streak']];
-    $('[data-p-nums]').hidden = !played;
+    const numbers = [...(played ? [[top, `Best of ${MAX_SCORE}`]] : []), streak ? [streak, 'Days in a row'] : [best, 'Best streak']];
+    $('[data-p-nums]').hidden = !played && !streak && !best;
     $('[data-p-nums]').innerHTML = numbers.map(([value, label]) => `<div><dt>${label}</dt><dd>${count(value)}</dd></div>`).join('');
-    $('[data-p-none]').hidden = Boolean(played);
+    $('[data-p-none]').hidden = Boolean(played || streak);
     $('[data-p-none]').textContent = own ? 'Win seven fights by as little as you can. Every day you play fills a square.' : `${player.displayName} hasn’t played yet.`;
-    $('[data-p-weeks]').innerHTML = weeksOf(days, day, streak).map((week) => `<div class="pf-week">${week.map(dayHtml).join('')}</div>`).join('');
+    $('[data-p-weeks]').innerHTML = weeksOf(days, day, streak, player.extreme.calendar).map((week) => `<div class="pf-week">${week.map(dayHtml).join('')}</div>`).join('');
     if (days.length) showDay(days.at(-1)[0]);
     $('[data-p-all]').hidden = played < 2;
     $('[data-p-all]').textContent = `${count(played)} days played, ${average} on average.${streak && best > streak ? ` Best streak: ${best} days.` : ''}`;
@@ -217,7 +256,7 @@ async function paintGame() {
     const game = await loadGame().catch(() => null);
     if (!game) return;
     const who = roblox.account ? { name: roblox.account.displayName || roblox.account.username, username: roblox.account.username } : null;
-    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, at: roblox.at });
+    $('[data-p-game-body]').innerHTML = trainerHtml(game, roblox.game, { who, days: player.extreme.streak, at: roblox.at });
     $('[data-p-game]').hidden = false;
 }
 
@@ -242,7 +281,7 @@ function shareProfile() {
     // The day of the newest score, so a chat app draws a new picture when there is one (server/player-links.js).
     const url = `${location.origin}/profile/${player.username}${days.length ? `?d=${days.at(-1)[0] + 1}` : ''}`;
     const whose = yours ? 'My' : `${player.displayName}’s`;
-    send(streak > 1 ? `${yours ? 'I’m' : `${player.displayName} is`} on a ${streak}-day streak in Extreme Diff. Best score: ${top} of ${MAX_SCORE}.`
+    send(streak > 1 ? `${whose} daily games on Animal Battle Stats, ${streak} days in a row.`
         : played ? `${whose} best Extreme Diff score is ${top} of ${MAX_SCORE}. Beat it.` : `${whose} Animal Battle Stats profile`, url, 'profile');
 }
 function shareToday() {
@@ -333,21 +372,30 @@ async function loadRecord() {
     if (yours) {
         await gamesSaved;
         await recordSaved();
+        await gamesUploaded();
     }
-    const result = await authApi(own ? 'record' : `record&username=${encodeURIComponent(publicName)}`);
+    const suffix = own ? '' : '&username=' + encodeURIComponent(publicName);
+    const [result, more, { showRecord }] = await Promise.all([
+        authApi('record' + suffix), authApi('game-record' + suffix), import('./profile-record.js')
+    ]);
     const stats = result.ok && result.body.data;
     const streak = yours ? window.ABS_USER?.economy?.extreme?.streak ?? player.extreme.streak : player.extreme.streak;
-    if (stats?.grades) showRecord($('[data-p-record]'), stats, animals, streak, yours);
+    const games = (more.ok && more.body.data) || {};
+    if (stats?.grades || Object.keys(games).length) showRecord($('[data-p-record]'), stats || {}, animals, streak, yours, false, games, requestedGame);
 }
 
 async function guest() {
     if (window.ABS_UNSURE) return loadOwn();
-    await prepareRecord(loadAnimalIndex);
+    const [{ showRecord }, { deviceGames, prepareGames }] = await Promise.all([
+        import('./profile-record.js'), import('./game-record.mjs'), prepareRecord(loadAnimalIndex)
+    ]);
+    await prepareGames(loadAnimalIndex);
+    const games = deviceGames();
     const stats = deviceRecord();
-    stats.ton = readTon().stats;
-    if (!stats.rounds && !stats.ton?.runs) return location.replace(loginHere());
+    const { streak } = onThisDevice(dayNumber(Date.now()));
+    if (!stats.rounds && !streak && !Object.keys(games).length) return location.replace(loginHere());
     root.dataset.state = 'guest';
-    showRecord($('[data-p-record]'), stats, animals, onThisDevice(dayNumber(Date.now())).streak, true, true);
+    showRecord($('[data-p-record]'), stats, animals, streak, true, true, games, requestedGame);
 }
 
 async function loadPublic() {
@@ -394,7 +442,7 @@ async function loadOwn() {
     const welcome = params.get('roblox_welcome') === '1';
     if (welcome) toast('Welcome! Your account is ready. Pick a profile animal.');
     const tab = welcome ? 'animal' : tabInAddress() || (player.requiresUsernameChange ? 'edit' : null);
-    if (location.search) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
+    if (location.search && !requestedGame) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
     if (tab) openSettings(tab);
 }
 // Games finished before signing in are being saved while this page opens (site.js): draw it again with them.

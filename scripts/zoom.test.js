@@ -199,7 +199,8 @@ test('one photo from a friend: its own page starts with it, also in the middle o
 
 test('on a laptop, with all its motion: typed, sent with Enter, and everything on one screen', async (t) => {
     const page = await open(t, { size: LAPTOP, motion: 'no-preference' });
-    const [{ id }] = roundOf(FIRST, photos);
+    const [own] = roundOf(FIRST, photos);
+    const { id } = own;
     assert.equal(await page.evaluate(() => document.activeElement === document.querySelector('[data-input]')), true, 'ready to type');
     const [wrong] = wrongFor(unhide(id));
     await part(page, 'input').fill(animals.get(wrong).n);

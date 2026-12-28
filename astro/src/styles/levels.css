@@ -1,0 +1,38 @@
+.ground-next {
+    display: grid;
+    grid-column: 1 / -1;
+    place-items: center;
+    min-height: 44px;
+    color: var(--gold);
+    font-size: 16px;
+    text-align: center;
+    white-space: normal;
+}
+[data-ground-win] {
+    grid-column: 1 / -1;
+    width: min(100%, 320px);
+    margin: 8px auto;
+    text-align: center;
+    font-size: 16px;
+}
+[data-ground-win] h3 { font: 900 24px/1.15 var(--font-display); margin: 8px auto; }
+[data-ground-win] button { min-height: 44px; }
+.ground-walk {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    aspect-ratio: 2.2;
+    overflow: hidden;
+    background: #251f19 center / cover;
+    border-radius: 10px;
+}
+.ground-walk img { width: 55%; height: 85%; object-fit: contain; object-position: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+    .ground-walk img { animation: ground-arrive 1.1s ease-out both; }
+    @keyframes ground-arrive {
+        from { transform: translateX(-150%); }
+        25% { transform: translate(-92%, -4%) rotate(2deg); }
+        50% { transform: translateX(-54%); }
+        75% { transform: translate(-19%, -3%) rotate(-2deg); }
+    }
+}

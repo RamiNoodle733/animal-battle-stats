@@ -21,6 +21,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
         dataset: {}, children: [], classList: { toggle: noop }, style: {},
         querySelector: node, addEventListener: noop, setAttribute: noop,
         contains(child) { return child.parentElement === this; },
+        insertBefore(child) { child.parentElement = this; },
         append(child) { child.parentElement = this; }
     };
     node('[data-again]').parentElement = node('actions');

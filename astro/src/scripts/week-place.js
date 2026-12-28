@@ -2,21 +2,21 @@ import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
 import { THREE } from '../lib/daily-three.mjs';
 import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
-import { say, tongue, TONGUES } from '../lib/tongue.mjs';
+import { count, say, tongue, TONGUES } from '../lib/tongue.mjs';
+import { behind, heading, passLine, position } from '../lib/week-standing.mjs';
 import { began } from '../lib/week.mjs';
 import { measure } from './analytics.js';
 import { doneToday } from './daily-three.js';
 import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
-import { ordinal, playerLink, rankedName, weekPlace } from './player-link.js';
+import { person } from './person.js';
+import { rankedName, weekPlace } from './player-link.js';
 import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
-const count = (n) => Number(n).toLocaleString(tongue());
-const position = (n) => tongue() === 'en' ? ordinal(n) : count(n);
-function hint({ place, missing, next, rows, xp }) {
-    if (next) return say('{n} XP more and you pass {name}', { n: count(missing), name: next.username });
-    const behind = rows.find((row) => row.rank === place + 1);
-    return behind ? say('{name} is {n} XP behind you.', { name: behind.username, n: count(xp - behind.rankedXp) })
+function hint(place) {
+    if (place.next) return passLine(place.missing, place.next.username);
+    const row = behind(place);
+    return row ? say('{name} is {n} XP behind you.', { name: row.username, n: count(place.xp - row.rankedXp) })
         : say('Nobody else has XP yet this week.');
 }
 
@@ -30,7 +30,7 @@ function play(user, again) {
     const left = (user ? user.economy.extreme?.extra?.left ?? EXTRA.most : EXTRA.most) - keptRounds().wait.length;
     const starts = keptRounds().starts;
     const available = user ? user.allowance?.left !== 0 : starts?.day !== dayNumber(Date.now());
-    if (!again && available && left > 0) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
+    if (available && left > 0 && (user?.allowance?.used || 0) < EXTRA.most) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
     const game = THREE.find((one) => one !== 'extreme-diff' && !done.includes(one));
     if (game === 'rare-spawn') return { label: say('Play Rare Spawn'), href: (code === 'en' || code === 'ja' ? '' : '/' + code) + '/rare-spawn' };
     if (game) return { label: say('Play Mystery Fighter'), href: '/mystery-fighter' };
@@ -83,19 +83,22 @@ export function makeWeek(root, signedIn) {
         const n = position(place.place);
         const next = play(user, again);
         const take = user ? '' : `<button type="button" data-week-join data-early aria-expanded="false">${esc(say('Take {n} place', { n }))}</button>`;
-        const button = next ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
+        // Extreme Diff has its own big button for one more round.
+        const button = next && !(again && next.more) ? `<button type="button" data-week-play data-early>${esc(next.label)}${next.pay ? `<small>${esc(next.pay)}</small>` : ''}</button>` : '';
         const list = box.querySelector('ol');
-        box.querySelector('h3').textContent = say(user ? 'You’re {n} this week' : 'You’d be {n} this week', { n });
+        box.querySelector('h3').textContent = heading(place.place, user);
         list.innerHTML = place.rows.map((row) => {
-            const name = row.you ? `<b>${esc(say('You'))}</b>` : playerLink(row.profileUrl, row.username);
+            const drawn = person(row, 'week', '');
+            const name = row.you ? `<b>${esc(say('You'))}</b>` : drawn.name;
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
-            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b><span></span>${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
-        const slots = list.querySelectorAll('.wp-line > span');
-        loadAnimalIndex().then((animals) => place.rows.forEach(({ profileAnimal }, index) => {
+        const slots = list.querySelectorAll('.wp-line > span:first-of-type');
+        loadAnimalIndex().then((animals) => place.rows.forEach((row, index) => {
+            const { profileAnimal } = row;
             const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());
-            if (animal) slots[index].innerHTML = `<img src="${esc(animal.i)}" alt="">`;
+            if (animal) slots[index].outerHTML = person(row, 'week', animal.i).avatar;
         })).catch(() => {});
         box.querySelector('[data-week-join]')?.addEventListener('click', (event) => join(event.currentTarget));
         box.querySelector('[data-week-play]')?.addEventListener('click', () => {
@@ -115,6 +118,7 @@ export function makeWeek(root, signedIn) {
     }
 
     async function show(user, other) {
+        if (!user) root.dataset.startLevel = guestLevel(Date.now(), other).level;
         if (!request || request.signal.aborted || box.hidden || sent) return;
         sent = true;
         const { signal } = request;

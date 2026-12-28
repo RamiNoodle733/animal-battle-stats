@@ -228,7 +228,7 @@ async function run() {
     const uid = new mongoose.Types.ObjectId(start.id);
     const beforeDelete = await User.collection.findOne({ _id: uid });
     const key = fresh();
-    await Claim.create({ claimKey: key, userId: uid, action: 'proof' });
+    await Claim.create({ claimKey: key, userId: uid, action: 'proof', xpAwarded: 0, bpAwarded: 0, appliedAt: new Date() });
     await Round.create({ _id: key, u: uid, at: new Date(), d: 1, x: 1, slot: 0 });
     const post = await chat.create({ authorId: uid, authorUsername: admin, content: 'test' });
     const erase = copy => ask('auth?action=delete-account', newcomer, { confirm: admin, copy });

@@ -49,6 +49,7 @@ const SECTIONS = [
             <li>We also count on our own how often each game is started and finished. That is only a number for each hour, without anything about you.</li>
         </ul>
         <h3>When you make an account</h3>
+        <p>Notices in your bell tell you about replies, votes and game results, belong to your account and go away when you delete it.</p>
         <ul>
             <li>Your username and display name. We store an email only if you add one or use a sign-in that shares one. If you set a password, we store only its bcrypt hash. Nobody, including us, can read it.</li>
             <li><strong>Sign in with GitHub:</strong> your GitHub user id and verified email address. We request profile and email access only, never repository access. We do not store GitHub access tokens.</li>
@@ -59,7 +60,7 @@ const SECTIONS = [
         </ul>
         <h3>What you do here</h3>
         <ul>
-            <li>Your votes, fight calls, tournament picks, comments and chat messages, your Extreme Diff streak, scores, picks, opponents and fight results in daily and extra rounds, your guess about the next day's animal there, your One Ton picks and results, the extra rounds and runs you start, your Mystery Fighter games, what you typed and scored in Rare Spawn, which animal brackets and which lists of animals you could beat you've finished, the players you added as rivals, and your XP, level, BattlePoints, cards, quests, looks and what you earned in Season 1.</li>
+            <li>Your votes, fight calls, tournament picks, comments and chat messages, your Extreme Diff streak, scores, picks, opponents and fight results in daily and extra rounds, your guess about the next day's animal there, the extra rounds and runs you start, the rounds you finish in our other games with your answers and results (One Ton, Mystery Fighter, Rare Spawn, Way Too Close, Common Spawn, Wrong Size, the animal brackets, the lists of animals you could beat and Don't Wake the Lion), the players you added as rivals, and your XP, level, BattlePoints, cards, quests, looks and what you earned in Season 1.</li>
             <li><strong>Extreme Diff without an account:</strong> when you finish a day, your browser sends the seven animals you picked, so the game can say where you finished that day. We keep the day, your score, the time and a random code your browser makes. It makes a new one every day, so we can't tell that you came back.</li>
             <li><strong>Leagues in Extreme Diff:</strong> if you start or join one, we keep the league's name, the name and animal you chose for it, when you joined, and your score for each day you finish. Everyone who has the league's link sees them, so a nickname is enough. A random key in your browser says which row is yours, or your account if you have one.</li>
             <li><strong>Animals I could beat in a fight:</strong> when you finish a list, your browser sends your 20 picks, so the page can say how many people here would take on each animal. We only add them to a total, and nothing in it says which ones were yours.</li>
@@ -188,8 +189,8 @@ const SECTIONS = [
             <li>Disconnect Google, GitHub or Roblox when another sign-in method or a password is available. Cards you got from the game stay in your collection.</li>
             <li>Hide or show your Roblox name on your public profile.</li>
             <li>Delete your own comments and chat messages.</li>
-            <li><strong>Delete your account</strong> under Profile → Settings → Account. Your profile, comments, chat messages and their replies, votes and places on tables and in leagues disappear right away. Your rounds leave the public totals. Fight calls still count without a name.</li>
-            <li>When the delete box says we keep a copy, we keep a private copy of your account, sign-ins, email, saved games, reward claims and activity for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> during those 30 days to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. We can't bring back accounts deleted before we kept copies.</li>
+            <li><strong>Delete your account</strong> under Profile → Settings → Account. Your profile, comments, chat messages and their replies, votes and places on tables and in leagues disappear right away. Your rounds leave the public totals. Fight calls still count without a name, and messages already sent to our team's activity feed stay there.</li>
+            <li>When the delete box says we keep a copy, we keep a private copy of your account, sign-ins, email, saved games, reward claims and activity for 30 days. Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> during those 30 days to get your account back or have the copy deleted sooner. Comments, messages and votes don't come back. Our nightly copies don't hold any of it longer than that either. We can't bring back accounts deleted before we kept copies.</li>
             <li>Once the copy is deleted, only numbers without a name remain. They tell us the days you joined and left, how you signed up, your level and how many rounds and days you played.</li>
             <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address if you added one, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
         </ul>

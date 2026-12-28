@@ -1,6 +1,9 @@
 // Which day's Extreme Diff it is, and the game saved on this device. Kept apart from the rules
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
-import { EXTRA, FEWEST, KEPT_DAYS, PAID_DAYS, endedStreak, nextStreak, payFor, streakNow } from '../../../lib/extreme-pay.mjs';
+import { EXTRA, FEWEST, KEPT_DAYS } from '../../../lib/extreme-pay.mjs';
+import { DAILY } from '../../../lib/daily-run.mjs';
+import { readTon } from '../scripts/one-ton-save.js';
+import { deviceRun } from './device-run.mjs';
 
 export const ROUNDS = 7;
 import { DAY } from '../../../lib/game-day.mjs';
@@ -25,7 +28,7 @@ export const finished = (game) => (game?.picks?.length || 0) >= ROUNDS;
 // Has this device seen the game? A warm-up leaves an empty one for its day.
 export const knowsIt = (today) => Array.from({ length: Math.min(KEPT_DAYS, today + 1) }, (_, back) => savedGame(today - back)).some(Boolean);
 // Fewer animals sent in than this is not a game (lib/extreme-pay.mjs).
-const counts = (game) => finished(game) && game.picks.filter(Boolean).length >= FEWEST;
+const counts = game => game && DAILY.extreme.finished(game);
 
 // Finished games on this device that an account doesn't have yet, as the server wants them. An account's
 // first save takes everything kept here. After that only today's and yesterday's still count.
@@ -74,22 +77,14 @@ export function dropRounds(sent) {
 export const waits = (today) => unsaved(null, today).some(({ day }) => day === today);
 // Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
 export function onThisDevice(today) {
-    let save = {};
-    let own = {}; // without the games an account already has: that's what a new account starts with
-    const rounds = keptRounds().wait.length;
-    const pay = { coins: rounds * EXTRA.coins, xp: rounds * EXTRA.xp };
-    for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day += 1) {
-        const game = savedGame(day);
-        if (!counts(game)) continue;
-        save = { ...nextStreak(save, day), last: day };
-        if (game.saved) continue;
-        own = { ...nextStreak(own, day), last: day };
-        if (day <= today - PAID_DAYS) continue;
-        const paid = payFor(Number(game.score) || 0, own.streak);
-        pay.coins += paid.coins;
-        pay.xp += paid.xp;
-    }
-    return { ...streakNow(save, today), ended: endedStreak(save, today), ...pay, played: save.last === today };
+    const { streak, saving, ended, counted, days } = deviceRun(today);
+    const { wait, starts } = keptRounds();
+    const first = starts?.day === today && !starts.attached && starts.starts[0];
+    const pending = first && first.startsWith('ton-') && Object.values(readTon().runs || {}).some(row =>
+        row.pending && row.attempt === first && row.picks?.length >= 3);
+    const rounds = wait.length + Number(Boolean(pending));
+    const sum = key => days.reduce((total, row) => total + row[key], rounds * EXTRA[key]);
+    return { streak, saving, ended, coins: sum('coins'), xp: sum('xp'), played: counted };
 }
 export function markSaved(games) {
     for (const { day } of games) {

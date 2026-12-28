@@ -36,6 +36,8 @@ const RUNTIME_FILES = [
     // Extreme Diff's rules: the server fights every game again before it pays (lib/extreme.js).
     'astro/src/lib/extreme-diff.mjs',
     'astro/src/lib/one-ton.mjs',
+    'astro/src/lib/one-ton-names.mjs',
+    'astro/src/scripts/one-ton-save.js',
     'astro/src/lib/extreme-diff-calendar.mjs',
     'astro/src/lib/extreme-diff-day.mjs',
     'astro/src/lib/next-pay.mjs',
@@ -46,6 +48,12 @@ const RUNTIME_FILES = [
     'astro/src/lib/rare.mjs',
     'astro/src/lib/rare-day.mjs',
     'astro/src/lib/rare-abroad.mjs',
+    // Shared daily saves and the games the lifetime record replays.
+    'astro/src/lib/device-run.mjs',
+    'astro/src/lib/counted.mjs',
+    'astro/src/lib/common-spawn.mjs',
+    'astro/src/lib/trait-word.mjs',
+    'astro/src/lib/wrong-size.mjs',
     'astro/src/lib/again.mjs',
     // And for the animal bracket (lib/bracket.js).
     'astro/src/lib/bracket.mjs',

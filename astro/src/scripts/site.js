@@ -2,10 +2,14 @@
 // 3D card tilt and the signed-in player chip. Plain DOM, no framework.
 import { sfx, isSoundOn, setSound } from './sfx.js';
 import { overPage } from './over-page.js';
+import { searchAnimals, escapeHtml } from '../lib/animal-search.mjs';
+export { searchAnimals, escapeHtml };
 import './track.js';
 import './analytics.js';
 import { dayNumber, dropRounds, keptRounds, keepStarts, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
+import { rankedName } from './player-link.js';
+import { importGames } from '../lib/device-run.mjs';
 import { mayBeLive } from '../lib/live-hours.mjs';
 
 // A dot on the daily game (menu and dock) until today's is played.
@@ -38,40 +42,11 @@ export function loadAnimalIndex() {
     return indexPromise;
 }
 
-function normalize(value) {
-    return String(value || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
-}
-
-export function searchAnimals(list, query, limit = 12) {
-    const q = normalize(query).trim();
-    if (!q) return list.slice(0, limit);
-    const results = [];
-    for (const animal of list) {
-        const name = normalize(animal.n);
-        const sci = normalize(animal.sci);
-        let score = 0;
-        if (name === q) score = 100;
-        // The last word says what the animal is: "lion" is the African Lion before the Lionfish.
-        else if (name.endsWith(` ${q}`)) score = 90;
-        else if (name.startsWith(q)) score = 80;
-        else if (name.split(/[\s-]+/).some((word) => word.startsWith(q))) score = 60;
-        else if (name.includes(q)) score = 40;
-        else if (sci.includes(q)) score = 30;
-        else if (normalize(animal.t).startsWith(q) || normalize(animal.c).startsWith(q)) score = 10;
-        if (score) results.push({ animal, score: score - animal.r / 1000 });
-    }
-    return results.sort((a, b) => b.score - a.score).slice(0, limit).map((entry) => entry.animal);
-}
-
 // Equal-area sizing variables for an animal image (see .animal-art in abs.css).
 export function artVars(animal) {
     const ar = Number(animal?.ar) || 1;
     const k = Number(animal?.k) || 1;
     return `--ar:${ar};--k:${k}`;
-}
-
-export function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
 export function toast(message) {
@@ -283,6 +258,7 @@ const badge = document.querySelector('[data-rewards-badge]');
 // Calls /api/auth?action=... as the signed-in player. Resolves { ok, status, body }.
 // token: null leaves who it is to the cookie.
 const savingScores = new Set();
+export const scoresSettled = () => Promise.allSettled([...savingScores]);
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
@@ -298,7 +274,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
         })
         .catch(() => ({ ok: false, status: 0, body: {} }))
         .finally(() => clearTimeout(patience));
-    if (method === 'POST' && ['extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion', 'ton', 'ton-extra'].includes(action)) {
+    if (method === 'POST' && ['daily-games', 'extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion', 'ton', 'ton-extra'].includes(action)) {
         savingScores.add(request);
         request.finally(() => savingScores.delete(request));
     }
@@ -322,7 +298,26 @@ export function keepAsking(yes) {
 // Somebody logged out or in, in another tab: this page may show the wrong player.
 let elsewhere = false;
 
+export function paintBell(count) {
+    const n = Math.max(0, Number(count) || 0);
+    const bell = document.querySelector('[data-bell]');
+    if (bell) {
+        bell.hidden = !window.ABS_USER;
+        document.querySelector('.hud-social').hidden = !bell.hidden;
+        const badge = bell.querySelector('.rw-badge');
+        badge.hidden = !n;
+        badge.textContent = n > 9 ? '9+' : String(n);
+        bell.setAttribute('aria-label', "What's new" + (n ? ', ' + n + ' unread' : ''));
+    }
+    document.title = (n ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\) /, '');
+    try {
+        const update = n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.();
+        update?.catch(() => {});
+    } catch { /* App badges may be disabled. */ }
+}
+
 function paintChip(user) {
+    paintBell(user.unseen);
     if (!chip) return;
     const level = Number(user.level) || 1;
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;
@@ -334,7 +329,7 @@ function paintChip(user) {
     chip.classList.remove('is-asking', 'has-level');
     try { localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
-        <span class="who"><span>${escapeHtml(user.displayName || user.username)}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
+        <span class="who"><span>${rankedName(user, escapeHtml(user.displayName || user.username))}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
         <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
     paintBadge(user.economy?.ready);
     document.querySelectorAll('[data-staff-link]').forEach((link) => { link.hidden = !['admin', 'moderator'].includes(user.role); });
@@ -361,10 +356,25 @@ document.addEventListener('abs:waiting', ({ detail }) => paintGuestLevel(true, d
 // "Player 37", one of the first 100 (lib/player-numbers.js), as an ear tag with the number on it.
 export const tagHtml = (number) => `<span class="p-tag" role="img" aria-label="Player ${number}"><small>Player</small><b>${number}</b></span>`;
 
-// The Extreme Diff streak: this browser's at first, then the account's.
-// streak, saving: lib/extreme-pay.mjs's streakNow. played: today's seven fights are done. now: just this moment.
+// The daily run on this device, then the account's. Played means any qualifying game today.
 const flame = document.querySelector('[data-hud-streak]');
-export function paintStreak({ streak, saving, played }, now = false) {
+let dailyWords = n => `${n} ${n === 1 ? 'day' : 'days'} in a row`;
+function labelDays(streak) {
+    if (flame && streak) {
+        flame.title = dailyWords(streak);
+        flame.setAttribute('aria-label', flame.title);
+    }
+    for (const node of document.querySelectorAll('[data-day-run]')) {
+        node.hidden = !streak;
+        node.textContent = streak ? dailyWords(streak) : '';
+    }
+}
+export function translateDays(say) {
+    dailyWords = n => say('{n} days in a row', { n });
+    labelDays(flame?.hidden ? 0 : Number(flame?.querySelector('[data-hud-streak-n]').textContent));
+}
+export function paintStreak({ streak, played }, now = false) {
+    labelDays(streak);
     if (!flame) return;
     flame.hidden = !streak;
     flame.classList.toggle('is-lit', played);
@@ -373,14 +383,12 @@ export function paintStreak({ streak, saving, played }, now = false) {
     icon.src = icon.dataset.src;
     flame.querySelector('[data-hud-streak-n]').textContent = streak;
     flame.href = played && window.ABS_USER ? '/profile' : '/extreme-diff';
-    flame.title = `${streak}-day streak in Extreme Diff. ${played ? 'Today is done.' : saving ? 'You missed a day. Play today to save it.' : 'Play today to keep it.'}`;
-    flame.setAttribute('aria-label', flame.title);
     if (now && !matchMedia('(prefers-reduced-motion: reduce)').matches) icon.animate([{ transform: 'scale(1.9) rotate(-8deg)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
 }
 paintStreak(onThisDevice(dayNumber(Date.now())));
 function paintAccountStreak(extreme, now) {
     if (!extreme) return;
-    paintStreak({ streak: extreme.streak, saving: extreme.saving, played: Boolean(extreme.game) }, now);
+    paintStreak({ streak: extreme.streak, saving: extreme.saving, played: extreme.counted ?? Boolean(extreme.game) }, now);
     // Finished here counts too, unless it was somebody else, whose account has that game already.
     const here = savedGame(extreme.day);
     freshFights(!extreme.game && (!finished(here) || Boolean(here.saved)));
@@ -502,7 +510,7 @@ export function draft(key) {
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
 async function saveGames(user, beforeChoice = false) {
-    if (location.pathname !== '/one-ton') {
+    if (location.pathname !== '/one-ton' || location.hash === '#more') {
         let pending = false;
         try { pending = localStorage.getItem('abs-one-ton')?.includes('"pending":true'); } catch { /* unavailable */ }
         if (pending) {
@@ -578,6 +586,16 @@ export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
 // It comes back to this very view: some pages keep the open tab or card in the address.
 export const loginHere = (back = document.querySelector('[data-extreme]')?.dataset.resume || location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
+let recordUpload;
+export const gamesUploaded = () => recordUpload;
+function uploadRecords(user) {
+    try {
+        if (!Object.keys(localStorage).some(key => /^abs-record-/.test(key) ? localStorage.getItem(key)?.length > 2 :
+            /^(abs-(?:(?:rare-(?:[a-z]{2}-)?|mystery-)(?:\d+|best)|bracket-\d+|zoom|common-best|wrong-size-best)|abs:beat)$/.test(key) && !localStorage.getItem('abs-record-mystery'))) return;
+    } catch { return; }
+    recordUpload = import('./game-record.mjs').then(m => m.syncGames(user, authApi, loadAnimalIndex)).catch(() => false);
+}
+
 async function signedIn(who) {
     const { user } = who;
     window.ABS_USER = user;
@@ -599,6 +617,13 @@ async function signedIn(who) {
         }
     }
     keepAsking(true);
+    const imported = await importGames(user, dayNumber(Date.now()), authApi).catch(() => null);
+    uploadRecords(user);
+    if (imported) {
+        showReward(imported);
+        const { counted, day, streak } = imported.economy.extreme;
+        if (counted) import('./extreme-diff-remind.js').then(module => module.countedToday(day, streak)).catch(() => {});
+    }
     document.dispatchEvent(new CustomEvent('abs:user', { detail: user }));
     paintChip(user);
     paintAccountStreak(user.economy?.extreme);
@@ -630,6 +655,7 @@ if (chip) {
         const user = who?.user;
         if (!user) {
             window.ABS_AUTH = 'guest';
+            if (who) paintBell(0);
             window.ABS_UNSURE = !who; // nobody answered, so this may be a player after all
             chip.classList.remove('signed-in', 'is-asking');
             if (who) keepAsking(false);
@@ -681,7 +707,11 @@ export async function whoNow() {
 
 // Midnight UTC may have passed, and today's fights may have been played in another tab or on the page that Back
 // just left. A page about the day starts over. Anywhere else only the header is asked for again.
-const dayNow = () => { const day = dayNumber(Date.now()); return `${day}:${savedGame(day)?.picks.length || 0}`; };
+const dayNow = () => {
+    const day = dayNumber(Date.now());
+    const { streak, played } = onThisDevice(day);
+    return `${day}:${savedGame(day)?.picks.length || 0}:${streak}:${played}`;
+};
 let shown = dayNow();
 function catchUp(cameBack) {
     const moved = dayNow() !== shown;
@@ -691,8 +721,15 @@ function catchUp(cameBack) {
     if (moved && document.querySelector('[data-daily-game], [data-rw], [data-profile]')) return freshPage();
     whoNow().then((player) => { if (player) elsewhere = false; });
 }
-document.addEventListener('visibilitychange', () => catchUp(false));
+let awaySince;
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { awaySince = Date.now(); return; }
+    const refresh = Boolean(window.ABS_USER && Date.now() - awaySince > 60000);
+    awaySince = undefined;
+    catchUp(refresh);
+});
 window.addEventListener('storage', ({ key }) => {
+    if (/^abs-(extreme-diff|mystery|rare)-([a-z]{2}-)?\d+$/.test(key)) return catchUp(false);
     if (key !== 'abs:in' && key !== 'abs:name') return;
     elsewhere = true;
     catchUp(false);

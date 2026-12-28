@@ -1,6 +1,9 @@
 // Rare Spawn's day: the seven questions everybody gets, the game kept on this device, and what a finished day pays. The page
 // (scripts/rare-spawn.js) and the server (lib/rare.js) both go by it. The day flips together with the daily fights (extreme-diff-day.mjs).
-import { STREAK, nextStreak } from '../../../lib/extreme-pay.mjs';
+import { nextStreak } from '../../../lib/extreme-pay.mjs';
+import { DAILY, dailyPay } from '../../../lib/daily-run.mjs';
+export { FINISH } from '../../../lib/daily-run.mjs';
+export { FEWEST } from '../../../lib/extreme-pay.mjs';
 import { dealer, newCode } from './again.mjs';
 import { SIZE, kindOf } from './rare.mjs';
 
@@ -35,17 +38,7 @@ export function newRound(day, plan) {
 
 // Something for finishing, the points as BattlePoints with a tenth of them as XP, and the same extra for days in a row as in the other
 // daily games (docs/ECONOMY.md). The browser shows it, the server pays it.
-export const FINISH = Object.freeze({ coins: 100, xp: 60 });
-// Fewer animals than this and nobody really played.
-export const FEWEST = 4;
-export function payFor(points, streak) {
-    const extra = Math.min(STREAK.days, Math.max(0, streak - 1));
-    const lines = [{ key: 'finish', ...FINISH }];
-    if (points) lines.push({ key: 'points', coins: points, xp: Math.round(points / 10) });
-    if (extra) lines.push({ key: 'streak', coins: extra * STREAK.coins, xp: extra * STREAK.xp });
-    const sum = (key) => lines.reduce((total, line) => total + line[key], 0);
-    return { coins: sum('coins'), xp: sum('xp'), lines };
-}
+export const payFor = (points, streak) => dailyPay(points, streak, 'points');
 export const newSave = () => ({ last: null, streak: 0, best: 0, shield: null, played: 0, total: 0, top: 0, rarest: null, days: [] });
 // Adds finished games to a save, oldest first, and says what each one pays. The save is changed.
 // games: [{ day, points, kinds: 'curelc-' (a letter for each answer), best: [name, points] }]
@@ -94,7 +87,7 @@ export function keepBest(points) {
     return { best, before };
 }
 export const finished = (game) => game.typed.length === SIZE;
-export const counts = (game) => finished(game) && game.typed.filter(Boolean).length >= FEWEST;
+export const counts = DAILY.rare.finished;
 // A finished day on this device, with what addDays() needs of it, or null.
 export function finishedOn(day) {
     const game = savedGame(day);

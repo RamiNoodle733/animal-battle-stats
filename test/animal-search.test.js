@@ -6,12 +6,13 @@ const { runInNewContext } = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'astro/src/scripts/site.js'), 'utf8');
+const { searchAnimals: search } = require('../astro/src/lib/animal-search.mjs');
 const take = (name) => source.match(new RegExp(`(?:export )?function ${name}\\([\\s\\S]*?\\n\\}`))[0].replace('export ', '');
 // `names` is lib/animal-names.mjs, which the page fetches when somebody opens the search.
 const searchWith = (names) => runInNewContext(`${source.match(/^const VS_PATTERN.*$/m)[0]}
 ${source.match(/^const HUMAN_WORDS.*$/m)[0]}
-${['normalize', 'searchAnimals', 'fighterFrom', 'matchupFor'].map(take).join('\n')}
-({ searchAnimals, matchupFor })`, { URLSearchParams, names });
+${['fighterFrom', 'matchupFor'].map(take).join('\n')}
+({ searchAnimals, matchupFor })`, { URLSearchParams, names, searchAnimals: search });
 const { searchAnimals, matchupFor } = searchWith(null);
 const animals = JSON.parse(fs.readFileSync(path.join(root, 'animal_stats.json'), 'utf8'));
 const list = animals.map((animal, index) => ({ s: animal.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), n: animal.name, sci: animal.scientific_name, r: index + 1, t: '', c: '', i: '' }));

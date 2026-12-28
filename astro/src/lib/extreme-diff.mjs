@@ -204,3 +204,6 @@ export function weight(kg) {
     const ounces = pounds * 16;
     return ounces >= 1 ? `${Math.round(ounces)} oz` : 'Under an ounce';
 }
+
+// Who the question is about: "a Jackal", or "Buck, a Red Deer".
+export const whom = ({ say } = {}, { n: name }) => say || `a${/^(?!eu)[aeiou]/i.test(name) ? 'n' : ''} ${name}`;

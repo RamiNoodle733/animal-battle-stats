@@ -3,6 +3,7 @@
 //
 // Today's (kept on this device, one a day), one a friend hid (#hidden-<code>), and on /mystery-fighter/unlimited one after the other until
 // one gets away (#run-<code>-<how many> is a friend's run, with the same animals).
+import { gameLink } from './game-link.js';
 import engineModule from '../../../js/battle-engine.js';
 import plan from '../../../data/mystery-fighters.json';
 import about from '../../../data/animal-clues.json';
@@ -287,6 +288,10 @@ async function finish(fresh) {
     drawUntil();
     drawThree();
     if (kind === 'day') pay.show(fresh); else pay.hide();
+    gameLink($('[data-end-line]'), tries ? {
+        game: 'mystery', d: game.day, tries: game.tries, code: kind === 'day' ? undefined :
+            kind === 'friend' ? 'friend-' + hide(animal.s) : run.code + '-' + (run.found.length - Number(found()))
+    } : null, { tries: game.tries, found: found() }, fresh);
     if (fresh) {
         measure('mystery_finish', { game: kind, found: found() ? 1 : 0, tries });
         $('[data-end-title]').focus({ preventScroll: true });

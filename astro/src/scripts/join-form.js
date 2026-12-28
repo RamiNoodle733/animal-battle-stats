@@ -1,5 +1,7 @@
 // Only downloaded on a tap, along with its styles and the selected language.
 import '../styles/join-form.css';
+import { guestLevel } from '../lib/guest-level.mjs';
+import { guestScene } from './ground.js';
 import { nameField } from './name-field.js';
 import { authApi, keepAsking } from './site.js';
 import { measure } from './analytics.js';
@@ -19,6 +21,7 @@ export async function openJoin(button, joined) {
         <label><span></span><input name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required minlength="3" maxlength="20"><small></small></label>
         <label><span></span><input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="200"><small></small></label>
         <button class="btn btn-gold" type="submit"></button>`;
+    form.insertAdjacentHTML('afterbegin', guestScene(Number(button.closest('[data-start-level]')?.dataset.startLevel) || guestLevel().level));
     const { username, password } = form.elements;
     const submit = form.querySelector('button');
     username.previousElementSibling.textContent = say('Username');

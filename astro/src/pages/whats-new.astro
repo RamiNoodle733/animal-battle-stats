@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/site.js';
+---
+<Base title={`What's new | ${SITE.name}`} path="/whats-new" description="Your replies and game updates." noindex>
+    <section class="news">
+        <h1 class="screen-title">What's new</h1>
+        <div data-news aria-live="polite">Loading…</div>
+    </section>
+</Base>
+<script>
+    import { authApi, visitor, paintBell, loginHere, escapeHtml } from '../scripts/site.js';
+    import { person } from '../scripts/person.js';
+    import { ago } from '../scripts/discussion.js';
+
+    async function line(row) {
+        let words;
+        switch (row.kind) {
+            case 'reply': words = row.inThread ? 'replied in your thread' : 'replied to you'; break;
+            case 'agree': words = row.count === 1 ? 'agrees with your comment' : row.count + ' people agree with your comment'; break;
+            case 'passed': words = 'passed you in weekly XP.' + (row.place ? ' You’re now #' + row.place + '.' : ''); break;
+            case 'guess': words = 'You guessed the next opponent right.'; break;
+            case 'report': words = 'A post was reported.'; break;
+            case 'line': words = row.words; break;
+            default: return '';
+        }
+        const showPerson = row.kind === 'reply' || row.kind === 'passed' || (row.kind === 'agree' && row.count === 1);
+        return `<article class="${row.unseen ? 'unseen' : ''}">
+            ${showPerson ? await person(row.person, 'row') : ''}
+            <a class="news-link" href="${escapeHtml(row.href)}">${row.unseen ? '<span class="visually-hidden">New. </span>' : ''}${escapeHtml(words)}
+                ${row.said ? '<q>' + escapeHtml(row.said) + '</q>' : ''}
+                <time>${ago(row.createdAt)}</time>
+            </a></article>`;
+    }
+
+    visitor.then(async user => {
+        const list = document.querySelector('[data-news]');
+        if (!user) {
+            list.innerHTML = '<a class="btn" href="' + escapeHtml(loginHere()) + '">Log in to see what’s new</a>';
+            return;
+        }
+        const result = await authApi('news', { method: 'POST' });
+        if (!result.ok) { list.textContent = 'Could not load your notices. Refresh to try again.'; return; }
+        user.unseen = 0;
+        paintBell(0);
+        const rows = await Promise.all(result.body.data.map(line));
+        list.innerHTML = rows.join('') || '<p>Nothing yet. Say something under an animal and see who disagrees.</p><a class="btn btn-cyan" href="/community">Community</a>';
+    });
+</script>
+<style>
+    .news { width: min(100%, 360px); margin: 24px auto; font-size: 16px; }
+    .news :global(article) { position: relative; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; margin-block: 6px; padding: 12px; background: #191b20; border-radius: 12px; }
+    .news :global(.unseen) { background: #372e21; }
+    .news :global(.news-link) { color: var(--text); flex: 1 1 125px; }
+    .news :global(.news-link::after) { content: ''; position: absolute; inset: 0; }
+    .news :global(a.person) { position: relative; z-index: 1; }
+    .news h1 { margin-bottom: 16px; }
+    .news :global(q) { display: block; color: var(--text-2); overflow-wrap: anywhere; }
+    .news :global(time) { display: block; color: var(--muted); font-size: 14px; }
+    .news :global(.btn) { min-height: 44px; }
+</style>

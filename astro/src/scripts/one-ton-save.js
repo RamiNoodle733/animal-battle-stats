@@ -20,7 +20,7 @@ export function syncTon(authApi, today, onSave) {
             const { key, picks, stopped } = row;
             const extra = row.archive || typeof key === 'string';
             if (!extra && key < today - 7) continue;
-            const body = { ...(row.archive ? { friendDay: key } : extra ? { code: key } : { day: key }), picks, stopped };
+            const body = { ...(row.archive ? { friendDay: key } : extra ? { code: key, ...(row.attempt && { start: row.attempt }) } : { day: key }), picks, stopped };
             const result = await authApi(extra ? 'ton-extra' : 'ton', { method: 'POST', body });
             const data = result.ok && result.body.data;
             if (!data && result.status !== 400) break;
@@ -28,6 +28,7 @@ export function syncTon(authApi, today, onSave) {
             if (book.runs?.[id]) {
                 book.runs[id].pending = false;
                 book.runs[id].saved = Boolean(data);
+                if (extra && data) book.runs[id].paid = Boolean(data.xp || (data.duplicate && row.paid));
                 writeTon(book);
             }
             if (data) onSave(data);

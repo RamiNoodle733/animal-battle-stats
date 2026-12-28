@@ -208,48 +208,7 @@ export function matchupSlug(left, right) {
 
 // ---------------------------------------------------------------- formatting
 
-const nf = (value, digits = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
-
-export function fmtWeight(kg) {
-    const value = Number(kg);
-    if (!(value > 0)) return null;
-    // insects weigh milligrams: "0 g" would read as nothing
-    if (value < 0.001) {
-        const oz = value * 35.274;
-        return { metric: `${nf(value * 1e6, value < 0.00001 ? 1 : 0)} mg`, imperial: `${nf(oz, Math.min(8, 1 - Math.floor(Math.log10(oz))))} oz` };
-    }
-    if (value < 1) return { metric: `${nf(value * 1000, value < 0.01 ? 1 : 0)} g`, imperial: `${nf(value * 35.274, 1)} oz` };
-    if (value >= 1000) return { metric: `${nf(value / 1000, 1)} t`, imperial: `${nf(value * 2.20462 / 2000, 1)} US tons` };
-    return { metric: `${nf(value, value < 100 ? 1 : 0)} kg`, imperial: `${nf(value * 2.20462, 0)} lb` };
-}
-
-export function fmtLength(cm) {
-    const value = Number(cm);
-    if (!(value > 0)) return null;
-    if (value >= 100) return { metric: `${nf(value / 100, 2)} m`, imperial: `${nf(value / 30.48, 1)} ft` };
-    return { metric: `${nf(value, 1)} cm`, imperial: `${nf(value / 2.54, 1)} in` };
-}
-
-export function fmtSpeed(mps) {
-    const value = Number(mps);
-    if (!(value > 0)) return null;
-    return { metric: `${nf(value * 3.6, 0)} km/h`, imperial: `${nf(value * 2.23694, 0)} mph` };
-}
-
-export function fmtYears(years) {
-    const value = Number(years);
-    if (!(value > 0)) return null;
-    return { metric: `${nf(value, 1)} years`, imperial: null };
-}
-
-// Bite force is a force: newtons, with pounds-force (lbf) beside it. Many "PSI" figures online
-// are pounds-force under the wrong unit, so the site does not show PSI.
-export function fmtBite(newtons) {
-    const value = Number(newtons);
-    if (!(value > 0)) return null;
-    const digits = value < 10 ? 1 : 0;
-    return { metric: `${nf(value, digits)} N`, imperial: `${nf(value / 4.44822, digits)} lbf` };
-}
+export { fmtWeight, fmtLength, fmtSpeed, fmtYears, fmtBite } from './measurements.mjs';
 
 export function fmtScore(value) {
     const number = Number(value) || 0;

@@ -1,0 +1,51 @@
+const nf = (value, digits = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+
+export function fmtWeight(kg, inMatchup = false) {
+    const value = Number(kg);
+    if (!(value > 0)) return null;
+    const lb = value * 2.20462;
+    const oz = value * 35.274;
+    const pounds = `${nf(lb)} lb`;
+    // insects weigh milligrams: "0 g" would read as nothing
+    if (value < 0.001) {
+        const milligrams = `${nf(value * 1e6, value < 0.00001 ? 1 : 0)} mg`;
+        // Nobody can compare 0.000088 lb with 0.0000044 lb, so a matchup keeps milligrams.
+        return { metric: milligrams, imperial: inMatchup ? milligrams : `${nf(oz, Math.min(8, 1 - Math.floor(Math.log10(oz))))} oz` };
+    }
+    if (value < 1) {
+        const ounces = `${nf(oz, inMatchup && oz < 1 ? 2 : 1)} oz`;
+        return { metric: `${nf(value * 1000, value < 0.01 ? 1 : 0)} g`, imperial: inMatchup && lb >= 1 ? pounds : ounces };
+    }
+    // Side by side, 13,000 lb against 485 lb says more than tons against pounds.
+    if (value >= 1000) return { metric: `${nf(value / 1000, 1)} t`, imperial: inMatchup ? pounds : `${nf(lb / 2000, 1)} US tons` };
+    return { metric: `${nf(value, value < 100 ? 1 : 0)} kg`, imperial: pounds };
+}
+
+export function fmtLength(cm) {
+    const value = Number(cm);
+    if (!(value > 0)) return null;
+    if (value >= 100) return { metric: `${nf(value / 100, 2)} m`, imperial: `${nf(value / 30.48, 1)} ft` };
+    return { metric: `${nf(value, 1)} cm`, imperial: `${nf(value / 2.54, 1)} in` };
+}
+
+export function fmtSpeed(mps, showSlow = false) {
+    const value = Number(mps);
+    if (!(value > 0)) return null;
+    const mph = value * 2.23694;
+    return { metric: `${nf(value * 3.6, 0)} km/h`, imperial: `${nf(mph, showSlow && mph < 1 ? 1 : 0)} mph` };
+}
+
+export function fmtYears(years) {
+    const value = Number(years);
+    if (!(value > 0)) return null;
+    return { metric: `${nf(value, 1)} years`, imperial: null };
+}
+
+// Bite force is a force: newtons, with pounds of force beside it, written "lb" because nobody outside a lab says "lbf".
+// Many "PSI" figures online are pounds of force under the wrong unit, so the site does not show PSI.
+export function fmtBite(newtons) {
+    const value = Number(newtons);
+    if (!(value > 0)) return null;
+    const digits = value < 10 ? 1 : 0;
+    return { metric: `${nf(value, digits)} N`, imperial: `${nf(value / 4.44822, digits)} lb` };
+}

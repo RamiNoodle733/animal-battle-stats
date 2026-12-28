@@ -3,6 +3,7 @@
 //
 // One text field stays focused from "I'm in" to the end of the game, because an iPhone opens its keyboard only inside a tap. It's never hidden
 // while somebody plays, and nothing on the stage takes the focus away from it.
+import { gameLink } from './game-link.js';
 import { LONG, biteOf, due, enter, makeJudge, newParty, ready, say, start, tick, view as standing } from '../lib/lion.mjs';
 import { qrSvg } from '../lib/qr.mjs';
 import { wrong } from '../lib/rare-chat.mjs';
@@ -334,6 +335,9 @@ function drawOver(mine) {
     $('party').hidden = !solo;
     $('credits').textContent = '';
     if (!solo) pay.show();
+    gameLink($('won-line'), solo ? null : {
+        game: 'lion', code: code + '-' + s.game, won: s.winner === me, points: mine.points
+    }, { won: s.winner === me, points: mine.points });
     if (s.winner === me) sfx.win(); else sfx.whoosh();
     $('won').focus({ preventScroll: true });
 }

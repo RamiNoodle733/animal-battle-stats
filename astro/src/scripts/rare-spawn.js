@@ -2,6 +2,7 @@
 // as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
+import { gameLink } from './game-link.js';
 import plan from '../../../data/rare-days.json';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
@@ -15,7 +16,7 @@ import { still } from './extreme-diff-show.js';
 import { again, climb, file, namesIn, photo, small, write } from './rare-card.js';
 import { makeRarePay } from './rare-pay.js';
 import { sfx } from './sfx.js';
-import { escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
+import { escapeHtml as esc, loadAnimalIndex, toast, translateDays } from './site.js';
 
 const box = document.querySelector('[data-rare]');
 const $ = (name) => box.querySelector(`[data-${name}]`);
@@ -238,6 +239,9 @@ function end(fresh = false) {
     view('end');
     $('total').textContent = sum;
     if (!day) pay.hide(); else pay.show(fresh);
+    gameLink($('verdict'), {
+        game: 'rare', d: today, code: game.code, tongue: code, typed: game.typed
+    }, game.picks, fresh);
     league.over(day);
     if (!day) $('share').classList.remove('btn-gold'); // one gold button: seven more
     if (!fresh) return;
@@ -330,6 +334,7 @@ if (english) {
 } else {
     Promise.all([GAMES[`../../../data/rare/abroad/${code}/game.json`](), import('../lib/rare-abroad.mjs')]).then(([{ default: own }, { makeTongue }]) => {
         speak(code, { lines: own.lines });
+        translateDays(say);
         // A link can reach someone before this language's first daily set. Only unlimited rounds are playable then.
         if (!endless && dayNumber(Date.now()) < own.plan.first) {
             $('play').textContent = say('Unlimited');

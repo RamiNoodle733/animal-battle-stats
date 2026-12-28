@@ -6,7 +6,7 @@
 // owner admin-overview|admin-analytics|admin-settings.
 import { escapeHtml, toast } from './site.js';
 import { mountGlobe } from './world.js';
-import { playerLink } from './player-link.js';
+import { playerLink, rankedName } from './player-link.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
@@ -67,7 +67,7 @@ function bars(rows, { empty = 'Nothing yet.' } = {}) {
     return rows.map((row) => `<li><i style="width:${Math.max(2, Math.round((row.value / max) * 100))}%"></i><span>${row.label}</span><b>${compact(row.value)}${row.note ? ` <small>${row.note}</small>` : ''}</b></li>`).join('');
 }
 
-export function mountStats(root, { avatar }) {
+export function mountStats(root, { person }) {
     if (root.dataset.mounted) return root.statsApi;
     root.dataset.mounted = '1';
     const $ = (selector) => root.querySelector(selector);
@@ -129,7 +129,7 @@ export function mountStats(root, { avatar }) {
             const guests = Number(body.guests) || 0;
             set('[data-st-online]', fmt(count));
             set('[data-st-online-split]', `${fmt(count - guests)} player${count - guests === 1 ? '' : 's'} · ${fmt(guests)} guest${guests === 1 ? '' : 's'}`);
-            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${playerLink(user.profileUrl, user.username, await avatar(user.profileAnimal))}<small>${escapeHtml(pageName(user.page))}</small></li>`));
+            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${rankedName(user, playerLink(user.profileUrl, user.username, (await person(user, 'table')).avatar))}<small>${escapeHtml(pageName(user.page))}</small></li>`));
             $('[data-st-online-list]').innerHTML = rows.join('') || '<li class="muted small">No players signed in right now.</li>';
             $('[data-st-updated]').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
         } catch {
@@ -356,7 +356,10 @@ export function mountStats(root, { avatar }) {
         if (event.accountId || !isGuest(event.username)) {
             const name = event.currentName || event.username;
             const url = '#events/' + encodeURIComponent(name) + '/' + (event.accountId || 'open');
-            return `<b><a href="${escapeHtml(url)}">${escapeHtml(event.username)}${name !== event.username ? ' · ' + escapeHtml(name) : ''}</a></b>`;
+            // The name everybody sees comes first, the one for signing in and an older one after it.
+            const seen = event.shownAs || event.username;
+            const also = [...new Set([event.username, name])].filter((other) => other !== seen);
+            return `<b><a href="${escapeHtml(url)}">${[seen, ...also].map(escapeHtml).join(' · ')}</a></b>`;
         }
         return event.visitor
             ? `<button type="button" class="link-btn" data-ev-follow="${escapeHtml(event.visitor)}" title="Show only this visitor">Guest ${escapeHtml(event.visitor)}</button>`
@@ -458,7 +461,7 @@ export function mountStats(root, { avatar }) {
             const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
             const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
             const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
-            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.currentName || first.username;
+            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.shownAs || first.currentName || first.username;
             return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
                 <summary><span class="what">▸ <b>${escapeHtml(name)}</b> · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
                 <span class="when"><small>${ago(first.occurredAt)}</small></span>

@@ -4,6 +4,7 @@
 import { ROUNDS, dayNumber, untilNext, savedGame, finished, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { visitor } from './site.js';
 import { readGuess } from '../lib/next-guess.mjs';
+import { LOOK } from '../lib/next-pay.mjs';
 
 const TAUNTS = ['send whoever', 'who wants it', 'bring a friend', 'be so serious rn', 'you sure about this', 'anybody?? hello??', 'still undefeated btw', 'i woke up like this'];
 const taunt = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
@@ -19,7 +20,7 @@ const fought = finished(here) ? 0 : here?.picks.length || 0; // of a game still 
 
 /* ---- what the card says. Everything it knows is in here. */
 
-let { streak, saving, coins } = onThisDevice(today);
+let { streak, saving, played: counted, coins } = onThisDevice(today);
 let score = finished(here) ? here.score : null; // today's, once it is played
 let rivals = []; // the ones who played today, best first
 // Whoever is done here goes on to the day's seven questions (/rare-spawn) and then to its hidden animal (/mystery-fighter), unless they
@@ -58,6 +59,7 @@ function lines({ note, go }) {
     if (fought) return { note: `Fight ${fought + 1} of ${ROUNDS} is waiting`, go: 'Keep going', say: 'you left me on read' };
     const [best] = rivals;
     if (best) return { note: `${best.displayName} got ${best.today.score} today`, go: best.today.score < ROUNDS * 100 ? `Beat ${best.today.score}` : go, say: taunt };
+    if (counted && streak) return { note: `${streak} ${streak === 1 ? 'day' : 'days'} in a row`, go, say: taunt };
     if (streak) return { note: saving ? `Play today to save your ${streak}-day streak` : `Make it ${streak + 1} days in a row`, go, say: taunt };
     return { note, go, say: taunt };
 }
@@ -74,7 +76,7 @@ function draw() {
         const back = link.node.querySelector('.dg-back');
         if (waiting !== link.node.classList.contains('dg-out')) {
             if (waiting) link.arena = back.src;
-            back.src = waiting ? `/api/next/${today}/1.webp` : link.arena;
+            back.src = waiting ? `/api/next/${today}/${LOOK}.webp` : link.arena;
         }
         link.node.classList.toggle('dg-out', waiting);
         link.node.classList.remove('dg-wait');
@@ -90,7 +92,7 @@ visitor.then(async (user) => {
     }
     const account = user?.economy?.extreme;
     if (!account) return;
-    ({ streak, saving } = account);
+    ({ streak, saving, counted } = account);
     coins = 0;
     named ||= Boolean(user.economy.rare?.game);
     guessed ||= Boolean(user.economy.mystery?.game);

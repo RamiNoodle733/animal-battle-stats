@@ -53,6 +53,7 @@ function harness(t) {
     const mock = (target, method, fn) => t.mock.method(target, method, fn);
     mock(extreme, 'loadFighters', async () => ({ land }));
     mock(mongoose, 'startSession', async () => session);
+    mock(User, 'aggregate', () => ({ option: async () => [] }));
     mock(User, 'findById', () => ({ session: async () => user }));
     mock(user, 'save', async () => user);
     mock(require('../lib/site-events'), 'recordSiteEvent', async () => {});
@@ -90,7 +91,56 @@ test('the day pays and backs up once, including simultaneous requests, and reach
     assert.equal(backups.length, 1);
 });
 
-test('even 60 extra runs pay nothing, never advance a streak or week, and occupy distinct private slots', async t => {
+test('One Ton and Extreme Diff use the same five paid starts, with replay-only records beyond them', async t => {
+    const { user, save, claims } = harness(t);
+    const { EXTRA, addRounds, newRounds } = require('../lib/extreme-pay.mjs');
+    const { startId, answer } = require('../lib/allowance.mjs');
+    const { addGames } = require('../lib/game-record.mjs');
+    const starts = [];
+    for (let i = 0; i < 6; i++) {
+        const id = startId(i === 4 || i === 5 ? 'ton' : 'extra', i < 4 ? i : day);
+        user.starts = answer(user, user.starts, id, now, false, false, picks[0]).save;
+        starts.push(id);
+    }
+    const first = addRounds(newRounds(), starts.slice(0, 4).map((start, round) => ({
+        start, round, picks, score: 200, grades: Array(7).fill('high')
+    })), day, user.starts);
+    const run = (code, start) => save('ton-extra', { code, start, picks, stopped: true });
+    const fifth = await run('bcdfg', starts[4]);
+    assert.equal(first.xp + fifth.xp, EXTRA.xp * 5);
+    assert.equal(fifth.coins - fifth.levelCoins, EXTRA.coins);
+    assert.equal((await run('bcdfg', starts[4])).duplicate, true);
+    assert.equal((await run('bcdfh', starts[5])).xp, 0);
+    assert.equal((await run('bcdfj', starts[4])).xp, 0);
+    assert.equal(claims.length, 1);
+    assert.equal(user.economy.run.days, 0);
+    assert.equal(user.week.xp, EXTRA.xp);
+    const stats = addGames([], { economy: user.economy }).ton;
+    assert.equal(stats.rounds, 3);
+    assert.equal(stats.favorite.times, 3);
+    assert.equal(addGames([], { economy: user.economy, publicDay: day }).ton, undefined);
+});
+
+test('the daily batch replays One Ton, counts one shared day and keeps short runs out of rewards', async t => {
+    const { user, claims, save } = harness(t);
+    const { checkDays } = require('../lib/one-ton');
+    const { claimGames } = require('../lib/rewards');
+    const ton = await checkDays([daily, daily, { ...daily, n: 30 }, { ...daily, picks: ['invalid'] }], now);
+    assert.equal(ton.length, 1);
+    const extreme = [day - 1, day].map(d => ({ day: d, score: 200, picks: Array(7).fill('cat'), grades: Array(7).fill('high') }));
+    const result = await claimGames(user._id, { ton, extreme }, now);
+    assert.equal(result.economy.extreme.streak, 2);
+    assert.equal(result.economy.ton.game.streak, 2);
+    assert.equal(result.economy.ton.game.xp, 71);
+    assert.equal((await save('ton', daily)).duplicate, true);
+    const short = await save('ton', { day: day - 2, picks: picks.slice(0, 1), stopped: true });
+    assert.equal(short.xp, 0);
+    assert.equal(short.economy.ton.runs, 2);
+    assert.equal(short.economy.extreme.streak, 2);
+    assert.equal(claims.length, 3);
+});
+
+test('even 60 extra runs without a recorded start pay nothing, never advance a streak or week, and occupy distinct private slots', async t => {
     const { save, rows, user, claims, backups } = harness(t);
     const { dealer, newCode } = require('../astro/src/lib/again.mjs');
     const next = dealer('extras');
@@ -110,6 +160,40 @@ test('even 60 extra runs pay nothing, never advance a streak or week, and occupy
     assert.equal(user.economy.extreme, undefined);
     assert.equal(user.week, undefined);
     assert.equal(claims.length + backups.length, 0);
+});
+
+test('a finished guest run joins the shared streak, and only its picks go to the server', async t => {
+    const { deviceRun, importGames } = require('../astro/src/lib/device-run.mjs');
+    const { addRecord } = require('../astro/src/lib/one-ton.mjs');
+    const { user } = harness(t);
+    const row = { ...daily, key: day, n: 3, finished: true, pending: true };
+    const stats = addRecord(null, game.replay(day, picks, true), null);
+    writeTon({ runs: { ['day-' + day]: row }, stats });
+    const pending = deviceRun(day);
+    assert.equal(pending.streak, 1);
+    assert.equal(pending.days[0].xp, 66);
+    await importGames(user, day, async (action, { body }) => {
+        assert.equal(action, 'daily-games');
+        assert.deepEqual(body, { ton: [daily] });
+        return { ok: true, body: { data: { economy: {}, days: [{ day, name: 'ton' }] } } };
+    });
+    assert.equal(deviceRun(day).days.length, 0);
+    assert.equal(readTon().runs['day-' + day].pending, false);
+    writeTon({});
+});
+
+test('a nearest miss is the loss with the fewest opponent HP left', () => {
+    const { addRecord } = require('../astro/src/lib/one-ton.mjs');
+    const run = game.start(day);
+    for (const slug of land.keys()) {
+        if (game.blocked(run, slug) || game.outcome(slug, run.foe) !== 'loss') continue;
+        const loss = game.send(run, slug);
+        const stats = addRecord(null, loss, null);
+        assert.deepEqual(stats.miss, { slug, foe: run.foe, hp: loss.fights[0].hp });
+        assert.ok(stats.miss.hp > 0);
+        return;
+    }
+    assert.fail('Expected an affordable loss');
 });
 
 test('blocked storage retains the guest run, retries failed saves and separates codes', async () => {

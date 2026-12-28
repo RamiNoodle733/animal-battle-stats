@@ -8,6 +8,7 @@ const path = require('node:path');
 const playwright = require('playwright');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { unhide } = require('../astro/src/lib/again.mjs');
+const { LOOK } = require('../astro/src/lib/next-pay.mjs');
 const { id, x, y, r } = require('../data/zoom.json').find((photo) => unhide(photo.id) === 'hedgehog');
 const picks = ['guinea-pig', 'pangolin', 'kangaroo', 'beaver', 'german-shepherd', 'narwhal', 'elk'];
 const safari = process.env.BROWSER === 'webkit';
@@ -91,8 +92,11 @@ async function lock(page, word) {
 }
 
 const direct = (page) => page.goto(origin + '/extreme-diff#guess');
+// The page asks for it early and the game once more, which a browser answers from its cache.
+// Of the next animal only that one look, and the whole photo only of the last one (day 1 has begun).
+const onlyTheClose = (photos) => assert.ok(photos.some(([day]) => day === 2) && photos.every(([day, look]) => day === 2 ? look === LOOK : day === 1 && look === 6), JSON.stringify(photos));
 
-test('the direct photo opens first, then the very same block returns under the score', async (t) => {
+test('the direct photo opens first, and the score comes without it', async (t) => {
     const { page, photos, broken } = await visit(t, { saved: false });
     await page.addInitScript(() => {
         window.sawIntro = false;
@@ -105,9 +109,8 @@ test('the direct photo opens first, then the very same block returns under the s
     });
     await direct(page);
     await page.locator('[data-screen="guess"] #no-input').waitFor();
-    assert.deepEqual(photos, [[2, 1]]);
+    onlyTheClose(photos);
     assert.equal(await page.evaluate(() => window.sawIntro), false);
-    const block = await page.locator('[data-next-opponent]').elementHandle();
     assert.equal(await page.locator('[data-guess-play].btn-gold').count(), 0);
     await lock(page, 'hedgehog');
     assert.equal(await text(page, 'no-name'), 'Locked in: Hedgehog');
@@ -118,7 +121,6 @@ test('the direct photo opens first, then the very same block returns under the s
     await page.locator('[data-guess-play]').click();
     await page.locator('.xd-intro [data-play]:enabled').waitFor();
     assert.equal(await page.locator('.xd-example').isVisible(), true);
-    assert.equal(await block.evaluate((node) => node.closest('[data-screen]').dataset.screen), 'over');
     await page.locator('[data-play]').tap({ force: true });
     for (let i = 0; i < 7; i++) {
         await page.locator('[data-phase="pick"]').waitFor();
@@ -126,19 +128,53 @@ test('the direct photo opens first, then the very same block returns under the s
         await page.clock.runFor(1500);
         await page.locator('[data-phase="verdict"] [data-next]').tap();
     }
-    await page.locator('.xd-result [data-no-locked]').waitFor();
-    assert.equal(await block.evaluate((node) => node === document.querySelector('.xd-result [data-next-opponent]')), true);
-    assert.equal(await page.locator('[data-next-opponent]').count(), 1);
+    await page.locator('[data-phase="over"] [data-again].btn-gold').waitFor();
+    assert.equal(await page.locator('[data-next-opponent]').isVisible(), false);
+    assert.equal(await page.locator('.xd-guess [data-remind]').count(), 0, 'the reminder is back under the score');
     assert.deepEqual(broken, []);
 });
 
-test('a finished day keeps the score screen at the direct address', async (t) => {
-    const { page, broken } = await visit(t);
+for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]]) {
+    test(`a finished day offers seven more fights and nothing of the guess at ${width} x ${height}`, async (t) => {
+        const { page, photos, broken } = await visit(t, { width, height });
+        await go(page);
+        await page.locator('[data-phase="over"] [data-again]').waitFor();
+        assert.equal(await page.locator('[data-next-opponent]').isVisible(), false);
+        assert.deepEqual(photos, []);
+        await fits(page, ['[data-again]', '[data-share]', '.no-paid']);
+        const more = await page.locator('[data-again]').boundingBox();
+        assert.ok(more.y + more.height <= height, 'on the first screen');
+        assert.deepEqual(await page.locator('.xd-actions .btn-gold:visible').evaluateAll((all) => all.map((one) => one.hasAttribute('data-again'))), [true]);
+        if (width < 760) assert.equal(await page.locator('.dock').isVisible(), false);
+        await page.locator('[data-again]').click();
+        await page.locator('[data-phase="pick"]').waitFor();
+        assert.equal(await page.locator('body.xd-ending').count(), 0);
+        assert.deepEqual(broken, []);
+    });
+}
+
+test('the direct address shows the photo on a finished day too, and leads to seven more', async (t) => {
+    const { page, photos, broken } = await visit(t);
     await direct(page);
-    await page.locator('[data-phase="over"] .xd-result [data-no-photo].ready').waitFor();
-    assert.equal(await page.locator('.xd-guess').isVisible(), false);
-    assert.equal(await page.locator('[data-share]').isVisible(), true);
-    assert.equal(await page.locator('[data-share].btn-gold').count(), 0, 'Lock it in is the only gold button');
+    await page.locator('.xd-guess [data-no-photo].ready').waitFor();
+    onlyTheClose(photos);
+    assert.equal((await page.locator('[data-guess-play]').innerText()).toLowerCase(), 'play 7 more fights');
+    await page.clock.fastForward(31000);
+    assert.equal(await page.locator('.xd-guess').isVisible(), true);
+    await page.locator('[data-guess-play]').click();
+    await page.locator('[data-phase="pick"]').waitFor();
+    assert.equal(new URL(page.url()).hash, '');
+    assert.deepEqual(broken, []);
+});
+
+test('a guest with no extra left returns from the guess to the score and the limit', async t => {
+    const { page, broken } = await visit(t);
+    await page.addInitScript(() => localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['ton-1'] } })));
+    await direct(page);
+    await page.locator('[data-guess-play]').click();
+    await page.locator('[data-phase="over"] [data-limit]').waitFor();
+    assert.ok(await page.locator('[data-again]').isHidden());
+    assert.ok(await page.locator('[data-limit] + [data-share]').isVisible());
     assert.deepEqual(broken, []);
 });
 
@@ -151,7 +187,7 @@ test('the direct address gives the earlier answer first and a way to the new gue
     assert.ok(photos.every(([day]) => day === 1));
     await page.getByRole('link', { name: 'Guess the next one' }).click();
     await page.locator('.xd-guess #no-input').waitFor();
-    assert.deepEqual(photos.at(-1), [2, 1]);
+    assert.deepEqual(photos.at(-1), [2, LOOK]);
     assert.equal(await page.locator('[data-no-reveal]').isVisible(), false);
     assert.deepEqual(broken, []);
 });
@@ -167,7 +203,7 @@ for (const fault of ['missing', 'closed']) {
             await page.locator('[data-no-pick] button').click();
         }
         await page.locator('.xd-intro [data-play]:enabled').waitFor();
-        assert.ok(state.photos.length && state.photos.every(([day, look]) => day === 2 && look === 1));
+        onlyTheClose(state.photos);
         assert.equal(await page.locator('.xd-guess').isVisible(), false);
         assert.deepEqual(state.broken, []);
     });
@@ -201,6 +237,7 @@ test('a direct guess survives reload and offers Look when the day turns', async 
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await page.locator('[data-no-out]').waitFor();
     assert.equal(await text(page, 'no-wait'), 'The hidden animal is out');
+    assert.equal(await page.locator('[data-no-guest]').isVisible(), false);
     await page.locator('[data-no-out]').click();
     await page.locator('[data-no-card]').waitFor();
     assert.equal(await text(page, 'no-answer'), 'You called it!');
@@ -213,8 +250,22 @@ test('an unlocked photo refreshes at midnight even with a half-typed name', asyn
     await page.fill('#no-input', 'hedge');
     await page.clock.setSystemTime(dayStart(2) + 1000);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.locator('.xd-guess [data-no-photo].ready[src="/api/next/3/1.webp"]').waitFor();
+    await page.locator(`.xd-guess [data-no-photo].ready[src="/api/next/3/${LOOK}.webp"]`).waitFor();
     assert.equal(new URL(page.url()).hash, '#guess');
+    assert.deepEqual(broken, []);
+});
+
+test('the guess page names the last animal, with a guess and without one', async (t) => {
+    const { page, broken } = await visit(t, { saved: false });
+    await direct(page);
+    const line = page.locator('.xd-guess [data-last]');
+    await line.waitFor();
+    assert.match(await line.innerText(), /^Last one: Hedgehog$/i);
+    await page.waitForFunction(() => document.querySelector('[data-last-photo]').naturalWidth === 800);
+    await page.fill('#no-input', 'lion');
+    await page.keyboard.press('Enter');
+    await page.locator('.xd-guess [data-no-locked]').waitFor();
+    assert.ok(await line.isVisible());
     assert.deepEqual(broken, []);
 });
 
@@ -224,7 +275,8 @@ for (const [width, height] of [[320, 568], [375, 812], [1366, 768]]) {
         for (const lang of ['en', 'de', 'es', 'fr', 'it', 'ja', 'pl', 'pt', 'ru']) {
             await page.goto(origin + '/extreme-diff?lang=' + lang + '#guess');
             await page.locator('.xd-guess [data-no-photo].ready').waitFor();
-            const visible = ['.hud', '.no-pic', '.no label', '#no-input', '[data-no-pick] button'];
+            await page.locator('[data-last-name]').filter({ hasText: /\S/ }).waitFor();
+            const visible = ['.hud', '[data-last]', '.no-pic', '.no label', '#no-input', '[data-no-pick] button'];
             if (lang !== 'en') assert.equal(await page.locator('[data-extreme]').getAttribute('lang'), lang);
             await fits(page, ['.xd-guess', '.no', '[data-guess-play]', ...visible]);
             if (width > 320) visible.push('[data-guess-play]');
@@ -233,7 +285,8 @@ for (const [width, height] of [[320, 568], [375, 812], [1366, 768]]) {
                 assert.ok(rect.y >= -1 && rect.y + rect.height <= height + 1, lang + ' ' + selector + ' ' + JSON.stringify(rect));
             }
             const pic = await page.locator('.no-pic').boundingBox();
-            if (width === 375) assert.ok(Math.abs(pic.height - height * .4) <= 2);
+            const last = await page.locator('[data-last]').boundingBox();
+            if (width === 375) assert.ok(Math.abs(pic.height + last.height - height * .4) <= 2);
             if (width > 760) assert.ok(Math.abs(pic.width - 560) <= 1 && Math.abs(pic.x * 2 + pic.width - width) < 20);
         }
         assert.deepEqual(broken, []);
@@ -245,14 +298,11 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         const state = await visit(t, { width, height, motion: height === 812 });
         const { page } = state;
         state.nap = height === 812;
-        await go(page);
+        await direct(page);
         await page.locator('[data-no-photo].ready').waitFor();
-        assert.deepEqual(state.photos, [[2, 1]]);
-        assert.ok(await page.locator('[data-week-place]').isHidden(), 'no weekly place before launch');
-        await fits(page, ['.no', '.no-pic', '#no-input', '[data-no-pick] button', '[data-share]', '[data-again]', '.no-paid']);
-        const pic = await page.locator('.no-pic').boundingBox();
-        if (width > 760) assert.ok(pic.height >= 140 && pic.height <= 240, String(pic.height));
-        else assert.equal(await page.locator('.dock').isVisible(), false);
+        onlyTheClose(state.photos);
+        await fits(page, ['.no', '.no-pic', '#no-input', '[data-no-pick] button', '[data-guess-play]']);
+        if (width < 760) assert.equal(await page.locator('.dock').isVisible(), false);
         await page.locator('[data-no-pick] button').click();
         assert.equal(await page.evaluate(() => document.activeElement.id), 'no-input');
         await page.fill('#no-input', 'zzzzzzz');
@@ -269,13 +319,13 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await page.locator('[data-no-locked]').waitFor();
         assert.equal(await page.locator('#no-input').isVisible(), false);
         assert.equal((await kept(page)).guess, guess);
-        assert.ok(state.photos.every(([, look]) => look === 1));
+        onlyTheClose(state.photos);
         await page.clock.setSystemTime(dayStart(2) + 60000);
         await page.goto(origin + '/');
         await page.locator('[data-dg-ask]').filter({ hasText: 'Were you right?' }).first().waitFor();
         assert.equal(await page.locator('[data-dg-go]').first().innerText().then((s) => s.toLowerCase()), 'look');
         assert.equal(await page.locator('[data-dg-art]').first().isVisible(), false, 'the card gives the animal away');
-        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/1\.webp$/);
+        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/3\.webp$/);
         await go(page);
         if (height === 812) {
             await page.locator('[data-no-camera] img').first().waitFor();
@@ -306,16 +356,16 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
 test('the server still says tomorrow, then a missed day shows just the photo', async (t) => {
     const state = await visit(t);
     const { page } = state;
-    await go(page);
+    await direct(page);
     await lock(page, 'hedgehog');
     state.began = false;
     await page.clock.setSystemTime(dayStart(2) + 1000);
     const checked = page.waitForResponse('**/api/next/2');
-    await page.reload();
+    await go(page);
     await checked;
     await page.locator('[data-play]:enabled').waitFor();
     assert.equal((await kept(page)).opened, false);
-    assert.ok(state.photos.every(([, look]) => look === 1));
+    onlyTheClose(state.photos);
     state.began = true;
     await page.clock.setSystemTime(dayStart(3) + 1000);
     await page.reload();
@@ -325,19 +375,6 @@ test('the server still says tomorrow, then a missed day shows just the photo', a
     assert.equal(await page.locator('[data-no-art]').isVisible(), false);
     await page.locator('[data-no-camera] img').last().waitFor();
     assert.deepEqual(state.broken, []);
-});
-
-test('missing close-up restores the share button, and extra rounds have no riddle', async (t) => {
-    const state = await visit(t);
-    state.missing = true;
-    const { page } = state;
-    await go(page);
-    await page.locator('[data-share].btn-gold').waitFor();
-    assert.equal(await page.locator('[data-next-opponent]').isVisible(), false);
-    assert.deepEqual(state.photos, [[2, 1]]);
-    await page.locator('[data-again]').click();
-    await page.locator('[data-phase="pick"]').waitFor();
-    assert.equal(await page.locator('body.xd-ending').count(), 0);
 });
 
 test('account guess from another device takes precedence and the card uses the payment', async (t) => {
@@ -359,7 +396,7 @@ test('account guess from another device takes precedence and the card uses the p
 test('signing in before midnight saves tomorrow’s guess to the account', async (t) => {
     const state = await visit(t);
     const { page } = state;
-    await go(page);
+    await direct(page);
     await lock(page, 'hedgehog');
     state.user = { id: 'p1', username: 'TestOtter', level: 1, battlePoints: 0, economy: { nextGuess: null } };
     const posted = page.waitForResponse(/action=next-guess$/);
@@ -374,10 +411,10 @@ test('signing in before midnight saves tomorrow’s guess to the account', async
 test('a guest who already saw the card can still sign in and get paid once', async (t) => {
     const state = await visit(t);
     const { page } = state;
-    await go(page);
+    await direct(page);
     await lock(page, 'hedgehog');
     await page.clock.setSystemTime(dayStart(2) + 1000);
-    await page.reload();
+    await go(page);
     await page.locator('[data-no-sign]').waitFor();
     assert.equal(new URL(await page.locator('[data-no-sign]').getAttribute('href'), origin).searchParams.get('returnTo'), '/extreme-diff');
     state.user = { id: 'p1', username: 'TestOtter', level: 1, battlePoints: 0, economy: { nextGuess: null } };
@@ -387,22 +424,6 @@ test('a guest who already saw the card can still sign in and get paid once', asy
     await page.locator('[data-play]:enabled').waitFor();
     assert.deepEqual(state.claims, [{ guesses: [{ day: 2, animal: 'hedgehog', receipt: 'example' }] }]);
     assert.equal(await page.locator('[data-no-card]').isVisible(), false);
-    assert.deepEqual(state.broken, []);
-});
-
-test('waiting on the page when the new day begins, one tap leads to the answer', async (t) => {
-    const state = await visit(t);
-    const { page } = state;
-    await go(page);
-    await lock(page, 'hedgehog');
-    await page.clock.setSystemTime(dayStart(2) + 1000);
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.locator('[data-no-out]').waitFor();
-    assert.equal(await text(page, 'no-wait'), 'The hidden animal is out');
-    assert.equal(await page.locator('[data-no-guest]').isVisible(), false);
-    await page.locator('[data-no-out]').click();
-    await page.locator('[data-no-card]').waitFor();
-    assert.equal(await text(page, 'no-answer'), 'You called it!');
     assert.deepEqual(state.broken, []);
 });
 

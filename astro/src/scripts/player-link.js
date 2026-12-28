@@ -1,35 +1,47 @@
-import { escapeHtml } from './site.js';
-
 export function rankedName(row, html) {
-    if (import.meta.env.PUBLIC_ABS_VIP === 'on' && row.vip && Number.isInteger(row.vipNumber)) {
+    if (row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
         return '<span style="color:var(--sign,var(--gold,#f6c660));font-size:16px">' + html + ' VIP #' + row.vipNumber + '</span>';
     }
     return html;
 }
 
-export function ordinal(n) {
-    const teens = n % 100 >= 11 && n % 100 <= 13;
-    return n + (!teens && ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-}
-
-export async function weekPlace(xp, signal) {
+export async function weekPlace(xp, signal, home = false) {
     const headers = { Accept: 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
-    const response = await fetch('/api/community?action=week' + (xp ? `&xp=${xp}` : ''), { headers, signal, cache: 'no-store' });
+    const response = await fetch('/api/community?action=week' + (home ? '&home=1' : '') + (xp ? `&xp=${xp}` : ''), { headers, signal, cache: 'no-store' });
     if (!response.ok) return null;
     const body = await response.json();
     const place = body.success && body.data;
-    if (!place?.week?.began || !Number.isSafeInteger(place.place) || place.place < 1 || !Array.isArray(place.rows)) return null;
+    if (!place?.week?.began || !Array.isArray(place.rows)) return null;
     if (place.rows.length > 3 || !place.rows.every((row) => Number.isSafeInteger(row?.rank) && Number.isFinite(row.rankedXp))) return null;
+    if (home && place.place === null && place.xp === 0) {
+        return place.rows.length === Math.min(3, place.players) && place.rows.every((row, i) =>
+            row.rank === i + 1 && row.rankedXp > 0 && typeof row.username === 'string') ? place : null;
+    }
+    if (!Number.isSafeInteger(place.place) || place.place < 1) return null;
     return place.rows.some((row) => row.you && row.rank === place.place) ? place : null;
 }
 
+// Inside a larger link (for example the whole weekly row), use the same name without another anchor.
+export function playerName(label, row) {
+    const name = document.createElement('b');
+    name.textContent = label || 'Player';
+    if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
+        name.style.color = 'var(--sign,var(--gold,#f6c660))';
+        name.textContent += ' VIP #' + row.vipNumber;
+    }
+    return name;
+}
 
 // Only server-issued profile paths are links. Guests, deleted accounts and
 // anonymous posts retain their labels without an inferred account identity.
 export function playerLink(url, label, avatar = '') {
-    const name = `<b>${escapeHtml(label || 'Player')}</b>`;
-    return typeof url === 'string' && /^\/profile\/[^/?#]+$/.test(url)
-        ? `<a class="player-link" href="${escapeHtml(url)}">${avatar}${name}</a>`
-        : `${avatar}${name}`;
+    const name = playerName(label);
+    if (typeof url !== 'string' || !/^\/profile\/[^/?#]+$/.test(url)) return avatar + name.outerHTML;
+    const link = document.createElement('a');
+    link.className = 'player-link';
+    link.setAttribute('href', url);
+    if (avatar) link.innerHTML = avatar;
+    link.append(name);
+    return link.outerHTML;
 }

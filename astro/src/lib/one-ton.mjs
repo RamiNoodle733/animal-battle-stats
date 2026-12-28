@@ -11,10 +11,20 @@ export const LIMIT = 30;
 export const cost = kg => Math.max(1, Math.round(kg * 2.20462));
 export const pounds = n => n.toLocaleString('en-US') + ' lb';
 export const isCode = value => typeof value === 'string' && new RegExp('^' + CODE + '$').test(value);
-export const payFor = ({ n, picks }) => picks.length < 3 ? { coins: 0, xp: 0 } : { coins: 100 + 20 * n, xp: 60 + 2 * n };
+export { tonPay as payFor } from '../../../lib/daily-run.mjs';
+export { EXTRA } from '../../../lib/extreme-pay.mjs';
 
-export function addRecord(stats, { n, left }, waste) {
+export function addRecord(stats, { n, left, fights }, waste) {
+    const uses = { ...stats?.uses };
+    let favorite = stats?.favorite;
+    let miss = stats?.miss;
+    for (const { slug, foe, end, hp } of fights) {
+        uses[slug] = (uses[slug] || 0) + 1;
+        if (uses[slug] > (favorite?.times || 0)) favorite = { name: slug, times: uses[slug] };
+        if (end === 'loss' && hp < (miss?.hp ?? Infinity)) miss = { slug, foe, hp };
+    }
     return {
+        uses, favorite, miss,
         runs: (stats?.runs || 0) + 1,
         best: Math.max(stats?.best || 0, n),
         pounds: (stats?.pounds || 0) + TON - left,
@@ -75,8 +85,8 @@ export function rules(land) {
     function outcome(slug, foe) {
         if (!results.has(foe)) results.set(foe, new Map());
         const row = results.get(foe);
-        if (!row.has(slug)) row.set(slug, fight(engine, land.get(slug), land.get(foe), 'land').end);
-        return row.get(slug);
+        if (!row.has(slug)) row.set(slug, fight(engine, land.get(slug), land.get(foe), 'land'));
+        return row.get(slug).end;
     }
     const wins = (slug, foe) => slug !== foe && outcome(slug, foe) === 'win';
     const first = (run, max, nameable = false) => light.find(s => weight(s) <= max && !run.picks.includes(s)
@@ -104,7 +114,7 @@ export function rules(land) {
         const foe = run.foe;
         const end = outcome(slug, foe);
         const lb = weight(slug);
-        return check({ ...run, picks: [...run.picks, slug], fights: [...run.fights, { slug, foe, end, lb }],
+        return check({ ...run, picks: [...run.picks, slug], fights: [...run.fights, { slug, foe, end, hp: results.get(foe).get(slug).hp, lb }],
             n: run.n + Number(end === 'win'), left: run.left - lb, lives: run.lives - Number(end !== 'win') });
     }
     function replay(key, picks, stopped = false) {

@@ -18,7 +18,9 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
     const current = () => player ? remaining : guest();
     function arrived(user) {
         player = user;
-        remaining = (import.meta.env.PUBLIC_ABS_VIP === 'on' && user?.allowance) || { left: null };
+        remaining = user?.allowance || { left: null };
+        position = remaining.used || 0;
+        if (import.meta.env.PUBLIC_ABS_VIP !== 'on') remaining = { left: null };
         redraw();
     }
     const ready = scoreVisitor.then(arrived);
@@ -34,7 +36,8 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
         if (stopped) {
             waiting = back;
             root.dataset.resume = back;
-            (force ? $('[data-screen="limit"]') : again.parentElement).append(card);
+            if (force) $('[data-screen="limit"]').append(card);
+            else if (card.parentElement !== again.parentElement) again.parentElement.insertBefore(card, again.nextSibling);
             const link = $('[data-continue]');
             // Praise only a round that earned it.
             $('[data-limit-title]').textContent = say(!force && wentWell() ? 'You were cooking.' : "Don't stop now.");
@@ -80,7 +83,7 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
             if (result.body.data.stale) return result.body.data;
             remaining = result.body.data;
             if (remaining.accepted) position = remaining.position;
-            if (import.meta.env.PUBLIC_ABS_VIP === 'on') player.allowance = remaining;
+            player.allowance = remaining;
             return remaining;
         }
         const result = answer(null, keptRounds().starts, id, Date.now(), false, false, first);
@@ -89,14 +92,14 @@ export function extraRounds(root, today, redraw, remind, wentWell) {
     }
     async function refresh() {
         await ready;
-        if (player && import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        if (player) {
             const result = await authApi('allowance');
             if (result.ok) {
-                remaining = result.body.data;
-                player.allowance = remaining;
+                arrived(Object.assign(player, { allowance: result.body.data }));
+                return;
             }
         }
         redraw();
     }
-    return { draw, start, refresh, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    return { draw, start, refresh, ready, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

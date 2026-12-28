@@ -1,0 +1,139 @@
+---
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/big-shoulders-display/latin-900';
+import zoos from '../../../../data/zoos.json';
+import packageJson from '../../../../package.json';
+import { LOOKS } from '../../lib/zoom.mjs';
+
+export function getStaticPaths() {
+    return zoos.map((zoo) => ({ params: { zoo: zoo.slug }, props: zoo }));
+}
+const { slug, name, of: forName } = Astro.props;
+const title = `${name} close-up of the day`;
+const description = 'What is it? Guess the animal in six looks. Each wrong guess takes you a little farther back.';
+const image = new URL(`/images/zoo/${slug}.jpg`, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="abs-version" content={packageJson.version} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={title} />
+</head>
+<body>
+    <main data-zoo={slug}>
+        <div class="intro">
+            <h1>{name}</h1>
+            <p>What is it? <time data-date></time></p>
+        </div>
+        <div class="frame" data-frame>
+            <div data-view></div>
+            <p data-look role="status">Look 1 of {LOOKS}</p>
+            <div class="wait">
+                <span data-loading role="status"></span>
+                <button type="button" data-retry hidden>Try again</button>
+                <noscript>This daily photo game needs JavaScript to show today's animal.</noscript>
+            </div>
+        </div>
+        <div class="play">
+            <form data-pick hidden autocomplete="off">
+                <div class="field">
+                    <input data-input type="text" enterkeyhint="go" placeholder="Type any animal" aria-label="Type any animal"
+                        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40"
+                        role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="animals" />
+                    <button type="submit">Guess</button>
+                </div>
+                <ul id="animals" role="listbox" aria-label="Animals" data-list></ul>
+                <p role="status" data-hint></p>
+            </form>
+            <div data-found hidden>
+                <h2 tabindex="-1" data-answer></h2>
+                <p data-score></p>
+                <p data-fact></p>
+                <p data-credit></p>
+                <p>Tomorrow there's another one</p>
+                <button type="button" data-send>Send it to a friend</button>
+                <p role="status" data-said></p>
+                <a data-on href="/guess-the-animal">More close-ups</a>
+            </div>
+            <ul data-tries aria-label="Wrong guesses"></ul>
+        </div>
+    </main>
+    <p class="note">Made by <a href="/">Animal Battle Stats</a> as an example for {forName}. This isn't their official page. The photos show the same kinds of animals, not the zoo's own.</p>
+    <script>
+        import '../../scripts/zoo.js';
+    </script>
+</body>
+</html>
+
+<style is:global>
+    * { box-sizing: border-box; }
+    [hidden], [data-said]:empty, ul:empty { display: none !important; }
+    body { margin: 0; background: #18191d; color: #fffaf0; font: 400 1rem/1.45 Inter, sans-serif; text-align: center; --gold: #ffce65; }
+    main { width: min(100%, 720px); margin: auto; }
+    h1, h2, p, ul { margin: 0; }
+    h1, h2 { font: 900 clamp(2.12rem, 10.6vw, 3.55rem)/1.05 "Big Shoulders Display", sans-serif; text-wrap: balance; }
+    .intro { padding: 14px 6px 12px; }
+    .intro p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 14px; margin-top: 6px; font-weight: 700; font-size: 1.25rem; color: var(--gold); }
+    time { font-size: .95rem; font-weight: 400; color: #ddd; }
+    .frame { position: relative; background: #101115; aspect-ratio: 4/3; overflow: hidden; }
+    [data-view], .wait { position: absolute; inset: 0; }
+    .wait { display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; }
+    [data-view] img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    [data-look] { position: absolute; bottom: 0; right: 0; left: 0; padding: 28px 15px 10px; background: linear-gradient(transparent, #000b); text-align: right; font-weight: 700; color: white; }
+    .play { padding: 14px 12px; margin: auto; max-width: 510px; }
+    .field { display: flex; gap: 8px; }
+    button, input { min-height: 52px; border: 0; border-radius: 12px; font: inherit; padding: 0 14px; }
+    input { flex: 1; min-width: 0; color: #161719; background: #fff; }
+    input::placeholder { color: #52545a; }
+    button { font-weight: 700; background: var(--gold); color: #191919; cursor: pointer; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    /* The answer only takes the focus so that a screen reader says it. */
+    [data-answer] { outline: 0; }
+    ul { list-style: none; padding: 0; }
+    [data-list] { margin-top: 7px; text-align: left; }
+    [role="option"] { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; min-height: 46px; cursor: pointer; }
+    [aria-selected="true"], [role="option"]:hover { background: #37383e; color: var(--gold); border-radius: 9px; }
+    [data-tries] { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 14px; margin-top: 10px; color: #ddd; }
+    [data-tries] li { text-decoration: line-through; }
+    [data-hint] { margin-top: 10px; color: #ddd; }
+    [data-found] { display: grid; gap: 10px; justify-items: center; }
+    [data-answer], [data-on] { color: var(--gold); }
+    [data-score] { font-weight: 700; font-size: 1.18rem; }
+    [data-fact] { max-width: 38ch; font-size: 1.1rem; }
+    [data-send] { width: 100%; }
+    [data-said] { overflow-wrap: anywhere; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 3px; }
+    .note, [data-credit] { color: #c2c3ca; font-size: .89rem; }
+    .note a { display: inline; }
+    .note { max-width: 560px; margin: auto; padding: 12px 16px 28px; }
+    @media (max-width: 999px) {
+        .typing .intro { padding: 5px; }
+        .typing h1 { font-size: min(9vw, 2.1rem); }
+        .typing .intro p { display: none; }
+        .typing .frame { height: clamp(72px, calc(var(--visible, 100dvh) - 170px), 220px); aspect-ratio: auto; }
+        .typing .play { padding-top: 8px; }
+        .typing :is(button, input) { min-height: 44px; }
+    }
+    @media (min-width: 1000px) {
+        main { width: min(96%, 1350px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(390px, 38%); grid-template-rows: auto 1fr; column-gap: 28px; margin: 4vh auto 0; }
+        .frame { grid-area: 1/1/3/2; width: min(100%, 108vh); margin: 0 auto; }
+        .intro, .play { grid-column: 2; width: 100%; margin: 0 auto; }
+        h1, h2 { font-size: clamp(2.6rem, 4.1vw, 3.65rem); }
+        .note { margin-top: 10px; }
+    }
+</style>

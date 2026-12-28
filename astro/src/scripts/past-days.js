@@ -5,7 +5,9 @@ import { authApi, toast } from './site.js';
 const recent = new Map();
 export function savePast(day, picks, score) {
     recent.set(day, Math.max(recent.get(day) || 0, score));
-    return authApi('vip&calendar=1', { method: 'POST', body: { day, picks } });
+    const bits = crypto.getRandomValues(new Uint32Array(2));
+    const attempt = 1 + (bits[0] & 0xfffff) * 2 ** 32 + bits[1];
+    return authApi('vip&calendar=1', { method: 'POST', body: { day, picks, attempt } });
 }
 
 // Only entered by a tap under a result, or an explicit return from checkout.

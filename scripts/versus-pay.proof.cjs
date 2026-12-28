@@ -111,7 +111,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
         call: { streak: 9, best: 15 }, lifetime: { matchup_call: 21, call_correct: 18, vote: 4 },
         cards: { moose: { at: 1, from: 'call' }, 'african-lion': { at: 2, from: 'starter' } }, starter: 'african-lion'
     };
-    const old = await newUser('OldPlayer', { battlePoints: 1234, xp: 7, level: 12, lifetimeXp: 4000, profileAnimal: 'moose', economy: before });
+    const old = await newUser('OldPlayer', { battlePoints: 1234, xp: 7, level: 12, lifetimeXp: 382, profileAnimal: 'moose', economy: before });
     const start = await raw(old);
     const [fight] = fights;
     const winner = (await call(right, [names[60], names[200]], names[60])).call.winner;

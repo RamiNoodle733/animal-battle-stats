@@ -74,7 +74,7 @@ test('today’s best score is on top, and only what a profile shows comes along'
         assert.deepEqual(added.map(({ username }) => username), ['new_fan'], 'the one who is a rival already is not asked about');
         const text = JSON.stringify([rivals, added]);
         assert.doesNotMatch(text, /example\.test|secret-hash|goose|bison|_id/, 'nothing private, and no animal picked today');
-        assert.deepEqual(Object.keys(rivals[0]).sort(), ['animal', 'displayName', 'level', 'lost', 'streak', 'tied', 'title', 'today', 'username', 'won']);
+        assert.deepEqual(Object.keys(rivals[0]).sort(), ['animal', 'displayName', 'level', 'lost', 'place', 'streak', 'tied', 'title', 'today', 'username', 'won']);
     });
 });
 

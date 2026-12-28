@@ -111,7 +111,7 @@ test('both tables page across ties, with only public fields and moderated names'
         [3, 80, 'Display_3'], [4, 80, 'Display_1'], [5, 25, 'Display_4']
     ]);
     assert.equal(first.data[1].profileUrl, null);
-    assert.deepEqual(Object.keys(first.data[0]).sort(), ['level', 'profileAnimal', 'profileUrl', 'rank', 'rankedXp', 'title', 'username']);
+    assert.deepEqual(Object.keys(first.data[0]).sort(), ['level', 'place', 'profileAnimal', 'profileUrl', 'rank', 'rankedXp', 'title', 'username']);
     const all = await board();
     assert.deepEqual(all, await board('all'));
     assert.equal(all.board, 'all');
@@ -135,7 +135,7 @@ test('first, tied, middle and last places show the nearest rows and the XP to mo
         if (rank === 1) assert.equal(result.next, null);
         else {
             const { username, profileUrl, profileAnimal, level, rankedXp } = result.rows.find(r => r.rank === rank - 1);
-            assert.deepEqual(result.next, { username, profileUrl, profileAnimal, level, xp: rankedXp });
+            assert.deepEqual(result.next, { username, profileUrl, profileAnimal, level, place: result.rows.find(r => r.rank === rank - 1).place, xp: rankedXp });
         }
     }
     for (const i of [5, 6, 7]) assert.equal((await place('20000', session(i))).place, null);
@@ -167,6 +167,20 @@ test('an empty week has room for a guest without adding them to the count', asyn
     const data = await place('142');
     assert.deepEqual([data.place, data.players, data.rows.length, data.rows[0].you, data.missing], [1, 0, 1, true, null]);
     assert.equal((await place('142', session(0))).place, null);
+});
+
+test('home returns the same first three as the table or the same neighbors as a game in a single response', async (t) => {
+    const users = table(t);
+    const home = async (xp, headers) => (await get({ action: 'week', home: '1', xp }, headers)).data;
+    const leaders = (await board('week', { limit: '3' })).data;
+    assert.deepEqual((await home()).rows, leaders);
+    assert.deepEqual((await home('250', session(5))).rows, leaders);
+    assert.deepEqual(await home('80'), await place('80'));
+    for (const i of [0, 2, 1, 4]) assert.deepEqual(await home(undefined, session(i)), await place(undefined, session(i)));
+    for (const size of [2, 1, 0]) {
+        for (const user of users) if (!leaders.slice(0, size).some(row => row.username === publicName(user))) user.week = undefined;
+        assert.deepEqual((await home()).rows, leaders.slice(0, size));
+    }
 });
 
 test('only positive grants enter the current week on the same save and session', async (t) => {

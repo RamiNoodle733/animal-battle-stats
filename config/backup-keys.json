@@ -1,1 +1,6 @@
-{"ready": false}
+{
+  "ready": true,
+  "id": "c8770841-2709-44ce-93a8-b16291ff172d",
+  "wrap": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAwdsddqjnd1xp6NV3ifbI\nVYvz9BI5xiqb4RtNBtRHSwmopt0tyOVWpq8RfhHc6a5lqTTZ+hPThhokRnA6BJ4R\nFi6gw+K1vjN23zllweaBWHVD9EE/rayf8GKfU5d+X7CMVsXoaNT54J5qPki3SOHL\n/aWeYdqN+BqcYJ3fWK46XKfC1gcJq2nHtvwKqg2+J7CKFoUSuElSo6GDKYiy3wzb\nI7s9UW2HvTrdRC1/lzHmQNR6aqY3gMps71EaxcfrKj7smIMWH1S0mhGSHzJt++MX\n0yFcbwT7EWz7hSepXEAM9VyAbWhhv/Apm3vtreJ1eL+I0Z8QSBXlieaM6Eik6Xg6\nnxNNP9s5uXTHMQH1ociFJZmKaRvrFv25v4ivVuiBxDAZ+wrqLyjBnhupy1rO7hQh\ne+Vam7+4P6mX3PTCekld/GQ+Ty5hcB7fWAUFzmGjWNT/4n7rKduVHRl/vxlG+r5x\nmC0AJpyzesLr1a4BV9tHjB06eh5GD3rtx/Y5teqreyjLAgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "owner": "MCowBQYDK2VwAyEAWAY4Ffod4PT0c4mDSO/ghuydpnXLYlGE2RMYBDBaTSE="
+}

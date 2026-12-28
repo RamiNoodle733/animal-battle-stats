@@ -60,15 +60,22 @@ const PAYS = [
             </div>
             <div class="rw-switch" role="group" aria-label="Rewards">
                 <button type="button" data-view-to="today" aria-pressed="true">Today<em data-ready hidden></em></button>
+                <button type="button" data-view-to="levels" aria-pressed="false">Levels</button>
                 <button type="button" data-view-to="shop" aria-pressed="false">Shop</button>
             </div>
         </div>
 
+        <section class="rw-levels" aria-labelledby="rw-levels">
+            <h2 id="rw-levels">Levels</h2>
+            <p data-road-goal></p>
+            <ol data-road></ol>
+        </section>
         <section class="rw-today" aria-labelledby="rw-today">
             <h2 class="visually-hidden" id="rw-today">Today</h2>
             <div class="rw-xd">
                 <img class="rw-logo" src={art('logo-400')} width="400" height="265" alt="Extreme Diff" />
-                <p class="rw-run" data-x-run hidden><b>0</b><span>day streak</span></p>
+                <p class="rw-run" data-x-run hidden><b>0</b><span>days in a row</span></p>
+                <p class="rw-say">Finish any daily game and the day counts.</p>
                 <div class="rw-road" data-x-road hidden>
                     <span class="rw-bar" role="img" data-x-bar></span>
                     <span class="rw-goal" data-x-goal aria-hidden="true"></span>

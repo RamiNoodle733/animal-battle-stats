@@ -105,5 +105,4 @@ export function dealSet({ foes, always = false }, seed, { secret, ordinary, met 
     return [...theirs.filter(({ slug }) => !secret.has(slug)), ...theirs.filter(({ slug }) => secret.has(slug)), ...others].slice(0, ROUNDS);
 }
 
-// Who the question is about: "a Jackal", or "Buck, a Red Deer".
-export const whom = ({ say } = {}, { n: name }) => say || `a${/^(?!eu)[aeiou]/i.test(name) ? 'n' : ''} ${name}`;
+export { whom } from './extreme-diff.mjs';

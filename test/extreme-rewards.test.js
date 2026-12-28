@@ -181,10 +181,11 @@ test('a finished day is paid once and saved', async () => {
     }
 });
 
-const round = (number, score = 300, kinds = grades('mid')) => ({ round: number, score, grades: kinds, picks: kinds.map((kind, index) => (kind === 'none' ? null : `animal-${index}`)) });
+const started = (number) => `extra-${number}-${'a'.repeat(24)}`;
+const round = (number, score = 300, kinds = grades('mid')) => ({ round: number, start: started(number), score, grades: kinds, picks: kinds.map((kind, index) => (kind === 'none' ? null : `animal-${index}`)) });
 test('extra rounds pay too: each of them once, the same whatever it scored, and the first five of a day', async () => {
     const { coins, xp, most } = pay.EXTRA;
-    const at = harness({ starts: { day: 3, starts: [5, 6, 8, 20, 21].map(n => 'extra-' + n) } });
+    const at = harness({ starts: { day: 3, starts: [5, 6, 8, 20, 21].map(started) } });
     try {
         // Before the day's seven, and an account's very first save.
         let result = await rewards.claimExtreme('u1', [], noon(3), [round(5), round(5), round(6, 40), round(7, 0, [...grades('none', 4), ...grades('low', 3)])]);
@@ -204,10 +205,20 @@ test('extra rounds pay too: each of them once, the same whatever it scored, and 
         assert.deepEqual([result.rounds.rounds.length, result.rounds.coins, result.economy.extreme.extra.left], [most - 3, (most - 3) * coins, 0]);
         assert.equal((await rewards.claimExtreme('u1', [], noon(3), [round(90)])).coins, 0);
         assert.equal((await rewards.claimExtreme('u1', [], noon(4), [round(90)])).coins, 0);
-        at.user.starts = { day: 4, starts: ['extra-90'] };
+        at.user.starts = { day: 4, starts: [started(90)] };
         assert.equal((await rewards.claimExtreme('u1', [], noon(4), [round(90)])).rounds.coins, coins);
         assert.equal(at.claims.size, 1 + most + 1);
         assert.equal([...at.claims.values()].reduce((sum, claim) => sum + claim.bpAwarded, 0), 400 + 200 + (most + 1) * coins);
+    } finally { at.restore(); }
+});
+
+test('a page opened before the daily limit sends no start, and its rounds still pay, five a day at most', async () => {
+    const early = (number) => ({ ...round(number), start: undefined });
+    const at = harness({ starts: { day: 3, starts: [started(9)] } });
+    try {
+        const result = await rewards.claimExtreme('u1', [], noon(3), [early(1), early(2), early(3), round(9), round(10), early(4), early(5)]);
+        assert.deepEqual(result.rounds.rounds, [1, 2, 3, 9, 4], 'round 10 was never started, and the sixth does not pay');
+        assert.equal((await rewards.claimExtreme('u1', [], noon(3), [early(6)])).coins, 0);
     } finally { at.restore(); }
 });
 
@@ -405,7 +416,7 @@ test('the live server has the rules it needs to check a game', () => {
 });
 
 test('a calendar replay or a sixth start cannot become a guest claim or a prize', async () => {
-    const starts = { day: 8, starts: ['theme-1', 'extra-2', 'extra-3', 'extra-4', 'extra-5', 'extra-6'] };
+    const starts = { day: 8, starts: ['theme-1', ...[2, 3, 4, 5, 6].map(started)] };
     const at = harness({ starts, pastScores: { 6: 700, 7: -1 } });
     try {
         const result = await rewards.claimExtreme('u1', [game(6), game(7)], noon(8), [round(6), round(99)]);
@@ -426,7 +437,7 @@ test('finishing over midnight pays the original slot once and preserves the new 
         const start = 'extra-20-' + 'b'.repeat(24);
         const old = answer(at.user, null, start, noon(7), false, false, 'animal-0').save;
         const prior = { ...round(20), start };
-        const next = answer(at.user, old, 'extra-2', noon(8), false, false, 'animal-0');
+        const next = answer(at.user, old, started(2), noon(8), false, false, 'animal-0');
         assert.equal(next.position, 1);
         assert.equal(answer(at.user, next.save, start, noon(8)).accepted, false);
         at.user.starts = next.save;

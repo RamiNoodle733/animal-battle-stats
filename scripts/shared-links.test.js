@@ -77,9 +77,81 @@ test('Share link on any fight lets a guest pick a winner and pass it on without 
 // What the foot of the Versus screen is showing, once no fight is running.
 const foot = (page, now) => page.waitForFunction(state => !document.querySelector('.vs.is-fighting') && document.querySelector('[data-foot]')?.dataset.now === state, now, { timeout: 30000 });
 
+test('a phone keeps guest calls across reloads and reads the account record separately', async t => {
+    const { base, guest } = await phones(t);
+    const fight = foe => base + '/compare?a=african-elephant&b=' + foe;
+    const page = await guest(fight('honey-badger'), 844);
+    const sign = page.locator('[data-call-streak]');
+    const note = page.locator('[data-call-note]');
+    async function pick(side, result) {
+        await foot(page, 'ask');
+        await page.locator('[data-vote-side=' + side + ']').tap();
+        await foot(page, result);
+        assert.ok(await note.evaluate(node => {
+            const line = parseFloat(getComputedStyle(node).lineHeight);
+            return node.offsetHeight - (node.querySelector('span')?.offsetHeight || 0) <= 2 * line + 1;
+        }), 'at most two lines besides the waiting picks');
+    }
+    await pick('a', 'told');
+    assert.equal(await sign.innerText(), 'Streak 1');
+    await page.goto(fight('mongoose'));
+    await pick('a', 'offer');
+    assert.match(await note.innerText(), /2 right in a row/);
+    await page.reload();
+    await sign.waitFor();
+    assert.equal(await sign.innerText(), 'Streak 2');
+    await page.goto(fight('gorilla'));
+    await pick('b', 'told');
+    assert.match(await note.innerText(), /African Elephant won\. Your streak ends at 2\. That's your best so far\./);
+    assert.equal(await sign.isVisible(), false);
+    const record = async (right, calls, best, streak) => {
+        await page.goto(base + '/profile#record');
+        await page.locator('#record').getByRole('button', { name: 'Who would win?', exact: true }).click();
+        assert.deepEqual(await page.locator('#record .pr-numbers > div').allTextContents(),
+            [right + ' of ' + calls + 'Right calls', calls + 'Calls', best + 'Best streak', streak + 'Streak now']);
+    };
+    await record(2, 3, 2, 0);
+    await page.goto(base + '/games');
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+    const extreme = { day: 4, streak: 0, best: 0, played: 0, last: null, top: 0, average: 0, days: [], extra: { left: 10 } };
+    const user = { id: 'test', username: 'TestEmu', displayName: 'TestEmu', level: 2, xp: 4, xpToNext: 500, titles: [], mains: [],
+        collection: { count: 0, best: [] }, extreme, economy: { extreme, ready: 0, callStreak: 5 } };
+    await page.route('**/api/battles?action=matchup_votes*', route => route.fulfill({ json: { success: true, duplicate: true, data: { totalVotes: 0 } } }));
+    await page.route('**/api/auth?*', route => {
+        const action = new URL(route.request().url()).searchParams.get('action');
+        const data = {
+            me: { user }, profile: { user }, record: require('../lib/extreme-record.mjs').addUp([]),
+            'game-record': { calls: { rounds: 90, right: 61, best: 8, streak: 5 } }
+        }[action];
+        return data ? route.fulfill({ json: { success: true, data } }) : route.fallback();
+    });
+    await record(61, 90, 8, 5);
+    await page.route('**/api/battles?action=matchup_votes*', route => {
+        const response = route.request().method() === 'GET'
+            ? { data: { totalVotes: 100, animal1Percentage: 23, animal2Percentage: 77 } }
+            : { call: { votedFor: 'African Elephant', correct: true, winner: 'African Elephant' },
+                reward: { call: { previous: 5, streak: 6, best: 8 }, economy: { ...user.economy, callStreak: 6 } } };
+        return route.fulfill({ json: { success: true, ...response } });
+    });
+    await page.goto(fight('gorilla'));
+    await sign.waitFor();
+    assert.equal(await sign.innerText(), 'Streak 5');
+    await page.locator('[data-fan-pa]', { hasText: '23% of fans' }).waitFor();
+    await pick('a', 'told');
+    assert.equal(await sign.innerText(), 'Streak 6');
+    assert.equal(await note.innerText(), 'You called it! 6 right in a row. Only 23% of fans called that.');
+    await page.tap('[data-send]');
+    const share = await sent(page);
+    assert.match(share.text, /^I called 6 fights in a row\. Who wins this one\?/);
+    assert.doesNotMatch(share.url, /pick=/);
+    assert.doesNotMatch(share.text, /I say|won|winner/);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('abs-calls')).calls), 3);
+    await page.close();
+});
+
 test('A guest’s picks on Compare add up, and the page asks once to keep them', async t => {
     const { base, guest } = await phones(t);
-    for (const [width, height, side, said] of [[390, 664, 'a', 'You called it!'], [1366, 768, 'b', 'Not this time.']]) {
+    for (const [width, height, side, said] of [[390, 664, 'a', 'You called it! Megalodon won.'], [1366, 768, 'b', 'Megalodon won this one.']]) {
         const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, height, width);
         await page.route('**/api/auth?action=providers*', route => route.fulfill({ status: 200, json: { success: true, data: { google: true, roblox: true } } }));
         const pick = which => page.locator(`[data-vote-side="${which}"]`).click();
@@ -90,7 +162,7 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
         await shot(page, 'compare-ask-' + width);
         await pick(side);
         await foot(page, 'told');
-        assert.equal(await note(), `${said} 25 BP, 10 XP and a card are waiting. Sign up`);
+        assert.equal((await note()).replace(/\s+/g, ' '), `${said} 25 BP, 10 XP and a card are waiting. Sign up`);
         assert.equal(await page.locator('[data-call-note] a').getAttribute('href'), `/signup?returnTo=${encodeURIComponent('/compare?a=megalodon&b=mongoose')}`);
         assert.equal(await page.locator('[data-pick-label]').isVisible(), false, 'no quest without an account');
         assert.equal(await page.locator('[data-keep]').isVisible(), false, 'one pick is no reason to ask');
@@ -182,8 +254,9 @@ test('After a fight a friend is one tap away, and their round goes on to the nex
         assert.deepEqual(await reach(friend, '[data-foot] button:visible'), [], width + ': cut off in the fight');
         await shot(friend, 'compare-friend-fight-' + width);
         await foot(friend, 'answered');
-        // It is a pick like any other: it waits for an account.
+        // It is a pick like any other: it waits for an account, and it counts for the run.
         assert.deepEqual(await friend.evaluate(() => JSON.parse(localStorage.getItem('abs-pending-votes')).map((vote) => [vote.kind, vote.pick])), [['fight', one]]);
+        assert.equal(await friend.evaluate(() => JSON.parse(localStorage.getItem('abs-calls')).calls), 1);
         assert.equal(await friend.locator('[data-send]:visible, [data-pick-next]:visible').count(), 0);
         assert.deepEqual(await reach(friend, '[data-foot] .btn:visible'), [], width + ': cut off');
         await shot(friend, 'compare-answered-' + width);

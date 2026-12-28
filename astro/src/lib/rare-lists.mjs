@@ -20,7 +20,7 @@ const HAVE = [
     { id: 'arms8', path: '/animals-with-8-arms', words: 'with 8 arms or more', cover: 'Octopus', note: 'A squid has eight arms and two longer tentacles.' },
     { id: 'spiny', path: '/spiny-animals', what: 'spiny animals', single: 'a spiny animal', cover: 'Hedgehog' },
     { id: 'green', path: '/green-animals', what: 'green animals', single: 'a green animal', cover: 'Green iguana' },
-    { id: 'bigger', path: '/animals-bigger-than-humans', words: 'that are bigger than a human', single: 'an animal bigger than a human', cover: 'Giraffe', note: 'We went by weight. Adults on this list usually weigh more than 100 kg (220 lb).' }
+    { id: 'bigger', path: '/animals-bigger-than-humans', words: 'that are bigger than a human', single: 'an animal bigger than a human', cover: 'Giraffe', note: 'We went by weight. Adults on this list usually weigh more than 220 pounds (100 kg).' }
 ];
 const DO = [
     { id: 'hibernate', path: '/animals-that-hibernate', words: 'that hibernate', single: 'an animal that hibernates', cover: 'Hedgehog', note: 'The common poorwill is the only bird known to sleep like that for weeks on end.' },
@@ -34,7 +34,7 @@ const DO = [
     { id: 'camouflage', path: '/animals-that-camouflage', words: 'that camouflage', single: 'an animal known for camouflage', cover: 'Chameleon' },
     { id: 'venomous', path: '/venomous-animals', what: 'venomous animals', single: 'a venomous animal', cover: 'King cobra', note: 'A male platypus can inject venom through a spur on each hind leg.' },
     { id: 'nocturnal', path: '/nocturnal-animals', what: 'nocturnal animals', single: 'a nocturnal animal', cover: 'Owl' },
-    { id: 'faster', path: '/animals-that-run-faster-than-humans', words: 'that can run faster than a human', single: 'an animal that can run faster than a human', cover: 'Cheetah', note: 'These animals can run faster than 45 km/h (28 mph). Usain Bolt reached 44.7 km/h in Berlin in 2009.' },
+    { id: 'faster', path: '/animals-that-run-faster-than-humans', words: 'that can run faster than a human', single: 'an animal that can run faster than a human', cover: 'Cheetah', note: 'These animals can run faster than 28 mph (45 km/h). Usain Bolt reached 44.7 km/h in Berlin in 2009.' },
     { id: 'meateaters', path: '/carnivorous-mammals', what: 'carnivorous mammals', single: 'a carnivorous mammal', cover: 'Tiger' }
 ];
 const LIVE = [

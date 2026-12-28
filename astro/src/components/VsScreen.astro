@@ -1,5 +1,4 @@
 ---
-import { unitPair, unitText } from '../lib/unit-text.mjs';
 import Icon from './Icon.astro';
 // Who would win: two fighters, the tale of the tape (all six battle stats and the
 // key measurements side by side), and the fight. The odds stay hidden until the
@@ -56,7 +55,6 @@ const ratio = (x, y) => {
     return max > 0 ? [Math.round(((Number(x) || 0) / max) * 100), Math.round(((Number(y) || 0) / max) * 100)] : [0, 0];
 };
 const facts = matchupFacts(a, b);
-const usFacts = matchupFacts(a, b, 'imperial');
 // `more`: the ranking that answers the next question somebody has ("and who is the strongest of all?").
 const faq = [
     { q: `Who would win, ${a.name} or ${b.name}?`, a: `${result.draw ? 'Neither: it is a draw.' : `${result.winner.name}.`} ${result.paragraphs[0]}`, more: ['strongest', 'The strongest animals in the world'] },
@@ -194,16 +192,16 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
                     );
                 })}
                 <div class="measurements">
-                    <button type="button" data-units set:html={unitPair({ metric: 'Switch to lb and mph', imperial: 'Switch to kg and km/h' }, 'single')} />
-                    {facts.map(({ key, label, short, ta, tb, na, nb }, index) => {
+                    <button type="button" data-units>Switch to lb and mph</button>
+                    {facts.map(({ key, label, short, ta, tb, na, nb }) => {
                         const [pa, pb] = ratio(na, nb);
                         return (
                             <div class="t-row fact" data-fact={key} data-a={na} data-b={nb}>
-                                <b class={(Number(na) || 0) > (Number(nb) || 0) ? 'lead' : ''} data-va set:html={unitPair({ metric: ta, imperial: usFacts[index].ta }, 'single')} />
+                                <b class={(Number(na) || 0) > (Number(nb) || 0) ? 'lead' : ''} data-va>{ta}</b>
                                 <span class="sbar rev ta" style={`--v:${pa}`} data-ba>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
                                 <span class="t-label"><span class="long">{label}</span><span class="short">{short}</span></span>
                                 <span class="sbar tb" style={`--v:${pb}`} data-bb>{SEG.map((i) => <i style={`--i:${i}`}></i>)}</span>
-                                <b class={(Number(nb) || 0) > (Number(na) || 0) ? 'lead' : ''} data-vb set:html={unitPair({ metric: tb, imperial: usFacts[index].tb }, 'single')} />
+                                <b class={(Number(nb) || 0) > (Number(na) || 0) ? 'lead' : ''} data-vb>{tb}</b>
                             </div>
                         );
                     })}
@@ -216,9 +214,9 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
             <div class="c-pane scroll prose verdict-pane" data-cpane="verdict" hidden>
                 <p class="sealed-note">The verdict names the winner. Fight or show the win chance first, then read why.</p>
                 <div class="verdict-body" data-verdict-body>
-                    <div data-verdict-text>{analysis && result.paragraphs.map((paragraph) => <p><Fragment set:html={unitText(paragraph)} /></p>)}</div>
+                    <div data-verdict-text>{analysis && result.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
                     <div class="math" data-math set:html={analysis ? math : ''}></div>
-                    {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p><Fragment set:html={unitText(item.a)} /></p>{item.more && <a href={`/rankings/${item.more[0]}`}>{item.more[1]}</a>}</details>)}</div>}
+                    {analysis && <div class="faq" data-faq>{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p>{item.more && <a href={`/rankings/${item.more[0]}`}>{item.more[1]}</a>}</details>)}</div>}
                     {analysis && <p><RareAnimalsLink kind="matchupLink" /></p>}
                     {cardImage && <img class="verdict-cards" src={cardImage.src} alt={cardImage.alt} width="1200" height="630" loading="lazy" decoding="async" />}
                     <p class="small muted">Win chances come from the Animal Battle Stats model. The fight is on neutral ground, with both sides at full ability and fighting to win: six researched ratings weighted and compared head to head, plus body weight and a short list of specialist edges. <a class="link" href="/about#model">How it works</a></p>
@@ -317,7 +315,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         {fighters.filter((item) => item.weapons).map((item) => (
             <>
                 <h2>How the {item.animal.name} fights</h2>
-                <p><Fragment set:html={unitText(item.weapons)} />{item.weak.length > 0 && <> Weak points: <Fragment set:html={unitText(item.weak.join(', ').toLowerCase())} />.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
+                <p>{item.weapons}{item.weak.length > 0 && <> Weak points: {item.weak.join(', ').toLowerCase()}.</>} <a href={`/stats/${item.animal.slug}`}>{item.animal.name} stats</a></p>
             </>
         ))}
         {(more.length > 0 || humanMore.length > 0) && (

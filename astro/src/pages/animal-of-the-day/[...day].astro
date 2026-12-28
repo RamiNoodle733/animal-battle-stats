@@ -1,5 +1,5 @@
 ---
-import { unitText } from '../../lib/unit-text.mjs';
+import { weightPair } from '../../lib/unit-text.mjs';
 // /animal-of-the-day: one animal a day, the same for everybody whose calendar says the same date. "Animal of the day" is looked up
 // more than any other thing we could make a page for, five times as much as a random animal generator, and it follows the school
 // year (Google Trends, United States, read Dec 24, 2026). The page is built with the animal of its release day; on any other day
@@ -67,8 +67,8 @@ const jsonLd = [
             <div class="ad-words" data-words>
                 <p class="ad-when" data-date>{longDate(built)}</p>
                 <h2 class="ad-name" data-name style={`--letters: ${now.n.length}`}>{now.n}</h2>
-                <p class="ad-weight" data-weight>{now.t.length > 0 && <><span><Fragment set:html={unitText(`${now.t[0]} (${now.t[1]})`)} />.</span> <span>{now.t[2]}.</span></>}</p>
-                <p class="ad-fact" data-fact><Fragment set:html={unitText(now.f)} /></p>
+                <p class="ad-weight" data-weight>{now.t.length > 0 && <><span><Fragment set:html={weightPair(now.t)} />.</span> <span>{now.t[2]}.</span></>}</p>
+                <p class="ad-fact" data-fact>{now.f}</p>
             </div>
             <div class="ad-press">
                 <a class="btn btn-gold btn-lg" href={now.d ? `/extreme-diff#${now.s}` : `/compare?a=${now.s}`} data-main>Who beats it in a fight?</a>
@@ -78,10 +78,10 @@ const jsonLd = [
                 <p class="ad-said" role="status" data-said></p>
             </div>
             <div class="ad-more" data-more>
-                <p hidden={!now.lives}><b>Lives</b> <span data-lives><Fragment set:html={unitText(now.lives)} /></span></p>
-                <p hidden={!now.eats}><b>Eats</b> <span data-eats><Fragment set:html={unitText(now.eats)} /></span></p>
-                <p data-fact-2 hidden={!now.more[0]}><Fragment set:html={unitText(now.more[0])} /></p>
-                <p data-fact-3 hidden={!now.more[1]}><Fragment set:html={unitText(now.more[1])} /></p>
+                <p hidden={!now.lives}><b>Lives</b> <span data-lives>{now.lives}</span></p>
+                <p hidden={!now.eats}><b>Eats</b> <span data-eats>{now.eats}</span></p>
+                <p data-fact-2 hidden={!now.more[0]}>{now.more[0]}</p>
+                <p data-fact-3 hidden={!now.more[1]}>{now.more[1]}</p>
             </div>
             <button class="ad-close btn" type="button" data-close>Close</button>
         </article>
@@ -99,7 +99,7 @@ const jsonLd = [
         <section class="ad-next" data-next data-at={next.at}>
             <h2>Tomorrow</h2>
             <div class="ad-shape"><picture class="ad-ground"><img src={groundOf(next).small} width="800" height="450" alt="" loading="lazy" /></picture><img src={picture(next, next.w[0])} alt="The shape of tomorrow’s animal" loading="lazy" data-shape /></div>
-            <p data-clue set:html={unitText([next.t.length > 0 && `${next.t[0]} (${next.t[1]}).`, next.lives && `${next.lives}.`].filter(Boolean).join(' '))} />
+            <p data-clue>{next.t.length > 0 && <><Fragment set:html={weightPair(next.t)} />.{next.lives && ' '}</>}{next.lives && `${next.lives}.`}</p>
             <p class="ad-until">It comes at midnight<span data-until></span>.</p>
         </section>
 

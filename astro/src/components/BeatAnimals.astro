@@ -44,7 +44,7 @@ const [first] = list;
     </div>
     <WeekPlace />
     <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
-    <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg set:html={first.kg ? unitPair(first.kg, 'prose') : ''} /></p>
+    <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg set:html={first.kg ? unitPair(first.kg, 'us-first') : ''} /></p>
     <ol class="bt-board" data-board>
         {TIERS.map((tier, index) => (
             <li class={`bt-row tier-${tier.id}`}>

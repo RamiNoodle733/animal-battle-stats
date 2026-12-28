@@ -128,7 +128,7 @@
       {
         "id": "bite",
         "q": "Which animal has the strongest bite?",
-        "a": "A saltwater crocodile bit a force meter with 16,414 newtons (3,690 lb). The researchers who measured it call it the hardest bite measured on any animal.",
+        "a": "A saltwater crocodile bit a force meter with 16,414 newtons, about 3,690 pounds of force. The researchers who measured it call it the hardest bite measured on any animal.",
         "more": [
           "/rankings/strongest-bite",
           "All {bites} bites, measured and estimated"
@@ -192,7 +192,7 @@
       {
         "id": "ever",
         "q": "What is the strongest animal that ever lived?",
-        "a": "Nobody can know for sure, because everything is worked out from bones and teeth. In our ranking it’s the megalodon, a shark with a bite of more than 100,000 newtons if the computer models are right. For Tyrannosaurus rex two studies ended up far apart: one says 8,526 to 34,522 newtons, the other 35,000 to 57,000 newtons.",
+        "a": "Nobody can know for sure, because everything is worked out from bones and teeth. In our ranking it’s the megalodon, a shark with a bite of more than 100,000 newtons if the computer models are right. For Tyrannosaurus rex two studies ended up far apart: one says 8,526 to 34,522 newtons, the other 35,000 to 57,000.",
         "animals": [
           "megalodon"
         ],
@@ -267,7 +267,7 @@
       "{bites} animals in newtons and pounds of force: who was measured alive, who was only estimated, and why psi is the wrong unit."
     ],
     "h1": "The strongest bite force in the world",
-    "lead": "Measured on a live animal it’s a saltwater crocodile, with 16,414 newtons (3,690 lb).",
+    "lead": "Measured on a live animal it’s a saltwater crocodile, with 16,414 newtons. That’s about 3,690 pounds of force.",
     "answers": [
       {
         "label": "Measured alive",
@@ -306,7 +306,7 @@
       {
         "id": "cats",
         "q": "Which big cat has the strongest bite?",
-        "a": "The tiger, just ahead of the lion: 1,234 and 1,199 newtons at the canine teeth, worked out from skulls. The jaguar comes to 880 newtons, and it weighs far less than both.",
+        "a": "The tiger, just ahead of the lion: 1,234 and 1,199 newtons at the canine teeth, worked out from skulls. The jaguar comes to 880, and it weighs far less than both.",
         "animals": [
           "siberian-tiger",
           "african-lion",
@@ -320,7 +320,7 @@
       {
         "id": "hyena",
         "q": "Why is the hyena so far down in the table?",
-        "a": "Its 773 newtons were worked out from skulls, at the canine teeth. A live hyena bit with about 4,500 newtons. That’s how far apart a number from a skull and a live bite can be, and why the table says which is which.",
+        "a": "Its 773 newtons were worked out from skulls, at the canine teeth. A live hyena bit with about 4,500. That’s how far apart a number from a skull and a live bite can be, and why the table says which is which.",
         "animals": [
           "hyena"
         ],
@@ -332,7 +332,7 @@
       {
         "id": "rex",
         "q": "Did a T. rex bite harder than a megalodon?",
-        "a": "Not if the models are right. For Tyrannosaurus rex one study says 8,526 to 34,522 newtons and another 35,000 to 57,000 newtons. For the megalodon it’s at least 108,514 newtons. Nobody ever measured either of them.",
+        "a": "Not if the models are right. For Tyrannosaurus rex one study says 8,526 to 34,522 newtons and another 35,000 to 57,000. For the megalodon it’s at least 108,514. Nobody ever measured either of them.",
         "animals": [
           "megalodon"
         ],
@@ -392,7 +392,7 @@
         "label": "Slower than you think",
         "animal": "sailfish",
         "name": "Sailfish",
-        "says": "Famous for 110 km/h. Filmed, it did 36 km/h (22 mph) at most.",
+        "says": "Famous for 110 km/h. Filmed, it did 36 (22 mph) at most.",
         "href": "#fish"
       }
     ],

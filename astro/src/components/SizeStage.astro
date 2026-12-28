@@ -1,5 +1,4 @@
 ---
-import { unitText } from '../lib/unit-text.mjs';
 // /animal-size-comparison and its pages (lib/sizes.js): real animals at one scale next to a person. The page opens with everybody
 // in place; scripts/size-stage.js adds and takes out animals, and the picture zooms.
 import { SETS, compared, extremes, fightsIn, fill, kinOf, lineFor, pathOf, sizePicture } from '../lib/sizes.js';
@@ -68,11 +67,11 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     {/* About the animals the page opens with: hidden as soon as one of them is taken out. */}
     {set.key && <section data-about>
         <h2>Which {set.one} is the biggest?</h2>
-        <p><Fragment set:html={unitText(extremes(set))} /></p>
+        <p>{extremes(set)}</p>
     </section>}
     {kinOf(set).slice(0, set.key ? 4 : 5).map((animal) => <section data-about>
         <h2>{small ? `How big is ${article(animal.name)} ${animal.name}?` : `${animal.name} compared to a human`}</h2>
-        <p><Fragment set:html={unitText(compared(animal))} /> <a href={`/stats/${animal.slug}`}>All about it</a></p>
+        <p>{compared(animal)} <a href={`/stats/${animal.slug}`}>All about it</a></p>
     </section>)}
     {fights.length > 0 && <section data-about>
         <h2>Who would win?</h2>
@@ -84,7 +83,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     </section>
     <section>
         <h2>How it works</h2>
-        <p>These are real photos, each one drawn at the size of a grown animal. A snake that lies curled up or an animal seen from the front looks shorter than it is, so the gold line below it shows its whole length. Type any animal to add it, tap one in the picture to take it out, and set the person to your own height. The person weighs <Fragment set:html={unitText('70 kg (154 lb)')} /> wherever a weight is compared. The photos’ makers are on the <a href="/credits">credits page</a>.</p>
+        <p>These are real photos, each one drawn at the size of a grown animal. A snake that lies curled up or an animal seen from the front looks shorter than it is, so the gold line below it shows its whole length. Type any animal to add it, tap one in the picture to take it out, and set the person to your own height. The person weighs 70 kg (154 lb) wherever a weight is compared. The photos’ makers are on the <a href="/credits">credits page</a>.</p>
     </section>
 </div>
 

@@ -1,15 +1,23 @@
-/* Text and accessibility order stay metric first. Only the visual order changes. */
-.units { display: inline-flex; align-items: baseline; flex-wrap: wrap; max-width: 100%; vertical-align: baseline; }
+/* Reorder existing pairs visually, including the pounds-first pair in Beat Animals. */
+.units { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 0 .38em; max-width: 100%; vertical-align: baseline; }
 .units > span { min-width: 0; overflow-wrap: anywhere; }
-.us-units .units > :last-child { order: -1; }
-.units:not(.units-prose, .units-single) { gap: 0 .38em; }
-html:not(.us-units) .units:not(.units-single) > :nth-child(n+2),
-.us-units .units:not(.units-single) > :first-child,
-.us-units .units-prose > :is(:nth-child(2), :last-child) { font-size: var(--secondary-size, .8em); font-family: var(--font-body); font-weight: 500; color: var(--secondary-color, inherit); }
-.units-prose, .units-slash { flex-wrap: nowrap; }
-.us-units .units-slash > :first-child { order: 1; }
-.units-prose > :nth-child(2) { margin-left: .28em; }
-.us-units .units-prose > :nth-child(3) { order: -2; }
-.us-units .units-prose > :nth-child(2) { order: -1; }
-.us-units .units-prose > :last-child { order: 1; }
-html:not(.us-units) .units-single > :last-child, .us-units .units-single > :first-child { display: none; }
+.units-slash, .units-paren, .units-us-first { flex-wrap: nowrap; }
+.units-paren, .units-us-first { column-gap: 0; }
+.units-paren > :nth-child(2), .units-us-first > :nth-child(2) { margin-left: .28em; }
+/* In a parenthesized pair, the opening and closing punctuation stay in place. */
+:is(html:not(.us-units) .units:not(.units-us-first), .us-units .units-us-first) > :nth-child(n+2),
+:is(.us-units .units:not(.units-us-first), html:not(.us-units) .units-us-first) > :is(:first-child, :nth-child(2):not(:last-child), :nth-child(4)) {
+    font-size: var(--secondary-size, .8em);
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--secondary-color, inherit);
+}
+:is(.us-units .units:not(.units-us-first), html:not(.us-units) .units-us-first) {
+    & > :first-child { order: 1; }
+    & > :is(:nth-child(2):last-child, :nth-child(3)) { order: -1; }
+    & > :nth-child(4) { order: 2; }
+}
+
+/* Single-value cells keep their original metric text, including when scripts are off. */
+.us-units [data-us] { font-size: 0 !important; }
+.us-units [data-us]::after { content: attr(data-us); font-size: var(--us-size); white-space: normal; }

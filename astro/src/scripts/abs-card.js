@@ -1,4 +1,3 @@
-import { fmtWeight, fmtLength, fmtSpeed, fmtBite } from '../lib/measurements.mjs';
 // The collectible ABS card, drawn on a canvas. The front is the site's card at
 // full size (the animal over its biome and the tier shards, power, crest, the
 // archetype tag, the name plate and the card number); the back follows the
@@ -67,11 +66,22 @@ export function moveIcon(name, text = '', kind = 'ability') {
 // ---------------------------------------------------------------- card data
 
 const GROUP_LABELS = { mammals: 'Mammals', birds: 'Birds', reptiles: 'Reptiles', sea: 'Sea creatures', amphibians: 'Amphibians', bugs: 'Bugs & spiders' };
-const usUnits = () => globalThis.document?.documentElement?.classList.contains('us-units');
+const num = (value, digits = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 export const fmtScore = (value) => { const n = Number(value) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(1); };
+function weightText(kg) {
+    const v = Number(kg);
+    if (!(v > 0)) return null;
+    if (v < 0.001) return `${num(v * 1e6, v < 0.00001 ? 1 : 0)} mg`;
+    if (v < 1) return `${num(v * 1000, v < 0.01 ? 1 : 0)} g`;
+    if (v >= 1000) return `${num(v / 1000, 1)} t`;
+    return `${num(v, v < 100 ? 1 : 0)} kg`;
+}
+const lengthText = (cm) => (Number(cm) > 0 ? (cm >= 100 ? `${num(cm / 100, 2)} m` : `${num(cm, 1)} cm`) : null);
+const speedText = (mps) => (Number(mps) > 0 ? `${num(mps * 3.6)} km/h` : null);
+const biteText = (newtons) => (Number(newtons) > 0 ? `${num(newtons, newtons < 10 ? 1 : 0)} N` : null);
+
 // A card from an /data/animals-lite.json entry (Versus and anything client-side).
-export function cardFromIndex(entry, total, us = usUnits()) {
-    const display = pair => pair?.[us ? 'imperial' : 'metric'] || null;
+export function cardFromIndex(entry, total) {
     const human = Boolean(entry.h);
     return {
         slug: entry.s,
@@ -88,10 +98,10 @@ export function cardFromIndex(entry, total, us = usUnits()) {
         art: { src: entry.m || entry.i, ar: entry.ar || 1, k: entry.k || 1 },
         stats: { attack: entry.atk, defense: entry.def, agility: entry.agi, stamina: entry.sta, intelligence: entry.int, special: entry.spl },
         measures: [
-            ['Weight', display(fmtWeight(entry.w))],
-            [entry.len ? 'Length' : 'Height', display(fmtLength(entry.len || entry.ht))],
-            ['Top speed', display(fmtSpeed(entry.v))],
-            ['Bite force', display(fmtBite(entry.bf))]
+            ['Weight', weightText(entry.w)],
+            [entry.len ? 'Length' : 'Height', lengthText(entry.len || entry.ht)],
+            ['Top speed', speedText(entry.v)],
+            ['Bite force', biteText(entry.bf)]
         ],
         moves: (entry.ab || []).map((name) => ({ name, kind: 'ability' })),
         signature: entry.ab?.[0] ? { name: entry.ab[0], text: '' } : null
@@ -187,7 +197,7 @@ export async function cardAssets(card) {
 export async function cardFaces(card) {
     const files = card.files;
     if (!files?.front || !files.back || !files.base || !files.top) return null;
-    const [front, back, base, top] = await Promise.all([files.front, usUnits() && files.backUS || files.back, files.base, files.top].map(loadImage));
+    const [front, back, base, top] = await Promise.all([files.front, files.back, files.base, files.top].map(loadImage));
     return front && back && base && top ? { front, back, base, top } : null;
 }
 
@@ -722,7 +732,7 @@ export function drawFront(ctx, card, A, { layer = 'all', sheen = 0.32, foil = 1 
 // ---------------------------------------------------------------- the back
 
 // fill 0..1 animates the stat bars (the video fills them in).
-export function drawBack(ctx, card, A, { fill = 1, us = usUnits() } = {}) {
+export function drawBack(ctx, card, A, { fill = 1 } = {}) {
     const [tierColour] = TIER_COLOURS[card.tier] || TIER_COLOURS.f;
     ctx.save();
     roundRect(ctx, 10, 10, CARD_W - 20, CARD_H - 20, 22);
@@ -844,8 +854,7 @@ export function drawBack(ctx, card, A, { fill = 1, us = usUnits() } = {}) {
     // measurements under it
     const rows = (card.measures || []).slice(0, 4);
     let my = 398;
-    for (const [labelText, measure] of rows) {
-        const value = measure?.metric ? (us && measure.imperial || measure.metric) : measure;
+    for (const [labelText, value] of rows) {
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         ctx.fillRect(34, my + 9, 174, 1);
         ctx.font = font(700, 10, BODY);

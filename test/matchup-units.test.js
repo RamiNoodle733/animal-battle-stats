@@ -126,7 +126,7 @@ test('the built matchup keeps metric HTML, a keyboard button and the whole fight
     const html = fs.readFileSync(page, 'utf8');
     assert.match(html, /<button[^>]*type="button"[^>]*data-units/);
     assert.equal((html.match(/data-fact="/g) || []).length, 4);
-    assert.match(html, /data-fact="weight"[^>]*>\s*<b[^>]*><span[^>]*><span>[\d,.]+ kg</);
+    assert.match(html, /data-fact="weight"[^>]*>\s*<b[^>]*>[\d,.]+ kg</);
     assert.ok(html.includes(require('../data/animal-profiles.json').animals['polar-bear'].combat.weapons));
 });
 

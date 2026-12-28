@@ -1,4 +1,4 @@
-import { unitText } from '../lib/unit-text.mjs';
+import { weightPair } from '../lib/unit-text.mjs';
 // The button of /random-animal-generator and /random-animal-facts.
 import { arrive } from './animal-arrives.js';
 import { sfx } from './sfx.js';
@@ -61,7 +61,7 @@ function prepare(all) {
     coming = { count, animals: draw(all, count).map((animal) => ({ animal, img: image(animal) })) };
 }
 
-const make = (tag, name, text) => { const node = document.createElement(tag); node.className = name; if (text) node.innerHTML = unitText(text); return node; };
+const make = (tag, name, text) => { const node = document.createElement(tag); node.className = name; if (text) node.textContent = text; return node; };
 function nameOf(animal) {
     const name = make('b', 'ra-name', animal.n);
     name.style.setProperty('--letters', animal.n.length);
@@ -99,7 +99,12 @@ function item({ animal, img }) {
         };
         li.addEventListener('click', reveal, { once: true });
     } else words.append(nameOf(animal));
-    if (animal.t.length) words.append(make('span', 'ra-weight', `${animal.t[0]} (${animal.t[1]}). ${animal.t[2]}.`));
+    if (animal.t.length) {
+        const weight = make('span', 'ra-weight');
+        weight.innerHTML = weightPair(animal.t);
+        weight.append('. ' + animal.t[2] + '.');
+        words.append(weight);
+    }
     words.append(make('p', 'ra-fact', factOf(animal)));
     li.append(ground, pic, words);
     return li;

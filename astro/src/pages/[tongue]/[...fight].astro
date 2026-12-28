@@ -1,6 +1,4 @@
 ---
-import { fmtWeight, fmtLength, fmtSpeed } from '../../lib/measurements.mjs';
-import { unitPair } from '../../lib/unit-text.mjs';
 // The animal fights people type into Google, in eight languages: /es/leon-vs-tigre and so on, and /es with all of them.
 // It makes these languages' pages and nothing else. The words and the addresses are in lib/fights-abroad.mjs, the numbers
 // come from the model, and the gold button leads to You vs. the computer (/vs-chat?solo).
@@ -60,11 +58,10 @@ const description = fight ? [...said.rest.map((end) => `${told}${code === 'ja' ?
 const honest = said.honest.replace('{animals}', rosterSize.toLocaleString(code));
 
 const unit = (value, name, digits = 0) => value.toLocaleString(code, { style: 'unit', unit: name, maximumFractionDigits: digits }).replace('km/godz.', 'km/h');
-const local = (metric, imperial) => unitPair({ metric, imperial }, 'single');
 const facts = fight && [
-    { row: 'weight', key: 'weight_kg', write: (kg) => local(unit(kg, 'kilogram'), fmtWeight(kg, true)?.imperial) },
-    { row: 'length', key: 'length_cm', write: (cm) => local(unit(cm / 100, 'meter', 2), fmtLength(cm)?.imperial), note: ({ slug }) => said.measured[LENGTHS[slug]] },
-    { row: 'speed', key: 'speed_mps', write: (mps) => local(unit(mps * 3.6, 'kilometer-per-hour'), fmtSpeed(mps, true)?.imperial) }
+    { row: 'weight', key: 'weight_kg', write: (kg) => unit(kg, 'kilogram') },
+    { row: 'length', key: 'length_cm', write: (cm) => unit(cm / 100, 'meter', 2), note: ({ slug }) => said.measured[LENGTHS[slug]] },
+    { row: 'speed', key: 'speed_mps', write: (mps) => unit(mps * 3.6, 'kilometer-per-hour') }
 ].filter(({ key }) => known(fight.a, key) && known(fight.b, key));
 const ratings = STATS.map(({ key }) => ({ row: key, key, write: (score) => score.toLocaleString(code, { maximumFractionDigits: 1 }) }));
 
@@ -151,7 +148,7 @@ const jsonLd = [
                                 {rows.map(({ row, key, write, note }) => (
                                     <tr>
                                         <th scope="row">{said.rows[row]}</th>
-                                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => <td class:list={[{ more: !note && animal[key] > other[key] }]}><Fragment set:html={write(known(animal, key))} />{note?.(animal) && <small> {note(animal)}</small>}</td>)}
+                                        {[[fight.a, fight.b], [fight.b, fight.a]].map(([animal, other]) => <td class:list={[{ more: !note && animal[key] > other[key] }]}>{write(known(animal, key))}{note?.(animal) && <small> {note(animal)}</small>}</td>)}
                                     </tr>
                                 ))}
                             </tbody>

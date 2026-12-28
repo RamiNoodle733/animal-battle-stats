@@ -1,6 +1,6 @@
 const nf = (value, digits = 0) => Number(value).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 
-export function fmtWeight(kg, inMatchup = false) {
+export function fmtWeight(kg, inMatchup = false, showTiny = false) {
     const value = Number(kg);
     if (!(value > 0)) return null;
     const lb = value * 2.20462;
@@ -13,7 +13,7 @@ export function fmtWeight(kg, inMatchup = false) {
         return { metric: milligrams, imperial: inMatchup ? milligrams : `${nf(oz, Math.min(8, 1 - Math.floor(Math.log10(oz))))} oz` };
     }
     if (value < 1) {
-        const ounces = `${nf(oz, oz < 0.05 || (inMatchup && oz < 1) ? 2 : 1)} oz`;
+        const ounces = `${nf(oz, (showTiny && oz < 0.05) || (inMatchup && oz < 1) ? 2 : 1)} oz`;
         return { metric: `${nf(value * 1000, value < 0.01 ? 1 : 0)} g`, imperial: inMatchup && lb >= 1 ? pounds : ounces };
     }
     // Side by side, 13,000 lb against 485 lb says more than tons against pounds.
@@ -28,11 +28,11 @@ export function fmtLength(cm) {
     return { metric: `${nf(value, 1)} cm`, imperial: `${nf(value / 2.54, 1)} in` };
 }
 
-export function fmtSpeed(mps, showSlow = false) {
+export function fmtSpeed(mps, showSlow = false, digits = 0) {
     const value = Number(mps);
     if (!(value > 0)) return null;
     const mph = value * 2.23694;
-    return { metric: `${nf(value * 3.6, 0)} km/h`, imperial: `${nf(mph, showSlow && mph < 1 ? 1 : 0)} mph` };
+    return { metric: `${nf(value * 3.6, digits)} km/h`, imperial: `${nf(mph, showSlow && mph < 1 ? 1 : digits)} mph` };
 }
 
 export function fmtYears(years) {

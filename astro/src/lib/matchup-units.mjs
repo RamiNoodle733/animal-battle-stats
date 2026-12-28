@@ -48,15 +48,11 @@ export function matchupFacts(a, b, units = 'metric') {
     });
 }
 
-export function readUnits(device = globalThis) {
-    let saved;
-    try { saved = device.localStorage.getItem(preference); } catch { /* Private storage may be blocked. */ }
-    return preferredUnits(saved, device.navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
-}
-
 export function mountUnits(root, paintRow, device = globalThis) {
     const button = root.querySelector('[data-units]');
-    let units = readUnits(device);
+    let saved;
+    try { saved = device.localStorage.getItem(preference); } catch { /* Private storage may be blocked. */ }
+    let units = preferredUnits(saved, device.navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
     const elements = rows.map(([key]) => root.querySelector(`[data-fact="${key}"]`));
 
     // The server's raw values let the button work before the picker data arrives.

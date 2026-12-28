@@ -63,7 +63,7 @@ function stand(one, walks = true) {
     $('[data-says]').textContent = says(one.s);
     $('[data-name]').textContent = one.name;
     $('[data-name]').parentElement.style.setProperty('--n', one.name.length);
-    $('[data-kg]').innerHTML = one.kg ? unitPair(one.kg, 'prose') : '';
+    $('[data-kg]').innerHTML = one.kg ? unitPair(one.kg, 'us-first') : '';
     $('[data-count]').textContent = Math.min(picks.length + 1, SIZE);
     $('[data-undo]').hidden = !picks.length;
     if (walks && !still) {

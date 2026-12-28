@@ -113,16 +113,8 @@ test('the table and what speaks for each animal are what our data says', { skip 
         for (const [code, said] of Object.entries(ABROAD)) {
             const at = pathOf(code, fight);
             const html = read(`${at.slice(1)}.html`);
-            const imperial = [];
-            const original = cell => plain(cell.replace(/<span class="units units-single"><span>(.*?)<\/span>\s*<span>(.*?)<\/span><\/span>/g, (_, metric, us) => {
-                imperial.push(us);
-                return metric;
-            }));
-            const rows = Object.fromEntries([...html.matchAll(/<th scope="row"[^>]*>(.*?)<\/th>\s*<td[^>]*>(.*?)<\/td>\s*<td[^>]*>(.*?)<\/td>/gs)].map(([, row, ...cells]) => [plain(row), cells.map(original)]));
+            const rows = Object.fromEntries([...html.matchAll(/<th scope="row"[^>]*>(.*?)<\/th>\s*<td[^>]*>(.*?)<\/td>\s*<td[^>]*>(.*?)<\/td>/gs)].map(([, row, ...cells]) => [plain(row), cells.map(plain)]));
             const measured = [['weight', 'weight_kg'], ['length', 'length_cm'], ['speed', 'speed_mps']].filter(([, key]) => known(a, key) && known(b, key));
-            const { fmtWeight, fmtLength, fmtSpeed } = require('../astro/src/lib/measurements.mjs');
-            const format = { weight: kg => fmtWeight(kg, true), length: fmtLength, speed: mps => fmtSpeed(mps, true) };
-            assert.deepEqual(imperial, measured.flatMap(([row, key]) => [a, b].map(animal => format[row](animal[key]).imperial)), at);
             const ratings = ['attack', 'defense', 'agility', 'stamina', 'intelligence', 'special'];
             assert.deepEqual(Object.keys(rows), [...measured.map(([row]) => row), ...ratings].map((row) => said.rows[row]), at);
             for (const key of ratings) assert.deepEqual(rows[said.rows[key]], [a, b].map((animal) => animal[key].toLocaleString(code)), `${at}: ${key}`);

@@ -1,11 +1,10 @@
 ---
-import { unitText } from '../lib/unit-text.mjs';
 import AllRankings from './AllRankings.astro';
 import AnimalImage from './AnimalImage.astro';
 import MoreToDo from './MoreToDo.astro';
 import WhoBarely from './WhoBarely.astro';
 import { barely } from '../lib/barely.js';
-import { getAnimal, fmtWeight } from '../lib/catalog.js';
+import { getAnimal, fmtWeight, fmtSpeed } from '../lib/catalog.js';
 import { creditOf } from '../lib/letters.js';
 import { extinct, newtons, rankingPhoto as photoOf } from '../lib/ranking-meta.js';
 import { SITE } from '../lib/site.js';
@@ -16,7 +15,7 @@ const { answer, list, category } = Astro.props;
 const { h1, lead, answers, top, table, ask, sections, claims, all } = answer;
 const living = list.filter((animal) => !extinct(animal));
 const metric = (animal) => category.measurement ? category.show(animal) : `${category.stat} ${category.show(animal)}`;
-const weight = (animal) => fmtWeight(animal.weight_kg)?.metric;
+const weight = (animal) => fmtWeight(animal.weight_kg, false, true);
 const source = (key) => {
     const [title, href] = words.sources[key];
     return { name: title.split(/[:,]/)[0], href };
@@ -43,7 +42,11 @@ const questions = sections.map((section) => {
 // The ten on top: written by hand when our own list can't say it (a speed was timed or only told), otherwise the leaders of the list.
 const ten = top?.rows
     ? top.rows.map((row) => ({ ...row, animal: row.animal && getAnimal(row.animal), facts: `${row.value} (${row.also})` }))
-    : top && living.slice(0, 10).map((animal) => ({ animal, name: animal.name, facts: `${weight(animal)} · ${metric(animal)}`, says: top.says[animal.slug] }));
+    : top && living.slice(0, 10).map((animal) => {
+        const pair = weight(animal);
+        const score = metric(animal);
+        return { animal, name: animal.name, facts: `${pair?.metric} · ${score}`, us: pair && `${pair.imperial} · ${score}`, says: top.says[animal.slug] };
+    });
 for (const { photo, name } of top?.rows || []) if (photo) photos.set(photo, name);
 
 const biteRows = table && list.map((animal) => {
@@ -68,7 +71,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
 <article class="ranking-answer">
     <header>
         <h1>{h1}</h1>
-        <p class="ra-lead"><Fragment set:html={unitText(lead)} /></p>
+        <p class="ra-lead">{lead}</p>
         <div class="ra-tiles">
             {tiles.map(({ href, label, animal, arena, photo, name, says }) => {
                 const Tile = href ? 'a' : 'div';
@@ -81,7 +84,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                         </div>
                         <span>{label}</span>
                         <b>{name}</b>
-                        <p><Fragment set:html={unitText(says)} /></p>
+                        <p>{says}</p>
                     </Tile>
                 );
             })}
@@ -91,9 +94,9 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     {top && (
         <section>
             <h2>{top.heading}</h2>
-            <p><Fragment set:html={unitText(top.note)} /></p>
+            <p>{top.note}</p>
             <ol class="ra-top">
-                {ten.map(({ animal, photo, name, facts, says, sources }, index) => (
+                {ten.map(({ animal, photo, name, facts, us, says, sources }, index) => (
                     <li>
                         <strong>{index + 1}</strong>
                         {animal
@@ -101,21 +104,21 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                             : <img class="ra-photo" src={rare(photo)} width="560" height="420" alt={name} loading="lazy" />}
                         <div>
                             <h3>{animal ? <a href={`/stats/${animal.slug}`}>{name}</a> : name}</h3>
-                            <small class:list={{ 'ra-number': sources }}><Fragment set:html={unitText(facts)} /></small>
-                            <p set:html={unitText(says)} />
+                            <small class:list={{ 'ra-number': sources }} data-us={us}>{facts}</small>
+                            <p>{says}</p>
                             {sources && <div class="ra-sources">{sources.map(source).map(({ name, href }) => <a href={href} rel="noopener">{name}</a>)}</div>}
                         </div>
                     </li>
                 ))}
             </ol>
-            {top.extinct && <p><Fragment set:html={unitText(top.extinct)} /></p>}
+            {top.extinct && <p>{top.extinct}</p>}
         </section>
     )}
 
     {table && (
         <section>
             <h2 id="bite-list">{table.heading}</h2>
-            <p><Fragment set:html={unitText(table.note)} /></p>
+            <p>{table.note}</p>
             <table class="ra-bites" aria-labelledby="bite-list">
                 <thead><tr>
                     {['Place', 'Animal', 'Newtons', 'Pounds of force', 'Basis', 'Position', 'Source'].map((label) => <th scope="col">{label}</th>)}
@@ -142,8 +145,8 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     <div class="ra-questions">
         {questions.map(({ id, q, a, pictures, more, sources }) => (
             <section>
-                <h2 id={id}><Fragment set:html={unitText(q)} /></h2>
-                <p><Fragment set:html={unitText(a)} /></p>
+                <h2 id={id}>{q}</h2>
+                <p>{a}</p>
                 {pictures.length > 0 && (
                     <div class="ra-pictures">
                         {pictures.map(({ animal, name, photo }) => {
@@ -168,12 +171,12 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     {claims && (
         <section class="ra-claims">
             <h2>{claims.heading}</h2>
-            <p><Fragment set:html={unitText(claims.note)} /></p>
+            <p>{claims.note}</p>
             <ul>
                 {claims.list.map(([claim, finding, key]) => (
                     <li>
-                        <b><Fragment set:html={unitText(claim)} /></b>
-                        <p><Fragment set:html={unitText(finding)} /></p>
+                        <b>{claim}</b>
+                        <p>{finding}</p>
                         {key && <a href={source(key).href} rel="noopener">{source(key).name}</a>}
                     </li>
                 ))}
@@ -185,14 +188,14 @@ const [before, after] = claims?.foot.split('Write to us') || [];
     {all && (
         <section>
             <h2>{all.heading}</h2>
-            <p><Fragment set:html={unitText(all.note)} /></p>
+            <p>{all.note}</p>
             <ol class="ra-all">
                 {list.map((animal, index) => (
                     <li>
                         <span>{index + 1}</span>
                         <a href={`/stats/${animal.slug}`}>{animal.name}{extinct(animal) && ' (extinct)'}</a>
-                        <span>{!category.measurement && <Fragment set:html={unitText(weight(animal))} />}</span>
-                        <b set:html={unitText(metric(animal))} />
+                        <span data-us={!category.measurement ? weight(animal)?.imperial : undefined}>{!category.measurement && weight(animal)?.metric}</span>
+                        <b data-us={category.key === 'speed_mps' ? fmtSpeed(animal.speed_mps, true)?.imperial : undefined}>{metric(animal)}</b>
                     </li>
                 ))}
             </ol>

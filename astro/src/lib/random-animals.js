@@ -144,7 +144,7 @@ const howManyFacts = pool.reduce((sum, { slug }) => sum + 1 + words[slug].facts.
 export const fill = (kind, text) => text.replace('{count}', drawnFrom(kind).length).replace('{facts}', howManyFacts);
 
 // Real apostrophes, and a number stays on one line with its unit.
-export const typeset = (text) => text.replaceAll("'", '’').replace(/(\d) (?=(?:k?g|[ckm]?m|t|km²|mg|lb|oz|ft|mph|km\/h|m\/s|°C|metric tons|miles|feet|times|years|months|weeks|days|hours|minutes|seconds)(?![a-z]))/g, '$1\u00a0');
+export const typeset = (text) => text.replaceAll("'", '’').replace(/(\d) (?=(?:k?g|[ckm]?m|t|km²|mg|mph|km\/h|m\/s|°C|metric tons|miles|feet|times|years|months|weeks|days|hours|minutes|seconds)(?![a-z]))/g, '$1\u00a0');
 
 // How it gets about, and so how it arrives on a page: it swims, flies or drops in.
 export const movesIn = (animal) => (inSea(animal) || FRESHWATER.has(animal.slug) ? 'water' : animal.group === 'birds' && !['ostrich', 'emu', 'kiwi', 'cassowary', 'emperor-penguin'].includes(animal.slug) ? 'air' : 'land');

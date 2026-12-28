@@ -1,5 +1,5 @@
 ---
-import { unitPair, unitText } from '../../lib/unit-text.mjs';
+import { unitPair } from '../../lib/unit-text.mjs';
 import { isEndangered } from '../../lib/conservation.mjs';
 import Base from '../../layouts/Base.astro';
 import AnimalImage from '../../components/AnimalImage.astro';
@@ -302,7 +302,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                                 <div class={`vital v-${tile.key}`}>
                                     <span class="v-k">{tile.label}</span>
                                     <div class="v-v" set:html={unitPair(tile.value)} />
-                                    <p class="v-line"><Fragment set:html={unitText(tile.line)} /></p>
+                                    <p class="v-line" data-us={tile.lineUS}>{tile.line}</p>
                                     <span class="v-bar" style={`--p:${tile.beats}%`}><i></i></span>
                                     <small class="v-rank">{tile.rank}</small>
                                 </div>
@@ -320,7 +320,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         </span>
                     </a>
                 )}
-                <p class="summary"><Fragment set:html={unitText(summary)} /></p>
+                <p class="summary">{summary}</p>
                 <h2 class="pane-h">Detailed ratings</h2>
                 <div class="pips">
                     {SUBSTATS.map(([key, label, parent]) => {
@@ -345,8 +345,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                         <figcaption>Front</figcaption>
                     </figure>
                     <figure>
-                        <img class="back-metric" src={cardFile.back} width={CARD_FILE.width} height={CARD_FILE.height} alt={cardAlt(animal, 'back')} loading="lazy" decoding="async" />
-                        <img class="back-us" src={cardFile.backUS} width={CARD_FILE.width} height={CARD_FILE.height} alt={cardAlt(animal, 'back')} loading="lazy" decoding="async" />
+                        <img src={cardFile.back} width={CARD_FILE.width} height={CARD_FILE.height} alt={cardAlt(animal, 'back')} loading="lazy" decoding="async" />
                         <figcaption>Back</figcaption>
                     </figure>
                 </div>
@@ -362,22 +361,22 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                 <h2 class="pane-h">Special abilities</h2>
                 <div class="moves">
                     {abilities.map((ability) => (
-                        <div class="move"><div class="mv-head"><b>{ability.name}</b><i></i><small>Ability</small></div>{ability.description && <p><Fragment set:html={unitText(cap(ability.description))} /></p>}</div>
+                        <div class="move"><div class="mv-head"><b>{ability.name}</b><i></i><small>Ability</small></div>{ability.description && <p>{cap(ability.description)}</p>}</div>
                     ))}
                 </div>
                 <h2 class="pane-h">Unique traits</h2>
                 <div class="moves">
                     {traits.map((trait) => (
-                        <div class="move trait"><div class="mv-head"><b>{trait.name}</b><i></i><small>Trait</small></div>{trait.description && <p><Fragment set:html={unitText(cap(trait.description))} /></p>}</div>
+                        <div class="move trait"><div class="mv-head"><b>{trait.name}</b><i></i><small>Trait</small></div>{trait.description && <p>{cap(trait.description)}</p>}</div>
                     ))}
                 </div>
                 {(weaponLines.length > 0 || combat.badMatchups?.length > 0) && (
                     <>
                         <h2 class="pane-h">How it fights</h2>
                         <div class="fight-grid">
-                            {weaponLines.length > 0 && <div class="fight good"><h3><UiIcon name="attack" size={16} />Weapons</h3><ul>{weaponLines.slice(0, 4).map((line) => <li><Fragment set:html={unitText(line)} /></li>)}</ul></div>}
-                            {combat.goodMatchups?.length > 0 && <div class="fight good"><h3><UiIcon name="check" size={16} />Beats</h3><ul>{combat.goodMatchups.slice(0, 4).map((line) => <li><Fragment set:html={unitText(line)} /></li>)}</ul></div>}
-                            {(combat.badMatchups?.length > 0 || combat.weaknesses?.length > 0) && <div class="fight bad"><h3><UiIcon name="close" size={16} />{combat.badMatchups?.length ? 'Struggles vs' : 'Weak spots'}</h3><ul>{(combat.badMatchups?.length ? combat.badMatchups : combat.weaknesses).slice(0, 5).map((line) => <li><Fragment set:html={unitText(line)} /></li>)}</ul></div>}
+                            {weaponLines.length > 0 && <div class="fight good"><h3><UiIcon name="attack" size={16} />Weapons</h3><ul>{weaponLines.slice(0, 4).map((line) => <li>{line}</li>)}</ul></div>}
+                            {combat.goodMatchups?.length > 0 && <div class="fight good"><h3><UiIcon name="check" size={16} />Beats</h3><ul>{combat.goodMatchups.slice(0, 4).map((line) => <li>{line}</li>)}</ul></div>}
+                            {(combat.badMatchups?.length > 0 || combat.weaknesses?.length > 0) && <div class="fight bad"><h3><UiIcon name="close" size={16} />{combat.badMatchups?.length ? 'Struggles vs' : 'Weak spots'}</h3><ul>{(combat.badMatchups?.length ? combat.badMatchups : combat.weaknesses).slice(0, 5).map((line) => <li>{line}</li>)}</ul></div>}
                         </div>
                     </>
                 )}
@@ -392,13 +391,13 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
                     <div><dt>Lifestyle</dt><dd class="na" style="color:var(--text-2)">{animal.isSocial ? 'Social' : 'Mostly solitary'}{animal.isNocturnal ? ', nocturnal' : ''}</dd></div>
                 </dl>
                 {measureNotes.map((item) => (
-                    <p class="note"><b>{item.label}:</b> <Fragment set:html={unitText(cap(item.text))} /> Source: <a href={item.source.url} rel="noopener nofollow" target="_blank">{cite(item.source)}</a>.{item.note && <> <Fragment set:html={unitText(item.note.text)} /> Source: <a href={item.note.source.url} rel="noopener nofollow" target="_blank">{cite(item.note.source)}</a>.</>}</p>
+                    <p class="note"><b>{item.label}:</b> {cap(item.text)} Source: <a href={item.source.url} rel="noopener nofollow" target="_blank">{cite(item.source)}</a>.{item.note && <> {item.note.text} Source: <a href={item.note.source.url} rel="noopener nofollow" target="_blank">{cite(item.note.source)}</a>.</>}</p>
                 ))}
-                {specimen && <p class="note">Rated specimen: <Fragment set:html={unitText(specimen)} /></p>}
+                {specimen && <p class="note">Rated specimen: {specimen}</p>}
                 {profile.funFacts?.length > 0 && (
                     <>
                         <h2 class="pane-h">Fun facts</h2>
-                        <ul class="fun">{profile.funFacts.slice(0, 6).map((fact) => <li><Fragment set:html={unitText(fact)} /></li>)}</ul>
+                        <ul class="fun">{profile.funFacts.slice(0, 6).map((fact) => <li>{fact}</li>)}</ul>
                         <p class="note"><a class="link" href="/random-animal-facts">Random facts about other animals</a></p>
                     </>
                 )}
@@ -436,20 +435,20 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
 
             <div class="pane scroll prose" id="pane-lore" role="tabpanel" aria-labelledby="tab-lore" hidden>
                 <h2 class="pane-h" style="margin-top:0">{animal.name} battle analysis</h2>
-                {(profile.narrative?.length ? profile.narrative : [summary]).map((paragraph) => <p><Fragment set:html={unitText(paragraph)} /></p>)}
+                {(profile.narrative?.length ? profile.narrative : [summary]).map((paragraph) => <p>{paragraph}</p>)}
                 {sections.habitat && <><h3>Habitat &amp; range</h3><p>{sections.habitat}</p>{sections.range && <p>{sections.range}</p>}</>}
                 {sections.diet && <><h3>Diet &amp; hunting</h3><p>{sections.diet}</p></>}
                 {sections.social && <><h3>Social life</h3><p>{sections.social}</p></>}
                 {sections.conservation && <><h3>Conservation</h3><p>{sections.conservation}</p></>}
                 <h3>Quick answers</h3>
-                <div class="faq">{faq.map((item) => <details><summary>{item.q}</summary><p><Fragment set:html={unitText(item.a)} /></p></details>)}</div>
+                <div class="faq">{faq.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}</div>
             </div>
 
             <div class="pane scroll" id="pane-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
                 <p class="note" style="margin-top:0">{researched ? `Researched ${profile.researchedAt}. Ratings are editorial judgments built from these sources; measurements describe a healthy adult${profile.specimenSex && profile.specimenSex !== 'unspecified' ? ` ${profile.specimenSex}` : ''}.` : 'A full sourced research profile for this animal is in progress.'}</p>
                 {sources.length > 0 ? (
                     <ol class="sources">
-                        {sources.slice(0, 20).map((source) => <li><a href={source.url} rel="noopener nofollow" target="_blank">{source.title}</a>{source.supports && <span><Fragment set:html={unitText(source.supports)} /></span>}</li>)}
+                        {sources.slice(0, 20).map((source) => <li><a href={source.url} rel="noopener nofollow" target="_blank">{source.title}</a>{source.supports && <span>{source.supports}</span>}</li>)}
                     </ol>
                 ) : <p class="empty-state">Sources appear here when the research profile is published.</p>}
                 {credit && <p class="note">Photo: “{credit.title}” by {credit.artist}, {credit.license}{credit.modified ? `, ${credit.modified.toLowerCase()}` : ''}. <a class="link" href={credit.sourcePage} rel="noopener" target="_blank">Original</a></p>}
@@ -782,11 +781,10 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
     .vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
     .vital { display: grid; align-content: start; gap: 2px; padding: 9px 11px 10px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line-2); border-radius: 10px; }
     .vital .v-k { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-    :global(html.us-units) .back-metric, :global(html:not(.us-units)) .back-us { display: none; }
     .vital .v-v { font-family: var(--font-display); font-size: 1.55rem; font-weight: 900; line-height: 1.05; color: #fff; --secondary-size: .74rem; --secondary-color: var(--muted); }
     .facts-grid dd { --secondary-size: .68rem; --secondary-color: var(--dim); }
     .facts-grid dd :global(.units) { display: flex; flex-direction: column; }
-    .v-line { margin: 1px 0 4px; font-size: 0.84rem; font-weight: 700; line-height: 1.25; color: var(--gold-2); }
+    .v-line { --us-size: .84rem; margin: 1px 0 4px; font-size: var(--us-size); font-weight: 700; line-height: 1.25; color: var(--gold-2); }
     .v-bar { display: block; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
     .v-bar i { display: block; width: var(--p); height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan-2)); }
     .v-rank { font-size: 0.7rem; color: var(--text-2); }
@@ -895,7 +893,7 @@ const conservationClass = /Endangered|Vulnerable|Critically|Threatened/.test(pro
         .vitals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
         .vital { padding: 8px 9px; }
         .vital .v-v { font-size: 1.35rem; }
-        .v-line { font-size: 0.78rem; }
+        .v-line { --us-size: .78rem; }
     }
     /* A phone whose browser takes its share: the facts and the question under them still fit the first screen. */
     @media (max-width: 760px) and (max-height: 700px) {

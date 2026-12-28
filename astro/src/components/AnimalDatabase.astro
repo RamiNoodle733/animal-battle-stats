@@ -24,7 +24,7 @@ const SORTS = [
 const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]));
 // Keep the original metric cell text. Extra precision avoids zero ounces or mph in data-us. The first rows bring theirs along,
 // the page's script gives the others theirs when they are laid out (347 rows of it would weigh more than the page may).
-const US_ROWS = 24;
+const US_ROWS = 17;
 const columns = [
     ['weight', (a) => fmtWeight(a.weight_kg, false, true)], ['speed', (a) => fmtSpeed(a.speed_mps)],
     ['length', (a) => fmtLength(a.length_cm)], ['bite', (a) => fmtBite(a.bite_force_n)]

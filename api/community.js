@@ -332,7 +332,6 @@ const { loadAccounts, historyHeading, validEvents } = require('../lib/event-acco
 
 async function handleAdminAnalytics(req, res) {
     const mongoose = require('mongoose');
-    const User = require('../lib/models/User');
     const SiteActivity = require('../lib/models/SiteActivity');
     const defaultLimit = 50;
     const maxLimit = 100;
@@ -413,13 +412,13 @@ async function handleAdminAnalytics(req, res) {
     }
     const { account, accountId } = viewFilters;
     const personal = Boolean(account || accountId);
+    const oldest = req.query.order === 'oldest';
     const { user, others } = accounts.lookup(account, accountId);
-    const person = !viewFilters.open && user ? historyHeading(user, others) : undefined;
-    if (person && !cursor) {
-        const address = user.deletedAt
-            ? (await require('../lib/models/DeletedAccount').findOne({ _id: user._id, expiresAt: { $gt: new Date() } }).select('user.email').lean())?.user?.email
-            : (await User.findById(user._id).select('email').lean())?.email;
-        if (address && !/\.invalid$/i.test(address)) person.email = address;
+    let person;
+    if (!viewFilters.open && user && !cursor) {
+        // An account deleted in this very moment still has its events.
+        const about = await require('../lib/admin').ownerView(user, accounts).catch(() => null);
+        person = { ...about, ...historyHeading(user, others) };
     }
     query.$and = [...(query.$and || []), validEvents()];
     const total = !cursor ? await SiteActivity.countDocuments(query) : null;
@@ -429,13 +428,13 @@ async function handleAdminAnalytics(req, res) {
             return res.status(400).json({ success: false, error: 'Invalid cursor' });
         }
         if (personal) {
-            const at = new Date(Number(ms));
-            query.$and.push({ $or: [{ occurredAt: { $gt: at } }, { occurredAt: at, _id: { $gt: id } }] });
+            const at = new Date(Number(ms)), next = oldest ? '$gt' : '$lt';
+            query.$and.push({ $or: [{ occurredAt: { [next]: at } }, { occurredAt: at, _id: { [next]: id } }] });
         } else query._id = { $lt: id };
     }
 
     const events = await SiteActivity.find(query)
-        .sort(personal ? { occurredAt: 1, _id: 1 } : { _id: -1 })
+        .sort(personal ? { occurredAt: oldest ? 1 : -1, _id: oldest ? 1 : -1 } : { _id: -1 })
         .limit(limit + 1)
         .select('accountId occurredAt eventType username visitorHash page locationKey locationRaw city region country coordinates device browser os screenSize language metadata')
         .lean();
@@ -564,6 +563,7 @@ async function handleAdminOverview(req, res) {
         return {
             who: username || `Guest ${String(row._id).replace(/^visitor:/, '').slice(0, 6)}`,
             player: Boolean(username),
+            accountId: username ? String(row.userId) : null,
             untracked: Boolean(username) && isIgnoredAccount(settings, { userId: row.userId, username }),
             page: row.page || null,
             pageLabel: place?.label || null,

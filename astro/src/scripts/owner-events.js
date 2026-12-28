@@ -1,26 +1,25 @@
 // Loaded on demand only for the owner's history and settings.
 import { escapeHtml, toast } from './site.js';
+import { showOwnerDetails } from './owner-profile.js';
 
 const date = value => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 const count = (n, word) => Number(n).toLocaleString() + ' ' + word + (n === 1 ? '' : 's');
 
 export function showHistory(root, person, post, follow, clear) {
-    const name = escapeHtml(person.username);
     const also = person.others.map(other =>
         `<a href="#events/${encodeURIComponent(other.username)}/${other.id}">${escapeHtml(other.username)}${other.deletedAt ? ' (deleted)' : ''}</a>`);
-    root.innerHTML = `<strong>${name}</strong>
+    const html = person.deletedAt || also.length ? `<div class="oc-gone">
         ${person.deletedAt ? `<span>Deleted on ${date(person.deletedAt)}, by ${person.by === 'staff' ? 'staff' : 'the person'}.</span>` : ''}
-        <span>${person.startedAs ? 'Signed up as ' + escapeHtml(person.startedAs) + '. ' : ''}${name} since ${date(person.since)}.</span>
-        ${person.email ? `<span>${escapeHtml(person.email)}</span>` : ''}
         ${also.length ? `<span>Also used this name · ${also.join(', ')}</span>` : ''}
         ${person.deletedAt ? `<span class="btn-row"><button class="btn btn-sm" data-copy-op="restore">Give it back</button>
             <button class="btn btn-sm" data-copy-op="purge">Delete the copy now</button></span>
-            <span>Comments, messages and votes won't come back.</span><output role="status"></output>` : ''}`;
-    const buttons = root.querySelectorAll('button');
+            <span>Comments, messages and votes won't come back.</span><output role="status"></output>` : ''}</div>` : '';
+    showOwnerDetails(root, person, { html, everybody: clear });
+    const buttons = root.querySelectorAll('[data-copy-op]');
     for (const button of buttons) button.addEventListener('click', async () => {
         const op = button.dataset.copyOp;
         if (op === 'purge' && !window.confirm('Delete the private copy and events now? This cannot be undone.')) return;
-        const output = root.querySelector('output');
+        const output = root.querySelector('.oc-gone output');
         buttons.forEach(b => { b.disabled = true; });
         try {
             const send = username => post('/api/community?action=admin-account-copy', { op, accountId: person.id, username });

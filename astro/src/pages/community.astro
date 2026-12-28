@@ -320,8 +320,8 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                         <p class="small muted">Filters only change this view. Location is approximate. Choices show up to 500 values with the most events; type a player name to find another account.</p>
                         <p class="small muted" role="status" data-ev-options-status></p>
                         </details>
-                        <p class="small" data-ev-summary role="status"></p>
-                        <div class="ev-visitor" data-ev-visitor hidden><span data-ev-visitor-name></span><button type="button" class="link-btn" data-ev-visitor-clear>Show everyone</button></div>
+                        <div class="ev-line"><p class="small" data-ev-summary role="status"></p><button type="button" class="link-btn" data-ev-order hidden>Oldest first</button></div>
+                        <div class="ev-visitor" data-ev-visitor hidden><div data-ev-visitor-name></div><button type="button" class="link-btn" data-ev-visitor-clear>Everybody</button></div>
                         <ol class="ev-list scroll" data-ev-list></ol>
                         <div class="ev-foot"><button class="btn btn-sm" type="button" data-ev-more hidden>Load more</button><button class="btn btn-sm" type="button" data-ev-export>Export loaded events CSV</button></div>
                     </div>
@@ -585,7 +585,6 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.ev-group > details > summary .what) { white-space:nowrap; }
     .hub :global(.ev-group > details > summary::before) { content:none; }
     .hub :global(.ev-group .ev-list) { margin:4px 8px 8px 16px; min-height:0; }
-    .hub :global(.ev-group .ev-jump) { padding:6px 16px; }
     .hub :global(.players .player.is-me) { --sign: currentColor; background: var(--gold); border-color: var(--gold); color: #171108; }
     .hub :global(.players .player.is-me :is(.pos,.ptitle,.rank-xp)) { color: inherit; text-shadow: none; }
     .hub :global(.players .is-me .xpbar) { background: rgb(0 0 0 / .16); }
@@ -606,7 +605,7 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
         .ev-stream:has(.ev-filter-box[open]) .ev-quick { grid-column: 1 / -1; }
         .ev-stream:has(.ev-filter-box[open]) .ev-filter-box { grid-column: 1; grid-row: 2 / 6; max-height: none; overflow-y: auto; }
         .ev-stream:has(.ev-filter-box[open]) .ev-filter-box > summary small { display: block; margin: 4px 0 0; }
-        .ev-stream:has(.ev-filter-box[open]) [data-ev-summary] { grid-column: 2; grid-row: 2; }
+        .ev-stream:has(.ev-filter-box[open]) .ev-line { grid-column: 2; grid-row: 2; }
         .ev-stream:has(.ev-filter-box[open]) .ev-visitor { grid-column: 2; grid-row: 3; }
         .ev-stream:has(.ev-filter-box[open]) :global(.ev-list) { grid-column: 2; grid-row: 4; min-height: 180px; }
         .ev-stream:has(.ev-filter-box[open]) .ev-foot { grid-column: 2; grid-row: 5; }
@@ -635,7 +634,21 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .ev-visitor { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 10px; font-size: 0.8rem; background: rgba(246, 180, 0, 0.1); border: 1px solid rgba(246, 180, 0, 0.4); border-radius: 8px; }
     .ev-visitor[hidden] { display: none; }
     .ev-visitor { flex-wrap: wrap; flex: none; }
-    [data-ev-visitor-name] { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+    [data-ev-visitor-name] { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .ev-line { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .ev-line p { margin: 0; }
+    .ev-line .link-btn { flex: none; min-height: 32px; }
+    .ev-line [hidden], .ev-visitor [data-ev-visitor-clear][hidden] { display: none; }
+    /* One person: who it is comes first, then what they did. */
+    /* The card arrives above the list. The browser must not hold on to a row below it and scroll away. */
+    .ev-stream[data-person] { overflow-anchor: none; }
+    @media (max-width: 1100px) {
+        /* Here the whole page scrolls: tall enough from the start to bring the card to the top at once. */
+        .ev-stream[data-person] { flex: none; min-height: 100vh; scroll-margin-top: calc(var(--hud-h) + 56px); }
+    }
+    .ev-stream[data-person] .ev-visitor { order: -1; padding: 12px; font-size: inherit; background: rgba(9, 10, 12, 0.45); border-color: var(--line-2); }
+    .ev-stream[data-person] .ev-quick, .ev-stream[data-person] .ev-filter-box:not([open]) { display: none; }
+    .ev-stream[data-person]:not(:has(.ev-filter-box[open])) :global(.ev-list) { flex: none; overflow: visible; }
     .hub :global(.ev-list .what) { overflow-wrap: anywhere; }
 
     .ev-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

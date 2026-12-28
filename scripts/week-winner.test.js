@@ -78,7 +78,7 @@ for (const width of [320, 390]) {
         await box.locator('[data-slug="honey-badger"]').tap();
         await fits(page, '[data-week-winner] [data-input]');
         await box.getByRole('button', { name: 'Pick it' }).tap();
-        await box.getByText('Everybody fights your Honey Badger until Sunday, 6 PM').waitFor();
+        await box.getByText('Everybody fights your Honey Badger until Monday, 2 AM').waitFor();
         assert.equal(await box.locator('[data-confirm]').count(), 0);
         await fits(page, '.win-line');
     });

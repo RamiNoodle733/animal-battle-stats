@@ -77,9 +77,9 @@ test('weekly clock changes at the exact UTC millisecond, including before launch
     assert.equal(FIRST, Date.UTC(2026, 11, 28));
     assert.equal(WEEK, 604800000);
     for (const n of [-1, 0, 1, 2, 32, 53]) {
-        const start = FIRST + WEEK * (n - 1);
+        const start = FIRST + WEEK * (n - 1) + (n > 1 ? 8 * 3600000 : 0);
         assert.equal(weekStart(n), start);
-        assert.equal(weekEnd(n), start + WEEK);
+        assert.equal(weekEnd(n), start + WEEK + (n === 1 ? 8 * 3600000 : 0));
         assert.equal(weekOf(start - 1), n - 1);
         assert.equal(weekOf(start), n);
         assert.equal(weekOf(weekEnd(n) - 1), n);
@@ -89,7 +89,7 @@ test('weekly clock changes at the exact UTC millisecond, including before launch
 
 test('before launch the first week is described but nobody has a place', async (t) => {
     table(t, FIRST - 1);
-    const week = { n: 1, starts: FIRST, ends: FIRST + WEEK, began: false };
+    const week = { n: 1, starts: FIRST, ends: weekEnd(1), began: false };
     assert.deepEqual(await board('week'), { success: true, board: 'week', week, count: 0, nextOffset: null, data: [] });
     for (const headers of [{}, session(0)]) {
         assert.deepEqual(await place('50', headers), { week, players: 0, place: null, xp: 0, missing: null, next: null, rows: [] });
@@ -175,7 +175,7 @@ test('a guest follows all ties, including with an expired or revoked session', a
 });
 
 test('an empty week has room for a guest without adding them to the count', async (t) => {
-    table(t, FIRST + 2 * WEEK);
+    table(t, weekStart(3));
     const data = await place('142');
     assert.deepEqual([data.place, data.players, data.rows.length, data.rows[0].you, data.missing], [1, 0, 1, true, null]);
     assert.equal((await place('142', session(0))).place, null);
@@ -216,8 +216,8 @@ test('only positive grants enter the current week on the same save and session',
     user.economy.today.n['paid:vote'] = 30;
     await vote(FIRST + 2);
     assert.deepEqual(saved.at(-1), saved.at(-2));
-    await vote(FIRST + WEEK);
-    assert.deepEqual(saved.at(-1), { n: 2, xp: 5, at: new Date(FIRST + WEEK) });
+    await vote(weekEnd(1));
+    assert.deepEqual(saved.at(-1), { n: 2, xp: 5, at: new Date(weekEnd(1)) });
     assert.equal(user.lifetimeXp, 1020);
 });
 

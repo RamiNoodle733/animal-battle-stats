@@ -7,7 +7,7 @@
 //
 // All of them are in one Durable Object, whose alarm rings when the next one is due. The site's own server naps when nobody
 // visits, so it would miss them. The page's half: astro/src/scripts/extreme-diff-remind.js. More: docs/reminders.md
-import { dayNumber, dayStart } from '../astro/src/lib/extreme-diff-day.mjs';
+import { dateAt, startAt, offsetOf, zoneOffset } from '../lib/game-day.mjs';
 import { ENOUGH, known, reminderWords } from '../astro/src/lib/reminder.mjs';
 import { newKeys, push, pushAddress, pushKeys } from './push.mjs';
 
@@ -28,6 +28,10 @@ export class Reminders {
         ctx.blockConcurrencyWhile(async () => {
             this.ask(`CREATE TABLE IF NOT EXISTS reminders (address TEXT PRIMARY KEY, p256dh TEXT NOT NULL, auth TEXT NOT NULL,
                 lang TEXT NOT NULL, next INTEGER NOT NULL, last INTEGER, streak INTEGER NOT NULL, unanswered INTEGER NOT NULL)`);
+            const columns = this.ask('PRAGMA table_info(reminders)').map(column => column.name);
+            if (!columns.includes('zone')) this.ask('ALTER TABLE reminders ADD COLUMN zone TEXT');
+            if (!columns.includes('clock'))
+                this.ask('ALTER TABLE reminders ADD COLUMN clock INTEGER NOT NULL DEFAULT 0');
             this.ask('CREATE INDEX IF NOT EXISTS by_next ON reminders (next)');
             // Made once. With others every browser would have to ask its player again.
             this.keys = await ctx.storage.get('keys');
@@ -39,23 +43,25 @@ export class Reminders {
         if (request.method === 'GET') return json({ key: this.keys.open, build: this.build });
         const said = await request.json().catch(() => null);
         if (said?.off) this.ask('DELETE FROM reminders WHERE address = ?', String(said.off));
-        else if (!await this.keep(said || {}, Date.now())) return json({ error: 'That can’t be used for a reminder.' }, 400);
+        else if (!await this.keep(said || {}, Date.now(), request.headers.get('X-Clock'), request.headers.get('X-Zone'))) return json({ error: 'That can’t be used for a reminder.' }, 400);
         return json({ ok: true });
     }
 
     // On, or moved on after a finished day: none comes on a day that is already played.
-    async keep({ subscription, at, lang, day, streak }, now) {
+    async keep({ subscription, at, lang, day, streak }, now, header, zone) {
+        const clock = offsetOf(header);
+        if (String(clock) !== header || zoneOffset(zone)?.(now) !== clock) zone = null;
         const address = pushAddress(subscription?.endpoint);
         const keys = address && await pushKeys(subscription.keys);
         if (!keys || !Number.isSafeInteger(at) || at < now - 5 * MINUTE || at > now + 2 * DAY) return false;
-        const today = dayNumber(now);
+        const today = dateAt(now, clock);
         const last = day === today || day === today - 1 ? day : null;
         // Runs inherited from the gift ladder can predate the first daily game.
         const run = Number.isSafeInteger(streak) && streak > 0 && streak <= Math.floor(now / 86400000) + 1 ? streak : 0;
         if (this.ctx.storage.sql.databaseSize > FULL && !this.ask('SELECT 1 FROM reminders WHERE address = ?', address).length) return false;
-        this.ask(`INSERT INTO reminders (address, p256dh, auth, lang, next, last, streak, unanswered) VALUES (?, ?, ?, ?, ?, ?, ?, 0)
+        this.ask(`INSERT INTO reminders (address, p256dh, auth, lang, next, last, streak, unanswered, clock, zone) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
             ON CONFLICT (address) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang,
-                next = excluded.next, last = excluded.last, streak = excluded.streak, unanswered = 0`, address, keys.p256dh, keys.auth, known(lang), at, last, run);
+                clock = excluded.clock, zone = excluded.zone, next = excluded.next, last = excluded.last, streak = excluded.streak, unanswered = 0`, address, keys.p256dh, keys.auth, known(lang), at, last, run, clock, zone);
         await this.wake(now);
         return true;
     }
@@ -71,15 +77,23 @@ export class Reminders {
     }
     async remind(one, rang) {
         const now = Math.max(rang, one.next); // an alarm can ring a moment early, and a new day may begin right then
-        const today = dayNumber(now);
+        const offset = zoneOffset(one.zone) || (() => one.clock);
+        const today = dateAt(now, offset(now));
         const late = now - one.next;
-        const due = one.last !== today && late <= LATE;
+        const due = (one.last == null || one.last < today) && late <= LATE;
         const count = one.unanswered + (due ? 1 : 0);
         // Tomorrow's is written down first, so none ever comes twice.
-        this.ask('UPDATE reminders SET next = ?, unanswered = ? WHERE address = ?', one.next + (Math.floor(late / DAY) + 1) * DAY, count, one.address);
+        const wallTime = one.next - startAt(dateAt(one.next, offset(one.next)), offset(one.next));
+        const timeOn = (day, time) => {
+            const guess = startAt(day, offset(now)) + time;
+            return startAt(day, offset(guess)) + time;
+        };
+        const later = timeOn(today, wallTime);
+        const next = later > now && dateAt(one.next, offset(one.next)) < today ? later : timeOn(today + 1, wallTime);
+        this.ask('UPDATE reminders SET next = ?, unanswered = ? WHERE address = ?', next, count, one.address);
         if (!due) return;
         // Tomorrow has other fights, so today's never arrives after today.
-        const lasts = Math.floor(Math.min(6 * HOUR, dayStart(today + 1) - now) / 1000);
+        const lasts = Math.floor(Math.min(6 * HOUR, timeOn(today + 1, 0) - now) / 1000);
         const answer = await this.send(one, reminderWords(one, today), { keys: this.keys, lasts, now }).catch(() => 0);
         if (answer !== 201 && answer !== 410) console.error(`[remind] ${new URL(one.address).hostname} answered ${answer}`);
         // Switched off in the browser, or several in a row without a game: the address is thrown away. A finished day brings it

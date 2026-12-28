@@ -6,7 +6,7 @@
 // How it goes live, and what it needs: SETUP.md
 import { call } from './api.mjs';
 import { readLink, signed, sorry, writeLink } from './discord.mjs';
-import { dayNumber } from './game.mjs';
+import { dayNumber, dateAt, offsetOf } from '../../lib/game-day.mjs';
 
 export { Boards } from './boards.mjs';
 
@@ -71,11 +71,19 @@ export default {
         if (pathname === '/api/activity') return activity(request, env, body);
         const step = pathname.match(/^\/api\/play\/(\w+)$/)?.[1];
         if (!STEPS.includes(step)) return json({ error: 'Not found' }, 404);
-        // Who, where and which day come from the link and nowhere else.
+        // Only a current signed invite may open the device's date. A running game keeps its day.
         const player = await readLink(env, String(body.link));
         if (!player) return json({ error: 'This link doesn’t work. Press Play in Discord to get your own.' }, 401);
         if (await tooOften(env.STEPS, player.user)) return json({ error: 'That was a lot at once. Wait a minute, then try again.' }, 429);
         try {
+            const header = request.headers.get('X-Clock');
+            if (header !== null) {
+                player.offset = offsetOf(header);
+                const now = Date.now(), local = dateAt(now, player.offset);
+                if (player.day === dayNumber(now) || player.day === dayNumber(now) - 1 && body.day !== undefined) {
+                    player.day = body.day === local - 1 ? body.day : local;
+                }
+            }
             const answer = await boards.play(player, step, { round: body.round, pick: body.pick });
             return json(answer.body, answer.status);
         } catch (error) {

@@ -1,5 +1,5 @@
 // Extreme Diff: name an animal that wins the fight, but only just. Seven fights a day, the same for
-// everyone, changing at midnight UTC. Pure rules only: scripts/extreme-diff.js draws them and
+// everyone, changing at midnight, your time. Pure rules only: scripts/extreme-diff.js draws them and
 // test/extreme-diff.test.js checks every opponent.
 import { ROUNDS } from './extreme-diff-day.mjs';
 

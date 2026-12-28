@@ -6,7 +6,7 @@ One loop: **play Extreme Diff, get paid, unlock something people can see, show i
 
 | Thing | Its one job | Where it comes from | Where it goes |
 |---|---|---|---|
-| **Extreme Diff** | The reason to come back every day | Seven new fights at midnight UTC (6 PM Central) | The biggest payout on the site |
+| **Extreme Diff** | The reason to come back every day | Seven new fights at midnight, your time | The biggest payout on the site |
 | **Next opponent** | A reason to come back tomorrow | One of tomorrow’s seven opponents, seen from very close | A bit more than the best daily gift when it’s right |
 | **Mystery Fighter** | Something to play after the seven fights | One hidden animal a day, changing with the fights | About as much as an Extreme Diff day |
 | **Rare Spawn** | Something to play after the seven fights, and to send | Seven questions a day, the same for everybody | A little less than an Extreme Diff day |
@@ -40,7 +40,7 @@ The first unmuted player with a public name and positive XP on the finished tabl
 They pick once from land animals with at least three close wins against them. An eligible profile animal stands in until then.
 That animal opens each day’s first ordinary extra round of Extreme Diff. Pay and daily fights stay the same.
 
-The first week starts Sunday, December 27, 2026 at 6 PM Central. Every Monday at 00:00 UTC the weekly table starts again at zero. All account XP counts when the server awards it, including games saved at signup. Only players above zero appear. Whoever reached the same total first goes ahead.
+The first week starts Sunday, December 27, 2026 at 6 PM Central. From January 4, every Monday at 08:00 UTC the weekly table starts again at zero. All account XP counts when the server awards it, including games saved at signup. Only players above zero appear. Whoever reached the same total first goes ahead.
 
 The all-time table uses lifetime XP, then level. BattlePoints are private and neither table pays anything.
 
@@ -48,7 +48,7 @@ The all-time table uses lifetime XP, then level. BattlePoints are private and ne
 
 Finish any daily game and the day counts. The list in `lib/daily-run.mjs` covers Extreme Diff (all seven fights, at least four animals sent), Mystery Fighter (find the animal or use all eight tries) and Rare Spawn (all seven questions, at least four accepted answers, in any language). Extra, unlimited and friend-made rounds and the daily gift cannot add days.
 
-Each UTC date counts once. Every qualifying game that day gets 20 BP and 5 XP for each day after the first, up to ten bonus days. The shield covers one missed date when you next finish a game, then recharges for seven days. A covered date adds no points or days.
+Each local date counts once. Every qualifying game that day gets 20 BP and 5 XP for each day after the first, up to ten bonus days. The shield covers one missed date when you next finish a game, then recharges for seven days. A covered date adds no points or days.
 
 `economy.run` holds the last game date, days, best and last shield use. The first read compares the combined history with the live game and old gift counters and keeps the best record. The old per-game saves and gift steps continue independently for rollback. The highest shared run unlocks the day rewards below.
 
@@ -77,7 +77,7 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 
 ## What Next opponent pays
 
-After the seven fights, guess the animal in the close-up before midnight UTC. The first guess on the account counts, even if a guest brings a different guess with a signed receipt. When the new day starts, the photo zooms out. Open it then or up to seven days later. Each day pays once per account.
+After the seven fights, guess the animal in the close-up before midnight, your time. The first guess on the account counts, even if a guest brings a different guess with a signed receipt. When the new day starts, the photo zooms out. Open it then or up to seven days later. Each day pays once per account.
 
 | Result | BattlePoints | XP |
 |---|---|---|
@@ -103,7 +103,7 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 
 ## What One Ton pays
 
-After at least three animals, finishing the daily run pays 100 BattlePoints and 60 XP plus 20 BattlePoints and 2 XP per win. A confirmed stop finishes a run. A shorter run still gets a place. One save per account and UTC day, through seven days back. Only daily XP counts for the week. No streak. Practice and older challenges never pay or rank.
+After at least three animals, finishing the daily run pays 100 BattlePoints and 60 XP plus 20 BattlePoints and 2 XP per win. A confirmed stop finishes a run. A shorter run still gets a place. One save per account and local day, through seven days back. Only daily XP counts for the week. No streak. Practice and older challenges never pay or rank.
 
 ## What Rare Spawn pays
 
@@ -139,14 +139,14 @@ Rules: `payFor` in `lib/lion-pay.mjs`, used by the browser and the server.
 
 ## What a list of animals you could beat pays
 
-**200 BattlePoints and 80 XP for sorting all 20, the same for everybody** (`PAY` in `astro/src/lib/beat.mjs`). What somebody picks changes nothing: brave, shy or right, it pays the same. Only the first list of a UTC day pays, and each list counts once. The server looks whether the list exists and all 20 picks are there (`lib/beat.js`); `claimRound` in `lib/rewards.js` pays for it and for the bracket.
+**200 BattlePoints and 80 XP for sorting all 20, the same for everybody** (`PAY` in `astro/src/lib/beat.mjs`). What somebody picks changes nothing: brave, shy or right, it pays the same. Only the first list of a local day pays, and each list counts once. The server looks whether the list exists and all 20 picks are there (`lib/beat.js`); `claimRound` in `lib/rewards.js` pays for it and for the bracket.
 
 ## What the Animal Bracket pays
 
 **400 BattlePoints and 100 XP for finishing one, the same for everybody** (`PAY` in `astro/src/lib/bracket.mjs`).
 
 - **A right answer never pays anything, and neither does beating a friend.** Owner rule: a prize for whoever says right who will win isn't allowed, even when taking part is free ([IslamQA 177510](https://islamqa.info/en/answers/177510), [334296](https://islamqa.info/en/answers/334296)). A free contest about what somebody knows is fine ([89746](https://islamqa.info/en/answers/89746)). So this is a quiz: every question shows the facts, every fight has one right answer that is there already, nothing is random, and the points are only for the score.
-- Only the first bracket of a UTC day pays, and each bracket counts once. If several come in together, say after somebody made an account, there is one payment and all of them count as done.
+- Only the first bracket of a local day pays, and each bracket counts once. If several come in together, say after somebody made an account, there is one payment and all of them count as done.
 - The server looks whether the bracket exists and all 15 answers are there (`lib/bracket.js`). It never reads points or amounts from the browser.
 - "Just watch the fights" pays nothing, because nothing was filled in.
 - The first payment makes a copy of the save (`savebackups`), like the first one of every other game.

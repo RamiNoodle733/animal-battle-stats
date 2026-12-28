@@ -18,7 +18,8 @@ export const FACES = ['honey-badger', 'capybara', 'snow-leopard', 'red-panda', '
     'nile-crocodile', 'llama', 'wolverine', 'giraffe', 'galapagos-tortoise', 'black-panther', 'flamingo', 'walrus'];
 
 // A week runs from Monday to Sunday, by the game's own days. Its day 0 was Tuesday, December 22, 2026.
-export const weekOf = (day) => Math.floor((day + 1) / 7);
+import { weekOfDay as weekOf } from './week.mjs';
+export { weekOf };
 const weekday = (day) => (day + 1) % 7;
 
 const SCORE = {
@@ -36,10 +37,10 @@ export function placed(rows) {
 
 // members: [{ id, name, animal, days: [[day, score, grades], …], sum, played }], with at least their last two weeks in `days`.
 // `on` has a bit for each day of this week that somebody played, Monday first.
-export function standings(members, today) {
+export function standings(members, today, current = weekOf(today)) {
     return placed(members.map(({ id, name, animal, days = [], sum = 0, played = 0 }) => {
         const [, score, grades] = days.find(([day]) => day === today) || [];
-        const week = days.filter(([day]) => weekOf(day) === weekOf(today));
+        const week = days.filter(([day]) => weekOf(day) === current);
         return {
             id, name, animal,
             today: score === undefined ? null : { score, grades },
@@ -57,8 +58,8 @@ const against = (a, b, view) => (after(a.place[view]) === after(b.place[view]) ?
 export const inView = (rows, view) => [...rows].sort((a, b) => against(a, b, view) || against(a, b, 'week') || against(a, b, 'all') || a.name.localeCompare(b.name));
 
 // Who had the most last week, when at least two people played in it. Several names when they have the same.
-export function winner(members, today) {
-    const sums = members.map(({ name, days = [] }) => ({ name, points: days.filter(([day]) => weekOf(day) === weekOf(today) - 1).reduce((total, [, points]) => total + points, 0) })).filter(({ points }) => points);
+export function winner(members, today, current = weekOf(today)) {
+    const sums = members.map(({ name, days = [] }) => ({ name, points: days.filter(([day]) => weekOf(day) === current - 1).reduce((total, [, points]) => total + points, 0) })).filter(({ points }) => points);
     if (sums.length < 2) return null;
     const points = Math.max(...sums.map((each) => each.points));
     return { names: sums.filter((each) => each.points === points).map(({ name }) => name), points };

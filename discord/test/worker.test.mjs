@@ -307,7 +307,21 @@ test('leaving halfway: finished fights are kept, and the clock keeps running', a
     assert.equal((await step(link, 'open', { round: 3 })).results.length, 3);
 });
 
-test('the day changes at midnight UTC', async () => {
+test('the same Discord invite opens the device date on either side of midnight', async () => {
+    const day = today();
+    await command(alex);
+    const link = await playLink(alex);
+    for (const [offset, expected] of [[360, day], [-780, day + 1]]) {
+        const response = await fetch(HOST + '/api/play/state', {
+            method: 'POST', headers: { 'X-Clock': String(offset) }, body: JSON.stringify({ link })
+        });
+        const state = await response.json();
+        assert.equal(state.day, expected);
+        assert.equal(state.open, true);
+    }
+});
+
+test('without a device clock the day changes at midnight UTC', async () => {
     const day = today();
     await command(alex);
     const [a, s] = [await playLink(alex), await playLink(sam)];

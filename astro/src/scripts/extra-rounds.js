@@ -27,7 +27,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     document.addEventListener('abs:waiting', points);
     const guest = () => {
         const save = keptRounds().starts;
-        return allowance(null, save?.day === dayNumber(Date.now()) ? save.starts.length : 0);
+        return allowance(null, save?.day >= dayNumber(Date.now()) ? save.starts.length : 0);
     };
     const current = () => player ? remaining : guest();
     function arrived(user) {
@@ -95,7 +95,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             }
             $('[data-limit-guest]').hidden = Boolean(player);
             const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-            $('[data-reset]').textContent = say('New round for everybody at {time}', { time });
+            $('[data-reset]').textContent = say('New round at {time}', { time });
             if (!card.contains(bell)) card.append(bell);
             remind(true);
             const event = import.meta.env.PUBLIC_ABS_VIP === 'on' && player ? 'account_limit' : 'guest_limit';

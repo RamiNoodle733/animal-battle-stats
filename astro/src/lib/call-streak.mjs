@@ -1,3 +1,4 @@
+import { dayIndex } from '../../../lib/game-day.mjs';
 // Device stats stay here. Only waiting picks travel. If they cover less than
 // the device run, the account's own streak after replay is the one that wins.
 const KEY = 'abs-calls';
@@ -18,7 +19,7 @@ export function readCalls() {
 export function recordCall(a, b, correct, now = Date.now()) {
     const record = readCalls();
     if (!record) return null;
-    const day = Math.floor(now / 86400000); // UTC, like the ballot
+    const day = Math.max(dayIndex(now), record.day || 0);
     const key = [a, b].sort().join('|');
     if (record.day !== day) record.pairs = [];
     if (record.pairs.includes(key)) return { duplicate: true };

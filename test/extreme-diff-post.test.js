@@ -18,10 +18,11 @@ const roster = () => JSON.parse(fs.readFileSync(lite, 'utf8'));
 test('the post is about the day that just ended', built, async () => {
     const { lastDay, makePost } = await maker;
     const { dayStart, deal } = await rules;
-    assert.equal(lastDay(dayStart(5)), 4);
-    assert.equal(lastDay(dayStart(5) + 23 * 60000), 4);
+    assert.equal(lastDay(dayStart(5)), 3);
+    assert.equal(lastDay(dayStart(5) + 12 * 3600000 - 1), 3);
+    assert.equal(lastDay(dayStart(5) + 12 * 3600000), 4);
     assert.equal(lastDay(dayStart(6) - 1), 4);
-    assert.equal(lastDay(dayStart(0) + 1000), -1, 'nothing to show on the first day');
+    assert.equal(lastDay(dayStart(0) + 1000), -2, 'nothing to show on the first day');
     const pools = require('../data/extreme-diff-fighters.json');
     const { card } = makePost(4, roster());
     assert.deepEqual(card.fights.map((fight) => fight.loser.slug).reverse(), deal(4, pools).map((round) => round.slug));

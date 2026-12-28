@@ -32,7 +32,7 @@ const game = `${start}#${animal.slug}`;
 {card && card.hide.length > 0 && (
     <script is:inline define:vars={{ midnight }}>
         const box = document.currentScript.previousElementSibling;
-        const day = String(Math.floor((Date.now() - midnight) / 86400000));
+        const day = String(Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000 - midnight) / 86400000));
         if (box.dataset.hide.split(' ').includes(day)) { box.firstElementChild.remove(); box.lastElementChild.hidden = false; }
     </script>
 )}

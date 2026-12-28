@@ -11,7 +11,7 @@ play took it for the game. Now the score is followed by "Play 7 more fights" and
 `/guess` redirects to `/extreme-diff?utm_source=video&utm_medium=short-address&utm_campaign=guess#guess`.
 It opens the photo at once, also when the seven fights are finished; then the button below says "Play 7 more fights".
 An unanswered earlier guess gets its reveal first. “Guess the next one” leads back to the photo.
-“Play today’s fights” opens the usual explanation. At 00:00 UTC a locked guess offers “Look” and an empty one reloads.
+“Play today’s fights” opens the usual explanation. At local midnight a locked guess offers “Look” and an empty one reloads.
 `guess_open`, `guess_locked` and `guess_play` count this route alongside the usual photo and guess counts.
 
 ## Where it lives

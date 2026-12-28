@@ -21,7 +21,7 @@ const { signToken } = require('../lib/auth');
 const mongo = require.resolve('../lib/mongodb');
 require.cache[mongo] = { loaded: true, exports: { connectToDatabase: async () => {} } };
 const auth = require('../api/auth');
-const now = Date.UTC(2027, 0, 4, 0, 20);
+const now = Date.UTC(2027, 0, 4, 15);
 const prefs = { enabled: true, sundayPlace: true };
 const player = (i = 0) => ({ _id: String(i + 1).padStart(24, '0'), displayName: 'TestCrow' + i, username: 'PrivateLogin',
     xp: 500 - i * 37, email: 'sample' + i + '@example.org', emailVerified: true, emailNotifications: { ...prefs } });
@@ -32,10 +32,10 @@ function enable(t) {
     t.after(() => { config.on = before; });
 }
 
-test('only a just-finished week, starting January 3 Central, through Monday', () => {
-    assert.equal(weekEnd(1), Date.UTC(2027, 0, 4));
-    for (const time of [weekStart(1), weekEnd(1) - 1, weekEnd(1) + 30 * 3600000, weekEnd(2) - 1]) assert.equal(closedWeek(time), 0);
-    for (const time of [weekEnd(1), now, now + 14 * 3600000, now + 86400000]) assert.equal(closedWeek(time), 1);
+test('only a just-finished week, starting January 4 Central, with a daytime retry', () => {
+    assert.equal(weekEnd(1), Date.UTC(2027, 0, 4, 8));
+    for (const time of [weekStart(1), weekEnd(1) - 1, weekEnd(1), now - 1, weekEnd(1) + 30 * 3600000, weekEnd(2) - 1]) assert.equal(closedWeek(time), 0);
+    for (const time of [now, now + 4 * 3600000, now + 24 * 3600000]) assert.equal(closedWeek(time), 1);
 });
 
 test('only explicit consent and verified, deliverable addresses with a paid round in this exact week', async t => {

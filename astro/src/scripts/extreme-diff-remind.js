@@ -14,7 +14,7 @@ const write = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)
 
 const bytes = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (letter) => letter.charCodeAt(0));
 async function ask(body) {
-    const response = await fetch('/api/remind', body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const response = await fetch('/api/remind', body && { method: 'POST', headers: { 'X-Clock': String(new Date().getTimezoneOffset()), 'X-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!response.ok) throw new Error(`remind ${response.status}`);
     return response.json();
 }

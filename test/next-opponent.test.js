@@ -55,7 +55,7 @@ test('photos added after the first 200 cannot move an earlier fight into the rev
     } finally { photos.pop(); }
 });
 
-test('the Worker reveals by UTC only and never passes through asset metadata', async t => {
+test('the Worker reveals by player clock and never passes through asset metadata', async t => {
     const { handle } = await import('../edge/worker.mjs');
     let now = dayStart(6) - 1;
     t.mock.method(Date, 'now', () => now);
@@ -80,6 +80,10 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
         assert.equal(response.headers.get('cache-control'), 'no-store');
         await hidden(response);
     };
+    const sameAddress = offset => handle(new Request('https://example.org/api/next/6', { headers: { 'X-Clock': String(offset) } }), env);
+    const [east, west] = await Promise.all([sameAddress(-330), sameAddress(360)]);
+    assert.equal((await east.json()).animal, slug);
+    assert.deepEqual(await west.json(), { day: 6, began: false });
     const tomorrow = await ask('6');
     await hidden(tomorrow);
     assert.equal(tomorrow.headers.get('cache-control'), 'no-store');
@@ -92,7 +96,7 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
     const close = await ask('6/1.webp');
     await hidden(close);
     assert.equal(close.headers.get('content-type'), 'image/webp');
-    assert.equal(close.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+    assert.equal(close.headers.get('cache-control'), 'private, no-store');
     assert.deepEqual(Buffer.from(await close.arrayBuffer()), fs.readFileSync(photoPath(id, 1)));
     assert.equal(LOOK, 3);
     const wider = await ask(`6/${LOOK}.webp`);

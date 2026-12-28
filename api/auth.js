@@ -591,7 +591,7 @@ module.exports = async function handler(req, res) {
                 if (!actor) return res.status(401).json({ success: false });
                 res.setHeader('Cache-Control', 'private, no-store');
                 if (req.method === 'GET') {
-                    const user = await User.findById(actor.id).select('createdAt starts vip').lean();
+                    const user = await User.findById(actor.id).select('createdAt signupDay gameDay starts vip').lean();
                     if (!user) return res.status(401).json({ success: false });
                     return res.status(200).json({ success: true, data: access.state(user) });
                 }
@@ -1644,7 +1644,7 @@ async function handleRecord(req, res, games) {
     const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
     const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own);
     if (username && !own) {
-        res.setHeader('Cache-Control', 'private, max-age=60');
+        res.setHeader('Cache-Control', 'private, no-store');
         res.setHeader('Vary', 'Cookie, Authorization');
     }
     if (!data) return fail(404, 'User not found');
@@ -1715,7 +1715,7 @@ async function handleNext(req, res, action) {
             return res.status(200).json({ success: true, data: await claimNext(user.id, guesses.slice(0, 10), now) });
         }
         const { day, animal } = req.body || {};
-        const today = dayNumber(now);
+        const today = require('../lib/game-day.mjs').calendarDay(now);
         if (Number.isSafeInteger(day) && day >= 0 && day <= today) {
             return fail(409, 'That day has already begun.', { began: true });
         }
@@ -2005,6 +2005,7 @@ async function handleSignup(req, res) {
     }
 
     const user = new User({
+        signupDay: dayNumber(Date.now()),
         username,
         email: `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
         publicNameChosen: true,
@@ -2897,7 +2898,7 @@ async function handleGetPublicProfile(req, res) {
     // A censored name, or one that breaks the name rules, is never shown.
     const hidden = isNameHidden(user);
     const viewer = getAuthenticatedUserFromRequest(req);
-    if (viewer) res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Cache-Control', 'private, no-store');
 
     // Return public profile data (no sensitive info like email)
     res.status(200).json({

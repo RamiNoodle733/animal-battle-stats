@@ -5,7 +5,7 @@ async function reminder({ title, body, url }) {
     try {
         const cache = await caches.open('abs-next');
         const note = await (await cache.match('/next-day'))?.json();
-        const today = Math.floor((Date.now() - Date.UTC(2026, 11, 22)) / 86400000);
+        const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000 - Date.UTC(2026, 11, 22)) / 86400000);
         if (note?.day === today) {
             const words = await (await cache.match('/next-words'))?.json();
             title = words?.title || 'Were you right?';

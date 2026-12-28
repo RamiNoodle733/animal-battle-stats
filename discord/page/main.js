@@ -46,7 +46,7 @@ async function ask(path, body) {
             try {
                 response = await fetch(path, {
                     method: body ? 'POST' : 'GET',
-                    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+                    ...(body && { headers: { 'Content-Type': 'application/json', 'X-Clock': String(new Date().getTimezoneOffset()) }, body: JSON.stringify(body) }),
                     signal: AbortSignal.timeout(10000)
                 });
                 answer = await response.json();
@@ -64,7 +64,7 @@ async function ask(path, body) {
         $('[data-slow]').hidden = true;
     }
 }
-const play = async (step, more) => { game = await ask(`/api/play/${step}`, { link, ...more }); };
+const play = async (step, more) => { game = await ask(`/api/play/${step}`, { link, day: game?.day, ...more }); };
 
 /* ---------------------------------------------------------------- drawing */
 

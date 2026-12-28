@@ -88,22 +88,23 @@ test('a guest can see the answer and still claim it, up to seven days later', as
     assert.equal(readGuess(3), null);
 });
 
-test('the push changes only on the day left by the game, even across midnight UTC', async () => {
+test('the push changes only on the day left by the game, even across Chicago midnight', async () => {
     const { dayStart } = await import('../astro/src/lib/extreme-diff-day.mjs');
     const events = {};
     const messages = [];
-    let now = dayStart(12) - 1;
+    const midnight = dayStart(12) + 6 * 3600000;
+    let now = midnight - 1;
     const self = {
         addEventListener(name, fn) { events[name] = fn; },
         registration: { showNotification(title, { body, data }) { messages.push([title, body, data.url]); } }
     };
     const cache = { match: async (key) => key === '/next-day' ? { json: () => ({ day: 12 }) } : null };
-    vm.runInNewContext(read('astro/public/sw.js'), { self, caches: { open: async () => cache }, Date: { UTC: Date.UTC, now: () => now } });
+    vm.runInNewContext(read('astro/public/sw.js'), { self, caches: { open: async () => cache }, Date: class extends Date { static now() { return now; } getTimezoneOffset() { return 360; } } });
     const push = () => new Promise((resolve) => events.push({ data: { json: () => ({ title: 'Original', body: 'Ordinary', url: '/extreme-diff' }) }, waitUntil: resolve }));
     await push();
     now += 1;
     await push();
-    now = dayStart(13);
+    now = midnight + 86400000;
     await push();
     assert.deepEqual(messages, [
         ['Original', 'Ordinary', '/extreme-diff'],

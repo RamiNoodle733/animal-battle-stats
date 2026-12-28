@@ -33,7 +33,7 @@ Status meanings:
 | L31 | resolved | Password policy is consistently at least eight characters in the API and model. |
 | L32 | resolved | Successful username changes prune history to the active seven-day policy window before appending, preventing lifetime growth. |
 | L34 | accepted | The individual animal index remains the leftmost access path for daily-vote queries; index removal requires production query/index evidence, not speculation. |
-| L35 | resolved | Daily vote and XP claim keys are server-derived UTC dates; client timezone no longer selects the reward day. |
+| L35 | resolved | The server derives vote and XP claim dates from its clock and a bounded player offset. An account cannot move back to a previous day. |
 
 ## API and cross-cutting findings
 

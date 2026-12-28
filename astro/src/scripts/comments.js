@@ -6,7 +6,7 @@ import { person } from './person.js';
 import { comment, linkedPost, mark, options } from './discussion.js';
 
 async function request(url, method = 'GET', body) {
-    const headers = { Accept: 'application/json' };
+    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
     if (window.ABS_TOKEN) headers.Authorization = 'Bearer ' + window.ABS_TOKEN;
     const response = await fetch(url, { method, headers, credentials: 'same-origin', body: JSON.stringify(body) }).catch(() => null);

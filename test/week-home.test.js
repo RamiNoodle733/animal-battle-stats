@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { FIRST, WEEK, weekOf } = require('../astro/src/lib/week.mjs');
+const { FIRST, weekEnd, weekOf } = require('../astro/src/lib/week.mjs');
 const { startWeekHome } = require('../astro/src/scripts/watch-week.js');
 const { homePlace, weekLink, showWeekLink } = require('../astro/src/scripts/week-home.js');
 const { PENDING, PICK } = require('../astro/src/lib/guest-level.mjs');
@@ -144,7 +144,7 @@ test('device picks give a guest the place they would have', async t => {
 });
 
 test('an account waits for saves, never borrows device XP, and clears stale place at rollover', async t => {
-    const p = page(t, FIRST + WEEK - 1);
+    const p = page(t, weekEnd(1) - 1);
     localStorage.setItem(PENDING, JSON.stringify([{ kind: 'fight', at: p.now }]));
     p.data = ranked(2, 1000, [leaders[0]]);
     const saved = Promise.withResolvers();
@@ -171,7 +171,7 @@ test('no answer, no line: it comes with the next week that has one', async t => 
     assert.equal(p.mine.hidden, true);
     p.offline = false;
     p.data = ranked(2, 1000, [leaders[0]]);
-    p.now += WEEK;
+    p.now = weekEnd(1);
     document.dispatchEvent(new Event('visibilitychange'));
     p.data.week.n = weekOf(p.now);
     await new Promise(resolve => setImmediate(resolve));
@@ -209,7 +209,7 @@ test('before launch, offline, stale responses and timeouts leave the line away',
     assert.equal(p.mine.hidden, true);
     p.offline = false;
     p.data = board(leaders);
-    p.now += WEEK;
+    p.now = weekEnd(1);
     assert.equal(await homePlace(null, 0), null);
     p.timeout = true;
     const wait = homePlace(null, 0);

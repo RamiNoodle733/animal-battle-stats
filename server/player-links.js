@@ -6,7 +6,7 @@
 // And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js). /rare-spawn/<code> opens
 // the same league in Rare Spawn.
 const { withHead } = require('./page-head');
-const { dayNumber, guestDay, guestExtra, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
+const { guestDay, guestExtra, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
 const { land } = require('../data/extreme-diff-fighters.json');
 
 const SITE = 'https://animalbattlestats.com';
@@ -75,7 +75,7 @@ function linkPreview(html, pathname, params) {
     const whole = (key) => (/^[1-9]\d{0,4}$/.test(params.get(key) || '') ? params.get(key) : null);
     if (score !== null) {
         const extra = guestExtra(params.get('s'), land);
-        const day = guestDay(params.get('d'), dayNumber(Date.now()));
+        const day = guestDay(params.get('d'), require('../lib/game-day.mjs').latestDay(Date.now()));
         return withHead(html, {
             title: `Can you beat ${score}?`, alt: `A score of ${score} in Extreme Diff`, description: ABOUT,
             url: `${SITE}/score/${score}` + (extra ? '?s=' + params.get('s') : day ? `?d=${day}` : ''),

@@ -16,7 +16,7 @@ const dist = path.join(__dirname, '..', 'dist');
 const ready = { timeout: 120000 };
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
-const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+const PHONE = { timezoneId: 'UTC', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const NOON = Date.UTC(2026, 11, 23, 12); // day 2
 const MINUTE = 60000;
 let server;
@@ -143,9 +143,9 @@ test('a whole game scores what the battle engine says, on screen, in the save an
 test('the same seven fights in every time zone, with or without storage', ready, async () => {
     const want = game.deal(1, pools).map(({ slug, arena }) => `${game.bySlug.get(slug).n}${arena === 'water' ? ' underwater' : ''}?`);
     const blocked = () => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } });
-    for (const [timezoneId, script, midnight] of [['Pacific/Kiritimati', null, /2:00\sPM where you are/], ['America/Los_Angeles', blocked, /4:00\sPM where you are/]]) {
-        const page = await visit({ device: { timezoneId }, script });
-        assert.match(await text(page, '.about'), midnight);
+    for (const [timezoneId, script, offset] of [['Pacific/Kiritimati', null, -840], ['America/Los_Angeles', blocked, 480]]) {
+        const page = await visit({ device: { timezoneId }, script, now: NOON + offset * MINUTE });
+        assert.match(await text(page, '.about'), /12:00\sAM where you are/);
         await play(page);
         for (const name of want) {
             assert.ok((await text(page, '[data-ask]')).endsWith(name), `${timezoneId}: ${name}`);
@@ -940,7 +940,7 @@ test('free days end in local time, the offer fits and a tap survives reload', {
 }, async t => {
     for (const width of [320, 375]) {
         const tomorrow = width === 320;
-        const user = { ...player({ last: 1, game: paidGame }), allowance: { left: null, days: 1, ends: NOON + 12 * 3600000, now: NOON } };
+        const user = { ...player({ last: 1, game: paidGame }), allowance: { left: null, days: 1, ends: NOON + (tomorrow ? 3 : 18) * 3600000, now: NOON } };
         const route = api({
             'GET me': () => [200, { user }],
             'GET allowance': () => [200, user.allowance],
@@ -953,7 +953,7 @@ test('free days end in local time, the offer fits and a tap survives reload', {
         const line = page.locator('.xd-actions [data-trial-end]');
         const link = line.locator('a');
         await page.getByText('No limit forever for $7.89', { exact: true }).waitFor();
-        const when = tomorrow ? 'tomorrow' : '6:00 PM';
+        const when = 'tomorrow';
         assert.equal((await line.innerText()).replace(/\s+/g, ' '), 'Last day without a limit. From ' + when + ' the daily round and 5 extra rounds a day stay free. No limit forever for $7.89');
         assert.match(await link.getAttribute('href'), /^\/vip\?plan=forever&back=%2Fextreme-diff%23continue-\d+$/);
         assert.doesNotMatch(await text(page, '[data-again]'), /left today|No limit/);

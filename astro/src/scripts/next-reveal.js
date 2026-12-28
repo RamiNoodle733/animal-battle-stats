@@ -8,7 +8,7 @@ export async function answerFor(day) {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), 5000);
     try {
-        const response = await fetch(`/api/next/${day}`, { signal: stop.signal });
+        const response = await fetch(`/api/next/${day}`, { headers: { 'X-Clock': String(new Date().getTimezoneOffset()) }, signal: stop.signal });
         const answer = response.ok && await response.json();
         return answer?.began && answer.day === day ? answer : null;
     } catch { return null; }
@@ -21,7 +21,7 @@ async function zoom(view, { day, x, y, r }, still, here) {
         const img = new Image(800, 600);
         img.alt = '';
         img.style.zIndex = 6 - index;
-        img.src = `/api/next/${day}/${index + 1}.webp`;
+        img.src = `/api/next/${day}/${index + 1}.webp?clock=${new Date().getTimezoneOffset()}`;
         img.hidden = index !== 0;
         return img;
     });
@@ -92,7 +92,7 @@ export async function reveal({ root, answer, animals, guess, owed, today, still,
     play.disabled = true;
     const thumbnail = card.querySelector('img');
     thumbnail.onerror = () => { thumbnail.hidden = true; };
-    thumbnail.src = `/api/next/${day}/${LOOK}.webp`;
+    thumbnail.src = `/api/next/${day}/${LOOK}.webp?clock=${new Date().getTimezoneOffset()}`;
     if (arena === 'water') for (const part of root.querySelectorAll('.nr-back [data-water]')) part[part.localName === 'img' ? 'src' : 'srcset'] = part.dataset.water;
     if (current) {
         $('art').onerror = () => { $('art').onerror = null; $('art').src = who.i; };

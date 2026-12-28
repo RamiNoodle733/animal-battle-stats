@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { once } = require('node:events');
 const { chromium } = require('playwright');
-const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
+const { FIRST, weekEnd } = require('../astro/src/lib/week.mjs');
 const { label } = require('../astro/src/lib/sunday-mail.mjs');
 const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
 const { payFor, EXTRA } = require('../lib/extreme-pay.mjs');
@@ -76,7 +76,7 @@ for (const [width, height] of [[375, 812], [320, 568]]) for (const on of [true, 
                     Object.assign(extreme, { game, last: day, played: 1, streak: 1 });
                     return ok({ action: 'extreme_diff', days: [game], coins: game.coins, xp: game.xp, levelsGained: [],
                         progression: { level: 3, xp: 5, xpToNext: 30 }, economy: player.economy });
-                case 'week': return ok({ week: { began: true, n: 1, starts: FIRST, ends: FIRST + WEEK },
+                case 'week': return ok({ week: { began: true, n: 1, starts: FIRST, ends: weekEnd(1) },
                     players: 3, place: 2, xp: 142, missing: 39, next: rows[0], rows });
                 default: return route.fulfill({ status: 401, json: {} });
             }

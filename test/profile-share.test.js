@@ -74,7 +74,7 @@ test('a guest challenge shows only the checked score and uses the game canonical
         assert.equal(preview('/score/' + n), PAGE);
         assert.equal(pictureOf('/score-card/' + n + '/7.jpg'), null, n);
     }
-    for (const day of ['', '0', '01', '-1', '1e3', '123456', 'Other', String(today + 2)]) {
+    for (const day of ['', '0', '01', '-1', '1e3', '123456', 'Other', String(require('../lib/game-day.mjs').latestDay(Date.now()) + 2)]) {
         const plain = preview('/score/0', day && 'd=' + day);
         assert.ok(plain.includes('og:url" content="https://animalbattlestats.com/score/0">'));
         assert.ok(plain.includes('og:image" content="/home.jpg">') && plain.includes('twitter:image" content="/home.jpg">'));

@@ -274,7 +274,7 @@ test('trial link uses the local day, shop price, visible impressions and per-acc
     const events = [], storage = new Map();
     let seen, line, tapped, dismissed = 0, requests = 0;
     const show = require('node:vm').runInNewContext(source + '\nshowTrial', {
-        ACCOUNT, TRIAL_DAYS, DAY, say, tongue, performance: { now: () => 0 },
+        ACCOUNT, TRIAL_DAYS, dayStart, calendarDay: dayNumber, say, tongue, performance: { now: () => 0 },
         document: { createElement: () => ({
             style: {}, dataset: {}, append(text, link) { Object.assign(this, { text, link }); },
             addEventListener(name, fn) { tapped = fn; }, remove() { line = null; }

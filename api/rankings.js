@@ -1,3 +1,4 @@
+const { dateKey, dayNumber } = require('../lib/game-day.mjs');
 /**
  * API Route: /api/rankings
  * Get power rankings leaderboard
@@ -116,9 +117,7 @@ module.exports = async function handler(req, res) {
         const battleStats = await BattleStats.find({}).lean();
         
         // Get yesterday's rankings for trend calculation
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayStr = yesterday.toISOString().split('T')[0];
+        const yesterdayStr = dateKey(dayNumber() - 1);
         const yesterdayRanks = await RankHistory.findOne({ date: yesterdayStr });
         
         // Create lookup maps
@@ -286,7 +285,7 @@ module.exports = async function handler(req, res) {
         });
         
         // Store today's rankings for tomorrow's trend calculation (async, don't wait)
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = dateKey();
         RankHistory.findOneAndUpdate(
             { date: todayStr },
             { 

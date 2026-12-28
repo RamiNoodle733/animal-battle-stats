@@ -667,7 +667,7 @@ async function loadFanVotes(a, b) {
     try {
         const response = await fetch(`/api/battles?action=matchup_votes&animal1=${encodeURIComponent(a.n)}&animal2=${encodeURIComponent(b.n)}`, {
             credentials: 'same-origin',
-            headers: { Accept: 'application/json', ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {}) }
+            headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json', ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {}) }
         });
         const body = await response.json();
         if (request !== fanRequest || !body.success || state.a !== a.s || state.b !== b.s || state.na > 1 || state.nb > 1) return;

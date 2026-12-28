@@ -276,7 +276,7 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
         {band.hide && (
             <script is:inline define:vars={{ midnight, hide: band.hide }}>
                 const link = document.currentScript.previousElementSibling;
-                const day = Math.floor((Date.now() - midnight) / 86400000);
+                const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000 - midnight) / 86400000);
                 if (hide.includes(day)) {
                     link.href = '/extreme-diff';
                     link.querySelector('b').textContent = 'Name an animal that barely wins';

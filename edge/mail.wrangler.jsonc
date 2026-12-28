@@ -6,5 +6,5 @@
     "preview_urls": false,
     "observability": { "enabled": false, "logs": { "invocation_logs": false } },
     "vars": { "ABS_ORIGIN": "https://animal-battle-stats.onrender.com" },
-    "triggers": { "crons": ["20,50 0-3 * * MON", "20 4 * * MON", "0 14 * * MON", "25,55 0-4 * * TUE"] }
+    "triggers": { "crons": ["0,30 15-18 * * MON", "0 19 * * MON", "5,35 15-19 * * TUE"] }
 }

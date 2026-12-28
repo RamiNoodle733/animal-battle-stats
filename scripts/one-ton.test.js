@@ -28,7 +28,7 @@ function account() {
         battlePoints: 0, economy: { ready: 0, extreme: { day, streak: 0, last: null, extra: { left: 0 } } } };
 }
 async function visit(t, { width = 375, height = 812, hash = '', blocked = false, motion = false, ...options } = {}) {
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760,
+    const context = await browser.newContext({ timezoneId: 'UTC', viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760,
         reducedMotion: motion ? 'no-preference' : 'reduce', serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();

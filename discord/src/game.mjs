@@ -4,7 +4,7 @@ import engine from '../../js/battle-engine.js';
 import pools from '../../data/extreme-diff-fighters.json';
 import extreme from '../../lib/extreme.js';
 import { NOBODY, ROUNDS, SECONDS, answers, deal, fight, totalOf } from '../../astro/src/lib/extreme-diff.mjs';
-import { dayNumber, dayStart } from '../../astro/src/lib/extreme-diff-day.mjs';
+import { dayNumber, dayStart, dateAt, startAt } from '../../lib/game-day.mjs';
 import animals from '../.build/fighters.json';
 
 export { ROUNDS, dayNumber, dayStart, totalOf };
@@ -41,8 +41,9 @@ export function answersOf(day) {
     return best.list;
 }
 
-// How long a day can still be played: until midnight UTC, or a little past it for a game already going.
-export const open = (day, now, started) => dayNumber(now) === day || Boolean(started && now >= dayStart(day + 1) && now < dayStart(day + 1) + OVERTIME);
+// How long a day can still be played: until local midnight, or a little past it for a game already going.
+export const open = (day, now, started, offset = 0) => dateAt(now, offset) === day ||
+    Boolean(started && now >= startAt(day + 1, offset) && now < startAt(day + 1, offset) + OVERTIME);
 
 // Milliseconds left on a fight's clock, and whether it is too late even for a slow phone.
 export const clock = (opened, now) => Math.max(0, SECONDS * 1000 - (now - opened));

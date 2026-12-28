@@ -9,9 +9,7 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const data = require('../data/roblox-matchups.json');
 const place = require('../data/roblox-game.json').placeId;
-// (an ES module with no imports, loaded as the other browser modules' tests load theirs)
-const linkSource = fs.readFileSync(path.join(root, 'astro/src/lib/matchup-link.js'), 'utf8');
-const loadLink = () => import(`data:text/javascript;base64,${Buffer.from(linkSource).toString('base64')}`);
+const loadLink = () => import('../astro/src/lib/matchup-link.js');
 const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'compare', 'siberian-tiger-vs-african-lion.html'));
 const read = (file) => fs.readFileSync(path.join(dist, file), 'utf8');

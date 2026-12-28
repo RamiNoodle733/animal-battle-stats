@@ -1,3 +1,4 @@
+import { startAt } from '../../lib/game-day.mjs';
 // The one store: every game, every board, and the edits that keep a board up to date. A Durable Object
 // handles one thing at a time, so two players finishing together can't overwrite each other.
 import { DurableObject } from 'cloudflare:workers';
@@ -54,13 +55,13 @@ export class Boards extends DurableObject {
     }
 
     // What the player may know right now. Answers and other people's picks only once they have finished.
-    view({ day, user, server, name }, game = this.load(day, user)) {
+    view({ day, user, server, name, offset = 0 }, game = this.load(day, user)) {
         const done = game.score !== null;
         const sent = done && Boolean(this.one('SELECT 1 FROM entries WHERE day = ? AND server = ? AND user = ?', day, server, user));
         return {
             day, name, done, sent,
-            open: open(day, Date.now(), game.picks.length || game.opened),
-            ends: dayStart(day + 1) - Date.now(),
+            open: open(day, Date.now(), game.picks.length || game.opened, offset),
+            ends: startAt(day + 1, offset) - Date.now(),
             rounds: roundsOf(day),
             results: results(day, game.picks),
             clock: game.opened ? clock(game.opened, Date.now()) : null,
@@ -96,7 +97,7 @@ export class Boards extends DurableObject {
         if (step === 'send') return this.send(player, game);
         if (!Number.isInteger(round) || round < 0 || round >= ROUNDS) return no(400, 'That isn’t one of today’s fights.');
         if (round < game.picks.length) return { status: 200, body: this.view(player, game) };
-        if (!open(day, now, game.picks.length || game.opened)) return no(409, 'This day is over. Type /extremediff in the channel for the new fights.');
+        if (!open(day, now, game.picks.length || game.opened, player.offset)) return no(409, 'This day is over. Type /extremediff in the channel for the new fights.');
         if (round > game.picks.length) return no(409, 'Finish the fight before this one first.');
         if (step === 'open') {
             if (!game.opened) { game.opened = now; this.save(day, user, game); }

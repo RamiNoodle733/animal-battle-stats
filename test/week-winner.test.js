@@ -112,7 +112,7 @@ test('the first fight is on land even if it moves from water, with the other fig
 
 test('payment and records replay the same seven across rollover and reject unrelated choices', async t => {
     const animal = 'honey-badger', round = 42;
-    const d = dayNumber(weekEnd(2) - 1);
+    const d = 19; // Sunday of week two, even when the world table is still open on Monday.
     const start = 'extra-42-' + 'a'.repeat(24);
     const models = await loadFighters();
     const fights = dealExtra(round, pools, animal);

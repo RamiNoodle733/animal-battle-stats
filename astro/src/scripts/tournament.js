@@ -66,7 +66,7 @@ const indexReady = loadAnimalIndex().then((list) => {
 });
 
 function headers(json = false) {
-    const result = { Accept: 'application/json' };
+    const result = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (json) result['Content-Type'] = 'application/json';
     if (window.ABS_TOKEN) result.Authorization = `Bearer ${window.ABS_TOKEN}`;
     return result;
@@ -132,7 +132,7 @@ function paintMode() {
     mode.classList.toggle('ranked', Boolean(user));
     mode.querySelector('img').src = `/images/ui/icons/${user ? 'medal' : 'lock'}.svg`;
     $('[data-mode-text]').innerHTML = user
-        ? `<b>Ranked</b> Playing as ${escapeHtml(user.displayName || user.username)}. The first ${pay.cap} picks a day pay ${pay.coins} BP and ${pay.xp} XP each. Your first finished bracket each UTC day updates battle ratings and pays on top.`
+        ? `<b>Ranked</b> Playing as ${escapeHtml(user.displayName || user.username)}. The first ${pay.cap} picks a day pay ${pay.coins} BP and ${pay.xp} XP each. Your first finished bracket each local day updates battle ratings and pays on top.`
         : `<b>Casual</b> The first ${pay.cap} picks a day are worth ${pay.coins} BP, ${pay.xp} XP and the animal’s card each. <a class="link" href="${loginHere('/tournament')}">${wayIn()}</a> to keep them and to play ranked.`;
 }
 
@@ -153,7 +153,7 @@ async function paintRecent() {
 async function loadRatings() {
     const list = $('[data-ratings]');
     try {
-        const response = await fetch('/api/battles', { headers: { Accept: 'application/json' } });
+        const response = await fetch('/api/battles', { headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' } });
         if (!response.ok) throw new Error(String(response.status));
         const body = await response.json();
         const entries = Object.entries(body.data || {});
@@ -282,7 +282,7 @@ function paintFight() {
 async function loadFans(a, b, token) {
     try {
         const params = new URLSearchParams({ action: 'matchup_votes', animal1: a.n, animal2: b.n });
-        const response = await fetch(`/api/battles?${params}`, { headers: { Accept: 'application/json' } });
+        const response = await fetch(`/api/battles?${params}`, { headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' } });
         const body = await response.json();
         if (token !== state.token) return;
         const aVotes = Number(body.data?.animal1Votes) || 0;

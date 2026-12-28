@@ -1,5 +1,4 @@
-// The days on a player's profile: rows of seven, Day 1 to Day 7 and so on, because a new day of Extreme Diff
-// starts at 6 PM in one place and at midnight in another. The page (scripts/profile.js) and the shared
+// Each player's dates are shown in rows of seven. The page and the shared
 // picture (server/player-card.js) both draw it from here.
 import { nextStreak, unpackGrades } from '../../../lib/extreme-pay.mjs';
 

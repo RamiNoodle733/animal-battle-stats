@@ -46,7 +46,7 @@ const press = (page, name) => page.locator(`[data-${name}]`).evaluate((button) =
 // answers: { 'POST rare': (body) => [status, data] }. Nothing ever reaches a real server.
 async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', ticking = false, down = false, user = null, answers = {}, path: address = '/rare-spawn' } = {}) {
     const touch = size.width < 760;
-    const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const context = await browser.newContext({ timezoneId: 'UTC', viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, reducedMotion: 'reduce', serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
     page.wrong = [];

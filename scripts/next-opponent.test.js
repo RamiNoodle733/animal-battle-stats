@@ -25,7 +25,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 async function visit(t, { width = 375, height = 812, motion = false, saved = true } = {}) {
-    const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 760, isMobile: width < 760 && !safari, reducedMotion: motion ? 'no-preference' : 'reduce', serviceWorkers: 'block', locale: 'en-US' });
+    const context = await browser.newContext({ timezoneId: 'UTC', viewport: { width, height }, hasTouch: width < 760, isMobile: width < 760 && !safari, reducedMotion: motion ? 'no-preference' : 'reduce', serviceWorkers: 'block', locale: 'en-US' });
     t.after(() => context.close());
     const page = await context.newPage();
     const state = { page, began: true, at: 0, user: null, photos: [], guesses: [], claims: [], broken: [] };
@@ -44,7 +44,7 @@ async function visit(t, { width = 375, height = 812, motion = false, saved = tru
         return route.fulfill({ status: 401, json: {} });
     });
     await page.route('**/api/next/**', (route) => {
-        const [, day, look] = /\/api\/next\/(\d+)(?:\/(\d)\.webp)?$/.exec(route.request().url());
+        const [, day, look] = /\/api\/next\/(\d+)(?:\/(\d)\.webp)?$/.exec(new URL(route.request().url()).pathname);
         if (!look) return route.fulfill({ json: state.began ? { day: Number(day), began: true, animal: 'hedgehog', at: state.at, x, y, r } : { day: Number(day), began: false } });
         state.photos.push([Number(day), Number(look)]);
         if (state.missing) return route.fulfill({ status: 404, body: '' });

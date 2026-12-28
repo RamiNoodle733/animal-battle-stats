@@ -92,6 +92,7 @@ test('tournament rewards are tied to completion rather than quitting', () => {
     );
 
     assert.match(completion, /action:\s*'tournament_participate'/);
-    assert.match(completion, /toISOString\(\)\.split\('T'\)\[0\]/);
+    assert.match(completion, /const dayKey = dateKey\(\)/);
+    assert.match(completion, /sourceId: dayKey/);
     assert.doesNotMatch(quit, /action:\s*'tournament_participate'/);
 });

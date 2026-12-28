@@ -14,7 +14,6 @@ import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/e
 import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { remember } from './extreme-record.js';
-import { makeWorld } from './extreme-diff-world.js';
 import { extraRounds } from './extra-rounds.js';
 import { preparePrizes } from './load-effects.js';
 import { counts, startId } from '../../../lib/allowance.mjs';
@@ -680,7 +679,7 @@ function intro() {
     rivals?.intro(played, game.sent);
     if (league) league.intro();
     else $('[data-league-new]').hidden = false;
-    if (!game.sent) world.intro();
+    if (!game.sent) prepareWorld().then(() => world.intro()).catch(() => {});
     drawRecord();
     $('[data-play]').disabled = false;
     $('[data-play-text]').textContent = !wanted && (played || game.startedAt) ? say('Keep going: fight {n}', { n: played + 1 }) : say('Play');
@@ -733,7 +732,13 @@ function prepareLeague() {
 $('[data-league-new]').addEventListener('click', () => {
     if (!league) prepareLeague().then(() => league.start()).catch(retry);
 });
-const world = makeWorld({ root, today, animalNamed, onNext(number) { nextNumber = number; pay?.next(number); } });
+// Scores are optional on the start screen. Load their table separately from the fights.
+let world, loadingWorld;
+function prepareWorld() {
+    return loadingWorld ||= import('./extreme-diff-world.js').then(({ makeWorld }) => {
+        world = makeWorld({ root, today, animalNamed, onNext(number) { nextNumber = number; pay?.next(number); } });
+    }).catch(error => { loadingWorld = null; throw error; });
+}
 const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals?.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
 // A new visitor can start without downloading the score and guess screens.
 // Start fetching them at the first pick, well before the seventh verdict.
@@ -749,7 +754,7 @@ function prepareTalk() {
 }
 const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420);
 function prepareFinish() {
-    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk()]).then(([module]) => {
+    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk(), prepareWorld()]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak, home });
@@ -935,11 +940,11 @@ function inWords() {
     if (questions) translate(questions);
     midnight();
 }
-// Midnight UTC on the visitor's own clock.
+// Midnight on the visitor's own clock.
 function midnight() {
     const node = document.querySelector('[data-local-time]');
     const next = new Date();
-    next.setUTCHours(24, 0, 0, 0);
+    next.setHours(24, 0, 0, 0);
     if (node) node.textContent = say('That’s {time} where you are.', { time: next.toLocaleTimeString(tongue() === 'en' ? [] : tongue(), { hour: 'numeric', minute: '2-digit' }) });
 }
 midnight();
@@ -1011,7 +1016,7 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     if (together) return openLeague();
 }).catch(retry);
 
-// A page left open past midnight UTC opens on the new day, or offers it under the score. The start screen also
+// A page left open past midnight, your time opens on the new day, or offers it under the score. The start screen also
 // follows a game that another tab has taken further.
 function checkDay() {
     if (document.hidden || !roster.length) return;

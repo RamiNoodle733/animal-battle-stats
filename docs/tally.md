@@ -52,7 +52,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     week_play                               tap on that button
     week_more                               One more round tapped in the weekly place
     week_join                               account made from that place
-    daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and UTC day
+    daily_back                              Opened Extreme Diff after finishing yesterday here, once per device and local day
     zoom_start, zoom_finish                  Way Too Close, a round of five photos
     zoo_open_potter_park, zoo_guess_potter_park   first real visit and first guess per device at this zoo
     zoo_done_potter_park, zoo_send_potter_park, zoo_on_potter_park   finish, successful share or copy, daily game link, once per local day
@@ -86,7 +86,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     sign_up                                  a new account, however it was made
     quick_made                               a new one tap account, also in sign_up
     quick_password                           first password or linked sign-in
-    quick_back                               first counted finish on a later UTC game day
+    quick_back                               first counted finish on a later local game day
     quick_kept                               first of quick_password and quick_back, once
     guest_limit                              guest reached the daily extra-round limit
     limit_typed                              first input in the form at that limit, once per wall

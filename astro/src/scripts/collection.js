@@ -161,7 +161,7 @@ function paintDaily(daily) {
     const button = $('[data-col-daily-claim]');
     button.hidden = daily.claimed;
     $('[data-col-daily-note]').textContent = daily.claimed
-        ? 'Claimed. A new card comes at midnight UTC.'
+        ? 'Claimed. A new card comes at midnight, your time.'
         : daily.owned ? 'You have it: claim it for BattlePoints instead.' : `${daily.tier} tier, free today.`;
 }
 

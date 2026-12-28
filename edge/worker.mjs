@@ -27,7 +27,7 @@ import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
 import players from '../server/player-links.js';
 import { chatFight } from './chat-fight.mjs';
-import { dayNumber } from '../astro/src/lib/extreme-diff-day.mjs';
+import { dateAt, offsetOf } from '../lib/game-day.mjs';
 import { nextOpponent } from '../lib/next-opponent.mjs';
 import { LOOK } from '../astro/src/lib/next-pay.mjs';
 import { fileOf } from '../astro/src/lib/zoom.mjs';
@@ -233,7 +233,8 @@ async function nextPhoto(request, env, url) {
     if (!isRead(request.method) || !match) return missing();
     const day = Number(match[1]);
     const look = match[2];
-    const today = dayNumber(Date.now());
+    // Image requests cannot set custom headers, so they carry the same offset in the query.
+    const today = dateAt(Date.now(), offsetOf(request.headers.get('X-Clock') ?? (look ? url.searchParams.get('clock') : null)));
     if (day > today + 1 || (!look && day < today - 14) || (day > today && look && look !== '1' && look !== String(LOOK))) return missing();
     const opponent = nextOpponent(day);
     if (!opponent) return missing();
@@ -250,7 +251,7 @@ async function nextPhoto(request, env, url) {
     if (photo.status !== 200) return missing();
     // Asset redirects, validators and other headers could identify the original.
     return finish(new Response(head ? null : photo.body, { headers: { 'Content-Type': 'image/webp' } }),
-        url, { cacheControl: 'public, max-age=31536000, immutable' });
+        url, { cacheControl: 'private, no-store' });
 }
 
 export async function handle(request, env) {

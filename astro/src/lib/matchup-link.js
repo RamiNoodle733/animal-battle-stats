@@ -1,7 +1,6 @@
-// The UTC day the game counts in: floor(unix seconds / 86400).
-export const utcDay = (ms = Date.now()) => Math.floor(ms / 86400000);
+export { dayIndex as utcDay } from '../../../lib/game-day.mjs';
 
-// The game's TODAY'S MATCHUP on UTC day `day`: pairs[(day * step) % #pairs], as the game's Shared Game/Matchups counts it
+// The game's TODAY'S MATCHUP on calendar day `day`: pairs[(day * step) % #pairs], as the game's Shared Game/Matchups counts it
 // (from 1 there). The same pair stands on the game's stage that day.
 export function pairForDay(pairs, step, day) {
     if (!pairs?.length) return null;

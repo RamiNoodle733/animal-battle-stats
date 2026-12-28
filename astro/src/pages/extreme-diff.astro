@@ -1,6 +1,6 @@
 ---
 // Extreme Diff: name an animal that wins the fight, but only just. Seven fights a day, the same for
-// everyone (data/extreme-diff-fighters.json, changing at midnight UTC), no account.
+// everyone (data/extreme-diff-fighters.json, changing at midnight, your time), no account.
 import Base from '../layouts/Base.astro';
 import ExtremeDiff from '../components/ExtremeDiff.astro';
 import Tongues from '../components/Tongues.astro';
@@ -14,7 +14,7 @@ const description = `A daily animal game: name an animal that wins the fight, bu
 // Dec 23, 2026): seven prompts a day, 25 seconds each, the same for everyone, and rare answers score more.
 const questions = [
     { q: 'How is a fight scored?', a: `By how close it was. If your animal wins with 1 HP left, that’s 100 points. With 40 HP left it’s ${pointsFor(40)}, and with 90 left it’s ${pointsFor(90)}. Losing or drawing scores nothing. A perfect day is ${MAX_SCORE}.` },
-    { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight UTC.', local: true },
+    { q: 'When do the new fights come?', a: 'Everybody gets the same seven new ones, every day at midnight, your time.', local: true },
     { q: 'Is it free?', a: 'Yes. The seven fights are free every day, and you don’t need an account. A free account keeps your streak, XP and BattlePoints on every device.' },
     // People look for "animal wordle" more than for any other animal game (Google Trends, United States, 2026).
     { q: 'Is it an animal Wordle?', onlyHere: true, a: 'It works like one: new every day, the same for everybody, and you can send your result without giving anything away. But there’s no secret word. A lot of animals win each fight, and the one that barely makes it scores best. Extreme Diff isn’t connected to Wordle.' },

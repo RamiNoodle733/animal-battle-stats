@@ -168,7 +168,7 @@ async function handlePost(req, res) {
         downvotes: []
     });
 
-    // One eligible Arena reply per UTC day. Extra posts cannot farm the reply cap.
+    // One eligible Arena reply per player day. Extra posts cannot farm the reply cap.
     if (path) await threads.replied(ChatMessage, path, message);
     let reward = null;
     if (qualifyingReply) {

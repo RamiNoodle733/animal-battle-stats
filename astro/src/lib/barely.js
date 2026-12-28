@@ -19,9 +19,9 @@ const models = Object.fromEntries(['land', 'water'].map((arena) => [arena, new M
 const AHEAD = 100;
 export const built = dayNumber(Date.now());
 export const midnight = dayStart(built);
-const secrets = Array.from({ length: AHEAD + 1 }, (none, ahead) => secretOn(built + ahead, pools));
+const secrets = Array.from({ length: AHEAD + 2 }, (none, index) => secretOn(built + index - 1, pools));
 
-const hiddenDays = (slug) => secrets.flatMap((secret, day) => (secret.has(slug) ? [day] : []));
+const hiddenDays = (slug) => secrets.flatMap((secret, index) => (secret.has(slug) ? [index - 1] : []));
 
 export function matchupBand(a, b) {
     const band = bandFor([a, b].map(({ slug, name }) => ({ s: slug, n: name })), pools);

@@ -131,7 +131,7 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
 });
 
 test('weekly extreme diffs count days 6 through 12 and ties share a place', async t => {
-    const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
+    const { FIRST, weekEnd } = require('../astro/src/lib/week.mjs');
     const rows = [5, 6, 12, 13].map(d => ({ ...row, d, x: 1 }));
     rows.push({ ...extra, d: 7, x: 7 }); // Lifetime stats only, even on a changed record request.
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => rows }) }));
@@ -147,8 +147,8 @@ test('weekly extreme diffs count days 6 through 12 and ties share a place', asyn
     });
     const read = async now => (await readRecord({ _id: 'player' }, true, now)).week;
     assert.equal(await read(FIRST - 1), null);
-    assert.deepEqual(await read(FIRST + WEEK - 1), { extreme: 2, place: 3 });
-    assert.equal(await read(FIRST + 2 * WEEK), null);
+    assert.deepEqual(await read(weekEnd(1) - 1), { extreme: 2, place: 3 });
+    assert.equal(await read(weekEnd(2)), null);
     assert.equal(calls, 1);
     assert.ok(Round.schema.indexes().some(([keys]) => Object.keys(keys).join() === 'd,x,u'));
 });

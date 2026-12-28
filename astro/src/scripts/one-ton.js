@@ -1,3 +1,4 @@
+import { latestDay } from '../../../lib/game-day.mjs';
 import { afterRound } from './after-round.js';
 import { burst, preparePrizes } from './load-effects.js';
 import { medal } from '../lib/prize.mjs';
@@ -23,7 +24,7 @@ const $ = selector => root.querySelector(selector);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const nowDay = () => dayNumber(Date.now());
 const today = nowDay();
-let link = challenge(location.hash, today);
+let link = challenge(location.hash, latestDay(Date.now()));
 const extraKey = location.hash.slice(5);
 const extra = location.hash.startsWith('#run-') && isCode(extraKey) && readTon().runs?.['extra-' + extraKey];
 let key = link?.key ?? (extra ? extraKey : today);
@@ -252,7 +253,7 @@ async function standings(fresh = false) {
     if (fresh === true && coins && !other && (!user || paid?.has(id))) burst($('[data-total]'), pay);
     const timeout = setTimeout(() => { if (signal === request.signal) request.abort(); }, 7000);
     try {
-        const headers = { Accept: 'application/json' };
+        const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
         if (window.ABS_TOKEN) headers.Authorization = 'Bearer ' + window.ABS_TOKEN;
         const response = await fetch('/api/community?action=ton&n=' + run.n + '&left=' + run.left,
             { signal, cache: 'no-store', headers });

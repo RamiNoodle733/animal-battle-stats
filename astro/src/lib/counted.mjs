@@ -1,4 +1,4 @@
-import { dayNumber } from '../../../lib/game-day.mjs';
+import { calendarDay, dayNumber } from '../../../lib/game-day.mjs';
 // What our own counter counts (edge/tally.mjs): how often a game is started and finished, and a few other steps. The pages say the name of
 // what happened and nothing else (scripts/analytics.js). A round that isn't the day's own one counts under a name of its own, with "_more".
 // Our five Roblox games (lib/five.mjs): taps on each by the place they stand in, and how often the card under a finished round was seen.
@@ -66,7 +66,7 @@ export function quickStep(user, step, count, now = Date.now()) {
         const saved = JSON.parse(globalThis.localStorage.getItem(key));
         if (step === 'made') {
             if (saved?.id === user.id) return;
-            globalThis.localStorage.setItem(key, JSON.stringify({ id: user.id, day: dayNumber(Date.parse(user.createdAt) || now), safe: false, back: false, kept: false }));
+            globalThis.localStorage.setItem(key, JSON.stringify({ id: user.id, day: calendarDay(Date.parse(user.createdAt) || now), safe: false, back: false, kept: false }));
             count('quick_made');
             return;
         }

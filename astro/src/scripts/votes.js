@@ -10,7 +10,7 @@ function normalizeVote(value) {
 }
 
 function authHeaders() {
-    const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json', 'Content-Type': 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
     return headers;
 }
@@ -28,7 +28,7 @@ function whenUserKnown(timeout = 2500) {
 
 // Map of animal name -> { up, down, mine, id }
 export async function loadVotes() {
-    const response = await fetch('/api/rankings', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    const response = await fetch('/api/rankings', { credentials: 'same-origin', headers: { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' } });
     if (!response.ok) throw new Error(`rankings ${response.status}`);
     const body = await response.json();
     const map = new Map();

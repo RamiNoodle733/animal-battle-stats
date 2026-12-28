@@ -1,3 +1,4 @@
+import { calendarDay, syncClock } from '../../../lib/game-day.mjs';
 import { burst } from './load-effects.js';
 import { PRIZE } from '../lib/prize.mjs';
 // Behaviour shared by every screen: HUD menus, quick search, sound effects,
@@ -286,7 +287,8 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     if (away && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
         return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN }));
     }
-    const headers = { Accept: 'application/json' };
+    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
+    headers['X-Zone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (action === 'me' && document.querySelector('[data-extreme]')) headers['X-Extreme'] = '1';
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -295,6 +297,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
     const patience = setTimeout(() => stop.abort(), 20000);
     const request = fetch(`/api/auth?action=${action}`, { method, credentials: 'same-origin', headers, body: body ? JSON.stringify(body) : undefined, signal: stop.signal })
         .then(async (response) => {
+            syncClock(response.headers?.get?.('Date'), response.headers?.get?.('X-Game-Day'));
             // An answer that can't be read is no answer. A broken page sent as 200 must not pass for a saved score or a guest.
             const answer = await response.json().catch(() => null);
             return { ok: response.ok && answer !== null, status: response.status, body: answer || {} };
@@ -619,7 +622,7 @@ async function signedIn(who) {
     // Keep the device limit in place after logout. Retries use the original start id.
     const prior = keptRounds().starts;
     const today = dayNumber(Date.now());
-    if (prior && !prior.attached && (prior.day === today || (prior.day === today - 1 && dayNumber(+new Date(user.createdAt)) === today))) {
+    if (prior && !prior.attached && (prior.day === today || (prior.day === today - 1 && calendarDay(+new Date(user.createdAt)) === today))) {
         const round = prior.starts[0];
         const first = prior.answers?.[round];
         if (first) {
@@ -752,7 +755,7 @@ export async function whoNow() {
     return window.ABS_USER;
 }
 
-// Midnight UTC may have passed, and today's fights may have been played in another tab or on the page that Back
+// Midnight may have passed, and today's fights may have been played in another tab or on the page that Back
 // just left. A page about the day starts over. Anywhere else only the header is asked for again.
 const dayNow = () => {
     const day = dayNumber(Date.now());

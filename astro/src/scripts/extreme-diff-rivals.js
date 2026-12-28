@@ -1,3 +1,4 @@
+import { latestDay } from '../../../lib/game-day.mjs';
 // Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
 // rivals on the player's account, on the start screen and the score screen.
 import { person } from './person.js';
@@ -24,7 +25,7 @@ export function makeRivals({ root, today, animalNamed, land }) {
     const sender = /^\/beat\/([A-Za-z0-9_]{3,20})$/.exec(location.pathname)?.[1];
     const score = location.pathname.startsWith('/score/') ? guestScore(location.pathname.slice(7)) : null;
     const extra = score !== null && guestExtra(params.get('s'), land);
-    const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), today);
+    const day = score === null ? whole(sender ? 'd' : 'day', 99999) : guestDay(params.get('d'), latestDay(Date.now()));
     const sentDay = extra ? today : (day || today + 1) - 1;
     const sentScore = sender ? null : score ?? whole('beat', MAX_SCORE);
     const invited = sender || sentScore !== null;
@@ -81,7 +82,7 @@ export function makeRivals({ root, today, animalNamed, land }) {
         if (found && !found.hidden && found.username !== window.ABS_USER?.username) {
             friend = found;
             const played = (day) => found.extreme.days.find(([each]) => each === day);
-            const game = played(today) || played(sentDay);
+            const game = played(sentDay) || played(today);
             dare = game ? { score: game[1], day: game[0] } : null;
         }
         draw();

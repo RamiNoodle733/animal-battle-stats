@@ -1,7 +1,7 @@
 // What the Worker says to Discord, and how it knows who is asking: signatures, play links, the words in the
 // channel. The web API itself is in api.mjs, and the command in setup.mjs.
 import { squares } from '../../astro/src/lib/extreme-diff.mjs';
-import { dayStart, nameOf, roundsOf } from './game.mjs';
+import { nameOf, roundsOf } from './game.mjs';
 
 const text = new TextEncoder();
 const bytes = (hex) => Uint8Array.from(hex.match(/../g) || [], (pair) => Number.parseInt(pair, 16));
@@ -49,7 +49,6 @@ const row = (...buttons) => [{ type: 1, components: buttons }];
 const quiet = { parse: [] }; // names never ping anyone
 const plain = (name) => name.replace(/[\p{C}]/gu, '').replace(/[\\*_~`|<>[\]()#@:]/g, '\\$&') || 'Someone';
 const points = (score) => `${score} ${score === 1 ? 'point' : 'points'}`;
-const next = (day) => `<t:${dayStart(day + 1) / 1000}:R>`;
 
 // The one message a server gets each day: the seven fights, and everyone who has sent a result. It shows
 // how close each fight was and never which animal anyone picked.
@@ -58,11 +57,11 @@ export function boardMessage(env, day, players) {
     const lines = [
         `## Extreme Diff, day ${day + 1}`,
         'Name an animal that wins each fight, but only just. Seven fights, 30 seconds each, the same for everyone.',
-        `**Today’s fights:** ${fights}`,
+        `**Fights:** ${fights}`,
         '',
-        '**Today’s board**'
+        '**Scores**'
     ];
-    const foot = `-# New fights ${next(day)}. Keep a streak and earn rewards on [Animal Battle Stats](<${SITE}>).`;
+    const foot = `-# New fights at midnight, your time. Keep a streak and earn rewards on [Animal Battle Stats](<${SITE}>).`;
     let room = 1900 - lines.join('\n').length - foot.length;
     let place = 0;
     for (const [index, { name, score, grades }] of players.entries()) {
@@ -85,7 +84,7 @@ export const sorry = (content) => whisper(content);
 // Only the player sees this. `link` opens the game as them.
 export function invite({ day, link, score, playing, board }) {
     const where = board?.message ? ` Today’s board: https://discord.com/channels/${board.server}/${board.channel}/${board.message}` : '';
-    const words = score !== null ? `You scored ${points(score)} today. New fights ${next(day)}.`
+    const words = score !== null ? `You scored ${points(score)} on day ${day + 1}. New fights at midnight, your time.`
         : `${playing ? 'Your game is waiting where you left it.' : 'Seven fights, 30 seconds each, one try a day.'} This link is yours: whoever opens it plays as you.`;
     return whisper(words + where, row(
         { type: 2, style: LINK, label: score !== null ? 'See the board and the answers' : playing ? 'Keep playing' : 'Open the game', url: link },

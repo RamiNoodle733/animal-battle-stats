@@ -213,16 +213,17 @@ test('a missing, blocked or broken save counts as not played', async () => {
     }
 });
 
-test('the home page opens on the right animal, even weeks after it was built', built, async () => {
+test('the home page opens on the right animal, west of UTC on build day and weeks later', built, async () => {
     const { deal } = await rules;
     for (const file of ['index.html', 'powerscaling.html']) {
         const html = page(file);
         const day = Number(html.match(/data-daily-game data-day="(-?\d+)"/)[1]);
         const later = JSON.parse(html.match(/const later = ("(?:[^"\\]|\\.)+");/)[1]);
         const openers = JSON.parse([...later].reverse().join(''));
-        assert.equal(openers.length, 42, file);
-        assert.ok(!html.includes(`"${openers[1][1]}"`), `${file} names tomorrow’s first opponent`);
-        openers.forEach(([slug, name, picture], ahead) => {
+        assert.equal(openers.length, 43, file);
+        assert.ok(!html.includes(`"${openers[2][1]}"`), `${file} names tomorrow’s first opponent`);
+        openers.forEach(([slug, name, picture], index) => {
+            const ahead = index - 1;
             assert.equal(slug, deal(day + ahead, pools)[0].slug, `${file}, ${ahead} days on`);
             assert.match(name, /^an? [A-Z]/);
             assert.ok(fs.existsSync(path.join(root, 'dist', picture)), picture);

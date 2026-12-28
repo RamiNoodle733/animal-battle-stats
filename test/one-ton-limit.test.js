@@ -26,6 +26,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
     };
     node('[data-again]').parentElement = node('actions');
     const context = {
+        latestDay: require('../lib/game-day.mjs').latestDay,
         ...device, ...allowance, ...ton, ...require('../astro/src/scripts/one-ton-save.js'),
         ...require('../astro/src/lib/guest-level.mjs'), count: String, say, flag, Date, document: node('document'), location: { hash }, history: { replaceState: noop },
         matchMedia: () => ({ matches: true }), addEventListener: noop, measure: noop, makeReminder: () => noop,

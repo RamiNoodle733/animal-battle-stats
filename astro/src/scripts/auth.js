@@ -219,7 +219,7 @@ async function post(action, body) {
     const response = await fetch(`/api/auth?action=${action}`, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'X-Clock': String(new Date().getTimezoneOffset()), 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify(body)
     }).catch(() => null);
     const data = await response?.json().catch(() => ({}));

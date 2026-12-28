@@ -1,6 +1,6 @@
 # Seven fights on a game’s tier list
 
-At midnight UTC the next row opens for everyone. A round in progress keeps its original date. The list repeats after 60 days.
+The next row opens at midnight, your time. A round in progress keeps its original date. The list repeats after 60 days.
 Send a different animal within 30 seconds each time. You cannot send the opponent’s own kind. In fights four and seven the pack attacks together, starting at zero. The lone animal finishes one before hitting the next. Each animal gets its own first attack.
 
 A win uses remaining health including armor, rounded to 1 through 99 percent. One percent earns 100 points. Otherwise subtract the percentage from 100. A loss, draw or timeout earns zero. The server checks all seven picks. Four actual picks are needed for pay and the shared streak.

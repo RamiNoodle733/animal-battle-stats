@@ -26,8 +26,8 @@ const pools = require('../../data/extreme-diff-fighters.json');
 
 export const LINK = 'https://animalbattlestats.com/extreme-diff';
 
-// The last day that is over. Days are counted from 0 and shown from 1.
-export const lastDay = (now) => dayNumber(now) - 1;
+// The last day over even at UTC-12. Days are counted from 0 and shown from 1.
+export const lastDay = (now) => dayNumber(now - 12 * 3600000) - 1;
 
 // The first line, about the day's biggest fight or the whole picture. Every answer is an extreme
 // diff win, so each of these is true on any day.

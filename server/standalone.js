@@ -39,7 +39,8 @@ const { createRouter } = require('./routes');
 const { compareRequest, challengePreview, previewRoster, cardRound } = require('./challenge-preview');
 const { clipPreview } = require('./clip-preview');
 const { roundOf, leagueOf, linkPreview, pageFor, pictureOf } = require('./player-links');
-const { dayNumber } = require('../astro/src/lib/extreme-diff-day.mjs');
+const { latestDay, dayNumber } = require('../lib/game-day.mjs');
+const { accountDay, withClock } = require('./player-clock');
 
 const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
@@ -510,7 +511,7 @@ async function serveCard(req, res, pathname, search) {
 async function servePlayer(req, res, pathname) {
     res.setHeader('Cache-Control', 'no-store');
     const wanted = matchupRoster() && pictureOf(pathname);
-    if (!wanted || wanted.day > dayNumber(Date.now())) return res.writeHead(404).end();
+    if (!wanted || wanted.day > latestDay(Date.now())) return res.writeHead(404).end();
     const { username, score, day } = wanted;
     if (score !== undefined) {
         const draw = () => require('./player-card').drawScore(STATIC_DIR, score, day, roster);
@@ -522,15 +523,17 @@ async function servePlayer(req, res, pathname) {
         const [slug, animal] = [...roster].find(([, { name }]) => name === player?.animal) || [];
         return player && drawPlayer(STATIC_DIR, player, animal, day, slug);
     };
-    return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}`, draw, { lasts: 600, cacheControl: 'public, max-age=600' });
+    return sendPicture(req, res, `player/${username.toLowerCase()}/${day ?? ''}/${dayNumber()}`, draw, { lasts: 600, cacheControl: 'private, no-store' });
 }
 
 // Today's table of a league. A friend may finish any minute, so it is drawn again soon.
-async function serveLeague(req, res, pathname) {
+async function serveLeague(req, res, pathname, search) {
     res.setHeader('Cache-Control', 'no-store');
     const own = roundOf(pathname);
     const code = matchupRoster() && (own || leagueOf(pathname));
     if (!code) return res.writeHead(404).end();
+    const sent = Number(new URLSearchParams(search).get('d')) - 1;
+    const day = Number.isSafeInteger(sent) && sent >= 0 && sent <= latestDay(Date.now()) ? sent : dayNumber();
     const draw = async () => {
         await require('../lib/mongodb').connectToDatabase();
         if (own) {
@@ -540,10 +543,10 @@ async function serveLeague(req, res, pathname) {
             });
             return round && require('./round-card').drawRound(STATIC_DIR, round, roster.get(round.first));
         }
-        const league = await require('../lib/leagues').table(code);
+        const league = await require('../lib/leagues').table(code, Date.now(), day);
         return league && require('./league-card').drawLeague(STATIC_DIR, league, (slug) => roster.get(slug));
     };
-    return sendPicture(req, res, `${own ? 'round' : 'league'}/${code}`, draw, { lasts: 60, cacheControl: 'public, max-age=60' });
+    return sendPicture(req, res, `${own ? 'round' : 'league'}/${code}/${own ? '' : day}`, draw, { lasts: 60, cacheControl: own ? 'public, max-age=60' : 'private, no-store' });
 }
 
 function serveFile(req, res, found, status = 200) {
@@ -627,6 +630,10 @@ async function runApi(req, res, match, query) {
 
     const handler = loadHandler(match.route.file);
     try {
+        await accountDay(req, path.basename(match.route.file));
+        if (req.headers['x-clock'] !== undefined && req.query.action === 'me') {
+            res.setHeader('X-Game-Day', String(dayNumber()));
+        }
         await handler(req, res);
     } catch (error) {
         console.error(`[api] ${req.method} ${req.url}`, error);
@@ -748,7 +755,7 @@ async function handle(req, res) {
     }
     if (pathname.startsWith('/league-card/') || pathname.startsWith('/round-card/')) {
         if (!isRead) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
-        return serveLeague(req, res, pathname);
+        return serveLeague(req, res, pathname, search);
     }
 
     let targetPath = playerPage || pathname;
@@ -879,7 +886,7 @@ let stopping = false;
 
 function answer(req, res) {
     if (stopping) res.setHeader('Connection', 'close');
-    const handled = handle(req, res).catch((error) => {
+    const handled = withClock(req.headers, () => handle(req, res)).catch((error) => {
         console.error('[server]', error);
         if (!res.headersSent) {
             res.statusCode = 500;

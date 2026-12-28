@@ -23,7 +23,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 async function phone(t, width = 375, time = dayStart(6) + 3600000) {
-    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 667 : 568 },
+    const page = await browser.newPage({ timezoneId: 'UTC', viewport: { width, height: width === 375 ? 667 : 568 },
         reducedMotion: 'reduce', serviceWorkers: 'block' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

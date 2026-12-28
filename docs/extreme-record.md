@@ -6,7 +6,7 @@ Open `/profile#record` for the most played game first. A result link such as `/p
 
 A finished round has a game, a key, the play day and the small set of results needed for the record. The device holds the newest 400 per game under `abs-record-<game>`. Storage failures keep a copy for the open page. Finishing a round or visiting the guest profile loads the code on demand. Sign-in sends waiting answers to `/api/auth?action=game-record` in batches of up to 60. A failed upload stays on this browser for the same account. Only the positions in `kept` and `refused` leave the queue. An empty array prevents importing old games again.
 
-The server takes the account from the signed request. It skips invalid answers and entries larger than 4 KB individually. In `game_rounds` the unique index on account, game and key prevents double counting, including retries and overlaps with payments. The document ID reserves one of 60 slots per game and account per UTC day. Daily games use the day played. All other games use the upload day for the limit. Extra rows beyond the limit wait on the device for another day. Nothing expires. These records grant no points, levels, items or leaderboard places.
+The server takes the account from the signed request. It skips invalid answers and entries larger than 4 KB individually. In `game_rounds` the unique index on account, game and key prevents double counting, including retries and overlaps with payments. The document ID reserves one of 60 slots per game and account per player day. Daily games use the day played. All other games use the upload day for the limit. Extra rows beyond the limit wait on the device for another day. Nothing expires. These records grant no points, levels, items or leaderboard places.
 
 The shared counter in `lib/game-record.mjs` applies these rules.
 
@@ -36,7 +36,7 @@ The server fights each round again. A daily score must match the account save. E
 
 GET returns lifetime totals for the signed-in player, or a public summary with `&username=`. Today's daily picks are private until tomorrow. Each round has seven results including skips. Older daily scores and wins fill gaps once. Unknown losses and health cannot be recovered. An older best extra score may have no known date or round. `deviceRecord()` summarizes only rows still on this device.
 
-Each new row stores `x`, the number of extreme diffs from the replay. From December 28, 2026, GET includes `week: { extreme, place }` for players with at least one this week, otherwise `week: null`. Weeks start Monday at midnight UTC. The first covers days 6 through 12. Place is one plus the number of accounts with more extreme diffs in kept rows. Ties share a place. Another player's answer can stay in the browser for 60 seconds.
+Each new row stores `x`, the number of extreme diffs from the replay. From December 28, 2026, GET includes `week: { extreme, place }` for players with at least one this week, otherwise `week: null`. The week changes on Monday at 08:00 UTC. The first covers days 6 through 12. Place is one plus the number of accounts with more extreme diffs in kept rows. Ties share a place. Another player's answer can stay in the browser for 60 seconds.
 
 `/profile#record` shows the most used animal, with wins breaking ties, and the current daily streak. Guests see their device record and can sign up there. The result link shows the round first and adds the lifetime count when the saved total arrives.
 

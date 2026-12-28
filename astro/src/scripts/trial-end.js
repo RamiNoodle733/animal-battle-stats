@@ -1,5 +1,5 @@
 import { ACCOUNT, TRIAL_DAYS } from '../../../lib/allowance.mjs';
-import { DAY } from '../../../lib/game-day.mjs';
+import { calendarDay, dayStart } from '../../../lib/game-day.mjs';
 import { say, tongue } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
 import { authApi } from './site.js';
@@ -32,10 +32,11 @@ export function showTrial(again, id, { ends, now, left }, received, back, dismis
     const key = 'abs:trial:' + id;
     try { if (localStorage.getItem(key)) return dismiss(); } catch { /* Storage is optional. */ }
     const at = now + (performance.now() - received);
-    if (at >= ends + 2 * DAY) return dismiss();
+    const after = dayStart(calendarDay(ends) + 2);
+    if (at >= after) return dismiss();
     // A long round may cross the cutoff. Only a fresh allowance can give
     // the new day's count. Never report the previous day's balance as zero.
-    if (Math.floor(now / DAY) !== Math.floor(at / DAY)) {
+    if (calendarDay(now) !== calendarDay(at)) {
         refresh();
         return;
     }
@@ -63,11 +64,8 @@ export function showTrial(again, id, { ends, now, left }, received, back, dismis
     (asking ||= price().finally(() => { asking = null; })).then(value => {
         if (value) link.textContent = say('No limit forever for {price}', { price: value });
     });
-    // Recheck at the next game day, or local midnight if "tomorrow" changes first.
-    const midnight = new Date(at);
-    midnight.setHours(24, 0, 0, 0);
-    const next = at < ends ? Math.min(ends, +midnight) : ends + (at < ends + DAY ? DAY : 2 * DAY);
-    const timer = setTimeout(next === ends + 2 * DAY ? dismiss : refresh, Math.ceil(next - at));
+    const next = Math.min(after, dayStart(calendarDay(at) + 1));
+    const timer = setTimeout(next === after ? dismiss : refresh, Math.ceil(next - at));
     const tapped = event => { if (event.key === key && event.newValue) dismiss(); };
     window.addEventListener('storage', tapped);
     return () => {

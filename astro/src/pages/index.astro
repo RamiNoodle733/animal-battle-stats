@@ -27,7 +27,7 @@ const fresh = animals
     .sort((a, b) => String(b.profile.researchedAt).localeCompare(String(a.profile.researchedAt)) || a.rank - b.rank)
     .slice(0, 8);
 // TODAY'S MATCHUP: the pair the Roblox game's own stage shows today (the game's daily rule over its famous pairs), the
-// same for everyone and turning at midnight UTC. The page carries the build day's; the browser counts its own day.
+// same for everyone and turning at midnight, your time. The page carries the build day's; the browser counts its own day.
 const today = todaysPair();
 // The fights people look up, for the strip under the search. A computer has room for the first four of them, as words.
 const DEBATES = ['polar-bear-vs-siberian-tiger', 'orangutan-vs-chimpanzee', 'siberian-tiger-vs-grizzly-bear', 'saltwater-crocodile-vs-komodo-dragon', 'orca-vs-great-white-shark',
@@ -192,7 +192,7 @@ const jsonLd = [
     import { measure } from '../scripts/analytics.js';
     import { startWeekHome } from '../scripts/watch-week.js';
     import { mirrorArt } from '../../../lib/challenge.mjs';
-    import { pairForDay, pairHref } from '../lib/matchup-link.js';
+    import { pairForDay, pairHref, utcDay } from '../lib/matchup-link.js';
 
     startWeekHome(visitor, waitingSaved, measure);
 
@@ -299,8 +299,8 @@ const jsonLd = [
     carousel.addEventListener('pointerdown', (event) => { downX = event.clientX; }, true);
     carousel.addEventListener('click', (event) => { if (Math.abs(event.clientX - downX) > 6) event.preventDefault(); }, true);
 
-    // ---- daily picks (same for everyone, changes at midnight UTC)
-    const day = Math.floor(Date.now() / 86400000);
+    // ---- daily picks
+    const day = utcDay();
     const { today } = JSON.parse(document.getElementById('home-data').textContent);
     // TODAY'S MATCHUP: the Roblox game's own daily rule, so the page is right on any day without a new build.
     const pair = pairForDay(today.pairs, today.step, day);

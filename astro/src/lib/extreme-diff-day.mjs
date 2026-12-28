@@ -6,12 +6,12 @@ import { readTon } from '../scripts/one-ton-save.js';
 import { deviceRun } from './device-run.mjs';
 
 export const ROUNDS = 7;
-import { DAY } from '../../../lib/game-day.mjs';
+import { dayStart, dayNumber } from '../../../lib/game-day.mjs';
 export { dayNumber, dayStart } from '../../../lib/game-day.mjs';
 
 // "7h 12m" until the next seven fights.
 export function untilNext(now) {
-    const minutes = Math.max(1, Math.ceil((DAY - (((now % DAY) + DAY) % DAY)) / 60000));
+    const minutes = Math.max(1, Math.ceil((dayStart(dayNumber(now) + 1) - now) / 60000));
     return minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
 }
 

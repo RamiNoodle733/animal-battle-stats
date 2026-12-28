@@ -29,11 +29,11 @@ test('scheduled mail has a dedicated, fresh signature, bound to preview or send'
     assert.ok(res.value.text.includes("38 XP more and you'd have passed TestCrow"));
 });
 
-test('only scheduled POST, manual redirects, Monday UTC runs and Monday Central overflow', async t => {
+test('only scheduled POST, manual redirects, Monday UTC runs and daytime overflow', async t => {
     const config = JSON.parse(fs.readFileSync(require.resolve('../edge/mail.wrangler.jsonc'), 'utf8'));
     assert.equal(config.name, 'abs-mail');
     assert.equal(config.workers_dev, false);
-    assert.deepEqual(config.triggers.crons, ['20,50 0-3 * * MON', '20 4 * * MON', '0 14 * * MON', '25,55 0-4 * * TUE']);
+    assert.deepEqual(config.triggers.crons, ['0,30 15-18 * * MON', '0 19 * * MON', '5,35 15-19 * * TUE']);
     const env = { ...config.vars, ABS_EDGE_SECRET: secret };
     const fetch = t.mock.method(globalThis, 'fetch', async (url, init) => {
         assert.equal(url, env.ABS_ORIGIN + '/api/sunday-mail');

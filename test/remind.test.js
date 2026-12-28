@@ -30,7 +30,7 @@ async function place(t, begin, answers = () => 201) {
     const at = {
         cloud, sql, kept, dayNumber, dayStart,
         async nap() { cloud.all = new Reminders(ctx, { BUILD: 'abc' }, send); await starting; },
-        async post(body) { return (await cloud.all.fetch(new Request('https://animalbattlestats.com/api/remind', { method: 'POST', body: JSON.stringify(body) }))).status; },
+        async post(body, headers = {}) { return (await cloud.all.fetch(new Request('https://animalbattlestats.com/api/remind', { method: 'POST', headers, body: JSON.stringify(body) }))).status; },
         rows: () => db.prepare('SELECT * FROM reminders ORDER BY address').all().map((row) => ({ ...row })),
         // Time passes, and the alarm rings whenever it is due.
         async until(when) {
@@ -43,6 +43,26 @@ async function place(t, begin, answers = () => 201) {
 }
 // Somebody played day `day` and wants it at `at`.
 const on = (name, at, day, more = {}) => ({ subscription: browser(name), at, lang: 'en', day, streak: 1, ...more });
+
+test('a stored clock silences a finished day and expires an unplayed reminder at local midnight', async t => {
+    const now = Date.UTC(2026, 11, 29, 4);
+    const it = await place(t, now);
+    const chicago = { 'X-Clock': '360' };
+    const evening = it.dayNumber(now) - 1;
+    await it.post(on('played', now + HOUR, evening), chicago);
+    await it.post(on('waiting', now + HOUR, null), chicago);
+    await it.post(on('old', now + HOUR, evening));
+    await it.until(now + HOUR);
+    assert.deepEqual(it.cloud.sent.map(row => [row.to, row.lasts]).sort(), [['old', 21600], ['waiting', 3600]]);
+});
+
+test('a reminder stays at noon across a daylight saving change without another visit', async t => {
+    const noon = Date.UTC(2027, 2, 13, 17);
+    const it = await place(t, noon - HOUR);
+    await it.post(on('east', noon, null), { 'X-Clock': '300', 'X-Zone': 'America/New_York' });
+    await it.until(noon + DAY);
+    assert.deepEqual(it.cloud.sent.map(row => row.at), [noon, noon + 23 * HOUR]);
+});
 
 test('one a day at their time, until five in a row went without a game', async (t) => {
     const noon = Date.UTC(2026, 11, 25, 12);

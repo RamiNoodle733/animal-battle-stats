@@ -15,10 +15,10 @@ const opener = (day) => getAnimal(deal(day, pools)[0].slug);
 const named = (animal) => `${/^(?!eu)[aeiou]/i.test(animal.name) ? 'an' : 'a'} ${animal.name}`;
 const turned = (animal) => !facing.left.includes(animal.slug);
 const them = opener(built);
-// The first opponents of the next six weeks travel with the page, so it opens on today's animal
+// The first opponents from yesterday through the next six weeks travel with the page, so it opens on today's animal
 // however long ago it was built, instead of swapping one for another in front of you. They are written backwards:
 // one of tomorrow's is a riddle at the end of today's round (NextOpponent.astro), and nobody should read it here by accident.
-const openers = Array.from({ length: 42 }, (_, ahead) => opener(built + ahead))
+const openers = Array.from({ length: 43 }, (_, index) => opener(built + index - 1))
     .map((animal) => [animal.slug, named(animal), (animal.img.variants[1] || animal.img.variants[0]).src, animal.img.ar, animal.img.k, turned(animal)]);
 const later = [...JSON.stringify(openers)].reverse().join('');
 const art = (name) => stamped(`/images/games/extreme-diff/${name}.webp`);
@@ -41,14 +41,14 @@ const first = stage ? { loading: 'eager', fetchpriority: 'high' } : { loading: '
     <span class="btn btn-gold" data-dg-go>{stage ? 'Play' : 'Play today’s fights'}</span>
 </a>
 <script is:inline define:vars={{ built, midnight: dayStart(built), later }}>
-    const ahead = Math.floor((Date.now() - midnight) / 86400000);
+    const ahead = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000 - midnight) / 86400000);
     const link = document.currentScript.previousElementSibling;
     // Whoever locked in a guess about today's hidden animal sees it in the game first (scripts/extreme-diff-today.js).
     try {
         const { guess, opened } = JSON.parse(localStorage.getItem('abs-next-' + (built + ahead)));
         if (guess && !opened) link.classList.add('dg-wait');
     } catch { /* no guess */ }
-    const opener = ahead && JSON.parse([...later].reverse().join(''))[ahead];
+    const opener = ahead && JSON.parse([...later].reverse().join(''))[ahead + 1];
     if (opener) {
         const [slug, name, src, ar, k, turned] = opener;
         const img = link.querySelector('[data-dg-art] img');

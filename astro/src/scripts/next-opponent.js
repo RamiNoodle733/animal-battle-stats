@@ -1,4 +1,4 @@
-import { dayNumber } from '../lib/extreme-diff-day.mjs';
+import { calendarDay } from '../../../lib/game-day.mjs';
 import { readGuess, keepGuess, forgetOld } from '../lib/next-guess.mjs';
 import { LOOK, NEXT } from '../lib/next-pay.mjs';
 import { say, until } from '../lib/tongue.mjs';
@@ -38,6 +38,7 @@ async function post(action, body) {
 
 export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     const $ = (name) => root.querySelector(`[data-${name}]`);
+    today = calendarDay(Date.now());
     const tomorrow = today + 1;
     const box = $('next-opponent');
     const photo = $('no-photo');
@@ -53,7 +54,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     let daily = false;
     let seenToday = false;
     let askedLast = false;
-    const current = () => dayNumber(Date.now()) === today;
+    const current = () => calendarDay(Date.now()) === today;
     forgetOld(today);
     if (back) once('daily_back', today);
 
@@ -147,7 +148,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             countdown();
             if (!photo.hasAttribute('src')) {
                 photoTimer = setTimeout(photo.onerror, 10000);
-                photo.src = `/api/next/${tomorrow}/${LOOK}.webp`;
+                photo.src = `/api/next/${tomorrow}/${LOOK}.webp?clock=${new Date().getTimezoneOffset()}`;
             }
             if (!locked && !$('no-input').value) picker.open(say('Type your guess'), { focus: false });
         }
@@ -191,7 +192,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         const [answer] = await Promise.all([answerFor(today), visitor]);
         const animal = answer && animals.get(answer.animal);
         if (!animal || waiting(animals) !== undefined) return;
-        $('last-photo').src = `/api/next/${today}/6.webp`;
+        $('last-photo').src = `/api/next/${today}/6.webp?clock=${new Date().getTimezoneOffset()}`;
         $('last-name').textContent = say('Last one: {animal}', { animal: animal.n });
         $('last').hidden = false;
     }

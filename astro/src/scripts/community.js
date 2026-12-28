@@ -20,7 +20,7 @@ const hub = document.querySelector('[data-hub]');
 const animalsPromise = loadAnimalIndex().then((list) => new Map(list.map((animal) => [animal.n.toLowerCase(), animal])));
 
 function headers(json = false) {
-    const result = { Accept: 'application/json' };
+    const result = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (json) result['Content-Type'] = 'application/json';
     if (window.ABS_TOKEN) result.Authorization = `Bearer ${window.ABS_TOKEN}`;
     return result;

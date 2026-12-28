@@ -1,3 +1,4 @@
+const { dateKey } = require('../lib/game-day.mjs');
 /**
  * API Route: /api/battles
  * Records tournament battle results and updates ELO ratings
@@ -183,7 +184,7 @@ async function getMatchupVotes(req, res) {
         const viewer = getAuthUser(req);
         const [matchup, ballot] = await Promise.all([
             MatchupVote.findOne({ matchupKey }),
-            viewer ? MatchupVoteBallot.findOne({ matchupKey, userId: viewer.id, dayKey: new Date().toISOString().split('T')[0] }) : null
+            viewer ? MatchupVoteBallot.findOne({ matchupKey, userId: viewer.id, dayKey: dateKey() }) : null
         ]);
         // The player's own call for today is private to them.
         const myCall = viewer ? callView(ballot) : null;
@@ -251,7 +252,7 @@ async function recordMatchupVote(req, res) {
         if (!fight.winner) {
             return res.status(409).json({ success: false, draw: true, error: 'This matchup is dead even: it ends in a draw, so there is no winner to call.' });
         }
-        const dayKey = new Date().toISOString().split('T')[0];
+        const dayKey = dateKey();
         const correct = fight.winner === votedFor;
         try {
             await MatchupVoteBallot.create({
@@ -407,6 +408,7 @@ async function handleTournamentComplete(req, res) {
         return res.status(409).json({ success: false, error: 'Tournament result does not match the server-owned bracket' });
     }
 
+    const dayKey = dateKey();
     const increments = new Map(tournament.participants.map((name) => [name, { tournamentsPlayed: 1 }]));
     increments.get(tournament.champion).tournamentsFirst = 1;
     increments.get(tournament.runnerUp).tournamentsSecond = 1;
@@ -421,7 +423,7 @@ async function handleTournamentComplete(req, res) {
                     status: 'completed',
                     champion: tournament.champion,
                     completedAt: new Date(),
-                    rankingKey: `${authenticatedUser.id}:${new Date().toISOString().split('T')[0]}`
+                    rankingKey: `${authenticatedUser.id}:${dayKey}`
                 }, $unset: { expiresAt: 1 } }, // finished, so it stays for good
                 { session, returnDocument: 'after' }
             );
@@ -497,7 +499,7 @@ async function handleTournamentComplete(req, res) {
             action: 'tournament_participate',
             // Participation can be recorded repeatedly, but the progression
             // reward is intentionally capped to one verified completion/day.
-            sourceId: new Date().toISOString().split('T')[0]
+            sourceId: dayKey
         });
     } catch (rewardError) {
         console.error('Tournament reward failed:', rewardError.message);

@@ -1,3 +1,5 @@
+import { calendarDay, dateKey } from '../../../lib/game-day.mjs';
+
 // !fight, a command for the chat bot a streamer already has (Nightbot, StreamElements, Fossabot). The bot asks
 // /api/fight, the Worker answers with one line of plain text (edge/chat-fight.mjs), and the bot says it in the chat.
 //
@@ -165,7 +167,7 @@ export function makeChatFight({ animals: list, ways, code = 'en', lines = {} }, 
 
     // `text`: what came after !fight. `user`: who typed it. `channel`: the streamer. `day`: "2026-12-24".
     // Gives back what the bot says, and the animals in it and which one won for a page that can show them.
-    return function answer({ text = '', user = '', channel = '', day = new Date().toISOString().slice(0, 10) } = {}) {
+    return function answer({ text = '', user = '', channel = '', day = dateKey(calendarDay(Date.now())) } = {}) {
         const [me, host] = [clean(user), clean(channel)];
         const same = (one, other) => Boolean(one) && clean(one).toLowerCase() === other.toLowerCase();
         // With nothing after !fight, StreamElements sends its own unfilled "$(queryescape )".

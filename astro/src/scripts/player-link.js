@@ -9,7 +9,7 @@ export function rankedName(row, html) {
 }
 
 export async function weekPlace(xp, signal, home = false) {
-    const headers = { Accept: 'application/json' };
+    const headers = { 'X-Clock': String(new Date().getTimezoneOffset()), Accept: 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
     const response = await fetch('/api/community?action=week' + (home ? '&home=1' : '') + (xp ? `&xp=${xp}` : ''), { headers, signal, cache: 'no-store' });
     if (!response.ok) return null;

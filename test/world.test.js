@@ -34,6 +34,23 @@ async function withFinishers(rows, users, work) {
     try { return await work(); } finally { [ExtremeFinish.aggregate, User.find, PlayerNumbers.findById] = before; }
 }
 
+test('same world URL, different player days, including an overnight finish', async () => {
+    const { withClock } = require('../server/player-clock');
+    const now = dayStart(6) + 2 * 3600000;
+    await withFinishers([{ day: 5 }], [], async () => {
+        const read = offset => withClock({ 'x-clock': offset }, () => world.today(now));
+        const [west, east, again] = await Promise.all([read('360'), read('-540'), read('360')]);
+        assert.deepEqual([west.day, east.day, again.day], [5, 6, 5]);
+        assert.deepEqual([west.finished, east.finished], [1, 0]);
+    });
+    withClock({ 'x-clock': '360' }, () => {
+        const start = dayStart(6) - 5 * 60000;
+        assert.equal(world.counts(5, start), true);
+        assert.equal(world.counts(5, start + 15 * 60000), true);
+        assert.equal(world.counts(5, start + 36 * 60000), false);
+    });
+});
+
 test('a day can be finished while it is on and for 30 minutes after, and no other day', () => {
     assert.equal(world.counts(DAY, dayStart(DAY)), true);
     assert.equal(world.counts(DAY, dayStart(DAY + 1) - 1), true);

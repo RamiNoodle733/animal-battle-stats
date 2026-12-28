@@ -43,7 +43,7 @@ const others = (hidden, count) => {
 // answers: { 'POST mystery': (body, n) => [status, data] }. Nothing ever reaches a real server.
 async function open(t, { day = plan.first, hour = 15, size = PHONE, hash = '', motion = 'reduce', user = null, answers = {}, ticking = false, path: address = '/mystery-fighter' } = {}) {
     const touch = size.width < 760;
-    const context = await browser.newContext({ viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
+    const context = await browser.newContext({ timezoneId: 'UTC', viewport: size, isMobile: touch && !safari ? true : undefined, hasTouch: touch, deviceScaleFactor: touch ? 2 : 1, reducedMotion: motion, serviceWorkers: 'block' });
     t.after(() => context.close());
     const page = await context.newPage();
     page.wrong = [];

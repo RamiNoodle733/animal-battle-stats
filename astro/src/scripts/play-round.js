@@ -156,7 +156,7 @@ function finish() {
     $('[data-result]').classList.add('xd-total');
     $('[data-result]').innerHTML = '<b>' + totalOf(results) + '</b><small>/ ' + MAX_SCORE + '</small>';
     $('[data-strip]').innerHTML = results.map(({ grade, points }) =>
-        `<li class="g-${grade}"><span class="visually-hidden">${LABELS[grade]}, ${points} points</span></li>`).join('');
+        `<li class="g-${grade}"><span class="visually-hidden">${LABELS[grade]}, ${points} ${points === 1 ? 'point' : 'points'}</span></li>`).join('');
     $('[data-strip]').hidden = false;
     $('[data-rank]').textContent = rankFor(results).title + (practice ? ' · Practice. Your first score stays.' : '');
     scores(true);

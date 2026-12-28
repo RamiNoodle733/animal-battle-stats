@@ -48,6 +48,7 @@ async function phone(t, width, path, options = {}) {
     await page.addInitScript(({ path, wall, offer, picks, been, inside }) => {
         if (sessionStorage.getItem('setup')) return;
         sessionStorage.setItem('setup', '1');
+        if (path.startsWith('/signup?returnTo=/collection')) sessionStorage.setItem('abs:first-card', 'harpy-eagle');
         if (been) localStorage.setItem('abs:been', '1');
         if (inside) localStorage.setItem('abs:in', '1');
         if (path === wall) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['extra-1-a'] } }));
@@ -169,6 +170,25 @@ for (const width of [320, 375]) {
         await fillPassword(page);
         await page.waitForFunction(() => !window.ABS_USER.needsPassword && document.querySelector('.safe-name')?.textContent === 'NewHeron is safe now.');
         assert.equal(state.saved, 1);
+    });
+
+    test(width + ' signup accepts an early tap once and returns with the chosen card', async t => {
+        const pending = Promise.withResolvers();
+        const state = await phone(t, width, '/signup?returnTo=/collection%3Fanimal%3Dorca', { idea: pending.promise });
+        const { page } = state;
+        const button = page.locator('[data-quick] [data-join-email]');
+        await button.waitFor();
+        assert.equal(await button.innerText(), 'Keep it');
+        assert.ok(await page.locator('[data-first=harpy-eagle]').isVisible());
+        assert.equal(await page.locator('[data-auth] .btn-gold:visible').count(), 1);
+        await button.evaluate(node => { node.click(); node.click(); });
+        assert.deepEqual(state.requests, []);
+        pending.resolve();
+        await page.waitForURL(origin + '/collection?animal=orca');
+        await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"].owned'));
+        assert.equal(state.starter, 'harpy-eagle');
+        assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
+        assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('abs:quick')).id), state.user.id);
     });
 
     test(width + ' first card goes into the new collection', async t => {

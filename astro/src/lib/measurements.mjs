@@ -28,11 +28,27 @@ export function fmtLength(cm) {
     return { metric: `${nf(value, 1)} cm`, imperial: `${nf(value / 2.54, 1)} in` };
 }
 
-export function fmtSpeed(mps, showSlow = false, digits = 0) {
+// Preserve sub-unit speeds and exact tenths below 10 (for example 2 m/s = 7.2 km/h).
+export function speedKmh(mps, digits = 0) {
+    const kmh = Number(mps) * 3.6;
+    const precise = kmh < 1 || (kmh < 10 && Number.isInteger(kmh * 10));
+    return Number(kmh.toFixed(precise ? 1 : digits));
+}
+
+export function fmtSpeed(mps, digits = 0) {
     const value = Number(mps);
     if (!(value > 0)) return null;
+    const kmh = speedKmh(value, digits);
     const mph = value * 2.23694;
-    return { metric: `${nf(value * 3.6, digits)} km/h`, imperial: `${nf(mph, showSlow && mph < 1 ? 1 : digits)} mph` };
+    const places = mph < 1 || !Number.isInteger(kmh) ? 1 : digits;
+    return { metric: `${kmh} km/h`, imperial: `${nf(mph, places)} mph` };
+}
+
+// Only exceptional measurements carry a qualifier into the compact picker.
+export function qualified(pair, label) {
+    if (!label || !pair) return pair;
+    const note = ({ 'Dive speed': ' in a dive', 'Walking speed': ' walking', 'Bite (model)': ' (model)' })[label] || ' ' + label.toLowerCase();
+    return { metric: pair.metric + note, imperial: pair.imperial + note };
 }
 
 export function fmtYears(years) {

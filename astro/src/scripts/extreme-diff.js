@@ -407,7 +407,7 @@ async function brawl(result, words) {
         show.won(winner, { tired: tight });
         if (rout && winner === 'you') sfx.fling();
         if (rout) setTimeout(() => show.emoji(winner, '🥱', { rise: 46, duration: 1900, y: -16 }), still ? 0 : 650);
-        if (winner === 'them') setTimeout(() => show.emoji('you', '👻', { rise: 130, sway: 14, duration: 2200, size: 2.8 }), 420);
+        if (winner === 'them') setTimeout(() => show.emoji('you', '🍳', { rise: 130, sway: 14, duration: 2200, size: 2.8 }), 420);
     }
     sfx.ko();
     crowd(rout ? 'stomp' : 'end', rout ? 2 : 3);

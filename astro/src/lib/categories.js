@@ -34,7 +34,7 @@ const ALL_CATEGORIES = [
     { slug: 'fastest', key: 'speed_mps', label: 'Fastest animals', stat: 'Top speed', cls: 'stat-agi', measurement: true,
       question: 'What is the fastest animal in the world?', by: 'by top speed',
       intro: "Ranked by published top speed: timed or tracked in a study where one exists, otherwise as reported by a study, zoo or wildlife agency. Each animal's page names its source. Animals with no reliable figure are left out rather than guessed.",
-      faq: [{ q: 'Why is the peregrine falcon not at 389 km/h?', a: "The often-quoted 389 km/h (242 mph) comes from experimental dives in 1999 by falconer Ken Franklin's trained falcon, measured with a skydiver's altimeter chip on its tail feathers and filmed for a National Geographic Explorer documentary. Some ornithologists doubted the dives recreated natural conditions, as they started higher than peregrines normally dive from (Guinness World Records). This ranking uses dives tracked by radar or optical instruments: 184 km/h for the peregrine (Peter & Kestenholz 1998) and 209 km/h for a trained gyrfalcon (Tucker, Cade & Tucker 1998)." }],
+      faq: [{ q: 'Why is the peregrine falcon not at 389 km/h?', a: "The often-quoted 389 km/h (242 mph) comes from experimental dives in 1999 by falconer Ken Franklin's trained falcon, measured with a skydiver's altimeter chip on its tail feathers and filmed for a National Geographic Explorer documentary. Some ornithologists doubted the dives recreated natural conditions, as they started higher than peregrines normally dive from (Guinness World Records). This ranking uses the 320 km/h that a study of its diving flight gives (Ponitz et al. 2014). The fastest wild one that radar followed did 184 km/h (Peter & Kestenholz 1998), and a trained gyrfalcon reached 209 km/h (Tucker, Cade & Tucker 1998)." }],
       value: (a) => Number(a.speed_mps) || 0, show: (a) => fmtSpeed(a.speed_mps)?.metric },
     { slug: 'strongest-bite', key: 'bite_force_n', label: 'Strongest bite force', stat: 'Bite force', cls: 'stat-atk', measurement: true,
       question: 'Which animal has the strongest bite?', by: 'by bite force',
@@ -42,7 +42,7 @@ const ALL_CATEGORIES = [
       value: (a) => Number(a.bite_force_n) || 0, show: (a) => fmtBite(a.bite_force_n)?.metric },
     { slug: 'longest', key: 'length_cm', label: 'Longest animals', stat: 'Length', cls: 'stat-sta', measurement: true,
       question: 'What is the longest animal in the world?', by: 'by length',
-      intro: 'Ranked by total body length of the rated adult specimen.',
+      intro: 'Ranked by length. Leg spans and wingspans are marked.',
       value: (a) => Number(a.length_cm) || 0, show: (a) => fmtLength(a.length_cm)?.metric }
 ];
 

@@ -59,7 +59,7 @@ function sizeLine({ cm, word }) {
 }
 
 function speedComparison(label, kmh) {
-    const { metric, imperial } = fmtSpeed(kmh / 3.6, false, 1);
+    const { metric, imperial } = fmtSpeed(kmh / 3.6, 1);
     return { line: `${label} (${metric})`, lineUS: `${label} (${imperial})` };
 }
 
@@ -87,11 +87,11 @@ export function vitals(animal) {
     const kg = measured(animal, 'weight_kg');
     if (kg) tiles.push({ key: 'weight', label: 'Weight', value: fmtWeight(kg), line: weightLine(kg), beats: beats(SERIES.weight, kg), more: 'Heavier', most: 'heaviest', least: 'lightest' });
     const body = size(animal);
-    if (body) tiles.push({ key: 'size', label: body.word === 'long' ? 'Length' : 'Height', value: fmtLength(body.cm), line: sizeLine(body), beats: beats(SERIES.size, body.cm), more: 'Bigger', most: 'biggest', least: 'smallest' });
+    if (body) tiles.push({ key: 'size', label: body.word === 'long' ? animal.labels?.length || 'Length' : 'Height', value: fmtLength(body.cm), line: sizeLine(animal.labels?.length ? { ...body, word: 'wide' } : body), beats: beats(SERIES.size, body.cm), more: 'Bigger', most: 'biggest', least: 'smallest' });
     const mps = measured(animal, 'speed_mps');
-    if (mps) tiles.push({ key: 'speed', label: 'Top speed', value: fmtSpeed(mps), ...speedLine(mps), beats: beats(SERIES.speed, mps), more: 'Faster', most: 'fastest', least: 'slowest' });
+    if (mps) tiles.push({ key: 'speed', label: animal.labels?.speed || 'Top speed', value: fmtSpeed(mps), ...speedLine(mps), beats: beats(SERIES.speed, mps), more: 'Faster', most: 'fastest', least: 'slowest' });
     const newtons = measured(animal, 'bite_force_n');
-    if (newtons) tiles.push({ key: 'bite', label: 'Bite force', value: fmtBite(newtons), line: biteLine(newtons), beats: beats(SERIES.bite, newtons), more: 'Stronger bite', most: 'strongest bite', least: 'weakest bite' });
+    if (newtons) tiles.push({ key: 'bite', label: animal.labels?.bite || 'Bite force', value: fmtBite(newtons), line: animal.profile?.measures?.bite?.context || biteLine(newtons), beats: beats(SERIES.bite, newtons), more: 'Stronger bite', most: 'strongest bite', least: 'weakest bite' });
     // "Heavier than 92% of animals", or the record holder's own words at either end.
     for (const tile of tiles) {
         tile.rank = tile.beats >= 100 ? `The ${tile.most} animal on the site` : tile.beats <= 0 ? `The ${tile.least} animal on the site` : `${tile.more} than ${tile.beats}% of animals`;

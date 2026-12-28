@@ -46,6 +46,7 @@ async function visit(link, { answers = {}, on = { google: true, roblox: true, gi
         const action = new URL(route.request().url()).searchParams.get('action');
         const reply = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
         if (action === 'providers') return reply(200, { success: true, data: on });
+        if (action === 'name') return reply(200, { free: true, ideas: new URL(route.request().url()).searchParams.get('name') ? [] : ['CalmHeron'] });
         if (route.request().method() !== 'POST' || !answers[action]) return reply(401, { success: false, error: 'Not signed in' });
         page.sent.push([action, route.request().postDataJSON()]);
         return reply(...answers[action]);
@@ -86,7 +87,7 @@ test('after the last free round of a day the page repeats the button that led th
     }
     const page = await visit('/login?returnTo=/extreme-diff%23continue-12');
     assert.equal(await page.locator('#auth-title').textContent(), 'Welcome back');
-    assert.ok(await page.getByText('Use one ABS account', { exact: false }).isVisible());
+    assert.ok(await page.getByText('Tap the one you signed up with, or use your password.').isVisible());
 });
 
 for (const lang of ['en', 'de']) test('plain signup explains the account in ' + lang + ' above the dock', async t => {
@@ -110,12 +111,14 @@ for (const lang of ['en', 'de']) test('plain signup explains the account in ' + 
     assert.equal(await page.locator('.auth-benefits li img').count(), 3);
     assert.equal(await page.locator('.auth-sub').isVisible(), false);
     assert.equal(await page.getByText('Use one ABS account', { exact: false }).count(), 0);
-    assert.ok(await page.locator('[data-submit]').evaluate(aboveDock));
+    const quick = page.locator('[data-quick] [data-join-email]');
+    await page.waitForFunction(() => document.querySelector('[data-quick] button').textContent.includes('CalmHeron'));
+    assert.ok(await quick.evaluate(aboveDock));
     // Most iPhones while Safari shows its bars.
     await page.setViewportSize({ width: 375, height: 660 });
     await page.waitForFunction(() => innerHeight === 660);
-    assert.equal(await page.locator('.auth-benefits li:visible').count(), 1);
-    assert.ok(await page.locator('[data-submit]').evaluate(aboveDock));
+    assert.equal(await page.locator('.auth-benefits li:visible').count(), 3);
+    assert.ok(await quick.evaluate(aboveDock));
 });
 
 function aboveDock(button) {
@@ -127,6 +130,7 @@ function aboveDock(button) {
 test('a new account: mistakes are said, the server gets what was typed, and the player lands where they came from', { timeout: 90000 }, async () => {
     const page = await visit('/signup?returnTo=/extreme-diff', { answers: { signup: [200, { success: true, data: {} }] } });
     assert.equal(await page.locator('#auth-title').textContent(), 'Make a free account');
+    await page.click('[data-password-choice]');
     for (const [wrong, said] of [
         [{ ...NEW, username: 'ab' }, 'Usernames are 3 to 20 letters, numbers or underscores.'],
         [{ ...NEW, password: 'short' }, 'Passwords need at least 8 characters.']
@@ -168,17 +172,18 @@ test('before the script is there nothing typed can end up in the address', { tim
 
 test('inside TikTok there is no Google button that Google refuses: the form first, and how to get to a browser', { timeout: 60000 }, async () => {
     const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/19D50 musical_ly_27.0.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US BytedanceWebview/d8a21c6';
-    const order = (page) => page.evaluate(() => ['[data-google]', '[data-roblox]', '[data-submit]'].map((one) => [one.slice(6, -1), document.querySelector(one).getBoundingClientRect()]).filter(([, box]) => box.height).sort((a, b) => a[1].top - b[1].top).map(([name]) => name));
-    for (const [link, wanted, options] of [['/signup', ['submit', 'roblox'], { agent }], ['/login', ['submit', 'roblox'], { agent }], ['/signup', ['roblox', 'google', 'submit'], {}]]) {
+    const order = (page) => page.evaluate(() => ['[data-google]', '[data-roblox]', '[data-submit]', '[data-join-email]'].map((one) => [one.slice(6, -1), document.querySelector(one)?.getBoundingClientRect()]).filter(([, box]) => box?.height).sort((a, b) => a[1].top - b[1].top).map(([name]) => name));
+    for (const [link, wanted, options] of [['/signup', ['join-email', 'roblox'], { agent }], ['/login', ['submit', 'roblox'], { agent }], ['/signup', ['join-email', 'roblox', 'google'], {}]]) {
         const page = await visit(link, options);
         await page.waitForFunction(() => !document.querySelector('[data-roblox]').hidden);
+        if (link === '/signup') await page.waitForSelector('[data-quick]');
         assert.deepEqual((await order(page)).sort(), [...wanted].sort(), link);
         if (options.agent) {
             assert.deepEqual(await order(page), wanted, link);
             assert.equal(await page.locator('[data-provider-status]').innerText(), 'Google sign-in doesn\u2019t work inside other apps. For Google, tap \u22ef or \u22ee and open this page in your browser.');
-            assert.equal(await page.locator('.or').isVisible(), false);
+            assert.equal(await page.locator('.or').isVisible(), link === '/signup');
             if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/inside-an-app${link.replace('/', '-')}.png`, fullPage: true });
-        } else assert.equal((await order(page)).at(-1), 'submit', 'in a browser the buttons come first');
+        } else assert.equal((await order(page))[0], 'join-email');
         assert.deepEqual(page.broken, []);
         await page.context().close();
     }
@@ -228,13 +233,16 @@ for (const code of fs.readdirSync(words).map((name) => name.slice(0, 2))) {
         const page = await visit(`/signup?lang=${code}`, { answers: { signup: [400, { success: false, error: taken }] }, on: { google: true, roblox: false, github: true, email: true } });
         await page.waitForFunction((lang) => document.querySelector('[data-auth]').lang === lang, code, { timeout: 15000 });
         assert.equal(await page.locator('#auth-title').textContent(), lines['Make a free account']);
-        await page.waitForFunction(() => document.querySelector('[data-provider-status]').textContent, null, { timeout: 5000 });
+        await page.waitForFunction(() => document.querySelector('[data-quick] button').textContent.includes('CalmHeron'));
+        assert.equal(await page.locator('[data-quick] button').first().textContent(), lines['Play as {name}'].replace('{name}', 'CalmHeron'));
         const left = await page.evaluate((translated) => [...document.querySelectorAll('[data-auth] *')]
             .filter((node) => !node.closest('[hidden], svg, .holo') && node.children.length === 0)
             .map((node) => node.textContent.replace(/\s+/g, ' ').trim())
             .filter((text) => translated.includes(text)), Object.keys(lines).filter((line) => lines[line] !== line));
         assert.deepEqual(left, [], 'still English');
-        assert.equal(await page.locator('[data-provider-status]').textContent(), lines['{names} is unavailable. Use a name and password.'].replace('{names}', 'Roblox'));
+        assert.ok(await page.locator('[data-roblox]').isHidden());
+        assert.equal(await page.locator('[data-provider-status]').textContent(), '');
+        await page.click('[data-password-choice]');
         const links = await page.locator('.legal a').evaluateAll((all) => all.map((link) => [link.getAttribute('href'), link.className.includes('link'), link.textContent]));
         const [, terms, privacy] = lines['By continuing you agree to the <a>terms</a> and to play nice. We never sell your data (<a>privacy</a>).'].match(/<a>(.+?)<\/a>.*<a>(.+?)<\/a>/);
         assert.deepEqual(links, [['/terms', true, terms], ['/privacy', true, privacy]]);
@@ -561,6 +569,8 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
         await faded(page);
         assert.equal(await page.locator('[data-github]').count(), 0);
         assert.equal(await page.locator('[name=email]').isVisible(), false);
+        await page.click('[data-password-choice]');
+        await page.waitForSelector('.name-feedback .free');
         assert.equal(await page.locator('[data-form] input:visible').count(), 2);
         const providers = await page.locator('.provider').evaluateAll((all) => all.map((node) => [node.innerText.trim(), node.ariaLabel, node.getBoundingClientRect().top]));
         assert.deepEqual(providers.map(([text, label]) => [text, label]), [['Roblox', 'Continue with Roblox'], ['Google', 'Continue with Google']]);

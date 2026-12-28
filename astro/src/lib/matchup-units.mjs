@@ -1,4 +1,4 @@
-import { fmtBite, fmtLength, fmtSpeed, fmtWeight } from './measurements.mjs';
+import { qualified, fmtBite, fmtLength, fmtSpeed, fmtWeight } from './measurements.mjs';
 
 const preference = 'abs.matchup.units';
 const usZones = new Set([
@@ -31,20 +31,22 @@ export function unitsScript() {
 // Full build-time records and compact picker records describe one animal, even in a crowd.
 const rows = [
     ['weight', 'Weight', 'Weight', a => a.weight_kg ?? a.w, kg => fmtWeight(kg, true)],
-    ['speed', 'Top speed', 'Speed', a => a.speed_mps ?? a.v, mps => fmtSpeed(mps, true)],
+    ['speed', 'Top speed', 'Speed', a => a.speed_mps ?? a.v, fmtSpeed],
     ['bite', 'Bite force', 'Bite', a => a.bite_force_n ?? a.bf, fmtBite],
     ['size', 'Size', 'Size', a => a.length_cm || a.height_cm || a.len || a.ht, fmtLength]
 ];
 
-function pair(format, na, nb, units) {
-    return { na, nb, ta: format(na)?.[units] || '—', tb: format(nb)?.[units] || '—' };
+function pair(format, na, nb, units, qa, qb) {
+    const text = (value, label) => qualified(format(value), label)?.[units] || '—';
+    return { na, nb, qa, qb, ta: text(na, qa), tb: text(nb, qb) };
 }
 
 export function matchupFacts(a, b, units = 'metric') {
     return rows.map(([key, label, short, read, format]) => {
         const na = Number(read(a)) || 0;
         const nb = Number(read(b)) || 0;
-        return { key, label, short, ...pair(format, na, nb, units) };
+        const field = key === 'size' ? 'length' : key;
+        return { key, label, short, ...pair(format, na, nb, units, a.labels?.[field], b.labels?.[field]) };
     });
 }
 
@@ -61,7 +63,7 @@ export function mountUnits(root, paintRow, device = globalThis) {
         button.textContent = units === 'metric' ? 'Switch to lb and mph' : 'Switch to kg and km/h';
         elements.forEach((row, index) => {
             const [, , , , format] = rows[index];
-            const { ta, tb } = pair(format, row.dataset.a, row.dataset.b, units);
+            const { ta, tb } = pair(format, row.dataset.a, row.dataset.b, units, row.dataset.qa, row.dataset.qb);
             row.querySelector('[data-va]').textContent = ta;
             row.querySelector('[data-vb]').textContent = tb;
         });
@@ -74,10 +76,12 @@ export function mountUnits(root, paintRow, device = globalThis) {
     showUnits();
 
     return (a, b) => {
-        matchupFacts(a, b, units).forEach(({ na, nb, ta, tb }, index) => {
+        matchupFacts(a, b, units).forEach(({ na, nb, ta, tb, qa, qb }, index) => {
             const row = elements[index];
             row.dataset.a = na;
             row.dataset.b = nb;
+            row.dataset.qa = qa || '';
+            row.dataset.qb = qb || '';
             const max = Math.max(na, nb) || 1;
             paintRow(row, na, nb, ta, tb, 100 * na / max, 100 * nb / max);
         });

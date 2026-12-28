@@ -246,7 +246,7 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
     test('guest sees the starting place beside signup at ' + width, async t => {
         const { page, go, fits } = await visit(t, width, height, { guest: true, saved: true });
         await go('/signup');
-        const scene = page.locator('form .ground-guest');
+        const scene = page.locator('[data-auth] .ground-guest');
         await scene.waitFor();
         assert.match(await scene.textContent(), /level 6, in the desert/);
         assert.match(await scene.getAttribute('style'), /desert-800/);

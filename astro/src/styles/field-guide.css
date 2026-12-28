@@ -59,11 +59,15 @@
     display: inline-flex; margin-bottom: 8px; border-radius: 99px; overflow: hidden; vertical-align: top;
     font: 700 clamp(.59rem, 2.88vw, .78rem)/21px var(--guide); color: white; text-transform: uppercase;
 }
-.fg-badge span { padding: 2px clamp(4px, 1.55vw, 9px) 0; }
+.fg-badge span { padding: 2px clamp(4px, 1.55vw, 9px) 0; white-space: nowrap; }
 .fg-forest { background: #1f6b47; }
 .fg-savannah { background: #875705; }
 .fg-tundra { background: #2d649b; }
 .fg-all { background: #3c3029; }
+/* The longest region stays on one line on a phone, also beside the longest class. */
+@media (max-width: 480px) {
+    .fg-badge :is(.fg-all, .fg-all + span) { padding-inline: 2.5px; font-size: .9em; }
+}
 .fg-predator { background: #ae2f2b; }
 .fg-tank { background: #4b596d; }
 .fg-scavenger { background: #a92583; }

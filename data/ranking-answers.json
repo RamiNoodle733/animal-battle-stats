@@ -676,7 +676,7 @@
     },
     "all": {
       "heading": "Our 100 fastest animals",
-      "note": "Here every animal has the speed from its own page, often only reported by a zoo or an agency. So some differ from the top 10: the peregrine’s 184 km/h is the fastest dive that radar followed in the wild.",
+      "note": "Here every animal has the speed from its own page, often only reported by a zoo or an agency. The peregrine and the gyrfalcon reach theirs in a dive.",
       "more": [
         "/stats?sort=speed",
         "All {all} animals: sort, filter and vote"

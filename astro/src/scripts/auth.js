@@ -2,7 +2,8 @@ import { blocked } from './check-field.js';
 // Log in, sign up, forgot and reset password. The server sets the session
 // cookie; this page only posts the form and sends the player back where they
 // came from (?returnTo=, same-origin paths only).
-import { keepAsking, toast } from './site.js';
+import { canQuick } from '../lib/one-tap.mjs';
+import { authApi, keepAsking, toast } from './site.js';
 import { sfx } from './sfx.js';
 import { measure } from './analytics.js';
 import authReturn from '../../../lib/auth-return.js';
@@ -20,13 +21,13 @@ const SERVICES = { google: 'Google', github: 'GitHub', roblox: 'Roblox' };
 const root = document.querySelector('[data-auth]');
 const mode = root.dataset.mode;
 const form = root.querySelector('[data-form]');
-if (mode === 'signup') import('./name-field.js').then(({ nameField }) => nameField(form.elements.username));
 const submit = root.querySelector('[data-submit]');
 const note = root.querySelector('[data-note]');
 const params = new URLSearchParams(location.search);
 
 const connect = mode === 'login' && ['google', 'github', 'roblox'].includes(params.get('connect')) ? params.get('connect') : null;
 const returnTo = authReturn.safeReturnPath(params.get('returnTo'));
+const afterSignup = returnTo === '/' ? '/collection' : returnTo;
 
 // The player's own language, when we have the words (data/tongues/account).
 const learned = learn(import.meta.glob('../../../data/tongues/account/??.json'));
@@ -57,6 +58,7 @@ const today = dayNumber(Date.now());
 const waiting = /^\/(extreme-diff|(beat|score)\/|rewards)/.test(returnTo) && waits(today);
 const spot = mode === 'signup' && waiting ? spotOf(today, savedGame(today).score) : ''; // "3rd place is yours"
 if (['login', 'signup'].includes(mode) && waiting) {
+    root.querySelector('.auth-why').hidden = false;
     root.querySelector('#auth-title').textContent = spot || 'Save your score';
     root.querySelector('.auth-sub').textContent = say(mode === 'signup' ? 'Your {n} is waiting. Make a free account and it pays out right away.' : 'Your {n} is waiting. Log in and it pays out right away.', { n: savedGame(today).score });
 }
@@ -83,9 +85,47 @@ function keepLevel() {
 if (mode === 'signup' && !card && pot.level > 1) {
     keepLevel();
     learned.then(keepLevel);
-    form.insertAdjacentHTML('afterbegin', guestScene(pot.level));
+    root.querySelector('.auth-why').insertAdjacentHTML('afterend', guestScene(pot.level));
 }
-// What the server has set up: Google and Roblox sign-in, and whether email goes out.
+// Keep the password form independent of the optional one-tap download.
+async function signupChoices() {
+    const quick = root.querySelector('[data-quick]');
+    const button = quick.querySelector('button');
+    const choice = root.querySelector('[data-password-choice]');
+    const divider = root.querySelector('.or');
+    function password(focus) {
+        quick.remove();
+        choice.remove();
+        divider.hidden = true;
+        form.hidden = false;
+        const input = form.elements.username;
+        if (focus) input.focus();
+        Promise.all([import('./name-field.js'), learned]).then(([{ nameField }]) => nameField(input, undefined, true, say));
+    }
+
+    if (!canQuick()) return password(false);
+    const idea = authApi('name&name=');
+    // The name comes later, so its place stays open in the line.
+    const open = { name: '{name}' };
+    button.dataset.back = encodeURIComponent(afterSignup);
+    const make = await Promise.all([import('./join-form.js'), learned])
+        // "Keep it" only where something is waiting to be kept.
+        .then(([{ quickOffer }]) => canQuick() && quickOffer(button, quick, idea, !waiting && !card && pot.level < 2 && [say('Play as {name}', open), say('Sign up')]))
+        .catch(() => null);
+    if (!make) return password(false);
+    button.onclick = async () => {
+        if (button.disabled) return;
+        button.disabled = choice.disabled = true;
+        await make();
+        choice.disabled = button.disabled;
+    };
+    choice.onclick = () => {
+        if (!quick.querySelector('[type=submit]:disabled')) password(true);
+    };
+    divider.hidden = quick.hidden = choice.hidden = false;
+}
+
+// The server lists the sign-ins it offers and whether email goes out.
 const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => body?.data || null)
@@ -93,6 +133,7 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
 if (mode === 'signup') {
+    signupChoices();
     watchSignup(() => guest.then(() => measure('signup_seen')));
     form.addEventListener('input', ({ target }) => {
         if (target.value && target.type !== 'checkbox') measure('signup_begun');
@@ -100,6 +141,7 @@ if (mode === 'signup') {
     for (const by of ['google', 'roblox']) root.querySelector(`[data-${by}]`).addEventListener('click', () => measure(`signup_${by}`));
 }
 if (connect) {
+    root.querySelector('.auth-why').hidden = false;
     learned.then(() => {
         root.querySelector('.auth-sub').textContent = say('Log in to your old account once. After that, {name} opens it, too.', { name: SERVICES[connect] });
     });
@@ -112,17 +154,15 @@ if (connect) {
         // Inside TikTok, Instagram and the like Google turns its sign-in away: the form comes first there, and a line says where it works.
         const refused = insideApp(navigator.userAgent, navigator.standalone);
         Object.entries(buttons).forEach(([name, button]) => { button.hidden = !data?.[name] || (refused && name === 'google'); });
-        if (refused) form.after(providerRow);
-        providerRow.hidden = false;
-        if (mode === 'login') root.querySelector('[data-google-help]').hidden = buttons.google.hidden;
-        const unavailable = Object.keys(buttons).filter((name) => !data?.[name]).map((name) => ({ google: 'Google', roblox: 'Roblox', github: 'GitHub' })[name]);
-        const anyAvailable = Object.keys(buttons).some((name) => data?.[name]);
-        const names = unavailable.join(', ');
-        root.querySelector('[data-provider-status]').textContent = refused ? say('Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.') + (waiting ? ` ${say('Use a name and password here to keep your score.')}` : '')
-            : !data ? say('Other sign-ins could not load. Use a name and password.')
-            : !unavailable.length ? ''
-            : say('{names} is unavailable. Use a name and password.', { names });
-        providerRow.querySelector('.or').hidden = refused || !anyAvailable;
+        const available = Object.values(buttons).some(button => !button.hidden);
+        const inside = refused && data?.google;
+        if (inside && (mode === 'login' || !form.hidden)) form.after(providerRow);
+        providerRow.querySelector('.provider-choices').hidden = !available;
+        if (mode === 'login') root.querySelector('[data-provider-help]').hidden = !available;
+        const status = root.querySelector('[data-provider-status]');
+        status.textContent = inside ? say('Google sign-in doesn’t work inside other apps. For Google, tap ⋯ or ⋮ and open this page in your browser.') + (waiting ? ` ${say('Use a name and password here to keep your score.')}` : '')
+            : !data ? say('Other sign-ins could not load. Use a name and password.') : '';
+        providerRow.hidden = !available && !status.textContent;
     });
 }
 
@@ -270,7 +310,7 @@ form.addEventListener('submit', async (event) => {
     } else if (mode === 'signup') {
         measure('sign_up', { method: 'password' });
         toast(say('Account created.'));
-        setTimeout(() => { location.href = returnTo === '/' ? '/collection' : returnTo; }, 900);
+        setTimeout(() => { location.href = afterSignup; }, 900);
     } else if (mode === 'forgot') {
         form.reset();
         show(say(result.data?.message || 'If an account matches that email, a password reset link has been sent.'));

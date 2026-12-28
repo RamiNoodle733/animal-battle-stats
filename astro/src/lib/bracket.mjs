@@ -1,6 +1,7 @@
 // The animal bracket (/animal-bracket): 16 animals, 15 fights, one champion. You say who wins every fight, then the fights happen. Pure
 // rules only: scripts/animal-bracket.js draws them, lib/bracket.js pays for them on the server, test/animal-bracket.test.js checks every
 // bracket of data/animal-brackets.json.
+import { fmtSpeed, qualified } from './measurements.mjs';
 import { fight, weight } from './extreme-diff.mjs';
 
 // The fights are numbered from the top: 0 to 7 are the first round, 8 to 11 the quarterfinals, 12 and 13 the semifinals, 14 is the final.
@@ -86,15 +87,15 @@ function heavy(kg, grams) {
     if (grams) return `${kg >= 0.001 ? tidy(kg * 1000) : Number((kg * 1000).toPrecision(1))} g`;
     return kg >= OUNCE ? weight(kg) : `${Number((kg / OUNCE).toPrecision(2))} oz`;
 }
-function big({ len = 0, ht = 0 }) {
+function big({ len = 0, ht = 0, labels }) {
     const cm = Math.max(len, ht);
-    return `${cm >= 61 ? `${tidy(cm / 30.48)} ft` : `${tidy(cm / 2.54)} in`} ${len > ht ? 'long' : 'tall'}`;
+    return `${cm >= 61 ? `${tidy(cm / 30.48)} ft` : `${tidy(cm / 2.54)} in`} ${len > ht ? labels?.length?.toLowerCase() || 'long' : 'tall'}`;
 }
 // `list`: the two of a question, or all 16 for the paper.
 export function factsOf(list) {
     const fast = list.every(({ v }) => v > 0);
     const grams = list.some(({ w }) => w < OUNCE * 10) && list.every(({ w }) => w < 1);
-    return list.map((animal) => ({ weight: heavy(animal.w, grams), size: big(animal), speed: fast ? `${Math.round(animal.v * 2.23694)} mph` : '' }));
+    return list.map((animal) => ({ weight: heavy(animal.w, grams), size: big(animal), speed: fast ? qualified(fmtSpeed(animal.v), animal.labels?.speed).imperial : '' }));
 }
 
 // Why the winner of a fight won it, in one short sentence: the one or two things that counted most for it in js/battle-engine.js.

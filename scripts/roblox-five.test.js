@@ -89,7 +89,7 @@ test('the green button at the top and the home page’s tile lead there', async 
     const home = await open(t, '/', { motion: 'reduce' });
     const mark = home.locator('.hud .play-btn');
     assert.equal(await mark.getAttribute('aria-label'), 'Play on Roblox');
-    for (const [width, streak, there] of [[360, '', true], [390, '', true], [430, '', true], [320, '', false], [360, '5', false], [430, '12', false], [441, '12', true], [600, '128', true]]) {
+    for (const [width, streak, there] of [[360, '', true], [390, '', true], [430, '', true], [320, '', false], [360, '5', false], [430, '12', false], [480, '12', false], [481, '12', true], [600, '128', true]]) {
         await home.setViewportSize({ width, height: 700 });
         // A guest with a level to keep, and a streak: a full header.
         await home.evaluate((days) => {

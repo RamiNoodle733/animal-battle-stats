@@ -285,3 +285,30 @@ The 20-point limit is there for the 41 "Human vs" pages, which say how many men 
 - `lib/reader-text.js` takes sentences that are notes to us ("Production copy should avoid ...", "ABS should reward this ...") out of the
   texts at import. The reports keep them.
 - No rating, rank or fight changed.
+
+## Display measurements, December 28
+
+The research import takes the sourced values and labels from `data/animal-measures.json`. The Galapagos tortoise walks at 0.26 km/h according to [San Diego Zoo](https://animals.sandiegozoo.org/animals/galapagos-giant-tortoise). Keep the small value through import so it rounds once to 0.3 km/h or 0.2 mph. The Raven title loses “Speed”.
+
+The fight reads ratings, mass, traits and counts (`js/battle-engine.js`, compareGroups). The daily draw uses the day and fighter pools (`astro/src/lib/extreme-diff.mjs`, deal). Rivals use power and group (`catalog.js`, rivals). The bracket shows measurements as clues but scores fight winners (`bracket.mjs`, play and score). Wrong Size deals by dimensions and scores the scale factor (`wrong-size.mjs`). Both spans keep their original centimetres. Card prices follow tier (`lib/collection.js`, priceOf).
+
+### Frozen comparisons with changed measurements
+
+The 94 paths below follow `/compare/`. All 929 page addresses and titles stay the same. All 929 preview image URLs get a new version because the card renderer is part of their cache key. Explanations of speed or bite can change. All 60,031 one-on-one probabilities matched the previous roster (347 × 346 / 2).
+
+- `blue-whale-vs-hippopotamus`, `blue-whale-vs-humpback-whale`, `blue-whale-vs-mako-shark`, `blue-whale-vs-polar-bear`, `megalodon-vs-blue-whale`
+- `bowhead-whale-vs-bengal-tiger`, `bowhead-whale-vs-fin-whale`, `bowhead-whale-vs-hammerhead-shark`, `bowhead-whale-vs-rhinoceros`, `false-killer-whale-vs-bowhead-whale`, `hippopotamus-vs-bowhead-whale`, `mako-shark-vs-bowhead-whale`, `polar-bear-vs-bowhead-whale`, `saltwater-crocodile-vs-bowhead-whale`
+- `cheetah-vs-fossa`, `cheetah-vs-giant-panda`, `cheetah-vs-japanese-macaque`, `cheetah-vs-platypus`, `leopard-vs-cheetah`, `rottweiler-vs-cheetah`
+- `baboon-vs-coyote`, `coyote-vs-cheetah`, `coyote-vs-platypus`, `coyote-vs-rottweiler`
+- `black-necked-spitting-cobra-vs-galapagos-tortoise`, `galapagos-tortoise-vs-alligator-snapping-turtle`, `galapagos-tortoise-vs-eastern-brown-snake`, `galapagos-tortoise-vs-indian-cobra`, `galapagos-tortoise-vs-inland-taipan`, `monitor-lizard-vs-galapagos-tortoise`
+- `goldfish-vs-betta-fish`, `goldfish-vs-dumbo-octopus`, `goldfish-vs-syrian-hamster`, `leopard-gecko-vs-goldfish`, `portuguese-man-o-war-vs-goldfish`, `russian-tortoise-vs-goldfish`, `goldfish-vs-anglerfish`
+- `deathstalker-scorpion-vs-goliath-birdeater`, `goliath-birdeater-vs-bullet-ant`, `goliath-birdeater-vs-hornet`, `sydney-funnel-web-spider-vs-goliath-birdeater`, `tarantula-hawk-vs-goliath-birdeater`
+- `african-elephant-vs-great-white-shark`, `great-white-shark-vs-asian-elephant`, `great-white-shark-vs-blue-whale`, `great-white-shark-vs-hammerhead-shark`, `great-white-shark-vs-humpback-whale`, `great-white-shark-vs-saltwater-crocodile`, `great-white-shark-vs-tiger-shark`, `megalodon-vs-great-white-shark`, `orca-vs-great-white-shark`, `sperm-whale-vs-great-white-shark`
+- `naked-mole-rat-vs-greyhound`, `raccoon-vs-greyhound`, `spider-monkey-vs-greyhound`
+- `cassowary-vs-gyrfalcon`, `gyrfalcon-vs-emperor-penguin`, `gyrfalcon-vs-golden-eagle`, `gyrfalcon-vs-martial-eagle`, `secretary-bird-vs-gyrfalcon`, `snowy-owl-vs-gyrfalcon`
+- `african-elephant-vs-humpback-whale`, `asian-elephant-vs-humpback-whale`, `humpback-whale-vs-false-killer-whale`, `humpback-whale-vs-hippopotamus`, `humpback-whale-vs-polar-bear`
+- `grizzly-bear-vs-hyena`, `hyena-vs-african-lion`, `hyena-vs-african-wild-dog`, `hyena-vs-camel`, `hyena-vs-gray-wolf`, `hyena-vs-oryx`, `hyena-vs-snow-leopard`, `jaguar-vs-hyena`
+- `jackal-vs-greyhound`, `naked-mole-rat-vs-jackal`, `raccoon-vs-jackal`, `spider-monkey-vs-jackal`
+- `coconut-crab-vs-monarch-butterfly`, `dragonfly-vs-monarch-butterfly`, `flying-squirrel-vs-monarch-butterfly`, `monarch-butterfly-vs-goblin-shark`, `monarch-butterfly-vs-nautilus`
+- `cassowary-vs-peregrine-falcon`, `peregrine-falcon-vs-gyrfalcon`, `peregrine-falcon-vs-snowy-owl`, `secretary-bird-vs-peregrine-falcon`
+- `bald-eagle-vs-raven`, `great-horned-owl-vs-raven`, `raven-vs-bearded-vulture`, `raven-vs-cuttlefish`, `raven-vs-pelican`, `raven-vs-snapping-turtle`, `raven-vs-vulture`

@@ -23,9 +23,11 @@ test('both measurements occur once in metric-first text, even for long values', 
 
 test('single-value cells can show tiny weights and slow speeds without changing page descriptions', () => {
     assert.equal(fmtWeight(0.001, false, true).imperial, '0.04 oz');
-    assert.equal(fmtSpeed(0.1, true).imperial, '0.2 mph');
+    assert.deepEqual(fmtSpeed(0.1), { metric: '0.4 km/h', imperial: '0.2 mph' });
+    assert.deepEqual(fmtSpeed(0.072), { metric: '0.3 km/h', imperial: '0.2 mph' });
+    assert.deepEqual(fmtSpeed(2), { metric: '7.2 km/h', imperial: '4.5 mph' });
     assert.equal(fmtWeight(0.001, false, true).metric, fmtWeight(0.001).metric);
-    assert.equal(fmtSpeed(0.1, true).metric, fmtSpeed(0.1).metric);
+    assert.equal(fmtSpeed(0), null);
 });
 
 test('paired values preserve their original text order and leave descriptions out', () => {

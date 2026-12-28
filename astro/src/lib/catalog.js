@@ -105,12 +105,15 @@ function imageFor(slug, fallbackSrc) {
 
 export const animals = metrics.rankAnimals(records).map((animal) => {
     const profile = profiles[animal.slug] || { status: 'legacy' };
+    const { span, speed, bite } = profile.measures || {};
+    const labels = span || speed?.label || bite?.label
+        ? { length: span?.label, speed: speed?.label, bite: bite?.label } : undefined;
     return {
         ...animal,
         ...(notShown.fields[animal.slug] && { [notShown.fields[animal.slug]]: null }), // a number that says something else than it seems to
         special: animal.special ?? animal.special_attack,
         traits: traitIndex.traitsFor(animal.name),
-        profile,
+        profile, labels,
         researched: profile.status === 'researched',
         // Animals added after the game's roster carry their own biome.
         biome: String(biomeFile.animals[animal.slug] || animal.biome || 'arena').toLowerCase(),

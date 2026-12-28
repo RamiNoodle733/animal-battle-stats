@@ -25,10 +25,10 @@ import Base from '../layouts/Base.astro';
             <div class="recipient" data-recipient><img width="105" height="84" alt="" hidden /><strong></strong></div>
             <p data-look></p>
             <ul>
-                <li><UiIcon name="infinity" size={32} />No limit<small>Extreme Diff and One Ton, as often as you want</small></li>
-                <li><UiIcon name="calendar" size={32} />Every past day<small>Play any past day of Extreme Diff</small></li>
-                <li><UiIcon name="nameplate" size={32} />Gold name<small>With your own VIP number</small></li>
-                <li><UiIcon name="gamepad" size={32} />Your own rounds<small>Make as many as you want</small></li>
+                <li><UiIcon name="infinity" size={32} /><span>No limit</span> <small>in Extreme Diff and One Ton</small></li>
+                <li><UiIcon name="calendar" size={32} /><span>Every past day</span> <small>of Extreme Diff</small></li>
+                <li><UiIcon name="nameplate" size={32} /><span>Gold name</span> <small>with your own number</small></li>
+                <li><UiIcon name="gamepad" size={32} /><span>Your own rounds</span> <small>as many as you want</small></li>
             </ul>
             <div data-offers></div>
             <p>Money back within 14 days.<br />Under 18? Ask a parent first.<br />One payment. Nothing renews.</p>
@@ -79,11 +79,29 @@ import Base from '../layouts/Base.astro';
     .recipient :global(.prize-name) { padding: 8px 16px; white-space: normal; }
     .recipient img { display: block; object-fit: contain; margin: 8px auto; }
     .membership form { margin: 16px 0; }
-    /* Leave room for the offers on shorter phones. */
-    @media (max-height: 640px) {
-        .membership .recipient img { display: none; }
-        .sign { width:105px; height:79px; }
-        .membership { margin-top: 8px; }
-        .membership p { margin: 10px 0; }
+    /* What you get and all three prices stand on the first screen: side by side on a laptop, line by line on a phone. */
+    @media (min-width: 761px) {
+        .membership { width:min(760px,100%); }
+        .membership ul { grid-template-columns:repeat(4,1fr); }
+        .membership > section > :not(ul) { max-width:520px; margin-inline:auto; }
+        .sign { width:168px; height:126px; }
+    }
+    @media (max-width: 760px) {
+        .membership { padding-top:4px; }
+        .sign, .membership h1 { display:inline-block; vertical-align:middle; }
+        .sign { width:92px; height:69px; }
+        .membership h1 { margin:0 0 0 6px; }
+        .membership .recipient :global(.prize-name) { padding:5px 14px; }
+        .membership [data-look] { margin:2px 0 6px; line-height:1.25; }
+        .membership ul { grid-template-columns:auto; justify-content:center; gap:3px; margin:6px 0; }
+        .membership li { display:flex; align-items:center; gap:8px; padding:0; border-radius:0; background:none; text-align:left; line-height:1.5; }
+        .membership li :global(svg) { flex:none; width:24px; height:24px; }
+        .membership li small { font-size:15px; }
+        .membership :global(.offer) { padding:9px 14px; }
+        .membership :global(.offer strong) { font-size:1.22rem; }
+        .membership :global(.offer small) { margin-top:3px; }
+    }
+    @media (max-height: 620px) {
+        .membership .recipient img { display:none; }
     }
 </style>

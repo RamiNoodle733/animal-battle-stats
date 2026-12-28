@@ -391,10 +391,11 @@ body.game {
     .hud .hud-streak:not([hidden]) ~ .play-btn { display:none; }
     .hud .hud-streak:not([hidden]) ~ .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
     .hud .hud-streak:not([hidden]) ~ .hud-vip img { width:29px; height:26px; }
-    .hud .hud-streak:not([hidden]) ~ .player-chip.has-level:not(.signed-in) .lvl { display:none; }
 }
+/* A guest's waiting level stays in sight on a phone: the VIP sign folds before it does. */
 @media (max-width:420px) {
-    .hud .player-chip.has-level:not(.signed-in) .lvl { display:none; }
+    .hud-right:has(.has-level:not(.signed-in)) .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
+    .hud-right:has(.has-level:not(.signed-in)) .hud-vip img { width:29px; height:26px; }
 }
 @media (max-width:389px), (min-width:761px) and (max-width:960px) {
     .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
@@ -528,7 +529,6 @@ body.game {
 .sheet-grid a[href="/roblox-games"]::before { background-color:#15864c; }
 @media (max-width:760px) { .sheet-grid a[href="/extreme-diff"] { display:none; } }
 @media (min-width:761px) {
-    .sheet-row a[href="/extreme-diff"] { display:none; }
     .sheet-grid a[href="/games"] { grid-column:1/-1; }
 }
 @media (max-width:360px) {
@@ -551,7 +551,7 @@ body.game {
 .sheet summary { cursor:pointer; padding:12px; border-radius:12px; background:#1c1d21; font-weight:700; }
 .sheet details { margin-bottom:10px; }
 .sheet-row { display:grid; gap:6px; margin:8px 0; }
-.sheet-sound, .sheet-row a { display:flex; align-items:center; gap:10px; width:100%; padding:0 12px; border-radius:9px; font:700 .9rem/1.35 var(--font-body); color:var(--text-2); text-align:left; background:#1c1d21; cursor:pointer; }
+.sheet-sound, .sheet-row a { border:0; display:flex; align-items:center; gap:10px; width:100%; padding:0 12px; border-radius:9px; font:700 .9rem/1.35 var(--font-body); color:var(--text-2); text-align:left; background:#1c1d21; cursor:pointer; }
 .sheet a, .sheet button, .sheet summary { min-height:44px; }
 .sheet .vp-card { min-height:84px; }
 .sheet-sound .ui-icon { width: 20px; height: 20px; color: var(--gold); flex: none; }

@@ -3,6 +3,7 @@
 // ("polar bear vs tiger who would win"). The words people type come first, the
 // answer sits in the description, and a title that would be cut off in the
 // results loses the site name (Google shows the site name on its own line).
+import { qualified } from './measurements.mjs';
 import { SITE } from './site.js';
 import { plural } from '../../../lib/animal-label.mjs';
 import { saysSimulator, asksHowMany, asksHowStrong } from './title-try.mjs';
@@ -34,7 +35,7 @@ const list = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')} & 
 export function sizeOf(animal) {
     const length = fmtLength(animal.length_cm);
     const height = fmtLength(animal.height_cm);
-    if (length && (!height || Number(animal.length_cm) >= Number(animal.height_cm))) return { ...length, word: 'long' };
+    if (length && (!height || Number(animal.length_cm) >= Number(animal.height_cm))) return { ...length, word: animal.labels?.length ? 'in ' + animal.labels.length.toLowerCase() : 'long' };
     return height ? { ...height, word: 'tall' } : null;
 }
 
@@ -58,14 +59,14 @@ export function animalSeo(animal, total) {
         `Put it up against any of ${total - 1} animals and watch the fight.`,
         `See ${measured ? `its ${measured}, and ` : ''}what beats it.`
     ]) : fitDescription([
-        `${animal.name} stats:${speed ? ` top speed ${speed.metric} (${speed.imperial}),` : ''}${weight ? ` weight ${weight.metric} (${weight.imperial}),` : ''}${bite ? ` bite force ${bite.metric},` : ''}${size ? ` ${size.metric} ${size.word},` : ''}`.replace(/,$/, '.'),
+        `${animal.name} stats:${speed ? ` ${animal.labels?.speed?.toLowerCase() || 'top speed'} ${speed.metric} (${speed.imperial}),` : ''}${weight ? ` weight ${weight.metric} (${weight.imperial}),` : ''}${bite ? ` ${animal.labels?.bite?.toLowerCase() || 'bite force'} ${bite.metric},` : ''}${size ? ` ${size.metric} ${size.word},` : ''}`.replace(/,$/, '.'),
         `Strength: attack ${fmtScore(animal.attack)}/100, ranked #${animal.rank} of ${total} animals (${animal.tier} tier).`,
         'Sources included.'
     ]);
     return { title, description, speed, bite, weight, size };
 }
 
-const facts = (animal) => [fmtWeight(animal.weight_kg)?.metric, fmtSpeed(animal.speed_mps)?.metric].filter(Boolean).join(', ');
+const facts = (animal) => [fmtWeight(animal.weight_kg)?.metric, qualified(fmtSpeed(animal.speed_mps), animal.labels?.speed)?.metric].filter(Boolean).join(', ');
 
 // The other half of the matchup pages asks what only the page answers (title-try.mjs).
 const asks = (a, b, result) => fitDescription(result.draw

@@ -182,7 +182,9 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     assert.equal(await friend.evaluate(() => window.copied), origin + '/six-orcas');
 
     const desktop = await guest(1366, 768, sent.url);
-    for (const key of ['Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Tab', 'Enter']) {
+    // The VIP sign in the header is one more stop on the way to the game.
+    const sign = await desktop.locator('.hud-vip').count() ? ['Tab'] : [];
+    for (const key of [...sign, 'Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Tab', 'Enter']) {
         await desktop.keyboard.press(key);
     }
     assert.equal(await desktop.textContent('#title'), '4/4');
@@ -211,7 +213,7 @@ test('Pass the phone locks one split, scores one blind pick, swaps puzzles and k
     // A stranger can start with the wolves, then pass the orcas back.
     await desktop.goto(origin + wolves);
     assert.equal(await desktop.textContent('#status'), '6 wolves left');
-    for (const key of ['Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Enter', 'Space', 'Enter', 'Enter', 'Tab', 'Enter', 'Tab', 'Enter']) {
+    for (const key of [...sign, 'Tab', 'Tab', 'Tab', 'Enter', 'Space', 'Tab', 'Enter', 'Tab', 'Enter', 'Space', 'Enter', 'Enter', 'Tab', 'Enter', 'Tab', 'Enter']) {
         await desktop.keyboard.press(key);
     }
     assert.equal(await desktop.textContent('#status'), 'Player 1 · Nine Wolves · 3/3');

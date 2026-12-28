@@ -23,7 +23,7 @@ const questions = [
     { q: 'Which NFL mascot would win a real fight?', a: `The ${winner.city} ${winner.team} go ${winner.record} in our model. Their ${winner.photo.label.toLowerCase()} is the heaviest animal here.` },
     { q: 'How are the fights decided?', a: 'Each animal faces the other 15 on land. Our model uses weight, six battle stats and how well each animal moves on land. HP means health points.', link: { href: '/about', text: 'How the ratings work' } },
     { q: 'Why do the Dolphins lose every game?', a: `A dolphin can’t fight on land. In the ocean it beats the ${ocean.map(game => game.team).join(' and the ')}, the only two opponents that can fight there.` },
-    { q: 'Which teams aren’t animals?', a: 'The other 16 are the 49ers, Browns, Buccaneers, Chargers, Chiefs, Commanders, Cowboys, Giants, Jets, Packers, Patriots, Raiders, Saints, Steelers, Titans and Vikings. The Bills and Texans count here because their logos show animals.' }
+    { q: 'Which teams aren’t animals?', a: 'The other 16, like the Cowboys, the Packers and the Jets. The Bills and Texans count here because their logos show animals.' }
 ];
 const jsonLd = [
     { '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },

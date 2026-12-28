@@ -292,7 +292,7 @@ function finish(first) {
     const { count, points } = score(mine(), fights);
     const theirs = friend && !game.watch ? score(winnersOf(bracket.animals, friend), fights) : null;
     const who = theirs && (points === theirs.points ? 'That’s a tie.' : points > theirs.points ? 'You knew more.' : 'Your friend knew more.');
-    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, nfl ? `${wins(champion.n)} the Super Bowl` : `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
+    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, nfl ? `${wins(champion.n)} the animal Super Bowl` : `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
     buttons({ end: true });
     draw();
     if (game.watch) pay.hide(); else pay.show(first);

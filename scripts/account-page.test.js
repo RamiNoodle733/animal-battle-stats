@@ -111,6 +111,11 @@ for (const lang of ['en', 'de']) test('plain signup explains the account in ' + 
     assert.equal(await page.locator('.auth-sub').isVisible(), false);
     assert.equal(await page.getByText('Use one ABS account', { exact: false }).count(), 0);
     assert.ok(await page.locator('[data-submit]').evaluate(aboveDock));
+    // Most iPhones while Safari shows its bars.
+    await page.setViewportSize({ width: 375, height: 660 });
+    await page.waitForFunction(() => innerHeight === 660);
+    assert.equal(await page.locator('.auth-benefits li:visible').count(), 1);
+    assert.ok(await page.locator('[data-submit]').evaluate(aboveDock));
 });
 
 function aboveDock(button) {

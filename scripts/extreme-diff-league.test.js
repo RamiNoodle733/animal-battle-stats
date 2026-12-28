@@ -300,7 +300,12 @@ test('a big league shows its best and your own row, and the rest on a tap', read
     const page = await visit({ world: leagues(league), device: { viewport: { width: 320, height: 568 } }, script: ([kept, [day, value]]) => { localStorage.setItem('abs:leagues', kept); localStorage.setItem(`abs-extreme-diff-${day}`, JSON.stringify(value)); },
         arg: [arg, [DAY, { picks: Array(7).fill(null), startedAt: null, score: 0 }]] });
     await page.locator('[data-league-every]').waitFor();
-    const shown = await rows(page);
+    let shown = await rows(page);
+    // While the list is drawn again, Safari reads a row without the spaces between its parts.
+    for (let tries = 0; shown[9] !== '33 Me 0' && tries < 20; tries += 1) {
+        await page.waitForTimeout(100);
+        shown = await rows(page);
+    }
     assert.deepEqual([shown.length, shown[9], shown[10]], [11, '33 Me 0', 'See 24 more']);
     assert.ok(await narrow(page), 'a small phone has room for it');
     await shot(page, 'big');

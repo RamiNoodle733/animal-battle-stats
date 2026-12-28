@@ -229,7 +229,9 @@ test('Savannah Life top ten, growth upgrades and the closest 30 different decisi
 test('Savannah Life profiles and answers use its own names and grown stats', () => {
     const faq = gameQuestions({ ...savannah, animals: [{ name: 'Real leader' }] }, grown, 'December 28, 2026', numbers.savannah);
     const answer = prefix => faq.find(({ q }) => q.startsWith(prefix)).a;
-    assert.equal(faq.length, 25);
+    assert.equal(faq.length, 26);
+    assert.match(answer('Savannah Life codes'), /main menu.*Codes.*Enter.*NOYO Productions/);
+    assert.doesNotMatch(answer('Savannah Life codes'), /[A-Z_]{5,}/, 'where they go, never a list that gets old');
     assert.match(answer('What is the best'), /Bush Elephant.*all 20.*2,500 health and 95 damage a hit.*19 wins.*18\./);
     assert.match(answer('Rhino or hippo'), /White Rhinoceros, with 300 health left/);
     assert.match(answer('Lion or hyena'), /Lion, with 35 health left/);

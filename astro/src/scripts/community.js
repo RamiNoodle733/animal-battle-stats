@@ -466,7 +466,7 @@ function localEnd(at) {
 function borderText(at, started) {
     const when = new Date(at);
     const [day, time] = localEnd(at);
-    if (started) return `Everybody starts at zero every ${day} at ${time}.`;
+    if (started) return `Everybody starts at zero every ${day} at ${time}. Win the week and everybody fights the animal you pick.`;
     return `The first week starts ${when.toDateString() === new Date(Date.now()).toDateString() ? 'today' : day} at ${time}. Everybody starts at zero.`;
 }
 

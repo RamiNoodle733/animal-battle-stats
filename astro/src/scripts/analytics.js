@@ -1,11 +1,45 @@
 import { countedAs, ONCE } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
-const live = /(^|\.)animalbattlestats\.com$/.test(location.hostname) && !navigator.webdriver;
+const site = /(^|\.)animalbattlestats\.com$/;
+export const live = site.test(location.hostname) && !navigator.webdriver;
 const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '').replace(/^\/(profile|beat|league)\/.*/, '/$1');
 const sent = new Set();
+
+// Mark the first page even if it isn't a game. Keep only the entry code for the visit.
+if (live) {
+    try {
+        if (!sessionStorage.getItem('abs:entry')) {
+            sessionStorage.setItem('abs:entry', '-');
+            const code = document.querySelector('[data-game-rate]')?.dataset.gameRate;
+            if (code && !(document.referrer && site.test(new URL(document.referrer).hostname))) {
+                const name = countedAs('came_' + code);
+                const today = new Date().toDateString();
+                if (name && localStorage.getItem(name) !== today) {
+                    localStorage.setItem(name, today);
+                    sessionStorage.setItem('abs:entry', name);
+                    navigator.sendBeacon?.('/api/tally', name);
+                }
+            }
+        }
+    } catch { /* No reliable visit or day without storage. */ }
+}
+
+export function visitStep(step) {
+    if (!live) return;
+    try {
+        const entry = sessionStorage.getItem('abs:entry');
+        if (!entry || entry === '-') return;
+        const name = countedAs(entry + '_' + step);
+        if (!name || sessionStorage.getItem(name)) return;
+        sessionStorage.setItem(name, '1');
+        navigator.sendBeacon?.('/api/tally', name);
+    } catch { /* Storage is blocked. */ }
+}
+
 export function measure(name, parameters = {}) {
     if (!live || sent.has(name)) return;
+    if (name.endsWith('_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
     if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(name);
     window.gtag?.('event', name, parameters);
     // Our own counter gets the name alone, so today's games can be counted today (edge/tally.mjs).

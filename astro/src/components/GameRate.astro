@@ -1,0 +1,64 @@
+---
+import AnimalImage from './AnimalImage.astro';
+import { TIERS } from '../lib/catalog.js';
+
+const { game } = Astro.props;
+const first = game.animals[0];
+---
+<section class="gr" data-game-rate={game.code} data-roster={JSON.stringify(game.animals.map(({ slug, name }) => [slug, name]))} aria-labelledby="gr-title">
+    <div class="gr-turn">
+        <div class="gr-question">
+            <span class="gr-photo"><AnimalImage animal={first} sizes="68px" alt="" /></span>
+            <div>
+                <h2 id="gr-title">How good is it in {game.short}?</h2>
+                <b data-name>{first.name}</b>
+            </div>
+            <button type="button" data-skip>Skip</button>
+        </div>
+        <div class="gr-choices">
+            {TIERS.map(({ id, name }) => (
+                <button type="button" data-tier={id} data-label={name} aria-label={`${id} tier for ${first.name}`}>
+                    <i class={`tier-badge tier-${id.toLowerCase()}`} aria-hidden="true">{id}</i>
+                </button>
+            ))}
+        </div>
+    </div>
+    <div class="gr-done" hidden>
+        <b>That’s all {game.animals.length}. Thanks!</b>
+        <a class="btn btn-gold" href={`/round/${game.round}#play`} data-sfx>7 fights with {game.short}’s animals</a>
+    </div>
+    <p role="status" aria-live="polite" data-result></p>
+    <div class="gr-summary">
+        <p data-progress></p>
+        <div class="gr-views" hidden>
+            <button type="button" aria-pressed="true" data-real>Real strength</button>
+            <button type="button" aria-pressed="false" data-players>What players say</button>
+        </div>
+    </div>
+    <p data-credit hidden></p>
+</section>
+<style>
+    .gr { max-width: 480px; margin: 0 auto 8px; text-align: center; }
+    .gr p, .gr h2 { margin: 0; }
+    .gr p, .gr h2, .gr button { font: 600 .8rem/1.2 Inter, system-ui, sans-serif; color: var(--text-2); }
+    .gr b { display: block; font: 900 1.18rem/1 var(--font-display); text-wrap: balance; }
+    .gr button { min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+    .gr-question { display: grid; grid-template-columns: 68px 1fr 44px; align-items: center; gap: 4px; text-align: left; min-height: 70px; }
+    .gr-photo { position: relative; z-index: 1; pointer-events: none; }
+    .gr-photo :global(img) { display: block; width: 68px; height: 60px; object-fit: contain; }
+    .gr-choices { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+    .gr-choices button { display: grid; place-items: center; }
+    .gr-choices button:hover, .gr-choices button:focus-visible { background: #34353a; }
+    .gr .tier-badge { width: 36px; height: 43px; }
+    .gr-done { min-height: 108px; display: grid; gap: 8px; align-content: center; }
+    .gr-done a { white-space: normal; }
+    .gr [data-result] { min-height: 20px; line-height: 20px; color: var(--gold-2); }
+    .gr-summary { min-height: 48px; display: grid; align-items: center; }
+    .gr-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .gr-views button { background: #292b30; color: #fff; }
+    .gr-views [aria-pressed="true"] { color: #17110a; background: var(--gold); }
+    .gr [data-credit] { margin: 6px 0; }
+</style>
+<script>
+    import '../scripts/game-rate.js';
+</script>

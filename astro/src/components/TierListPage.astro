@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TierBoard from './TierBoard.astro';
+import GameRate from './GameRate.astro';
 import Icon from './Icon.astro';
 import HoloCard from './HoloCard.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -124,6 +125,7 @@ const jsonLd = [
             <div class="board-scroll scroll">
                 {game && <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>}
                 {game && <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>}
+                {game && <GameRate game={game} />}
                 <TierBoard list={list} full={!game} />
                 {game && (
                     <section class="tl-fights" aria-labelledby="tl-fights-title">
@@ -163,10 +165,12 @@ const jsonLd = [
                     </ol>
                 </div>
             </section>
-            <a class="panel tl-vote" href="/vote#rank">
-                <span class="tl-vote-arrows" aria-hidden="true"><i></i><i></i></span>
-                <span><b>Disagree with a tier?</b><small>Vote animals underrated or overrated. Every vote moves the fan rankings.</small></span>
-            </a>
+            {!game && (
+                <a class="panel tl-vote" href="/vote#rank">
+                    <span class="tl-vote-arrows" aria-hidden="true"><i></i><i></i></span>
+                    <span><b>Disagree with a tier?</b><small>Vote animals underrated or overrated. Every vote moves the fan rankings.</small></span>
+                </a>
+            )}
             <section class="panel info">
                 <div class="panel-head"><Icon name="book" size={28} /><h2 class="panel-title">How tiers work</h2></div>
                 <div class="panel-body scroll">
@@ -210,7 +214,7 @@ const jsonLd = [
     .tl-five { margin: 28px 0 10px; }
     .tl-five p { margin: 0 0 10px; font-size: .92rem; color: var(--text-2); }
     :is(.tl-fights, .tl-five) h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; line-height: 1; }
-    .tl-fights ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 6px; }
+    .tl-fights ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 6px; }
     .tl-fights li a { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 6px; min-height: 58px; padding: 4px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); text-align: center; transition: background 0.15s; }
     .tl-fights li a:hover { background: rgba(255, 255, 255, 0.11); }
     .tf-art { display: grid; place-items: center; height: 50px; }

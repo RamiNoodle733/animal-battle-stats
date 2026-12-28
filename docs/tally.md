@@ -60,6 +60,11 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     own_open, own_made                       opened the maker, created a link
     own_play, own_finish                     started or completed a shared round
     own_make_again                           tapped Make your own round at the end
+    came_feral                              visit started on the FERAL tier list, once per device and local day
+    came_feral_play                         first game start, shared round (own_play) or matchup fight (matchup_play) in that visit
+    came_feral_rate                         first animal rated in that visit
+    tier_feral_people                       first rating on this game’s list, once per device
+    tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made
     guest_limit                              guest reached the daily extra-round limit
     limit_typed                              first input in the form at that limit, once per wall
@@ -72,6 +77,14 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     roblox_animals                           taps that open one of the two older animal games
 
 Shared round steps count once per device per Chicago day. Each signup and offer step counts once per page view. No field values go to the counter.
+
+Replace `feral` with `savannah`, `pixel` or another game code from `data/roblox-animal-games.json`. A visit starts on the first page
+in the tab’s session with no referrer from our site. Only the game code and step marks stay in the browser. Rated animal slugs stay
+on the device, skips last one page. With storage blocked a rating can only be remembered for this page.
+
+`GET /api/tally?tiers=feral` returns all-time totals as `{"people":3,"animals":{"cheetah":[0,2,1,0,0,0]}}`.
+The six slots are `s, a, b, c, d, f` in order. Missing animals have no votes. Only the Worker checks the roster.
+The daily and hourly report includes `tier_feral_people` and leaves out individual animals.
 
 Most games count rounds. The zoo examples keep their own marks on the device. Replace `potter_park` above with
 `sedgwick_county`, `milwaukee_county`, `brevard`, `hogle`, `akron`, `franklin_park`, `blank_park`, `fort_wayne` or `tulsa`.
@@ -87,4 +100,5 @@ Automated browsers and devices that cannot store marks send nothing. Only the ev
 ## What it costs
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
-rooms share. In an hour with more than 500 events one row in ten is written, as ten, so the counter can't use up what the rooms need.
+rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
+Ratings, player totals and the `came_` steps always count exactly, as do shared rounds, team picks and completed purchases.

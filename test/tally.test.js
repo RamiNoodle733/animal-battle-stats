@@ -55,6 +55,91 @@ test('in a crowded hour it writes one row in ten, and the sum stays about right'
     assert.equal(tally.read(now + 3600000).days['2026-12-26'].share, share + 1); // a quiet hour counts everything again
 });
 
+test('game ratings stay exact, roll up across all days, and stay out of the daily details', async () => {
+    const { Tally, tally } = await import('../edge/tally.mjs');
+    const { countedAs, COUNTED } = await import('../astro/src/lib/counted.mjs');
+    const { games } = require('../data/roblox-animal-games.json');
+    const one = new Tally(storage());
+    const env = { TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) } };
+    const ask = (query = '', init) => tally(new Request('https://animalbattlestats.com/api/tally' + query, init), env);
+    const send = body => ask('', { method: 'POST', body });
+    assert.equal(new Set(games.map(game => game.code)).size, games.length);
+    for (const { code, animals } of games) {
+        assert.match(code, /^[a-z]+$/);
+        for (const slug of animals) assert.ok(`tier_${code}_${slug}_s`.length <= 60);
+        for (const suffix of ['', '_play', '_rate']) {
+            const name = 'came_' + code + suffix;
+            assert.equal(countedAs(name), name);
+            assert.equal((await send(name)).status, 204);
+        }
+    }
+    assert.equal((await ask('?tiers=unknown')).status, 404);
+    for (const name of ['tier_pixel_elk_s', 'tier_feral_cheetah_e', 'tier_unknown_cheetah_a', 'tier_unknown_people',
+        'tier_feral_people_a', 'tier_feral_cheetah', 'tier_feral_cheetah_ss', 'came_unknown', 'came_pixel_visit']) {
+        assert.equal((await send(name)).status, 400, name);
+    }
+    const old = Date.now() - 30 * 86400000;
+    one.add('tier_feral_cheetah_a', 1, old);
+    one.add('tier_feral_people', 2, old);
+    one.add('share', 500);
+    for (const name of ['tier_feral_people', 'tier_feral_cheetah_a', 'tier_feral_cheetah_b', 'tier_pixel_cheetah_f',
+        'tier_savannah_black-necked-spitting-cobra_s']) {
+        assert.equal(COUNTED.has(name), false);
+        assert.equal((await send(name)).status, 204);
+    }
+    const result = await ask('?tiers=feral');
+    assert.equal(result.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(await result.json(), { people: 3, animals: { cheetah: [0, 2, 1, 0, 0, 0] } });
+    assert.deepEqual((await (await ask('?tiers=savannah')).json()).animals['black-necked-spitting-cobra'], [1, 0, 0, 0, 0, 0]);
+    const plain = await (await ask()).json();
+    for (const group of [plain.days, plain.hours]) {
+        assert.deepEqual(Object.values(group).flatMap(row => Object.keys(row).filter(name => name.startsWith('tier_'))), ['tier_feral_people']);
+        assert.equal(Object.values(group)[0].tier_feral_people, 1);
+    }
+    for (const name of ['came_feral', 'came_feral_play', 'came_feral_rate']) {
+        one.add(name, 1, Date.now(), .99);
+        assert.equal(Object.values(one.read().days)[0][name], 2);
+    }
+});
+
+test('only an external first page counts, with one rating and first play across pages', async () => {
+    const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
+    const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
+    const store = () => {
+        const values = new Map();
+        return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+    };
+    for (const play of ['puzzle_start', 'own_play', 'matchup_play', 'vs_chat_start']) {
+        const sent = [];
+        const localStorage = store();
+        let sessionStorage = store();
+        function page(code, referrer = '', webdriver = false) {
+            return require('node:vm').runInNewContext(source + '\n({ measure, visitStep })', {
+                countedAs, ONCE, URL, URLSearchParams, localStorage, sessionStorage, window: {},
+                document: { referrer, addEventListener() {}, querySelector: () => code && { dataset: { gameRate: code } } },
+                navigator: { webdriver, sendBeacon: (_, name) => { if (name.startsWith('came_')) sent.push(name); } },
+                location: { hostname: 'animalbattlestats.com', pathname: '/', search: '' }
+            });
+        }
+        page('feral', '', true).visitStep('rate');
+        page('feral', 'https://www.animalbattlestats.com/').measure(play);
+        sessionStorage = store();
+        page();
+        page('feral').visitStep('rate');
+        assert.deepEqual(sent, []);
+        sessionStorage = store();
+        page('feral', 'https://example.org/').visitStep('rate');
+        page('feral').visitStep('rate');
+        page().measure('rare_finish');
+        assert.deepEqual(sent, ['came_feral', 'came_feral_rate']);
+        page().measure(play);
+        page().measure('rare_start');
+        sessionStorage = store();
+        page('feral').measure(play);
+        assert.deepEqual(sent, ['came_feral', 'came_feral_rate', 'came_feral_play']);
+    }
+});
+
 test('it takes the names we know from our own pages, and nothing else', async () => {
     const { tally, Tally } = await import('../edge/tally.mjs');
     const one = new Tally(storage());
@@ -138,7 +223,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish'];
     assert.deepEqual([...ONCE], names);
-    const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace('export function measure', 'function measure');
+    const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
         const sent = [];
         const measure = require('node:vm').runInNewContext(source + '\nmeasure', {

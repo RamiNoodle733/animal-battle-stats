@@ -1,8 +1,9 @@
 {
-  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there.",
+  "about": "Roblox games by other makers in which people play as real animals. \"animals\" are the ones the game itself names on its Roblox page or sells there, read on the day in \"read\". /tier-list/<key> ranks them by how strong the real animals are, never by their damage in the game. \"fights\" are matchup pages between them, \"round\" is the code of our own Extreme Diff round with seven of them (also in data/own-rounds.json, so it stays), \"code\" its short word in our counter (docs/tally.md). Before a release, `node scripts/roblox-animal-games.mjs` reads the games' pages again and says which of our animals are new there. `node scripts/roblox-new-games.mjs` looks for the next game worth a page.",
   "games": [
     {
       "key": "feral-animal-survival",
+      "code": "feral",
       "round": "pbf65qx",
       "name": "FERAL Animal Survival",
       "short": "FERAL",
@@ -17,6 +18,7 @@
     },
     {
       "key": "savannah-life",
+      "code": "savannah",
       "round": "mvd99zh",
       "name": "Savannah Life",
       "short": "Savannah Life",
@@ -30,6 +32,7 @@
     },
     {
       "key": "pixel-savannah",
+      "code": "pixel",
       "round": "s5twfzf",
       "name": "Pixel Savannah",
       "short": "Pixel Savannah",

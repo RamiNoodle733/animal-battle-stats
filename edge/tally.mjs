@@ -4,7 +4,17 @@
 //
 //   POST /api/tally   what happened, as plain text
 //   GET  /api/tally   { build, days: { "2026-12-26": { rare_start: 12 } }, hours: { "9": { rare_start: 3 } } }, days and hours in Chicago's time
-import { COUNTED } from '../astro/src/lib/counted.mjs';
+import { COUNTED, countedAs } from '../astro/src/lib/counted.mjs';
+import data from '../data/roblox-animal-games.json' with { type: 'json' };
+
+const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
+const letters = 'sabcdf';
+function known(name) {
+    if (name.startsWith('came_')) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
+    if (!name.startsWith('tier_')) return COUNTED.has(name);
+    const [, code, animal, tier] = /^tier_([a-z]+)_([a-z0-9-]+)(?:_([a-z]))?$/.exec(name) || [];
+    return rosters.has(code) && (tier ? letters.includes(tier) && rosters.get(code).has(animal) : animal === 'people');
+}
 
 const HOUR = 3600000;
 const DAYS = 15; // how far back it tells
@@ -27,6 +37,20 @@ export class Tally {
     }
 
     async fetch(request) {
+        if (request.method === 'GET' && new URL(request.url).pathname === '/tiers') {
+            const code = new URL(request.url).searchParams.get('code');
+            const prefix = `tier_${code}_`;
+            const result = { people: 0, animals: {} };
+            for (const { what, n } of this.sql.exec('SELECT what, SUM(n) AS n FROM counts WHERE what GLOB ? GROUP BY what', prefix + '*').toArray()) {
+                const [slug, letter] = what.slice(prefix.length).split('_');
+                if (slug === 'people') result.people = n;
+                else if (rosters.get(code).has(slug)) {
+                    result.animals[slug] ||= [0, 0, 0, 0, 0, 0];
+                    result.animals[slug][letters.indexOf(letter)] = n;
+                }
+            }
+            return Response.json(result);
+        }
         if (request.method === 'GET' && new URL(request.url).pathname === '/nfl') {
             const rows = this.sql.exec("SELECT what, SUM(n) AS n FROM counts WHERE what GLOB 'nfl_*' GROUP BY what").toArray();
             return Response.json(Object.fromEntries(rows.map(({ what, n }) => [what, n])));
@@ -41,7 +65,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY || what.startsWith('vip_paid_') || what.startsWith('nfl_') || what.startsWith('own_') ? 1 : 10;
+        const step = this.sum < BUSY || /^(vip_paid|nfl|own|tier|came)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
@@ -52,7 +76,7 @@ export class Tally {
         const days = {};
         const hours = {};
         const put = (into, key, what, n) => { into[key] ||= {}; into[key][what] = (into[key][what] || 0) + n; };
-        for (const { hour, what, n } of this.sql.exec('SELECT hour, what, n FROM counts WHERE hour > ? ORDER BY hour, what', Math.floor(now / HOUR) - DAYS * 24).toArray()) {
+        for (const { hour, what, n } of this.sql.exec("SELECT hour, what, n FROM counts WHERE hour > ? AND (what NOT GLOB 'tier_*' OR what GLOB 'tier_*_people') ORDER BY hour, what", Math.floor(now / HOUR) - DAYS * 24).toArray()) {
             const [day, at] = placeOf(hour * HOUR);
             put(days, day, what, n);
             if (day === today) put(hours, at, what, n);
@@ -75,6 +99,11 @@ export async function tally(request, env) {
     try {
         const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(name.startsWith('vip_') || name === 'account_limit');
         if (request.method === 'GET') {
+            if (url.searchParams.has('tiers')) {
+                const code = url.searchParams.get('tiers');
+                if (!rosters.has(code)) return no(404);
+                return Response.json(await (await theOne(env).fetch('https://tally/tiers?code=' + code)).json(), { headers });
+            }
             if (url.searchParams.has('nfl')) return Response.json(await (await theOne(env).fetch('https://tally/nfl')).json(), { headers });
             const data = await (await theOne(env).fetch('https://tally/')).json();
             for (const group of [data.days, data.hours]) {
@@ -83,13 +112,14 @@ export async function tally(request, env) {
             return Response.json({ build: env.BUILD || '', ...data }, { headers });
         }
         if (request.method !== 'POST') return no(405);
-        const what = (await request.text()).slice(0, 40);
-        if (!visible(what) || !COUNTED.has(what)) return no(400);
+        const what = await request.text();
+        if (what.length > 60 || !visible(what) || !known(what)) return no(400);
         await count(env, [[what, 1]]);
         return no(204);
     } catch (error) {
         // A number that is missing is no reason to disturb anybody.
         console.error('[tally]', error?.stack || error);
+        if (url.searchParams.has('tiers')) return no(503);
         return request.method === 'GET' ? Response.json({ build: env.BUILD || '', days: {}, hours: {}, error: true }, { headers }) : no(503);
     }
 }

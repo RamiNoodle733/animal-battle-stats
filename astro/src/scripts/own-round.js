@@ -2,7 +2,7 @@ import engineModule from '../../../js/battle-engine.js';
 import { canFight } from '../lib/extreme-diff.mjs';
 import { COUNTED } from '../lib/counted.mjs';
 import { authApi, escapeHtml, loadAnimalIndex } from './site.js';
-import { measure } from './analytics.js';
+import { measure, visitStep } from './analytics.js';
 import { toModel } from './fighter.js';
 import { shareGame } from './share-game.js';
 
@@ -22,6 +22,8 @@ export function remember(changes) {
 if (!device.key) remember({ key: Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('') });
 
 export function count(event) {
+    // A previous visit today may already have counted this round.
+    if (event === 'own_play') visitStep('play');
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(Date.now());
     const key = storage + ':' + event;
     try {

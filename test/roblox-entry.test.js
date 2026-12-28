@@ -18,7 +18,7 @@ async function observe({ hostname = 'animalbattlestats.com', webdriver = false }
         window: { gtag: (...args) => calls.push(JSON.parse(JSON.stringify(args))) },
         navigator: { webdriver, sendBeacon: (...args) => counted.push(args) }
     };
-    runInNewContext(source.replace(/^import .*\r?\n/m, '').replace('export function measure', 'function measure'), page);
+    runInNewContext(source.replace(/^import .*\r?\n/m, '').replace(/^export /gm, ''), page);
     const click = (selector, href = 'https://www.roblox.com/games/start?placeId=42&launchData=private', dataset = {}) => {
         events.click({ target: { closest: () => ({ href, dataset, matches: s => s === selector }) } });
         return calls.splice(0);

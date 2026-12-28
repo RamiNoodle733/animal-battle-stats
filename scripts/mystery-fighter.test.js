@@ -130,6 +130,7 @@ test('a guest finds it on a phone, sees what it pays, and a reload keeps the gam
     await fits(page);
     await photo(page, 'phone-found');
     await page.locator('[data-share]').click({ force: true });
+    await page.waitForFunction(() => window.copied.length);
     const [said] = await page.evaluate(() => window.copied);
     assert.match(said, new RegExp(`^Mystery Fighter No\\. ${numberOf(day, plan)}: found it on try 3 of ${TRIES}\n`));
     assert.ok(said.endsWith(`${origin}/mystery-fighter`) && !said.toLowerCase().includes(name(hidden).toLowerCase()));
@@ -181,6 +182,7 @@ test('one after the other until one gets away: a friend’s run, a reload, the b
     await photo(page, 'run-over');
     await cardUnder(page, 'Enough animals?');
     await page.locator('[data-share]').click({ force: true });
+    await page.waitForFunction(() => window.copied.length);
     const [said] = await page.evaluate(() => window.copied);
     assert.equal(said, `Guess the animal: 2 in a row, ${points} points\n🎯🎯💀\nYou get the same animals. Can you beat it?\n${origin}/mystery-fighter/unlimited#run-k7m2x-2`);
     await page.locator('[data-another]').evaluate((button) => button.click()); // by position it can miss while the end screen still moves

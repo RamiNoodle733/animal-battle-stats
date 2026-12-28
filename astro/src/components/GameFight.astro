@@ -39,7 +39,8 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
     <p class="gf-rules">{rules}</p>
 </section>
 <style is:inline>
-    .gf { max-width: 580px; margin: 0 auto 14px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); }
+    /* With reduced motion abs.css gives every change a hundredth of a millisecond, and then it only counts one frame later. "Next fight" measures at once. */
+    .gf { max-width: 580px; margin: 0 auto 14px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); transition-property: none; }
     .gf h2, .gf h3 { margin: 0 0 10px; font: 900 clamp(1.35rem, 5vw, 1.8rem)/1.05 var(--font-display); }
     .gf-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; margin-bottom: 12px; }
     .gf-pair strong { color: var(--gold); font: 900 1.2rem var(--font-display); }

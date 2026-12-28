@@ -126,12 +126,18 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const table = page.locator('table[data-stats]');
         for (const [header, key, column] of [['Health', 'health', 3], [cards.currency, 'price', 10]]) {
             if (!header) continue;
-            const sort = table.getByRole('button', { name: header, exact: true });
+            // Its name gets an arrow as soon as the table is sorted by it.
+            const sort = table.locator('thead button').filter({ hasText: new RegExp(`^${header}$`) });
+            // In the middle of the screen: elsewhere the menu, the head or the table's fixed first column can lie on it.
+            const press = async () => {
+                await sort.evaluate(el => el.scrollIntoView({ block: 'center', inline: 'end' }));
+                await sort.click();
+            };
             const values = () => table.locator(`tbody td:nth-child(${column})`).allTextContents();
             const sorted = ranked.map(entry => entry[key]).sort((x, y) => y - x).map(format);
-            await sort.click();
+            await press();
             assert.deepEqual(await values(), sorted);
-            await sort.click();
+            await press();
             assert.deepEqual(await values(), sorted.reverse());
         }
         assert.deepEqual(await page.locator('.gn-buys tbody a').allTextContents(), bestBuys(ranked).map(entry => entry.name));

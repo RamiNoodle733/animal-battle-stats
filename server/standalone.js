@@ -645,7 +645,7 @@ async function runApi(req, res, match, query) {
     }
 }
 
-async function handle(req, res) {
+async function respond(req, res) {
     const started = Date.now();
     const [pathname, search] = splitUrl(req.url || '/');
     decorateResponse(req, res);
@@ -881,12 +881,17 @@ function keepRecords(tries = 10) {
 // finished first: every request until its answer is out, and the background work.
 
 const DRAIN_MS = 15 * 1000;
+// Every way in knows the asker's clock, also a check that opens its own server.
+function handle(req, res) {
+    return withClock(req.headers, () => respond(req, res));
+}
+
 const answering = new Set();
 let stopping = false;
 
 function answer(req, res) {
     if (stopping) res.setHeader('Connection', 'close');
-    const handled = withClock(req.headers, () => handle(req, res)).catch((error) => {
+    const handled = handle(req, res).catch((error) => {
         console.error('[server]', error);
         if (!res.headersSent) {
             res.statusCode = 500;

@@ -253,7 +253,7 @@ test('an unlocked photo refreshes at midnight even with a half-typed name', asyn
     await page.fill('#no-input', 'hedge');
     await page.clock.setSystemTime(dayStart(2) + 1000);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.locator(`.xd-guess [data-no-photo].ready[src="/api/next/3/${LOOK}.webp"]`).waitFor();
+    await page.locator(`.xd-guess [data-no-photo].ready[src^="/api/next/3/${LOOK}.webp"]`).waitFor();
     assert.equal(new URL(page.url()).hash, '#guess');
     assert.deepEqual(broken, []);
 });
@@ -328,7 +328,7 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await page.locator('[data-dg-ask]').filter({ hasText: 'Were you right?' }).first().waitFor();
         assert.equal(await page.locator('[data-dg-go]').first().innerText().then((s) => s.toLowerCase()), 'look');
         assert.equal(await page.locator('[data-dg-art]').first().isVisible(), false, 'the card gives the animal away');
-        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/3\.webp$/);
+        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/3\.webp\?clock=-?\d+$/);
         await go(page);
         if (height === 812) {
             await page.locator('[data-no-camera] img').first().waitFor();

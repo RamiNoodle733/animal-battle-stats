@@ -1,13 +1,7 @@
 import { fight, ROUNDS } from './extreme-diff.mjs';
-import { ordinal } from './week-standing.mjs';
 
 export function guestPlace(rows, score) {
     return rows.filter(row => row.score >= score).length + 1;
-}
-
-export function guestLine(place, count) {
-    const where = count ? ordinal(place) + ' of ' + (count + 1) : 'the first one';
-    return "You're " + where + '. Put your name on it.';
 }
 
 // Rows arrive in first-score order, with the same moderated names used by the table.

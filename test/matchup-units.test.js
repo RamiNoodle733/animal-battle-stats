@@ -12,7 +12,8 @@ test('saved units take priority, then an explicit region, then the time zone', a
     const { preferredUnits, unitsScript } = await units;
     const inline = new vm.Script(unitsScript());
     const base = fs.readFileSync(path.join(__dirname, '../astro/src/layouts/Base.astro'), 'utf8');
-    assert.match(base, /<head>\s*<meta charset="utf-8" \/>\s*<script is:inline set:html=\{unitsScript\(\)\}/);
+    const mark = base.indexOf('<script is:inline set:html={unitsScript()} />');
+    assert.ok(mark > base.indexOf('findLast') && mark < base.indexOf('</head>'), 'in the head, after what older phones lack');
     const check = (saved, lang, zone, result, blocked = false) => {
         const marks = new Set();
         inline.runInNewContext({

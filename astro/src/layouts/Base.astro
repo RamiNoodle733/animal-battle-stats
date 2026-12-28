@@ -121,7 +121,6 @@ const year = new Date().getFullYear();
 }}>
     <head>
         <meta charset="utf-8" />
-        <script is:inline set:html={unitsScript()} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
         {/* What iPhones before iOS 15.4 and older Android apps don't know yet, though our scripts and the ones they bring use it. */}
@@ -132,6 +131,8 @@ const year = new Date().getFullYear();
             add(Array.prototype, 'findLast', function (fits, self) { for (var i = this.length - 1; i >= 0; i -= 1) if (fits.call(self, this[i], i, this)) return this[i]; });
             add(Object, 'hasOwn', function (thing, key) { return Object.prototype.hasOwnProperty.call(thing, key); });
         })();</script>
+        {/* Pounds or kilograms first (styles/units.css), known before the first paint. */}
+        <script is:inline set:html={unitsScript()} />
         {/* On a phone a page's buttons are there one to three seconds before its scripts are. A tap in between used to do nothing
             at all: now it waits, shows on its button and is repeated. A button with data-early waits for more than the
             scripts, and scripts/early-tap.js says when. */}

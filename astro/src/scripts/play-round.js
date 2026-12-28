@@ -1,6 +1,7 @@
 import { blocked, watch } from './check-field.js';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
-import { guestLine, guestPlace, medalPlace, standingLine } from '../lib/own-round.mjs';
+import { guestPlace, medalPlace, standingLine } from '../lib/own-round.mjs';
+import { guestLine } from '../lib/own-guest.mjs';
 import { PRIZE } from '../lib/prize.mjs';
 import { friendEffect, prepareFriendEnd } from './load-effects.js';
 import { escapeHtml as esc } from './site.js';

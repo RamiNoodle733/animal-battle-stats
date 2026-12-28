@@ -53,3 +53,55 @@ test('a phone number stays in both boxes on a small phone and never leaves', asy
         await note.waitFor({ state: 'hidden' });
     }
 });
+
+test('two quick taps sign up once, also when the check comes late or never', async t => {
+    let origin = process.env.ORIGIN;
+    if (!origin) {
+        const server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        t.after(() => server.close());
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
+    const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    t.after(() => browser.close());
+    const site = 'https://animalbattlestats.com';
+    for (const how of ['late', 'never']) {
+        const page = await browser.newPage({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+        page.setDefaultTimeout(10000);
+        const waiting = Promise.withResolvers();
+        let asked = 0;
+        let made = 0;
+        await page.route('**/*', async route => {
+            const url = new URL(route.request().url());
+            if (url.origin !== site) return route.abort();
+            if (url.pathname.startsWith('/api/')) {
+                const action = url.searchParams.get('action');
+                if (action === 'signup') made++;
+                if (action === 'me') return route.fulfill({ status: 401, json: { success: false } });
+                return route.fulfill({ json: { success: true, data: action === 'signup' ? { user: { id: '1'.repeat(24), username: 'GooseFan9' } } : {} } });
+            }
+            if (/contact-field/.test(url.pathname)) {
+                asked++;
+                if (how === 'never') return route.abort();
+                await waiting.promise;
+            }
+            const file = await fetch(origin + url.pathname + url.search);
+            return route.fulfill({ status: file.status, contentType: file.headers.get('content-type') || undefined,
+                body: Buffer.from(await file.arrayBuffer()) }).catch(() => {});
+        });
+        await page.goto(site + '/signup');
+        const button = page.locator('[data-form] [type=submit]');
+        await page.waitForFunction(() => document.querySelector('[data-form] [type=submit]')?.disabled === false);
+        await page.fill('[data-form] [name=username]', 'GooseFan9');
+        await page.fill('[data-form] [name=password]', require('node:crypto').randomBytes(10).toString('hex'));
+        await button.evaluate(node => { node.click(); node.click(); });
+        await page.waitForTimeout(250);
+        waiting.resolve();
+        const until = Date.now() + 8000;
+        while (!made && Date.now() < until) await page.waitForTimeout(50);
+        await page.waitForTimeout(300);
+        assert.ok(asked, how + ': the check was asked for');
+        assert.equal(made, 1, how);
+        await page.close();
+    }
+});

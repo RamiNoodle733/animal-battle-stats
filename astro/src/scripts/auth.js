@@ -239,7 +239,7 @@ let submitting = false;
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitting || submit.disabled) return;
-    if (mode === 'signup' && await blocked(form.elements.username)) return;
+    if (mode === 'signup' && (await blocked(form.elements.username) || submitting)) return;
     const values = fields();
     if (!validate(values)) return;
     submitting = true; submit.disabled = true; form.setAttribute('aria-busy', 'true');

@@ -87,7 +87,7 @@ export function mountComments(root, target) {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (posting || await blocked(text)) return;
+        if (posting || await blocked(text) || posting) return;
         const content = text.value.trim();
         if (!window.ABS_USER) {
             const kept = before.keep({ text: content, anonymous: unnamed.checked, replyTo, to: cancel.hidden ? '' : text.placeholder.replace(/^Reply to |…$/g, '') });

@@ -243,7 +243,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     async function enter(form, more, event) {
         const button = form.querySelector('[type="submit"]');
         if (more.title && await blocked(form.elements.title, more.title)) return false;
-        if (await blocked(form.elements.name)) return false;
+        if (await blocked(form.elements.name) || button.disabled) return false;
         typed = form.elements.name.value.trim();
         if (!typed) { form.elements.name.focus(); return false; }
         button.disabled = true;

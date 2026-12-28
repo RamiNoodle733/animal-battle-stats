@@ -126,7 +126,7 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
 
 async function addName(name) {
     if (!field.value) field.value = name;
-    if (await blocked(field, name)) return;
+    if (await blocked(field, name) || form.querySelector('button').disabled) return;
     form.querySelector('button').disabled = true;
     try {
         const data = await request('name', { name });

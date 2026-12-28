@@ -176,7 +176,7 @@ async function loadTalk() {
 
 composer.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (postingTalk || await blocked(textarea)) return;
+    if (postingTalk || await blocked(textarea) || postingTalk) return;
     if (!window.ABS_USER) {
         const text = textarea.value.trim();
         const kept = before.keep({ text, anonymous: unnamed.checked, replyTo, to: textarea.placeholder.replace(/^Reply to |…$/g, '') });

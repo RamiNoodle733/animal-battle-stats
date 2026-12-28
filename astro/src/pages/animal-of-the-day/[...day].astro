@@ -1,4 +1,5 @@
 ---
+import { weightPair } from '../../lib/unit-text.mjs';
 // /animal-of-the-day: one animal a day, the same for everybody whose calendar says the same date. "Animal of the day" is looked up
 // more than any other thing we could make a page for, five times as much as a random animal generator, and it follows the school
 // year (Google Trends, United States, read Dec 24, 2026). The page is built with the animal of its release day; on any other day
@@ -66,7 +67,7 @@ const jsonLd = [
             <div class="ad-words" data-words>
                 <p class="ad-when" data-date>{longDate(built)}</p>
                 <h2 class="ad-name" data-name style={`--letters: ${now.n.length}`}>{now.n}</h2>
-                <p class="ad-weight" data-weight>{now.t.length > 0 && <><span>{now.t[0]} ({now.t[1]}).</span> <span>{now.t[2]}.</span></>}</p>
+                <p class="ad-weight" data-weight>{now.t.length > 0 && <><span><Fragment set:html={weightPair(now.t)} />.</span> <span>{now.t[2]}.</span></>}</p>
                 <p class="ad-fact" data-fact>{now.f}</p>
             </div>
             <div class="ad-press">
@@ -98,7 +99,7 @@ const jsonLd = [
         <section class="ad-next" data-next data-at={next.at}>
             <h2>Tomorrow</h2>
             <div class="ad-shape"><picture class="ad-ground"><img src={groundOf(next).small} width="800" height="450" alt="" loading="lazy" /></picture><img src={picture(next, next.w[0])} alt="The shape of tomorrow’s animal" loading="lazy" data-shape /></div>
-            <p data-clue>{[next.t.length > 0 && `${next.t[0]} (${next.t[1]}).`, next.lives && `${next.lives}.`].filter(Boolean).join(' ')}</p>
+            <p data-clue>{next.t.length > 0 && <><Fragment set:html={weightPair(next.t)} />.{next.lives && ' '}</>}{next.lives && `${next.lives}.`}</p>
             <p class="ad-until">It comes at midnight<span data-until></span>.</p>
         </section>
 

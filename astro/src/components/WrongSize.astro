@@ -1,4 +1,5 @@
 ---
+import { unitPair } from '../lib/unit-text.mjs';
 import DailyThree from './DailyThree.astro';
 import OnRoblox from './OnRoblox.astro';
 import { article } from '../lib/catalog.js';
@@ -42,7 +43,7 @@ const [first] = list;
                 <div class="ws-photo" data-reference data-land><span><img src="/images/human/human.svg" alt="" draggable="false" /></span></div>
                 <div class="ws-photo" data-ghost hidden><span><img alt="" draggable="false" /></span></div>
                 <div class="ws-photo" data-animal data-land><span style={first.left ? '' : 'transform:scaleX(-1)'}><img src={picture(first, first.widths.at(-1))} style={photoPlace(first)} alt="" fetchpriority="high" draggable="false" /></span></div>
-                <div class="ws-tag" data-ref-tag><b data-ref-name>Person</b><small data-units>1.75 m / 5 ft 9 in</small></div>
+                <div class="ws-tag" data-ref-tag><b data-ref-name>Person</b><small data-units set:html={unitPair({ metric: '1.75 m', imperial: '5 ft 9 in' }, 'slash')} /></div>
                 <b class="ws-tag" data-animal-tag>{first.name}</b>
             </div>
         </div>

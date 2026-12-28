@@ -18,10 +18,9 @@ const image = sizePicture(set);
 const small = Boolean(line.find((one) => one.person).thing);
 const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water');
 ---
-<div class="sz" data-sizes={set.key} data-unit="ft" data-tall={Object.entries(boxes).map(([key, box]) => `${key}${box.h}`).join(' ')} style={`--tall-s:${boxes.s.h};--tall-m:${boxes.m.h};--tall-l:${boxes.l.h}`}>
+<div class="sz" data-sizes={set.key} data-unit="m" data-tall={Object.entries(boxes).map(([key, box]) => `${key}${box.h}`).join(' ')} style={`--tall-s:${boxes.s.h};--tall-m:${boxes.m.h};--tall-l:${boxes.l.h}`}>
     <script is:inline>
-        // Feet for the United States and the few others that use them, meters for everybody else.
-        document.currentScript.parentNode.dataset.unit = /-(US|LR|MM)$/i.test(navigator.language || '') || navigator.language === 'en' ? 'ft' : 'm';
+        document.currentScript.parentNode.dataset.unit = document.documentElement.classList.contains('us-units') ? 'ft' : 'm';
         if (location.hash.length > 1) document.currentScript.parentNode.classList.add('is-coming');
     </script>
     <header class="sz-head">
@@ -46,7 +45,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
         <div class="sz-found" data-found hidden></div>
         <p class="sz-oops" role="alert" data-oops hidden></p>
         <div class="sz-more">
-            <div class="sz-unit" role="group" aria-label="Units"><button type="button" data-unit-btn="ft" aria-pressed="true">Feet</button><button type="button" data-unit-btn="m" aria-pressed="false">Meters</button></div>
+            <div class="sz-unit" role="group" aria-label="Units"><button type="button" data-unit-btn="ft">Feet</button><button type="button" data-unit-btn="m">Meters</button></div>
             <button class="sz-text" type="button" data-clear data-early>Start empty</button>
             <button class="sz-text" type="button" data-share data-early>Share this picture</button>
         </div>
@@ -150,7 +149,7 @@ const inSea = line.filter((one) => !one.person).every((one) => one.at === 'water
     .sz-unit button { min-height: 44px; padding: 0 14px; font: 800 1.1rem/1 var(--font-display); letter-spacing: .02em; color: var(--text-2); background: #14161a; border: 1px solid var(--line-2); cursor: pointer; }
     .sz-unit button:first-child { border-radius: 10px 0 0 10px; }
     .sz-unit button:last-child { border-left: 0; border-radius: 0 10px 10px 0; }
-    .sz-unit [aria-pressed="true"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
+    .sz[data-unit="ft"] [data-unit-btn="ft"], .sz[data-unit="m"] [data-unit-btn="m"] { color: #1a1200; background: var(--gold); border-color: var(--gold); }
     .sz-text { min-height: 44px; padding: 0; font: 700 1rem/1 var(--font-body); color: var(--gold-2); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .sz-fight { min-height: 54px; font-size: 1.35rem; }
     .sz-you { display: grid; gap: 2px; font-weight: 700; color: var(--text-2); }

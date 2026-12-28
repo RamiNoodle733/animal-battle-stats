@@ -1,3 +1,4 @@
+import { unitPair } from '../lib/unit-text.mjs';
 import { gameLink } from './game-link.js';
 import { FIRST, again, friend, ratio, result, roundOf, spoken, verdict } from '../lib/wrong-size.mjs';
 import { feet, metres, personOf } from '../lib/line-up.mjs';
@@ -74,7 +75,9 @@ async function submit() {
     await stage.answer();
     if (results.at(-1) !== answer) return;
     root.dataset.phase = 'answer';
-    get('title').textContent = `${one.name}: ${metres(one.cm)} ${one.label}${one.up ? ' standing up' : ''} (${feet(one.cm)})`;
+    const size = unitPair({ metric: metres(one.cm), imperial: feet(one.cm) }, 'paren', one.label + (one.up ? ' standing up' : ''));
+    get('title').innerHTML = size;
+    get('title').prepend(one.name + ': ');
     get('hint').textContent = answer.line;
     for (const name of ['minus', 'plus', 'submit']) get(name).hidden = true;
     get('next').hidden = false;

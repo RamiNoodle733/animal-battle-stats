@@ -23,7 +23,7 @@ function historyOf(rounds, bySlug) {
     $('[data-history]').innerHTML = rounds.map(({ code, slugs, count, lead }) => `
         <article>
             <a class="own-photos" href="/round/${code}">${slugs.map(s => photo(bySlug.get(s))).join('')}</a>
-            <p>${count} ${count === 1 ? 'person' : 'people'} played${lead ? ' · Best: ' + esc(lead.name) + ' ' + lead.score : ''}</p>
+            <p>${count ? count + (count === 1 ? ' person' : ' people') + ' played' : 'Nobody has played it yet'}${lead ? ' · Best: ' + esc(lead.name) + ' ' + lead.score : ''}</p>
             <button class="btn btn-white" data-send="${code}">Send it again</button>
             <p role="status"></p>
         </article>`).join('');

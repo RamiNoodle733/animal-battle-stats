@@ -1,3 +1,4 @@
+import { unitPair } from '../lib/unit-text.mjs';
 // A reusable pair of cutouts. show() sets the scene, change() follows a new target, answer() lands at true size.
 // Pointer events, scores and the order of the photos belong to the caller.
 import { besideFor, THINGS } from '../lib/line-up.mjs';
@@ -81,7 +82,8 @@ export function makeStage(box) {
         prepare(ref, beside, THINGS[beside.thing] || '/images/human/human.svg');
         prepare(animal, one, picture(one, one.widths.at(-1)));
         get('ref-name').textContent = beside.name;
-        get('units').textContent = (beside.row[0] || beside.row[1]).slice(0, 2).join(' / ');
+        const [metric, imperial] = beside.row[0] || beside.row[1];
+        get('units').innerHTML = unitPair({ metric, imperial }, 'slash');
         rightTag.textContent = one.name;
         paint();
     }

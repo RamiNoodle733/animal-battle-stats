@@ -150,7 +150,7 @@ async function scores(submit) {
         drawTable(data);
         practice = data.played;
         $('[data-practice]').textContent = practice ? 'Play again for practice' : 'PLAY';
-        if (!data.rows.length && !data.needsName) message.textContent = 'Nobody has played yet.';
+        if (!data.rows.length && !data.needsName) message.textContent = 'Nobody has played it yet';
         if (data.needsName && device.name) await addName(device.name);
     } catch (error) {
         problem(error, () => scores(submit));
@@ -194,7 +194,7 @@ async function start() {
     practice = info.played;
     $('[data-first]').innerHTML = photo(bySlug.get(info.first));
     $('[data-maker]').textContent = info.maker + ' made this round';
-    $('[data-lead]').textContent = info.lead ? (info.lead.you ? 'You lead' : info.lead.name + ' leads') + ' with ' + info.lead.score + '.' : '';
+    $('[data-lead]').textContent = info.lead ? (info.lead.you ? 'You lead' : info.lead.name + ' leads') + ' with ' + info.lead.score + '.' : 'Nobody has played it yet';
     $('[data-scores]').hidden = !practice && !info.made;
     intro.hidden = false;
 }

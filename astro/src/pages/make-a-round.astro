@@ -9,7 +9,7 @@ const title = 'Make Your Own Animal Fight Quiz for Friends or a Class';
 const description = 'Pick 7 animals. Whoever opens your link has to beat them, but only barely.';
 const questions = [
     { q: 'Is it free?', a: 'Yes. You can make one round a day as a guest and play as many shared rounds as you like.' },
-    { q: 'Does anybody need an account?', a: 'No. You can make a round and play with just a name.' },
+    { q: 'Does anybody need an account?', a: 'No. You can make a round and play with just a nickname.' },
     { q: 'How do I use it in class?', a: 'Open the same link on every device. No accounts needed. The table shows who did best.' }
 ];
 const jsonLd = [{ '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({
@@ -25,7 +25,7 @@ const jsonLd = [{ '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({
             <ExtremePick id="own" label="own-title" />
             <button class="btn" data-surprise disabled>Surprise me</button>
             <form data-make class="own-stack" hidden>
-                <label data-guest>Your name <input name="name" maxlength={LONG.name} autocomplete="off" required /></label>
+                <label data-guest>Nickname <input name="name" maxlength={LONG.name} autocomplete="off" required /></label>
                 <p data-account hidden></p>
                 <div class="own-actions">
                     <button class="btn btn-gold" value="send">Send it</button>

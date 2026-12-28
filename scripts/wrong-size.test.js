@@ -87,7 +87,7 @@ for (const [width, height] of [[390, 844], [360, 740], [320, 568], [1366, 768]])
         assert.equal(await text(page, 'title'), 'This raccoon is the wrong size. Fix it.');
         assert.equal(await text(page, 'animal-tag'), 'Raccoon');
         assert.equal(await text(page, 'ref-name'), 'Person');
-        assert.equal(await text(page, 'units'), '1.75 m / 5 ft 9 in');
+        assert.equal(await part(page, 'units').textContent(), '1.75 m / 5 ft 9 in');
         assert.equal(await text(page, 'hint'), 'drag up or down');
         await atSize(page, list[0], 6);
         await fits(page);
@@ -97,7 +97,7 @@ for (const [width, height] of [[390, 844], [360, 740], [320, 568], [1366, 768]])
         await phase(page, 'answer');
         await atSize(page, list[0], 1);
         await atSize(page, list[0], 6, 'ghost');
-        assert.match(await text(page, 'title'), /^Raccoon: 27 cm tall \(10.6 in\)$/);
+        assert.match(await part(page, 'title').textContent(), /^Raccoon: 27 cm tall \(10.6 in\)$/);
         assert.deepEqual(await part(page, 'stage').boundingBox(), stage);
         await fits(page);
     });

@@ -21,7 +21,11 @@ const SORTS = [
     ['length', 'Longest', 'Longest animals'], ['bite', 'Bite', 'Strongest bite'], ['votes', 'Fan votes', 'Fan favorites'], ['name', 'A–Z', 'Animals A–Z']
 ];
 const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]));
-const short = (value) => (value ? value.metric.replace(/\s*\(.*\)$/, '') : '—');
+// Keep the original metric cell text. Extra precision avoids zero ounces or mph in data-us.
+const columns = [
+    ['weight', (a) => fmtWeight(a.weight_kg, false, true)], ['speed', (a) => fmtSpeed(a.speed_mps, true)],
+    ['length', (a) => fmtLength(a.length_cm)], ['bite', (a) => fmtBite(a.bite_force_n)]
+];
 // Under the first five: who barely beats the last of them? If nobody barely beats any of the five, it waits for the first
 // animal further down that can be asked about.
 const asked = list.slice(0, 5).findLast((animal) => barely(animal.slug)) || list.find((animal) => barely(animal.slug));
@@ -117,10 +121,10 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                                 const value = Number(animal[stat.key]) || 0;
                                 return <td class="c-stat" data-col={stat.key} data-g={grade(value)} style={`--v:${Math.min(100, value)}`}><b>{fmtScore(value)}</b></td>;
                             })}
-                            <td class="c-num" data-col="weight">{short(fmtWeight(animal.weight_kg))}</td>
-                            <td class="c-num" data-col="speed">{short(fmtSpeed(animal.speed_mps))}</td>
-                            <td class="c-num x-col" data-col="length">{short(fmtLength(animal.length_cm))}</td>
-                            <td class="c-num x-col" data-col="bite">{short(fmtBite(animal.bite_force_n))}</td>
+                            {columns.map(([key, format]) => {
+                                const value = format(animal);
+                                return <td class={key === 'length' || key === 'bite' ? 'c-num x-col' : 'c-num'} data-col={key} data-us={value?.imperial}>{value?.metric || '—'}</td>;
+                            })}
                             <td class="c-votes" data-col="votes"><span class="vt"><button type="button" class="vt-b up" data-vote="up" aria-label={`Upvote ${animal.name}: stronger than its rank`}><span data-total="up">·</span></button><button type="button" class="vt-b down" data-vote="down" aria-label={`Downvote ${animal.name}: weaker than its rank`}><span data-total="down">·</span></button><b data-net>Net ·</b></span></td>
                             <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`VS: pick ${animal.name} to fight`}>VS</button></td>
                         </tr>
@@ -530,7 +534,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .dbp [data-col="stamina"] { --stat: var(--sta); }
     .dbp [data-col="intelligence"] { --stat: var(--int); }
     .dbp [data-col="special"] { --stat: var(--spl); }
-    .c-num { width: 84px; font-size: 0.84rem; color: var(--text-2); white-space: nowrap; }
+    .c-num { width: 84px; --us-size: .84rem; font-size: var(--us-size); color: var(--text-2); white-space: nowrap; }
     .c-pick { width: 48px; }
     .db-table thead th.c-pick { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); }
     .c-pick button {
@@ -670,7 +674,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     }
     @media (max-width: 380px) {
         .dbp[data-db] .c-name img { width: 26px; height: 24px; }
-        .dbp[data-db] :is(.c-name b, .c-num) { font-size: 0.76rem; }
+        .dbp[data-db] :is(.c-name b, .c-num) { --us-size: .76rem; font-size: 0.76rem; }
     }
     /* The narrowest phones: the name matters more than the tier, which the rating beside it already says. */
     @media (max-width: 340px) {

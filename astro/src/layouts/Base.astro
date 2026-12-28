@@ -11,6 +11,8 @@ import '@fontsource/big-shoulders-display/latin-700';
 import '@fontsource/big-shoulders-display/latin-800';
 import '@fontsource/big-shoulders-display/latin-900';
 import '../styles/abs.css';
+import '../styles/units.css';
+import { unitsScript } from '../lib/matchup-units.mjs';
 import packageJson from '../../../package.json';
 import UiIcon from '../components/UiIcon.astro';
 import LiveNow from '../components/LiveNow.astro';
@@ -119,6 +121,7 @@ const year = new Date().getFullYear();
 }}>
     <head>
         <meta charset="utf-8" />
+        <script is:inline set:html={unitsScript()} />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
         {/* What iPhones before iOS 15.4 and older Android apps don't know yet, though our scripts and the ones they bring use it. */}

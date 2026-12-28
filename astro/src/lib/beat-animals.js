@@ -7,5 +7,5 @@ import { HUMAN_OPPONENTS, humansWin } from './human.js';
 export const winsAgainst = (slug) => Math.round(humansWin(getAnimal(slug), 1) * 100);
 export function beatAnimal(slug) {
     const { s, name, w, h, img, turn, left, hash, widths, row: [, , kg] } = figure(getAnimal(slug));
-    return { s, name, w, h, img, turn, left, hash, widths, kg: kg && `${kg[1]} (${kg[0]})`, wins: winsAgainst(slug), page: HUMAN_OPPONENTS.some((one) => one.slug === slug) ? 1 : 0 };
+    return { s, name, w, h, img, turn, left, hash, widths, kg: kg && { metric: kg[0], imperial: kg[1] }, wins: winsAgainst(slug), page: HUMAN_OPPONENTS.some((one) => one.slug === slug) ? 1 : 0 };
 }

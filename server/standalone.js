@@ -45,6 +45,7 @@ const ROOT = path.resolve(__dirname, '..');
 // Host settings travel with the bundle (deploy-info.json, written by
 // scripts/render/package-render.js); environment variables override them.
 const deployInfo = readJson(path.join(ROOT, 'deploy-info.json')) || {};
+const serverPart = readJson(path.join(ROOT, 'server-part.json'));
 const STATIC_DIR = path.resolve(process.env.ABS_STATIC_DIR || path.join(ROOT, 'dist'));
 const API_DIR = path.join(ROOT, 'api');
 const PORT = Number(process.env.PORT) || 10000;
@@ -658,6 +659,11 @@ async function handle(req, res) {
 
     if (pathname === '/healthz') {
         res.setHeader('Cache-Control', 'no-store');
+        if (/(^|&)build=1(&|$)/.test(search)) {
+            res.json({ commit: deployInfo.sourceCommit, version: deployInfo.version,
+                builtAt: deployInfo.builtAt, fingerprint: serverPart?.fingerprint });
+            return;
+        }
         if (host.endsWith('.onrender.com') && /(^|&)headers=1(&|$)/.test(search)) {
             // Staging aid for choosing ABS_CLIENT_IP_HEADER: what the proxy sent,
             // minus credentials, and the address the app will use.
@@ -671,6 +677,7 @@ async function handle(req, res) {
             // host think is asking? A caller only ever sees its own details.
             res.json(edge ? {
                 edge: true,
+                commit: deployInfo.sourceCommit,
                 host: req.headers.host,
                 clientAddress: req.headers['x-forwarded-for'],
                 country: req.headers['x-vercel-ip-country'] || null,

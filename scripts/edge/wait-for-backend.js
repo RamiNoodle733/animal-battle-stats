@@ -6,8 +6,25 @@
 //
 //   node scripts/edge/wait-for-backend.js --url https://<service>.onrender.com --commit <sha> [--minutes 12]
 //
-// The backend serves the build's version.json; its "commit" is the commit the
-// site was built from. Exits 1 if that commit does not show up in time.
+// With --built-at, also distinguish two packages of the same source commit.
+
+async function runningBuild(base, get = fetch) {
+    try {
+        const response = await get(`${base}/healthz?build=1&wait=${Date.now()}`, {
+            headers: { 'User-Agent': 'abs-deploy-check' }, redirect: 'error',
+            cache: 'no-store', signal: AbortSignal.timeout(90000)
+        });
+        return response.status === 200 ? await response.json() : null;
+    } catch {
+        return null;
+    }
+}
+
+function matches(live, expected) {
+    return Boolean(live && live.commit === expected.commit
+        && (!expected.builtAt || live.builtAt === expected.builtAt)
+        && (!expected.fingerprint || live.fingerprint === expected.fingerprint));
+}
 
 function option(name, fallback) {
     const at = process.argv.indexOf(`--${name}`);
@@ -18,34 +35,23 @@ async function main() {
     const base = String(option('url', '')).replace(/\/+$/, '');
     const commit = String(option('commit', ''));
     const minutes = Number(option('minutes', 12));
-    if (!/^https?:\/\//.test(base) || !/^[0-9a-f]{7,40}$/.test(commit)) {
-        console.error('usage: wait-for-backend.js --url <backend address> --commit <sha> [--minutes 12]');
+    const expected = { commit, builtAt: option('built-at', ''), fingerprint: option('fingerprint', '') };
+    if (!/^https?:\/\//.test(base) || !/^[0-9a-f]{40}$/.test(commit)) {
+        console.error('usage: wait-for-backend.js --url <backend address> --commit <sha> [--built-at <time>] [--fingerprint <sha256>] [--minutes 12]');
         process.exit(2);
     }
 
     const deadline = Date.now() + minutes * 60 * 1000;
-    let last = 'nothing yet';
     while (Date.now() < deadline) {
-        try {
-            const response = await fetch(`${base}/version.json?wait=${Date.now()}`, {
-                headers: { 'User-Agent': 'abs-deploy-check' },
-                signal: AbortSignal.timeout(90 * 1000)
-            });
-            const live = response.ok ? await response.json() : null;
-            const liveCommit = String((live && live.commit) || '');
-            last = live ? `${live.version} (${liveCommit.slice(0, 12)})` : `http ${response.status}`;
-            // Either side may be a shortened commit id.
-            if (liveCommit.length >= 7 && (liveCommit.startsWith(commit) || commit.startsWith(liveCommit))) {
-                console.log(`Backend runs ${last}`);
-                return;
-            }
-        } catch (error) {
-            last = error.message;
+        if (matches(await runningBuild(base), expected)) {
+            console.log(`Backend runs ${commit.slice(0, 12)}`);
+            return;
         }
         await new Promise((resolve) => setTimeout(resolve, 15 * 1000));
     }
-    console.error(`Backend did not reach ${commit.slice(0, 12)} in ${minutes} minutes (last seen: ${last}). The pages were not uploaded.`);
+    console.error(`Backend did not reach ${commit.slice(0, 12)} in ${minutes} minutes. The pages were not uploaded.`);
     process.exit(1);
 }
 
-main();
+module.exports = { runningBuild, matches };
+if (require.main === module) main();

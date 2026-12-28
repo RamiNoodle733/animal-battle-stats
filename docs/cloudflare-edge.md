@@ -1,8 +1,5 @@
 # Cloudflare edge: pages and pictures on Cloudflare, the backend on Render
 
-Status 2026-12-10: built and tested on branch `claude/abs-cloudflare-edge`. Not
-deployed. Nothing here is live until the owner does the setup below and says yes.
-
 ## Why
 
 The site runs from one free Render service (see `standalone-host.md`). That has three
@@ -17,8 +14,8 @@ problems:
   all" (Render docs, "Deploy for Free"). A search engine that asks then is told to stay
   out of the whole site.
 
-With the edge, Cloudflare's free plan serves every built page and picture, and Render
-only answers the API.
+Cloudflare serves the built site. Render answers the API, makes share pictures
+and can send the built 404 page for missing API routes and unknown matchups.
 
 ## What runs where
 
@@ -51,7 +48,8 @@ is only still needed for the trailers.
 | `edge/wrangler.jsonc` | Its settings. No `routes`: a deploy alone cannot move the domain. |
 | `edge/routing.cjs`, `edge/media.cjs` | The `vercel.json` rules, and which files go to the picture host. |
 | `scripts/edge/prepare-assets.js` | Run after `npm run build`. Writes `dist/_headers` (the `vercel.json` header rules for files Cloudflare serves itself) and `dist/.assetsignore`, and stops if the site is over the free plan's limits (20,000 files, 25 MB a file). |
-| `scripts/edge/wait-for-backend.js` | Waits until the backend runs the commit being deployed. |
+| `scripts/render/server-part.js`, `scripts/render/select-server.js` | Fingerprint the packaged server and choose whether to publish it. |
+| `scripts/edge/wait-for-backend.js` | Checks the exact Render build selected for the pages. |
 | `scripts/edge/check-edge.js` | About 30 read-only checks of a running edge: `node scripts/edge/check-edge.js --url <address> [--commit <sha>]`. |
 | `test/edge-worker.test.js`, `test/edge-assets.test.js` | Unit tests, and one test that runs the Worker code against the real `server/standalone.js`. |
 
@@ -75,14 +73,20 @@ privacy page already says they are stored when the host provides them.
 
 ## Deploys
 
-`.github/workflows/abs-render-deploy.yml` does it after publishing the Render bundle,
-and only when the repository has the secrets `CLOUDFLARE_API_TOKEN` and
-`ABS_EDGE_SECRET` (also set `CLOUDFLARE_ACCOUNT_ID`). Without them the steps are skipped
-and releases work as before.
+`.github/workflows/abs-render-deploy.yml` compares the packaged server with
+`server-part.json` on `render-deploy`. If the files match and Render confirms
+that exact build, only the pages move. Otherwise the job publishes the bundle
+and waits up to 12 minutes for Render before uploading pages. Without the edge
+settings, every release still publishes the whole site to Render.
 
-1. Wait until `https://animal-battle-stats.onrender.com/version.json` reports the new
-   commit (up to 12 minutes). If it never does, the pages are not uploaded: old pages
-   with an old API are better than new pages with an old API.
+To force a move, select **Run workflow** and check **move_server** for a site release.
+The job summary gives the reason for the choice. Compare [the running backend](https://animalbattlestats.com/healthz?build=1)
+with [the live pages](https://animalbattlestats.com/version.json). Their commits and versions can differ.
+
+1. `keep-pieces.js` copies the selected Render build's `/_astro/` files from its
+   bundle. These stay current until Render moves, then get the same three days
+   as other retired pieces. Optional history comes from the live site's
+   `/pieces.json` and uses only the space left under the 20,000-file limit.
 2. `node scripts/edge/prepare-assets.js --dist dist`
 3. `npx wrangler@4.172.1 deploy --config edge/wrangler.jsonc --secrets-file <file>`. The
    file holds `ABS_EDGE_SECRET` and is written from the GitHub secret for that one step.
@@ -90,10 +94,21 @@ and releases work as before.
    fails the run. (By then the new version is already uploaded; roll back with
    `npx wrangler rollback` or by releasing a fix.)
 
-A page somebody still has open asks for the later pieces of the build it came from (`/_astro/share-card.<hash>.js`). So each
-release first runs `scripts/edge/keep-pieces.js`: it reads `/pieces.json` from the live site, fetches the pieces that went out
-of use less than three days ago, and puts them next to the new ones. If the live site doesn't answer, the release goes on
-without them.
+### Where Render uses the build
+
+Paths below are relative to `dist/`. The Worker forwards API and card paths
+and rewrites to API handlers (`edge/worker.mjs:275,313`). In this table, server
+line numbers refer to `server/standalone.js`.
+
+| Request | Build files and code |
+|---|---|
+| Unknown `/api/*`, unmatched server paths, rejected direct `/api/backup-stream` | `404.html` (server 587–592, 634–635, 774 and `lib/backup.js:145`). The Worker blocks the stream path itself. |
+| `/compare/:matchup` without an edge file, `/api/search?matchup=…` | `data/matchup-pages.json` for redirects and `404.html` on a miss (`api/search.js:16`, `lib/matchup-redirect.js:128,141,167–171`). Server 744–761 checks for a built file before rewriting, so the fingerprint also covers `compare/*` and the retired activity path. |
+| `/api/auth` game scoring and records | `data/animals-lite.json` (`api/auth.js:57–61`, `lib/extreme.js:15–24`). |
+| `/matchup-card/*`, `/player-card/*`, `/league-card/*` | `data/animals-lite.json`, roster cutouts and artwork from `images/` (server 456, 501–532, `scripts/render/package-render.js:124–129`, `server/matchup-card.js:27`, `server/player-card.js:85–86`, `server/league-card.js:26`). |
+| Direct Render host only, `/compare` and `/clip-quiz` | `compare.html` with the roster and `clip-quiz.html` (server 462–473, 752–758). The Worker uses its own files for these and the player links (`edge/worker.mjs:162–185,276–287`). |
+| Direct `/profile/:name`, `/beat/:name`, `/league/:code`, `/rare-spawn/:code`, `/community/:tab`, `/vip/for/:name` | `profile.html`, `extreme-diff.html` for both beat and league, `rare-spawn.html`, `community.html`, `vip.html` (`vercel.json:9,31–48`, `server/player-links.js:25`, server 744–771). |
+| Direct `/`, clean URLs and static paths | `index.html`, `<path>.html`, `<path>/index.html` or the requested packaged asset, including `version.json`, `_astro/*` and compressed variants (server 428–444, 537–585, 740–761). Public `/images/*` redirects to the media host. |
 
 ## One-time owner setup (owner approval required for every step)
 
@@ -187,7 +202,7 @@ workspace is running. Owner's decision.
 
 Looked at on December 27, 2026: since December 22 the visits alone keep the backend
 awake, day and night (two wake-ups in five days), so the trigger stays off. The limit is
-the other way round now: a month awake is 744 hours, and every release runs two copies
+the other way round now: a month awake is 744 hours, and every backend release runs two copies
 for a moment. dashboard.render.com/billing shows the hours used.
 
 ## Run it on this machine

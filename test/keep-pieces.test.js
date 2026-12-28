@@ -57,3 +57,38 @@ test('the release keeps them before it hands the files to Cloudflare', () => {
     const at = steps.indexOf('node scripts/edge/keep-pieces.js --dist dist');
     assert.ok(at > steps.indexOf('npm run build') && at < steps.indexOf('node scripts/edge/prepare-assets.js --dist dist'));
 });
+
+test('Render pieces stay current offline, then get three days from the move', async (t) => {
+    const backendDir = build(t, ['share.A.js', 'share.A.js.gz', 'share.A.js.br']);
+    const old = build(t, ['app.B.js']);
+    const options = { from: 'https://live.test', now: NOW, log: () => {} };
+    await keepPieces({ ...options, distDir: old, backendDir, get: site({}) });
+    assert.deepEqual(list(old).now, ['app.B.js', 'share.A.js']);
+    assert.deepEqual(has(old), list(old).now);
+    const week = 7 * 86400000;
+    const later = build(t, ['app.B.js']);
+    await keepPieces({ ...options, distDir: later, backendDir, now: NOW + week, most: 0,
+        get: site({ '/pieces.json': JSON.stringify({ before: { 'share.A.js': ago(9) } }) }) });
+    assert.equal(fs.readFileSync(path.join(later, '_astro/share.A.js'), 'utf8'), 'new share.A.js');
+    const moved = build(t, ['app.B.js']);
+    const serve = dir => site({ '/pieces.json': JSON.stringify(list(dir)), '/_astro/share.A.js': 'old share' });
+    await keepPieces({ ...options, distDir: moved, backendDir: moved, now: NOW + week, get: serve(later) });
+    assert.equal(list(moved).before['share.A.js'], new Date(NOW + week).toISOString());
+    const expired = build(t, ['app.B.js']);
+    await keepPieces({ ...options, distDir: expired, backendDir: expired,
+        now: NOW + week + 3 * 86400000, get: serve(moved) });
+    assert.deepEqual(has(expired), ['app.B.js']);
+});
+
+test('budget reserves current files, Render and pieces.json before optional history', async (t) => {
+    const backendDir = build(t, ['pin.js']);
+    const options = { backendDir, from: 'https://live.test', now: NOW, log: () => {}, get: site({
+        '/pieces.json': JSON.stringify({ now: ['last.js'], before: { 'older.js': ago(1) } }),
+        '/_astro/last.js': 'last', '/_astro/older.js': 'older'
+    }) };
+    const distDir = build(t, ['app.js']);
+    fs.writeFileSync(path.join(distDir, 'index.html'), 'home');
+    await keepPieces({ ...options, distDir, limit: 5 });
+    assert.deepEqual(has(distDir), ['app.js', 'last.js', 'pin.js']);
+    await assert.rejects(keepPieces({ ...options, distDir: build(t, ['app.js']), limit: 2 }), /exceed/);
+});

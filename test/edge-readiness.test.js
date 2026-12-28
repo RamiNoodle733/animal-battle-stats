@@ -9,10 +9,11 @@ const source = fs.readFileSync(require.resolve('../scripts/edge/check-edge.js'),
 const current = { version: '4.34.6', commit: '70256a3565f52e03d5db955593864375c9bee941', builtAt: '2026-12-21T15:33:45.633Z' };
 const stale = { ...current, version: '4.34.5', commit: '371cea55c384c41ca70b9f8422ff5bd267ea5bd5' };
 
-async function run(samples, { staging = true, broken, commit = current.commit } = {}) {
+async function run(samples, { staging = true, broken, commit = current.commit, backendCommit } = {}) {
     const base = staging ? 'https://abs.example.workers.dev' : 'https://animalbattlestats.com';
     const argv = ['node', 'check-edge.js', '--url', base];
     if (commit !== null) argv.push('--commit', commit);
+    if (backendCommit) argv.push('--backend-commit', backendCommit);
     const calls = [], versions = [], log = [];
     let now = 0, exit;
     const html = '<html><script src="/_astro/app.js"></script></html>';
@@ -28,7 +29,7 @@ async function run(samples, { staging = true, broken, commit = current.commit } 
         '/images/favicon-32.png': reply('', 200, { 'content-type': 'image/png', 'cache-control': 'max-age=31536000' }),
         '/images/animals/no-such-picture-for-the-check.webp': reply('', 404),
         '/no-such-page-for-the-check': reply(html, 404), '/profile/some-user-for-the-check': reply(html),
-        '/healthz': reply(JSON.stringify({ edge: true, host: 'animalbattlestats.com', clientAddress: '127.0.0.1' })),
+        '/healthz': reply(JSON.stringify({ edge: true, commit: stale.commit, host: 'animalbattlestats.com', clientAddress: '127.0.0.1' })),
         '/api/auth': reply('{}'), '/api/no-such-endpoint-for-the-check': reply('', 404),
         '/compare/no-such-animal-vs-another-one': reply('', 404), '/site-activity_xV4PFzoF89': reply('', 410),
         '/api/community': reply('{}')
@@ -62,6 +63,12 @@ async function run(samples, { staging = true, broken, commit = current.commit } 
     assert.equal(new Set(calls).size, calls.length, 'non-version checks run at most once');
     return { exit, calls, versions, now, log: log.join('\n') };
 }
+
+test('backend and page checks require their own exact commits', async () => {
+    assert.equal((await run([current], { backendCommit: stale.commit })).exit, 0);
+    assert.equal((await run([current], { backendCommit: current.commit })).exit, 1);
+    assert.equal((await run([stale], { backendCommit: stale.commit })).exit, 1);
+});
 
 test('only workers.dev commit checks wait for two consecutive exact matches', async () => {
     const healthy = await run([current]);

@@ -12,6 +12,7 @@
 //   --commit <sha>       full SHA required in version.json. On workers.dev
 //                        allow 15 seconds for two consecutive matching reads,
 //                        up to 30 seconds total after a valid SHA mismatch.
+//   --backend-commit     separately selected Render commit, checked through the Worker
 //   --no-backend-data    the backend has no database (local runs): skip the
 //                        checks that need stored data
 //
@@ -23,9 +24,11 @@ function option(name, fallback) {
 }
 const base = String(option('url', '')).replace(/\/+$/, '');
 const commit = option('commit', '');
+const backendCommit = option('backend-commit', '');
 const withData = !process.argv.includes('--no-backend-data');
-if (!/^https?:\/\//.test(base) || (process.argv.includes('--commit') && !/^[0-9a-f]{40}$/.test(commit || ''))) {
-    console.error('usage: check-edge.js --url <address> [--commit <sha>] [--no-backend-data]');
+if (!/^https?:\/\//.test(base) || (process.argv.includes('--commit') && !/^[0-9a-f]{40}$/.test(commit || ''))
+    || (process.argv.includes('--backend-commit') && !/^[0-9a-f]{40}$/.test(backendCommit || ''))) {
+    console.error('usage: check-edge.js --url <address> [--commit <sha>] [--backend-commit <sha>] [--no-backend-data]');
     process.exit(2);
 }
 
@@ -185,6 +188,7 @@ async function main() {
     const health = await get('/healthz?edge=1');
     const told = health.status === 200 && health.body.startsWith('{') ? JSON.parse(health.body) : {};
     check('backend accepts the edge secret', told.edge === true, health.body.slice(0, 80));
+    if (backendCommit) check('backend runs ' + backendCommit, told.commit === backendCommit);
     check('backend is told the site\'s own host', typeof told.host === 'string' && !/onrender\.com$|workers\.dev$/.test(told.host), String(told.host));
     check('backend is told the visitor\'s address', typeof told.clientAddress === 'string' && told.clientAddress.length > 6
         && !told.clientAddress.startsWith('2a06:98c0:3600'), String(told.clientAddress));

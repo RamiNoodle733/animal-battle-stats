@@ -213,4 +213,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { FREE_PLAN, headerPattern, headerRules, headersFile, redirectedFiles, streamedFiles, assetsIgnoreFile, prepare };
+module.exports = { FREE_PLAN, headerPattern, headerRules, headersFile, redirectedFiles, streamedFiles, assetsIgnoreFile, measure, prepare };

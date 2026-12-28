@@ -35,4 +35,18 @@ test('a guest’s vote leaves the device only once the server has it', async () 
     answers(() => { const again = !first; first = false; return [200, { success: true, duplicate: again }]; });
     assert.equal(await flushPendingVotes(orca()), 1, 'a fight already called on another device is not counted twice');
     assert.equal(pendingCount(), 0);
+
+    // A permanent rejection before the run cannot arrive late and end it.
+    for (const b of ['Gone', 'A', 'B', 'C']) rememberVote({ kind: 'fight', a: 'Orca', b, pick: 'Orca' });
+    const sent = [];
+    globalThis.fetch = async (_, options) => {
+        const { animal2 } = JSON.parse(options.body);
+        sent.push(animal2);
+        if (animal2 === 'Gone') return Response.json({ success: false }, { status: 400 });
+        if (animal2 === 'B' && sent.length === 3) throw new Error('offline');
+        return Response.json({ success: true });
+    };
+    assert.equal(await flushPendingVotes(null), 3);
+    assert.deepEqual(sent, ['Gone', 'A', 'B', 'B', 'C']);
+    assert.equal(pendingCount(), 0);
 });

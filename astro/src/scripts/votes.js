@@ -161,12 +161,16 @@ export async function flushPendingVotes(map, onFight = null) {
                 if (result.entry) { map.set(vote.name, result.entry); counted += 1; }
                 arrived(vote);
             } else if (vote.kind === 'fight') {
-                const result = await callFight(vote.a, vote.b, vote.pick);
-                if (result.success || result.never) arrived(vote);
+                const send = () => callFight(vote.a, vote.b, vote.pick);
+                let result = await send();
+                // A lost response is safe to retry: the ballot is unique for the day.
+                // Keep the unsent tail in order, or a late miss could end a newer run.
+                if (result.error && !result.never && !result.slow) result = await send();
+                if (!result.success && !result.never) break;
+                arrived(vote);
                 if (result.success && !result.duplicate) { counted += 1; onFight?.(result); }
-                if (result.slow || result.needsLogin) break;
             }
-        } catch { /* one failed vote never stops the rest */ }
+        } catch { if (vote.kind === 'fight') break; }
     }
     return counted;
 }

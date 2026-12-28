@@ -35,7 +35,12 @@ function otherHtml(game, s, animals, guest) {
             '<img width="100" height="88" alt="" src="/images/rare/' + item.image + '.webp">' : '';
         cards.push('<div><h2>' + heading + '</h2>' + image + '<b>' + esc(one?.n || item.name) + '</b><p>' + detail + '</p></div>');
     }
-    if (game === 'common') number(s.boards, 'Boards');
+    if (game === 'calls') {
+        number(s.right, 'Right calls', ' of ' + format.format(s.rounds));
+        number(s.rounds, 'Calls');
+        number(s.best, 'Best streak');
+        number(s.streak, 'Streak now');
+    } else if (game === 'common') number(s.boards, 'Boards');
     else if (s.rounds) number(s.rounds, label[game] || 'Rounds');
     if (game === 'ton') {
         number(s.best, 'Best wins in a run');
@@ -77,7 +82,7 @@ function otherHtml(game, s, animals, guest) {
     number(s.deviceBest, 'Best from before');
     if (s.favorite) animal(s.favorite, game === 'ton' ? 'Used most' : game === 'mystery' ? 'Tried most' : 'Named most',
         format.format(s.favorite.times) + (s.favorite.times === 1 ? ' time' : ' times'));
-    return (guest ? '<h2>Your stats on this device</h2>' + keepHtml : '') +
+    return (guest ? '<h2>Your stats on this device</h2>' + (game === 'calls' ? '' : keepHtml) : '') +
         '<div class="pr-tiles pr-numbers">' + parts.join('') + '</div>' +
         (cards.length ? '<div class="pr-pair pr-animals">' + cards.join('') + '</div>' : '');
 }

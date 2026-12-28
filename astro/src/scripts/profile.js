@@ -8,7 +8,7 @@ import { grounds, goal, photo } from './ground.js';
 import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, gamesSaved, gamesUploaded, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, waitingSaved, gamesUploaded, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
@@ -370,7 +370,7 @@ async function loadStaffView(role) {
 let recordRequest;
 async function loadRecord() {
     if (yours) {
-        await gamesSaved;
+        await waitingSaved;
         await recordSaved();
         await gamesUploaded();
     }

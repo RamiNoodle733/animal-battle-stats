@@ -9,6 +9,7 @@ const ZOOS = ['potter_park', 'sedgwick_county', 'milwaukee_county', 'brevard', '
 const NFL = 'bills dolphins jaguars broncos bengals colts texans ravens bears cardinals rams eagles panthers seahawks lions falcons'.split(' ');
 const GAMES = ['puzzle', 'puzzle_more', 'rare', 'rare_more', 'common', 'mystery', 'mystery_more', 'zoom', 'size', 'beat', 'bracket', 'rare_chat', 'common_chat', 'lion'];
 export const ONCE = new Set([
+    'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen'

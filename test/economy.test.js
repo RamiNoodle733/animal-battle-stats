@@ -110,6 +110,67 @@ function harness(fields = {}) {
     };
 }
 
+test('waiting picks replay through battles in order, including a failed send and an unpaid run', async t => {
+    const h = harness({ level: 60 });
+    t.after(h.restore);
+    t.mock.method(User, 'aggregate', () => ({ option: async () => [] })); // no other players in this harness
+    const { recordCall, readCalls, keepReason } = require('../astro/src/lib/call-streak.mjs');
+    const { flushPendingVotes, rememberVote, keptPicks } = require('../astro/src/scripts/votes.js');
+    const names = [...require('../lib/canonical-animals').listAnimals()].sort((a, b) => a.rank - b.rank).map(a => a.name);
+    const map = new Map();
+    for (const [name, value] of Object.entries({
+        window: { ABS_USER: {} }, document: new EventTarget(),
+        localStorage: { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) }
+    })) {
+        const before = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, { configurable: true, value });
+        t.after(() => { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; });
+    }
+    t.mock.method(require('../lib/mongodb'), 'connectToDatabase', async () => {});
+    t.mock.method(require('../lib/request-security'), 'enforceRequestSecurity', () => true);
+    t.mock.method(require('../lib/auth'), 'getAuthUser', () => ({ id: String(h.user._id) }));
+    t.mock.method(require('../lib/distributed-rate-limit'), 'enforceRateLimit', async () => true);
+    t.mock.method(require('../lib/site-events'), 'recordSiteEvent', async () => {});
+    t.mock.method(rewards, 'grantCard', async () => null);
+    t.mock.method(require('../lib/models/MatchupVoteBallot'), 'create', async value => value);
+    t.mock.method(require('../lib/models/MatchupVote'), 'findOneAndUpdate', async () => null);
+    const handler = require('../api/battles');
+    t.after(() => { delete require.cache[require.resolve('../api/battles')]; });
+    const paid = [];
+    let offline = true;
+    const sent = [];
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+        const body = JSON.parse(options.body);
+        sent.push(body);
+        if (offline && body.animal1 === names[24]) throw new Error('offline');
+        const res = {
+            setHeader() {}, getHeader() {}, status(n) { this.code = n; return this; },
+            json(data) { return Response.json(data, { status: this.code }); }
+        };
+        return handler({ method: 'POST', query: { action: 'matchup_votes' }, headers: {}, body }, res);
+    });
+    for (let i = 0; i < 30; i++) {
+        const a = names[i], b = names.at(-1 - i);
+        const correct = i !== 24;
+        const { number } = recordCall(a, b, correct);
+        rememberVote({ kind: 'fight', a, b, pick: correct ? a : b, number, correct });
+    }
+    assert.equal(keepReason(true, readCalls(), keptPicks()), 'Make a free account to keep them, and your streak of 5.');
+    const collect = ({ reward }) => paid.push(reward);
+    assert.equal(await flushPendingVotes(null, collect), 24);
+    assert.deepEqual(keptPicks().map(p => p.number), [25, 26, 27, 28, 29, 30]);
+    offline = false;
+    assert.equal(await flushPendingVotes(null, collect), 6);
+    assert.deepEqual(keptPicks(), []);
+    assert.ok(sent.every(body => Object.keys(body).join() === 'animal1,animal2,votedFor'));
+    assert.deepEqual(h.user.economy.call, { streak: 5, best: 24 });
+    assert.equal(h.user.economy.lifetime.matchup_call, 30);
+    assert.equal(h.user.economy.lifetime.call_correct, 29);
+    assert.deepEqual(paid[24].call, { correct: false, previous: 24, newBest: false, streak: 0, best: 24 });
+    assert.ok(paid.slice(25).every(r => r.coins === 0 && r.xp === 0));
+    assert.deepEqual(paid.slice(25).map(r => r.call.streak), [1, 2, 3, 4, 5]);
+});
+
 test('a fight call pays the same right or wrong: BattlePoints, XP, quests and looks', async () => {
     const saves = [];
     for (const correct of [true, false]) {
@@ -119,9 +180,10 @@ test('a fight call pays the same right or wrong: BattlePoints, XP, quests and lo
             for (let index = 0; index < 52; index += 1) {
                 const call = await rewards.awardUserReward({ userId: h.user._id, action: 'matchup_call', sourceId: `M${index}`, call: { correct }, now: NOW });
                 paid.push([call.coins, call.xp, call.pass, call.unlocked.map(({ id }) => id)]);
-                assert.deepEqual(call.call, { correct, streak: correct ? index + 1 : 0, best: correct ? index + 1 : 0 });
+                assert.deepEqual(call.call, { correct, streak: correct ? index + 1 : 0, best: correct ? index + 1 : 0,
+                    previous: correct ? index : 0, newBest: correct });
             }
-            const { call, today, lifetime, ...eco } = h.user.economy;
+            const { call: _call, today, lifetime, ...eco } = h.user.economy;
             delete today.n.call_correct;
             delete lifetime.call_correct;
             saves.push({ paid, bp: h.user.battlePoints, xp: h.user.xp, level: h.user.level, today, lifetime, eco });

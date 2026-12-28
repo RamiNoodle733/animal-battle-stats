@@ -54,6 +54,28 @@ test('eight games, combined languages, first looks, runs across rounds, overlapp
     assert.equal(visible.mystery.favorite.times, 1);
 });
 
+test('only the owner sees call totals and runs, directly from the account', async t => {
+    const economy = { lifetime: { matchup_call: 90, call_correct: 61 }, call: { best: 8, streak: 5 } };
+    const expected = { rounds: 90, right: 61, best: 8, streak: 5 };
+    assert.deepEqual(addGames([], { economy }).calls, expected);
+    assert.deepEqual(addGames([], { economy: { lifetime: { matchup_call: 1 } } }).calls,
+        { rounds: 1, right: 0, best: 0, streak: 0 });
+    assert.equal(addGames([], { economy: { call: economy.call } }).calls, undefined);
+    assert.equal(addGames([], { economy, publicDay: 5 }).calls, undefined);
+    const { read } = require('../lib/game-rounds');
+    t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: async () => [] }) }));
+    const find = t.mock.method(require('../lib/models/User'), 'findById', id => ({
+        select(fields) {
+            assert.equal(id, 'player');
+            assert.equal(fields, 'economy.lifetime.matchup_call economy.lifetime.call_correct economy.call');
+            return { lean: async () => ({ economy }) };
+        }
+    }));
+    assert.deepEqual((await read({ _id: 'player' }, true)).calls, expected);
+    assert.equal((await read({ _id: 'player' }, false)).calls, undefined);
+    assert.equal(find.mock.callCount(), 1);
+});
+
 test('old account scores fill holes, without inventing picks, calls, or rounds from a best', () => {
     const economy = { mystery: { days: [[3, 0], [4, 2]] }, rare: { days: [[4, 85]], top: 210, rarest: ['Fox', 99] },
         bracket: { done: [2] }, beat: { done: [1] }, lion: { played: 2, won: 1 } };
@@ -117,6 +139,9 @@ test('400 per game, device imports once and only removes acknowledged rounds, in
     } });
     t.after(() => { if (old) Object.defineProperty(globalThis, 'localStorage', old); else delete globalThis.localStorage; });
     await device.prepareGames();
+    assert.equal(device.deviceGames().calls, undefined);
+    require('../astro/src/lib/call-streak.mjs').recordCall('A', 'B', true);
+    assert.deepEqual(device.deviceGames().calls, { rounds: 1, right: 1, best: 1, streak: 1 });
     for (let i = 0; i <= 400; i++) device.remember({ game: 'size', d: 4, code: 'round' + i }, size);
     assert.equal(device.pending('size').length, 400);
     assert.equal(device.pending('size')[0].answer.code, 'round1');
@@ -129,6 +154,7 @@ test('400 per game, device imports once and only removes acknowledged rounds, in
     const ask = async (name, { body: { rounds, best } }) => {
         if (received.size === 1) assert.deepEqual(best, { size: 490 });
         assert.equal(name, 'game-record');
+        assert.ok(rounds.every(r => r.game !== 'calls'));
         assert.ok(rounds.length <= 60);
         rounds.forEach(r => received.add(r.code || r.game));
         return { ok: true, body: { data: { kept: rounds.map((_, i) => i), refused: [] } } };

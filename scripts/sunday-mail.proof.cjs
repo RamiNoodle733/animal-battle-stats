@@ -44,7 +44,7 @@ async function proof() {
     const Mail = require('../lib/models/SundayMail');
     const { weekOf, weekEnd } = require('../astro/src/lib/week.mjs');
     const n = Math.max(1, weekOf(Date.now()));
-    const now = weekEnd(n) + 1200000;
+    const now = weekEnd(n) + 7.5 * 3600000; // the first run is seven hours after the week closes
     const real = Date.now;
     step = 'seed accounts';
     for (const model of [User, Reward, Mail]) await model.init();

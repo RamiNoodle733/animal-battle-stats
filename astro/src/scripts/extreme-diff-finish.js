@@ -47,7 +47,7 @@ export function extraLine(score, account) {
 export function drawAgain($, game, todays, extras, back, pay) {
     const label = extras.draw(todays, back);
     $('[data-share]').hidden = (game.themed || game.past) && !extras.blocked();
-    $('.xd-result').classList.toggle('today-open', todays);
+    $('.xd-result').classList.toggle('today-open', Boolean(todays));
     const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
     const detail = [reward, label].filter(Boolean).join(' · ');
     $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';

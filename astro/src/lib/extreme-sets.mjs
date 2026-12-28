@@ -8,6 +8,15 @@ export { secretOn } from './extreme-diff.mjs';
 // [animal, how the question names it when that isn't its own name, 'water' when it fights there]
 // Words are English, or { en, fr, … }: what isn't said in the page's language falls back to the animal's own name there.
 const SETS = {
+    // One wild horse for both teams. The bull's closest loss leaves 21 HP.
+    nfl: ['Every opponent is an NFL team', [
+        ['bison', 'the Bills, a Bison'], ['bottlenose-dolphin', 'the Dolphins, a Bottlenose Dolphin', 'water'],
+        ['jaguar', 'the Jaguars, a Jaguar'], ['wild-horse', 'the Broncos and Colts, a Wild Horse'],
+        ['bengal-tiger', 'the Bengals, a Bengal Tiger'], ['raven', 'the Ravens, a Raven'],
+        ['grizzly-bear', 'the Bears, a Grizzly Bear'], ['bighorn-sheep', 'the Rams, a Bighorn Sheep'],
+        ['bald-eagle', 'the Eagles, a Bald Eagle'], ['black-panther', 'the Panthers, a Black Panther'],
+        ['osprey', 'the Seahawks, an Osprey'], ['african-lion', 'the Lions, an African Lion'],
+        ['peregrine-falcon', 'the Falcons, a Peregrine Falcon']]],
     // For our own streams: strangers drop in at any minute, and each of them should know who is standing there.
     famous: ['Every opponent is an animal everybody knows', [
         ['gorilla'], ['african-lion'], ['bengal-tiger'], ['siberian-tiger'], ['grizzly-bear'], ['polar-bear'], ['black-bear'], ['gray-wolf'], ['nile-crocodile'],

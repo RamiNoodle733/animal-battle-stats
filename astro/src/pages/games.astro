@@ -135,6 +135,11 @@ const jsonLd = [
                     <i aria-hidden="true"><img src={getAnimal('grizzly-bear').img.thumb} width="76" height="54" alt="" /><img src={getAnimal('bengal-tiger').img.thumb} width="76" height="54" alt="" /></i>
                     <span><b>Animal Bracket</b><small>Who’s stronger?</small></span>
                 </a>
+                <a href="/nfl-mascots" class="gh-daily gh-bracket">
+                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
+                    <i aria-hidden="true">{['bison', 'african-lion'].map(slug => <img src={getAnimal(slug).img.thumb} width="76" height="54" alt="" />)}</i>
+                    <span><b>NFL animals</b><small>Pick your team</small></span>
+                </a>
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
                     <span><b>Six Orcas</b><small>Win all 3 fights</small></span>
@@ -188,7 +193,7 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px; }
+    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
     .gh-rounds a {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 100px; padding: 5px 2px;
         border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
@@ -249,7 +254,6 @@ const jsonLd = [
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
         .gh-rounds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-        .gh-rounds .gh-lion { grid-column: span 2; }
         .gh-rounds a:not(.gh-daily) > img { max-width: 100%; }
         .gh-rounds a { min-height: 84px; }
         .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }

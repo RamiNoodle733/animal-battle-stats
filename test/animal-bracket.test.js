@@ -168,6 +168,13 @@ test('an account is paid the same for every bracket, once a day, and each bracke
         assert.equal(claims.length, 2);
         assert.equal(new Set(claims).size, 2);
         assert.equal(next.economy.extreme.played, 0);
+        const nfl = finished([{ id: 'nfl', picks: '7fff' }]);
+        const football = await claimBracket('one', nfl, now + 2 * 86400000);
+        assert.deepEqual(football.bracket, PAY);
+        assert.ok(football.economy.bracket.done.includes('nfl'));
+        assert.equal((await claimBracket('one', [9], now + 2 * 86400000)).bracket, null);
+        assert.equal((await claimBracket('one', nfl, now + 3 * 86400000)).duplicate, true);
+        assert.equal(claims.length, 3);
     } finally { for (const [owner, name, was] of kept) owner[name] = was; }
 });
 

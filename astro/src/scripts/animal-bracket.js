@@ -2,10 +2,11 @@
 // by round. The rules are in lib/bracket.mjs, every bracket is in data/animal-brackets.json, and the arena is the one of You vs. your chat.
 //
 // The animal on place p fights next in fight p >> 1, on side p & 1. Place 16 + n is the winner of fight n, so 30 is the champion.
+import { shareGame } from './share-game.js';
 import { gameLink } from './game-link.js';
 import engineModule from '../../../js/battle-engine.js';
 import data from '../../../data/animal-brackets.json';
-import { FIGHTS, MOST, ROUNDS, encode, factsOf, pairOf, pick, play, readLink, roomFor, roundOf, score, whyOf, winnersOf } from '../lib/bracket.mjs';
+import { FIGHTS, MOST, ROUNDS, decode, encode, factsOf, pairOf, pick, play, readLink, roomFor, roundOf, score, whyOf, winnersOf } from '../lib/bracket.mjs';
 import { makeArena } from './extreme-diff-arena.js';
 import { still } from './extreme-diff-show.js';
 import { makeBracketPay } from './bracket-pay.js';
@@ -17,6 +18,7 @@ import { sfx } from './sfx.js';
 
 const engine = engineModule || globalThis.ABSBattleEngine;
 const root = document.querySelector('[data-bracket]');
+const nfl = root.dataset.nfl && JSON.parse(root.dataset.nfl);
 const $ = (selector) => root.querySelector(selector);
 const paper = document.querySelector('[data-paper]');
 const slots = new Map([...root.querySelectorAll('[data-place]')].map((node) => [Number(node.dataset.place), node]));
@@ -26,7 +28,8 @@ const SIDES = ['you', 'them'];
 
 let animals = new Map();
 let models = new Map();
-const loaded = loadAnimalIndex().then((list) => {
+if (nfl) animals = new Map(nfl.cards.map(card => [card.key, card]));
+const loaded = nfl ? Promise.resolve() : loadAnimalIndex().then((list) => {
     animals = new Map(list.map((animal) => [animal.s, animal]));
     models = new Map(list.map((animal) => [animal.s, toModel(animal)]));
 });
@@ -57,13 +60,14 @@ function write(number, one) {
 const keep = () => write(id, game);
 const seen = ({ shown }) => shown === FIGHTS;
 const filled = ({ picks }) => picks.every((side) => side !== null);
-const numbers = data.brackets.map((_, index) => index + 1);
+const numbers = nfl ? ['nfl'] : data.brackets.map((_, index) => index + 1);
 // One that was begun, or the first that isn't done yet. After the last one it starts over with the first.
 const begun = (one) => !seen(one) && (one.watch || one.picks.some((side) => side !== null));
 const nextOf = (from) => [...numbers.slice(from), ...numbers.slice(0, from)].find((number) => !seen(read(number))) || (from % numbers.length) + 1;
 const resume = () => numbers.find((number) => begun(read(number))) || nextOf(0);
 
 function playOf(number) {
+    if (nfl) return nfl;
     const { theme, animals: list } = data.brackets[number - 1];
     const { arena: place, name } = data.themes[theme];
     return { animals: list, arena: place, name, fights: play(engine, models, list, place) };
@@ -114,6 +118,8 @@ function pop(place) {
 
 /* ---------------------------------------------------------------- words */
 
+const wins = name => nfl ? `The ${name} win` : `${name} wins`;
+
 function say(where, line, small = '') {
     $('[data-where]').textContent = where;
     $('[data-line]').textContent = line;
@@ -130,10 +136,12 @@ function buttons({ two = false, go = '', end = false }) {
     if (!end) pay.hide();
     $('[data-watch]').hidden = game.watch || game.shown > 0 || game.picks.some((side) => side !== null);
     $('[data-again]').hidden = !(game.shown || game.picks.some((side) => side !== null)) || during('fight');
+    if (nfl) return;
     $('[data-print="results"]').hidden = !end;
     $('[data-print="blank"]').hidden = end;
 }
 const nth = (index) => {
+    if (nfl && index >= 12) return ['AFC final', 'NFC final', 'Super Bowl'][index - 12];
     const { name, from, to } = ROUNDS[roundOf(index)];
     return to - from === 1 ? name : name === 'Round 1' ? `Round 1, fight ${index - from + 1} of ${to - from}` : `${name.slice(0, -1)} ${index - from + 1} of ${to - from}`;
 };
@@ -150,11 +158,11 @@ function ask() {
     const pair = pairAt(at, mine());
     arena.faceOff(...pair);
     say(nth(at), 'Who’s stronger?', friend && at === 0 ? 'A friend filled this one in too. Do yours, then see who knew more.' : '');
-    const facts = factsOf(pair);
+    const facts = nfl ? pair.map(card => `${card.label}, ${card.size}`) : factsOf(pair);
     for (const button of root.querySelectorAll('[data-side-pick]')) {
         const side = button.dataset.sidePick;
         button.querySelector('b').textContent = pair[side].n;
-        button.querySelector('small').textContent = lineOf(facts[side]);
+        button.querySelector('small').textContent = nfl ? facts[side] : lineOf(facts[side]);
     }
     buttons({ two: true });
     draw();
@@ -195,8 +203,17 @@ function goOn() {
 
 /* ---------------------------------------------------------------- the fights */
 
-const why = (index) => whyOf(engine, models, fights[index], bracket.arena);
+const why = (index) => fights[index].why || whyOf(engine, models, fights[index], bracket.arena);
 const sums = (from, to) => { const { right } = score(mine(), fights); return right.slice(from, to).filter(Boolean).length; };
+
+// A team that can't play on land goes out without a blow or an invented health score.
+async function showFight(index, options) {
+    const { sentence, pair, winner, hp, end } = fights[index];
+    if (!sentence) return arena.brawl({ hp, end }, `bracket:${id}:${index}`, options);
+    show.won(SIDES[pair.indexOf(winner)]);
+    $('[data-small]').textContent = sentence;
+    $('[data-small]').hidden = false;
+}
 
 async function round() {
     const now = turn;
@@ -206,7 +223,8 @@ async function round() {
     toTop();
     for (let index = game.shown; index < to; index += 1) {
         at = index;
-        const { pair, winner, hp, end } = fights[index];
+        const { pair, winner, hp, sentence } = fights[index];
+        root.toggleAttribute('data-walkover', Boolean(sentence));
         const names = pair.map((slug) => animals.get(slug));
         arena.calm();
         arena.faceOff(...names);
@@ -215,16 +233,16 @@ async function round() {
         await arena.wait(650);
         if (now !== turn) return;
         // The final is shown in full, the others start when it's nearly over.
-        await arena.brawl({ hp, end }, `bracket:${id}:${index}`, index === 14 ? {} : { quick: 2, hush: false });
+        await showFight(index, index === 14 ? {} : { quick: 2, hush: false });
         if (now !== turn) return;
         const side = pair.indexOf(winner);
-        fallen = { side: SIDES[1 - side], how: hp <= 70 ? 'fall' : side ? 'flat' : 'launch' };
+        fallen = sentence ? null : { side: SIDES[1 - side], how: hp <= 70 ? 'fall' : side ? 'flat' : 'launch' };
         game.shown = index + 1;
         keep();
         const right = !game.watch && mine()[index] === winner;
         if (!game.watch) show.stamp(right ? 'Right' : 'Wrong', right ? 'won' : 'loss');
         if (right) sfx.impact();
-        $('[data-line]').textContent = `${animals.get(winner).n} wins`;
+        $('[data-line]').textContent = wins(animals.get(winner).n);
         $('[data-small]').textContent = why(index);
         $('[data-small]').hidden = false;
         draw();
@@ -241,8 +259,9 @@ function rest() {
     $('[data-stamp]').hidden = true;
     const last = ROUNDS[roundOf(game.shown) - 1];
     const next = ROUNDS[roundOf(game.shown)];
-    say(`${last.name} done`, game.watch ? `${next.to - next.from === 1 ? 'Two are' : `${(next.to - next.from) * 2} are`} left` : `${sums(last.from, last.to)} of ${last.to - last.from} right`, 'You can also stop here and continue another day.');
-    buttons({ go: next.name === 'Final' ? 'Play the final' : `Play the ${next.name.toLowerCase()}` });
+    say(nfl && next.name === 'Final' ? 'Conference finals done' : `${last.name} done`, game.watch ? `${next.to - next.from === 1 ? 'Two are' : `${(next.to - next.from) * 2} are`} left` : `${sums(last.from, last.to)} of ${last.to - last.from} right`, 'You can also stop here and continue another day.');
+    const label = nfl && next.name === 'Final' ? 'Super Bowl' : nfl && next.name === 'Semifinals' ? 'conference finals' : next.name.toLowerCase();
+    buttons({ go: `Play the ${label}` });
     draw();
 }
 // Whoever lost lies where it fell, also when the arena makes room for the reward or a phone is turned.
@@ -255,6 +274,7 @@ function lay() {
 new ResizeObserver(lay).observe($('[data-pit]'));
 // The two of a fight as they were at its end.
 function stand(index) {
+    root.removeAttribute('data-walkover');
     const { pair, winner, hp } = fights[index];
     const side = pair.indexOf(winner);
     arena.faceOff(...pair.map((slug) => animals.get(slug)));
@@ -272,7 +292,7 @@ function finish(first) {
     const { count, points } = score(mine(), fights);
     const theirs = friend && !game.watch ? score(winnersOf(bracket.animals, friend), fights) : null;
     const who = theirs && (points === theirs.points ? 'That’s a tie.' : points > theirs.points ? 'You knew more.' : 'Your friend knew more.');
-    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
+    say(game.watch ? 'The champion' : `${count} of ${FIGHTS} right, ${points} of ${MOST} points`, nfl ? `${wins(champion.n)} the Super Bowl` : `${champion.n} wins the bracket`, theirs ? `Your friend got ${theirs.count} right and ${theirs.points} points. ${who}` : why(14));
     buttons({ end: true });
     draw();
     if (game.watch) pay.hide(); else pay.show(first);
@@ -292,14 +312,15 @@ async function replay(index) {
     phase('fight');
     arena.calm();
     arena.faceOff(...pairAt(index, real()));
-    const { hp, end, winner } = fights[index];
+    const { hp, sentence, winner } = fights[index];
+    root.toggleAttribute('data-walkover', Boolean(sentence));
     toTop();
     await arena.wait(500);
     if (now !== turn) return;
-    await arena.brawl({ hp, end }, `bracket:${id}:${index}`, { quick: 2 });
+    await showFight(index, { quick: 2 });
     if (now !== turn) return;
     phase(back);
-    $('[data-said]').textContent = `${animals.get(winner).n} won with ${hp} of 100 health left. ${why(index)}`;
+    $('[data-said]').textContent = sentence ? `${animals.get(winner).n} won. ${sentence}` : `${animals.get(winner).n} won with ${hp} of 100 health left. ${why(index)}`;
 }
 
 /* ---------------------------------------------------------------- which bracket */
@@ -325,8 +346,9 @@ function open(number, theirs = null) {
     fights = bracket.fights;
     game = read(id);
     root.dataset.arena = bracket.arena;
-    $('[data-title]').textContent = `No. ${id}: ${bracket.name}`;
-    history.replaceState(null, '', `#${id}${friend ? `-${encode(friend)}` : ''}`);
+    root.removeAttribute('data-walkover');
+    if (!nfl) $('[data-title]').textContent = `No. ${id}: ${bracket.name}`;
+    history.replaceState(null, '', nfl && !friend ? location.pathname : `#${id}${friend ? `-${encode(friend)}` : ''}`);
     fillPaper('blank');
     if (seen(game)) finish(false);
     else if (game.shown || game.watch) { if (game.shown && ROUNDS.some(({ from }) => from === game.shown)) { stand(game.shown - 1); rest(); } else round(); } else ask();
@@ -343,6 +365,7 @@ function mark() {
 /* ---------------------------------------------------------------- paper and links */
 
 function fillPaper(kind) {
+    if (!paper) return;
     const results = kind === 'results';
     const put = (name, text) => { paper.querySelector(`[data-paper-${name}]`).textContent = text; };
     put('kind', results ? 'Animal Bracket: the answers' : 'Animal Bracket');
@@ -365,24 +388,16 @@ for (const button of document.querySelectorAll('[data-print]')) button.addEventL
 });
 window.addEventListener('afterprint', () => { if (bracket) fillPaper('blank'); });
 
-const HERE = `${location.origin}/animal-bracket`;
+const HERE = location.origin + (nfl ? '/nfl-mascots/bracket' : '/animal-bracket');
+const linkHere = () => nfl ? { id: 'nfl', friend: decode(/^#nfl-([0-9a-f]{4})$/.exec(location.hash)?.[1]) } : readLink(location.hash, numbers.length);
 // Nothing in here says who won.
 function text() {
     const { right, count } = score(mine(), fights);
+    if (nfl) return `NFL playoffs: I got ${count} of ${FIGHTS} right. Can you beat that?`;
     const rows = ROUNDS.map(({ from, to }) => right.slice(from, to).map((yes) => (yes ? '🟩' : '🟥')).join(''));
     return `Animal Bracket No. ${id}, ${bracket.name}: I got ${count} of ${FIGHTS} right\n${rows.join('\n')}`;
 }
-async function give(words, url, type) {
-    const tell = (line) => { $('[data-said]').textContent = line; };
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        try { await navigator.share({ text: words, url }); measure('share', { method: 'native', content_type: type }); return; } catch (error) { if (error?.name === 'AbortError') return; }
-    }
-    try {
-        await navigator.clipboard.writeText([words, url].filter(Boolean).join('\n'));
-        measure('share', { method: 'copy', content_type: type });
-        tell('Copied. Whoever opens it gets the same 16 animals.');
-    } catch { tell(url); }
-}
+const give = (words, url, type) => shareGame(words, url, type, $('[data-said]'), 'Copied. Whoever opens it gets the same 16 animals.');
 
 /* ---------------------------------------------------------------- hands */
 
@@ -400,11 +415,11 @@ document.addEventListener('keydown', (event) => {
 $('[data-go]').addEventListener('click', () => { goOn(); if (during('ready', 'rest')) round(); });
 $('[data-watch]').addEventListener('click', () => { clearTimeout(next); locked = false; game = { ...fresh(), watch: true }; keep(); round(); });
 $('[data-again]').addEventListener('click', () => { write(id, { ...fresh(), saved: game.saved }); open(id, friend); toTop(); });
-$('[data-next]').addEventListener('click', () => { open(nextOf(id)); toTop(); });
+$('[data-next]')?.addEventListener('click', () => { open(nextOf(id)); toTop(); });
 $('[data-share]').addEventListener('click', () => (game.watch ? give('', `${HERE}#${id}`, 'animal_bracket') : give(text(), `${HERE}#${id}-${encode(game.picks)}`, 'animal_bracket')));
-$('[data-copy]').addEventListener('click', () => give(`Animal Bracket No. ${id}: ${bracket.name}`, `${HERE}#${id}`, 'animal_bracket'));
+$('[data-copy]').addEventListener('click', () => give(nfl ? bracket.name : `Animal Bracket No. ${id}: ${bracket.name}`, `${HERE}#${id}`, 'animal_bracket'));
 window.addEventListener('hashchange', () => {
-    const link = readLink(location.hash, numbers.length);
+    const link = linkHere();
     if (!link.id || !animals.size) return;
     open(link.id, link.friend);
     toTop();
@@ -412,7 +427,7 @@ window.addEventListener('hashchange', () => {
 
 loaded.then(() => {
     if (!animals.size) return say('', 'The animals didn’t load', 'Check your connection and refresh the page.');
-    const link = readLink(location.hash, numbers.length);
+    const link = linkHere();
     mark();
     open(link.id || resume(), link.friend);
 }).finally(() => answerEarly(root));

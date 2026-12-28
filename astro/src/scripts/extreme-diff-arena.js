@@ -44,6 +44,10 @@ export function makeArena(root) {
         if (animal) {
             if (img.dataset.slug !== animal.s) {
                 img.dataset.slug = animal.s;
+                if (animal.width && animal.height) {
+                    img.width = animal.width;
+                    img.height = animal.height;
+                }
                 img.removeAttribute('src');
                 const big = new Image();
                 big.src = animal.m;
@@ -56,7 +60,7 @@ export function makeArena(root) {
             img.style.cssText = artVars(animal);
             node.querySelector('.xd-body').classList.toggle('mirror', facesLeft.has(animal.s) === (side === 'you'));
         }
-        drawName($(`[data-tag="${side}"]`), animal, '', heavy);
+        drawName($(`[data-tag="${side}"]`), animal, '', animal?.size ? () => animal.size : heavy);
     }
     // The heavier animal stands taller, softened so a meerkat facing an elephant can still be seen.
     function setSizes(mine, theirs) {

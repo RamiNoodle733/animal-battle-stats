@@ -600,7 +600,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-over .xd-pinned li { animation: none; }
     .xd-over .xd-level small { white-space: nowrap; }
     .xd-over .xd-new { min-height: 44px; }
-    [data-prize] .week-place .is-me, [data-prize] .ground-walk img { animation: none; }
+    [data-prize] .week-place .is-me { animation: none; }
+    /* A new place comes after the coins: the animal walks in once everything has landed. */
+    [data-prize]:not([data-prize="done"]) .ground-walk img { animation: none; visibility: hidden; }
     [data-prize="square"] :is(.xd-adds, [data-round-record]),
     [data-prize]:is([data-prize="square"], [data-prize="coins"]) .xd-place,
     [data-prize="place"] .xd-place:has(img) > :not(img),

@@ -6,5 +6,5 @@ export const PRIZE = Object.fromEntries(names.map(name => {
 
 export function medal(rank, label = rank) {
     const art = PRIZE['medal-' + rank];
-    return art ? `<img class="place-medal" src="${art.small}" width="34" height="34" loading="lazy" alt="${label}">` : label;
+    return art ? `<img class="place-medal" src="${art.small}" width="34" height="34" loading="lazy" alt=""><span class="visually-hidden">${label}</span>` : label;
 }

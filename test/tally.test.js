@@ -249,7 +249,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
-    for (const name of ['guest_limit', 'limit_typed', 'limit_join']) {
+    for (const name of ['guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }
@@ -264,6 +264,7 @@ test('the day’s own game counts under its name, every other round with “_mor
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen'];
+    names.push('trial_seen');
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
@@ -274,6 +275,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
+        taps.push('trial_tap', 'trial_tap');
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
     }

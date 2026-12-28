@@ -118,16 +118,16 @@ test('the public sign contains no payment fields when off or expired', () => {
 
 test('the counter hides past membership activity and rejects new membership events when off', async () => {
     const { tally } = await import('../edge/tally.mjs');
-    const fetch = () => Response.json({ days: { today: { guest_limit: 1, vip_open: 1 } }, hours: { hour: { account_limit: 2 } } });
+    const fetch = () => Response.json({ days: { today: { guest_limit: 1, vip_open: 1, trial_seen: 1 } }, hours: { hour: { account_limit: 2, trial_tap: 1 } } });
     const env = { TALLY: { idFromName: () => 0, get: () => ({ fetch }) } };
     const ask = body => tally(new Request('https://example.test/api/tally', body ? { method: 'POST', body } : {}), env);
-    assert.equal((await ask('vip_open')).status, 400);
+    for (const name of ['vip_open', 'trial_seen', 'trial_tap']) assert.equal((await ask(name)).status, 400);
     for (const event of ['guest_limit', 'limit_typed', 'limit_join']) assert.equal((await ask(event)).status, 204);
     const data = await (await ask()).json();
     assert.deepEqual(data.days.today, { guest_limit: 1 });
     assert.deepEqual(data.hours.hour, {});
     env.PUBLIC_ABS_VIP = 'on';
-    assert.equal((await ask('vip_open')).status, 204);
+    for (const name of ['vip_open', 'trial_seen', 'trial_tap']) assert.equal((await ask(name)).status, 204);
     assert.equal((await (await ask()).json()).days.today.vip_open, 1);
 });
 

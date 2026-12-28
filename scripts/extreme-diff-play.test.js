@@ -938,6 +938,55 @@ test('a guest sees the level an account would start with: in the header, on the 
     await theirs.context().close();
 });
 
+test('free days end in local time, the offer fits and a tap survives reload', {
+    ...ready, skip: process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html'))
+}, async t => {
+    for (const width of [320, 375]) {
+        const tomorrow = width === 320;
+        const user = { ...player({ last: 1, game: paidGame }), allowance: { left: null, days: 1, ends: NOON + 12 * 3600000, now: NOON } };
+        const route = api({
+            'GET me': () => [200, { user }],
+            'GET allowance': () => [200, user.allowance],
+            'GET vip': () => [200, { offers: [{ plan: 'month', price: '$1' }, { plan: 'forever', price: '$7.89' }] }]
+        });
+        const page = await visit({ device: { viewport: { width, height: 667 }, timezoneId: tomorrow ? 'Asia/Tokyo' : 'America/Chicago' },
+            script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
+        t.after(() => page.context().close());
+        await landed(page);
+        const line = page.locator('.xd-actions [data-trial-end]');
+        const link = line.locator('a');
+        await page.getByText('No limit forever for $7.89', { exact: true }).waitFor();
+        const when = tomorrow ? 'tomorrow' : '6:00 PM';
+        assert.equal((await line.innerText()).replace(/\s+/g, ' '), 'Last day without a limit. From ' + when + ' the daily round and 5 extra rounds a day stay free. No limit forever for $7.89');
+        assert.match(await link.getAttribute('href'), /^\/vip\?plan=forever&back=%2Fextreme-diff%23continue-\d+$/);
+        assert.doesNotMatch(await text(page, '[data-again]'), /left today|No limit/);
+        assert.ok(await line.evaluate(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth));
+        user.allowance = { left: 4, used: 1, ends: NOON - 12 * 3600000, now: NOON };
+        await page.reload();
+        await landed(page);
+        await line.waitFor();
+        assert.match(await line.innerText(), /^Your 3 days are over\. The daily round and 5 extra rounds a day stay free\. 4 left today\. No limit forever/);
+        assert.doesNotMatch(await text(page, '[data-again]'), /left today/);
+        const target = await link.getAttribute('href');
+        await page.route('**/vip?*', request => request.fulfill({ contentType: 'text/html', body: '<title>Shop</title>' }));
+        await link.tap();
+        await page.waitForURL(url => url.pathname + url.search === target);
+        await page.goto(site + '/extreme-diff');
+        await landed(page);
+        assert.equal(await line.count(), 0);
+        assert.match(await text(page, '[data-again]'), /4 left today/);
+        user.id = 'p2';
+        user.vip = true;
+        user.allowance = { left: null };
+        const requests = page.asked.filter(key => key === 'GET vip').length;
+        await page.reload();
+        await landed(page);
+        assert.equal(await line.count(), 0);
+        assert.equal(page.asked.filter(key => key === 'GET vip').length, requests);
+        assert.deepEqual(page.broken, []);
+    }
+});
+
 test('signed in, an extra round goes to the account by its number, and the sixth says why it pays nothing', ready, async () => {
     const bodies = [];
     const left = (n) => ({ last: 1, streak: 2, game: paidGame, extra: { left: n, played: game.EXTRA.most - n, top: 300 } });

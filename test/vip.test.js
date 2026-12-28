@@ -12,7 +12,7 @@ const tier = (id) => ({ price: id, each: id, id, link: 'https://buy.stripe.com/'
 const offers = { month: tier('month'), forever: { first: tier('early'), later: tier('later') }, friends: { first: tier('group'), later: tier('groupLater') } };
 const env = { PUBLIC_ABS_VIP: 'on', ABS_VIP_OFFERS: JSON.stringify(offers), ABS_VIP_FIRST: '100', ABS_VIP_WEBHOOK_SECRET: `whsec_${crypto.randomBytes(16).toString('hex')}` };
 const settings = vip.vipSettings(env);
-const first = dayNumber(Date.now()) + 1;
+const first = dayNumber(Date.UTC(2026, 11, 28));
 const player = { createdAt: dayStart(first) };
 const now = dayStart(first + TRIAL_DAYS);
 const ids = Array.from({ length: 6 }, (_, i) => (i + 1).toString().repeat(24));
@@ -39,6 +39,28 @@ test('game days, trial, switch, guests, expiration and exempt games', () => {
     assert.equal(answer(null, used.save, 'b', dayStart(first + TRIAL_DAYS + 1)).accepted, true);
 });
 
+test('only the last free day and the next 48 hours carry the server clock and cutoff', t => {
+    const { state } = require('../lib/round-access');
+    const before = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    t.after(() => { for (const [k, value] of Object.entries(before)) if (value === undefined) delete process.env[k]; else process.env[k] = value; });
+    const hour = 3600000;
+    const user = { createdAt: new Date(Date.UTC(2026, 11, 28, 21)) };
+    const ends = Date.UTC(2026, 11, 31);
+    assert.deepEqual(state(user, +user.createdAt), { left: null, days: 3, used: 0 });
+    assert.equal(state(user, ends - 24 * hour).ends, undefined);
+    assert.deepEqual(state(user, ends - hour), { left: null, days: 1, used: 0, ends, now: ends - hour });
+    for (const delta of [0, hour, 48 * hour - 1])
+        assert.deepEqual(state(user, ends + delta), { left: ACCOUNT, used: 0, ends, now: ends + delta });
+    for (const delta of [48 * hour, 49 * hour])
+        assert.deepEqual(state(user, ends + delta), { left: ACCOUNT, used: 0 });
+    assert.deepEqual(state({ createdAt: Date.UTC(2026, 11, 27) }, ends), { left: ACCOUNT, used: 0 });
+    assert.deepEqual(state({ ...user, vip: { n: 1 } }, ends), { left: null, used: 0 });
+    assert.equal(state({ ...user, vipSerial: 1 }, ends).ends, undefined);
+    process.env.PUBLIC_ABS_VIP = 'off';
+    assert.deepEqual(state(user, ends), { left: null, used: 0 });
+});
+
 test('two devices use one account, including retries, with no play beyond the shared balance', async (t) => {
     const User = require('../lib/models/User');
     const { spend } = require('../lib/round-access');
@@ -60,7 +82,9 @@ test('two devices use one account, including retries, with no play beyond the sh
     const laptop = id => spend(ids[0], id, dayNumber(clock), 'syrian-hamster');
     const ton = startId('ton', dayNumber(clock));
     const round = startId('extra', 1);
-    assert.equal((await phone(ton)).left, 4);
+    const spent = await phone(ton);
+    assert.equal(spent.left, 4);
+    assert.equal(spent.ends, now);
     assert.equal((await phone(ton)).left, 4);
     assert.equal((await laptop(round)).left, 3);
     assert.equal((await phone(startId('theme', 2))).left, 2);
@@ -242,6 +266,56 @@ test('a group has exactly one remaining place when two accounts try to take it',
     assert.equal(sales.get('bundle').taken.length, 3);
 });
 
+test('trial link uses the local day, shop price, visible impressions and per-account dismissal', async () => {
+    const { say, tongue } = require('../astro/src/lib/tongue.mjs');
+    const { DAY } = require('../lib/game-day.mjs');
+    const source = fs.readFileSync('astro/src/scripts/trial-end.js', 'utf8')
+        .replace(/^import .+$/gm, '').replace('export function', 'function');
+    const events = [], storage = new Map();
+    let seen, line, tapped, dismissed = 0, requests = 0;
+    const show = require('node:vm').runInNewContext(source + '\nshowTrial', {
+        ACCOUNT, TRIAL_DAYS, DAY, say, tongue, performance: { now: () => 0 },
+        document: { createElement: () => ({
+            style: {}, dataset: {}, append(text, link) { Object.assign(this, { text, link }); },
+            addEventListener(name, fn) { tapped = fn; }, remove() { line = null; }
+        }) },
+        window: { addEventListener() {}, removeEventListener() {} },
+        localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+        IntersectionObserver: class { constructor(fn) { seen = fn; } observe() {} disconnect() {} },
+        setTimeout(fn, ms) { if (!ms) fn(); }, clearTimeout() {},
+        measure: name => events.push(name),
+        authApi: async action => {
+            assert.equal(action, 'vip');
+            return { ok: ++requests === 1, body: { data: { offers: [{ plan: 'month', price: 'other' }, { plan: 'forever', price: 'test price' }] } } };
+        }
+    });
+    const ends = +new Date(2027, 0, 5, 20, 24);
+    const back = '/one-ton#more';
+    const draw = (id, now, left = null) => show({ after(node) { line = node; } }, id, { ends, now, left }, 0, back, () => { dismissed++; }, assert.fail);
+    const close = draw('a', ends - 23 * 3600000);
+    assert.equal(line.text, 'Last day without a limit. From tomorrow the daily round and 5 extra rounds a day stay free. ');
+    assert.equal(line.link.href, '/vip?plan=forever&back=' + encodeURIComponent(back));
+    seen([{ isIntersecting: false }]);
+    assert.deepEqual(events, []);
+    seen([{ isIntersecting: true }]);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(line.link.textContent, 'No limit forever for test price');
+    close();
+    const later = draw('a', ends - 3600000);
+    assert.equal(line.text.replace(/\s/g, ' '), 'Last day without a limit. From 8:24 PM the daily round and 5 extra rounds a day stay free. ');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(line.link.textContent, 'No limit forever');
+    tapped();
+    later();
+    draw('a', ends, ACCOUNT);
+    assert.equal(line, null);
+    assert.equal(dismissed, 2);
+    assert.equal(requests, 2);
+    assert.deepEqual(events, ['trial_seen', 'trial_tap']);
+    draw('b', ends, 4);
+    assert.equal(line.text, 'Your 3 days are over. The daily round and 5 extra rounds a day stay free. 4 left today. ');
+});
+
 // Exercise the actual result controls without starting a browser.
 test('the daily button stays free, the limit replaces the extra button and returns to the requested set', async () => {
     const { runInNewContext } = require('node:vm');
@@ -268,7 +342,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         get('[data-again]').parentElement = get('actions');
         const root = { dataset: {}, querySelector: get };
         const context = {
-            flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS,
+            flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS, performance,
             count: String, guestLevel: () => ({ coins: 305, xp: 111 }),
             async loadForm() {
                 loads.push('form');
@@ -325,6 +399,10 @@ test('the daily button stays free, the limit replaces the extra button and retur
         assert.deepEqual(member.loads, []);
         assert.equal(member.get('[data-limit]').hidden, flag === 'off');
         assert.equal(member.get('[data-continue]').href, flag === 'on' ? '/vip?back=' + encodeURIComponent(back) : undefined);
+        const recent = await mount(flag, { allowance: { left: 0, ends: now, now } });
+        recent.card.draw(false, back);
+        assert.equal(recent.get('[data-limit-text]').textContent, flag === 'on' ? 'Your 3 days are over. That was your last free round today.' : undefined);
+        assert.equal(member.get('[data-limit-text]').textContent, flag === 'on' ? 'That was your last free round today.' : undefined);
         const trial = await mount(flag, { allowance: { left: null, days: TRIAL_DAYS } });
         assert.equal(trial.card.draw(false, back), flag === 'on' ? 'No limit for 2 more days' : '');
     }

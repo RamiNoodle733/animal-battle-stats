@@ -14,7 +14,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?|$)/.tes
 }
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
-const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
+const { letters } = require('./made-up-names.cjs');
 const mail = [];
 require('../lib/email').sendEmail = async (message) => { mail.push(message); };
 const User = require('../lib/models/User');
@@ -90,4 +90,5 @@ proof().catch(() => {
 }).finally(async () => {
     if (server.listening) await new Promise((resolve) => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

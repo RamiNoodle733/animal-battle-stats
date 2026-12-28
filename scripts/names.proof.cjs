@@ -11,7 +11,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?replicaS
     process.exit(1);
 }
 const fresh = () => randomBytes(8).toString('hex');
-const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
+const { letters } = require('./made-up-names.cjs');
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = fresh() + fresh();
 for (const provider of ['GOOGLE', 'GITHUB', 'ROBLOX']) {
@@ -266,4 +266,5 @@ run().catch(error => {
     global.fetch = request;
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

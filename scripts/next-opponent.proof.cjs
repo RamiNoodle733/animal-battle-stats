@@ -4,6 +4,7 @@
 // Use a fresh account in a local test replica set. No tables need to be cleared.
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const http = require('node:http');
 const mongoose = require('mongoose');
 
@@ -54,7 +55,7 @@ async function run() {
     for (const bad of [guess(7), { day: '6', animal: 'african-lion' }, guess(6, 'Lion'), guess(6, ['african-lion'])]) {
         await ask('next-guess', bad, null, 400);
     }
-    const username = `Next${randomBytes(6).toString('hex')}`;
+    const username = 'Next' + letters(6);
     const password = randomBytes(16).toString('hex');
     const { token, user } = await ask('signup', { username, password }, null, 201);
     assert.equal(user.economy.nextGuess, null);
@@ -130,4 +131,5 @@ run().catch(error => {
     Date.now = real;
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

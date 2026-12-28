@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const mongoose = require('mongoose');
 const uri = process.argv[2] || '';
 if (!/^mongodb:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/[\w-]+-test(?:\?[^#]*)?$/.test(uri)) {
@@ -50,7 +51,7 @@ async function ask(action, player, body) {
     assert.ok(result.success);
     return result.data;
 }
-const signup = () => ask('signup', null, { username: 'Run' + [...randomBytes(9)].map(b => 'bcdghjkmnpqrtvwx'[b & 15]).join(''), password: randomBytes(16).toString('hex') });
+const signup = () => ask('signup', null, { username: 'Run' + letters(5), password: randomBytes(16).toString('hex') });
 const read = player => User.findById(player.user.id).select('economy level xp lifetimeXp battlePoints').lean();
 async function run() {
     fighters = fightersOf(require('../dist/data/animals-lite.json'));
@@ -111,4 +112,5 @@ run().catch(error => {
     Date.now = real;
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

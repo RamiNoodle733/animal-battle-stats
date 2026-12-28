@@ -13,7 +13,7 @@ if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/[\w-]+-test(\?|$)/.test(uri)
 }
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
-const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
+const { letters } = require('./made-up-names.cjs');
 const { handle } = require('../server/standalone');
 const User = require('../lib/models/User');
 const RewardClaim = require('../lib/models/RewardClaim');
@@ -185,4 +185,5 @@ run().catch(error => {
     Date.now = real;
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

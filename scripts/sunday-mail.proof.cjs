@@ -110,4 +110,5 @@ proof().catch(() => {
 }).finally(async () => {
     for (const server of [app, provider]) { server?.closeAllConnections(); server?.close(); }
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

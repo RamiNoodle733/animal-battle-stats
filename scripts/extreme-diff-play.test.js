@@ -273,9 +273,14 @@ test('on a phone held sideways the box stays in sight above the keyboard', ready
     await play(page);
     await phase(page, 'pick');
     await page.setViewportSize({ width: 640, height: 160 }); // what the keyboard leaves, in an app's own browser
-    await page.clock.runFor(300);
-    const { top, bottom } = await page.locator('[data-input]').evaluate((node) => node.getBoundingClientRect().toJSON());
-    const header = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().bottom);
+    let top, bottom, header;
+    for (let i = 0; i < 20; i++) { // a slow machine can hear of the smaller window after the clock has moved on
+        await page.clock.runFor(300);
+        ({ top, bottom } = await page.locator('[data-input]').evaluate((node) => node.getBoundingClientRect().toJSON()));
+        header = await page.evaluate(() => document.querySelector('header').getBoundingClientRect().bottom);
+        if (top >= header && bottom <= 160) break;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     assert.ok(top >= header && bottom <= 160, `the box is at ${top} to ${bottom}, the header ends at ${header}`);
     await page.context().close();
 });

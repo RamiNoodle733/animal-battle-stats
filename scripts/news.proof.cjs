@@ -4,6 +4,7 @@
 // Use a fresh local replica set database. This leaves the test records for inspection.
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const http = require('node:http');
 const mongoose = require('mongoose');
 const uri = process.argv[2] || '';
@@ -40,7 +41,7 @@ async function ask(path, actor, body, status = 200, method = body ? 'POST' : 'GE
     return (await response.json()).data;
 }
 const signup = () => ask('auth?action=signup', null, {
-    username: 'Bell' + randomBytes(5).toString('hex'), password: randomBytes(16).toString('hex')
+    username: 'Bell' + letters(5), password: randomBytes(16).toString('hex')
 }, 201);
 const open = (actor, body = {}) => ask('auth?action=news', actor, body);
 const badge = async actor => (await ask('auth?action=me', actor)).user.unseen;
@@ -181,4 +182,5 @@ run().catch(() => {
     Date.now = realNow;
     server.close();
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

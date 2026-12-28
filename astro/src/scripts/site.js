@@ -666,6 +666,22 @@ export function freshPage() {
     location.reload();
 }
 
+// For a moment after a release a late piece of the page can be missing. If nobody has touched the page yet it starts over,
+// once an hour at most and only while the site answers. The pages a stream runs on (?auto) never do.
+let touched = false;
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { touched = true; }, { capture: true, once: true });
+addEventListener('vite:preloadError', () => {
+    if (touched || /[?&]auto\b/.test(location.search)) return;
+    try {
+        if (Date.now() - sessionStorage.getItem('abs:again') < 36e5) return;
+        sessionStorage.setItem('abs:again', Date.now());
+    } catch { return; }
+    setTimeout(async () => {
+        const page = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).catch(() => null);
+        if (page?.ok && !touched) freshPage();
+    }, 1500);
+});
+
 // Asks again who is here and what they have, and draws it in the header. Resolves the player. Null for a guest, when
 // nobody answers, and when it is somebody else by now: then the page starts over.
 export async function whoNow() {

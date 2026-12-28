@@ -211,4 +211,5 @@ proof().catch(error => {
 }).finally(async () => {
     server.close();
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

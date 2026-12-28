@@ -120,3 +120,27 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         assert.equal(sent.at(-1)[1].connect, provider);
     });
 }
+
+// Right after a release a late piece can be missing for a moment (scripts/site.js, vite:preloadError).
+for (const [name, missing, tapped, asks] of [['comes back by itself', 1, false, 2], ['starts over only once', 99, false, 2], ['is left alone once somebody has touched it', 99, true, 1]]) {
+    test('a page with a missing piece ' + name, async t => {
+        const { page } = await phone(t, { width: 375, height: 667 });
+        let asked = 0;
+        let touched = () => {};
+        const touch = new Promise(done => { touched = done; });
+        await page.route(/_astro\/visit[^/]*\.js/, async route => {
+            asked += 1;
+            if (tapped) await touch;
+            return asked > missing ? route.fallback() : route.fulfill({ status: 404, body: '' });
+        });
+        await page.goto(origin + '/forgot-password');
+        if (tapped) {
+            await page.waitForFunction(() => window.ABS_AUTH);
+            await page.locator('#auth-title').tap();
+            touched();
+        }
+        if (missing === 1) await page.waitForSelector('[data-visit] input');
+        await page.waitForTimeout(5000);
+        assert.equal(asked, asks);
+    });
+}

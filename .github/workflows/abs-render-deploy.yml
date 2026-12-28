@@ -358,9 +358,9 @@ jobs:
           # Only the pictures Worker has this list, so an answer here proves the way from the site to it before the site needs it.
           if [ "${{ steps.picture_check.outcome }}" = success ]; then
             if curl -fsS -m 20 -D - -o /dev/null "$address/images/pictures.json" | grep -qi '^x-abs-pictures: 1'; then
-              echo "The site reaches the pictures Worker." >> "$GITHUB_STEP_SUMMARY"
+              echo "The site reaches the pictures Worker." | tee -a "$GITHUB_STEP_SUMMARY"
             else
-              echo "The site does NOT reach the pictures Worker. Leave \"alone\" false." >> "$GITHUB_STEP_SUMMARY"
+              echo "The site does NOT reach the pictures Worker. Leave \"alone\" false." | tee -a "$GITHUB_STEP_SUMMARY"
             fi
           fi
           echo "Cloudflare edge deployed and checked at ${address}" >> "$GITHUB_STEP_SUMMARY"

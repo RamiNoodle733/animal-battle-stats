@@ -280,9 +280,9 @@ export function gameQuestions(game, ranked, date, cards, buys = bestBuys(ranked)
         ? [most('speed', 'in a sprint'), most('fly', 'in the air')].filter(Boolean).join(' ') : most('speed'));
     add(`Which animal is the best swimmer in ${short}?`, most('swim', 'in the water'));
     if (letters) {
-        const [first, ...rest] = Object.keys(letters);
-        const levels = Object.entries(letters).map(([letter, value], i) => `${letter}${i ? '' : ' begins'} at ${value}`);
-        add(`What does the C on a card in ${short} mean?`, `Each number on a card has a letter: ${first} is the best, then ${list([...rest, 'D'])}. For health ${list(levels)}.`);
+        const [first, ...rest] = Object.keys(letters.health);
+        const levels = scale => list(Object.entries(scale).map(([letter, value], i) => `${letter}${i ? '' : ' begins'} at ${value}`));
+        add(`What does the C on a card in ${short} mean?`, `Each number on a card has a letter: ${first} is the best, then ${list([...rest, 'D'])}. For health ${levels(letters.health)}. For damage ${levels(letters.damage)}. For bites a second ${levels(letters.bites)}.`);
     }
     if (classes) add(`What do the classes do in ${short}?`, Object.entries(classes).map(([name, rule]) => `${name}: ${classRule(rule)}.`).join(' '));
     const total = game.except ? `The game has ${game.listed}: we left out ${game.except}.` : `That’s ${ranked.length} on its cards.`;

@@ -175,7 +175,7 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
         await page.locator('[data-keep] [data-join-with=roblox]').waitFor();
         await page.waitForFunction(() => document.querySelector('[data-keep] [data-join-email]')?.textContent === 'Keep it as TestFox');
         await page.locator('[data-announcer] .big').waitFor({ state: 'detached' });
-        assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards Make a free account to keep them\. Continue with Google Continue with Roblox Keep it as TestFox Another name Log in Next matchup$/);
+        assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards Make a free account to keep them\. Keep it as TestFox Continue with Google Continue with Roblox Another name Log in Next matchup$/);
         const { pathname, search } = new URL(page.url());
         const back = encodeURIComponent(pathname + search);
         assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))),
@@ -293,7 +293,7 @@ test('A guest’s tournament ends with what its picks are worth', async t => {
         assert.ok(kept.length >= 5 && kept.length <= 7, `${kept.length} picks`);
         const cards = new Set(kept.map(({ pick }) => pick)).size;
         const worth = `${kept.length * 25} BattlePoints ${kept.length * 10} XP ${cards} cards`;
-        assert.equal((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' ').trim(), `${worth} Make a free account to keep them. Continue with Google Continue with Roblox Keep it as TestFox Another name Log in`);
+        assert.equal((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' ').trim(), `${worth} Make a free account to keep them. Keep it as TestFox Continue with Google Continue with Roblox Another name Log in`);
         assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => new URL(link.href).searchParams.get('returnTo'))), Array(3).fill('/tournament'));
         assert.deepEqual(await page.locator('[data-keep] :is(a, [data-join-email]):visible').evaluateAll(links => links.filter(link => {
             const box = link.getBoundingClientRect();

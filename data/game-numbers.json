@@ -5,7 +5,11 @@
     "updated": "2026-12-26T20:46:40.457Z",
     "currency": "Amber",
     "classes": {"Predator":{"first":0.5},"Tank":{"armor":0.1},"Scavenger":{"last":0.2,"under":0.2},"Prey":{"words":"20% faster for 5 seconds after the first hit on it"},"Healer":{"words":"heals twice as fast"}},
-    "letters": {"S":600,"A":390,"B":200,"C":90},
+    "letters": {
+      "health": {"S":600,"A":390,"B":200,"C":90},
+      "damage": {"S":30,"A":25,"B":19,"C":12},
+      "bites": {"S":1.7,"A":1.2,"B":0.9,"C":0.6}
+    },
     "older": "An update can change them: older videos show the Polar Bear with 460 health, today it has 440.",
     "young": "And a newborn starts with far less: a wolf pup had 46 health when we looked, a grown wolf has 160.",
     "animals": {

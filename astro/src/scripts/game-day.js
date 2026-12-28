@@ -2,6 +2,7 @@ import { afterRound } from './after-round.js';
 import '../styles/game-day.css';
 import { answersFor, dayAt, opponent, play } from '../lib/game-day.mjs';
 import { LABELS, SECONDS, dayNumber, rankFor, squares, untilNext } from '../lib/extreme-diff.mjs';
+import { guideStats } from '../lib/field-guide.mjs';
 import { fullHealth, shown } from '../lib/game-fight.mjs';
 import { DAILY, dailyPay } from '../../../lib/daily-run.mjs';
 import { onThisDevice } from '../lib/extreme-diff-day.mjs';
@@ -45,8 +46,8 @@ function animateFight(box, battle, full, finish) {
             }
             if (!last) return;
             const target = cards[1 - i];
-            target.querySelector('i').style.transform = 'scaleX(' + last.left / full[1 - i] + ')';
-            target.querySelector('span').textContent = shown(last.left);
+            target.querySelector('.gf-health i').style.transform = 'scaleX(' + last.left / full[1 - i] + ')';
+            target.querySelector('.gf-health span').textContent = shown(last.left);
             if (!i && last.left) {
                 const members = target.querySelectorAll('img');
                 const alive = Math.ceil(last.left * members.length / full[1]);
@@ -64,8 +65,9 @@ function animateFight(box, battle, full, finish) {
     return () => cancelAnimationFrame(frame);
 }
 
-export function startDay({ box, code, title, day, plan, animals, read, write, back, count, refresh, newDay, joined }) {
+export function startDay({ box, letters, code, title, day, plan, animals, read, write, back, count, refresh, newDay, joined }) {
     const $ = selector => box.querySelector(selector);
+    const stats = foe => letters ? guideStats(foe.animal, letters, shown(foe.full), foe.count) : health(foe.full);
     const { fights, best } = dayAt(plan, day);
     const foes = fights.map(key => opponent(key, animals));
     // Three long words don't fit under a small picture. The button still says the whole name to a screen reader.
@@ -89,8 +91,11 @@ export function startDay({ box, code, title, day, plan, animals, read, write, ba
         const tip = i === 0 ? 'Win with as little health left as you can.'
             : i === 3 ? 'They all bite at once. Yours fights them one by one.' : '';
         const rate = bites ? ', ' + bites + (bites === 1 ? ' bite' : ' bites') + ' a second' : ' per hit';
-        box.innerHTML = line(i) + `<h2>${question(foe)}</h2><div class="gd-foe${tip ? ' gd-low' : ''}"></div>${health(foe.full)}
-            <div class="gd-rate">${damage} damage${rate}${foe.count > 1 ? ' each' : ''}</div>
+        const card = letters
+            ? `<div class="fg-foe"><div class="gd-foe gf-art"></div><div><b>${foe.name}</b>${stats(foe)}</div></div>`
+            : `<div class="gd-foe${tip ? ' gd-low' : ''}"></div>${health(foe.full)}
+                <div class="gd-rate">${damage} damage${rate}${foe.count > 1 ? ' each' : ''}</div>`;
+        box.innerHTML = line(i) + `<h2>${question(foe)}</h2>${card}
             ${tip ? '<div class="gd-rate gd-tip">' + tip + '</div>' : ''}<div class="gd-grid"></div>`;
         group($('.gd-foe'), foe);
         const grid = $('.gd-grid');
@@ -162,8 +167,9 @@ export function startDay({ box, code, title, day, plan, animals, read, write, ba
         const row = round.results[i];
         const mine = animals.get(slug);
         const pair = mine ? [{ animal: mine, count: 1, name: mine.name, full: fullHealth(mine) }, foe] : [];
-        const cards = pair.map(a => `<div class="gf-card"><div class="gf-art"></div><b>${a.name}</b>${health(a.full)}</div>`);
-        box.innerHTML = line(i) + '<div class="gf-pair">' + cards.join('<strong>VS</strong>') + '</div><div class="gd-verdict" role="status"></div>';
+        const cards = pair.map(a => `<div class="gf-card"><div class="gf-art"></div><b>${a.name}</b>${stats(a)}</div>`);
+        const heading = letters ? '<h2 class="visually-hidden">' + question(foe) + '</h2>' : '';
+        box.innerHTML = line(i) + heading + '<div class="gf-pair">' + cards.join('<strong>VS</strong>') + '</div><div class="gd-verdict" role="status"></div>';
         $('.gd-line strong').textContent = '';
         const nodes = [...box.querySelectorAll('.gf-card')];
         nodes.forEach((node, j) => group(node.querySelector('.gf-art'), pair[j], !!j));
@@ -172,8 +178,8 @@ export function startDay({ box, code, title, day, plan, animals, read, write, ba
         function finish() {
             nodes.forEach((node, j) => {
                 const left = row.battle.sides[j].left;
-                node.querySelector('i').style.transform = 'scaleX(' + left / pair[j].full + ')';
-                node.querySelector('span').textContent = shown(left);
+                node.querySelector('.gf-health i').style.transform = 'scaleX(' + left / pair[j].full + ')';
+                node.querySelector('.gf-health span').textContent = shown(left);
                 node.classList.toggle('lost', !left);
             });
             const detail = !mine ? 'Time ran out.' : row.hp ? mine.name + ' wins with ' + row.hp + '% health left'

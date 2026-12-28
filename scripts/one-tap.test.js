@@ -189,6 +189,7 @@ for (const width of [320, 375]) {
         const selector = '.xd-join [data-join-email]';
         await page.waitForFunction(() => document.querySelector('.xd-join .join-other') && document.querySelector('.xd-join [data-join-email]').textContent === 'Keep it');
         await fits(page, selector);
+        assert.ok(await page.evaluate(() => document.querySelector('.xd-join [data-join-email]').compareDocumentPosition(document.querySelector('.xd-join [data-join-with=google]')) & Node.DOCUMENT_POSITION_FOLLOWING), 'one tap stands above Google');
         const height = () => page.locator('.xd-join').evaluate(node => node.offsetHeight);
         const before = await height();
         pending.resolve();

@@ -5,11 +5,12 @@ import RobloxMark from './RobloxMark.astro';
 import plans from '../../../data/game-days.json';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { firstPair, startHealth, rules } from '../lib/game-fight.mjs';
+import { guideStats } from '../lib/field-guide.mjs';
 
-const { game, ranked, looksLeft } = Astro.props;
+const { game, ranked, looksLeft, letters } = Astro.props;
 const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en'));
 ---
-<section class="gf" data-game-fight={game.code} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
+<section class="gf" data-game-fight={game.code} data-letters={letters && JSON.stringify(letters)} data-codes={ANIMAL_GAMES.map(g => g.code).join(' ')} data-short={game.short} aria-labelledby="gf-title">
     <h2 id="gf-title">Who wins a 1v1 in {game.short}?</h2>
     <div class="gf-pair">
         {firstPair(ranked, game.added, game.first).map((animal, index) => (<>
@@ -19,7 +20,8 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
                     <AnimalImage animal={animal} sizes="(max-width: 520px) 42vw, 240px" alt="" priority />
                 </div></div>
                 <b><span>{animal.name}</span> <small aria-hidden="true">▼</small></b>
-                <div class="gf-health"><i></i><span>{startHealth(animal)}</span></div>
+                {letters ? <div class="fg-stats" set:html={guideStats(animal, letters, startHealth(animal))} />
+                    : <div class="gf-health"><i></i><span>{startHealth(animal)}</span></div>}
                 <select autocomplete="off" aria-label={index ? 'Second animal' : 'First animal'}>
                     {choices.map(({ slug, name }) => <option value={slug} selected={slug === animal.slug}>{name}</option>)}
                 </select>

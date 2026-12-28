@@ -25,7 +25,10 @@ export function catalog(code) {
         answers.set(key, wins);
         if (wins.length >= 3 && wins[0].hp <= (n === 1 ? 20 : 12)) pools[Number(n > 1)].push(key);
     }
-    const fingerprint = createHash('sha256').update(JSON.stringify([roster, numbers[code]])).digest('hex');
+    // Preserve the original schedule seed. Only the health scale existed when it was dealt.
+    const cards = numbers[code];
+    const inputs = cards.letters?.health ? { ...cards, letters: cards.letters.health } : cards;
+    const fingerprint = createHash('sha256').update(JSON.stringify([roster, inputs])).digest('hex');
     return { pools, answers, animals, fingerprint, priority: slug => order.indexOf(slug) };
 }
 

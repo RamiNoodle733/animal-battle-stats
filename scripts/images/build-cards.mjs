@@ -212,6 +212,76 @@ for (const job of jobs.matchups) {
 }
 await drain();
 
+// The field guide uses the real cutouts directly, with the same frame and badges as the page.
+async function drawGuide(ctx, job) {
+    GlobalFonts.registerFromPath(fileFor('/astro/public/field-guide/bold.woff2'), 'Field Guide');
+    const [mountains, paper, ...photos] = await Promise.all([
+        '/images/grounds/mountains-1600.webp', '/images/games/feral-paper.webp', ...job.cards.map(card => card.art.src)
+    ].map(src => loadImage(fs.readFileSync(fileFor(src)))));
+    const facing = JSON.parse(fs.readFileSync(fileFor('/data/art-facing.json'), 'utf8')).left;
+    const mark = fs.readFileSync(fileFor('/astro/src/components/RobloxMark.astro'), 'utf8').match(/<path d="([^"]+)"/)[1];
+    const box = (x, y, w, h, r, fill) => {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+    };
+    const text = (words, x, y, size, color = 'white') => {
+        ctx.font = `700 ${size}px "Field Guide"`;
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(words, x, y);
+    };
+    const height = 1200 * mountains.height / mountains.width;
+    ctx.drawImage(mountains, 0, (630 - height) / 2, 1200, height);
+    const shade = ctx.createLinearGradient(0, 0, 0, 630);
+    shade.addColorStop(0, '#06101a88');
+    shade.addColorStop(.5, '#15130f22');
+    shade.addColorStop(1, '#15130ff5');
+    box(0, 0, 1200, 630, 0, shade);
+    box(305, 23, 108, 108, 24, '#111214');
+    ctx.save();
+    ctx.translate(326, 44);
+    ctx.scale(2.75, 2.75);
+    ctx.fillStyle = 'white';
+    ctx.fill(new Path2D(mark));
+    ctx.restore();
+    text(job.title, 675, 134, 146);
+    photos.forEach((photo, i) => {
+        ctx.save();
+        ctx.translate(i ? 852 : 348, 359);
+        ctx.rotate(i ? .022 : -.022);
+        box(-234, -198, 468, 396, 15, '#dcc9a0');
+        ctx.clip();
+        ctx.drawImage(paper, -234, -198, 468, 396);
+        box(-216, -181, 432, 257, 0, '#2b2824');
+        box(-206, -171, 412, 237, 0, '#e9dcb8');
+        const ground = ctx.createLinearGradient(0, -167, 0, 62);
+        ground.addColorStop(0, '#9d8357');
+        ground.addColorStop(.62, '#83693f');
+        ground.addColorStop(.63, '#6c5431');
+        ground.addColorStop(1, '#59431f');
+        box(-202, -167, 404, 229, 0, ground);
+        const scale = Math.min(390 / photo.width, 218 / photo.height);
+        ctx.save();
+        ctx.translate(0, -52);
+        ctx.scale(facing.includes(job.cards[i].slug) !== Boolean(i) ? -scale : scale, scale);
+        ctx.drawImage(photo, -photo.width / 2, -photo.height / 2);
+        ctx.restore();
+        text(job.cards[i].name.toUpperCase(), 0, 126, 44, '#231a12');
+        box(-168, 140, 336, 43, 22, '#2d649b');
+        box(0, 140, 168, 43, [0, 22, 22, 0], i ? '#ae2f2b' : '#4b596d');
+        job.badges[i].forEach((word, j) => text(word.toUpperCase(), j ? 84 : -84, 172, 25));
+        ctx.restore();
+    });
+    box(533, 284, 134, 134, 67, '#e6d5ae');
+    box(540, 291, 120, 120, 60, '#221a12');
+    text('VS', 600, 375, 56, '#f6b400');
+    ctx.font = '700 36px "Inter"';
+    ctx.fillStyle = 'white';
+    ctx.fillText('animalbattlestats.com', 600, 611);
+}
+
 // The section pages: their title beside a fan of cards (full-size fronts).
 let sections = 0;
 const fullCard = (slug, side = '') => loadImage(fs.readFileSync(path.join(out, 'cards', `${slug}${side}.webp`)));
@@ -220,10 +290,13 @@ for (const job of jobs.sections || []) {
     const key = hash(['section', job]);
     nextManifest[name] = key;
     if (fresh(name, key)) continue;
-    const faces = await Promise.all(job.cards.map((card) => fullCard(card.slug)));
-    const back = job.layout === 'pair' && job.cards[0] ? await fullCard(job.cards[0].slug, '-back') : null;
     const canvas = createCanvas(scenes.PREVIEW.w, scenes.PREVIEW.h);
-    scenes.drawSectionPreview(canvas.getContext('2d'), job, faces, S, { back });
+    if (job.layout === 'field-guide') await drawGuide(canvas.getContext('2d'), job);
+    else {
+        const faces = await Promise.all(job.cards.map((card) => fullCard(card.slug)));
+        const back = job.layout === 'pair' && job.cards[0] ? await fullCard(job.cards[0].slug, '-back') : null;
+        scenes.drawSectionPreview(canvas.getContext('2d'), job, faces, S, { back });
+    }
     sections += 1;
     await later(async () => {
         write(name, await canvas.encode('jpeg', 88));

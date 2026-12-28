@@ -36,8 +36,9 @@ const note = photoNote(ranked);
         <table data-stats>
             <thead><tr>{columns.map(name => <th scope="col" aria-sort={name === 'Wins' ? 'descending' : undefined}><button>{name}</button></th>)}</tr></thead>
             <tbody>
-                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, class: kind, price, special, swim, grow }, index) => (
-                    <tr data-animal={JSON.stringify({ slug, name, health, damage, bites, armor, first, last, under, rage, left: looksLeft(ranked[index]) })}>
+                {ranked.map(({ slug, name, health, damage, bites, armor, first, last, under, rage, dps, speed, stamina, wins, region, class: kind, price, special, swim, grow }, index) => (
+                    <tr data-animal={JSON.stringify({ slug, name, health, damage, bites, armor, first, last, under, rage,
+                        ...(game.look === 'field-guide' && { region, class: kind }), left: looksLeft(ranked[index]) })}>
                         <th scope="row"><a href={'#' + slug}><AnimalImage animal={ranked[index]} sizes="32px" alt="" />{name}</a></th>
                         {(growth ? [wins, health, damage, special ?? '–', speed, swim, `${grow} min`] : [wins, health, damage, bites, dps, speed, stamina, kind]).map(value => <td>{format(value)}</td>)}
                         {!growth && buys.length > 0 && <td>{format(price)}</td>}

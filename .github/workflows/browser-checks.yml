@@ -14,6 +14,10 @@ concurrency:
   group: browser-checks-${{ github.ref }}
   cancel-in-progress: true
 
+# VIP is on sale (docs/VIP.md). The backend has the same setting.
+env:
+  PUBLIC_ABS_VIP: 'on'
+
 jobs:
   play:
     name: ${{ matrix.part.name }}

@@ -190,6 +190,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <button class="btn btn-gold btn-lg" type="button" data-again>Play 7 more fights</button>
                 <ExtraLimit />
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
+                {/* The same game with animals of your own (pages/make-a-round.astro, in English only). */}
+                <a class="xd-link xd-own" href="/make-a-round">Or pick 7 animals for them to beat</a>
             </div>
             <p class="xd-status" role="status" data-status></p>
             <WeekPlace />
@@ -621,6 +623,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-adds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .xd-adds li { position: relative; font-size: max(14px, .875rem); line-height: 1.2; color: var(--text-2); }
     .xd-adds b { display: block; font: 900 1.6rem/1 var(--font-display); color: #fff; font-variant-numeric: tabular-nums; }
+    .xd-adds b::after { content: " BP"; font-size: .58em; }
     .xd-adds li + li::before { content: "+"; position: absolute; left: 0; translate: -50% 0; font: 900 1.4rem/1.1 var(--font-display); }
     .xd-purse { display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; }
     .xd-purse b { font: 900 2.6rem/1 var(--font-display); color: var(--extreme); font-variant-numeric: tabular-nums; }
@@ -665,6 +668,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 430px); gap: 8px; }
     .xd-actions small { display: block; margin-top: 1px; font: 700 .84rem/1.1 var(--font-body); letter-spacing: 0; opacity: .85; }
     .xd-actions [data-again] { min-height: 64px; font-size: 1.6rem; }
+    .xd-own { justify-self: center; min-height: 44px; margin: -4px 0; }
+    .xd:not(:lang(en)) .xd-own { display: none; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
     .xd-status { font-weight: 700; color: var(--extreme); }

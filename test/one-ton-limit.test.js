@@ -115,6 +115,29 @@ test('account starts on the first animal, retries reuse the slot and a reload ne
     assert.equal(device.keptRounds().starts, undefined);
 });
 
+test('an account without a limit fights at once, and the server hears of the round before it pays', async t => {
+    storage(t);
+    t.mock.method(Date, 'now', () => device.dayStart(10));
+    const asked = [];
+    let up = false;
+    const game = await page('#more', 'off', { allowance: { left: null, used: 2 } }, async (action, { body }) => {
+        assert.equal(action, 'allowance');
+        asked.push(body.round);
+        return up ? { ok: true, body: { data: { left: null, accepted: true, position: 3 } } } : { ok: false, status: 503 };
+    });
+    await game.send('african-lion');
+    assert.equal(game.picks().length, 1, 'a server that is still waking up holds nobody up');
+    assert.equal(game.extras.position(), 3);
+    await game.extras.told();
+    up = true;
+    await game.extras.told();
+    const calls = asked.length;
+    assert.ok(calls > 1, 'a lost start is sent again');
+    assert.equal(new Set(asked).size, 1);
+    await game.extras.told();
+    assert.equal(asked.length, calls, 'and only until it arrived');
+});
+
 test('the last account start elsewhere closes One Ton, while daily and sent fights remain open', async t => {
     storage(t);
     t.mock.method(Date, 'now', () => device.dayStart(10));

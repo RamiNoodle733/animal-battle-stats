@@ -49,7 +49,10 @@ function showLimit() {
 }
 const name = slug => called(land, slug);
 const photo = slug => '<img src="' + esc(animals.get(slug).i) + '" alt="">';
-const sync = () => syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true }));
+const sync = async () => {
+    await extras.told();
+    return syncTon(authApi, nowDay(), data => showReward(data, null, { quiet: true }));
+};
 
 function save() {
     const book = readTon();
@@ -236,7 +239,7 @@ async function standings() {
         const table = response.ok && (await response.json()).data;
         if (!table?.rows?.some(one => one.you) || signal.aborted) throw new Error();
         const place = ordinal(Number(table.place));
-        box.innerHTML = '<strong>' + (table.players === 1 ? "Nobody has run today yet. You're first." :
+        box.innerHTML = '<strong>' + (table.players === 1 ? "Nobody has run today yet. You’re first." :
             place + ' of ' + Number(table.players) + ' today') + '</strong><ol>' +
             table.rows.map(one => '<li' + (one.you ? ' class="is-me"' : '') + '>' + Number(one.rank) + '<b>' +
                 rankedName(one.you && user || one, one.you ? 'You' : esc(one.username)) + '</b>' + Number(one.n) + (one.n === 1 ? ' win · ' : ' wins · ') +
@@ -355,7 +358,7 @@ loadAnimalIndex().then(all => {
         pick: send, look: () => {}, hint: () => '',
         weight: kg => pounds(cost(kg)),
         include: (a, query) => allowedName(a.s) || a.n.toLowerCase() === query.toLowerCase(),
-        blocked: s => land.has(s) ? game.blocked(run, s) : animals.get(s).n + " can't fight on land"
+        blocked: s => land.has(s) ? game.blocked(run, s) : animals.get(s).n + " can’t fight on land"
     });
     picker.load(all);
     if (location.hash === '#more') {

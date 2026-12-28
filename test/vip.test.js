@@ -286,7 +286,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         assert.equal(get('[data-limit]').contains(get('[data-remind]')), true);
         assert.equal(get('[data-continue]').href, '/signup?returnTo=' + encodeURIComponent(back));
         assert.deepEqual(events, ['guest_limit']);
-        assert.equal(get('[data-limit-title]').textContent, "Don't stop now.");
+        assert.equal(get('[data-limit-title]').textContent, "Don’t stop now.");
         card.draw(true, back);
         assert.equal(get('[data-again]').hidden, false);
         assert.equal(get('[data-limit]').hidden, true);

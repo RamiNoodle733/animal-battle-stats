@@ -1,4 +1,7 @@
 {"lines":{
+"The animal of {name}, last week’s winner":"Животное игрока {name}, 1-е место прошлой недели",
+"Picked by {name}, last week’s winner":"Выбор {name}, победителя прошлой недели",
+"Last week’s winner picked this one":"Выбор победителя прошлой недели",
 "Keep going":"Играть дальше",
 "Creating account…":"Создаём аккаунт…",
 "Don’t stop now.":"Не останавливайся.",
@@ -155,6 +158,7 @@
 "Your score couldn’t be saved to your account.":"Не удалось сохранить результат в аккаунте.",
 "You earned {bp} BattlePoints and {xp} XP. You are level {n}.":"Ты получаешь {bp} BattlePoints и {xp} XP. Твой уровень: {n}.",
 "{bp} BattlePoints and {xp} XP are waiting for you.":"{bp} BattlePoints и {xp} XP ждут тебя.",
+"Your {bp} BattlePoints and {xp} XP come with you.":"Твои {bp} BattlePoints и {xp} XP останутся с тобой.",
 "That did not work. Try again.":"Не получилось. Попробуй ещё раз.",
 "You’ve been logged out. <a>Log in</a> and this score gets saved.":"Сессия закончилась. <a>Войди</a>, и результат сохранится.",
 "These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>":"Эти бои за другой день и уже ничего не дают. <a>К сегодняшним боям</a>",

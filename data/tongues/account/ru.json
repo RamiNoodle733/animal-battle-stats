@@ -91,6 +91,7 @@
   "Change email": "Изменить почту",
   "Remove email": "Удалить почту",
   "Remove your email?": "Удалить почту?",
-  "If your account has an email, we sent a reset link.": "Если у аккаунта есть почта, мы отправили ссылку для сброса пароля."
+  "If your account has an email, we sent a reset link.": "Если у аккаунта есть почта, мы отправили ссылку для сброса пароля.",
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Введи своё имя на странице входа и нажми там «Не помнишь пароль?». Родители тоже могут помочь."
  }
 }

@@ -1,6 +1,7 @@
 ---
 import { MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { EXTRA, STREAK, payFor } from '../../../lib/extreme-pay.mjs';
+import ExtremePick from '../components/ExtremePick.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
@@ -67,6 +68,13 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
                     <div class="leaders" data-leaders><p class="muted small">Loading animal records…</p></div>
                 </div>
                 <div class="mid-pane scroll" data-mid="players" data-col="players">
+                    <div data-week-winner hidden aria-live="polite"></div>
+                    <template data-win-form>
+                        <h3 id="win-title">You won the week</h3>
+                        <ExtremePick id="win" label="win-title" />
+                        <button type="button" class="btn btn-gold" data-confirm disabled>Pick it</button>
+                        <p role="status" data-picked></p>
+                    </template>
                     <p class="small week-border" data-week-border hidden></p>
                     <div class="player-key"><span>Rank · Player</span><span>Level</span><span data-xp-head>This week</span></div>
                     <div class="week-empty" data-week-empty hidden>
@@ -410,6 +418,18 @@ const FEATURE_ICONS = ['cards', 'map', 'burst', 'tv', 'bolt', 'shield'];
     .hub :global(.msg.reply .msg.reply) { margin-left: 0; }
     .feed { flex: 1; min-height: 0; padding: 10px 14px; display: grid; gap: 8px; align-content: start; }
     .mid-pane { flex: 1; min-height: 0; padding: 12px 14px; }
+    [data-week-winner] { margin: 0 0 16px; overflow-wrap: anywhere; }
+    [data-week-winner] :global(.win-line) { display:flex; align-items:center; gap:8px; font-size:.9rem; }
+    [data-week-winner] :global(.win-line p) { flex:1; min-width:0; }
+    [data-week-winner] :global(.win-photo) { object-fit:cover; border-radius:10px; }
+    [data-week-winner] :global(h3) { color:var(--gold); margin:10px 0 4px; }
+    [data-week-winner] :global(.xd-field) { display:flex; align-items:center; gap:6px; }
+    [data-week-winner] :global(.xd-field input) { width:100%; min-width:0; padding:10px; font-size:1rem; border-radius:8px; }
+    [data-week-winner] :global(.xd-list) { list-style:none; padding:0; margin:0; }
+    [data-week-winner] :global(.xd-list li) { display:flex; gap:8px; align-items:center; cursor:pointer; padding:4px; }
+    [data-week-winner] :global(.xd-list [aria-selected=true]) { background:#37332a; }
+    [data-week-winner] :global(.xd-list small) { display:block; color:var(--muted); }
+    [data-week-winner] :global(.xd-hint) { font-size:.85rem; margin:6px 0; }
     .mid-pane .feed { padding: 0; }
     .more-btn { display: flex; margin: 10px auto 0; }
     .more-btn[hidden] { display: none; }

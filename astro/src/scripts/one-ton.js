@@ -215,10 +215,11 @@ function finish(fight, fresh) {
             if (id !== savedId) return;
             const row = previous();
             const pays = user ? row?.paid : attempt && run.picks.length >= 3 && extras.position() <= EXTRA.most;
+            line.toggleAttribute('data-guest-pay', !user && Boolean(pays));
             line.textContent = user && !row?.saved ? 'Run not saved. Reopen to retry.'
                 : pays ? (user ? '+' : 'Join to keep ') + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP'
                     : 'Extra run. No payout.';
-            if (fresh && pays && (!user || paid?.has(id))) burst($('[data-total]'), line);
+            if (fresh && pays && (!user || paid?.has(id))) burst($('[data-total]'), !user && extras.back() ? $('[data-limit-points]') : line);
         });
     }
 }
@@ -242,6 +243,7 @@ async function standings(fresh = false) {
     const saved = row?.saved || account?.day === today;
     const { coins, xp } = account?.day === today && account.coins != null ? account : payFor(run);
     const amount = coins ? coins + ' BattlePoints and ' + xp + ' XP' : 'Send at least three animals to earn points.';
+    pay.toggleAttribute('data-guest-pay', !user && Boolean(coins));
     pay.textContent = other ? 'Your earlier run counts today.' : user && !saved ? 'Run not saved. Reopen to retry.'
         : !user && coins ? 'Join to keep ' + amount : amount;
     if (today !== nowDay()) { box.textContent = 'Today’s new run is open.'; return; }

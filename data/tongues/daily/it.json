@@ -1,4 +1,7 @@
 {"lines":{
+"The animal of {name}, last week’s winner":"L’animale di {name}, n. 1 della scorsa settimana",
+"Picked by {name}, last week’s winner":"Scelto da {name}, primo posto della scorsa settimana",
+"Last week’s winner picked this one":"Lo ha scelto chi ha vinto la scorsa settimana",
 "Keep going":"Continua",
 "Creating account…":"Creazione account…",
 "Don’t stop now.":"Non fermarti adesso.",
@@ -155,6 +158,7 @@
 "Your score couldn’t be saved to your account.":"Non è stato possibile salvare il punteggio nel tuo account.",
 "You earned {bp} BattlePoints and {xp} XP. You are level {n}.":"Hai ottenuto {bp} BattlePoints e {xp} XP. Sei al livello {n}.",
 "{bp} BattlePoints and {xp} XP are waiting for you.":"{bp} BattlePoints e {xp} XP ti aspettano.",
+"Your {bp} BattlePoints and {xp} XP come with you.":"Mantieni i tuoi {bp} BattlePoints e {xp} XP.",
 "That did not work. Try again.":"Non ha funzionato. Riprova.",
 "You’ve been logged out. <a>Log in</a> and this score gets saved.":"La sessione è scaduta. <a>Accedi</a> e questo punteggio viene salvato.",
 "These fights are from an earlier day, so they don’t pay any more. <a>Play today’s</a>":"Questi scontri sono di un altro giorno e non danno più niente. <a>Gioca quelli di oggi</a>",

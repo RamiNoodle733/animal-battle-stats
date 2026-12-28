@@ -1,6 +1,7 @@
 // Who you're up against in Extreme Diff (components/ExtremeDiff.astro): the friend whose link was opened, and the
 // rivals on the player's account, on the start screen and the score screen.
 import { person } from './person.js';
+import { rankedName } from './player-link.js';
 import { MAX_SCORE } from '../lib/extreme-diff.mjs';
 import { say } from '../lib/tongue.mjs';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, setRival, waiting } from './rivals.js';
@@ -44,7 +45,7 @@ export function makeRivals({ root, today, animalNamed }) {
             return;
         }
         const what = !dare ? say('Hasn’t played today. Go first.') : dare.day === today ? say('Beat this score today') : say('Beat this score from day {n}', { n: dare.day + 1 });
-        node.innerHTML = `${face()}<span><b>${esc(friend?.displayName || say('Your friend'))}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
+        node.innerHTML = `${face()}<span><b>${rankedName(friend || {}, esc(friend?.displayName || say('Your friend')))}</b>${what}</span>${dare ? `<strong>${dare.score}</strong>` : ''}`;
     }
     // After playing: how it went.
     function drawOutcome() {
@@ -62,7 +63,7 @@ export function makeRivals({ root, today, animalNamed }) {
             : !gap ? (name ? say('You tied with {name}’s score from day {n}', { name, n: day }) : say('You tied with your friend’s score from day {n}', { n: day }))
             : gap > 0 ? (name ? say('You beat {name}’s {score} from day {n}', { name, score, n: day }) : say('You beat your friend’s {score} from day {n}', { score, n: day }))
             : name ? say('You got {n} less than {name}’s {score} from day {day}', { n: -gap, name, score, day }) : say('You got {n} less than your friend’s {score} from day {day}', { n: -gap, score, day });
-        node.innerHTML = `${face()}<span>${esc(words)}</span>`;
+        node.innerHTML = `${face()}<span>${rankedName(friend || {}, esc(words))}</span>`;
     }
 
     async function meet() {
@@ -83,7 +84,7 @@ export function makeRivals({ root, today, animalNamed }) {
     function friendRow() {
         if (!friend || list?.rivals.some(({ username }) => username === friend.username)) return null;
         const [, score, grades] = friend.extreme.days.find(([day]) => day === today) || [];
-        return { ...friend.you, place: friend.place, username: friend.username, displayName: friend.displayName, animal: friend.profileAnimal, streak: friend.extreme.streak, today: grades ? { score, grades } : null };
+        return { ...friend.you, wonLastWeek: friend.wonLastWeek, place: friend.place, username: friend.username, displayName: friend.displayName, animal: friend.profileAnimal, streak: friend.extreme.streak, today: grades ? { score, grades } : null };
     }
 
     /* ---------------------------------------------------------------- the two screens */

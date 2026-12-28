@@ -1,0 +1,10 @@
+{
+  "de": ["Lass Telefonnummern, Benutzernamen, Alter und andere persönliche Angaben weg. Alle können das lesen.", "Wähle einen Namen ohne Kontaktdaten."],
+  "es": ["No incluyas teléfonos, nombres de usuario, edades ni otros datos personales. Todos pueden leer esto.", "Elige un nombre sin datos de contacto."],
+  "fr": ["Évite les numéros de téléphone, les pseudos, les âges et les autres détails personnels. Tout le monde peut lire ce message.", "Choisis un nom sans coordonnées."],
+  "it": ["Non scrivere numeri di telefono, nomi utente, età o altri dati personali. Tutti possono leggere questo messaggio.", "Scegli un nome senza recapiti."],
+  "pl": ["Pomiń numery telefonów, nazwy użytkowników, wiek i inne dane osobowe. Każdy może to przeczytać.", "Wybierz nazwę bez danych kontaktowych."],
+  "pt": ["Não inclua telefones, nomes de usuário, idades nem outros dados pessoais. Todos podem ler isto.", "Escolha um nome sem dados de contato."],
+  "ru": ["Не указывай номера телефонов, имена пользователей, возраст и другие личные данные. Это могут прочитать все.", "Выбери имя без контактных данных."],
+  "ja": ["電話番号、ユーザー名、年齢などの個人情報は書かないでください。誰でも読めます。", "連絡先を含まない名前を選んでください。"]
+}

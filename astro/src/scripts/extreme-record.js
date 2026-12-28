@@ -24,9 +24,10 @@ function write(rows) {
 export const deviceRecord = () => addUp(read());
 
 export function remember(game, today) {
-    if (game.past || game.warm || game.themed || game.picks.length !== 7) return;
+    if (game.sent || game.past || game.warm || game.themed || game.picks.length !== 7) return;
     const row = makeRow(game.practice ? today : game.day, game.practice ? game.day : null, game.picks, game.rounds, game.results);
     if (!row) return;
+    if (game.animal) row.animal = game.animal;
     const rows = read();
     if (!rows.some(old => rowKey(old) === rowKey(row))) write([...rows, row]);
 }
@@ -47,7 +48,7 @@ function legacy(today) {
         const games = [];
         const game = savedGame(today);
         if (finished(game)) games.push({ d: today, r: null, p: game.picks });
-        for (const { round, picks } of keptRounds().wait) games.push({ d: today, r: round, p: picks });
+        for (const { round, picks, animal } of keptRounds().wait) games.push({ d: today, r: round, p: picks, animal });
         globalThis.localStorage.setItem(IMPORT, JSON.stringify(games));
         return games;
     } catch { return null; }
@@ -97,7 +98,7 @@ export function syncRecord(authApi, ready = pendingKeys()) {
         const pending = read().filter(row => ready.has(rowKey(row)));
         while (pending.length) {
             const batch = pending.splice(0, 60);
-            const rounds = batch.map(({ d, r, p }) => ({ d, r, p }));
+            const rounds = batch.map(({ d, r, p, animal }) => ({ d, r, p, ...(animal && { animal }) }));
             const result = await authApi('record', { method: 'POST', body: { rounds } });
             const data = result.body?.data;
             if (!result.ok || !Array.isArray(data?.kept) || !Array.isArray(data.refused)) return;

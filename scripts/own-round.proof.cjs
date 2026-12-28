@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { randomBytes } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 const mongoose = require('mongoose');
 const uri = process.argv[2] || '';
 assert.ok(/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/[\w-]+-test$/.test(uri), 'Use an empty local test database.');
@@ -23,6 +23,11 @@ const { loadFighters, fightAll } = require('../lib/extreme');
 const { closest } = require('../astro/src/lib/extreme-diff.mjs');
 const { DAY } = require('../lib/game-day.mjs');
 const { ACTIONS } = require('../lib/own-round');
+const settings = require('../data/own-rounds.json');
+const { LETTERS } = require('../astro/src/lib/league.mjs');
+const { liveAddress } = require('../server/live-round');
+const { bucketId } = require('../lib/distributed-rate-limit');
+const { OWN_CONNECTION } = require('../lib/allowance.mjs');
 const Round = require('../lib/models/OwnRound');
 const Notice = require('../lib/models/Notice');
 const User = require('../lib/models/User');
@@ -45,7 +50,89 @@ async function ask(who, action, body = {}, expected = 200) {
     return reply.data;
 }
 
+async function streamProof(school, fights, picks) {
+    const marks = '?utm_source=live&utm_medium=short-address&utm_campaign=live';
+    async function redirect(path, to, method = 'GET') {
+        const response = await fetch(origin + path, { method, redirect: 'manual' });
+        assert.equal(response.status, 302);
+        assert.equal(response.headers.get('location'), to + marks);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+        assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+        assert.equal(await response.text(), '');
+    }
+    await redirect('/live', '/extreme-diff');
+    const stream = guest();
+    const now = Date.now();
+    settings.stream = createHash('sha256').update('own:' + stream.key).digest('hex');
+    settings.kept = [school];
+    await Round.createIndexes();
+    const old = Array.from({ length: 51 }, (_, i) => ({
+        _id: 'bbbbb' + LETTERS[Math.floor(i / LETTERS.length)] + LETTERS[i % LETTERS.length],
+        guest: settings.stream, fights, name: 'Gold', at: new Date(now - (60 - i) * DAY)
+    }));
+    await Round.insertMany(old);
+    assert.equal(await liveAddress()(), '/extreme-diff' + marks);
+    const address = '127.0.0.1';
+    const network = bucketId('own-net', address, new Date(now), DAY);
+    await Bucket.updateOne({ _id: network }, { $set: { count: OWN_CONNECTION, expiresAt: new Date(now + DAY) } }, { upsert: true });
+    await assert.rejects(ACTIONS.make({ ...guest(), address, name: 'Blue', slugs }, now), { why: 'guest' });
+    for (let i = 0; i < 9; i++) await ACTIONS.make({ ...stream, address, name: 'Gold', slugs }, now);
+    const { code } = await ask(stream, 'make', { name: 'Gold', slugs });
+    await ask(stream, 'make', { name: 'Gold', slugs }, 429);
+    await redirect('/live/', '/round/' + code, 'HEAD');
+    await redirect('/live', '/round/' + code);
+    const recent = (await ask(stream, 'mine')).rounds;
+    assert.equal(recent.length, 50);
+    assert.equal(recent[0].code, code);
+    assert.equal(recent.at(-1).code, old[11]._id);
+    assert.equal(await Round.countDocuments({ guest: settings.stream, expiresAt: { $exists: true } }), 0);
+
+    for (const kept of [school, code]) {
+        const visitor = guest();
+        const sent = { ...visitor, code: kept, picks };
+        await ask(visitor, 'see', { code: kept });
+        assert.equal((await Round.findById(kept).lean()).expiresAt, undefined);
+        await ACTIONS.finish(sent, now);
+        await ACTIONS.name({ ...sent, name: 'Green' }, now);
+        await ACTIONS.finish(sent, now);
+        const stored = await Round.findById(kept).lean();
+        assert.equal(stored.expiresAt, undefined);
+        assert.equal((await ACTIONS.scores(sent, now + 90 * DAY)).count, 1);
+        const later = now + 92 * DAY;
+        const info = await ACTIONS.see(sent, later);
+        assert.equal(info.played, false);
+        assert.equal(info.lead, null);
+        assert.equal((await ACTIONS.scores(sent, later)).count, 0);
+        if (kept === code) assert.equal((await ACTIONS.mine(stream, later)).rounds[0].count, 0);
+        await ACTIONS.finish(sent, later);
+        await ACTIONS.name({ ...sent, name: 'Green' }, later);
+        const after = await Round.findById(kept).lean();
+        assert.equal(after.players.length, 1);
+        assert.equal(+after.players[0].at, later);
+        assert.equal(after.expiresAt, undefined);
+    }
+    const crowd = Array.from({ length: 5000 }, (_, i) => ({
+        guest: i.toString(16).padStart(64, '0'), name: 'Team ' + i, same: 'team' + i,
+        score: 1 + i % 700, animal: 'goose', at: new Date(now + i)
+    }));
+    const full = old[0]._id;
+    await Round.updateOne({ _id: full }, { $push: { players: { $each: crowd } } });
+    const visitor = guest();
+    await ask(visitor, 'finish', { code: full, picks: Array(7).fill(null) });
+    const board = await ask(visitor, 'name', { code: full, name: 'Blue' });
+    assert.equal(board.count, 5001);
+    assert.equal(board.place, 5001);
+    assert.equal(board.rows.length, 101);
+    assert.equal(board.rows[0].name, 'Team 699');
+    assert.ok(board.rows.at(-1).you);
+    const info = await ask(visitor, 'see', { code: full });
+    assert.ok(info.played);
+    assert.equal(info.lead.name, board.rows[0].name);
+    assert.deepEqual(await ask(visitor, 'scores', { code: full }), board);
+}
+
 async function proof() {
+    Object.assign(settings, { stream: null, kept: [] });
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, autoCreate: false });
     assert.match(mongoose.connection.name, /-test$/);
     for (const Model of [User, Round, Notice, Bucket]) {
@@ -113,7 +200,8 @@ async function proof() {
     assert.equal(left.name, 'Player');
     assert.ok(!left.user && left.players.length === 2 && left.players.every(row => !row.user));
     assert.equal(await Notice.countDocuments({ to: host._id }), 0);
-    console.log('Own rounds passed: HTTP replay, first scores, limits, names, bell, expiry and account deletion.');
+    await streamProof(made.code, fights, picks);
+    console.log('Own rounds passed, including live links, saved rounds and a crowd of 5000.');
 }
 
 proof().catch(error => {

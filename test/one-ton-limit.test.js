@@ -27,7 +27,7 @@ async function page(hash, flag, account = null, authApi = assert.fail) {
     node('[data-again]').parentElement = node('actions');
     const context = {
         ...device, ...allowance, ...ton, ...require('../astro/src/scripts/one-ton-save.js'),
-        say, flag, Date, document: node('document'), location: { hash }, history: { replaceState: noop },
+        ...require('../astro/src/lib/guest-level.mjs'), count: String, say, flag, Date, document: node('document'), location: { hash }, history: { replaceState: noop },
         matchMedia: () => ({ matches: true }), addEventListener: noop, measure: noop, makeReminder: () => noop,
         loadAnimalIndex: async () => roster, canFight: () => true, toModel: a => land.get(a.s),
         makePicker: () => ({ open: noop, toTop: noop, close: noop, load: noop, touch: () => true }),

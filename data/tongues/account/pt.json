@@ -91,6 +91,7 @@
   "Change email": "Alterar e-mail",
   "Remove email": "Remover e-mail",
   "Remove your email?": "Remover seu e-mail?",
-  "If your account has an email, we sent a reset link.": "Se sua conta tem um e-mail, enviamos um link para redefinir a senha."
+  "If your account has an email, we sent a reset link.": "Se sua conta tem um e-mail, enviamos um link para redefinir a senha.",
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Digite seu nome de usuário na página de login e toque ali em “Esqueceu a senha?”. Seus pais também podem ajudar."
  }
 }

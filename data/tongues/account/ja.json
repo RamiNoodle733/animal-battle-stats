@@ -91,6 +91,7 @@
   "Change email": "メールアドレスを変更",
   "Remove email": "メールアドレスを削除",
   "Remove your email?": "メールアドレスを削除しますか？",
-  "If your account has an email, we sent a reset link.": "メールアドレスが登録されていれば、パスワード再設定用のリンクを送りました。"
+  "If your account has an email, we sent a reset link.": "メールアドレスが登録されていれば、パスワード再設定用のリンクを送りました。",
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "ログインページでユーザー名を入力し、「パスワードを忘れた？」を押してください。おうちの人に手伝ってもらってもいいです。"
  }
 }

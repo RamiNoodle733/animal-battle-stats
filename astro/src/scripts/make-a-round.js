@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import { ROUNDS } from '../lib/extreme-diff.mjs';
 import { dealSet } from '../lib/extreme-sets.mjs';
@@ -10,6 +11,7 @@ const pool = opponents(pools);
 const slots = $('[data-slots]');
 const form = $('[data-make]');
 const input = form.elements.namedItem('name');
+watch(input);
 const surprise = $('[data-surprise]');
 const picked = [];
 let code;
@@ -122,7 +124,7 @@ async function start() {
     };
     form.onsubmit = async event => {
         event.preventDefault();
-        if (busy || picked.length !== ROUNDS) return;
+        if (busy || picked.length !== ROUNDS || (!account && await blocked(input)) || busy) return;
         busy = true;
         const play = event.submitter?.value === 'play';
         const name = account ? undefined : input.value.trim();

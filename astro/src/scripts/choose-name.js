@@ -1,3 +1,4 @@
+import { blocked } from './check-field.js';
 import { label as sundayLabel } from '../lib/sunday-mail.mjs';
 import { authApi, escapeHtml, loadAnimalIndex } from './site.js';
 import { measure } from './analytics.js';
@@ -31,7 +32,7 @@ export async function chooseName(user, saveGames) {
 
     // A Roblox name is only offered here. Until its owner taps it, nobody else sees it.
     const wanted = user.roblox?.username;
-    const free = wanted && wanted !== user.username && await Promise.race([
+    const free = wanted && wanted !== user.username && !(await import('../lib/contact.mjs')).contactIn(wanted, { name: true }) && await Promise.race([
         authApi('name&name=' + encodeURIComponent(wanted)).then(({ ok, body }) => ok && body.free).catch(() => false),
         new Promise(resolve => setTimeout(resolve, 2500))
     ]);
@@ -80,7 +81,7 @@ export async function chooseName(user, saveGames) {
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (input.readOnly) return;
+        if (input.readOnly || await blocked(input) || input.readOnly) return;
         input.readOnly = true;
         const username = input.value.trim();
         const body = { username, firstChoice: true };

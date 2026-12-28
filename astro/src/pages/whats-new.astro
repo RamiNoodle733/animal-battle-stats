@@ -21,6 +21,7 @@ import { SITE } from '../lib/site.js';
             case 'passed': words = 'passed you in weekly XP.' + (row.place ? ' You’re now #' + row.place + '.' : ''); break;
             case 'guess': words = 'You guessed the next opponent right.'; break;
             case 'report': words = 'A post was reported.'; break;
+            case 'winner':
             case 'round':
             case 'line': words = row.words; break;
             default: return '';

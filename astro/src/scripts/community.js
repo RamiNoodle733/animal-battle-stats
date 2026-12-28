@@ -1,9 +1,10 @@
+import { blocked, watch } from './check-field.js';
 import { medal } from '../lib/prize.mjs';
 // Community hub. Arena view: discussion, fan favorites, animal records, the
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
 // World stats view (community-stats.js): who is online, the visitor globe and
 // the site's activity in depth. All user text is escaped.
-import { draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
+import { authApi, draft, visitor, waitingSaved, loadAnimalIndex, escapeHtml, loginHere, toast, showReward, wayIn } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { mountStats } from './community-stats.js';
@@ -112,6 +113,7 @@ smallScreen.addEventListener('change', () => {
 const talkFeed = hub.querySelector('[data-talk-feed]');
 const composer = hub.querySelector('[data-composer]');
 const textarea = hub.querySelector('[data-msg]');
+watch(textarea);
 let replyTo = null;
 let postingTalk = false;
 let talkLoad = 0;
@@ -174,7 +176,7 @@ async function loadTalk() {
 
 composer.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (postingTalk) return;
+    if (postingTalk || await blocked(textarea) || postingTalk) return;
     if (!window.ABS_USER) {
         const text = textarea.value.trim();
         const kept = before.keep({ text, anonymous: unnamed.checked, replyTo, to: textarea.placeholder.replace(/^Reply to |…$/g, '') });
@@ -396,10 +398,74 @@ const head = hub.querySelector('[data-xp-head]');
 const mine = (row) => Boolean(window.ABS_USER?.username && row?.profileUrl?.toLowerCase() === '/profile/' + window.ABS_USER.username.toLowerCase());
 const leaders = (table, offset) => getJson(`/api/community?action=leaderboard&board=${table.name}&limit=30&offset=${offset}`, table.controller.signal);
 
-function borderText(at, started) {
+const honor = hub.querySelector('[data-week-winner]');
+async function showWinner(table, winner, week) {
+    if (!winner || week.n < 2 || winner.ends <= Date.now()) return;
+    const animals = await loadAnimalIndex();
+    if (board !== table) return;
+    const foe = animals.find(a => a.s === winner.animal);
+    const player = winner.player;
+    const photo = foe || animals.find(a => a.n === player?.profileAnimal);
+    const line = player ? rankedName(player, person(player, 'table', '').name) + ' won last week with ' + fmt(winner.xp) + ' XP' +
+        (!foe ? '.' : winner.picked ? ' and picked the ' + escapeHtml(foe.n) + '.' : '. The ' + escapeHtml(foe.n) + ' is their animal.')
+        : winner.picked ? 'Last week’s winner picked this one' : 'The animal of last week’s winner';
+    honor.hidden = false;
+    honor.innerHTML = '<div class="win-line">' +
+        (photo ? '<img class="win-photo" alt="" width="48" height="48" src="' + escapeHtml(photo.i) + '">' : '') +
+        '<p>' + line + '</p>' + (foe ? '<a class="btn btn-sm btn-gold" href="/extreme-diff#winner">Fight it</a>' : '') + '</div>';
+    if (!winner.mine) return;
+    const box = document.createElement('div');
+    honor.append(box);
+    box.append(hub.querySelector('[data-win-form]').content.cloneNode(true));
+    const button = box.querySelector('[data-confirm]');
+    const message = box.querySelector('[data-picked]');
+    if (foe) message.textContent = 'Everybody fights your ' + foe.n + ' until ' + localEnd(winner.ends).join(', ');
+    if (!winner.allowed) { button.remove(); return; }
+    const { makePicker } = await import('./extreme-diff-picker.js');
+    if (!box.isConnected) return;
+    box.querySelector('[data-panic]').remove();
+    const input = box.querySelector('[data-input]');
+    const roster = animals.filter(a => winner.allowed.includes(a.s));
+    let selected;
+    const picker = makePicker(box, {
+        blocked: () => '', hint: () => 'Pick once. At least 3 animals beat each of these by a hair.',
+        look(animal) { selected = animal?.n.toLowerCase() === input.value.trim().toLowerCase() ? animal.s : null; button.disabled = !selected; },
+        pick(slug) {
+            picker.open('Type an animal', { focus: false });
+            input.value = roster.find(a => a.s === slug).n;
+            selected = slug;
+            button.disabled = false;
+        }
+    });
+    picker.load(roster);
+    box.querySelector('[data-pick]').hidden = false;
+    picker.open('Type an animal', { focus: false });
+    button.onclick = async () => {
+        if (!selected || button.disabled) return;
+        picker.close();
+        button.disabled = input.disabled = true;
+        const result = await authApi('week-pick', { method: 'POST', body: { animal: selected, week: week.n - 1 } });
+        if (result.ok) {
+            sfx.select();
+            await showWinner(table, result.body.data, week);
+        } else {
+            message.textContent = result.body?.error || 'Could not save your pick. Try again.';
+            input.disabled = false;
+            picker.open('Type an animal', { focus: false });
+        }
+    };
+}
+
+function localEnd(at) {
     const when = new Date(at);
     const day = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(when);
     const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', ...(when.getMinutes() && { minute: '2-digit' }) }).format(when);
+    return [day, time];
+}
+
+function borderText(at, started) {
+    const when = new Date(at);
+    const [day, time] = localEnd(at);
     if (started) return `Everybody starts at zero every ${day} at ${time}.`;
     return `The first week starts ${when.toDateString() === new Date(Date.now()).toDateString() ? 'today' : day} at ${time}. Everybody starts at zero.`;
 }
@@ -410,6 +476,7 @@ function openBoard(name) {
     const early = weekly && !began(now);
     board?.controller.abort();
     board = { name, offset: 0, players: [], loading: false, controller: new AbortController() };
+    honor.hidden = true;
     playerList.replaceChildren();
     playerList.parentElement.scrollTop = 0;
     border.hidden = !weekly;
@@ -530,6 +597,7 @@ async function loadPlayers() {
         if (!Array.isArray(body.data)) throw new Error('No leaderboard');
         if (weekly && body.week) border.textContent = borderText(body.week.began ? body.week.ends : body.week.starts, body.week.began);
         const first = !table.offset;
+        if (first && body.winner) showWinner(table, body.winner, body.week).catch(() => {});
         const seen = new Set(table.players.map((row) => row.profileUrl));
         table.players.push(...body.data.filter((row) => !row.profileUrl || !seen.has(row.profileUrl)));
         table.offset = Number.isSafeInteger(body.nextOffset) && body.nextOffset > table.offset ? body.nextOffset : null;

@@ -1,3 +1,4 @@
+import { blocked } from './check-field.js';
 // Log in, sign up, forgot and reset password. The server sets the session
 // cookie; this page only posts the form and sends the player back where they
 // came from (?returnTo=, same-origin paths only).
@@ -124,7 +125,10 @@ if (mode === 'login') form.querySelector('a[href^="/forgot-password"]').addEvent
 });
 if (mode === 'forgot') learned.then(async () => {
     const { askFirst } = await import('../lib/visit.mjs');
-    askFirst(form, say, () => { form.hidden = false; });
+    // A name is enough when the account already has an email, and nobody has to type an address for that.
+    askFirst(form, say, () => { form.hidden = false; }, () => form.before(Object.assign(document.createElement('p'), {
+        textContent: say('Type your username on the login page and tap "Forgot password?" there. A parent can help, too.')
+    })));
 });
 providers.then((data) => {
     if (data?.email !== false) return;
@@ -226,6 +230,7 @@ let submitting = false;
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitting || submit.disabled || form.hidden) return;
+    if (mode === 'signup' && (await blocked(form.elements.username) || submitting)) return;
     const values = fields();
     if (!validate(values)) return;
     submitting = true; submit.disabled = true; form.setAttribute('aria-busy', 'true');

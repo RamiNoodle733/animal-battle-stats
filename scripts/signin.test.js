@@ -61,7 +61,7 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         const credentials = { username: 'Reef_34', password: 'reef-test-only' };
         for (const [name, value] of Object.entries(credentials)) await page.fill('[name=' + name + ']', value);
         await page.click('[data-submit]');
-        await page.waitForURL('**/games');
+        await page.waitForURL(origin + '/games'); // not **/games: the sign-up's own address ends that way, too
         assert.deepEqual(sent, [['signup', credentials]]);
     });
 
@@ -82,7 +82,7 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         }
         await box.fill('12');
         await page.click('[data-visit] button');
-        const closed = "You're all set. Ask a parent to help if you forget your password.";
+        const closed = 'Type your username on the login page and tap "Forgot password?" there. A parent can help, too.';
         await page.getByText(closed).waitFor();
         assert.ok(!await page.locator('[type=email]').isVisible());
         const other = await page.context().newPage();
@@ -102,6 +102,24 @@ for (const [width, height] of [[375, 667], [320, 568]]) {
         await page.click('[data-visit] button');
         await page.waitForSelector('input[type=email]');
         assert.deepEqual(sent, []);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    });
+
+    for (const [value, opens] of [['14', true], ['9', false]]) test(width + ' settings ask only after Add email, answer ' + value, async t => {
+        const { page, sent } = await phone(t, size, { id: '42', username: 'Reef_34', displayName: 'Reef_34', profileAnimal: 'Orca', level: 1, hasEmail: false, authProviders: [], economy: { extreme: { streak: 0, last: null } } });
+        await page.goto(origin + '/profile?tab=account');
+        const button = page.locator('[data-replace-email]');
+        await button.waitFor();
+        assert.equal(await button.textContent(), 'Add email');
+        assert.equal(await page.locator('[data-visit]').count(), 0);
+        assert.ok(!await page.locator('[data-remove-email]').isVisible());
+        await button.click();
+        await page.fill('[data-visit] input', value);
+        await page.click('[data-visit] button');
+        if (opens) await page.waitForSelector('[data-add-email] [name=email]');
+        else await page.getByText("You're all set. Ask a parent to help if you forget your password.").waitFor();
+        assert.equal(await page.locator('[data-add-email] [name=email]').isVisible(), opens);
+        assert.deepEqual(sent, opens ? [['allow-email', { emailAllowed: true }]] : []);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     });
 

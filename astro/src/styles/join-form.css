@@ -11,8 +11,8 @@
 /* Keep the ordinary links until the whole form (including its language) is ready. */
 .xd-limit:has([data-limit-offer]) :is([data-continue], [data-trial]:empty, [data-limit-login]),
 .xd-result:has([data-limit-offer]) .xd-join { display: none; }
-.xd-limit [data-limit-offer] > p { font-weight: 700; margin: 4px 0 8px; }
-.xd-limit .join-form { gap: 6px; }
+.xd-limit [data-limit-offer] > p { font-weight: 700; margin: 4px 0 2px; }
+.xd-limit .join-form { gap: 4px; }
 .xd-limit .join-form input { font-size: 16px; }
 .xd-limit .join-form label { font: 700 .87rem/1.2 var(--font-body); }
 .xd-limit .join-form label small { font-size: .78rem; line-height: 1.2; }

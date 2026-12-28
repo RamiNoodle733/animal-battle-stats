@@ -6,7 +6,7 @@ import { guestLevel } from '../lib/guest-level.mjs';
 import engineModule from '../../../js/battle-engine.js';
 import pools from '../../../data/extreme-diff-fighters.json';
 import facing from '../../../data/art-facing.json';
-import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf, rankFor, squares } from '../lib/extreme-diff.mjs';
+import { ROUNDS, SECONDS, LABELS, NOBODY, dayNumber, deal, dealExtra, EXTRAS, secretOn, warmUp, canFight, fight, blows, closest, leftOut, answers, totalOf, rankFor } from '../lib/extreme-diff.mjs';
 import { whom } from '../lib/extreme-diff.mjs';
 import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
@@ -37,7 +37,11 @@ const resume = /^#continue-(\d{1,5})(?:-([\w-]+))?$/.exec(location.hash);
 const archive = import.meta.env.PUBLIC_ABS_VIP === 'on' && /^#past(\d*)$/.exec(location.hash);
 let made, wanted, sets; // Themed rounds and warm-ups only come from a link.
 const direct = location.hash === '#guess';
-const more = location.hash === '#more';
+// /extreme-diff#winner: straight to the animal last week's winner picked, also before today's round.
+const honor = location.hash === '#winner';
+const more = (honor || location.hash === '#more');
+const sent = /^#seven\/(\d{1,5})(?:\/([a-z0-9-]+))?$/.exec(location.hash);
+let startedExtra = false;
 const newDay = () => dayNumber(Date.now()) !== today;
 // From day 3 (Dec 23, 6 PM Central) the weights show while you pick. By day, so no day's scores mix both ways.
 const weighed = today >= 2;
@@ -202,6 +206,7 @@ function startRound() {
     $('[data-chat]').hidden = true;
     $('[data-pick]').hidden = false;
     $('[data-ask]').innerHTML = say(wet ? 'Who <b>barely</b> beats {them} underwater?' : 'Who <b>barely</b> beats {them}?', { them: esc(tongue() === 'en' ? whom(round, them) : round.say || them.n) });
+    if (!at && game.picker && !game.sent) finish.credit($('[data-ask]'), game.picker);
     show.reset();
     setFighter('you', null);
     setFighter('them', them);
@@ -393,7 +398,7 @@ async function send(slug) {
     sending = true;
     clearInterval(ticking);
     const at = game.picks.length;
-    const kind = game.warm ? 'sent' : game.past ? 'past' : game.themed ? 'theme' : game.practice ? 'extra' : 'daily';
+    const kind = game.sent || game.warm ? 'sent' : game.past ? 'past' : game.themed ? 'theme' : game.practice ? 'extra' : 'daily';
     if (slug && !game.answered && counts(kind)) {
         // Two devices can draw the same seven. Only a retry of this attempt shares its slot.
         game.start ??= startId(kind, game.day);
@@ -408,6 +413,7 @@ async function send(slug) {
             }
             return blockedRound(game.day, game.themed);
         }
+        if (kind === 'extra') startedExtra = true;
         game.answered = true;
         game.pays = result.position <= EXTRA.most;
     }
@@ -424,7 +430,7 @@ async function send(slug) {
     game.results.push(result);
     game.startedAt = null;
     save();
-    if (game.picks.length === ROUNDS && (game.practice || !passed(savedGame(game.day)))) remember(game, dayNumber(Date.now()));
+    if (game.picks.length === ROUNDS && (game.practice || !passed(savedGame(game.day)))) remember(game, game.animal ? today : dayNumber(Date.now()));
     root.dataset.phase = 'fight';
     input.blur();
     input.disabled = true;
@@ -515,7 +521,7 @@ function drawAgain() {
     if (root.dataset.phase !== 'over') return;
     const todays = game.themed && !finishedOn(today);
     const label = extras.draw(todays, backTo(nextSeed, false));
-    $('[data-share]').hidden = game.practice && !extras.blocked();
+    $('[data-share]').hidden = game.practice && !game.animal && !extras.blocked();
     const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
     const detail = [reward, label].filter(Boolean).join(' · ');
     $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
@@ -568,8 +574,8 @@ function over({ replay = false } = {}) {
         const { day, picks } = game;
         import('./past-days.js').then(({ savePast }) => savePast(day, picks, score));
     }
-    if (game.themed || game.past) pay.hide();
-    else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score, start: game.start, pays: game.pays }, ending);
+    if (game.sent || game.themed || game.past) pay.hide();
+    else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score, start: game.start, pays: game.pays, animal: game.animal }, ending);
     else pay.show(ending);
     if (!replay || held) $('[data-title]').focus({ preventScroll: true });
 }
@@ -627,46 +633,11 @@ function yesterday() {
     $('[data-sheet]').showModal();
 }
 
-// A score that is on an account goes out under the player's name, with their animal in the picture
-// (server/player-links.js). Anyone else's travels in the address.
-function shareText() {
-    if (game.practice) {
-        const url = new URL('/extreme-diff', location.origin);
-        return { words: say('Challenge a friend') + ' · Extreme Diff', url: url.href };
-    }
-    const { username, requiresUsernameChange } = window.ABS_USER || {};
-    const named = username && !requiresUsernameChange && account?.game?.day === game.day;
-    const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
-    for (const [key, value] of named ? [['d', game.day + 1]] : [['beat', totalOf(game.results)], ['day', game.day + 1]]) url.searchParams.set(key, String(value));
-    return { words: `${world.line()}${say('EXTREME DIFF day {n}: {score}/{max}', { n: game.day + 1, score: totalOf(game.results), max: MAX_SCORE })}\n${squares(game.results)}\n${say(rankFor(game.results).title)}`, url: url.href };
-}
-async function share() {
-    const { words, url } = shareText();
-    if (navigator.share && touch.matches) {
-        try {
-            await navigator.share({ text: words, url });
-            measure('share', { method: 'native', content_type: 'extreme_diff' });
-            return;
-        } catch (error) { if (error?.name === 'AbortError') return; }
-    }
-    try {
-        await navigator.clipboard.writeText(`${words}\n${url}`);
-        $('[data-status]').textContent = say('Copied. Paste it to a friend. Your picks stay secret.');
-        measure('share', { method: 'copy', content_type: 'extreme_diff' });
-    } catch {
-        const field = $('[data-copy]');
-        field.value = `${words}\n${url}`;
-        field.hidden = false;
-        field.select();
-        $('[data-status]').textContent = say('Copy your score below.');
-    }
-}
-
 /* ---------------------------------------------------------------- starting */
 
-function begin(day, practice, themed = false, past = false) {
+function begin(day, practice, themed = false, past = false, animal) {
     const saved = practice ? null : savedGame(day);
-    const ordinary = practice && !past ? dealExtra(day, pools) : deal(day, pools);
+    const ordinary = practice && !past ? dealExtra(day, pools, animal) : deal(day, pools);
     const rounds = themed ? sets.dealSet(made, day, { secret: secretOn(today, pools), ordinary }) : ordinary;
     // A saved pick from an older version of the game that can't fight any more ends the saved run there.
     const kept = Array.isArray(saved?.picks) ? saved.picks.slice(0, ROUNDS) : [];
@@ -674,7 +645,7 @@ function begin(day, practice, themed = false, past = false) {
     const picks = bad < 0 ? kept : kept.slice(0, bad);
     if (bad >= 0) try { localStorage.removeItem(saveKey(day)); } catch { /* storage is blocked, so nothing is saved */ }
     const startedAt = picks.length < ROUNDS && Number(saved?.startedAt) > 0 ? Math.min(Number(saved.startedAt), Date.now()) : null;
-    game = { day, practice, themed, past, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: null };
+    game = { day, practice, themed, past, animal, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: null };
 }
 // A dozen animals take their seats, and their faces load before anyone needs them.
 function seats() {
@@ -860,12 +831,14 @@ $('[data-play]').addEventListener('click', () => {
     goOn();
 });
 $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
-$('[data-share]').addEventListener('click', share);
+$('[data-share]').addEventListener('click', () => finish.share(game, account, world, touch, $));
 function extra(themed = false, day = nextSeed) {
     if (newDay()) return location.reload();
     if (extras.blocked()) return blockedRound(day, themed);
     sfx.go();
-    begin(day, true, themed);
+    const pick = !themed && !startedExtra ? finish?.weeklyFight(today, pools.land) : null;
+    begin(day, true, themed, false, pick?.animal);
+    game.picker = pick;
     startRound();
 }
 async function calendar(day = null) {
@@ -961,12 +934,12 @@ if (questions) chooser(questions, learned);
 let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
 const accountReady = resume ? gamesSaved.then(extras.refresh) : (direct && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
-const theme = location.hash && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
+const theme = location.hash && !sent && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
 let met = inLeague || location.pathname.startsWith('/beat/') || new URLSearchParams(location.search).has('beat');
 try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage is blocked */ }
-const returning = resume || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
+const returning = sent || resume || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length
     || Array.from({ length: 9 }, (_, i) => readGuess(today + 1 - i)).some(Boolean);
 visitor.then(user => {
@@ -990,14 +963,18 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     // #komodo-dragon, or another name that means one animal for sure. #komodo-dragon/leopard: the leopard has been sent.
     // #league: somebody wants to start one (pages/games-like-krillion.astro).
     const together = location.hash === '#league';
-    const [asked, tapped] = made || together || direct || more ? [] : location.hash.slice(1).toLowerCase().split('/');
+    const [asked, tapped] = sent || made || together || direct || more ? [] : location.hash.slice(1).toLowerCase().split('/');
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
     if (more || resume || archive) history.replaceState(null, '', location.pathname + location.search);
-    if (resume) { wanted = false; extra(Boolean(made), Number(resume[1])); }
+    if (sent && (!sent[2] || pools.land.includes(sent[2]))) {
+        begin(Number(sent[1]), true, false, false, sent[2]);
+        game.sent = true;
+        startRound();
+    } else if (resume) { wanted = false; extra(Boolean(made), Number(resume[1])); }
     else if (archive) { start(); calendar(archive[1] ? Number(archive[1]) : null); }
-    else if (more && finishedOn(today)) extra();
+    else if (more && (finishedOn(today) || honor && window.ABS_WEEK_FIGHT)) extra();
     else if (foe) warm(foe, tapped); else start(direct);
     opponent?.load(roster, search, animals);
     delete root.dataset.direct;

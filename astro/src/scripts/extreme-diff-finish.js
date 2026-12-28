@@ -6,3 +6,61 @@ export { makeReminder } from './extreme-diff-remind.js';
 export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
+
+import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
+import { keptRounds } from '../lib/extreme-diff-day.mjs';
+import { say } from '../lib/tongue.mjs';
+import { measure } from './analytics.js';
+
+// Only ordinary extras use the winner's choice. A late reply never changes a deal.
+export function weeklyFight(today, land) {
+    const pick = window.ABS_WEEK_FIGHT;
+    if (!pick || window.ABS_USER?.allowance?.startedExtra || Date.now() >= pick.ends || !land.includes(pick.animal)) return null;
+    const local = keptRounds().starts;
+    return !window.ABS_USER && local?.day === today && local.starts.some(id => id.startsWith('extra-')) ? null : pick;
+}
+
+// Until the winner picks, the animal of their profile stands in. Then nobody "picked" it.
+export function credit(label, { name, picked }) {
+    if (!name && !picked) return;
+    const line = document.createElement('small');
+    line.className = 'week-credit';
+    line.textContent = !name ? say('Last week’s winner picked this one')
+        : say(picked ? 'Picked by {name}, last week’s winner' : 'The animal of {name}, last week’s winner', { name });
+    label.append(line);
+}
+
+// The seed and first animal travel together. A friend's round never spends a start.
+function shareText(game, account, world) {
+    if (game.practice) {
+        const url = new URL('/extreme-diff', location.origin);
+        if (!game.themed && !game.past) url.hash = 'seven/' + game.day + (game.animal ? '/' + game.animal : '');
+        return { words: say('Challenge a friend') + ' · Extreme Diff', url: url.href };
+    }
+    const { username, requiresUsernameChange } = window.ABS_USER || {};
+    const named = username && !requiresUsernameChange && account?.game?.day === game.day;
+    const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
+    for (const [key, value] of named ? [['d', game.day + 1]] : [['beat', totalOf(game.results)], ['day', game.day + 1]]) url.searchParams.set(key, String(value));
+    return { words: `${world.line()}${say('EXTREME DIFF day {n}: {score}/{max}', { n: game.day + 1, score: totalOf(game.results), max: MAX_SCORE })}\n${squares(game.results)}\n${say(rankFor(game.results).title)}`, url: url.href };
+}
+export async function share(game, account, world, touch, $) {
+    const { words, url } = shareText(game, account, world);
+    if (navigator.share && touch.matches) {
+        try {
+            await navigator.share({ text: words, url });
+            measure('share', { method: 'native', content_type: 'extreme_diff' });
+            return;
+        } catch (error) { if (error?.name === 'AbortError') return; }
+    }
+    try {
+        await navigator.clipboard.writeText(`${words}\n${url}`);
+        $('[data-status]').textContent = say('Copied. Paste it to a friend. Your picks stay secret.');
+        measure('share', { method: 'copy', content_type: 'extreme_diff' });
+    } catch {
+        const field = $('[data-copy]');
+        field.value = `${words}\n${url}`;
+        field.hidden = false;
+        field.select();
+        $('[data-status]').textContent = say('Copy your score below.');
+    }
+}

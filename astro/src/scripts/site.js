@@ -262,6 +262,7 @@ const savingScores = new Set();
 export const scoresSettled = () => Promise.allSettled([...savingScores]);
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
     const headers = { Accept: 'application/json' };
+    if (action === 'me' && document.querySelector('[data-extreme]')) headers['X-Extreme'] = '1';
     if (body) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = `Bearer ${token}`;
     // A stalled connection never fails, it just never answers.
@@ -639,6 +640,7 @@ if (chip) {
     // or listen for abs:user / abs:guest. abs:ready is a signed-in player with no dialog in the way.
     askWho().then(async (who) => {
         const user = who?.user;
+        window.ABS_WEEK_FIGHT = user?.weekFight || who?.weekFight;
         if (!user) {
             window.ABS_AUTH = 'guest';
             if (who) paintBell(0);

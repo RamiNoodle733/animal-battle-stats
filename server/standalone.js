@@ -712,6 +712,13 @@ async function handle(req, res) {
     }
 
     const isRead = req.method === 'GET' || req.method === 'HEAD';
+    if (isRead && (pathname === '/live' || pathname === '/live/')) {
+        res.writeHead(302, {
+            Location: await require('./live-round').location(),
+            'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'
+        });
+        return res.end();
+    }
     if (!pathname.startsWith('/api/') && isRead) {
         // cleanUrls and trailingSlash:false, as Vercel enforces them.
         if (pathname.length > 1 && pathname.endsWith('/')) {
@@ -902,6 +909,13 @@ function start() {
         scheduleCron();
         warmActivity();
         keepRecords();
+        if (process.env.MONGODB_URI) {
+            const startScan = () => require('../lib/mongodb').connectToDatabase().then(
+                () => require('../lib/reports').startContactScan(),
+                () => setTimeout(startScan, 60000).unref()
+            );
+            startScan();
+        }
     });
 
     const shutdown = (signal) => {

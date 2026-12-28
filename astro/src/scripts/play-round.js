@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
 import { escapeHtml as esc } from './site.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
@@ -11,6 +12,7 @@ const end = $('[data-end]');
 const next = $('[data-next]');
 const form = $('[data-name]');
 const field = form.elements.namedItem('name');
+watch(field);
 const retry = $('[data-retry]');
 const arena = makeArena(root);
 const picks = [];
@@ -98,27 +100,33 @@ function showEnd() {
     picker.toTop();
 }
 
-function drawTable({ rows, needsName }) {
+function drawTable({ rows, needsName, count = rows.length, place }) {
     form.hidden = !needsName;
     // One gold button at a time: first the name, then a round of their own.
     $('[data-again]').classList.toggle('btn-gold', !needsName);
     $('[data-again]').classList.toggle('btn-white', needsName);
     $('table').hidden = !rows.length;
+    $('caption').textContent = (place ? 'Your place: ' + place + ' of ' + count : count + ' played')
+        + (count > 100 ? ' · Top 100' : '');
     const more = $('[data-more]');
     const draw = all => {
-        $('tbody').innerHTML = rows.slice(0, all ? rows.length : 10).map(row => {
+        const visible = all ? rows : rows.filter((row, index) => index < 10 || row.you);
+        $('tbody').innerHTML = visible.map(row => {
             const animal = bySlug.get(row.animal);
-            return `<tr class="${row.you ? 'mine' : ''}"><td>${esc(row.name)}${row.made ? '<small>made it</small>' : ''}</td>
+            const rank = row.you && place > 10 ? '<small>Place ' + place + '</small>' : '';
+            return `<tr class="${row.you ? 'mine' : ''}"><td>${esc(row.name)}${rank}${row.made ? '<small>made it</small>' : ''}</td>
                 <td>${photo(animal)} ${esc(animal?.n || '')}</td><td>${row.score}</td></tr>`;
         }).join('');
-        more.hidden = all || rows.length <= 10;
-        more.textContent = 'See ' + (rows.length - 10) + ' more';
+        more.hidden = visible.length === rows.length;
+        more.textContent = 'See ' + (rows.length - visible.length) + ' more';
     };
     more.onclick = () => draw(true);
     draw(false);
 }
 
 async function addName(name) {
+    if (!field.value) field.value = name;
+    if (await blocked(field, name) || form.querySelector('button').disabled) return;
     form.querySelector('button').disabled = true;
     try {
         const data = await request('name', { name });

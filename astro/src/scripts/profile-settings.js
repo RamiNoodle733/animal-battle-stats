@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 // Settings on your own profile (pages/profile.astro): name, profile animal, Roblox, email, sign-ins,
 // password, log out and delete. Loaded only when the owner opens it.
 import { artVars, authApi as api, escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
@@ -61,10 +62,14 @@ export function makeSettings({ root, player, onChange, reload }) {
         sfx.coin();
         toast(message);
     }
-    form.addEventListener('submit', (event) => {
+    watch(form.elements.username);
+    watch(form.elements.displayName);
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const displayName = form.elements.displayName.value.trim();
         const username = form.elements.username.value.trim();
+        if (displayName !== (me.displayName || me.username) && await blocked(form.elements.displayName, displayName)) return;
+        if (username !== me.username && await blocked(form.elements.username, username)) return;
         const changes = {};
         if (displayName !== (me.displayName || me.username)) changes.displayName = displayName;
         if (username !== me.username) {
@@ -195,7 +200,6 @@ export function makeSettings({ root, player, onChange, reload }) {
         say = words;
         add.querySelector('span').textContent = say('Email');
         add.querySelector('small').textContent = say('Only to get back in if you forget your password. Never shown to anyone.');
-        replace.textContent = say('Change email');
         remove.textContent = say('Remove email');
         paintAccount();
     }).catch(() => { /* English still works offline */ });
@@ -259,7 +263,9 @@ export function makeSettings({ root, player, onChange, reload }) {
 
     function paintAccount() {
         const hasEmail = me.hasEmail !== false;
-        editEmail.hidden = !hasEmail;
+        editEmail.hidden = false;
+        remove.hidden = !hasEmail;
+        replace.textContent = say(hasEmail ? 'Change email' : 'Add email');
         saveEmail.textContent = hasEmail ? say('Change email') : say('Add email');
         add.hidden = !emailOpen || !canEnter();
         $('[data-p-email]').textContent = hasEmail ? me.email || '–' : say('No email yet');
@@ -390,7 +396,6 @@ export function makeSettings({ root, player, onChange, reload }) {
     /* ---------------------------------------------------------------- tabs */
 
     function show(name) {
-        if (name === 'account' && me.hasEmail === false) askEmail();
         if (name === 'roblox') $('[data-p-tab="roblox"]').hidden = false;
         for (const tab of $$('[data-p-tab]')) tab.setAttribute('aria-selected', String(tab.dataset.pTab === name));
         for (const pane of $$('[data-p-pane]')) pane.hidden = pane.dataset.pPane !== name;

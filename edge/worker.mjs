@@ -119,13 +119,14 @@ export function backendHeaders(request, env) {
     return headers;
 }
 
-async function toBackend(request, env, url) {
+async function toBackend(request, env, url, signal) {
     const origin = String(env.ABS_ORIGIN || '').replace(/\/+$/, '');
     if (!/^https?:\/\/[^/]+$/.test(origin)) {
         console.error('[edge] ABS_ORIGIN is not set to an http(s) address');
         return unavailable(503, 'The site is being set up. Try again in a minute.');
     }
     const init = { method: request.method, headers: backendHeaders(request, env), redirect: 'manual' };
+    if (signal) init.signal = signal;
     if (!isRead(request.method) && request.body) {
         init.body = request.body;
         init.duplex = 'half';
@@ -137,6 +138,23 @@ async function toBackend(request, env, url) {
         console.error(`[edge] backend ${request.method} ${url.pathname}: ${error && error.message}`);
         return unavailable(502, 'The server did not answer. Try again in a minute.');
     }
+}
+
+async function liveRound(request, env, url) {
+    const controller = new AbortController();
+    let timer, code;
+    try {
+        const timeout = new Promise(resolve => {
+            timer = setTimeout(() => { controller.abort(); resolve(); }, 2500);
+        });
+        const reply = await Promise.race([toBackend(request, env, url, controller.signal), timeout]);
+        const location = reply?.headers.get('Location');
+        if (reply?.status === 302 && location?.startsWith('/round/')) code = location.slice(7).split('?')[0];
+    } catch { /* The daily game is always available from the edge. */ }
+    finally { clearTimeout(timer); }
+    return new Response(null, { status: 302, headers: {
+        Location: players.liveLocation(code), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex'
+    } });
 }
 
 function assetRequest(request, url, pathname) {
@@ -250,6 +268,7 @@ export async function handle(request, env) {
     // The backend's health check. /healthz?edge=1 shows whether the backend
     // accepted this script's secret, and the visitor it was told about.
     if (pathname === '/healthz') return toBackend(request, env, url);
+    if (read && (pathname === '/live' || pathname === '/live/')) return liveRound(request, env, url);
 
     const configured = router.redirectFor(pathname);
     if (configured) return redirect(url, configured.status, withQuery(configured.destination, search));

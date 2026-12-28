@@ -6,7 +6,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 const { land } = require('./build-one-ton.mjs');
 const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
-const { rules, pounds } = require('../astro/src/lib/one-ton.mjs');
+const { rules, pounds, EXTRA } = require('../astro/src/lib/one-ton.mjs');
 const game = rules(land);
 const light = [...land.keys()].sort((a, b) => game.weight(a) - game.weight(b));
 const live = 'https://animalbattlestats.com';
@@ -165,6 +165,26 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
     });
 }
 
+test('a paid One Ton extra shows its points only at the account button', async t => {
+    const { page } = await visit(t, { height: 667 });
+    await send(page, 'african-lion');
+    await stop(page);
+    await page.click('.ton [data-more]');
+    await page.locator('.ton [data-extra]').waitFor();
+    let run = game.start(new URL(page.url()).hash.slice(5));
+    while (!run.over) {
+        const slug = light.find(s => !game.blocked(run, s) && game.outcome(s, run.foe) === 'loss');
+        await send(page, slug);
+        run = game.send(run, slug);
+    }
+    const wall = page.locator('.ton [data-limit-offer]');
+    await wall.locator('[type=submit]').waitFor();
+    assert.equal(await wall.locator('[data-limit-points]').innerText(),
+        `Your ${EXTRA.coins} BattlePoints and ${EXTRA.xp} XP come with you.`);
+    assert.ok(await page.locator('.ton [data-pay]').isHidden());
+    await fits(page, ['[data-limit] [type=submit]']);
+});
+
 test('three losses with storage blocked, first extra and shared guest limit', async t => {
     const signup = Promise.withResolvers();
     const state = await visit(t, { blocked: true, height: 667, signup: signup.promise });
@@ -191,6 +211,8 @@ test('three losses with storage blocked, first extra and shared guest limit', as
     await page.waitForFunction(() => document.querySelector('[data-limit] [name=username]')?.value === 'RunTest');
     assert.ok(await wall.evaluate(node => !node.contains(document.activeElement) && !window.scrollY));
     assert.ok(await wall.locator('[data-continue]').isHidden());
+    assert.equal(await wall.locator('[data-limit-points]').innerText(), 'Your 100 BattlePoints and 60 XP come with you.');
+    assert.doesNotMatch(await page.innerText('.ton [data-pay]'), /Join to keep/);
     assert.equal(await wall.locator('[data-join-with]:visible').count(), 0);
     assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=%2Fone-ton%23more');
     await fits(page, ['[data-limit] [type=submit]']);

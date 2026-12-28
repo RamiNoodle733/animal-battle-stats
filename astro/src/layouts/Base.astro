@@ -203,7 +203,7 @@ const year = new Date().getFullYear();
                 referrer.hash = '';
                 nameless(referrer);
             }
-            window.gtag('config', GA_ID, { page_location: pageUrl.href, page_referrer: referrer?.href || '', page_title: pageUrl.pathname === '/profile' ? 'Player profile' : document.title });
+            window.gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: pageUrl.href, page_referrer: referrer?.href || '', page_title: pageUrl.pathname === '/profile' ? 'Player profile' : document.title });
             (function () {
                 if (!/(^|\.)animalbattlestats\.com$/.test(location.hostname) || navigator.webdriver || pageUrl.pathname === '/admin' || /^#(events|live)(\/|$)/.test(location.hash)) return;
                 function load() {

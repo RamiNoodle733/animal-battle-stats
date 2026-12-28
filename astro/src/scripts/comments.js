@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 // Comment thread for an animal (or a matchup), mounted into any container:
 //   mountComments(element, { animalName }) or mountComments(element, { comparisonKey })
 // Loads on first call and posts roots or nested replies with the session cookie.
@@ -30,6 +31,7 @@ export function mountComments(root, target) {
     const list = root.querySelector('[data-cm-list]');
     const form = root.querySelector('[data-cm-form]');
     const text = root.querySelector('[data-cm-text]');
+    watch(text);
     let replyTo = target.threadId || null;
     let posting = false;
     const cancel = root.querySelector('[data-cm-cancel]');
@@ -85,7 +87,7 @@ export function mountComments(root, target) {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (posting) return;
+        if (posting || await blocked(text) || posting) return;
         const content = text.value.trim();
         if (!window.ABS_USER) {
             const kept = before.keep({ text: content, anonymous: unnamed.checked, replyTo, to: cancel.hidden ? '' : text.placeholder.replace(/^Reply to |…$/g, '') });

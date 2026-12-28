@@ -655,11 +655,31 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     const submit = wall.getByRole('button', { name: 'Keep going', exact: true });
     assert.ok(await wall.locator('[data-continue]').isHidden());
     assert.equal(await text(page, '[data-limit-offer] > p'), 'Make a free account, keep going');
+    const waiting = game.payFor(348, 1);
+    assert.equal(await text(page, '[data-limit-points]'),
+        `Your ${waiting.coins + EXTRA.coins} BattlePoints and ${waiting.xp + EXTRA.xp} XP come with you.`);
+    assert.ok(await wall.locator('[data-limit-points]').isVisible());
+    assert.ok(await page.locator('[data-pay-status]').isHidden());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.ok(await wall.evaluate(node => !node.contains(document.activeElement) && !window.scrollY));
     assert.ok(await submit.evaluate(button => {
         const rect = button.getBoundingClientRect();
         return rect.height >= 44 && rect.bottom <= innerHeight - 60 && rect.top >= 52;
     }));
+    await page.setViewportSize({ width: 320, height: 568 });
+    const bottom = () => submit.evaluate(button => button.getBoundingClientRect().bottom);
+    const narrow = await bottom();
+    assert.ok(await page.evaluate(() => !scrollY && document.documentElement.scrollWidth <= innerWidth));
+    // Compare against the spacing before the points were added, on the same phone and font.
+    const old = await page.addStyleTag({ content: `
+        .limit-space { display: none }
+        .xd-limit [data-limit-offer] > p { margin-bottom: 8px }
+        .xd-limit .join-form { gap: 6px }
+        .xd-limit:has([data-limit-offer]) [data-limit-text] { margin-block: 8px }
+    ` });
+    assert.ok(narrow <= await bottom() + 19.2);
+    await old.evaluate(node => node.remove());
+    await page.setViewportSize({ width: 375, height: 667 });
     const back = encodeURIComponent(await page.getAttribute('[data-extreme]', 'data-resume'));
     for (const by of ['google', 'roblox']) {
         const link = wall.locator(`[data-join-with="${by}"]`);
@@ -700,6 +720,8 @@ test('the standalone wall in TikTok offers Roblox and Enter resumes the requeste
     const wall = page.locator('[data-screen=limit] [data-limit]');
     const roblox = wall.locator('[data-join-with=roblox]');
     await roblox.waitFor();
+    assert.ok(await wall.locator('[data-limit-points]').isHidden());
+    assert.equal(await text(page, '[data-limit-points]'), '');
     assert.equal(await roblox.getAttribute('href'), '/api/auth?action=roblox-start&returnTo=' + encodeURIComponent(back));
     assert.ok(await wall.locator('[data-join-with=google]').isHidden());
     await wall.locator('[name=username]').fill('TestOtter');
@@ -709,6 +731,37 @@ test('the standalone wall in TikTok offers Roblox and Enter resumes the requeste
     assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
     assert.deepEqual(page.broken, []);
     await page.context().close();
+});
+
+test('late device points appear on the wall without moving Keep going', ready, async () => {
+    for (const [width, height] of [[320, 568], [375, 667]]) {
+        const page = await visit({
+            link: '/extreme-diff#continue-17', device: { viewport: { width, height } }, route: guest,
+            script: `localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`
+        });
+        await phase(page, 'limit');
+        const submit = page.locator('[data-limit] [type=submit]');
+        await submit.waitFor();
+        const line = page.locator('[data-limit-points]');
+        assert.ok(await line.isHidden());
+        const bottom = () => submit.evaluate(button => button.getBoundingClientRect().bottom);
+        const before = await bottom();
+        await page.evaluate(picks => {
+            const rounds = JSON.parse(localStorage.getItem('abs-extreme-rounds'));
+            rounds.wait = [{ round: 17, picks, start: rounds.starts.starts[0] }];
+            localStorage.setItem('abs-extreme-rounds', JSON.stringify(rounds));
+            document.dispatchEvent(new CustomEvent('abs:waiting'));
+        }, PICKS);
+        await line.waitFor();
+        assert.equal(await line.textContent(), `Your ${game.EXTRA.coins} BattlePoints and ${game.EXTRA.xp} XP come with you.`);
+        assert.equal(await bottom(), before);
+        await page.evaluate(() => document.dispatchEvent(new CustomEvent('abs:waiting', { detail: { coins: 255, xp: 71 } })));
+        assert.equal(await line.textContent(), 'Your 305 BattlePoints and 111 XP come with you.');
+        assert.equal(await bottom(), before);
+        assert.ok(await page.evaluate(() => !scrollY && document.documentElement.scrollWidth <= innerWidth));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
 });
 
 test('a direct extra keeps its signup link when the form download fails', ready, async () => {

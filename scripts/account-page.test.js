@@ -457,7 +457,7 @@ for (const [width, height] of [[390, 844], [360, 740]]) {
         await page.locator('[name=email]').fill('');
         assert.equal(await page.locator('[name=updates]').isVisible(), false);
         await send(page);
-        await page.waitForURL('**/games');
+        await page.waitForURL(site + '/games');
         assert.deepEqual(page.sent, [['signup', { username: NEW.username, password: NEW.password }]]);
         assert.deepEqual(page.broken, []);
     });

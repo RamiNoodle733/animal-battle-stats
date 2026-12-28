@@ -3,7 +3,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { decision } = require('../astro/src/lib/visit.mjs');
-const { connect, original, fewerThanThree } = require('../lib/connect-account');
+const { CONNECT_MS, connect, original, fewerThanThree } = require('../lib/connect-account');
 const User = require('../lib/models/User');
 
 test('only a whole age in range can close or open the question', () => {
@@ -43,6 +43,18 @@ test('the third round counts across games, without counting a daily replay twice
 });
 
 
+test('a fast connection crosses the session clock boundary before the transaction starts', async t => {
+    const issued = 1000250;
+    let now = issued;
+    t.mock.method(Date, 'now', () => now);
+    const wait = t.mock.method(require('node:timers/promises'), 'setTimeout', async ms => { now += ms; });
+    t.mock.method(require('../lib/rewards'), 'carryProgress', async () => Math.floor(now / 1000));
+    const actor = { id: 'target', connect: { from: 'source', provider: 'google', until: issued + CONNECT_MS } };
+    assert.equal(await connect(actor, 'google', '42'), 1001);
+    assert.equal(await connect(actor, 'google', '42'), 1001);
+    assert.equal(wait.mock.callCount(), 1);
+});
+
 test('moving sign-in uses one transaction and a single grant, leaving cards and streaks behind', async t => {
     const Claim = require('../lib/models/RewardClaim');
     const mongoose = require('mongoose');
@@ -60,33 +72,40 @@ test('moving sign-in uses one transaction and a single grant, leaving cards and 
         assert.equal(opts.session, session);
         grants.push(...rows);
     });
-    let moved = false;
     t.mock.method(User, 'findById', id => ({
         select() { return this; },
         session: async db => {
             assert.equal(db, session);
-            return id === from ? (moved ? null : source) : user;
+            return id === from ? source : user;
         }
     }));
     const save = t.mock.method(user, 'save', async opts => assert.equal(opts.session, session));
-    t.mock.method(User, 'updateOne', async (filter, change, opts) => {
+    let available = false;
+    const update = t.mock.method(User, 'updateOne', async (filter, change, opts) => {
         assert.equal(opts.session, session);
-        assert.equal(String(filter._id), from);
-        assert.equal(String(change.$set.movedTo), actor.id);
-        moved = true;
-        return { modifiedCount: 1 };
+        assert.equal(opts.timestamps, false);
+        assert.deepEqual(filter, { _id: source._id, movedTo: { $exists: false } });
+        const { passwordChangedAt } = change.$set;
+        assert.ok(passwordChangedAt instanceof Date);
+        assert.deepEqual(change, {
+            $set: { movedTo: user._id, passwordChangedAt, xp: 0, lifetimeXp: 0, level: 1, battlePoints: 0 },
+            $unset: { authProviders: 1, week: 1, previousWeek: 1 }
+        });
+        return { modifiedCount: available ? 1 : 0 };
     });
     for (const name of ['GameRound', 'ExtremeRound', 'OwnRound']) t.mock.method(require('../lib/models/' + name), 'find', () => ({
         limit() { return this; }, session() { return this; }, lean() { return []; }
     }));
-    for (const name of ['ExtremeFinish', 'ExtremeRound', 'TonRun', 'LeagueMember', 'OwnRound', 'ChatMessage', 'Comment', 'Notice']) {
-        t.mock.method(require('../lib/models/' + name), 'updateMany', async (filter, change, opts) => assert.equal(opts.session, session));
-    }
     const attach = target => target.authProviders.push({ provider: 'google', providerUserId: '42' });
     assert.equal(await connect(actor, 'google', 'different', attach), false);
-    assert.equal(moved, false);
+    assert.equal(update.mock.callCount(), 0);
+    assert.equal(await connect(actor, 'google', '42', attach), false);
+    assert.equal(grants.length, 0);
+    assert.equal(user.authProviders.length, 0);
+    available = true;
     assert.ok(await connect(actor, 'google', '42', attach));
     assert.ok(await connect(actor, 'google', '42', attach));
+    assert.equal(update.mock.callCount(), 2);
     assert.equal(save.mock.callCount(), 1);
     assert.deepEqual(grants.map(row => [row.xpAwarded, row.bpAwarded]), [[31, 8]]);
     assert.equal(user.lifetimeXp, 41);
@@ -150,18 +169,18 @@ test('back, another answer and a second tab keep a refusal, without keeping the 
     assert.ok(nodes.some(node => node.textContent.startsWith("You're all set.")));
 });
 
-test('moved accounts stay out of profiles, updates and tables', async t => {
+test('ordinary reads and updates keep their filters and the move destination is private', async t => {
+    assert.equal(User.schema.path('movedTo').options.select, false);
     const id = new User()._id;
     const filters = [];
     t.mock.method(User.collection, 'findOne', async filter => { filters.push(filter); return null; });
     t.mock.method(User.collection, 'updateOne', async filter => { filters.push(filter); return { modifiedCount: 0 }; });
     t.mock.method(User.collection, 'aggregate', async pipeline => {
-        filters.push(pipeline[0].$match);
+        filters.push(pipeline);
         return { toArray: async () => [] };
     });
     await User.findById(id);
     await User.updateOne({ _id: id }, { $set: { battlePoints: 10 } });
     await User.aggregate([{ $sort: { lifetimeXp: -1 } }]);
-    assert.equal(filters.length, 3);
-    for (const filter of filters) assert.deepEqual(filter.movedTo, { $exists: false });
+    assert.deepEqual(filters, [{ _id: id }, { _id: id }, [{ $sort: { lifetimeXp: -1 } }]]);
 });

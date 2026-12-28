@@ -852,7 +852,7 @@ async function handleLeaderboard(req, res) {
     if (weekly && !week.began) {
         return res.status(200).json({ success: true, board, week, count: 0, nextOffset: null, data: [] });
     }
-    const page = User.find(weekly ? thisWeek(week.n) : {})
+    const page = User.find(weekly ? thisWeek(week.n) : { movedTo: { $exists: false } })
         .select(`${RANK_FIELDS} ${weekly ? 'week.xp' : 'xp createdAt'}`)
         .sort(weekly ? WEEK_ORDER : { lifetimeXp: -1, level: -1, _id: 1 });
     if (start) page.skip(start);

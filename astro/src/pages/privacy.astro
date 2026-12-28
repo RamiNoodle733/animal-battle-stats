@@ -155,7 +155,7 @@ const SECTIONS = [
             </table>
         </div>
         <p>Until December 2026, our team's private activity feed on Discord and Slack also got a message for each site event (visits, sign-ups, votes, posts). Nothing is sent there now. Messages sent before then are still in that feed.</p>
-        <p>We may share information to protect players and the site. These services may process data in the United States and other countries.</p>
+        <p>We may also share information if the law requires it, or to protect players and the site. These services may process data in the United States and other countries.</p>
     </section>
 
     <section id="cookies">
@@ -171,11 +171,11 @@ const SECTIONS = [
 
     <section id="keep">
         <h2>How long we keep it</h2>
-        <p>We make encrypted backups. We keep some for up to 30 days. If backups fail, the last good one stays until another is ready.</p>
+        <p>Every night we make an encrypted copy of our database in case something breaks. We keep copies for up to 30 days. If new copies fail, we keep the last good one until we can replace it. Nobody can read a copy without a key that isn't on any server.</p>
         <ul>
             <li>Accounts, saves and results have no time limit. Taking a break does not erase them.</li>
-            <li>When you connect an old account, the first profile disappears. Its records stay private without a time limit.</li>
-            <li>Visit and activity records have no set end date. When you delete your account, its activity goes with it.</li>
+            <li>When you connect an old account, your XP and BattlePoints move there. The newer account can't sign in anymore. It is deleted when you delete the old one.</li>
+            <li>We keep visit and activity records for site statistics. Visit and activity records have no set end date. When you delete your account, its activity goes with it.</li>
             <li>If the delete box says we keep a private copy, the copy and its activity expire after 30 days.</li>
             <li>Verification links work for 24 hours. Password reset links work for 1 hour. Each stops working after use or replacement.</li>
             <li>Online status expires 2 minutes after the last check.</li>
@@ -203,13 +203,14 @@ const SECTIONS = [
             <li>We keep counts without a name after deletion. They tell us the days you joined and left, how you signed up, your level and how many rounds and days you played.</li>
             <li><strong>Get a copy of your data or correct it:</strong> email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account's email address if you added one, or message us on <a href={discord} rel="noopener" target="_blank">Discord</a> so we can check it's you. We'll answer within 30 days.</li>
         </ul>
+        <p>Depending on where you live (for example the EU, the UK or California), you may have more rights over your data, such as objecting to how it's used or complaining to a data protection authority. Email us and we'll help.</p>
     </section>
 
     <section id="children">
         <h2>Children</h2>
-        <p>Everyone can play and make an account without telling us a real name, age or email. Pick a username. Please leave out your real name. We do not publish posts with contact details.</p>
+        <p>Everyone can play and make an account without telling us a real name, age or email. Pick a username. Please leave out your real name. Children should ask a parent or guardian before making an account and never put personal details in their name, comments or chat. We do not publish posts with contact details.</p>
         <p>We ask how old you are before you enter an email for your account or turn on a new browser reminder. The number stays on your device and is never saved. Your browser remembers the answer only for this visit. If you can add an email, your account can remember that permission.</p>
-        <p>A parent or guardian can ask us to delete an account, a post or other information by writing to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Tell us the username or where to find the post.</p>
+        <p>A parent or guardian can delete their child's account from the profile (Settings → Account → Delete account), or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we'll delete it. You can also ask us to delete a post or other information. Tell us the username or where to find the post.</p>
     </section>
 
     <section id="security">

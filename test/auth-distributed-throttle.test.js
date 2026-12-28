@@ -161,7 +161,7 @@ test('login and signup reject malformed credential types before account access',
             for (const [action, body] of [
                 ['login', { login: { $ne: null }, password: 7 }],
                 ['signup', { username: ['Rami'], email: 'not-an-email', password: 'valid-password' }],
-                ['signup', { username: 'Rami', email: 'not-an-email', password: 'valid-password' }]
+                ['signup', { username: 'Rami', password: 7 }]
             ]) {
                 const res = response();
                 await handler({ method: 'POST', query: { action }, headers: {}, body }, res);

@@ -1904,7 +1904,7 @@ async function handleLogin(req, res) {
     const from = getAuthenticatedUserFromRequest(req)?.id;
     const provider = req.body?.connect;
     const connect = from && ['google', 'github', 'roblox'].includes(provider)
-        ? { from: String(from), provider, until: Date.now() + 600000 } : null;
+        ? { from: String(from), provider, until: Date.now() + accountLink.CONNECT_MS } : null;
     await clearAuthAttempt('login', req, normalizedLogin, LOGIN_LIMIT);
     user.lastLogin = new Date();
     await user.save();
@@ -1926,7 +1926,7 @@ async function handleLogin(req, res) {
 
 // ==================== SIGNUP ====================
 async function handleSignup(req, res) {
-    const { username, email, password } = req.body || {};
+    const { username, password } = req.body || {};
     const signupIdentifier = username;
 
     if (!await consumeAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT)) {
@@ -1945,10 +1945,6 @@ async function handleSignup(req, res) {
     const passwordError = validatePasswordPolicy(password);
     if (passwordError) {
         return res.status(400).json({ success: false, error: passwordError });
-    }
-
-    if (email !== undefined && email !== '') {
-        return res.status(400).json({ success: false, error: 'Please provide a valid email address' });
     }
 
     if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {

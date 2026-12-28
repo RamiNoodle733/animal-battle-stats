@@ -97,6 +97,18 @@ test('before launch the first week is described but nobody has a place', async (
     assert.equal((await board()).count, 8);
 });
 
+test('the all-time table skips moved accounts before counting and paging', async t => {
+    const users = table(t);
+    const moved = users.find(u => u._id === id(7));
+    moved.movedTo = id(1);
+    moved.lifetimeXp = 0;
+    const all = await board('all', { limit: '7' });
+    assert.equal(all.count, 7);
+    assert.equal(all.nextOffset, null);
+    assert.ok(!all.data.some(row => row.username === moved.displayName));
+    assert.equal((await board('all', { offset: '7' })).count, 0);
+});
+
 test('both tables page across ties, with only public fields and moderated names', async (t) => {
     const users = table(t);
     const indexes = User.schema.indexes().map(([keys]) => keys);

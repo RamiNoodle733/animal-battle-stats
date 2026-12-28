@@ -12,14 +12,15 @@ const stand = (name, exports) => {
 };
 stand('../lib/mongodb', { connectToDatabase: async () => {} });
 stand('../lib/distributed-rate-limit', { consumeRateLimit: async () => ({ allowed: true, remaining: 5 }), clearRateLimit: async () => {}, clientAddress: () => '203.0.113.10' });
-stand('../lib/site-events', { ...require('../lib/site-events'), recordSiteEvent: async () => {} });
+const events = [];
+stand('../lib/site-events', { ...require('../lib/site-events'), recordSiteEvent: async (name, data) => events.push([name, data]) });
 const User = require('../lib/models/User');
 const handler = require('../api/auth');
 
-test('signup rejects even a valid email before contacting mail or storing anything', async (t) => {
+test('signup from an older page ignores the email in storage, events and the response', async (t) => {
     const saved = [];
     t.mock.method(User, 'findOne', async () => null);
-    t.mock.method(User.prototype, 'save', async function save() { saved.push(this.username); });
+    t.mock.method(User.prototype, 'save', async function save() { saved.push(this.toObject()); });
     const res = {
         headers: {},
         setHeader(name, value) { this.headers[name] = value; },
@@ -28,7 +29,13 @@ test('signup rejects even a valid email before contacting mail or storing anythi
         json(body) { this.body = body; return this; },
         end() { return this; }
     };
-    await handler({ method: 'POST', query: { action: 'signup' }, headers: {}, body: { username: 'quiet_heron', email: 'quiet.heron@example.com', password: 'three-long-words' } }, res);
-    assert.equal(res.code, 400);
-    assert.deepEqual(saved, []);
+    const address = 'quiet.heron@example.com';
+    await handler({ method: 'POST', query: { action: 'signup' }, headers: {}, body: { username: 'quiet_heron', email: address, password: 'three-long-words' } }, res);
+    assert.equal(res.code, 201);
+    assert.equal(saved.length, 1);
+    assert.ok(saved[0].email.endsWith('@no-email.invalid'));
+    assert.deepEqual(events, [['signup', { username: 'quiet_heron' }]]);
+    assert.equal(res.body.data.user.email, null);
+    assert.equal(res.body.data.mailed, false);
+    assert.ok(!JSON.stringify([saved, events, res.body]).includes(address));
 });

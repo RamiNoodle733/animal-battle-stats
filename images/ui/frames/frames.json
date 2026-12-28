@@ -108,5 +108,15 @@
    65
   ],
   "repeat": "round"
+ },
+ "streak": {
+  "size": 360,
+  "slice": [
+   56,
+   55,
+   56,
+   56
+  ],
+  "repeat": "stretch"
  }
 }

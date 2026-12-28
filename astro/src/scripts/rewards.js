@@ -1,13 +1,13 @@
 // Rewards (pages/rewards.astro): today's Extreme Diff and streak, quests and the daily gift on one side, the shop
 // on the other. Everything shown comes from /api/auth?action=hub, and claiming, buying and wearing go through the
 // same API. The server decides what is paid (lib/rewards.js).
-import { STREAK } from '../../../lib/extreme-pay.mjs';
+import { FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
 import { ROUNDS, dayNumber, onThisDevice, savedGame, untilNext, waits } from '../lib/extreme-diff-day.mjs';
 import { measure } from './analytics.js';
 import { goal, grounds, nextGround, photo } from './ground.js';
 import credits from '../../../data/ground-credits.json';
-import { guestLevel, step } from '../lib/guest-level.mjs';
-import { drawStage, drawXp } from './player-stage.js';
+import { guestFrames, guestLevel, step } from '../lib/guest-level.mjs';
+import { drawStage, drawXp, frameClass } from './player-stage.js';
 import { artVars, authApi, escapeHtml as esc, loadAnimalIndex, showReward, toast, visitor } from './site.js';
 import { sfx } from './sfx.js';
 
@@ -77,7 +77,7 @@ function paintExtreme({ day, streak, saving, game, counted = Boolean(game) }) {
         const left = value - streak;
         $('[data-x-bar]').innerHTML = Array.from({ length: value }, (_, i) => `<i class="${i < streak ? 'is-on' : i === streak && !counted ? 'is-next' : ''}"></i>`).join('');
         $('[data-x-bar]').setAttribute('aria-label', `${streak} of ${value} days`);
-        $('[data-x-goal]').className = `rw-goal${next.kind === 'frame' ? ` look-frame ${next.id}` : ''}`;
+        $('[data-x-goal]').className = `rw-goal${next.kind === 'frame' ? frameClass(next.id) : ''}`;
         $('[data-x-next]').innerHTML = `${left === 1 && !counted ? 'Play today and you unlock' : `${plural(left, streak ? 'more day' : 'day')} in a row ${left === 1 ? 'unlocks' : 'unlock'}`} the <b>${esc(next.name)}</b> ${next.kind}.`;
     }
     // A game that somebody else's account on this device already has is not this player's.
@@ -92,7 +92,7 @@ function paintExtreme({ day, streak, saving, game, counted = Boolean(game) }) {
     $('[data-x-say]').textContent = waits(day) ? 'You finished today. Your score is on its way to your account.'
         : fought >= ROUNDS ? 'You finished today, but a day only pays with 4 animals or more sent in.'
         : saving ? `You missed a day. Play now and your shield saves your ${streak}-day streak.`
-        : `Finish for 200 BattlePoints, plus your score${extra ? ` and ${extra} for the streak` : ''}.`;
+        : `Finish for ${FINISH.coins} BattlePoints, plus your score${extra ? ` and ${extra} for the streak` : ''}.`;
 }
 
 function questRow({ kind, slot, text, coins, xp, progress, goal, done, claimed }) {
@@ -215,10 +215,15 @@ function tryOn(kind, id, { sound = false } = {}) {
     paintLooks();
     paintTry();
     if (!sound) return;
-    sfx.select();
+    if (kind === 'frame' && id) {
+        if (!still) {
+            $('[data-p-frame]').animate([{ transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+            sfx.knock();
+        }
+    } else sfx.select();
     // On a short screen the card scrolls away with the page: bring it back to show what changed.
     const card = $('[data-try]').getBoundingClientRect();
-    if (card.top < 0) $('[data-try]').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    if (card.top < 0) $('[data-try]').scrollIntoView({ block: 'start', behavior: still || kind === 'frame' ? 'auto' : 'smooth' });
 }
 
 $('.rw-shop').addEventListener('click', async (event) => {
@@ -251,15 +256,17 @@ function paintRoad() {
     $('[data-road-goal]').textContent = `Level ${level}. ${goal({ level, xp })}`;
     $('[data-road]').innerHTML = grounds.map(item => {
         const { slug, name } = item;
-        const credit = credits[slug];
         const state = item === next ? 'Next' : item.level <= level ? 'Open' : 'Locked';
-        const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);
         return `<li class="road-${state.toLowerCase()}">
             <div style="background-image:linear-gradient(transparent,#000d),url('${photo(slug, item === next ? 800 : 96)}')">
                 <b>${name}</b>Level ${item.level} · ${state}
             </div>
-            <small><a href="${esc(credit.sourcePage)}">${esc(credit.artist)}</a> · ${license}</small>
         </li>`;
+    }).join('');
+    $('[data-credits]').innerHTML = grounds.map(({ slug, name }) => {
+        const credit = credits[slug];
+        const license = credit.licenseUrl ? `<a href="${esc(credit.licenseUrl)}">${esc(credit.license)}</a>` : esc(credit.license);
+        return `<li>${esc(name)} · <a href="${esc(credit.sourcePage)}">${esc(credit.artist)}</a> · ${license}</li>`;
     }).join('');
 }
 
@@ -307,10 +314,47 @@ function paintHere() {
     if (fought >= ROUNDS) $('[data-x-say]').textContent = waits(today()) && !window.ABS_UNSURE ? 'Today’s score is saved on this device. Make an account and it pays.' : `You finished today. New fights in ${untilNext(Date.now())}.`;
 }
 
+function showThings() {
+    const { coins } = guestLevel();
+    const things = $('[data-things]');
+    const options = guestFrames(LOOKS.values(), coins);
+    for (const [index, { id, name, label }] of options.entries()) {
+        const link = things.children[index];
+        link.href = '#' + id;
+        link.firstElementChild.className = 'rw-mini' + frameClass(id);
+        link.querySelector('b').textContent = name;
+        link.querySelector('small').textContent = label;
+    }
+    if (coins) {
+        $('[data-waiting]').textContent = `${count(coins)} BattlePoints are waiting for you`;
+        if (!('IntersectionObserver' in window)) return;
+        const seen = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            measure('today_waiting');
+            seen.disconnect();
+        });
+        seen.observe(things);
+    }
+}
+
+$('[data-things]').addEventListener('click', event => {
+    const link = event.target.closest('[data-thing]');
+    if (!link) return;
+    measure('today_thing');
+    const id = link.hash.slice(1);
+    if (!LOOKS.has(id) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.pushState(history.state, '', link.hash);
+    view('shop');
+    scrollTo(0, 0);
+    tryOn('frame', id, { sound: true });
+});
+
 function guest() {
     hub = null;
     root.dataset.state = 'guest';
     paintRoad();
+    showThings();
     $('[data-guest]').hidden = false;
     $('[data-wallet]').hidden = true;
     for (const node of $$('[data-member]')) node.hidden = true;

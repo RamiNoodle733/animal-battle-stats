@@ -143,7 +143,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
                 <input class="field col-search" type="search" placeholder="Find a card" aria-label="Find a card" data-search />
             </div>
             <p class="col-focus small" data-col-focus hidden></p>
-            <ol class="binder" data-binder>
+            <ol class="binder" data-binder id="cards">
                 {slots.map((slot) => (
                     <li class={`slot t-${slot.tier.toLowerCase()}`} data-slug={slot.slug} data-tier={slot.tier} data-group={slot.group} data-name={slot.name.toLowerCase()} data-price={slot.price} data-game={slot.game?.id}>
                         <a class="slot-card" href={`/stats/${slot.slug}#card`} aria-label={`${slot.name} card`}>
@@ -281,7 +281,7 @@ const description = `Collect ${animals.length} animal battle cards: get a free w
     .col-empty { margin: 8px 0; }
     .col-empty[hidden] { display: none; }
     .col[data-state="loading"][data-visitor="player"] .binder { opacity: 0.7; }
-    .col[data-focus="true"] .binder { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .col[data-focus="true"] .binder { scroll-margin-top: calc(var(--hud-h) + 12px); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     @media (prefers-reduced-motion: reduce) { .slot.is-new .slot-card { animation: none; } }
 
     @media (max-width: 900px) {

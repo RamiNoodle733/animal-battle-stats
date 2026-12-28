@@ -1,6 +1,7 @@
 // The level a guest has reached: what an account would have the moment it is made. All daily games, extra rounds and the
 // picks on Versus, Vote and in a tournament wait on this device until then, and all of it is paid at once.
-import { dayNumber, onThisDevice } from './extreme-diff-day.mjs';
+import { FINISH } from '../../../lib/extreme-pay.mjs';
+import { ROUNDS, dayNumber, onThisDevice } from './extreme-diff-day.mjs';
 
 // A guest's votes (scripts/votes.js): { kind: 'rank', name, type } or { kind: 'fight', a, b, pick }, both with `at`.
 export const PENDING = 'abs-pending-votes';
@@ -23,6 +24,22 @@ export function levelOf(xp) {
     let level = 1;
     for (let left = xp; level < 100 && left >= step(level); level += 1) left -= step(level);
     return level;
+}
+
+// Always show two different frames, even below the first price or above the last.
+export function guestFrames(items, coins) {
+    const frames = [...items].filter(item => item.kind === 'frame' && item.price).sort((a, b) => a.price - b.price);
+    const best = Math.max(0, frames.filter(item => item.price <= coins).length - 1);
+    return [frames[best], frames[best + 1] || frames[best - 1]].map(({ id, name, price }) => ({
+        id, name,
+        label: price <= coins ? 'You can have this one'
+            : coins ? (price - coins).toLocaleString('en-US') + ' to go' : price.toLocaleString('en-US') + ' BP'
+    }));
+}
+
+export function firstFrameGoal(price) {
+    const score = Math.max(0, price - FINISH.coins);
+    return `Score ${score} in today’s ${ROUNDS} fights and your first frame is yours.`;
 }
 
 export function guestLevel(now = Date.now(), other = {}) {

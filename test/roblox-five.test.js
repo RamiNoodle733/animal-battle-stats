@@ -78,6 +78,7 @@ test('our counter knows each game at each place, the ways to their page, and how
     for (const way of ['top', 'menu', 'home']) assert.equal(countedAs('roblox_interest', { entry_point: way }), `roblox_${way}`);
     assert.equal(countedAs('roblox_play_click', { entry_point: 'matchup' }), 'roblox_animals'); // the two older games
     for (const not of [['roblox_interest', { entry_point: 'other' }], ['roblox_card', { game: 'x' }], ['roblox_play_click', { entry_point: 'round', game: 'x' }]]) assert.equal(countedAs(...not), '');
+    for (const name of ['today_waiting', 'today_thing']) assert.equal(countedAs(name), name);
     for (const name of COUNTED) assert.match(name, /^[a-z_\d]{1,40}$/);
 });
 

@@ -9,7 +9,10 @@ import PlayerStage from '../components/PlayerStage.astro';
 import economy from '../../../lib/economy.js';
 import { PRICES } from '../../../lib/collection.js';
 import { EXTRA, FINISH, STREAK } from '../../../lib/extreme-pay.mjs';
-import { rosterSize } from '../lib/catalog.js';
+import { animals, rosterSize } from '../lib/catalog.js';
+import { cardFiles } from '../lib/card.js';
+import { ROUNDS } from '../lib/extreme-diff-day.mjs';
+import { firstFrameGoal } from '../lib/guest-level.mjs';
 import { FINISH as MYSTERY, TRIES } from '../lib/mystery.mjs';
 import { FINISH as RARE } from '../lib/rare-day.mjs';
 import { SIZE } from '../lib/rare.mjs';
@@ -29,6 +32,8 @@ const looks = ITEMS.filter((item) => !item.free);
 const inOrder = (kind) => looks.filter((item) => item.kind === kind).sort((a, b) => (a.price || Infinity) - (b.price || Infinity) || (a.earn?.what === 'pass') - (b.earn?.what === 'pass'));
 const frames = inOrder('frame');
 const titles = inOrder('title');
+const cardPrice = Math.min(...Object.values(PRICES));
+const card = animals.find(animal => PRICES[animal.tier] === cardPrice);
 const about = Object.fromEntries(looks.map(({ id, kind, name, price, earn, desc }) => [id, { kind, name, price, earn, desc }]));
 
 const PAYS = [
@@ -68,26 +73,42 @@ const PAYS = [
             <h2 id="rw-levels">Levels</h2>
             <p data-road-goal></p>
             <ol data-road></ol>
+            <details class="rw-photos">
+                <summary>Photos</summary>
+                <ul data-credits></ul>
+            </details>
         </section>
         <section class="rw-today" aria-labelledby="rw-today">
             <h2 class="visually-hidden" id="rw-today">Today</h2>
             <div class="rw-xd">
                 <img class="rw-logo" src={art('logo-400')} width="400" height="265" alt="Extreme Diff" />
                 <p class="rw-run" data-x-run hidden><b>0</b><span>days in a row</span></p>
-                <p class="rw-say">Finish any daily game and the day counts.</p>
+                <p class="rw-say" data-member>Finish any daily game and the day counts.</p>
                 <div class="rw-road" data-x-road hidden>
                     <span class="rw-bar" role="img" data-x-bar></span>
                     <span class="rw-goal" data-x-goal aria-hidden="true"></span>
                     <p data-x-next></p>
                 </div>
-                <p class="rw-say" data-x-say>Finish today’s 7 fights for {FINISH.coins} BattlePoints, plus your score.</p>
-                <a class="btn btn-gold btn-lg" href="/extreme-diff" data-x-go>Play today’s 7 fights</a>
+                <p class="rw-say" data-x-say>Finish today’s {ROUNDS} fights for {FINISH.coins} BattlePoints, plus your score.</p>
+                <a class="btn btn-gold btn-lg" href="/extreme-diff" data-x-go>Play today’s {ROUNDS} fights</a>
             </div>
 
             <div class="rw-join" data-guest hidden>
-                <h2>Make a free account</h2>
-                <p>Your scores, your streak and everything you earn stay yours.</p>
-                <div class="btn-row"><a class="btn btn-gold" href="/signup?returnTo=%2Frewards">Sign up</a><a class="btn" href="/login?returnTo=%2Frewards">Log in</a></div>
+                <h2><Icon name="coin" size={44} lazy /><span data-waiting>{firstFrameGoal(frames[0].price)}</span></h2>
+                <div class="rw-things" data-things>
+                    {[0, 1].map(() => (
+                        <a data-thing>
+                            <span class="rw-mini"><span data-mini></span></span>
+                            <b></b><small></small>
+                        </a>
+                    ))}
+                    <a data-thing href={`/collection?animal=${card.slug}#cards`}>
+                        <img width="360" height="504" loading="lazy" src={cardFiles(card).thumb} alt={card.name} />
+                        <b>Animal card</b><small>Any animal, from {cardPrice}</small>
+                    </a>
+                </div>
+                <a class="btn btn-gold" href="/signup?returnTo=%2Frewards">Make a free account to keep them</a>
+                <a class="btn" href="/login?returnTo=%2Frewards">Log in</a>
             </div>
 
             <div class="rw-part" data-member>
@@ -151,12 +172,12 @@ const PAYS = [
                 <h2>Titles</h2>
                 <ul class="pf-plates rw-titles">
                     {titles.map((item) => (
-                        <li hidden={item.earn?.what === 'pass'}><button class="pf-plate" type="button" data-look={item.id} data-kind="title" aria-pressed="false"><b>{item.name}</b><small data-look-say>{item.price ? `${count(item.price)} BP` : item.desc}</small></button></li>
+                        <li hidden={item.earn?.what === 'pass'}><button class="pf-plate" data-earned={item.earn ? "" : undefined} type="button" data-look={item.id} data-kind="title" aria-pressed="false"><b>{item.name}</b><small data-look-say>{item.price ? `${count(item.price)} BP` : item.desc}</small></button></li>
                     ))}
                 </ul>
                 <a class="rw-row rw-cards" href="/collection">
                     <Icon name="cards" size={44} lazy />
-                    <div><b>Animal cards</b><small>Pick any of {rosterSize} by name, from {Math.min(...Object.values(PRICES))} BP.</small></div>
+                    <div><b>Animal cards</b><small>Pick any of {rosterSize} by name, from {cardPrice} BP.</small></div>
                     <span class="btn">Open</span>
                 </a>
                 {import.meta.env.PUBLIC_ABS_VIP === 'on' && <a class="btn" href="/vip">VIP for extra rounds and past days</a>}

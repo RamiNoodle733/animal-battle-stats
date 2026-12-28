@@ -105,6 +105,69 @@ async function visit(t, width, height, { guest = false, saved = false, broken = 
     return { page, go, fits, photos, choices };
 }
 
+for (const [width, height] of [[390, 844], [320, 568]]) {
+    for (const saved of [false, true]) test('Today and the three guest previews at ' + width + ', saved=' + saved, async t => {
+        const { page, go, fits } = await visit(t, width, height, { guest: true, saved });
+        const counted = [];
+        await page.route('**/api/tally', route => {
+            counted.push(route.request().postData());
+            return route.fulfill({ status: 204 });
+        });
+        await page.addInitScript(() => {
+            const animate = Element.prototype.animate;
+            window.landings = [];
+            Element.prototype.animate = function (frames, options) {
+                if (this.matches('[data-p-frame]')) window.landings.push(options.duration);
+                return animate.call(this, frames, options);
+            };
+        });
+        await go('/rewards');
+        const items = page.locator('[data-thing]');
+        await items.first().waitFor();
+        await items.first().scrollIntoViewIfNeeded();
+        assert.equal(await items.count(), 3);
+        assert.equal(await page.locator('.rw-say[data-member]').isVisible(), false);
+        assert.equal(await page.locator('[data-waiting]').textContent(), saved
+            ? game.coins + ' BattlePoints are waiting for you' : 'Score 100 in today’s 7 fights and your first frame is yours.');
+        assert.deepEqual(await items.locator('small').allTextContents(), saved
+            ? ['You can have this one', (800 - game.coins) + ' to go', 'Any animal, from 40']
+            : ['300 BP', '800 BP', 'Any animal, from 40']);
+        await fits();
+        for (const [i, id] of ['frame_statcard', 'frame_gold'].entries()) {
+            await items.nth(i).tap();
+            const frame = page.locator('[data-p-frame].' + id);
+            await frame.waitFor();
+            assert.equal(new URL(page.url()).hash, '#' + id);
+            assert.ok(await page.locator('[data-look="' + id + '"][aria-pressed="true"]').isVisible());
+            const style = await frame.evaluate(node => {
+                const css = getComputedStyle(node);
+                return [css.borderImageSource, css.borderTopWidth, css.boxShadow, getComputedStyle(node.firstElementChild).borderRadius];
+            });
+            assert.ok(style[0].includes('/images/ui/frames/' + id.slice(6) + '.webp'));
+            assert.ok(Math.abs(parseFloat(style[1]) - width * 0.05) < 1);
+            assert.deepEqual(style.slice(2), ['none', '3px']);
+            if (i === 1) {
+                await page.locator('[data-look="frame_frost"]').tap();
+                await page.locator('[data-p-frame].frame_frost').waitFor();
+                assert.equal(await page.locator('[data-t-name]').textContent(), 'Frost Glass');
+            }
+            await fits();
+            await page.locator('[data-view-to="today"]').tap();
+        }
+        assert.deepEqual(await page.evaluate(() => window.landings), width === 320 ? [] : [160, 160, 160]);
+        const url = new URL(await items.last().getAttribute('href'), live);
+        const slug = url.searchParams.get('animal');
+        assert.ok((await items.last().locator('img').getAttribute('src')).includes('/' + slug + '-thumb.webp'));
+        await items.last().tap();
+        await page.waitForURL(url.href);
+        await page.locator('[data-col][data-focus][data-state="ready"] .slot[data-slug="' + slug + '"]').waitFor();
+        assert.equal(await page.locator('.slot:visible').count(), 1);
+        assert.equal(counted.filter(name => name === 'today_waiting').length, Number(saved));
+        assert.equal(counted.filter(name => name === 'today_thing').length, 3);
+        await fits();
+    });
+}
+
 for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
     test('tables, profile and levels at ' + width, async t => {
         const { page, go, photos, choices, fits } = await visit(t, width, height, { broken: width === 320 });
@@ -138,6 +201,18 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         assert.equal(new URL(page.url()).hash, '#levels');
         assert.equal(await page.locator('[data-road] li').count(), grounds.length);
         assert.match(await page.locator('.road-next').textContent(), /Desert/);
+        assert.equal(await page.locator('[data-road] a').count(), 0);
+        assert.equal(await page.locator('[data-credits]').isVisible(), false);
+        await page.locator('.rw-photos summary').click();
+        const credits = require('../data/ground-credits.json');
+        const rows = page.locator('[data-credits] li');
+        assert.equal(await rows.count(), grounds.length);
+        for (const [i, { name, slug }] of grounds.entries()) {
+            const { sourcePage, artist, license, licenseUrl } = credits[slug];
+            assert.equal(await rows.nth(i).textContent(), [name, artist, license].join(' · '));
+            assert.deepEqual(await rows.nth(i).locator('a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
+                [sourcePage, licenseUrl].filter(Boolean));
+        }
         await fits();
     });
 

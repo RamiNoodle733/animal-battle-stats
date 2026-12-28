@@ -15,6 +15,35 @@ const rewards = require('../lib/rewards');
 // The site economy (lib/economy.js, lib/rewards.js, docs/ECONOMY.md): quests, the daily gift,
 // Season 1 and looks, decided on the server.
 
+test('each frame picture has four cuts inside the actual WebP', async () => {
+    const fs = require('node:fs');
+    const folder = require('node:path').join(__dirname, '../images/ui/frames');
+    const frames = require('../images/ui/frames/frames.json');
+    const sharp = require('sharp');
+    assert.deepEqual(fs.readdirSync(folder).filter(file => file.endsWith('.webp')).sort(),
+        Object.keys(frames).map(name => name + '.webp').sort());
+    for (const [name, { size, slice, repeat }] of Object.entries(frames)) {
+        assert.equal(economy.ITEM_BY_ID.get('frame_' + name)?.kind, 'frame', name);
+        const { width, height } = await sharp(folder + '/' + name + '.webp').metadata();
+        assert.deepEqual([width, height], [size, size], name);
+        assert.equal(slice.length, 4);
+        assert.ok(slice.every(n => Number.isInteger(n) && n > 0), name);
+        const [top, right, bottom, left] = slice;
+        assert.ok(top + bottom < height && left + right < width, name);
+        assert.equal(repeat, name === 'loyal' ? 'round' : 'stretch', name);
+    }
+});
+
+test('every shop frame has artwork or a season style', () => {
+    const frames = require('../images/ui/frames/frames.json');
+    const css = require('node:fs').readFileSync(require.resolve('../astro/src/styles/abs.css'), 'utf8');
+    for (const { id, kind } of economy.ITEMS) {
+        if (kind !== 'frame') continue;
+        if (id === 'frame_sunrise' || id === 'frame_season1') assert.ok(css.includes('.look-frame.' + id + ' { --frame-art:'), id);
+        else assert.ok(frames[id.slice(6)], id);
+    }
+});
+
 const NOW = Date.UTC(2026, 9, 1, 12);
 const TODAY = economy.dayIndex(NOW);
 

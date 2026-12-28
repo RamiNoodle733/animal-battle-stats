@@ -4,7 +4,11 @@ import { shade } from './ground.js';
 import { playerLink, rankedName } from './player-link.js';
 
 let photos;
-const colors = { frame_gold: '#ffd270', frame_frost: '#ade4ff', frame_lava: '#ffae89', frame_aurora: '#9defcc' };
+const colors = {
+    frame_gold: '#ffd270', frame_frost: '#ade4ff', frame_lava: '#ff9854', frame_aurora: '#58d6b0',
+    frame_statcard: '#53dfff', frame_oracle: '#ebb264', frame_loyal: '#eab185', frame_originals: '#e6b45c',
+    frame_streak: '#ff955f', frame_clutch: '#ffcf63', frame_lowhp: '#ff8787', frame_prism: '#bfafff'
+};
 
 // Lists pass a resolved animal and keep their existing grid cells and links.
 export function person(data, size = 'small', src) {

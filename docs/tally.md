@@ -20,6 +20,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     ton_extra_start, ton_extra_finish        One Ton extra runs, including shared practice runs
     ton_friend_start, ton_join               Opened a friend's challenge, joined from the table
     puzzle_more_start …                      its extra rounds
+    today_waiting                            a guest with points saw the three shop items on Today, once per page view
+    today_thing                              a guest tapped a frame or card on Today
     record_seen                              lifetime stats came into view, once per profile page view
     record_keep                              a guest tapped to keep stats with a name and password
     rare_start, rare_finish                  Rare Spawn, today's seven questions

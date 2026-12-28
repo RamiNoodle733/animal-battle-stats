@@ -41,16 +41,25 @@
 .rw-bar .is-next { animation: rw-next 1.4s ease-in-out infinite; }
 @keyframes rw-next { 50% { background: #b07c13; } }
 .rw-goal { display: none; }
-.rw-goal.look-frame { display: block; width: 28px; height: 36px; padding: 5px; border-radius: 7px; }
+.rw-goal.look-frame { display: block; width: 28px; height: 36px; --beam: 5px; }
 .rw-goal.look-frame::before { content: ""; display: block; height: 100%; background: #17100b; border-radius: 3px; }
 .rw-road p { grid-column: 1 / -1; font-size: .92rem; line-height: 1.35; text-wrap: balance; }
 .rw-say { font-size: .98rem; line-height: 1.4; text-wrap: pretty; }
 .rw-xd .btn { width: 100%; min-height: 54px; font-size: 1.35rem; }
 .rw-xd .btn-steel { min-height: 46px; font-size: 1.15rem; }
 
-.rw-join { display: grid; gap: 10px; }
-.rw-join p { color: var(--text-2); text-wrap: pretty; }
-.rw-join .btn { flex: 1; min-height: 48px; }
+.rw:not([data-state="user"]) .rw-say[data-member] { display: none; }
+.rw-join { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.rw .rw-join h2 { align-items: center; justify-content: start; line-height: 1.1; text-wrap: balance; }
+.rw-join h2 img { flex: none; }
+.rw-join .btn { min-height: 48px; padding: 6px 10px; white-space: normal; text-align: center; }
+.rw-things { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px 0; }
+.rw-things a { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; color: inherit; text-decoration: none; }
+.rw-things .rw-mini, .rw-things a > img { height: 112px; }
+.rw-things .rw-mini > span { width: 100%; height: 100%; }
+.rw-things a > img { width: 80px; max-width: 100%; object-fit: contain; }
+.rw-things b { font: 900 1.05rem/1.05 var(--font-display); }
+.rw-things small { font-size: .86rem; line-height: 1.2; text-wrap: balance; color: #ffd76a; }
 .rw-part { display: grid; gap: 7px; }
 .rw-part h2 { margin-bottom: 5px !important; }
 .rw-list { display: grid; gap: 7px; }
@@ -84,7 +93,7 @@
 .rw-try { display: grid; gap: 10px; scroll-margin-top: calc(var(--hud-h) + 8px); }
 .rw-try .pf-frame.look-frame { width: 100%; margin: 0; }
 .rw-try .pf-stage { height: 216px; border-radius: 12px; }
-.rw-try .look-frame .pf-stage { border-radius: 14px; }
+.rw-try .look-frame .pf-stage { border-radius: 3px; }
 .rw-try .pf-animal { inset: 5% 8% 32%; }
 .rw-try .pf-id { inset: auto 10px 10px; }
 .rw-try .pf-id [data-p-name] { font-size: clamp(1.05rem, calc((100cqw - 74px) / var(--em, 5)), 2.1rem); }
@@ -94,14 +103,18 @@
 .rw-pick b { font: 900 1.5rem/1 var(--font-display); letter-spacing: .01em; }
 .rw-pick p span { font-size: .88rem; line-height: 1.3; color: var(--text-2); text-wrap: pretty; }
 .rw-pick .pf-mini { grid-column: 1 / -1; grid-row: 2; margin: 0; }
-.rw-pick .btn { min-height: 48px; padding: 0 14px; font-size: 1.12rem; }
+.rw-pick .btn { min-height: 48px; padding: 6px 14px; font-size: 1.12rem; white-space: normal; text-align: center; }
+@media (max-width: 380px) {
+    .rw-pick { grid-template-columns: minmax(0, 1fr); }
+    .rw-pick .btn { width: 100%; }
+}
 .rw-looks { display: grid; gap: 12px; }
 .rw-looks h2:not(:first-child) { margin-top: 14px; }
 .rw-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 14px 8px; }
 .rw-frames button { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 5px; width: 100%; padding: 0; color: inherit; background: none; border: 0; }
-.rw-mini { display: block; width: 100%; max-width: 104px; padding: 6px; border-radius: 13px; }
-.rw-mini:not(.look-frame) { background: #2a221a; }
-.rw-mini > span { container-type: size; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 6; overflow: hidden; background: linear-gradient(180deg, rgba(15, 12, 10, .3), transparent 40%, rgba(15, 12, 10, .55)), url("/images/games/extreme-diff/land-800.webp") 50% 70% / auto 150%; border-radius: 8px; }
+.rw-mini { --beam: 10px; display: block; width: 100%; max-width: 104px; }
+.rw-mini:not(.look-frame) { padding: var(--beam); background: #2a221a; border-radius: 8px; }
+.rw-mini > span { container-type: size; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 6; overflow: hidden; background: linear-gradient(180deg, rgba(15, 12, 10, .3), transparent 40%, rgba(15, 12, 10, .55)), url("/images/games/extreme-diff/land-800.webp") 50% 70% / auto 150%; border-radius: 3px; }
 .rw-mini > .is-water { align-items: center; background-image: url("/images/games/extreme-diff/water-800.webp"); }
 .rw-mini img { --fit: .86; margin-bottom: 9%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .6)); }
 .rw-frames b { font: 900 1rem/1.05 var(--font-display); text-align: center; text-wrap: balance; }
@@ -110,9 +123,9 @@
 .rw-frames [data-is="locked"] .rw-mini { filter: saturate(.75) brightness(.8); }
 .rw-frames :is([data-is="worn"], [data-is="owned"]) small, .rw-titles :is([data-is="worn"], [data-is="owned"]) small { color: #7fe08f; }
 .rw-frames [aria-pressed="true"] .rw-mini { outline: 3px solid #f4ecdc; outline-offset: 2px; }
-.rw-titles button { width: 100%; }
-.rw-titles [data-is="locked"] { background: none; box-shadow: inset 0 0 0 1px #3a332a; border-left-color: #57503f; }
-.rw-titles [data-is="locked"] b { color: #b9b1a4; }
+.rw-titles button.pf-plate { width: 100%; background: #1d1712; border: 0; border-radius: 8px; }
+.rw-titles button.pf-plate:hover { background: #2a221a; }
+.rw-titles [data-earned] b { color: #d5d3ce; }
 .rw-titles button[aria-pressed="true"] { outline: 3px solid #f4ecdc; outline-offset: 1px; }
 .rw-cards { margin-top: 12px; }
 .rw-fair { font-size: .86rem; color: var(--text-2); }
@@ -161,8 +174,10 @@
     font-size: 14px; color: #fff; background: #211f1a center / cover;
 }
 [data-road] b { font: 900 22px/1.25 var(--font-display); }
-[data-road] small { display: block; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
-[data-road] a { color: inherit; text-decoration: underline; }
+.rw-photos { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+.rw-photos summary { padding: 14px; cursor: pointer; }
+.rw-photos li { margin-bottom: 8px; }
+.rw-photos a { color: inherit; text-decoration: underline; }
 [data-road] .road-open b { color: var(--gold); }
 [data-road] .road-next { order: -1; grid-column: 1 / -1; }
 [data-road] .road-next div { min-height: 170px; font-size: 16px; }

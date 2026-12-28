@@ -22,7 +22,7 @@
 .pf-frame { width: 100%; }
 .pf-frame.look-frame { width: calc(100% - 20px); margin-top: 10px; }
 .pf-stage { position: relative; isolation: isolate; overflow: hidden; height: clamp(300px, 88vw, 400px); background: #17100b; }
-.look-frame .pf-stage { border-radius: 15px; }
+.look-frame .pf-stage { border-radius: 3px; }
 .pf-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .pf-stage[data-arena="water"] .pf-land, .pf-stage[data-arena="land"] .pf-water { display: none; }
 .pf-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 7, 5, .5), transparent 24%, transparent 56%, rgba(10, 7, 5, .9) 88%, #0f0c0a); }

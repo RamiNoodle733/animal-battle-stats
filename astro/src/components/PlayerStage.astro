@@ -1,9 +1,14 @@
 ---
 // A player the way everyone sees them: their animal in the Extreme Diff arena with the frame they wear around
 // it, their level, name and title. Drawn by scripts/player-stage.js. Looks: styles/profile.css.
+import frames from '../../../images/ui/frames/frames.json';
+const frameStyles = Object.entries(frames).map(([name, { slice, repeat }]) =>
+    `.look-frame.frame_${name}{--frame-art:url("/images/ui/frames/${name}.webp") ${slice.join(' ')} ${repeat}}`
+).join('');
 const { heading: Name = 'h1' } = Astro.props;
 const art = (name) => `/images/games/extreme-diff/${name}.webp`;
 ---
+<style is:inline set:html={frameStyles}></style>
 <div class="pf-frame" data-p-frame>
     <div class="pf-stage" data-p-stage data-arena="land">
         <img class="pf-scene pf-land" src={art('land')} srcset={`${art('land-800')} 800w, ${art('land')} 1600w`} sizes="(max-width: 999px) 100vw, 440px" width="1600" height="900" alt="" />

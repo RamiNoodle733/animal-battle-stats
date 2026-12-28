@@ -4,11 +4,11 @@
 // numbers have to be the server's.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ACTIONS } = require('../lib/economy');
+const { ACTIONS, ITEMS } = require('../lib/economy');
 const { calculateLevelFromTotalXp } = require('../lib/xpSystem');
 const { EXTRA, payFor } = require('../lib/extreme-pay.mjs');
 const { dayNumber, dayStart, keepRound, saveKey } = require('../astro/src/lib/extreme-diff-day.mjs');
-const { PENDING, PICK, guestLevel, levelOf } = require('../astro/src/lib/guest-level.mjs');
+const { PENDING, PICK, guestLevel, levelOf, guestFrames, firstFrameGoal } = require('../astro/src/lib/guest-level.mjs');
 
 const today = dayNumber(Date.now());
 const noon = dayStart(today) + 12 * 3600000;
@@ -18,6 +18,27 @@ function device(entries = {}) {
 }
 const played = (score, more = {}) => ({ picks: Array.from({ length: 7 }, (_, index) => `animal-${index}`), startedAt: null, score, ...more });
 const pick = (index, at = noon) => ({ kind: 'fight', a: `a${index}`, b: `b${index}`, pick: `a${index}`, at });
+
+test('Today offers the best frame within reach and a different next frame', () => {
+    const shown = coins => guestFrames(ITEMS, coins).map(({ id, label }) => [id, label]);
+    const yes = 'You can have this one';
+    assert.deepEqual(shown(0), [['frame_statcard', '300 BP'], ['frame_gold', '800 BP']]);
+    assert.deepEqual(shown(25), [['frame_statcard', '275 to go'], ['frame_gold', '775 to go']]);
+    assert.deepEqual(shown(300), [['frame_statcard', yes], ['frame_gold', '500 to go']]);
+    assert.deepEqual(shown(332), [['frame_statcard', yes], ['frame_gold', '468 to go']]);
+    assert.deepEqual(shown(1200), [['frame_frost', yes], ['frame_lava', '300 to go']]);
+    assert.deepEqual(shown(3001), [['frame_prism', yes], ['frame_aurora', yes]]);
+});
+
+test('the first frame goal pays exactly the price on a first day', () => {
+    const price = Math.min(...ITEMS.filter(item => item.kind === 'frame' && item.price).map(item => item.price));
+    const goal = firstFrameGoal(price);
+    assert.equal(goal, 'Score 100 in today’s 7 fights and your first frame is yours.');
+    const score = Number(goal.split(' ')[1]);
+    assert.equal(payFor(score, 1).coins, price);
+    assert.ok(payFor(score - 1, 1).coins < price);
+    assert.equal(firstFrameGoal(price + 50), goal.replace('100', '150'));
+});
 
 test('a pick pays here what the server pays for one', () => {
     const { coins, xp, cap } = ACTIONS.matchup_call;

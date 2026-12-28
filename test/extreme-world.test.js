@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { nth, placeWords, shareWords, startWords } = require('../astro/src/lib/extreme-world.mjs');
+const { keepSpot, nth, placeWords, shareWords, spotOf, startWords } = require('../astro/src/lib/extreme-world.mjs');
 
 const world = (players, place, more = {}) => ({ finished: players + 40, players, best: 455, mine: { place, score: 300, below: players - place, staff: false, guest: false, ...more } });
 
@@ -49,4 +49,15 @@ test('what gets shared starts with the place', () => {
     assert.equal(shareWords(world(5, 3, { staff: true })), '');
     assert.equal(shareWords({ finished: 4, best: 455, mine: null }), '');
     assert.equal(shareWords(null), '');
+});
+
+test('the sign-up page names the place of this score on this day and of nothing else', () => {
+    const kept = {}; const store = { setItem: (key, value) => { kept[key] = value; }, getItem: (key) => kept[key] ?? null };
+    assert.equal(spotOf(5, 112, store), '');
+    keepSpot({ day: 5, score: 112, words: '3rd place is yours' }, store);
+    assert.equal(spotOf(5, 112, store), '3rd place is yours');
+    assert.equal(spotOf(6, 112, store), '', 'yesterday’s place is gone');
+    assert.equal(spotOf(5, 131, store), '', 'another score has another place');
+    kept['abs-spot'] = 'broken'; assert.equal(spotOf(5, 112, store), '');
+    assert.equal(spotOf(5, 112, null), '', 'storage is blocked');
 });

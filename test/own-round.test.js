@@ -324,9 +324,9 @@ test('the maker counts only wins with at most 15 HP, excluding the opponent itse
     assert.equal(closeWins({ ...engine, compareGroups: n => ({ probability: n / 100 }) }, models, { slug: 'same', arena: 'water' }), 2);
 });
 
-test('the counter knows only the five steps of a shared round', () => {
+test('the counter knows only the six steps of a shared round', () => {
     const { countedAs } = require('../astro/src/lib/counted.mjs');
-    for (const name of ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again']) assert.equal(countedAs(name), name);
+    for (const name of ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today']) assert.equal(countedAs(name), name);
     assert.equal(countedAs('own_unknown'), '');
 });
 

@@ -205,7 +205,7 @@ test('friends count all seven, land a medal after naming, and skip cleanly in pr
         if (width === 390) {
             assert.ok(await page.locator('[data-own] [data-end]').evaluate(end => {
                 const parts = ['[data-result]', '[data-rank]', '[data-strip]', '[data-name] input',
-                    '[data-name] button', '[data-again]', '[data-share]'];
+                    '[data-name] button', '[data-today]', '[data-share]', '[data-again]'];
                 const rects = parts.map(selector => end.querySelector(selector).getBoundingClientRect());
                 return rects.every((r, i) => r.height > 0 && r.top >= (i ? rects[i - 1].bottom - 1 : 0) && r.bottom <= innerHeight);
             }));
@@ -217,6 +217,8 @@ test('friends count all seven, land a medal after naming, and skip cleanly in pr
             "You're 1st of 2. Put your name on it." : "You're the first one. Put your name on it.");
         assert.equal(await page.locator('[data-own] [data-share]').evaluate(button => button.offsetTop === window.shareTop), true);
         assert.equal(await page.locator('[data-own] tbody tr').count(), size - 1);
+        assert.equal(await page.locator('.own-actions .btn-gold:visible').innerText(), 'Play today’s 7');
+        assert.equal(await page.locator('[data-today]').getAttribute('href'), '/extreme-diff');
         if (size > 1) {
             assert.equal(await page.locator('[data-own] caption').innerText(), '1 played');
             assert.match(await page.locator('[data-own] tbody').innerText(), /Sam/);

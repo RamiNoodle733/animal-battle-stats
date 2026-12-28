@@ -210,6 +210,12 @@ function finish() {
         `<li class="g-${grade}"><span class="visually-hidden">${LABELS[grade]}, ${points}</span></li>`).join('');
     $('[data-finish]').hidden = false;
     $('[data-rank]').textContent = rankFor(results).title + (practice ? ' · Practice. Your first score stays.' : '');
+    // Whoever came by a friend's link meets the daily game here, while today's is still open (site.js knows).
+    if (document.documentElement.classList.contains('daily-new')) {
+        $('[data-today]').hidden = false;
+        $('[data-again]').className = 'xd-link';
+        $('[data-share]').after($('[data-again]'));
+    }
     scores(true);
 }
 
@@ -253,6 +259,7 @@ $('[data-scores]').onclick = () => {
     scores(false);
 };
 $('[data-again]').onclick = () => count('own_make_again');
+$('[data-today]').onclick = () => count('own_today');
 $('[data-share]').onclick = () => share(code, '7 animals. Can you beat them, but only barely?');
 form.onsubmit = event => {
     event.preventDefault();

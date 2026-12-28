@@ -238,6 +238,7 @@ export async function handle(request, env) {
     const url = new URL(request.url);
     const { pathname, search } = url;
     const read = isRead(request.method);
+    if (/^\/api\/sunday-mail(\/|$)/.test(pathname)) return new Response(null, { status: 404 });
     if (pathname === '/api/backup-stream' || pathname.startsWith('/api/backup-stream/')) {
         return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     }

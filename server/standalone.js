@@ -630,6 +630,9 @@ async function handle(req, res) {
     decorateResponse(req, res);
     // takeEdgeClaims strips every x-abs-* header. This endpoint has its own
     // signature and must never pass through ordinary API error/request logging.
+    if (pathname === '/api/sunday-mail') {
+        return require('../lib/sunday-mail').route(req, res, EDGE_SECRET, search);
+    }
     if (pathname === '/api/backup-stream') {
         return require('../lib/backup').stream(req, res, serveNotFound, EDGE_SECRET);
     }

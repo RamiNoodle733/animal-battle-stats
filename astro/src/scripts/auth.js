@@ -26,7 +26,11 @@ if (optional) {
     const updates = form.querySelector('[data-updates]');
     const sync = () => {
         updates.hidden = !form.elements.email.value.trim();
-        if (updates.hidden) form.elements.updates.checked = false;
+        form.querySelector('[data-sunday]').hidden = updates.hidden || !optional.hasAttribute('data-place');
+        if (updates.hidden) {
+            form.elements.updates.checked = false;
+            form.elements.sundayPlace.checked = false;
+        }
     };
     form.elements.email.addEventListener('input', sync);
     optional.addEventListener('toggle', sync);
@@ -90,6 +94,11 @@ const providers = fetch('/api/auth?action=providers', { headers: { Accept: 'appl
     .then((response) => (response.ok ? response.json() : null))
     .then((body) => body?.data || null)
     .catch(() => null);
+if (optional) providers.then((ready) => {
+    if (!ready?.sundayMail) return;
+    optional.setAttribute('data-place', '');
+    form.querySelector('[data-sunday]').hidden = !form.elements.email.value.trim();
+});
 const providerRow = root.querySelector('[data-providers-row]');
 const guest = new Promise((known) => { if (window.ABS_AUTH === 'guest') known(); else document.addEventListener('abs:guest', known, { once: true }); });
 if (mode === 'signup') {
@@ -235,7 +244,7 @@ form.addEventListener('submit', async (event) => {
     show('');
     let result;
     if (mode === 'login') result = await post('login', { login: values.login.trim(), password: values.password });
-    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), password: values.password, ...(values.email && { email: values.email.trim(), updates: values.updates === 'on' }) });
+    else if (mode === 'signup') result = await post('signup', { username: values.username.trim(), password: values.password, ...(values.email && { email: values.email.trim(), updates: values.updates === 'on', ...(values.sundayPlace === 'on' && { sundayPlace: true }) }) });
     else if (mode === 'forgot') result = await post('forgot-password', { email: values.email.trim() });
     else result = await post('reset-password', { email: params.get('email'), token: params.get('token'), password: values.password });
     submitting = false;

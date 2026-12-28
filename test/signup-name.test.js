@@ -68,10 +68,21 @@ test('name-only signup creates a session and never sends mail, even with updates
     assert.equal(reset.body.message, 'If an account matches that email, a password reset link has been sent.');
     assert.equal(mail.length, 0);
 
-    const real = await call('signup', { ...player, username: 'RealHeron', email: address, updates: true });
+    const sunday = require('../data/sunday-mail.json');
+    const before = sunday.on;
+    t.after(() => { sunday.on = before; });
+    sunday.on = false;
+    const real = await call('signup', { ...player, username: 'RealHeron', email: address, updates: true, sundayPlace: true });
     assert.equal(real.code, 201);
     assert.ok(real.body.data.mailed && saved.at(-1).emailNotifications.newFeatures);
     assert.equal(mail.length, 1);
+    assert.ok(!saved.at(-1).emailNotifications.sundayPlace && !real.body.data.user.sundayMail);
+    sunday.on = true;
+    const opted = await call('signup', { ...player, username: 'PlaceHeron', email: 'place@example.org', sundayPlace: true });
+    assert.equal(opted.code, 201);
+    assert.ok(saved.at(-1).sundayClosed && !saved.at(-1).emailVerified);
+    const choices = opted.body.data.user.emailNotifications;
+    assert.ok(choices.sundayPlace && choices.enabled && !choices.newFeatures);
     assert.equal((await call('signup', { ...player, username: 'LastHeron', email: address })).code, 400);
 });
 

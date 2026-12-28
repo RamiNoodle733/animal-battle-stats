@@ -1,4 +1,6 @@
 ---
+import sunday from '../../../data/sunday-mail.json';
+import { privacy } from '../lib/sunday-mail.mjs';
 import { TWITCH_CLIENT_ID } from '../lib/extreme-chat.mjs';
 import LegalPage from '../components/LegalPage.astro';
 import { SITE, SOCIAL } from '../lib/site.js';
@@ -110,6 +112,7 @@ const SECTIONS = [
             <li>To run your account and the site's features: votes, Versus, tournaments, cards, rewards, leaderboards and profiles.</li>
             <li>To keep the site safe and fair: rate limits, moderation, and stopping cheating and spam.</li>
             <li>To understand what people use and enjoy, so we can make the site better.</li>
+            {sunday.on && <li>{privacy}</li>}
             <li>To send account emails (verifying your email, resetting your password). Notification emails go out only if you turn them on; they're all off by default.</li>
         </ul>
     </section>

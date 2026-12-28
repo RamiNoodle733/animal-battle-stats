@@ -1,7 +1,8 @@
 // Imported only after the server returned the owner's projection for one player.
 import { authApi, escapeHtml } from './site.js';
 
-const topics = { newFeatures: 'Feature and game updates', weeklyDigest: 'Weekly digest', tournamentUpdates: 'Tournament updates' };
+import { label } from '../lib/sunday-mail.mjs';
+const topics = { newFeatures: 'Feature and game updates', sundayPlace: label, tournamentUpdates: 'Tournament updates' };
 const date = (value) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const number = (value) => Number(value || 0).toLocaleString();
 

@@ -98,7 +98,7 @@ test('deletion makes a complete copy first, retries reuse it, TTL is exact and t
     for (const key of ['ChatMessage', 'Comment']) t.mock.method(model(key), 'find', async () => []);
     for (const key of ['Comment', 'ChatMessage', 'User', 'Notice']) t.mock.method(model(key), 'updateMany', async () => ({}));
     for (const key of ['PlayerNumbers', 'SaveBackup']) t.mock.method(model(key), key === 'PlayerNumbers' ? 'updateOne' : 'deleteOne', async () => ({}));
-    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
+    for (const key of ['Notice', 'Vote', 'MatchupVoteBallot', 'XpClaim', 'RewardClaim', 'SundayMail', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'TournamentSubmission', 'Presence']) {
         t.mock.method(model(key), 'deleteMany', async () => {
             assert.ok(state.copy && state.numbers);
             if (key === 'LeagueMember' && !state.failed) { state.failed = true; throw new Error('retry'); }

@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 // Settings on your own profile (pages/profile.astro): name, profile animal, Roblox, email, sign-ins,
 // password, log out and delete. Loaded only when the owner opens it.
 import { artVars, authApi as api, escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
@@ -61,10 +62,14 @@ export function makeSettings({ root, player, onChange, reload }) {
         sfx.coin();
         toast(message);
     }
-    form.addEventListener('submit', (event) => {
+    watch(form.elements.username);
+    watch(form.elements.displayName);
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const displayName = form.elements.displayName.value.trim();
         const username = form.elements.username.value.trim();
+        if (displayName !== (me.displayName || me.username) && await blocked(form.elements.displayName, displayName)) return;
+        if (username !== me.username && await blocked(form.elements.username, username)) return;
         const changes = {};
         if (displayName !== (me.displayName || me.username)) changes.displayName = displayName;
         if (username !== me.username) {

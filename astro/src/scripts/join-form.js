@@ -1,3 +1,4 @@
+import { blocked } from './check-field.js';
 // Downloaded on a tap or at the extra-round limit, along with its styles and the selected language.
 import '../styles/join-form.css';
 import { guestLevel } from '../lib/guest-level.mjs';
@@ -44,7 +45,7 @@ async function makeForm(button, joined, label, busy) {
     }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (submit.disabled) return;
+        if (submit.disabled || await blocked(username)) return;
         note.remove();
         for (const field of [username, password]) field.removeAttribute('aria-invalid');
         if (!/^[A-Za-z0-9_]{3,20}$/.test(username.value)) return wrong(username, say('Usernames are 3 to 20 letters, numbers or underscores.'));

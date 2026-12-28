@@ -29,6 +29,7 @@ const { publicPosts, serializeCommunityItem, PERSON_FIELDS, publicPerson } = req
 const threads = require('../lib/threads');
 const { tell } = require('../lib/news');
 const { enforceRequestSecurity } = require('../lib/request-security');
+const { contactIn, postWarning } = require('../astro/src/lib/contact.mjs');
 const { collectDescendantIds } = require('../lib/community-tree');
 
 function boundedInteger(value, fallback, min, max) {
@@ -50,6 +51,9 @@ module.exports = async function handler(req, res) {
     }
 
     if (!enforceRequestSecurity(req, res, { maxBodyBytes: 16 * 1024 })) return;
+    if (['POST', 'PUT', 'PATCH'].includes(req.method) && contactIn(req.body?.content)) {
+        return res.status(400).json({ success: false, error: postWarning });
+    }
 
     try {
         await connectToDatabase();

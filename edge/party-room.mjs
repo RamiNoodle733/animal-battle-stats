@@ -1,3 +1,5 @@
+import { contactIn, nameWarning } from '../astro/src/lib/contact.mjs';
+
 // The room of a party of Don't Wake the Lion (/dont-wake-the-lion): one Durable Object each, in the Worker for games between friends
 // (party.mjs). Nobody's phone is in charge, as in a streamer's room (rooms.mjs): the rules run here (astro/src/lib/lion.mjs), on this room's
 // clock. A phone says what somebody typed, and only animals out of our own list ever get to the others. docs/party.md
@@ -141,6 +143,9 @@ export class Party {
         let said = null;
         if (this.room && typeof text === 'string' && text.length <= 300) try { said = JSON.parse(text); } catch { /* not one of ours */ }
         if (!said || typeof said !== 'object') return hangUp(line, this.room ? 'odd' : 'closed');
+        if (said.t === 'say' && contactIn(said.text, { name: true })) {
+            return say(line, { t: 'no', n: said.n, is: 'contact', error: nameWarning });
+        }
         if (!id) return said.t === 'in' && LETTERS.test(said.me) ? this.sit(line, said) : hangUp(line, 'odd');
         if (this.lines.get(id) !== line) return; // an old line, on its way out
         if (this.tooMuch(id)) return hangUp(line, 'odd');

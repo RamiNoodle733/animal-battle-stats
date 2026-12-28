@@ -1,3 +1,4 @@
+import { blocked } from './check-field.js';
 // Log in, sign up, forgot and reset password. The server sets the session
 // cookie; this page only posts the form and sends the player back where they
 // came from (?returnTo=, same-origin paths only).
@@ -238,6 +239,7 @@ let submitting = false;
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitting || submit.disabled) return;
+    if (mode === 'signup' && await blocked(form.elements.username)) return;
     const values = fields();
     if (!validate(values)) return;
     submitting = true; submit.disabled = true; form.setAttribute('aria-busy', 'true');

@@ -1,7 +1,9 @@
+import { blocked, watch } from './check-field.js';
 import { authApi } from './site.js';
 import '../styles/name-field.css';
 
 export function nameField(input, preview = () => {}, autoFocus = true) {
+    watch(input);
     const feedback = document.createElement('div');
     feedback.className = 'name-feedback';
     feedback.innerHTML = '<small role="status" aria-live="polite"></small><div></div>';
@@ -13,6 +15,7 @@ export function nameField(input, preview = () => {}, autoFocus = true) {
 
     async function check(turn, seed) {
         const name = input.value.trim();
+        if (name && (await blocked(input, name) || turn !== version)) return;
         const { ok, body } = await authApi('name&name=' + encodeURIComponent(name));
         if (turn !== version || input.value.trim() !== name || !input.isConnected) return;
         if (input.readOnly) return;

@@ -28,7 +28,6 @@ export function makeReminder({ home, ...options }) {
     if (Number.isInteger(no) && today - no < 30) return makeBell(options);
 
     const button = box.querySelector('[data-home-tap]');
-    box.dataset.homeReady = '';
     let declined = false, busy = false, added = false, visible = false;
     const eligible = () => !declined && !standalone.matches
         && box.matches('[data-phase="over"] .xd-result:not(.extra) > [data-remind], [data-wait] > [data-remind]');

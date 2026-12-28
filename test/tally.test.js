@@ -201,6 +201,12 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     const said = await (await ask()).json();
     assert.equal(said.build, 'abc');
     assert.deepEqual(Object.values(said.days), [{ rare_start: 1, rare_untimed: 1 }]);
+    for (const step of ['seen', 'tap', 'on', 'no', 'add', 'off']) {
+        const name = 'remind_' + step;
+        assert.equal((await send(name)).status, 204, name);
+        assert.ok(read('docs/tally.md').includes(name));
+    }
+    assert.equal((await send('reminder_on')).status, 400);
     for (const { slug } of require('../data/zoos.json')) {
         for (const step of ['open', 'guess', 'done', 'send', 'on']) {
             const name = `zoo_${step}_${slug.replaceAll('-', '_')}`;
@@ -314,19 +320,24 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
-    names.push('home_seen', 'home_open', 'trial_seen');
+    names.push('home_seen', 'home_open', 'remind_seen', 'trial_seen');
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
-        const sent = [];
+        const sent = [], analytics = [];
         const measure = require('node:vm').runInNewContext(source + '\nmeasure', {
-            countedAs, ONCE, URLSearchParams, document: { addEventListener() {} }, window: {},
+            countedAs, ONCE, URLSearchParams, document: { addEventListener() {} }, window: { gtag: (_, name) => analytics.push(name) },
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_take', 'week_take', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
-        for (const name of [...names, ...names, ...taps]) measure(name);
-        assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
+        taps.push('remind_tap', 'remind_tap');
+        const outcomes = ['on', 'no', 'add', 'off'];
+        const events = outcomes.map(step => 'reminder_' + step);
+        for (const name of [...names, ...names, ...taps, ...events]) measure(name);
+        assert.deepEqual(analytics, webdriver ? [] : [...names, ...taps, ...events]);
+        assert.deepEqual(sent, webdriver ? [] : [...names, ...taps, ...outcomes.map(step => 'remind_' + step)].map(name => ['/api/tally', name]));
+        assert.equal(countedAs('reminder_open'), '');
     }
 });

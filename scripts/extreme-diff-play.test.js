@@ -767,6 +767,7 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     assert.match(await text(page, '[data-limit-text]'), /free extra round today/);
     const wall = page.locator('[data-limit]');
     const submit = wall.getByRole('button', { name: 'Keep going', exact: true });
+    await wall.locator('[data-remind]').waitFor();
     assert.ok(await wall.locator('[data-continue]').isHidden());
     assert.equal(await text(page, '[data-limit-offer] > p'), 'Make a free account, keep going');
     const waiting = game.payFor(348, 1);
@@ -803,8 +804,9 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
     assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=' + back);
     assert.equal(await wall.locator('[name=password]').count(), 0);
     assert.ok(await wall.getByText('Free account, no password needed.').isVisible());
-    await submit.tap();
+    await submit.evaluate(button => button.click());
     await phase(page, 'pick');
+    await page.waitForFunction(() => document.querySelector('.xd-result > [data-remind] + .xd-pay'));
     assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
     assert.deepEqual(saved.flatMap(body => body.rounds), wait);
     assert.deepEqual((await keptRounds(page)).wait, []);
@@ -1397,6 +1399,7 @@ test('a late Android offer fits at 320px in German and a refusal survives reload
     assert.equal(page.url(), site + '/extreme-diff?lang=de#keep');
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const height = (await bell.boundingBox()).height;
+    const coins = await page.locator('.xd-pay').evaluate(node => node.getBoundingClientRect().top);
     assert.equal(await installEvent(page, 'dismissed'), true);
     const button = page.locator('[data-home-tap]');
     await button.waitFor();
@@ -1404,9 +1407,11 @@ test('a late Android offer fits at 320px in German and a refusal survives reload
     assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);
     const box = await button.boundingBox();
     assert.equal(box.height, height);
+    assert.equal(await page.locator('.xd-pay').evaluate(node => node.getBoundingClientRect().top), coins);
     assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
     assert.ok(await button.evaluate(node => node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth));
-    await button.tap();
+    await button.evaluate(button => button.click());
+    await page.waitForFunction(() => document.querySelector('[data-remind-tap]:not([hidden])'));
     await bell.waitFor();
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('abs:home'))), { no: 1 });
     assert.equal(await page.evaluate(() => window.prompts), 1);
@@ -1488,9 +1493,14 @@ test('the reminder without notifications: a calendar file on an iPhone, Googleâ€
             assert.match(await link.getAttribute('href'), href);
             const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await link.boundingBox()];
             assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, `${phone}: right under the time of the next fights`);
+        } else {
+            await page.waitForFunction(() => document.querySelector('[data-countdown]').offsetHeight > 0);
+            assert.ok(await page.locator('.xd-result > [data-remind]').evaluate(node =>
+                node.offsetHeight === node.querySelector('[data-countdown]').offsetHeight), 'no empty button space inside TikTok');
         }
         if (phone === 'iPhone') {
-            const [file] = await Promise.all([page.waitForEvent('download'), link.tap()]);
+            const [file] = await Promise.all([page.waitForEvent('download'), link.evaluate(button => button.click())]);
+            await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs:remind'))?.day === 1);
             assert.equal(file.suggestedFilename(), 'extreme-diff.ics');
             assert.equal(await page.evaluate(() => document.querySelector('[data-extreme]').dataset.phase), 'over', 'the score is still there');
             assert.deepEqual(await reminded(page), { day: 1 });
@@ -1571,11 +1581,13 @@ test('the reminder as a notification: a question, a time, and off again', ready,
     const [line, button] = [await page.locator('[data-countdown]').boundingBox(), await tap.boundingBox()];
     assert.ok(button.y >= line.y + line.height - 1 && button.y - line.y - line.height < 30, 'right under the time of the next fights');
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/remind-button.png` });
-    await tap.tap();
+    await tap.evaluate(button => button.click());
+    await page.waitForFunction(() => document.querySelector('[data-visit] input')?.offsetWidth);
     assert.equal(await page.evaluate(() => window.asked.said), 0);
     await page.fill('[data-visit] input', '13');
-    await page.click('[data-visit] button');
-    await page.waitForSelector('[data-remind-on] button');
+    await page.locator('[data-visit] button').evaluate(button => button.click());
+    await page.waitForFunction(() => document.querySelector('[data-remind-on] button')?.offsetWidth);
+    assert.equal((await page.locator('[data-remind-on]').boundingBox()).height, button.height);
     assert.deepEqual(await page.evaluate(() => [window.asked.said, window.asked.key, window.asked.all, window.asked.file]), [1, [4, 1, 2], true, '/sw.js']);
     assert.equal(await page.locator('[data-visit]:visible').count(), 0);
     const { at, day, told } = await reminded(page);

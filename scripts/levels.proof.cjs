@@ -4,6 +4,7 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const mongoose = require('mongoose');
 const uri = process.argv[2] || '';
 if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?replicaSet=[\w-]+)?$/.test(uri)) {
@@ -34,7 +35,7 @@ async function ask(action, player, body, status) {
     else assert.ok(response.ok && reply.success, String(response.status));
     return reply.data;
 }
-const join = () => ask('signup', null, { username: 'Levels' + randomBytes(5).toString('hex'), password: randomBytes(16).toString('hex') });
+const join = () => ask('signup', null, { username: 'Levels' + letters(5), password: randomBytes(16).toString('hex') });
 async function run() {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
     assert.match(mongoose.connection.name, /-test$/);
@@ -91,4 +92,5 @@ run().catch(error => {
 }).finally(async () => {
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

@@ -9,7 +9,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?replicaS
     throw new Error('Provide a local replica set database ending in -test.');
 }
 const fresh = () => randomBytes(8).toString('hex');
-const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
+const { letters } = require('./made-up-names.cjs');
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = fresh() + fresh();
 process.env.GOOGLE_CLIENT_ID = fresh();
@@ -146,4 +146,5 @@ run().catch(error => {
 }).finally(async () => {
     global.fetch = request;
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

@@ -3,6 +3,7 @@
 // Run against a fresh local replica set after building the site.
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const http = require('node:http');
 const path = require('node:path');
 const mongoose = require('mongoose');
@@ -34,7 +35,7 @@ async function ask(endpoint, player, body, status = 200) {
     return (await response.json()).data;
 }
 async function signup() {
-    const username = 'Ton' + randomBytes(6).toString('hex');
+    const username = 'Ton' + letters(6);
     const password = randomBytes(16).toString('hex');
     const { token } = await ask('auth?action=signup', null, { username, password }, 201);
     const user = await User.findOne({ username }).lean();
@@ -107,4 +108,5 @@ proof().catch(error => {
 }).finally(async () => {
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

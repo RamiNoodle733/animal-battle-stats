@@ -41,9 +41,13 @@ const doc = (id, status, minutes) => ({ submissionKey: id, submissionId: id, use
     assert.deepEqual([now.name, now.expireAfterSeconds, now.partialFilterExpression], ['expiresAt_1', 0, { status: 'active' }]);
     ok('the old rule is swapped, no document is touched');
 
+    // The database looks for expired documents once a minute. Here it looks every second.
+    const look = (seconds) => mongoose.connection.db.admin().command({ setParameter: 1, ttlMonitorSleepSecs: seconds });
+    await look(1);
     await all.insertOne(doc('never-finished', 'active', -1));
     await sleep(6000);
     assert.deepEqual((await all.distinct('submissionKey')).sort(), ['finished', 'finished-soon-over', 'running'], 'only the unfinished one whose time is over goes');
+    await look(60);
     ok('a finished tournament stays although its old date has passed; an unfinished one goes');
 
     assert.equal(await keepFinishedTournaments(), 'already so');

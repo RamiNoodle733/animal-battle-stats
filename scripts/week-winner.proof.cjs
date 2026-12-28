@@ -106,4 +106,5 @@ proof().catch(error => {
     Date.now = clock;
     server.close();
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

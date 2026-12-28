@@ -3,6 +3,7 @@
 // After the site build, pass a local replica set with a fresh database ending in -test.
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
+const { letters } = require('./made-up-names.cjs');
 const http = require('node:http');
 const path = require('node:path');
 const mongoose = require('mongoose');
@@ -56,7 +57,7 @@ async function run() {
     const rounds = [daily, ...extras];
     const expected = rounds.map(item => replayRow(item, fighters));
     await ask('record', { rounds }, null, 401);
-    const username = 'Rec' + [...randomBytes(9)].map(b => 'bcdghjkmnpqrtvwx'[b & 15]).join('');
+    const username = 'Rec' + letters(5);
     const { token } = await ask('signup', { username, password: randomBytes(16).toString('hex') }, null, 201);
     const { _id: u } = await User.findOne({ username }).select('_id').lean();
     const post = batch => ask('record', { rounds: batch }, token);
@@ -127,4 +128,5 @@ run().catch(error => {
 }).finally(async () => {
     if (server.listening) await new Promise(resolve => server.close(resolve));
     await mongoose.disconnect();
+    process.exit(); // something the server does on the side may still hold the process open
 });

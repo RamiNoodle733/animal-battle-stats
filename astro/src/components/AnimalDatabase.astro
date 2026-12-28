@@ -24,7 +24,7 @@ const SORTS = [
 const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]));
 // Keep the original metric cell text. Extra precision avoids zero ounces or mph in data-us. The first rows bring theirs along,
 // the page's script gives the others theirs when they are laid out (347 rows of it would weigh more than the page may).
-const US_ROWS = 24;
+const US_ROWS = 17;
 const columns = [
     ['weight', (a) => fmtWeight(a.weight_kg, false, true)], ['speed', (a) => fmtSpeed(a.speed_mps)],
     ['length', (a) => fmtLength(a.length_cm)], ['bite', (a) => fmtBite(a.bite_force_n)]
@@ -98,12 +98,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             data-group={animal.group}
                             data-tier={animal.tier}
                             data-rank={animal.rank}
-                            data-attack={animal.attack}
-                            data-defense={animal.defense}
-                            data-agility={animal.agility}
-                            data-stamina={animal.stamina}
-                            data-intelligence={animal.intelligence}
-                            data-special={animal.special}
                             data-weight={animal.weight_kg || 0}
                             data-speed={animal.speed_mps || 0}
                             data-length={animal.length_cm || 0}
@@ -120,10 +114,9 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             </th>
                             <td class="c-tier"><span class={`tier-badge sm tier-${animal.tier.toLowerCase()}`}>{animal.tier}</span></td>
                             <td class={`c-pwr t-${animal.tier.toLowerCase()}`}>{fmtScore(animal.powerIndex)}</td>
-                            {/* These six are cells 5 to 10 of every row. The styles find them by that place, which saves 2 KB. */}
                             {STATS.map((stat) => {
                                 const value = Number(animal[stat.key]) || 0;
-                                return <td class="c-stat" data-g={grade(value)} style={`--v:${Math.min(100, value)}`}><b>{fmtScore(value)}</b></td>;
+                                return <td class="c-stat" data-col={stat.key} data-g={grade(value)} style={`--v:${Math.min(100, value)}`}><b>{fmtScore(value)}</b></td>;
                             })}
                             {columns.map(([key, format]) => {
                                 const value = qualified(format(animal), animal.labels?.[key]);
@@ -203,11 +196,12 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     const more = db.querySelector('[data-more]');
     let matched = rows;
     let limit = WINDOW;
-    // What sorting and filtering ask about, read once.
-    const NUMBERS = ['rank', 'attack', 'defense', 'agility', 'stamina', 'intelligence', 'special', 'weight', 'speed', 'length', 'bite'];
+    // What sorting and filtering ask about, read once. The six ratings already stand in their own cells: a second copy on every row was 7 KB.
+    const NUMBERS = ['rank', 'weight', 'speed', 'length', 'bite'];
+    const ratingsOf = (row) => [...row.querySelectorAll('.c-stat')].map((cell) => [cell.dataset.col, Number(cell.style.getPropertyValue('--v'))]);
     let facts = null;
     const nameOf = (row) => row.querySelector('.c-name b').textContent;
-    const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
+    const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries([...NUMBERS.map((key) => [key, Number(row.dataset[key])]), ...ratingsOf(row)]) }));
     // Pounds, mph, feet: the same as the first rows have in the page itself.
     const US = document.documentElement.classList.contains('us-units') && {
         weight: (kg) => fmtWeight(kg, false, true), speed: fmtSpeed, length: (cm) => fmtLength(cm), bite: (newtons) => fmtBite(newtons)
@@ -550,12 +544,12 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .db-table td.c-pwr.t-s { color: var(--gold-2); text-shadow: 0 0 12px rgba(246, 180, 0, 0.4); }
     .db-table td.c-pwr.t-d, .db-table td.c-pwr.t-f { color: var(--text-2); }
     td.c-stat b::after { content: ""; display: block; height: 3px; margin: 5px auto 0; width: 40px; border-radius: 2px; background: linear-gradient(90deg, var(--stat) calc(var(--v) * 1%), rgba(255, 255, 255, 0.1) 0); }
-    .dbp :is([data-col="attack"], td:nth-child(5)) { --stat: var(--atk); }
-    .dbp :is([data-col="defense"], td:nth-child(6)) { --stat: var(--def); }
-    .dbp :is([data-col="agility"], td:nth-child(7)) { --stat: var(--agi); }
-    .dbp :is([data-col="stamina"], td:nth-child(8)) { --stat: var(--sta); }
-    .dbp :is([data-col="intelligence"], td:nth-child(9)) { --stat: var(--int); }
-    .dbp :is([data-col="special"], td:nth-child(10)) { --stat: var(--spl); }
+    .dbp [data-col="attack"] { --stat: var(--atk); }
+    .dbp [data-col="defense"] { --stat: var(--def); }
+    .dbp [data-col="agility"] { --stat: var(--agi); }
+    .dbp [data-col="stamina"] { --stat: var(--sta); }
+    .dbp [data-col="intelligence"] { --stat: var(--int); }
+    .dbp [data-col="special"] { --stat: var(--spl); }
     .c-num { width: 84px; --us-size: .84rem; font-size: var(--us-size); color: var(--text-2); white-space: nowrap; }
     .c-pick { width: 48px; }
     .db-table thead th.c-pick { font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); }
@@ -568,8 +562,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     .c-pick button:hover { color: #1d1400; background: var(--gold-2); border-color: var(--gold-2); }
     .c-pick button[aria-pressed="true"] { color: #1d1400; background: var(--gold); border-color: var(--gold-2); box-shadow: 0 0 10px rgba(246, 180, 0, 0.4); }
     /* The sorted column is lit. */
-    .dbp[data-sort="attack"] :is([data-col="attack"], td:nth-child(5)), .dbp[data-sort="defense"] :is([data-col="defense"], td:nth-child(6)), .dbp[data-sort="agility"] :is([data-col="agility"], td:nth-child(7)),
-    .dbp[data-sort="stamina"] :is([data-col="stamina"], td:nth-child(8)), .dbp[data-sort="intelligence"] :is([data-col="intelligence"], td:nth-child(9)), .dbp[data-sort="special"] :is([data-col="special"], td:nth-child(10)),
+    .dbp[data-sort="attack"] [data-col="attack"], .dbp[data-sort="defense"] [data-col="defense"], .dbp[data-sort="agility"] [data-col="agility"],
+    .dbp[data-sort="stamina"] [data-col="stamina"], .dbp[data-sort="intelligence"] [data-col="intelligence"], .dbp[data-sort="special"] [data-col="special"],
     .dbp[data-sort="weight"] [data-col="weight"], .dbp[data-sort="speed"] [data-col="speed"] { background-color: rgba(255, 255, 255, 0.045); }
     .dbp[data-sort="weight"] td[data-col="weight"], .dbp[data-sort="speed"] td[data-col="speed"] { color: #fff; font-weight: 750; }
 
@@ -649,8 +643,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
         .vt-b { min-width: 44px; height: 30px; border-radius: 5px; }
         .vt-b::before { width: 9px; height: 6px; }
         .db-table thead .c-votes button { font-size: 0.72rem; letter-spacing: 0.02em; }
-        .dbp[data-sort="attack"] :is([data-col="attack"], td:nth-child(5)), .dbp[data-sort="defense"] :is([data-col="defense"], td:nth-child(6)), .dbp[data-sort="agility"] :is([data-col="agility"], td:nth-child(7)),
-        .dbp[data-sort="stamina"] :is([data-col="stamina"], td:nth-child(8)), .dbp[data-sort="intelligence"] :is([data-col="intelligence"], td:nth-child(9)), .dbp[data-sort="special"] :is([data-col="special"], td:nth-child(10)),
+        .dbp[data-sort="attack"] [data-col="attack"], .dbp[data-sort="defense"] [data-col="defense"], .dbp[data-sort="agility"] [data-col="agility"],
+        .dbp[data-sort="stamina"] [data-col="stamina"], .dbp[data-sort="intelligence"] [data-col="intelligence"], .dbp[data-sort="special"] [data-col="special"],
         .dbp[data-sort="weight"] [data-col="weight"], .dbp[data-sort="speed"] [data-col="speed"] { display: table-cell; }
         .db-table .c-name { min-width: 0; width: auto; }
         .c-rank { width: 34px; font-size: 0.95rem; }

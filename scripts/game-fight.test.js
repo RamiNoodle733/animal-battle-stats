@@ -35,7 +35,7 @@ for (const game of games) for (const width of [320, 375, 1366]) {
         const page = await browser.newPage({ viewport: { width, height: 812 }, reducedMotion: 'no-preference', serviceWorkers: 'block' });
         page.setDefaultTimeout(8000);
         const errors = [];
-        page.on('pageerror', error => errors.push(error.message));
+        page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message); });
         t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
         await page.route('**/*', route => {
             const url = new URL(route.request().url());

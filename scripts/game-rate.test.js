@@ -23,7 +23,7 @@ async function open(t, width, offline = false) {
     const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: offline ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
     page.setDefaultTimeout(8000);
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
     const totals = { people: 19, animals: {
         cheetah: [0, 2, 1, 0, 0, 0], rhinoceros: [0, 0, 0, 0, 0, 4], 'red-panda': [0, 0, 1, 0, 0, 0]

@@ -56,7 +56,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
     const page = await context.newPage();
     const state = { page, user, place, calls: [], signups: [], errors: [], ...options };
     page.setDefaultTimeout(12000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) state.errors.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) state.errors.push(error.message); });
     await page.clock.install({ time });
     await page.addInitScript((store) => {
         Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });

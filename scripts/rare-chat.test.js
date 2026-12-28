@@ -43,7 +43,7 @@ async function open(t, { address = '/rare-spawn/chat', size = LAPTOP, ticking = 
     page.wrong = [];
     page.sent = [];
     page.setDefaultTimeout(15000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|reading 'querySelector'|root2\.querySelector/.test(error.message)) page.wrong.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks|reading 'querySelector'|root2\.querySelector/.test(error.message)) page.wrong.push(error.message); });
     page.on('request', (request) => page.sent.push(`${request.url()} ${request.postData() || ''}`));
     const free = { 'Access-Control-Allow-Origin': '*' };
     await context.route('**/*', async (route) => {

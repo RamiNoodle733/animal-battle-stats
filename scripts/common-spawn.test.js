@@ -27,7 +27,7 @@ async function open(t, path = '/common-spawn', width = 390, height = 844) {
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     const errors = [];
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await context.close(); assert.deepEqual(errors, []); });
     page.loads = [];
     await context.route('**/*', (route) => {

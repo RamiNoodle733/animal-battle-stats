@@ -74,7 +74,7 @@ export async function chooseName(user, saveGames) {
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (input.readOnly || await blocked(input)) return;
+        if (input.readOnly || await blocked(input) || input.readOnly) return;
         input.readOnly = true;
         const username = input.value.trim();
         const body = { username, firstChoice: true };

@@ -124,7 +124,7 @@ async function start() {
     };
     form.onsubmit = async event => {
         event.preventDefault();
-        if (busy || picked.length !== ROUNDS || (!account && await blocked(input))) return;
+        if (busy || picked.length !== ROUNDS || (!account && await blocked(input)) || busy) return;
         busy = true;
         const play = event.submitter?.value === 'play';
         const name = account ? undefined : input.value.trim();

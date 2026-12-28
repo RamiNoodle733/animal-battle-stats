@@ -14,6 +14,7 @@ if (!/^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/[\w-]+-test(?:\?|$)/.tes
 }
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
+const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
 const mail = [];
 require('../lib/email').sendEmail = async (message) => { mail.push(message); };
 const User = require('../lib/models/User');
@@ -26,7 +27,7 @@ async function proof() {
     await User.init();
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const origin = 'http://127.0.0.1:' + server.address().port;
-    const suffix = randomBytes(5).toString('hex');
+    const suffix = letters(5);
     const username = 'Heron_' + suffix;
     const password = randomBytes(12).toString('hex');
     const address = suffix + '@example.org';

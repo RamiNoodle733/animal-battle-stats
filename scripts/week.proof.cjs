@@ -13,6 +13,7 @@ if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/[\w-]+-test(\?|$)/.test(uri)
 }
 process.env.MONGODB_URI = uri;
 process.env.JWT_SECRET = randomBytes(32).toString('hex');
+const letters = (n) => randomBytes(n).toString('hex').replace(/./g, (c) => 'bcdfghjkmnpqrtvw'[parseInt(c, 16)]); // digits could look like a phone number
 const { handle } = require('../server/standalone');
 const User = require('../lib/models/User');
 const RewardClaim = require('../lib/models/RewardClaim');
@@ -60,7 +61,7 @@ async function ask(path, token, body) {
     return result.data;
 }
 const signup = () => ask('auth?action=signup', null, {
-    username: 'Week' + randomBytes(6).toString('hex'), password: randomBytes(16).toString('hex')
+    username: 'Week' + letters(6), password: randomBytes(16).toString('hex')
 });
 const place = (token, xp = 20000) => ask('community?action=week&xp=' + xp, token);
 const board = () => ask('community?action=leaderboard&board=week');

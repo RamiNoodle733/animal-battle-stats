@@ -89,7 +89,8 @@ export function contactIn(text, { name = false } = {}) {
     const plain = text.normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '')
         .replace(/[’‘]/g, "'").replace(/[\u2010-\u2014\u2212]/g, '-').replace(/\s+/g, ' ').trim();
     const raw = plain.toLowerCase();
-    const inName = name ? raw.replace(/\D/g, '') : '';
+    // Only digits that stand together, an o or l among them, can be a number to call: "leo2012bear2015" is two years.
+    const inName = name ? raw.slice(0, 200).replace(/(\d)o(?=\d)/g, (_, d) => d + '0').replace(/(\d)l(?=\d)/g, (_, d) => d + '1').split(/\p{L}+/u).map(part => part.replace(/\D/g, '')).sort((a, b) => b.length - a.length)[0] : '';
     if (inName.length >= 7 && !harmless(inName)) return 'phone';
     const s = raw.replace(/\b[a-z](?:[ .][a-z]\b)+/g, word => word.replace(/[ .]/g, ''))
         .replace(/\$nap|sn[@4]p/g, 'snap').replace(/1nsta/g, 'insta');

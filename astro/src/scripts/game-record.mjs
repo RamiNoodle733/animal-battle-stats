@@ -1,3 +1,4 @@
+import { readTon } from './one-ton-save.js';
 import plan from '../../../data/mystery-fighters.json' with { type: 'json' };
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { addGames, games, identity, makeRow, mergeRows, oldBests, valid } from '../../../lib/game-record.mjs';
@@ -115,7 +116,7 @@ function bestFor(owner) {
     return oldBests(result);
 }
 export function deviceGames() {
-    return addGames(games.flatMap(game => pending(game)), { best: bestFor() });
+    return addGames(games.flatMap(game => pending(game)), { best: bestFor(), economy: { ton: readTon().stats } });
 }
 
 let sending = Promise.resolve();

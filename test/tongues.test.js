@@ -13,7 +13,8 @@ const lite = path.join(root, 'dist', 'data', 'animals-lite.json');
 const built = { skip: !fs.existsSync(lite) && 'dist/ not built' };
 const load = (...folder) => Object.fromEntries(fs.readdirSync(path.join(root, 'data', 'tongues', ...folder)).filter((name) => name.endsWith('.json')).map((name) => [name.slice(0, 2), JSON.parse(read('data', 'tongues', ...folder, name))]));
 const FILES = load();
-const DAILY = load('daily'); // the seven fights of the day: their lines, and the jokes under a fight
+const DAILY = load('daily');
+for (const [code, { lines }] of Object.entries(load('vip'))) Object.assign(DAILY[code].lines, lines); // the seven fights of the day: their lines, and the jokes under a fight
 const CHAT = JSON.parse(read('test', 'fixtures', 'tongues-chat.json'));
 const speaking = import('../astro/src/lib/tongue.mjs');
 const finding = import('../astro/src/lib/tongue-finder.mjs');
@@ -94,13 +95,15 @@ test('the seven fights of the day: every line in every language, and jokes for e
     assert.deepEqual(Object.keys(DAILY).sort(), Object.keys(FILES).sort());
     const wanted = new Set();
     for (const line of linesIn(read('astro', 'src', 'lib', 'record-line.mjs'))) wanted.add(line);
-    for (const file of ['scripts/extreme-diff.js', 'scripts/next-opponent.js', 'scripts/week-place.js', 'lib/week-standing.mjs', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
+    for (const file of ['scripts/extreme-diff.js', 'scripts/extra-rounds.js', 'scripts/past-days.js', 'scripts/next-opponent.js', 'scripts/week-place.js', 'lib/week-standing.mjs', 'scripts/next-reveal.js', 'scripts/extreme-diff-pay.js', 'scripts/extreme-diff-remind.js', 'scripts/extreme-diff-rivals.js', 'scripts/extreme-diff-world.js', 'scripts/extreme-diff-league.js', 'lib/league.mjs', 'lib/extreme-world.mjs']) for (const line of linesIn(read('astro', 'src', file))) wanted.add(line);
     for (const line of linesIn(read('astro', 'src', 'scripts', 'rivals.js').replaceAll('inWords(', 'say('))) wanted.add(line);
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);
     const english = ['Extreme', 'Diff', 'HP', 'BattlePoints', 'Extreme Diff', 'Extreme Diff, the daily animal fight game', // names
         'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.']; // written by a script, or part of a line
-    for (const line of standing(read('astro', 'src', 'components', 'ExtremeDiff.astro'))) if (!english.includes(line)) wanted.add(line);
+    for (const file of ['ExtremeDiff.astro', 'ExtraLimit.astro', 'RoundReminder.astro']) {
+        for (const line of standing(read('astro', 'src', 'components', file))) if (!english.includes(line)) wanted.add(line);
+    }
     for (const line of ['Name an animal that wins the fight,<br>but only barely.', 'Say you’re fighting a <b>gray wolf</b>', 'How Extreme Diff works']) wanted.add(line);
     for (const line of ['You fight this next.<br>What is it?', 'Type your guess', 'Lock it in', 'The hidden animal is out', 'Look']) wanted.add(line);
     const page = read('astro', 'src', 'pages', 'extreme-diff.astro');

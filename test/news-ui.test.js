@@ -56,10 +56,11 @@ test('two latest answers stay open across branches and a link also opens and foc
 
 test('the person renderer uses only the public name and profile and suppresses all anonymous cosmetics', async () => {
     const context = { escapeHtml: String, loadAnimalIndex: async () => [{ n: 'Lion', i: '/photo' }] };
+    vm.runInNewContext(script('player-link').replaceAll('import.meta.env', '({ PUBLIC_ABS_VIP: "on" })').replace(/^export /gm, ''), context);
     load('person', context);
-    const data = { authorUsername: 'PlayerA', profileAnimal: 'Lion', profileUrl: '/profile/PlayerA', title: 'Rookie', vip: true, nameColor: '#ffeeaa' };
+    const data = { authorUsername: 'PlayerA', profileAnimal: 'Lion', profileUrl: '/profile/PlayerA', title: 'Rookie', vip: true, vipNumber: 17, nameColor: '#ffeeaa' };
     const html = await context.person(data, 'row');
-    for (const text of ['person-row', 'href="/profile/PlayerA"', '/photo', '#ffeeaa', 'Rookie', 'VIP']) assert.ok(html.includes(text));
+    for (const text of ['person-row', 'href="/profile/PlayerA"', '/photo', '#ffeeaa', 'Rookie', 'VIP #17']) assert.ok(html.includes(text));
     const anon = await context.person({ ...data, isAnonymous: true });
     assert.match(anon, /Somebody/);
     assert.doesNotMatch(anon, /PlayerA|Rookie|VIP|href|photo|ffeeaa/);

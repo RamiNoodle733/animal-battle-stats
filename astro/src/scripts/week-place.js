@@ -10,7 +10,7 @@ import { doneToday } from './daily-three.js';
 import { answerEarly } from './early-tap.js';
 import { stopOneTap } from './one-tap.js';
 import { person } from './person.js';
-import { weekPlace } from './player-link.js';
+import { rankedName, weekPlace } from './player-link.js';
 import { escapeHtml as esc, joinedHere, loadAnimalIndex, waitingSaved } from './site.js';
 
 function hint(place) {
@@ -28,7 +28,9 @@ function play(user, again) {
         return { label: say('Play Extreme Diff'), pay: say('+{n} XP and more', { n: FINISH.xp }), href: diff };
     }
     const left = (user ? user.economy.extreme?.extra?.left ?? EXTRA.most : EXTRA.most) - keptRounds().wait.length;
-    if (left > 0) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
+    const starts = keptRounds().starts;
+    const available = user ? user.allowance?.left !== 0 : starts?.day !== dayNumber(Date.now());
+    if (available && left > 0 && (user?.allowance?.used || 0) < EXTRA.most) return { label: say('One more round'), pay: '+' + EXTRA.xp + ' XP', href: diff + '#more', more: true };
     const game = THREE.find((one) => one !== 'extreme-diff' && !done.includes(one));
     if (game === 'rare-spawn') return { label: say('Play Rare Spawn'), href: (code === 'en' || code === 'ja' ? '' : '/' + code) + '/rare-spawn' };
     if (game) return { label: say('Play Mystery Fighter'), href: '/mystery-fighter' };
@@ -37,6 +39,7 @@ function play(user, again) {
 
 export function makeWeek(root, signedIn) {
     const box = root.querySelector('[data-week-place]');
+    const back = () => root.dataset.resume || location.pathname + location.search;
     const again = root.matches('[data-extreme]') && root.querySelector('[data-again]');
     let request, timer, seen, sent;
     function hide() {
@@ -66,12 +69,13 @@ export function makeWeek(root, signedIn) {
             await openJoin(button, async () => {
                 measure('week_join');
                 wait();
+                if (root.dataset.resume) return location.assign(back());
                 const user = await joinedHere().catch(() => null);
                 if (!user) return location.reload();
                 signedIn(user);
             });
         } catch {
-            location.assign('/signup?returnTo=' + encodeURIComponent(location.pathname + location.search));
+            location.assign('/signup?returnTo=' + encodeURIComponent(back()));
         }
     }
 
@@ -87,10 +91,10 @@ export function makeWeek(root, signedIn) {
             const drawn = person(row, 'week', '');
             const name = row.you ? `<b>${esc(say('You'))}</b>` : drawn.name;
             const level = row.you && !user ? levelOf(place.xp) : Number(row.level) || 1;
-            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${name}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
+            return `<li${row.you ? ' class="is-me"' : ''}><div class="wp-line"><b>${count(row.rank)}</b>${drawn.avatar}${rankedName(row, name)}<i title="${esc(say('Level {n}', { n: level }))}">${level}</i><strong>${count(row.rankedXp)} XP</strong></div>` +
                 (row.you ? `<div class="wp-hint">${esc(hint(place))}</div><div class="wp-actions">${take}${button}</div>` : '') + '</li>';
         }).join('');
-        const slots = list.querySelectorAll('.wp-line > span');
+        const slots = list.querySelectorAll('.wp-line > span:first-of-type');
         loadAnimalIndex().then((animals) => place.rows.forEach((row, index) => {
             const { profileAnimal } = row;
             const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());

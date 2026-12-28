@@ -1,3 +1,4 @@
+import { rankedName } from './player-link.js';
 import { person } from './person.js';
 // The leagues somebody is in (lib/leagues.js, lib/league.mjs), on Extreme Diff's start and score screens: one table for a
 // group of friends, every day. A guest is known by a key that stays in this browser. The rows look like the rivals'
@@ -117,7 +118,7 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         if (row.guest) return `<li class="is-me"><span class="rv-row xl-new">${place}${faceButton()}${nameField()}${score === null ? '' : end}</span></li>`;
         const under = table.old ? '' : about(row, which);
         const last = editing && table.yours && !you ? `<button class="rv-away" type="button" data-league-out="${esc(row.id)}" aria-label="${say('Take {name} out', { name: esc(row.name) })}">×</button>` : end;
-        return `<li class="${you ? 'is-me' : ''}"><span class="rv-row">${place}${face(row)}<span class="rv-who"><b>${esc(row.name)}</b>${under ? `<small>${under}</small>` : ''}</span>${last}</span></li>`;
+        return `<li class="${you ? 'is-me' : ''}"><span class="rv-row">${place}${face(row)}<span class="rv-who"><b>${rankedName(row.person || {}, esc(row.name))}</b>${under ? `<small>${under}</small>` : ''}</span>${last}</span></li>`;
     }
     // The best `most` rows, and this person's own.
     function top(rows, you, which, most) {

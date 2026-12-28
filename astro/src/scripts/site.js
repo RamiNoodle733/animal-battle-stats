@@ -6,8 +6,9 @@ import { searchAnimals, escapeHtml } from '../lib/animal-search.mjs';
 export { searchAnimals, escapeHtml };
 import './track.js';
 import './analytics.js';
-import { dayNumber, dropRounds, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
+import { dayNumber, dropRounds, keptRounds, keepStarts, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
+import { rankedName } from './player-link.js';
 import { importGames } from '../lib/device-run.mjs';
 import { mayBeLive } from '../lib/live-hours.mjs';
 
@@ -273,7 +274,7 @@ export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN
         })
         .catch(() => ({ ok: false, status: 0, body: {} }))
         .finally(() => clearTimeout(patience));
-    if (method === 'POST' && ['daily-games', 'extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion'].includes(action)) {
+    if (method === 'POST' && ['daily-games', 'extreme', 'bracket', 'beat', 'mystery', 'rare', 'lion', 'ton', 'ton-extra'].includes(action)) {
         savingScores.add(request);
         request.finally(() => savingScores.delete(request));
     }
@@ -328,7 +329,7 @@ function paintChip(user) {
     chip.classList.remove('is-asking', 'has-level');
     try { localStorage.removeItem('abs:level'); } catch { /* storage is blocked */ }
     chip.innerHTML = `<span class="lvl" title="Level ${level}">${level}</span>
-        <span class="who"><span>${escapeHtml(user.displayName || user.username)}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
+        <span class="who"><span>${rankedName(user, escapeHtml(user.displayName || user.username))}</span><span class="xpbar"><i style="width:${progress}%"></i></span></span>
         <span class="bp" title="BattlePoints" data-wallet><img src="${COIN}" alt="" width="20" height="20"><span data-wallet-n>${Number(user.battlePoints || 0).toLocaleString('en-US')}</span></span>`;
     paintBadge(user.economy?.ready);
     document.querySelectorAll('[data-staff-link]').forEach((link) => { link.hidden = !['admin', 'moderator'].includes(user.role); });
@@ -509,7 +510,15 @@ export function draft(key) {
 // Extreme Diff games finished before signing in go to the account from whatever page the player lands on.
 // The game's own page does it on its score screen (extreme-diff-pay.js).
 async function saveGames(user, beforeChoice = false) {
-    if ((!beforeChoice && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
+    if (location.pathname !== '/one-ton' || location.hash === '#more') {
+        let pending = false;
+        try { pending = localStorage.getItem('abs-one-ton')?.includes('"pending":true'); } catch { /* unavailable */ }
+        if (pending) {
+            const ton = await import('./one-ton-save.js').catch(() => null);
+            await ton?.syncTon(authApi, dayNumber(Date.now()), data => showReward(data, null, { quiet: true }));
+        }
+    }
+    if ((!beforeChoice && !location.hash.startsWith('#continue-') && /^\/(extreme-diff$|beat\/)/.test(location.pathname)) || !user.economy?.extreme) return;
     const games = unsaved(user.economy.extreme.last, dayNumber(Date.now()));
     const rounds = roundsFor(user.economy.extreme);
     let pending = false;
@@ -575,7 +584,7 @@ function newHere() {
 }
 export const wayIn = () => (newHere() ? 'Sign up' : 'Log in');
 // It comes back to this very view: some pages keep the open tab or card in the address.
-export const loginHere = (back = location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
+export const loginHere = (back = document.querySelector('[data-extreme]')?.dataset.resume || location.pathname + location.search + location.hash) => `/${newHere() ? 'signup' : 'login'}?returnTo=${encodeURIComponent(back)}`;
 
 let recordUpload;
 export const gamesUploaded = () => recordUpload;
@@ -592,6 +601,21 @@ async function signedIn(who) {
     window.ABS_USER = user;
     window.ABS_TOKEN = who.token || null;
     window.ABS_AUTH = 'user';
+    // Attach the guest's first answer before either the score upload or the next round.
+    // Keep the device limit in place after logout. Retries use the original start id.
+    const prior = keptRounds().starts;
+    const today = dayNumber(Date.now());
+    if (prior && !prior.attached && (prior.day === today || (prior.day === today - 1 && dayNumber(+new Date(user.createdAt)) === today))) {
+        const round = prior.starts[0];
+        const first = prior.answers?.[round];
+        if (first) {
+            const result = await authApi('allowance', { method: 'POST', body: { round, first, day: prior.day } });
+            if (result.ok && !result.body.data.stale) {
+                keepStarts({ ...prior, attached: true });
+                if (user.allowance) user.allowance = result.body.data;
+            }
+        }
+    }
     keepAsking(true);
     const imported = await importGames(user, dayNumber(Date.now()), authApi).catch(() => null);
     uploadRecords(user);

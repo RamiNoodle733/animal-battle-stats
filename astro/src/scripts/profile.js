@@ -35,6 +35,15 @@ function paintWho() {
     const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
     drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        if (player.vip) {
+            $('[data-p-name]').style.color = 'var(--gold, #f6c660)';
+            const badge = $('[data-p-title]');
+            badge.hidden = false;
+            badge.textContent = 'VIP #' + player.vipNumber + (title ? ' · ' + title : '');
+        }
+        import('./vip-profile.js').then(({ profile }) => profile($('[data-membership]'), player, own));
+    }
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     $('[data-ground-next]').textContent = goal(player);
     if (own) paintPlaces(place);

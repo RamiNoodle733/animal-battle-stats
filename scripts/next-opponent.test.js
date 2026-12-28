@@ -144,7 +144,7 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await fits(page, ['[data-again]', '[data-share]', '.no-paid']);
         const more = await page.locator('[data-again]').boundingBox();
         assert.ok(more.y + more.height <= height, 'on the first screen');
-        assert.deepEqual(await page.locator('.xd-actions .btn-gold').evaluateAll((all) => all.map((one) => one.hasAttribute('data-again'))), [true]);
+        assert.deepEqual(await page.locator('.xd-actions .btn-gold:visible').evaluateAll((all) => all.map((one) => one.hasAttribute('data-again'))), [true]);
         if (width < 760) assert.equal(await page.locator('.dock').isVisible(), false);
         await page.locator('[data-again]').click();
         await page.locator('[data-phase="pick"]').waitFor();
@@ -164,6 +164,17 @@ test('the direct address shows the photo on a finished day too, and leads to sev
     await page.locator('[data-guess-play]').click();
     await page.locator('[data-phase="pick"]').waitFor();
     assert.equal(new URL(page.url()).hash, '');
+    assert.deepEqual(broken, []);
+});
+
+test('a guest with no extra left returns from the guess to the score and the limit', async t => {
+    const { page, broken } = await visit(t);
+    await page.addInitScript(() => localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['ton-1'] } })));
+    await direct(page);
+    await page.locator('[data-guess-play]').click();
+    await page.locator('[data-phase="over"] [data-limit]').waitFor();
+    assert.ok(await page.locator('[data-again]').isHidden());
+    assert.ok(await page.locator('[data-limit] + [data-share]').isVisible());
     assert.deepEqual(broken, []);
 });
 

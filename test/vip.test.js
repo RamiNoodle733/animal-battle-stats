@@ -1,0 +1,300 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const vip = require('../lib/vip');
+const { allowance, answer, counts, startId, TRIAL_DAYS, ACCOUNT, GUEST } = require('../lib/allowance.mjs');
+const { dayNumber, dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
+const { EXTRA, newRounds, addRounds } = require('../lib/extreme-pay.mjs');
+const tier = (id) => ({ price: id, each: id, id, link: 'https://buy.stripe.com/' + id });
+const offers = { month: tier('month'), forever: { first: tier('early'), later: tier('later') }, friends: { first: tier('group'), later: tier('groupLater') } };
+const env = { PUBLIC_ABS_VIP: 'on', ABS_VIP_OFFERS: JSON.stringify(offers), ABS_VIP_FIRST: '100', ABS_VIP_WEBHOOK_SECRET: `whsec_${crypto.randomBytes(16).toString('hex')}` };
+const settings = vip.vipSettings(env);
+const first = dayNumber(Date.now()) + 1;
+const player = { createdAt: dayStart(first) };
+const now = dayStart(first + TRIAL_DAYS);
+const ids = Array.from({ length: 6 }, (_, i) => (i + 1).toString().repeat(24));
+
+test('game days, trial, switch, guests, expiration and exempt games', () => {
+    assert.deepEqual([GUEST, ACCOUNT, TRIAL_DAYS, EXTRA.most], [1, 5, 3, ACCOUNT]);
+    assert.equal(allowance(null, 0).left, 1);
+    assert.equal(allowance(player, 30, now, false).left, null);
+    const midday = { createdAt: player.createdAt + 12 * 3600000 };
+    assert.equal(allowance(midday, 10, now - 1, true).days, 1);
+    assert.equal(allowance(midday, 0, now, true).left, ACCOUNT);
+    assert.equal(allowance(midday, ACCOUNT, now, true).left, 0);
+    assert.equal(allowance(player, 10, player.createdAt, true).days, 3);
+    assert.equal(allowance(player, 10, now - 1, true).days, 1);
+    assert.equal(allowance(player, 1, now, true).left, 4);
+    for (const until of [null, now + 1, now, now - 1]) {
+        const user = { ...player, vip: { n: 1, until } };
+        assert.equal(allowance(user, ACCOUNT, now, true, vip.isVip(user, now)).left, !until || until > now ? null : 0);
+    }
+    for (const mode of ['sent', 'league', 'streamer', 'daily', 'past']) assert.equal(counts(mode), false);
+    for (const mode of ['theme', 'extra']) assert.equal(counts(mode), true);
+    const used = answer(null, null, 'a', now);
+    assert.equal(answer(null, used.save, 'b', now).accepted, false);
+    assert.equal(answer(null, used.save, 'b', dayStart(first + TRIAL_DAYS + 1)).accepted, true);
+});
+
+test('two devices use one account, including retries, with no play beyond the shared balance', async (t) => {
+    const User = require('../lib/models/User');
+    const { spend } = require('../lib/round-access');
+    const before = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+    Object.assign(process.env, env);
+    t.after(() => { for (const [k, value] of Object.entries(before)) if (value === undefined) delete process.env[k]; else process.env[k] = value; });
+    let clock = now;
+    t.mock.method(Date, 'now', () => clock);
+    const shared = { ...player };
+    const { publicLooks } = require('../lib/player-profile');
+    assert.deepEqual(publicLooks({ ...player, vip: { n: 17, until: null, payment: 'hidden' } }),
+        { place: null, title: null, frame: null, vip: true, vipNumber: 17 });
+    // Emulate Mongo's serialized commit on a shared document.
+    let committed = Promise.resolve();
+    t.mock.method(User.db, 'transaction', work => (committed = committed.then(() => work({}))));
+    t.mock.method(User, 'findById', () => ({ select: () => ({ session: () => shared }) }));
+    t.mock.method(User, 'updateOne', (where, edit) => Object.assign(shared, edit.$set));
+    const phone = id => spend(ids[0], id, dayNumber(clock), 'african-lion');
+    const laptop = id => spend(ids[0], id, dayNumber(clock), 'syrian-hamster');
+    const ton = startId('ton', dayNumber(clock));
+    const round = startId('extra', 1);
+    assert.equal((await phone(ton)).left, 4);
+    assert.equal((await phone(ton)).left, 4);
+    assert.equal((await laptop(round)).left, 3);
+    assert.equal((await phone(startId('theme', 2))).left, 2);
+    assert.equal((await laptop(startId('ton', dayNumber(clock)))).left, 1);
+    const race = await Promise.all([phone(startId('extra', 5)), laptop(startId('ton', dayNumber(clock)))]);
+    assert.deepEqual(race.map(r => r.accepted), [true, false]);
+    assert.equal(shared.starts.starts.length, ACCOUNT);
+    assert.equal(shared.starts.answers[ton], 'african-lion');
+    assert.equal(shared.starts.answers[round], 'syrian-hamster');
+    assert.deepEqual(await spend(ids[0], 'extra-7', dayNumber(now) - 1), { accepted: false, stale: true });
+    shared.vip = { n: 17, until: null };
+    assert.equal((await laptop(startId('ton', dayNumber(clock)))).left, null);
+    shared.vip.until = new Date(now);
+    assert.equal((await phone(startId('extra', 7))).accepted, false);
+    clock = dayStart(dayNumber(now) + 1);
+    assert.equal((await laptop(startId('extra', 8))).left, 4);
+    assert.equal((await phone(startId('ton', dayNumber(clock)))).left, 3);
+    assert.equal((await phone(ton)).stale, true);
+});
+
+test('a paid-only sixth start cannot replace an unfinished free round or earn BP or XP', () => {
+    const started = (n) => 'extra-' + n + '-' + 'c'.repeat(24);
+    const starts = { day: 4, starts: [1, 2, 3, 4, 5, 6].map(started) };
+    const round = (n) => ({ round: n, start: started(n), score: 500, grades: Array(7).fill('high') });
+    const save = newRounds();
+    assert.deepEqual(addRounds(save, [round(6)], 4, starts), { rounds: [], coins: 0, xp: 0 });
+    const got = addRounds(save, [1, 2, 3, 4, 5, 6].map(round), 4, starts);
+    assert.deepEqual(got, { rounds: [1, 2, 3, 4, 5], coins: EXTRA.coins * ACCOUNT, xp: EXTRA.xp * ACCOUNT });
+});
+
+test('configuration, signed raw bytes, timestamp, early sale 100 and regular sale 101', () => {
+    for (const k of Object.keys(env)) assert.equal(vip.vipSettings({ ...env, [k]: undefined }), null);
+    assert.equal(vip.vipSettings({ ...env, ABS_VIP_OFFERS: '{}' }), null);
+    assert.equal(vip.vipSettings({ ...env, ABS_VIP_OFFERS: env.ABS_VIP_OFFERS.replace('https:', 'http:') }), null);
+    const body = Buffer.from('{ "type": "event" }');
+    const time = Math.floor(now / 1000);
+    const sig = crypto.createHmac('sha256', settings.secret).update(time + '.').update(body).digest('hex');
+    const header = 't=' + time + ',v1=' + sig;
+    assert.equal(vip.readEvent(body, header, settings.secret, now).type, 'event');
+    assert.equal(vip.readEvent(Buffer.from('{}'), header, settings.secret, now), null);
+    assert.equal(vip.readEvent(body, header, settings.secret, now + 301000), null);
+    assert.deepEqual(vip.offersAt(settings, 99).map((o) => o.left), [undefined, 1, 1]);
+    assert.deepEqual(vip.offersAt(settings, 100).map((o) => o.price), ['month', 'later', 'groupLater']);
+    assert.equal(vip.checkout(settings, 100, player, 'forever', true), null);
+    assert.equal(vip.checkout(settings, 1, player, 'unknown', true), null);
+});
+
+function sandbox() {
+    const users = ids.map((_id) => ({ _id }));
+    const sales = new Map();
+    const counters = {};
+    const db = {
+        user: (id) => users.find((u) => u._id === id),
+        email: (value) => value === 'lookup' && users[1],
+        increment: key => (counters[key] = (counters[key] || 0) + 1),
+        sale: (id) => sales.get(id),
+        invite: (code) => [...sales.values()].find((sale) => sale.code === code),
+        write: (sale) => sales.set(sale._id, sale),
+        refresh(id) {
+            const user = db.user(id);
+            return user.vip = vip.membership([...sales.values()].filter((sale) => sale.owner === id || sale.taken.includes(id)), ids.indexOf(id) + 1);
+        }
+    };
+    let committed = Promise.resolve();
+    const run = fn => (committed = committed.then(() => fn(db)));
+    const event = (type, payment, fields = {}) => vip.applyEvent({ type, created: now / 1000, data: { object: { payment_intent: payment, ...fields } } }, settings, run);
+    const buy = (payment, link, id = ids[0]) => event('checkout.session.completed', payment, { id: payment, payment_link: link, payment_status: 'paid', client_reference_id: id, customer_details: { email: 'lookup' } });
+    return { users, sales, event, buy, counters, run };
+}
+
+test('confirmed recipient beats checkout email for gifts and parents, missing reference uses email', async () => {
+    const { users, buy, counters } = sandbox();
+    for (const n of [2, 3]) {
+        const url = vip.checkout(settings, 99, users[n], 'forever', true);
+        const ref = new URL(url).searchParams.get('client_reference_id');
+        assert.equal(ref, ids[n]);
+        await buy('gift' + n, 'early', ref);
+        assert.equal(users[n].vip.until, null);
+        assert.equal(vip.checkout(settings, 101, users[n], 'month', false), null);
+    }
+    assert.equal(users[1].vip, undefined);
+    await buy('email', 'later', null);
+    assert.ok(vip.isVip(users[1]));
+    await buy('email', 'later', null);
+    assert.equal(counters.sales, 3);
+    assert.equal(await buy('other', 'unrecognized'), null);
+});
+
+test('30 days stack, forever replaces them, a refund leaves independent purchases intact', async () => {
+    const { users, buy, event } = sandbox();
+    await buy('one', 'month');
+    await buy('two', 'month');
+    assert.equal(+users[0].vip.until, now + 60 * 86400000);
+    await buy('three', 'early');
+    assert.equal(users[0].vip.until, null);
+    await event('charge.refunded', 'three', { refunded: true });
+    assert.equal(+users[0].vip.until, now + 60 * 86400000);
+    await event('charge.refunded', 'late', { refunded: true });
+    await buy('late', 'groupLater');
+    assert.equal(users[0].vip.plan, 'month');
+});
+
+test('three places, one webhook twice, lost and won disputes, refund of all four is final', async () => {
+    const { users, sales, buy, counters, event, run } = sandbox();
+    await buy('bundle', 'group');
+    const { code } = sales.get('bundle');
+    await buy('bundle', 'group');
+    assert.equal(counters.paid_friends, 1);
+    const take = (n) => vip.take(code, ids[n], run);
+    assert.equal(await take(0), null);
+    for (const n of [1, 2, 3]) assert.equal(await take(n), n + 1);
+    assert.equal(await take(1), null);
+    assert.equal(await take(4), null);
+    const numbers = () => users.slice(0, 4).map((user) => user.vip?.n);
+    const original = numbers();
+    assert.equal(new Set(original).size, 4);
+    await event('charge.dispute.closed', 'bundle', { status: 'lost' });
+    assert.ok(numbers().every((n) => !n));
+    await event('charge.dispute.closed', 'bundle', { status: 'won' });
+    await event('charge.dispute.created', 'bundle');
+    assert.deepEqual(numbers(), original);
+    await event('charge.refunded', 'bundle', { refunded: true });
+    await event('charge.dispute.closed', 'bundle', { status: 'won' });
+    assert.ok(numbers().every((n) => !n));
+});
+
+test('past games stay practice, outside reward, streak, ranking and prize paths', () => {
+    const src = fs.readFileSync('astro/src/scripts/extreme-diff.js', 'utf8');
+    assert.match(src, /begin\(value, true, false, true\)/);
+    assert.match(src, /if \(game.practice\) return;/);
+    assert.match(src, /if \(game.themed \|\| game.past\) pay.hide/);
+    assert.match(src, /league.over\(!game.practice\)/);
+    for (const target of ['world', 'rivals']) assert.ok(src.includes(target + '.over(game.practice ? null'));
+    assert.ok(src.includes("opponent?.screen(name === 'over' && !game.practice"));
+    assert.doesNotMatch(fs.readFileSync('astro/src/scripts/vip.js', 'utf8'), /window.open|showModal|Math.random/);
+    assert.doesNotMatch(fs.readFileSync('astro/src/scripts/past-days.js', 'utf8'), /claim|rewardApi|keepRound|saveKey/);
+});
+
+test('two early checkouts can finish together, and duplicate delivery counts once', async () => {
+    const { users, buy, counters, sales } = sandbox();
+    counters.sales = 99;
+    const links = users.slice(0, 2).map(user => vip.checkout(settings, counters.sales, user, 'forever', true));
+    const pay = n => buy('sale' + n, 'early', new URL(links[n]).searchParams.get('client_reference_id'));
+    const results = await Promise.all([pay(0), pay(1), pay(0)]);
+    assert.deepEqual(results, ['forever', 'forever', null]);
+    assert.equal(counters.sales, 101);
+    assert.deepEqual([...sales.values()].map(sale => sale.sequence), [100, 101]);
+    assert.ok(users.slice(0, 2).every(user => vip.forever(user)));
+    assert.equal(vip.checkout(settings, counters.sales, users[2], 'forever', true), null);
+    assert.ok(vip.checkout(settings, counters.sales, users[2], 'forever', false));
+});
+
+test('a guest start follows sign-in once, with no awards for themes, changed picks or a later day', () => {
+    const id = 'extra-12-' + 'a'.repeat(24);
+    const guest = answer(null, null, id, now, false, false, 'owl');
+    const saved = answer(player, null, id, now, true, false, guest.save.answers[id]);
+    const retry = answer(player, saved.save, id, now, true, false, 'other');
+    assert.equal(retry.left, ACCOUNT - 1);
+    assert.equal(retry.save.answers[id], 'owl');
+    const day = dayNumber(now);
+    const round = { round: 12, start: id, score: 440, picks: ['owl'], grades: Array(7).fill('high') };
+    const pay = (state, item, when = day) => addRounds(newRounds(), [item], when, state);
+    assert.equal(pay(retry.save, round).coins, EXTRA.coins);
+    for (const denied of [pay(undefined, round), pay(retry.save, round, day + 1),
+        pay(retry.save, { ...round, picks: ['other'] }), pay({ day, starts: ['theme-12'] }, round)]) {
+        assert.deepEqual(denied, { coins: 0, xp: 0, rounds: [] });
+    }
+});
+
+test('a group has exactly one remaining place when two accounts try to take it', async () => {
+    const { buy, sales, run } = sandbox();
+    await buy('bundle', 'group');
+    const { code } = sales.get('bundle');
+    const take = i => vip.take(code, ids[i], run);
+    await take(1);
+    await take(2);
+    const results = await Promise.all([take(3), take(4)]);
+    assert.equal(results.filter(Boolean).length, 1);
+    assert.equal(sales.get('bundle').taken.length, 3);
+});
+
+// Exercise the actual result controls without starting a browser.
+test('the daily button stays free, the limit replaces the extra button and returns to the requested set', async () => {
+    const { runInNewContext } = require('node:vm');
+    const { say } = require('../astro/src/lib/tongue.mjs');
+    const source = fs.readFileSync('astro/src/scripts/extra-rounds.js', 'utf8')
+        .replace(/^import .+$/gm, '').replace('export function', 'function').replaceAll('import.meta.env.PUBLIC_ABS_VIP', 'flag');
+    const back = '/extreme-diff#continue-17-siege';
+    const today = dayNumber(Date.now());
+    async function mount(flag, user, wentWell = false) {
+        let starts;
+        const events = [];
+        const nodes = {};
+        const get = selector => nodes[selector] ||= {
+            insertBefore(node) { node.parentElement = this; },
+            append(node) { node.parentElement = this; },
+            contains(node) { return node.parentElement === this; },
+            before(node) { node.parentElement = this.parentElement; }
+        };
+        get('[data-remind]').nextElementSibling = get('home');
+        get('[data-again]').parentElement = get('actions');
+        const root = { dataset: {}, querySelector: get };
+        const context = {
+            flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS,
+            scoreVisitor: Promise.resolve(user), document: { addEventListener() {} },
+            keptRounds: () => ({ starts }), keepStarts: value => { starts = value; },
+            measure: event => events.push(event)
+        };
+        const setup = runInNewContext(source + '\nextraRounds', context);
+        const card = setup(root, today, () => {}, () => {}, () => wentWell);
+        await Promise.resolve();
+        return { get, card, events };
+    }
+    for (const flag of ['on', 'off']) {
+        const { get, card, events } = await mount(flag, null);
+        assert.equal(card.draw(false, back), '1 left today');
+        assert.equal(card.blocked(), false);
+        await card.start('theme-17', 'owl');
+        assert.equal(card.blocked(), true);
+        card.draw(false, back);
+        card.draw(false, back);
+        assert.equal(get('[data-again]').hidden, true);
+        assert.equal(get('[data-limit]').contains(get('[data-remind]')), true);
+        assert.equal(get('[data-continue]').href, '/signup?returnTo=' + encodeURIComponent(back));
+        assert.deepEqual(events, ['guest_limit']);
+        assert.equal(get('[data-limit-title]').textContent, "Don't stop now.");
+        card.draw(true, back);
+        assert.equal(get('[data-again]').hidden, false);
+        assert.equal(get('[data-limit]').hidden, true);
+        const member = await mount(flag, { allowance: { left: 0 } }, true);
+        assert.equal(member.card.draw(false, back), '');
+        assert.equal(member.get('[data-limit]').hidden, flag === 'off');
+        assert.equal(member.get('[data-continue]').href, flag === 'on' ? '/vip?back=' + encodeURIComponent(back) : undefined);
+        const trial = await mount(flag, { allowance: { left: null, days: TRIAL_DAYS } });
+        assert.equal(trial.card.draw(false, back), flag === 'on' ? 'No limit for 2 more days' : '');
+    }
+});

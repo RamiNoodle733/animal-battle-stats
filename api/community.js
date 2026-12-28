@@ -768,6 +768,12 @@ module.exports = async function handler(req, res) {
         await connectToDatabase();
 
         switch (action) {
+            case 'ton': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                const data = await require('../lib/one-ton').table(getAuthUser(req)?.id, req.query);
+                return res.status(200).json({ success: true, data });
+            }
             case 'week':
                 if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 return await handleWeek(req, res);
@@ -806,7 +812,7 @@ module.exports = async function handler(req, res) {
     }
 };
 
-const RANK_FIELDS = 'username displayName profileAnimal level lifetimeXp economy.place economy.title requiresUsernameChange';
+const RANK_FIELDS = 'vip username displayName profileAnimal level lifetimeXp economy.place economy.title requiresUsernameChange';
 const WEEK_ORDER = { 'week.xp': -1, 'week.at': 1, _id: 1 };
 const REVERSE_WEEK = { 'week.xp': 1, 'week.at': -1, _id: -1 };
 const thisWeek = (n) => ({ 'week.n': n, 'week.xp': { $gt: 0 } });
@@ -819,6 +825,7 @@ function weekInfo(now) {
 function rankedRow(user, rank, rankedXp) {
     return {
         rank,
+        ...require('../lib/vip').sign(user),
         username: user ? publicName(user) : null,
         profileUrl: publicProfileUrl(user),
         profileAnimal: user?.profileAnimal || null,
@@ -925,7 +932,7 @@ async function handleWeek(req, res) {
     const next = rows[before.length - 1];
     if (next) {
         const { username, profileUrl, profileAnimal, level, rankedXp } = next;
-        data.next = { username, profileUrl, profileAnimal, level, place: next.place, xp: rankedXp };
+        data.next = { username, profileUrl, profileAnimal, level, place: next.place, ...(next.vip && { vip: true, vipNumber: next.vipNumber }), xp: rankedXp };
         data.missing = rankedXp - xp + 1;
     }
     Object.assign(data, { xp, place, rows });
@@ -954,7 +961,7 @@ async function handleGetPresence(req, res) {
 
     const users = members.length
         ? await User.find({ _id: { $in: members.map((row) => row.userId) } })
-            .select('username displayName profileAnimal requiresUsernameChange level lifetimeXp economy.place')
+            .select('vip username displayName profileAnimal requiresUsernameChange level lifetimeXp economy.place')
             .lean()
         : [];
     const usersById = new Map(users.map((user) => [String(user._id), user]));
@@ -963,6 +970,7 @@ async function handleGetPresence(req, res) {
         const user = usersById.get(String(row.userId));
         if (!user) continue;
         onlineUsers.push({
+            ...require('../lib/vip').sign(user),
             username: publicName(user),
             profileUrl: publicProfileUrl(user),
             profileAnimal: user.profileAnimal || null,

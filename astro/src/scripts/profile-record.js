@@ -13,7 +13,7 @@ function weekLine(week) {
     if (!week?.extreme) return '';
     const n = week.place;
     const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
-    return `${count(week.extreme)} this week${n ? `, ${format.format(n)}${suffix} most of everybody` : ''}`;
+    return `${count(week.extreme)} in daily fights this week${n ? `, ${format.format(n)}${suffix} most of everybody` : ''}`;
 }
 
 function photo(animal, left) {
@@ -22,7 +22,7 @@ function photo(animal, left) {
 }
 
 function otherHtml(game, s, animals, guest) {
-    const label = { beat: 'Lists finished', bracket: 'Brackets', lion: 'Parties' };
+    const label = { ton: 'Runs', beat: 'Lists finished', bracket: 'Brackets', lion: 'Parties' };
     const parts = [];
     const cards = [];
     function number(value, name, suffix = '') {
@@ -37,7 +37,13 @@ function otherHtml(game, s, animals, guest) {
     }
     if (game === 'common') number(s.boards, 'Boards');
     else if (s.rounds) number(s.rounds, label[game] || 'Rounds');
-    if (game === 'mystery' || game === 'zoom') {
+    if (game === 'ton') {
+        number(s.best, 'Best wins in a run');
+        number(s.pounds, 'Pounds sent in');
+        if (s.miss) animal({ name: s.miss.slug }, 'Nearest miss',
+            esc(animals.get(s.miss.foe)?.n || s.miss.foe) + ' had ' + Number(s.miss.hp) + ' HP left');
+        if (s.waste) animal({ name: s.waste.slug }, 'Biggest waste', format.format(s.waste.saved) + ' lb to spare');
+    } else if (game === 'mystery' || game === 'zoom') {
         number(s.found, 'Found');
         number(s.first, game === 'zoom' ? 'On the first look' : 'On the first try');
         number(s.fewest, 'Fewest tries');
@@ -69,7 +75,7 @@ function otherHtml(game, s, animals, guest) {
         number(s.best, 'Best points');
     }
     number(s.deviceBest, 'Best from before');
-    if (s.favorite) animal(s.favorite, game === 'mystery' ? 'Tried most' : 'Named most',
+    if (s.favorite) animal(s.favorite, game === 'ton' ? 'Used most' : game === 'mystery' ? 'Tried most' : 'Named most',
         format.format(s.favorite.times) + (s.favorite.times === 1 ? ' time' : ' times'));
     return (guest ? '<h2>Your stats on this device</h2>' + keepHtml : '') +
         '<div class="pr-tiles pr-numbers">' + parts.join('') + '</div>' +

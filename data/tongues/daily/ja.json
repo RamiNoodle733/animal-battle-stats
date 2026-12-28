@@ -1,4 +1,12 @@
 {"lines":{
+"Don't stop now.":"ここでやめないで。",
+"You were cooking.":"いい調子だったね。",
+"That was your free extra round today.":"今日の無料追加ラウンドはここまで。",
+"Make a free account, keep going":"無料アカウントを作って続ける",
+"No limit for your first {n} days.":"最初の{n}日間は無制限。",
+"New round for everybody at {time}":"みんなの新しいラウンドは{time}から",
+"{n} left today":"今日は残り{n}回",
+"Could not save this answer. Try again.":"回答を保存できませんでした。もう一度お試しください。",
 "You’re {n} this week":"今週は{n}位だよ",
 "You’d be {n} this week":"今週は{n}位になれるよ",
 "{n} XP more and you pass {name}":"あと{n} XPで{name}を抜けるよ",

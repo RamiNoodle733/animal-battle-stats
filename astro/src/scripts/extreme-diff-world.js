@@ -1,3 +1,4 @@
+import { rankedName } from './player-link.js';
 // Where you stand in Extreme Diff among everybody who finished today (components/ExtremeDiff.astro, lib/world.js): how
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
@@ -34,10 +35,11 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     function keep(mine) { localStorage.setItem(KEPT, JSON.stringify(mine)); return mine; }
 
     const face = (animal, player) => person(player, 'world', animal && animalNamed(animal)?.i || '');
-    function row({ place: at, score, name, username, animal, number, you, person: player }) {
+    function row(data) {
+        const { place: at, score, name, username, animal, number, you, person: player } = data;
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
-        const who = guest ? say('You, no name yet') : you ? say('You') : esc(name || '');
+        const who = rankedName(data, guest ? say('You, no name yet') : you ? say('You') : esc(name || ''));
         return `<li class="${you ? 'is-me' : ''}"><i>${at}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="${signup()}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
     const signup = () => `/signup?returnTo=${encodeURIComponent(location.pathname + location.search)}`;

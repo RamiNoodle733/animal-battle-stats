@@ -11,7 +11,7 @@ const mongoose = require('mongoose');
 const User = require('../lib/models/User');
 const { signToken } = require('../lib/auth');
 
-const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
+const MODELS = ['User', 'Vote', 'XpClaim', 'RewardClaim', 'ExtremeFinish', 'ExtremeRound', 'GameRound', 'TonRun', 'LeagueMember', 'PlayerNumbers', 'SaveBackup', 'MatchupVoteBallot', 'TournamentSubmission', 'Comment', 'ChatMessage', 'Presence', 'SiteActivity', 'Notice'];
 
 function response() {
     return {
@@ -71,6 +71,7 @@ test('deleting an account removes its data, the replies under its posts and its 
         assert.equal(String(deleted('LeagueMember')[0].user), String(userId), 'their places in leagues');
         assert.deepEqual(deleted('GameRound'), [{ u: userId }]);
         assert.deepEqual(deleted('ExtremeRound'), [{ u: userId }]);
+        assert.deepEqual(deleted('TonRun'), [{ u: userId }]);
         assert.equal(String(deleted('SaveBackup')[0]._id), String(userId), 'the copy of their save');
         const [, , { players }, left] = calls.find(([name]) => name === 'PlayerNumbers');
         assert.deepEqual([String(players), left], [String(userId), { $set: { 'players.$': null } }], 'their player number, which nobody else ever gets');

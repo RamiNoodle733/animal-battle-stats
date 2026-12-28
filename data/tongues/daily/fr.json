@@ -1,4 +1,12 @@
 {"lines":{
+"Don't stop now.":"Ne t’arrête pas maintenant.",
+"You were cooking.":"Tu étais bien lancé.",
+"That was your free extra round today.":"C’était ta manche bonus gratuite du jour.",
+"Make a free account, keep going":"Crée un compte gratuit et continue",
+"No limit for your first {n} days.":"Sans limite les {n} premiers jours.",
+"New round for everybody at {time}":"Nouvelle manche pour tous à {time}",
+"{n} left today":"Restant aujourd’hui : {n}",
+"Could not save this answer. Try again.":"Réponse non enregistrée. Réessaie.",
 "You’re {n} this week":"Tu es en place {n} cette semaine",
 "You’d be {n} this week":"Tu serais en place {n} cette semaine",
 "{n} XP more and you pass {name}":"Encore {n} XP et tu passes devant {name}",

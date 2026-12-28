@@ -133,12 +133,13 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
 test('weekly extreme diffs count days 6 through 12 and ties share a place', async t => {
     const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
     const rows = [5, 6, 12, 13].map(d => ({ ...row, d, x: 1 }));
+    rows.push({ ...extra, d: 7, x: 7 }); // Lifetime stats only, even on a changed record request.
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => rows }) }));
     t.mock.method(RewardClaim, 'find', () => ({ lean: () => [] }));
     let calls = 0;
     t.mock.method(Round, 'aggregate', pipeline => {
         calls++;
-        assert.deepEqual(pipeline[0], { $match: { d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
+        assert.deepEqual(pipeline[0], { $match: { r: null, d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
         assert.deepEqual(pipeline[1], { $group: { _id: '$u', total: { $sum: '$x' } } });
         assert.deepEqual(pipeline[2], { $match: { total: { $gt: 2 } } });
         assert.deepEqual(pipeline[3], { $count: 'accounts' });

@@ -1,5 +1,6 @@
 // Rivals: the players someone wants to beat in Extreme Diff (lib/rivals.js). The same rows show on the game's
 // start and score screens (extreme-diff-rivals.js) and on a profile (profile.js). Looks: styles/rivals.css.
+import { rankedName } from './player-link.js';
 import { person as drawPerson } from './person.js';
 import { unpackGrades } from '../../../lib/extreme-pay.mjs';
 import { say as inWords, tongue } from '../lib/tongue.mjs';
@@ -26,7 +27,7 @@ export function rowHtml(person, animal, { wait = inWords(person.me ? 'Your turn'
     const { me, username, displayName, today, streak } = person;
     const about = me ? '' : record(person) || (streak ? inWords(tongue() === 'en' ? '{n} days in a row' : '{n}-day streak', { n: streak }) : '');
     const under = `${today ? strip(today.grades) : ''}${about}`;
-    const inside = `${picture(person, animal)}<span class="rv-who"><b>${me ? inWords('You') : esc(displayName)}</b>${under ? `<small>${under}</small>` : ''}</span>${today ? `<strong>${today.score}</strong>` : `<em>${wait}</em>`}`;
+    const inside = `${picture(person, animal)}<span class="rv-who"><b>${rankedName(me ? window.ABS_USER || person : person, me ? inWords('You') : esc(displayName))}</b>${under ? `<small>${under}</small>` : ''}</span>${today ? `<strong>${today.score}</strong>` : `<em>${wait}</em>`}`;
     return `<li class="${me ? 'is-me' : ''}">${me ? `<span class="rv-row">${inside}</span>` : `<a class="rv-row" href="/profile/${encodeURIComponent(username)}">${inside}</a>`}</li>`;
 }
 
@@ -40,7 +41,7 @@ const putAway = () => { try { return JSON.parse(localStorage.getItem(HIDDEN)) ||
 export const waiting = (added) => added.filter(({ username }) => !putAway().includes(username));
 export const addedHtml = (person, animal) => `<li class="rv-row rv-new">
         ${picture(person, animal)}
-        <span class="rv-who"><b><a href="/profile/${encodeURIComponent(person.username)}">${esc(person.displayName)}</a></b><small>${inWords('Added you as a rival')}</small></span>
+        <span class="rv-who"><b><a href="/profile/${encodeURIComponent(person.username)}">${rankedName(person, esc(person.displayName))}</a></b><small>${inWords('Added you as a rival')}</small></span>
         <button class="btn btn-sm" type="button" data-rival-add="${esc(person.username)}">${inWords('Add back')}</button>
         <button class="rv-away" type="button" data-rival-away="${esc(person.username)}" aria-label="${inWords('Not now')}" title="${inWords('Not now')}">×</button>
     </li>`;

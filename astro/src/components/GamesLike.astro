@@ -1,5 +1,5 @@
 ---
-// The body of /games-like-krillion and /games-like-krillion/unlimited: our own two games on top, then other people's games
+// The body of /games-like-krillion and /games-like-krillion/unlimited: our own games on top, then other people's games
 // (lib/krillion-list.mjs), then what people ask. `endless` puts the game without a limit first.
 import RareAnimalsLink from './RareAnimalsLink.astro';
 import AnimalImage from './AnimalImage.astro';
@@ -16,8 +16,7 @@ import { nameOf } from '../lib/rare-tongues.js';
 const { heading, lead, animal, kinds, questions, path, endless = false, checkedOn = CHECKED } = Astro.props;
 const checked = new Date(`${checkedOn}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const daily = `${ROUNDS} fights a day, ${SECONDS} seconds each, the same for everybody.`;
-const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en'), 'Play without a limit']];
-if (endless) ways.reverse();
+const ways = [['/extreme-diff', `Play today’s ${ROUNDS} fights`], [playFor('en'), 'Play against the computer']];
 ---
 <article class="gl">
     <header>
@@ -36,14 +35,14 @@ if (endless) ways.reverse();
         <p><a class="gl-chat" href="/rare-spawn/chat">There’s also a version for a streamer and their chat</a></p>
     </section>
 
-    <section class="gl-ours">
+    {!endless && <section class="gl-ours">
         <h2>Extreme Diff, where they fight</h2>
         <WhoBarely animal={getAnimal(animal)} />
-        <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {endless ? 'You play against the computer, one match after the other.' : daily} Ours too.</p>
+        <p>You get an animal and name one that beats it, but only barely. Win with 1 HP left and that’s 100 points. {daily} Ours too.</p>
         <p class="gl-go">
             {ways.map(([href, text]) => <a class="btn btn-lg" href={href}>{text}</a>)}
         </p>
-    </section>
+    </section>}
 
     </Fragment>}
 

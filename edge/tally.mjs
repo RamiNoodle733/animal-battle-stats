@@ -36,7 +36,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY ? 1 : 10;
+        const step = this.sum < BUSY || what.startsWith('vip_paid_') ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);
@@ -68,10 +68,17 @@ export async function tally(request, env) {
     if (from && from !== url.origin) return no(403);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        if (request.method === 'GET') return Response.json({ build: env.BUILD || '', ...await (await theOne(env).fetch('https://tally/')).json() }, { headers });
+        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(name.startsWith('vip_') || name === 'account_limit');
+        if (request.method === 'GET') {
+            const data = await (await theOne(env).fetch('https://tally/')).json();
+            for (const group of [data.days, data.hours]) {
+                for (const counts of Object.values(group)) for (const name of Object.keys(counts)) if (!visible(name)) delete counts[name];
+            }
+            return Response.json({ build: env.BUILD || '', ...data }, { headers });
+        }
         if (request.method !== 'POST') return no(405);
         const what = (await request.text()).slice(0, 40);
-        if (!COUNTED.has(what)) return no(400);
+        if (!visible(what) || !COUNTED.has(what)) return no(400);
         await count(env, [[what, 1]]);
         return no(204);
     } catch (error) {

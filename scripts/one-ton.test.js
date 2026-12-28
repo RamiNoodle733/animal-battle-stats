@@ -1,0 +1,241 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { chromium } = require('playwright');
+const { land } = require('./build-one-ton.mjs');
+const { dayStart } = require('../astro/src/lib/extreme-diff-day.mjs');
+const { rules, pounds } = require('../astro/src/lib/one-ton.mjs');
+const game = rules(land);
+const light = [...land.keys()].sort((a, b) => game.weight(a) - game.weight(b));
+const live = 'https://animalbattlestats.com';
+const day = 10;
+let browser, origin, server;
+before(async () => {
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
+    browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+function account() {
+    return { id: 'p1', username: 'RunTest', displayName: 'RunTest', level: 1, xp: 0, lifetimeXp: 0, xpToNext: 30,
+        battlePoints: 0, economy: { ready: 0, extreme: { day, streak: 0, last: null, extra: { left: 0 } } } };
+}
+async function visit(t, { width = 375, height = 812, hash = '', blocked = false, motion = false, ...options } = {}) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 760, hasTouch: width < 760,
+        reducedMotion: motion ? 'no-preference' : 'reduce', serviceWorkers: 'block' });
+    t.after(() => context.close());
+    const page = await context.newPage();
+    const state = { page, user: null, posted: [], starts: [], errors: [], ...options };
+    page.setDefaultTimeout(10000);
+    page.on('pageerror', e => state.errors.push(e.message));
+    await page.clock.setFixedTime(dayStart(day) + 3600000);
+    await page.addInitScript(block => {
+        if (block) Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage blocked'); } });
+        Object.defineProperty(navigator, 'webdriver', { get: () => false });
+        window.counts = [];
+        Object.defineProperty(navigator, 'sendBeacon', { value: (url, event) => {
+            if (url === '/api/tally') window.counts.push(event);
+            return true;
+        } });
+        Object.defineProperty(navigator, 'share', { value: async value => { window.shared = value; } });
+    }, blocked);
+    await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.origin !== live) return route.abort();
+        if (!url.pathname.startsWith('/api/')) {
+            const answer = await fetch(origin + url.pathname + url.search);
+            return route.fulfill({ status: answer.status, contentType: answer.headers.get('content-type') || undefined,
+                body: Buffer.from(await answer.arrayBuffer()) }).catch(() => {});
+        }
+        const q = url.searchParams, action = q.get('action');
+        const ok = data => route.fulfill({ json: { success: true, data } });
+        if (action === 'me') return ok({ user: state.user });
+        if (action === 'name') return route.fulfill({ json: { free: true } });
+        if (action === 'signup') { state.user = account(); return ok({}); }
+        if (action === 'providers') return ok({});
+        if (action === 'allowance') {
+            if (req.method() === 'GET') return ok(state.user.allowance || { left: null });
+            const start = req.postDataJSON();
+            state.starts.push(start);
+            return ok({ accepted: true, position: state.starts.length, left: null });
+        }
+        if (action === 'ton' && req.method() === 'GET') {
+            await state.hold;
+            if (state.fail) return route.fulfill({ status: 503, json: {} });
+            const you = { you: true, n: Number(q.get('n')), left: Number(q.get('left')), rank: 2 };
+            return ok({ place: 2, players: 3, rows: [
+                { rank: 1, n: you.n + 1, left: 12, username: 'First' }, you, { rank: 3, n: 0, left: 0, username: 'Third' }
+            ] });
+        }
+        if (action === 'ton' || action === 'ton-extra') {
+            const body = req.postDataJSON();
+            state.posted.push({ action, ...body });
+            if (state.saveFail) return route.fulfill({ status: 503, json: {} });
+            if (action === 'ton') state.user.economy.ton = { game: body };
+            return ok({ action, economy: state.user.economy, coins: 0, xp: 0, levelsGained: [] });
+        }
+        return route.fulfill({ status: 401, json: {} });
+    });
+    await page.goto(live + '/one-ton' + hash);
+    await page.locator('[data-ton] [data-input]:visible, [data-ton] [data-total]:visible').first().waitFor();
+    return state;
+}
+
+const input = '#ton-input';
+async function send(page, slug) {
+    await page.fill(input, land.get(slug).name);
+    const choice = page.locator('#ton-list [aria-selected=true]');
+    assert.equal(await choice.getAttribute('data-slug'), slug);
+    await page.press(input, 'Enter');
+}
+async function stop(page, yes = true) {
+    page.once('dialog', dialog => yes ? dialog.accept() : dialog.dismiss());
+    await page.locator('[data-ton] [data-stop]').press('Enter');
+    if (yes) await page.locator('[data-total]:visible').waitFor();
+}
+async function fits(page, selectors) {
+    assert.ok(await page.evaluate(selectors => selectors.every(s => {
+        const rect = document.querySelector(s).getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight && rect.height && rect.width;
+    }) && document.documentElement.scrollWidth <= innerWidth, selectors));
+}
+
+for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
+    test('full keyboard run at ' + width + ', reload, share and guest join', async t => {
+        const state = await visit(t, { width, height });
+        const { page } = state;
+        const visible = ['[data-ton] [data-foe] img', '[data-ton] [data-left]', '[data-ton] [data-name]', input];
+        await fits(page, visible);
+        assert.equal(await page.textContent('.ton-rule'), "You get 2,000 lb of animals. Each one costs what it weighs and works only once. Lose three fights and it's over.");
+        await page.fill(input, 'bear');
+        assert.ok(await page.locator('#ton-list li').evaluateAll(rows => rows.length > 1 && rows.every(row => {
+            const img = row.querySelector('img');
+            return img.width === 48 && img.height === 38 && getComputedStyle(img).objectFit === 'contain' && row.offsetHeight === rows[0].offsetHeight;
+        })));
+        await page.fill(input, 'Orca');
+        assert.match(await page.textContent('#ton-list'), /fight on land/);
+        await page.fill(input, 'African Elephant');
+        assert.match(await page.textContent('#ton-list'), /too heavy/);
+        if (width < 760) {
+            await page.setViewportSize({ width, height: 330 });
+            await fits(page, visible);
+            await page.setViewportSize({ width, height });
+        }
+        let run = game.start(day);
+        while (!run.over) {
+            const slug = light.find(s => !game.blocked(run, s) && game.outcome(s, run.foe) === 'win');
+            await send(page, slug);
+            run = game.send(run, slug);
+            if (run.n === 1) {
+                assert.equal(await page.isVisible('.ton-rule'), false);
+                if (width === 375) await fits(page, [...visible, '[data-used] li']);
+                await page.reload();
+                await page.locator(input).waitFor();
+                assert.equal(await page.textContent('[data-ton] [data-left]'), pounds(run.left));
+                await page.fill(input, land.get(slug).name);
+                assert.match(await page.textContent('#ton-list'), /already used/);
+            }
+        }
+        assert.equal(await page.textContent('[data-total]'), String(run.n));
+        if (run.over === 'weight') assert.ok((await page.textContent('[data-insight]')).startsWith(pounds(run.left) + ' left. Nothing you could still send beats '));
+        assert.ok(await page.locator('.ton nav a').evaluateAll(links => links.length === 3 && links.every(a => a.offsetHeight >= 44)));
+        assert.ok(await page.locator('.ton [data-until]').evaluate(p => parseFloat(getComputedStyle(p).fontSize) >= 13));
+        await page.locator('[data-ton] [data-share]').press('Enter');
+        assert.equal(await page.evaluate(() => window.shared.url), live + '/one-ton#beat-' + run.n + '-' + day);
+        await page.locator('[data-ton] [data-join]').press('Enter');
+        await page.fill('.ton [name=username]', 'RunTest');
+        await page.fill('.ton [name=password]', require('node:crypto').randomBytes(10).toString('hex'));
+        await page.press('.ton [name=password]', 'Enter');
+        await page.locator('.ton .join-form').waitFor({ state: 'detached' });
+        assert.deepEqual(state.posted, [{ action: 'ton', day, picks: run.picks, stopped: false }]);
+        assert.deepEqual(state.errors, []);
+    });
+}
+
+test('three losses with storage blocked, first extra and shared guest limit', async t => {
+    const { page, errors } = await visit(t, { blocked: true });
+    let run = game.start(day);
+    while (!run.over) {
+        const slug = light.find(s => !game.blocked(run, s) && game.outcome(s, run.foe) === 'loss');
+        await send(page, slug);
+        run = game.send(run, slug);
+        if (!run.over) assert.match(await page.textContent('[data-verdict]'), /still standing/);
+    }
+    assert.equal(await page.textContent('[data-total]'), '0');
+    assert.match(await page.textContent('.ton [data-more]'), /1 left today/);
+    await page.click('.ton [data-more]');
+    await page.locator('.ton [data-extra]').waitFor();
+    await send(page, 'african-lion');
+    await stop(page, false);
+    await stop(page);
+    assert.equal(await page.isVisible('.ton [data-table]'), false);
+    assert.match(await page.textContent('[data-insight]'), /^You stopped at the /);
+    assert.equal(await page.isVisible('.ton [data-more]'), false);
+    assert.match(await page.textContent('.ton [data-limit-text]'), /free extra round today/);
+    assert.equal(await page.getAttribute('.ton [data-continue]', 'href'), '/signup?returnTo=%2Fone-ton%23more');
+    for (const event of ['ton_start', 'ton_finish', 'ton_extra_start', 'ton_extra_finish', 'guest_limit']) {
+        assert.equal(await page.evaluate(name => window.counts.filter(value => value === name).length, event), 1, event);
+    }
+    assert.deepEqual(errors, []);
+});
+
+test('a slow or failed table never traps a player, a tap skips the fight', async t => {
+    let release;
+    const hold = new Promise(resolve => { release = resolve; });
+    const state = await visit(t, { motion: true, hold, fail: true });
+    const { page } = state;
+    await send(page, 'african-lion');
+    await page.click('.ton-arena');
+    await stop(page);
+    await page.locator('.ton [data-more]').waitFor();
+    release();
+    await page.getByText('Table unavailable.', { exact: false }).first().waitFor();
+    state.fail = false;
+    await page.click('.ton [data-table] button');
+    await page.locator('.ton [data-join]').waitFor();
+    assert.deepEqual(state.errors, []);
+});
+
+test('signed-in retry, earlier day and code challenges, only the first animal of an extra spends a start', async t => {
+    const state = await visit(t, { hash: '#beat-14-10', user: account(), saveFail: true });
+    const { page } = state;
+    assert.equal(await page.textContent('.ton [data-goal]'), 'Beat 14');
+    await send(page, 'african-lion');
+    await stop(page);
+    await page.getByText('Run not saved.', { exact: false }).waitFor();
+    state.saveFail = false;
+    await page.reload();
+    await page.locator('.ton .is-me').waitFor();
+    assert.equal(state.posted.length, 2);
+    for (const key of [day - 1, 'bcdfg']) {
+        await page.goto(live + '/one-ton?friend=' + key + '#beat-8-' + key);
+        await page.locator('.ton [data-extra]').waitFor();
+        assert.equal(await page.textContent('.ton [data-name]'), land.get(game.start(key).foe).name);
+        await send(page, 'african-lion');
+        await stop(page);
+        assert.equal(await page.isVisible('.ton [data-table]'), false);
+        assert.equal(state.starts.length, 0);
+    }
+    await page.click('.ton [data-more]');
+    assert.equal(state.starts.length, 0);
+    await send(page, 'african-lion');
+    await page.locator('.ton [data-stop]').waitFor();
+    assert.equal(state.starts.length, 1);
+    assert.match(state.starts[0].round, /^ton-10-[a-f0-9]{24}$/);
+    assert.equal(state.starts[0].first, 'african-lion');
+    await page.reload();
+    await send(page, 'siberian-tiger');
+    await stop(page);
+    assert.equal(state.starts.length, 1);
+    await page.click('.ton [data-more]');
+    assert.equal(state.posted.filter(r => r.action === 'ton').length, 2);
+    assert.deepEqual(state.errors, []);
+});

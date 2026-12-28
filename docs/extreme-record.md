@@ -10,6 +10,7 @@ The server takes the account from the signed request. It skips invalid answers a
 
 The shared counter in `lib/game-record.mjs` applies these rules.
 
+* One Ton uses its existing run queue and the same server replay for a single finish and a daily import. The account keeps runs, best wins, pounds, most used animal, biggest waste and the nearest loss by opponent HP. Only the owner sees these totals. Each daily run has slot zero in ton_runs. Extras and challenges use separate slots. Three animals are required to earn a daily streak or points. Shorter finishes still count toward personal records.
 * Mystery Fighter counts each hidden animal, including each step in a run and a friend's challenge. A miss counts as eight tries. Fewest tries covers finds only. The server checks the animal, arena and tries. Today's daily tries stay out of the public favorite.
 * Rare Spawn combines languages. The key includes the language and either the day or the round code. The server deals the questions again and checks names, duplicate answers and points. Skips are empty. The same photo ID joins names across languages when available. The highest scoring animal is the rarest.
 * A Way Too Close round has five photos. Missing one uses all six looks and breaks the run. A run can continue into the next round.
@@ -29,9 +30,9 @@ After a site build, run `node scripts/game-record.proof.cjs <local replica set U
 
 The last pick saves a round under `abs-rounds` before the fight animation. Four or more animals must have entered. Warm-ups, themed sets and chat games never enter the record. Guests keep the newest 600 rounds on their device. Blocked storage lasts only for the open page. The first visit imports old daily picks and waiting extras during idle time. Old extras had no date, so they use the import day.
 
-After pay answers, the browser posts up to 60 sets of picks to `/api/auth?action=record`. It also sends unpaid extras beyond the tenth. A failed request leaves the rows for another visit to the game or profile. A successful reply removes only the keys in `data.kept` and `data.refused`.
+After pay answers, the browser posts up to 60 sets of picks to `/api/auth?action=record`. It also sends unpaid extras beyond the fifth. A failed request leaves the rows for another visit to the game or profile. A successful reply removes only the keys in `data.kept` and `data.refused`.
 
-The server fights each round again. A daily score must match the account save. Extras must be from today or the previous 59 days. The unique account, day and slot index allows one daily and 300 extras. Each insert preserves the picks, opponents, grades, winner HP and score in `extreme_rounds`. The record never pays or changes the save. Include rows by `u` in account data requests. Account deletion removes them.
+The server fights each round again. A daily score must match the account save. Extras must be from today or the previous 59 days. The unique account, day and slot index allows one daily and 300 extras. Each insert preserves the picks, opponents, grades, winner HP and score in `extreme_rounds`. A checked calendar replay uses a negative extra number for each attempt and counts only in the owner's record. The record never pays or changes the save. Include rows by `u` in account data requests. Account deletion removes them.
 
 GET returns lifetime totals for the signed-in player, or a public summary with `&username=`. Today's daily picks are private until tomorrow. Each round has seven results including skips. Older daily scores and wins fill gaps once. Unknown losses and health cannot be recovered. An older best extra score may have no known date or round. `deviceRecord()` summarizes only rows still on this device.
 

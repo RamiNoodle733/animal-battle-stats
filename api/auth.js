@@ -76,6 +76,8 @@ const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/sho
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
 const leagues = require('../lib/leagues');
+const vip = require('../lib/vip');
+const access = require('../lib/round-access');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -298,6 +300,7 @@ function buildUserPayload(user) {
         id: user._id,
         username: publicUsername(user),
         hasStandIn: isMachineName(user.username),
+        ...vip.sign(user), allowance: access.state(user),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
@@ -339,17 +342,19 @@ module.exports = async function handler(req, res) {
         return res.status(200).end();
     }
 
+    const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
         'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
-        allowUnauthenticated: publicMutationActions.has(req.query?.action),
+        allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
         // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
         requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
+    if (action === 'vip' && !settings) return res.status(400).json({ success: false, error: 'Invalid action' });
 
     // Which sign-in providers are set up, so the login page only offers working ones,
     // and whether email goes out (password resets and verification links).
@@ -528,6 +533,38 @@ module.exports = async function handler(req, res) {
             case 'daily-games':
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 return await handleDailyGames(req, res);
+
+            case 'vip':
+                return await require('../lib/vip-api').handleVip(req, res, getAuthenticatedUserFromRequest(req), settings);
+            case 'allowance': {
+                const actor = getAuthenticatedUserFromRequest(req);
+                if (!actor) return res.status(401).json({ success: false });
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method === 'GET') {
+                    const user = await User.findById(actor.id).select('createdAt starts vip').lean();
+                    if (!user) return res.status(401).json({ success: false });
+                    return res.status(200).json({ success: true, data: access.state(user) });
+                }
+                if (req.method !== 'POST' || typeof req.body?.round !== 'string' || !/^(extra|theme|ton)-\d{1,5}-[a-f0-9]{24}$/.test(req.body.round)
+                    || !Number.isSafeInteger(req.body.day) || typeof req.body.first !== 'string' || !/^[a-z0-9_-]{1,100}$/.test(req.body.first))
+                    return res.status(400).json({ success: false });
+                const data = await access.spend(actor.id, req.body.round, req.body.day, req.body.first);
+                return res.status(data ? 200 : 401).json({ success: Boolean(data), data });
+            }
+            case 'ton':
+            case 'ton-extra': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                const actor = getAuthenticatedUserFromRequest(req);
+                if (!actor) return res.status(401).json({ success: false, error: 'Log in to save your run.' });
+                try {
+                    const data = await require('../lib/rewards').ton(actor.id, action, req.body);
+                    return res.status(200).json({ success: true, data });
+                } catch (error) {
+                    if (error instanceof RewardError) return res.status(error.status).json({ success: false, error: error.message });
+                    throw error;
+                }
+            }
 
             case 'extreme':
                 if (req.method !== 'POST') {
@@ -1581,7 +1618,7 @@ async function handleRecord(req, res, games) {
         return fail(429, 'Too many requests. Try again later.');
     }
     const query = username ? findPublicPlayer(username) : User.findById(actor.id);
-    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion +recordBests' : 'economy.extreme economy.rounds.top').lean();
+    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion economy.ton +recordBests' : 'economy.extreme economy.rounds.top').lean();
     if (!user) return fail(404, 'User not found');
     const own = String(user._id) === actor?.id;
     const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
@@ -1680,7 +1717,7 @@ async function handleDailyGames(req, res) {
     if (!user) return res.status(401).json({ success: false, error: 'Log in to save your game.' });
     const now = Date.now();
     const batch = {};
-    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares })) {
+    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares, ton: require('../lib/one-ton').checkDays })) {
         const sent = req.body?.[name];
         if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
     }

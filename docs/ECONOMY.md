@@ -59,10 +59,10 @@ Rules: `lib/extreme-pay.mjs`. The browser uses them to show a guest what is wait
 | Finishing all seven | 200 | 100 |
 | Your score (0 to 700) | the same number | a tenth of it |
 | Each day in a row after the first, up to 10 | 20 | 5 |
-| Each extra round after the seven, the first 10 of a day | 50 | 40 |
+| Each extra round after the seven, the first 5 of a day | 50 | 40 |
 
-- A normal day (score 400, third day in a row) pays 640 BP and 150 XP. The most one day can pay is 1,100 BP and 220 XP, and ten extra rounds add 500 BP and 400 XP.
-- An extra round pays the same whatever it scores, so nobody has to look anything up. It counts for no streak, no place on the site and no rival. The browser sends the round's number and the picks; the server deals that round again and pays each number once a day (`checkRounds` in `lib/extreme.js`, `addRounds` in `lib/extreme-pay.mjs`). A guest's rounds wait on the device, ten at the most. Rounds from a set or a friend's link don't pay.
+- A normal day (score 400, third day in a row) pays 640 BP and 150 XP. The most one day can pay is 1,100 BP and 220 XP, and five extra rounds add 250 BP and 200 XP.
+- An extra round pays the same whatever it scores, so nobody has to look anything up. It counts for no streak, no place on the site and no rival. The browser sends the round's number and the picks; the server deals that round again and pays each number once a day (`checkRounds` in `lib/extreme.js`, `addRounds` in `lib/extreme-pay.mjs`). A guest's rounds wait on the device, five at the most. Rounds from a set or a friend's link don't pay.
 - A guest is shown the level an account would start with, next to "Sign up" and on the sign-up page (`astro/src/lib/guest-level.mjs`). It adds up only what the server pays the moment that account exists: the week's daily games, the extra rounds and the picks. A pick's pay and the level steps are repeated there for the browser, and `test/guest-level.test.js` compares them with the server's.
 - For comparison, the best daily gift is 250 BP and 50 XP, and the quest chest pays 150 BP and 90 XP. So even a bad day of Extreme Diff is about the biggest payout on the site.
 - A first finish with a score of 100 or more pays for the first frame in the shop (300 BP) on the spot. The whole shop of looks (12,200 BP) is about three weeks of playing. Every card by name (about 51,000 BP more) takes about three and a half months.
@@ -96,6 +96,10 @@ Rules: `payFor` in `astro/src/lib/mystery.mjs`, used by the browser and the serv
 - Found on the fourth try, third day in a row: 640 BP and 120 XP, the same as a normal day of Extreme Diff.
 - Only the day's animal pays. Extra ones and the ones a friend hid are for fun, so nobody has to play them.
 - Each day pays once per account. The server looks up who was hiding and refuses a game that couldn't have been played (`lib/mystery.js`).
+
+## What One Ton pays
+
+After at least three animals, finishing the daily run pays 100 BattlePoints and 60 XP plus 20 BattlePoints and 2 XP per win. A confirmed stop finishes a run. A shorter run still gets a place. One save per account and UTC day, through seven days back. Only daily XP counts for the week. No streak. Practice and older challenges never pay or rank.
 
 ## What Rare Spawn pays
 
@@ -176,6 +180,12 @@ The Rewards page shows the next one as a health bar that fills a piece a day.
 - **The daily goals** (three calls, three votes, one reply) were quests under another name. The 60 BP and 80 XP they paid are in the first quest and the chest, so a full day pays the same as before.
 - **The Season Pass** ended on December 1, 2026. Season 1 looks stay with the people who earned them, and tiers they reached can still be claimed.
 
+## VIP when enabled
+
+Extreme Diff and One Ton share one allowance. A guest has one extra round or run per game day. An account has five, unlimited only on its first three game days or with VIP (`lib/allowance.mjs`). With VIP off, accounts are unlimited. The first answer spends the round. Themes count, sent rounds and leagues do not. Only ordinary rounds among the first five starts can pay, including for VIP. See `EXTRA.most` in `lib/extreme-pay.mjs`.
+
+Stripe handles one payment for 30 days, forever or forever with three places for friends. VIP adds unlimited play, a practice calendar, a gold name and a permanent number. No renewal. Money back within 14 days. Deletion ends access. See [VIP](VIP.md).
+
 ## Never
 
-Nothing random, nothing sold for real money, nothing that changes a fight, no prize for saying right who will win. Everyone keeps the XP, BP, cards, looks and streaks they have.
+Nothing random, nothing that changes a fight, no prize for saying right who will win. Everyone keeps the XP, BP, cards, looks and streaks they have.

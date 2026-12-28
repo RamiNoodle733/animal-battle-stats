@@ -64,14 +64,16 @@ test('the two lists: ours first, then other people’s games, each with a photo 
         for (const key of ['name', 'url', 'animal']) assert.equal(new Set(games.map((game) => game[key])).size, games.length, `the same ${key} twice`);
     }
     if (skip) return;
-    const ways = { 'games-like-krillion': ['/games-like-krillion/unlimited', '/games-like-krillion/animals', '/extreme-diff#league', '/mystery-fighter', '/teachers'], 'games-like-krillion/unlimited': ['/games-like-krillion', '/games-like-krillion/animals', '/vs-chat'] };
+    const ways = { 'games-like-krillion': ['/games-like-krillion/unlimited', '/games-like-krillion/animals', '/extreme-diff#league', '/mystery-fighter', '/teachers'], 'games-like-krillion/unlimited': ['/games-like-krillion', '/games-like-krillion/animals', '/rare-spawn/unlimited'] };
     const titles = { 'games-like-krillion': (count) => `Games Like Krillion: ${count} Free Ones, Daily or Unlimited`, 'games-like-krillion/unlimited': (count) => `Krillion Unlimited Costs $5: ${count} Free Games With No Daily Limit` };
     for (const [page, games] of Object.entries(lists)) {
         const html = read(`${page}.html`).replaceAll('&#38;', '&amp;');
-        assert.ok(html.includes(`<title>${titles[page](games.length + 2)}`), `${page}: its title`);
+        assert.ok(html.includes(`<title>${titles[page](games.length + (page.endsWith('/unlimited') ? 1 : 2))}`), `${page}: its title`);
         assert.ok(html.includes(`<link rel="canonical" href="https://animalbattlestats.com/${page}"`), page);
         for (const { name, url } of games) assert.ok(html.includes(`href="${url}" target="_blank" rel="noopener" aria-label="Play ${name}"`), `${page}: ${name}`);
-        for (const href of ['/rare-spawn', '/extreme-diff', '/vs-chat?solo&amp;go', ...ways[page]]) assert.ok(html.includes(`href="${href}"`), `${page}: ${href}`);
+        const own = page.endsWith('/unlimited') ? [] : ['/rare-spawn', '/extreme-diff', '/vs-chat?solo&amp;go'];
+        if (!own.length) assert.doesNotMatch(html, /Extreme Diff, where they fight|"name":"Extreme Diff","url":/);
+        for (const href of [...own, ...ways[page]]) assert.ok(html.includes(`href="${href}"`), `${page}: ${href}`);
         assert.match(html, /We have nothing to do with them/);
     }
 });

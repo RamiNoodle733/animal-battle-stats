@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="VIP on Animal Battle Stats" description="More rounds of Extreme Diff and One Ton, past Extreme Diff days and a gold name with your own number." path="/vip" noindex>
+    <article class="membership" data-membership>
+        <h1>VIP on animalbattlestats.com</h1>
+        <p role="status" data-note>Checking offers…</p>
+        <section data-success hidden>
+            <div class="recipient" data-now hidden><img width="150" height="120" alt="" hidden /><strong></strong></div>
+            <h2 data-result></h2>
+            <p data-now hidden>No limit from now on.<br />Every past day of Extreme Diff is open.<br />Everyone sees your name in gold.</p>
+            <a class="btn btn-gold" data-keep href="/extreme-diff">Keep going</a>
+            <div data-seats></div>
+        </section>
+        <section data-claim hidden>
+            <p>A friend saved you a place. Take it for VIP forever.</p>
+            <button type="button" class="btn btn-gold" data-take>Take it</button>
+        </section>
+        <section data-buy hidden>
+            <div class="recipient" data-recipient hidden><img width="72" height="60" alt="" hidden /><strong></strong></div>
+            <p>Play Extreme Diff and One Ton without a limit.<br />Play every past day of Extreme Diff.<br />Get a gold name and your own number.</p>
+            <p>One payment. Nothing renews.</p>
+            <div data-offers></div>
+            <p>Money back within 14 days.<br />Under 18? Ask a parent first.</p>
+            <div data-share-tools>
+                <button class="btn" type="button" data-parent>Send this to a parent</button>
+                <button class="btn" type="button" data-gift>Give it to a friend</button>
+                <form hidden>
+                    <label for="recipient">Player’s username</label>
+                    <input id="recipient" required pattern="[A-Za-z0-9_]{3,20}" maxlength="20" autocomplete="off" />
+                    <button class="btn" type="submit">Check player</button>
+                </form>
+            </div>
+            <p>VIP adds no points or prizes. <a href="/terms#vip">Terms</a></p>
+        </section>
+        <input aria-label="Link to share" readonly hidden data-copy />
+    </article>
+</Base>
+<script>import '../scripts/vip.js';</script>
+<style>
+    .membership { width: min(360px, 100%); margin: 24px auto; padding: 12px; text-align: center; font-size: 16px; color: var(--text-1); overflow-wrap: anywhere; }
+    .membership [hidden] { display: none !important; }
+    .membership h1 { font: 900 1.65rem/1.1 var(--font-display); }
+    .membership p { margin: 14px 0; line-height: 1.45; }
+    .membership :is(.btn,input), .membership :global(.offer) { width: 100%; min-height: 48px; font-size: 16px; margin: 5px 0; white-space: normal; }
+    .membership :global(.offer) { display: grid; padding: 12px; gap: 4px; }
+    .membership :global(.offer small) { font: 600 14px/1.3 var(--font-body); }
+    .membership :global(.offer strong) { font: 900 22px/1.1 var(--font-display); }
+    .recipient :global(b) { color: var(--gold); font: 900 1.6rem/1.1 var(--font-display); }
+    .recipient img { display: block; object-fit: contain; margin: 8px auto; }
+    .membership form { margin: 16px 0; }
+</style>

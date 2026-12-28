@@ -60,7 +60,7 @@ const SECTIONS = [
         </ul>
         <h3>What you do here</h3>
         <ul>
-            <li>Your votes, fight calls, tournament picks, comments and chat messages, your Extreme Diff streak, scores, picks, opponents and fight results in daily and extra rounds, your guess about the next day's animal there, the rounds you finish in our other games with your answers and results (Mystery Fighter, Rare Spawn, Way Too Close, Common Spawn, Wrong Size, the animal brackets, the lists of animals you could beat and Don't Wake the Lion), the players you added as rivals, and your XP, level, BattlePoints, cards, quests, looks and what you earned in Season 1.</li>
+            <li>Your votes, fight calls, tournament picks, comments and chat messages, your Extreme Diff streak, scores, picks, opponents and fight results in daily and extra rounds, your guess about the next day's animal there, the extra rounds and runs you start, the rounds you finish in our other games with your answers and results (One Ton, Mystery Fighter, Rare Spawn, Way Too Close, Common Spawn, Wrong Size, the animal brackets, the lists of animals you could beat and Don't Wake the Lion), the players you added as rivals, and your XP, level, BattlePoints, cards, quests, looks and what you earned in Season 1.</li>
             <li><strong>Extreme Diff without an account:</strong> when you finish a day, your browser sends the seven animals you picked, so the game can say where you finished that day. We keep the day, your score, the time and a random code your browser makes. It makes a new one every day, so we can't tell that you came back.</li>
             <li><strong>Leagues in Extreme Diff:</strong> if you start or join one, we keep the league's name, the name and animal you chose for it, when you joined, and your score for each day you finish. Everyone who has the league's link sees them, so a nickname is enough. A random key in your browser says which row is yours, or your account if you have one.</li>
             <li><strong>Animals I could beat in a fight:</strong> when you finish a list, your browser sends your 20 picks, so the page can say how many people here would take on each animal. We only add them to a total, and nothing in it says which ones were yours.</li>
@@ -97,6 +97,12 @@ const SECTIONS = [
             <li>Once you send your result, people in that server see your name and score on the board. Players who have finished the same day also see which animals you picked. The app doesn't read anyone's messages.</li>
         </ul>
     </section>
+
+    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section>
+        <h2>VIP payments</h2>
+        <p>Stripe handles the one-time payment for extra rounds, past days and a public gold name and number. We send an account identifier to credit the player. We keep the payment reference, offer, date, status and accounts using the places. Stripe handles your card. We can match a payment by the email used at checkout.</p>
+        <p>The person sharing places sees the public names of players who took them. A parent link shows the player’s public name and animal. Request a refund within 14 days. Deletion ends VIP and removes the account link from the payment record.</p>
+    </section>}
 
     <section id="use">
         <h2>How we use it</h2>

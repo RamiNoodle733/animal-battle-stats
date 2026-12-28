@@ -130,7 +130,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (locked) {
             $('no-name').textContent = say('Locked in: {animal}', { animal: locked.n });
         }
-        if (locked && !out) {
+        if (locked && !out && !bell.closest('[data-limit]')) {
             if (!box.contains(bell)) $('no-remind').append(bell);
         } else if (box.contains(bell)) place.before(bell);
         const guest = locked && !box.hidden && !out && user === null && !window.ABS_UNSURE;

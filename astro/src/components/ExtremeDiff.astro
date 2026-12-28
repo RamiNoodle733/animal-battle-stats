@@ -1,4 +1,6 @@
 ---
+import ExtraLimit from './ExtraLimit.astro';
+import RoundReminder from './RoundReminder.astro';
 import WeekPlace from './WeekPlace.astro';
 // Extreme Diff's screens: the opening, the arena, the pick, the verdict and the final score.
 // scripts/extreme-diff.js runs them; lib/extreme-diff.mjs holds the rules.
@@ -167,6 +169,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         </div>
     </div>
 
+    <div data-screen="limit" hidden>
+        <a class="btn" href="/extreme-diff">Today’s 7 fights</a>
+    </div>
     <div class="xd-over" data-screen="over" hidden>
         <div class="xd-result">
             <p class="xd-mark">Extreme <b>Diff</b></p>
@@ -182,6 +187,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
             {/* The game itself comes first: whoever opens this page again wants to play. */}
             <div class="xd-actions">
                 <button class="btn btn-gold btn-lg" type="button" data-again>Play 7 more fights</button>
+                <ExtraLimit />
                 <button class="btn btn-lg" type="button" data-share><UiIcon name="share" /><span>Challenge a friend</span></button>
             </div>
             <p class="xd-status" role="status" data-status></p>
@@ -226,12 +232,8 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p>The same seven fights, one table, no sign-up.</p>
                 <button class="btn btn-white" type="button" data-league-start>Start a league</button>
             </section>
-            <div class="xd-next" data-remind>
-                <p class="xd-fine" data-countdown></p>
-                <button class="btn" type="button" data-remind-tap hidden><UiIcon name="bell" /><span>Remind me every day</span></button>
-                <a class="btn" href="/extreme-diff" rel="noopener" data-remind-calendar hidden><UiIcon name="bell" /><span>Remind me every day</span></a>
-                <p class="xd-fine" role="status" data-remind-on></p>
-            </div>
+            <RoundReminder />
+            {import.meta.env.PUBLIC_ABS_VIP === 'on' && <button class="xd-link" type="button" data-days>Play a past day</button>}
             <div class="xd-live"><LiveNow look="bar" /></div>
             <OnRoblox done />
             <section class="xd-rivals" data-rivals aria-labelledby="xd-rivals-title" hidden>
@@ -256,6 +258,18 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         </div>
     </div>
 
+    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <dialog class="xd-sheet" data-calendar aria-label="Past days">
+        <style is:inline>
+            [data-days], [data-calendar] button { min-height: 44px; font-size: 16px; white-space: normal; }
+            [data-calendar] { max-width: min(360px, 94vw); }
+            [data-calendar] ol { display: grid; padding: 0; list-style: none; gap: 6px; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); }
+            [data-calendar] li button { width: 100%; min-height: 52px; border: 0; border-radius: 8px; background: #303035; color: white; font-size: 14px; cursor: pointer; }
+        </style>
+        <h2>Past days</h2>
+        <p>For fun only. No rewards, streaks or rankings.</p>
+        <button class="btn" type="button" data-close>Close</button>
+        <ol></ol>
+    </dialog>}
     <dialog class="xd-sheet" data-sheet aria-labelledby="xd-answers-title">
         <h2 id="xd-answers-title" data-answers-title></h2>
         <p>A close win in each fight.</p>

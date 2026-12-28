@@ -9,7 +9,7 @@ import { sfx } from './sfx.js';
 
 export function makePicker(root, options) {
     return animalPicker(root, options, {
-        label: (animal, why) => `<img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || heavy(animal.w))}</small></span>`,
+        label: (animal, why) => `<img src="${animal.i}" width="46" height="40" alt=""><span>${esc(animal.n)}<small>${esc(why || (options.weight || heavy)(animal.w))}</small></span>`,
         jokeFor: (query) => tongue() === 'en' ? notAnAnimal(query) : null,
         notHere,
         error: () => sfx.error()

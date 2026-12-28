@@ -15,7 +15,7 @@
 .xd-sheet .wb-list { margin-top: 14px; }
 .wb-list li { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 13px 4px 8px; text-align: left; background: rgba(12, 9, 7, .82); border-radius: 8px; }
 .xd-sheet .wb-list li { background: rgba(255, 255, 255, .07); }
-.wb-list .is-me, .xd-sheet .wb-list .is-me { background: linear-gradient(100deg, #6b4d0a, #2d220b 78%); }
+.wb-list .is-me, .xd-sheet .wb-list .is-me { --sign: currentColor; background: linear-gradient(100deg, #6b4d0a, #2d220b 78%); }
 .wb-list i { width: 1.5em; font: 900 1.3rem/1 var(--font-display); text-align: right; color: var(--text-2); }
 .wb-list li:first-child i { color: var(--extreme); }
 .wb-face { width: 40px; height: 33px; }

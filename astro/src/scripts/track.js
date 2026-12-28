@@ -16,6 +16,7 @@ const PING = '/api/community?action=ping';
 const PING_EVERY = 45 * 1000;
 
 const automated = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed/i.test(navigator.userAgent);
+const pagePath = location.pathname.replace(/\/for\/[^/]+\/?$/, '');
 const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
 // Retire the old owner exclusion flag: event filtering now affects the view only.
@@ -86,7 +87,7 @@ function ping() {
             'Content-Type': 'application/json',
             ...(window.ABS_TOKEN ? { Authorization: `Bearer ${window.ABS_TOKEN}` } : {})
         },
-        body: JSON.stringify({ page: location.pathname })
+        body: JSON.stringify({ page: pagePath })
     }).catch(() => {});
 }
 function startPinging() {
@@ -107,7 +108,7 @@ function pageView(referrer) {
     // A marker set by the previous page was for getting here; only this page's own marks count.
     write(NAV_KEY, null);
     post(NOTIFY, {
-        page: location.pathname,
+        page: pagePath,
         // Versus names its matchup in the query (?a=human&b=gorilla&na=10).
         search: location.pathname === '/compare' ? (location.search || '') : '',
         // Only a referrer from another site shows in the feed ("Came From").
@@ -153,7 +154,7 @@ if (!automated && !local && !untracked) {
         const seconds = Math.max(0, Math.round((Date.now() - current.start) / 1000));
         const body = JSON.stringify({
             type: 'site_leave',
-            page: location.pathname,
+            page: pagePath,
             search: location.pathname === '/compare' ? (location.search || '') : '',
             duration: duration(seconds),
             seconds,

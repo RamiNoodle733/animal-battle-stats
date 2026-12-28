@@ -168,10 +168,11 @@ export function makeReminder({ box, today, back, run, offer }) {
         }
         const next = box.closest('[data-next-opponent]');
         for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
-        tap.querySelector('span').textContent = say(next ? 'Tell me if I was right' : 'Remind me every day');
+        const label = box.closest('[data-wait]') ? say('Remind me') : say(next ? 'Tell me if I was right' : 'Remind me every day');
+        tap.querySelector('span').textContent = label;
         if (next) next.closest('[data-screen]').querySelector('[data-share], [data-guess-play]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);
         if (calendar.hidden) return;
-        calendar.querySelector('span').textContent = calendarOnly || failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : say(next ? 'Tell me if I was right' : 'Remind me every day');
+        calendar.querySelector('span').textContent = calendarOnly || failed || globalThis.Notification?.permission === 'denied' ? say('Put it in my calendar') : label;
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         calendar.target = calendar.getAttribute('href').startsWith(FILE) ? '' : '_blank';
     }

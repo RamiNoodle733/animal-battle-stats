@@ -22,6 +22,22 @@ import RobloxMark from './RobloxMark.astro';
         <a class="xd-link" data-limit-login>Log in</a>
     </div>
     <p data-reset></p>
+    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <div class="doors" data-doors hidden>
+        <div class="door" data-wait>
+            <strong></strong>
+            <div class="flip" aria-hidden="true">
+                {[0, 1, 2].map(() => <span><b></b><b></b><small></small></span>)}
+            </div>
+            <span class="visually-hidden" data-spoken></span>
+            <p></p>
+        </div>
+        <a class="door now" data-now-round>
+            <img src="/images/ui/vip-sign.webp" width="92" height="60" alt="" loading="lazy" />
+            <span class="price" data-amount></span>
+            <p><span></span><br /><span></span></p>
+            <span class="btn"></span>
+        </a>
+    </div>}
     <slot />
 </section>
 <style is:global>

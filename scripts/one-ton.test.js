@@ -166,6 +166,21 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
     });
 }
 
+test('One Ton places daily earnings above the account wall and keeps the free option when pricing fails', {
+    skip: process.env.PUBLIC_ABS_VIP !== 'on' && !require('node:fs').existsSync('dist/vip.html')
+}, async t => {
+    const user = { ...account(), allowance: { left: 0, used: 5 } };
+    const { page } = await visit(t, { width: 320, user });
+    await send(page, 'african-lion');
+    await stop(page);
+    await page.locator('[data-doors]').waitFor();
+    await page.locator('[data-amount]').filter({ hasText: 'VIP' }).waitFor();
+    assert.equal(await page.locator('[data-now-round]').getAttribute('href'), '/vip?back=%2Fone-ton%23more');
+    assert.equal(await page.locator('[data-table] + [data-pay] + .ton-more').count(), 1);
+    assert.ok(await page.locator('[data-until]').isHidden());
+    assert.ok(await page.locator('[data-reset]').isHidden());
+});
+
 test('One Ton shows the free days notice only after play, even if the shop fails', {
     skip: process.env.PUBLIC_ABS_VIP !== 'on' && !require('node:fs').existsSync('dist/vip.html')
 }, async t => {

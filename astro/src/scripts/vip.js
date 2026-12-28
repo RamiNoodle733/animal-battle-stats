@@ -1,4 +1,6 @@
 import { authApi, visitor, loadAnimalIndex } from './site.js';
+import { planDetail, priceLabel, priceSign } from './vip-price.js';
+import '../styles/vip-price.css';
 import { measure } from './analytics.js';
 import { playerName } from './player-link.js';
 
@@ -8,14 +10,16 @@ const note = (words) => { $('[data-note]').textContent = words; };
 const params = new URLSearchParams(location.search);
 const parent = /^\/vip\/for\/([^/]+)\/?$/.exec(location.pathname);
 const invite = /^#take-([a-f0-9]{48})$/.exec(location.hash);
-const labels = { month: '30 days', forever: 'Forever', friends: 'Forever for you and 3 friends' };
+const labels = { month: '30 days', forever: 'Forever', friends: 'You and 3 friends' };
 const form = $('form');
 let target = parent?.[1] || params.get('gift') || '';
+let selected = params.get('plan') || 'forever';
+let paying = false;
 let sharing = false;
 let showing = 0;
 let me;
 const ask = (query = '') => authApi('vip&' + query);
-// Back here after signing up, with the plan they tapped in front.
+// Keep the chosen plan and return address across signup.
 function join(plan) {
     if (plan) params.set('plan', plan);
     const query = params.toString();
@@ -99,22 +103,29 @@ async function share(username) {
     }
 }
 
-async function pay(offer, name) {
-    if (mine(name) && me.needsPassword) return secure(() => pay(offer, name), $('[data-offers]'));
-    measure('vip_tap_' + offer.plan);
+function busy(value) {
+    paying = value;
+    for (const control of root.querySelectorAll('button, [type=radio]')) control.disabled = value;
+    const buy = $('[data-checkout]');
+    if (buy) buy.textContent = value ? 'One moment...' : buy.dataset.checkout;
+}
+
+async function pay(offer, name, counted = false) {
+    if (paying) return;
+    if (mine(name) && me.needsPassword) return secure(() => $('[data-checkout]').click(), $('[data-offers]'));
+    if (!counted) measure('vip_tap_' + offer.plan);
     if (!me && !name) return join(offer.plan);
-    if (name && name !== me?.username) measure('vip_gift');
+    if (!counted && name && name !== me?.username) measure('vip_gift');
     const query = new URLSearchParams({ plan: offer.plan, first: offer.left ? '1' : '0' });
     if (name) query.set('name', name);
-    const buttons = root.querySelectorAll('button');
-    for (const button of buttons) button.disabled = true;
+    busy(true);
     const result = await ask(query);
     if (!result.ok) {
-        for (const button of buttons) button.disabled = false;
+        busy(false);
         if (result.body.code === 'password_first') {
             if (!mine(name)) return friend(name);
             me.needsPassword = true;
-            return secure(() => pay(offer, name), $('[data-offers]'));
+            return secure(() => pay(offer, name, true), $('[data-offers]'));
         }
         if (!name && result.status === 401) return join(offer.plan);
         await show(name);
@@ -124,21 +135,46 @@ async function pay(offer, name) {
     location.assign(result.body.data.link);
 }
 
-function buttonFor(offer, name, gold) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn offer' + (gold ? ' btn-gold' : '');
-    const title = document.createElement('strong');
-    title.textContent = labels[offer.plan];
-    const price = document.createElement('b');
-    price.textContent = offer.price;
-    const detail = document.createElement('small');
-    const line = offer.plan === 'month' ? "Doesn't renew by itself." : offer.plan === 'friends' ? offer.each + ' per person' : '';
-    detail.textContent = [line, offer.left && offer.left + ' left at this price'].filter(Boolean).join(' · ') || 'One payment';
-    title.append(detail);
-    button.append(title, price);
-    button.onclick = () => pay(offer, name);
-    return button;
+function choices(offers, name) {
+    const plans = document.createElement('div');
+    plans.className = 'plans';
+    const buy = document.createElement('button');
+    buy.type = 'button';
+    buy.className = 'btn btn-gold buy';
+    const initial = offers.find(o => o.plan === selected) || offers.find(o => o.plan === 'forever') || offers[0];
+    function choose(offer) {
+        selected = offer.plan;
+        for (const radio of plans.querySelectorAll('input')) {
+            radio.parentElement.classList.toggle('is-on', radio.checked);
+        }
+        buy.textContent = buy.dataset.checkout = 'Get it for ' + offer.price;
+        buy.onclick = () => pay(offer, name);
+    }
+    for (const offer of offers) {
+        const card = document.createElement('label');
+        card.className = 'plan';
+        card.innerHTML = '<input type="radio" name="plan"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+        const radio = card.querySelector('input');
+        radio.value = offer.plan;
+        radio.checked = offer === initial;
+        radio.onchange = () => { if (radio.checked) choose(offer); };
+        const title = document.createElement('strong');
+        title.textContent = labels[offer.plan];
+        const detail = document.createElement('small');
+        detail.textContent = planDetail(offer);
+        title.append(detail);
+        card.append(title, priceLabel(offer.price));
+        const sign = priceSign(offer);
+        if (sign) {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.textContent = sign;
+            card.append(tag);
+        }
+        plans.append(card);
+    }
+    choose(initial);
+    $('[data-offers]').replaceChildren(plans, buy);
 }
 
 async function show(name) {
@@ -157,27 +193,25 @@ async function show(name) {
         return note(result.body.error || 'Could not find offers. Try again.');
     }
     const { player, forever, offers, number } = result.body.data;
-    const picked = offers.find((offer) => offer.plan === params.get('plan'));
     target = name;
     const mine = !player || player.username === me?.username;
     const card = $('[data-recipient]');
     card.hidden = false;
     await face(card, player?.name || 'Your name', player?.animal, number, mine ? '' : 'For ');
     if (showing !== attempt) return;
-    note(forever ? 'This player already has VIP forever.' : picked && me ? 'You picked ' + labels[picked.plan] + '. Tap it to pay.' : '');
+    note(forever ? 'This player already has VIP forever.' : '');
     $('[data-look]').textContent = 'How everybody sees ' + (mine ? 'you.' : 'them.');
     $('[data-buy]').hidden = false;
     $('[data-share-tools]').hidden = Boolean(parent);
-    const first = picked || offers.find((offer) => offer.plan === 'forever');
-    const buttons = (picked ? [picked, ...offers.filter((offer) => offer !== picked)] : offers).map((offer) => buttonFor(offer, name, offer === first));
-    $('[data-offers]').replaceChildren(...(forever ? [] : buttons));
+    if (!forever && offers.length) choices(offers, name);
     form.hidden = true;
     const places = $('[data-places]');
     places.hidden = !mine || !me?.vip;
     if (!places.hidden && !places.childElementCount) import('./vip-profile.js').then(({ seats }) => seats(places));
-    if (picked && me && !forever) {
-        buttons[0].scrollIntoView({ block: 'center' });
-        buttons[0].focus({ preventScroll: true });
+    const picked = $('[data-offers] input:checked');
+    if (picked && me && params.get('plan') === picked.value) {
+        picked.parentElement.scrollIntoView({ block: 'center' });
+        picked.focus({ preventScroll: true });
     }
     if (sharing && player) {
         sharing = false;
@@ -213,7 +247,7 @@ $('[data-take]').onclick = async () => {
 
 // Back from the payment page the browser shows this one as it was left, with every button still off.
 addEventListener('pageshow', ({ persisted }) => {
-    if (persisted) for (const button of root.querySelectorAll('button')) button.disabled = false;
+    if (persisted) busy(false);
 });
 
 visitor.then((user) => {

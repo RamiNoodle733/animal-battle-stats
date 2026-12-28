@@ -36,8 +36,10 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     assert.equal(game.includes('data-limit-text'), true);
     for (const html of [game, ton]) {
         assert.match(html, /data-limit-template/);
+        assert.equal(html.includes('data-doors'), enabled);
+        assert.doesNotMatch(html, /\.wall \.door/);
         assert.match(html, /data-limit-login/);
-        assert.doesNotMatch(html, /rel="modulepreload"[^>]*(?:join-form|trial-end)/);
+        assert.doesNotMatch(html, /rel="modulepreload"[^>]*(?:join-form|trial-end|round-wall)/);
         assert.doesNotMatch(html, /trial_seen|trial_tap|No limit forever|Last day without a limit/);
     }
     const first = game.split('data-screen="intro"')[1].split('data-screen="guess"')[0];
@@ -50,9 +52,10 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
         assert.match(html, /Money back within 14 days/);
         assert.doesNotMatch(html, /buy\.stripe\.com|ABS_VIP_OFFERS/);
         const scripts = fs.readdirSync(path.join(root, '_astro')).filter(f => f.endsWith('.js')).map(f => read('_astro/' + f));
-        assert.ok(scripts.some(asset => asset.includes('Keep going with VIP')));
-        assert.ok(scripts.some(asset => asset.includes('Mit VIP weiterspielen')));
-        assert.ok(scripts.some(asset => asset.includes('vip_tap_')));
+        assert.ok(scripts.some(asset => asset.includes('Your new round is here.')));
+        assert.ok(scripts.some(asset => asset.includes('Deine neue Runde ist da.')));
+        assert.ok(scripts.some(asset => asset.includes('vip_tap_') && asset.includes('Get it for ')));
+        assert.doesNotMatch(html, /data-doors/);
         assert.ok(scripts.some(asset => asset.includes('No limit forever for {price}') && asset.includes('trial_tap')));
         assert.ok(scripts.every(asset => !asset.includes('buy.stripe.com') && !asset.includes('ABS_VIP_OFFERS')));
     } else {
@@ -83,7 +86,7 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     }
     for (const page of ['rare-spawn', 'rare-spawn/unlimited', 'mystery-fighter', 'mystery-fighter/unlimited', 'common-spawn', 'guess-the-animal', 'wrong-size', 'vs-chat', 'join']) {
         const html = read(page + '.html');
-        assert.equal(/data-limit-text|data-calendar|Keep going with VIP/.test(html), false, page);
+        assert.equal(/data-limit-text|data-calendar|data-doors|\.wall \.door/.test(html), false, page);
     }
     const unlimited = read('games-like-krillion/unlimited.html');
     assert.doesNotMatch(unlimited, /Extreme Diff, where they fight|"name":"Extreme Diff","url":/);

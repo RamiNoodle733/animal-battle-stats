@@ -2,7 +2,7 @@ import { ACCOUNT, TRIAL_DAYS } from '../../../lib/allowance.mjs';
 import { DAY } from '../../../lib/game-day.mjs';
 import { say, tongue } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
-import { authApi } from './site.js';
+import { foreverPrice } from './forever-price.js';
 
 function words(ends, now, left) {
     if (now >= ends) {
@@ -16,14 +16,6 @@ function words(ends, now, left) {
         return say('Last day without a limit. From tomorrow the daily round and {n} extra rounds a day stay free.', { n: ACCOUNT });
     const time = end.toLocaleTimeString(tongue(), { hour: 'numeric', minute: '2-digit' });
     return say('Last day without a limit. From {time} the daily round and {n} extra rounds a day stay free.', { time, n: ACCOUNT });
-}
-
-let asking;
-async function price() {
-    const { ok, body } = await authApi('vip');
-    const offers = ok && body.data?.offers;
-    const value = Array.isArray(offers) && offers.find(offer => offer?.plan === 'forever')?.price;
-    return typeof value === 'string' && value.trim();
 }
 
 // The count normally sits inside a button. Its replacement needs a separate
@@ -60,7 +52,7 @@ export function showTrial(again, id, { ends, now, left }, received, back, dismis
         measure('trial_seen');
     });
     observer.observe(line);
-    (asking ||= price().finally(() => { asking = null; })).then(value => {
+    foreverPrice().then(value => {
         if (value) link.textContent = say('No limit forever for {price}', { price: value });
     });
     // Recheck at the next game day, or local midnight if "tomorrow" changes first.

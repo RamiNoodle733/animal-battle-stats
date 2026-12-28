@@ -36,6 +36,12 @@ test('a parent can check a public player and buy any named offer, with no member
     const { data } = await request({ name }, null, null, settings);
     assert.deepEqual(data.player, { name, username: name, animal: 'owl' });
     assert.equal(data.offers.length, 3);
+    const initial = { first: 101, offers: { month: settings.offers.month,
+        forever: { ...settings.offers.forever, first: offer('early') },
+        friends: { ...settings.offers.friends, first: offer('group') } } };
+    const preview = await request({ name }, null, null, initial);
+    assert.deepEqual(preview.data.offers[1], { plan: 'forever', price: 'early', left: 1, first: 101, later: 'forever' });
+    assert.equal((await request({ name, plan: 'forever', first: '1' }, null, null, settings)).status, 409);
     // A VIP's number stands on every list. That a player had one before, only that player hears.
     assert.equal(data.number, 7);
     recipient.vipSerial = 7;

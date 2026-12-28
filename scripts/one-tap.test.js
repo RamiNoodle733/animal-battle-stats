@@ -106,7 +106,8 @@ async function phone(t, width, path, options = {}) {
                     if (q.get('name') || state.user.needsPassword) return send({ code: 'password_first' }, 409);
                     return ok({ link: origin + '/checkout-test' });
                 }
-                return ok({ offers: [{ plan: 'month', price: 'Test' }], number: 1,
+                return ok({ offers: [{ plan: 'month', price: '$2.99' }, { plan: 'forever', price: '$4.99', left: 51, first: 100, later: '$9.99' },
+                    { plan: 'friends', price: '$14.99', each: '$3.75' }], number: 1,
                     player: { username: q.get('name') || state.user.username } });
             default: return send({ success: false }, 400);
         }
@@ -310,6 +311,13 @@ for (const width of [320, 375]) {
     test(width + ' back from the payment page every buy button works again', async t => {
         const user = Object.assign(account(), { needsPassword: false, hasPassword: true });
         const { page } = await phone(t, width, '/vip', { user });
+        const buy = page.locator('[data-checkout]');
+        await buy.waitFor();
+        assert.equal(await buy.textContent(), 'Get it for $4.99');
+        await page.locator('.plan').first().click();
+        assert.equal(await buy.textContent(), 'Get it for $2.99');
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await buy.textContent(), 'Get it for $4.99');
         const off = () => page.evaluate(() => document.querySelectorAll('[data-membership] button:disabled').length);
         // An address on this very page stands in for the payment page: the shop stays as it was left.
         await page.route('**/api/auth?action=vip&plan=*', route => route.fulfill({ json: { success: true, data: { link: '#paying' } } }));
@@ -318,5 +326,30 @@ for (const width of [320, 375]) {
         assert.ok(await off() > 2, 'nobody pays twice while the payment page loads');
         await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
         assert.equal(await off(), 0);
+        assert.equal(await buy.textContent(), 'Get it for $4.99');
+        assert.equal(await page.locator('.plan input:checked').inputValue(), 'forever');
     });
 }
+
+test('all three plans and the payment button fit a phone, including a chosen plan on return', async t => {
+    const { page } = await phone(t, 390, '/vip', { user: account() });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator('[data-checkout]').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('.plan').count(), 3);
+    const fits = () => page.evaluate(() => {
+        const dock = document.querySelector('.dock')?.getBoundingClientRect();
+        const bottom = dock?.height ? dock.top : innerHeight;
+        return [...document.querySelectorAll(innerWidth === 320 ? '.plan' : '.plan, [data-checkout]')].every(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= bottom && node.scrollWidth <= node.clientWidth + 1;
+        });
+    });
+    assert.ok(await fits());
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.locator('.plans').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    assert.ok(await fits());
+    await page.goto(origin + '/vip?plan=friends');
+    assert.equal(await page.locator('[data-checkout]').textContent(), 'Get it for $14.99');
+    assert.equal(await page.locator('.plan input:checked').inputValue(), 'friends');
+});

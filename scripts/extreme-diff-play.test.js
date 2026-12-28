@@ -935,6 +935,31 @@ test('a guest sees the level an account would start with: in the header, on the 
     await theirs.context().close();
 });
 
+test('an exhausted account gets one live price and the next day replaces both doors', {
+    ...ready, skip: process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html'))
+}, async t => {
+    const user = { ...player({ last: 1, game: paidGame }), allowance: { left: 0, used: 5 } };
+    const route = api({
+        'GET me': () => [200, { user }],
+        'GET allowance': () => [200, user.allowance],
+        'GET vip': () => [200, { offers: [{ plan: 'forever', price: '$7.89' }] }]
+    });
+    const page = await visit({ script: withExtra({ picks: paidGame.picks, startedAt: null, score: 348, saved: true }), route });
+    t.after(() => page.context().close());
+    await landed(page);
+    const wall = page.locator('[data-limit]');
+    await wall.locator('[data-amount][aria-label="$7.89"]').waitFor();
+    await wall.scrollIntoViewIfNeeded();
+    assert.ok(await wall.locator('[data-reset]').isHidden());
+    assert.match(await wall.locator('[data-now-round]').getAttribute('href'), /^\/vip\?back=%2Fextreme-diff%23continue-/);
+    await page.clock.setSystemTime(game.dayStart(2));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await wall.getByText('Your new round is here.').waitFor();
+    assert.equal(await wall.locator('[data-continue]').getAttribute('href'), '/extreme-diff#play');
+    assert.ok(await wall.locator('[data-doors]').isHidden());
+    assert.equal(page.asked.filter(key => key === 'GET vip').length, 1);
+});
+
 test('free days end in local time, the offer fits and a tap survives reload', {
     ...ready, skip: process.env.PUBLIC_ABS_VIP !== 'on' && !fs.existsSync(path.join(dist, 'vip.html'))
 }, async t => {

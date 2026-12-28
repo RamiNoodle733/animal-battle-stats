@@ -12,14 +12,15 @@ export const ONCE = new Set([
     'call_streak_3', 'call_streak_5', 'call_streak_10',
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
-    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen'
+    'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen',
+    ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
 ]);
 export const COUNTED = new Set([
     // Only the two shared-round pages register their steps in the browser.
     ...(!import.meta.env ? ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
     ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', ...NFL.map(team => `nfl_${team}`),
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
-        'account_limit', 'vip_open', 'vip_parent', 'vip_gift',
+        'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])
     ] : []),
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',

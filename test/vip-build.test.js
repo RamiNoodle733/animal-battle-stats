@@ -25,7 +25,8 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     for (const html of [game, ton]) {
         assert.match(html, /data-limit-template/);
         assert.match(html, /data-limit-login/);
-        assert.doesNotMatch(html, /rel="modulepreload"[^>]*join-form/);
+        assert.doesNotMatch(html, /rel="modulepreload"[^>]*(?:join-form|trial-end)/);
+        assert.doesNotMatch(html, /trial_seen|trial_tap|No limit forever|Last day without a limit/);
     }
     const first = game.split('data-screen="intro"')[1].split('data-screen="guess"')[0];
     assert.equal(trace.test(first), false);
@@ -40,12 +41,13 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
         assert.ok(scripts.some(asset => asset.includes('Keep going with VIP')));
         assert.ok(scripts.some(asset => asset.includes('Mit VIP weiterspielen')));
         assert.ok(scripts.some(asset => asset.includes('vip_tap_')));
+        assert.ok(scripts.some(asset => asset.includes('No limit forever for {price}') && asset.includes('trial_tap')));
         assert.ok(scripts.every(asset => !asset.includes('buy.stripe.com') && !asset.includes('ABS_VIP_OFFERS')));
     } else {
         for (const filename of fs.readdirSync(path.join(root, '_astro'))) {
             if (/\.(js|css)$/.test(filename)) {
                 const asset = read('_astro/' + filename);
-                assert.equal(trace.test(asset) || /account_limit|data-calendar|Play a past day|vip_parent/.test(asset), false, filename);
+                assert.equal(trace.test(asset) || /account_limit|data-calendar|Play a past day|vip_parent|trial_seen|trial_tap|trial-end|No limit forever|Last day without a limit|Deine \{days\} Tage sind vorbei/.test(asset), false, filename);
             }
         }
     }

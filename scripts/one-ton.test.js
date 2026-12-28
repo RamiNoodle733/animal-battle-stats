@@ -166,6 +166,34 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
     });
 }
 
+test('One Ton shows the free days notice only after play, even if the shop fails', {
+    skip: process.env.PUBLIC_ABS_VIP !== 'on' && !require('node:fs').existsSync('dist/vip.html')
+}, async t => {
+    const now = dayStart(day) + 3600000;
+    const user = { ...account(), allowance: { left: 5, ends: dayStart(day), now } };
+    const { page, errors } = await visit(t, { width: 320, user });
+    const line = page.locator('.ton [data-trial-end]');
+    assert.equal(await line.count(), 0);
+    await send(page, 'african-lion');
+    assert.equal(await line.count(), 0);
+    await stop(page);
+    await line.waitFor();
+    assert.equal(await line.innerText(), 'Your 3 days are over. The daily round and 5 extra rounds a day stay free. No limit forever');
+    assert.equal(await line.locator('a').getAttribute('href'), '/vip?plan=forever&back=%2Fone-ton%23more');
+    await line.scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => window.counts.includes('trial_seen'));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const before = await line.elementHandle();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.waitForFunction(el => !el.isConnected, before);
+    await line.waitFor();
+    await line.locator('a').evaluate(el => el.addEventListener('click', event => event.preventDefault()));
+    await line.locator('a').tap();
+    await line.waitFor({ state: 'detached' });
+    assert.deepEqual(await page.evaluate(() => window.counts.filter(name => name.startsWith('trial_'))), ['trial_seen', 'trial_tap']);
+    assert.deepEqual(errors, []);
+});
+
 test('a paid One Ton extra shows its points only at the account button', async t => {
     const { page } = await visit(t, { height: 667 });
     await send(page, 'african-lion');

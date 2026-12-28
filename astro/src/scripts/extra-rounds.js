@@ -12,6 +12,11 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const card = $('[data-limit]');
     const again = $('[data-again]');
     let player, remaining, last, waiting, wall, position = 0;
+    let notice, muted, received;
+    function update(value) {
+        remaining = value;
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && value.ends) received = performance.now();
+    }
     function points(event) {
         if (!wall) return;
         const line = $('[data-limit-points]');
@@ -27,7 +32,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const current = () => player ? remaining : guest();
     function arrived(user) {
         player = user;
-        remaining = user?.allowance || { left: null };
+        update(user?.allowance || { left: null });
         position = remaining.used || 0;
         if (import.meta.env.PUBLIC_ABS_VIP !== 'on') remaining = { left: null };
         redraw();
@@ -40,6 +45,12 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     function draw(daily, back, force = false) {
         const { left, days } = current();
         const stopped = !daily && left === 0 && player !== undefined;
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && notice) {
+            // Score and reward updates can draw the same controls several times.
+            if (!daily && !force && !muted && !player.vip && notice.value === remaining && notice.back === back && notice.position === position) return '';
+            notice.close?.();
+            notice = null;
+        }
         again.hidden = stopped;
         card.hidden = !stopped;
         if (wall && (!stopped || player || wall.back !== back)) {
@@ -60,7 +71,9 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             const future = encodeURIComponent(back);
             if (player) {
                 if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
-                    message.textContent = say('That was your last free round today.');
+                    message.textContent = remaining.ends
+                        ? say('Your {days} days are over. That was your last free round today.', { days: TRIAL_DAYS })
+                        : say('That was your last free round today.');
                     link.textContent = say('Keep going with VIP');
                     link.href = '/vip?back=' + future;
                 }
@@ -94,6 +107,19 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             if (home && card.contains(bell)) home.before(bell);
         }
         if (daily || stopped || player === undefined) return '';
+        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && !force && player && !player.vip && remaining.ends && !muted) {
+            const here = notice = { value: remaining, back, position };
+            const dismiss = () => {
+                if (here !== notice) return;
+                muted = true;
+                redraw();
+            };
+            import('./trial-end.js').then(({ showTrial }) => {
+                if (here !== notice) return;
+                here.close = showTrial(again, player.id, remaining, received, back, dismiss, () => refresh(dismiss));
+            }).catch(dismiss);
+            return '';
+        }
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && days) return days === 1 ? say('No limit today') : say(days === 2 ? 'No limit for {n} more day' : 'No limit for {n} more days', { n: days - 1 });
         return left === null ? '' : say('{n} left today', { n: left });
     }
@@ -130,7 +156,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             const result = await authApi('allowance', { method: 'POST', body: { round: id, day: today, first } });
             if (!result.ok) return null;
             if (result.body.data.stale) return result.body.data;
-            remaining = result.body.data;
+            update(result.body.data);
             if (remaining.accepted) position = remaining.position;
             player.allowance = remaining;
             return remaining;
@@ -139,7 +165,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         if (result.accepted) { position = result.position; keepStarts(result.save); }
         return result;
     }
-    async function refresh() {
+    async function refresh(onFailure) {
         await ready;
         if (player) {
             const result = await authApi('allowance');
@@ -148,7 +174,8 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
                 return;
             }
         }
-        redraw();
+        if (typeof onFailure === 'function') onFailure();
+        else redraw();
     }
     return { draw, start, told, refresh, ready, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

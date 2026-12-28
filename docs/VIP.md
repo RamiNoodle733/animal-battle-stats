@@ -10,6 +10,12 @@ VIP buys unlimited Extreme Diff rounds and One Ton runs, every past day, a gold 
 
 The server uses the payment’s client_reference_id, or the checkout email if there is no account reference. A missing designated recipient needs review in Stripe. Never reassign that gift to the person paying. A full refund removes the payment for everyone on it, whenever it comes. We give one within 14 days on request. Stripe, which handles the buyers' questions, may give one up to 60 days after the sale. An open or lost dispute suspends it. Winning restores it unless refunded. Independent payments still apply. Account deletion closes unused places, removes the account from the ledger and ends its VIP. Numbers are never recycled.
 
+## When free days end
+
+The first eligible signup day is December 28, 2026 UTC. The first limits start December 31 at 00:00 UTC. Only during the last 24 hours (strictly less than 24 remaining) and the next 48 hours do the server's allowance replies include `ends` and `now` in milliseconds. Neither is stored. Earlier accounts and VIP members get no notice.
+
+Extreme Diff and One Ton show one line by the replay button in place of the remaining count, with any smaller count included. Tomorrow refers to the player's next local calendar day. Otherwise the line gives the local time. The forever price comes from the current shop response and is omitted if unavailable. Tapping dismisses the line across both games for this account in this browser. Without local storage dismissal lasts for this page. The limit card still explains the first 48 hours. The counters `trial_seen` (once in view per page) and `trial_tap` (forever link) carry no account details.
+
 ## Private settings
 
 Keep settings in the deployment environment. Only PUBLIC_ABS_VIP goes to the build. The counter Worker needs the same PUBLIC_ABS_VIP switch to accept and show membership events. The backend also needs that switch set to on, ABS_VIP_WEBHOOK_SECRET, ABS_VIP_FIRST (a nonnegative whole number) and ABS_VIP_OFFERS. Missing or malformed settings disable the payment API.

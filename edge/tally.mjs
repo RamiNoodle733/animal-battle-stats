@@ -123,7 +123,7 @@ export async function tally(request, env) {
     if (from && from !== url.origin) return no(403);
     if (env.COUNTS && !(await env.COUNTS.limit({ key: request.headers.get('cf-connecting-ip') || 'nobody' })).success) return no(429);
     try {
-        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(name.startsWith('vip_') || name === 'account_limit');
+        const visible = name => env.PUBLIC_ABS_VIP === 'on' || !(name.startsWith('vip_') || name.startsWith('trial_') || name === 'account_limit');
         if (request.method === 'GET') {
             if (url.searchParams.has('missed')) return Response.json(await (await theOne(env).fetch('https://tally/missed')).json(), { headers });
             if (url.searchParams.has('tiers')) {

@@ -1,11 +1,11 @@
-// One optional download. A stalled request must never start a late celebration.
+// The coins and medals are a separate download, asked for when the last fight begins.
+// A slow phone has that whole fight to get them. Whatever isn't here when a round ends is left out:
+// the finished screen stands at once, and nothing celebrates late.
+const LATE = 500;
 let loading, prizes;
 function load() {
     if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    return loading ||= new Promise(resolve => {
-        const timer = setTimeout(resolve, 500);
-        import('./round-end.js').then(resolve, () => resolve()).finally(() => clearTimeout(timer));
-    }).then(module => prizes = module);
+    return loading ||= import('./round-end.js').then(module => prizes = module, () => { loading = null; });
 }
 
 export function preparePrizes(full = false) {
@@ -14,8 +14,9 @@ export function preparePrizes(full = false) {
 
 // Away from a game the first actual award starts the download.
 export function burst(...args) {
-    if (prizes) prizes.burst(...args);
-    else load()?.then(module => module?.burst(...args));
+    if (prizes) return void prizes.burst(...args);
+    const asked = performance.now();
+    load()?.then(module => { if (performance.now() - asked < LATE) module?.burst(...args); });
 }
 
 // Results, payment and standings are synchronous even if the last fight was skipped.

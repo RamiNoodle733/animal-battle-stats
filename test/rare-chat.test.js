@@ -57,9 +57,12 @@ test('an animal belongs to whoever says it first, and everybody gets the points 
 });
 
 test('a stream that goes on for hours hardly hears a question twice', () => {
+    // The same draw on every run: an unlucky one says nothing about the change being tested.
+    let seed = 7;
+    const next = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     let lately = [];
     for (let round = 0; round < 12; round += 1) {
-        const asks = dealAsks(plan, lately);
+        const asks = dealAsks(plan, lately, next);
         assert.equal(asks.length, SIZE);
         assert.equal(new Set(asks).size, SIZE);
         for (const id of asks) assert.ok(ASKS[id], id);

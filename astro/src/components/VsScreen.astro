@@ -501,7 +501,8 @@ const SEG = Array.from({ length: 10 }, (_, index) => index);
     /* The side that leads a row keeps full colour; the other side dims. */
     .t-row .sbar { filter: saturate(0.4) brightness(0.72); }
     .t-row b.lead + .ta, .t-row .tb:has(+ b.lead) { filter: none; }
-    .t-row.fact b { font-family: var(--font-body); font-size: 1em; font-weight: 700; white-space: nowrap; }
+    /* "in a dive" or "(model)" goes under its number, never over the bar beside it. */
+    .t-row.fact b { font-family: var(--font-body); font-size: 1em; font-weight: 700; line-height: 1.1; text-wrap: balance; }
     .t-row.fact .sbar { height: 8px; gap: 2px; opacity: 0.85; }
     .measurements { position: relative; display: grid; gap: inherit; padding-top: 20px; min-width: 0; }
     /* Overlay the whole group, leaving each measurement readable outside the button's accessible name. */

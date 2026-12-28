@@ -105,10 +105,12 @@ async function signupChoices() {
 
     if (!canQuick()) return password(false);
     const idea = authApi('name&name=');
+    // The name comes later, so its place stays open in the line.
+    const open = { name: '{name}' };
     button.dataset.back = encodeURIComponent(afterSignup);
     const make = await Promise.all([import('./join-form.js'), learned])
         // "Keep it" only where something is waiting to be kept.
-        .then(([{ quickOffer }]) => canQuick() && quickOffer(button, quick, idea, !waiting && !card && pot.level < 2 && [say('Play as {name}'), say('Sign up')]))
+        .then(([{ quickOffer }]) => canQuick() && quickOffer(button, quick, idea, !waiting && !card && pot.level < 2 && [say('Play as {name}', open), say('Sign up')]))
         .catch(() => null);
     if (!make) return password(false);
     button.onclick = async () => {

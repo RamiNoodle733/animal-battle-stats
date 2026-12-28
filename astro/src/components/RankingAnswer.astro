@@ -121,6 +121,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
         <section>
             <h2 id="bite-list">{table.heading}</h2>
             <p>{table.note}</p>
+            {biteRows.filter(({ animal }) => animal.bite.context).map(({ animal }) => <p>{animal.name}: {animal.bite.context}</p>)}
             <table class="ra-bites" aria-labelledby="bite-list">
                 <thead><tr>
                     {['Place', 'Animal', 'Newtons', 'Pounds of force', 'Basis', 'Position', 'Source'].map((label) => <th scope="col">{label}</th>)}
@@ -132,7 +133,7 @@ const [before, after] = claims?.foot.split('Write to us') || [];
                             <th scope="row"><a href={`/stats/${animal.slug}`}><img src={src} width="64" height="48" alt={animal.name} loading="lazy" />{animal.name}</a></th>
                             <td>{newtons(animal)}</td>
                             <td>{pounds} lb</td>
-                            <td class:list={{ measured: basis === 'measured' }}>{animal.bite.context || basis}</td>
+                            <td class:list={{ measured: basis === 'measured' }}>{basis}</td>
                             <td>{teeth}</td>
                             <td><a href={href} rel="noopener"><span>{author}{team && <span class="ra-team"> et al.</span>}{year && ` ${year}`}</span></a></td>
                         </tr>

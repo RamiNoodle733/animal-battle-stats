@@ -71,8 +71,16 @@ function reveal(root, score) {
         total.textContent = score;
     }
     function drop(place, medal) {
-        if (!place.hidden && place.firstChild) animate(medal || place,
-            [{ transform: medal ? 'translateY(-60px) scale(3.1) rotate(-16deg)' : 'translateY(-60px)', opacity: 0 },
+        if (place.hidden || !place.firstChild) return;
+        // In a table the medal stands near the edge: never so big that the screen cuts it off.
+        let big = 3.1;
+        if (medal) {
+            const { left, width } = medal.getBoundingClientRect();
+            const middle = left + width / 2;
+            big = Math.max(1.4, Math.min(big, 2 * Math.min(middle, innerWidth - middle) / (width || 1)));
+        }
+        animate(medal || place,
+            [{ transform: medal ? `translateY(-60px) scale(${big}) rotate(-16deg)` : 'translateY(-60px)', opacity: 0 },
                 { opacity: 1, offset: .5 }, { transform: 'scale(1)' }], 230, 'cubic-bezier(.6, 0, 1, .7)');
     }
     function impact(place, medal) {

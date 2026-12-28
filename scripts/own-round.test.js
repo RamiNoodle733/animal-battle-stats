@@ -233,6 +233,8 @@ test('friends count all seven, land a medal after naming, and skip cleanly in pr
         assert.equal(await page.textContent('[data-standing]'), size === 2 ? 'You lead by 1 point.' : "You're the first one. Send it to a friend.");
         assert.equal(await page.locator('[data-name]').isVisible(), false);
         assert.equal(await page.locator('canvas.prize-coins, [data-pay-coins]').count(), 0);
+        // The medal is bigger than its place while it falls.
+        await page.waitForFunction(() => !document.querySelector('.own-medal img')?.getAnimations().length);
         await fits(page);
         if (width !== 390) continue;
         await page.locator('[data-practice]').click();

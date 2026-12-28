@@ -391,10 +391,11 @@ body.game {
     .hud .hud-streak:not([hidden]) ~ .play-btn { display:none; }
     .hud .hud-streak:not([hidden]) ~ .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
     .hud .hud-streak:not([hidden]) ~ .hud-vip img { width:29px; height:26px; }
-    .hud .hud-streak:not([hidden]) ~ .player-chip.has-level:not(.signed-in) .lvl { display:none; }
 }
+/* A guest's waiting level stays in sight on a phone: the VIP sign folds before it does. */
 @media (max-width:420px) {
-    .hud .player-chip.has-level:not(.signed-in) .lvl { display:none; }
+    .hud-right:has(.has-level:not(.signed-in)) .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }
+    .hud-right:has(.has-level:not(.signed-in)) .hud-vip img { width:29px; height:26px; }
 }
 @media (max-width:389px), (min-width:761px) and (max-width:960px) {
     .hud-vip { flex-direction:column; gap:0; width:44px; padding:0; font-size:.82rem; }

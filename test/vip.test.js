@@ -269,6 +269,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const root = { dataset: {}, querySelector: get };
         const context = {
             flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS,
+            count: String, guestLevel: () => ({ coins: 305, xp: 111 }),
             async loadForm() {
                 loads.push('form');
                 await hold;
@@ -298,6 +299,8 @@ test('the daily button stays free, the limit replaces the extra button and retur
         card.draw(false, back);
         await new Promise(resolve => setImmediate(resolve));
         assert.deepEqual(loads, ['form', [true, back, 'Keep going']]);
+        assert.equal(get('[data-limit-points]').textContent, 'Your 305 BattlePoints and 111 XP come with you.');
+        assert.equal(get('[data-limit-points]').hidden, false);
         assert.equal(get('[data-limit-guest]').child, get('form'));
         assert.equal(get('[data-again]').hidden, true);
         assert.equal(get('[data-limit]').contains(get('[data-remind]')), true);

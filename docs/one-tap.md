@@ -1,5 +1,7 @@
 # A name in one tap
 
+With VIP enabled, Play now at the limit in Extreme Diff or One Ton uses the name shown below the doors. A tap waits for the same suggestion if it is still loading. Another name opens the checked field. Returning guests open the name and password form with Play now. Either submit button uses the form once open. The game saves the waiting round and continues. If the doors fail to load, the signup link keeps the return address. Only editing the form counts as `limit_typed`, once. A successful signup here counts as `limit_join`.
+
 The extra round limit, a picked card and score offers use one tap only if this browser has no previous sign-in marker, can write local storage and allows cookies. A name you type stays yours to fix. A taken suggestion gets up to two replacements. The regular signup and login pages stay the same.
 
 Set ONE_TAP to false in astro/src/lib/one-tap.mjs and rebuild to restore the password forms. Existing accounts still work. The server records quickAt and keeps the existing signup method. Only the account check can renew an expired seven day session, up to 400 days from signing, for a current non-admin account without a real email or a later password change.

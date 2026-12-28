@@ -326,6 +326,7 @@ test('the daily button stays free, the limit replaces the extra button and retur
     const { say } = require('../astro/src/lib/tongue.mjs');
     const source = fs.readFileSync('astro/src/scripts/extra-rounds.js', 'utf8')
         .replace("import('./join-form.js')", 'loadForm()')
+        .replace("import('./round-wall.js')", 'loadDoors()')
         .replace(/^import .+$/gm, '').replace('export function', 'function').replaceAll('import.meta.env.PUBLIC_ABS_VIP', 'flag');
     const back = '/extreme-diff#continue-17-siege';
     const today = dayNumber(Date.now());
@@ -348,6 +349,13 @@ test('the daily button stays free, the limit replaces the extra button and retur
         const context = {
             flag, say, allowance, answer, dayNumber, dayStart, TRIAL_DAYS, performance,
             count: String, guestLevel: () => ({ coins: 305, xp: 111 }),
+            async loadDoors() {
+                return { async showDoors(here, card) {
+                    if (!here.guest) return;
+                    const { openLimit } = await context.loadForm();
+                    if (!here.closed) openLimit(card, here, 'Play now');
+                } };
+            },
             async loadForm() {
                 loads.push('form');
                 await hold;
@@ -376,7 +384,8 @@ test('the daily button stays free, the limit replaces the extra button and retur
         card.draw(false, back);
         card.draw(false, back);
         await new Promise(resolve => setImmediate(resolve));
-        assert.deepEqual(loads, ['form', [true, back, 'Keep going']]);
+        assert.deepEqual(loads, ['form', [true, back, flag === 'on' ? 'Play now' : 'Keep going']]);
+        assert.equal(card.atDoors(), flag === 'on');
         assert.equal(get('[data-limit-points]').textContent, 'Your 305 BattlePoints and 111 XP come with you.');
         assert.equal(get('[data-limit-points]').hidden, false);
         assert.equal(get('[data-limit-guest]').child, get('form'));

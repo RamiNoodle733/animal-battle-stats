@@ -63,7 +63,8 @@ async function visit(t, { width = 375, height = 812, hash = '', blocked = false,
             state.signups++;
             await state.signup;
             state.user = account();
-            return ok({});
+            if (req.postDataJSON().quick) state.user.needsPassword = true;
+            return ok({ user: state.user });
         }
         if (action === 'providers') return ok({});
         if (action === 'allowance') {
@@ -210,7 +211,8 @@ test('One Ton shows the free days notice only after play, even if the shop fails
 });
 
 test('a paid One Ton extra shows its points only at the account button', async t => {
-    const { page } = await visit(t, { height: 667 });
+    const state = await visit(t, { height: 667 });
+    const { page } = state;
     await send(page, 'african-lion');
     await stop(page);
     await page.click('.ton [data-more]');
@@ -221,12 +223,24 @@ test('a paid One Ton extra shows its points only at the account button', async t
         await send(page, slug);
         run = game.send(run, slug);
     }
-    const wall = page.locator('.ton [data-limit-offer]');
-    await wall.locator('[type=submit]').waitFor();
+    const wall = page.locator('.ton [data-limit]');
+    await wall.locator('[data-limit-offer]').waitFor();
     assert.equal(await wall.locator('[data-limit-points]').innerText(),
         `Your ${EXTRA.coins} BattlePoints and ${EXTRA.xp} XP come with you.`);
     assert.ok(await page.locator('.ton [data-pay]').isHidden());
-    await fits(page, ['[data-limit] [type=submit]']);
+    if (await wall.locator('[data-free-round]').count()) {
+        await page.waitForFunction(() => document.querySelector('[data-limit-offer] b')?.textContent === 'RunTest');
+        assert.equal(await wall.locator('form.join-form').count(), 0);
+        assert.equal(await wall.locator('[data-join-with]:visible').count(), 0);
+        await wall.locator('[data-free-round]').evaluate(button => { button.click(); button.click(); });
+        await page.locator(input).waitFor();
+        assert.equal(state.signups, 1);
+        assert.deepEqual(state.posted.filter(row => row.action === 'ton-extra').map(row => row.picks), [run.picks]);
+        assert.deepEqual(await page.evaluate(() => window.counts.filter(name =>
+            ['guest_limit', 'limit_typed', 'quick_made', 'sign_up', 'limit_join'].includes(name))),
+        ['guest_limit', 'quick_made', 'sign_up', 'limit_join']);
+        assert.equal(await page.textContent('.ton [data-stage]'), 'Fight 1');
+    } else await fits(page, ['[data-limit] [type=submit]']);
 });
 
 test('three losses with storage blocked, first extra and shared guest limit', async t => {
@@ -252,13 +266,21 @@ test('three losses with storage blocked, first extra and shared guest limit', as
     assert.equal(await page.isVisible('.ton [data-more]'), false);
     assert.match(await page.textContent('.ton [data-limit-text]'), /free extra round today/);
     const wall = page.locator('.ton [data-limit]');
+    const door = wall.locator('[data-free-round]');
+    if (await door.count()) {
+        await door.waitFor();
+        assert.doesNotMatch(await wall.innerText(), /No password needed|Another name/);
+        assert.equal(await wall.locator('input').count(), 0);
+        await door.click();
+        assert.ok(await wall.locator('[name=username]').evaluate(node => node === document.activeElement));
+    }
     await page.waitForFunction(() => document.querySelector('[data-limit] [name=username]')?.value === 'RunTest');
-    assert.ok(await wall.evaluate(node => !node.contains(document.activeElement) && !window.scrollY));
     assert.ok(await wall.locator('[data-continue]').isHidden());
     assert.equal(await wall.locator('[data-limit-points]').innerText(), 'Your 100 BattlePoints and 60 XP come with you.');
     assert.doesNotMatch(await page.innerText('.ton [data-pay]'), /Join to keep/);
     assert.equal(await wall.locator('[data-join-with]:visible').count(), 0);
     assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=%2Fone-ton%23more');
+    await wall.locator('[type=submit]').scrollIntoViewIfNeeded();
     await fits(page, ['[data-limit] [type=submit]']);
     assert.ok(await wall.locator('input').evaluateAll(inputs => inputs.every(input =>
         input.offsetHeight >= 44 && parseFloat(getComputedStyle(input).fontSize) >= 16)));
@@ -275,7 +297,9 @@ test('three losses with storage blocked, first extra and shared guest limit', as
     await password.fill(require('node:crypto').randomBytes(10).toString('hex'));
     const button = wall.locator('[type=submit]');
     await button.evaluate(node => { node.click(); node.click(); });
+    await page.waitForFunction(() => document.querySelector('[data-limit] [type=submit]').disabled);
     assert.equal(await button.textContent(), 'Creating account…');
+    if (await door.count()) assert.equal(await door.locator('.btn').textContent(), 'Creating account…');
     assert.ok(await button.isDisabled());
     signup.resolve();
     await page.locator(input).waitFor();

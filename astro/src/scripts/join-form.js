@@ -132,7 +132,7 @@ export async function quickOffer(button, panel, idea, words, joined) {
     };
 }
 
-async function makeForm(button, joined, label, busy) {
+async function makeForm(button, joined, label, busy, door) {
     const say = await joinWords(button);
     const quick = canQuick();
     const form = document.createElement('form');
@@ -169,6 +169,19 @@ async function makeForm(button, joined, label, busy) {
         } else submit.before(note);
         note.scrollIntoView({ block: 'nearest' });
     }
+    function working(value) {
+        username.readOnly = submit.disabled = value;
+        if (busy) {
+            if (value) form.setAttribute('aria-busy', 'true');
+            else form.removeAttribute('aria-busy');
+            submit.textContent = value ? busy : label;
+        }
+        door?.working(value);
+    }
+    if (door) {
+        door.reset = () => working(false);
+        if (door.initial) username.value = username.defaultValue = door.initial;
+    }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (submit.disabled || await blocked(username) || submit.disabled || creating || !form.isConnected) return;
@@ -176,20 +189,11 @@ async function makeForm(button, joined, label, busy) {
         for (const field of [username, password]) field?.removeAttribute('aria-invalid');
         if (!/^[A-Za-z0-9_]{3,20}$/.test(username.value)) return wrong(username, say('Usernames are 3 to 20 letters, numbers or underscores.'));
         if (password && password.value.length < 8) return wrong(password, say('Passwords need at least 8 characters.'));
-        submit.disabled = true;
-        if (busy) {
-            form.setAttribute('aria-busy', 'true');
-            submit.textContent = busy;
-        }
-        username.readOnly = true;
+        working(true);
         const body = quick ? { username: username.value, quick: true } : { username: username.value, password: password.value };
-        const retry = quick && suggested() && (value => { username.value = value; });
+        const retry = quick && (suggested() || (door?.initial && username.value === door.initial)) && (value => { username.value = value; });
         await create(body, retry, say, joined || (() => goBack(button)), (atName, message) => {
-            username.readOnly = submit.disabled = false;
-            if (busy) {
-                form.removeAttribute('aria-busy');
-                submit.textContent = label;
-            }
+            working(false);
             wrong(atName ? username : null, message);
         });
     });
@@ -207,26 +211,137 @@ export async function cardForm(panel, joined) {
     return form;
 }
 
-export async function openLimit(card, wall, label, busy, joined) {
+export async function openLimit(card, wall, label, busy, joined, door) {
     const panel = card.querySelector('[data-limit-template]').content.firstElementChild.cloneNode(true);
-    const form = await makeForm(card, () => {
+    const options = panel.querySelector('.limit-options');
+    const login = panel.querySelector('[data-join-login]');
+    const line = panel.querySelector('p');
+    function enter() {
         measure('limit_join');
         if (joined) return joined();
         // Changing only the hash would skip the game's saved-round handoff on startup.
         history.replaceState(null, '', wall.back);
         location.reload();
-    }, label, busy);
-    if (wall.closed) return;
-    panel.querySelector('p').textContent = card.querySelector('[data-continue]').textContent;
-    panel.querySelector('[data-join-login]').textContent = card.querySelector('[data-limit-login]').textContent;
-    panel.querySelector('.limit-options').before(form);
-    form.addEventListener('input', () => {
+    }
+    function typed() {
+        if (door) door.initial = '';
         measure('limit_typed');
-    }, { once: true });
+    }
+    login.textContent = card.querySelector('[data-limit-login]').textContent;
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on' && door) {
+        const say = await joinWords(card);
+        if (wall.closed) return;
+        options.append(login);
+        limitDoor(card, wall, door, line, say, label, busy, enter, typed);
+    } else {
+        const form = await makeForm(card, enter, label, busy);
+        if (wall.closed) return;
+        line.textContent = card.querySelector('[data-continue]').textContent;
+        options.before(form);
+        form.addEventListener('input', typed, { once: true });
+    }
     offerJoin(panel, encodeURIComponent(wall.back));
-    panel.querySelector('p').after(card.querySelector('.limit-space'));
+    if (door) line.before(card.querySelector('.limit-space'));
+    else line.after(card.querySelector('.limit-space'));
     card.querySelector('[data-limit-guest]').prepend(panel);
     wall.panel = panel;
+}
+
+// The same control submits the suggested name, or the form once the player has opened it.
+function limitDoor(card, wall, door, line, say, label, busy, enter, typed) {
+    const { button } = door;
+    const caption = button.querySelector('.btn');
+    const quick = canQuick();
+    const another = document.createElement('button');
+    const note = document.createElement('strong');
+    const name = document.createElement('b');
+    const words = document.createElement('span');
+    const [before, after] = door.name.split('{name}');
+    let form, suggestion, editing = false, turn = 0;
+    line.hidden = !quick;
+    another.type = 'button';
+    another.className = 'xd-link';
+    another.textContent = say('Another name');
+    note.setAttribute('role', 'alert');
+    note.className = 'join-free';
+    door.working = value => {
+        button.disabled = another.disabled = value;
+        caption.textContent = value ? busy : label;
+        button.setAttribute('aria-busy', String(value));
+    };
+    function restore(event) {
+        if (!event.persisted) return;
+        turn++;
+        if (door.reset) door.reset();
+        else door.working(false);
+    }
+    door.working(false);
+    async function signedIn(event) {
+        if (event.key !== 'abs:in' || !event.newValue) return;
+        const result = await authApi('me', { token: null });
+        if (button.onclick && !wall.closed && result.ok && result.body.data?.user) {
+            history.replaceState(null, '', wall.back);
+            location.reload();
+        }
+    }
+    window.addEventListener('storage', signedIn);
+    window.addEventListener('pageshow', restore);
+    wall.detach = () => {
+        turn++;
+        window.removeEventListener('storage', signedIn);
+        window.removeEventListener('pageshow', restore);
+        button.onclick = null;
+    };
+    function show(value) {
+        door.initial = value;
+        name.textContent = value;
+        words.hidden = false;
+    }
+    if (quick) {
+        words.append(before, name, after + ' ' + door.password);
+        words.hidden = true;
+        line.append(words, ' ', another);
+        suggestion = suggestedName().then(result => {
+            const value = result.ok && result.body.ideas?.[0];
+            if (value && !editing) show(value);
+            return result;
+        });
+    }
+    async function edit() {
+        if (editing || button.disabled) return;
+        editing = true;
+        note.remove();
+        form = await makeForm(card, enter, label, busy, door);
+        if (wall.closed || !button.onclick) return;
+        form.addEventListener('input', typed, { once: true });
+        line.replaceWith(form);
+        form.elements.username.focus({ preventScroll: true });
+        form.elements.username.select();
+        form.scrollIntoView({ block: 'nearest' });
+    }
+    another.onclick = edit;
+    button.onclick = async () => {
+        if (button.disabled) return;
+        if (editing) return form?.querySelector('[type=submit]').click();
+        if (!quick) return edit();
+        const request = ++turn;
+        door.working(true);
+        note.remove();
+        function wrong(field, message) {
+            if (turn !== request) return;
+            door.working(false);
+            note.textContent = message;
+            line.after(note);
+            note.scrollIntoView({ block: 'nearest' });
+        }
+        const result = await suggestion;
+        if (turn !== request || wall.closed) return;
+        if (!door.initial && result) {
+            suggestion = null;
+            return wrong(false, failure(result, say));
+        }
+        return create({ username: door.initial, quick: true }, show, say, enter, wrong);
+    };
 }
 
 export async function openJoin(button, joined) {

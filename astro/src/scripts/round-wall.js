@@ -13,16 +13,32 @@ async function wallLanguage() {
     await learn(import.meta.glob('../../../data/tongues/daily/??.json'), import.meta.glob('../../../data/tongues/vip/??.json'));
 }
 
-export async function showDoors(here, card, bell, today, praise, ended, remind) {
+export async function showDoors(here, card, bell, today, praise, ended, remind, joined, points) {
     const oneTon = here.back === '/one-ton#more';
     if (oneTon) await wallLanguage();
     if (here.closed) return;
+    const $ = selector => card.querySelector(selector);
+    const free = $('[data-free-round]');
+    if (here.guest) {
+        const { openLimit } = await import('./join-form.js');
+        if (here.closed) return;
+        card.lang = tongue();
+        free.querySelector('.door-free').textContent = say('FREE');
+        free.querySelector('.door-account').textContent = say('account');
+        free.querySelector('.door-days').textContent = say('No limit for {n} days.', { n: TRIAL_DAYS });
+        $('[data-limit-login]').textContent = say('Log in');
+        points();
+        const name = '{name}';
+        await openLimit(card, here, say('Play now'), say('Creating account…'), joined, {
+            button: free, name: say('You’ll be {name}.', { name }), password: say('No password needed.')
+        });
+        if (here.closed) return;
+    }
     // Astro also includes the game chunk on pages with no wall. Attach these styles only here.
     const sheet = document.createElement('style');
     sheet.textContent = prices + styles;
     card.append(sheet);
     const end = dayStart(today + 1);
-    const $ = selector => card.querySelector(selector);
     const doors = $('[data-doors]');
     const wait = $('[data-wait]');
     const link = $('[data-continue]');
@@ -31,7 +47,7 @@ export async function showDoors(here, card, bell, today, praise, ended, remind) 
     const daily = here.force && card.parentElement.querySelector('a');
     $('[data-reset]').hidden = true;
     title.textContent = say(praise);
-    message.textContent = ended
+    message.textContent = here.guest ? say('That was your free extra round today.') : ended
         ? say('Your {days} days are over. That was your last free round today.', { days: TRIAL_DAYS })
         : say('That was your last free round today.');
     const now = $('[data-now-round]');
@@ -49,15 +65,19 @@ export async function showDoors(here, card, bell, today, praise, ended, remind) 
     wait.append(bell);
     remind(true);
     clock.querySelectorAll('small').forEach((label, i) => { label.textContent = units[i]; });
-    now.href = link.getAttribute('href');
-    now.querySelector('p span').textContent = say('You pay once.');
-    now.querySelector('p span:last-child').textContent = say('No limit, forever.');
-    now.querySelector('.btn').textContent = say('Play now');
-    foreverPrice().then(value => {
-        const label = priceLabel(value || 'VIP');
-        label.dataset.amount = '';
-        amount.replaceWith(label);
-    });
+    free.hidden = !here.guest;
+    now.hidden = Boolean(here.guest);
+    if (!here.guest) {
+        now.href = link.getAttribute('href');
+        now.querySelector('p span').textContent = say('You pay once.');
+        now.querySelector('p span:last-child').textContent = say('No limit, forever.');
+        now.querySelector('.btn').textContent = say('Play now');
+        foreverPrice().then(value => {
+            const label = priceLabel(value || 'VIP');
+            label.dataset.amount = '';
+            amount.replaceWith(label);
+        });
+    }
 
     const time = new Date(end).toLocaleTimeString(tongue(), { hour: 'numeric', minute: '2-digit' });
     $('[data-spoken]').textContent = say('Free round at {time}.', { time });
@@ -75,6 +95,10 @@ export async function showDoors(here, card, bell, today, praise, ended, remind) 
     const stop = watchRound(clock, end, paint, () => {
         if (daily) daily.hidden = true;
         doors.hidden = message.hidden = true;
+        if (here.guest) {
+            $('[data-limit-guest]').hidden = true;
+            here.detach?.();
+        }
         title.textContent = say('Your new round is here.');
         link.href = oneTon ? '/one-ton' : '/extreme-diff#play';
         // A hash-only change would keep yesterday's game in memory.
@@ -88,6 +112,7 @@ export async function showDoors(here, card, bell, today, praise, ended, remind) 
     });
     here.close = () => {
         stop();
+        here.detach?.();
         sheet.remove();
         if (daily) daily.hidden = false;
         $('[data-reset]').hidden = false;

@@ -36,7 +36,7 @@ function account(username = 'QuietHeron', age = 0, day = 1) {
 }
 
 async function phone(t, width, path, options = {}) {
-    const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 667 },
+    const page = await browser.newPage({ timezoneId: 'UTC', viewport: { width, height: width === 320 ? 568 : 667 },
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
     page.setDefaultTimeout(15000);
     const errors = [];
@@ -166,6 +166,64 @@ test('a weekly name somebody just took gives way to the next one, in the same ta
     assert.deepEqual(state.requests, [{ username: suggestion, quick: true }, { username: 'NewHeron', quick: true }]);
 });
 
+test('the free door waits for one suggestion and resumes with that exact name even after Back', async t => {
+    const pending = Promise.withResolvers();
+    const state = await phone(t, 320, wall, { idea: pending.promise });
+    const { page } = state;
+    const button = page.locator('[data-free-round]');
+    await button.waitFor();
+    await button.click();
+    assert.ok(await button.isDisabled());
+    assert.equal(await button.locator('.btn').textContent(), 'Creating account…');
+    assert.equal(await button.evaluate(node => getComputedStyle(node).filter), 'none');
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    assert.ok(await button.isEnabled());
+    assert.equal(await button.locator('.btn').textContent(), 'Play now');
+    await button.evaluate(node => { node.click(); node.click(); });
+    assert.deepEqual(state.requests, []);
+    pending.resolve();
+    await phase(page, 'pick');
+    assert.equal(state.suggestions, 1);
+    assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
+    await page.waitForFunction(name => window.ABS_USER?.username === name, suggestion);
+});
+
+test('another name survives a redraw and both buttons use that field even if it is taken', async t => {
+    const state = await phone(t, 320, wall, { taken: 1 });
+    const { page } = state;
+    const box = page.locator('[data-limit]');
+    await page.waitForFunction(name => document.querySelector('[data-limit-offer] b')?.textContent === name, suggestion);
+    await box.getByText('Another name').click();
+    const input = box.locator('[name=username]');
+    assert.equal(await input.inputValue(), suggestion);
+    await input.fill('MyHeron');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await box.locator('[data-free-round]').click();
+    await box.getByText('An account with this username already exists').waitFor();
+    assert.equal(await input.inputValue(), 'MyHeron');
+    assert.equal(await input.getAttribute('aria-invalid'), 'true');
+    await input.fill('MyHeron2');
+    await box.locator('[type=submit]').click();
+    await phase(page, 'pick');
+    assert.deepEqual(state.requests, ['MyHeron', 'MyHeron2'].map(username => ({ username, quick: true })));
+});
+
+test('a guest at midnight gets Play in place of both the door and the open form', async t => {
+    const { page } = await phone(t, 390, wall);
+    await page.locator('[data-limit-offer] button').click();
+    await page.locator('[data-limit] [name=username]').waitFor();
+    await page.locator('[data-wait]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('.flip b')?.textContent);
+    await page.clock.setSystemTime(dayStart(2));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.getByText('Your new round is here.').waitFor();
+    assert.ok(await page.locator('[data-limit-guest]').isHidden());
+    assert.ok(await page.locator('[data-doors]').isHidden());
+    const play = page.locator('[data-limit] [data-continue]');
+    assert.equal(await play.innerText().then(text => text.toLowerCase()), 'play');
+    assert.equal(await play.getAttribute('href'), '/extreme-diff#play');
+});
+
 for (const width of [320, 375]) {
     test(width + ' both offers share one name and five taps claim the weekly place here once', async t => {
         const state = await phone(t, width, offer, { week: true });
@@ -197,10 +255,12 @@ for (const width of [320, 375]) {
     test(width + ' wall starts the next round, five taps send once and a taken suggestion is replaced', async t => {
         const state = await phone(t, width, wall, { taken: 1 });
         const { page } = state;
-        await page.waitForFunction(name => document.querySelector('[data-limit] [name=username]')?.value === name, suggestion);
+        const action = await page.locator('[data-free-round]').count() ? '[data-free-round]' : '[data-limit] [type=submit]';
+        await page.waitForFunction(name => (document.querySelector('[data-limit-offer] p b')?.textContent ||
+            document.querySelector('[data-limit] [name=username]')?.value) === name, suggestion);
         assert.equal(await page.locator('[data-limit] [name=password]').count(), 0);
-        await fits(page, '[data-limit] [type=submit]');
-        await page.locator('[data-limit] [type=submit]').evaluate(button => { for (let n = 0; n < 5; n++) button.click(); });
+        await fits(page, action);
+        await page.locator(action).evaluate(button => { for (let n = 0; n < 5; n++) button.click(); });
         await phase(page, 'pick');
         await page.waitForFunction(() => window.ABS_USER?.username === 'NewHeron');
         assert.deepEqual(state.requests, [suggestion, 'NewHeron'].map(username => ({ username, quick: true })));
@@ -290,6 +350,13 @@ for (const width of [320, 375]) {
 
     test(width + ' returning guests still see a password in all three places', async t => {
         const { page } = await phone(t, width, wall, { been: true });
+        const door = page.locator('[data-free-round]');
+        if (await door.count()) {
+            await door.waitFor();
+            assert.doesNotMatch(await page.locator('[data-limit]').innerText(), /No password needed|Another name/);
+            await door.click();
+            assert.ok(await page.locator('[data-limit] [name=username]').evaluate(node => node === document.activeElement));
+        }
         await fits(page, '[data-limit] [name=password]');
         await page.goto(origin + '/collection');
         await page.waitForFunction(() => window.ABS_AUTH === 'guest');

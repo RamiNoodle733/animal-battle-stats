@@ -136,6 +136,8 @@ export function friendEffect(root, score) {
         }
         medal.style.removeProperty('visibility');
         if (skipped || document.hidden || motion.matches) return;
+        // On a short screen the row can stand under the edge or behind the dock: just far enough to see the medal land.
+        place.scrollIntoView?.({ block: 'nearest' });
         // Start in the same paint that makes the picture visible.
         effect.drop(place, medal);
         const [, impact] = landing(0);

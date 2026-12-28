@@ -48,6 +48,7 @@
 .own [data-standing]:empty { display: none; }
 .own table:has(.own-medal) th:first-child { width: 41%; }
 .own .own-medal, .own .own-medal img { display: block; width: min(108px, 100%); height: auto; aspect-ratio: 1; }
+.own .own-medal { scroll-margin: 76px 0 104px; } /* the bar at the top; the name under it and the dock */
 .own .xd-pit { width: 100%; height: clamp(200px, 38vh, 420px); }
 .own table { table-layout: fixed; border-collapse: collapse; text-align: left; }
 .own th, .own td { padding: 6px; }

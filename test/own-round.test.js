@@ -80,7 +80,9 @@ function friendScene(t) {
     globalThis.matchMedia = () => motion;
     globalThis.window = new EventTarget();
     globalThis.document = new EventTarget();
+    globalThis.innerWidth = 390;
     t.after(() => {
+        delete globalThis.innerWidth;
         delete globalThis.matchMedia;
         delete globalThis.window;
         delete globalThis.document;
@@ -95,7 +97,7 @@ function friendScene(t) {
     const style = () => ({ removeProperty(name) { delete this[name]; } });
     const children = Array.from({ length: 7 }, () => ({ animate, classList: { contains: () => false }, style: style() }));
     const root = { dataset: {}, querySelector: selector => selector === '[data-strip]' ? { children } : total };
-    const medal = { animate: t.mock.fn(animate), style: style() };
+    const medal = { animate: t.mock.fn(animate), style: style(), getBoundingClientRect: () => ({ left: 13, width: 108 }) };
     const place = { animate, firstChild: medal, querySelector: tag => tag === 'img' ? medal : null };
     return { root, total, children, medal, place, motion, knock, slam, setSound, start: () => friendEffect(root, 350) };
 }
@@ -144,6 +146,9 @@ test('early and late medals drop once, after the last square and its knock', t =
     t.mock.timers.tick(1);
     assert.equal(medal.style.visibility, undefined);
     assert.equal(medal.animate.mock.callCount(), 1);
+    // At the edge of a phone it starts smaller, so that the screen doesn't cut it off.
+    const big = Number(medal.animate.mock.calls[0].arguments[0][0].transform.match(/scale\(([\d.]+)\)/)[1]);
+    assert.ok(big >= 1.2 && 13 + 54 - 54 * big > -10, String(big));
     t.mock.timers.tick(225);
     t.mock.timers.tick(300);
     assert.equal(slam.mock.callCount(), 1);

@@ -21,3 +21,4 @@
 /* Single-value cells keep their original metric text, including when scripts are off. */
 .us-units [data-us] { font-size: 0 !important; }
 .us-units [data-us]::after { content: attr(data-us); font-size: var(--us-size); white-space: normal; }
+.us-units td[data-us]::after { white-space: nowrap; } /* "33.1 US tons" on one line */

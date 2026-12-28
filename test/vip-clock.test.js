@@ -170,3 +170,70 @@ test('the account wall keeps the trial message, falls back to VIP and offers the
         assert.equal(get('card [data-continue]').textContent, 'Play');
     }
 });
+
+test('a guest waits for the displayed name, sends once and uses the same clock without asking for a price', async () => {
+    for (const taken of [false, true]) {
+        const elements = {};
+        const get = key => elements[key] ||= {
+            dataset: {}, classList: { add() {} }, append(...parts) { this.parts = parts; },
+            before() {}, after() {}, remove() {}, prepend() {}, setAttribute() {},
+            querySelector: child => get(key + ' ' + child), querySelectorAll: () => []
+        };
+        get('card [data-limit-template]').content = { firstElementChild: { cloneNode: () => get('panel') } };
+        const events = [], names = [], listeners = {};
+        const idea = Promise.withResolvers();
+        let ready, entered = 0;
+        const code = source('scripts/round-wall.js')
+            .replace(/async function wallLanguage[\s\S]*?export async function/, 'async function')
+            .replace("await import('./join-form.js')", "await Promise.resolve({ openLimit: mount })");
+        const join = source('scripts/join-form.js').replaceAll('export async function', 'async function')
+            .replaceAll('import.meta.env.PUBLIC_ABS_VIP', "'on'");
+        const say = require('../astro/src/lib/tongue.mjs').say;
+        const show = runInNewContext(join + '\nconst mount = openLimit;\n' + code + '\nshowDoors', {
+            document: { createElement: get }, prices: '', styles: '', dayStart, say, tongue: () => 'en',
+            TRIAL_DAYS: 3, matchMedia: () => ({ matches: true }), canQuick: () => true,
+            joinWords: async () => say, suggestedName: () => idea.promise, offerJoin() {}, keepAsking() {},
+            window: {
+                addEventListener(type, run) { listeners[type] = run; },
+                removeEventListener(type) { delete listeners[type]; }
+            },
+            watchRound(node, end, paint, done) { assert.equal(end, dayStart(2)); ready = done; },
+            measure: name => events.push(name),
+            quickStep(user, step, measure) { assert.equal(step, 'made'); measure('quick_made'); },
+            async authApi(action, request) {
+                if (action === 'name&name=') return { ok: true, body: { ideas: ['SecondHeron'] } };
+                assert.equal(action, 'signup');
+                assert.equal(request.body.quick, true);
+                names.push(request.body.username);
+                if (taken && names.length === 1) return { ok: false, body: { error: 'An account with this username already exists' } };
+                return { ok: true, body: { success: true, data: { user: {} } } };
+            }
+        });
+        const here = { guest: true, back: '/extreme-diff#continue-17' };
+        await show(here, get('card'), {}, 1, 'You were cooking.', null, () => {}, () => { entered++; }, () => {});
+        const button = get('card [data-free-round]');
+        const caption = button.querySelector('.btn');
+        assert.equal(button.hidden, false);
+        assert.equal(get('card [data-now-round]').hidden, true);
+        assert.equal(button.querySelector('.door-days').textContent, 'No limit for 3 days.');
+        const old = button.onclick();
+        assert.equal(caption.textContent, 'Creating account…');
+        listeners.pageshow({ persisted: true });
+        assert.equal(caption.textContent, 'Play now');
+        const tap = button.onclick();
+        await button.onclick();
+        assert.deepEqual(names, []);
+        idea.resolve({ ok: true, body: { ideas: ['FirstHeron'] } });
+        await Promise.all([old, tap]);
+        assert.deepEqual(names, taken ? ['FirstHeron', 'SecondHeron'] : ['FirstHeron']);
+        assert.equal(get('b').textContent, names.at(-1));
+        assert.equal(entered, 1);
+        assert.deepEqual(events, ['quick_made', 'sign_up', 'limit_join']);
+        ready();
+        assert.equal(get('card [data-limit-guest]').hidden, true);
+        assert.equal(get('card [data-continue]').hidden, false);
+        assert.equal(get('card [data-continue]').href, '/extreme-diff#play');
+        assert.equal(button.onclick, null);
+        assert.deepEqual(listeners, {});
+    }
+});

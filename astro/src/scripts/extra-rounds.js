@@ -1,4 +1,4 @@
-import { allowance, answer, TRIAL_DAYS } from '../../../lib/allowance.mjs';
+import { allowance, answer } from '../../../lib/allowance.mjs';
 import { dayNumber, dayStart, keptRounds, keepStarts } from '../lib/extreme-diff-day.mjs';
 import { authApi, scoreVisitor } from './site.js';
 import { count, say } from '../lib/tongue.mjs';
@@ -12,15 +12,18 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     const card = $('[data-limit]');
     const again = $('[data-again]');
     let player, remaining, last, waiting, wall, position = 0;
-    let notice, muted, received, doors;
+    let notice, muted, received;
+    const atDoors = () => Boolean(wall?.doors);
     function update(value) {
         remaining = value;
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && value.ends) received = performance.now();
     }
     function points(event) {
-        if (!wall) return;
+        if (!wall?.guest) return;
         const line = $('[data-limit-points]');
-        const { coins, xp } = guestLevel(Date.now(), event?.detail || undefined);
+        if (event) wall.other = event.detail;
+        const { coins, xp, level } = guestLevel(Date.now(), wall.other || undefined);
+        if (wall.doors) $('[data-free-round] b').textContent = level;
         line.hidden = !coins && !xp;
         line.textContent = line.hidden ? '' : say('Your {bp} BattlePoints and {xp} XP come with you.', { bp: count(coins), xp: count(xp) });
     }
@@ -51,20 +54,19 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             notice.close?.();
             notice = null;
         }
-        if (import.meta.env.PUBLIC_ABS_VIP === 'on' && doors) {
-            if (stopped && player && doors.back === back && doors.force === force) return '';
-            doors.closed = true;
-            doors.close?.();
-            doors = null;
-        }
-        again.hidden = stopped;
-        card.hidden = !stopped;
-        if (wall && (!stopped || player || wall.back !== back)) {
+        if (wall) {
+            if (stopped && wall.guest === !player && wall.back === back && wall.force === force) {
+                points();
+                return '';
+            }
             wall.closed = true;
+            wall.close?.();
             if (wall.panel) wall.panel.before($('.limit-space'));
             wall.panel?.remove();
             wall = null;
         }
+        again.hidden = stopped;
+        card.hidden = !stopped;
         if (stopped) {
             waiting = back;
             root.dataset.resume = back;
@@ -73,40 +75,35 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             const link = $('[data-continue]');
             // Praise only a round that earned it.
             const praise = !force && wentWell() ? 'You were cooking.' : 'Don’t stop now.';
-            const message = $('[data-limit-text]');
             const future = encodeURIComponent(back);
-            if (player) {
-                if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
-                    const here = doors = { back, force };
-                    link.href = '/vip?back=' + future;
-                    link.textContent = say('Play now');
-                    link.hidden = true;
-                    import('./round-wall.js').then(({ showDoors }) =>
-                        showDoors(here, card, bell, today, praise, remaining.ends, remind)
-                    ).catch(() => {
-                        if (doors === here) link.hidden = false;
-                    });
-                }
-            } else {
+            const here = wall = { back, force, guest: !player, doors: import.meta.env.PUBLIC_ABS_VIP === 'on' };
+            $('[data-limit-guest]').hidden = Boolean(player);
+            if (!player) {
                 $('[data-limit-title]').textContent = say(praise);
-                message.textContent = say('That was your free extra round today.');
+                $('[data-limit-text]').textContent = say('That was your free extra round today.');
                 link.textContent = say('Make a free account, keep going');
                 link.href = '/signup?returnTo=' + future;
                 $('[data-limit-login]').href = '/login?returnTo=' + future;
-                if (import.meta.env.PUBLIC_ABS_VIP === 'on') $('[data-trial]').textContent = say('No limit for your first {n} days.', { n: TRIAL_DAYS });
-                // A refresh must keep a half-typed form. A late download must never replace a newer wall.
-                if (!wall) {
-                    const here = { back };
-                    wall = here;
-                    import('./join-form.js').then(({ openLimit }) => {
-                        if (!here.closed) return openLimit(card, here, say('Keep going'), say('Creating account…'), joined);
-                    }).catch(() => { /* The signup link still works. */ });
-                }
                 points();
+            }
+            if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+                if (player) {
+                    link.href = '/vip?back=' + future;
+                    link.textContent = say('Play now');
+                    link.hidden = true;
+                }
+                import('./round-wall.js').then(({ showDoors }) =>
+                    showDoors(here, card, bell, today, praise, remaining.ends, remind, joined, points)
+                ).catch(() => {
+                    if (wall === here) link.hidden = false;
+                });
+            } else {
+                import('./join-form.js').then(({ openLimit }) => {
+                    if (!here.closed) return openLimit(card, here, say('Keep going'), say('Creating account…'), joined);
+                }).catch(() => { /* The signup link still works. */ });
                 const time = new Date(dayStart(today + 1)).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
                 $('[data-reset]').textContent = say('New round at {time}', { time });
             }
-            $('[data-limit-guest]').hidden = Boolean(player);
             if (!card.contains(bell)) card.append(bell);
             remind(true);
             const event = import.meta.env.PUBLIC_ABS_VIP === 'on' && player ? 'account_limit' : 'guest_limit';
@@ -178,13 +175,13 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     }
     async function refresh(onFailure) {
         await ready;
-        if (doors && dayNumber(Date.now()) !== today) return;
+        if (atDoors() && dayNumber(Date.now()) !== today) return;
         if (player) {
             const result = await authApi('allowance');
             if (result.ok) {
-                if (doors && dayNumber(Date.now()) !== today) return;
-                if (doors?.force && result.body.data.left !== 0) {
-                    history.replaceState(null, '', doors.back);
+                if (atDoors() && dayNumber(Date.now()) !== today) return;
+                if (wall?.force && result.body.data.left !== 0) {
+                    history.replaceState(null, '', wall.back);
                     return location.reload();
                 }
                 arrived(Object.assign(player, { allowance: result.body.data }));
@@ -194,5 +191,5 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
         if (typeof onFailure === 'function') onFailure();
         else redraw();
     }
-    return { draw, start, told, refresh, ready, atDoors: () => Boolean(doors), position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
+    return { draw, start, told, refresh, ready, atDoors, position: () => position, blocked: () => player !== undefined && current().left === 0, back: () => waiting };
 }

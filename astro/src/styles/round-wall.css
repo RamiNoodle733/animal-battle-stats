@@ -36,3 +36,37 @@
     .wall .price { font-size: 2.55rem; }
     .wall .flip small { font-size: 10px; }
 }
+
+/* The whole gold door is the submit button. Keep both actions legible while waiting. */
+.wall button[data-free-round] { border: 0; cursor: pointer; gap: 9px; text-align: center; }
+.wall button[data-free-round]:disabled, .wall .join-form .btn:disabled { cursor: progress; filter: none; opacity: 1; }
+.wall .door-level { position: relative; display: grid; place-items: center; margin: -4px 0 -6px; }
+.wall .door-level img { width: 64px; height: 64px; margin: 0; }
+.wall .door-level b { position: absolute; color: #fff; font: 900 1.55rem/1 var(--font-display); }
+.door-free { font: 900 3.1rem/.95 var(--font-display); letter-spacing: .01em; }
+.door-account { margin-top: -6px; font: 900 1.55rem/1 var(--font-display); }
+.door-days { color: #3d2b04; font: 600 14px/1.3 var(--font-body); }
+.door-free:lang(ru) { font-size: clamp(1rem, 5.1vw, 1.25rem); }
+.door-free:lang(de) { font-size: clamp(1.3rem, 6.6vw, 1.72rem); }
+.door-free:lang(it), .door-free:lang(pl), .door-free:lang(fr), .door-free:lang(es) { font-size: clamp(1.9rem, 9.5vw, 2.4rem); }
+.door-account:lang(ja) { font-size: 1.2rem; }
+.wall [data-limit-offer] { margin-top: 14px; overflow-wrap: anywhere; }
+.wall .limit-space { min-height: 0; font: 600 15px/1.35 var(--font-body); }
+.wall [data-limit-offer] > p { margin: 8px 0 0; font: 500 15px/1.35 var(--font-body); color: var(--text-2); }
+.wall [data-limit-offer] > p b { font-weight: 700; color: white; }
+.wall [data-limit-offer] .xd-link { padding: 0 6px; background: none; border: 0; color: #ffe9ad; font: 600 1rem/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.wall .limit-options { margin-top: 10px; align-items: center; flex-wrap: wrap; }
+.wall .limit-options .btn { margin-top: 0; min-width: 98px; gap: 6px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em; }
+.wall .join-form { margin-top: 12px; }
+@media (max-width: 370px) {
+    .wall .door-free:lang(en) { font-size: 2.55rem; }
+    .wall .limit-options { gap: 5px; }
+    .wall .limit-options .btn { min-width: 92px; padding-inline: 3px; font-size: .94rem; }
+    .wall [data-limit-offer] .xd-link { padding-inline: 3px; font-size: .94rem; }
+}
+/* On short phones both doors end above the bar at the bottom. */
+@media (max-height: 700px) {
+    .wall .door { gap: 8px; min-height: 212px; padding-top: 12px; }
+    .wall .door-level img { width: 54px; height: 54px; }
+    .wall .door-level b { font-size: 1.32rem; }
+}

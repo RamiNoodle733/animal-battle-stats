@@ -9,7 +9,8 @@
 .join-form .btn { min-height: 44px; }
 
 /* Keep the ordinary links until the whole form (including its language) is ready. */
-.xd-limit:has([data-limit-offer]) :is([data-continue], [data-trial]:empty, [data-limit-login]),
+.xd-limit:not(.wall):has([data-limit-offer]) [data-continue],
+.xd-limit:has([data-limit-offer]) [data-limit-login],
 .xd-result:has([data-limit-offer]) .xd-join { display: none; }
 .xd-limit [data-limit-offer] > p { font-weight: 700; margin: 4px 0 2px; }
 .xd-limit .join-form { gap: 4px; }

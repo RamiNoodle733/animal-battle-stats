@@ -37,6 +37,9 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
     for (const html of [game, ton]) {
         assert.match(html, /data-limit-template/);
         assert.equal(html.includes('data-doors'), enabled);
+        assert.equal(html.includes('data-free-round'), enabled);
+        assert.doesNotMatch(html, /data-trial(?: |>)|No password needed\./);
+        if (enabled) assert.match(html, /<button [^>]*data-free-round[^>]*>[\s\S]*?door-level[\s\S]*?door-account[\s\S]*?<\/button>/);
         assert.doesNotMatch(html, /\.wall \.door/);
         assert.match(html, /data-limit-login/);
         assert.doesNotMatch(html, /rel="modulepreload"[^>]*(?:join-form|trial-end|round-wall)/);
@@ -52,7 +55,8 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
         assert.match(html, /Money back within 14 days/);
         assert.doesNotMatch(html, /buy\.stripe\.com|ABS_VIP_OFFERS/);
         const scripts = fs.readdirSync(path.join(root, '_astro')).filter(f => f.endsWith('.js')).map(f => read('_astro/' + f));
-        assert.ok(scripts.some(asset => asset.includes('Your new round is here.')));
+        assert.ok(scripts.some(asset => asset.includes('Your new round is here.') && asset.includes('No password needed.')));
+        assert.ok(scripts.some(asset => asset.includes('Kostenloses') && asset.includes('Kein Passwort nötig.')));
         assert.ok(scripts.some(asset => asset.includes('Deine neue Runde ist da.')));
         assert.ok(scripts.some(asset => asset.includes('vip_tap_') && asset.includes('Get it for ')));
         assert.doesNotMatch(html, /data-doors/);

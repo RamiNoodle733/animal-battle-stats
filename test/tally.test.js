@@ -105,7 +105,6 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
 test('misses count exact book names across days, separately from games', async t => {
     const { tally, Tally } = await import('../edge/tally.mjs');
     const ctx = storage();
-    const one = new Tally(ctx);
     let failed;
     const env = {
         TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) },
@@ -119,6 +118,7 @@ test('misses count exact book names across days, separately from games', async t
             }
         } }
     };
+    const one = new Tally(ctx, env);
     const ask = (query = '', init) => tally(new Request('https://animalbattlestats.com/api/tally' + query, init), env);
     const send = key => ask('', { method: 'POST', body: 'miss_' + key });
     one.add('miss_Cattle', 3, Date.now() - 30 * 86400000);

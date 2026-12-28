@@ -17,6 +17,8 @@ function known(name) {
     return rosters.has(code) && (tier ? letters.includes(tier) && rosters.get(code).has(animal) : animal === 'people');
 }
 
+// The book's own name for a word nobody could pick. The biggest files take longer than the 10 ms a request to the Worker itself may
+// have, so this runs in the object below.
 async function missedName(env, key) {
     const files = await Promise.all(filesForKey(key).map(async start => {
         const response = await env.NAMES.fetch(`https://names/${start}.json`);
@@ -43,8 +45,9 @@ export function placeOf(time) {
 
 // There is one of it, with a small table of its own.
 export class Tally {
-    constructor(ctx) {
+    constructor(ctx, env) {
         this.sql = ctx.storage.sql;
+        this.env = env;
         this.hour = 0;
         this.sum = 0;
         this.sql.exec('CREATE TABLE IF NOT EXISTS counts (hour INTEGER, what TEXT, n INTEGER, PRIMARY KEY (hour, what)) WITHOUT ROWID');
@@ -74,6 +77,11 @@ export class Tally {
             return Response.json(Object.fromEntries(rows.map(({ what, n }) => [what, n])));
         }
         if (request.method !== 'POST') return Response.json(this.read());
+        if (new URL(request.url).pathname === '/miss') {
+            const name = await missedName(this.env, await request.text());
+            if (name) this.add('miss_' + name);
+            return new Response(null, { status: name ? 204 : 400 });
+        }
         for (const [what, n] of await request.json()) this.add(what, n);
         return new Response(null, { status: 204 });
     }
@@ -134,10 +142,7 @@ export async function tally(request, env) {
         const what = await request.text();
         if (what.startsWith('miss_')) {
             if (!/^miss_[a-z0-9]{2,50}$/.test(what)) return no(400);
-            const name = await missedName(env, what.slice(5));
-            if (!name) return no(400);
-            await count(env, [['miss_' + name, 1]]);
-            return no(204);
+            return no((await theOne(env).fetch('https://tally/miss', { method: 'POST', body: what.slice(5) })).status);
         }
         if (what.length > 60 || !visible(what) || !known(what)) return no(400);
         await count(env, [[what, 1]]);

@@ -59,7 +59,7 @@ export function offerName(panel, fallback, inside = false) {
     name.setAttribute('aria-expanded', 'false');
     fallback.replaceWith(name);
     // One tap comes first. In an app that shows our page itself Google doesn’t work, so there the name does too.
-    if (inside || canQuick()) panel.querySelector('[data-join-with="google"]').before(name);
+    if (inside || canQuick()) panel.querySelector('[data-join-with="google"]')?.before(name);
     if (canQuick()) {
         name.removeAttribute('aria-expanded');
         name.textContent = 'Keep it';

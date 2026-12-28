@@ -1,7 +1,7 @@
 {
   "name": "Animal Battle Stats",
   "short_name": "ABS",
-  "description": "Who would win? 344 real animals with research-backed battle stats, tier lists, battle cards and an animated fight.",
+  "description": "Who would win? Real animals with research-backed battle stats, tier lists, battle cards and an animated fight.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

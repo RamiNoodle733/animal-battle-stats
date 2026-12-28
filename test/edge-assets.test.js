@@ -14,6 +14,43 @@ const { headerPattern, headerRules, headersFile, prepare } = require('../scripts
 const vercelConfig = require('../vercel.json');
 const root = path.resolve(__dirname, '..');
 
+test('both standalone apps ship at the root with the right start page, cache lifetime and PNG sizes', async () => {
+    const sharp = require('sharp');
+    const router = require('../server/routes').createRouter(vercelConfig);
+    const rules = headerRules(vercelConfig);
+    const build = fs.readFileSync(path.join(root, 'scripts/build-production.js'), 'utf8');
+    const files = build.match(/const ROOT_FILES = Object\.freeze\(\[([^\]]+)\]/)[1];
+    for (const [file, start, name] of [
+        ['manifest.json', '/', 'Animal Battle Stats'],
+        ['manifest-extreme-diff.json', '/extreme-diff?from=home', 'Extreme Diff']
+    ]) {
+        assert.ok(files.includes(`'${file}'`), file);
+        const body = fs.readFileSync(path.join(root, file), 'utf8');
+        if (fs.existsSync(path.join(root, 'dist/index.html'))) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'dist', file))), JSON.parse(body));
+        const app = JSON.parse(body);
+        assert.equal(app.name, name);
+        assert.equal(app.start_url, start);
+        assert.equal(app.scope, '/');
+        assert.equal(app.display, 'standalone');
+        if (start !== '/') {
+            assert.equal(app.id, '/extreme-diff');
+            assert.equal(app.short_name, name);
+        }
+        assert.equal(rules.get('/' + file).get('cache-control').value, 'public, max-age=3600');
+        assert.equal(router.headersFor('/' + file).find(h => h.key === 'Cache-Control').value, 'public, max-age=3600');
+        for (const size of ['192x192', '512x512']) assert.ok(app.icons.some(icon => icon.sizes === size && icon.purpose === 'any'));
+        assert.ok(app.icons.some(icon => icon.sizes === '512x512' && icon.purpose === 'maskable'));
+        for (const icon of app.icons) {
+            const { format, width, height } = await sharp(path.join(root, icon.src)).metadata();
+            assert.equal(icon.type, 'image/png');
+            assert.equal(format, 'png');
+            assert.equal(icon.sizes, `${width}x${height}`, icon.src);
+        }
+    }
+    const apple = await sharp(path.join(root, 'images/games/extreme-diff/icon-180.png')).metadata();
+    assert.deepEqual([apple.width, apple.height], [180, 180]);
+});
+
 // JSON with // comments (wrangler.jsonc). A "//" inside a string is not a comment.
 function parseJsonc(text) {
     let out = '';

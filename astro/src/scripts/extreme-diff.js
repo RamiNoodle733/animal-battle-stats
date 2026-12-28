@@ -37,6 +37,15 @@ const resume = /^#continue-(\d{1,5})(?:-([\w-]+))?$/.exec(location.hash);
 const archive = import.meta.env.PUBLIC_ABS_VIP === 'on' && /^#past(\d*)$/.exec(location.hash);
 let made, wanted, sets; // Themed rounds and warm-ups only come from a link.
 const direct = location.hash === '#guess';
+// The browser can offer installation before the score code has loaded, or after it has drawn.
+const home = location.pathname === '/extreme-diff' && !direct && /Android/i.test(navigator.userAgent) ? {} : null;
+if (home) {
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        home.event = event;
+        home.refresh?.();
+    });
+}
 // /extreme-diff#play: Play was tapped on another page already, so today's round opens at once.
 const go = location.hash === '#play';
 // /extreme-diff#winner: straight to the animal last week's winner picked, also before today's round.
@@ -742,7 +751,7 @@ function prepareFinish() {
     loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk()]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
-        remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
+        remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak, home });
         pay = makePay({
             resume: extras.back,
             told: extras.told,

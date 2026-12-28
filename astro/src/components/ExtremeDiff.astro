@@ -237,7 +237,7 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p>The same seven fights, one table, no sign-up.</p>
                 <button class="btn btn-white" type="button" data-league-start>Start a league</button>
             </section>
-            <RoundReminder />
+            <RoundReminder home />
             {import.meta.env.PUBLIC_ABS_VIP === 'on' && <button class="xd-link" type="button" data-days>Play a past day</button>}
             <div class="xd-live"><LiveNow look="bar" /></div>
             <OnRoblox done />
@@ -675,6 +675,9 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd:not(:lang(en)) .xd-own { display: none; }
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
+    .xd-result:not(.extra) > [data-home-ready] { grid-template-columns: minmax(0, 1fr); }
+    .xd-result:not(.extra) > [data-home-ready] > .btn { max-width: 100%; min-height: 46px; white-space: normal; line-height: 1.1; }
+    .xd-next [data-home-tap] { text-transform: none; letter-spacing: .01em; padding-inline: 12px; }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
     .xd-stats { display: flex; gap: 26px; font-size: .82rem; color: var(--text-2); }

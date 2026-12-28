@@ -40,6 +40,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     share                                    a share, including a Wrong Size picture or friend link
     guess_open, guess_locked, guess_play    Direct guess screen once per page view, a guess locked there, then a tap to play today's fights
     next_seen, next_locked                  Next close-up half in view once a day, then a guess locked in on either screen
+    home_seen, home_tap                     Half the Android home screen button in view once per page, then a tap
+    home_add, home_no                       The browser's install dialog was accepted or dismissed
+    home_open                               Extreme Diff opened with from=home, once per page
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view

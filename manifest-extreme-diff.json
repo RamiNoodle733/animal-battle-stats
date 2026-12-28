@@ -1,0 +1,32 @@
+{
+  "id": "/extreme-diff",
+  "name": "Extreme Diff",
+  "short_name": "Extreme Diff",
+  "description": "Seven new animal fights every day. Name the animal that barely wins.",
+  "start_url": "/extreme-diff?from=home",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/images/games/extreme-diff/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/games/extreme-diff/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/games/extreme-diff/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

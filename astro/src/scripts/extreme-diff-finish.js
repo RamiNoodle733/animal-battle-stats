@@ -2,7 +2,6 @@
 // Returning players also use this to restore a score or reveal a saved guess.
 export { makePay, bonusFor } from './extreme-diff-pay.js';
 export { showRoundRecord } from './round-record.js';
-export { makeReminder } from './extreme-diff-remind.js';
 export { makeNext } from './next-opponent.js';
 export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
@@ -13,6 +12,71 @@ import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc } from './site.js';
 import { say } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
+import { insideApp } from '../lib/in-app.mjs';
+import { makeReminder as makeBell } from './extreme-diff-remind.js';
+
+// The reminder moves to other screens. Only replace a visible invitation under the daily score.
+export function makeReminder({ home, ...options }) {
+    if (!home || insideApp(navigator.userAgent)) return makeBell(options);
+    const { box, today } = options;
+    const standalone = matchMedia('(display-mode: standalone)');
+    if (standalone.matches) return makeBell(options);
+    let no;
+    try { no = JSON.parse(localStorage.getItem('abs:home'))?.no; } catch { /* storage is optional */ }
+    if (Number.isInteger(no) && today - no < 30) return makeBell(options);
+
+    const button = box.querySelector('[data-home-tap]');
+    box.dataset.homeReady = '';
+    let declined = false, busy = false, added = false, visible = false;
+    const eligible = () => !declined && !standalone.matches
+        && box.matches('[data-phase="over"] .xd-result:not(.extra) > [data-remind]');
+    let seen = new IntersectionObserver(entries => {
+        if (document.hidden || button.hidden) return seen?.disconnect();
+        if (!seen || !entries.some(entry => entry.intersectionRatio >= .5)) return;
+        seen.disconnect();
+        seen = null;
+        measure('home_seen');
+    }, { threshold: .5 });
+
+    function offer(available) {
+        const here = available && eligible();
+        button.hidden = !here || added || !(home.event || busy);
+        if (!button.hidden) {
+            button.querySelector('span').textContent = say('Put it on my home screen');
+            // The score redraws when a background tab comes back into view.
+            if (!document.hidden) seen?.observe(button);
+        }
+        return here && added ? say('Look for Extreme Diff on your home screen.') : !button.hidden;
+    }
+    const draw = makeBell({ ...options, offer });
+    home.refresh = () => draw(visible);
+    button.addEventListener('click', async () => {
+        if (button.hidden || !home.event || busy || !eligible()) return;
+        const event = home.event;
+        home.event = null;
+        busy = true;
+        measure('home_tap');
+        try {
+            await event.prompt();
+            const { outcome } = await event.userChoice;
+            if (outcome === 'accepted') {
+                added = true;
+                measure('home_add');
+            } else if (outcome === 'dismissed') {
+                declined = true;
+                measure('home_no');
+                try { localStorage.setItem('abs:home', JSON.stringify({ no: today })); } catch { /* this visit only */ }
+            }
+        } catch { /* A failed prompt is not a refusal. */ }
+        busy = false;
+        home.refresh();
+        box.querySelector(added ? '[data-remind-on]' : '.btn:not([hidden])')?.focus({ preventScroll: true });
+    });
+    return over => {
+        visible = over;
+        draw(over);
+    };
+}
 
 // Only ordinary extras use the winner's choice. A late reply never changes a deal.
 export function weeklyFight(today, land) {

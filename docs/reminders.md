@@ -26,6 +26,16 @@ call and about four written rows a day for each reminder, of the free plan's 100
 Counted in Google Analytics: `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
 calendar), `reminder_open`, and `puzzle_return_reminder` against `puzzle_return`.
 
+## Extreme Diff on the home screen
+
+When an Android browser offers installation, the finished daily score shows “Put it on my home screen” in the reminder’s place.
+Only a tap opens the browser’s dialog. Dismiss it and the reminder returns for 30 game days (`abs:home` stores the day under
+`no`). A failed prompt brings the reminder back without saving a refusal. In-app and standalone views skip the offer.
+
+Analytics and our counter both get `home_seen` (half the button in view), `home_tap`, `home_add` (accepted), `home_no`
+(dismissed) and `home_open` (the app’s start link). Views and opens count once per page. The page removes `from=home`
+from the address. If this device finished yesterday, Analytics alone gets `puzzle_return_home` in place of the usual return event.
+
 ## Try it here
 
     npx --yes wrangler@4.172.1 dev --config edge/wrangler.jsonc --config edge/rooms.wrangler.jsonc --config edge/remind.wrangler.jsonc --port 8799 --var ABS_ORIGIN:http://127.0.0.1:9

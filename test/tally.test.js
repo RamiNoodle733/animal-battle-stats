@@ -224,6 +224,16 @@ test('it takes the names we know from our own pages, and nothing else', async ()
     } finally { console.error = error; }
 });
 
+test('home screen views and launches count once per page, next-day attribution stays in Analytics', async () => {
+    const { ONCE, countedAs } = await import('../astro/src/lib/counted.mjs');
+    for (const name of ['home_seen', 'home_open', 'home_tap', 'home_add', 'home_no']) {
+        assert.equal(countedAs(name), name);
+        assert.equal(ONCE.has(name), name === 'home_seen' || name === 'home_open');
+        assert.ok(read('docs/tally.md').includes(name));
+    }
+    for (const name of ['puzzle_return', 'puzzle_return_reminder', 'puzzle_return_home']) assert.equal(countedAs(name), '');
+});
+
 test('the day’s own game counts under its name, every other round with “_more”', async () => {
     const { COUNTED, countedAs } = await import('../astro/src/lib/counted.mjs');
     assert.equal(countedAs('puzzle_start', { mode: 'daily' }), 'puzzle_start');
@@ -301,7 +311,7 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
-    names.push('trial_seen');
+    names.push('home_seen', 'home_open', 'trial_seen');
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
@@ -312,7 +322,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
         const taps = ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_play', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
-        taps.push('trial_tap', 'trial_tap');
+        taps.push('home_tap', 'home_tap', 'home_add', 'home_no', 'trial_tap', 'trial_tap');
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));
     }

@@ -41,19 +41,19 @@ export async function countedToday(today, streak) {
 
 // box: the button, the calendar's link and the line that says it's on. back: this device finished yesterday's fights, and here
 // it is again. run(): how many days in a row. Gives back draw(over): today's are finished.
-export function makeReminder({ box, today, back, run }) {
+export function makeReminder({ box, today, back, run, offer }) {
     const [tap, calendar, on] = ['tap', 'calendar', 'on'].map((name) => box.querySelector(`[data-remind-${name}]`));
     const before = read();
     const here = new URL(location.href);
     const from = here.searchParams.get('from');
-    if (from === 'calendar' || from === 'reminder') {
+    const fromHome = from === 'home' && location.pathname === '/extreme-diff';
+    if (from === 'calendar' || from === 'reminder' || fromHome) {
         here.searchParams.delete('from'); // a copied link shouldn't say so
         history.replaceState(history.state, '', here);
         if (from === 'calendar') write({ day: today, ...before, used: true });
-        measure('reminder_open');
+        measure(fromHome ? 'home_open' : 'reminder_open');
     }
-    // Side by side these two say whether the reminder helps: who comes back the next day with one, and who without.
-    if (back) measure(before.at || before.day < today ? 'puzzle_return_reminder' : 'puzzle_return');
+    if (back) measure(fromHome ? 'puzzle_return_home' : before.at || before.day < today ? 'puzzle_return_reminder' : 'puzzle_return');
 
     let failed = false; // the question went nowhere, so the calendar is offered
     const passed = new Set();
@@ -78,6 +78,7 @@ export function makeReminder({ box, today, back, run }) {
     tap.addEventListener('click', async () => {
         if (read().at || question) return;
         tap.hidden = true;
+        if (offer) question = true; // Keep a late install event out while the form loads.
         const [{ askFirst }, { accountWords }] = await Promise.all([import('../lib/visit.mjs'), import('./account-words.js')]);
         const words = await accountWords(tongue()).catch(() => line => line);
         question = askFirst(tap, words, subscribe, () => {
@@ -140,20 +141,31 @@ export function makeReminder({ box, today, back, run }) {
     function draw(over) {
         const kept = read();
         const running = Boolean(kept.at) && notifies();
+        tap.hidden = !over || running || !notifies() || failed || calendarOnly || Boolean(question);
+        // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
+        const has = kept.used || (kept.day < today && today - kept.day < 7);
+        calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
+        // The daily score can replace the invitation with its install button or the confirmation text.
+        const home = offer?.(!question && !failed && (!tap.hidden || !calendar.hidden));
         if (over && running && !box.closest('.xd-guess')) passOn(kept);
         if (over && running) {
             const time = new Date(nextTime(kept.at, Date.now())).toLocaleTimeString(tongue() === 'en' ? 'en-US' : tongue(), { hour: 'numeric', minute: '2-digit' });
             const words = say('We’ll remind you every day at {time}.', { time });
             if (on.dataset.says !== words) on.innerHTML = `<span>${words}</span> <button class="xd-link" type="button">${say('Turn it off')}</button>`;
             on.dataset.says = words;
+        } else if (typeof home === 'string') {
+            on.tabIndex = -1;
+            if (on.textContent !== home) on.textContent = home;
         } else {
             on.textContent = '';
             on.dataset.says = '';
         }
-        tap.hidden = !over || running || !notifies() || failed || calendarOnly || Boolean(question);
-        // Whoever has the calendar's entry isn't asked again. After a tap that never led back here it returns in a week.
-        const has = kept.used || (kept.day < today && today - kept.day < 7);
-        calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
+        if (home) {
+            const focused = document.activeElement === tap || document.activeElement === calendar;
+            tap.hidden = calendar.hidden = true;
+            if (focused) box.querySelector('[data-home-tap]').focus({ preventScroll: true });
+            return;
+        }
         const next = box.closest('[data-next-opponent]');
         for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
         tap.querySelector('span').textContent = say(next ? 'Tell me if I was right' : 'Remind me every day');

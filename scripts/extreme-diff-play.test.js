@@ -1322,6 +1322,107 @@ const reminded = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('
 // A browser without notifications, like Safari on an iPhone and what's inside most apps.
 const SILENT = 'delete window.PushManager;';
 
+const installEvent = (page, outcome) => page.evaluate(answer => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    window.prompts = 0;
+    e.prompt = async () => {
+        window.prompts++;
+        if (answer === 'error') throw new Error('No install dialog');
+    };
+    e.userChoice = Promise.resolve({ outcome: answer });
+    window.dispatchEvent(e);
+    return e.defaultPrevented;
+}, outcome);
+
+test('Android keeps an early install event until the daily score and asks only on a tap', ready, async () => {
+    const page = await visit({ device: { userAgent: ANDROID }, script: SILENT, route: guest });
+    await page.waitForSelector('[data-play]:not([disabled])');
+    const button = page.locator('[data-home-tap]');
+    assert.equal(await installEvent(page, 'accepted'), true);
+    assert.equal(await button.isVisible(), false);
+    await play(page);
+    await phase(page, 'pick');
+    assert.equal(await button.isVisible(), false);
+    await idle(page, 7);
+    await button.waitFor();
+    assert.equal(await text(page, '[data-home-tap]'), 'Put it on my home screen');
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);
+    assert.equal(await page.evaluate(() => window.prompts), 0);
+    await button.tap();
+    await page.waitForSelector('[data-remind-on][role=status]:focus');
+    assert.equal(await text(page, '[data-remind-on]'), 'Look for Extreme Diff on your home screen.');
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 0);
+    assert.equal(await page.evaluate(() => window.prompts), 1);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a late Android offer fits at 320px in German and a refusal survives reload', ready, async () => {
+    const page = await visit({
+        device: { userAgent: ANDROID, viewport: { width: 320, height: 568 } },
+        link: '/extreme-diff?from=home&lang=de#keep', script: finishedWith() + NOTIFIES('granted'), route: guest
+    });
+    const bell = page.locator('[data-remind-tap]');
+    await bell.waitFor();
+    assert.equal(page.url(), site + '/extreme-diff?lang=de#keep');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const height = (await bell.boundingBox()).height;
+    assert.equal(await installEvent(page, 'dismissed'), true);
+    const button = page.locator('[data-home-tap]');
+    await button.waitFor();
+    assert.equal(await text(page, '[data-home-tap]'), 'Zum Startbildschirm hinzufügen');
+    assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);
+    const box = await button.boundingBox();
+    assert.equal(box.height, height);
+    assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
+    assert.ok(await button.evaluate(node => node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth));
+    await button.tap();
+    await bell.waitFor();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('abs:home'))), { no: 1 });
+    assert.equal(await page.evaluate(() => window.prompts), 1);
+    await page.reload();
+    await bell.waitFor();
+    await installEvent(page, 'accepted');
+    assert.equal(await button.isVisible(), false);
+    assert.equal(await bell.isVisible(), true);
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a failed prompt restores the calendar and only a fresh event can offer installation again', ready, async () => {
+    const page = await visit({ device: { userAgent: ANDROID }, script: finishedWith() + SILENT, route: guest });
+    const calendar = page.locator('[data-remind-calendar]');
+    await calendar.waitFor();
+    await installEvent(page, 'error');
+    const button = page.locator('[data-home-tap]');
+    await button.tap();
+    await calendar.waitFor();
+    assert.equal(await page.evaluate(() => localStorage.getItem('abs:home')), null);
+    assert.equal(await page.evaluate(() => window.prompts), 1);
+    assert.equal(await button.isVisible(), false);
+    await installEvent(page, 'accepted');
+    await button.waitFor();
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a desktop, iPhone, in-app view and standalone game never get the install button', ready, async () => {
+    const standalone = `const media = window.matchMedia.bind(window);
+        window.matchMedia = query => query === '(display-mode: standalone)' ? { matches: true } : media(query);`;
+    for (const [userAgent, setup, calendar] of [
+        ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36', '', true],
+        [IPHONE, '', true], [ANDROID + ' Instagram', '', false], [ANDROID, standalone, true]
+    ]) {
+        const page = await visit({ device: { userAgent }, script: finishedWith() + SILENT + setup, route: guest });
+        await phase(page, 'over');
+        await installEvent(page, 'accepted');
+        assert.equal(await page.locator('[data-home-tap]').isVisible(), false);
+        assert.equal(await page.locator('[data-remind-calendar]').isVisible(), calendar);
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
 test('the buttons under the score fit into their half of a tablet and a computer, the way to an account as well', ready, async () => {
     for (const [language, used] of [['en'], ['ru'], ['pl'], ['en', true], ['ru', true], ['pl', true]]) {
         const spent = ` localStorage.setItem('abs-extreme-rounds', '{"starts":{"day":1,"starts":["extra-1-a"]}}');`;

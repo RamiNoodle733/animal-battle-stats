@@ -24,7 +24,7 @@ WORDS = (
     r"behemoth\w*|leviathan\w*|goliath\w*|zodiac|horoscope|omen\w*|superstiti\w*|psychic\w*|prophe\w*"
 )
 RX = re.compile(r"\b(" + WORDS + r")\b", re.I)
-ROOTS = ['astro/src', 'lib', 'api', 'data', 'public', 'animal_stats.json', 'manifest.json', 'js']
+ROOTS = ['astro/src', 'lib', 'api', 'data', 'public', 'animal_stats.json', 'manifest.json', 'manifest-extreme-diff.json', 'js']
 SKIP_DIRS = {'node_modules', '.cache', 'dist'}
 SKIP_FILES = {'moderation.json', 'moderation.js', 'scan-wording.py'}
 EXTENSIONS = ('.astro', '.js', '.mjs', '.json', '.css', '.txt', '.md', '.html')

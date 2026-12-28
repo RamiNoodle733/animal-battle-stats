@@ -27,7 +27,7 @@ const cardsOut = path.join(repoRoot, '.cache', 'cards');
 const sizesOut = path.join(repoRoot, '.cache', 'sizes');
 const robloxOut = path.join(repoRoot, '.cache', 'roblox-pictures');
 
-const ROOT_FILES = Object.freeze(['manifest.json', 'robots.txt', 'animal_stats.json']);
+const ROOT_FILES = Object.freeze(['manifest.json', 'manifest-extreme-diff.json', 'robots.txt', 'animal_stats.json']);
 const PUBLIC_DATA = Object.freeze(['game-balance.json', 'animal-profiles.json', 'roblox-game.json']);
 // Images, plus short gameplay clips for the Roblox page (images/roblox/*.mp4|webm).
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.svg', '.webp', '.avif', '.gif', '.json', '.mp4', '.webm', '.mp3']);

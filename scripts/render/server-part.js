@@ -21,7 +21,7 @@ function included(name) {
     // also looks for a static file BEFORE applying a rewrite to an API route.
     if (name.endsWith('.html')) return /^dist\/(?:404(?:\/index)?\.html|compare\/|site-activity_|api\/)/.test(name);
     // Keep all data, renderer inputs and unknown files. These are edge-only.
-    return !/^dist\/(?:sitemap\.xml|robots\.txt|sw\.js|manifest\.json|llms(?:-full)?\.txt)$/.test(name);
+    return !/^dist\/(?:sitemap\.xml|robots\.txt|sw\.js|manifest(?:-extreme-diff)?\.json|llms(?:-full)?\.txt)$/.test(name);
 }
 
 function content(name, bytes, version) {

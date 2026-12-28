@@ -231,13 +231,13 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
                 <p class="visually-hidden" role="status" data-pay-status></p>
             </div>
             <DailyThree game="extreme-diff" />
+            <RoundReminder home />
             <section class="xl-card" data-league-card hidden>
                 <span aria-hidden="true">{faces.map((animal) => <AnimalImage animal={animal} sizes="44px" alt="" />)}</span>
                 <h3>Play this with your friends every day</h3>
                 <p>The same seven fights, one table, no sign-up.</p>
                 <button class="btn btn-white" type="button" data-league-start>Start a league</button>
             </section>
-            <RoundReminder home />
             {import.meta.env.PUBLIC_ABS_VIP === 'on' && <button class="xd-link" type="button" data-days>Play a past day</button>}
             <div class="xd-live"><LiveNow look="bar" /></div>
             <OnRoblox done />

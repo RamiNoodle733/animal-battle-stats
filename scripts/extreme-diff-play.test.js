@@ -1335,7 +1335,8 @@ const installEvent = (page, outcome) => page.evaluate(answer => {
 }, outcome);
 
 test('Android keeps an early install event until the daily score and asks only on a tap', ready, async () => {
-    const page = await visit({ device: { userAgent: ANDROID }, script: SILENT, route: guest });
+    // Six fights are answered already. A day with fewer animals sent in than a game needs offers nothing at all.
+    const page = await visit({ device: { userAgent: ANDROID }, script: keep({ picks: PICKS.slice(0, 6) }) + SILENT, route: guest });
     await page.waitForSelector('[data-play]:not([disabled])');
     const button = page.locator('[data-home-tap]');
     assert.equal(await installEvent(page, 'accepted'), true);
@@ -1343,7 +1344,9 @@ test('Android keeps an early install event until the daily score and asks only o
     await play(page);
     await phase(page, 'pick');
     assert.equal(await button.isVisible(), false);
-    await idle(page, 7);
+    await idle(page, 1);
+    await phase(page, 'over');
+    await page.clock.runFor(2500);
     await button.waitFor();
     assert.equal(await text(page, '[data-home-tap]'), 'Put it on my home screen');
     assert.equal(await page.locator('[data-remind] .btn:visible').count(), 1);

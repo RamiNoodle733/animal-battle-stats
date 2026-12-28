@@ -10,7 +10,7 @@ const Round = require('../lib/models/OwnRound');
 const User = require('../lib/models/User');
 const Notice = require('../lib/models/Notice');
 const Bucket = require('../lib/models/RateLimitBucket');
-const { ACTIONS, table, newsWords } = require('../lib/own-round');
+const { ACTIONS, table, newsWords, preview } = require('../lib/own-round');
 const { tell } = require('../lib/news');
 const { DAY } = require('../lib/game-day.mjs');
 const { makingLimit, OWN_CONNECTION } = require('../lib/allowance.mjs');
@@ -25,10 +25,10 @@ const guest = { name: '  Red   Team ', key: 'q'.repeat(24), address: 'test', slu
 const now = Date.UTC(2026, 11, 28);
 const query = value => ({ lean: async () => value, select() { return this; } });
 const digest = key => createHash('sha256').update('own:' + key).digest('hex');
-function configure(t, stream, kept = []) {
+function configure(t, stream, kept = [], makers = {}) {
     const before = { ...settings };
     t.after(() => Object.assign(settings, before));
-    Object.assign(settings, { stream, kept });
+    Object.assign(settings, { stream, kept, makers });
 }
 
 test('the stream has ten daily makes and uses no network allowance or expiry', async t => {
@@ -48,6 +48,18 @@ test('the stream has ten daily makes and uses no network allowance or expiry', a
     assert.equal(counts.size, 1);
     await ACTIONS.make(guest, now + DAY);
     assert.equal(made.mock.callCount(), 11);
+});
+
+test('our own round says who we are, on the page and on its picture', async t => {
+    const code = 'bbbbbbb';
+    configure(t, null, [code], { [code]: 'Animal Battle Stats' });
+    const round = { _id: code, name: 'The makers', guest: digest(guest.key), fights: slugs.map(slug => ({ slug })), players: [] };
+    t.mock.method(Round, 'findOne', () => query(round));
+    t.mock.method(Round, 'aggregate', async () => [{ ...round, count: 0, lead: null }]);
+    assert.equal((await preview(code, now)).maker, 'Animal Battle Stats');
+    assert.equal((await ACTIONS.see({ code, key: 'z'.repeat(24) }, now)).maker, 'Animal Battle Stats');
+    settings.makers = {};
+    assert.equal((await preview(code, now)).maker, 'The makers');
 });
 
 test('a kept code has no expiry even on creation, and old guest rounds lose it once on open', async t => {

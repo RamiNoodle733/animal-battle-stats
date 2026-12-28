@@ -25,7 +25,7 @@ const places = ([from, to]) => Array.from({ length: to - from }, (_, index) => f
 ---
 <section class="xd ab" data-bracket data-nfl={nfl && JSON.stringify(nfl)} data-phase="wait" data-arena="land" aria-label="Animal Bracket">
     <header class="ab-head">
-        <h1>{nfl ? "NFL playoffs" : "Animal Bracket"}</h1>
+        <h1>{nfl ? "Animal playoffs" : "Animal Bracket"}</h1>
         <a class="xd-link" href={nfl ? '/nfl-mascots' : '#all'} data-title>{nfl ? 'All 16 teams' : `No. 1: ${data.themes[first.theme].name}`}</a>
     </header>
     <ExtremeArena photos={nfl?.cards}>

@@ -40,6 +40,7 @@ async function open(t, suffix = '', count = 99, motion = 'reduce') {
 }
 
 async function fits(page, selector) {
+    await page.waitForTimeout(500); // the columns of the bracket move to a new width
     const bounds = await page.locator(selector).evaluate(root => {
         const bad = [...root.querySelectorAll('a, button')].filter(node => {
             const rect = node.getBoundingClientRect();
@@ -113,7 +114,7 @@ test('the playoffs take all 15 calls, explain both walkovers and save separately
         await fits(page, '[data-bracket]');
     }
     for (let i = 0; i < 15; i++) {
-        if (i >= 12) assert.equal(await page.locator('[data-where]').textContent(), ['AFC final', 'NFC final', 'Super Bowl'][i - 12]);
+        if (i >= 12) await page.waitForFunction(want => document.querySelector('[data-where]').textContent === want, ['AFC final', 'NFC final', 'Super Bowl'][i - 12]);
         await page.locator('[data-side-pick="0"]').click();
         await page.waitForFunction(n => document.querySelector('[data-place="' + n + '"]').disabled === false, 16 + i);
     }

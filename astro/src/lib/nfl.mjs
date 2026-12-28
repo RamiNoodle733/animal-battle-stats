@@ -71,7 +71,7 @@ export function season(engine, models) {
 export function card(team, animal) {
     // The midpoint of the sourced range is only for scaling the photo in the arena.
     const bird = team.special?.rule === 'small';
-    const img = bird ? { src: '/images/nfl/cardinal.webp', thumb: '/images/nfl/cardinal-320.webp', width: 960, height: 720, ar: 4 / 3, k: 1 } : animal.img;
+    const img = bird ? { src: '/images/nfl/cardinal.webp', thumb: '/images/nfl/cardinal-320.webp', width: 960, height: 609, ar: 960 / 609, k: 1 } : animal.img;
     const label = bird ? 'Northern cardinal' : animal.name[0] + animal.name.slice(1).toLowerCase();
     const size = bird ? team.special.weight : weight(animal.weight_kg);
     return { s: team.animal, n: team.team, key: team.key, label, size, i: img.thumb, m: img.variants?.[1]?.src || img.src,
@@ -82,5 +82,5 @@ export function bracketData(engine, models) {
     const cards = teams.map(team => card(team, models.get(team.animal)));
     const byTeam = new Map(teams.map(team => [team.key, models.get(team.animal)]));
     const fights = playoffs(engine, models).map(game => ({ ...game, why: game.sentence || whyOf(engine, byTeam, game, 'land') }));
-    return { animals: seeds, cards, arena: 'land', name: 'NFL playoffs', fights };
+    return { animals: seeds, cards, arena: 'land', name: 'NFL animal playoffs', fights };
 }

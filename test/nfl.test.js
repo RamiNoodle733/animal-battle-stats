@@ -100,7 +100,7 @@ test('the NFL round includes every distinct animal that can lose by 18 HP or les
 test('the season has both entry links, a news item and the credited photo', () => {
     for (const page of ['animal-bracket', 'games']) assert.ok(read('astro/src/pages/' + page + '.astro').includes('href="/nfl-mascots"'));
     assert.equal(require('../data/news-lines.json').filter(news => news.href === '/nfl-mascots').length, 1);
-    assert.ok(read('astro/src/pages/credits.astro').includes('Northern_Cardinal_Male-27527.jpg'));
+    assert.ok(read('astro/src/pages/credits.astro').includes('Cardinalis_cardinalis.jpg'));
     const html = read('astro/src/pages/nfl-mascots.astro');
     for (const word of ['FAQPage', 'BreadcrumbList', '/images/nfl/preview.jpg', 'Which NFL Mascot Would Win a Real Fight? All 16 Animals', 'Not connected with the NFL or its teams.']) assert.ok(html.includes(word));
 });

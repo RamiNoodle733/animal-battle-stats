@@ -393,7 +393,7 @@ const linkHere = () => nfl ? { id: 'nfl', friend: decode(/^#nfl-([0-9a-f]{4})$/.
 // Nothing in here says who won.
 function text() {
     const { right, count } = score(mine(), fights);
-    if (nfl) return `NFL playoffs: I got ${count} of ${FIGHTS} right. Can you beat that?`;
+    if (nfl) return `NFL animal playoffs: I got ${count} of ${FIGHTS} right. Can you beat that?`;
     const rows = ROUNDS.map(({ from, to }) => right.slice(from, to).map((yes) => (yes ? '🟩' : '🟥')).join(''));
     return `Animal Bracket No. ${id}, ${bracket.name}: I got ${count} of ${FIGHTS} right\n${rows.join('\n')}`;
 }

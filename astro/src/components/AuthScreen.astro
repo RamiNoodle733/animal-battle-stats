@@ -7,14 +7,16 @@ import RobloxMark from './RobloxMark.astro';
 import GoogleMark from './GoogleMark.astro';
 import Tongues from './Tongues.astro';
 import collection from '../../../lib/collection.js';
+import { ACCOUNT, TRIAL_DAYS } from '../../../lib/allowance.mjs';
 import { getAnimal } from '../lib/catalog.js';
 import { cardFiles } from '../lib/card.js';
 import { SITE, SOCIAL } from '../lib/site.js';
 
 const { mode } = Astro.props;
+const limited = import.meta.env.PUBLIC_ABS_VIP === 'on';
 const COPY = {
     login: { title: 'Log in', path: '/login', heading: 'Welcome back', sub: 'Open your card collection, call fights and join the community.' },
-    signup: { title: 'Create account', path: '/signup', heading: 'Start your collection', sub: 'Get a free welcome animal card, pick a starter and collect a new card every day.' },
+    signup: { title: 'Create account', path: '/signup', heading: 'Make a free account', sub: 'Get a free welcome animal card, pick a starter and collect a new card every day.' },
     forgot: { title: 'Reset password', path: '/forgot-password', heading: 'Forgot your password?', sub: 'A reset link needs an email on your account.' },
     reset: { title: 'Choose a new password', path: '/reset-password', heading: 'New password', sub: 'Pick a new password for your account.' }
 };
@@ -52,7 +54,16 @@ const PERKS = [
                 <div class="auth-why">
                     {/* auth.js shows the one that was picked on the cards page. */}
                     {mode === 'signup' && collection.STARTERS.map((slug) => <img src={cardFiles(getAnimal(slug)).thumb} width="360" height="504" loading="lazy" alt="" data-first={slug} hidden />)}
-                    <p class="auth-sub">{copy.sub}</p>
+                    <p class="auth-sub" hidden={mode === 'signup'}>{copy.sub}</p>
+                    {mode === 'signup' && (
+                        <ul class="auth-benefits">
+                            <li><Icon name="target" size={20} /><span data-rounds={limited ? ACCOUNT : undefined} data-days={limited ? TRIAL_DAYS : undefined}>{limited
+                                ? `No limit for ${TRIAL_DAYS} days, then ${ACCOUNT} extra rounds a day.`
+                                : 'Extra rounds without a limit.'}</span></li>
+                            <li><Icon name="trophy" size={20} /><span>Your name in this week’s ranking.</span></li>
+                            <li><Icon name="cards" size={20} /><span>A free animal card every day.</span></li>
+                        </ul>
+                    )}
                 </div>
                 <p class="auth-note" id="auth-note" data-note role="status" hidden></p>
 
@@ -104,7 +115,7 @@ const PERKS = [
                 </form>
 
                 {(mode === 'login' || mode === 'signup') && (<>
-                    <p class="small muted">Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.</p>
+                    {mode === 'login' && <p class="small muted">Use one ABS account for your cards, votes and rewards. Already have an account? Sign in first, then connect other accounts from Profile → Account.</p>}
                     <p class="legal small">By continuing you agree to the <a class="link" href="/terms">terms</a> and to play nice. We never sell your data (<a class="link" href="/privacy">privacy</a>).</p>
                 </>)}
                 {(mode === 'forgot' || mode === 'reset') && <p class="small back"><a class="link" href="/login" data-keep-return>Back to log in</a></p>}
@@ -139,6 +150,8 @@ const PERKS = [
     .auth-why img { flex: none; width: 92px; height: auto; border-radius: 7px; }
     .auth-why img[hidden] { display: none; }
     .auth-sub { margin: 0; font-size: 0.9rem; color: var(--text-2); }
+    .auth-benefits { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; text-align: left; font: 600 .86rem/1.2 var(--font-body); }
+    .auth-benefits li { display: grid; grid-template-columns: 20px 1fr; gap: 7px; align-items: center; }
     .auth-note { scroll-margin: calc(var(--hud-h) + 14px) 0 calc(var(--dock-h) + 40px); margin: 0; padding: 9px 12px; font-size: 0.86rem; border-radius: 8px; border: 1px solid rgba(53, 220, 143, 0.45); background: rgba(53, 220, 143, 0.08); color: #b8f5d8; }
     .auth-note.error { border-color: rgba(255, 77, 94, 0.5); background: rgba(255, 77, 94, 0.1); color: #ffc2c8; }
     .auth-form { display: grid; gap: 10px; }

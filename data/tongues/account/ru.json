@@ -2,7 +2,11 @@
  "lines": {
   "Welcome back": "С возвращением",
   "Open your card collection, call fights and join the community.": "Открывай коллекцию карточек, называй победителей боёв и общайся в сообществе.",
-  "Start your collection": "Начни свою коллекцию",
+  "Make a free account": "Создай бесплатный аккаунт",
+  "No limit for {days} days, then {rounds} extra rounds a day.": "Первые {days} дня играй без ограничений, потом получай по {rounds} дополнительных раундов в день.",
+  "Extra rounds without a limit.": "Сколько хочешь дополнительных раундов.",
+  "Your name in this week’s ranking.": "Твоё имя в рейтинге этой недели.",
+  "A free animal card every day.": "Каждый день бесплатная карточка с животным.",
   "Get a free welcome animal card, pick a starter and collect a new card every day.": "Получи бесплатную карточку животного, выбери первого зверя и собирай по новой карточке каждый день.",
   "Save your score": "Сохрани свой результат",
   "Your {n} is waiting. Make a free account and it pays out right away.": "Твои очки ({n}) ждут. Создай бесплатный аккаунт и сразу получи награду.",

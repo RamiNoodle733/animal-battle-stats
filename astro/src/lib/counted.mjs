@@ -18,14 +18,14 @@ export const ONCE = new Set([
 export const COUNTED = new Set([
     // Only the two shared-round pages register their steps in the browser.
     ...(!import.meta.env ? ['own_open', 'own_made', 'own_play', 'own_finish', 'own_make_again', 'own_today'] : []),
-    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', ...NFL.map(team => `nfl_${team}`),
+    ...ONCE, 'guest_limit', 'limit_typed', 'limit_join', 'card_pick', 'card_join', ...NFL.map(team => `nfl_${team}`),
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? [
         'account_limit', 'trial_tap', 'vip_open', 'vip_parent', 'vip_gift',
         ...['month', 'forever', 'friends'].flatMap((plan) => ['vip_tap_' + plan, 'vip_paid_' + plan])
     ] : []),
     'ton_start', 'ton_finish', 'ton_more', 'ton_extra_start', 'ton_extra_finish', 'ton_friend_start', 'ton_join',
     ...ZOOS.flatMap((slug) => ['open', 'guess', 'done', 'send', 'on'].map((step) => `zoo_${step}_${slug}`)),
-    'week_more', 'week_join', 'week_home_tap', 'week_play', 'record_keep', 'today_thing',
+    'week_more', 'week_join', 'week_home_tap', 'week_home_play', 'week_play', 'record_keep', 'today_thing',
     'rare_animals_play',
     'next_seen', 'next_locked', 'next_remind', 'next_open', 'next_right', 'next_wrong', 'daily_back',
     'guess_locked', 'guess_play',

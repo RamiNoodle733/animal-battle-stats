@@ -44,7 +44,7 @@ async function makeForm(button, joined, label, busy) {
     }
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (submit.disabled || await blocked(username) || submit.disabled) return;
+        if (submit.disabled || await blocked(username) || submit.disabled || !form.isConnected) return;
         note.remove();
         for (const field of [username, password]) field.removeAttribute('aria-invalid');
         if (!/^[A-Za-z0-9_]{3,20}$/.test(username.value)) return wrong(username, say('Usernames are 3 to 20 letters, numbers or underscores.'));
@@ -70,6 +70,12 @@ async function makeForm(button, joined, label, busy) {
         if (joined) return joined();
         location.assign(authReturn.safeReturnPath(decodeURIComponent(button.dataset.back)));
     });
+    return form;
+}
+
+export async function cardForm(panel, joined) {
+    const form = await makeForm(panel, joined, 'Keep it');
+    nameField(form.elements.username, undefined, false);
     return form;
 }
 

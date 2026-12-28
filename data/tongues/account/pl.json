@@ -2,7 +2,11 @@
  "lines": {
   "Welcome back": "Miło cię znowu widzieć",
   "Open your card collection, call fights and join the community.": "Otwórz swoją kolekcję kart, wskazuj zwycięzców walk i dołącz do społeczności.",
-  "Start your collection": "Zacznij swoją kolekcję",
+  "Make a free account": "Załóż darmowe konto",
+  "No limit for {days} days, then {rounds} extra rounds a day.": "Przez {days} dni grasz bez limitu, potem masz {rounds} dodatkowych rund dziennie.",
+  "Extra rounds without a limit.": "Tyle dodatkowych rund, ile chcesz.",
+  "Your name in this week’s ranking.": "Twój nick w rankingu tego tygodnia.",
+  "A free animal card every day.": "Codziennie darmowa karta ze zwierzakiem.",
   "Get a free welcome animal card, pick a starter and collect a new card every day.": "Na start dostajesz darmową kartę zwierzęcia, wybierasz pierwszego zwierzaka i codziennie zbierasz nową kartę.",
   "Save your score": "Zachowaj swój wynik",
   "Your {n} is waiting. Make a free account and it pays out right away.": "Twoje punkty ({n}) czekają. Załóż darmowe konto, a nagrodę dostaniesz od razu.",

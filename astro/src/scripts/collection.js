@@ -9,6 +9,7 @@ import { sfx } from './sfx.js';
 import { ago } from './roblox-trainer.js';
 import { measure } from './analytics.js';
 import { firstCard, keepFirst } from '../lib/first-card.mjs';
+import { joinLinks, signIns } from './join.js';
 
 const root = document.querySelector('[data-col]');
 const $ = (selector) => root.querySelector(selector);
@@ -33,26 +34,85 @@ if (focusSlug) {
     const note = $('[data-col-focus]');
     note.hidden = false;
     note.append(`The ${nameOf(focusSlug)} card. `, Object.assign(document.createElement('a'), { href: '/collection', textContent: 'Browse every card' }));
-    root.querySelectorAll('[data-col-first] a').forEach((link) => {
+    root.querySelectorAll('[data-col-first] a[href]').forEach((link) => {
         const url = new URL(link.href);
-        url.searchParams.set('returnTo', `/collection?animal=${focusSlug}`);
+        url.searchParams.set('returnTo', location.pathname + location.search);
         link.href = url.href;
     });
 }
-// A guest picks the first card before there is an account. The sign-up page shows it, and loadMine() puts it in.
-root.querySelectorAll('[data-first]').forEach((link) => link.addEventListener('click', () => {
-    keepFirst(link.dataset.first);
-    measure('first_card_pick', { animal_slug: link.dataset.first });
-}));
+// Keep the real signup links for new tabs, early taps and failed downloads.
+const panel = $('[data-col-first]');
+const keep = $('.first-keep');
+const space = $('.first-form');
+const photo = $('.first-photo');
+let pickedLink;
+let selection = 0;
+let landing;
+let pending;
+const loadForm = () => pending ||= import('./join-form.js').catch(() => null);
+function showPick(link) {
+    selection++;
+    pickedLink = link;
+    $('.first-say').hidden = $('.first-cards').hidden = Boolean(link);
+    keep.hidden = !link;
+    panel.setAttribute('aria-labelledby', link ? 'keep-title' : 'first-title');
+}
+$('.first-again').addEventListener('click', () => {
+    if (space.querySelector('button[type=submit]:disabled')) return;
+    const link = pickedLink;
+    landing?.cancel();
+    keepFirst();
+    space.replaceChildren();
+    showPick(null);
+    link.focus({ preventScroll: true });
+});
+for (const link of panel.querySelectorAll('[data-first]')) {
+    link.addEventListener('pointerdown', loadForm, { once: true });
+    link.addEventListener('click', async event => {
+        if (event.defaultPrevented || event.button !== 0 || root.dataset.visitor !== 'guest') return;
+        keepFirst(link.dataset.first);
+        measure('first_card_pick', { animal_slug: link.dataset.first });
+        measure('card_pick');
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const request = loadForm();
+        const img = link.querySelector('img');
+        const from = img.getBoundingClientRect();
+        photo.querySelector('img').src = img.src;
+        const title = $('#keep-title');
+        title.textContent = 'Keep the ' + nameOf(link.dataset.first);
+        showPick(link);
+        const turn = selection;
+        title.focus({ preventScroll: true });
+        joinLinks(keep, encodeURIComponent(location.pathname + location.search));
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const to = photo.getBoundingClientRect();
+            landing = photo.animate([
+                { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+                { transform: 'scale(1.04)', offset: .8 },
+                { transform: 'none' }
+            ], { duration: 380, easing: 'ease-out' });
+            landing.onfinish = () => sfx.prizeHit();
+        }
+        try {
+            const forms = await request;
+            if (turn !== selection) return;
+            if (!forms) return location.assign(link.href);
+            const form = await forms.cardForm(keep, () => location.reload());
+            if (turn === selection) space.replaceChildren(form);
+        } catch {
+            if (turn === selection) location.assign(link.href);
+        }
+    });
+}
 if (root.dataset.visitor === 'guest' && window.matchMedia('(min-width: 901px)').matches) $('.col-how').open = true; // there is room
 // Nobody sees a card flip in behind the window that asks for a name.
 const ready = new Promise((resolve) => {
     if (window.ABS_USER && !window.ABS_USER.needsPublicName) resolve();
     document.addEventListener('abs:ready', resolve, { once: true });
 });
-fetch('/api/auth?action=providers', { headers: { Accept: 'application/json' } })
-    .then((response) => response.ok ? response.json() : null)
-    .then((body) => { robloxAvailable = Boolean(body?.data?.roblox); paintGame(); })
+signIns()
+    .then((providers) => { robloxAvailable = Boolean(providers.roblox); paintGame(); })
     .catch(() => { robloxAvailable = false; paintGame(); });
 
 // ---------------------------------------------------------------- painting
@@ -326,7 +386,9 @@ async function loadMine() {
         if (!starters.some(({ slug }) => slug === picked)) return;
         showAll();
         paintStarter([]);
-        if (!await collect({ op: 'starter', slug: picked })) paintStarter(starters);
+        // Counted here, so an account made with Google or Roblox counts like one made with a password.
+        if (await collect({ op: 'starter', slug: picked })) measure('card_join');
+        else paintStarter(starters);
     });
     // Cards the game just brought over flip in.
     const added = (result.body.data.roblox?.added || []).filter((slug) => slots.has(slug));

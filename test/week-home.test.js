@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { FIRST, WEEK, weekOf } = require('../astro/src/lib/week.mjs');
 const { startWeekHome } = require('../astro/src/scripts/watch-week.js');
-const { homePlace, weekLink } = require('../astro/src/scripts/week-home.js');
+const { homePlace, weekLink, showWeekLink } = require('../astro/src/scripts/week-home.js');
 const { PENDING, PICK } = require('../astro/src/lib/guest-level.mjs');
 
 const built = path.join(__dirname, '..', 'dist', 'index.html');
@@ -79,18 +79,45 @@ function page(t, now = FIRST) {
     return state;
 }
 
-test('a stranger gets whole name and XP pairs, including literal markup, or the new-week game link', t => {
+test('a stranger gets up to three medals, names and scores, or the new-week line', t => {
     page(t);
-    for (const n of [3, 2, 1, 0]) {
-        const link = weekLink(board(leaders.slice(0, n)));
-        assert.equal(link.href, n ? '/community#players' : '/extreme-diff');
+    for (const n of [4, 3, 2, 1, 0]) {
+        const link = weekLink(board([...leaders, row(4, 'D', 20)].slice(0, n)));
+        assert.equal(link.href, '/community#players');
         if (!n) assert.equal(link.textContent, 'New week, everybody is at 0. Nobody is first yet.');
         else {
             const [label, names] = link.children;
-            assert.equal(label.textContent, 'Leading this week');
+            assert.equal(label.textContent, 'This week');
+            for (const [i, pair] of names.children.entries()) {
+                assert.equal(pair.children[0].alt, String(i + 1));
+                assert.equal(pair.children[1].tag, 'b');
+                assert.equal(pair.children.at(-1).tag, 'strong');
+            }
             assert.deepEqual(names.children.map(child => child.textContent), ['A<em> 1,240 XP', 'B 1,000 XP', 'C 1,000 XP'].slice(0, n));
         }
     }
+});
+
+test('the weekly action sits beside the link even in a new week and only play adds a play tap', async t => {
+    const p = page(t);
+    for (const rows of [leaders, []]) {
+        const stop = showWeekLink(p.strip, board(rows), false, name => p.events.push(name));
+        const [box, play, all] = p.strip.children;
+        assert.deepEqual(p.strip.children.map(child => child.tag), ['a', 'a', 'a']);
+        assert.equal(box.href, '/community#players');
+        assert.equal(play.href, '/extreme-diff#play');
+        assert.equal(play.className, 'btn btn-gold btn-sm week-play');
+        assert.equal(play.textContent, 'Play today’s 7 fights');
+        assert.equal(all.href, '/community#players');
+        assert.equal(all.className, 'btn btn-gold btn-sm week-all');
+        assert.equal(all.textContent, 'See everybody');
+        for (const button of [box, play, all]) button.dispatchEvent(new Event('click'));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.deepEqual(p.events.splice(0), ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_tap']);
+        stop();
+    }
+    showWeekLink(p.mine, ranked(1, 100, []), true, name => p.events.push(name));
+    assert.equal(p.mine.children.length, 1);
 });
 
 test('the signed-in place uses the server order and the one extra XP that breaks a tie', t => {
@@ -129,7 +156,7 @@ test('no request until load and proximity, no view until actually visible, taps 
     assert.equal(p.mine.children.length, 0);
     const [link] = p.strip.children;
     const seen = p.observers[1];
-    assert.equal(seen.target, link);
+    assert.equal(seen.target, p.strip);
     seen.show(0.1);
     document.hidden = true;
     seen.show(1);
@@ -138,6 +165,7 @@ test('no request until load and proximity, no view until actually visible, taps 
     document.dispatchEvent(new Event('visibilitychange'));
     seen.show(1);
     link.dispatchEvent(new Event('click'));
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(p.events, ['week_home_seen', 'week_home_tap']);
 });
 
@@ -169,7 +197,8 @@ test('an account waits for saves, never borrows device XP, and clears stale plac
     t.mock.timers.tick(1);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(p.mine.textContent, '');
-    assert.equal(p.strip.children[0].href, '/extreme-diff');
+    assert.equal(p.strip.children[0].href, '/community#players');
+    assert.equal(p.strip.children[1].href, '/extreme-diff#play');
     assert.equal(p.calls.length, 2);
 });
 

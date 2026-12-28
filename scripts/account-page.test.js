@@ -28,7 +28,7 @@ before(async () => {
         if (file) fs.createReadStream(file).pipe(response); else response.end('{}');
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    site = `http://127.0.0.1:${server.address().port}`;
+    site = process.env.ORIGIN || `http://127.0.0.1:${server.address().port}`;
     browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
 });
 after(async () => {
@@ -366,7 +366,8 @@ test('a guest picks the first card, makes the account, and the card is in the co
     await pickCard(page, 'harpy-eagle');
     assert.equal(await page.locator('#keep-title').textContent(), 'Keep the Harpy Eagle');
     assert.equal(await page.locator('.first-intro p').textContent(), 'Name, password, done. It goes straight into your collection.');
-    assert.equal(await page.locator('.first-photo img').getAttribute('src'), await page.locator('[data-first=harpy-eagle] img').getAttribute('src'));
+    const picture = (selector) => page.locator(selector).evaluate((img) => img.src);
+    assert.equal(await picture('.first-photo img'), await picture('[data-first=harpy-eagle] img'));
     assert.equal(await page.locator('.first-form button[type=submit]').textContent(), 'Keep it');
     for (const selector of ['[data-join-with=google]', '[data-join-with=roblox]', '[data-join-login]']) {
         const url = new URL(await page.locator('.first-keep ' + selector).evaluate(node => node.href));

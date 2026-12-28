@@ -12,6 +12,8 @@
 .ranking-answer h1 { font-size: clamp(2.15rem, 9vw, 4rem); line-height: .99; }
 .ranking-answer h2 { margin: 0 0 9px; scroll-margin-top: calc(var(--hud-h) + 12px); }
 .ranking-answer :is(header, section, details) p { margin: 0; line-height: 1.5; max-width: 70ch; color: var(--text-2); }
+/* American words stand in ::after of a text without a size of its own, where 70ch would be no width at all. */
+.us-units .ranking-answer p[data-us] { max-width: calc(43 * var(--us-size)); }
 .ranking-answer header .ra-lead { font-size: clamp(1.02rem, 2.2vw, 1.2rem); margin: 8px 0 14px; line-height: 1.36; }
 .ranking-answer :is(ol, ul) { margin: 14px 0; padding: 0; list-style: none; }
 .ranking-answer a:hover { text-decoration: underline; text-underline-offset: 3px; }

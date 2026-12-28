@@ -136,6 +136,10 @@ test('a profile link gets its picture at the edge, and the picture comes from th
     for (const bad of ['007', '701', 'abc', '']) assert.equal((await handle(visit('/score/' + bad), env)).status, 404);
     assert.equal((await handle(visit('/score-card/305/7.jpg'), env)).status, 200);
     assert.equal(seen.pop().url, '/score-card/305/7.jpg');
+    const extra = await handle(visit('/score/412?s=1234-honey-badger'), env);
+    assert.ok((await extra.text()).includes(SITE + '/score-card/412.jpg'));
+    assert.equal((await handle(visit('/score-card/412.jpg'), env)).status, 200);
+    assert.equal(seen.pop().url, '/score-card/412.jpg');
     // So does a link to a friends' league, with its table in the picture, which the backend draws.
     const league = await handle(visit('/league/k7m2x9p?d=5&n=3'), env);
     assert.equal(league.status, 200);

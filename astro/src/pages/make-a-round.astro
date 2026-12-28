@@ -10,7 +10,8 @@ const description = 'Pick 7 animals. Whoever opens your link has to beat them, b
 const questions = [
     { q: 'Is it free?', a: 'Yes. You can make one round a day as a guest and play as many shared rounds as you like.' },
     { q: 'Does anybody need an account?', a: 'No. You can make a round and play with just a nickname.' },
-    { q: 'How do I use it in class?', a: 'Open the same link on every device. No accounts needed. The table shows who did best.' }
+    { q: 'How do I use it in class?', a: 'Open the same link on every device. No accounts needed. The table shows who did best.' },
+    { q: 'It’s blocked at my school. What now?', a: 'Ask whoever runs the computers there to allow animalbattlestats.com.' }
 ];
 const jsonLd = [{ '@type': 'FAQPage', mainEntity: questions.map(({ q, a }) => ({
     '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a }

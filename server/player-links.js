@@ -6,12 +6,13 @@
 // And /league/<code>, a group of friends who play it in one table (lib/leagues.js, server/league-card.js). /rare-spawn/<code> opens
 // the same league in Rare Spawn.
 const { withHead } = require('./page-head');
-const { dayNumber, guestDay, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
+const { dayNumber, guestDay, guestExtra, guestScore } = require('../astro/src/lib/extreme-diff.mjs');
+const { land } = require('../data/extreme-diff-fighters.json');
 
 const SITE = 'https://animalbattlestats.com';
 const LINK = /^\/(profile|beat)\/([A-Za-z0-9_]{3,20})$/;
 const scoreOf = pathname => pathname.startsWith('/score/') ? guestScore(pathname.slice(7)) : null;
-const SCORE_PICTURE = /^\/score-card\/(\d+)\/([1-9]\d{0,4})\.jpg$/;
+const SCORE_PICTURE = /^\/score-card\/(\d+)(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const PICTURE = /^\/player-card\/([A-Za-z0-9_]{3,20})(?:\/([1-9]\d{0,4}))?\.jpg$/;
 const CODE = '([2-9b-df-hjkmnp-tv-xz]{7})'; // as in astro/src/lib/league.mjs
 const VALID_CODE = new RegExp('^' + CODE + '$');
@@ -38,12 +39,12 @@ function pageFor(pathname) {
 const roundOf = pathname => ROUND_PICTURE.exec(pathname)?.[1] || null;
 const leagueOf = (pathname) => LEAGUE_PICTURE.exec(pathname)?.[1] || null;
 
-// A username or a guest score, plus the day (0 is the first, null for the full profile).
+// A username or a guest score, plus the day (0 is the first, null for a profile or extra round).
 function pictureOf(pathname) {
     const match = SCORE_PICTURE.exec(pathname);
     if (match) {
         const score = guestScore(match[1]);
-        return score === null ? null : { score, day: Number(match[2]) - 1 };
+        return score === null ? null : { score, day: match[2] ? Number(match[2]) - 1 : null };
     }
     const [, username, day] = PICTURE.exec(pathname) || [];
     return username ? { username, day: day ? Number(day) - 1 : null } : null;
@@ -73,11 +74,12 @@ function linkPreview(html, pathname, params) {
     if (!name && !code && score === null) return html;
     const whole = (key) => (/^[1-9]\d{0,4}$/.test(params.get(key) || '') ? params.get(key) : null);
     if (score !== null) {
+        const extra = guestExtra(params.get('s'), land);
         const day = guestDay(params.get('d'), dayNumber(Date.now()));
         return withHead(html, {
             title: `Can you beat ${score}?`, alt: `A score of ${score} in Extreme Diff`, description: ABOUT,
-            url: `${SITE}/score/${score}` + (day ? `?d=${day}` : ''),
-            image: day && `${SITE}/score-card/${score}/${day}.jpg`
+            url: `${SITE}/score/${score}` + (extra ? '?s=' + params.get('s') : day ? `?d=${day}` : ''),
+            image: extra ? `${SITE}/score-card/${score}.jpg` : day && `${SITE}/score-card/${score}/${day}.jpg`
         });
     }
     const day = whole('d');

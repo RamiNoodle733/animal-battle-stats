@@ -185,6 +185,8 @@
 "Getting their score…":"Узнаём результат…",
 "Hasn’t played today. Go first.":"Сегодня ещё без игры. Начинай ты.",
 "Beat this score today":"Побей сегодня этот результат",
+"Beat this score, same 7 fights":"Побей этот результат в тех же 7 боях",
+"Same 7 fights for you. Can you beat it?":"Тебя ждут те же 7 боёв. Побьёшь мой результат?",
 "Beat this score from day {n}":"Побей этот результат за день {n}",
 "{name} hasn’t played today. Send your score over.":"{name}: сегодня ещё без игры. Отправь свой результат.",
 "You tied with {name}":"{name}: ничья",

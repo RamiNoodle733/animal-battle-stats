@@ -185,6 +185,8 @@
 "Getting their score…":"Buscando su puntuación…",
 "Hasn’t played today. Go first.":"Hoy no ha jugado. Empieza tú.",
 "Beat this score today":"Supera hoy esta puntuación",
+"Beat this score, same 7 fights":"Supera esta puntuación en las mismas 7 peleas",
+"Same 7 fights for you. Can you beat it?":"Las mismas 7 peleas para ti. ¿Puedes superar mi puntuación?",
 "Beat this score from day {n}":"Supera esta puntuación del día {n}",
 "{name} hasn’t played today. Send your score over.":"{name} no ha jugado hoy. Envíale tu puntuación.",
 "You tied with {name}":"Empate con {name}",

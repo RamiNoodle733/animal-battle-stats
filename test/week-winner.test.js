@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { weekEnd } = require('../astro/src/lib/week.mjs');
-const { dayNumber, dealExtra, answers } = require('../astro/src/lib/extreme-diff.mjs');
+const { dayNumber, dealExtra, answers, guestExtra, totalOf, squares, MAX_SCORE } = require('../astro/src/lib/extreme-diff.mjs');
 const { closeWins } = require('../astro/src/lib/own-round.mjs');
 const { compact } = require('../lib/battle-traits');
 const { rankAnimals } = require('../lib/animal-metrics');
@@ -153,7 +153,7 @@ test('the device uses only a known first pick, keeps it for signup and sends the
         .replace(/^import .*;$/gm, '').replace(/^export \{.*$/gm, '').replace(/^export /gm, '');
     const window = {};
     const { weeklyFight, shareText } = runInNewContext(code + '\n({ weeklyFight, shareText })',
-        { window, keptRounds, URL, location: { origin: 'https://example.invalid' }, say: line => line, Date });
+        { window, keptRounds, totalOf, squares, MAX_SCORE, URL, location: { origin: 'https://example.invalid' }, say: line => line, Date });
     t.mock.method(Date, 'now', () => now);
     const d = dayNumber(now);
     assert.equal(weeklyFight(d, pools.land), null);
@@ -171,8 +171,10 @@ test('the device uses only a known first pick, keeps it for signup and sends the
     assert.equal(weeklyFight(d, pools.land), null);
     keepRound({ round: 42, animal, score: 100, picks: Array(7).fill('answer') });
     assert.equal(keptRounds().wait[0].animal, animal);
-    const { url } = shareText({ practice: true, day: 42, animal });
-    const client = readFileSync('astro/src/scripts/extreme-diff.js', 'utf8');
-    const match = runInNewContext(client.match(/^const sent = .*;$/m)[0] + ' sent', { location: new URL(url) });
-    assert.deepEqual(dealExtra(Number(match[1]), pools, match[2]), dealExtra(42, pools, animal));
+    const results = Array(7).fill({ grade: 'high', points: 75 });
+    const { url, words } = shareText({ practice: true, day: 42, animal, results });
+    assert.equal(url, 'https://example.invalid/score/525?s=42-honey-badger');
+    assert.equal(words, `EXTREME DIFF: 525/700\n${squares(results)}\nSame 7 fights for you. Can you beat it?`);
+    const round = guestExtra(new URL(url).searchParams.get('s'), pools.land);
+    assert.deepEqual(dealExtra(round.seed, pools, round.animal), dealExtra(42, pools, animal));
 });

@@ -579,7 +579,7 @@ test('a game paid in another tab shows its pay in this one, on the start screen 
         assert.equal(await text(page, '[data-total]'), String(worth), 'it is the paid game');
         assert.equal(await text(page, '[data-pay-coins]'), '568');
         assert.equal(await text(page, '[data-wallet-n]'), '1,468', 'the header has the new BattlePoints');
-        assert.equal(await page.evaluate(() => window.ABS_TOKEN), 'token-2');
+        assert.match(await page.evaluate(() => window.ABS_TOKEN), /^token-[23]$/, 'a slow page asks the server once more before it lets a game go');
         assert.ok(!page.asked.includes('POST extreme'), 'and it is not sent in again');
         if (halfway) assert.equal(await page.evaluate(() => document.activeElement.matches('[data-title]')), true, 'a keyboard goes on from the score');
         await page.evaluate(() => {
@@ -618,6 +618,98 @@ async function landed(page) {
     for (let turn = 0; turn < 14; turn += 1) { await page.clock.runFor(500); await page.waitForTimeout(40); }
 }
 const keptRounds = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('abs-extreme-rounds')));
+
+async function sent(page) {
+    assert.ok(await page.locator('[data-share]').isVisible());
+    return page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { value: undefined });
+        navigator.clipboard.writeText = async (words) => { window.sent = words; };
+        document.querySelector('[data-share]').click();
+        return window.sent;
+    });
+}
+
+test('a shared extra waits for Play, compares just those seven and can be sent back', ready, async () => {
+    const link = '/score/412?s=1234-honey-badger';
+    const page = await visit({ link, device: { viewport: { width: 320, height: 568 } }, route: api({ 'GET me': () => [200, { user: null }] }) });
+    await page.waitForSelector('[data-play]:enabled');
+    await page.clock.fastForward(32000);
+    await phase(page, 'intro');
+    assert.equal(await text(page, '[data-play]'), 'Play');
+    assert.equal(await text(page, '[data-friend]'), 'Your friendBeat this score, same 7 fights412');
+    assert.doesNotMatch(await page.locator('.xd-intro').innerText(), /Day \d/);
+    await play(page);
+    const rounds = game.dealExtra(1234, pools, 'honey-badger');
+    const [answer] = game.answers(engine, game.models, rounds);
+    for (const [index, round] of rounds.entries()) {
+        await phase(page, 'pick');
+        assert.equal(await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug'), round.slug);
+        if (index) await idle(page, 1);
+        else {
+            await pick(page, game.bySlug.get(answer.slug).n);
+            await page.clock.runFor(9000);
+            await phase(page, 'verdict');
+            await page.locator('[data-next]').tap();
+        }
+    }
+    await landed(page);
+    assert.equal(await text(page, '[data-friend-result]'), 'Your friend is ahead by ' + (412 - answer.points));
+    assert.equal(await text(page, '[data-again]'), 'Play today’s 7');
+    for (const button of ['[data-again]', '[data-share]']) {
+        const box = await page.locator(button).boundingBox();
+        assert.ok(box.y >= 0 && box.y + box.height <= 568 - 60, button);
+    }
+    assert.equal(await sent(page), `EXTREME DIFF: ${answer.points}/700\n${game.squares([answer, ...Array(6).fill(game.NOBODY)])}\nSame 7 fights for you. Can you beat it?\n${site}/score/${answer.points}?s=1234-honey-badger`);
+    assert.equal(await save(page, 1), null);
+    assert.equal(await keptRounds(page), null);
+    assert.ok(!page.asked.includes('POST allowance') && !page.asked.includes('POST extreme'));
+    await page.locator('[data-again]').tap();
+    await phase(page, 'intro');
+    assert.ok(await page.locator('[data-friend]').isHidden());
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
+
+test('a running daily clock or a score from the account cannot replace the invitation', ready, async () => {
+    for (const user of [null, player({ last: 1, game: paidGame })]) {
+        const script = keep({ picks: PICKS.slice(0, 2), startedAt: NOON - MINUTE });
+        const page = await visit({ link: '/score/412?s=1234', script, route: api({ 'GET me': () => [200, { user }] }) });
+        await page.waitForSelector('[data-play]:enabled');
+        if (user) await page.waitForFunction(() => JSON.parse(localStorage.getItem('abs-extreme-diff-1')).saved);
+        await page.clock.fastForward(31000);
+        assert.equal(await text(page, '[data-play]'), 'Play');
+        assert.ok(await page.locator('[data-running]').isHidden());
+        assert.ok(await page.locator('[data-friend]').isVisible());
+        await play(page);
+        await phase(page, 'pick');
+        assert.equal(await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug'), game.dealExtra(1234, pools)[0].slug);
+        assert.deepEqual((await save(page, 1)).picks, user ? paidGame.picks : PICKS.slice(0, 2));
+        assert.deepEqual(page.broken, []);
+        await page.context().close();
+    }
+});
+
+test('a finished day leaves a challenge ready to play and old seven links still start immediately', ready, async () => {
+    const script = keep({ picks: PICKS, startedAt: null, score: 348 });
+    const page = await visit({ link: '/score/0?s=0', script });
+    await page.waitForSelector('[data-play]:enabled');
+    await page.clock.fastForward(31000);
+    assert.equal(await text(page, '[data-play]'), 'Play');
+    await play(page);
+    await idle(page, 7);
+    assert.equal(await text(page, '[data-friend-result]'), 'You tied with your friend');
+    assert.match(await text(page, '[data-again]'), /^Play 7 more fights/);
+    assert.deepEqual((await save(page, 1)).picks, PICKS);
+    for (const animal of [undefined, 'honey-badger']) {
+        await page.goto(site + '/extreme-diff#seven/1234' + (animal ? '/' + animal : ''));
+        await phase(page, 'pick');
+        assert.equal(await page.locator('[data-side="them"] [data-art]').getAttribute('data-slug'), game.dealExtra(1234, pools, animal)[0].slug);
+        await page.goto(site + '/score/412?s=1234-unknown');
+        await phase(page, 'over');
+    }
+    assert.deepEqual(page.broken, []);
+    await page.context().close();
+});
 
 test('one guest extra pays alongside the daily and the shared limit replaces the next button', ready, async () => {
     const { EXTRA } = game;
@@ -852,6 +944,9 @@ test('signed in, an extra round goes to the account by its number, and the sixth
     await landed(page);
     assert.equal(await text(page, '[data-again]'), 'Play 7 more fights+50 BP +40 XP');
     const picks = await another(page, 7);
+    const results = game.answers(engine, game.models, game.dealExtra(4711, pools));
+    const score = game.totalOf(results);
+    assert.equal(await sent(page), `EXTREME DIFF: ${score}/700\n${game.squares(results)}\nSame 7 fights for you. Can you beat it?\n${site}/score/${score}?s=4711`);
     const start = bodies[0].rounds[0].start;
     assert.match(start, /^extra-4711-[a-f0-9]{24}$/);
     assert.deepEqual(bodies, [{ games: [], rounds: [{ round: 4711, picks, start }] }], 'no score is ever sent');
@@ -1018,14 +1113,6 @@ test('the place among everybody who finished today, and the ten best', ready, as
     const kept = `if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', 1); localStorage.setItem('abs-extreme-diff-${day}', JSON.stringify({ picks: ${JSON.stringify(PICKS)} })); }`;
     const row = (place, score, more) => ({ place, score, name: null, username: null, animal: null, you: false, ...more });
     const guest = { 'GET me': () => [200, { user: null }] };
-    const sent = async (page) => {
-        await page.evaluate(() => {
-            Object.defineProperty(navigator, 'share', { value: undefined });
-            navigator.clipboard.writeText = async (words) => { window.sent = words; };
-            document.querySelector('[data-share]').click();
-        });
-        return page.evaluate(() => window.sent);
-    };
 
     // Before playing: how many, the score to beat, and who has it.
     const before = await visit({ now, route: api({ ...guest, 'GET world': () => [200, { day, next: 5, finished: 4, players: 2, best: 455, mine: null, top: [row(1, 455, { name: '<b>Moss</b>', username: 'Moss' }), row(2, 300, { name: 'Otter', username: 'Otter' })] }] }) });

@@ -191,7 +191,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             note(say('Getting what it paid…'));
             const user = await whoNow();
             if (!open) return;
-            return user?.economy?.extreme ? arrive(user) : note(say('This score is saved to your account.'));
+            return user?.economy?.extreme ? arrive(user, true) : note(say('This score is saved to your account.'));
         }
         if (!games.length && !rounds.length) return account.game ? paidAlready(account.game) : note(say('Send in at least 4 animals and the day pays BattlePoints and XP.'));
         const before = { level: window.ABS_USER.level, xp: window.ABS_USER.xp, xpToNext: window.ABS_USER.xpToNext };
@@ -312,7 +312,7 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
 
     // The account decides what today looks like: a game finished on another device shows here too, and one
     // that somebody else on this device has already saved makes room for this player's own.
-    async function arrive(user) {
+    async function arrive(user, sure) {
         const { game, last } = user.economy.extreme;
         const here = savedGame(today);
         const playing = !['intro', 'guess', 'over'].includes(root.dataset.phase);
@@ -327,6 +327,9 @@ export function makePay({ root, today, resume, told, scored, restart, onStreak, 
             return root.dataset.phase === 'verdict' ? undefined : restart();
         }
         if (!game && !playing && here?.saved) {
+            // This account may have saved it in another tab after that answer, so ask once more before it goes.
+            const now = sure ? null : await whoNow();
+            if (now?.economy?.extreme) return arrive(now, true);
             try { localStorage.removeItem(saveKey(today)); } catch { /* storage is blocked */ }
             return restart();
         }

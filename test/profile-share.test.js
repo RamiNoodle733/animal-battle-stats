@@ -82,12 +82,28 @@ test('a guest challenge shows only the checked score and uses the game canonical
     }
 });
 
+test('an extra challenge keeps the round and optional land opponent but has no day on its picture', () => {
+    for (const round of ['0', '1234', '1234-honey-badger', '99999']) {
+        const html = preview('/score/412', 's=' + round);
+        assert.ok(html.includes('<title>Can you beat 412?</title>'));
+        assert.ok(html.includes(`og:url" content="https://animalbattlestats.com/score/412?s=${round}"`));
+        assert.ok(html.includes('og:image" content="https://animalbattlestats.com/score-card/412.jpg"'));
+        assert.equal(preview('/score/412', 'd=1&s=' + round), html);
+    }
+    for (const bad of ['100000', '-1', '12-<script>', '', '01', '12-', '12-great-white-shark', '12-unknown']) {
+        assert.equal(preview('/score/412', 's=' + bad), preview('/score/412'), bad);
+        assert.equal(preview('/score/412', 's=' + bad + '&d=1'), preview('/score/412', 'd=1'), bad);
+    }
+    assert.deepEqual(pictureOf('/score-card/412.jpg'), { score: 412, day: null });
+    for (const bad of ['007', '701', '412/', '-1']) assert.equal(pictureOf('/score-card/' + bad + '.jpg'), null);
+});
+
 test('guest and custom round pictures are full-sized JPEGs', async () => {
     const { drawRound } = require('../server/round-card');
     const roster = new Map(['bengal-tiger', 'african-elephant', 'bald-eagle', 'great-white-shark'].map(slug =>
         [slug, { image: '/images/animals/' + slug + '.png', sea: slug === 'great-white-shark' }]));
     for (const bytes of [
-        await drawScore(root, 305, 6, roster), await drawScore(root, 7, 6, roster),
+        await drawScore(root, 305, 6, roster), await drawScore(root, 7, 6, roster), await drawScore(root, 305, null, roster),
         await drawRound(root, { maker: 'Animal Battle Stats', first: 'bald-eagle' }, roster.get('bald-eagle')),
         await drawRound(root, { maker: 'W'.repeat(20), first: 'great-white-shark' }, roster.get('great-white-shark'))
     ]) {

@@ -185,6 +185,8 @@
 "Getting their score…":"スコアを取得中…",
 "Hasn’t played today. Go first.":"今日はまだプレイしてないよ。お先にどうぞ。",
 "Beat this score today":"今日このスコアを超えよう",
+"Beat this score, same 7 fights":"同じ7戦でこのスコアを超えよう",
+"Same 7 fights for you. Can you beat it?":"君も同じ7戦に挑戦。このスコアを超えられる？",
 "Beat this score from day {n}":"{n}日目のこのスコアを超えよう",
 "{name} hasn’t played today. Send your score over.":"{name}は今日まだプレイしてないよ。スコアを送ろう。",
 "You tied with {name}":"{name}と同点",

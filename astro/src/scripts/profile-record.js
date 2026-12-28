@@ -3,6 +3,8 @@ import { weight } from '../lib/extreme-diff.mjs';
 import facing from '../../../data/art-facing.json';
 import { LADDER, LABELS } from '../lib/extreme-diff.mjs';
 import { artVars, escapeHtml as esc } from './site.js';
+import { canQuick } from '../lib/one-tap.mjs';
+import { offerName } from './join.js';
 import { measure } from './analytics.js';
 
 const format = new Intl.NumberFormat('en-US');
@@ -178,6 +180,18 @@ export function showRecord(box, stats, animals, streak, yours, guest = false, ga
 
 function bindKeep(box) {
     const keep = box.querySelector('[data-keep]');
+    if (keep && canQuick()) {
+        const panel = keep.parentElement;
+        const login = document.createElement('a');
+        login.dataset.joinLogin = '';
+        login.href = '/login?returnTo=' + keep.dataset.back;
+        login.textContent = 'Log in';
+        const links = document.createElement('div');
+        links.append(login);
+        panel.append(links);
+        panel.addEventListener('click', () => measure('record_keep'), { once: true });
+        return offerName(panel, keep);
+    }
     keep?.addEventListener('click', async () => {
         measure('record_keep');
         keep.disabled = true;

@@ -262,7 +262,7 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
-    for (const name of ['guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join', 'week_home_play']) {
+    for (const name of ['quick_made', 'quick_password', 'quick_back', 'quick_kept', 'guest_limit', 'limit_typed', 'limit_join', 'trial_seen', 'trial_tap', 'card_pick', 'card_join', 'week_home_play']) {
         assert.equal(countedAs(name), name);
         assert.ok(read('docs/tally.md').includes(name));
     }

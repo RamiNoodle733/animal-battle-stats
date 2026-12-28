@@ -123,9 +123,9 @@ test('guest can keep device rounds in place', async t => {
     assert.match(await page.locator('#record').textContent(), /2\s*extreme diffs/);
     assert.equal(await page.locator('.pf-days').isVisible(), false);
     await fits(page);
-    await page.getByRole('button', { name: 'Keep them with a name and a password' }).click();
+    await page.getByRole('button', { name: 'Another name' }).click();
     await page.locator('#record form input[name=username]').waitFor();
-    assert.ok(await page.locator('#record form input[name=password]').isVisible());
+    assert.equal(await page.locator('#record form input[name=password]').count(), 0);
     assert.equal(new URL(page.url()).pathname, '/profile');
     await fits(page);
 });

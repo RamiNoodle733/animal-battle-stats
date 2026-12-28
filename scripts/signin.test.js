@@ -53,6 +53,17 @@ async function phone(t, viewport, user = null) {
 
 for (const [width, height] of [[375, 667], [320, 568]]) {
     const size = { width, height };
+    test(width + ' a fresh card signup sends only a name and the one tap choice', async t => {
+        const { page, sent } = await phone(t, size);
+        await page.goto(origin + '/collection');
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        await page.click('[data-first=harpy-eagle]');
+        await page.fill('.first-form [name=username]', 'Reef_34');
+        await page.click('.first-form [type=submit]');
+        await page.waitForFunction(() => localStorage.getItem('abs:been') === '1');
+        assert.deepEqual(sent, [['signup', { username: 'Reef_34', quick: true }]]);
+    });
+
     test(width + ' signup uses only the name and password', async t => {
         const { page, sent } = await phone(t, size);
         await page.goto(origin + '/signup?returnTo=/games');

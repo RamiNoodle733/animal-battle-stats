@@ -53,6 +53,7 @@ const SECTIONS = [
         <h3>When you make an account</h3>
         <p>Notices in your bell tell you about replies, votes and game results, belong to your account and go away when you delete it.</p>
         <ul>
+            <li>A one tap account starts with a name and no password. Until you add a password or connect Google or Roblox, you can only get back in with this browser’s sign-in cookie.</li>
             <li>Your username and display name. If you set a password, we store only its bcrypt hash. You can add an email for password resets. If you already have one, enter your username on the login page and tap Forgot password.</li>
             <li>Google and GitHub sign-in use only your account id. If GitHub includes a public email, we ignore it. We never get your password for either service.</li>
             <li>Signing in never changes your email here. An email you already had stays until you change or remove it.</li>
@@ -161,7 +162,7 @@ const SECTIONS = [
     <section id="cookies">
         <h2>Cookies and storage</h2>
         <ul>
-            <li><strong>abs_auth_token</strong> keeps you signed in for 7 days. A visit after the first day starts a new 7 days. Page scripts cannot read this cookie.</li>
+            <li><strong>abs_auth_token</strong> keeps you signed in for up to 400 days after your last visit, or 7 days for accounts with an email address or an admin role. Page scripts cannot read this cookie.</li>
             <li>Google, GitHub and Roblox sign-in cookies last up to 10 minutes. They check that the same browser finishes signing in.</li>
             <li><strong>Google Analytics cookies</strong> (_ga and _ga_…) count visits.</li>
             <li><strong>Browser storage</strong> (not sent to us unless noted): your sound setting, the language you picked on You vs. your chat, guest votes and the fights you picked on Versus or in a tournament, waiting to be counted once you log in (up to 7 days), matchups you've already seen on Vote, your tournament setup and best streak, guests' show progress, the names of your rivals for Extreme Diff's start screen, the leagues you're in there and in Rare Spawn with the random key for your row (sent to show you their tables), the name and random key for rounds you make or play there (sent with them), the day and time of your daily reminder, your guess about Extreme Diff's next animal (sent to us once, without your name if you have no account, and we send back a code that shows it was made in time), whether you were logged in on your last visit, and your Extreme Diff, Mystery Fighter and Rare Spawn games and your animal brackets, which are saved to your account once you're signed in. When you finish a day of Extreme Diff, that day's animals and its random code are sent, with or without an account. Session storage holds the current visit's id, which is sent with page views, and a post you were writing on Community while you log in, which isn't sent.</li>

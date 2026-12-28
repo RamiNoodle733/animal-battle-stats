@@ -2,7 +2,7 @@ import { blocked, watch } from './check-field.js';
 // Comment thread for an animal (or a matchup), mounted into any container:
 //   mountComments(element, { animalName }) or mountComments(element, { comparisonKey })
 // Loads on first call and posts roots or nested replies with the session cookie.
-import { draft, escapeHtml, toast, showReward, loginHere, wayIn } from './site.js';
+import { scoreVisitor, draft, escapeHtml, toast, showReward, loginHere, wayIn } from './site.js';
 import { sfx } from './sfx.js';
 import { person } from './person.js';
 import { dates, focusReply, replies, reportButton } from './discussion.js';
@@ -66,6 +66,7 @@ export function mountComments(root, target) {
     }
 
     async function load() {
+        await scoreVisitor;
         const query = target.threadId ? `thread=${encodeURIComponent(target.threadId)}` : target.animalName ? `animalName=${encodeURIComponent(target.animalName)}` : `comparison=${encodeURIComponent(target.comparisonKey)}`;
         try {
             const response = await fetch(`/api/comments?${query}&limit=50`, { credentials: 'same-origin', headers: headers() });
@@ -87,6 +88,7 @@ export function mountComments(root, target) {
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        await scoreVisitor;
         if (posting || await blocked(text) || posting) return;
         const content = text.value.trim();
         if (!window.ABS_USER) {

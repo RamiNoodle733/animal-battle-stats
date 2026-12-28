@@ -1,3 +1,4 @@
+import { afterRound } from './after-round.js';
 import { tongue, say, speaks } from '../lib/tongue.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { deviceGames, pending, prepareGames, rarePicks, remember, syncGames } from './game-record.mjs';
@@ -40,6 +41,7 @@ export async function finish(anchor, answer, value, fresh = true) {
     if (!game) return;
     const user = window.ABS_USER || await visitor;
     const owner = user?.id;
+    if (['rare', 'mystery', 'beat', 'bracket'].includes(game)) afterRound(anchor.closest('[data-phase]')?.querySelector('[data-pay]'));
     await prepareGames(loadAnimalIndex);
     const input = { d: dayNumber(Date.now()), ...answer };
     let v = value;

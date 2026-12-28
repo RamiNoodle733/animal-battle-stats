@@ -1,3 +1,4 @@
+import { dayNumber } from '../../../lib/game-day.mjs';
 // What our own counter counts (edge/tally.mjs): how often a game is started and finished, and a few other steps. The pages say the name of
 // what happened and nothing else (scripts/analytics.js). A round that isn't the day's own one counts under a name of its own, with "_more".
 // Our five Roblox games (lib/five.mjs): taps on each by the place they stand in, and how often the card under a finished round was seen.
@@ -35,6 +36,7 @@ export const COUNTED = new Set([
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is
     'roblox_top', 'roblox_menu', 'roblox_home', // on the way to /roblox-games: the button at the top of every page, the menu, the home page's tile
+    'quick_made', 'quick_password', 'quick_back', 'quick_kept',
     'sign_up', 'share', 'league_start', 'league_join', 'rare_league_start', 'rare_league_join', 'rare_live', 'rare_chat_room', 'common_chat_room', 'lion_open',
     'letters_try', 'letters_play', // "Animals that start with N": an answer in its box, and the way from there into Rare Spawn
     ...ABROAD.flatMap((code) => ['rare_start', 'rare_finish', 'letters_try', 'letters_play'].map((name) => `${name}_${code}`))
@@ -54,4 +56,26 @@ export function countedAs(name, { game, mode, entry_point: place, tongue } = {})
     const today = which === 'puzzle' ? ['daily', 'friend', 'league'].includes(mode) : game === 'day';
     const own = which && !today ? `${which}_more_${step}` : name;
     return COUNTED.has(own) ? own : '';
+}
+
+// Only the browser where the account started knows which later events belong to it.
+export function quickStep(user, step, count, now = Date.now()) {
+    if (!user?.id) return;
+    try {
+        const key = 'abs:quick';
+        const saved = JSON.parse(globalThis.localStorage.getItem(key));
+        if (step === 'made') {
+            if (saved?.id === user.id) return;
+            globalThis.localStorage.setItem(key, JSON.stringify({ id: user.id, day: dayNumber(Date.parse(user.createdAt) || now), safe: false, back: false, kept: false }));
+            count('quick_made');
+            return;
+        }
+        if (saved?.id !== user.id || saved[step]) return;
+        if (step === 'safe' ? user.needsPassword : dayNumber(now) <= saved.day) return;
+        const first = !saved.kept;
+        saved[step] = saved.kept = true;
+        globalThis.localStorage.setItem(key, JSON.stringify(saved));
+        count(step === 'safe' ? 'quick_password' : 'quick_back');
+        if (first) count('quick_kept');
+    } catch { /* Storage unavailable. */ }
 }

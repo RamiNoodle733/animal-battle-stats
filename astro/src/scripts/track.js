@@ -36,7 +36,14 @@ function readSession() {
     try { return JSON.parse(read(SESSION_KEY)); } catch { return null; }
 }
 
-function post(url, body) {
+// The first visit after a long break can renew the cookie.
+const pending = !window.ABS_AUTH && document.querySelector?.('[data-player-chip]') && new Promise(resolve => {
+    document.addEventListener('abs:user', resolve, { once: true });
+    document.addEventListener('abs:guest', resolve, { once: true });
+});
+
+async function post(url, body) {
+    if (pending) await pending;
     return fetch(url, {
         method: 'POST',
         credentials: 'same-origin',
@@ -74,7 +81,8 @@ let session = null;
 // Keep presence current while this tab is visible. Internal navigations share
 // the same heartbeat budget, including when each page is a full reload.
 let pingTimer = null;
-function ping() {
+async function ping() {
+    if (pending) await pending;
     const now = Date.now();
     const lastPing = Number(read(LAST_PING_KEY)) || 0;
     if (lastPing && now >= lastPing && now - lastPing < PING_EVERY) return;

@@ -59,7 +59,31 @@ async function paid(id) {
     note('Payment is still being checked. Refresh to check again.');
 }
 
+let nextAction;
+async function secure(then, anchor) {
+    nextAction = then;
+    const { safeName } = await import('./safe-name.js');
+    if (!me.needsPassword) return;
+    let slot = $('[data-safe-slot]');
+    if (!slot) {
+        slot = document.createElement('div');
+        slot.dataset.safeSlot = '';
+    }
+    anchor.before(slot);
+    await safeName(slot, { saved: () => nextAction() });
+    slot.scrollIntoView({ block: 'nearest' });
+}
+
+const mine = name => me && (!name || name.toLowerCase() === me.username.toLowerCase());
+const friend = name => note(name + ' has to add a password first. It’s on top of their profile.');
+
 async function share(username) {
+    if (mine(username) && me.needsPassword) return secure(() => share(username), $('[data-parent]'));
+    if (!mine(username)) {
+        const result = await ask('parent=1&name=' + encodeURIComponent(username));
+        if (result.body.code === 'password_first') return friend(username);
+        if (!result.ok) return note('Could not check the name. Try again.');
+    }
     const url = location.origin + '/vip/for/' + encodeURIComponent(username);
     try {
         if (navigator.share) await navigator.share({ title: 'VIP on animalbattlestats.com', url });
@@ -76,6 +100,7 @@ async function share(username) {
 }
 
 async function pay(offer, name) {
+    if (mine(name) && me.needsPassword) return secure(() => pay(offer, name), $('[data-offers]'));
     measure('vip_tap_' + offer.plan);
     if (!me && !name) return join(offer.plan);
     if (name && name !== me?.username) measure('vip_gift');
@@ -86,6 +111,11 @@ async function pay(offer, name) {
     const result = await ask(query);
     if (!result.ok) {
         for (const button of buttons) button.disabled = false;
+        if (result.body.code === 'password_first') {
+            if (!mine(name)) return friend(name);
+            me.needsPassword = true;
+            return secure(() => pay(offer, name), $('[data-offers]'));
+        }
         if (!name && result.status === 401) return join(offer.plan);
         await show(name);
         return note(result.body.error || 'Could not open payment. Try again.');
@@ -114,6 +144,7 @@ function buttonFor(offer, name, gold) {
 }
 
 async function show(name) {
+    $('[data-safe-slot]')?.remove();
     const attempt = ++showing;
     $('[data-offers]').replaceChildren();
     const result = await ask(name ? 'name=' + encodeURIComponent(name) : '');
@@ -169,8 +200,13 @@ form.onsubmit = (event) => {
 
 $('[data-take]').onclick = async () => {
     if (!me) return join();
+    if (me.needsPassword) return secure(() => $('[data-take]').click(), $('[data-take]'));
     const response = await authApi('vip&take=1', { method: 'POST', body: { code: invite[1] } });
     if (response.ok) return finish(response.body.data.number);
+    if (response.body.code === 'password_first') {
+        me.needsPassword = true;
+        return secure(() => $('[data-take]').click(), $('[data-take]'));
+    }
     note(response.body.error || 'Could not take this place. Try again.');
 };
 

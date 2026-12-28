@@ -7,7 +7,8 @@ import { overPage } from './over-page.js';
 import { searchAnimals, escapeHtml } from '../lib/animal-search.mjs';
 export { searchAnimals, escapeHtml };
 import './track.js';
-import './analytics.js';
+import { measure } from './analytics.js';
+import { quickStep } from '../lib/counted.mjs';
 import { dayNumber, dropRounds, keptRounds, keepStarts, savedGame, finished, markSaved, onThisDevice, roundsFor, unsaved } from '../lib/extreme-diff-day.mjs';
 import { guestLevel } from '../lib/guest-level.mjs';
 import { rankedName } from './player-link.js';
@@ -261,6 +262,10 @@ const badge = document.querySelector('[data-rewards-badge]');
 const savingScores = new Set();
 export const scoresSettled = () => Promise.allSettled([...savingScores]);
 export function authApi(action, { method = 'GET', body, token = window.ABS_TOKEN } = {}) {
+    // A returning player's cookie may need renewal before the first account request.
+    if (chip && !window.ABS_AUTH && !['me', 'providers', 'name', 'world'].includes(action.split('&')[0])) {
+        return scoreVisitor.then(() => authApi(action, { method, body, token: token || window.ABS_TOKEN }));
+    }
     const headers = { Accept: 'application/json' };
     if (action === 'me' && document.querySelector('[data-extreme]')) headers['X-Extreme'] = '1';
     if (body) headers['Content-Type'] = 'application/json';
@@ -292,7 +297,7 @@ function paintBadge(ready) {
 // abs:in: somebody was logged in here last time, for the header's first moment on the next page (Base.astro). abs:been: somebody ever was.
 export function keepAsking(yes) {
     try {
-        if (yes || localStorage.getItem('abs:in')) localStorage.setItem('abs:been', '1');
+        if (yes || localStorage.getItem('abs:in') !== null) localStorage.setItem('abs:been', '1');
         if (yes) localStorage.setItem('abs:in', '1'); else localStorage.removeItem('abs:in');
     } catch { /* storage is blocked */ }
 }
@@ -582,6 +587,7 @@ function uploadRecords(user) {
 async function signedIn(who) {
     const { user } = who;
     window.ABS_USER = user;
+    quickStep(user, 'safe', measure);
     window.ABS_TOKEN = who.token || null;
     window.ABS_AUTH = 'user';
     // Attach the guest's first answer before either the score upload or the next round.
@@ -622,6 +628,15 @@ async function signedIn(who) {
         if (spot) import('./connect-account.js').then(m => m.offerConnection(user, spot));
     }
     document.dispatchEvent(new CustomEvent('abs:ready', { detail: user }));
+}
+
+export function passwordSaved({ token, user }) {
+    // The old bearer belongs to the session the password just ended.
+    window.ABS_TOKEN = token || null;
+    delete window.ABS_USER.needsPassword;
+    window.ABS_USER.hasPassword = true;
+    quickStep(window.ABS_USER, 'safe', measure);
+    document.dispatchEvent(new CustomEvent('abs:password', { detail: user }));
 }
 
 export async function joinedHere() {
@@ -705,6 +720,8 @@ export async function whoNow() {
     }
     if (!who.user.connectProvider) document.querySelector('[data-connect-account]')?.remove();
     window.ABS_TOKEN = who.token || null;
+    if (!who.user.needsPassword) delete window.ABS_USER.needsPassword;
+    quickStep(who.user, 'safe', measure);
     paintChip(Object.assign(window.ABS_USER, who.user));
     paintAccountStreak(who.user.economy?.extreme);
     return window.ABS_USER;

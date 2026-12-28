@@ -156,7 +156,7 @@ test('signup and the game offer both start selected and use the same suggestions
             })));
         }
         await page.goto(site + link);
-        if (link !== '/signup') await page.locator('button[data-join-email]:visible').first().click();
+        if (link !== '/signup') await page.locator('.join-other:visible').first().click();
         const field = page.locator('input[name=username]:visible');
         await page.locator('.name-feedback .free').waitFor();
         assert.equal(await field.inputValue(), 'Capybara27');

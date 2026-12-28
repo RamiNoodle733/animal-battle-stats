@@ -419,12 +419,27 @@ async function loadPublic() {
     loadStaffView(looking?.role);
 }
 
+if (own) document.addEventListener('abs:password', ({ detail }) => {
+    Object.assign(player, detail, { hasPassword: true });
+    delete player.needsPassword;
+    settings?.update(player);
+    for (const card of root.querySelectorAll('.safe-name')) {
+        if (!card.querySelector('[type=submit]')?.disabled) card.parentElement.remove();
+    }
+});
+
 let paidMeanwhile = false; // a score was saved while the profile was still on its way
 async function loadOwn() {
     const result = await authApi('profile');
     if (!result.ok) return result.status === 401 ? location.replace(loginHere()) : missing('Profile unavailable', 'Your profile could not load. Refresh this page to try again.');
     player = result.body.data.user;
     root.dataset.state = 'own';
+    if (player.needsPassword && !$('[data-safe-slot]')) {
+        const slot = document.createElement('div');
+        slot.dataset.safeSlot = '';
+        $('[data-p-show]').prepend(slot);
+        import('./safe-name.js').then(({ safeName }) => safeName(slot));
+    }
     if (paidMeanwhile) {
         paidMeanwhile = false;
         return loadOwn();

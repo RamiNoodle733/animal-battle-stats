@@ -96,6 +96,19 @@
   "Remove email": "Remover e-mail",
   "Remove your email?": "Remover seu e-mail?",
   "If your account has an email, we sent a reset link.": "Se sua conta tem um e-mail, enviamos um link para redefinir a senha.",
-  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Digite seu nome de usuário na página de login e toque ali em “Esqueceu a senha?”. Seus pais também podem ajudar."
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Digite seu nome de usuário na página de login e toque ali em “Esqueceu a senha?”. Seus pais também podem ajudar.",
+  "Keep it as {name}": "Salvar como {name}",
+  "Another name": "Outro nome",
+  "Free account, no password needed.": "Conta grátis, sem senha.",
+  "This name only lives on this phone. Add a password and it’s safe.": "Seu nome só fica neste celular. Crie uma senha para protegê-lo.",
+  "This name only lives on this device. Add a password and it’s safe.": "Seu nome só fica neste aparelho. Crie uma senha para protegê-lo.",
+  "This name only lives in this app. Add a password and it’s safe.": "Seu nome só fica neste app. Crie uma senha para protegê-lo.",
+  "At least 8 characters. Don’t reuse your Roblox password.": "Pelo menos 8 caracteres. Não use sua senha do Roblox.",
+  "Add password": "Adicionar senha",
+  "or connect Google or Roblox": "ou conecte o Google ou o Roblox",
+  "{name} is safe now.": "Agora {name} está seguro.",
+  "Free": "Livre",
+  "Taken": "Em uso",
+  "Couldn’t check that name.": "Não foi possível verificar o nome."
  }
 }

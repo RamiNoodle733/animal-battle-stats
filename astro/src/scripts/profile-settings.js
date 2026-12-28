@@ -1,7 +1,7 @@
 import { blocked, watch } from './check-field.js';
 // Settings on your own profile (pages/profile.astro): name, profile animal, Roblox, email, sign-ins,
 // password, log out and delete. Loaded only when the owner opens it.
-import { artVars, authApi as api, escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
+import { artVars, authApi as api, passwordSaved, escapeHtml as esc, loadAnimalIndex, toast } from './site.js';
 import { ago, loadGame, trainerHtml } from './roblox-trainer.js';
 import { trackLogout } from './track.js';
 import { sfx } from './sfx.js';
@@ -57,7 +57,11 @@ export function makeSettings({ root, player, onChange, reload }) {
     async function save(changes, message) {
         const result = await api('profile', { method: 'PUT', body: changes });
         if (!worked(result, 'Could not save. Try again.')) return;
-        if (result.body.data.token) window.ABS_TOKEN = result.body.data.token;
+        if (result.body.data.token) {
+            window.ABS_TOKEN = result.body.data.token;
+            window.ABS_USER.username = result.body.data.user.username;
+            for (const input of root.querySelectorAll('.safe-name [name=username]')) input.value = window.ABS_USER.username;
+        }
         change(result.body.data.user);
         sfx.coin();
         toast(message);
@@ -335,6 +339,7 @@ export function makeSettings({ root, player, onChange, reload }) {
         note.textContent = result.ok ? 'Password saved.' : result.body.error || 'Could not save your password.';
         if (!result.ok) return;
         target.reset();
+        passwordSaved(result.body.data);
         change(result.body.data.user);
     });
     $('[data-password-form] button').disabled = false;
@@ -350,11 +355,21 @@ export function makeSettings({ root, player, onChange, reload }) {
     /* ---------------------------------------------------------------- leaving */
 
     const forget = (...keys) => { try { for (const key of keys) localStorage.removeItem(key); } catch { /* private mode */ } };
-    $('[data-p-logout]').addEventListener('click', async () => {
+    async function logout() {
         await trackLogout();
         if (!worked(await post('logout'), 'That didn’t log you out. Try again.')) return;
-        forget('auth_token', 'user');
+        forget('auth_token', 'user', 'abs:quick');
         location.href = '/';
+    }
+    $('[data-p-logout]').addEventListener('click', async ({ currentTarget }) => {
+        if (!window.ABS_USER?.needsPassword) return logout();
+        const { safeName } = await import('./safe-name.js');
+        if ($('[data-safe-slot]')) return;
+        const slot = document.createElement('div');
+        slot.dataset.safeSlot = '';
+        currentTarget.before(slot);
+        await safeName(slot, { logout });
+        slot.scrollIntoView({ block: 'nearest' });
     });
     // Delete account: the password, or for an account with none the username typed out.
     const goodbye = $('[data-p-delete-form]');

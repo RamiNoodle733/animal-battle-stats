@@ -122,9 +122,9 @@ test('seven picks, reload, two wolves, exact score, invite and a finished day', 
     const url = origin + path + '#beat-602-6';
     await page.waitForFunction(() => window.copied);
     assert.equal(await page.evaluate(() => window.copied), '602 of 700 in today’s 7 FERAL fights 🟨🟨🟨🟨🟨🟨🟦 Who barely beats the Polar Bear?\n' + url);
-    await page.locator('.gd [data-join-email]').click();
+    await page.locator('.gd .join-other').click();
     await page.waitForSelector('.gd input[name=username]');
-    await page.waitForSelector('.gd input[name=password]');
+    assert.equal(await page.locator('.gd input[name=password]').count(), 0);
     await fits(page);
     await page.reload(); // as after making the account: the score is open again
     await page.waitForSelector('.gd-total');

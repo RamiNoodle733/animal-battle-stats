@@ -45,7 +45,8 @@ const { canonicalProfileAnimal, randomNamedAnimal, randomProfileAnimal } = requi
 const crypto = require('crypto');
 const { recordSiteEvent } = require('../lib/site-events');
 const sunday = require('../data/sunday-mail.json');
-const { verifyToken, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
+const { needsPassword } = require('../lib/one-tap');
+const { verifyToken, renewalCandidate, LONG_SESSION_SECONDS, sessionAge, signToken, signedBefore, verifyPurposeToken } = require('../lib/auth');
 const accountLink = require('../lib/connect-account');
 const { robloxPlayerCard } = require('../lib/roblox-game');
 const { OWN_MAX_AGE, PUBLIC_MAX_AGE, publicRoblox, syncPlayer } = require('../lib/roblox-sync');
@@ -240,9 +241,13 @@ function appendSetCookie(res, cookie) {
     }
 }
 
-function setAuthCookie(res, token) {
+function longSession(user) {
+    return user && user.role !== 'admin' && !hasRealEmail(user);
+}
+
+function setAuthCookie(res, token, user) {
     const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-    appendSetCookie(res, `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}; Max-Age=${TOKEN_MAX_AGE_SECONDS}; Path=/; HttpOnly; SameSite=Lax${secure}`);
+    appendSetCookie(res, `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}; Max-Age=${longSession(user) ? LONG_SESSION_SECONDS : TOKEN_MAX_AGE_SECONDS}; Path=/; HttpOnly; SameSite=Lax${secure}`);
 }
 
 function clearAuthCookie(res) {
@@ -262,7 +267,7 @@ function clearGoogleStateCookie(res) {
 
 function signSessionToken(user, connect) {
     return signToken(
-        { userId: user._id, username: user.username, ...(connect && { connect }) },
+        { userId: user._id, username: user.username, signedAt: Date.now(), ...(connect && { connect }) },
         { expiresIn: '7d' }
     );
 }
@@ -307,6 +312,7 @@ function buildUserPayload(user) {
         ...vip.sign(user), allowance: access.state(user),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
+        ...(needsPassword(user) && { needsPassword: true }),
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
         ...(typeof user.isSelected === 'function' && user.isSelected('password') ? { hasPassword: Boolean(user.password) } : {}),
         emailVerified: Boolean(user.emailVerified),
@@ -463,10 +469,12 @@ module.exports = async function handler(req, res) {
                 if (!current || !hasRealEmail(current) || (current.passwordChangedAt && signedBefore(getRequestToken(req), current.passwordChangedAt))) {
                     return res.status(403).json({ success: false });
                 }
+                const email = placeholder('name');
                 const saved = await User.updateOne({ _id: current._id, email: current.email }, {
-                    $set: { email: placeholder('name'), emailVerified: false, 'emailNotifications.enabled': false },
+                    $set: { email, emailVerified: false, 'emailNotifications.enabled': false },
                     $unset: { ...oldEmailFields(current), emailVerificationTokenHash: 1, emailVerificationExpiresAt: 1 }
                 });
+                if (saved.modifiedCount) setAuthCookie(res, signSessionToken(current), { email, role: current.role });
                 return res.status(saved.modifiedCount ? 200 : 409).json({ success: Boolean(saved.modifiedCount) });
             }
             case 'add-email':
@@ -987,7 +995,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         await currentUser.save();
 
         const token = signSessionToken(currentUser);
-        setAuthCookie(res, token);
+        setAuthCookie(res, token, currentUser);
         return buildRedirectUrl(req, state.returnTo || '/profile', { google_linked: '1' });
     }
 
@@ -995,7 +1003,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
         alreadyLinkedUser.lastLogin = new Date();
         await alreadyLinkedUser.save();
         const token = signSessionToken(alreadyLinkedUser);
-        setAuthCookie(res, token);
+        setAuthCookie(res, token, alreadyLinkedUser);
         await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req, alreadyLinkedUser._id);
         return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'google' });
     }
@@ -1012,7 +1020,7 @@ async function useGoogleProfile(req, res, state, googleProfile) {
 
     await user.save();
     const token = signSessionToken(user);
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, user);
     await recordSiteEvent('signup', { username: user.username }, req, user._id);
     return buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'sign_up', auth_method: 'google' });
 }
@@ -1178,7 +1186,7 @@ async function handleGithubCallback(req, res) {
         if (!findLinkedProvider(user, 'github')) user.authProviders.push({ provider: 'github', providerUserId: identity, linkedAt: new Date() });
         user.lastLogin = new Date();
         await user.save();
-        setAuthCookie(res, signSessionToken(user));
+        setAuthCookie(res, signSessionToken(user), user);
         if (state.mode !== 'link') await recordSiteEvent(created ? 'signup' : 'login', { username: user.username }, req, user._id);
         const target = getSafeReturnPath(state.returnTo);
         return redirectTo(res, buildRedirectUrl(req, target, state.mode === 'link' ? { github_linked: '1' } : { auth_event: created ? 'sign_up' : 'login', auth_method: 'github' }));
@@ -1218,8 +1226,9 @@ async function handlePassword(req, res) {
     user.passwordResetExpiresAt = null;
     await user.save();
     // Everywhere else is signed out now (action=me). This browser goes on with a new session.
-    setAuthCookie(res, signSessionToken(user));
-    return res.status(200).json({ success: true, data: { user: buildUserPayload(user) }, message: 'Password saved.' });
+    const token = signSessionToken(user);
+    setAuthCookie(res, token, user);
+    return res.status(200).json({ success: true, data: { user: buildUserPayload(user), token }, message: 'Password saved.' });
 }
 
 // ==================== ROBLOX SIGN-IN ====================
@@ -1444,7 +1453,7 @@ async function handleRobloxCallback(req, res) {
             applyRobloxLink(alreadyLinkedUser, robloxProfile);
             alreadyLinkedUser.lastLogin = new Date();
             await alreadyLinkedUser.save();
-            setAuthCookie(res, signSessionToken(alreadyLinkedUser));
+            setAuthCookie(res, signSessionToken(alreadyLinkedUser), alreadyLinkedUser);
             await recordSiteEvent('login', { username: alreadyLinkedUser.username }, req, alreadyLinkedUser._id);
             return redirectTo(res, buildRedirectUrl(req, getSafeReturnPath(state.returnTo), { auth_event: 'login', auth_method: 'roblox' }));
         }
@@ -1458,7 +1467,7 @@ async function handleRobloxCallback(req, res) {
         applyRobloxLink(user, robloxProfile);
 
         await user.save();
-        setAuthCookie(res, signSessionToken(user));
+        setAuthCookie(res, signSessionToken(user), user);
         await recordSiteEvent('signup', { username: user.username }, req, user._id);
         const destination = getSafeReturnPath(state.returnTo);
         return redirectTo(res, buildRedirectUrl(req, destination === '/' ? '/profile' : destination, {
@@ -1936,7 +1945,7 @@ async function handleLogin(req, res) {
     await user.save();
 
     const token = signSessionToken(user, connect);
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, user);
 
     await recordSiteEvent('login', { username: user.username }, req, user._id);
 
@@ -1953,6 +1962,7 @@ async function handleLogin(req, res) {
 // ==================== SIGNUP ====================
 async function handleSignup(req, res) {
     const { username, password } = req.body || {};
+    const quick = req.body?.quick === true && password === undefined;
     const signupIdentifier = username;
 
     if (!await consumeAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT)) {
@@ -1961,14 +1971,14 @@ async function handleSignup(req, res) {
     }
 
     if (typeof username !== 'string' || !username.trim()
-        || typeof password !== 'string' || !password) {
+        || (!quick && (typeof password !== 'string' || !password))) {
         return res.status(400).json({
             success: false,
             error: 'Please provide a username and password'
         });
     }
 
-    const passwordError = validatePasswordPolicy(password);
+    const passwordError = !quick && validatePasswordPolicy(password);
     if (passwordError) {
         return res.status(400).json({ success: false, error: passwordError });
     }
@@ -1997,7 +2007,7 @@ async function handleSignup(req, res) {
         username,
         email: `name-${crypto.randomBytes(8).toString('hex')}@${NO_EMAIL_DOMAIN}`,
         publicNameChosen: true,
-        password,
+        ...(quick ? { quickAt: new Date() } : { password }),
         emailVerified: false
     });
 
@@ -2010,7 +2020,7 @@ async function handleSignup(req, res) {
     await clearAuthAttempt('signup', req, signupIdentifier, SIGNUP_LIMIT);
 
     const token = signSessionToken(user);
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, user);
 
     await recordSiteEvent('signup', { username: user.username }, req, user._id);
 
@@ -2088,6 +2098,7 @@ async function handleAddEmail(req, res) {
         throw error;
     }
     if (!user) return already();
+    setAuthCookie(res, signSessionToken(user), user);
     await clearAuthAttempt('signup', req, email, SIGNUP_LIMIT);
     const mailed = await mailVerification(req, user, token);
     return res.status(200).json({ success: true, data: { email, mailed } });
@@ -2372,13 +2383,14 @@ async function handleMe(req, res) {
         return res.status(200).json({ success: true, data: { user: null, ...await weekForPage(req) } });
     }
 
-    const decoded = verifyToken(token);
-    if (!decoded) {
-        return res.status(401).json({ success: false, error: 'Invalid or expired token' });
-    }
+    const active = verifyToken(token);
+    const decoded = active || renewalCandidate(token);
+    const expired = () => res.status(401).json({ success: false, error: 'Invalid or expired token' });
+    if (!decoded) return expired();
 
     await connectToDatabase();
     const user = await User.findById(decoded.id);
+    if (!active && (!longSession(user) || (user.passwordChangedAt && signedBefore(token, user.passwordChangedAt)))) return expired();
     if (!user) {
         return res.status(404).json({ success: false, error: 'User not found' });
     }
@@ -2398,6 +2410,8 @@ async function handleMe(req, res) {
         console.warn('me: moderation update failed:', error.message);
     }
 
+    if (!active && !longSession(user)) return expired();
+
     // An account the owner left out of tracking tells its browser, so that
     // browser stops sending page views even when logged out later.
     let untracked = false;
@@ -2413,7 +2427,7 @@ async function handleMe(req, res) {
     let session = token;
     if (sessionAge(token) > TOKEN_RENEW_AFTER_MS) {
         session = signSessionToken(user);
-        setAuthCookie(res, session);
+        setAuthCookie(res, session, user);
     }
 
     res.status(200).json({
@@ -2650,7 +2664,7 @@ async function handleUpdateProfile(req, res) {
     // Refresh the cookie as well as the in-page token so events use the new name immediately.
     const refreshedToken = user.username !== originalUsername ? signSessionToken(user) : null;
     if (refreshedToken) {
-        setAuthCookie(res, refreshedToken);
+        setAuthCookie(res, refreshedToken, user);
         await recordSiteEvent('profile_update', { username: user.username, oldName: originalUsername, newName: user.username }, req, user._id);
     }
     res.setHeader('Cache-Control', 'private, no-store');

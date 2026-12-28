@@ -138,9 +138,10 @@ test('the page to make an account: every line, in each language that has them', 
     for (const line of linesIn(read('astro', 'src', 'lib', 'visit.mjs'))) wanted.add(line);
     const accounts = load('account');
     assert.deepEqual(Object.keys(accounts).sort(), Object.keys(FILES).sort());
-    for (const file of ['profile-settings.js', 'join-form.js', 'connect-account.js']) {
+    for (const file of ['profile-settings.js', 'join-form.js', 'safe-name.js', 'connect-account.js']) {
         for (const line of linesIn(read('astro', 'src', 'scripts', file))) wanted.add(line);
     }
+    for (const line of ['Free', 'Taken', 'Couldn’t check that name.']) wanted.add(line);
     const page = read('astro', 'src', 'components', 'AuthScreen.astro');
     for (const [, heading, sub] of page.matchAll(/heading: '([^']+)', sub: '([^']+)'/g)) for (const line of [heading, sub]) wanted.add(line);
     for (const [, title, about] of page.matchAll(/\['\w+', '([^']+)', '([^']+)'\]/g)) for (const line of [title, about]) wanted.add(line);
@@ -238,7 +239,7 @@ test('every game offers a name and password, including all localized Rare Spawn 
         assert.ok(source.includes(line) && source.includes('/signup?returnTo=') && source.includes('data-join-email'), game);
     }
     const extra = JSON.parse(read('data', 'rare', 'join.json'));
-    const needed = [...linesIn(read('astro', 'src', 'scripts', 'join-form.js')), 'An account with this username already exists', "That name isn't allowed here. Please choose another one."];
+    const needed = [...linesIn(read('astro', 'src', 'scripts', 'join-form.js')), ...linesIn(read('astro', 'src', 'scripts', 'safe-name.js')), 'Free', 'Taken', 'Couldn’t check that name.', 'An account with this username already exists', "That name isn't allowed here. Please choose another one."];
     for (const code of [...Object.keys(DAILY).filter((code) => code !== 'ja'), 'tr', 'nl', 'sv', 'id']) {
         const game = JSON.parse(read('data', 'rare', 'abroad', code, 'game.json'));
         assert.ok(game.lines[line] && game.lines[line] === (DAILY[code]?.lines[line] || JSON.parse(read('scripts', 'rare-abroad', 'said', 'extra.json'))[code][line]));

@@ -171,7 +171,7 @@ test('signup stays here and the account waits for payment, with each step counte
     await page.waitForFunction(() => document.activeElement.name === 'username');
     assert.deepEqual(state.calls, ['152']);
     await page.fill('.week-place [name=username]', me);
-    await page.fill('.week-place [name=password]', 'example-only');
+    assert.equal(await page.locator('.week-place [name=password]').count(), 0);
     await page.locator('.week-place [type=submit]').click();
     await page.waitForFunction(() => window.counts.includes('week_join'));
     await page.locator('[data-pay="saving"]').waitFor();

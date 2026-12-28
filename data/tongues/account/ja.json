@@ -96,6 +96,19 @@
   "Remove email": "メールアドレスを削除",
   "Remove your email?": "メールアドレスを削除しますか？",
   "If your account has an email, we sent a reset link.": "メールアドレスが登録されていれば、パスワード再設定用のリンクを送りました。",
-  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "ログインページでユーザー名を入力し、「パスワードを忘れた？」を押してください。おうちの人に手伝ってもらってもいいです。"
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "ログインページでユーザー名を入力し、「パスワードを忘れた？」を押してください。おうちの人に手伝ってもらってもいいです。",
+  "Keep it as {name}": "{name} で保存",
+  "Another name": "別の名前",
+  "Free account, no password needed.": "無料のアカウント。パスワードは不要です。",
+  "This name only lives on this phone. Add a password and it’s safe.": "この名前はこのスマホだけで使えます。パスワードをつけて守ろう。",
+  "This name only lives on this device. Add a password and it’s safe.": "この名前はこの端末だけで使えます。パスワードをつけて守ろう。",
+  "This name only lives in this app. Add a password and it’s safe.": "この名前はこのアプリだけで使えます。パスワードをつけて守ろう。",
+  "At least 8 characters. Don’t reuse your Roblox password.": "8文字以上。Robloxと同じパスワードは使わないでね。",
+  "Add password": "パスワードを追加",
+  "or connect Google or Roblox": "またはGoogleかRobloxと連携",
+  "{name} is safe now.": "{name} はもう安心です。",
+  "Free": "使えます",
+  "Taken": "使用中です",
+  "Couldn’t check that name.": "名前を確認できませんでした。"
  }
 }

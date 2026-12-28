@@ -2,7 +2,7 @@
 // the Versus screen's call and the rankings' arrows (scripts/votes.js), so it moves the same fan
 // numbers; a guest's picks are kept on the device and cast once they log in. ?m=<a>-vs-<b> opens on a
 // shared matchup, ?mode=rank&a=<slug> on a shared animal, and ?ch=<code> plays a friend's challenge.
-import { loadAnimalIndex, escapeHtml, toast, showReward, visitor } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, showReward, scoreVisitor } from './site.js';
 import { loadVotes, castVote, matchupCrowd, callFight, fanRanking, rememberVote, flushPendingVotes, pendingCount } from './votes.js';
 import { sfx } from './sfx.js';
 import { mirrorArt } from '../../../lib/challenge.mjs';
@@ -465,16 +465,6 @@ document.addEventListener('keydown', (event) => {
     if (mode === 'rank' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) { event.preventDefault(); pickRank(event.key === 'ArrowUp' ? 'up' : 'down'); }
 });
 
-function whoIsPlaying() {
-    if (window.ABS_AUTH === 'user') return Promise.resolve(window.ABS_USER || null);
-    if (window.ABS_AUTH === 'guest') return Promise.resolve(null);
-    return new Promise((resolve) => {
-        document.addEventListener('abs:user', () => resolve(window.ABS_USER || null), { once: true });
-        document.addEventListener('abs:guest', () => resolve(null), { once: true });
-        setTimeout(() => resolve(window.ABS_USER || null), 4000);
-    });
-}
-
 // Somebody is logged in: the votes they made as a guest count now.
 async function countKept() {
     const counted = await flushPendingVotes(votes);
@@ -499,20 +489,12 @@ async function start() {
         if (challenge) mode = 'fight';
         else toast('That challenge link is broken, so here are new fights.');
     }
+    user = await scoreVisitor;
     setMode(mode);
     paintStats();
-    user = await whoIsPlaying();
     votes = await loadVotes().catch(() => new Map());
     paintFans();
     if (user) await countKept();
-    // The session check can take longer than this page waits for it. From then on the votes are the player's.
-    else visitor.then(async (player) => {
-        if (!player) return;
-        user = player;
-        votes = await loadVotes().catch(() => votes);
-        await countKept();
-        paintStats();
-    });
     paintStats();
 }
 

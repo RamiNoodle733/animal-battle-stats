@@ -2,6 +2,7 @@
 // counts how often people are asked and what they do then: offer_view, offer_click and offer_close (the page says where).
 import { insideApp } from '../lib/in-app.mjs';
 import { measure } from './analytics.js';
+import { canQuick } from '../lib/one-tap.mjs';
 import { authApi } from './site.js';
 
 const ASKED = 'abs:asked';
@@ -49,7 +50,7 @@ export function offerJoin(panel, back) {
     });
 }
 
-function offerName(panel, fallback, inside) {
+export function offerName(panel, fallback, inside = false) {
     // Keep the static link until we can handle a tap. Preserve the game's scoped styles.
     const name = document.createElement('button');
     for (const { name: key, value } of fallback.attributes) if (key !== 'href') name.setAttribute(key, value);
@@ -58,6 +59,25 @@ function offerName(panel, fallback, inside) {
     name.setAttribute('aria-expanded', 'false');
     fallback.replaceWith(name);
     if (inside) panel.querySelector('[data-join-with="google"]').before(name);
+    if (canQuick()) {
+        name.removeAttribute('aria-expanded');
+        name.textContent = 'Keep it';
+        name.classList.add('btn-gold');
+        // Reserve two lines even for the shortest suggestion. Neither row changes size.
+        Object.assign(name.style, { width: '100%', flex: '1 0 100%', minWidth: '0', height: '52px', padding: '1px 4px',
+            font: '700 14px/15px var(--font-body)', letterSpacing: 'normal', textTransform: 'none', whiteSpace: 'normal', overflowWrap: 'anywhere' });
+        const idea = authApi('name&name=');
+        const ready = import('./join-form.js').then(({ quickOffer }) => quickOffer(name, panel, idea)).catch(() => null);
+        name.onclick = async () => {
+            if (name.disabled) return;
+            name.disabled = true;
+            measure('offer_name');
+            const submit = await ready;
+            if (submit) await submit();
+            else location.assign('/signup?returnTo=' + name.dataset.back);
+        };
+        return;
+    }
     name.addEventListener('click', async () => {
         if (name.disabled) return;
         name.disabled = true;

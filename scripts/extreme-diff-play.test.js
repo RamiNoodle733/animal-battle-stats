@@ -795,12 +795,8 @@ test('one guest extra pays alongside the daily and the shared limit replaces the
         assert.equal(await link.getAttribute('href'), '/api/auth?action=' + by + '-start&returnTo=' + back);
     }
     assert.equal(await wall.locator('[data-join-login]').getAttribute('href'), '/login?returnTo=' + back);
-    const password = wall.locator('[name=password]');
-    await password.fill('short');
-    await password.press('Enter');
-    assert.equal(await wall.locator('label:has([name=password]) [role=alert]').textContent(), 'Passwords need at least 8 characters.');
-    assert.equal(page.asked.includes('POST signup'), false);
-    await password.fill(require('node:crypto').randomBytes(10).toString('hex'));
+    assert.equal(await wall.locator('[name=password]').count(), 0);
+    assert.ok(await wall.getByText('Free account, no password needed.').isVisible());
     await submit.tap();
     await phase(page, 'pick');
     assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
@@ -833,7 +829,7 @@ test('the standalone wall in TikTok offers Roblox and Enter resumes the requeste
     assert.equal(await roblox.getAttribute('href'), '/api/auth?action=roblox-start&returnTo=' + encodeURIComponent(back));
     assert.ok(await wall.locator('[data-join-with=google]').isHidden());
     await wall.locator('[name=username]').fill('TestOtter');
-    await wall.locator('[name=password]').fill(require('node:crypto').randomBytes(10).toString('hex'));
+    assert.equal(await wall.locator('[name=password]').count(), 0);
     await wall.locator('[name=username]').press('Enter');
     await phase(page, 'pick');
     assert.equal(page.asked.filter(key => key === 'POST signup').length, 1);
@@ -1773,7 +1769,7 @@ test('an older phone, inside TikTok: a fight ends, and the name button stands wh
     await phase(done, 'over');
     await done.clock.runFor(2500);
     await done.waitForSelector('[data-join-with="roblox"]:not([hidden])');
-    assert.deepEqual((await done.locator('.xd-join > :is(a, button)').evaluateAll((links) => links.filter((link) => link.getBoundingClientRect().height).map((link) => link.textContent.trim()))), ['Just a name and a password', 'Continue with Roblox']);
+    assert.deepEqual((await done.locator('.xd-join > :is(a, button)').evaluateAll((links) => links.filter((link) => link.getBoundingClientRect().height).map((link) => link.textContent.trim()))), ['Keep it', 'Continue with Roblox']);
     assert.deepEqual(done.broken, []);
     await done.context().close();
 });

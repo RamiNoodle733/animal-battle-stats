@@ -85,9 +85,13 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     tier_feral_people                       first rating on this game’s list, once per device
     tier_feral_cheetah_b                    one B for Cheetah, once per device and animal across all six tiers
     sign_up                                  a new account, however it was made
+    quick_made                               a new one tap account, also in sign_up
+    quick_password                           first password or linked sign-in
+    quick_back                               first counted finish on a later UTC game day
+    quick_kept                               first of quick_password and quick_back, once
     guest_limit                              guest reached the daily extra-round limit
     limit_typed                              first input in the form at that limit, once per wall
-    limit_join                               new password account made in that form (also sign_up)
+    limit_join                               new account made in that form (also sign_up)
     trial_seen                               free days notice in view after a round, once per page (VIP on)
     trial_tap                                tap on the notice's forever link (VIP on)
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened

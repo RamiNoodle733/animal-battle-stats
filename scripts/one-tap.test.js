@@ -1,0 +1,283 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { payFor } = require('../lib/extreme-pay.mjs');
+const { dayStart } = require('../lib/game-day.mjs');
+const { collectionState } = require('../lib/collection');
+const { chromium, webkit } = require('playwright');
+const now = dayStart(1) + 43200000;
+const wall = '/extreme-diff#continue-17';
+const offer = '/extreme-diff';
+const suggestion = 'WWWWWWWWWWWWWWWWWWWW';
+const picks = ['guinea-pig', 'pangolin', 'kangaroo', 'beaver', 'german-shepherd', 'narwhal', 'elk'];
+let browser, server, origin;
+
+before(async () => {
+    origin = process.env.ORIGIN;
+    if (!origin) {
+        server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
+    browser = process.env.BROWSER === 'webkit' ? await webkit.launch()
+        : await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+function account(username = 'QuietHeron', age = 0) {
+    const extreme = { day: 1, played: 0, streak: 0, best: 0, average: 0, top: 0, last: null, days: [], extra: { left: 5 } };
+    return { username, id: 'quick1', displayName: username, createdAt: new Date(now - age).toISOString(),
+        needsPassword: true, hasPassword: false, hasEmail: false, authProviders: [], titles: [], mains: [],
+        xp: 0, level: 1, xpToNext: 100, battlePoints: 0, allowance: { left: null, days: 3 },
+        collection: { best: [], count: 0 }, extreme, economy: { extreme, ready: 0 } };
+}
+
+async function phone(t, width, path, options = {}) {
+    const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 667 },
+        isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', error => { if (!/ViewTransition|Transition was/.test(error.message)) errors.push(error.message); });
+    t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
+    const state = { page, user: options.user, requests: [], saved: 0, plans: 0, taken: options.taken || 0 };
+    const cards = { gorilla: { from: 'welcome', at: 1 } };
+    const collection = () => collectionState({ cards, starter: state.starter });
+    await page.clock.install({ time: now });
+    await page.addInitScript(({ path, wall, offer, picks, been }) => {
+        if (sessionStorage.getItem('setup')) return;
+        sessionStorage.setItem('setup', '1');
+        if (been) localStorage.setItem('abs:been', '1');
+        if (path === wall) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['extra-1-a'] } }));
+        if (path === offer) localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks, score: 348, startedAt: null }));
+    }, { path, wall, offer, picks, been: options.been });
+    await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if (url.origin !== new URL(origin).origin) return route.abort();
+        if (url.pathname === '/checkout-test') return route.fulfill({ contentType: 'text/html', body: '<p>Checkout</p>' });
+        if (!url.pathname.startsWith('/api/')) return route.continue();
+        const q = url.searchParams;
+        const send = (json, status = 200) => route.fulfill({ json, status });
+        const ok = data => send({ success: true, data });
+        switch (q.get('action')) {
+            case 'me':
+                await options.me;
+                return ok({ user: state.user || null });
+            case 'extreme': {
+                const game = { day: 1, score: 348, streak: 1, picks, ...payFor(348, 1) };
+                const extreme = { ...state.user.extreme, game, played: 1, last: 1, streak: 1 };
+                const economy = state.user.economy = { extreme, ready: 0 };
+                return ok({ action: 'extreme_diff', coins: game.coins, xp: game.xp, wallet: game.coins,
+                    days: [game], levelsGained: [], economy, progression: { level: 2, xp: game.xp - 100, xpToNext: 200 } });
+            }
+            case 'profile': return ok({ user: state.user });
+            case 'providers': return ok({ google: true, roblox: true });
+            case 'name':
+                await options.idea;
+                return send({ success: true, free: true, ideas: [state.requests.length ? 'NewHeron' : suggestion] });
+            case 'signup': {
+                const body = req.postDataJSON();
+                state.requests.push(body);
+                if (state.taken-- > 0) return send({ success: false, error: 'An account with this username already exists' }, 400);
+                state.user = account(body.username);
+                return ok({ user: state.user });
+            }
+            case 'allowance': return ok({ left: null, days: 3, used: 1, accepted: true });
+            case 'collection': return ok({ ...collection(), wallet: 0 });
+            case 'collect':
+                state.starter = req.postDataJSON().slug;
+                cards[state.starter] = { from: 'starter', at: 2 };
+                return ok({ collection: collection(), wallet: 0, added: true, from: 'starter', card: { slug: state.starter, name: 'Harpy Eagle' } });
+            case 'password':
+                state.saved++;
+                delete state.user.needsPassword;
+                state.user.hasPassword = true;
+                return ok({ user: state.user });
+            case 'logout':
+                state.user = null;
+                return ok({});
+            case 'vip':
+                if (q.get('plan')) {
+                    state.plans++;
+                    if (q.get('name') || state.user.needsPassword) return send({ code: 'password_first' }, 409);
+                    return ok({ link: origin + '/checkout-test' });
+                }
+                return ok({ offers: [{ plan: 'month', price: 'Test' }], number: 1,
+                    player: { username: q.get('name') || state.user.username } });
+            default: return send({ success: false }, 400);
+        }
+    });
+    await page.goto(origin + path);
+    if (!options.me) await page.waitForFunction(() => Boolean(window.ABS_AUTH));
+    return state;
+}
+
+async function fits(page, selector) {
+    await page.waitForFunction(selector => document.querySelector(selector)?.offsetHeight, selector);
+    await page.evaluate(() => document.fonts.ready);
+    const control = page.locator(selector).first();
+    await control.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForFunction(selector => {
+        const node = document.querySelector(selector);
+        const r = node.getBoundingClientRect();
+        return node.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    }, selector);
+    assert.ok(await control.evaluate(node => {
+        const r = node.getBoundingClientRect();
+        return r.left >= -1 && r.right <= innerWidth + 1 && r.height >= 32 && parseFloat(getComputedStyle(node).fontSize) >= 13
+            && node.scrollHeight <= node.clientHeight + 1 && node.scrollWidth <= node.clientWidth + 1
+            && document.documentElement.scrollWidth <= innerWidth + 1;
+    }), selector);
+}
+const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-extreme]')?.dataset.phase === value, value);
+async function fillPassword(page, inside = '') {
+    const form = inside + ' .safe-name';
+    await fits(page, form + ' [type=submit]');
+    await page.fill(form + ' [name=password]', 'test-only-phrase');
+    await page.click(form + ' div button');
+    await page.waitForFunction(form => document.querySelector(form + ' [name=password]').type === 'text', form);
+    await page.click(form + ' [type=submit]');
+}
+
+for (const width of [320, 375]) {
+    test(width + ' wall starts the next round, five taps send once and a taken suggestion is replaced', async t => {
+        const state = await phone(t, width, wall, { taken: 1 });
+        const { page } = state;
+        await page.waitForFunction(name => document.querySelector('[data-limit] [name=username]')?.value === name, suggestion);
+        assert.equal(await page.locator('[data-limit] [name=password]').count(), 0);
+        await fits(page, '[data-limit] [type=submit]');
+        await page.locator('[data-limit] [type=submit]').evaluate(button => { for (let n = 0; n < 5; n++) button.click(); });
+        await phase(page, 'pick');
+        await page.waitForFunction(() => window.ABS_USER?.username === 'NewHeron');
+        assert.deepEqual(state.requests, [suggestion, 'NewHeron'].map(username => ({ username, quick: true })));
+        assert.equal(await page.locator('.safe-name').count(), 0);
+        // End this extra round after the first minute.
+        for (let n = 0; n < 7; n++) {
+            await phase(page, 'pick');
+            await page.clock.fastForward(31000);
+            await page.clock.runFor(1500);
+            await phase(page, 'verdict');
+            await page.click('[data-next]');
+        }
+        await page.clock.runFor(1500);
+        await phase(page, 'over');
+        await page.waitForFunction(() => document.querySelector('.safe-name [name=username]')?.value === 'NewHeron');
+        await fillPassword(page);
+        await page.waitForFunction(() => !window.ABS_USER.needsPassword && document.querySelector('.safe-name')?.textContent === 'NewHeron is safe now.');
+        assert.equal(state.saved, 1);
+    });
+
+    test(width + ' first card goes into the new collection', async t => {
+        const state = await phone(t, width, '/collection');
+        const { page } = state;
+        await page.click('[data-first=harpy-eagle]');
+        await page.waitForFunction(name => document.querySelector('.first-form [name=username]')?.value === name, suggestion);
+        await fits(page, '.first-form [type=submit]');
+        await page.click('.first-form [type=submit]');
+        await page.waitForFunction(() => document.querySelector('[data-slug="harpy-eagle"].owned'));
+        assert.equal(state.starter, 'harpy-eagle');
+        assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
+    });
+
+    test(width + ' result keeps its height, another name is editable and a typed name is never replaced', async t => {
+        const pending = Promise.withResolvers();
+        const { page, requests } = await phone(t, width, offer, { idea: pending.promise, taken: 3 });
+        const selector = '.xd-join [data-join-email]';
+        await page.waitForFunction(() => document.querySelector('.xd-join .join-other') && document.querySelector('.xd-join [data-join-email]').textContent === 'Keep it');
+        await fits(page, selector);
+        const height = () => page.locator('.xd-join').evaluate(node => node.offsetHeight);
+        const before = await height();
+        pending.resolve();
+        await page.waitForFunction(name => document.querySelector('.xd-join [data-join-email]').textContent === 'Keep it as ' + name, suggestion);
+        assert.equal(await height(), before);
+        await fits(page, selector);
+        await fits(page, '.xd-join .join-other');
+        await page.click('.xd-join .join-other');
+        await page.waitForFunction(() => document.querySelector('.xd-join input[name=username]')?.value);
+        await page.fill('.xd-join [name=username]', 'MyHeron');
+        await page.click('.xd-join [type=submit]');
+        await page.waitForFunction(() => document.querySelector('.xd-join [role=alert]')?.textContent.includes('already exists'));
+        assert.deepEqual(requests, [{ username: 'MyHeron', quick: true }]);
+        assert.equal(await page.locator('.xd-join [name=password]').count(), 0);
+    });
+
+    test(width + ' a tap while waiting keeps the score with one request', async t => {
+        const pending = Promise.withResolvers();
+        const { page, requests } = await phone(t, width, offer, { idea: pending.promise });
+        await page.waitForFunction(() => document.querySelector('.xd-join button[data-join-email]')?.textContent === 'Keep it');
+        await page.locator('.xd-join [data-join-email]').evaluate(node => { for (let i = 0; i < 5; i++) node.click(); });
+        await page.waitForFunction(() => document.querySelector('.xd-join [data-join-email]').disabled);
+        pending.resolve();
+        await page.waitForFunction(() => window.ABS_USER?.needsPassword && document.querySelector('[data-phase=over] [data-pay=paid]'));
+        await page.waitForFunction(coins => Number(document.querySelector('[data-pay-coins]').textContent) === coins, payFor(348, 1).coins);
+        assert.deepEqual(requests, [{ username: suggestion, quick: true }]);
+        assert.equal(await page.locator('.safe-name').count(), 0);
+    });
+
+    test(width + ' returning guests still see a password in all three places', async t => {
+        const { page } = await phone(t, width, wall, { been: true });
+        await fits(page, '[data-limit] [name=password]');
+        await page.goto(origin + '/collection');
+        await page.waitForFunction(() => window.ABS_AUTH === 'guest');
+        await page.click('[data-first=harpy-eagle]');
+        await fits(page, '.first-form [name=password]');
+        await page.evaluate(picks => localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks, score: 348, startedAt: null })), picks);
+        await page.goto(origin + offer);
+        await page.click('.xd-join button[data-join-email]');
+        await fits(page, '.xd-join [name=password]');
+    });
+
+    test(width + ' a slow account check never shows the wall to a returning player', async t => {
+        const pending = Promise.withResolvers();
+        const state = await phone(t, width, wall, { user: account('QuietHeron', 8 * 86400000), me: pending.promise });
+        const { page } = state;
+        await page.clock.runFor(3500);
+        assert.equal(await page.locator('[data-limit] .join-form').count(), 0);
+        pending.resolve();
+        await phase(page, 'pick');
+        await page.waitForFunction(() => window.ABS_USER?.username === 'QuietHeron');
+        assert.deepEqual(state.requests, []);
+    });
+
+    test(width + ' profile and logout warn first, with a way out', async t => {
+        const state = await phone(t, width, '/profile', { user: account() });
+        const { page } = state;
+        await fits(page, '[data-p-show] .safe-name [type=submit]');
+        await page.goto(origin + '/profile?tab=account');
+        await page.waitForFunction(() => document.querySelector('[data-p-logout]')?.offsetHeight);
+        await page.click('[data-p-logout]');
+        await page.waitForFunction(() => document.querySelector('[data-p-settings-view] .safe-name p')?.textContent.includes('not even you'));
+        assert.ok(state.user);
+        await fits(page, '[data-p-settings-view] .safe-name > button[type=button]');
+        await page.getByText('Log out anyway').click();
+        await page.waitForFunction(() => location.pathname === '/' && window.ABS_AUTH === 'guest');
+        assert.equal(state.user, null);
+    });
+
+    test(width + ' parent link waits for a password and a gift names the person who needs one', async t => {
+        const { page } = await phone(t, width, '/vip', { user: account() });
+        await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async ({ url }) => { window.sentLink = url; } }));
+        await page.click('[data-parent]');
+        await page.waitForFunction(() => document.querySelector('.safe-name [type=submit]'));
+        assert.equal(await page.evaluate(() => window.sentLink), undefined);
+        await fillPassword(page);
+        await page.waitForFunction(() => window.sentLink === location.origin + '/vip/for/QuietHeron');
+        await page.goto(origin + '/vip?gift=NewHeron');
+        await page.click('[data-offers] button');
+        await page.waitForFunction(() => document.querySelector('[data-membership] [data-note]').textContent.includes('NewHeron has to add a password first.'));
+        assert.equal(await page.locator('.safe-name').count(), 0);
+    });
+
+    test(width + ' VIP only goes to checkout after a password', async t => {
+        const state = await phone(t, width, '/vip', { user: account() });
+        const { page } = state;
+        await page.click('[data-offers] button');
+        await page.waitForFunction(() => document.querySelector('.safe-name [type=submit]'));
+        assert.equal(state.plans, 0);
+        await fillPassword(page);
+        await page.waitForFunction(() => location.pathname === '/checkout-test');
+        assert.equal(state.plans, 1);
+    });
+}

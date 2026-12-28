@@ -3,7 +3,7 @@
 // and the shop. ?u=<name> shows someone else's collection, read-only. A linked
 // Roblox player's game animals are brought over by the server on load; the
 // binder shows each one's level in the game.
-import { authApi, escapeHtml, showReward, toast } from './site.js';
+import { authApi, escapeHtml, scoreVisitor, showReward, toast } from './site.js';
 import { playerLink } from './player-link.js';
 import { sfx } from './sfx.js';
 import { ago } from './roblox-trainer.js';
@@ -70,6 +70,10 @@ for (const link of panel.querySelectorAll('[data-first]')) {
     link.addEventListener('pointerdown', loadForm, { once: true });
     link.addEventListener('click', async event => {
         if (event.defaultPrevented || event.button !== 0 || root.dataset.visitor !== 'guest') return;
+        if (!window.ABS_AUTH && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            if (await scoreVisitor) return;
+        }
         keepFirst(link.dataset.first);
         measure('first_card_pick', { animal_slug: link.dataset.first });
         measure('card_pick');

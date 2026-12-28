@@ -3,7 +3,7 @@
 // pick (battle ratings, daily reward). Everyone else plays a local bracket.
 import engine from '../../../js/battle-engine.js';
 import { toModel } from './fighter.js';
-import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn } from './site.js';
+import { loadAnimalIndex, escapeHtml, toast, artVars, loginHere, showReward, wayIn, scoreVisitor } from './site.js';
 import { sfx, shake } from './sfx.js';
 import { loadVotes, castVote } from './votes.js';
 import { answerFirst } from './answer-first.js';
@@ -436,7 +436,7 @@ async function start() {
     if (state.busy) return;
     setBusy(true);
     startButton.disabled = true;
-    const list = await indexReady;
+    const [list] = await Promise.all([indexReady, scoreVisitor]);
     const pool = state.type === 'all' ? list : list.filter((animal) => animal.t === state.type);
     let roster = null;
     Object.assign(state, {

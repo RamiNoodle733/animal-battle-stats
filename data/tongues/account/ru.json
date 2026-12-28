@@ -96,6 +96,19 @@
   "Remove email": "Удалить почту",
   "Remove your email?": "Удалить почту?",
   "If your account has an email, we sent a reset link.": "Если у аккаунта есть почта, мы отправили ссылку для сброса пароля.",
-  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Введи своё имя на странице входа и нажми там «Не помнишь пароль?». Родители тоже могут помочь."
+  "Type your username on the login page and tap \"Forgot password?\" there. A parent can help, too.": "Введи своё имя на странице входа и нажми там «Не помнишь пароль?». Родители тоже могут помочь.",
+  "Keep it as {name}": "Сохранить как {name}",
+  "Another name": "Другое имя",
+  "Free account, no password needed.": "Бесплатный аккаунт без пароля.",
+  "This name only lives on this phone. Add a password and it’s safe.": "Твоё имя есть только на этом телефоне. Добавь пароль для защиты.",
+  "This name only lives on this device. Add a password and it’s safe.": "Твоё имя есть только на этом устройстве. Добавь пароль для защиты.",
+  "This name only lives in this app. Add a password and it’s safe.": "Твоё имя есть только в этом приложении. Добавь пароль для защиты.",
+  "At least 8 characters. Don’t reuse your Roblox password.": "Не меньше 8 символов. Не используй пароль от Roblox.",
+  "Add password": "Добавить пароль",
+  "or connect Google or Roblox": "или подключи Google или Roblox",
+  "{name} is safe now.": "Теперь имя {name} защищено.",
+  "Free": "Свободно",
+  "Taken": "Занято",
+  "Couldn’t check that name.": "Не удалось проверить имя."
  }
 }

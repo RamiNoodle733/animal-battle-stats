@@ -1,3 +1,4 @@
+import { afterRound } from './after-round.js';
 import '../styles/game-day.css';
 import { answersFor, dayAt, opponent, play } from '../lib/game-day.mjs';
 import { LABELS, SECONDS, dayNumber, rankFor, squares, untilNext } from '../lib/extreme-diff.mjs';
@@ -269,6 +270,7 @@ export function startDay({ box, code, title, day, plan, animals, read, write, ba
         }
         clock();
         const pay = $('[data-earned]');
+        afterRound(pay);
         const paid = receipt || (account?.game?.day === day && account.game);
         const amount = ({ coins, xp }) => coins + ' BattlePoints and ' + xp + ' XP';
         if (paid) pay.textContent = paid.picks && paid.picks.join() !== save.picks.join() ? 'Your earlier round counts today.' : amount(paid);
@@ -281,9 +283,9 @@ export function startDay({ box, code, title, day, plan, animals, read, write, ba
             $('[data-offer]').append(panel);
             offerJoin(panel, encodeURIComponent(location.pathname));
             panel.addEventListener('click', e => {
-                if (!e.target.closest('[data-join-email],[data-join-with],[data-join-login]')) return;
+                if (!e.target.closest('[data-join-email],[data-join-with],[data-join-login],.join-other')) return;
                 // A hash-only navigation after signup would skip the guest import.
-                if (location.hash && e.target.closest('[data-join-email]')) history.replaceState(history.state, '', location.pathname);
+                if (location.hash && e.target.closest('[data-join-email],.join-other')) history.replaceState(history.state, '', location.pathname);
                 count('join');
                 try { sessionStorage.setItem('abs-day-joined', code); } catch { /* then the page opens as usual */ }
             });

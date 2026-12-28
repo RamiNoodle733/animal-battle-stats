@@ -16,13 +16,12 @@ function authHeaders() {
 }
 
 // The signed-in player, or null for a guest, as soon as the session check says which.
-function whenUserKnown(timeout = 2500) {
+function whenUserKnown() {
     if (window.ABS_USER) return Promise.resolve(window.ABS_USER);
     if (window.ABS_AUTH === 'guest') return Promise.resolve(null);
     return new Promise((resolve) => {
         document.addEventListener('abs:user', (event) => resolve(event?.detail || window.ABS_USER || null), { once: true });
         document.addEventListener('abs:guest', () => resolve(null), { once: true });
-        setTimeout(() => resolve(window.ABS_USER || null), timeout);
     });
 }
 
@@ -54,7 +53,7 @@ export async function loadVotes() {
 }
 
 export async function castVote(animalId, animalName, type, current = { up: 0, down: 0, mine: null }) {
-    const user = await whenUserKnown(800);
+    const user = await whenUserKnown();
     if (!user) return { needsLogin: true };
     const voteType = current.mine === type ? 'clear' : type;
     const response = await fetch('/api/votes', {
@@ -92,7 +91,7 @@ export async function matchupCrowd(nameA, nameB) {
 // Calls a fight for the signed-in player: { data (crowd split), call, reward, card, duplicate }, or
 // { needsLogin } / { error }. The same call the Versus screen makes (api/battles.js).
 export async function callFight(nameA, nameB, votedFor) {
-    const user = await whenUserKnown(800);
+    const user = await whenUserKnown();
     if (!user) return { needsLogin: true };
     const response = await fetch('/api/battles?action=matchup_votes', {
         method: 'POST',
@@ -148,7 +147,7 @@ const arrived = (vote) => writePending(readPending().filter((other) => other.at 
 // `onFight` gets the server's answer to each fight that counted.
 export async function flushPendingVotes(map, onFight = null) {
     const list = readPending();
-    if (!list.length || !(await whenUserKnown(1500))) return 0;
+    if (!list.length || !(await whenUserKnown())) return 0;
     let counted = 0;
     for (const vote of list) {
         try {

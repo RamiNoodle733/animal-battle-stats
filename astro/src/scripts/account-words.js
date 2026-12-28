@@ -5,3 +5,10 @@ export async function accountWords(code) {
     const lines = load ? (await load()).default.lines : {};
     return (line) => lines[line] || line;
 }
+
+export function joinWords(node) {
+    const code = node.closest('[lang]')?.lang || 'en';
+    return ['tr', 'nl', 'sv', 'id'].includes(code)
+        ? import('../../../data/rare/join.json').then(({ default: words }) => (line) => words[code][line] || line)
+        : accountWords(code);
+}

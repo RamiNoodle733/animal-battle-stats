@@ -1,4 +1,5 @@
 import { closePairs, fight, fullHealth, otherPairs, resultWords, shown, startHealth } from '../lib/game-fight.mjs';
+import { scoreVisitor } from './site.js';
 import { COUNTED } from '../lib/counted.mjs';
 import { measure, visitStep } from './analytics.js';
 import { shareGame } from './share-game.js';
@@ -244,6 +245,7 @@ if (daily) {
         if (opening) return;
         if (close && !box.hidden) { box.scrollIntoView(); return; }
         opening = true;
+        await scoreVisitor;
         const day = today();
         const kept = read(day);
         if (!kept) count('start');

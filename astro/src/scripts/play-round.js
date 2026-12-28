@@ -1,3 +1,4 @@
+import { afterRound } from './after-round.js';
 import { blocked, watch } from './check-field.js';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
 import { guestPlace, medalPlace, standingLine } from '../lib/own-round.mjs';
@@ -105,6 +106,7 @@ function showEnd() {
     intro.hidden = game.hidden = true;
     root.dataset.phase = 'over';
     end.hidden = false;
+    if (results.length) afterRound($('[data-rank]'));
     if (results.length) {
         dropMedal = friendEffect(end, totalOf(results));
         landMedal();

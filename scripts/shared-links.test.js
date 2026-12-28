@@ -153,6 +153,7 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
     const { base, guest } = await phones(t);
     for (const [width, height, side, said] of [[390, 664, 'a', 'You called it! Megalodon won.'], [1366, 768, 'b', 'Megalodon won this one.']]) {
         const page = await guest(`${base}/compare?a=megalodon&b=mongoose`, height, width);
+        await page.route('**/api/auth?action=name&*', route => route.fulfill({ json: { free: true, ideas: ['TestFox'] } }));
         await page.route('**/api/auth?action=providers*', route => route.fulfill({ status: 200, json: { success: true, data: { google: true, roblox: true } } }));
         const pick = which => page.locator(`[data-vote-side="${which}"]`).click();
         const note = async () => { await page.locator('[data-call-note] a').waitFor(); return (await page.locator('[data-call-note]').innerText()).trim(); };
@@ -172,8 +173,9 @@ test('A guest’s picks on Compare add up, and the page asks once to keep them',
         await pick('a');
         await foot(page, 'offer');
         await page.locator('[data-keep] [data-join-with=roblox]').waitFor();
+        await page.waitForFunction(() => document.querySelector('[data-keep] [data-join-email]')?.textContent === 'Keep it as TestFox');
         await page.locator('[data-announcer] .big').waitFor({ state: 'detached' });
-        assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards Make a free account to keep them\. Continue with Google Continue with Roblox Just a name and a password Log in Next matchup$/);
+        assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards Make a free account to keep them\. Continue with Google Continue with Roblox Keep it as TestFox Another name Log in Next matchup$/);
         const { pathname, search } = new URL(page.url());
         const back = encodeURIComponent(pathname + search);
         assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => link.getAttribute('href'))),
@@ -272,6 +274,7 @@ test('A guest’s tournament ends with what its picks are worth', async t => {
     const { base, guest } = await phones(t);
     for (const [width, height] of [[390, 664], [1366, 768]]) {
         const page = await guest(`${base}/tournament`, height, width);
+        await page.route('**/api/auth?action=name&*', route => route.fulfill({ json: { free: true, ideas: ['TestFox'] } }));
         await page.route('**/api/auth?action=providers*', route => route.fulfill({ status: 200, json: { success: true, data: { google: true, roblox: true } } }));
         await page.waitForFunction(() => window.ABS_AUTH === 'guest');
         const stage = () => page.locator('[data-tourney]').getAttribute('data-stage');
@@ -285,11 +288,12 @@ test('A guest’s tournament ends with what its picks are worth', async t => {
         assert.equal(await stage(), 'done');
         // A dead even fight has nothing to call, so it isn't kept: the numbers are those of the picks that are.
         await page.locator('[data-keep] [data-join-with=roblox]').waitFor();
+        await page.waitForFunction(() => document.querySelector('[data-keep] [data-join-email]')?.textContent === 'Keep it as TestFox');
         const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('abs-pending-votes')));
         assert.ok(kept.length >= 5 && kept.length <= 7, `${kept.length} picks`);
         const cards = new Set(kept.map(({ pick }) => pick)).size;
         const worth = `${kept.length * 25} BattlePoints ${kept.length * 10} XP ${cards} cards`;
-        assert.equal((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' ').trim(), `${worth} Make a free account to keep them. Continue with Google Continue with Roblox Just a name and a password Log in`);
+        assert.equal((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' ').trim(), `${worth} Make a free account to keep them. Continue with Google Continue with Roblox Keep it as TestFox Another name Log in`);
         assert.deepEqual(await page.locator('[data-keep] a:visible').evaluateAll(links => links.map(link => new URL(link.href).searchParams.get('returnTo'))), Array(3).fill('/tournament'));
         assert.deepEqual(await page.locator('[data-keep] :is(a, [data-join-email]):visible').evaluateAll(links => links.filter(link => {
             const box = link.getBoundingClientRect();

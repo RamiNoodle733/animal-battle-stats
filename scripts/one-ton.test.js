@@ -158,8 +158,8 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) {
         assert.equal(await page.evaluate(() => window.shared.url), live + '/one-ton#beat-' + run.n + '-' + day);
         await page.locator('[data-ton] [data-join]').press('Enter');
         await page.fill('.ton [name=username]', 'RunTest');
-        await page.fill('.ton [name=password]', require('node:crypto').randomBytes(10).toString('hex'));
-        await page.press('.ton [name=password]', 'Enter');
+        assert.equal(await page.locator('.ton [name=password]').count(), 0);
+        await page.press('.ton [name=username]', 'Enter');
         await page.locator('.ton .join-form').waitFor({ state: 'detached' });
         assert.deepEqual(state.posted, [{ action: 'ton', day, picks: run.picks, stopped: false }]);
         assert.deepEqual(state.errors, []);

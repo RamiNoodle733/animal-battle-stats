@@ -1,3 +1,4 @@
+import { afterRound } from './after-round.js';
 import { burst, preparePrizes } from './load-effects.js';
 import { medal } from '../lib/prize.mjs';
 import facing from '../../../data/art-facing.json';
@@ -189,6 +190,7 @@ $('[data-stop]').onclick = () => {
 
 function finish(fight, fresh) {
     const end = $('[data-end]');
+    afterRound($('[data-pay]'));
     $('[data-total]').textContent = run.n;
     $('[data-last]').innerHTML = photo(fight.slug) + '<span>' + esc(resultLine(fight)) + '</span>' + photo(fight.foe);
     $('[data-insight]').textContent = ending(land, run) + game.insight(run).text;
@@ -337,16 +339,7 @@ function begin() {
     if (!kept || (!run.picks.length && row?.attempt !== attempt)) save();
     draw();
 }
-auth.then(who => {
-    user = who;
-    // The roster can arrive before the account. Never hold up the first fight for a slow sign-in.
-    const own = user?.economy?.ton?.game;
-    if (run && daily && !run.over && own?.day === today) {
-        skip?.();
-        picker.close();
-        begin();
-    }
-});
+auth.then(who => { user = who; });
 addEventListener('pageshow', event => {
     if (!event.persisted) return;
     if (today !== nowDay() || previous()?.picks?.length > run?.picks.length) return location.reload();
@@ -386,5 +379,5 @@ loadAnimalIndex().then(all => {
                 showLimit();
             } else more();
         });
-    } else begin();
+    } else auth.then(begin);
 });

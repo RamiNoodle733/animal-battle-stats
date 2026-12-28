@@ -30,3 +30,7 @@
     .ton [data-end]:has([data-limit-offer]) [data-total] { display: inline; font-size: 2rem; }
     .ton [data-end]:has([data-limit-offer]) [data-table] { order: 1; }
 }
+
+.join-other { min-height: 44px; margin-right: 12px; padding: 2px; color: var(--text-2); font: 700 .88rem/1.2 var(--font-body); text-decoration: underline; cursor: pointer; border: 0; background: none; }
+.join-free { display: block; grid-column: 1 / -1; flex-basis: 100%; line-height: 1.3; }
+strong.join-free { color: var(--red); }

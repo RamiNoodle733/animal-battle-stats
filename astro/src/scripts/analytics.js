@@ -1,4 +1,4 @@
-import { countedAs, ONCE } from '../lib/counted.mjs';
+import { countedAs, ONCE, quickStep } from '../lib/counted.mjs';
 
 // Product outcomes only: never send account names, emails, messages or tokens to GA.
 const site = /(^|\.)animalbattlestats\.com$/;
@@ -38,6 +38,11 @@ export function visitStep(step) {
 }
 
 export function measure(name, parameters = {}) {
+    if (name.endsWith('_finish') && countedAs(name, parameters)) {
+        const back = () => quickStep(window.ABS_USER, 'back', measure);
+        if (window.ABS_USER) back();
+        else if (!window.ABS_AUTH) document.addEventListener('abs:user', back, { once: true });
+    }
     if (!live || sent.has(name)) return;
     if (name.endsWith('_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
     if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(name);

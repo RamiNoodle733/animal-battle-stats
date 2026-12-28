@@ -340,6 +340,7 @@ async function guestCards(t, options = {}) {
     const page = await visit('/login', { answers: { signup: options.signup || [200, { success: true, data: {} }] } });
     t.after(() => page.context().close());
     await page.route(/action=name&name=/, route => route.fulfill({ json: { success: true, free: true, ideas: [NEW.username] } }));
+    if (options.been) await page.evaluate(() => localStorage.setItem('abs:been', '1'));
     if (options.block) await page.route(options.block, route => route.abort());
     await page.goto(site + '/collection?animal=orca');
     await page.waitForSelector('[data-col][data-state=ready][data-visitor=guest]');
@@ -370,7 +371,7 @@ test('a guest picks the first card, makes the account, and the card is in the co
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-guest.png` });
     await pickCard(page, 'harpy-eagle');
     assert.equal(await page.locator('#keep-title').textContent(), 'Keep the Harpy Eagle');
-    assert.equal(await page.locator('.first-intro p').textContent(), 'Name, password, done. It goes straight into your collection.');
+    assert.equal(await page.locator('.first-intro p').textContent(), 'It goes straight into your collection.');
     const picture = (selector) => page.locator(selector).evaluate((img) => img.src);
     assert.equal(await picture('.first-photo img'), await picture('[data-first=harpy-eagle] img'));
     assert.equal(await page.locator('.first-form button[type=submit]').textContent(), 'Keep it');
@@ -379,7 +380,7 @@ test('a guest picks the first card, makes the account, and the card is in the co
         assert.equal(url.searchParams.get('returnTo'), '/collection?animal=orca');
     }
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cards-signup.png` });
-    await page.fill('.first-form [name=password]', NEW.password);
+    assert.equal(await page.locator('.first-form [name=password]').count(), 0);
 
     // From here on there is an account.
     const cards = { gorilla: { at: 1, from: 'welcome' } };
@@ -397,7 +398,7 @@ test('a guest picks the first card, makes the account, and the card is in the co
     await page.waitForSelector('[data-slug="harpy-eagle"].owned', { timeout: 15000 });
     assert.equal(await page.evaluate(() => window.atFirst), 'player', 'a new player never sees the guest\u2019s page again');
     assert.equal(page.url(), site + '/collection?animal=orca');
-    assert.deepEqual(page.sent, [['signup', NEW]]);
+    assert.deepEqual(page.sent, [['signup', { username: NEW.username, quick: true }]]);
     assert.equal(await page.locator('[data-col-count]').textContent(), '2');
     assert.equal(await page.locator('[data-col-first]').isVisible(), false);
     assert.equal(await page.locator('[data-col-starter]').isVisible(), false);
@@ -411,7 +412,7 @@ test('a guest picks the first card, makes the account, and the card is in the co
 
 test('pick again restores focus, validates the password and lets a taken name be fixed', async t => {
     const taken = 'An account with this username already exists';
-    const page = await guestCards(t, { signup: [400, { success: false, error: taken }] });
+    const page = await guestCards(t, { been: true, signup: [400, { success: false, error: taken }] });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await pickCard(page, 'african-lion');
     assert.equal(await page.locator('#keep-title').textContent(), 'Keep the African Lion');

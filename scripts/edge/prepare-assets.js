@@ -23,6 +23,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 // Cloudflare Workers static assets, free plan.
 const FREE_PLAN = { files: 20000, fileBytes: 25 * 1024 * 1024 };
+const RELEASE_LIMIT = FREE_PLAN.files - 200;
 // Not served as pages: Cloudflare reads these as settings.
 const SETTINGS_FILES = new Set(['_headers', '_redirects', '.assetsignore']);
 const MAX_HEADER_RULES = 100;
@@ -48,7 +49,7 @@ function mayOverlap(a, b) {
     return prefixA !== null ? b.startsWith(prefixA) : a.startsWith(prefixB);
 }
 
-function headerRules(vercelConfig) {
+function headerRules(vercelConfig, pictures = false) {
     const rules = new Map();
     const add = (pattern, key, value) => {
         if (!rules.has(pattern)) rules.set(pattern, new Map());
@@ -60,6 +61,7 @@ function headerRules(vercelConfig) {
     // What server/standalone.js adds without a vercel.json rule.
     add('/_astro/*', 'Cache-Control', 'public, max-age=31536000, immutable');
     add('/*', 'Strict-Transport-Security', 'max-age=63072000');
+    if (pictures) add('/images/*', 'x-abs-pictures', '1');
     // The workers.dev address is for checks before the domain is attached.
     add('https://:worker.:account.workers.dev/*', 'X-Robots-Tag', 'noindex');
 
@@ -79,13 +81,13 @@ function headerRules(vercelConfig) {
     return rules;
 }
 
-function headersFile(vercelConfig) {
+function headersFile(vercelConfig, pictures = false) {
     const lines = [
         '# Written by scripts/edge/prepare-assets.js from vercel.json. Do not edit here.',
         '# Cloudflare adds these to the built files it serves itself. Answers made by',
         '# edge/worker.mjs get the same headers from the same rules, in the script.'
     ];
-    for (const [pattern, headers] of headerRules(vercelConfig)) {
+    for (const [pattern, headers] of headerRules(vercelConfig, pictures)) {
         lines.push('', pattern);
         for (const { key, value } of headers.values()) lines.push(`  ${key}: ${value}`);
     }
@@ -161,10 +163,14 @@ function assetsIgnoreFile(vercelConfig, distDir) {
     return { text: `${lines.join('\n')}\n`, ignored: new Set(['/.gitkeep', ...listed]), streamed };
 }
 
+function excluded(file, ignored) {
+    return ignored.has(file) || file.endsWith('/.gitkeep') || (file.lastIndexOf('/') === 0 && SETTINGS_FILES.has(file.slice(1)));
+}
+
 function measure(distDir, ignored) {
     const result = { files: 0, bytes: 0, largest: { file: '', bytes: 0 }, underApi: [] };
     walk(distDir, (file, bytes) => {
-        if (ignored.has(file) || (file.lastIndexOf('/') === 0 && SETTINGS_FILES.has(file.slice(1)))) return;
+        if (excluded(file, ignored)) return;
         result.files += 1;
         result.bytes += bytes;
         if (bytes > result.largest.bytes) result.largest = { file, bytes };
@@ -213,4 +219,5 @@ if (require.main === module) {
     }
 }
 
-module.exports = { FREE_PLAN, headerPattern, headerRules, headersFile, redirectedFiles, streamedFiles, assetsIgnoreFile, measure, prepare };
+module.exports = { FREE_PLAN, RELEASE_LIMIT, headerPattern, headerRules, headersFile, redirectedFiles, streamedFiles, assetsIgnoreFile,
+    walk, excluded, measure, prepare };

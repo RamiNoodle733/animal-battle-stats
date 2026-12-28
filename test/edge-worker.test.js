@@ -295,6 +295,112 @@ test('video and sound are sent to the picture host, which can send a file in pie
     }
 });
 
+test('a miss through both Workers reaches the site once, with validators, range and method intact', async t => {
+    const { handle } = await edge();
+    const { default: pictures } = await import('../edge/pictures.mjs');
+    const headers = { Range: 'bytes=5-8', 'If-Range': '"part"', 'If-None-Match': '"old"', 'If-Modified-Since': 'Mon, 01 Jan 2024 00:00:00 GMT' };
+    const calls = [], forwarded = [];
+    const env = { ASSETS: builtSite(), PICTURES: { fetch(request) {
+        calls.push(request);
+        if (calls.length > 2) throw new Error('cycle');
+        return pictures.fetch(request, env);
+    } } };
+    t.mock.method(globalThis, 'fetch', request => {
+        forwarded.push(request);
+        return handle(request, env);
+    });
+    for (const method of ['GET', 'HEAD']) {
+        const request = visit('/images/absent.webp?v=1', { headers, method });
+        const response = await handle(request, env);
+        assert.equal(response.status, 404);
+        assert.equal(response.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
+        assert.equal(await response.text(), method === 'HEAD' ? '' : '<h1>missing</h1>');
+        const passed = forwarded.at(-1);
+        assert.equal(passed.method, method);
+        assert.equal(passed.url, request.url);
+        assert.equal(passed.redirect, 'manual');
+        assert.equal(passed.headers.get('x-abs-picture'), 'miss');
+        for (const [name, value] of Object.entries(headers)) assert.equal(passed.headers.get(name), value);
+        assert.ok(!request.headers.has('x-abs-picture'));
+    }
+    await handle(visit('/images/no.webp', { headers: { 'x-abs-picture': '' } }), env);
+    await handle(visit('/images/no.webp', { method: 'POST' }), env);
+    assert.equal(calls.length, 2);
+    assert.equal(forwarded.length, 2);
+});
+
+test('a Route miss can still use a rolled-back site’s local picture', async t => {
+    const { default: pictures } = await import('../edge/pictures.mjs');
+    const rollback = new Response('old bytes', { status: 206, headers: { 'Content-Range': 'bytes 0-8/40' } });
+    const site = t.mock.method(globalThis, 'fetch', async () => rollback);
+    const result = await pictures.fetch(visit('/images/retired.webp', { headers: { Range: 'bytes=0-8' } }), {});
+    assert.equal(result, rollback);
+    assert.equal(site.mock.callCount(), 1);
+    assert.equal(site.mock.calls[0].arguments[0].headers.get('x-abs-picture'), 'miss');
+});
+
+test('the service preserves partial, conditional and HEAD answers, and falls back when it throws', async () => {
+    const { handle } = await edge();
+    const env = { ASSETS: builtSite() };
+    for (const [method, status] of [['GET', 206], ['GET', 304], ['HEAD', 200]]) {
+        const request = visit('/images/one.webp', { site: 'https://abs-site.example.workers.dev', method,
+            headers: { Range: 'bytes=0-2', 'If-None-Match': '"old"' } });
+        const result = new Response(status === 206 ? 'abc' : null, { status, headers: { 'x-abs-pictures': '1', ETag: '"new"' } });
+        env.PICTURES = { fetch(incoming) { assert.equal(incoming, request); return result; } };
+        assert.equal(await handle(request, env), result);
+    }
+    env.PICTURES = { async fetch() { throw new Error('offline'); } };
+    const missing = await handle(visit('/images/one.webp'), env);
+    assert.equal(missing.status, 404);
+    assert.equal(await missing.text(), '<h1>missing</h1>');
+});
+
+test('both Workers redirect media directly, and a failed pass to the site is never cached', async t => {
+    const { handle } = await edge();
+    const { default: pictures } = await import('../edge/pictures.mjs');
+    const down = t.mock.method(globalThis, 'fetch', async () => { throw new Error('offline'); });
+    const env = { ABS_MEDIA_ORIGIN: 'https://media.example/site/', PICTURES: { fetch: down } };
+    for (const file of ['games/trailer.mp4', 'sound.ogg']) {
+        const request = visit(`/images/${file}?v=1`, { method: 'HEAD', headers: { Range: 'bytes=0-3' } });
+        const site = await handle(request, env);
+        const route = await pictures.fetch(request, env);
+        assert.equal(route.status, 302);
+        assert.equal(route.headers.get('location'), `https://media.example/site/images/${file}?v=1`);
+        assert.deepEqual([...route.headers], [...site.headers]);
+    }
+    assert.equal(down.mock.callCount(), 0);
+    const unavailable = await pictures.fetch(visit('/images/lion/whole.mp4'), env);
+    assert.equal(unavailable.status, 503);
+    assert.equal(unavailable.headers.get('cache-control'), 'no-store');
+    assert.equal(down.mock.callCount(), 1);
+});
+
+test('split assets still support old photo sizes and private daily clues without recursive probes', async t => {
+    const { handle } = await edge();
+    const { default: pictures } = await import('../edge/pictures.mjs');
+    const { dayNumber } = await import('../astro/src/lib/extreme-diff-day.mjs');
+    const middle = '/images/animals/v/orca-aaaaaaaaaa-512.webp';
+    const ASSETS = builtSite({ '/data/animals-lite.json': JSON.stringify([{ s: 'orca', i: middle, m: middle }]) });
+    const tried = [];
+    const env = { ASSETS, PICTURES: { fetch(request) {
+        const file = new URL(request.url).pathname;
+        tried.push(file);
+        if (tried.length > 4) throw new Error('cycle');
+        if (file === middle || file.startsWith('/images/zoom/')) {
+            return new Response(request.method === 'HEAD' ? null : 'clue', { headers: { ETag: '"hidden"' } });
+        }
+        return pictures.fetch(request, env);
+    } } };
+    t.mock.method(globalThis, 'fetch', request => handle(request, env));
+    const old = await pictures.fetch(visit('/images/animals/v/orca-0123456789-960.webp'), env);
+    assert.equal(old.status, 302);
+    assert.equal(old.headers.get('location'), middle);
+    assert.deepEqual(tried, [middle.replace('512', '960'), middle]);
+    const clue = await handle(visit(`/api/next/${dayNumber(Date.now())}/1.webp`), env);
+    assert.equal(await clue.text(), 'clue');
+    assert.equal(clue.headers.get('etag'), null);
+});
+
 test('a photo under an address of before gives today’s photo of the same animal', async () => {
     const { handle } = await edge();
     const now = (slug, width) => `/images/animals/v/${slug}-aaaaaaaaaa-${width}.webp`;

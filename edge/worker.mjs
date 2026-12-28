@@ -22,6 +22,7 @@
 
 import router from './routing.cjs';
 import media from './media.cjs';
+import { finish, mediaRedirect } from './responses.mjs';
 import preview from '../server/challenge-preview.js';
 import clips from '../server/clip-preview.js';
 import players from '../server/player-links.js';
@@ -33,10 +34,7 @@ import { fileOf } from '../astro/src/lib/zoom.mjs';
 import { calendarFile, FILE as CALENDAR } from '../astro/src/lib/reminder.mjs';
 
 const OWN_HEADER_PREFIX = 'x-abs-';
-const HSTS = 'max-age=63072000';
 const REVALIDATE = 'public, max-age=0, must-revalidate';
-// As the standalone host caches its redirects to the picture host.
-const MEDIA_REDIRECT_CACHE = 'public, max-age=86400';
 
 function isRead(method) {
     return method === 'GET' || method === 'HEAD';
@@ -62,21 +60,6 @@ export function withQuery(destination, search) {
     for (const [key, value] of own) merged.append(key, value);
     const query = merged.toString();
     return `${target}${query ? `?${query}` : ''}${fragment}`;
-}
-
-// The headers every answer from this script carries: the vercel.json header
-// rules for the address the visitor asked for, as the standalone host sets them.
-function finish(response, url, { cacheControl } = {}) {
-    const out = new Response(response.body, response);
-    for (const header of router.headersFor(url.pathname)) {
-        if (cacheControl && header.key.toLowerCase() === 'cache-control') continue;
-        out.headers.set(header.key, header.value);
-    }
-    if (cacheControl) out.headers.set('Cache-Control', cacheControl);
-    if (url.protocol === 'https:') out.headers.set('Strict-Transport-Security', HSTS);
-    // The workers.dev address is for checks before the domain is attached.
-    if (url.hostname.endsWith('.workers.dev')) out.headers.set('X-Robots-Tag', 'noindex');
-    return out;
 }
 
 function redirect(url, status, location) {
@@ -203,16 +186,34 @@ async function compare(request, env, url) {
     } }), url, { cacheControl: 'private, no-store' });
 }
 
+async function fromPictures(request, env) {
+    if (!env.PICTURES || request.headers.has('x-abs-picture')) return null;
+    try {
+        return await env.PICTURES.fetch(request);
+    } catch {
+        return null;
+    }
+}
+
+// Internal reads also need the split files. A missed size probe must
+// never start another search for a replacement photo.
+async function pictureAsset(url, method, env) {
+    const request = new Request(url, { method, redirect: 'manual' });
+    const local = await env.ASSETS.fetch(request);
+    if (local.status !== 404) return local;
+    request.headers.set('x-abs-picture-probe', '1');
+    return await fromPictures(request, env) || local;
+}
+
 // A photo's address holds a piece of its hash, so a page that somebody kept asks for photos that have been replaced since. It gets today's
 // photo of the same animal instead of nothing.
 const photos = new WeakMap();
 async function photoNow(env, url) {
     const [, slug, width] = /^\/images\/animals\/v\/([a-z0-9-]+)-[0-9a-f]{10}-(\d+)\.webp$/.exec(url.pathname) || [];
     if (!slug) return null;
-    const asset = (path, options) => env.ASSETS.fetch(new Request(new URL(path, url), options));
     let now = photos.get(env.ASSETS);
     if (!now) {
-        const answer = await asset('/data/animals-lite.json');
+        const answer = await env.ASSETS.fetch(new Request(new URL('/data/animals-lite.json', url)));
         if (!answer.ok) return null;
         now = new Map((await answer.json()).map(({ s, i, m }) => [s, [i, m]]));
         photos.set(env.ASSETS, now);
@@ -221,7 +222,7 @@ async function photoNow(env, url) {
     if (!small) return null;
     // Not every photo comes in every size.
     for (const path of [small.replace(/-\d+\.webp$/, `-${width}.webp`), middle]) {
-        if (path !== url.pathname && (await asset(path, { method: 'HEAD' })).ok) return path;
+        if (path && path !== url.pathname && (await pictureAsset(new URL(path, url), 'HEAD', env)).ok) return path;
     }
     return null;
 }
@@ -245,7 +246,7 @@ async function nextPhoto(request, env, url) {
         }), url, { cacheControl: 'no-store' });
     }
     const asset = new URL(fileOf(opponent, look), url);
-    const photo = await env.ASSETS.fetch(new Request(asset, { method: request.method, redirect: 'manual' }));
+    const photo = await pictureAsset(asset, request.method, env);
     if (photo.status !== 200) return missing();
     // Asset redirects, validators and other headers could identify the original.
     return finish(new Response(head ? null : photo.body, { headers: { 'Content-Type': 'image/webp' } }),
@@ -318,12 +319,11 @@ export async function handle(request, env) {
     }
 
     // Video and sound live on the picture host (edge/media.cjs).
-    if (media.onMediaHost(pathname)) {
-        const mediaOrigin = String(env.ABS_MEDIA_ORIGIN || '').replace(/\/+$/, '');
-        if (/^https:\/\/[^/]+/.test(mediaOrigin)) {
-            const response = new Response(null, { status: 302, headers: { Location: `${mediaOrigin}${pathname}${search}` } });
-            return finish(response, url, { cacheControl: MEDIA_REDIRECT_CACHE });
-        }
+    const stream = mediaRedirect(url, env);
+    if (stream) return stream;
+    if (read && pathname.startsWith(media.MEDIA_ROOT) && !media.onMediaHost(pathname)) {
+        const picture = await fromPictures(request, env);
+        if (picture) return picture;
     }
 
     const rewritten = router.rewriteFor(pathname);
@@ -338,7 +338,7 @@ export async function handle(request, env) {
         if (response.status !== 404) return finish(response, url);
     }
 
-    const photo = read && pathname.startsWith('/images/animals/v/') && await photoNow(env, url);
+    const photo = read && pathname.startsWith('/images/animals/v/') && !request.headers.has('x-abs-picture-probe') && await photoNow(env, url);
     if (photo) return redirect(url, 302, photo);
     return notFound(request, env, url);
 }

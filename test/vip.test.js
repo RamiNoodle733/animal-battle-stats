@@ -187,11 +187,11 @@ test('three places, one webhook twice, lost and won disputes, refund of all four
     assert.ok(numbers().every((n) => !n));
 });
 
-test('past games stay practice, outside reward, streak, ranking and prize paths', () => {
+test('past games and shared extras stay practice, outside reward, streak, ranking and prize paths', () => {
     const src = fs.readFileSync('astro/src/scripts/extreme-diff.js', 'utf8');
     assert.match(src, /begin\(value, true, false, true\)/);
     assert.match(src, /if \(game.practice\) return;/);
-    assert.match(src, /if \(game.themed \|\| game.past\) pay.hide/);
+    assert.match(src, /if \(game.sent \|\| game.themed \|\| game.past\) pay.hide/);
     assert.match(src, /league.over\(!game.practice\)/);
     for (const target of ['world', 'rivals']) assert.ok(src.includes(target + '.over(game.practice ? null'));
     assert.ok(src.includes("opponent?.screen(name === 'over' && !game.practice"));

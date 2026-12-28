@@ -8,7 +8,7 @@ export async function showRoundRecord(link, game, today) {
     current?.abort();
     current = new AbortController();
     const { signal } = current;
-    if (game.past) { link.hidden = true; return; }
+    if (game.sent || game.past) { link.hidden = true; return; }
     const n = game.results.filter(result => result.grade === 'extreme').length;
     link.textContent = recordLine(n);
     link.hidden = !n;

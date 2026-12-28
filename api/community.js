@@ -743,7 +743,7 @@ module.exports = async function handler(req, res) {
     }
 
     const [action] = requestedActions;
-    if (action === 'week') res.setHeader('Cache-Control', 'private, no-store');
+    if (action === 'week' || action === 'leaderboard') res.setHeader('Cache-Control', 'private, no-store');
 
     // Roblox game numbers: public, database-free and cached at the edge.
     if (action === 'roblox') {
@@ -822,9 +822,10 @@ function weekInfo(now) {
     return { n, starts: weekStart(n), ends: weekEnd(n), began: began(now) };
 }
 
-function rankedRow(user, rank, rankedXp) {
+function rankedRow(user, rank, rankedXp, winner) {
     return {
         rank,
+        ...require('../lib/week-winner').badge(winner, user),
         ...require('../lib/vip').sign(user),
         username: user ? publicName(user) : null,
         profileUrl: publicProfileUrl(user),
@@ -860,13 +861,16 @@ async function handleLeaderboard(req, res) {
     const more = users.length > size;
     if (more) users.pop();
 
+    const honors = require('../lib/week-winner');
+    const winner = await honors.current();
+    const feature = !start && winner && await honors.feature(winner, getAuthUser(req)?.id);
     const data = users.map((user, index) => {
         const rank = start + index + 1;
-        if (weekly) return rankedRow(user, rank, user.week.xp);
+        if (weekly) return rankedRow(user, rank, user.week.xp, winner);
         const { xp, xpToNext: needed } = progressOf(user);
         const lifetimeXp = user.lifetimeXp || 0;
         return {
-            ...rankedRow(user, rank, lifetimeXp),
+            ...rankedRow(user, rank, lifetimeXp, winner),
             xp,
             xpForNextLevel: Number.isFinite(needed) ? needed : null,
             xpProgress: Number.isFinite(needed) ? Math.min(100, Math.round(xp / needed * 100)) : 100,
@@ -874,7 +878,7 @@ async function handleLeaderboard(req, res) {
             joinedAt: user.createdAt
         };
     });
-    return res.status(200).json({ success: true, board, week, count: data.length, nextOffset: more ? start + size : null, data });
+    return res.status(200).json({ success: true, board, week, ...(feature && { winner: feature }), count: data.length, nextOffset: more ? start + size : null, data });
 }
 
 function sideOf(n, user, xp, ahead) {
@@ -897,6 +901,7 @@ async function handleWeek(req, res) {
     const data = { week, players: 0, place: null, xp: 0, missing: null, next: null, rows: [] };
     const send = () => res.status(200).json({ success: true, data });
     if (!week.began) return send();
+    const winner = await require('../lib/week-winner').current().catch(() => null);
 
     const auth = getAuthUser(req);
     let user = auth && require('mongoose').isValidObjectId(auth.id)
@@ -913,7 +918,7 @@ async function handleWeek(req, res) {
         // An account can have no points yet. Give home the public rows in the same trip.
         if (req.query.home === '1' && data.players) {
             const leaders = await near(thisWeek(week.n), WEEK_ORDER, 3);
-            data.rows = leaders.map((player, i) => rankedRow(player, i + 1, player.week.xp));
+            data.rows = leaders.map((player, i) => rankedRow(player, i + 1, player.week.xp, winner));
         }
         return send();
     }
@@ -927,7 +932,7 @@ async function handleWeek(req, res) {
     ]);
     const rows = [...before.reverse(), user, ...after].map((player, i) => {
         const you = i === before.length;
-        return { ...rankedRow(player, place - before.length + i, you ? xp : player.week.xp), you };
+        return { ...rankedRow(player, place - before.length + i, you ? xp : player.week.xp, winner), you };
     });
     const next = rows[before.length - 1];
     if (next) {
@@ -965,11 +970,13 @@ async function handleGetPresence(req, res) {
             .lean()
         : [];
     const usersById = new Map(users.map((user) => [String(user._id), user]));
+    const medal = await require('../lib/week-winner').medals();
     const onlineUsers = [];
     for (const row of members) {
         const user = usersById.get(String(row.userId));
         if (!user) continue;
         onlineUsers.push({
+            ...medal(user),
             ...require('../lib/vip').sign(user),
             username: publicName(user),
             profileUrl: publicProfileUrl(user),

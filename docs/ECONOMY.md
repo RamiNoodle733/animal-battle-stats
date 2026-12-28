@@ -36,6 +36,10 @@ The background follows the player in comments, rankings, leagues, rivals, the pr
 
 ## The week
 
+The first unmuted player with a public name and positive XP on the finished table wears gold for the next week.
+They pick once from land animals with at least three close wins against them. An eligible profile animal stands in until then.
+That animal opens each day’s first ordinary extra round of Extreme Diff. Pay and daily fights stay the same.
+
 The first week starts Sunday, December 27, 2026 at 6 PM Central. Every Monday at 00:00 UTC the weekly table starts again at zero. All account XP counts when the server awards it, including games saved at signup. Only players above zero appear. Whoever reached the same total first goes ahead.
 
 The all-time table uses lifetime XP, then level. BattlePoints are private and neither table pays anything.

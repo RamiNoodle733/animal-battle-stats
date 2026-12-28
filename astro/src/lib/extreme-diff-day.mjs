@@ -64,10 +64,10 @@ function writeRounds(kept) {
 // The ones an account is still paid for today (extremeState in lib/economy.js).
 export const roundsFor = (account) => keptRounds().wait.slice(0, account.extra?.left || 0);
 // `pays`: false once an account has had all of today's.
-export function keepRound({ round, picks, score, start }, pays = true) {
+export function keepRound({ round, picks, score, start, animal }, pays = true) {
     const { top, wait } = keptRounds();
     const counted = pays && picks.filter(Boolean).length >= FEWEST && !wait.some((one) => one.round === round);
-    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...(start && { start }) }].slice(0, EXTRA.most) : wait });
+    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...(start && { start }), ...(animal && { animal }) }].slice(0, EXTRA.most) : wait });
 }
 export function dropRounds(sent) {
     const { top, wait } = keptRounds();

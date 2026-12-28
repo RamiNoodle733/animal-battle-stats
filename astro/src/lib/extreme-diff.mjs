@@ -54,7 +54,15 @@ function take(pool, count, day, name, chosen = []) {
 export const deal = (day, pools) => shuffle(day, pools, 'contender');
 // Extra rounds after the day's seven, from their own shuffle. Each one has a number below this.
 export const EXTRAS = 100000;
-export const dealExtra = (round, pools) => shuffle(round, pools, 'practice');
+export function dealExtra(round, pools, animal) {
+    const fights = shuffle(round, pools, 'practice');
+    if (animal) {
+        const index = fights.findIndex(foe => foe.slug === animal);
+        fights.splice(Math.max(0, index), 1);
+        fights.unshift({ slug: animal, arena: 'land' });
+    }
+    return fights;
+}
 
 // Listed twice, with the same numbers, so whoever barely beats one barely beats the other too.
 const TWINS = [['anaconda', 'green-anaconda'], ['python', 'reticulated-python']];

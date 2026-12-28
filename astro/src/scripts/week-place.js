@@ -3,6 +3,7 @@ import { EXTRA, FINISH } from '../../../lib/extreme-pay.mjs';
 import { THREE } from '../lib/daily-three.mjs';
 import { dayNumber, keptRounds } from '../lib/extreme-diff-day.mjs';
 import { guestLevel, levelOf } from '../lib/guest-level.mjs';
+import { canQuick } from '../lib/one-tap.mjs';
 import { count, say, tongue, TONGUES } from '../lib/tongue.mjs';
 import { behind, heading, passLine, position } from '../lib/week-standing.mjs';
 import { began } from '../lib/week.mjs';
@@ -56,6 +57,7 @@ export function makeWeek(root, signedIn) {
         if (!box || !began(Date.now())) return;
         request = new AbortController();
         sent = false;
+        box.classList.toggle('wp-quick', canQuick());
         box.setAttribute('aria-busy', 'true');
         box.querySelector('h3').textContent = '';
         box.querySelector('ol').innerHTML = '<li aria-hidden="true"></li>'.repeat(3);
@@ -64,22 +66,32 @@ export function makeWeek(root, signedIn) {
         timer = setTimeout(hide, 6000);
     }
 
-    async function join(button) {
-        button.disabled = true;
-        try {
-            const { openJoin } = await import('./join-form.js');
-            if (!button.isConnected || box.hidden) return;
-            await openJoin(button, async () => {
-                measure('week_join');
-                wait();
-                if (root.dataset.resume) return location.assign(back());
-                const user = await joinedHere().catch(() => null);
-                if (!user) return location.reload();
-                signedIn(user);
-            });
-        } catch {
+    async function joined() {
+        measure('week_join');
+        wait();
+        if (root.dataset.resume) return location.assign(back());
+        const user = await joinedHere().catch(() => null);
+        if (!user) return location.reload();
+        signedIn(user);
+    }
+
+    function join(button) {
+        const live = () => button.isConnected && !button.closest('[hidden]');
+        const quick = box.classList.contains('wp-quick');
+        if (quick) button.removeAttribute('aria-expanded');
+        const ready = quick && import('./join-form.js').then(({ takePlace }) => takePlace(button, joined)).catch(() => null);
+        button.onclick = async () => {
+            if (button.disabled || !live()) return;
+            button.disabled = true;
+            measure('week_take');
+            try {
+                const submit = quick ? await ready : (await import('./join-form.js')).openJoin;
+                if (live() && submit) return await submit(button, joined);
+            } catch { /* The signup page still works if a download failed. */ }
+            if (!live()) return;
+            button.disabled = false; // Back brings this page as it was
             location.assign('/signup?returnTo=' + encodeURIComponent(back()));
-        }
+        };
     }
 
     async function offerSunday(list, signal) {
@@ -129,7 +141,8 @@ export function makeWeek(root, signedIn) {
             const animal = profileAnimal && animals.find(({ n }) => n.toLowerCase() === profileAnimal.toLowerCase());
             if (animal) slots[index].outerHTML = person(row, 'week', animal.i).avatar;
         })).catch(() => {});
-        box.querySelector('[data-week-join]')?.addEventListener('click', (event) => join(event.currentTarget));
+        const guest = box.querySelector('[data-week-join]');
+        if (guest) join(guest);
         box.querySelector('[data-week-play]')?.addEventListener('click', () => {
             if (next.more) measure('week_more');
             location.assign(next.href);
@@ -153,6 +166,7 @@ export function makeWeek(root, signedIn) {
         sent = true;
         const { signal } = request;
         try {
+            if (user || !canQuick()) box.classList.remove('wp-quick');
             if (user) await waitingSaved;
             if (signal.aborted) return;
             const xp = user ? 0 : guestLevel(Date.now(), other).xp;

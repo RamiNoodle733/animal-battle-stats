@@ -9,7 +9,7 @@ import { measure } from './analytics.js';
 import { joinWords } from './account-words.js';
 import { canQuick } from '../lib/one-tap.mjs';
 import { quickStep } from '../lib/counted.mjs';
-import { offerJoin } from './join.js';
+import { offerJoin, suggestedName } from './join.js';
 import authReturn from '../../../lib/auth-return.js';
 
 const TAKEN = 'An account with this username already exists';
@@ -56,29 +56,46 @@ async function create(body, retry, say, joined, wrong) {
     } finally { creating = false; }
 }
 
-export async function quickOffer(button, panel, idea, words) {
+export function takePlace(button, joined) {
+    if (!current(button)) return;
+    const label = button.textContent;
+    return quickOffer(button, button.parentElement, suggestedName(), [label + '\n{name}', label], joined);
+}
+
+function current(button) {
+    return button.isConnected && !button.closest('[hidden]');
+}
+
+export async function quickOffer(button, panel, idea, words, joined) {
     const say = await joinWords(button);
+    if (joined && !current(button)) return;
     const login = panel.querySelector('[data-join-login]');
     const another = document.createElement('button');
     another.type = 'button';
     another.className = 'join-other';
     another.textContent = say('Another name');
-    if (login) login.before(another, ' ');
-    else button.after(another);
     const line = document.createElement('small');
     line.className = 'join-free';
-    if (!panel.querySelector('[data-join-why], [data-pay-why]') && !/free account/i.test(panel.textContent)) {
-        line.textContent = say('Free account, no password needed.');
-        button.after(line);
+    if (joined) {
+        line.append(say('Free account, no password needed.'), ' ', another);
+        panel.after(line);
+    } else {
+        if (login) login.before(another, ' ');
+        else button.after(another);
+        if (!panel.querySelector('[data-join-why], [data-pay-why]') && !/free account/i.test(panel.textContent)) {
+            line.textContent = say('Free account, no password needed.');
+            button.after(line);
+        }
     }
     const note = document.createElement('strong');
     note.className = 'join-free';
     note.setAttribute('role', 'alert');
     another.onclick = async () => {
-        if (button.disabled) return;
+        if (button.disabled || (joined && !current(button))) return;
         another.disabled = button.disabled = true;
+        if (joined) measure('week_take');
         note.remove();
-        await openJoin(button);
+        await openJoin(button, joined);
         another.remove();
         line.remove();
     };
@@ -86,6 +103,7 @@ export async function quickOffer(button, panel, idea, words) {
     let username;
     function show(value) {
         username = value;
+        if (joined && (button.disabled || !current(button))) return;
         button.textContent = value ? named.replace('{name}', value) : plain;
     }
     show();
@@ -97,16 +115,20 @@ export async function quickOffer(button, panel, idea, words) {
         another.disabled = true;
         note.remove();
         function wrong(field, message) {
+            if (joined && !current(button)) return;
             note.textContent = message;
-            button.after(note);
+            (joined ? line : button).after(note);
             another.disabled = button.disabled = false;
+            if (joined) show(username);
         }
         const result = await ready;
+        if (joined && !current(button)) return;
+        if (!username && joined) throw new Error('Missing weekly name');
         if (!username && idea) {
             idea = null;
             return wrong(false, failure(result, say));
         }
-        return create({ username, quick: true }, show, say, () => goBack(button), wrong);
+        return create({ username, quick: true }, show, say, joined || (() => goBack(button)), wrong);
     };
 }
 
@@ -209,6 +231,7 @@ export async function openLimit(card, wall, label, busy, joined) {
 
 export async function openJoin(button, joined) {
     const form = await makeForm(button, joined);
+    if (joined && !current(button)) return;
     const { username } = form.elements;
     // Swap choices in place. Late provider responses cannot move the form under a finger.
     if (form.elements.password) button.parentElement.classList.add('joining');

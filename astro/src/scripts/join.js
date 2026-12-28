@@ -7,6 +7,9 @@ import { authApi } from './site.js';
 
 const ASKED = 'abs:asked';
 let ways = null;
+let suggestion;
+// The weekly place and the offer below it promise the same name.
+export const suggestedName = () => (suggestion ||= authApi('name&name='));
 // Which sign-ins are set up. A page that may ask soon calls it early, so the buttons are there at once.
 export const signIns = () => (ways ||= authApi('providers').then((result) => result.body?.data || {}));
 
@@ -67,15 +70,16 @@ export function offerName(panel, fallback, inside = false) {
         // Reserve two lines even for the shortest suggestion. Neither row changes size.
         Object.assign(name.style, { width: '100%', flex: '1 0 100%', minWidth: '0', height: '52px', padding: '1px 4px',
             font: '700 14px/15px var(--font-body)', letterSpacing: 'normal', textTransform: 'none', whiteSpace: 'normal', overflowWrap: 'anywhere' });
-        const idea = authApi('name&name=');
+        const idea = suggestedName();
         const ready = import('./join-form.js').then(({ quickOffer }) => quickOffer(name, panel, idea)).catch(() => null);
         name.onclick = async () => {
             if (name.disabled) return;
             name.disabled = true;
             measure('offer_name');
             const submit = await ready;
-            if (submit) await submit();
-            else location.assign('/signup?returnTo=' + name.dataset.back);
+            if (submit) return submit();
+            name.disabled = false; // Back brings this page as it was
+            location.assign('/signup?returnTo=' + name.dataset.back);
         };
         return;
     }

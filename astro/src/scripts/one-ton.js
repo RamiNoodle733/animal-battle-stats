@@ -277,7 +277,10 @@ async function standings(fresh = false) {
                         if (!user) return location.reload();
                         await standings();
                     });
-                } catch { location.assign('/signup?returnTo=%2Fone-ton'); }
+                } catch {
+                    button.disabled = false; // Back brings this page as it was
+                    location.assign('/signup?returnTo=%2Fone-ton');
+                }
             };
         }
     } catch {

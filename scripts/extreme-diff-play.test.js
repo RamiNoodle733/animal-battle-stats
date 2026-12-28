@@ -184,18 +184,23 @@ test('a second tab never wipes a finished game', ready, async () => {
     const [waiting, halfway] = [await visit({ context }), await visit({ context })];
     await play(halfway);
     await idle(halfway, 1);
+    // Its second fight runs out here as well. All tabs share one clock: a fight still open in two of them would end in both at
+    // once, and whichever saves first sends the other one back to its start screen.
+    await phase(halfway, 'pick');
+    await halfway.clock.fastForward(31000);
+    await halfway.clock.runFor(1500);
+    await phase(halfway, 'verdict');
     await waiting.waitForSelector('[data-play]:not([disabled])');
     await first.reload();
     await play(first);
-    await idle(first, 6);
+    await idle(first, 5);
     const done = await save(first, 1);
     assert.equal(done.picks.length, 7);
     // Every half minute the start screen follows a game that another tab has finished. All tabs here share one clock, so it may show the score already.
     await waiting.locator('[data-play]').evaluate((button) => { if (button.offsetWidth) button.click(); });
     await phase(waiting, 'over');
-    await halfway.clock.fastForward(31000);
-    await halfway.clock.runFor(1500);
-    await phase(halfway, 'verdict');
+    await halfway.locator('[data-next]').evaluate((button) => button.click());
+    await phase(halfway, 'over');
     assert.deepEqual(await save(first, 1), done, 'the finished game is still there');
     await context.close();
 });

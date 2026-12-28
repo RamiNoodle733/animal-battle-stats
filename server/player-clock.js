@@ -28,7 +28,7 @@ async function accountDay(req, file) {
     const User = require('../lib/models/User');
     const sent = req.headers['x-clock'];
     const user = await (sent !== undefined && String(offsetOf(sent)) === sent
-        ? User.findOneAndUpdate({ _id: actor.id }, { $max: { gameDay: dayNumber() } }, { new: true, timestamps: false })
+        ? User.findOneAndUpdate({ _id: actor.id }, { $max: { gameDay: dayNumber() } }, { returnDocument: 'after', timestamps: false })
         : User.findById(actor.id))
         .select('gameDay starts.day economy.today.day createdAt signupDay').lean();
     // Redirects from sign-in providers lack custom headers. Pin the signup

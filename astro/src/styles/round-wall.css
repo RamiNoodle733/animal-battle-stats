@@ -64,3 +64,9 @@
     .wall .limit-options .btn { min-width: 92px; padding-inline: 3px; font-size: .94rem; }
     .wall [data-limit-offer] .xd-link { padding-inline: 3px; font-size: .94rem; }
 }
+/* On short phones both doors end above the bar at the bottom. */
+@media (max-height: 700px) {
+    .wall .door { gap: 8px; min-height: 212px; padding-top: 12px; }
+    .wall .door-level img { width: 54px; height: 54px; }
+    .wall .door-level b { font-size: 1.32rem; }
+}

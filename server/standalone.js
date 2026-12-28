@@ -908,6 +908,13 @@ function start() {
         scheduleCron();
         warmActivity();
         keepRecords();
+        if (process.env.MONGODB_URI) {
+            const startScan = () => require('../lib/mongodb').connectToDatabase().then(
+                () => require('../lib/reports').startContactScan(),
+                () => setTimeout(startScan, 60000).unref()
+            );
+            startScan();
+        }
     });
 
     const shutdown = (signal) => {

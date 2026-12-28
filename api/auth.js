@@ -77,6 +77,7 @@ const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/sho
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
 const leagues = require('../lib/leagues');
+const { contactIn, nameWarning } = require('../astro/src/lib/contact.mjs');
 const vip = require('../lib/vip');
 const access = require('../lib/round-access');
 const { deleteAccount } = require('../lib/account-deletion');
@@ -357,6 +358,16 @@ module.exports = async function handler(req, res) {
 
     const action = req.query.action;
     if (action === 'vip' && !settings) return res.status(400).json({ success: false, error: 'Invalid action' });
+
+    // Only public choices. A sign-in can still use the original name.
+    const body = req.body || {};
+    const names = action === 'name' ? [req.query.name] :
+        action === 'signup' ? [body.username] :
+        (action === 'profile' || (action === 'admin' && body.op === 'rename')) && ['POST', 'PUT'].includes(req.method) ? [body.username, body.displayName] :
+        action === 'league' || action === 'own-round' ? [body.title, body.name] : [];
+    if (names.some(value => contactIn(value, { name: true }))) {
+        return res.status(400).json({ success: false, free: false, ideas: [], why: 'name', error: nameWarning });
+    }
 
     // Which sign-in providers are set up, so the login page only offers working ones,
     // and whether email goes out (password resets and verification links).
@@ -2537,7 +2548,7 @@ async function handleUpdateProfile(req, res) {
             change => new Date(change.changedAt) > oneWeekAgo
         );
         
-        if (!choosingName && !user.requiresUsernameChange && recentChanges.length >= 3) {
+        if (!choosingName && !isNameHidden(user) && recentChanges.length >= 3) {
             const oldestChange = recentChanges[0];
             const resetDate = new Date(new Date(oldestChange.changedAt).getTime() + 7 * 24 * 60 * 60 * 1000);
             return res.status(400).json({ 
@@ -2556,6 +2567,7 @@ async function handleUpdateProfile(req, res) {
         }
 
         // Update username
+        if (displayName === undefined && contactIn(user.displayName, { name: true })) user.displayName = newUsername;
         user.username = newUsername;
         publicNameChanged = true;
     }

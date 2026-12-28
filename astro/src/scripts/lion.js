@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 // Runs Don't Wake the Lion (components/LionGame.astro). In a party the room has the rules and the clock (edge/party-room.mjs), and this page
 // shows what it says. For somebody alone the same rules run right here (lib/lion.mjs).
 //
@@ -256,6 +257,7 @@ setInterval(beat, 100);
 /* ---------------------------------------------------------------- what somebody types */
 
 function refuse(is, by) {
+    if (is === 'contact') { box.classList.remove('sent'); blocked(text); return; }
     const typed = text.value.trim();
     [text.value, next] = ['', null];
     box.classList.remove('sent', 'next');
@@ -265,7 +267,7 @@ function refuse(is, by) {
 }
 async function send() {
     const typed = text.value.trim().slice(0, LONG);
-    if (!typed || !s) return;
+    if (!typed || !s || await blocked(text, typed)) return;
     if (!playing()) { warmUp(typed); return; }
     if (yours()) {
         if (sent === s.n) return;
@@ -303,6 +305,7 @@ function no({ n, is, by }) {
     text.focus({ preventScroll: true });
 }
 
+watch(text);
 box.addEventListener('submit', (event) => { event.preventDefault(); send(); });
 let told = 0;
 text.addEventListener('input', () => {

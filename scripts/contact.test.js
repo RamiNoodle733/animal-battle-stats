@@ -1,0 +1,55 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const { chromium } = require('playwright');
+const { postWarning } = require('../astro/src/lib/contact.mjs');
+
+test('a phone number stays in both boxes on a small phone and never leaves', async t => {
+    let origin = process.env.ORIGIN;
+    if (!origin) {
+        const server = http.createServer(require('./pages-only'));
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        t.after(() => server.close());
+        origin = 'http://127.0.0.1:' + server.address().port;
+    }
+    const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    page.setDefaultTimeout(10000);
+    const site = 'https://animalbattlestats.com';
+    const typed = '555-0142';
+    const sent = [];
+    await page.route('**/*', async route => {
+        const req = route.request();
+        const url = new URL(req.url());
+        if ((req.postData() || '').includes(typed) || req.url().includes(typed) ||
+            (req.method() === 'POST' && /^\/api\/(comments|chat)$/.test(url.pathname))) sent.push(url.pathname);
+        if (url.origin !== site) return route.abort();
+        if (!url.pathname.startsWith('/api/')) {
+            const file = await fetch(origin + url.pathname + url.search);
+            return route.fulfill({ status: file.status, contentType: file.headers.get('content-type') || undefined,
+                body: Buffer.from(await file.arrayBuffer()) }).catch(() => {});
+        }
+        const data = url.searchParams.get('action') === 'me'
+            ? { user: { id: '1'.repeat(24), username: 'GooseFan', level: 1, economy: {} } } : [];
+        return route.fulfill({ json: { success: true, data } });
+    });
+    for (const [path, selector] of [['/community', '[data-msg]'], ['/community?thread=' + '2'.repeat(24), '[data-cm-text]']]) {
+        await page.goto(site + path);
+        await page.waitForFunction(() => Boolean(window.ABS_USER));
+        const box = page.locator(selector);
+        await box.fill(typed);
+        await box.locator('xpath=ancestor::form').locator('button[type=submit]').click();
+        const note = page.getByText(postWarning, { exact: true });
+        await note.waitFor({ state: 'visible' });
+        await page.waitForTimeout(250);
+        assert.equal(await box.inputValue(), typed);
+        const rect = await note.boundingBox();
+        assert.ok(rect && rect.y >= 0 && rect.y + rect.height <= 667 && rect.x >= 0 && rect.x + rect.width <= 375);
+        assert.deepEqual(sent, []);
+        await box.fill('the goose wins');
+        await note.waitFor({ state: 'hidden' });
+    }
+});

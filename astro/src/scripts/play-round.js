@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 import { ROUNDS, SECONDS, MAX_SCORE, LABELS, NOBODY, fight, rankFor, totalOf } from '../lib/extreme-diff.mjs';
 import { escapeHtml as esc } from './site.js';
 import { makeArena, drawClock } from './extreme-diff-arena.js';
@@ -11,6 +12,7 @@ const end = $('[data-end]');
 const next = $('[data-next]');
 const form = $('[data-name]');
 const field = form.elements.namedItem('name');
+watch(field);
 const retry = $('[data-retry]');
 const arena = makeArena(root);
 const picks = [];
@@ -123,6 +125,8 @@ function drawTable({ rows, needsName, count = rows.length, place }) {
 }
 
 async function addName(name) {
+    if (!field.value) field.value = name;
+    if (await blocked(field, name)) return;
     form.querySelector('button').disabled = true;
     try {
         const data = await request('name', { name });

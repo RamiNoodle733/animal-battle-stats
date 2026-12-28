@@ -1,3 +1,4 @@
+import { blocked, watch } from './check-field.js';
 import { medal } from '../lib/prize.mjs';
 // Community hub. Arena view: discussion, fan favorites, animal records, the
 // comment feed, the player leaderboard, the Roblox game panel and site numbers.
@@ -112,6 +113,7 @@ smallScreen.addEventListener('change', () => {
 const talkFeed = hub.querySelector('[data-talk-feed]');
 const composer = hub.querySelector('[data-composer]');
 const textarea = hub.querySelector('[data-msg]');
+watch(textarea);
 let replyTo = null;
 let postingTalk = false;
 let talkLoad = 0;
@@ -174,7 +176,7 @@ async function loadTalk() {
 
 composer.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (postingTalk) return;
+    if (postingTalk || await blocked(textarea)) return;
     if (!window.ABS_USER) {
         const text = textarea.value.trim();
         const kept = before.keep({ text, anonymous: unnamed.checked, replyTo, to: textarea.placeholder.replace(/^Reply to |…$/g, '') });

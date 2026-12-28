@@ -1,12 +1,20 @@
 // /admin: lists players for admins and moderators and runs the moderation
 // actions (lib/admin.js). The server checks the role on every call.
 import { authApi, escapeHtml, toast } from './site.js';
+import { blocked, watch } from './check-field.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const app = $('[data-admin-app]');
 const gate = $('[data-admin-gate]');
 const rows = $('[data-rows]');
 const dialog = $('[data-dialog]');
+dialog.addEventListener('submit', async event => {
+    const fields = event.target.elements;
+    if (event.submitter?.value !== 'ok' || !fields.displayName) return;
+    event.preventDefault();
+    if (await blocked(fields.username) || await blocked(fields.displayName)) return;
+    if (dialog.open) dialog.close('ok');
+});
 const search = new URLSearchParams(location.search);
 const initialFilter = ['all', 'names', 'muted', 'staff', 'recent', 'outreach', 'deleted'].includes(search.get('filter')) ? search.get('filter') : 'all';
 const view = { filter: initialFilter, q: (search.get('q') || '').trim().slice(0, 40), page: 1, total: 0, pageSize: 50, you: null };
@@ -127,6 +135,7 @@ async function loadList() {
 function ask(title, bodyHtml, okLabel = 'Save') {
     $('[data-dialog-title]').textContent = title;
     $('[data-dialog-body]').innerHTML = bodyHtml;
+    dialog.querySelectorAll('[name=username], [name=displayName]').forEach(watch);
     $('[data-dialog-ok]').textContent = okLabel;
     dialog.returnValue = '';
     dialog.showModal();
@@ -229,12 +238,14 @@ async function loadReports() {
     section.hidden = false;
     const result = await authApi('reported');
     if (!result.ok) { list.textContent = 'Could not load reports.'; return; }
-    list.innerHTML = result.body.data.map(row => `<article data-post="${escapeHtml(row.id)}" data-type="${escapeHtml(row.type)}">
+    list.innerHTML = '<p>Posts hidden by the contact check: ' + Number(result.body.contactHidden || 0) + '</p>' +
+        (result.body.data.map(row => `<article data-post="${escapeHtml(row.id)}" data-type="${escapeHtml(row.type)}">
         <b>${escapeHtml(row.writer)}</b> · ${row.count} ${row.count === 1 ? 'report' : 'reports'}
+        ${row.reason ? `<p>${escapeHtml(row.reason)}</p>` : ''}
         <p>${escapeHtml(row.content)}</p>
         <button class="btn" data-decision="keep">Keep</button>
         <button class="btn" data-decision="hide">Hide</button>
-    </article>`).join('') || 'No reports to review.';
+    </article>`).join('') || 'No reports to review.');
     if (location.hash === '#reported') section.scrollIntoView();
 }
 

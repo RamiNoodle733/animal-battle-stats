@@ -1,3 +1,4 @@
+import { blocked } from './check-field.js';
 import { medal } from '../lib/prize.mjs';
 import { rankedName } from './player-link.js';
 import { person } from './person.js';
@@ -241,6 +242,8 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
     // Answers whether it worked. When it didn't, the form says why.
     async function enter(form, more, event) {
         const button = form.querySelector('[type="submit"]');
+        if (more.title && await blocked(form.elements.title, more.title)) return false;
+        if (await blocked(form.elements.name)) return false;
         typed = form.elements.name.value.trim();
         if (!typed) { form.elements.name.focus(); return false; }
         button.disabled = true;
@@ -275,7 +278,11 @@ export function makeLeague({ root, today, animalOf, animalNamed, finished, game 
         drawOver();
         $('[data-league-foot] [data-league-send]').focus({ preventScroll: true });
     });
-    root.addEventListener('input', ({ target }) => { if (target.closest('[data-league-join], [data-league-make]') && target.name === 'name') typed = target.value; });
+    root.addEventListener('input', ({ target }) => {
+        if (!target.closest('[data-league-join], [data-league-make]')) return;
+        if (target.name === 'name') typed = target.value;
+        if (['title', 'name'].includes(target.name)) blocked(target);
+    });
 
     root.addEventListener('click', async (event) => {
         const button = event.target.closest('button');

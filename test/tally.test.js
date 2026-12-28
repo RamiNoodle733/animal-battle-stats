@@ -300,7 +300,7 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
-    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen'];
+    const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
     names.push('trial_seen');
     assert.deepEqual([...ONCE], names);
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
@@ -311,7 +311,7 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
             navigator: { webdriver, sendBeacon: (to, name) => sent.push([to, name]) },
             location: { hostname: 'animalbattlestats.com', pathname: '/signup', search: '' }
         });
-        const taps = ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_play', 'card_pick', 'card_pick', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
+        const taps = ['week_home_tap', 'week_home_tap', 'week_home_play', 'week_home_play', 'card_join', 'week_play', 'week_play', 'rare_animals_play', 'rare_animals_play', 'record_keep', 'record_keep', 'today_thing', 'today_thing'];
         taps.push('trial_tap', 'trial_tap');
         for (const name of [...names, ...names, ...taps]) measure(name);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps].map((name) => ['/api/tally', name]));

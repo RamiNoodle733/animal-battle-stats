@@ -59,7 +59,7 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     signup_seen                             since December 28, 2026, once per guest page after 1.5 seconds
                                             visible in total or the first touch, scroll or keystroke, whichever comes first
     signup_begun                            first input on signup
-    card_pick                               guest picks a first card on /collection
+    card_pick                               guest picks a first card on /collection, once per page view
     card_join                                a picked first card landed in a new collection, whichever way the account was made
     signup_google, signup_roblox             taps on the signup page
     offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped

@@ -225,13 +225,45 @@ function apply(data) {
 }
 
 // A card just added: flip it in and say so.
+// Brings a new card to the middle of the screen. The cards on the way only get their real height when they come
+// near, so the first try can miss: look again once it stands still, unless the player moves the page.
+function bring(slot) {
+    const away = () => {
+        const { top, bottom } = slot.getBoundingClientRect();
+        const middle = (top + bottom) / 2 / window.innerHeight;
+        return middle < 0.25 || middle > 0.75;
+    };
+    if (!away()) return;
+    const player = new AbortController();
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        window.addEventListener(type, () => player.abort(), { signal: player.signal, passive: true });
+    }
+    let tries = 6;
+    let last;
+    const go = () => {
+        tries -= 1;
+        slot.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        setTimeout(settled, 150);
+    };
+    const settled = () => {
+        if (player.signal.aborted) return;
+        const { top } = slot.getBoundingClientRect();
+        if (top !== last) {
+            last = top;
+            setTimeout(settled, 120);
+        } else if (tries && away()) go();
+        else player.abort();
+    };
+    go();
+}
+
 function celebrate(card, from) {
     const slot = slots.get(card.slug);
     if (slot) {
         slot.classList.remove('is-new');
         void slot.offsetWidth;
         slot.classList.add('is-new');
-        slot.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        bring(slot);
     }
     sfx.win();
     toast(`${card.name} card added to your collection${from === 'shop' ? '' : '!'}`);

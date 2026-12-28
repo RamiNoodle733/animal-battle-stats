@@ -153,7 +153,9 @@ const jsonLd = [
                 {ranked ? (<>
                     <div data-other-boards hidden><TierBoard list={list} full={false} /></div>
                     <TierBoard list={ranked.map(a => ({ ...a, record: winCount(a) }))} full={false} inGame />
-                    <p class="tl-do tl-round"><a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a></p>
+                    <p class="tl-do tl-round">{game.daily
+                        ? <button class="btn btn-gold" data-day-start>Play today’s 7 fights</button>
+                        : <a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a>}</p>
                     <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} buys={buys} currency={cards.currency} faq={faq} />
                 </>) : <TierBoard list={list} full={!game} />}
                 {game && (

@@ -3,6 +3,7 @@ import { COUNTED } from '../lib/counted.mjs';
 import { measure, visitStep } from './analytics.js';
 import { shareGame } from './share-game.js';
 import { sfx } from './sfx.js';
+import { dayNumber, dayStart, untilNext } from '../lib/extreme-diff-day.mjs';
 
 const root = document.querySelector('[data-game-fight]');
 const $ = selector => root.querySelector(selector);
@@ -160,6 +161,7 @@ function follow() {
     const key = location.hash.slice(1);
     const pair = key.split('/');
     if (pair.length === 2 && pair.every(slug => animals.has(slug))) {
+        root.dispatchEvent(new Event('duel'));
         picks.forEach((pick, i) => { pick.value = pair[i]; });
         reset();
         root.scrollIntoView({ block: 'center' });
@@ -181,6 +183,97 @@ document.addEventListener('click', event => {
     }
 });
 document.addEventListener('DOMContentLoaded', follow);
+
+const daily = $('[data-day-start]');
+if (daily) {
+    const code = root.dataset.gameFight;
+    const plan = JSON.parse(daily.dataset.plan);
+    const box = document.querySelector('[data-game-day]');
+    const lower = document.querySelector('.tl-round [data-day-start]');
+    const records = new Map();
+    const today = () => dayNumber(Date.now());
+    const count = step => measure('day_' + code + '_' + step);
+    for (const step of ['start', 'finish', 'send', 'join']) COUNTED.add('day_' + code + '_' + step);
+    const key = day => 'abs-' + code + '-' + day;
+    function read(day) {
+        const receipt = window.ABS_USER?.economy?.[code]?.game;
+        if (receipt?.day === day) return { picks: receipt.picks, score: receipt.points, saved: true };
+        try {
+            const save = JSON.parse(localStorage.getItem(key(day)));
+            if (Array.isArray(save?.picks)) return save;
+        } catch { /* private storage */ }
+        return records.get(day);
+    }
+    function write(day, save) {
+        records.set(day, save);
+        try { localStorage.setItem(key(day), JSON.stringify(save)); } catch { /* keep it in this tab */ }
+    }
+    let timer, close, opening;
+    function refresh(scroll = false) {
+        clearTimeout(timer);
+        const day = today();
+        const game = read(day);
+        const n = game?.picks.length || 0;
+        const done = n === 7;
+        const challenge = /^#beat-(0|[1-9]\d{0,2})-(\d+)$/.exec(location.hash);
+        const friend = challenge && +challenge[1] <= 700 && +challenge[2] === day;
+        const first = plan.days[(day - plan.first) % plan.days.length]?.[0];
+        daily.hidden = lower.hidden = !first;
+        if (first) {
+            const text = done ? 'Today: ' + game.score + ' points' : game ? 'Go on: fight ' + (n + 1) + ' of 7'
+                : friend ? 'Beat ' + challenge[1] + ': the same 7 fights' : 'Play today’s 7 fights';
+            daily.querySelector('b').textContent = lower.textContent = text;
+            daily.querySelector('small').textContent = done ? 'New fights in ' + untilNext(Date.now())
+                : 'Who barely beats the ' + animals.get(first).name + '?';
+            daily.classList.toggle('btn-gold', !done);
+            button.classList.toggle('btn-gold', done);
+            if (scroll && friend && !root.hidden) root.scrollIntoView();
+        }
+        timer = setTimeout(refresh, Math.min(60000, dayStart(day + 1) - Date.now() + 10));
+    }
+    function back() {
+        close?.();
+        close = null;
+        box.hidden = true;
+        root.hidden = false;
+        refresh();
+        daily.focus({ preventScroll: true });
+        root.scrollIntoView();
+    }
+    async function open(joined) {
+        if (opening) return;
+        if (close && !box.hidden) { box.scrollIntoView(); return; }
+        opening = true;
+        const day = today();
+        const kept = read(day);
+        if (!kept) count('start');
+        if (kept?.picks.length !== 7) visitStep('play');
+        try {
+            const { startDay } = await import('./game-day.js');
+            if (button.disabled && !button.hidden) reset();
+            root.hidden = true;
+            box.hidden = false;
+            close = startDay({ box, code, title: root.dataset.short, day, plan, animals, read, write, back, count, refresh, joined,
+                newDay: () => { back(); open(false); } });
+        } catch (error) {
+            back();
+            daily.querySelector('small').textContent = 'Couldn’t load the fights. Tap to retry.';
+            console.error(error);
+        } finally { opening = false; }
+    }
+    root.addEventListener('duel', () => { if (root.hidden) back(); });
+    for (const entry of [daily, lower]) entry.addEventListener('click', () => open(false));
+    for (const name of ['hashchange', 'pageshow']) window.addEventListener(name, () => refresh(true));
+    for (const name of ['abs:user', 'abs:reward', 'visibilitychange']) document.addEventListener(name, () => refresh());
+    window.addEventListener('storage', () => refresh());
+    refresh(true);
+    // Back with an account made on the score screen: straight to that score, now with its points.
+    try {
+        const joined = sessionStorage.getItem('abs-day-joined') === code;
+        sessionStorage.removeItem('abs-day-joined');
+        if (joined && read(today())?.picks.length === 7) open(true);
+    } catch { /* private storage */ }
+}
 
 const heads = [...table.tHead.rows[0].cells];
 heads.forEach((head, index) => head.querySelector('button').addEventListener('click', () => {

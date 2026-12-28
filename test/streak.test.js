@@ -150,6 +150,7 @@ test('the actual reward transaction saves a device once, and the gift cannot gro
     reset();
     t.mock.method(mongoose, 'startSession', async () => ({ withTransaction: work => work(), endSession() {} }));
     t.mock.method(User, 'findById', () => ({ session: async () => user }));
+    t.mock.method(User, 'aggregate', () => ({ option: async () => {} })); // weekly passing notice
     t.mock.method(User.prototype, 'save', async () => user);
     t.mock.method(SaveBackup, 'updateOne', async () => {});
     t.mock.method(RewardClaim, 'create', async rows => {
@@ -178,6 +179,19 @@ test('the actual reward transaction saves a device once, and the gift cannot gro
     const before = user.toObject();
     assert.equal((await claimGames('one', batch, stamp)).xp, 0);
     assert.deepEqual(user.toObject(), before);
+    const now = dayStart(6);
+    const picks = ['hippopotamus', 'african-lion', 'saltwater-crocodile', 'grizzly-bear', 'komodo-dragon', 'king-cobra', 'asian-elephant'];
+    const feral = require('../lib/game-day.js').checkDays('feral', [{ day: 6, picks }], now);
+    const combined = await claimGames('one', { feral, mystery: [games.mystery[2](6)] }, now);
+    assert.deepEqual(combined.days.map(row => row.streak), [5, 5]);
+    assert.equal(combined.economy.feral.game.points, 602);
+    assert.equal(combined.economy.feral.game.coins, 782);
+    assert.equal(combined.economy.feral.extremes, 6);
+    assert.equal(user.economy.run.days, 5);
+    assert.equal(claims.size, 8);
+    assert.equal((await claimGames('one', { feral }, now)).coins, 0);
+    assert.equal(user.economy.feral.played, 1);
+    assert.equal(user.economy.rounds.played, before.economy.rounds.played);
     reset();
     for (const d of [1, 2, 3]) await claimDaily('one', dayStart(d));
     assert.equal(user.economy.run.days, 0);

@@ -153,5 +153,7 @@ test('blocked storage and unavailable counts still allow instant rating and skip
         for (let i = 0; i < 32; i++) root.querySelector('[data-skip]').click();
     });
     await box.getByText('That’s all 33. Thanks!').waitFor();
-    assert.equal(await box.locator('a').getAttribute('href'), await page.locator('.tl-round a').getAttribute('href'));
+    const feral = require('../data/roblox-animal-games.json').games.find(game => game.code === 'feral');
+    assert.equal(await box.locator('a').getAttribute('href'), '/round/' + feral.round + '#play');
+    assert.equal(await page.locator('.tl-round [data-day-start]').count(), 1);
 });

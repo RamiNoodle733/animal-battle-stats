@@ -39,6 +39,11 @@ test('the pages say whose game it is and which numbers decide', { skip }, () => 
     for (const game of games) {
         const html = read(`tier-list/${game.key}.html`);
         const text = plain(html);
+        assert.equal((html.match(/data-day-start/g) || []).length, game.daily ? 2 : 0);
+        if (game.daily) {
+            assert.match(text, /Play today’s 7 fights/);
+            assert.match(text, /Who barely wins\? 30 seconds each/);
+        }
         if (game.except) assert.ok(text.includes(game.except), `${game.key}: names the omitted animal`);
         assert.ok(list.includes(`href="/tier-list/${game.key}"`), `${game.key}: the tier list leads there`);
         const title = html.match(/<title>([^<]*)<\/title>/)[1];

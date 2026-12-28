@@ -1,0 +1,114 @@
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
+import { gameRanking } from '../astro/src/lib/game-fight.mjs';
+import { answersFor } from '../astro/src/lib/game-day.mjs';
+import { shuffled } from '../astro/src/lib/extreme-diff.mjs';
+import games from '../data/roblox-animal-games.json' with { type: 'json' };
+import numbers from '../data/game-numbers.json' with { type: 'json' };
+
+const known = ['polar-bear', 'siberian-tiger', 'gray-wolf', 'african-lion', 'saltwater-crocodile',
+    'hippopotamus', 'grizzly-bear', 'gorilla', 'cheetah', 'bison', 'alligator', 'cougar'];
+const slugOf = key => key.split('*').at(-1);
+const positions = [0, 0, 0, 1, 0, 0, 1];
+
+export function catalog(code) {
+    const roster = games.games.find(game => game.code === code).animals;
+    const ranked = gameRanking(roster.map(slug => ({ slug })), numbers[code]);
+    const animals = new Map(ranked.map(a => [a.slug, a]));
+    const order = [...known, ...animals.keys()];
+    const pools = [[], []];
+    const answers = new Map();
+    for (const slug of animals.keys()) for (let n = 1; n <= 4; n++) {
+        const key = n === 1 ? slug : n + '*' + slug;
+        const wins = answersFor(key, animals);
+        answers.set(key, wins);
+        if (wins.length >= 3 && wins[0].hp <= (n === 1 ? 20 : 12)) pools[Number(n > 1)].push(key);
+    }
+    const fingerprint = createHash('sha256').update(JSON.stringify([roster, numbers[code]])).digest('hex');
+    return { pools, answers, animals, fingerprint, priority: slug => order.indexOf(slug) };
+}
+
+// Mask the seven fights already won. Traversing masks backwards lets each animal
+// improve any number of alternatives, but never take two fights in one alternative.
+export function bestTotal(fights, answers) {
+    const scores = new Map();
+    fights.forEach((key, i) => {
+        for (const { slug, points } of answers.get(key)) {
+            if (!scores.has(slug)) scores.set(slug, []);
+            scores.get(slug).push([1 << i, points]);
+        }
+    });
+    const best = new Uint16Array(1 << fights.length);
+    for (const wins of scores.values()) {
+        for (let mask = best.length - 1; mask >= 0; mask--) {
+            for (const [bit, points] of wins) {
+                if (!(mask & bit)) best[mask | bit] = Math.max(best[mask | bit], best[mask] + points);
+            }
+        }
+    }
+    return Math.max(...best);
+}
+
+export function buildDays(code, size = 60, previous = null, keep = 0, book = catalog(code)) {
+    const { pools, answers, priority } = book;
+    const first = previous?.first ?? 6;
+    const days = previous?.days.slice(0, Math.max(0, keep - first + 1)) ?? [];
+    if (keep && (!previous || keep < first || days.length !== keep - first + 1)) throw new Error('Unknown day to keep');
+    const remaining = [[], []];
+    // Consume a kept prefix in the same two cycles, even across a mid-day refill.
+    for (const row of days) row.forEach((key, i) => {
+        const kind = positions[i];
+        if (!remaining[kind].length) remaining[kind] = [...pools[kind]];
+        const at = remaining[kind].indexOf(key);
+        if (at >= 0) remaining[kind].splice(at, 1);
+    });
+    let attempts = 0;
+    function deal(left) {
+        if (days.length === size) return true;
+        if (++attempts > 10000) throw new Error('Cannot fill a day from these pools');
+        const day = first + days.length;
+        const seed = [code, book.fingerprint, keep, day, attempts].join('/');
+        // Retry the whole day if the tail of either cycle conflicts. Back up a
+        // day if no arrangement works. First place must respect cycle order too.
+        for (let trial = 0; trial < 80; trial++) {
+            const next = left.map(list => list.slice());
+            const row = [];
+            const used = new Set();
+            for (const [i, kind] of positions.entries()) {
+                if (!next[kind].length) next[kind] = [...pools[kind]];
+                const forced = code === 'feral' && day === 6 && (i === 0 ? 'polar-bear' : i === 3 ? '2*gray-wolf' : null);
+                const key = shuffled(next[kind], seed + '/' + trial + '/' + i).find(key =>
+                    (!forced || forced === key) && !used.has(slugOf(key)) &&
+                    (kind || !i || priority(key) > priority(row[0])));
+                if (!key) break;
+                next[kind].splice(next[kind].indexOf(key), 1);
+                row.push(key);
+                used.add(slugOf(key));
+            }
+            if (row.length !== positions.length) continue;
+            days.push(row);
+            if (deal(next)) return true;
+            days.pop();
+        }
+        return false;
+    }
+    if (!deal(remaining)) throw new Error('No schedule for ' + code);
+    return { first, days, best: days.map(row => bestTotal(row, answers)) };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const [, , code = 'feral', option, value] = process.argv;
+    if (option && (option !== '--keep' || !/^\d+$/.test(value))) throw new Error('Use <code> --keep <day>');
+    const file = name => new URL('../data/' + name + '.json', import.meta.url);
+    const read = name => existsSync(file(name)) ? JSON.parse(readFileSync(file(name), 'utf8')) : {};
+    const plans = read('game-days');
+    const book = catalog(code);
+    plans[code] = buildDays(code, 60, plans[code], Number(value || 0), book);
+    // Tiny registry for shared code, so other pages never import cards or schedules.
+    const codes = read('game-day-codes');
+    codes[code] = book.fingerprint;
+    for (const key of Object.keys(codes)) if (!games.games.some(g => g.daily && g.code === key)) delete codes[key];
+    writeFileSync(file('game-days'), JSON.stringify(plans, null, 2).replace(/\[\s+("[^\]]+")\s+\]/g, (_, row) => '[' + row.replace(/,\s+/g, ', ') + ']') + '\n');
+    writeFileSync(file('game-day-codes'), JSON.stringify(codes, null, 2) + '\n');
+}

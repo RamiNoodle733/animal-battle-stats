@@ -11,7 +11,7 @@ import data from '../data/roblox-animal-games.json' with { type: 'json' };
 const rosters = new Map(data.games.map(({ code, animals }) => [code, new Set(animals)]));
 const letters = 'sabcdf';
 function known(name) {
-    if (/^(came|fight)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
+    if (/^(came|fight|day)_/.test(name)) return rosters.has(name.split('_')[1]) && countedAs(name) === name;
     if (!name.startsWith('tier_')) return COUNTED.has(name);
     const [, code, animal, tier] = /^tier_([a-z]+)_([a-z0-9-]+)(?:_([a-z]))?$/.exec(name) || [];
     return rosters.has(code) && (tier ? letters.includes(tier) && rosters.get(code).has(animal) : animal === 'people');
@@ -91,7 +91,7 @@ export class Tally {
     add(what, n = 1, now = Date.now(), chance = Math.random()) {
         const hour = Math.floor(now / HOUR);
         if (hour !== this.hour) [this.hour, this.sum] = [hour, this.sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE hour = ?', hour).toArray()[0].n];
-        const step = this.sum < BUSY || /^(vip_paid|nfl|own|tier|came|fight|miss)_/.test(what) ? 1 : 10;
+        const step = this.sum < BUSY || /^(vip_paid|nfl|own|tier|came|fight|day|miss)_/.test(what) ? 1 : 10;
         if (chance * step >= 1) return;
         this.sum += n * step;
         this.sql.exec('INSERT INTO counts (hour, what, n) VALUES (?, ?, ?) ON CONFLICT (hour, what) DO UPDATE SET n = n + excluded.n', hour, what, n * step);

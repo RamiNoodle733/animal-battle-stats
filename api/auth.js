@@ -1727,6 +1727,11 @@ async function handleDailyGames(req, res) {
     if (!user) return res.status(401).json({ success: false, error: 'Log in to save your game.' });
     const now = Date.now();
     const batch = {};
+    const { cardGames } = require('../lib/daily-run.mjs');
+    for (const code of cardGames) {
+        const sent = req.body?.[code];
+        if (Array.isArray(sent) && sent.length) batch[code] = require('../lib/game-day.js').checkDays(code, sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
+    }
     for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares, ton: require('../lib/one-ton').checkDays })) {
         const sent = req.body?.[name];
         if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);

@@ -109,6 +109,9 @@ After at least three animals, finishing the daily run pays 100 BattlePoints and 
 
 Rules: `payFor` in `astro/src/lib/rare-day.mjs`, used by the browser and the server like the ones above.
 
+FERAL pays like Rare Spawn once a day after seven fights with at least four animals sent. The server replays every pick.
+It counts for the shared streak and uses no extra round. The three-game checklist stays the same.
+
 | For | BattlePoints | XP |
 |---|---|---|
 | Finishing the day's seven questions | 100 | 60 |

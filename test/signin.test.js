@@ -35,6 +35,7 @@ test('the third round counts across games, without counting a daily replay twice
     }
     const user = { economy: { extreme: { played: 1 }, ton: { runs: 1 } } };
     assert.equal(await fewerThanThree(user), true);
+    assert.equal(await fewerThanThree({ economy: { ...user.economy, feral: { played: 1 } } }), false);
     rows = [{ game: 'zoom', key: 'cabc', d: 1, v: { got: [100, 80, 60, 40, 20] } }];
     assert.equal(await fewerThanThree(user), false);
     rows = [];

@@ -1,5 +1,8 @@
 ---
 import AnimalImage from './AnimalImage.astro';
+import GoogleMark from './GoogleMark.astro';
+import RobloxMark from './RobloxMark.astro';
+import plans from '../../../data/game-days.json';
 import { ANIMAL_GAMES } from '../lib/animal-games.js';
 import { firstPair, startHealth, rules } from '../lib/game-fight.mjs';
 
@@ -23,7 +26,7 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
             </div>
         </>))}
     </div>
-    <button class="btn btn-gold" data-fight>Fight</button>
+    <button class:list={['btn', !game.daily && 'btn-gold']} data-fight>Fight</button>
     <div role="status">
         <div data-outcome hidden>
             <h3></h3>
@@ -36,8 +39,22 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
             <p data-copied></p>
         </div>
     </div>
+    {game.daily && <button class="btn btn-gold gd-start" data-day-start data-plan={JSON.stringify(plans[game.code])}>
+        <b>Play today’s 7 fights</b><small>Who barely wins? 30 seconds each</small>
+    </button>}
     <p class="gf-rules">{game.rule || rules}</p>
 </section>
+{game.daily && (<>
+    <section class="gf gd" data-game-day hidden tabindex="-1" aria-label={game.short + ' daily fights'}></section>
+    <template id="gd-join">
+        <div class="gd-join">
+            <a class="btn btn-white" href="/signup" data-join-with="google" hidden><GoogleMark size={20} /><span>Continue with Google</span></a>
+            <a class="btn btn-roblox" href="/signup" data-join-with="roblox" hidden><RobloxMark size={20} /><span>Continue with Roblox</span></a>
+            <a class="btn" href="/signup" data-join-email>Just a name and a password</a>
+            <a href="/login" data-join-login>Log in</a>
+        </div>
+    </template>
+</>)}
 <style is:inline>
     /* With reduced motion abs.css gives every change a hundredth of a millisecond, and then it only counts one frame later. "Next fight" measures at once. */
     .gf { max-width: 580px; margin: 0 auto 14px; text-align: center; scroll-margin-top: calc(var(--hud-h) + 10px); transition-property: none; }
@@ -68,6 +85,13 @@ const choices = ranked.slice().sort((a, b) => a.name.localeCompare(b.name, 'en')
     .gf a { display: block; text-decoration: underline; }
     .gf .gf-rules { color: var(--text-2); font-size: .8rem; }
     .gf h3 { color: var(--gold-2); margin-bottom: 0; }
+    .gf .gd-start { display: flex; flex-direction: column; gap: 2px; margin: 7px auto 0; height: 56px; padding: 0 4px; letter-spacing: normal; text-transform: none; font-size: 1.25rem; }
+    .gd-start small { font: 700 .8rem/1 system-ui,sans-serif; white-space: normal; }
+    @media (max-width: 640px) and (max-height: 700px) {
+        .gf:has(.gd-start) .gf-art { height: 90px; }
+        .gf:has(.gd-start) .gf-pair { margin-bottom: 6px; }
+        .gf:has(.gd-start) h2 { margin-bottom: 5px; }
+    }
 </style>
 <script>
     import '../scripts/game-fight.js';

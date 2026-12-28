@@ -77,6 +77,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     came_feral_fight                        first tier list 1v1 started in that visit
     fight_feral                             each press that starts a 1v1 with FERAL’s numbers
     fight_feral_send                        each tap on Send this fight, even if sharing is canceled
+    day_feral_start, day_feral_finish        start the seven fights, then answer the seventh or run out of time
+    day_feral_send, day_feral_join           tap Send it or choose a way to join on the score screen
     came_savannah_fight                     first 1v1 started in a visit that began on Savannah Life
     fight_savannah                          each press that starts a Savannah Life 1v1
     fight_savannah_send                     each tap on Send this fight on Savannah Life
@@ -139,4 +141,4 @@ Run `node --test test/game-fight.test.js` before releasing.
 
 Nothing, on Cloudflare's free plan. Every event is one request and one row written, out of 100,000 of each a day that the whole site and the
 rooms share. After 500 events in an hour most events are sampled, one in ten written as ten.
-Ratings, player totals and the `came_` and `fight_` steps always count exactly, as do shared rounds, team picks and completed purchases.
+Ratings, player totals and the `came_`, `fight_` and `day_` steps always count exactly, as do shared rounds, team picks and completed purchases.

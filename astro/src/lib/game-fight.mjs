@@ -32,6 +32,38 @@ export function fight(a, b) {
     return { sides, time, winner: sides.find(({ left }) => left > 0) || null };
 }
 
+// Each standing member has its own clock. Compute all damage before removing
+// anyone so a last bite can still land on the same tick as a knockout.
+export function packFight(one, other, count) {
+    if (count === 1) return fight(one, other);
+    const member = animal => ({ animal, left: fullHealth(animal), next: 0, bites: 0 });
+    const solo = { ...member(one), hits: [] };
+    const pack = { animal: other, left: clean(count * fullHealth(other)), hits: [] };
+    const alive = Array.from({ length: count }, () => member(other));
+    let time = 0;
+    while (solo.left && alive.length) {
+        time = Math.min(solo.next, ...alive.map(a => a.next));
+        const target = alive[0];
+        const strike = solo.next - time < 1e-6;
+        const attackers = alive.filter(a => a.next - time < 1e-6);
+        const damage = attackers.reduce((sum, a) => sum + bite(other, one, solo.left, a.bites++), 0);
+        solo.left = Math.max(0, clean(solo.left - damage));
+        if (strike) {
+            target.left = Math.max(0, clean(target.left - bite(one, other, target.left, solo.bites++)));
+            solo.next = time + wait(one, solo.left);
+            if (!target.left) alive.shift();
+            pack.left = clean(alive.reduce((sum, a) => sum + a.left, 0));
+            solo.hits.push({ at: time, left: pack.left });
+        }
+        for (const a of attackers) {
+            pack.hits.push({ at: time, left: solo.left });
+            a.next = time + wait(other, a.left);
+        }
+    }
+    const sides = [solo, pack];
+    return { sides, time, winner: sides.find(side => side.left > 0) || null };
+}
+
 // Health on the screen: whole numbers, and never 0 while it stands.
 export const shown = (left) => left > 0 ? Math.max(1, Math.round(left)) : 0;
 

@@ -217,7 +217,7 @@ async function drawGuide(ctx, job) {
     GlobalFonts.registerFromPath(fileFor('/astro/public/field-guide/bold.woff2'), 'Field Guide');
     const [mountains, paper, ...photos] = await Promise.all([
         '/images/grounds/mountains-1600.webp', '/images/games/feral-paper.webp', ...job.cards.map(card => card.art.src)
-    ].map(src => loadImage(fileFor(src))));
+    ].map(src => loadImage(fs.readFileSync(fileFor(src)))));
     const facing = JSON.parse(fs.readFileSync(fileFor('/data/art-facing.json'), 'utf8')).left;
     const mark = fs.readFileSync(fileFor('/astro/src/components/RobloxMark.astro'), 'utf8').match(/<path d="([^"]+)"/)[1];
     const box = (x, y, w, h, r, fill) => {

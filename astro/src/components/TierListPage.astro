@@ -18,7 +18,8 @@ import { SITE, ROBLOX, absoluteUrl } from '../lib/site.js';
 import { AGES } from '../lib/five.mjs';
 import { sectionPreview, sectionAlt } from '../lib/previews.js';
 import { fitTitle, fitDescription } from '../lib/seo.js';
-import { ANIMAL_GAMES } from '../lib/animal-games.js';
+import TierTabs from './TierTabs.astro';
+import guideStyles from '../styles/field-guide.css?inline';
 import { TIER_WORDS, tierPath, versions } from '../lib/tiers-abroad.mjs';
 import facing from '../../../data/art-facing.json';
 
@@ -27,6 +28,7 @@ const { group = null, game = null } = Astro.props;
 const list = game ? game.animals : group ? animals.filter((animal) => animal.group === group.key) : animals;
 const ranked = game && gameRanking(list, numbers[game.code]);
 const cards = ranked && numbers[game.code];
+const guide = ranked && game.look === 'field-guide';
 const growth = ranked?.[0]?.grow != null;
 const buys = ranked && bestBuys(ranked);
 const ratingGame = ranked ? { ...game, animals: list.map(a => ({ ...a, name: cards.animals[a.slug].name || a.name })) } : game;
@@ -110,22 +112,19 @@ const jsonLd = [
 
 <Base title={title} description={description} path={path} image={sectionPreview(section)} imageAlt={sectionAlt(section)} jsonLd={jsonLd} active="tiers" biome={group?.key === 'sea' ? 'ocean' : group?.key === 'birds' ? 'mountains' : group?.key === 'bugs' ? 'jungle' : group?.key === 'reptiles' ? 'desert' : group?.key === 'amphibians' ? 'wetlands' : 'savanna'}>
     <Fragment slot="head">
+        {guide && <style is:inline set:html={guideStyles} />}
         {home && versions.map(([lang, at]) => <link rel="alternate" hreflang={lang} href={absoluteUrl(at)} />)}
     </Fragment>
     {home && <TierMaker />}
     <div class="tiers screen-grid" data-numbers={ranked ? true : undefined}>
-        <section class="panel board" aria-labelledby="tl-title">
-            <div class="panel-head">
+        <section class:list={['panel board', guide && 'field-guide']} aria-labelledby="tl-title">
+            {!guide && <div class="panel-head">
                 <Icon name="crown" size={30} />
                 <h1 id="tl-title" class="panel-title">{heading}</h1>
                 <span class="aside">{list.length} animals · {year}</span>
                 {!game && <a class="tl-vote-chip" href="/vote#rank" title="Vote animals underrated or overrated"><span aria-hidden="true">▲▼</span>Vote</a>}
-            </div>
-            <nav class="tabs" aria-label="Tier list by group">
-                <a href="/tier-list" aria-current={!group && !game ? 'page' : undefined}>All</a>
-                {GROUPS.map((item) => <a href={`/tier-list/${item.key}`} aria-current={group?.key === item.key ? 'page' : undefined}>{item.label}</a>)}
-                {ANIMAL_GAMES.map((item) => <a href={`/tier-list/${item.key}`} title={`The animals of ${item.name} on Roblox`} aria-current={game?.key === item.key ? 'page' : undefined}><RobloxMark size={13} />{item.short}</a>)}
-            </nav>
+            </div>}
+            {!guide && <TierTabs game={game} group={group} />}
             {!game && (
                 <p class="tl-do">
                     <a class="tl-make" href={home ? '#make' : '/tier-list#make'} data-sfx><b>Make your own</b></a>
@@ -143,8 +142,15 @@ const jsonLd = [
             )}
             <div class="board-scroll scroll">
                 {ranked ? (<>
+                    {guide && <div class="fg-top">
+                        <div class="fg-head">
+                            <span><RobloxMark size={32} title="Roblox" /></span>
+                            <h1 id="tl-title">{game.short} <small>{heading.slice(game.short.length + 1)}</small></h1>
+                        </div>
+                        <GameFight game={game} ranked={ranked} looksLeft={looksLeft} letters={cards.letters} />
+                    </div>}
                     <p class="tl-game">{game.except ? `${list.length} of the ${game.listed}` : `All ${list.length}`} animals by {game.short}’s own numbers, read in the game on {date}. We’re not connected with its makers, {game.maker}.</p>
-                    <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />
+                    {!guide && <GameFight game={game} ranked={ranked} looksLeft={looksLeft} />}
                 </>) : game && (<>
                     <p class="tl-game">{game.except ? `The animals ${game.short} names on its Roblox page (all but ${game.except})` : `The ${list.length} animals ${game.short} names on its Roblox page`}, ranked by how strong the <b>real</b> ones are. Not the game’s damage numbers, and not a page by its makers, {game.maker}.</p>
                     <p class="tl-do tl-round"><a class="tl-make" href={`/round/${game.round}#play`} data-sfx><b>7 fights with {game.short}’s animals</b></a></p>
@@ -152,12 +158,17 @@ const jsonLd = [
                 {game && <GameRate game={ratingGame} numbers={Boolean(ranked)} />}
                 {ranked ? (<>
                     <div data-other-boards hidden><TierBoard list={list} full={false} /></div>
+                    {guide && <div class="fg-ranking">
+                        <h2>The strongest animals in {game.short}</h2>
+                        <p>The {ranked[0].name} beats {ranked[0].wins === ranked.length - 1 ? 'all ' : ''}{ranked[0].wins} others in a 1v1. Then come the {ranked[1].name} with {winCount(ranked[1])} and the {ranked[2].name} with {ranked[2].wins}.</p>
+                    </div>}
                     <TierBoard list={ranked.map(a => ({ ...a, record: winCount(a) }))} full={false} inGame />
                     <p class="tl-do tl-round">{game.daily
                         ? <button class="btn btn-gold" data-day-start>Play today’s 7 fights</button>
                         : <a href={`/round/${game.round}#play`} data-sfx><b>7 fights with the real animals</b></a>}</p>
                     <GameNumbers game={game} ranked={ranked} looksLeft={looksLeft} buys={buys} currency={cards.currency} faq={faq} />
                 </>) : <TierBoard list={list} full={!game} />}
+                {guide && <TierTabs game={game} group={group} />}
                 {game && (
                     <section class="tl-fights" aria-labelledby="tl-fights-title">
                         <h2 id="tl-fights-title">Who’d really win?</h2>

@@ -153,7 +153,7 @@ test('only covered lines get hints at 20 seconds, with two letters on a letter b
         await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
         await field(page).fill('a');
         const hints = part(page, 'lines').locator('[data-hint]');
-        await page.evaluate(() => document.fonts.ready.then(() => {})); // the question is lower in the font that comes first
+        await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load().catch(() => {}))).then(() => {})); // the question is lower in the font that comes first
         const before = await part(page, 'lines').boundingBox();
         await page.clock.fastForward(39900);
         assert.equal(await text(page, 'clock'), '21');
@@ -187,7 +187,7 @@ test('all ten lines stay put with the phone keyboard open', async (t) => {
     for (const width of [390, 360, 320]) {
         await page.setViewportSize({ width, height: 380 });
         await fits(page);
-        await page.evaluate(() => document.fonts.ready.then(() => {}));
+        await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load().catch(() => {}))).then(() => {}));
         const before = await field(page).boundingBox();
         await say(page, ({ 390: 'horse', 360: 'turkey', 320: 'cow' })[width]);
         assert.deepEqual(await field(page).boundingBox(), before);

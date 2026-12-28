@@ -28,16 +28,16 @@ test('the first scripts on every built page exclude prize-coins, including share
         assert.ok(seen.size, 'expected to find Astro entry scripts');
     });
 
-// Replace only the network boundary, so timeouts and late replies are deterministic.
+// Replace only the network and the clock, so slow and late replies are deterministic.
 function loader(request, reduced = false) {
     const code = fs.readFileSync('astro/src/scripts/load-effects.js', 'utf8')
         .replaceAll('export function', 'function').replace("import('./round-end.js')", 'request()');
-    let timeout;
+    let now = 0;
     const client = runInNewContext(code + '\n({ preparePrizes, roundEnd, burst })', {
         document: { hidden: false }, matchMedia: () => ({ matches: reduced }), request,
-        setTimeout(fn, ms) { assert.equal(ms, 500); timeout = fn; }, clearTimeout() { timeout = null; }
+        performance: { now: () => now }
     });
-    return { ...client, expire: () => timeout() };
+    return { ...client, wait: ms => { now += ms; } };
 }
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -58,8 +58,21 @@ test('the last fight and the award share a download, and a replay stays still', 
     assert.deepEqual(events, ['fetch', true, 'end', 'coins']);
 });
 
-test('offline, timeout and reduced motion leave a complete score and never play late', async () => {
-    for (const mode of ['offline', 'timeout', 'reduce']) {
+test('a slow phone still gets its coins when they arrive during the last fight', async () => {
+    const events = [];
+    let reply;
+    const client = loader(() => new Promise(resolve => { reply = resolve; }));
+    client.preparePrizes(true);
+    client.wait(4000);
+    reply({ warmEnd: full => events.push(full), burst: () => events.push('coins'), roundEnd: () => events.push('end') });
+    await flush();
+    client.roundEnd({}, 350, false);
+    client.burst();
+    assert.deepEqual(events, [true, 'end', 'coins']);
+});
+
+test('offline, too late and reduced motion leave a complete score and never play late', async () => {
+    for (const mode of ['offline', 'late', 'reduce']) {
         let reply, requests = 0, effects = 0;
         const client = loader(() => {
             requests++;
@@ -68,7 +81,7 @@ test('offline, timeout and reduced motion leave a complete score and never play 
         }, mode === 'reduce');
         client.preparePrizes(true);
         client.burst();
-        if (mode === 'timeout') client.expire();
+        if (mode === 'late') client.wait(600);
         await flush();
         const total = {}, root = { dataset: {}, querySelector: () => total };
         const ending = client.roundEnd(root, 410, false);
@@ -76,7 +89,7 @@ test('offline, timeout and reduced motion leave a complete score and never play 
         ending.rows({});
         ending.stop();
         const play = () => effects++;
-        reply?.({ warmEnd: play, burst: play, roundEnd: play });
+        reply?.({ warmEnd() {}, burst: play, roundEnd: play });
         await flush();
         assert.equal(requests, mode === 'reduce' ? 0 : 1);
         assert.equal(effects, 0);

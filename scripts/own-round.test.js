@@ -8,6 +8,7 @@ const playwright = require('playwright');
 const { opponents, chosen } = require('../astro/src/lib/own-round.mjs');
 const pool = opponents(require('../data/extreme-diff-fighters.json'));
 const code = 'bc23456';
+const [feral] = require('../data/roblox-animal-games.json').games;
 const marks = '?utm_source=live&utm_medium=short-address&utm_campaign=live';
 let browser, server, origin;
 
@@ -49,7 +50,7 @@ async function open(t, path, width, account = null, reducedMotion = 'reduce') {
                 state.rounds.push({ code, slugs: sent.slugs, count: 0 });
                 return reply({ code });
             case 'see':
-                if (sent.code !== code) return route.fulfill({ status: 404, json: { why: 'gone' } });
+                if (![code, feral.round].includes(sent.code)) return route.fulfill({ status: 404, json: { why: 'gone' } });
                 return reply({ maker: 'Gold Team', played: state.played, first: 'goose', lead: { name: 'Blue', score: 600, you: false } });
             case 'play': return reply({ fights: chosen(state.rounds[0]?.slugs || [...pool.keys()].slice(0, 7), pool) });
             case 'finish':
@@ -321,6 +322,19 @@ test('a button on another page starts the first game by itself, and the stamp st
         await page.reload();
         await page.locator('[data-play]').waitFor();
         assert.equal(state.calls.filter(c => c.do === 'play').length, 1, 'whoever has played sees the start screen');
+    }
+});
+
+test('the end of a Roblox game’s own round leads to the ratings of its animals', async t => {
+    for (const width of [320, 1366]) {
+        const { page } = await open(t, '/round/' + feral.round + '#play', width, 'Gold Team');
+        await finish(page);
+        await page.locator('tr.mine').waitFor();
+        const link = page.locator('[data-again]');
+        assert.equal(await link.innerText(), 'Rate FERAL’s animals S to F');
+        assert.equal(await link.getAttribute('href'), '/tier-list/' + feral.key);
+        assert.deepEqual(await page.locator('[data-own] .btn-gold:visible').allInnerTexts(), ['Play today’s 7']);
+        await fits(page);
     }
 });
 

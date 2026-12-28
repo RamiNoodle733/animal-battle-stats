@@ -11,6 +11,7 @@ import { makePicker } from './extreme-diff-picker.js';
 import { $, root, message, engine, device, remember, roster, photo, share, call, count } from './own-round.js';
 
 const code = location.pathname.split('/')[2]?.toLowerCase();
+const rated = JSON.parse(root.dataset.rated)[code];
 const intro = $('[data-intro]');
 const game = $('[data-game]');
 const end = $('[data-end]');
@@ -260,7 +261,8 @@ $('[data-scores]').onclick = () => {
     showEnd();
     scores(false);
 };
-$('[data-again]').onclick = () => count('own_make_again');
+if (rated) [$('[data-again]').textContent, $('[data-again]').href] = rated;
+else $('[data-again]').onclick = () => count('own_make_again');
 $('[data-today]').onclick = () => count('own_today');
 $('[data-share]').onclick = () => share(code, '7 animals. Can you beat them, but only barely?');
 form.onsubmit = event => {

@@ -6,11 +6,14 @@ import ExtremeArena from '../components/ExtremeArena.astro';
 import { LONG } from '../lib/league.mjs';
 import { SECONDS } from '../lib/extreme-diff.mjs';
 import '../styles/own-round.css';
+import { games } from '../../../data/roblox-animal-games.json';
 
 const description = '7 animals. Beat them, but only barely.';
+// Our rounds with a Roblox game's animals lead back to its page, where players rate them.
+const rated = Object.fromEntries(games.map(({ round, short, key }) => [round, [`Rate ${short}’s animals S to F`, `/tier-list/${key}`]]));
 ---
 <Base title="Extreme Diff | A round for friends" description={description} path="/round" noindex active="games" biome="arena" bodyClass="xd-page">
-    <section class="xd own" data-own data-phase="intro">
+    <section class="xd own" data-own data-phase="intro" data-rated={JSON.stringify(rated)}>
         <div class="own-stack" data-intro hidden>
             <div class="own-first" data-first></div>
             <h1 data-maker></h1>

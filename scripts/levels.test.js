@@ -143,7 +143,7 @@ for (const [width, height] of [[390, 844], [320, 568]]) {
                 const css = getComputedStyle(node);
                 return [css.borderImageSource, css.borderTopWidth, css.boxShadow, getComputedStyle(node.firstElementChild).borderRadius];
             });
-            assert.ok(style[0].includes('/images/ui/frames/' + id.slice(6) + '.webp'));
+            assert.ok(style[0].includes('/images/ui/frames/' + id.slice(6) + '.webp'), style[0]);
             assert.ok(Math.abs(parseFloat(style[1]) - width * 0.05) < 1);
             assert.deepEqual(style.slice(2), ['none', '3px']);
             if (i === 1) {

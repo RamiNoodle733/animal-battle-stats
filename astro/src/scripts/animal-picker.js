@@ -21,10 +21,15 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '', inc
         const joke = query && !found.length && jokeFor ? jokeFor(query) : null;
         if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
         show(found, word, sure, query ? joke || '' : hint(), query);
-        if (query && !matches.length && !joke) notHere(query, roster).then((result) => {
-            if (!opened || matches.length || input.value.trim() !== query) return;
-            show(result.found || [], word, null, result.hint ?? result, query);
-        });
+        if (query && !matches.length && !joke) {
+            let current = matches;
+            const still = () => opened && matches === current && input.value.trim() === query;
+            notHere(query, roster, still).then((result) => {
+                if (!still()) return;
+                show(result.found || [], word, null, result.hint ?? result, query);
+                current = matches;
+            });
+        }
     }
     function show(found, word, sure, message, query) {
         if (include) found = found.filter(animal => include(animal, query));

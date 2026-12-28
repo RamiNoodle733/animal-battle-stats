@@ -102,6 +102,46 @@ test('game ratings stay exact, roll up across all days, and stay out of the dail
     }
 });
 
+test('misses count exact book names across days, separately from games', async t => {
+    const { tally, Tally } = await import('../edge/tally.mjs');
+    const ctx = storage();
+    const one = new Tally(ctx);
+    let failed;
+    const env = {
+        TALLY: { idFromName: name => name, get: () => ({ fetch: (url, init) => one.fetch(new Request(url, init)) }) },
+        NAMES: { fetch(url) {
+            assert.match(url, /^https:\/\/names\/[a-z0-9]{1,2}\.json$/);
+            if (url === failed) return new Response(null, { status: 503 });
+            try { return new Response(read('data/rare/names/' + url.split('/').pop())); }
+            catch (error) {
+                if (error.code !== 'ENOENT') throw error;
+                return new Response(null, { status: 404 });
+            }
+        } }
+    };
+    const ask = (query = '', init) => tally(new Request('https://animalbattlestats.com/api/tally' + query, init), env);
+    const send = key => ask('', { method: 'POST', body: 'miss_' + key });
+    one.add('miss_Cattle', 3, Date.now() - 30 * 86400000);
+    one.add('share', 500);
+    for (const key of ['duck', 'cattle', 'rooster', 'cow', 'duck', 'cattle']) assert.equal((await send(key)).status, 204);
+    const result = await ask('?missed');
+    assert.equal(result.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(Object.entries(await result.json()), [['Cattle', 5], ['Duck', 2], ['Chicken', 1], ['Cow', 1]]);
+    const plain = await (await ask()).json();
+    for (const group of [plain.days, plain.hours]) assert.deepEqual(Object.values(group), [{ share: 500 }]);
+    const written = ctx.storage.sql.written;
+    for (const key of ['asdf', 'zzzzzz', 'duck hawk', 'Duck', 'ab!', 'a', 'a'.repeat(51)]) assert.equal((await send(key)).status, 400);
+    failed = 'https://names/ca.json';
+    t.mock.method(console, 'error', () => {});
+    assert.equal((await send('cattle')).status, 503);
+    assert.equal(ctx.storage.sql.written, written);
+    const animals = require('../data/rare/names/a.json').animals;
+    for (const [name] of animals.slice(0, 201)) one.add('miss_' + name, 1, Date.now(), 0.99);
+    const top = Object.entries(await (await ask('?missed')).json());
+    assert.equal(top.length, 200);
+    assert.deepEqual(top[0], ['Cattle', 5]);
+});
+
 test('only an external first page counts, with one rating and first play across pages', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');

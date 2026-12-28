@@ -272,9 +272,15 @@ function suggest() {
     if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
     showMatches(found, word, sure, query ? joke || ''
         : game.picks.length ? say('Any animal you haven’t used today.') : say(weighed ? 'Too strong scores almost nothing. Too weak gets cooked. Weight is a good clue.' : 'Too strong scores almost nothing. Too weak gets cooked.'));
-    if (query && !matches.length && !joke) notHere(query, roster).then(({ found: near = [], hint }) => {
-        if (root.dataset.phase === 'pick' && !matches.length && input.value.trim() === query) showMatches(near, word, null, hint);
-    });
+    if (query && !matches.length && !joke) {
+        let current = matches;
+        const still = () => root.dataset.phase === 'pick' && matches === current && input.value.trim() === query;
+        notHere(query, roster, still).then(({ found: near = [], hint }) => {
+            if (!still()) return;
+            showMatches(near, word, null, hint);
+            current = matches;
+        });
+    }
 }
 
 function showMatches(found, word, sure, message) {

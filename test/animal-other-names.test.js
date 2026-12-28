@@ -103,6 +103,21 @@ test('translated boxes still prefer local names and also recognize the English n
     } finally { speak(); }
 });
 
+test('failed downloads never turn a known animal into a counted miss', async t => {
+    const { checkName } = await import('../astro/src/lib/animal-misses.mjs?offline');
+    let failed = '/data/rare/names/co.json';
+    t.mock.method(globalThis, 'fetch', async url => {
+        if (url === failed) return new Response(null, { status: 503 });
+        return url === '/data/rare/roster.json' ? Response.json(table) : new Response(fs.readFileSync(path.join(__dirname, '..', url)));
+    });
+    assert.equal((await checkName('cow', roster, '')).missed, '');
+    failed = '/data/rare/roster.json';
+    const { checkName: retry } = await import('../astro/src/lib/animal-misses.mjs?roster');
+    assert.equal((await retry('cow', roster, '')).missed, '');
+    failed = '';
+    assert.equal((await retry('cow', roster, '')).missed, 'cattle');
+});
+
 test('only misses use the book, then the longest sensible ending', async t => {
     const calls = [];
     t.mock.method(globalThis, 'fetch', async url => {
@@ -119,6 +134,15 @@ test('only misses use the book, then the longest sensible ending', async t => {
         assert.equal(result.hint, '');
     }
     assert.equal(calls.filter(url => url === '/data/rare/roster.json').length, 1);
+    for (const [typed, key] of Object.entries({
+        cow: 'cattle', rooster: 'chicken', 'timber wolf': 'easternwolf', duck: 'duck',
+        Pig: '', james: '', asdf: '', 'duck hawk': '', 'bonito shark': ''
+    })) assert.equal((await notHere(typed, roster)).missed, key, typed);
+    for (const typed of ['duck', 'duck hawk', 'bonito shark']) assert.deepEqual(meant(roster, typed, searchAnimals), [], typed);
+    assert.equal((await notHere('duck', roster)).hint, 'Duck isn’t in this game. Try another.');
+    assert.equal((await notHere('duck hawk', roster)).found[0].s, 'peregrine-falcon');
+    assert.equal((await notHere('duck-billed platypus', roster)).found[0].s, 'platypus');
+    assert.equal((await notHere('duck hawk', [])).missed, '');
     for (const [typed, slug] of [['timber wolf', 'gray-wolf'], ['mountain gorilla', 'gorilla'], ['green sea turtle', 'leatherback-sea-turtle'], ['king penguin', 'emperor-penguin'], ['white tiger', 'siberian-tiger']]) {
         assert.deepEqual(meant(roster, typed, searchAnimals), [], typed);
         const { found, hint } = await notHere(typed, roster);

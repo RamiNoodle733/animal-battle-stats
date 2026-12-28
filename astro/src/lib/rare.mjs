@@ -21,7 +21,12 @@ export const keyOf = (text) => single(flat(text)).replace(/ /g, '');
 export const clean = (typed) => typed.replace(/^\s*(an?|the|my)\s+(?=\S)/i, '').trim()
     .replace(/ \((?:american |french |uk |beef )?(cattle|sheep|goat|chicken|duck|goose|turkey|rabbit|donkey|pigeon|buffalo)(?: breed)?\)$/i, ' $1');
 // the files somebody's word needs: ["m", "ma"]
-export const filesFor = (typed) => { const key = keyOf(clean(typed)); if (!key) return []; const one = /[a-z]/.test(key[0]) ? key[0] : '0'; return one === '0' || key.length < 2 ? [one] : [one, key.slice(0, 2).replace(/[^a-z]/g, '0')]; };
+export const filesFor = (typed) => filesForKey(keyOf(clean(typed)));
+export function filesForKey(key) {
+    if (!key) return [];
+    const one = /[a-z]/.test(key[0]) ? key[0] : '0';
+    return one === '0' || key.length < 2 ? [one] : [one, key.slice(0, 2).replace(/[^a-z]/g, '0')];
+}
 
 // Words we look for inside a name. Hidden ones count too (there's a bat in a wombat): when in doubt, take it.
 const list = (words) => words.trim().split(/\s+/);

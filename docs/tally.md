@@ -79,6 +79,11 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
 
 Shared round steps count once per device per Chicago day. Each signup and offer step counts once per page view. No field values go to the counter.
 
+When an English game search stays put for 1.5 seconds, we count animals in our book that are missing from the roster.
+Only the book's own name key goes to the counter, never the typed text or unknown words. The Worker checks the book again.
+Each animal counts once per device per local day, up to 20 animals, or just on this page if storage is blocked.
+`GET /api/tally?missed` shows the 200 highest exact totals across all days. These names stay out of the regular report.
+
 Replace `feral` with `savannah`, `pixel` or another game code from `data/roblox-animal-games.json`. A visit starts on the first page
 in the tab’s session with no referrer from our site. Only the game code and step marks stay in the browser. Rated animal slugs stay
 on the device, skips last one page. With storage blocked a rating can only be remembered for this page.

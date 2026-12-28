@@ -7,7 +7,7 @@ import { SITE, SOCIAL } from '../lib/site.js';
 
 // Written from what the code does (api/, lib/, astro/src/scripts/track.js, discord/src/boards.mjs). When collection,
 // sharing or storage changes, change this page and UPDATED with it.
-const UPDATED = '2026-12-27';
+const UPDATED = '2026-12-28';
 // The Twitch lines appear by themselves once /vs-chat can connect to it.
 const discord = SOCIAL.find((link) => link.name === 'Discord')?.url;
 const SECTIONS = [
@@ -48,7 +48,7 @@ const SECTIONS = [
             <li>How long a visit lasted and how many pages it took, using a random id for each visit. The id is kept in your browser's session storage and is gone when you close the tab.</li>
             <li>If you're signed in, your visits are recorded under your account and username. While you're on the site, we note which page you're on, for up to 2 minutes, to show who's online.</li>
             <li>Google Analytics also counts visits, pages viewed, sign-ins, sign-ups, game actions, rewards and clicks to social accounts and the Roblox game, without account names or email addresses (see <a href="#share">Who else gets it</a>).</li>
-            <li>We also count on our own how often each game is started and finished. That is only a number for each hour, without anything about you.</li>
+            <li>We also count on our own how often each game is started and finished, and which animals people look for that we don't have. For that we only use names from our own list of animals. That is only a number for each hour, without anything about you.</li>
         </ul>
         <h3>When you make an account</h3>
         <p>Notices in your bell tell you about replies, votes and game results, belong to your account and go away when you delete it.</p>

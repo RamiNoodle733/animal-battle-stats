@@ -38,11 +38,13 @@ export async function checkName(typed, roster, nobody) {
     const table = records && await read('roster');
     if (table) {
         const found = roster.filter(({ s }) => records.some(({ animal }) => table[animal[0]] === s));
-        if (found.length) return { found, hint: '' };
+        if (found.length) return { found, hint: '', missed: '' };
     }
     // If a download failed, we cannot say the animal is absent.
     const name = (!records || table) && shards.every(Boolean) && realName(typed, book);
     const found = closeNames(typed, roster);
     const hint = found.length ? 'These are close.' : 'Try another.';
-    return { found, hint: name ? `${name} isn’t in this game. ${hint}` : found.length ? hint : nobody };
+    const missed = table && shards.every(Boolean) && !records.some(({ animal }) => table[animal[0]])
+        ? keyOf(records[0].animal[0]) : '';
+    return { found, missed, hint: name ? `${name} isn’t in this game. ${hint}` : found.length ? hint : nobody };
 }

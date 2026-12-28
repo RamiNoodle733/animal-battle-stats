@@ -98,12 +98,6 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                             data-group={animal.group}
                             data-tier={animal.tier}
                             data-rank={animal.rank}
-                            data-attack={animal.attack}
-                            data-defense={animal.defense}
-                            data-agility={animal.agility}
-                            data-stamina={animal.stamina}
-                            data-intelligence={animal.intelligence}
-                            data-special={animal.special}
                             data-weight={animal.weight_kg || 0}
                             data-speed={animal.speed_mps || 0}
                             data-length={animal.length_cm || 0}
@@ -202,11 +196,12 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     const more = db.querySelector('[data-more]');
     let matched = rows;
     let limit = WINDOW;
-    // What sorting and filtering ask about, read once.
-    const NUMBERS = ['rank', 'attack', 'defense', 'agility', 'stamina', 'intelligence', 'special', 'weight', 'speed', 'length', 'bite'];
+    // What sorting and filtering ask about, read once. The six ratings already stand in their own cells: a second copy on every row was 7 KB.
+    const NUMBERS = ['rank', 'weight', 'speed', 'length', 'bite'];
+    const ratingsOf = (row) => [...row.querySelectorAll('.c-stat')].map((cell) => [cell.dataset.col, Number(cell.style.getPropertyValue('--v'))]);
     let facts = null;
     const nameOf = (row) => row.querySelector('.c-name b').textContent;
-    const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries(NUMBERS.map((key) => [key, Number(row.dataset[key])])) }));
+    const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries([...NUMBERS.map((key) => [key, Number(row.dataset[key])]), ...ratingsOf(row)]) }));
     // Pounds, mph, feet: the same as the first rows have in the page itself.
     const US = document.documentElement.classList.contains('us-units') && {
         weight: (kg) => fmtWeight(kg, false, true), speed: fmtSpeed, length: (cm) => fmtLength(cm), bite: (newtons) => fmtBite(newtons)

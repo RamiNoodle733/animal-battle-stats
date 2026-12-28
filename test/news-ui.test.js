@@ -34,22 +34,20 @@ test('the bell replaces Social only for players, caps its red number and clears 
     assert.deepEqual(updates, [0, 11, 2, 0]);
 });
 
-test('two latest answers stay open across branches and a link also opens and focuses the exact older answer', async () => {
-    const location = { search: '' };
-    const context = { URLSearchParams, location, document: { addEventListener() {} }, setTimeout() {} };
+test('more than two answers wait behind one button, and a link opens them and goes to its own answer', async () => {
+    const context = { document: { documentElement: { lang: 'en' } }, setTimeout() {}, esc: String, person: () => '' };
     load('discussion', context);
     const rows = Array.from({ length: 8 }, (_, i) => ({ _id: String(i).padStart(24, '0'), createdAt: i + 1 }));
     rows[0].replies = rows.slice(4);
-    const render = () => context.replies({ replies: rows.slice(0, 4) }, row => row._id);
-    const initial = await render();
-    assert.match(initial, /Show 6 more/);
-    assert.equal(initial.match(/data-answer hidden/g).length, 6);
-    location.search = '?reply=' + rows[1]._id;
-    const linked = await render();
-    for (const i of [1, 6, 7]) assert.ok(linked.includes('data-answer>' + rows[i]._id));
+    const thread = { _id: 'f'.repeat(24), createdAt: 0, replies: rows.slice(0, 4) };
+    assert.match(await context.comment(thread), /View 8 replies<\/button><div data-answers hidden>/);
+    const linked = await context.comment(thread, { expand: rows[6]._id });
+    assert.doesNotMatch(linked, /data-more-replies|data-answers hidden/);
+    assert.deepEqual(Array.from(linked.matchAll(/data-id="(\d{24})"/g), ([, id]) => id), rows.map(({ _id }) => _id));
+    assert.doesNotMatch(await context.comment({ ...thread, replies: rows.slice(1, 3) }), /data-more-replies|data-answers hidden/);
     const events = [];
     const post = { classList: { add: name => events.push(name) }, focus: () => events.push('focus'), scrollIntoView: () => events.push('scroll') };
-    context.focusReply({ querySelector: selector => selector.includes(rows[1]._id) ? post : null });
+    context.mark(post);
     assert.equal(post.tabIndex, -1);
     assert.deepEqual(events, ['reply-focus', 'focus', 'scroll']);
 });

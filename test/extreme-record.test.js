@@ -7,6 +7,7 @@ const { addUp, rowKey } = require('../lib/extreme-record.mjs');
 const { fightersOf, replayRow } = require('../lib/extreme');
 const { BATCH, PER_DAY, readRecord, store, summarize, verify } = require('../lib/extreme-rounds');
 const Round = require('../lib/models/ExtremeRound');
+const RewardClaim = require('../lib/models/RewardClaim');
 const User = require('../lib/models/User');
 const device = require('../astro/src/scripts/extreme-record.js');
 const { compact } = require('../lib/battle-traits');
@@ -115,9 +116,16 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
     assert.equal(await ask(), 404);
     t.mock.method(User, 'findOne', ({ username }) => ({ select: () => ({ lean: () => username.test('TestFrog') ? { _id: userId } : null }) }));
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => [extra] }) }));
+    let receipts = [{ sourceId: '5:48211' }];
+    t.mock.method(RewardClaim, 'find', () => ({ lean: () => receipts }));
     assert.equal(await ask(null, false, 'Test(Frog)'), 404);
     assert.equal(await ask(null, false, ' testfrog '), 200);
     assert.deepEqual(answer, { ...addUp([extra]), week: null });
+    // Two paid rounds from before their fights were kept: both count, and the one above isn't counted twice.
+    receipts = [...receipts, { sourceId: '5:7' }, { sourceId: '4:8' }];
+    assert.equal(await ask(null, false, ' testfrog '), 200);
+    assert.deepEqual(answer, { ...addUp([extra], { early: { rounds: 2, extreme: 0 } }), week: null });
+    assert.equal(answer.rounds, 3);
     allowed = false;
     assert.equal(await ask([daily]), 429);
 });
@@ -125,11 +133,13 @@ test('the endpoint rejects anonymous writes, oversized batches, floods and a del
 test('weekly extreme diffs count days 6 through 12 and ties share a place', async t => {
     const { FIRST, WEEK } = require('../astro/src/lib/week.mjs');
     const rows = [5, 6, 12, 13].map(d => ({ ...row, d, x: 1 }));
+    rows.push({ ...extra, d: 7, x: 7 }); // Lifetime stats only, even on a changed record request.
     t.mock.method(Round, 'find', () => ({ sort: () => ({ lean: () => rows }) }));
+    t.mock.method(RewardClaim, 'find', () => ({ lean: () => [] }));
     let calls = 0;
     t.mock.method(Round, 'aggregate', pipeline => {
         calls++;
-        assert.deepEqual(pipeline[0], { $match: { d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
+        assert.deepEqual(pipeline[0], { $match: { r: null, d: { $gte: 6, $lt: 13 }, x: { $gt: 0 } } });
         assert.deepEqual(pipeline[1], { $group: { _id: '$u', total: { $sum: '$x' } } });
         assert.deepEqual(pipeline[2], { $match: { total: { $gt: 2 } } });
         assert.deepEqual(pipeline[3], { $count: 'accounts' });
@@ -223,4 +233,23 @@ test('blocked storage leaves a playable session', async t => {
     device.remember(game, 5);
     await device.importOnce(() => animals, 5);
     assert.equal(device.deviceRecord().rounds, 1);
+});
+
+test('extra rounds from before their fights were kept count as rounds, and nothing else is made up', () => {
+    const plain = addUp([]);
+    const older = addUp([], { top: 183, early: { rounds: 8, extreme: 0 } });
+    assert.deepEqual([older.rounds, older.extra, older.daily, older.fights, older.average, older.top.score], [8, 8, 0, 0, 0, 183]);
+    assert.deepEqual(older.grades, plain.grades);
+    assert.equal(plain.early, undefined);
+    const known = addUp([], { early: { rounds: 8, extreme: 2 } });
+    assert.deepEqual([known.grades.extreme, known.fights, known.won, known.closest], [2, 2, 2, null]);
+});
+
+test('a note on a record has a reason and names nobody', () => {
+    for (const [account, { extreme, note, ...rest }] of Object.entries(require('../data/record-notes.json'))) {
+        assert.match(account, /^[0-9a-f]{24}$/);
+        assert.ok(Number.isSafeInteger(extreme) && extreme > 0);
+        assert.ok(note.length > 40);
+        assert.deepEqual(rest, {});
+    }
 });

@@ -65,7 +65,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     };
     const raw = (user) => User.collection.findOne({ _id: user._id });
     // Everything in the save except what a payment is meant to change
-    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { bracket, ...economy } = {}, ...save }) => ({ ...save, economy });
+    const rest = ({ week, battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { bracket, ...economy } = {}, ...save }) => ({ ...save, economy });
     const newUser = (username, more = {}) => User.create({ username, displayName: username, email: `${username}@example.test`, password: 'x'.repeat(60), ...more });
 
     /* ---------------- a player who has been here for a while */

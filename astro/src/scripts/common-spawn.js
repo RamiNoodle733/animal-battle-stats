@@ -1,4 +1,5 @@
 // The full round and the single board on /games-like-krillion/opposite share the same controls.
+import { gameLink } from './game-link.js';
 import { newCode } from '../lib/again.mjs';
 import { BAD, FIRST, SECONDS, forgotten, friend, judgeBoard, rankOf, roundOf, ruleOf, verdict } from '../lib/common-spawn.mjs';
 import { ASKS, bookOf, filesFor, james } from '../lib/rare.mjs';
@@ -200,12 +201,18 @@ form.addEventListener('submit', async (event) => {
     else if (got.is === 'no') miss(ASKS[id]?.[1] || 'We don’t have that one on this list.');
     else {
         const rank = rankOf(board, got);
+        if (!rank || rank > 10) {
+            round.typed[round.at].push(typed);
+            round.others.push([got.name, got.photo]);
+        }
         if (!rank) $('says').textContent = `${got.name} fits, but it isn’t in the top ten.`;
         else if (rank > 10) $('says').textContent = `${got.name} fits, but it’s number ${rank}.`;
         else if (board.open.has(rank - 1)) {
             again(lines[rank - 1], 'repeat');
             $('says').textContent = 'You had that one already.';
         } else {
+            round.typed[round.at].push(typed);
+            round.boards[round.at].push([got.name, got.photo]);
             flip(rank - 1, true);
             $('says').textContent = `${board.top[rank - 1][0]} is number ${rank}.`;
         }
@@ -229,6 +236,9 @@ function finishBoard() {
             localStorage.setItem(key, String(best));
         } catch { /* keep it in this tab */ }
         measure('common_finish', { found: round.found });
+        gameLink($('best'), {
+            game: 'common', code: round.code, typed: round.typed
+        }, { boards: round.boards, others: round.others });
     }
     const done = () => {
         if (board !== mine) return;
@@ -328,7 +338,7 @@ async function deal(at, focus = false) {
     fitScreen();
 }
 function open(code, dare) {
-    round = { ids: taste ? [box.dataset.first] : roundOf(code), code, found: 0, missed: [], photos: new Map() };
+    round = { others: [], typed: [[], [], []], boards: [[], [], []], ids: taste ? [box.dataset.first] : roundOf(code), code, found: 0, missed: [], photos: new Map() };
     $('intro').textContent = dare ? `A friend found ${dare.found} of 30. Beat that.` : intro;
     $('play').hidden = false;
     if (!taste) $('end').hidden = true;

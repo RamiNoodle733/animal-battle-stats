@@ -1,6 +1,7 @@
 // A device holds one result per day per game. Rare Spawn has a slot per language, but pays only once.
 import plan from '../../../data/mystery-fighters.json' with { type: 'json' };
-import { DAILY, dailyPay, emptyRun, games, pointsFor, settleDays, runState } from '../../../lib/daily-run.mjs';
+import { readTon, writeTon } from '../scripts/one-ton-save.js';
+import { DAILY, tonPay, dailyPay, emptyRun, games, pointsFor, settleDays, runState } from '../../../lib/daily-run.mjs';
 import { KEPT_DAYS, payFor } from '../../../lib/extreme-pay.mjs';
 import { ABROAD } from './counted.mjs';
 
@@ -10,15 +11,22 @@ function read(key) {
 
 export function deviceGames(today) {
     const results = [];
+    const runs = readTon().runs;
     let keys;
     try {
         const storage = globalThis.localStorage;
-        if (!storage) return results;
-        if (typeof storage.key === 'function') keys = new Set(Array.from({ length: storage.length }, (_, i) => storage.key(i)));
-    } catch { return results; }
+        if (!storage) keys = new Set();
+        else if (typeof storage.key === 'function') keys = new Set(Array.from({ length: storage.length }, (_, i) => storage.key(i)));
+    } catch { keys = new Set(); } // One Ton may still have a run in memory.
     for (let day = Math.max(0, today - KEPT_DAYS + 1); day <= today; day++) {
         for (const name of games) {
             const rule = DAILY[name];
+            if (name === 'ton') {
+                const key = 'day-' + day;
+                const game = runs?.[key];
+                if (game && rule.finished(game)) results.push({ name, day, key, game, saved: Boolean(game.saved) });
+                continue;
+            }
             for (const tongue of name === 'rare' ? ['', ...ABROAD] : ['']) {
                 const key = `abs-${rule.key}-${tongue ? tongue + '-' : ''}${day}`;
                 if (keys && !keys.has(key)) continue;
@@ -42,6 +50,7 @@ export function deviceRun(today, results = deviceGames(today)) {
     const days = pending.map(({ day, name, game }) => {
         let pay;
         if (name === 'extreme') pay = payFor(Number(game.score) || 0, 1);
+        else if (name === 'ton') pay = { lines: [{ key: 'finish', ...tonPay({ picks: game.picks, n: Number(game.n) || 0 }) }] };
         else {
             const points = name === 'mystery' ? pointsFor(game.tries.length, game.found)
                 : game.picks.reduce((sum, pick) => sum + (Number(pick?.points) || 0), 0);
@@ -67,7 +76,7 @@ export function preview(name, days, today) {
 export async function importGames(user, today, ask) {
     const waiting = deviceGames(today).filter(({ name, day, saved }) => {
         const account = user.economy?.[name];
-        return account && !saved && (account.last == null || (day > account.last && day >= today - 1));
+        return (account || name === 'ton') && !saved && (account?.last == null || (day > account.last && day >= today - 1));
     });
     // The existing panels also handle single-game saves, including a browser with storage blocked.
     if (!waiting.some(row => row.name !== 'extreme')) return;
@@ -81,9 +90,13 @@ export async function importGames(user, today, ask) {
     for (const { name, day, key, game } of waiting) {
         if (!reward.days?.some(row => row.name === name && row.day === day)) continue;
         try {
-            const current = read(key);
+            const current = name === 'ton' ? readTon().runs?.[key] : read(key);
             if (current && JSON.stringify(DAILY[name].send(current)) === JSON.stringify(DAILY[name].send(game))) {
-                globalThis.localStorage.setItem(key, JSON.stringify({ ...current, saved: true }));
+                if (name === 'ton') {
+                    const book = readTon();
+                    book.runs[key] = { ...current, saved: true, pending: false };
+                    writeTon(book);
+                } else globalThis.localStorage.setItem(key, JSON.stringify({ ...current, saved: true }));
             }
         } catch { /* the account still has it */ }
     }

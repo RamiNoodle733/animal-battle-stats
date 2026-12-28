@@ -9,6 +9,7 @@ const { deal, dayNumber, dayStart } = require('../astro/src/lib/extreme-diff.mjs
 const { hide } = require('../astro/src/lib/again.mjs');
 const { NEXT } = require('../astro/src/lib/next-pay.mjs');
 const { nextOpponent } = require('../lib/next-opponent.mjs');
+const { LOOK } = require('../astro/src/lib/next-pay.mjs');
 const { signGuess, hasReceipt } = require('../lib/next-guess');
 const pools = require('../data/extreme-diff-fighters.json');
 const photos = require('../data/zoom.json');
@@ -83,7 +84,7 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
     await hidden(tomorrow);
     assert.equal(tomorrow.headers.get('cache-control'), 'no-store');
     assert.deepEqual(await tomorrow.json(), { day: 6, began: false });
-    for (const file of ['7', '7/1.webp', '7/2.webp', '6/2.webp', '6/6.webp', '6/0.webp', '6/7.webp', '06', '-1', '6.2', '6/1.webp/']) {
+    for (const file of ['7', '7/1.webp', '7/2.webp', '7/3.webp', '6/2.webp', '6/4.webp', '6/6.webp', '6/0.webp', '6/7.webp', '06', '-1', '6.2', '6/1.webp/']) {
         await missing(await ask(file));
     }
     await missing(await ask('6/1.webp', 'POST'));
@@ -93,13 +94,17 @@ test('the Worker reveals by UTC only and never passes through asset metadata', a
     assert.equal(close.headers.get('content-type'), 'image/webp');
     assert.equal(close.headers.get('cache-control'), 'public, max-age=31536000, immutable');
     assert.deepEqual(Buffer.from(await close.arrayBuffer()), fs.readFileSync(photoPath(id, 1)));
+    assert.equal(LOOK, 3);
+    const wider = await ask(`6/${LOOK}.webp`);
+    await hidden(wider);
+    assert.deepEqual(Buffer.from(await wider.arrayBuffer()), fs.readFileSync(photoPath(id, LOOK)));
     for (const file of ['6', '6/1.webp']) {
         const head = await ask(file, 'HEAD');
         assert.equal(head.status, 200);
         await hidden(head);
         assert.equal(await head.text(), '');
     }
-    assert.deepEqual(requests, ['GET', 'HEAD'].map(method => [method, `/images/zoom/${id}/1.webp`]));
+    assert.deepEqual(requests, [['GET', 1], ['GET', LOOK], ['HEAD', 1]].map(([method, look]) => [method, `/images/zoom/${id}/${look}.webp`]));
     now++;
     assert.deepEqual(await (await ask('6')).json(), { day: 6, began: true, animal: slug, at, arena, x, y, r });
     for (let look = 1; look <= 6; look++) {

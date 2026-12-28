@@ -53,7 +53,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
         return { status: response.status, data: (() => { try { return JSON.parse(text).data; } catch { return text; } })() };
     };
     const raw = (user) => User.collection.findOne({ _id: user._id });
-    const rest = ({ battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { beat, ...economy } = {}, ...save }) => ({ ...save, economy });
+    const rest = ({ week, battlePoints, xp, level, lifetimeXp, updatedAt, __v, economy: { beat, ...economy } = {}, ...save }) => ({ ...save, economy });
     const newUser = (username, more = {}) => User.create({ username, displayName: username, email: `${username}@example.test`, password: 'x'.repeat(60), ...more });
     const list = (id, tier = '0') => ({ id, picks: tier.repeat(20) });
 

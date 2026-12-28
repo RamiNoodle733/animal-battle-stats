@@ -1,8 +1,9 @@
+import { rankedName } from './player-link.js';
 // Where you stand in Extreme Diff among everybody who finished today (components/ExtremeDiff.astro, lib/world.js): how
 // many have and the score to beat on the start screen, your place and the ten best on the score screen. When the
 // server doesn't answer, both screens are what they are without it.
 import { person } from './person.js';
-import { FIRST_DAY, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
+import { FIRST_DAY, keepSpot, placeWords, shareWords, startWords } from '../lib/extreme-world.mjs';
 import { say } from '../lib/tongue.mjs';
 import { authApi, escapeHtml as esc, tagHtml, visitor } from './site.js';
 
@@ -34,26 +35,28 @@ export function makeWorld({ root, today, animalNamed, onNext }) {
     function keep(mine) { localStorage.setItem(KEPT, JSON.stringify(mine)); return mine; }
 
     const face = (animal, player) => person(player, 'world', animal && animalNamed(animal)?.i || '');
-    function row({ place: at, score, name, username, animal, number, you, person: player }) {
+    function row(data) {
+        const { place: at, score, name, username, animal, number, you, person: player } = data;
         const guest = you && window.ABS_AUTH !== 'user';
         const tag = you ? number || own : number;
-        const who = guest ? say('You, no name yet') : you ? say('You') : name ? esc(name) : say('a guest');
-        const back = encodeURIComponent(location.pathname + location.search);
-        return `<li class="${you ? 'is-me' : name ? '' : 'is-guest'}"><i>${at}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="/signup?returnTo=${back}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
+        const who = rankedName(data, guest ? say('You, no name yet') : you ? say('You') : esc(name || ''));
+        return `<li class="${you ? 'is-me' : ''}"><i>${at}</i>${guest ? '' : face(animal, player)}<b>${username && !you ? `<a href="/profile/${encodeURIComponent(username)}">${who}</a>` : who}</b>${tag ? tagHtml(tag) : ''}${guest ? `<a class="btn btn-sm btn-gold" href="${signup()}">${say('Sign up')}</a>` : ''}<strong>${score}</strong></li>`;
     }
+    const signup = () => `/signup?returnTo=${encodeURIComponent(location.pathname + location.search)}`;
     const rows = () => world.top.map(row).join('');
 
     function drawStart() {
         const [first, second] = startWords(world);
-        line.innerHTML = `<span>${first}</span><span>${second}${world.finished ? ` <button class="xd-link" type="button" data-best-open>${say('See the best')}</button>` : ''}</span>`;
+        line.innerHTML = `<span>${first}</span><span>${second}${world.top.length ? ` <button class="xd-link" type="button" data-best-open>${say('See the best')}</button>` : ''}</span>`;
     }
     function drawOver() {
         const { mine } = world;
         place.hidden = !mine;
         if (mine) {
             const [where, among] = placeWords(world, before);
+            if (mine.guest) keepSpot({ day: world.day, score: mine.score, words: where });
             place.classList.toggle('long', where.length > 26);
-            place.innerHTML = `<b>${where}</b><small>${among}</small>`;
+            place.innerHTML = `<b>${where}</b><small>${mine.guest ? `<a class="xd-link" href="${signup()}">${among}</a>` : among}</small>`;
         }
         $('[data-best]').hidden = !world.top.length;
         $('[data-best-rows]').innerHTML = rows();

@@ -6,7 +6,7 @@
 // owner admin-overview|admin-analytics|admin-settings.
 import { escapeHtml, toast } from './site.js';
 import { mountGlobe } from './world.js';
-import { playerLink } from './player-link.js';
+import { playerLink, rankedName } from './player-link.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const fmt = (value) => Number(value || 0).toLocaleString('en-US');
@@ -129,7 +129,7 @@ export function mountStats(root, { person }) {
             const guests = Number(body.guests) || 0;
             set('[data-st-online]', fmt(count));
             set('[data-st-online-split]', `${fmt(count - guests)} player${count - guests === 1 ? '' : 's'} · ${fmt(guests)} guest${guests === 1 ? '' : 's'}`);
-            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${playerLink(user.profileUrl, user.username, (await person(user, 'table')).avatar)}<small>${escapeHtml(pageName(user.page))}</small></li>`));
+            const rows = await Promise.all((body.data || []).slice(0, 30).map(async (user) => `<li>${rankedName(user, playerLink(user.profileUrl, user.username, (await person(user, 'table')).avatar))}<small>${escapeHtml(pageName(user.page))}</small></li>`));
             $('[data-st-online-list]').innerHTML = rows.join('') || '<li class="muted small">No players signed in right now.</li>';
             $('[data-st-updated]').textContent = `Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
         } catch {

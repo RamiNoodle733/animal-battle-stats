@@ -98,6 +98,10 @@ test('every public route and page rewrite is a built page', { skip: !built && 'd
     const rewrites = vercel.rewrites.map((rule) => rule.destination).filter((destination) => !destination.startsWith('/api/'));
     for (const route of [...routes, ...rewrites]) {
         const file = route === '/' ? 'index.html' : `${route.slice(1)}.html`;
+        if (route === '/vip') {
+            assert.equal(fs.existsSync(path.join(dist, file)), process.env.PUBLIC_ABS_VIP === 'on', 'parent links resolve only in a membership build');
+            continue;
+        }
         assert.ok(fs.existsSync(path.join(dist, file)), `${route} has no built page`);
     }
     // The retired single-page-app shell must not come back; old links go home.

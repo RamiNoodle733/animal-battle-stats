@@ -56,7 +56,7 @@ const { collectionSummary, normalizeCollection } = require('../lib/collection');
 const { ensureProfileCard } = require('../lib/profile-card');
 const { economySummary, normalizeEconomy } = require('../lib/economy');
 const { checkGames, checkRounds, dayNumber } = require('../lib/extreme');
-const { BATCH, readRecord, saveRecord } = require('../lib/extreme-rounds');
+const { BATCH, countKept, keepPlayed, readRecord, saveRecord } = require('../lib/extreme-rounds');
 const { validGuess, signGuess } = require('../lib/next-guess');
 const { nextOpponent } = require('../lib/next-opponent.mjs');
 const { checkMysteries } = require('../lib/mystery');
@@ -77,6 +77,8 @@ const { EPISODE_BY_ID, FOLLOW_PLATFORMS, minWatchSeconds } = require('../lib/sho
 const { needsPublicName, publicLooks, showcase } = require('../lib/player-profile');
 const { RivalError, betweenUs, listRivals, setRival } = require('../lib/rivals');
 const leagues = require('../lib/leagues');
+const vip = require('../lib/vip');
+const access = require('../lib/round-access');
 const { deleteAccount } = require('../lib/account-deletion');
 const {
     emailConfigured,
@@ -299,6 +301,7 @@ function buildUserPayload(user) {
         id: user._id,
         username: publicUsername(user),
         hasStandIn: isMachineName(user.username),
+        ...vip.sign(user), allowance: access.state(user),
         email: hasRealEmail(user) ? user.email : null,
         hasEmail: hasRealEmail(user),
         // Only where the password was loaded (the account's own profile): never the hash, just whether there is one.
@@ -341,17 +344,19 @@ module.exports = async function handler(req, res) {
         return res.status(200).end();
     }
 
+    const settings = req.query?.action === 'vip' && vip.vipSettings();
     const publicMutationActions = new Set([
         'login', 'signup', 'verify-email', 'forgot-password', 'reset-password', 'unsubscribe', 'world', 'league', 'beat-count', 'google-tap', 'next-guess', 'report'
     ]);
     if (!enforceRequestSecurity(req, res, {
         maxBodyBytes: 32 * 1024,
-        allowUnauthenticated: publicMutationActions.has(req.query?.action),
+        allowUnauthenticated: publicMutationActions.has(req.query?.action) || (Boolean(settings) && !req.query.take && !req.query.calendar),
         // A guest who finished today's fights is only counted from our own pages, and only they sign anybody in with one tap.
         requireAllowedOrigin: ['world', 'league', 'beat-count', 'google-tap', 'next-guess'].includes(req.query?.action)
     })) return;
 
     const action = req.query.action;
+    if (action === 'vip' && !settings) return res.status(400).json({ success: false, error: 'Invalid action' });
 
     // Which sign-in providers are set up, so the login page only offers working ones,
     // and whether email goes out (password resets and verification links).
@@ -521,11 +526,47 @@ module.exports = async function handler(req, res) {
                 return await handleEconomyAction(req, res, action);
 
             case 'record':
-                return await handleRecord(req, res);
+            case 'game-record':
+                return await handleRecord(req, res, action === 'game-record');
+
+            case 'record-check':
+                return await handleRecordCheck(req, res);
 
             case 'daily-games':
                 if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
                 return await handleDailyGames(req, res);
+
+            case 'vip':
+                return await require('../lib/vip-api').handleVip(req, res, getAuthenticatedUserFromRequest(req), settings);
+            case 'allowance': {
+                const actor = getAuthenticatedUserFromRequest(req);
+                if (!actor) return res.status(401).json({ success: false });
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method === 'GET') {
+                    const user = await User.findById(actor.id).select('createdAt starts vip').lean();
+                    if (!user) return res.status(401).json({ success: false });
+                    return res.status(200).json({ success: true, data: access.state(user) });
+                }
+                if (req.method !== 'POST' || typeof req.body?.round !== 'string' || !/^(extra|theme|ton)-\d{1,5}-[a-f0-9]{24}$/.test(req.body.round)
+                    || !Number.isSafeInteger(req.body.day) || typeof req.body.first !== 'string' || !/^[a-z0-9_-]{1,100}$/.test(req.body.first))
+                    return res.status(400).json({ success: false });
+                const data = await access.spend(actor.id, req.body.round, req.body.day, req.body.first);
+                return res.status(data ? 200 : 401).json({ success: Boolean(data), data });
+            }
+            case 'ton':
+            case 'ton-extra': {
+                res.setHeader('Cache-Control', 'private, no-store');
+                if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
+                const actor = getAuthenticatedUserFromRequest(req);
+                if (!actor) return res.status(401).json({ success: false, error: 'Log in to save your run.' });
+                try {
+                    const data = await require('../lib/rewards').ton(actor.id, action, req.body);
+                    return res.status(200).json({ success: true, data });
+                } catch (error) {
+                    if (error instanceof RewardError) return res.status(error.status).json({ success: false, error: error.message });
+                    throw error;
+                }
+            }
 
             case 'extreme':
                 if (req.method !== 'POST') {
@@ -1537,7 +1578,10 @@ async function handleExtreme(req, res) {
     try {
         const data = await claimExtreme(authUser.id, games, Date.now(), rounds);
         // The score is saved by now, so nothing that goes wrong here may look like it isn't.
-        const number = games.length ? await giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null;
+        const [number] = await Promise.all([
+            games.length ? giveNumber(authUser.id).catch((error) => { console.warn('Player number:', error.message); return null; }) : null,
+            keepPlayed(authUser.id, games, rounds).catch((error) => console.warn('Rounds not kept yet:', error.message))
+        ]);
         return res.status(200).json({ success: true, data: { ...data, number } });
     } catch (error) {
         if (error instanceof RewardError) {
@@ -1547,29 +1591,40 @@ async function handleExtreme(req, res) {
     }
 }
 
-async function handleRecord(req, res) {
+// Two numbers for the check after a release (docs/extreme-record.md), counted at most once a minute.
+let lastCount = null;
+async function handleRecordCheck(req, res) {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!lastCount || Date.now() - lastCount.at > 60000) lastCount = { at: Date.now(), data: await countKept() };
+    return res.status(200).json({ success: true, data: lastCount.data });
+}
+
+async function handleRecord(req, res, games) {
     res.setHeader('Cache-Control', 'private, no-store');
     const fail = (status, error) => res.status(status).json({ success: false, error });
     if (!['GET', 'POST'].includes(req.method)) return fail(405, 'Method not allowed');
     const actor = getAuthenticatedUserFromRequest(req);
     const username = req.method === 'GET' && typeof req.query.username === 'string' && req.query.username.trim().slice(0, 40);
     if (!actor && !username) return fail(401, 'Log in to see your record.');
+    if (games && req.method === 'POST' && (req.query.username || req.body?.username || req.body?.userId)) return fail(400, 'Only your own rounds can be saved.');
     const rounds = req.body?.rounds;
-    if (req.method === 'POST' && (!Array.isArray(rounds) || !rounds.length || rounds.length > BATCH)) {
+    const best = games && req.method === 'POST' ? require('../lib/game-record.mjs').oldBests(req.body?.best) : {};
+    if (req.method === 'POST' && (!Array.isArray(rounds) || (!rounds.length && !Object.keys(best).length) || rounds.length > BATCH)) {
         return fail(400, 'Send 1 to 60 rounds.');
     }
     const identity = actor ? `user:${actor.id}` : `net:${clientAddress(req)}`;
     const windowMs = actor ? 3600000 : 86400000;
-    const budget = await consumeRateLimit({ scope: 'record-' + req.method, identity, max: actor ? 60 : 300, windowMs });
+    const budget = await consumeRateLimit({ scope: (games ? 'game-record-' : 'record-') + req.method, identity, max: actor ? (games ? 240 : 60) : 300, windowMs });
     if (!budget.allowed) {
         res.setHeader('Retry-After', String(windowMs / 1000));
         return fail(429, 'Too many requests. Try again later.');
     }
     const query = username ? findPublicPlayer(username) : User.findById(actor.id);
-    const user = await query.select('economy.extreme economy.rounds.top').lean();
+    const user = await query.select(games ? 'economy.mystery economy.rare economy.bracket economy.beat economy.lion economy.ton +recordBests' : 'economy.extreme economy.rounds.top').lean();
     if (!user) return fail(404, 'User not found');
     const own = String(user._id) === actor?.id;
-    const data = req.method === 'POST' ? await saveRecord(user, rounds) : await readRecord(user, own);
+    const records = games ? require('../lib/game-rounds') : { save: saveRecord, read: readRecord };
+    const data = req.method === 'POST' ? await records.save(user, rounds, Date.now(), best) : await records.read(user, own);
     if (username && !own) {
         res.setHeader('Cache-Control', 'private, max-age=60');
         res.setHeader('Vary', 'Cookie, Authorization');
@@ -1591,7 +1646,7 @@ async function handleBracket(req, res) {
         return res.status(400).json({ success: false, error: 'That isn’t a finished bracket.' });
     }
     try {
-        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids) });
+        return res.status(200).json({ success: true, data: await claimBracket(authUser.id, ids, Date.now(), sent) });
     } catch (error) {
         if (error instanceof RewardError) {
             return res.status(error.status).json({ success: false, error: error.message });
@@ -1664,7 +1719,7 @@ async function handleDailyGames(req, res) {
     if (!user) return res.status(401).json({ success: false, error: 'Log in to save your game.' });
     const now = Date.now();
     const batch = {};
-    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares })) {
+    for (const [name, check] of Object.entries({ extreme: checkGames, mystery: checkMysteries, rare: checkRares, ton: require('../lib/one-ton').checkDays })) {
         const sent = req.body?.[name];
         if (Array.isArray(sent) && sent.length) batch[name] = await check(sent.slice(-KEPT_DAYS), now, KEPT_DAYS);
     }

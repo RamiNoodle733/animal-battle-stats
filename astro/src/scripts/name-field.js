@@ -1,7 +1,7 @@
 import { authApi } from './site.js';
 import '../styles/name-field.css';
 
-export function nameField(input, preview = () => {}) {
+export function nameField(input, preview = () => {}, autoFocus = true) {
     const feedback = document.createElement('div');
     feedback.className = 'name-feedback';
     feedback.innerHTML = '<small role="status" aria-live="polite"></small><div></div>';
@@ -18,7 +18,8 @@ export function nameField(input, preview = () => {}) {
         if (input.readOnly) return;
         if (seed && !name && ok && body.ideas?.length) {
             input.value = body.ideas[0];
-            if (document.activeElement === input || document.activeElement === document.body) {
+            if (!autoFocus) input.defaultValue = input.value;
+            if (autoFocus && (document.activeElement === input || document.activeElement === document.body)) {
                 input.focus({ preventScroll: true });
                 input.select();
             }

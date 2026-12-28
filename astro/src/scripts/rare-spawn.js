@@ -2,6 +2,7 @@
 // as somebody wants on /rare-spawn/unlimited, with an optional timer in English. You type an animal, its photo comes, and the points climb from common to legendary
 // (lib/rare.mjs). lib/rare-day.mjs has the day and what is kept on this device. /de/rare-spawn is the same game in German: its questions,
 // its animals and its words come from data/rare/abroad/de (lib/rare-abroad.mjs), and what the game says goes through say().
+import { gameLink } from './game-link.js';
 import plan from '../../../data/rare-days.json';
 import { CODE } from '../lib/again.mjs';
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
@@ -238,6 +239,9 @@ function end(fresh = false) {
     view('end');
     $('total').textContent = sum;
     if (!day) pay.hide(); else pay.show(fresh);
+    gameLink($('verdict'), {
+        game: 'rare', d: today, code: game.code, tongue: code, typed: game.typed
+    }, game.picks, fresh);
     league.over(day);
     if (!day) $('share').classList.remove('btn-gold'); // one gold button: seven more
     if (!fresh) return;

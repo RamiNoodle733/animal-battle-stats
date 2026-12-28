@@ -14,6 +14,9 @@ from browsers that block it. It counts what happened and never who: no name, no 
 Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two weeks, `hours` today by the hour, both in Chicago's time.
 
     puzzle_start 23, puzzle_finish 19        Extreme Diff, today's seven fights
+    ton_start, ton_finish, ton_more          One Ton daily runs and taps on One more run
+    ton_extra_start, ton_extra_finish        One Ton extra runs, including shared practice runs
+    ton_friend_start, ton_join               Opened a friend's challenge, joined from the table
     puzzle_more_start …                      its extra rounds
     record_seen                              lifetime stats came into view, once per profile page view
     record_keep                              a guest tapped to keep stats with a name and password
@@ -50,6 +53,9 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     offer_seen, offer_name, offer_login      game offer shown, name form opened, log in tapped
     offer_google, offer_roblox               provider taps inside the game offer
     sign_up                                  a new account, however it was made
+    guest_limit                              guest reached the daily extra-round limit
+    limit_typed                              first input in the form at that limit, once per wall
+    limit_join                               new password account made in that form (also sign_up)
     lion_start, lion_finish, lion_open       Don't Wake the Lion: phones that began and ended a game, parties opened
     party_start, party_people, party_new …   counted by the parties themselves (docs/party.md)
     roblox_top, roblox_menu, roblox_home     ways to /roblox-games: the top bar, the menu, the home page's tile

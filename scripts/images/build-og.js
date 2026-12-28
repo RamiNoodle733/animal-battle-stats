@@ -242,6 +242,14 @@ async function sectionCard(page, bySlug, file) {
     const parts = [];
     const under = [];
     const lineup = (page.lineup || []).map((slug) => bySlug.get(slug)).filter(Boolean);
+    if (page.kind === 'ton') {
+        await placeAnimal(layers, lineup[0], 800, 574, 770, 530);
+        await placeAnimal(layers, lineup[1], 460, 590, 340, 245);
+        await placeAnimal(layers, lineup[2], 188, 580, 240, 205);
+        const bg = svgLayer('<rect width="1200" height="630" fill="#151619"/>').input;
+        return render(file, { bg, layers, over: ['ONE', 'TON'].map((word, i) =>
+            text('display', word, { x: 68, y: 179 + i * 160, size: 175, fill: GOLD })) });
+    }
     const mark = await logo(64);
     layers.push({ input: mark, left: 1090, top: 34 });
     headline(parts, page.title, page.sub);

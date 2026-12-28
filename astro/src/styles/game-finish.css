@@ -1,0 +1,15 @@
+a[data-game-record] {
+    display: block;
+    grid-column: 1 / -1;
+    width: min(100%, 320px);
+    min-width: 0;
+    margin-inline: auto;
+    color: var(--extreme, #ffc94a);
+    font: 700 max(14px, .9rem)/1.6 var(--font-body);
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

@@ -1,3 +1,4 @@
+import { gameLink } from './game-link.js';
 import { FIRST, again, friend, ratio, result, roundOf, spoken, verdict } from '../lib/wrong-size.mjs';
 import { feet, metres, personOf } from '../lib/line-up.mjs';
 import { picture } from '../lib/size-html.mjs';
@@ -124,6 +125,9 @@ function finish() {
     get('best').textContent = `Best on this device: ${best} of 500.` + (dare ? ` Your friend got ${dare.points}.` : '');
     drawThree();
     measure('size_finish', { points: sum });
+    gameLink(get('best'), {
+        game: 'size', code, factors: results.map(r => r.factor)
+    }, { scores: results.map(r => r.score), off: results.reduce((sum, r) => sum + Math.abs(r.factor - 1), 0) });
     words = `I ${worst.caption} ${sum} of 500. Your turn:`;
     link = `${location.origin}/wrong-size#beat-${sum}-${code}`;
     // Prepare before the tap. Safari needs the original user gesture to send a file.

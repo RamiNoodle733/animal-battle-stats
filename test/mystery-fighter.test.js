@@ -111,13 +111,15 @@ test('the server only takes a game that could have been played', () => {
     assert.equal(check(['a', 'b']), null); // not finished
     assert.equal(check([secret, 'a']), null); // went on after finding it
     assert.equal(check(['a', 'a', secret]), null); // the same one twice
-    assert.equal(check(['shark', secret]), null); // can't fight on land
+    assert.equal(check(['shark', secret]), null); // can’t fight on land
     assert.equal(check([...others, secret]), null); // a ninth try
     assert.equal(check([secret], day - 1), null); // before the game existed
     for (const bad of [null, 'a', [], [7], [null]]) assert.equal(check(bad), null);
 });
 
-test('an account is paid once for a day, and nothing else in its save moves', async () => {
+test('an account is paid once for a day, and nothing else in its save moves', async t => {
+    t.mock.method(require('../lib/models/GameRound'), 'find', () => ({ lean: () => [] }));
+    t.mock.method(require('../lib/models/GameRound'), 'insertMany', async () => {});
     const mongoose = require('mongoose');
     const User = require('../lib/models/User');
     const RewardClaim = require('../lib/models/RewardClaim');

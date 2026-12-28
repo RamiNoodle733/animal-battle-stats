@@ -185,6 +185,11 @@ for `/healthz` every 10 minutes. That uses 744 of the workspace's 750 free hours
 31-day month, so it is only safe while no other free service in the same Render
 workspace is running. Owner's decision.
 
+Looked at on December 27, 2026: since December 22 the visits alone keep the backend
+awake, day and night (two wake-ups in five days), so the trigger stays off. The limit is
+the other way round now: a month awake is 744 hours, and every release runs two copies
+for a moment. dashboard.render.com/billing shows the hours used.
+
 ## Run it on this machine
 
 ```sh

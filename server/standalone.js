@@ -604,6 +604,7 @@ async function runApi(req, res, match, query) {
     req.cookies = parseCookies(req.headers.cookie);
     try {
         const buffer = ['GET', 'HEAD'].includes(req.method) ? Buffer.alloc(0) : await readBody(req);
+        if (query.action === 'vip') req.rawBody = buffer;
         req.body = parseBody(buffer, req.headers['content-type']);
     } catch (error) {
         res.status(error.statusCode || 400).json({ success: false, error: error.message });

@@ -21,7 +21,7 @@ export function offerJoin(panel, back) {
     const fallback = panel.querySelector('[data-join-email]');
     panel.querySelector('[data-join-login]').href = `/login?returnTo=${back}`;
     const inside = insideApp(navigator.userAgent, navigator.standalone);
-    fallback.dataset.back = back;
+    if (fallback) fallback.dataset.back = back;
     for (const link of panel.querySelectorAll('[data-join-with]')) {
         const by = link.dataset.joinWith;
         link.href = `/api/auth?action=${by}-start&returnTo=${back}`;
@@ -32,6 +32,22 @@ export function offerJoin(panel, back) {
     }
     if ('asked' in panel.dataset) return;
     panel.dataset.asked = '';
+    if (fallback) offerName(panel, fallback, inside);
+    try { sessionStorage.setItem(ASKED, '1'); } catch { /* storage is blocked */ }
+    measure('offer_view');
+    measure('offer_seen');
+    // Google's one tap comes a moment later: the first look belongs to what there is to keep.
+    signIns().then(({ googleId }) => setTimeout(oneTap, 1800, googleId, panel, back));
+    panel.addEventListener('click', ({ target }) => {
+        const choice = target.closest('[data-join-with], [data-join-email], [data-join-login]');
+        if (!choice) return;
+        measure('offer_click');
+        if (choice.dataset.joinWith) measure(`offer_${choice.dataset.joinWith}`);
+        if ('joinLogin' in choice.dataset) measure('offer_login');
+    });
+}
+
+function offerName(panel, fallback, inside) {
     // Keep the static link until we can handle a tap. Preserve the game's scoped styles.
     const name = document.createElement('button');
     for (const { name: key, value } of fallback.attributes) if (key !== 'href') name.setAttribute(key, value);
@@ -53,17 +69,5 @@ export function offerJoin(panel, back) {
         } finally {
             name.disabled = false;
         }
-    });
-    try { sessionStorage.setItem(ASKED, '1'); } catch { /* storage is blocked */ }
-    measure('offer_view');
-    measure('offer_seen');
-    // Google's one tap comes a moment later: the first look belongs to what there is to keep.
-    signIns().then(({ googleId }) => setTimeout(oneTap, 1800, googleId, panel, back));
-    panel.addEventListener('click', ({ target }) => {
-        const choice = target.closest('[data-join-with], [data-join-email], [data-join-login]');
-        if (!choice) return;
-        measure('offer_click');
-        if (choice.dataset.joinWith) measure(`offer_${choice.dataset.joinWith}`);
-        if ('joinLogin' in choice.dataset) measure('offer_login');
     });
 }

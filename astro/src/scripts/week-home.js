@@ -36,8 +36,8 @@ export function weekLink(place, signedIn) {
         const line = document.createElement('span');
         line.append(heading(place.place, signedIn));
         const second = behind(place);
-        if (place.next) line.append('. ', passLine(place.missing, ''), playerName(place.next.username));
-        else if (second) line.append(`, ${count(place.xp - second.rankedXp)} XP ahead of `, playerName(second.username));
+        if (place.next) line.append('. ', passLine(place.missing, ''), playerName(place.next.username, place.next));
+        else if (second) line.append(`, ${count(place.xp - second.rankedXp)} XP ahead of `, playerName(second.username, second));
         line.append('.');
         link.append(line);
     } else if (place.rows.length) {
@@ -47,7 +47,7 @@ export function weekLink(place, signedIn) {
         const names = document.createElement('span');
         for (const row of place.rows) {
             const pair = document.createElement('span');
-            pair.append(playerName(row.username), ` ${count(row.rankedXp)} XP`);
+            pair.append(playerName(row.username, row), ` ${count(row.rankedXp)} XP`);
             names.append(pair);
         }
         link.append(label, names);

@@ -27,8 +27,10 @@ test('the page has no answer, photo address or way to choose the hidden opponent
     assert.match(intro, /data-no-who>\?\?\?</);
     const page = src('components/ExtremeDiff.astro');
     const over = page.slice(page.indexOf('data-screen="over"'));
-    const order = ['data-title', 'data-total', 'data-strip', 'data-no-paid', 'data-friend-result', '<NextOpponent', 'data-share', 'data-again', 'data-place', 'data-league ', 'data-pay ', '<DailyThree'];
+    const order = ['data-title', 'data-total', 'data-strip', 'data-no-paid', 'data-friend-result', 'data-again', 'data-share', '<WeekPlace', 'data-place', 'data-league ', 'data-pay ', '<DailyThree'];
     for (const [i, name] of order.entries()) assert.ok(over.indexOf(name) > (i ? over.indexOf(order[i - 1]) : -1), name);
+    const [guess, box2] = ['data-screen="guess"', '<NextOpponent'].map((name) => page.indexOf(name));
+    assert.ok(guess < box2 && box2 < page.indexOf('data-screen="game"') && !over.includes('<NextOpponent'), 'the guess has its own screen, the score has none of it');
     const html = 'dist/extreme-diff.html';
     const sections = fs.existsSync(path.join(root, html)) ? read(html).match(/<section[^>]*data-(?:next-opponent|no-reveal)\b[\s\S]*?<\/section>/g) : [box, intro];
     assert.equal(sections.length, 2);

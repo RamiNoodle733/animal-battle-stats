@@ -36,6 +36,9 @@ test('200 legacy saves retain earned progress and receive missing BP exactly onc
 });
 
 test('each level opens the right grounds, even before the first grant', () => {
+    const credits = require('../data/ground-credits.json');
+    assert.deepEqual(Object.keys(credits), grounds.map(({ slug }) => slug));
+    for (const { artist, license, sourcePage } of Object.values(credits)) assert.ok(artist && license && sourcePage.startsWith('https://'));
     for (const { slug } of grounds) for (const size of [96, 800, 1600]) {
         assert.ok(existsSync(join(__dirname, '../images/grounds', slug + '-' + size + '.webp')));
     }

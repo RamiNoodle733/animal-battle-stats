@@ -2,14 +2,12 @@
 // (extreme-diff.mjs) so every page can show whether today's is played without loading them.
 import { EXTRA, FEWEST, KEPT_DAYS } from '../../../lib/extreme-pay.mjs';
 import { DAILY } from '../../../lib/daily-run.mjs';
+import { readTon } from '../scripts/one-ton-save.js';
 import { deviceRun } from './device-run.mjs';
 
 export const ROUNDS = 7;
-const DAY = 86400000;
-const FIRST = Date.UTC(2026, 11, 22);
-
-export const dayNumber = (now) => Math.floor((now - FIRST) / DAY);
-export const dayStart = (day) => FIRST + day * DAY;
+import { DAY } from '../../../lib/game-day.mjs';
+export { dayNumber, dayStart } from '../../../lib/game-day.mjs';
 
 // "7h 12m" until the next seven fights.
 export function untilNext(now) {
@@ -53,19 +51,23 @@ export function canKeep() {
 export function keptRounds() {
     let kept = inHand;
     if (!kept) try { kept = JSON.parse(globalThis.localStorage.getItem(ROUNDS_KEY)); } catch { /* storage is blocked */ }
-    return { top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+    return { ...(Array.isArray(kept?.starts?.starts) && { starts: kept.starts }), top: Number(kept?.top) || 0, wait: Array.isArray(kept?.wait) ? kept.wait.slice(0, EXTRA.most) : [] };
+}
+export function keepStarts(starts) {
+    writeRounds({ ...keptRounds(), starts });
 }
 function writeRounds(kept) {
+    kept = { ...keptRounds(), ...kept };
     inHand = null;
     try { globalThis.localStorage.setItem(ROUNDS_KEY, JSON.stringify(kept)); } catch { inHand = kept; }
 }
 // The ones an account is still paid for today (extremeState in lib/economy.js).
 export const roundsFor = (account) => keptRounds().wait.slice(0, account.extra?.left || 0);
 // `pays`: false once an account has had all of today's.
-export function keepRound({ round, picks, score }, pays = true) {
+export function keepRound({ round, picks, score, start }, pays = true) {
     const { top, wait } = keptRounds();
     const counted = pays && picks.filter(Boolean).length >= FEWEST && !wait.some((one) => one.round === round);
-    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks }].slice(0, EXTRA.most) : wait });
+    writeRounds({ top: Math.max(top, score), wait: counted ? [...wait, { round, picks, ...(start && { start }) }].slice(0, EXTRA.most) : wait });
 }
 export function dropRounds(sent) {
     const { top, wait } = keptRounds();
@@ -76,7 +78,11 @@ export const waits = (today) => unsaved(null, today).some(({ day }) => day === t
 // Without an account: the streak in this browser, and the BattlePoints an account would be paid for it.
 export function onThisDevice(today) {
     const { streak, saving, ended, counted, days } = deviceRun(today);
-    const rounds = keptRounds().wait.length;
+    const { wait, starts } = keptRounds();
+    const first = starts?.day === today && !starts.attached && starts.starts[0];
+    const pending = first && first.startsWith('ton-') && Object.values(readTon().runs || {}).some(row =>
+        row.pending && row.attempt === first && row.picks?.length >= 3);
+    const rounds = wait.length + Number(Boolean(pending));
     const sum = key => days.reduce((total, row) => total + row[key], rounds * EXTRA[key]);
     return { streak, saving, ended, coins: sum('coins'), xp: sum('xp'), played: counted };
 }

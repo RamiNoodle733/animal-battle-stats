@@ -91,12 +91,16 @@ const jsonLd = [
                 <a href="/extreme-diff" class="gh-daily">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
                     <img class="gh-logo" src={stamped('/images/games/extreme-diff/logo-400.webp')} width="400" height="265" alt="Extreme Diff" />
-                    <small>Daily</small>
+                    <small>7 free fights daily</small>
                 </a>
                 <a href="/rare-spawn" class="gh-daily gh-rare">
                     <img class="gh-arena" src={rarest.photo} width="640" height="480" alt="" />
                     <i aria-hidden="true">+{rarest.points}</i>
                     <span><b>Rare Spawn</b><small>New daily</small></span>
+                </a>
+                <a href="/one-ton" class="gh-daily gh-beat">
+                    <i aria-hidden="true"><img src={getAnimal('african-lion').img.thumb} width="76" height="54" alt="" /></i>
+                    <span><b>One Ton</b><small>2,000 lb a day</small></span>
                 </a>
                 <a href="/common-spawn" class="gh-daily gh-beat">
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
@@ -130,6 +134,11 @@ const jsonLd = [
                     <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
                     <i aria-hidden="true"><img src={getAnimal('grizzly-bear').img.thumb} width="76" height="54" alt="" /><img src={getAnimal('bengal-tiger').img.thumb} width="76" height="54" alt="" /></i>
                     <span><b>Animal Bracket</b><small>Who’s stronger?</small></span>
+                </a>
+                <a href="/nfl-mascots" class="gh-daily gh-bracket">
+                    <img class="gh-arena" src={stamped('/images/games/extreme-diff/land-800.webp')} width="800" height="450" alt="" />
+                    <i aria-hidden="true">{['bison', 'african-lion'].map(slug => <img src={getAnimal(slug).img.thumb} width="76" height="54" alt="" />)}</i>
+                    <span><b>NFL animals</b><small>Pick your team</small></span>
                 </a>
                 <a href="/six-orcas">
                     <img src={getAnimal('orca').img.thumb} width="76" height="54" alt="" />
@@ -184,7 +193,7 @@ const jsonLd = [
     .gh-team small { display: block; font: 700 .75rem/1.4 var(--font-body); letter-spacing: 0; text-transform: none; }
     .gh-head .screen-title { font-size: clamp(2rem, 3vw, 2.8rem); }
     .gh-head .screen-sub { margin: 4px 0 0; }
-    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+    .gh-rounds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
     .gh-rounds a {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 100px; padding: 5px 2px;
         border: 1px solid var(--line-2); border-radius: 12px; color: var(--text-2); text-align: center;
@@ -238,13 +247,14 @@ const jsonLd = [
     .gh-legal { display: flex; align-items: flex-start; gap: 5px; margin: 0; font-size: 0.68rem; line-height: 1.4; color: var(--dim); }
     .gh-legal :global(.rbx-mark) { flex: none; margin-top: 2px; }
     .gh-legal a { color: var(--text-2); text-decoration: underline; }
-    /* ten tiles in one row: on a small laptop the second line would wrap */
+    /* On a small laptop the second line would wrap. */
     @media (min-width: 1041px) and (max-width: 1279px) {
         .gh-rounds small { display: none; }
     }
     @media (max-width: 1040px) {
         .gh-head { grid-template-columns: 1fr auto; gap: 6px; }
-        .gh-rounds { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .gh-rounds { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .gh-rounds a:not(.gh-daily) > img { max-width: 100%; }
         .gh-rounds a { min-height: 84px; }
         .gh-team { min-height: 44px; padding: 0 10px; gap: 4px; font-size: 1.08rem; }
         .gh-team small { font-size: .68rem; }

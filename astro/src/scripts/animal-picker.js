@@ -4,7 +4,7 @@ import { searchAnimals } from '../lib/animal-search.mjs';
 
 // blocked(slug): why an animal can't enter, or nothing. look(animal): the one that would go in now, or null.
 // pick(slug): it was sent. hint(): what to say while nothing is typed.
-export function animalPicker(root, { blocked, look, pick, hint, prefix = '' }, { label, jokeFor, notHere, error, shake = true }) {
+export function animalPicker(root, { blocked, look, pick, hint, prefix = '', include }, { label, jokeFor, notHere, error, shake = true }) {
     const $ = (selector) => root.querySelector(selector.replace('data-', 'data-' + prefix));
     const [input, list] = [$('[data-input]'), $('[data-list]')];
     const touch = matchMedia('(pointer: coarse)');
@@ -21,7 +21,9 @@ export function animalPicker(root, { blocked, look, pick, hint, prefix = '' }, {
         const joke = query && !found.length && jokeFor ? jokeFor(query) : null;
         if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
         // Animals that can enter come first, then the one with that name, then whole words: "bear" means a Polar Bear before a Bearded Vulture.
-        const rank = (animal) => (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
+        if (include) found = found.filter(animal => include(animal, query));
+        const rank = (animal) => include && animal.n.toLowerCase() === query.toLowerCase() ? -1 :
+            (blocked(animal.s) ? 4 : 0) + (animal === sure ? 0 : animal.n.toLowerCase().split(/[\s-]+/).includes(word) ? 1 : 2);
         matches = found.sort((a, b) => rank(a) - rank(b)).slice(0, 6);
         active = 0;
         list.innerHTML = matches.map((animal, index) => {

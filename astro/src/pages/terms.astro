@@ -12,6 +12,7 @@ const SECTIONS = [
     ['rules', 'Community rules'],
     ['content', 'What you post'],
     ['points', 'BattlePoints, cards and looks'],
+    ...(import.meta.env.PUBLIC_ABS_VIP === 'on' ? [['vip', 'VIP']] : []),
     ['roblox', 'The Roblox game'],
     ['ours', 'Our content'],
     ['no-warranty', 'No guarantees'],
@@ -24,7 +25,7 @@ const SECTIONS = [
 
     <section id="about">
         <h2>The site</h2>
-        <p>{SITE.name} is a free site about real animals: stats, rankings, tier lists, "who would win" matchups, votes, tournaments and cards. It's an independent fan project. It isn't affiliated with or endorsed by Roblox Corporation, Google or any other company named on the site.</p>
+        <p>{SITE.name} is a site about real animals with free access to stats, rankings, tier lists, "who would win" matchups, votes, tournaments and cards. It's an independent fan project. It isn't affiliated with or endorsed by Roblox Corporation, Google or any other company named on the site.</p>
         <p>Every fight on the site is hypothetical. Ratings and predictions come from a model built on published research, and they're estimates for fun and learning, not facts about real fights. We never support making animals fight or harming them in any way.</p>
     </section>
 
@@ -71,6 +72,13 @@ const SECTIONS = [
             <li>Site rewards stay on the site. They never turn into anything in the Roblox game.</li>
         </ul>
     </section>
+
+    {import.meta.env.PUBLIC_ABS_VIP === 'on' && <section id="vip">
+        <h2>VIP on animalbattlestats.com</h2>
+        <p>One payment through Stripe buys 30 days, forever, or forever with three places for friends. Nothing renews. Under 18? Ask a parent first.</p>
+        <p>VIP gives unlimited Extreme Diff and One Ton, past Extreme Diff days, a gold name and a number. Extra access earns no prizes. Gifts go to the player you choose. Anyone signed in with the friends link can take a remaining place.</p>
+        <p>Write to us within 14 days for your money back. Refunds and lost disputes remove access for everyone on that payment. Deleting your account ends your VIP and closes any unused places.</p>
+    </section>}
 
     <section id="roblox">
         <h2>The Roblox game</h2>

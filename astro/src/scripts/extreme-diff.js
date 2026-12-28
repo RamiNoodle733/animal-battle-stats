@@ -12,16 +12,16 @@ import { lookUp, spelledLike } from '../lib/animal-names.mjs';
 import { say, tongue, named, heavy, until } from '../lib/tongue.mjs';
 import { saveKey, savedGame, finished, keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA, packGrades } from '../../../lib/extreme-pay.mjs';
-import { REGULARS, comments, shout, taunt, pinned, notAnAnimal, speakAs } from '../lib/extreme-diff-comments.mjs';
 import { makeShow, drawName, still } from './extreme-diff-show.js';
 import { remember } from './extreme-record.js';
-import { makeRivals } from './extreme-diff-rivals.js';
 import { makeWorld } from './extreme-diff-world.js';
+import { extraRounds } from './extra-rounds.js';
+import { counts, startId } from '../../../lib/allowance.mjs';
 import { toModel } from './fighter.js';
 import { learn, translate, chooser } from './tongue.js';
 import { arenaOf } from '../lib/barely.mjs';
 import { notHere } from './real-animal.js';
-import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, translateDays } from './site.js';
+import { loadAnimalIndex, searchAnimals, artVars, escapeHtml as esc, freshPage, toast, visitor, gamesSaved, translateDays } from './site.js';
 import { measure } from './analytics.js';
 import { sfx } from './sfx.js';
 import { answerFirst } from './answer-first.js';
@@ -32,6 +32,8 @@ const $ = (selector) => root.querySelector(selector);
 const show = makeShow(root);
 const touch = matchMedia('(pointer: coarse)');
 const today = dayNumber(Date.now());
+const resume = /^#continue-(\d{1,5})(?:-([\w-]+))?$/.exec(location.hash);
+const archive = import.meta.env.PUBLIC_ABS_VIP === 'on' && /^#past(\d*)$/.exec(location.hash);
 let made, wanted, sets; // Themed rounds and warm-ups only come from a link.
 const direct = location.hash === '#guess';
 const more = location.hash === '#more';
@@ -152,7 +154,7 @@ function drawScore() {
     $('[data-warm]').hidden = !warm;
     for (const node of root.querySelectorAll('.xd-pips, .xd-score')) node.hidden = warm;
     const total = totalOf(game.results);
-    const chase = game.practice ? null : rivals.chase(total, league?.scores());
+    const chase = game.practice ? null : rivals?.chase(total, league?.scores());
     $('[data-score]').textContent = total;
     $('[data-chase]').textContent = chase || say('points');
     $('[data-chase]').classList.toggle('chase', Boolean(chase));
@@ -209,7 +211,9 @@ function startRound() {
     toTop();
     if (!waits || !touch.matches) input.focus({ preventScroll: true }); // no phone opens its keyboard without a tap
     show.enter('them');
-    if (fresh) setTimeout(() => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(taunt('start', { them, wet, final: at === ROUNDS - 1 })); }, 520);
+    const greet = () => { if (root.dataset.phase === 'pick' && game.picks.length === at) show.speak(talk.taunt('start', { them, wet, final: at === ROUNDS - 1 })); };
+    prepareTalk().then(seats).catch(() => {});
+    if (fresh) setTimeout(() => prepareTalk().then(greet).catch(() => {}), 520);
     // The next opponent's picture is ready before its fight starts.
     const next = game.rounds[at + 1];
     if (next) for (const size of ['i', 'm']) new Image().src = animals.get(next.slug)[size];
@@ -231,7 +235,7 @@ function tick() {
         if (lastSecond !== null) {
             if (seconds === 10) {
                 $('[data-soon]').textContent = say('10 seconds left');
-                show.speak(taunt('late', { them: animals.get(game.rounds[game.picks.length].slug) }));
+                if (talk) show.speak(talk.taunt('late', { them: animals.get(game.rounds[game.picks.length].slug) }));
             }
             if (seconds <= 5 && seconds > 0) sfx.countdown();
         }
@@ -254,7 +258,7 @@ function suggest() {
     const query = input.value.trim();
     if (query && !game.startedAt) game.startedAt = Date.now();
     let { found, word, sure } = !query ? { found: [], word: '', sure: null } : search ? search(query) : lookUp(roster, query, searchAnimals);
-    const joke = query && !found.length ? notAnAnimal(query) : null;
+    const joke = query && !found.length ? talk?.notAnAnimal(query) : null;
     if (query && !found.length && !joke && !search) found = spelledLike(roster, query);
     // Animals that can enter come first, then the one with that name ("killer whale" is the Orca), then whole words: "bear"
     // means a Polar Bear before a Bearded Vulture.
@@ -308,14 +312,15 @@ const FACES = { hit: ['😱', '😬', '👀', '🔥'], hush: ['😨', '👀'], e
 function crowd(beat, count = 1) {
     const round = game.rounds[game.results.length - 1];
     const fighting = [round.slug, game.picks.at(-1)];
-    const seats = game.crowd.filter((slug) => !fighting.includes(slug));
     if (FACES[beat]) show.react(FACES[beat], beat === 'end' ? 9 : beat === 'stomp' ? 6 : 3);
+    if (!talk) return;
+    const watching = seats().filter((slug) => !fighting.includes(slug));
     for (let i = 0; i < count; i += 1) {
-        const open = seats.filter((slug) => slug !== lastSeat);
+        const open = watching.filter((slug) => slug !== lastSeat);
         lastSeat = open[Math.floor(Math.random() * open.length)];
         const animal = animals.get(lastSeat);
-        let text = shout(beat);
-        for (let tries = 0; shouted.includes(text) && tries < 6; tries += 1) text = shout(beat);
+        let text = talk.shout(beat);
+        for (let tries = 0; shouted.includes(text) && tries < 6; tries += 1) text = talk.shout(beat);
         shouted.push(text);
         setTimeout(() => { if (root.dataset.phase === 'fight') show.post({ img: animal.i, name: animal.n, text }); }, still ? 0 : i * 170);
     }
@@ -383,6 +388,24 @@ async function send(slug) {
     sending = true;
     clearInterval(ticking);
     const at = game.picks.length;
+    const kind = game.warm ? 'sent' : game.past ? 'past' : game.themed ? 'theme' : game.practice ? 'extra' : 'daily';
+    if (slug && !game.answered && counts(kind)) {
+        // Two devices can draw the same seven. Only a retry of this attempt shares its slot.
+        game.start ??= startId(kind, game.day);
+        const result = await extras.start(game.start, slug);
+        if (result?.stale) return freshPage();
+        if (!result?.accepted) {
+            sending = false;
+            if (!result) {
+                toast(say('Could not save this answer. Try again.'));
+                game.startedAt = null;
+                return startRound();
+            }
+            return blockedRound(game.day, game.themed);
+        }
+        game.answered = true;
+        game.pays = result.position <= EXTRA.most;
+    }
     const round = game.rounds[at];
     const mine = slug ? animals.get(slug) : null;
     const them = animals.get(round.slug);
@@ -455,7 +478,9 @@ function verdict(result, { mine, them, missed, words, wet }) {
     panel.className = `xd-verdict g-${result.grade}`;
     // Somebody new hasn't seen what a fight counts yet.
     $('[data-line]').innerHTML = `<b>${result.points ? `+${result.points}` : 0}${warming() && result.points !== 1 ? ` <small>${say('points')}</small>` : ''}</b><span><span class="visually-hidden">${labelOf(result.grade)}. </span>${headline(result, mine, them)}</span>`;
-    $('[data-comments]').innerHTML = comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join('');
+    const chat = () => { if (game.results.at(-1) === result) $('[data-comments]').innerHTML = talk.comments({ words, result, mine, them, wet, said: game.said }).map(commentRow).join(''); };
+    $('[data-comments]').innerHTML = '';
+    if (talk) chat(); else prepareTalk().then(chat).catch(() => {});
     const beaten = result.end === 'win' && (!missed.length || result.hp <= missed[0].hp);
     const closer = leftOut(engine, models[wet ? 'water' : 'land'], them.s, wet ? 'water' : 'land', beaten ? result.hp : missed[0]?.hp);
     $('[data-missed-title]').textContent = say(closer ? 'These barely win:' : beaten ? 'Nobody gets closer. Next best:' : 'Closest wins you missed:');
@@ -472,9 +497,23 @@ function verdict(result, { mine, them, missed, words, wet }) {
 /* ---------------------------------------------------------------- the score */
 
 // Seven more, and what they pay as long as they do.
+const seed = () => Math.floor(Math.random() * EXTRAS);
+let nextSeed = seed();
+const backTo = (day, themed) => '/extreme-diff#continue-' + day + (themed ? '-' + made.key : '');
+function blockedRound(day, themed) {
+    clearInterval(ticking);
+    screen('limit');
+    extras.draw(false, backTo(day, themed), true);
+    toTop();
+}
 function drawAgain() {
+    if (root.dataset.phase !== 'over') return;
     const todays = game.themed && !finishedOn(today);
-    $('[data-again]').innerHTML = `<span>${say(todays ? 'Play today’s 7' : 'Play 7 more')}${!todays && pay.more() > 0 ? `<small>+${EXTRA.coins} BP</small>` : ''}</span>`;
+    const label = extras.draw(todays, backTo(nextSeed, false));
+    $('[data-share]').hidden = game.practice && !extras.blocked();
+    const reward = !todays && extras.position() < EXTRA.most && pay.more() > 0 ? '+' + EXTRA.coins + ' BP +' + EXTRA.xp + ' XP' : '';
+    const detail = [reward, label].filter(Boolean).join(' · ');
+    $('[data-again]').innerHTML = '<span>' + say(todays ? 'Play today’s 7' : 'Play 7 more fights') + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</span>';
 }
 // An extra round, and how it did against the best one so far.
 function extraLine(score) {
@@ -494,12 +533,12 @@ function over({ replay = false } = {}) {
     const score = totalOf(game.results);
     const rank = rankFor(game.results);
     const best = game.results.reduce((top, result, index) => (result.points > (game.results[top]?.points ?? 0) ? index : top), -1);
-    $('[data-kind]').textContent = game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score) : say('Day {n}', { n: game.day + 1 });
+    $('[data-kind]').textContent = import.meta.env.PUBLIC_ABS_VIP === 'on' && game.past ? say('Day {n}, practice', { n: game.day + 1 }) : game.themed && made.line ? `${made.line}. ${say('Not counted')}` : game.practice ? extraLine(score) : say('Day {n}', { n: game.day + 1 });
     $('[data-title]').textContent = say(rank.title);
     $('[data-strip]').innerHTML = game.results.map((result) => `<li class="g-${result.grade}"></li>`).join('');
     finish.showRoundRecord($('[data-round-record]'), game, today);
     $('[data-pinned]').style.setProperty('--said', `"${say('Pinned')}"`);
-    $('[data-pinned]').innerHTML = commentRow(pinned(rank.key, game.results));
+    $('[data-pinned]').innerHTML = commentRow(talk.pinned(rank.key, game.results));
     $('[data-rows]').innerHTML = game.rounds.map((round, index) => {
         const result = game.results[index];
         const mine = animals.get(game.picks[index]);
@@ -514,16 +553,18 @@ function over({ replay = false } = {}) {
     rivals.over(game.practice ? null : { score, grades: packGrades(game.results.map(({ grade }) => grade)) });
     $('[data-status]').textContent = '';
     $('[data-copy]').hidden = true;
-    $('[data-share]').hidden = game.practice;
-    const actions = $('.xd-actions');
-    if (game.practice) $('[data-pay]').after(actions, $('[data-status]'));
-    else $('[data-next-opponent]').after(actions, $('[data-status]'));
     $('.xd-result').classList.toggle('extra', game.practice);
-    $('[data-again]').classList.toggle('btn-gold', game.practice);
     $('[data-yesterday]').hidden = today < 1;
     drawRecord();
-    if (game.themed) pay.hide(); else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score }, !replay); else pay.show(!replay);
+    nextSeed = seed();
     drawAgain();
+    if (game.past && import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        const { day, picks } = game;
+        import('./past-days.js').then(({ savePast }) => savePast(day, picks, score));
+    }
+    if (game.themed || game.past) pay.hide();
+    else if (game.practice) pay.extra({ round: game.day, picks: game.picks, score, start: game.start, pays: game.pays }, !replay);
+    else pay.show(!replay);
     const number = $('[data-total]');
     if (still || replay) number.textContent = score;
     else {
@@ -568,7 +609,7 @@ function countdown() {
     const node = $('[data-countdown]');
     const run = dayRun();
     const counted = account ? (run.counted ?? Boolean(run.game)) : run.played;
-    if (root.dataset.phase !== 'guess') remind?.(counted && finishedOn(today) && !newDay());
+    if (root.dataset.phase !== 'guess') remind?.(((counted && finishedOn(today)) || Boolean(root.dataset.resume)) && !newDay());
     if (newDay()) {
         if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
         return;
@@ -597,6 +638,10 @@ function yesterday() {
 // A score that is on an account goes out under the player's name, with their animal in the picture
 // (server/player-links.js). Anyone else's travels in the address.
 function shareText() {
+    if (game.practice) {
+        const url = new URL('/extreme-diff', location.origin);
+        return { words: say('Challenge a friend') + ' · Extreme Diff', url: url.href };
+    }
     const { username, requiresUsernameChange } = window.ABS_USER || {};
     const named = username && !requiresUsernameChange && account?.game?.day === game.day;
     const url = new URL(named ? `/beat/${username}` : '/extreme-diff', location.origin);
@@ -627,9 +672,9 @@ async function share() {
 
 /* ---------------------------------------------------------------- starting */
 
-function begin(day, practice, themed = false) {
+function begin(day, practice, themed = false, past = false) {
     const saved = practice ? null : savedGame(day);
-    const ordinary = practice ? dealExtra(day, pools) : deal(day, pools);
+    const ordinary = practice && !past ? dealExtra(day, pools) : deal(day, pools);
     const rounds = themed ? sets.dealSet(made, day, { secret: secretOn(today, pools), ordinary }) : ordinary;
     // A saved pick from an older version of the game that can't fight any more ends the saved run there.
     const kept = Array.isArray(saved?.picks) ? saved.picks.slice(0, ROUNDS) : [];
@@ -637,10 +682,15 @@ function begin(day, practice, themed = false) {
     const picks = bad < 0 ? kept : kept.slice(0, bad);
     if (bad >= 0) try { localStorage.removeItem(saveKey(day)); } catch { /* storage is blocked, so nothing is saved */ }
     const startedAt = picks.length < ROUNDS && Number(saved?.startedAt) > 0 ? Math.min(Number(saved.startedAt), Date.now()) : null;
-    // A dozen animals take their seats, and their faces load before anyone needs them.
-    const seats = Object.keys(REGULARS).filter((slug) => animals.has(slug)).sort(() => Math.random() - 0.5).slice(0, 14);
-    for (const slug of seats) new Image().src = animals.get(slug).i;
-    game = { day, practice, themed, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: seats };
+    game = { day, practice, themed, past, rounds, picks, startedAt, results: picks.map((slug, index) => resultFor(slug, rounds[index])), said: new Set(), crowd: null };
+}
+// A dozen animals take their seats, and their faces load before anyone needs them.
+function seats() {
+    if (!game.crowd) {
+        game.crowd = Object.keys(talk.REGULARS).filter((slug) => animals.has(slug)).sort(() => Math.random() - 0.5).slice(0, 14);
+        for (const slug of game.crowd) new Image().src = animals.get(slug).i;
+    }
+    return game.crowd;
 }
 
 // The way in: how far today's game is, and who is waiting.
@@ -651,7 +701,7 @@ function intro() {
     const back = today > 0 && finishedOn(today - 1);
     $('[data-yesterday-first]').hidden = !back;
     $('[data-meaning]').hidden = back || tongue() !== 'en';
-    rivals.intro(played);
+    rivals?.intro(played);
     if (league) league.intro();
     else $('[data-league-new]').hidden = false;
     world.intro();
@@ -671,8 +721,11 @@ function running() {
 }
 function start(guess = false) {
     begin(today, false);
-    if (game.picks.length === ROUNDS && !wanted) over({ replay: true });
-    else if (guess && !opponent.pending(animals)) screen('guess');
+    const done = game.picks.length === ROUNDS && !wanted;
+    if (guess && !opponent.pending(animals)) {
+        $('[data-guess-play]').textContent = say(done ? 'Play 7 more fights' : 'Play today’s fights');
+        screen('guess');
+    } else if (done) over({ replay: true });
     else intro();
 }
 // The game kept for today has changed under this page. An extra round goes on, and a fight is seen through first:
@@ -684,29 +737,49 @@ function restart() {
     if (played && root.dataset.phase === 'over') toast(say('You already finished today. This is the score that counts.'));
 }
 const animalNamed = (name) => roster.find(({ n, en = n }) => en === name); // the server knows the English names
-const rivals = makeRivals({ root, today, animalNamed });
+// A friend's link, a league or rivals from an earlier visit need this at once, everybody else with the first pick.
+let rivals, loadingRivals;
+function prepareRivals() {
+    loadingRivals ||= import('./extreme-diff-rivals.js').then(({ makeRivals }) => {
+        rivals = makeRivals({ root, today, animalNamed });
+        if (game && root.dataset.phase === 'intro') rivals.intro(game.picks.length);
+    }).catch((error) => { loadingRivals = null; throw error; }); // the next try asks again
+    return loadingRivals;
+}
 // A guest with no league needs only the start button until they tap it.
 let league, loadingLeague;
 function prepareLeague() {
     loadingLeague ||= import('./extreme-diff-league.js').then(({ makeLeague }) => {
         league = makeLeague({ root, today: () => today, animalNamed, animalOf: slug => animals.get(slug), finished: () => scored(today) });
-    });
+    }).catch((error) => { loadingLeague = null; throw error; });
     return loadingLeague;
 }
 $('[data-league-new]').addEventListener('click', () => {
     if (!league) prepareLeague().then(() => league.start()).catch(retry);
 });
 const world = makeWorld({ root, today, animalNamed, onNext(number) { nextNumber = number; pay?.next(number); } });
-const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
+const mode = () => (game.themed ? `set-${made.theme}` : game.practice ? 'practice' : rivals?.dared() ? 'friend' : league?.invited() ? 'league' : 'daily');
 // A new visitor can start without downloading the score and guess screens.
 // Start fetching them at the first pick, well before the seventh verdict.
 let finish, pay, opponent, remind, loadingFinish, nextNumber;
+// What everybody says (lib/extreme-diff-comments.mjs) comes with the first pick, in the reader's own language.
+let talk, loadingTalk;
+function prepareTalk() {
+    loadingTalk ||= Promise.all([import('../lib/extreme-diff-comments.mjs'), learned]).then(([lines, reader]) => {
+        if (reader) lines.speakAs(reader.jokes);
+        talk = lines;
+    }).catch((error) => { loadingTalk = null; throw error; });
+    return loadingTalk;
+}
+const extras = extraRounds(root, today, drawAgain, visible => remind?.(visible), () => totalOf(game.results) >= 420);
 function prepareFinish() {
-    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague()]).then(([module]) => {
+    loadingFinish ||= Promise.all([import('./extreme-diff-finish.js'), prepareLeague(), prepareRivals(), prepareTalk()]).then(([module]) => {
         finish = module;
         const { makePay, makeNext, makeReminder } = module;
         remind = makeReminder({ box: $('[data-remind]'), today, back: finishedOn(today - 1), run: () => dayRun().streak });
         pay = makePay({
+            resume: extras.back,
+            told: extras.told,
             root,
             today,
             still,
@@ -718,7 +791,7 @@ function prepareFinish() {
         });
         opponent = makeNext({
             root, today, back: finishedOn(today - 1) && !savedGame(today - 1).elsewhere, pay, remind, still,
-            showIntro: () => root.dataset.phase === 'guess' ? intro() : screen('intro')
+            showIntro: () => root.dataset.phase === 'guess' ? start() : screen('intro')
         });
         if (nextNumber) pay.next(nextNumber);
         if (roster.length) opponent.load(roster, search, animals);
@@ -730,15 +803,16 @@ $('[data-guess-next]').addEventListener('click', (event) => {
     event.preventDefault();
     if (newDay()) return location.reload();
     clearInterval(ticking);
-    if (finishedOn(today)) start();
-    else screen('guess');
+    start(true);
     toTop();
 });
-$('[data-guess-play]').addEventListener('click', () => {
+$('[data-guess-play]').addEventListener('click', async () => {
     measure('guess_play');
     history.replaceState(history.state, '', location.pathname + location.search);
     if (newDay()) return location.reload();
-    start();
+    if (finishedOn(today)) await extras.ready;
+    if (root.dataset.phase !== 'guess') return;
+    if (finishedOn(today) && !extras.blocked()) extra(); else start();
     toTop();
 });
 
@@ -796,7 +870,23 @@ $('[data-play]').addEventListener('click', () => {
 });
 $('[data-next]').addEventListener('click', () => { sfx.select(); next(); });
 $('[data-share]').addEventListener('click', share);
-const extra = (themed = false) => { sfx.go(); begin(Math.floor(Math.random() * EXTRAS), true, themed); startRound(); };
+function extra(themed = false, day = nextSeed) {
+    if (newDay()) return location.reload();
+    if (extras.blocked()) return blockedRound(day, themed);
+    sfx.go();
+    begin(day, true, themed);
+    startRound();
+}
+async function calendar(day = null) {
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        const { pastDays } = await import('./past-days.js');
+        return pastDays(root, today, (value) => { sfx.go(); begin(value, true, false, true); startRound(); }, day);
+    }
+}
+if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+    $('[data-days]').hidden = today < 1;
+    $('[data-days]').addEventListener('click', () => calendar());
+}
 $('[data-again]').addEventListener('click', () => { if (game.themed && !finishedOn(today)) { sfx.go(); start(); } else extra(); });
 for (const button of root.querySelectorAll('[data-yesterday], [data-yesterday-first]')) button.addEventListener('click', yesterday);
 for (const sheet of root.querySelectorAll('dialog')) sheet.addEventListener('click', (event) => { if (event.target === event.currentTarget || event.target.closest('[data-close]')) event.currentTarget.close(); });
@@ -853,7 +943,8 @@ root.addEventListener('click', (event) => {
 // A stalled connection never fails, it just never answers.
 const patience = setTimeout(retry, 15000);
 // The player's own language, with the jokes people write there.
-const learned = learn(import.meta.glob('../../../data/tongues/daily/??.json'));
+const learned = learn(import.meta.glob('../../../data/tongues/daily/??.json'),
+    import.meta.env.PUBLIC_ABS_VIP === 'on' ? import.meta.glob('../../../data/tongues/vip/??.json') : {});
 const questions = document.querySelector('.about'); // under the start screen (pages/extreme-diff.astro)
 function inWords() {
     translate(root);
@@ -871,7 +962,6 @@ midnight();
 learned.then((reader) => {
     if (!reader) return;
     for (const node of document.querySelectorAll('[data-in-english]')) node.hidden = true; // pages and answers that are only in English
-    speakAs(reader.jokes);
     inWords();
     $('[data-day]').textContent = say('New every day: {n} fights, {seconds} seconds each', { n: ROUNDS, seconds: SECONDS });
 });
@@ -879,20 +969,22 @@ if (questions) chooser(questions, learned);
 // A player's guess or score can be from another device. Guests don't wait, and a stalled lookup still lets them play.
 let member = false;
 try { member = Boolean(localStorage.getItem('abs:in')); } catch { /* storage is blocked */ }
-const accountReady = (direct && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
+const accountReady = resume ? gamesSaved.then(extras.refresh) : (direct && member || more) && Promise.race([visitor, new Promise((resolve) => setTimeout(resolve, 2000))]);
 const theme = location.hash && !direct && !more && location.hash !== '#league' && import('../lib/extreme-sets.mjs');
 let inLeague = location.pathname.startsWith('/league/') || location.hash === '#league';
 try { inLeague ||= Boolean(localStorage.getItem('abs:leagues')); } catch { /* storage is blocked */ }
-const returning = direct || more || member || finishedOn(today) || finishedOn(today - 1)
+let met = inLeague || location.pathname.startsWith('/beat/') || new URLSearchParams(location.search).has('beat');
+try { met ||= Boolean(localStorage.getItem('abs-rivals')); } catch { /* storage is blocked */ }
+const returning = resume || archive || direct || more || member || finishedOn(today) || finishedOn(today - 1)
     || new URLSearchParams(location.search).has('from') || keptRounds().wait.length
     || Array.from({ length: 9 }, (_, i) => readGuess(today + 1 - i)).some(Boolean);
 visitor.then(user => {
     if (user && game && root.dataset.phase === 'pick') drawGround();
     if (user && !returning) prepareFinish().catch(retry);
 });
-Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague()]).then(([loaded, reader, themes]) => {
+Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepareFinish(), inLeague && prepareLeague(), met && prepareRivals()]).then(([loaded, reader, themes]) => {
     sets = themes;
-    made = sets && sets.setFrom(location.hash, tongue());
+    made = sets && sets.setFrom(resume?.[2] || location.hash, tongue());
     wanted = Boolean(made);
     clearTimeout(patience);
     if (!loaded.length) throw new Error('No animals');
@@ -911,8 +1003,10 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
     const slug = asked && (animals.has(asked) ? asked : lookUp(roster, asked.replace(/-/g, ' '), searchAnimals).sure?.s);
     const foe = slug && warmUp(slug, today, pools, arenaOf(engine, models, slug, pools));
     delete root.dataset.coming;
-    if (more) history.replaceState(null, '', location.pathname + location.search);
-    if (more && finishedOn(today)) extra();
+    if (more || resume || archive) history.replaceState(null, '', location.pathname + location.search);
+    if (resume) { wanted = false; extra(Boolean(made), Number(resume[1])); }
+    else if (archive) { start(); calendar(archive[1] ? Number(archive[1]) : null); }
+    else if (more && finishedOn(today)) extra();
     else if (foe) warm(foe, tapped); else start(direct);
     opponent?.load(roster, search, animals);
     delete root.dataset.direct;
@@ -926,16 +1020,17 @@ Promise.all([loadAnimalIndex(), learned, theme, accountReady, returning && prepa
 // follows a game that another tab has taken further.
 function checkDay() {
     if (document.hidden || !roster.length) return;
-    if (root.dataset.phase === 'guess') {
-        if (!newDay() && finishedOn(today)) return start();
-        return opponent.countdown();
-    }
+    if (root.dataset.phase === 'guess') return opponent.countdown();
+    if (['over', 'limit'].includes(root.dataset.phase) && newDay() && root.dataset.resume) return freshPage();
     if (root.dataset.phase === 'over') countdown();
     if (root.dataset.phase === 'pick' && !game.practice && passed(savedGame(today))) return restart();
     if (root.dataset.phase !== 'intro') return;
     if (newDay()) freshPage();
     else if ((savedGame(today)?.picks.length || 0) > game.picks.length) start();
 }
-document.addEventListener('visibilitychange', checkDay);
+document.addEventListener('visibilitychange', () => {
+    checkDay();
+    if (!document.hidden && root.dataset.phase === 'over') extras.refresh();
+});
 window.addEventListener('pageshow', ({ persisted }) => { if (persisted) checkDay(); });
 setInterval(checkDay, 30000);

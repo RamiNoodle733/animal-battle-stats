@@ -4,18 +4,18 @@ import { LABELS, MAX_SCORE, rankOf } from '../lib/extreme-diff.mjs';
 import { BARS, weeksOf } from '../lib/extreme-diff-calendar.mjs';
 import { dayNumber, onThisDevice, savedGame, untilNext } from '../lib/extreme-diff-day.mjs';
 import { deviceRecord, prepareRecord, recordSaved } from './extreme-record.js';
-import { showRecord } from './profile-record.js';
 import { grounds, goal, photo } from './ground.js';
 import { stand } from './levels.js';
 import { drawStage, drawXp } from './player-stage.js';
 import { addedHtml, askRivals, formHtml, listen, ranked, rowHtml, waiting } from './rivals.js';
-import { artVars, authApi, escapeHtml as esc, gamesSaved, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
+import { artVars, authApi, escapeHtml as esc, gamesSaved, gamesUploaded, loadAnimalIndex, loginHere, tagHtml, toast, visitor } from './site.js';
 import { measure } from './analytics.js';
 import { loadGame, trainerHtml } from './roblox-trainer.js';
 import { sfx } from './sfx.js';
 
 const root = document.querySelector('[data-profile]');
 const $ = (selector) => root.querySelector(selector);
+const requestedGame = new URLSearchParams(location.search).get('game');
 const publicName = decodeURIComponent(location.pathname.split('/')[2] || '');
 const own = !publicName;
 let yours = own; // whoever is looking is the player it's about: also on their own public link
@@ -35,6 +35,15 @@ function paintWho() {
     const { title, frame, place } = own ? player.economy : player;
     const animal = animals.get(String(player.profileAnimal || '').toLowerCase());
     drawStage(root, { name, title, frame, animal, place, level: player.level || 1, nobody: own ? '<button class="btn" type="button" data-p-pick>Pick your animal</button>' : '' });
+    if (import.meta.env.PUBLIC_ABS_VIP === 'on') {
+        if (player.vip) {
+            $('[data-p-name]').style.color = 'var(--gold, #f6c660)';
+            const badge = $('[data-p-title]');
+            badge.hidden = false;
+            badge.textContent = 'VIP #' + player.vipNumber + (title ? ' · ' + title : '');
+        }
+        import('./vip-profile.js').then(({ profile }) => profile($('[data-membership]'), player, own));
+    }
     drawXp($('[data-p-xpbar]'), $('[data-p-xptext]'), Number(player.xpProgress ?? player.xp) || 0, Number(player.xpNeeded || player.xpToNext) || 0);
     $('[data-ground-next]').textContent = goal(player);
     if (own) paintPlaces(place);
@@ -363,21 +372,30 @@ async function loadRecord() {
     if (yours) {
         await gamesSaved;
         await recordSaved();
+        await gamesUploaded();
     }
-    const result = await authApi(own ? 'record' : `record&username=${encodeURIComponent(publicName)}`);
+    const suffix = own ? '' : '&username=' + encodeURIComponent(publicName);
+    const [result, more, { showRecord }] = await Promise.all([
+        authApi('record' + suffix), authApi('game-record' + suffix), import('./profile-record.js')
+    ]);
     const stats = result.ok && result.body.data;
     const streak = yours ? window.ABS_USER?.economy?.extreme?.streak ?? player.extreme.streak : player.extreme.streak;
-    if (stats?.grades) showRecord($('[data-p-record]'), stats, animals, streak, yours);
+    const games = (more.ok && more.body.data) || {};
+    if (stats?.grades || Object.keys(games).length) showRecord($('[data-p-record]'), stats || {}, animals, streak, yours, false, games, requestedGame);
 }
 
 async function guest() {
     if (window.ABS_UNSURE) return loadOwn();
-    await prepareRecord(loadAnimalIndex);
+    const [{ showRecord }, { deviceGames, prepareGames }] = await Promise.all([
+        import('./profile-record.js'), import('./game-record.mjs'), prepareRecord(loadAnimalIndex)
+    ]);
+    await prepareGames(loadAnimalIndex);
+    const games = deviceGames();
     const stats = deviceRecord();
     const { streak } = onThisDevice(dayNumber(Date.now()));
-    if (!stats.rounds && !streak) return location.replace(loginHere());
+    if (!stats.rounds && !streak && !Object.keys(games).length) return location.replace(loginHere());
     root.dataset.state = 'guest';
-    showRecord($('[data-p-record]'), stats, animals, streak, true, true);
+    showRecord($('[data-p-record]'), stats, animals, streak, true, true, games, requestedGame);
 }
 
 async function loadPublic() {
@@ -424,7 +442,7 @@ async function loadOwn() {
     const welcome = params.get('roblox_welcome') === '1';
     if (welcome) toast('Welcome! Your account is ready. Pick a profile animal.');
     const tab = welcome ? 'animal' : tabInAddress() || (player.requiresUsernameChange ? 'edit' : null);
-    if (location.search) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
+    if (location.search && !requestedGame) history.replaceState(null, '', tab ? `/profile?tab=${tab}` : '/profile');
     if (tab) openSettings(tab);
 }
 // Games finished before signing in are being saved while this page opens (site.js): draw it again with them.

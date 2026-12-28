@@ -1,7 +1,7 @@
 // Use await person(serverPerson, 'small') in a post or await person(serverPerson, 'row') in a list.
 import { escapeHtml, loadAnimalIndex } from './site.js';
 import { shade } from './ground.js';
-import { playerLink } from './player-link.js';
+import { playerLink, rankedName } from './player-link.js';
 
 let photos;
 const colors = { frame_gold: '#ffd270', frame_frost: '#ade4ff', frame_lava: '#ffae89', frame_aurora: '#9defcc' };
@@ -30,7 +30,6 @@ export function person(data, size = 'small', src) {
     const linked = typeof url === 'string' && /^\/profile\/[^/?#]+$/.test(url);
     const tag = linked ? 'a' : 'span';
     return '<' + tag + (linked ? ' href="' + escapeHtml(url) + '"' : '') + ' class="person person-' + (size === 'row' ? 'row' : 'small') + '">' +
-        photo + '<span><b style="color:' + color + '">' + escapeHtml(player.authorUsername || 'Somebody') + '</b>' +
-        (player.vip === true ? ' <strong>VIP</strong>' : '') +
+        photo + '<span><b style="color:' + color + '">' + rankedName(player, escapeHtml(player.authorUsername || 'Somebody')) + '</b>' +
         (player.title ? '<small>' + escapeHtml(player.title) + '</small>' : '') + '</span></' + tag + '>';
 }

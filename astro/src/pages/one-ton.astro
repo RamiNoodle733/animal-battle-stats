@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import ExtraLimit from '../components/ExtraLimit.astro';
+import RoundReminder from '../components/RoundReminder.astro';
+import MoreToDo from '../components/MoreToDo.astro';
+import { absoluteUrl } from '../lib/site.js';
+import '../styles/one-ton.css';
+
+const here = '/one-ton';
+const title = 'One Ton: how far do your animals get?';
+const description = 'Spend 2,000 lb of animals to beat tougher and tougher opponents on land. Each animal fights once. Three lives, no clock. Free to play every day.';
+const questions = [
+    ['What beats it?', 'Type an animal that can fight on land. Pick a match to send it. The same battle model as Extreme Diff decides who wins.'],
+    ['What does an animal cost?', 'Its weight rounded to the nearest pound, at least 1 lb. You spend it even if you lose.'],
+    ['When does a run end?', 'A loss or double KO costs a life. Lose three lives, beat all 30 or run out of animals that can win within your ton and the run ends.'],
+    ['How do I beat a friend?', 'Beat more opponents, or finish with more pounds left if you tie. Everyone gets the same new run at midnight UTC.']
+];
+const jsonLd = [
+    { '@type': 'WebApplication', name: 'One Ton', url: absoluteUrl(here), applicationCategory: 'GameApplication',
+        operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description },
+    { '@type': 'FAQPage', mainEntity: questions.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [['Games', '/games'], ['One Ton', here]].map(([name, path], i) =>
+        ({ '@type': 'ListItem', position: i + 1, name, item: absoluteUrl(path) })) }
+];
+---
+<Base title={title} description={description} path={here} active="one-ton" biome="arena" image="/images/og/one-ton.jpg" imageAlt="One Ton with a lion, a wolverine and a goose" jsonLd={jsonLd}>
+    <link slot="head" rel="preload" as="fetch" href="/data/animals-lite.json" crossorigin="anonymous" />
+    <section class="ton" data-ton aria-label="One Ton">
+        <h1>One Ton</h1>
+        <strong data-goal></strong>
+        <p data-extra hidden>Extra run. Only today’s run goes on the table.</p>
+        <p data-loading role="status">Finding your first opponent…</p>
+        <div data-playing hidden>
+            <div class="ton-top">
+                <b data-stage></b>
+                <div><b data-left></b><small>left of your ton</small></div>
+                <span data-lives role="img">{[1, 2, 3].map(() => <img src="/images/ui/icons/shield.svg" width="25" height="30" alt="" />)}</span>
+            </div>
+            <div class="ton-arena">
+                <div data-mine hidden><img alt="" /></div>
+                <div data-foe><img alt="" /></div>
+            </div>
+            <h2 data-name></h2>
+            <p data-verdict role="status"></p>
+            <form data-pick autocomplete="off">
+                <label for="ton-input">What beats it?</label>
+                <div class="ton-field">
+                    <input id="ton-input" type="text" role="combobox" data-input aria-controls="ton-list" aria-expanded="false" aria-autocomplete="list" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="go" />
+                    <button type="submit">Send</button>
+                </div>
+                <ul id="ton-list" role="listbox" aria-label="Animals" data-list></ul>
+                <p role="status" data-hint></p>
+            </form>
+            <p class="ton-rule">You get 2,000 lb of animals. Each one costs what it weighs and works only once. Lose three fights and it’s over.</p>
+            <div class="ton-used">
+                <span>Used up, every animal only once:</span>
+                <button type="button" data-stop hidden>Stop here</button>
+            </div>
+            <ol data-used></ol>
+        </div>
+        <div data-screen="limit" hidden>
+            <a class="btn" href="/one-ton">Today’s run</a>
+        </div>
+        <div data-end hidden>
+            <h2 tabindex="-1">You got to <strong data-total></strong></h2>
+            <div data-last></div>
+            <p data-insight></p>
+            <section data-table aria-live="polite"></section>
+            <div class="ton-more">
+                <button class="btn btn-gold" data-more data-again type="button">Play another run<small></small></button>
+                <ExtraLimit><RoundReminder /></ExtraLimit>
+            </div>
+            <p data-pay role="status"></p>
+            <button type="button" class="btn" data-share>Send it to a friend</button>
+            <p data-copy></p>
+            <nav><a href="/extreme-diff">Extreme Diff</a> · <a href="/games">All games</a> · <a href="/profile?game=ton#record">Your stats</a></nav>
+            <p data-until></p>
+        </div>
+    </section>
+    <div class="ton-faq">
+        {questions.map(([q, a]) => <section><h2>{q}</h2><p>{a}</p></section>)}
+        <MoreToDo here={here} />
+    </div>
+</Base>
+<script>
+    import '../scripts/one-ton.js';
+</script>

@@ -21,7 +21,8 @@ export const bonusFor = streak => Math.min(STREAK.days, Math.max(0, streak - 1))
 // onStreak(account): the player's streak and records, whenever they are known or change.
 // onNumber(number): their player number, or null, whenever a save answers.
 // friendName(): the player whose link this is, or null.
-export function makePay({ root, today, still, scored, restart, onStreak, onNumber, friendName }) {
+// told(rounds): done once the server knows how these extra rounds began.
+export function makePay({ root, today, resume, told, still, scored, restart, onStreak, onNumber, friendName }) {
     prepareRecord(loadAnimalIndex);
     const panel = root.querySelector('[data-pay]');
     const $ = (selector) => panel.querySelector(selector);
@@ -177,7 +178,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
     async function send(games, rounds, fresh) {
         const ready = pendingKeys();
         // The score finishes counting up while the server works.
-        saving = Promise.all([authApi('extreme', { method: 'POST', body: { games, rounds } }), fresh && !still ? pause(1000) : null]);
+        saving = Promise.all([told(rounds).then(() => authApi('extreme', { method: 'POST', body: { games, rounds } })), fresh && !still ? pause(1000) : null]);
         const [result] = await saving;
         saving = null;
         const reward = result.ok ? result.body.data : null;
@@ -285,7 +286,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
 
     /* ---------------------------------------------------------------- a guest */
 
-    const back = () => encodeURIComponent(location.pathname + location.search);
+    const back = () => encodeURIComponent(resume() || location.pathname + location.search);
     const loginLink = () => `/login?returnTo=${back()}`;
 
     async function invite(fresh) {
@@ -418,7 +419,7 @@ export function makePay({ root, today, still, scored, restart, onStreak, onNumbe
         extra(played, fresh) {
             open = true;
             week.wait();
-            keepRound(played, more() > 0);
+            keepRound(played, played.pays !== false && more() > 0);
             extra = { counts: keptRounds().wait.some(({ round }) => round === played.round), few: played.picks.filter(Boolean).length < FEWEST };
             hide();
             draw(fresh);

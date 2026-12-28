@@ -236,6 +236,8 @@ test('A guest’s tournament ends with what its picks are worth', async t => {
 test('The picks from before the account are paid once there is one', async t => {
     const { base, guest } = await phones(t);
     const page = await guest(`${base}/games`);
+    // Otherwise this page still asks who is there, hears of the account below and hands the picks in itself.
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 20000 });
     const day = 24 * 60 * 60 * 1000;
     const keep = () => page.evaluate(([now, day]) => localStorage.setItem('abs-pending-votes', JSON.stringify([
         { kind: 'fight', a: 'Emu', b: 'Ostrich', pick: 'Emu', at: now - 8 * day }, // too old
@@ -254,7 +256,9 @@ test('The picks from before the account are paid once there is one', async t => 
         return json(route, { success: true, duplicate: false, call, card: { slug: 'x', name: votedFor, tier: 'B', from: 'call' }, reward: { action: 'matchup_call', awarded: true, coins: 25, xp: 10, wallet: 25 * calls.length, progression: { level: 1, xp: 10 * calls.length, xpToNext: 100 } } });
     });
     const sent = [['Gorilla', 'Grizzly Bear', 'Gorilla'], ['Megalodon', 'Mongoose', 'Mongoose']];
-    // On Versus the screen says it itself. The fight on it is one of them, so it can't be called again.
+    // On Versus the screen says it itself, also when the animals come after the pay. The fight on it is one of them, so it
+    // can't be called again.
+    await page.route('**/data/animals-lite.json*', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.fallback(); });
     await page.goto(`${base}/compare?a=megalodon&b=mongoose`);
     await foot(page, 'offer');
     assert.match((await page.locator('[data-keep]').innerText()).replace(/\s+/g, ' '), /^50 BattlePoints 20 XP 2 cards On your account now\. See your cards Next matchup$/);

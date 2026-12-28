@@ -77,6 +77,15 @@ async function note(page) {
     return text;
 }
 
+test('after the last free round of a day the page repeats the button that led there', { timeout: 60000 }, async () => {
+    for (const from of ['/extreme-diff%23continue-12', '/one-ton%23run-abc']) {
+        const page = await visit('/signup?returnTo=' + from);
+        assert.equal(await page.locator('#auth-title').textContent(), 'Make a free account, keep going');
+    }
+    const page = await visit('/login?returnTo=/extreme-diff%23continue-12');
+    assert.equal(await page.locator('#auth-title').textContent(), 'Welcome back');
+});
+
 test('a new account: mistakes are said, the server gets what was typed, and the player lands where they came from', { timeout: 90000 }, async () => {
     const page = await visit('/signup?returnTo=/extreme-diff', { answers: { signup: [200, { success: true, data: {} }] } });
     assert.equal(await page.locator('#auth-title').textContent(), 'Start your collection');

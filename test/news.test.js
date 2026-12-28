@@ -120,6 +120,9 @@ test('a direct link retains its whole path even beyond the normal depth limit', 
 });
 
 test('news only reads and clears the authenticated account, preserving this visit and limiting to 50', async t => {
+    // This case checks personal replies only. Announcements have their own test above.
+    const announcements = LINES.splice(0);
+    t.after(() => LINES.push(...announcements));
     process.env.JWT_SECRET ||= randomBytes(32).toString('hex');
     const { signToken } = require('../lib/auth');
     const db = require.resolve('../lib/mongodb');

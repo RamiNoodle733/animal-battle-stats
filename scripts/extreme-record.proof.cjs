@@ -22,6 +22,9 @@ const { deleteAccount } = require('../lib/account-deletion');
 const { loadFighters, replayRow } = require('../lib/extreme');
 const { deal, dealExtra, dayNumber } = require('../astro/src/lib/extreme-diff.mjs');
 const { addUp, rowKey } = require('../lib/extreme-record.mjs');
+const { KEPT_SINCE, countKept } = require('../lib/extreme-rounds');
+const RewardClaim = require('../lib/models/RewardClaim');
+const { EXTRA } = require('../lib/extreme-pay.mjs');
 const pools = require('../data/extreme-diff-fighters.json');
 const server = http.createServer(handle);
 
@@ -53,7 +56,7 @@ async function run() {
     const rounds = [daily, ...extras];
     const expected = rounds.map(item => replayRow(item, fighters));
     await ask('record', { rounds }, null, 401);
-    const username = 'Record' + randomBytes(6).toString('hex');
+    const username = 'Rec' + [...randomBytes(9)].map(b => 'bcdghjkmnpqrtvwx'[b & 15]).join('');
     const { token } = await ask('signup', { username, password: randomBytes(16).toString('hex') }, null, 201);
     const { _id: u } = await User.findOne({ username }).select('_id').lean();
     const post = batch => ask('record', { rounds: batch }, token);
@@ -66,7 +69,9 @@ async function run() {
     const reward = await ask('extreme', {
         games: [{ day: d, picks: daily.p }], rounds: extras.slice(0, 10).map(({ r, p }) => ({ round: r, picks: p }))
     }, token);
-    assert.equal(reward.rounds.rounds.length, 10);
+    assert.equal(reward.rounds.rounds.length, EXTRA.most);
+    assert.equal(await Round.countDocuments({ u }), 1 + EXTRA.most, 'The payment alone keeps the daily game and the extra rounds it pays');
+    assert.equal((await ask('record', undefined, token)).extra, EXTRA.most);
     const before = await bytes();
     const answer = { kept: rounds.map(rowKey), refused: [] };
     const both = await Promise.all([post(rounds), post(rounds)]);
@@ -76,12 +81,26 @@ async function run() {
     assert.equal(first.length, 12);
     assert.deepEqual(await post(rounds), answer);
     assert.deepEqual(await stored(), first);
+    // Played before midnight, paid after it: the browser sends the day before.
+    assert.deepEqual(await post([{ ...extras[0], d: d - 1 }]), { kept: [rowKey({ d: d - 1, r: extras[0].r })], refused: [] });
+    assert.deepEqual(await stored(), first);
     const { week, ...stats } = await ask('record', undefined, token);
     assert.ok(week === null || week.place === 1);
     assert.deepEqual(stats, addUp(expected));
     assert.equal(stats.extra, 11);
     assert.equal((await ask('record&username=' + username.toLowerCase())).rounds, 12);
     assert.ok(before.equals(await bytes()), 'Recording changed the save or balance');
+    // Receipts from before the fights were kept, and two later ones: one round is on the page, one is missing.
+    const receipt = (r, at) => ({ claimKey: 'proof-' + u + '-' + r, userId: u, action: 'extreme_round', sourceId: d + ':' + r, xpAwarded: 40, bpAwarded: 50, appliedAt: new Date(at) });
+    await RewardClaim.insertMany([90001, 90002, 90003].map(r => receipt(r, KEPT_SINCE - 86400000)));
+    const older = await ask('record', undefined, token);
+    assert.deepEqual([older.rounds, older.extra, older.early, older.average], [15, 14, { rounds: 3, extreme: 0 }, stats.average]);
+    await RewardClaim.updateOne({ userId: u, sourceId: d + ':' + extras[0].r }, { $set: { appliedAt: new Date(KEPT_SINCE + 1000) } });
+    assert.deepEqual(await countKept(KEPT_SINCE + 3600000), { paid: 1, kept: 1 });
+    await RewardClaim.create(receipt(90004, KEPT_SINCE + 2000));
+    assert.deepEqual(await countKept(KEPT_SINCE + 3600000), { paid: 2, kept: 1 });
+    assert.deepEqual(Object.keys(await ask('record-check')), ['paid', 'kept']);
+    assert.ok(before.equals(await bytes()), 'Old receipts changed the save or balance');
     console.log('Guest signup, concurrent writes and retries kept all 11 extras. Save and balances identical.');
 
     const batch = Array.from({ length: 60 }, (_, i) => guest(i + 11));

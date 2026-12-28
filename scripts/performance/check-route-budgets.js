@@ -25,6 +25,7 @@ const firstMatchup = fs.existsSync(path.join(dist, 'compare'))
     : null;
 const SCREENS = [
     ['home', 'index.html'],
+    ['One Ton', 'one-ton.html'],
     ['animals', 'stats.html'],
     ['profile', 'stats/snow-leopard.html'],
     ['versus', 'compare.html'],

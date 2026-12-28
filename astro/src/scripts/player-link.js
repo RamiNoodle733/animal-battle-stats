@@ -1,3 +1,10 @@
+export function rankedName(row, html) {
+    if (row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
+        return '<span style="color:var(--sign,var(--gold,#f6c660));font-size:16px">' + html + ' VIP #' + row.vipNumber + '</span>';
+    }
+    return html;
+}
+
 export async function weekPlace(xp, signal, home = false) {
     const headers = { Accept: 'application/json' };
     if (window.ABS_TOKEN) headers.Authorization = `Bearer ${window.ABS_TOKEN}`;
@@ -16,9 +23,13 @@ export async function weekPlace(xp, signal, home = false) {
 }
 
 // Inside a larger link (for example the whole weekly row), use the same name without another anchor.
-export function playerName(label) {
+export function playerName(label, row) {
     const name = document.createElement('b');
     name.textContent = label || 'Player';
+    if (row && row.vip && import.meta.env?.PUBLIC_ABS_VIP === 'on' && Number.isInteger(row.vipNumber)) {
+        name.style.color = 'var(--sign,var(--gold,#f6c660))';
+        name.textContent += ' VIP #' + row.vipNumber;
+    }
     return name;
 }
 

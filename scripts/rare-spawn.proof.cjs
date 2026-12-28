@@ -132,7 +132,7 @@ const ok = (what) => { done += 1; console.log('ok  ', what); };
     /* ---------------- somebody who played a week as a guest, once with an answer that ran out of time */
     const guest = await newUser('OneWeek');
     const week = Array.from({ length: 7 }, (_, index) => game(day - 6 + index, index % 3, index === 3 ? 2 : 0));
-    const hoped = addDays(newSave(), week.map(replay));
+    const hoped = addDays(newSave(), week.map((one) => replay(one)));
     const sum = (key) => hoped.reduce((total, one) => total + one[key], 0);
     const before = real();
     answer = await ask(guest, { games: [...week].reverse() });

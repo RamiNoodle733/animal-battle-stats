@@ -78,6 +78,12 @@ test('it takes the names we know from our own pages, and nothing else', async ()
         }
     }
     assert.equal((await send('zoo_open_unknown')).status, 400);
+    one.add('share', 501);
+    one.add('nfl_bills', 1, Date.now(), 0.99);
+    assert.equal((await send('nfl_lions')).status, 204);
+    assert.equal((await send('nfl_unknown')).status, 400);
+    const fans = await tally(new Request('https://animalbattlestats.com/api/tally?nfl'), env);
+    assert.deepEqual(await fans.json(), { nfl_bills: 1, nfl_lions: 1 });
     env.COUNTS = { limit: async () => ({ success: false }) };
     assert.equal((await send('rare_start')).status, 429);
     delete env.COUNTS;
@@ -116,6 +122,10 @@ test('the day’s own game counts under its name, every other round with “_mor
     }
     assert.equal(countedAs('zoom_start', { game: 'friend' }), 'zoom_start');
     assert.equal(countedAs('sign_up', { method: 'google' }), 'sign_up');
+    for (const name of ['guest_limit', 'limit_typed', 'limit_join']) {
+        assert.equal(countedAs(name), name);
+        assert.ok(read('docs/tally.md').includes(name));
+    }
     assert.equal(countedAs('slow_tap', { page_kind: '/' }), '');
     // What the games really say is on the list.
     const games = ['extreme-diff', 'rare-spawn', 'mystery-fighter', 'zoom', 'beat-animals', 'animal-bracket', 'rare-chat', 'common-chat', 'auth'];

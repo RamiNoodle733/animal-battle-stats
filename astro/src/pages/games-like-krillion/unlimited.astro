@@ -3,15 +3,15 @@
 // games of its kind that go on for free, ours on top.
 import Base from '../../layouts/Base.astro';
 import GamesLike from '../../components/GamesLike.astro';
-import { OURS, dataOf } from '../../lib/games-like.js';
+import { OURS, UNLIMITED, dataOf } from '../../lib/games-like.js';
 import { stamped } from '../../lib/games.js';
 import { ENDLESS, OTHERS } from '../../lib/krillion-list.mjs';
-import { LIST, pathFor, roomFor } from '../../lib/like-krillion.mjs';
+import { LIST, pathFor } from '../../lib/like-krillion.mjs';
 import { absoluteUrl } from '../../lib/site.js';
 
 const path = `${LIST}/unlimited`;
 const games = ENDLESS.flatMap((kind) => kind.games);
-const count = games.length + OURS.length;
+const count = games.length + UNLIMITED.length;
 const heading = `Krillion Unlimited costs $5. These ${count} are free.`;
 // Krillion's price: seen on krillion.io/unlimited on the day the games were checked.
 const questions = [
@@ -20,8 +20,7 @@ const questions = [
     { q: 'Is it worth the $5?', a: 'If it’s Krillion you want, that’s the real one: as many dives as you like, and the past daily dives come with it. If you just want to keep playing something like it, try these first.' },
     { q: 'Do I need an account for the free ones?', a: 'No, for none of them. You open the page and play.' },
     { q: 'Can I play past days for free?', a: 'Not in Krillion. Minellion and Crowdict let you play the days you missed.' },
-    { q: 'Is there an unlimited one with friends?', a: 'In Extreme Diff you can open a room. It runs on a big screen, everybody joins on their phone with a code, and you play as many matches as you like.', link: { href: roomFor('en'), text: 'Open a room' } },
-    { q: 'Is there an unlimited one with animals?', a: 'Two of them, both ours and both at the top: Rare Spawn, where the rarest animal gets the most points, and Extreme Diff, where they fight.', link: { href: pathFor('en'), text: 'How it works' } },
+    { q: 'Is there an unlimited one with animals?', a: 'Yes, Rare Spawn. The rarest animal gets the most points.', link: { href: pathFor('en'), text: 'How it works' } },
     { q: 'Are there more games like Krillion?', a: `Yes, some of them once a day and some about one thing, like Ireland or maps. We have a list of ${OTHERS.length + OURS.length}.`, link: { href: LIST, text: 'See the list' } }
 ];
 ---

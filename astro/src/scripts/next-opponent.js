@@ -1,6 +1,6 @@
 import { dayNumber } from '../lib/extreme-diff-day.mjs';
 import { readGuess, keepGuess, forgetOld } from '../lib/next-guess.mjs';
-import { NEXT } from '../lib/next-pay.mjs';
+import { LOOK, NEXT } from '../lib/next-pay.mjs';
 import { say, until } from '../lib/tongue.mjs';
 import { makePicker } from './extreme-diff-picker.js';
 import { answerFor, reveal } from './next-reveal.js';
@@ -45,7 +45,6 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     const guessing = () => root.dataset.phase === 'guess';
     const bell = $('remind');
     const place = bell.nextElementSibling;
-    const share = $('share');
     const days = Array.from({ length: 8 }, (_, i) => today - i);
     let animals, user, account, sending, photoTimer;
     let attempted = false;
@@ -53,6 +52,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
     let failed = false;
     let daily = false;
     let seenToday = false;
+    let askedLast = false;
     const current = () => dayNumber(Date.now()) === today;
     forgetOld(today);
     if (back) once('daily_back', today);
@@ -118,20 +118,19 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
         if (guessing() && failed) return showIntro();
         const guess = readGuess(tomorrow)?.guess;
         const out = Boolean(guess) && !current(); // the new day has begun while they were waiting here
-        const visible = daily && !failed && (current() || out);
+        const visible = guessing() && !failed && (current() || out);
         const locked = visible && animals?.get(guess);
-        box.hidden = !visible || (guessing() && !loaded);
+        box.hidden = !visible || !loaded;
         if (guessing()) {
             playToday.hidden = box.hidden || out;
             playToday.classList.remove('btn-gold');
             box.classList.toggle('guessed', Boolean(locked));
             if (!box.hidden) measure('guess_open');
         }
-        share.classList.toggle('btn-gold', !visible);
         if (locked) {
             $('no-name').textContent = say('Locked in: {animal}', { animal: locked.n });
         }
-        if (locked && !out) {
+        if (locked && !out && !bell.closest('[data-limit]')) {
             if (!box.contains(bell)) $('no-remind').append(bell);
         } else if (box.contains(bell)) place.before(bell);
         const guest = locked && !box.hidden && !out && user === null && !window.ABS_UNSURE;
@@ -148,7 +147,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             countdown();
             if (!photo.hasAttribute('src')) {
                 photoTimer = setTimeout(photo.onerror, 10000);
-                photo.src = `/api/next/${tomorrow}/1.webp`;
+                photo.src = `/api/next/${tomorrow}/${LOOK}.webp`;
             }
             if (!locked && !$('no-input').value) picker.open(say('Type your guess'), { focus: false });
         }
@@ -183,6 +182,18 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             const kept = readGuess(day);
             return !kept?.opened && roster.has(account?.day === day ? account.animal : kept?.guess);
         });
+    }
+
+    // The guess page names the last animal for everybody. Whoever still has a guess about it gets the answer first.
+    async function last() {
+        if (askedLast || !animals || !guessing()) return;
+        askedLast = true;
+        const [answer] = await Promise.all([answerFor(today), visitor]);
+        const animal = answer && animals.get(answer.animal);
+        if (!animal || waiting(animals) !== undefined) return;
+        $('last-photo').src = `/api/next/${today}/6.webp`;
+        $('last-name').textContent = say('Last one: {animal}', { animal: animal.n });
+        $('last').hidden = false;
     }
 
     // A receipt survives seeing the answer as a guest, until the account gets it.
@@ -250,14 +261,10 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
             $('no-prize').textContent = say('+{bp} BP and +{xp} XP if you’re right', { bp: NEXT.right.coins, xp: NEXT.right.xp });
             $('no-offer').textContent = say('With a free account it pays +{bp} BP if you’re right.', { bp: NEXT.right.coins });
             sync();
+            last();
         },
         screen(over) {
             daily = over || guessing();
-            if (guessing()) playToday.before(box);
-            else if (box.closest('.xd-guess')) {
-                box.classList.remove('guessed');
-                $('friend-result').after(box);
-            }
             document.body.classList.toggle('xd-ending', daily);
             if (root.dataset.phase !== 'intro') {
                 document.body.classList.remove('xd-revealing');
@@ -269,6 +276,7 @@ export function makeNext({ root, today, back, pay, remind, still, showIntro }) {
                 seen?.disconnect();
             } else if (loaded && !seenToday) seen?.observe(box);
             draw();
+            last();
         },
         countdown
     };

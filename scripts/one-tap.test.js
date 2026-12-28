@@ -4,7 +4,8 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { payFor } = require('../lib/extreme-pay.mjs');
-const { dayStart } = require('../lib/game-day.mjs');
+const { dayNumber, dayStart } = require('../lib/game-day.mjs');
+const { FIRST } = require('../astro/src/lib/week.mjs');
 const { collectionState } = require('../lib/collection');
 const { chromium, webkit } = require('playwright');
 const now = dayStart(1) + 43200000;
@@ -26,9 +27,9 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-function account(username = 'QuietHeron', age = 0) {
-    const extreme = { day: 1, played: 0, streak: 0, best: 0, average: 0, top: 0, last: null, days: [], extra: { left: 5 } };
-    return { username, id: 'quick1', displayName: username, createdAt: new Date(now - age).toISOString(),
+function account(username = 'QuietHeron', age = 0, day = 1) {
+    const extreme = { day, played: 0, streak: 0, best: 0, average: 0, top: 0, last: null, days: [], extra: { left: 5 } };
+    return { username, id: 'quick1', displayName: username, createdAt: new Date(dayStart(day) + 43200000 - age).toISOString(),
         needsPassword: true, hasPassword: false, hasEmail: false, authProviders: [], titles: [], mains: [],
         xp: 0, level: 1, xpToNext: 100, battlePoints: 0, allowance: { left: null, days: 3 },
         collection: { best: [], count: 0 }, extreme, economy: { extreme, ready: 0 } };
@@ -39,21 +40,24 @@ async function phone(t, width, path, options = {}) {
         isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
     page.setDefaultTimeout(15000);
     const errors = [];
-    page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed/.test(error.message)) errors.push(error.message); });
+    // Safari's engine also reports a file or a question that was still on its way when the page was left.
+    page.on('pageerror', error => { if (!/ViewTransition|Transition was|Importing a module script failed|due to access control checks/.test(error.message)) errors.push(error.message); });
     t.after(async () => { await page.close(); assert.deepEqual(errors, []); });
-    const state = { page, user: options.user, requests: [], saved: 0, plans: 0, taken: options.taken || 0 };
+    const state = { page, user: options.user, requests: [], suggestions: 0, saved: 0, plans: 0, taken: options.taken || 0 };
     const cards = { gorilla: { from: 'welcome', at: 1 } };
     const collection = () => collectionState({ cards, starter: state.starter });
-    await page.clock.install({ time: now });
-    await page.addInitScript(({ path, wall, offer, picks, been, inside }) => {
+    const time = options.week ? FIRST + 43200000 : now;
+    const day = dayNumber(time);
+    await page.clock.install({ time });
+    await page.addInitScript(({ path, wall, offer, picks, been, inside, day }) => {
         if (sessionStorage.getItem('setup')) return;
         sessionStorage.setItem('setup', '1');
         if (path.startsWith('/signup?returnTo=/collection')) sessionStorage.setItem('abs:first-card', 'harpy-eagle');
         if (been) localStorage.setItem('abs:been', '1');
         if (inside) localStorage.setItem('abs:in', '1');
         if (path === wall) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['extra-1-a'] } }));
-        if (path === offer) localStorage.setItem('abs-extreme-diff-1', JSON.stringify({ picks, score: 348, startedAt: null }));
-    }, { path, wall, offer, picks, been: options.been, inside: options.inside });
+        if (path === offer) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks, score: 348, startedAt: null }));
+    }, { path, wall, offer, picks, been: options.been, inside: options.inside, day });
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());
@@ -68,22 +72,29 @@ async function phone(t, width, path, options = {}) {
                 await options.me;
                 return ok({ user: state.user || null });
             case 'extreme': {
-                const game = { day: 1, score: 348, streak: 1, picks, ...payFor(348, 1) };
-                const extreme = { ...state.user.extreme, game, played: 1, last: 1, streak: 1 };
+                const game = { day, score: 348, streak: 1, picks, ...payFor(348, 1) };
+                const extreme = { ...state.user.extreme, game, played: 1, last: day, streak: 1 };
                 const economy = state.user.economy = { extreme, ready: 0 };
                 return ok({ action: 'extreme_diff', coins: game.coins, xp: game.xp, wallet: game.coins,
                     days: [game], levelsGained: [], economy, progression: { level: 2, xp: game.xp - 100, xpToNext: 200 } });
             }
+            case 'week': {
+                const xp = Number(q.get('xp')) || payFor(348, 1).xp;
+                const next = { rank: 18, rankedXp: xp + 1, username: 'QuietHeron' };
+                const you = { rank: 19, rankedXp: xp, username: state.user?.username, you: true };
+                return ok({ week: { began: true }, place: 19, xp, missing: 2, next, rows: [next, you] });
+            }
             case 'profile': return ok({ user: state.user });
             case 'providers': return ok({ google: true, roblox: true });
             case 'name':
+                if (q.get('name') === '') state.suggestions++;
                 await options.idea;
                 return send({ success: true, free: true, ideas: [state.requests.length ? 'NewHeron' : suggestion] });
             case 'signup': {
                 const body = req.postDataJSON();
                 state.requests.push(body);
                 if (state.taken-- > 0) return send({ success: false, error: 'An account with this username already exists' }, 400);
-                state.user = account(body.username);
+                state.user = account(body.username, 0, day);
                 return ok({ user: state.user });
             }
             case 'allowance': return ok({ left: null, days: 3, used: 1, accepted: true });
@@ -145,7 +156,44 @@ async function fillPassword(page, inside = '') {
     await page.click(form + ' [type=submit]');
 }
 
+test('a weekly name somebody just took gives way to the next one, in the same tap', async t => {
+    const state = await phone(t, 320, offer, { week: true, taken: 1 });
+    const { page } = state;
+    await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent.endsWith(name), suggestion);
+    await page.locator('[data-week-join]').evaluate(button => button.click());
+    await page.waitForFunction(() => window.ABS_USER?.username === 'NewHeron' &&
+        document.querySelector('.week-place h3')?.textContent === 'You’re 19th this week');
+    assert.deepEqual(state.requests, [{ username: suggestion, quick: true }, { username: 'NewHeron', quick: true }]);
+});
+
 for (const width of [320, 375]) {
+    test(width + ' both offers share one name and five taps claim the weekly place here once', async t => {
+        const state = await phone(t, width, offer, { week: true });
+        const { page } = state;
+        await page.waitForFunction(name => document.querySelector('[data-week-join]')?.textContent === 'Take 19th place\n' + name &&
+            document.querySelector('.xd-join [data-join-email]')?.textContent === 'Keep it as ' + name, suggestion);
+        assert.equal(state.suggestions, 1);
+        await fits(page, '.week-place .join-other');
+        await fits(page, '[data-week-join]');
+        const take = page.locator('[data-week-join]');
+        assert.ok(await take.evaluate(button => {
+            const range = document.createRange();
+            range.setStart(button.firstChild, button.textContent.indexOf('\n') + 1);
+            range.setEnd(button.firstChild, button.textContent.length);
+            const name = range.getBoundingClientRect();
+            const box = button.getBoundingClientRect();
+            return name.left >= box.left && name.right <= box.right && name.top >= box.top && name.bottom <= box.bottom;
+        }), 'the entire name stands inside the button');
+        await page.evaluate(() => { window.sameResult = true; });
+        await take.evaluate(button => { for (let i = 0; i < 5; i++) button.click(); });
+        await page.waitForFunction(name => window.ABS_USER?.username === name &&
+            document.querySelector('.week-place h3')?.textContent === 'You’re 19th this week', suggestion);
+        assert.equal(await page.evaluate(() => window.sameResult), true);
+        assert.equal(await take.count(), 0);
+        assert.equal(state.suggestions, 1);
+        assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
+    });
+
     test(width + ' wall starts the next round, five taps send once and a taken suggestion is replaced', async t => {
         const state = await phone(t, width, wall, { taken: 1 });
         const { page } = state;

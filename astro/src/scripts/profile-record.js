@@ -198,6 +198,9 @@ function bindKeep(box) {
         try {
             const { openJoin } = await import('./join-form.js');
             await openJoin(keep);
-        } catch { location.assign('/signup?returnTo=' + keep.dataset.back); }
+        } catch {
+            keep.disabled = false; // Back brings this page as it was
+            location.assign('/signup?returnTo=' + keep.dataset.back);
+        }
     });
 }

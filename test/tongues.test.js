@@ -89,6 +89,7 @@ function standing(source) {
 
 test('the way to the games that only exist in English shows in English only', () => {
     assert.match(read('astro', 'src', 'components', 'DailyThree.astro'), /\.dt:not\(:lang\(en\)\) \{ display: none; \}/);
+    assert.match(read('astro', 'src', 'components', 'ExtremeDiff.astro'), /\.xd:not\(:lang\(en\)\) \.xd-own \{ display: none; \}/);
 });
 
 test('the seven fights of the day: every line in every language, and jokes for every moment', async () => {
@@ -100,7 +101,8 @@ test('the seven fights of the day: every line in every language, and jokes for e
     const { rankOf } = await import('../astro/src/lib/extreme-diff.mjs');
     for (const [score, grade] of [[0, 'none'], [0, 'loss'], [0, 'no'], [650, 'extreme'], [550, 'extreme'], [450, 'high'], [350, 'mid'], [100, 'mid']]) wanted.add(rankOf(score, Array(7).fill(grade)).title);
     const english = ['Extreme', 'Diff', 'HP', 'BattlePoints', 'Google', 'Roblox', 'Extreme Diff', 'Extreme Diff, the daily animal fight game', // names
-        'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.']; // written by a script, or part of a line
+        'Your animal', 'New every day:', 'fights,', 'seconds each', 'HP left', 'Say you’re fighting a', 'gray wolf', 'Name an animal that wins the fight,', 'but only barely.', // written by a script, or part of a line
+        'Or pick 7 animals for them to beat']; // hidden in other languages, the page behind it is English
     for (const file of ['ExtremeDiff.astro', 'ExtraLimit.astro', 'RoundReminder.astro']) {
         for (const line of standing(read('astro', 'src', 'components', file))) if (!english.includes(line)) wanted.add(line);
     }

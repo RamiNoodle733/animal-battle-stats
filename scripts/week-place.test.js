@@ -299,7 +299,7 @@ test('both tables at 320, local time, the gold row and bars relative to first', 
     const { page, go } = await visit(t, { width: 320, height: 568, store: {}, user: account(), place: 2, week: rows, all: lifetime });
     await go('/community#players');
     await page.locator(table + ' .is-me').waitFor();
-    assert.equal(await page.locator('[data-week-border]').textContent(), 'Everybody starts at zero every Sunday at 6 PM.');
+    assert.equal(await page.locator('[data-week-border]').textContent(), 'Everybody starts at zero every Sunday at 6 PM. Win the week and everybody fights the animal you pick.');
     assert.equal(await page.locator(table + ' .pass').textContent(), '60 XP more and you pass rhino_szn');
     assert.deepEqual(await page.locator('[data-mid-tab]').allTextContents(), ['This week', 'All time', 'Trending', 'Records']);
     await page.evaluate(() => document.fonts.ready);

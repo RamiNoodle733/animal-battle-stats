@@ -258,6 +258,11 @@ test('one day and one point are singular in every language', async () => {
         for (const [code, wanted] of Object.entries(all)) {
             speak(code, lines(code));
             assert.deepEqual([1, 11].map(n => say('{n} days in a row', { n })), wanted, code);
+            for (const n of [2, 4, 11, 21, 102]) {
+                const goal = say('Make it {n}.', { n });
+                assert.ok(goal.includes(String(n)), code);
+                assert.equal(goal === `Make it ${n}.`, code === 'en', code);
+            }
             assert.doesNotMatch(say('Fight {n}: {label}, {points} points', { n: 3, label: 'No diff', points: 1 }), /1 (Punkte|puntos|points|punti|pontos)/, code);
         }
     } finally { speak(); }

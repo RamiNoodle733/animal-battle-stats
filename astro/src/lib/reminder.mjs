@@ -50,6 +50,18 @@ export const FILE = '/api/extreme-diff.ics';
 const DAY = 24 * 60 * 60 * 1000;
 export const known = (code) => (Object.hasOwn(LINES, code) ? code : 'en');
 
+// The first score after somebody made an account here asks, once. The mark comes from measure('sign_up') in scripts/analytics.js,
+// so a score never waits for the account. Without storage the ordinary layout stays.
+export function firstReminder(kept, available, now = Date.now(), storage) {
+    if (kept.at || kept.used || kept.day != null || !available) return false;
+    try {
+        storage ||= globalThis.localStorage;
+        const made = Number(storage.getItem('abs:new'));
+        storage.removeItem('abs:new');
+        return made > 0 && now - made < DAY;
+    } catch { return false; }
+}
+
 // After this many without a game they stop, until the next finished day (edge/remind.mjs).
 export const ENOUGH = 5;
 export function reminderWords({ lang, last, streak, unanswered }, day) {

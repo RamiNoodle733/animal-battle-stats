@@ -407,7 +407,7 @@ export function makeSettings({ root, player, onChange, reload }) {
     async function logout() {
         await trackLogout();
         if (!worked(await post('logout'), 'That didn’t log you out. Try again.')) return;
-        forget('auth_token', 'user', 'abs:quick');
+        forget('auth_token', 'user', 'abs:quick', 'abs:new');
         location.href = '/';
     }
     $('[data-p-logout]').addEventListener('click', async ({ currentTarget }) => {

@@ -2,6 +2,7 @@
 import UiIcon from './UiIcon.astro';
 ---
 <div class="xd-next" data-remind>
+    {Astro.props.home && <p data-remind-streak hidden></p>}
     <p class="xd-fine" data-countdown></p>
     {Astro.props.home && <button class="btn" type="button" data-home-tap hidden><UiIcon name="home" /><span></span></button>}
     <button class="btn" type="button" data-remind-tap hidden><UiIcon name="bell" /><span>Remind me every day</span></button>

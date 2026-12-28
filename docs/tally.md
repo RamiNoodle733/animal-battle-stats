@@ -46,6 +46,8 @@ Read it: `curl https://animalbattlestats.com/api/tally`. `days` has the last two
     remind_seen, remind_tap                 Half the reminder button or calendar link in view once per page, then taps on either
     remind_on, remind_no                    Notification permission granted and address saved, or permission denied
     remind_add, remind_off                  Calendar entry opened, reminder turned off
+    remind_new_seen, remind_new_tap         First account reminder half in view once, then taps on it
+    remind_new_on, remind_new_no, remind_new_add    Saved, denied or calendar opened there, in place of the usual counts
     next_remind                             A reminder turned on or a calendar tapped from that close-up
     next_open, next_right, next_wrong       A guess revealed and its result, once per guess
     week_seen                               weekly place in view after a round, once per page view

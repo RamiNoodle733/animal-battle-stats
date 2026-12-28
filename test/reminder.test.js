@@ -16,6 +16,25 @@ test.before(async () => {
 });
 const lines = (file) => file.replace(/\r\n /g, '').split('\r\n'); // folded lines put together again
 
+test('the first score within 24 hours of making an account here asks, once', () => {
+    const marks = new Map();
+    const storage = { getItem: key => marks.get(key) ?? null, removeItem: key => marks.delete(key) };
+    const asks = (kept = {}, available = true) => lib.firstReminder(kept, available, NOW, storage);
+    const made = ago => marks.set('abs:new', String(NOW - ago));
+    assert.equal(asks(), false, 'an account from before, or a guest');
+    for (const ago of [0, 1, 86399999]) {
+        made(ago);
+        assert.equal(asks(), true);
+        assert.equal(asks(), false, 'only once');
+    }
+    for (const ago of [86400000, 9 * 86400000]) { made(ago); assert.equal(asks(), false); }
+    made(1);
+    for (const kept of [{ at: '16:00' }, { day: 0 }, { used: true }]) assert.equal(asks(kept), false);
+    assert.equal(asks({}, false), false);
+    assert.equal(asks(), true, 'it waits until there is something to offer');
+    assert.equal(lib.firstReminder({}, true, NOW, { getItem() { throw new Error('blocked'); } }), false);
+});
+
 test('the entry is for tomorrow, at the half hour they played', () => {
     const at = (...when) => lib.sameTimeTomorrow(new Date(...when));
     assert.equal(at(2026, 11, 24, 19, 43), '20261225T193000');

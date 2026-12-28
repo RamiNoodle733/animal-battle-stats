@@ -38,17 +38,21 @@ export function visitStep(step) {
 }
 
 export function measure(name, parameters = {}) {
+    // Every way to an account comes past here. Its first score asks for the daily reminder (firstReminder in lib/reminder.mjs).
+    if (name === 'sign_up') try { localStorage.setItem('abs:new', Date.now()); } catch { /* storage is blocked */ }
     if (name.endsWith('_finish') && countedAs(name, parameters)) {
         const back = () => quickStep(window.ABS_USER, 'back', measure);
         if (window.ABS_USER) back();
         else if (!window.ABS_AUTH) document.addEventListener('abs:user', back, { once: true });
     }
-    if (!live || sent.has(name)) return;
+    if (!live) return;
+    const own = countedAs(name, parameters);
+    const once = name === 'remind_seen' ? own : name;
+    if (sent.has(once)) return;
     if (name.endsWith('_start') || name === 'own_play' || name === 'matchup_play') visitStep('play');
-    if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(name);
+    if (ONCE.has(name) || ['offer_view', 'offer_click', 'offer_close', 'sign_up'].includes(name)) sent.add(once);
     window.gtag?.('event', name, parameters);
     // Our own counter gets the name alone, so today's games can be counted today (edge/tally.mjs).
-    const own = countedAs(name, parameters);
     if (own) navigator.sendBeacon?.('/api/tally', own);
 }
 

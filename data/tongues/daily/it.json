@@ -101,6 +101,7 @@
 "Day {day}: {n} fights, {seconds} seconds each":"Giorno {day}: {n} scontri da {seconds} secondi",
 "New fights are ready":"Ci sono scontri nuovi",
 "New fights in {time}":"Nuovi scontri tra {time}",
+"Make it {n}.":"Arriva a {n}.",
 "Remind me every day": "Ricordamelo ogni giorno",
 "Put it on my home screen": "Aggiungi alla schermata Home",
 "Look for Extreme Diff on your home screen.": "Cerca Extreme Diff nella schermata Home.",

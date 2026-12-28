@@ -25,6 +25,9 @@ call and about four written rows a day for each reminder, of the free plan's 100
 
 On the daily score the reminder sits below the weekly table and above the coins. [Our counter](tally.md) tracks `remind_seen`, `remind_tap`, `remind_on`, `remind_no`, `remind_add` and `remind_off`.
 
+The first daily or extra score within 24 hours of making an account here (abs:new) puts the reminder above Play again, once.
+An existing reminder or calendar entry skips it. The password, home screen and free days offers wait for the next score.
+
 Counted in Google Analytics: `remind_seen`, `remind_tap`, `reminder_on`, `reminder_no` (the browser was told no), `reminder_off`, `reminder_add` (the
 calendar), `reminder_open`, and `puzzle_return_reminder` against `puzzle_return`.
 

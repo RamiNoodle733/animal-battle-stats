@@ -14,7 +14,7 @@ export const ONCE = new Set([
     'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox',
     'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login',
     'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick',
-    'home_seen', 'home_open', 'remind_seen',
+    'home_seen', 'home_open', 'remind_seen', 'remind_new_seen',
     ...(!import.meta.env || import.meta.env.PUBLIC_ABS_VIP === 'on' ? ['trial_seen'] : [])
 ]);
 export const COUNTED = new Set([
@@ -33,6 +33,7 @@ export const COUNTED = new Set([
     'guess_locked', 'guess_play',
     'home_tap', 'home_add', 'home_no',
     'remind_tap', 'remind_on', 'remind_no', 'remind_add', 'remind_off',
+    'remind_new_tap', 'remind_new_on', 'remind_new_no', 'remind_new_add',
     ...GAMES.flatMap((game) => [`${game}_start`, `${game}_finish`]),
     ...[...PLACES, 'seen'].flatMap((place) => ROBLOX.map((game) => `roblox_${place}_${game}`)),
     'roblox_animals', // a tap on one of the two older games, wherever it is
@@ -56,6 +57,7 @@ export function countedAs(name, { game, mode, entry_point: place, tongue } = {})
     const [, which, step] = /^(puzzle|rare|mystery)_(start|finish)$/.exec(name) || [];
     const today = which === 'puzzle' ? ['daily', 'friend', 'league'].includes(mode) : game === 'day';
     const own = which && !today ? `${which}_more_${step}` : name.replace(/^reminder_/, 'remind_');
+    if (place === 'new_score' && /^remind_(seen|tap|on|no|add)$/.test(own)) return own.replace('remind_', 'remind_new_');
     return COUNTED.has(own) ? own : '';
 }
 

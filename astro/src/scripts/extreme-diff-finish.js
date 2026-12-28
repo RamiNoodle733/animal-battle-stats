@@ -1,6 +1,7 @@
 // Score, payment, reminders and the next opponent share one on-demand entry.
 // Returning players also use this to restore a score or reveal a saved guess.
 export { afterRound } from './after-round.js';
+export { placeReminder } from './extreme-diff-remind.js';
 import { bonusFor } from './extreme-diff-pay.js';
 export { makePay } from './extreme-diff-pay.js';
 export { showRoundRecord } from './round-record.js';
@@ -9,7 +10,7 @@ export { drawThree } from './daily-three.js';
 export { roundEnd } from './load-effects.js';
 
 import { MAX_SCORE, rankFor, squares, totalOf } from '../lib/extreme-diff.mjs';
-import { keptRounds } from '../lib/extreme-diff-day.mjs';
+import { keptRounds, onThisDevice } from '../lib/extreme-diff-day.mjs';
 import { EXTRA } from '../../../lib/extreme-pay.mjs';
 import { escapeHtml as esc } from './site.js';
 import { say, tongue, until } from '../lib/tongue.mjs';
@@ -109,12 +110,22 @@ export function extraLine(score, account) {
     return !top ? say('Extra round') : score > top ? say('Your best extra round yet') : say('Extra round. Your best: {n}', { n: top });
 }
 
-export function drawCountdown(node, newDay, days) {
+export function drawCountdown(node, newDay, days, run, today) {
     if (newDay) {
         if (!node.querySelector('a')) node.innerHTML = `<a class="btn btn-gold" href="${esc(location.pathname)}">${say('New fights are ready')}</a>`;
         return;
     }
     const soon = say('New fights in {time}', { time: until(Date.now()) }).replace(/\.$/, ''); // "0 Min." has one already
+    if (node.parentElement.hasAttribute('data-remind-new')) {
+        const line = node.parentElement.querySelector('[data-remind-streak]');
+        // A qualifying finish can still be waiting for the account to catch up.
+        const streak = run || onThisDevice(today).streak;
+        const stop = tongue() === 'ja' ? '。' : '.';
+        line.hidden = !streak;
+        if (streak) line.textContent = say('{n} days in a row', { n: streak }) + stop + (tongue() === 'ja' ? '' : ' ') + say('Make it {n}.', { n: streak + 1 });
+        node.textContent = soon + stop;
+        return;
+    }
     const bonus = days > 1 ? say('{n} days in a row adds {bp} BP', { n: days, bp: bonusFor(days) }) : say('{n} days in a row', { n: days });
     node.textContent = soon + (days ? `${tongue() === 'ja' ? '。' : '. '}${bonus}` : '');
 }

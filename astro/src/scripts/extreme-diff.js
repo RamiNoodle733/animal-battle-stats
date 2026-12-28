@@ -179,6 +179,9 @@ let ending;
 function screen(name, phase = name) {
     ending?.stop();
     ending = null;
+    if ((name === 'over') !== (root.dataset.phase === 'over')) {
+        finish.placeReminder($, name === 'over' && !newDay() && game, extras);
+    }
     for (const node of root.querySelectorAll('[data-screen]')) node.hidden = node.dataset.screen !== name;
     root.dataset.phase = phase;
     opponent?.screen(name === 'over' && !game.practice && game.day === today);
@@ -619,7 +622,7 @@ function countdown() {
     const run = dayRun();
     const counted = account ? (run.counted ?? Boolean(run.game)) : run.played;
     if (root.dataset.phase !== 'guess') remind?.(((counted && finishedOn(today)) || Boolean(root.dataset.resume)) && !newDay());
-    if (!extras.atDoors()) finish?.drawCountdown(node, newDay(), counted && finishedOn(today) ? run.streak : 0);
+    if (!extras.atDoors()) finish?.drawCountdown(node, newDay(), counted && finishedOn(today) ? run.streak : 0, run.streak, today);
 }
 
 // Yesterday's seven, with the animal that came closest in each. Today's are never shown.

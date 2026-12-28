@@ -1,7 +1,7 @@
 // "Remind me every day" next to the time of the next fights (lib/reminder.mjs), and whether it brings anybody back. First
 // the player answers a question, then the browser asks, and from then on a short notification comes every day at this time, unless they have played (edge/remind.mjs).
 // A browser that has no notifications, or was told no, puts an entry into a calendar instead.
-import { FILE, nextTime, reminderLink, reminderTime } from '../lib/reminder.mjs';
+import { FILE, firstReminder, nextTime, reminderLink, reminderTime } from '../lib/reminder.mjs';
 import { insideApp } from '../lib/in-app.mjs';
 import { say, tongue } from '../lib/tongue.mjs';
 import { measure } from './analytics.js';
@@ -11,6 +11,23 @@ import { measure } from './analytics.js';
 const KEY = 'abs:remind';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const write = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* storage is blocked */ } };
+const notifies = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Notification.permission !== 'denied';
+const canCalendar = () => !navigator.standalone && !insideApp(navigator.userAgent);
+
+// Only entering or leaving a score moves the bell. Account, reward and timer updates never do.
+export function placeReminder($, game, extras) {
+    const box = $('[data-remind]');
+    const first = game && !game.sent && !game.themed && !game.past && !extras.blocked()
+        && firstReminder(read(), notifies() || canCalendar());
+    if (!first && !box.hasAttribute('data-remind-new')) return;
+    box.toggleAttribute('data-remind-new', Boolean(first));
+    $('[data-again]').classList.toggle('btn-gold', !first);
+    if (first) $('.xd-actions').before(box);
+    else {
+        $('[data-remind-streak]').hidden = true;
+        $('[data-pay]').before(box);
+    }
+}
 
 const bytes = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (letter) => letter.charCodeAt(0));
 async function ask(body) {
@@ -43,12 +60,14 @@ export async function countedToday(today, streak) {
 // it is again. run(): how many days in a row. Gives back draw(over): today's are finished.
 export function makeReminder({ box, today, back, run, offer }) {
     const [tap, calendar, on] = ['tap', 'calendar', 'on'].map((name) => box.querySelector(`[data-remind-${name}]`));
+    const first = () => box.hasAttribute('data-remind-new');
+    const source = () => first() ? { entry_point: 'new_score' } : undefined;
     // The same two controls can move to the guess or limit screen and back.
     const seen = new IntersectionObserver(entries => {
         if (document.hidden || !entries.some(({ target, intersectionRatio }) => intersectionRatio >= .5 && !target.hidden && target.offsetWidth)) return;
         seen.disconnect();
         document.removeEventListener('visibilitychange', watch);
-        measure('remind_seen');
+        measure('remind_seen', source());
     }, { threshold: .5 });
     function watch() {
         seen.disconnect();
@@ -56,8 +75,7 @@ export function makeReminder({ box, today, back, run, offer }) {
         seen.observe(tap);
         seen.observe(calendar);
     }
-    document.addEventListener('visibilitychange', watch);
-    watch();
+    let watching;
     const before = read();
     const here = new URL(location.href);
     const from = here.searchParams.get('from');
@@ -72,9 +90,8 @@ export function makeReminder({ box, today, back, run, offer }) {
 
     let failed = false; // the question went nowhere, so the calendar is offered
     const passed = new Set();
-    const notifies = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && Notification.permission !== 'denied';
     // A calendar can't be reached from inside TikTok and the like, nor from the site on an iPhone's home screen.
-    const calendars = !navigator.standalone && !insideApp(navigator.userAgent);
+    const calendars = canCalendar();
     const mark = () => `${today}.${run()}`;
     async function tell(mine, at, played = true) {
         const told = played ? mark() : '';
@@ -92,18 +109,19 @@ export function makeReminder({ box, today, back, run, offer }) {
     let calendarOnly = false;
     tap.addEventListener('click', async () => {
         if (read().at || question) return;
-        measure('remind_tap');
+        const from = source();
+        measure('remind_tap', from);
         tap.hidden = true;
         if (offer) question = true; // Keep a late install event out while the form loads.
         const [{ askFirst }, { accountWords }] = await Promise.all([import('../lib/visit.mjs'), import('./account-words.js')]);
         const words = await accountWords(tongue()).catch(() => line => line);
-        question = askFirst(tap, words, subscribe, () => {
+        question = askFirst(tap, words, () => subscribe(from), () => {
             calendarOnly = true;
             draw(true);
         });
         if (!question.hidden) question.querySelector('input').focus();
     });
-    async function subscribe() {
+    async function subscribe(from) {
         const next = box.closest('[data-next-opponent]');
         const played = !box.closest('.xd-guess');
         tap.disabled = true;
@@ -113,9 +131,9 @@ export function makeReminder({ box, today, back, run, offer }) {
             const answer = await Notification.requestPermission();
             if (answer === 'granted') {
                 await tell(await address(true), reminderTime(Date.now()), played);
-                measure('reminder_on');
+                measure('reminder_on', from);
                 if (next) measure('next_remind');
-            } else if (answer === 'denied') measure('reminder_no');
+            } else if (answer === 'denied') measure('reminder_no', from);
             failed = false;
         } catch {
             failed = true;
@@ -139,8 +157,8 @@ export function makeReminder({ box, today, back, run, offer }) {
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         write({ ...read(), day: today });
         if (calendarOnly) return;
-        measure('remind_tap');
-        measure('reminder_add');
+        measure('remind_tap', source());
+        measure('reminder_add', source());
         if (box.closest('[data-next-opponent]')) measure('next_remind');
     });
 
@@ -156,6 +174,13 @@ export function makeReminder({ box, today, back, run, offer }) {
         draw(true);
     }
     function draw(over) {
+        const promoted = first();
+        if (watching !== promoted) {
+            watching = promoted;
+            document.addEventListener('visibilitychange', watch);
+            watch();
+        }
+        if (promoted) over = true;
         const kept = read();
         const running = Boolean(kept.at) && notifies();
         tap.hidden = !over || running || !notifies() || failed || calendarOnly || Boolean(question);
@@ -163,7 +188,7 @@ export function makeReminder({ box, today, back, run, offer }) {
         const has = kept.used || (kept.day < today && today - kept.day < 7);
         calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
         // The daily score can replace the invitation with its install button or the confirmation text.
-        const home = offer?.(!question && !failed && (!tap.hidden || !calendar.hidden));
+        const home = offer?.(!promoted && !question && !failed && (!tap.hidden || !calendar.hidden));
         box.toggleAttribute('data-line-only', !home && !(over && running) && tap.hidden && calendar.hidden && !question);
         if (over && running && !box.closest('.xd-guess')) passOn(kept);
         if (over && running) {
@@ -185,7 +210,7 @@ export function makeReminder({ box, today, back, run, offer }) {
             return;
         }
         const next = box.closest('[data-next-opponent]');
-        for (const button of [tap, calendar]) button.classList.toggle('btn-gold', Boolean(next));
+        for (const button of [tap, calendar]) button.classList.toggle('btn-gold', promoted || Boolean(next));
         const label = box.closest('[data-wait]') ? say('Remind me') : say(next ? 'Tell me if I was right' : 'Remind me every day');
         tap.querySelector('span').textContent = label;
         if (next) next.closest('[data-screen]').querySelector('[data-share], [data-guess-play]').classList.toggle('btn-gold', tap.hidden && calendar.hidden);

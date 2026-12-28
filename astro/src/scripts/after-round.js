@@ -7,6 +7,7 @@ let turn = 0;
 export async function afterRound(anchor) {
     const current = ++turn;
     document.querySelector('[data-round-safe]')?.remove();
+    if (anchor?.parentElement?.querySelector('[data-remind-new]')) return;
     const user = window.ABS_USER || await scoreVisitor;
     if (!user?.needsPassword || shown || Date.now() - Date.parse(user.createdAt) < 60000) return;
     try { if (sessionStorage.getItem('abs:safe') === user.id) return; } catch { /* use this page */ }

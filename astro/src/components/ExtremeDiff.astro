@@ -676,10 +676,15 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
     .xd-status:empty, .xd-fine:empty, .xd-stats:empty { display: none; }
     .xd-next { display: grid; justify-items: center; gap: 8px; width: min(100%, 430px); }
     /* Reserve the countdown and one button until we know there's only a countdown. */
-    .xd-result:not(.extra) > [data-remind] { grid-template-columns: minmax(0, 1fr); }
-    .xd-result:not(.extra) > [data-remind]:not([data-line-only]) { grid-template-rows: minmax(22px, auto) minmax(48px, auto); }
-    .xd-result:not(.extra) > [data-remind] > .btn { max-width: 100%; min-height: 48px; white-space: normal; line-height: 1.1; }
-    .xd-result:not(.extra) > [data-remind] > [data-remind-on]:not(:empty) { display: flex; align-items: center; }
+    .xd-result:not(.extra) > [data-remind], .xd-result > [data-remind-new] { grid-template-columns: minmax(0, 1fr); }
+    .xd-result:not(.extra) > [data-remind]:not([data-line-only], [data-remind-new]) { grid-template-rows: minmax(22px, auto) minmax(48px, auto); }
+    .xd-result:not(.extra) > [data-remind] > .btn, .xd-result > [data-remind-new] > .btn { max-width: 100%; min-height: 48px; white-space: normal; line-height: 1.1; }
+    .xd-result:not(.extra) > [data-remind] > [data-remind-on]:not(:empty), [data-remind-new] > [data-remind-on]:not(:empty) { display: flex; align-items: center; }
+    [data-remind-new] { gap: 4px; grid-template-rows: auto minmax(22px, auto) minmax(48px, auto); }
+    [data-remind-streak] { font: 900 1.35rem/1.1 var(--font-display); text-wrap: balance; }
+    [data-remind-new] > [data-countdown] { grid-row: 2; }
+    [data-remind-new] > [data-remind-on] { justify-content: center; line-height: 1.1; }
+    [data-remind-new] > [data-remind-on] button { flex-shrink: 0; max-width: 40%; }
     .xd-next [data-home-tap] { text-transform: none; letter-spacing: .01em; padding-inline: 12px; }
     .xd-status { font-weight: 700; color: var(--extreme); }
     .xd-copy { width: min(100%, 420px); padding: 10px; font: 600 1rem/1.35 inherit; color: #111; background: #fff; border-radius: 8px; }
@@ -723,6 +728,10 @@ const faces = FACES.slice(0, 4).map((slug) => getAnimal(slug));
         .xd-actions .btn { padding: 0 8px; }
         .xd-actions [data-share] { min-height: 48px; font-size: 1.12rem; }
         .xd-actions .ui-icon { display: none; }
+        .xd-result.extra:has(> [data-remind-new]) { row-gap: 4px; }
+        .xd-result.extra:has(> [data-remind-new]) > h2 { font-size: 1.8rem; }
+        .xd-result.extra:has(> [data-remind-new]) .xd-total b { font-size: 3.6rem; }
+        .xd-result > [data-remind-new] > .btn { padding-inline: 10px; }
         /* Leave room for both standings above the reminder, even with a medal. */
         .xd-ending .xd-over:has(.week-place:not([hidden])) { padding-top: 8px; }
         .xd-ending .xd-result:has(.week-place:not([hidden])) { row-gap: 4px; }

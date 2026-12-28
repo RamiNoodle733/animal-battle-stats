@@ -48,9 +48,10 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
     function draw(daily, back, force = false) {
         const { left, days } = current();
         const stopped = !daily && left === 0 && player !== undefined;
+        const asking = bell.hasAttribute('data-remind-new');
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && notice) {
             // Score and reward updates can draw the same controls several times.
-            if (!daily && !force && !muted && !player.vip && notice.value === remaining && notice.back === back && notice.position === position) return '';
+            if (!asking && !daily && !force && !muted && !player.vip && notice.value === remaining && notice.back === back && notice.position === position) return '';
             notice.close?.();
             notice = null;
         }
@@ -114,7 +115,7 @@ export function extraRounds(root, today, redraw, remind, wentWell, joined) {
             delete root.dataset.resume;
             if (home && card.contains(bell)) home.before(bell);
         }
-        if (daily || stopped || player === undefined) return '';
+        if (daily || stopped || player === undefined || (asking && (days || remaining?.ends))) return '';
         if (import.meta.env.PUBLIC_ABS_VIP === 'on' && !force && player && !player.vip && remaining.ends && !muted) {
             const here = notice = { value: remaining, back, position };
             const dismiss = () => {

@@ -8,6 +8,9 @@ Set ONE_TAP to false in astro/src/lib/one-tap.mjs and rebuild to restore the pas
 
 After the first minute a finished round can show the password card once per tab visit. The profile always offers it until a password or provider is added. VIP requires that step for the recipient. Logging out without it needs a second tap.
 
+Play now starts the round straight away. The first Extreme Diff score within 24 hours of making the account here asks once for the daily reminder. measure('sign_up') leaves the mark abs:new, so a score never waits for the account.
+Joining without a reload leaves the score in place. The password card, home screen offer and free days notice wait through the reminder screen.
+
 Compare limit_join to guest_limit. Keep one tap if at least 8 of 22 guests at the wall join and at least 25 of 100 one tap accounts finish a game on a later UTC day. Below 10 returns per 100, restore the password field. Allow time for the same group to return.
 
 quick_made also counts in sign_up. quick_password counts the first password or linked sign-in. quick_back counts the first later game day finish. quick_kept counts whichever comes first. The last three depend on the creating browser’s abs:quick entry. Logging out or clearing storage loses that link. These are device counts, not a cross-device history.

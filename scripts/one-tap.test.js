@@ -13,6 +13,7 @@ const wall = '/extreme-diff#continue-17';
 const offer = '/extreme-diff';
 const suggestion = 'WWWWWWWWWWWWWWWWWWWW';
 const picks = ['guinea-pig', 'pangolin', 'kangaroo', 'beaver', 'german-shepherd', 'narwhal', 'elk'];
+const daily = day => ({ day, score: 348, streak: 1, picks, ...payFor(348, 1) });
 let browser, server, origin;
 
 before(async () => {
@@ -36,8 +37,10 @@ function account(username = 'QuietHeron', age = 0, day = 1) {
 }
 
 async function phone(t, width, path, options = {}) {
-    const page = await browser.newPage({ timezoneId: 'UTC', viewport: { width, height: width === 320 ? 568 : 667 },
-        isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US' });
+    const page = await browser.newPage({ timezoneId: 'UTC', viewport: { width, height: width === 320 ? 568 : width === 390 ? 664 : 667 },
+        isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: options.locale || 'en-US',
+        ...(options.iphone && { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1' }) });
+    if (options.iphone) await page.addInitScript(() => { delete window.PushManager; });
     page.setDefaultTimeout(15000);
     const errors = [];
     // Safari's engine also reports a file or a question that was still on its way when the page was left.
@@ -49,15 +52,15 @@ async function phone(t, width, path, options = {}) {
     const time = options.week ? FIRST + 43200000 : now;
     const day = dayNumber(time);
     await page.clock.install({ time });
-    await page.addInitScript(({ path, wall, offer, picks, been, inside, day }) => {
+    await page.addInitScript(({ path, wall, offer, picks, been, inside, day, finished }) => {
         if (sessionStorage.getItem('setup')) return;
         sessionStorage.setItem('setup', '1');
         if (path.startsWith('/signup?returnTo=/collection')) sessionStorage.setItem('abs:first-card', 'harpy-eagle');
         if (been) localStorage.setItem('abs:been', '1');
         if (inside) localStorage.setItem('abs:in', '1');
         if (path === wall) localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day: 1, starts: ['extra-1-a'] } }));
-        if (path === offer) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks, score: 348, startedAt: null }));
-    }, { path, wall, offer, picks, been: options.been, inside: options.inside, day });
+        if (path === offer || finished) localStorage.setItem('abs-extreme-diff-' + day, JSON.stringify({ picks, score: 348, startedAt: null }));
+    }, { path, wall, offer, picks, been: options.been, inside: options.inside, day, finished: options.finished });
     await page.route('**/*', async route => {
         const req = route.request();
         const url = new URL(req.url());
@@ -72,7 +75,7 @@ async function phone(t, width, path, options = {}) {
                 await options.me;
                 return ok({ user: state.user || null });
             case 'extreme': {
-                const game = { day, score: 348, streak: 1, picks, ...payFor(348, 1) };
+                const game = daily(day);
                 const extreme = { ...state.user.extreme, game, played: 1, last: day, streak: 1 };
                 const economy = state.user.economy = { extreme, ready: 0 };
                 return ok({ action: 'extreme_diff', coins: game.coins, xp: game.xp, wallet: game.coins,
@@ -95,9 +98,11 @@ async function phone(t, width, path, options = {}) {
                 state.requests.push(body);
                 if (state.taken-- > 0) return send({ success: false, error: 'An account with this username already exists' }, 400);
                 state.user = account(body.username, 0, day);
+                if (options.finished) Object.assign(state.user.extreme, { game: daily(day), last: day, streak: 1, counted: true });
                 return ok({ user: state.user });
             }
-            case 'allowance': return ok({ left: null, days: 3, used: 1, accepted: true });
+            case 'allowance': return ok({ left: null, days: 3, used: 1, accepted: true,
+                ...(options.finished && { days: 1, now: time, ends: dayStart(day + 1) }) });
             case 'collection': return ok({ ...collection(), wallet: 0 });
             case 'collect':
                 state.starter = req.postDataJSON().slug;
@@ -146,14 +151,48 @@ async function fits(page, selector) {
     }), selector);
 }
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-extreme]')?.dataset.phase === value, value);
+async function finishSeven(page) {
+    for (let n = 0; n < 7; n++) {
+        await phase(page, 'pick');
+        await page.clock.fastForward(31000);
+        await page.clock.runFor(1500);
+        await phase(page, 'verdict');
+        await page.locator('[data-next]').evaluate(button => button.click());
+    }
+    await page.clock.runFor(1500);
+    await phase(page, 'over');
+}
+
+async function firstScore(page, streak) {
+    await page.waitForFunction(text => document.querySelector('[data-remind-new] [data-remind-streak]')?.textContent === text &&
+        document.querySelector('[data-remind-new] .btn-gold:not([hidden])')?.offsetHeight, streak);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.evaluate(() => {
+        const bell = document.querySelector('[data-remind-new]');
+        const remind = bell.querySelector('.btn-gold:not([hidden])');
+        const again = document.querySelector('[data-again]');
+        const dock = document.querySelector('.dock')?.getBoundingClientRect();
+        const bottom = dock?.height ? Math.min(innerHeight, dock.top) : innerHeight;
+        return bell.nextElementSibling.contains(again) && !again.classList.contains('btn-gold') &&
+            remind.getBoundingClientRect().bottom <= again.getBoundingClientRect().top &&
+            [remind, again, bell.querySelector('[data-remind-streak]')].every(node => {
+                const r = node.getBoundingClientRect();
+                return r.height > 0 && r.top >= 0 && r.bottom <= bottom && r.left >= 0 && r.right <= innerWidth + 1 &&
+                    node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1;
+            });
+    }), 'both buttons fit above the dock without scrolling');
+    assert.equal(await page.locator('[data-round-safe], [data-trial-end], [data-home-tap]:visible').count(), 0);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('abs:safe')), null);
+}
+
 async function fillPassword(page, inside = '') {
     const form = inside + ' .safe-name';
     await fits(page, form + ' [type=submit]');
     assert.ok(await page.locator(form + ' div button').evaluate(node => node.offsetHeight < 50), 'Show stays on one line');
     await page.fill(form + ' [name=password]', 'test-only-phrase');
-    await page.click(form + ' div button');
+    await page.locator(form + ' div button').evaluate(button => button.click());
     await page.waitForFunction(form => document.querySelector(form + ' [name=password]').type === 'text', form);
-    await page.click(form + ' [type=submit]');
+    await page.locator(form + ' [type=submit]').evaluate(button => button.click());
 }
 
 test('a weekly name somebody just took gives way to the next one, in the same tap', async t => {
@@ -247,13 +286,16 @@ for (const width of [320, 375]) {
         await page.waitForFunction(name => window.ABS_USER?.username === name &&
             document.querySelector('.week-place h3')?.textContent === 'You’re 19th this week', suggestion);
         assert.equal(await page.evaluate(() => window.sameResult), true);
+        assert.equal(await page.locator('[data-remind-new]').count(), 0);
         assert.equal(await take.count(), 0);
         assert.equal(state.suggestions, 1);
         assert.deepEqual(state.requests, [{ username: suggestion, quick: true }]);
     });
+}
 
-    test(width + ' wall starts the next round, five taps send once and a taken suggestion is replaced', async t => {
-        const state = await phone(t, width, wall, { taken: 1 });
+for (const width of [320, 390]) {
+    test(width + ' wall starts the next round, five taps send once and the first score asks before the password', async t => {
+        const state = await phone(t, width, wall, { taken: 1, finished: true });
         const { page } = state;
         const action = await page.locator('[data-free-round]').count() ? '[data-free-round]' : '[data-limit] [type=submit]';
         await page.waitForFunction(name => (document.querySelector('[data-limit-offer] p b')?.textContent ||
@@ -265,22 +307,47 @@ for (const width of [320, 375]) {
         await page.waitForFunction(() => window.ABS_USER?.username === 'NewHeron');
         assert.deepEqual(state.requests, [suggestion, 'NewHeron'].map(username => ({ username, quick: true })));
         assert.equal(await page.locator('.safe-name').count(), 0);
-        // End this extra round after the first minute.
-        for (let n = 0; n < 7; n++) {
-            await phase(page, 'pick');
-            await page.clock.fastForward(31000);
-            await page.clock.runFor(1500);
-            await phase(page, 'verdict');
-            await page.click('[data-next]');
-        }
-        await page.clock.runFor(1500);
-        await phase(page, 'over');
+        assert.equal(await page.locator('[data-remind-new], [data-remind]:visible, [data-visit]:visible').count(), 0);
+        await finishSeven(page);
+        await firstScore(page, '1 day in a row. Make it 2.');
+        assert.match(await page.locator('[data-countdown]').textContent(), /^New fights in [^.]+\.$/);
+        await page.locator('[data-again]').evaluate(button => button.click());
+        await phase(page, 'pick');
+        await finishSeven(page);
         await page.waitForFunction(() => document.querySelector('.safe-name [name=username]')?.value === 'NewHeron');
+        await page.waitForFunction(() => document.querySelector('[data-week-place] ~ [data-remind] + [data-pay]') &&
+            document.querySelector('[data-remind] .btn:not([hidden])')?.offsetHeight);
+        assert.equal(await page.locator('[data-remind-new]').count(), 0);
+        assert.ok(await page.locator('[data-again].btn-gold').isVisible());
+        assert.match(await page.locator('[data-countdown]').textContent(), /1 day in a row/);
+        if (await page.locator('[data-doors]').count()) await page.waitForFunction(() => document.querySelector('[data-trial-end]')?.offsetHeight);
         await fillPassword(page);
         await page.waitForFunction(() => !window.ABS_USER.needsPassword && document.querySelector('.safe-name')?.textContent === 'NewHeron is safe now.');
         assert.equal(state.saved, 1);
     });
 
+    test(width + ' German iPhone offers the calendar on a restored daily score', async t => {
+        const user = account('QuietHeron', 120000);
+        Object.assign(user.extreme, { game: daily(1), last: 1, streak: 1, counted: true });
+        // Back from Google with a new account: the mark is there before the score, and nothing waits for the account.
+        const pending = Promise.withResolvers();
+        const { page } = await phone(t, width, offer + '?auth_event=sign_up&auth_method=google', { user, me: pending.promise, finished: true, iphone: true, locale: 'de-DE' });
+        await phase(page, 'over');
+        await firstScore(page, '1 Tag in Folge. Mach 2 draus.');
+        const link = page.locator('[data-remind-calendar].btn-gold');
+        assert.ok(await link.isVisible());
+        assert.match(await link.getAttribute('href'), /^\/api\/extreme-diff\.ics\?.*lang=de$/);
+        assert.equal(await link.locator('span').textContent(), 'Erinnere mich jeden Tag');
+        pending.resolve();
+        await page.waitForFunction(() => window.ABS_USER);
+        assert.equal(await page.locator('[data-remind-new]').count(), 1, 'the account changes nothing under the finger');
+        await page.reload();
+        await page.waitForFunction(() => document.querySelector('[data-phase=over] [data-round-safe]'));
+        assert.equal(await page.locator('[data-remind-new]').count(), 0);
+    });
+}
+
+for (const width of [320, 375]) {
     test(width + ' signup accepts an early tap once and returns with the chosen card', async t => {
         const pending = Promise.withResolvers();
         const state = await phone(t, width, '/signup?returnTo=/collection%3Fanimal%3Dorca', { idea: pending.promise });
@@ -344,6 +411,7 @@ for (const width of [320, 375]) {
         pending.resolve();
         await page.waitForFunction(() => window.ABS_USER?.needsPassword && document.querySelector('[data-phase=over] [data-pay=paid]'));
         await page.waitForFunction(coins => Number(document.querySelector('[data-pay-coins]').textContent) === coins, payFor(348, 1).coins);
+        await firstScore(page, '1 day in a row. Make it 2.');
         assert.deepEqual(requests, [{ username: suggestion, quick: true }]);
         assert.equal(await page.locator('.safe-name').count(), 0);
     });

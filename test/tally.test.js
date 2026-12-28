@@ -205,6 +205,11 @@ test('it takes the names we know from our own pages, and nothing else', async ()
         const name = 'remind_' + step;
         assert.equal((await send(name)).status, 204, name);
         assert.ok(read('docs/tally.md').includes(name));
+        if (step !== 'off') {
+            const first = 'remind_new_' + step;
+            assert.equal((await send(first)).status, 204, first);
+            assert.ok(read('docs/tally.md').includes(first));
+        }
     }
     assert.equal((await send('reminder_on')).status, 400);
     for (const { slug } of require('../data/zoos.json')) {
@@ -320,8 +325,9 @@ test('signup needs 1.5 seconds of visible time in total or one interaction, once
 test('signup, game offers, untimed play, direct guesses and Rare animals steps count once per page and never under automation', async () => {
     const { countedAs, ONCE } = await import('../astro/src/lib/counted.mjs');
     const names = ['call_streak_3', 'call_streak_5', 'call_streak_10', 'vs_band', 'signup_seen', 'signup_begun', 'signup_google', 'signup_roblox', 'offer_seen', 'offer_google', 'offer_roblox', 'offer_name', 'offer_login', 'rare_untimed', 'rare_animals_open', 'rare_animals_try', 'guess_open', 'week_seen', 'week_home_seen', 'record_seen', 'today_waiting', 'friend_open', 'friend_finish', 'week_play_seen', 'card_pick'];
-    names.push('home_seen', 'home_open', 'remind_seen', 'trial_seen');
-    assert.deepEqual([...ONCE], names);
+    names.push('home_seen', 'home_open', 'remind_seen');
+    assert.deepEqual([...ONCE], [...names, 'remind_new_seen', 'trial_seen']);
+    names.push('trial_seen');
     const source = read('astro/src/scripts/analytics.js').replace(/^import .*$/m, '').replace(/^export /gm, '');
     for (const webdriver of [false, true]) {
         const sent = [], analytics = [];
@@ -338,6 +344,12 @@ test('signup, game offers, untimed play, direct guesses and Rare animals steps c
         for (const name of [...names, ...names, ...taps, ...events]) measure(name);
         assert.deepEqual(analytics, webdriver ? [] : [...names, ...taps, ...events]);
         assert.deepEqual(sent, webdriver ? [] : [...names, ...taps, ...outcomes.map(step => 'remind_' + step)].map(name => ['/api/tally', name]));
+        const first = ['remind_seen', 'remind_tap', 'reminder_on', 'reminder_no', 'reminder_add'];
+        for (const name of [...first, 'remind_seen']) measure(name, { entry_point: 'new_score' });
+        assert.deepEqual(analytics.slice(names.length + taps.length + events.length), webdriver ? [] : first);
+        assert.deepEqual(sent.slice(names.length + taps.length + events.length), webdriver ? [] :
+            ['seen', 'tap', 'on', 'no', 'add'].map(step => ['/api/tally', 'remind_new_' + step]));
+        assert.equal(countedAs('reminder_off', { entry_point: 'new_score' }), 'remind_off');
         assert.equal(countedAs('reminder_open'), '');
     }
 });

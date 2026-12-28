@@ -542,7 +542,7 @@ body.game {
 .sheet summary { cursor:pointer; padding:12px; border-radius:12px; background:#1c1d21; font-weight:700; }
 .sheet details { margin-bottom:10px; }
 .sheet-row { display:grid; gap:6px; margin:8px 0; }
-.sheet-sound, .sheet-link { display:flex; align-items:center; gap:10px; width:100%; padding:0 12px; border-radius:9px; font:700 .9rem/1.35 var(--font-body); color:var(--text-2); text-align:left; background:#1c1d21; cursor:pointer; }
+.sheet-sound, .sheet-link { border:0; display:flex; align-items:center; gap:10px; width:100%; padding:0 12px; border-radius:9px; font:700 .9rem/1.35 var(--font-body); color:var(--text-2); text-align:left; background:#1c1d21; cursor:pointer; }
 .sheet a, .sheet button, .sheet summary { min-height:44px; }
 .sheet .vp-card { min-height:84px; }
 .sheet-sound .ui-icon { width: 20px; height: 20px; color: var(--gold); flex: none; }

@@ -320,7 +320,8 @@ test('The picks from before the account are paid once there is one', async t => 
     await keep();
     const calls = [];
     const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-    await page.route('**/api/auth?action=me*', route => json(route, { success: true, data: { user: { username: 'TestFox', displayName: 'TestFox', level: 1, xp: 0, xpToNext: 100, battlePoints: 0, economy: null }, token: 't' } }));
+    // A real answer takes longer than the page's own code. This one could be there before Versus listens, and the pay would be told in a line.
+    await page.route('**/api/auth?action=me*', async route => { await page.waitForLoadState('domcontentloaded'); await json(route, { success: true, data: { user: { username: 'TestFox', displayName: 'TestFox', level: 1, xp: 0, xpToNext: 100, battlePoints: 0, economy: null }, token: 't' } }); });
     await page.route('**/api/battles?action=matchup_votes*', route => {
         const call = { votedFor: 'Mongoose', winner: 'Megalodon', correct: false };
         if (route.request().method() !== 'POST') return json(route, { success: true, data: { totalVotes: 0 }, myCall: calls.length ? call : null });

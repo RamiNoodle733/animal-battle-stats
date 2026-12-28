@@ -43,6 +43,21 @@ export async function countedToday(today, streak) {
 // it is again. run(): how many days in a row. Gives back draw(over): today's are finished.
 export function makeReminder({ box, today, back, run, offer }) {
     const [tap, calendar, on] = ['tap', 'calendar', 'on'].map((name) => box.querySelector(`[data-remind-${name}]`));
+    // The same two controls can move to the guess or limit screen and back.
+    const seen = new IntersectionObserver(entries => {
+        if (document.hidden || !entries.some(({ target, intersectionRatio }) => intersectionRatio >= .5 && !target.hidden && target.offsetWidth)) return;
+        seen.disconnect();
+        document.removeEventListener('visibilitychange', watch);
+        measure('remind_seen');
+    }, { threshold: .5 });
+    function watch() {
+        seen.disconnect();
+        if (document.hidden) return;
+        seen.observe(tap);
+        seen.observe(calendar);
+    }
+    document.addEventListener('visibilitychange', watch);
+    watch();
     const before = read();
     const here = new URL(location.href);
     const from = here.searchParams.get('from');
@@ -77,6 +92,7 @@ export function makeReminder({ box, today, back, run, offer }) {
     let calendarOnly = false;
     tap.addEventListener('click', async () => {
         if (read().at || question) return;
+        measure('remind_tap');
         tap.hidden = true;
         if (offer) question = true; // Keep a late install event out while the form loads.
         const [{ askFirst }, { accountWords }] = await Promise.all([import('../lib/visit.mjs'), import('./account-words.js')]);
@@ -99,7 +115,7 @@ export function makeReminder({ box, today, back, run, offer }) {
                 await tell(await address(true), reminderTime(Date.now()), played);
                 measure('reminder_on');
                 if (next) measure('next_remind');
-            } else measure('reminder_no');
+            } else if (answer === 'denied') measure('reminder_no');
             failed = false;
         } catch {
             failed = true;
@@ -123,6 +139,7 @@ export function makeReminder({ box, today, back, run, offer }) {
         calendar.href = reminderLink(navigator.userAgent, Date.now(), tongue());
         write({ ...read(), day: today });
         if (calendarOnly) return;
+        measure('remind_tap');
         measure('reminder_add');
         if (box.closest('[data-next-opponent]')) measure('next_remind');
     });
@@ -147,6 +164,7 @@ export function makeReminder({ box, today, back, run, offer }) {
         calendar.hidden = !over || running || !tap.hidden || (!calendarOnly && (has || !calendars || (question && !failed)));
         // The daily score can replace the invitation with its install button or the confirmation text.
         const home = offer?.(!question && !failed && (!tap.hidden || !calendar.hidden));
+        box.toggleAttribute('data-line-only', !home && !(over && running) && tap.hidden && calendar.hidden && !question);
         if (over && running && !box.closest('.xd-guess')) passOn(kept);
         if (over && running) {
             const time = new Date(nextTime(kept.at, Date.now())).toLocaleTimeString(tongue() === 'en' ? 'en-US' : tongue(), { hour: 'numeric', minute: '2-digit' });

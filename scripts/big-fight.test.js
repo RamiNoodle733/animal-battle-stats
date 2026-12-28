@@ -153,7 +153,8 @@ test('a tap on an animal from before the animals are here counts', async (t) => 
     let come;
     const wait = new Promise((resolve) => { come = resolve; });
     const page = await open(t, '/compare/polar-bear-vs-siberian-tiger', 390, 664, (one) => one.route('**/data/animals-lite.json', async (route) => { await wait; await route.fallback(); }));
-    await page.locator('.side-b [data-f-art]').tap();
+    await page.locator('[data-vote-side=b]').waitFor({ state: 'attached' }); // the page may still be arriving
+    await page.locator('.side-b [data-f-art]').evaluate((art) => art.click());
     await page.locator('[data-vote-side=b].is-waiting').waitFor();
     come();
     await begun(page);

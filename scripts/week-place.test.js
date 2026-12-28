@@ -61,8 +61,10 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
     await page.addInitScript((store) => {
         Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
         window.counts = [];
+        window.reminders = [];
         Object.defineProperty(navigator, 'sendBeacon', { value: (url, name) => {
             if (url === '/api/tally' && /^week_/.test(name)) window.counts.push(name);
+            if (url === '/api/tally' && /^remind_/.test(name)) window.reminders.push(name);
             return true;
         } });
         for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify(value));
@@ -80,6 +82,7 @@ async function visit(t, { width = 375, height = 812, user = null, store = saved,
         const action = searchParams.get('action');
         const ok = (data) => route.fulfill({ json: { success: true, data } });
         if (action === 'me') return ok({ user: state.user });
+        if (action === 'world' && state.world) return ok(state.world);
         if (action === 'name') {
             await state.idea;
             return route.fulfill({ json: { success: true, free: true, ideas: [suggestion] } });
@@ -182,6 +185,67 @@ for (const [width, height] of [[375, 812], [320, 568], [1366, 768]]) for (const 
         assert.deepEqual(state.errors, []);
     });
 }
+
+for (const [width, height] of [[320, 568], [390, 664]]) test(`daily reminder between the table and coins at ${width} x ${height}`, async t => {
+    const world = { day, players: 10, finished: 11, top: [], mine: { place: 2, guest: true, score: game.score, below: 9 } };
+    const { page, go, errors } = await visit(t, { width, height, world });
+    // Hold back the control until after the rest of the score has settled.
+    await page.addInitScript(width => {
+        if (width === 320) delete window.PushManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            const style = document.createElement('style');
+            style.id = 'pending-reminder';
+            style.textContent = '.xd-result > [data-remind] > .btn { display: none !important }';
+            document.head.append(style);
+        });
+    }, width);
+    await go();
+    await page.locator(ready).waitFor();
+    await page.locator('[data-place] a').waitFor();
+    await page.locator('.xd-result > [data-remind] + [data-pay="guest"]').waitFor();
+    const before = await geometry(page);
+    await page.locator('#pending-reminder').evaluate(style => style.remove());
+    const button = page.locator('.xd-result > [data-remind] > .btn:visible');
+    await button.waitFor();
+    assert.deepEqual(await geometry(page), before);
+    const box = await button.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        const line = node.parentElement.querySelector('[data-countdown]').getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, line: line.toJSON(), gold: node.classList.contains('btn-gold'),
+            fits: rect.left >= 0 && rect.right <= innerWidth && node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth };
+    });
+    assert.ok(before.bottom <= box.line.top && box.line.height > 0 && box.line.bottom <= box.top && box.bottom <= before.pay);
+    assert.ok(box.bottom - box.top >= 48);
+    assert.ok(box.fits && !box.gold);
+    assert.equal(await page.evaluate(() => scrollY), 0);
+    if (width === 390) assert.ok(box.top < 760, `reminder starts at ${box.top}px`);
+    await button.evaluate(node => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 16));
+    await page.waitForFunction(() => document.querySelector('[data-remind] .btn:not([hidden])').getBoundingClientRect().top < innerHeight);
+    assert.deepEqual(await page.evaluate(() => window.reminders), []);
+    await button.evaluate(node => node.scrollIntoView({ block: 'center' }));
+    await page.waitForFunction(() => window.reminders.includes('remind_seen'));
+
+    // A change in another tab can bring up the limit and then release it without a reload.
+    const refresh = used => page.evaluate(({ day, used }) => {
+        localStorage.setItem('abs-extreme-rounds', JSON.stringify({ starts: { day, starts: used ? ['extra-1-a'] : [] } }));
+        document.dispatchEvent(new Event('visibilitychange'));
+    }, { day, used });
+    await refresh(true);
+    await page.waitForFunction(() => document.querySelector('[data-limit]:not([hidden]) [data-remind] .btn:not([hidden])'));
+    await refresh(false);
+    await page.waitForFunction(() => document.querySelector('[data-limit]').hidden && document.querySelector('.xd-result > [data-remind] + .xd-pay'));
+    await button.waitFor();
+    assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen']);
+    if (width === 320) {
+        await button.evaluate(button => {
+            button.addEventListener('click', event => event.preventDefault(), { once: true });
+            button.click();
+        });
+        await page.waitForFunction(() => window.reminders.includes('remind_add'));
+        assert.deepEqual(await page.evaluate(() => window.reminders), ['remind_seen', 'remind_tap', 'remind_add']);
+    }
+    assert.deepEqual(errors, []);
+});
 
 test('signup stays here and the account waits for payment, with each step counted once', async (t) => {
     const saving = Promise.withResolvers();

@@ -148,9 +148,10 @@ test('no rank guessed, old dismissal ignored, no interruption of a round or chat
 test('signup and the game offer both start selected and use the same suggestions', async t => {
     const context = await phone(t, { user: null });
     const page = await context.newPage();
+    // One clock for both pages: the day a browser has seen never goes back.
+    await page.clock.install({ time: Date.UTC(2026, 11, 23, 12) });
     for (const link of ['/signup', '/extreme-diff']) {
         if (link === '/extreme-diff') {
-            await page.clock.install({ time: Date.UTC(2026, 11, 23, 12) });
             await page.addInitScript(() => localStorage.setItem('abs-extreme-diff-1', JSON.stringify({
                 picks: ['lynx', 'pangolin', 'kangaroo', 'otter', 'jaguar', 'narwhal', 'elk'], score: 342, startedAt: null
             })));

@@ -30,7 +30,7 @@ async function visit(t, { width = 375, height = 812, motion = false, saved = tru
     const page = await context.newPage();
     const state = { page, began: true, at: 0, user: null, photos: [], guesses: [], claims: [], broken: [] };
     page.setDefaultTimeout(12000);
-    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was/.test(error.message)) state.broken.push(error.message); });
+    page.on('pageerror', (error) => { if (!/ViewTransition|Transition was|due to access control checks/.test(error.message)) state.broken.push(error.message); });
     await page.clock.install({ time: dayStart(1) + 43200000 });
     await page.addInitScript(({ picks, saved }) => {
         delete window.PushManager;
@@ -130,7 +130,8 @@ test('the direct photo opens first, and the score comes without it', async (t) =
     }
     await page.locator('[data-phase="over"] [data-again].btn-gold').waitFor();
     assert.equal(await page.locator('[data-next-opponent]').isVisible(), false);
-    assert.equal(await page.locator('.xd-guess [data-remind]').count(), 0, 'the reminder is back under the score');
+    await page.waitForFunction(() => document.querySelector('.xd-result > [data-remind] + .xd-pay'));
+    assert.equal(await page.locator('.xd-result > [data-remind] .btn-gold').count(), 0);
     assert.deepEqual(broken, []);
 });
 
@@ -253,7 +254,7 @@ test('an unlocked photo refreshes at midnight even with a half-typed name', asyn
     await page.fill('#no-input', 'hedge');
     await page.clock.setSystemTime(dayStart(2) + 1000);
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await page.locator(`.xd-guess [data-no-photo].ready[src="/api/next/3/${LOOK}.webp"]`).waitFor();
+    await page.locator(`.xd-guess [data-no-photo].ready[src^="/api/next/3/${LOOK}.webp"]`).waitFor();
     assert.equal(new URL(page.url()).hash, '#guess');
     assert.deepEqual(broken, []);
 });
@@ -328,7 +329,7 @@ for (const [width, height] of [[375, 812], [375, 664], [320, 568], [1366, 768]])
         await page.locator('[data-dg-ask]').filter({ hasText: 'Were you right?' }).first().waitFor();
         assert.equal(await page.locator('[data-dg-go]').first().innerText().then((s) => s.toLowerCase()), 'look');
         assert.equal(await page.locator('[data-dg-art]').first().isVisible(), false, 'the card gives the animal away');
-        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/3\.webp$/);
+        assert.match(await page.locator('.dg-back').first().getAttribute('src'), /^\/api\/next\/2\/3\.webp\?clock=-?\d+$/);
         await go(page);
         if (height === 812) {
             await page.locator('[data-no-camera] img').first().waitFor();

@@ -61,7 +61,7 @@ const atPointer = (page) => page.evaluate(() => {
 async function spin(page) {
     await page.evaluate(() => { document.querySelector('[data-got]').dataset.slug = ''; });
     // The gold button breathes, so it never counts as still.
-    await page.locator('[data-spin]').click({ force: true });
+    await page.locator('[data-spin]').evaluate((button) => button.click());
     await page.waitForFunction(() => document.querySelector('[data-got]').dataset.slug && document.querySelector('[data-wheel]').dataset.state === 'got');
     return page.locator('[data-got]').getAttribute('data-slug');
 }
@@ -98,13 +98,13 @@ test('a spin picks an animal: its photo, its weight, three facts and one thing t
 test('it really turns: the button names whoever is at the pointer, and a second tap makes it quick', async (t) => {
     const page = await open(t, '', { motion: 'no-preference' });
     const all = await list();
-    await page.locator('[data-spin]').click({ force: true });
+    await page.locator('[data-spin]').evaluate((button) => button.click());
     // Once around, however few pictures a second this machine draws.
     const name = await (await page.waitForFunction(() => Number(/rotate\(([\d.]+)deg/.exec(document.querySelector('[data-disc]').style.transform)?.[1]) > 360 && document.querySelector('[data-label]').textContent)).jsonValue();
     assert.ok([...all.values()].some((animal) => animal.n === name), name);
     await photo(page, 'turning');
     const start = Date.now();
-    await page.locator('[data-spin]').click({ force: true });
+    await page.locator('[data-spin]').evaluate((button) => button.click());
     await page.waitForFunction(() => document.querySelector('.is-it'));
     const slug = await page.locator('.is-it').getAttribute('data-slug');
     assert.equal(await atPointer(page), slug);
@@ -160,7 +160,7 @@ test('a finger can push the wheel, and a tap before the page is ready counts', a
     await page.waitForFunction(() => document.querySelector('[data-wheel]').dataset.state === 'got');
     await photo(page, 'laptop');
     const early = await open(t, '', { early: true });
-    await early.locator('[data-spin]').click({ force: true });
+    await early.locator('[data-spin]').evaluate((button) => button.click());
     assert.equal(await early.locator('[data-spin].is-waiting').count(), 1, 'the tap shows on its button');
     early.come();
     await early.waitForFunction(() => document.querySelector('[data-wheel]').dataset.state === 'got');

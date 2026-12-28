@@ -1,3 +1,4 @@
+import { unitText } from '../lib/unit-text.mjs';
 // The button of /random-animal-generator and /random-animal-facts.
 import { arrive } from './animal-arrives.js';
 import { sfx } from './sfx.js';
@@ -60,7 +61,7 @@ function prepare(all) {
     coming = { count, animals: draw(all, count).map((animal) => ({ animal, img: image(animal) })) };
 }
 
-const make = (tag, name, text) => { const node = document.createElement(tag); node.className = name; if (text) node.textContent = text; return node; };
+const make = (tag, name, text) => { const node = document.createElement(tag); node.className = name; if (text) node.innerHTML = unitText(text); return node; };
 function nameOf(animal) {
     const name = make('b', 'ra-name', animal.n);
     name.style.setProperty('--letters', animal.n.length);

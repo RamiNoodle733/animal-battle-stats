@@ -13,7 +13,7 @@ export function fmtWeight(kg, inMatchup = false) {
         return { metric: milligrams, imperial: inMatchup ? milligrams : `${nf(oz, Math.min(8, 1 - Math.floor(Math.log10(oz))))} oz` };
     }
     if (value < 1) {
-        const ounces = `${nf(oz, inMatchup && oz < 1 ? 2 : 1)} oz`;
+        const ounces = `${nf(oz, oz < 0.05 || (inMatchup && oz < 1) ? 2 : 1)} oz`;
         return { metric: `${nf(value * 1000, value < 0.01 ? 1 : 0)} g`, imperial: inMatchup && lb >= 1 ? pounds : ounces };
     }
     // Side by side, 13,000 lb against 485 lb says more than tons against pounds.

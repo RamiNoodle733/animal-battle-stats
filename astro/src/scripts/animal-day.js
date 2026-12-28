@@ -1,3 +1,4 @@
+import { unitText } from '../lib/unit-text.mjs';
 // /animal-of-the-day. Whoever opens it gets the animal of the date on their own calendar, the shape of tomorrow's, and every day
 // that has been since the page began. /animal-of-the-day/2026-12-24 is the page of one day.
 import { arrive } from './animal-arrives.js';
@@ -30,10 +31,10 @@ let now = null; // the animal on the stage
 let current = today();
 let turn = 0;
 
-const write = (selector, text) => { const node = $(selector); node.textContent = text || ''; (node.matches('p') ? node : node.parentNode).hidden = !text; };
+const write = (selector, text) => { const node = $(selector); node.innerHTML = unitText(text); (node.matches('p') ? node : node.parentNode).hidden = !text; };
 function weigh({ t: [metric, imperial, like] }) {
     const parts = metric ? [`${metric} (${imperial}).`, `${like}.`] : [];
-    $('[data-weight]').replaceChildren(...parts.flatMap((text, index) => { const span = document.createElement('span'); span.textContent = text; return index ? [' ', span] : [span]; }));
+    $('[data-weight]').replaceChildren(...parts.flatMap((text, index) => { const span = document.createElement('span'); span.innerHTML = unitText(text); return index ? [' ', span] : [span]; }));
     $('[data-weight]').hidden = !metric;
 }
 
@@ -94,7 +95,7 @@ async function around() {
         shape.src = picture(next, next.w[0]);
         $('[data-next] .ad-ground img').src = groundOf(next).small;
         $('[data-next]').dataset.at = next.at;
-        $('[data-clue]').textContent = [next.t.length && `${next.t[0]} (${next.t[1]}).`, next.lives && `${next.lives}.`].filter(Boolean).join(' ');
+        $('[data-clue]').innerHTML = unitText([next.t.length && `${next.t[0]} (${next.t[1]}).`, next.lives && `${next.lives}.`].filter(Boolean).join(' '));
     }
     const been = [];
     for (let past = day - 1; past >= Math.max(plan.first, day - 30); past -= 1) been.push(past);

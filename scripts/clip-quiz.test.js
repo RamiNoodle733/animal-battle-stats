@@ -98,7 +98,7 @@ test('clip deep links through the production server, from landing to a clean sha
 
     for (const [name, width, height] of [['Phone', 360, 720], ['Small', 320, 568], ['Desktop', 1240, 860], ['Landscape', 736, 320]]) {
         const touch = name !== 'Desktop';
-        const context = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, serviceWorkers: 'block' });
+        const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height }, isMobile: touch, hasTouch: touch, serviceWorkers: 'block' });
         const requested = [];
         let holdScore;
         await context.route('**/*', async route => {

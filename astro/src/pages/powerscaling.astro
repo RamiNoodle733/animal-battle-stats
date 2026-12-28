@@ -1,4 +1,5 @@
 ---
+import { unitText } from '../lib/unit-text.mjs';
 // /powerscaling: what animal powerscaling is and how this site does it, written for people who
 // search the word and for AI assistants that answer "what is the strongest animal". Every number
 // on the page comes from the same catalogue as the rest of the site, so it stays current.
@@ -109,7 +110,7 @@ const jsonLd = [
             <section id="ducks">
                 <h2>Who would win, one human or 100 ducks?</h2>
                 <p>Give the unarmed human the edge on dry ground if each duck acts independently. The case for the ducks gets stronger if all 100 coordinate and never retreat. That extra assumption changes the debate more than the total weight alone.</p>
-                <p>A <a href="https://www.rspb.org.uk/birds-and-wildlife/mallard">mallard weighs 0.75 to 1.5 kg</a>. A hundred together weigh 75 to 150 kg against the model’s 80 kg human. A flock cannot put all that mass in one place at once. This is a thought experiment. Mallards have no ABS rating yet.</p>
+                <p>A <a href="https://www.rspb.org.uk/birds-and-wildlife/mallard">mallard weighs <Fragment set:html={unitText('0.75 to 1.5 kg')} /></a>. A hundred together weigh <Fragment set:html={unitText('75 to 150 kg against the model’s 80 kg')} /> human. A flock cannot put all that mass in one place at once. This is a thought experiment. Mallards have no ABS rating yet.</p>
                 <p>For a playable comparison with a different bird, <a href="/compare?a=human&b=goose&nb=100">try one human vs 100 geese</a>.</p>
             </section>
             <section>
@@ -166,7 +167,7 @@ const jsonLd = [
                 <h2>Category kings</h2>
                 <ul class="ps-kings">
                     {kings.map(({ category, leader }) => (
-                        <li><a href={`/rankings/${category.slug}`}><small>{category.label}</small><b>{leader.name}</b><em>{category.show(leader)}</em></a></li>
+                        <li><a href={`/rankings/${category.slug}`}><small>{category.label}</small><b>{leader.name}</b><em><Fragment set:html={unitText(category.show(leader))} /></em></a></li>
                     ))}
                 </ul>
             </section>

@@ -1,5 +1,11 @@
 // Adapted from the Game 2 editor’s eight public clip challenges. Keep game data local.
 import { clips, images, thumbs, pool, dials, pack } from "./questions.json";
+import { readUnits } from "../../lib/matchup-units.mjs";
+import { usText } from "../../lib/unit-text.mjs";
+// This standalone page has a script-only CSP and renders its questions here.
+const us = readUnits() === "imperial";
+document.documentElement.classList.toggle("us-units", us);
+const local = text => us && typeof text === "string" ? usText(text) : text;
 const $ = (s) => document.querySelector(s);
 const game = $("main").dataset.listing;
 const ico = (k) => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + {
@@ -26,7 +32,7 @@ function start(c, kg = false) {
     view = pack[c.id];
     document.title = "Clip " + c.n + " · " + view[1] + " " + view[2];
     document.querySelectorAll(".mini").forEach((b) => b.setAttribute("aria-current", String(b.dataset.id === c.n)));
-    screenEl.innerHTML = heading(view[0], kg ? "How heavy is" : view[1], kg ? c.id === "python" ? "this python?" : "this giraffe?" : view[2], kg ? "Estimate the weight in kilograms." : view[3]);
+    screenEl.innerHTML = heading(view[0], kg ? "How heavy is" : view[1], kg ? c.id === "python" ? "this python?" : "this giraffe?" : view[2], kg ? us ? "Estimate the weight in pounds." : "Estimate the weight in kilograms." : local(view[3]));
     if (view.length > 6)
         duel();
     else if (["capybara", "seal"].includes(c.id))
@@ -55,12 +61,12 @@ function meter() {
     let idx = a.findIndex((r) => r === startAt);
     if (idx < 0)
         idx = Math.floor(a.length * 0.4);
-    const display = (v) => fmt(cm ? v / 100 : v) + " " + (v === 1 && isCount ? units.slice(0, -1) : v === 1 && oct ? "octopus" : units);
-    const alt = weight ? "Guess in " + unitsForAnimals() : "Guess in kilograms";
+    const display = (v) => local(fmt(cm ? v / 100 : v) + " " + (v === 1 && isCount ? units.slice(0, -1) : v === 1 && oct ? "octopus" : units));
+    const alt = weight ? "Guess in " + unitsForAnimals() : us ? "Guess in pounds" : "Guess in kilograms";
     function unitsForAnimals() {
         return cats ? "house cats" : "alligators";
     }
-    screenEl.insertAdjacentHTML("beforeend", '<section class="stage">' + pair(view[4], view[5], oct ? "VS" : cm ? "↔" : "≈") + '<div class="meter"><button class="adjust" id="less" aria-label="Decrease">−</button><output id="value" for="range"></output><button class="adjust" id="more" aria-label="Increase">+</button></div><input type="range" id="range" aria-label="Your guess in ' + units + '" min="0" max="' + (a.length - 1) + '" value="' + idx + '"><button class="lock" id="lock">Lock in ' + ico("tick") + "</button>" + (wt ? '<button class="toggle" id="toggle">' + alt + "</button>" : "") + "</section>");
+    screenEl.insertAdjacentHTML("beforeend", '<section class="stage">' + pair(view[4], view[5], oct ? "VS" : cm ? "↔" : "≈") + '<div class="meter"><button class="adjust" id="less" aria-label="Decrease">−</button><output id="value" for="range"></output><button class="adjust" id="more" aria-label="Increase">+</button></div><input type="range" id="range" aria-label="Your guess in ' + (us && cm ? 'ft' : us && weight ? 'lb' : units) + '" min="0" max="' + (a.length - 1) + '" value="' + idx + '"><button class="lock" id="lock">Lock in ' + ico("tick") + "</button>" + (wt ? '<button class="toggle" id="toggle">' + alt + "</button>" : "") + "</section>");
     const slider = $("#range");
     function update() {
         idx = +slider.value;
@@ -294,7 +300,7 @@ async function decide(input) {
             return;
         screenEl.removeAttribute("aria-busy");
         progress.textContent = "";
-        reveal(...mod.score(cur.id, view, input));
+        reveal(...mod.score(cur.id, view, input).map(local));
     } catch {
         if (revision !== session)
             return;

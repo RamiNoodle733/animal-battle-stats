@@ -4,12 +4,38 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const units = import('../astro/src/lib/matchup-units.mjs');
 const roster = require('../animal_stats.json');
 
 test('saved units take priority, then an explicit region, then the time zone', async () => {
-    const { preferredUnits } = await units;
-    const check = (saved, lang, zone, result) => assert.equal(preferredUnits(saved, lang, zone), result);
+    const { preferredUnits, unitsScript } = await units;
+    const inline = new vm.Script(unitsScript());
+    const base = fs.readFileSync(path.join(__dirname, '../astro/src/layouts/Base.astro'), 'utf8');
+    assert.match(base, /<head>\s*<meta charset="utf-8" \/>\s*<script is:inline set:html=\{unitsScript\(\)\}/);
+    const check = (saved, lang, zone, result, blocked = false) => {
+        const marks = new Set();
+        inline.runInNewContext({
+            document: { documentElement: { classList: marks } },
+            navigator: { language: lang },
+            get localStorage() {
+                if (blocked) throw Error('blocked');
+                return { getItem(key) { assert.equal(key, 'abs.matchup.units'); return saved; } };
+            },
+            Intl: { Locale: Intl.Locale, DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) }
+        });
+        assert.equal(preferredUnits(blocked ? undefined : saved, lang, zone), result);
+        assert.equal(marks.has('us-units'), result === 'imperial', [saved, lang, zone].join(' '));
+    };
+    check('metric', 'en-US', 'UTC', 'imperial', true);
+    check('imperial', 'de-DE', 'America/Chicago', 'metric', true);
+    check('invalid', 'en-GB', 'America/Denver', 'metric');
+    check(null, 'en-US', 'Europe/London', 'imperial');
+    check(null, 'bad_tag', 'US/Pacific', 'imperial');
+    check(null, 'de', 'America/Kentucky/Louisville', 'imperial');
+    check(null, 'en', 'Chicago', 'metric');
+    check(null, 'en', 'America/Indiana/Knoxville', 'metric');
+    check(null, 'en', 'America/North_Dakota/Center', 'imperial');
     check('metric', 'en-US', 'America/Chicago', 'metric');
     check('imperial', 'fr-FR', 'Europe/Paris', 'imperial');
     check(null, 'es-US', 'Europe/Madrid', 'imperial');
@@ -63,15 +89,23 @@ test('a single tap switches both sides, survives a new pick and reload, and work
         row.querySelector('[data-vb]').textContent = right;
     };
     let saved;
-    const device = { navigator: { language: 'en-US' }, localStorage: {
+    let marked;
+    const document = { documentElement: { classList: { toggle(name, enabled) {
+        assert.equal(name, 'us-units');
+        marked = enabled;
+    } } } };
+    const device = { document, navigator: { language: 'en-US' }, localStorage: {
         getItem: () => saved,
         setItem(key, value) { saved = value; }
     } };
     const read = side => cells.map(fields => fields['[data-v' + side + ']'].textContent);
     const pick = mountUnits(root, paint, device);
+    assert.equal(marked, true);
     assert.deepEqual(read('a'), ['220 lb', '22 mph', '100 lb', '10 in']);
     assert.deepEqual(read('b'), ['441 lb', '—', '—', '—']);
     button.click();
+    assert.equal(marked, false);
+    assert.equal(saved, 'metric');
     assert.deepEqual(read('a'), ['100 kg', '36 km/h', '445 N', '25.4 cm']);
     assert.equal(read('b')[0], '200 kg');
     pick({ w: 10, v: 20 }, { ht: 152.4, bf: 444.822 });
@@ -92,7 +126,7 @@ test('the built matchup keeps metric HTML, a keyboard button and the whole fight
     const html = fs.readFileSync(page, 'utf8');
     assert.match(html, /<button[^>]*type="button"[^>]*data-units/);
     assert.equal((html.match(/data-fact="/g) || []).length, 4);
-    assert.match(html, /data-fact="weight"[^>]*>\s*<b[^>]*>[\d,.]+ kg</);
+    assert.match(html, /data-fact="weight"[^>]*>\s*<b[^>]*><span[^>]*><span>[\d,.]+ kg</);
     assert.ok(html.includes(require('../data/animal-profiles.json').animals['polar-bear'].combat.weapons));
 });
 

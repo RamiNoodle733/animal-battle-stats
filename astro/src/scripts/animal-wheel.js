@@ -1,3 +1,4 @@
+import { unitText } from '../lib/unit-text.mjs';
 // Runs /animal-wheel (components/AnimalWheel.astro). Twelve animals stand on the wheel; while it is fast, twelve others take their places at
 // the bottom, so every spin draws from all of them. The rules are in lib/wheel.mjs.
 import { meant } from '../lib/animal-names.mjs';
@@ -161,8 +162,8 @@ function show(animal, img) {
     $('[data-pic]').replaceChildren(img);
     $('[data-name]').textContent = animal.n;
     $('[data-name]').style.setProperty('--letters', animal.n.length);
-    $('[data-weight]').textContent = animal.t.length ? `${animal.t[0]} (${animal.t[1]}). ${animal.t[2]}.` : '';
-    $('[data-fact]').textContent = animal.f;
+    $('[data-weight]').innerHTML = unitText(animal.t.length ? `${animal.t[0]} (${animal.t[1]}). ${animal.t[2]}.` : '');
+    $('[data-fact]').innerHTML = unitText(animal.f);
     for (const each of root.querySelectorAll('[data-facts]')) each.replaceChildren(...(facts[animal.s] || []).map((fact) => Object.assign(document.createElement('li'), { textContent: fact })));
     $('[data-stats]').href = `/stats/${animal.s}`;
     $('[data-stats]').textContent = `All about the ${animal.n}`;

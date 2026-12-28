@@ -4,7 +4,7 @@
 // viewer and the share sheet run) on a Node canvas, so a card file is the same
 // card a visitor sees:
 //
-//   .cache/cards/cards/<slug>.webp, <slug>-back.webp  each animal's card (750x1050)
+//   .cache/cards/cards/<slug>.webp, <slug>-back.webp, <slug>-back-us.webp  each animal's card (750x1050)
 //   .cache/cards/cards/<slug>-base.webp, <slug>-top.webp  the front in two layers,
 //                                                     for the 3D card's live foil
 //   .cache/cards/cards/<slug>-thumb.webp              the front, small (360 wide): the collection binder
@@ -62,9 +62,13 @@ fs.mkdirSync(lib, { recursive: true });
 fs.writeFileSync(path.join(lib, 'package.json'), '{ "type": "module" }\n');
 const sources = ['abs-card.js', 'card-scenes.js'].map((name) => {
     const source = fs.readFileSync(path.join(root, 'astro', 'src', 'scripts', name), 'utf8');
-    fs.writeFileSync(path.join(lib, name), source);
+    fs.writeFileSync(path.join(lib, name), source.replace('../lib/measurements.mjs', './measurements.mjs'));
     return source;
 });
+
+const measurements = fs.readFileSync(path.join(root, 'astro/src/lib/measurements.mjs'), 'utf8');
+fs.writeFileSync(path.join(lib, 'measurements.mjs'), measurements);
+sources.push(measurements);
 
 // The few browser pieces it touches.
 globalThis.DOMMatrix = DOMMatrix;
@@ -139,7 +143,7 @@ let drawn = 0;
 
 for (const card of jobs.animals) {
     const key = hash(card);
-    const names = [`cards/${card.slug}.webp`, `cards/${card.slug}-back.webp`, `og/${card.slug}.jpg`, `cards/${card.slug}-base.webp`, `cards/${card.slug}-top.webp`, `cards/${card.slug}-thumb.webp`];
+    const names = [`cards/${card.slug}.webp`, `cards/${card.slug}-back.webp`, `og/${card.slug}.jpg`, `cards/${card.slug}-base.webp`, `cards/${card.slug}-top.webp`, `cards/${card.slug}-thumb.webp`, `cards/${card.slug}-back-us.webp`];
     names.forEach((name) => { nextManifest[name] = key; });
     if (names.every((name) => fresh(name, key))) continue;
     const A = await cardAssets(card);
@@ -147,6 +151,7 @@ for (const card of jobs.animals) {
     // Drawing snapshots its sources, so each canvas can be freed once drawn from.
     const front = renderSide(card, A, 'front', CARD_WIDTH, { sheen: 0.32 });
     const back = renderSide(card, A, 'back', CARD_WIDTH);
+    const backUS = renderSide(card, A, 'back', CARD_WIDTH, { us: true });
     const layers = frontLayers(card, A, CARD_WIDTH);
     const preview = createCanvas(scenes.PREVIEW.w, scenes.PREVIEW.h);
     scenes.drawAnimalPreview(preview.getContext('2d'), card, front, S);
@@ -157,13 +162,13 @@ for (const card of jobs.animals) {
     thumbCtx.drawImage(front, 0, 0, thumb.width, thumb.height);
     drawn += 1;
     await later(async () => {
-        const [frontFile, backFile, previewFile, baseFile, topFile, thumbFile, faceFile] = await Promise.all([
+        const [frontFile, backFile, previewFile, baseFile, topFile, thumbFile, backUSFile, faceFile] = await Promise.all([
             front.encode('webp', 90), back.encode('webp', 90), preview.encode('jpeg', 88),
-            layers.under.encode('webp', 88), layers.over.encode('webp', 90), thumb.encode('webp', 84), small.encode('png')
+            layers.under.encode('webp', 88), layers.over.encode('webp', 90), thumb.encode('webp', 84), backUS.encode('webp', 90), small.encode('png')
         ]);
-        [frontFile, backFile, previewFile, baseFile, topFile, thumbFile].forEach((file, index) => write(names[index], file));
+        [frontFile, backFile, previewFile, baseFile, topFile, thumbFile, backUSFile].forEach((file, index) => write(names[index], file));
         faceFiles.set(card.slug, faceFile);
-        release(front, back, preview, layers.under, layers.over, thumb, small);
+        release(front, back, backUS, preview, layers.under, layers.over, thumb, small);
     });
 }
 // Fighters that only appear in matchups (the Human): their fronts, small.
@@ -239,4 +244,4 @@ for (const name of Object.keys(manifest)) {
 fs.writeFileSync(manifestFile, JSON.stringify(nextManifest));
 const total = Object.keys(nextManifest).length;
 const seconds = (ms) => `${(ms / 1000).toFixed(1)}s`;
-console.log(`Battle cards: ${drawn} animals (${seconds(animalsDone - started)}), ${pairs} matchups and ${sections} section previews (${seconds(Date.now() - animalsDone)}) drawn, ${total - drawn * 6 - pairs - sections} files reused, ${THREADS} threads.`);
+console.log(`Battle cards: ${drawn} animals (${seconds(animalsDone - started)}), ${pairs} matchups and ${sections} section previews (${seconds(Date.now() - animalsDone)}) drawn, ${total - drawn * 7 - pairs - sections} files reused, ${THREADS} threads.`);

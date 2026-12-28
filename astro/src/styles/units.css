@@ -1,0 +1,15 @@
+/* Text and accessibility order stay metric first. Only the visual order changes. */
+.units { display: inline-flex; align-items: baseline; flex-wrap: wrap; max-width: 100%; vertical-align: baseline; }
+.units > span { min-width: 0; overflow-wrap: anywhere; }
+.us-units .units > :last-child { order: -1; }
+.units:not(.units-prose, .units-single) { gap: 0 .38em; }
+html:not(.us-units) .units:not(.units-single) > :nth-child(n+2),
+.us-units .units:not(.units-single) > :first-child,
+.us-units .units-prose > :is(:nth-child(2), :last-child) { font-size: var(--secondary-size, .8em); font-family: var(--font-body); font-weight: 500; color: var(--secondary-color, inherit); }
+.units-prose, .units-slash { flex-wrap: nowrap; }
+.us-units .units-slash > :first-child { order: 1; }
+.units-prose > :nth-child(2) { margin-left: .28em; }
+.us-units .units-prose > :nth-child(3) { order: -2; }
+.us-units .units-prose > :nth-child(2) { order: -1; }
+.us-units .units-prose > :last-child { order: 1; }
+html:not(.us-units) .units-single > :last-child, .us-units .units-single > :first-child { display: none; }

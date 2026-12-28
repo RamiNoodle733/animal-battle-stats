@@ -1,3 +1,4 @@
+import { unitPair } from '../lib/unit-text.mjs';
 // Runs /animals-i-could-beat-in-a-fight (components/BeatAnimals.astro): one animal after the other walks in, a tap on a tier sends it there, and
 // after the last one the numbers go through the list. The rules, the lists and what a link means are in lib/beat.mjs.
 import { gameLink } from './game-link.js';
@@ -62,7 +63,7 @@ function stand(one, walks = true) {
     $('[data-says]').textContent = says(one.s);
     $('[data-name]').textContent = one.name;
     $('[data-name]').parentElement.style.setProperty('--n', one.name.length);
-    $('[data-kg]').textContent = one.kg || '';
+    $('[data-kg]').innerHTML = one.kg ? unitPair(one.kg, 'prose') : '';
     $('[data-count]').textContent = Math.min(picks.length + 1, SIZE);
     $('[data-undo]').hidden = !picks.length;
     if (walks && !still) {

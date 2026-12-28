@@ -1,4 +1,5 @@
 ---
+import { unitText } from '../lib/unit-text.mjs';
 // One list of animals from the rarest to the best known: photos, names by kind, each with its points in Rare Spawn, and a box to try your own.
 // The letters ("Animals that start with N") and the lists ("Animals with stripes") are this page (lib/letters.js).
 //   list: letterPage() or listPage()    heading    title, description: for Google    called(how): "Rare animals with stripes"
@@ -84,7 +85,7 @@ const jsonLd = [
         ))}
         <section class="ln-more">
             <KrillionHint wanted={wanted} best={best.length > 7 ? best.slice(5, 8) : best.slice(0, 3)} />
-            {note && <><h2>Good to know</h2><p>{note}</p></>}
+            {note && <><h2>Good to know</h2><p set:html={unitText(note)} /></>}
             <p><RareAnimalsLink /></p>
             <RarePoints />
             <p>The game knows {count.toLocaleString('en-US')} {knows}, scientific names included. If yours isn’t in the lists, try it in the box at the top.</p>

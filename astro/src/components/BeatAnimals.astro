@@ -1,4 +1,5 @@
 ---
+import { unitPair } from '../lib/unit-text.mjs';
 import Icon from './Icon.astro';
 import WeekPlace from './WeekPlace.astro';
 // Animals I could beat in a fight (/animals-i-could-beat-in-a-fight): 20 animals walk in one after the other, at their real size next to the
@@ -43,7 +44,7 @@ const [first] = list;
     </div>
     <WeekPlace />
     <p class="bt-send" data-send hidden><button class="btn btn-gold btn-lg" type="button" data-share><UiIcon name="share" /><span>Send my list</span></button></p>
-    <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg>{first.kg}</span></p>
+    <p class="bt-name" style={`--n:${first.name.length}`}><b data-name>{first.name}</b> <span data-kg set:html={first.kg ? unitPair(first.kg, 'prose') : ''} /></p>
     <ol class="bt-board" data-board>
         {TIERS.map((tier, index) => (
             <li class={`bt-row tier-${tier.id}`}>
@@ -112,7 +113,7 @@ const [first] = list;
     .bt-says { position: absolute; z-index: 2; left: 50%; bottom: calc(100% + 11px); width: max-content; max-width: min(250px, 62cqw); padding: 7px 11px 8px; translate: -50% 0; font-size: .95rem; font-weight: 600; line-height: 1.2; text-align: center; text-wrap: balance; color: #17110a; background: #fff; border-radius: 14px; }
     .bt-says::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); translate: -50% 0; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
     .bt-undo { position: absolute; left: 8px; top: 8px; min-height: 38px; padding: 0 13px; font: 800 1rem/1 var(--font-display); color: #fff; background: rgba(12, 9, 7, .72); border: 1px solid rgba(255, 255, 255, .28); border-radius: 9px; cursor: pointer; }
-    .bt-name { display: flex; align-items: baseline; white-space: nowrap; justify-content: center; gap: 0 10px; min-height: 30px; font-size: .92rem; color: var(--text-2); }
+    .bt-name { display: flex; flex-wrap: wrap; align-items: baseline; white-space: nowrap; justify-content: center; gap: 0 10px; min-height: 30px; font-size: .92rem; color: var(--text-2); }
     /* --n: its letters, so a long name stays in one line next to its weight */
     .bt-name b { font: 900 min(clamp(1.4rem, 7vw, 2.3rem), (100vw - 145px) / (var(--n) * .42))/1.05 var(--font-display); letter-spacing: .01em; color: #fff; }
 

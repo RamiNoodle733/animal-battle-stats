@@ -38,6 +38,8 @@ export function count(event) {
 
 export async function call(action, fields = {}) {
     const { ok, body } = await authApi('own-round', { method: 'POST', body: { do: action, key: device.key, ...fields } });
+    if (body.why === 'name') body.error = 'Pick another nickname.';
+    if (body.why === 'taken') body.error = 'Somebody here has that nickname. Add something to it.';
     if (!ok || !body.data) throw Object.assign(new Error(body.error || 'Check your connection and try again.'), { why: body.why });
     return body.data;
 }

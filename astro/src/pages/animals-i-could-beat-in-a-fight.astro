@@ -1,4 +1,5 @@
 ---
+import { unitText } from '../lib/unit-text.mjs';
 // /animals-i-could-beat-in-a-fight: sort 20 animals into your tiers, then the numbers look at every pick (components/BeatAnimals.astro). Google
 // completes "tier list animals i" with "could fight" and "could beat in a fight", and shows people's own lists for it, on TierMaker and Reddit
 // (read Dec 25, 2026). Nobody there says who's right. Below the game: what a poll of 1,224 Americans said, next to our numbers.
@@ -59,7 +60,7 @@ const named = (words) => words.replace(/^an? /, '').replace(/^./, (letter) => le
         {questions.map(({ q, a, link }) => (
             <section>
                 <h2>{q}</h2>
-                <p>{a}{link && <>{' '}<a class="link" href={link.href}>{link.text}</a>.</>}</p>
+                <p><Fragment set:html={unitText(a)} />{link && <>{' '}<a class="link" href={link.href}>{link.text}</a>.</>}</p>
             </section>
         ))}
         <section class="bt-one">

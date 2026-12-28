@@ -11,8 +11,9 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const built = fs.existsSync(path.join(dist, 'stats', 'cassowary.html'));
-// abs-card.js is a browser module with no imports: load it as one.
-const source = fs.readFileSync(path.join(root, 'astro/src/scripts/abs-card.js'), 'utf8');
+const { pathToFileURL } = require('node:url');
+const measureUrl = pathToFileURL(path.join(root, 'astro/src/lib/measurements.mjs')).href;
+const source = fs.readFileSync(path.join(root, 'astro/src/scripts/abs-card.js'), 'utf8').replace('../lib/measurements.mjs', measureUrl);
 const loadCard = () => import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const ui = (file) => path.join(root, 'images', 'ui', file);
 
@@ -38,6 +39,7 @@ test('a card can be built from the client index, the Human included', async () =
     assert.equal(wolf.power, '60.5');
     assert.equal(wolf.group, 'Mammals');
     assert.deepEqual(wolf.measures, [['Weight', '40 kg'], ['Height', '80 cm'], ['Top speed', '64 km/h'], ['Bite force', '400 N']]);
+    assert.deepEqual(cardFromIndex(lite, 344, true).measures, [['Weight', '88 lb'], ['Height', '31.5 in'], ['Top speed', '40 mph'], ['Bite force', '90 lb']]);
     assert.equal(wolf.signature.name, 'Pack Coordination');
     const human = cardFromIndex({ ...lite, n: 'Human', s: 'human', h: 1, tier: 'H', r: null, g: undefined, b: 'arena' }, 344);
     assert.equal(human.tier, 'h');
@@ -70,6 +72,7 @@ test('every animal page carries its card data', { skip: !built && 'dist/ not bui
         assert.ok(card.signature?.name, `${file}: signature move`);
         assert.ok(fs.existsSync(path.join(dist, card.art.src.split('?')[0])), `${file}: art ${card.art.src}`);
         // the files the 3D card and the share pictures use instead of drawing
+        assert.ok(fs.existsSync(path.join(dist, card.files.backUS.split('?')[0])), file);
         for (const key of ['front', 'back', 'base', 'top']) {
             assert.match(card.files?.[key] || '', new RegExp(`^/images/cards/${card.slug}(-${key})?\\.webp\\?v=[0-9a-f]{10}$`), `${file}: files.${key}`);
             assert.ok(fs.existsSync(path.join(dist, card.files[key].split('?')[0])), `${file}: ${card.files[key]}`);

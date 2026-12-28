@@ -78,7 +78,7 @@ for (const slug of ['strongest', 'strongest-bite', 'fastest']) {
                         const boxes = cells.map((cell) => cell.getBoundingClientRect());
                         const [place, animal, n, lb, basis, position, source] = cells;
                         return cells.length !== 7 || !place.textContent || !animal.querySelector('a') ||
-                            !n.textContent.endsWith(' N') || !lb.textContent.endsWith(' lbf') ||
+                            !n.textContent.endsWith(' N') || !lb.textContent.endsWith(' lb') ||
                             !/^(measured|estimated)$/.test(basis.textContent) || !position.textContent || !source.querySelector('a') ||
                             cells.some((cell) => parseFloat(getComputedStyle(cell).fontSize) < 12) ||
                             boxes.some((box) => box.left < 0 || box.right > innerWidth || !box.width) ||

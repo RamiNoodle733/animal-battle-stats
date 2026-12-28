@@ -15,7 +15,7 @@ const firstSentence = (text) => String(text || '').split(/(?<=[.!?])\s+(?=[A-Z])
 export function cardData(animal) {
     const profile = animal.profile || {};
     const unverified = new Set(animal.researched ? profile.unverifiedFacts || [] : []);
-    const fact = (key, format) => (unverified.has(key) ? null : format(animal[key])?.metric || null);
+    const fact = (key, format) => (unverified.has(key) ? null : format(animal[key]));
     const abilities = profile.abilities?.length ? profile.abilities : (animal.special_abilities || []).map((name) => ({ name, description: '' }));
     const traits = profile.traits?.length ? profile.traits : (animal.unique_traits || []).map((name) => ({ name, description: '' }));
     const move = (kind) => (item) => ({ name: item.name, text: cap(item.description), kind });
@@ -90,6 +90,7 @@ export function cardFiles(animal) {
     return {
         front: `/images/cards/${animal.slug}.webp?v=${v}`,
         back: `/images/cards/${animal.slug}-back.webp?v=${v}`,
+        backUS: `/images/cards/${animal.slug}-back-us.webp?v=${v}`,
         base: `/images/cards/${animal.slug}-base.webp?v=${v}`,
         top: `/images/cards/${animal.slug}-top.webp?v=${v}`,
         thumb: `/images/cards/${animal.slug}-thumb.webp?v=${v}`,

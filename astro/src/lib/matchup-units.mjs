@@ -21,6 +21,13 @@ export function preferredUnits(saved, language, zone) {
     return (region ? region === 'US' : usZones.has(zone)) ? 'imperial' : 'metric';
 }
 
+// Serialize the same zone list once at build time. Only check the clock for regionless locales.
+export function unitsScript() {
+    const group = prefix => [...usZones].filter(z => z.startsWith(prefix)).map(z => z.slice(prefix.length)).join('|');
+    const zones = ('Pacific/Honolulu|US/(' + group('US/') + ')|America/(' + group('America/') + ')').replaceAll('/', '\\/');
+    return `(()=>{let s,r;try{s=localStorage.getItem('${preference}')}catch{}try{r=new Intl.Locale(navigator.language).region}catch{}if(s==='imperial'||s!=='metric'&&(r?r==='US':/^(${zones})$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)))document.documentElement.classList.add('us-units')})()`;
+}
+
 // Full build-time records and compact picker records describe one animal, even in a crowd.
 const rows = [
     ['weight', 'Weight', 'Weight', a => a.weight_kg ?? a.w, kg => fmtWeight(kg, true)],
@@ -41,15 +48,20 @@ export function matchupFacts(a, b, units = 'metric') {
     });
 }
 
-export function mountUnits(root, paintRow, device = globalThis) {
-    const button = root.querySelector('[data-units]');
+export function readUnits(device = globalThis) {
     let saved;
     try { saved = device.localStorage.getItem(preference); } catch { /* Private storage may be blocked. */ }
-    let units = preferredUnits(saved, device.navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return preferredUnits(saved, device.navigator.language, Intl.DateTimeFormat().resolvedOptions().timeZone);
+}
+
+export function mountUnits(root, paintRow, device = globalThis) {
+    const button = root.querySelector('[data-units]');
+    let units = readUnits(device);
     const elements = rows.map(([key]) => root.querySelector(`[data-fact="${key}"]`));
 
     // The server's raw values let the button work before the picker data arrives.
     function showUnits() {
+        device.document?.documentElement.classList.toggle('us-units', units === 'imperial');
         button.textContent = units === 'metric' ? 'Switch to lb and mph' : 'Switch to kg and km/h';
         elements.forEach((row, index) => {
             const [, , , , format] = rows[index];

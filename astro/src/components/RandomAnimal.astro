@@ -1,4 +1,5 @@
 ---
+import { unitText } from '../lib/unit-text.mjs';
 // The tool on /random-animal-generator, its narrower pages and /random-animal-facts (lib/random-animals.js). It opens with one
 // animal already there; the button draws the next ones (scripts/random-animal.js).
 import { getAnimal } from '../lib/catalog.js';
@@ -33,8 +34,8 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
             <span class="ra-pic"><img src={picture(cover.w.at(-1))} srcset={cover.w.map((width) => `${picture(width)} ${width}w`).join(', ')} sizes="(max-width: 760px) 92vw, 620px" alt={cover.n} style={`--most: ${cover.w.at(-1)}px`} fetchpriority="high" /></span>
             <div class="ra-words">
                 <b class="ra-name" style={`--letters: ${cover.n.length}`}>{cover.n}</b>
-                {cover.t.length > 0 && <span class="ra-weight">{cover.t[0]} ({cover.t[1]}). {cover.t[2]}.</span>}
-                <p class="ra-fact">{cover.f}</p>
+                {cover.t.length > 0 && <span class="ra-weight"><Fragment set:html={unitText(`${cover.t[0]} (${cover.t[1]}). ${cover.t[2]}.`)} /></span>}
+                <p class="ra-fact"><Fragment set:html={unitText(cover.f)} /></p>
             </div>
         </li>
     </ul>
@@ -56,7 +57,7 @@ const under = grounds[cover.at === 'water' ? 'water' : 'land'];
         <div class="ra-on">
             <a href={`/stats/${cover.s}`} data-stats>{kind.facts ? 'Its page, with the sources' : 'All its stats'}</a>
         </div>
-        {!kind.facts && <ul class="ra-two" data-two>{words[cover.s].facts.map((fact) => <li>{typeset(fact)}</li>)}</ul>}
+        {!kind.facts && <ul class="ra-two" data-two>{words[cover.s].facts.map((fact) => <li><Fragment set:html={unitText(typeset(fact))} /></li>)}</ul>}
     </div>
 
     <section>

@@ -1,4 +1,5 @@
 ---
+import { unitPair, unitText } from '../lib/unit-text.mjs';
 // The Animal Database and every ranking: one sortable table of all animals
 // (the FUTBIN / Showdown dex idea) with rank-by chips, filters, a Cards view,
 // community votes and a two-pick compare tray. /stats, /rankings and
@@ -21,7 +22,6 @@ const SORTS = [
     ['length', 'Longest', 'Longest animals'], ['bite', 'Bite', 'Strongest bite'], ['votes', 'Fan votes', 'Fan favorites'], ['name', 'A–Z', 'Animals A–Z']
 ];
 const headings = Object.fromEntries(SORTS.map(([key, , title]) => [key, title]));
-const short = (value) => (value ? value.metric.replace(/\s*\(.*\)$/, '') : '—');
 // Under the first five: who barely beats the last of them? If nobody barely beats any of the five, it waits for the first
 // animal further down that can be asked about.
 const asked = list.slice(0, 5).findLast((animal) => barely(animal.slug)) || list.find((animal) => barely(animal.slug));
@@ -117,10 +117,10 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
                                 const value = Number(animal[stat.key]) || 0;
                                 return <td class="c-stat" data-col={stat.key} data-g={grade(value)} style={`--v:${Math.min(100, value)}`}><b>{fmtScore(value)}</b></td>;
                             })}
-                            <td class="c-num" data-col="weight">{short(fmtWeight(animal.weight_kg))}</td>
-                            <td class="c-num" data-col="speed">{short(fmtSpeed(animal.speed_mps))}</td>
-                            <td class="c-num x-col" data-col="length">{short(fmtLength(animal.length_cm))}</td>
-                            <td class="c-num x-col" data-col="bite">{short(fmtBite(animal.bite_force_n))}</td>
+                            <td class="c-num" data-col="weight"><Fragment set:html={unitPair(fmtWeight(animal.weight_kg))} /></td>
+                            <td class="c-num" data-col="speed"><Fragment set:html={unitPair(fmtSpeed(animal.speed_mps))} /></td>
+                            <td class="c-num x-col" data-col="length"><Fragment set:html={unitPair(fmtLength(animal.length_cm))} /></td>
+                            <td class="c-num x-col" data-col="bite"><Fragment set:html={unitPair(fmtBite(animal.bite_force_n))} /></td>
                             <td class="c-votes" data-col="votes"><span class="vt"><button type="button" class="vt-b up" data-vote="up" aria-label={`Upvote ${animal.name}: stronger than its rank`}><span data-total="up">·</span></button><button type="button" class="vt-b down" data-vote="down" aria-label={`Downvote ${animal.name}: weaker than its rank`}><span data-total="down">·</span></button><b data-net>Net ·</b></span></td>
                             <td class="c-pick"><button type="button" data-pick aria-pressed="false" aria-label={`VS: pick ${animal.name} to fight`}>VS</button></td>
                         </tr>
@@ -134,8 +134,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
             {about && (
                 <details class="db-about faq">
                     <summary>About this ranking</summary>
-                    {about.intro && <p>{about.intro}</p>}
-                    {about.faq.map((item) => <p><strong>{item.q}</strong> {item.a}</p>)}
+                    {about.intro && <p><Fragment set:html={unitText(about.intro)} /></p>}
+                    {about.faq.map((item) => <p><strong><Fragment set:html={unitText(item.q)} /></strong> <Fragment set:html={unitText(item.a)} /></p>)}
                 </details>
             )}
             {/* Every ranking has its own page: plain links, so people and search engines reach them all from here. */}
@@ -427,6 +427,7 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
 </script>
 
 <style is:global>
+    .c-num .units { display: flex; flex-direction: column; align-items: flex-end; white-space: normal; line-height: 1.12; --secondary-color: var(--text-2); }
     .db { max-width: 1480px; margin: 0 auto; grid-template-rows: minmax(0, 1fr); }
     .dbp { overflow: hidden; }
     .db-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }

@@ -5,7 +5,25 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
 
-for (const width of [375, 320]) test(`${width}px · recycled names, deleted history and joining old events`, async t => {
+const id = '1'.repeat(24), other = '2'.repeat(24);
+const at = '2026-12-27T10:00:00Z';
+// What lib/admin.js ownerView answers beside the name.
+const details = {
+    level: 4, role: 'user', createdAt: at, animal: 'Gray Wolf', vip: true, vipNumber: 17,
+    private: {
+        email: 'a.rather.long.address@example.test', emailConfigured: true, verified: true, status: 'Email off', topics: [], linked: ['google'], method: 'google',
+        first: { at, from: 'google.com', page: 'Cassowary' }, seen: at, daysHere: 3, located: { at, place: 'Austin, TX, US', device: 'Mobile Chrome' },
+        xp: 1240, lifetimeXp: 1240, bp: 860, prestige: 0, bestCalls: 6, days: 3, bestDays: 5,
+        extreme: { rounds: 12, days: 4, average: 214, best: 402 }, recent: [{ at, type: 'site_visit', page: 'Home', place: 'Austin, TX, US', device: 'Mobile Chrome' }]
+    }
+};
+const tooWide = page => page.evaluate(() => [document.documentElement, ...document.querySelectorAll('[data-ev-pane]:not([hidden]), [data-ev-visitor], [data-ev-list]')]
+    .filter(node => node.scrollWidth > node.clientWidth + 1)
+    .map(node => `${node.tagName} ${node.className} ${node.scrollWidth} > ${node.clientWidth}: ` + [...node.querySelectorAll('*')]
+        .filter(inner => inner.getBoundingClientRect().right > node.getBoundingClientRect().right + 1)
+        .slice(0, 4).map(inner => `${inner.tagName} ${inner.className} "${inner.textContent.trim().slice(0, 40)}"`).join(', ')));
+
+async function openAsOwner(t, { width, height = 812, hash, answers }) {
     let origin = process.env.ORIGIN;
     if (!origin) {
         const server = http.createServer(require('./pages-only'));
@@ -15,17 +33,13 @@ for (const width of [375, 320]) test(`${width}px · recycled names, deleted hist
     }
     const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined) });
     t.after(() => browser.close());
-    const page = await browser.newPage({ viewport: { width, height: 812 }, isMobile: true,
-        hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
+    const phone = width < 1000;
+    const page = await browser.newPage({ viewport: { width, height }, isMobile: phone,
+        hasTouch: phone, reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'UTC' });
     page.setDefaultTimeout(12000);
     const live = 'https://animalbattlestats.com';
-    const id = '1'.repeat(24), other = '2'.repeat(24);
     const user = { id: '3'.repeat(24), username: 'Viewer', role: 'admin', owner: true, level: 1, economy: {} };
-    const at = '2026-12-27T10:00:00Z';
-    const old = { id, username: 'River', startedAs: 'Lake', since: at, deletedAt: at, by: 'person' };
-    const current = { id: other, username: 'Lake', startedAs: 'Lake', since: at };
-    let batches = 0, restored = false;
-    const errors = [];
+    const errors = [], asked = [];
     page.on('pageerror', err => errors.push(err.message));
     await page.route('**/*', async route => {
         const request = route.request();
@@ -38,11 +52,27 @@ for (const width of [375, 320]) test(`${width}px · recycled names, deleted hist
         }
         const params = url.searchParams;
         const ok = data => route.fulfill({ json: { success: true, data } });
+        const answer = answers[params.get('action')];
+        if (answer && !params.has('options')) { asked.push(params); return ok(answer(params, request)); }
         switch (params.get('action')) {
             case 'me': return ok({ user });
             case 'admin-settings': return ok({ excludedAccounts: [] });
-            case 'admin-analytics': {
-                if (params.has('options')) return ok({ options: {} });
+            case 'admin-analytics': return ok({ options: {} });
+            case 'globe': return ok({ points: [], summary: {} });
+            case 'stats': return ok({});
+            default: return ok([]);
+        }
+    });
+    await page.goto(live + '/community' + hash);
+    return { page, errors, asked };
+}
+
+for (const width of [375, 320]) test(`${width}px · recycled names, deleted history and joining old events`, async t => {
+    const old = { ...details, id, username: 'River', startedAs: 'Lake', since: at, deletedAt: at, by: 'person' };
+    const current = { ...details, id: other, username: 'Lake', startedAs: 'Lake', since: at };
+    let batches = 0, restored = false;
+    const { page, errors } = await openAsOwner(t, { width, hash: '#events/Lake', answers: {
+            'admin-analytics': params => {
                 const first = params.get('accountId') === id;
                 const person = first ? old : current;
                 const events = (first ? ['Lake', 'River'] : ['Lake']).map((username, i) => ({
@@ -50,47 +80,100 @@ for (const width of [375, 320]) test(`${width}px · recycled names, deleted hist
                     occurredAt: at, eventType: i ? 'profile_update' : 'signup',
                     details: i ? { oldName: 'Lake', newName: 'River' } : {}
                 }));
-                return ok({ person: { ...person, others: first ? [] : [old] }, events, total: events.length });
-            }
-            case 'admin-account-copy': {
+                return { person: { ...person, others: first ? [] : [old] }, events, total: events.length };
+            },
+            'admin-account-copy': (params, request) => {
                 const body = request.postDataJSON();
                 restored = body.accountId === id && body.op === 'restore';
                 delete old.deletedAt;
-                return ok({ message: 'Account restored.', username: 'River' });
-            }
-            case 'admin-old-events': {
+                return { message: 'Account restored.', username: 'River' };
+            },
+            'admin-old-events': (params, request) => {
                 if (request.method() === 'POST') batches++;
-                return ok({ open: 3, joinable: 2001, accounts: 2, unknownNames: 1, unknownEvents: 2,
-                    more: batches < 2, joined: batches === 1 ? 2000 : 1 });
+                return { open: 3, joinable: 2001, accounts: 2, unknownNames: 1, unknownEvents: 2,
+                    more: batches < 2, joined: batches === 1 ? 2000 : 1 };
             }
-            case 'globe': return ok({ points: [], summary: {} });
-            case 'stats': return ok({});
-            default: return ok([]);
-        }
-    });
-    await page.goto(live + '/community#events/Lake');
+    } });
     const name = page.locator('[data-ev-visitor-name]');
     await name.getByRole('link', { name: 'River (deleted)' }).click();
     await name.getByText('Deleted on December 27, by the person.').waitFor();
     assert.match(await name.innerText(), /Signed up as Lake\. River since December 27/);
     const list = page.locator('[data-ev-list]');
     await list.getByText('Lake · River', { exact: true }).first().waitFor();
+    assert.equal(await name.getByRole('link', { name: 'Open profile' }).count(), 0, 'a deleted account has no profile');
     assert.equal(await list.locator(':scope > li').count(), 2);
     assert.ok(await name.getByRole('button', { name: 'Delete the copy now' }).isVisible());
-    const tooWide = () => page.evaluate(() => [document.documentElement, ...document.querySelectorAll('[data-ev-pane]:not([hidden]), [data-ev-visitor], [data-ev-list]')]
-        .filter(node => node.scrollWidth > node.clientWidth + 1)
-        .map(node => `${node.tagName} ${node.className} ${node.scrollWidth} > ${node.clientWidth}: ` + [...node.querySelectorAll('*')]
-            .filter(inner => inner.getBoundingClientRect().right > node.getBoundingClientRect().right + 1)
-            .slice(0, 4).map(inner => `${inner.tagName} ${inner.className} "${inner.textContent.trim().slice(0, 40)}"`).join(', ')));
-    assert.deepEqual(await tooWide(), []);
+    assert.deepEqual(await tooWide(page), []);
     await name.getByRole('button', { name: 'Give it back' }).click();
-    await name.locator('strong').waitFor();
-    await page.waitForFunction(() => !document.querySelector('[data-copy-op]') && document.querySelector('[data-ev-visitor-name] strong'));
+    await page.waitForFunction(() => !document.querySelector('[data-copy-op]') && document.querySelector('[data-ev-visitor-name] h3'));
     assert.ok(restored);
     await page.locator('[data-ev-view="settings"]').click();
     await page.getByRole('button', { name: 'Join them' }).click();
     await page.getByText('3 events stay open.', { exact: true }).waitFor();
     assert.equal(batches, 2);
-    assert.deepEqual(await tooWide(), []);
+    assert.deepEqual(await tooWide(page), []);
+    assert.deepEqual(errors, []);
+});
+
+for (const [width, height] of [[375, 667], [320, 568], [1366, 768]]) test(`${width}x${height} · one tap on a name shows who it is, from every list`, async t => {
+    const ciao = { ...details, id, username: 'Ciao', startedAs: 'Ciao', since: at, others: [] };
+    const event = (n, extra = {}) => ({ id: String(n).padStart(24, '0'), accountId: id, currentName: 'Ciao', username: 'Ciao', visitor: 'ab12cd', occurredAt: at,
+        eventType: 'site_visit', pageLabel: 'Cassowary', pageUrl: '/stats/cassowary', page: '/stats/cassowary', location: { city: 'Austin', country: 'US' }, device: 'Mobile', browser: 'Chrome', details: {}, ...extra });
+    const { page, errors, asked } = await openAsOwner(t, { width, height, hash: '#events', answers: {
+        'admin-analytics': params => {
+            const events = Array.from({ length: 40 }, (_, n) => event(n));
+            return params.get('account') ? { person: ciao, events, total: 57, nextCursor: 'x' } : { events, total: 400, nextCursor: 'x' };
+        },
+        'admin-overview': () => ({ online: [{ who: 'Ciao', player: true, accountId: id, pageLabel: 'Home', pageUrl: '/', lastSeen: at }], today: {}, topPages: [], referrers: [],
+            players: [{ username: 'Ciao', accountId: id, currentName: 'Ciao', events: 9, last: at }] })
+    } });
+    const card = page.locator('[data-ev-visitor-name].owner-card');
+    const press = async (target) => { await target.waitFor(); await (width < 1000 ? target.tap() : target.click()); };
+    const inSight = async (from) => {
+        await card.locator('.oc-face img').waitFor();
+        // Level, address, VIP and the way to the profile: on the screen, uncovered, nothing scrolled.
+        const hidden = await page.evaluate(() => ['.oc-marks b', '.oc-vip', '.oc-mail b', '[data-copy]', '.oc-go .btn-gold', '[data-everybody]'].filter(part => {
+            const node = document.querySelector('[data-ev-visitor-name].owner-card ' + part);
+            const box = node?.getBoundingClientRect();
+            const top = box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return !top || !(node.contains(top) || top.contains(node));
+        }));
+        assert.deepEqual(hidden.filter(part => height > 600 || !/oc-go|everybody/.test(part)), [], from);
+        assert.match(await card.innerText(), /Ciao\s+Level 4\s+VIP #17[^]*a\.rather\.long\.address@example\.test[^]*December 27 with Google\s+From google\.com to Cassowary[^]*ame on 3 days[^]*Austin, TX, US\s+Mobile Chrome[^]*1,240 XP · 860 BP\s+3 days in a row, best 5[^]*12 rounds\s+Average 214, best 402/);
+        assert.equal(await card.getByRole('link', { name: 'Open profile' }).getAttribute('href'), '/profile/Ciao');
+        assert.deepEqual(await tooWide(page), []);
+    };
+    const back = async () => {
+        await press(card.getByRole('button', { name: 'Everybody' }));
+        await page.locator('[data-ev-pane="stream"]:not([data-person])').waitFor();
+        await page.waitForFunction(() => location.hash === '#events' && document.querySelectorAll('[data-ev-list] > li').length === 40);
+    };
+    const names = page.locator('[data-ev-list] summary').getByRole('link', { name: 'Ciao' });
+    await names.nth(7).scrollIntoViewIfNeeded();
+    await press(names.nth(7));
+    await inSight('timeline');
+    const line = page.locator('[data-ev-summary]');
+    await page.waitForFunction(() => document.querySelector('[data-ev-summary]').textContent === '40 of 57 events, newest first');
+    assert.equal(asked.at(-1).get('order'), null);
+    assert.equal(await names.count(), 0, 'the rows leave out the name that stands on top');
+    await page.evaluate(() => addEventListener('pointerdown', () => { window.pressedAt = scrollY; }, { capture: true }));
+    await press(page.getByRole('button', { name: 'Oldest first' }));
+    await page.waitForFunction(() => document.querySelector('[data-ev-summary]').textContent.endsWith('oldest first'));
+    assert.equal(await page.evaluate(() => scrollY - window.pressedAt), 0, 'turning it round keeps the place on the page');
+    assert.equal(asked.at(-1).get('order'), 'oldest');
+    await press(page.getByRole('button', { name: 'Newest first' }));
+    await page.waitForFunction(() => document.querySelector('[data-ev-summary]').textContent.endsWith('newest first'));
+    await back();
+    assert.match(await line.innerText(), /1 accounts or guests/);
+    await press(page.locator('[data-ev-mode="people"]'));
+    await press(page.locator('.ev-group summary').getByRole('link', { name: 'Ciao' }));
+    await inSight('by player');
+    await back();
+    for (const list of ['[data-ev-online]', '[data-ev-players]']) {
+        await press(page.locator('[data-ev-view="live"]'));
+        await press(page.locator(list).getByRole('link', { name: 'Ciao' }));
+        await inSight(list);
+        await back();
+    }
     assert.deepEqual(errors, []);
 });

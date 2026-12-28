@@ -46,7 +46,19 @@ test('only the verified owner gets the contact and event view', async (t) => {
         assert.equal(filter.$and[0].$or[1].occurredAt.$gte.getTime(), Date.parse(player.createdAt));
         return query([event]);
     });
-    t.mock.method(SiteActivity, 'findOne', () => query(event));
+    const visits = [];
+    t.mock.method(SiteActivity, 'findOne', (filter) => {
+        if (filter.visitorHash) {
+            visits.push(filter);
+            return query({ occurredAt: new Date('2026-11-30'), page: '/tier-list', metadata: { referrer: 'https://www.google.com/search' } });
+        }
+        return query({ ...event, visitorHash: 'a-browser' });
+    });
+    t.mock.method(SiteActivity, 'aggregate', async (steps) => {
+        assert.equal(steps[0].$match.$and[0].$or[0].accountId, player._id);
+        return [{ n: 3 }];
+    });
+    t.mock.method(User, 'exists', async (filter) => { assert.equal(filter._id, player._id); return null; });
     await assert.rejects(playerDetails({ role: 'user' }, player.username), { status: 403 });
     for (const actor of [{ role: 'moderator' }, { ...owner, createdAt: '2026-01-01' }]) {
         const view = await playerDetails(actor, player.username);
@@ -56,7 +68,15 @@ test('only the verified owner gets the contact and event view', async (t) => {
     const view = await playerDetails(owner, player.username);
     assert.equal(view.private.email, player.email);
     assert.equal(view.private.recent[0].place, 'City, US');
-    assert.doesNotMatch(JSON.stringify(view), /private-id|private-ip/);
+    assert.doesNotMatch(JSON.stringify(view), /private-id|private-ip|a-browser/);
+    assert.equal(view.private.method, 'google', 'an account without a password came with its connected sign-in');
+    assert.equal(view.private.first.from, 'google.com', 'the first visit of the same browser, before there was an account');
+    assert.equal(visits[0].visitorHash, 'a-browser');
+    assert.equal(view.private.daysHere, 3);
+    assert.equal(view.private.seen, event.occurredAt);
+    assert.deepEqual(view.private.extreme, { rounds: 0, days: 0, average: 0, best: 0 });
+    assert.equal(view.level, 1);
+    assert.equal(view.vip, undefined);
 });
 test('updates require confirmation and fresh opt-in and always use the stored address, never a client address', async (t) => {
     let eligible = false;

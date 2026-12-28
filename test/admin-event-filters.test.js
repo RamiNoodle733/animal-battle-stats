@@ -51,7 +51,7 @@ test('dropdown choices are owner-only and state and city facets respect location
         const guest=response();await handler({method:'GET',query:{action:'admin-analytics',options:'1'},headers:{}},guest);assert.equal(guest.statusCode,401);
     } finally {SiteActivity.aggregate=original;}
 }));
-test('reused links choose the current player, then a stable ID follows all pages in occurrence order', () => withModels(async () => {
+test('reused links choose the current player, then a stable ID follows all pages, newest first or oldest first', t => withModels(async () => {
     const first = '1'.repeat(24), second = '2'.repeat(24);
     const at = new Date(300);
     User.find = async () => [
@@ -64,10 +64,14 @@ test('reused links choose the current player, then a stable ID follows all pages
         { _id: '5'.repeat(24), username: 'Lake', accountId: second, occurredAt: at, eventType: 'signup' }
     ];
     const sift = require('sift').default;
+    let direction;
     SiteActivity.find = query => ({
-        sort(order) { assert.deepEqual(order, { occurredAt: 1, _id: 1 }); return this; },
-        limit() { return this; }, select() { return this; }, lean: async () => entries.filter(sift(query))
+        sort(order) { direction = order._id; assert.equal(order.occurredAt, direction); return this; },
+        limit() { return this; }, select() { return this; },
+        lean: async () => entries.filter(sift(query)).sort((a, b) => direction * a._id.localeCompare(b._id))
     });
+    // The card on top has its own test (test/owner-directory.test.js).
+    t.mock.method(require('../lib/admin'), 'ownerView', async user => ({ id: String(user._id), level: 4, private: { email: 'a@example.test' } }));
     const read = async params => {
         const res = response();
         await handler(request({ account: 'Lake', limit: '1', ...params }), res);
@@ -77,13 +81,17 @@ test('reused links choose the current player, then a stable ID follows all pages
     const current = await read({});
     assert.equal(current.person.id, second);
     assert.equal(current.person.others[0].id, first);
+    assert.deepEqual([current.person.username, current.person.level, current.person.private.email], ['Lake', 4, 'a@example.test']);
     assert.equal(current.events[0].accountId, second);
-    const old = await read({ accountId: first });
-    assert.deepEqual([old.events[0].username, old.events[0].currentName], ['Lake', 'River']);
-    assert.ok(old.nextCursor);
-    const next = await read({ accountId: first, cursor: old.nextCursor });
-    assert.equal(next.events[0].id, entries[1]._id);
-    assert.equal(next.nextCursor, null);
+    for (const [order, from, to] of [['oldest', 0, 1], ['', 1, 0]]) {
+        const page = await read({ accountId: first, order });
+        assert.deepEqual([page.events[0].username, page.events[0].currentName], [entries[from].username, 'River']);
+        assert.ok(page.nextCursor);
+        const next = await read({ accountId: first, order, cursor: page.nextCursor });
+        assert.equal(next.events[0].id, entries[to]._id);
+        assert.equal(next.person, undefined, 'only the first page brings the card');
+        assert.equal(next.nextCursor, null);
+    }
 }));
 
 test('invalid view filters return a useful error before querying activity', () => withModels(async ({ finds }) => {

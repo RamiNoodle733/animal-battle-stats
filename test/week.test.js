@@ -247,6 +247,7 @@ test('public profile, presence, chat, feed, comments and league keep balances pr
     privateBalance(league);
 
     mock('SiteActivity', []);
+    t.mock.method(require('../lib/models/SiteActivity'), 'aggregate', async () => []);
     mock('DeletedAccount', []);
     const original = process.env.ABS_OWNER_USER_IDS;
     t.after(() => {

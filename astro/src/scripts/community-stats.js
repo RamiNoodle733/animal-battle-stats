@@ -432,7 +432,7 @@ export function mountStats(root, { person }) {
         const where = [event.location?.city, event.location?.country].filter(Boolean).join(', ');
         const extra = [where, [event.device, event.browser].filter(Boolean).join(' '), event.eventType !== 'site_visit' && event.pageLabel ? `on ${event.pageLabel}` : ''].filter(Boolean).join(' · ');
         return `<li><details><summary>
-            <span class="what"><span class="ev-type" aria-hidden="true">${ICONS[event.eventType] || '•'}</span>${whoHtml(event)} ${what}</span>
+            <span class="what"><span class="ev-type" aria-hidden="true">${ICONS[event.eventType] || '•'}</span>${shownPerson && event.username === shownPerson.username ? '' : whoHtml(event) + ' '}${what}</span>
             <span class="when"><small>${ago(event.occurredAt)}</small></span>
             <small>${escapeHtml(extra)}</small>
         </summary><dl class="ev-more">${detailRows(event)}</dl></details></li>`;
@@ -461,12 +461,10 @@ export function mountStats(root, { person }) {
             const location = entries.find((entry) => entry.location?.city || entry.location?.country)?.location;
             const place = [location?.city, location?.region, location?.country].filter(Boolean).join(', ');
             const actions = entries.filter((ev) => !['site_visit', 'site_leave'].includes(ev.eventType)).length;
-            const name = isGuest(first.username) ? `Guest ${first.visitor || ''}` : first.shownAs || first.currentName || first.username;
             return `<li class="ev-group"><details data-group="${escapeHtml(key)}" ${opened.has(key) ? 'open' : ''}>
-                <summary><span class="what">▸ <b>${escapeHtml(name)}</b> · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
+                <summary><span class="what">▸ ${whoHtml(first)} · ${fmt(entries.length)} loaded · ${fmt(actions)} actions</span>
                 <span class="when"><small>${ago(first.occurredAt)}</small></span>
                 <small>${escapeHtml([place, first.pageLabel, first.device].filter(Boolean).join(' · '))}</small></summary>
-                <div class="ev-jump">${whoHtml(first)}</div>
                 <ol class="ev-list"></ol></details></li>`;
         }).join('') || '<li class="muted small">No events match.</li>';
         // Build the detailed rows only for groups that are opened.
@@ -489,27 +487,47 @@ export function mountStats(root, { person }) {
     }));
 
     let loadedEvents = [];
+    let shownPerson = null; // whose page this is: their name stands on top, so the rows leave it out
+    let oldestFirst = false;
     let eventRequest = 0;
     let eventTotal = null;
     let loadingEvents = false;
     let savedExclusions = new Map();
-    async function loadEvents(fresh) {
+    // On a phone the whole page scrolls: whoever was tapped far down in the list has to be on the screen.
+    const toPerson = () => $('[data-ev-pane="stream"]').scrollIntoView({ block: 'start', behavior: 'instant' });
+    // turned: the same person's events the other way round. The card and the place on the page stay.
+    async function loadEvents(fresh, turned = false) {
         if (!isOwner()) return;
         if (!fresh && loadingEvents) return;
         loadingEvents = true;
         $('[data-ev-refresh]').disabled = true;
         $('[data-ev-more]').disabled = true;
         const request = ++eventRequest;
-        if (fresh) { eventList.scrollTop = 0; $('[data-ev-more]').hidden = true; cursor = null; loadedEvents = []; eventList.innerHTML = '<li class="muted small">Loading events…</li>'; }
+        if (fresh) { eventList.scrollTop = 0; $('[data-ev-more]').hidden = true; cursor = null; loadedEvents = []; }
+        if (fresh && !turned) eventList.innerHTML = '<li class="muted small">Loading events…</li>';
         const form = new FormData(filters);
         const activeFilters = [...form.values()].filter((value) => String(value).trim()).length + Number(Boolean(visitorFilter)) + Number(Boolean(filters.dataset.since));
         $('[data-ev-filter-count]').textContent = activeFilters ? `· ${activeFilters} active` : '';
         const type = String(form.get('eventType') || '');
         $('[data-ev-visitor]').hidden = !visitorFilter && !form.get('account');
+        if (fresh) {
+            $('[data-ev-order]').hidden = !form.get('account');
+            $('[data-ev-order]').textContent = oldestFirst ? 'Newest first' : 'Oldest first';
+        }
+        if (fresh && !turned) {
+            shownPerson = null;
+            const pane = $('[data-ev-pane="stream"]');
+            pane.toggleAttribute('data-person', Boolean(form.get('account')));
+            pane.scrollTop = 0;
+            if (form.get('account')) toPerson();
+            $('[data-ev-visitor-name]').className = '';
+            $('[data-ev-visitor-clear]').hidden = false;
+        }
         const [encoded, accountId] = String(form.get('account') || '').split('/');
         const account = decodeURIComponent(encoded);
         const hidden = String(form.get('exclude') || '').split(',').map(s => s.trim()).filter(Boolean);
-        if (fresh) $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : account;
+        if (fresh && !turned) $('[data-ev-visitor-name]').textContent = visitorFilter ? `Guest ${visitorFilter}` : account;
+        let arrived = false;
         try {
             const page = await loadEventPage({
                 eventType: type === '-views' ? '' : type,
@@ -527,6 +545,7 @@ export function mountStats(root, { person }) {
                 city: form.get('city'),
                 audience: form.get('audience'),
                 account, ...(accountId === 'open' ? { open: '1' } : { accountId }),
+                order: account && oldestFirst ? 'oldest' : '',
                 device: form.get('device'),
                 ...(filters.dataset.since ? { from: filters.dataset.since } : {}),
                 cursor
@@ -534,7 +553,7 @@ export function mountStats(root, { person }) {
             if (request !== eventRequest) return;
             loadedEvents.push(...page.events);
             if (fresh) eventTotal = page.total;
-            if (fresh && page.person) {
+            if (fresh && !turned && page.person) {
                 const { showHistory } = await import('./owner-events.js');
                 if (request !== eventRequest) return;
                 // Pin the account for pagination even if the name changes while the page is open.
@@ -543,14 +562,21 @@ export function mountStats(root, { person }) {
                 if (![...selected.options].some(option => option.value === pinned)) selected.add(new Option(page.person.username, pinned));
                 selected.value = pinned;
                 history.replaceState(history.state, '', '#events/' + pinned);
-                showHistory($('[data-ev-visitor-name]'), page.person, postJson, follow, () => $('[data-ev-visitor-clear]').click());
+                if (page.person.private) {
+                    shownPerson = page.person;
+                    $('[data-ev-visitor-clear]').hidden = true;
+                    showHistory($('[data-ev-visitor-name]'), page.person, postJson, follow, () => $('[data-ev-visitor-clear]').click());
+                }
+                arrived = true;
             }
-            $('[data-ev-summary]').textContent = `${fmt(loadedEvents.length)} loaded${eventTotal == null ? '' : ` of ${fmt(eventTotal)} matching events`} · ${account ? 'Oldest first' : fmt(new Set(loadedEvents.map(personKey)).size) + ' accounts or guests'}${filters.dataset.since ? ` · since ${new Date(filters.dataset.since).toLocaleString()}` : ''}`;
+            $('[data-ev-summary]').textContent = account ? `${eventTotal > loadedEvents.length ? `${fmt(loadedEvents.length)} of ` : ''}${fmt(eventTotal ?? loadedEvents.length)} event${eventTotal === 1 ? '' : 's'}, ${oldestFirst ? 'oldest' : 'newest'} first`
+                : `${fmt(loadedEvents.length)} loaded${eventTotal == null ? '' : ` of ${fmt(eventTotal)} matching events`} · ${fmt(new Set(loadedEvents.map(personKey)).size)} accounts or guests${filters.dataset.since ? ` · since ${new Date(filters.dataset.since).toLocaleString()}` : ''}`;
             if (fresh) eventList.innerHTML = '';
             if (grouped) paintGroups();
             else eventList.insertAdjacentHTML('beforeend', page.rows || (fresh ? '<li class="muted small">No events match.</li>' : ''));
             cursor = page.next;
             $('[data-ev-more]').hidden = !cursor;
+            if (arrived) toPerson();
         } catch (error) {
             if (request !== eventRequest) return;
             if (fresh) eventList.innerHTML = '<li class="muted small">Events could not be loaded. Use Refresh to try again.</li>';
@@ -627,6 +653,7 @@ export function mountStats(root, { person }) {
         finally { button.disabled = false; }
     });
     $('[data-ev-more]').addEventListener('click', () => loadEvents(false));
+    $('[data-ev-order]').addEventListener('click', () => { oldestFirst = !oldestFirst; loadEvents(true, true); });
     $('[data-ev-visitor-clear]').addEventListener('click', () => {
         clearFilters();
         filters.elements.audience.value = '';
@@ -637,6 +664,7 @@ export function mountStats(root, { person }) {
     // Following someone: a guest's tag or a player's name shows only their events.
     function follow({ visitor = null, player = null, id = '' }) {
         clearFilters();
+        oldestFirst = false;
         visitorFilter = visitor;
         const account = filters.elements.account;
         const value = player && encodeURIComponent(player) + (id ? '/' + id : '');
@@ -673,7 +701,7 @@ export function mountStats(root, { person }) {
             const online = data.online || [];
             set('[data-ev-online-n]', online.length ? `${fmt(online.length)} now` : '');
             $('[data-ev-online]').innerHTML = online.length
-                ? online.map((row) => `<li><span><span class="dot"></span>${playerLink(row.player ? `/profile/${encodeURIComponent(row.who)}` : null, staffName(row))}<br />${row.pageLabel ? link(row.pageUrl, row.pageLabel) : '<small>somewhere</small>'}</span><small>${ago(row.lastSeen)}</small></li>`).join('')
+                ? online.map((row) => `<li><span><span class="dot"></span>${row.player ? whoHtml({ accountId: row.accountId, username: row.who, shownAs: row.shownAs }) : escapeHtml(row.who)}<br />${row.pageLabel ? link(row.pageUrl, row.pageLabel) : '<small>somewhere</small>'}</span><small>${ago(row.lastSeen)}</small></li>`).join('')
                 : '<li class="muted small">Nobody right now.</li>';
             const t = data.today || {};
             const tiles = [['Page views', t.pageViews], ['Visits', t.visits], ['Visitors', t.visitors], ['Sign-ups', t.signups], ['Logins', t.logins], ['Fights', t.fights], ['Votes', t.votes], ['Comments', t.comments], ['Arena chat', t.chat], ['Tournaments', t.tournaments]];

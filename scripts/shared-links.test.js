@@ -236,6 +236,8 @@ test('A guest’s tournament ends with what its picks are worth', async t => {
 test('The picks from before the account are paid once there is one', async t => {
     const { base, guest } = await phones(t);
     const page = await guest(`${base}/games`);
+    // Otherwise this page still asks who is there, hears of the account below and hands the picks in itself.
+    await page.waitForFunction(() => window.ABS_AUTH === 'guest', null, { timeout: 20000 });
     const day = 24 * 60 * 60 * 1000;
     const keep = () => page.evaluate(([now, day]) => localStorage.setItem('abs-pending-votes', JSON.stringify([
         { kind: 'fight', a: 'Emu', b: 'Ostrich', pick: 'Emu', at: now - 8 * day }, // too old

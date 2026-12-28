@@ -1,4 +1,7 @@
 ---
+import VipHeader from '../../components/VipHeader.astro';
+import headerCss from '../../styles/vip-header.css?raw';
+const vip = import.meta.env.PUBLIC_ABS_VIP === 'on';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-700.css';
 import '@fontsource/big-shoulders-display/latin-900';
@@ -33,10 +36,12 @@ const image = new URL(`/images/zoo/${slug}.jpg`, Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={title} />
+    {vip && <style is:inline set:html={headerCss}></style>}
 </head>
 <body>
     <main data-zoo={slug}>
         <div class="intro">
+            <VipHeader background />
             <h1>{name}</h1>
             <p>What is it? <time data-date></time></p>
         </div>
@@ -88,6 +93,7 @@ const image = new URL(`/images/zoo/${slug}.jpg`, Astro.site).href;
     h1, h2, p, ul { margin: 0; }
     h1, h2 { font: 900 clamp(2.12rem, 10.6vw, 3.55rem)/1.05 "Big Shoulders Display", sans-serif; text-wrap: balance; }
     .intro { padding: 14px 6px 12px; }
+    .intro .hud-vip { float:right; margin-left:6px; }
     .intro p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 14px; margin-top: 6px; font-weight: 700; font-size: 1.25rem; color: var(--gold); }
     time { font-size: .95rem; font-weight: 400; color: #ddd; }
     .frame { position: relative; background: #101115; aspect-ratio: 4/3; overflow: hidden; }

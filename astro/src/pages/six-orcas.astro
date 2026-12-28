@@ -1,4 +1,7 @@
 ---
+import VipHeader from '../components/VipHeader.astro';
+import headerCss from '../styles/vip-header.css?raw';
+const vip = import.meta.env.PUBLIC_ABS_VIP === 'on';
 import fs from 'node:fs';
 import path from 'node:path';
 import { version } from '../../../package.json';
@@ -124,6 +127,7 @@ const policy = "default-src 'none'; img-src data:" + (team ? ' ' + google : '') 
         // A slow invite must not offer the first player's controls as it loads.
         if (document.documentElement.dataset.team && location.hash) document.documentElement.dataset.team = 'opening';
     </script>
+    {vip && <style is:inline set:html={headerCss + '@media(max-width:420px){header strong{white-space:normal}header{gap:5px}}'}></style>}
     <style is:inline set:html={fontFace}></style>
     <style is:inline>
         @view-transition { navigation:auto }
@@ -348,6 +352,7 @@ const policy = "default-src 'none'; img-src data:" + (team ? ' ' + google : '') 
         <header>
             <img src={embed(SITE.logoHeader.slice(1))} alt="" width="36" height="36" />
             <strong>Animal Battle Stats</strong>
+            {vip && <VipHeader image={embed('images/ui/vip-sign-small.webp')} />}
             {team && <a id="games" href="/games">Games</a>}
             <button id="share" hidden>{team ? <>Share <span>new round</span></> : 'Share puzzle'}</button>
         </header>
@@ -452,6 +457,7 @@ const policy = "default-src 'none'; img-src data:" + (team ? ' ' + google : '') 
             const counts = [1, 1, 1];
             const status = byId('status'), play = byId('play'), share = byId('share');
             const offline = location.protocol === 'file:';
+            if (offline) document.querySelector('.hud-vip')?.remove();
             const initialRound = rounds.find(r => r.card.path === route);
             let round = initialRound;
             const remaining = () => round.total - counts.reduce((a, b) => a + b, 0);

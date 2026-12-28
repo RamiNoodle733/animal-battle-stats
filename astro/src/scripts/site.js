@@ -69,12 +69,12 @@ export function toast(message) {
 
 // ---------------------------------------------------------------- sound toggle + ui sounds
 
-// The HUD button, and the one in the menu sheet (phones hide the HUD one).
+// Keep the menu and settings switches in sync.
 const soundButtons = [...document.querySelectorAll('[data-sound-toggle]')];
 function paintSound() {
     for (const button of soundButtons) {
         button.classList.toggle('muted', !isSoundOn());
-        button.setAttribute('aria-pressed', String(isSoundOn()));
+        button.setAttribute(button.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(isSoundOn()));
         button.title = isSoundOn() ? 'Sound on (click to mute)' : 'Sound off (click to unmute)';
         const text = button.querySelector('[data-sound-text]');
         if (text) text.textContent = isSoundOn() ? 'Sound effects: on' : 'Sound effects: off';
@@ -128,26 +128,45 @@ if (canHover) {
 // ---------------------------------------------------------------- more sheet
 
 const sheet = document.getElementById('more-sheet');
-// The Menu's page icons load when the Menu is first wanted (pointer, focus or tap), not with every page. The closed
-// sheet sits just off screen, so loading="lazy" alone still fetched them.
-const sheetIcons = () => sheet?.querySelectorAll('img[data-src]').forEach((img) => {
-    img.src = img.dataset.src;
-    delete img.dataset.src;
-});
-document.querySelectorAll('[data-sheet-toggle]').forEach((button) => {
-    ['pointerenter', 'focus'].forEach((type) => button.addEventListener(type, sheetIcons, { once: true }));
+let opener;
+function closeMenu(restore = false) {
+    sheet.classList.remove('open');
+    opener?.setAttribute('aria-expanded', 'false');
+    if (restore) opener?.focus();
+}
+function menuPlayer() {
+    const user = window.ABS_USER;
+    const row = sheet.querySelector('.sheet-me');
+    row.hidden = !user;
+    sheet.querySelector('.sheet-guest').hidden = Boolean(user);
+    if (!user) return;
+    row.querySelector('b').textContent = user.displayName || user.username;
+    row.querySelector('small').textContent = 'Level ' + (user.level || 1) + ' · See your profile';
+    const portrait = row.querySelector('.portrait');
+    portrait.textContent = user.level || 1;
+    if (user.profileAnimal) loadAnimalIndex().then(list => {
+        const animal = list.find(a => a.n === user.profileAnimal || a.s === user.profileAnimal);
+        if (animal) portrait.replaceChildren(Object.assign(new Image(), { src: animal.m, alt: '' }));
+    }).catch(() => {});
+}
+document.querySelectorAll('[data-sheet-toggle]').forEach(button => {
     button.addEventListener('click', () => {
-        sheetIcons();
-        const open = sheet.classList.toggle('open');
-        button.setAttribute('aria-expanded', String(open));
-        if (open) sfx.whoosh();
+        if (sheet.classList.contains('open')) return closeMenu(true);
+        opener = button;
+        menuPlayer();
+        sheet.classList.add('open');
+        sheet.scrollTop = 0;
+        button.setAttribute('aria-expanded', 'true');
+        sheet.querySelector('button').focus({ preventScroll: true });
+        sfx.whoosh();
     });
 });
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && sheet?.classList.contains('open')) sheet.classList.remove('open');
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sheet?.classList.contains('open')) closeMenu(true);
 });
+sheet?.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
 document.addEventListener('click', (event) => {
-    if (sheet?.classList.contains('open') && !event.target.closest('#more-sheet, [data-sheet-toggle]')) sheet.classList.remove('open');
+    if (sheet?.classList.contains('open') && !event.target.closest('#more-sheet, [data-sheet-toggle]')) closeMenu();
 });
 
 // ---------------------------------------------------------------- quick search
@@ -314,7 +333,8 @@ export function paintBell(count) {
     const bell = document.querySelector('[data-bell]');
     if (bell) {
         bell.hidden = !window.ABS_USER;
-        document.querySelector('.hud-social').hidden = !bell.hidden;
+        const social = document.querySelector('.hud-social');
+        if (social) social.hidden = !bell.hidden;
         const badge = bell.querySelector('.rw-badge');
         badge.hidden = !n;
         badge.textContent = n > 9 ? '9+' : String(n);
@@ -329,6 +349,7 @@ export function paintBell(count) {
 
 function paintChip(user) {
     paintBell(user.unseen);
+    if (sheet?.classList.contains('open')) menuPlayer();
     if (!chip) return;
     const level = Number(user.level) || 1;
     const progress = level >= 100 ? 100 : user.xpToNext ? Math.min(100, Math.round(((Number(user.xp) || 0) / user.xpToNext) * 100)) : 0;

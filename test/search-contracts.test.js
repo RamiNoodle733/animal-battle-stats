@@ -68,6 +68,13 @@ test('every sitemap page has consistent social, canonical and structured metadat
 
 test('internal links point to real pages or preserved app routes', { skip: !built && 'dist/ not built' }, () => {
     const appRoutes = new Set(['/profile', '/admin', '/rewards', '/login', '/signup', '/forgot-password', '/battlepoints', '/join', '/whats-new', '/llms.txt', '/llms-full.txt', '/robots.txt', '/animal_stats.json']);
+    // The sign is site-wide, but the offers page stays out of the search index.
+    if (process.env.PUBLIC_ABS_VIP === 'on') {
+        const page = fs.readFileSync(path.join(dist, 'vip.html'), 'utf8');
+        assert.match(page, /<meta name="robots" content="noindex/);
+        assert.equal(sitemapPaths.has('/vip'), false);
+        appRoutes.add('/vip');
+    }
     const follow = (link, url) => {
         assert.ok(link, `invalid link on ${url}`);
         assert.equal(link.origin, SITE_ORIGIN);

@@ -1,4 +1,7 @@
 ---
+import VipHeader from '../components/VipHeader.astro';
+import headerCss from '../styles/vip-header.css?raw';
+const vip = import.meta.env.PUBLIC_ABS_VIP === 'on';
 import { createHash } from 'node:crypto';
 import { version } from '../../../package.json';
 import mark from '../../../images/branding/abs-satin-v1/mark-128.webp';
@@ -14,7 +17,8 @@ const preview = absoluteUrl(game.preview);
 // Match the hub's cross-document navigation without a stylesheet request.
 // Authorize just these exact CSS bytes under the quiz's restrictive CSP.
 const navigation = '@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s}}';
-const styleHash = createHash('sha256').update(navigation).digest('base64');
+const styles = navigation + (vip ? headerCss.replaceAll('\r', '') + '@media(max-width:540px){header .brand div{display:none}header nav .small{padding:0 6px;min-height:44px}header nav{gap:4px}}' : '');
+const styleHash = createHash('sha256').update(styles).digest('base64');
 ---
 <!doctype html>
 <html lang="en">
@@ -26,7 +30,7 @@ const styleHash = createHash('sha256').update(navigation).digest('base64');
         <meta name="referrer" content="no-referrer" />
         <meta name="theme-color" content="#08172d" />
         <meta http-equiv="Content-Security-Policy" content={`default-src 'none'; script-src 'self'; style-src 'self' 'sha256-${styleHash}'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'`} />
-        <style is:inline set:html={navigation}></style>
+        <style is:inline set:html={styles}></style>
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={absoluteUrl('/clip-quiz')} />
@@ -49,6 +53,7 @@ const styleHash = createHash('sha256').update(navigation).digest('base64');
                 <img src={mark.src} width="35" height="35" alt="" />
                 <div>ANIMAL<span>BATTLE STATS</span></div>
             </a>
+            <VipHeader />
             <nav aria-label="Clip controls">
                 <a class="small" href="/games">Games</a>
                 <button class="small" id="list" aria-label="All clips" hidden>Clips</button>

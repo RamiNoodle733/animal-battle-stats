@@ -35,7 +35,7 @@ export function showOwnerDetails(root, player, events = null) {
     root.innerHTML = `${events ? `<header>
         <span class="oc-face" aria-hidden="true"></span>
         <div><h3>${escapeHtml(player.username)}</h3>
-        <p class="oc-marks"><b>Level ${number(player.level)}</b>${player.vip ? `<b class="oc-vip">VIP #${number(player.vipNumber)}</b>` : ''}${player.role !== 'user' ? `<b>${player.owner ? 'Owner' : escapeHtml(player.role)}</b>` : ''}${player.shownAs && player.shownAs !== player.username ? `<span>Shown as ${escapeHtml(player.shownAs)}</span>` : ''}</p></div>
+        <p class="oc-marks"><b>Level ${number(player.level)}</b>${import.meta.env.PUBLIC_ABS_VIP === 'on' && player.vip ? `<b class="oc-vip">VIP #${number(player.vipNumber)}</b>` : ''}${player.role !== 'user' ? `<b>${player.owner ? 'Owner' : escapeHtml(player.role)}</b>` : ''}${player.shownAs && player.shownAs !== player.username ? `<span>Shown as ${escapeHtml(player.shownAs)}</span>` : ''}</p></div>
     </header>` : ''}
     <p class="oc-mail"><b>${escapeHtml(data.email || 'No email on file')}</b>
         ${data.email ? `<small>${data.verified ? 'Verified · ' : ''}${escapeHtml(data.status)}${data.unsubscribedAt ? ` · ${date(data.unsubscribedAt)}` : ''}</small><button class="btn btn-sm" type="button" data-copy>Copy</button>` : ''}</p>

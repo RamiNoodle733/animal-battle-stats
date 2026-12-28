@@ -45,14 +45,40 @@ export function makeSettings({ root, player, onChange, reload }) {
     /* ---------------------------------------------------------------- name */
 
     const form = $('[data-p-form]');
+    let editing;
+    function editName(key) {
+        const previous = editing;
+        editing = key;
+        for (const button of $$('[data-edit]')) {
+            const field = button.dataset.edit;
+            const active = key === field;
+            button.setAttribute('aria-expanded', String(active));
+            $('#' + field + '-editor').hidden = !active;
+            form.elements[field].disabled = !active;
+            form.elements[field].value = me[field] || me.username;
+        }
+        if (key) form.elements[key].focus();
+        else if (previous) $('[data-edit="' + previous + '"]').focus();
+    }
+    for (const button of $$('[data-edit]')) button.addEventListener('click', () => editName(button.dataset.edit));
+    for (const button of $$('[data-cancel]')) button.addEventListener('click', () => editName());
+
+    let animals = [];
     function paintName() {
-        form.elements.displayName.value = me.displayName || me.username;
-        form.elements.username.value = me.username;
+        const title = me.displayName || me.username;
+        $('[data-current-name]').textContent = title;
+        const animal = animals.find(a => a.n === me.profileAnimal || a.s === me.profileAnimal);
+        $('[data-current-animal]').textContent = 'Level ' + (me.level || 1) + (animal ? ' · ' + animal.n : '');
+        const picture = $('.portrait');
+        if (animal) picture.replaceChildren(Object.assign(new Image(), { src: animal.m, alt: '' }));
+        else picture.textContent = me.level || 1;
+        $('[data-value="displayName"]').textContent = title;
+        const remaining = me.usernameChangesRemaining;
+        $('[data-value="username"]').textContent = me.username + (typeof remaining === 'number' ? ' · ' + remaining + (remaining === 1 ? ' change' : ' changes') + ' left this week' : '');
         const flag = $('[data-p-flag]');
         flag.hidden = !me.requiresUsernameChange;
         flag.textContent = `${me.moderationReason || 'Your name needs a change before it can show to other players.'} Until then everyone else sees you as "Player ${String(me.id).slice(-4)}".`;
         $('[data-p-admin]').hidden = !['admin', 'moderator'].includes(me.role);
-        if (typeof me.usernameChangesRemaining === 'number') $('[data-p-rename]').textContent = `Your login name. ${me.usernameChangesRemaining} of 3 changes left this week.`;
     }
     async function save(changes, message) {
         const result = await api('profile', { method: 'PUT', body: changes });
@@ -65,26 +91,23 @@ export function makeSettings({ root, player, onChange, reload }) {
         change(result.body.data.user);
         sfx.coin();
         toast(message);
+        return true;
     }
     watch(form.elements.username);
     watch(form.elements.displayName);
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const displayName = form.elements.displayName.value.trim();
-        const username = form.elements.username.value.trim();
-        if (displayName !== (me.displayName || me.username) && await blocked(form.elements.displayName, displayName)) return;
-        if (username !== me.username && await blocked(form.elements.username, username)) return;
-        const changes = {};
-        if (displayName !== (me.displayName || me.username)) changes.displayName = displayName;
-        if (username !== me.username) {
-            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
-                sfx.error();
-                return toast('Usernames are 3 to 20 letters, numbers or underscores.');
-            }
-            changes.username = username;
+        const field = editing;
+        if (!field) return;
+        const input = form.elements[field];
+        const value = input.value.trim();
+        if (value === (me[field] || me.username)) return editName();
+        if (await blocked(input, value) || editing !== field || input.value.trim() !== value) return;
+        if (field === 'username' && !/^[A-Za-z0-9_]{3,20}$/.test(value)) {
+            sfx.error();
+            return toast('Usernames are 3 to 20 letters, numbers or underscores.');
         }
-        if (!Object.keys(changes).length) return toast('Nothing changed');
-        save(changes, 'Profile saved');
+        if (await save({ [field]: value }, 'Profile saved') && editing === field) editName();
     });
 
     /* ---------------------------------------------------------------- profile animal */
@@ -98,6 +121,8 @@ export function makeSettings({ root, player, onChange, reload }) {
         <span class="card-glare"></span>
     </span></span>`;
     loadAnimalIndex().then((list) => {
+        animals = list;
+        paintName();
         const owned = new Set(me.ownedProfileAnimals || []);
         const choices = list.filter((animal) => owned.has(animal.s));
         $('[data-p-owned-count]').textContent = `${choices.length} owned card${choices.length === 1 ? '' : 's'} available as your profile picture.`;
@@ -111,7 +136,10 @@ export function makeSettings({ root, player, onChange, reload }) {
         const option = event.target.closest('.p-opt');
         if (!option || choosing || option.dataset.name === me.profileAnimal) return;
         choosing = true;
-        await save({ profileAnimal: option.dataset.name }, `${option.dataset.name} is your profile animal`);
+        if (await save({ profileAnimal: option.dataset.name }, `${option.dataset.name} is your profile animal`)) {
+            expand('animal', false);
+            $('[data-change-animal]').focus();
+        }
         choosing = false;
     });
     $('[data-p-q]').addEventListener('input', (event) => {
@@ -123,7 +151,8 @@ export function makeSettings({ root, player, onChange, reload }) {
 
     function paintRoblox() {
         const account = me.robloxLinked ? me.roblox : null;
-        if (account || ready.roblox) $('[data-p-tab="roblox"]').hidden = false;
+        $('[data-provider-roblox]').hidden = !account && !ready.roblox;
+        $('#roblox').hidden = $('[data-provider-roblox]').hidden || $('[data-p-roblox-account]').getAttribute('aria-expanded') !== 'true';
         $('[data-rb-linked]').hidden = !account;
         $('[data-rb-empty]').hidden = Boolean(account);
         $('[data-rb-off]').hidden = Boolean(ready.roblox);
@@ -211,7 +240,7 @@ export function makeSettings({ root, player, onChange, reload }) {
     async function askEmail() {
         if (asking) return;
         asking = true;
-        replace.hidden = true;
+        replace.hidden = editEmail.hidden = true;
         await translated;
         const { askFirst, visitChoice } = await import('../lib/visit.mjs');
         canEnter = () => visitChoice() === 'open';
@@ -225,7 +254,12 @@ export function makeSettings({ root, player, onChange, reload }) {
             paintAccount();
         });
     }
-    replace.addEventListener('click', askEmail);
+    replace.addEventListener('click', () => {
+        if (!me.email || me.hasEmail === false) return askEmail();
+        editEmail.hidden = !editEmail.hidden;
+        replace.setAttribute('aria-expanded', String(!editEmail.hidden));
+    });
+    $('[data-change-email]').addEventListener('click', askEmail);
     remove.addEventListener('click', async () => {
         if (!confirm(say('Remove your email?'))) return;
         remove.disabled = true;
@@ -266,22 +300,27 @@ export function makeSettings({ root, player, onChange, reload }) {
     });
 
     function paintAccount() {
-        const hasEmail = me.hasEmail !== false;
-        editEmail.hidden = false;
+        const hasEmail = Boolean(me.email) && me.hasEmail !== false;
         remove.hidden = !hasEmail;
-        replace.textContent = say(hasEmail ? 'Change email' : 'Add email');
-        saveEmail.textContent = hasEmail ? say('Change email') : say('Add email');
+        const label = hasEmail ? say('Change email') : say('Add email');
+        replace.textContent = hasEmail ? 'Edit' : label === 'Add email' ? 'Add' : label;
+        replace.setAttribute('aria-label', hasEmail ? 'Edit email' : label);
+        if (hasEmail) replace.setAttribute('aria-expanded', String(!editEmail.hidden));
+        $('[data-change-email]').textContent = say('Change email');
+        saveEmail.textContent = label;
         add.hidden = !emailOpen || !canEnter();
-        $('[data-p-email]').textContent = hasEmail ? me.email || '–' : say('No email yet');
+        const empty = say('No email yet');
+        $('[data-p-email]').textContent = hasEmail ? me.email : empty === 'No email yet' ? 'Not added' : empty;
         const verified = $('[data-p-verified]');
-        verified.hidden = !hasEmail || (ready.email === false && !me.emailVerified);
+        verified.hidden = !hasEmail;
         verified.textContent = me.emailVerified ? 'Verified' : 'Not verified';
-        verified.className = `chip ${me.emailVerified ? 'chip-green' : 'chip-gold'}`;
-        $('[data-p-notify-head]').hidden = !hasEmail;
-        $('[data-p-notify]').hidden = !hasEmail;
-        $('[data-sunday]').hidden = !me.sundayMail || !me.emailVerified;
-        $('[data-confirm-first]').hidden = !me.sundayMail || me.emailVerified;
-        $('[data-send-link]').hidden = ready.email === false;
+        verified.classList.toggle('ok', Boolean(me.emailVerified));
+        const confirmed = hasEmail && Boolean(me.emailVerified);
+        $('[data-switches]').hidden = !confirmed;
+        $('[data-sunday]').hidden = !me.sundayMail || !confirmed;
+        $('[data-confirm-first]').hidden = Boolean(confirmed);
+        $('[data-email-hint]').textContent = hasEmail ? 'Confirm your email first.' : 'Add an email first.';
+        $('[data-send-link]').hidden = !hasEmail || !me.sundayMail || ready.email === false;
         const wanted = me.emailNotifications || {};
         for (const box of $$('[data-n]')) {
             box.checked = Boolean(wanted[box.dataset.n]);
@@ -292,15 +331,25 @@ export function makeSettings({ root, player, onChange, reload }) {
             const linked = (me.authProviders || []).find((entry) => entry.provider === name);
             // Google turns its sign-in away inside other apps.
             const refused = name === 'google' && !linked && ready.google && insideApp(navigator.userAgent, navigator.standalone);
-            row.querySelector('[data-provider-detail]').textContent = linked ? `Connected${linked.email ? `, ${linked.email}` : ''}` : refused ? 'Open this page in your browser to connect it' : ready[name] ? 'Not connected' : 'Sign-in coming soon';
+            row.hidden = !linked && !ready[name];
+            const detail = row.querySelector('[data-provider-detail]');
+            detail.classList.toggle('ok', Boolean(linked));
+            detail.textContent = linked ? 'Connected' + (linked.email ? ', ' + linked.email : '') : refused ? 'Open this page in your browser to connect it' : 'Not connected';
             const button = row.querySelector('[data-provider-button]');
             button.textContent = linked ? 'Disconnect' : 'Connect';
+            button.setAttribute('aria-label', button.textContent + ' ' + row.querySelector('b').textContent);
             button.disabled = !linked && (!ready[name] || refused);
         }
-        $('[data-p-roblox-detail]').textContent = me.robloxLinked ? `Connected, ${me.roblox?.username || 'Roblox player'}` : ready.roblox ? 'Not connected' : 'Sign-in coming soon';
+        const rb = $('[data-p-roblox-detail]');
+        rb.classList.toggle('ok', Boolean(me.robloxLinked));
+        rb.textContent = me.robloxLinked ? 'Connected, ' + (me.roblox?.username || 'Roblox player') : 'Not connected';
+        $('[data-p-roblox-account]').textContent = me.robloxLinked ? 'Manage' : 'Connect';
+        $('[data-p-roblox-account]').setAttribute('aria-label', me.robloxLinked ? 'Manage Roblox' : 'Connect Roblox');
+        $('[data-p-roblox-account]').classList.toggle('g', !me.robloxLinked);
         $('[data-p-roblox-account]').disabled = !me.robloxLinked && !ready.roblox;
         $('[data-current-password]').hidden = me.hasPassword === false;
-        $('[data-password-title]').textContent = me.hasPassword === false ? 'Add a password' : 'Change password';
+        $('[data-password-state]').textContent = me.hasPassword === false ? 'Not set yet' : 'Set';
+        $('[data-password-title]').textContent = me.hasPassword === false ? 'Set' : 'Change';
         $('[data-p-prestige-row]').hidden = !me.isPrestigeReady;
     }
     for (const box of $$('[data-n]')) {
@@ -323,7 +372,7 @@ export function makeSettings({ root, player, onChange, reload }) {
             toast('Account disconnected');
         });
     }
-    $('[data-p-roblox-account]').addEventListener('click', () => show('roblox'));
+
     $('[data-password-form]').addEventListener('submit', async (event) => {
         event.preventDefault();
         const target = event.currentTarget;
@@ -408,15 +457,34 @@ export function makeSettings({ root, player, onChange, reload }) {
         setTimeout(() => { location.href = '/'; }, 900);
     });
 
-    /* ---------------------------------------------------------------- tabs */
-
-    function show(name) {
-        if (name === 'roblox') $('[data-p-tab="roblox"]').hidden = false;
-        for (const tab of $$('[data-p-tab]')) tab.setAttribute('aria-selected', String(tab.dataset.pTab === name));
-        for (const pane of $$('[data-p-pane]')) pane.hidden = pane.dataset.pPane !== name;
-        history.replaceState(history.state, '', `/profile?tab=${name}`);
+    // Keep provider returns and older links to individual sections working.
+    function expand(id, open) {
+        const button = $('[aria-controls="' + id + '"]');
+        button.setAttribute('aria-expanded', String(open));
+        $('#' + id).hidden = !open;
+        if (id === 'animal') button.textContent = open ? 'Close' : 'Change';
     }
-    for (const tab of $$('[data-p-tab]')) tab.addEventListener('click', () => show(tab.dataset.pTab));
+    for (const id of ['animal', 'roblox']) {
+        const button = $('[aria-controls="' + id + '"]');
+        button.addEventListener('click', () => {
+            if (id === 'roblox' && !me.robloxLinked) {
+                location.href = $('[data-rb-link]').href;
+                return;
+            }
+            expand(id, $('#' + id).hidden);
+        });
+    }
+    function show(name) {
+        for (const id of ['animal', 'roblox']) expand(id, id === name);
+        if (name === 'roblox') paintRoblox();
+        const target = name === 'settings' ? $('#pf-settings-title')
+            : name === 'animal' ? $('[data-change-animal]')
+                : name === 'roblox' ? $('[data-p-roblox-account]') : $('#' + name);
+        if (name === 'settings') return target.focus({ preventScroll: true });
+        const focus = name === 'roblox' && !me.robloxLinked && !ready.roblox ? $('#account') : target;
+        focus.focus({ preventScroll: true });
+        focus.scrollIntoView({ block: 'start' });
+    }
 
     function paint() {
         paintName();

@@ -4,16 +4,19 @@ export async function profile(panel, player, own) {
     const me = await visitor;
     if (player.hidden) return;
     const mine = own || me?.username === player.username;
-    const link = document.createElement('a');
-    link.className = 'btn';
-    link.style.minHeight = '44px';
-    panel.style.maxWidth = '360px';
-    panel.style.fontSize = '16px';
-    link.href = mine ? '/vip' : '/vip?gift=' + encodeURIComponent(player.username);
-    link.textContent = mine ? 'VIP and gifts' : 'Give VIP';
-    panel.replaceChildren(link);
+    const link = panel.querySelector('.vp-card');
     panel.hidden = false;
-    if (mine && player.vip) await seats(panel);
+    if (!mine) {
+        link.href = '/vip?gift=' + encodeURIComponent(player.username);
+        link.classList.add('vp-gift');
+        link.textContent = 'Give VIP';
+        return;
+    }
+    if (!player.vip) return;
+    link.querySelector('b').textContent = 'VIP #' + player.vipNumber;
+    link.querySelector('strong').textContent = 'Give VIP';
+    const places = panel.querySelector('[data-seats]');
+    if (!places.childElementCount) await seats(places);
 }
 
 // The places somebody paid for, each with its link to pass on.

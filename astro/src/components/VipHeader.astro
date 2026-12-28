@@ -1,0 +1,6 @@
+---
+const { image = '/images/ui/vip-sign-small.webp', background = false } = Astro.props;
+---
+{import.meta.env.PUBLIC_ABS_VIP === 'on' && <a class="hud-vip" href="/vip" aria-label="VIP">{background
+    ? <span style={{ backgroundImage: `url(${image})` }}></span>
+    : <img src={image} width="34" height="30" alt="" />}<b>VIP</b></a>}

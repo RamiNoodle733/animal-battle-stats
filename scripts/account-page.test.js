@@ -587,7 +587,9 @@ for (const [answer, opens] of [['13', true], ['9', false]]) test('an account wit
     await page.goto(site + '/profile?tab=account');
     const add = page.locator('[data-replace-email]');
     await add.waitFor();
-    assert.equal(await add.textContent(), 'Add email');
+    assert.equal(await add.textContent(), 'Add');
+    assert.equal(await add.getAttribute('aria-label'), 'Add email');
+    assert.ok(!await page.locator('[data-switches]').isVisible());
     assert.equal(await page.locator('[data-visit]').count(), 0, 'nothing is asked before the tap');
     assert.ok(!await page.locator('[data-remove-email]').isVisible());
     await add.click();
@@ -599,7 +601,7 @@ for (const [answer, opens] of [['13', true], ['9', false]]) test('an account wit
         return assert.deepEqual(page.sent, []);
     }
     await page.locator('[data-add-email]').waitFor();
-    assert.equal(await page.locator('[data-p-email]').textContent(), 'No email yet');
+    assert.equal(await page.locator('[data-p-email]').textContent(), 'Not added');
     assert.ok(await page.locator('[data-account-provider=google]').isVisible());
     await page.locator('[data-add-email] input').fill(ADDRESS);
     await page.locator('[data-add-email] button').click();

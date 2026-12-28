@@ -14,6 +14,18 @@ const trace = /\bVIP\b|vipNumber|\bvip_(?:open|gift|tap|paid)|\/vip\b|PUBLIC_ABS
 test('only an enabled build has the page, offers, calendar, gifts and payment terms', { skip: !built }, () => {
     assert.equal(fs.existsSync(path.join(root, 'vip.html')), enabled);
     for (const page of ['terms', 'privacy', 'profile', 'rewards']) assert.equal(trace.test(read(page + '.html')), enabled, page);
+    const profile = read('profile.html');
+    assert.match(profile, /href="\/profile#settings" data-p-settings/);
+    assert.doesNotMatch(profile, /data-p-tab=|data-p-pane=/);
+    assert.match(profile, /data-switches hidden/);
+    for (const [file, count] of [['profile.html', 3], ['rewards.html', 2]]) {
+        assert.equal((read(file).match(/class="vp-card"/g) || []).length, enabled ? count : 0, file);
+    }
+    for (const file of ['clip-quiz.html', 'six-orcas.html', 'pass-the-phone.html', 'nine-wolves.html', ...fs.readdirSync(path.join(root, 'zoo')).map(name => 'zoo/' + name)]) {
+        const html = read(file);
+        assert.equal(html.includes('href="/vip"'), enabled, file);
+        if (!enabled) assert.equal(trace.test(html), false, file);
+    }
     const ton = read('one-ton.html');
     assert.match(ton, /data-again/);
     assert.match(ton, /data-limit-text/);
@@ -51,8 +63,23 @@ test('only an enabled build has the page, offers, calendar, gifts and payment te
             }
         }
     }
-    for (const filename of ['sitemap.xml', 'llms.txt', 'index.html', 'vs-chat.html', 'join.html']) {
+    for (const filename of ['sitemap.xml', 'llms.txt']) {
         if (fs.existsSync(path.join(root, filename))) assert.equal(trace.test(read(filename)), false, filename);
+    }
+    // The shared header and menu are the only membership links on these pages.
+    for (const filename of ['index.html', 'vs-chat.html', 'join.html', 'stats.html', 'about.html']) {
+        const html = read(filename);
+        if (!enabled) assert.equal(trace.test(html), false, filename);
+        const header = html.match(/<header class="hud"[^>]*>[\s\S]*?<\/header>/)[0];
+        const menu = html.match(/<aside class="sheet"[^>]*>[\s\S]*?<\/aside>/)[0];
+        assert.equal(header.includes('href="/vip"'), enabled);
+        assert.equal(header.includes('vip-sign-small.webp'), enabled);
+        assert.equal(menu.includes('class="vp-card"'), enabled);
+        assert.match(menu, /href="\/profile#settings"/);
+        assert.match(menu, /<details>\s*<summary>More pages<\/summary>/);
+        assert.doesNotMatch(menu, /data-src=|<img /);
+        assert.doesNotMatch(menu.slice(menu.indexOf('<h3>'), menu.indexOf('<details>')), /<svg /);
+        assert.equal(trace.test(html.replace(header, '').replace(menu, '')), false, filename);
     }
     for (const page of ['rare-spawn', 'rare-spawn/unlimited', 'mystery-fighter', 'mystery-fighter/unlimited', 'common-spawn', 'guess-the-animal', 'wrong-size', 'vs-chat', 'join']) {
         const html = read(page + '.html');

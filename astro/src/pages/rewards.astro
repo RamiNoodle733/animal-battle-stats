@@ -1,4 +1,5 @@
 ---
+import VipCard from '../components/VipCard.astro';
 // Rewards is one page with two halves. Today: what there is to earn (Extreme Diff and its streak, three quests,
 // the daily gift). Shop: what to spend it on, tried on your own player card first. They stand side by side on a
 // laptop, with a switch between them on a phone. Built from lib/economy.js; scripts/rewards.js fills in the
@@ -180,7 +181,7 @@ const PAYS = [
                     <div><b>Animal cards</b><small>Pick any of {rosterSize} by name, from {cardPrice} BP.</small></div>
                     <span class="btn">Open</span>
                 </a>
-                {import.meta.env.PUBLIC_ABS_VIP === 'on' && <a class="btn" href="/vip">VIP for extra rounds and past days</a>}
+                <VipCard />
                 <p class="rw-fair">Looks only. Nothing here is random. Spend BattlePoints on the look you choose.</p>
             </div>
         </section>

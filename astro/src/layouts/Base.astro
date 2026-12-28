@@ -15,6 +15,8 @@ import '../styles/units.css';
 import { unitsScript } from '../lib/matchup-units.mjs';
 import packageJson from '../../../package.json';
 import UiIcon from '../components/UiIcon.astro';
+import VipHeader from '../components/VipHeader.astro';
+import VipCard from '../components/VipCard.astro';
 import LiveNow from '../components/LiveNow.astro';
 import Icon from '../components/Icon.astro';
 import RobloxMark from '../components/RobloxMark.astro';
@@ -62,25 +64,31 @@ const MENU = [
 ];
 // Five direct destinations plus the full menu.
 const DOCK = ['animals', 'compare', 'extreme-diff', 'vote', 'community'].map((key) => MENU.find((item) => item.key === key));
-// The menu sheet: every page as a big tile.
-const PAGES = [
-    { href: '/', label: 'Home', icon: 'home', key: 'home' },
-    { href: '/extreme-diff', label: 'Extreme Diff', icon: 'claws', key: 'extreme-diff' },
-    { href: '/rare-spawn', label: 'Rare Spawn', icon: 'star', key: 'rare-spawn' },
-    { href: '/one-ton', label: 'One Ton', icon: 'shield', key: 'one-ton' },
-    { href: '/rare-spawn/unlimited', label: 'Rare Spawn Unlimited', icon: 'star', key: 'rare-unlimited' },
-    { href: '/dont-wake-the-lion', label: 'Don’t Wake the Lion', icon: 'friends', key: 'lion' },
-    { href: '/stats', label: 'Animals & rankings', icon: 'paw', key: 'animals' },
-    { href: '/compare', label: 'Who would win?', icon: 'vs', key: 'compare' },
-    { href: '/vote', label: 'Vote', icon: 'medal', key: 'vote' },
-    { href: '/tournament', label: 'Tournament', icon: 'trophy', key: 'tournament' },
-    { href: '/tier-list', label: 'Tier list', icon: 'crown', key: 'tiers' },
-    { href: '/social', label: 'Social media', icon: 'friends', key: 'social' },
-    { href: '/community', label: 'Community', icon: 'friends', key: 'community' },
-    { href: '/collection', label: 'My card collection', icon: 'cards', key: 'collection' },
-    { href: '/rewards', label: 'Rewards & shop', icon: 'gift', key: 'rewards' },
-    { href: '/roblox-games', label: 'Roblox games', icon: 'roblox', key: 'roblox', place: 'menu' },
-    { href: '/about', label: 'How ratings work', icon: 'book', key: 'about' }
+const vip = import.meta.env.PUBLIC_ABS_VIP === 'on';
+// Tiles follow the order in menu-tiles.webp. The social marks follow SOCIAL.
+const groups = [
+    ['Play', [
+        ['/extreme-diff', 'Extreme Diff', 'extreme-diff'],
+        ['/rare-spawn', 'Rare Spawn', 'rare-spawn'],
+        ['/one-ton', 'One Ton', 'one-ton'],
+        ['/dont-wake-the-lion', 'Don’t Wake the Lion', 'lion'],
+        ['/rare-spawn/unlimited', 'Rare Spawn Unlimited', 'rare-unlimited'],
+        ['/games', 'All our games', 'games']
+    ]],
+    ['Animals', [
+        ['/stats', 'Animals & rankings', 'animals'],
+        ['/compare', 'Who would win?', 'compare'],
+        ['/tier-list', 'Tier list', 'tiers'],
+        ['/vote', 'Vote', 'vote'],
+        ['/tournament', 'Tournament', 'tournament'],
+        ['/collection', 'My card collection', 'collection']
+    ]],
+    ['You and others', [
+        ['/rewards', 'Rewards & shop', 'rewards'],
+        ['/community', 'Community', 'community'],
+        ['/roblox-games', 'Roblox games', 'roblox'],
+        ['/about', 'How ratings work', 'about']
+    ]]
 ];
 const graph = [
     {
@@ -234,7 +242,7 @@ const year = new Date().getFullYear();
             </a>
             <nav class="menu" aria-label="Main">
                 {MENU.map((item) => (
-                    <a href={item.href} aria-current={active === item.key ? 'page' : undefined}>
+                    <a href={item.href} aria-label={item.label} aria-current={active === item.key ? 'page' : undefined}>
                         {item.icon === 'roblox' ? <RobloxMark size={20} /> : <UiIcon name={item.icon} />}
                         <span>{item.label}</span>
                         {item.key === 'extreme-diff' && <i class="new-dot" aria-hidden="true"></i>}
@@ -246,15 +254,13 @@ const year = new Date().getFullYear();
                     the daily game have a line of their own. */}
                 {!['/', '/extreme-diff', '/vs-chat', '/join'].includes(path) && <LiveNow look="chip" />}
                 <a class="hud-streak" href="/extreme-diff" data-hud-streak hidden><Icon name="fire" size={26} defer /><b data-hud-streak-n></b></a>
-                <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>
+                {vip ? <VipHeader /> :
+                    <a class="hud-btn hud-social" href="/social" aria-label="Social media" aria-current={active === 'social' ? 'page' : undefined}><UiIcon name="users" /></a>}
                 <a class="hud-btn hud-bell" href="/whats-new" aria-label="What's new" aria-current={path === '/whats-new' ? 'page' : undefined} data-bell hidden>
                     <UiIcon name="bell" /><span class="rw-badge" hidden>0</span>
                 </a>
                 <button class="hud-btn" type="button" data-open-search aria-label="Search animals" title="Search (press /)">
                     <UiIcon name="search" />
-                </button>
-                <button class="hud-btn hud-sound" type="button" data-sound-toggle aria-label="Sound effects" aria-pressed="true">
-                    <UiIcon name="sound" />
                 </button>
                 <a class="btn btn-play btn-sm play-btn" href="/roblox-games" data-roblox-place="top" aria-label="Play on Roblox" aria-current={path === '/roblox-games' ? 'page' : undefined}><RobloxMark size={20} /><span>Play<span class="long"> on Roblox</span></span></a>
                 <a class="hud-btn rewards-btn" href="/rewards" data-rewards-btn aria-label="Rewards" title="Rewards and shop" aria-current={active === 'rewards' ? 'page' : undefined}>
@@ -292,26 +298,54 @@ const year = new Date().getFullYear();
                 <h2 class="panel-title">Menu</h2>
                 <button class="hud-btn" type="button" data-sheet-toggle aria-label="Close menu"><UiIcon name="close" size={18} /></button>
             </div>
-            <nav class="sheet-grid" aria-label="All pages">
-                {PAGES.map((item) => (
-                    <a href={item.href} aria-current={active === item.key ? 'page' : undefined} data-roblox-place={item.place}>
-                        {item.icon === 'roblox' ? <span class="sheet-mark"><RobloxMark size={26} /></span> : <Icon name={item.icon} size={30} defer />}
-                        <span>{item.label}</span>
-                    </a>
-                ))}
-            </nav>
-            <div class="sheet-row">
-                <button class="sheet-sound" type="button" data-sound-toggle aria-pressed="true"><UiIcon name="sound" /><span data-sound-text>Sound effects: on</span></button>
-                <a class="sheet-link" href="/games">All our games</a>
-                <a class="sheet-link" href="/games-like-krillion">Games like Krillion</a><a class="sheet-link" href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a><a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a><a class="sheet-link" href="/rankings/strongest">Strongest animals</a><a class="sheet-link" href="/rankings/fastest">Fastest animals</a><a class="sheet-link" href="/rankings/strongest-bite">Strongest bite force</a><a class="sheet-link" href="/most-mid">The most mid animal</a><a class="sheet-link" href="/teachers">For teachers: free class kit</a><a class="sheet-link" href="/animal-wheel">Animal wheel</a><a class="sheet-link" href="/common-spawn">Common Spawn: the ten everybody knows</a><a class="sheet-link" href="/mystery-fighter">Mystery Fighter: guess the animal</a><a class="sheet-link" href="/mystery-fighter/unlimited">Guess the animal, unlimited</a><a class="sheet-link" href="/guess-the-animal">Way Too Close: guess it zoomed in</a><a class="sheet-link" href="/wrong-size">Wrong Size: fix the animal</a><a class="sheet-link" href="/animals-i-could-beat-in-a-fight">Animals I could beat in a fight</a><a class="sheet-link" href="/animal-bracket">Animal Bracket: play or print</a><a class="sheet-link" href="/rare-animals">Rare animals</a><a class="sheet-link" href="/animals-a-to-z">Animals A to Z</a><a class="sheet-link" href="/animal-of-the-day">Animal of the day</a><a class="sheet-link" href="/random-animal-generator">Random animal generator</a><a class="sheet-link" href="/animal-size-comparison">Animal size comparison</a>
-                <a class="sheet-link" href="/credits">Sources &amp; photo credits</a>
-                <a class="sheet-link" href="/llms.txt">Data for AI assistants</a>
-                <a class="sheet-link" href="/admin" data-staff-link hidden>Admin · manage players</a>
-                <a class="sheet-link" href="/community#events" data-owner-link hidden>Admin · activity &amp; analytics</a>
+            <div class="sheet-guest"><a class="btn btn-gold" href="/signup">Sign up</a><a class="btn" href="/login">Log in</a></div>
+            <div class="sheet-me" hidden>
+                <a href="/profile"><span class="portrait"></span><span><b></b><small></small></span></a>
+                <a class="gear" href="/profile#settings">Settings</a>
             </div>
+            <VipCard />
+            {groups.map(([title, pages]) => <>
+                <h3>{title}</h3>
+                <nav class="sheet-grid" aria-label={title}>
+                    {pages.map(([href, label, key]) => <a href={href} aria-current={active === key ? 'page' : undefined} data-roblox-place={key === 'roblox' ? 'menu' : undefined}>{label}</a>)}
+                </nav>
+            </>)}
             <div class="socials">
-                {SOCIAL.map((item) => <a class="chip" href={item.url} rel="me noopener" target="_blank">{item.name}</a>)}
+                {SOCIAL.map((item) => <a href={item.url} rel="me noopener" target="_blank"><span class="visually-hidden">{item.name}</span></a>)}
             </div>
+            <details>
+                <summary>More pages</summary>
+                <nav class="sheet-row" aria-label="More pages">
+                    <a class="sheet-link" href="/">Home</a>
+                    <a class="sheet-link" href="/social">Social media</a>
+                    <a class="sheet-link" href="/games-like-krillion">Games like Krillion</a>
+                    <a class="sheet-link" href="/games-like-krillion/unlimited">Free games like Krillion Unlimited</a>
+                    <a class="sheet-link" href="/powerscaling">Animal powerscaling guide</a>
+                    <a class="sheet-link" href="/rankings/strongest">Strongest animals</a>
+                    <a class="sheet-link" href="/rankings/fastest">Fastest animals</a>
+                    <a class="sheet-link" href="/rankings/strongest-bite">Strongest bite force</a>
+                    <a class="sheet-link" href="/most-mid">The most mid animal</a>
+                    <a class="sheet-link" href="/teachers">For teachers: free class kit</a>
+                    <a class="sheet-link" href="/animal-wheel">Animal wheel</a>
+                    <a class="sheet-link" href="/common-spawn">Common Spawn: the ten everybody knows</a>
+                    <a class="sheet-link" href="/mystery-fighter">Mystery Fighter: guess the animal</a>
+                    <a class="sheet-link" href="/mystery-fighter/unlimited">Guess the animal, unlimited</a>
+                    <a class="sheet-link" href="/guess-the-animal">Way Too Close: guess it zoomed in</a>
+                    <a class="sheet-link" href="/wrong-size">Wrong Size: fix the animal</a>
+                    <a class="sheet-link" href="/animals-i-could-beat-in-a-fight">Animals I could beat in a fight</a>
+                    <a class="sheet-link" href="/animal-bracket">Animal Bracket: play or print</a>
+                    <a class="sheet-link" href="/rare-animals">Rare animals</a>
+                    <a class="sheet-link" href="/animals-a-to-z">Animals A to Z</a>
+                    <a class="sheet-link" href="/animal-of-the-day">Animal of the day</a>
+                    <a class="sheet-link" href="/random-animal-generator">Random animal generator</a>
+                    <a class="sheet-link" href="/animal-size-comparison">Animal size comparison</a>
+                    <a class="sheet-link" href="/credits">Sources &amp; photo credits</a>
+                    <a class="sheet-link" href="/llms.txt">Data for AI assistants</a>
+                    <a class="sheet-link" href="/admin" data-staff-link hidden>Admin · manage players</a>
+                    <a class="sheet-link" href="/community#events" data-owner-link hidden>Admin · activity &amp; analytics</a>
+                </nav>
+            </details>
+            <button class="sheet-sound" type="button" data-sound-toggle aria-pressed="true"><UiIcon name="sound" /><span data-sound-text>Sound effects: on</span></button>
             <p class="fine">© {year} {SITE.name} · v{version} · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/credits">Photo credits</a><br />Hypothetical matchups for fun and learning. Never approach wild animals.<br />Roblox is a trademark of Roblox Corporation. This site is not affiliated with or endorsed by Roblox.</p>
         </aside>
 

@@ -129,16 +129,14 @@ function buttonFor(offer, name, gold) {
     button.type = 'button';
     button.className = 'btn offer' + (gold ? ' btn-gold' : '');
     const title = document.createElement('strong');
-    // Never a line that begins with the dot.
-    title.textContent = labels[offer.plan] + '\u00a0·\u00a0' + offer.price;
+    title.textContent = labels[offer.plan];
+    const price = document.createElement('b');
+    price.textContent = offer.price;
     const detail = document.createElement('small');
-    detail.textContent = offer.plan === 'month' ? "Doesn't renew by itself." : offer.plan === 'forever' ? 'Best deal for one player' : offer.each + ' per person';
-    button.append(title, detail);
-    if (offer.left) {
-        const left = document.createElement('small');
-        left.textContent = offer.left + ' left at this price';
-        button.append(left);
-    }
+    const line = offer.plan === 'month' ? "Doesn't renew by itself." : offer.plan === 'friends' ? offer.each + ' per person' : '';
+    detail.textContent = [line, offer.left && offer.left + ' left at this price'].filter(Boolean).join(' · ') || 'One payment';
+    title.append(detail);
+    button.append(title, price);
     button.onclick = () => pay(offer, name);
     return button;
 }
@@ -174,6 +172,9 @@ async function show(name) {
     const buttons = (picked ? [picked, ...offers.filter((offer) => offer !== picked)] : offers).map((offer) => buttonFor(offer, name, offer === first));
     $('[data-offers]').replaceChildren(...(forever ? [] : buttons));
     form.hidden = true;
+    const places = $('[data-places]');
+    places.hidden = !mine || !me?.vip;
+    if (!places.hidden && !places.childElementCount) import('./vip-profile.js').then(({ seats }) => seats(places));
     if (picked && me && !forever) {
         buttons[0].scrollIntoView({ block: 'center' });
         buttons[0].focus({ preventScroll: true });

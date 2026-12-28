@@ -120,9 +120,11 @@ function landMedal() {
 function showName(needsName, preview = '') {
     form.hidden = !needsName;
     $('[data-preview]').textContent = preview;
-    // One gold button at a time: first the name, then a round of their own.
-    $('[data-again]').classList.toggle('btn-gold', !needsName);
-    $('[data-again]').classList.toggle('btn-white', needsName);
+    // One gold button at a time: first the name, then today's seven or a round of their own.
+    for (const button of root.querySelectorAll('.own-actions a.btn')) {
+        button.classList.toggle('btn-gold', !needsName);
+        button.classList.toggle('btn-white', needsName);
+    }
 }
 
 function drawTable({ rows, needsName, count = rows.length, place, guestPlace: preview }) {

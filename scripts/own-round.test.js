@@ -217,8 +217,7 @@ test('friends count all seven, land a medal after naming, and skip cleanly in pr
             "You're 1st of 2. Put your name on it." : "You're the first one. Put your name on it.");
         assert.equal(await page.locator('[data-own] [data-share]').evaluate(button => button.offsetTop === window.shareTop), true);
         assert.equal(await page.locator('[data-own] tbody tr').count(), size - 1);
-        assert.equal(await page.locator('.own-actions .btn-gold:visible').innerText(), 'Play today’s 7');
-        assert.equal(await page.locator('[data-today]').getAttribute('href'), '/extreme-diff');
+        assert.deepEqual(await page.locator('[data-own] .btn-gold:visible').allInnerTexts(), ['Add my score']);
         if (size > 1) {
             assert.equal(await page.locator('[data-own] caption').innerText(), '1 played');
             assert.match(await page.locator('[data-own] tbody').innerText(), /Sam/);
@@ -234,6 +233,8 @@ test('friends count all seven, land a medal after naming, and skip cleanly in pr
         assert.equal(await page.locator('tr.mine .own-medal img[src$="/medal-1.webp"]').count(), size === 2 ? 1 : 0);
         assert.equal(await page.textContent('[data-standing]'), size === 2 ? 'You lead by 1 point.' : "You're the first one. Send it to a friend.");
         assert.equal(await page.locator('[data-name]').isVisible(), false);
+        assert.deepEqual(await page.locator('[data-own] .btn-gold:visible').allInnerTexts(), ['Play today’s 7']);
+        assert.equal(await page.locator('[data-today]').getAttribute('href'), '/extreme-diff');
         assert.equal(await page.locator('canvas.prize-coins, [data-pay-coins]').count(), 0);
         // The medal is bigger than its place while it falls.
         await page.waitForFunction(() => !document.querySelector('.own-medal img')?.getAnimations().length);

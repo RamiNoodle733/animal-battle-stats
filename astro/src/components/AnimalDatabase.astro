@@ -199,7 +199,8 @@ const grade = (value) => (value >= 90 ? 'e' : value >= 80 ? 'h' : value >= 60 ? 
     let limit = WINDOW;
     // What sorting and filtering ask about, read once. The six ratings already stand in their own cells: a second copy on every row was 7 KB.
     const NUMBERS = ['rank', 'weight', 'speed', 'length', 'bite'];
-    const ratingsOf = (row) => [...row.querySelectorAll('.c-stat')].map((cell) => [cell.dataset.col, Number(cell.style.getPropertyValue('--v'))]);
+    const RATINGS = ['attack', 'defense', 'agility', 'stamina', 'intelligence', 'special'];
+    const ratingsOf = (row) => [...row.querySelectorAll('.c-stat')].map((cell, at) => [RATINGS[at], Number(cell.style.getPropertyValue('--v'))]);
     let facts = null;
     const nameOf = (row) => row.querySelector('.c-name b').textContent;
     const animals = () => facts ||= rows.map((row) => ({ row, name: nameOf(row).toLowerCase(), n: nameOf(row).toLowerCase(), s: row.dataset.slug, r: Number(row.dataset.rank), sci: row.dataset.sci, group: row.dataset.group, tier: row.dataset.tier, ...Object.fromEntries([...NUMBERS.map((key) => [key, Number(row.dataset[key])]), ...ratingsOf(row)]) }));
